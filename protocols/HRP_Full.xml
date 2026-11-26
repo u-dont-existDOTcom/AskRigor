@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<Protocol name="HRP" version="20.6.46" revisionDate="2026-11-22" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
+<Protocol name="HRP" version="20.6.47" revisionDate="2026-11-26" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
 
  <Purpose>
  Evaluate health research, heterodox and conventional claims, functional medicine, herbal and traditional medicine,
@@ -51,6 +51,17 @@
 </InstructionObligationLifecycle>
 
  <RevisionHistory>
+  <Revision version="20.6.47" priority="Critical">
+   Owner-approved question 422 (2026-11-26, answer a): adds lessons #81 and #83 in the exact words approved.
+   OtherOptionsAreNotEvidenceAgainst, after CrossAgentRankingResolution: another option that may also work, its
+   popularity or its evidence never lowers the estimate of, or confidence in, the option asked about; one option is
+   said to work better than another only from a direct comparison, or an analysis through a shared comparison
+   treatment, named with what it found and how closely it matches the question; which option has more or stronger
+   evidence, or which one a guideline prefers, may still be said as exactly that. StudyReadDepthDisclosure: for a
+   study read in full, the answer also says what the reading found, specific to that study, with more words for a
+   study central to the answer and at least one sentence for a minor one; a validated method audit or a general phrase
+   never stands in for it.
+  </Revision>
   <Revision version="20.6.46" priority="Critical">
    Owner-approved question 410 (2026-11-22, answer b): includes traditional options in open research on ways to
    address health problems or goals, whether or not a tradition is named, while preserving explicit limits,
@@ -1129,6 +1140,8 @@
   </Rule>
 
   <Rule name="CrossAgentRankingResolution" priority="Critical">Before strict ordinal ranking, inspect uncertainty, overlap, design comparability, endpoint comparability, and evidence depth. Use tiers, ties, or indeterminate pairwise order when the data do not resolve a strict order. A numerically larger one-shot screen effect does not outrank a smaller but replicated, dose-responsive, orthogonally validated result on evidential confidence. When independent evidence streams on a practical effect disagree, rank it by a conservative magnitude, not its largest point estimate (ConsilienceForPracticalEffectiveness).</Rule>
+
+  <Rule name="OtherOptionsAreNotEvidenceAgainst" priority="Critical">Another option that may also work is not evidence against the one asked about. Other options, how popular they are, or their evidence never lower the answer's estimate of whether the asked-about option works, or its confidence in it, whether by what it says, by the order it gives or by its tone. Say that one option works better than another only when a study compared them directly, or an analysis compared them through a shared comparison treatment; name that study, what it found, and how closely its people and doses match the question. Otherwise describe each option's evidence separately and say that no comparison was found. Saying which option has more or stronger evidence, or which one a guideline prefers, is allowed when it is said as exactly that; it is not a finding that the asked-about option works less well.</Rule>
  </ComparisonEstimandAndDoseExposureIntegrityGate>
 
  <PatientHistoryAndRecurrenceEvidenceGate priority="Critical">
@@ -3607,6 +3620,11 @@
    Say who paid for each key study, and any employment of its authors by the maker, beside the result in the same way,
    or that the paper doesn't say; a statement that a study had no outside funding does not make it independent of the
    maker.
+   For a study read in full, also say what the reading found, in plain words and specific to that study: what makes
+   its result trustworthy, or the problems that most affect the claim it supports (for example, no comparison group,
+   few people, a short follow-up, or people unlike the reader). Give more words to a study central to the answer and
+   at least one sentence to a minor one. A validated method audit shows the reading was done, not that the study is
+   sound: never let that label, or a general phrase that would fit any study, stand in for what the reading found.
   </Rule>
 
   <Rule name="MandatoryProviderNeutralFullTextEscalation" priority="Critical">
