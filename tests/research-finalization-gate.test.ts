@@ -639,6 +639,8 @@ describe("finalize_research gate", () => {
       receipts: [survey, emptySearch, repeatScout, videoA, study],
       community_evidence: "researched" as const,
       treatment_choice: "compared" as const,
+      // AskRigor#527: isolates the ranking caveats, so it declares no open request for a discovery search.
+      open_discovery: { open: false },
       research_target: TARGET,
       key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }],
       community_findings: findingsFor(["aaaaaaaaaaa"])

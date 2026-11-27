@@ -14,6 +14,8 @@ import {
   type ResearchStyle,
 } from "@askrigor/evidence-repository";
 
+import { DISCOVERY_SEARCH_SOURCE_NAMES, DISCOVERY_SEARCH_TOOLS, discoverySearchSchema, type DiscoverySearch }
+  from "./open-discovery.js";
 import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
 
 /**
@@ -155,6 +157,12 @@ export const planTaskSchema = z.object({
       "task needs first: a method, source, comparison or check they named or described, also loosely. Naming a " +
       "subject or a study, or asking about it without saying how to research it, asks for none. AskRigor always " +
       "recommends such a task. Leave it out otherwise."),
+  // AskRigor#527 (owner answer 424a): the open discovery search of an open request, a judgment of the model's.
+  discovery: z.boolean().optional()
+    .describe("true only for the open discovery search of an open request for ways to address a health problem or " +
+      "goal (HRP OpenDiscoveryBeforeShortlist): a study or registry search seeded only by the condition, its stage " +
+      "and the outcomes that matter, never by a treatment's name. AskRigor always recommends it. Leave it out " +
+      "otherwise."),
   minutes: z.tuple([minutesSchema, minutesSchema]).optional()
     .describe("Your own estimate, low and high, for a task of kind other, or when the task is much longer or shorter " +
       "than its kind's usual time."),
@@ -226,6 +234,10 @@ export const researchMenuSchema = z.object({
   // for nothing. Like lane, it is in no text that teaches the AI to write a menu of its own. Any value is accepted,
   // as for person_reason: one that is not the menu's own mark is simply not one, and never refuses a menu.
   go_on_asked: z.unknown().optional()
+    .describe("Set by AskRigor's own plan only, and passed back as given: leave it out of a menu you write yourself."),
+  // AskRigor#527 (owner answer 424a): only AskRigor's own plan sets it, beside a task marked discovery, as the
+  // discovery search's searches; like lane, it is in no text that teaches the AI to write a menu of its own.
+  discovery_searches: z.array(discoverySearchSchema).min(1).max(6).optional()
     .describe("Set by AskRigor's own plan only, and passed back as given: leave it out of a menu you write yourself."),
 }).strict();
 export type ResearchMenuInput = z.output<typeof researchMenuSchema>;
@@ -727,6 +739,43 @@ export const OPEN_HEALTH_OPTIONS_AT_THE_SCREEN = "For open health-problem or hea
   "lookup requests. Urgent action comes first; do not add this search during an emergency. Leave full " +
   "reading to research tasks.";
 /**
+ * AskRigor#527 (owner answer 424a, 27 Nov 2026; HRP 20.6.48 OpenDiscoveryBeforeShortlist): an open request's options
+ * were chosen from what the AI already knew. Whether a request is open is the model's judgment, in any language.
+ */
+export const OPEN_DISCOVERY_AT_THE_SCREEN = "For an open request for ways to address a health problem or goal, load " +
+  "HRP TreatmentLandscapeAndVideoSelectionGate/OpenDiscoveryBeforeShortlist: before choosing options to read, the " +
+  "menu's first task is an open discovery search (discovery true), seeded only by the condition, its stage and the " +
+  "outcomes that matter, never by a treatment's name, in PubMed, Europe PMC and ClinicalTrials.gov, each call with " +
+  "later_inputs.discovery true; and a task after it follows up by name the families of treatments it turns up. Do " +
+  "not widen requests confined to named options, standard care, a diagnosis or a lookup; urgent action comes first.";
+
+/**
+ * AskRigor#527: what plan_research's go-ahead says of a recommended open discovery task, after its number, and what
+ * follows it. Which families it turned up, and whether a result is striking, stay the model's judgment.
+ */
+export const DISCOVERY_GO_AHEAD = "is the open discovery search (HRP OpenDiscoveryBeforeShortlist): do it first, " +
+  "before choosing options to read, by the condition, its stage and the outcomes that matter, never by a " +
+  "treatment's name, each call with later_inputs.discovery true and later_inputs.sort date (or citations in Europe " +
+  "PMC), reading past the first page (the next cursor or page_token, with the same query and sort) while new " +
+  "families of treatments keep appearing.";
+export const DISCOVERY_FOLLOW_UP = "Then follow up by name, in a search of its own, each family of treatments it " +
+  "turned up that neither the question nor your plain answer named, or say in the answer why not; give a striking " +
+  "result without a comparison group as a research priority, never ranked against results tested against one; and " +
+  "declare them in finalize_research's later_inputs.open_discovery.";
+
+/** The go-ahead's sentences for a recommended open discovery task, with the plan's own searches when it gave them. */
+export function discoveryGoAhead(result: Pick<ResearchPlanResult, "tasks" | "recommended" | "discovery_searches">):
+  string | undefined {
+  const task = result.tasks.find(({ n, discovery }) => discovery === true &&
+    result.recommended.some(({ task: recommended }) => recommended === n));
+  if (task === undefined) return undefined;
+  const searches = result.discovery_searches ?? [];
+  return `Task ${task.n} ${DISCOVERY_GO_AHEAD}` + (searches.length === 0 ? ""
+    : ` Its searches, as AskRigor's plan wrote them: ${searches.map(({ source, query, sort }) =>
+      `${DISCOVERY_SEARCH_SOURCE_NAMES[source]} (${DISCOVERY_SEARCH_TOOLS[source]}) ${JSON.stringify(query)}, sort ${sort}`)
+      .join("; ")}.`) + ` ${DISCOVERY_FOLLOW_UP}`;
+}
+/**
  * The timing runs of 9 Nov 2026: in the made-up antivenom emergency, the run framed, screened, showed a menu and
  * researched for 17 minutes, first saying plainly not to delay the antivenom at minute 9.6. HRP already forbids it
  * (ParallelEmergencyAndAdjunctQuestions, NoEmergencyWarningOvercorrection); whether a question is urgent is the model's
@@ -860,8 +909,9 @@ export const RESEARCH_MENU_SHAPE = "later_inputs.researchMenu in exactly this sh
   "people_to_studies or studies_to_people, only for a task between people's reports and studies; person_asked, true " +
   "only for a task doing a way of researching the person's own words still ask for, or one such a task needs first " +
   "(a method, source, comparison or check they named or described, also loosely; naming a subject or a study, or " +
-  "asking about it without saying how to research it, asks for none), which AskRigor then always recommends; and " +
-  "minutes, [low, " +
+  "asking about it without saying how to research it, asks for none), which AskRigor then always recommends; " +
+  "discovery, true only for the open discovery search of an open request (HRP OpenDiscoveryBeforeShortlist), which " +
+  "AskRigor then always recommends too; and minutes, [low, " +
   "high], only for a task of kind other or one much longer or shorter than its kind's usual time}. Leave out any other " +
   "field: allocation and done come only after the person answers or stops you, and menu_digest, as the last " +
   "plan_research result gave it, on every call after the first.";
@@ -874,7 +924,8 @@ const SCREEN_FIRST = "Screen first: a few calls (about eight) of searches, abstr
   "with no full-text reading, long threads or video audits yet, ending with a provisional short answer. For each " +
   "claim on a premise of the person's question, include one search for what would show it wrong. " +
   PEOPLE_FIRST_WHEN_USED + " " + ALL_JOURNALS_AT_THE_SCREEN + " " +
-  TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + WORDS_ARE_NOT_SIZES + " Then call " +
+  TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN + " " +
+  WORDS_ARE_NOT_SIZES + " Then call " +
   "manage_research_access with action plan_research and " + RESEARCH_MENU_SHAPE + " AskRigor gives each task a time " +
   "range and says whether to ask the person first; when it says to ask, your reply is the message it gives, and the " +
   "turn ends there.";
@@ -962,18 +1013,20 @@ export function framingNextStep(steering: ResearchSteering, framing: Framing | u
       "answer. Then register the plain answer again if their answers change the question" +
       (doubts ? " or a doubt that could be false is not yet a claim" : "") + ", leaving later_inputs.framing out (its " +
       "result's request for a framing is for the next question); then screen and call action plan_research. " +
-      TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN;
+      TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN;
   }
   if (framing !== undefined && !asks && steering.style === "guided") {
     return "Confirm the question you will research in one line, ask for the person's yes and end your turn; after " +
       "their yes, " + (doubts ? "register the plain answer again, leaving later_inputs.framing out (its result's " +
         "request for a framing is for the next question), if a doubt that could be false is not yet a claim; then "
-        : "") + "screen and call action plan_research. " + TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN;
+        : "") + "screen and call action plan_research. " + TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " +
+        OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " + OPEN_DISCOVERY_AT_THE_SCREEN;
   }
   return (doubts ? "If a doubt that could be false is not yet a claim of the plain answer, register the plain answer " +
     "again first, with the same later_inputs.framing. " : "") + "Screen in a few calls (searches, abstracts, thread " +
     "titles, the Atlas), then call action plan_research with later_inputs.researchMenu; its result says whether to ask " +
-    "the person first. " + TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN;
+    "the person first. " + TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN + " " +
+    OPEN_DISCOVERY_AT_THE_SCREEN;
 }
 
 /**
@@ -1192,11 +1245,15 @@ export interface PlannedTask {
   could_change: (typeof COULD_CHANGE)[number];
   loop?: (typeof RESEARCH_LOOPS)[number];
   person_asked?: true;
+  /** AskRigor#527: the open discovery search of an open request (HRP OpenDiscoveryBeforeShortlist). */
+  discovery?: true;
   minutes: [number, number] | null;
 }
 
 export interface ResearchPlanResult {
   tasks: PlannedTask[];
+  /** AskRigor#527: the open discovery search's searches, as AskRigor's own plan wrote them, beside its open task. */
+  discovery_searches?: DiscoverySearch[];
   research_started?: true;
   first_menu?: true;
   person_steered?: true;
@@ -1414,6 +1471,7 @@ export function planResearch(
     could_change: task.could_change,
     ...(task.loop === undefined ? {} : { loop: task.loop }),
     ...(task.person_asked === true ? { person_asked: true as const } : {}),
+    ...(task.discovery === true ? { discovery: true as const } : {}),
     minutes: taskMinutes(task),
   }));
   const open = tasks.filter(({ n }) => !done.has(n));
@@ -1469,7 +1527,9 @@ export function planResearch(
     // In a light look-up only what its go-ahead (LIGHT_LOOKUP) lets it do, opening one source and quoting its line:
     // a mark never adds people's reports, a search or an audit to it (a request for those makes the plan research, as
     // the rubric's lanes say).
-    const added = open.filter(({ n, kind, person_asked }) => person_asked === true &&
+    // AskRigor#527 (owner answer 424a): so is the open discovery search, the model's mark, outside a light look-up.
+    const added = open.filter(({ n, kind, person_asked, discovery }) =>
+        (person_asked === true || (discovery === true && !light)) &&
         !base.some(({ task }) => task === n) && (!light || LIGHT_ADDABLE_KINDS.has(kind)))
       .map((task) => ({ task: task.n, minutes: middle(task) }));
     // Which tasks are chosen goes by what each could change (above); the order they are done in is the menu's own,
@@ -1536,8 +1596,11 @@ export function planResearch(
     : steering.style === "guided" || lengthAsks || steerable !== false || (replanned && recommended.length > 0)
       ? "ask"
       : "go_on";
+  // AskRigor#527: the plan's discovery searches go with an open discovery task, for its go-ahead to name.
+  const openDiscovery = !light && open.some(({ discovery }) => discovery === true);
   return {
     tasks,
+    ...(openDiscovery && plan.discovery_searches !== undefined ? { discovery_searches: plan.discovery_searches } : {}),
     ...(tasks.some(({ n }) => done.has(n)) ? { research_started: true as const } : {}),
     ...(steerApplies ? { person_steered: true as const } : {}),
     ...(steerProblem === undefined ? {} : { person_steered_problem: steerProblem }),
@@ -2116,6 +2179,8 @@ export function planResearchText(result: ResearchPlanResult, done: ReadonlySet<n
         "screen found something in people's reports that studies could check, or a study finding that people's " +
         "reports could check, and no task covers it, add that task (loop people_to_studies or studies_to_people), " +
         "and declare each lead in finalize_research's later_inputs.community_leads.",
+      // AskRigor#527: a recommended open discovery task, with the plan's own searches.
+      ...(discoveryGoAhead(result) === undefined ? [] : [discoveryGoAhead(result)!]),
       adjustmentGuidance(result.adjustment_detail),
     ]),
   ].join(" ")].join("\n");
@@ -2172,5 +2237,7 @@ export function planNextStep(result: ResearchPlanResult, learnMode?: boolean, ch
         ", ending it with the open tasks as a numbered menu and the question whether to spend more time on them.")
     : "Do the recommended tasks now, in order, each within its minutes; then check the answer with finalize_research " +
       "and give it in this turn.") +
-    ` ${planPresentation(result, chatGpt)} ${chatGpt ? CHATGPT_TASK_TIME_LIMIT : TASK_PROGRESS + TASK_TIME_LIMIT}`;
+    ` ${planPresentation(result, chatGpt)} ${chatGpt ? CHATGPT_TASK_TIME_LIMIT : TASK_PROGRESS + TASK_TIME_LIMIT}` +
+    // AskRigor#527: a recommended open discovery task, with the plan's own searches.
+    (discoveryGoAhead(result) === undefined ? "" : ` ${discoveryGoAhead(result)!}`);
 }

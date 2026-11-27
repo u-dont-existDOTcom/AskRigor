@@ -1,10 +1,13 @@
 import { createHash } from "node:crypto";
 
+import { undoOpenDiscovery527 } from "./undo-open-discovery-527.js";
+
 /**
  * Rewind owner answer 422a (HRP 20.6.47: lessons #81 and #83) to every byte of HRP 20.6.46, before older exact
  * protocol fixtures are compared.
  */
 export function undoLessons81And83(text: string): string {
+  text = undoOpenDiscovery527(text);
   if (!text.includes('<Protocol name="HRP" version="20.6.47" revisionDate="2026-11-26"')) return text;
   for (const expression of [
     /  <Revision version="20\.6\.47" priority="Critical">\n[\s\S]*?<\/Revision>\n/u,

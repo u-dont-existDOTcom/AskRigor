@@ -47,6 +47,7 @@ import {
   ALL_JOURNALS_AT_THE_SCREEN,
   TRADITIONAL_SYSTEM_AT_THE_SCREEN,
   OPEN_HEALTH_OPTIONS_AT_THE_SCREEN,
+  OPEN_DISCOVERY_AT_THE_SCREEN,
   PEOPLE_TASK_MISSING,
   PERSON_ANSWER_DECLARED,
   PLAN_TASK_KINDS,
@@ -956,11 +957,13 @@ describe("the menu of next tasks after a quick screen (owner answer 279a)", () =
     // go_on_asked is signed by AskRigor's own plan, never taught to the AI (owner answer 304a).
     // person_go_ahead is taught in every ask, and in AskRigor's own plan's guidance, not at the screen (AskRigor#467,
     // 15 Nov 2026), so every account's screen is as it was.
+    // discovery_searches is set by AskRigor's own plan alone, beside its open discovery task (AskRigor#527).
     const fields = [...Object.keys(researchMenuSchema.shape).filter((key) => key !== "allocation" && key !== "done" &&
       key !== "person_answered" && key !== "steering_choice" && key !== "lane" && key !== "person_reason" &&
-      key !== "go_on_asked" && key !== "person_go_ahead" && key !== "person_steered"),
+      key !== "go_on_asked" && key !== "person_go_ahead" && key !== "person_steered" && key !== "discovery_searches"),
     ...Object.keys(planTaskSchema.shape)];
     expect(RESEARCH_MENU_SHAPE).not.toMatch(/\blane\b/u);
+    expect(RESEARCH_MENU_SHAPE).not.toContain("discovery_searches");
     expect(RESEARCH_MENU_SHAPE).not.toContain("person_reason");
     expect(RESEARCH_MENU_SHAPE).not.toContain("go_on_asked");
     expect(RESEARCH_MENU_SHAPE).not.toContain("person_go_ahead");
@@ -2588,9 +2591,10 @@ describe("a dev account's refused menu marks the question's place, and an answer
         expect(guidance.split(RESEARCH_MENU_SHAPE)).toHaveLength(2);
         expect(guidance).not.toContain("steering_choice");
         expect(framingNextStep(steering, framing)).not.toContain("steering_choice");
-        expect(framingNextStep(steering, framing).endsWith("screen and call action plan_research. " +
-          TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN) || framingNextStep(steering, framing)
-          .endsWith("its result says whether to ask the person first. " + TRADITIONAL_SYSTEM_AT_THE_SCREEN + " " + OPEN_HEALTH_OPTIONS_AT_THE_SCREEN)).toBe(true);
+        const screens = `${TRADITIONAL_SYSTEM_AT_THE_SCREEN} ${OPEN_HEALTH_OPTIONS_AT_THE_SCREEN} ${OPEN_DISCOVERY_AT_THE_SCREEN}`;
+        expect(framingNextStep(steering, framing).endsWith(`screen and call action plan_research. ${screens}`) ||
+          framingNextStep(steering, framing).endsWith(`its result says whether to ask the person first. ${screens}`))
+          .toBe(true);
       }
     }
     expect(RESEARCH_MENU_SHAPE).toContain("in a few sentences; steering_could_help, true when a choice the person " +
@@ -2599,10 +2603,10 @@ describe("a dev account's refused menu marks the question's place, and an answer
   });
 
   it("keeps the shape every account is given, to the letter", async () => {
-    // The shape including person_asked (21 Nov 2026), by its SHA-256.
+    // The shape including person_asked (21 Nov 2026) and discovery (AskRigor#527, 27 Nov 2026), by its SHA-256.
     const { createHash } = await import("node:crypto");
     expect(createHash("sha256").update(RESEARCH_MENU_SHAPE, "utf8").digest("hex"))
-      .toBe("14fc85b60e06688727eb1bf728ba88d1c949e2e20223c6fb55a05829b006a6b5");
+      .toBe("fd74b3e534d04b86481bf2b92be18ec896f67e922498f871bf3b067e7b731053");
   });
 
   it("gives a dev account register_plain_answer's words as every account gets them, on both surfaces", async () => {
@@ -4041,7 +4045,8 @@ describe("traditional accounts at the first screen (owner answer 402a)", () => {
       const steering: ResearchSteering = { ...DEFAULT_RESEARCH_STEERING, style };
       for (const framing of [undefined, { likely_question: TARGET }]) {
         expect(framingGuidance(steering, framing))
-          .toContain(`${ALL_JOURNALS_AT_THE_SCREEN} ${TRADITIONAL_SYSTEM_AT_THE_SCREEN} ${OPEN_HEALTH_OPTIONS_AT_THE_SCREEN} ${WORDS_ARE_NOT_SIZES}`);
+          .toContain(`${ALL_JOURNALS_AT_THE_SCREEN} ${TRADITIONAL_SYSTEM_AT_THE_SCREEN} ${OPEN_HEALTH_OPTIONS_AT_THE_SCREEN} ` +
+            `${OPEN_DISCOVERY_AT_THE_SCREEN} ${WORDS_ARE_NOT_SIZES}`);
       }
     }
   });
@@ -4076,7 +4081,8 @@ describe("open health options at the screen and next step (owner answer 410b)", 
       expect(text).toContain(`${TRADITIONAL_SYSTEM_AT_THE_SCREEN} ${approved}`);
       expect(text.split(approved)).toHaveLength(2);
     }
-    expect(guidance).toContain(`${approved} ${WORDS_ARE_NOT_SIZES}`);
+    // Since AskRigor#527 (owner answer 424a) the open discovery search's sentence follows it.
+    expect(guidance).toContain(`${approved} ${OPEN_DISCOVERY_AT_THE_SCREEN} ${WORDS_ARE_NOT_SIZES}`);
     expect(guidance.startsWith(URGENT_FIRST)).toBe(true);
     if (framing !== undefined && style !== "autonomous" &&
         ((framing.redirecting_questions ?? []).length > 0 || style === "guided")) {

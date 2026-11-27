@@ -194,7 +194,9 @@ describe("later_inputs (owner answer 189a)", () => {
     for (const operation of RESEARCH_OPERATIONS) {
       const expected = operation.name === "search_youtube" ? ["channel_id"]
         // Owner answer 283a: the same search over OpenAlex, the free all-journal index.
-        : operation.name === "search_europe_pmc" ? ["index"]
+        : operation.name === "search_europe_pmc" ? ["index", "discovery", "sort"]
+        // AskRigor#527 (owner answer 424a): the open discovery search's mark, and its order.
+        : operation.name === "search_pubmed" || operation.name === "search_clinical_trials" ? ["discovery", "sort"]
         // The owner regressions on #412's build: doi's newer form, with the "<" and ">" of older SICI-form DOIs.
         : operation.name === "acquire_open_full_text" ? ["doi"]
         // Owner answer 219b: the findings card's newer form, with each finding's YouTube-comments declaration.
@@ -215,7 +217,9 @@ describe("later_inputs (owner answer 189a)", () => {
           // AskRigor#477 stage 1 (owner answer 329a): this research's dossier, saved privately for the owner's review.
           "research_dossier",
           // Atlas news, stage 1: the owner's news check's card, staged privately for the day's call.
-          "news_card"]
+          "news_card",
+          // AskRigor#527 (owner answer 424a): whether the question was open, and what its discovery search turned up.
+          "open_discovery"]
           : operation.name === "save_research_findings" ? ["findings_card"]
           // The recheck of 5 Nov 2026: a test run's audits are marked, so nothing of them is held for the review inbox.
           : operation.name === "validate_study_method_audit" ? ["audit", "findings_save"]

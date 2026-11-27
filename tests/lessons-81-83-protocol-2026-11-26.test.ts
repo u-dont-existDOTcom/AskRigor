@@ -2,8 +2,20 @@ import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
-import { getProtocolManifest, loadProtocol, protocolNamedElements, protocolSections } from "../packages/protocol/src/index.js";
+import { getProtocolManifest, loadProtocol as loadCurrentProtocol, protocolNamedElements, protocolSections }
+  from "../packages/protocol/src/index.js";
 import { undoLessons81And83 } from "./helpers/undo-lessons-81-83.js";
+import { HRP_20_6_47_SHA256, undoOpenDiscovery527 } from "./helpers/undo-open-discovery-527.js";
+
+/**
+ * HRP 20.6.47 exactly: since HRP 20.6.48 (owner answer 424a, AskRigor#527) the current file is rewound first, so these
+ * tests keep checking what 20.6.47 added against its own bytes.
+ */
+async function loadProtocol(protocol: "hrp"): Promise<string> {
+  const text = undoOpenDiscovery527(await loadCurrentProtocol(protocol));
+  expect(hash(text)).toBe(HRP_20_6_47_SHA256);
+  return text;
+}
 
 /** The owner's approved words (owner answer 422a, 26 Nov 2026), copied exactly. */
 const LESSON_81 = `<Rule name="OtherOptionsAreNotEvidenceAgainst" priority="Critical">Another option that may also work is not evidence against the one asked about. Other options, how popular they are, or their evidence never lower the answer's estimate of whether the asked-about option works, or its confidence in it, whether by what it says, by the order it gives or by its tone. Say that one option works better than another only when a study compared them directly, or an analysis compared them through a shared comparison treatment; name that study, what it found, and how closely its people and doses match the question. Otherwise describe each option's evidence separately and say that no comparison was found. Saying which option has more or stronger evidence, or which one a guideline prefers, is allowed when it is said as exactly that; it is not a finding that the asked-about option works less well.</Rule>`;
@@ -56,9 +68,9 @@ describe("HRP 20.6.47: lessons #81 and #83 (owner answer 422a)", () => {
 
   it("names the new version and puts its revision first", async () => {
     const text = await loadProtocol("hrp");
-    await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: "20.6.47", revisionDate: "2026-11-26", sha256: hash(text),
-    });
+    expect(text.split('<Protocol name="HRP" version="20.6.47" revisionDate="2026-11-26"')).toHaveLength(2);
+    // Since HRP 20.6.48 the running file is newer; its own test checks its manifest.
+    await expect(getProtocolManifest("hrp")).resolves.toMatchObject({ name: "HRP", version: "20.6.48" });
     expect(text).toContain(' <RevisionHistory>\n  <Revision version="20.6.47" priority="Critical">\n' +
       "   Owner-approved question 422 (2026-11-26, answer a): ");
     const revision = /  <Revision version="20\.6\.47" priority="Critical">[\s\S]*?<\/Revision>/u.exec(text)![0];

@@ -130,6 +130,7 @@ import {
   type ResearchSteeringInput,
 } from "./research-steering.js";
 import type { MenuHistoryEntry, ResearchPlanner } from "./research-planner.js";
+import { discoverySearchSchema } from "./open-discovery.js";
 import type { ResearchReviewer } from "./research-reviewer.js";
 import type { ResearchOperationExtra, ResearchOperationHandler } from "./research-operation.js";
 import {
@@ -346,9 +347,13 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
       kind: z.enum(PLAN_TASK_KINDS),
       could_change: z.enum(COULD_CHANGE),
       person_asked: z.literal(true).optional(),
+      // AskRigor#527 (owner answer 424a; runtime only): the open discovery search of an open request.
+      discovery: z.literal(true).optional(),
       loop: z.enum(RESEARCH_LOOPS).optional(),
       minutes: z.tuple([z.number(), z.number()]).nullable(),
     }).strict()),
+    // AskRigor#527 (runtime only): the open discovery search's searches, as AskRigor's own plan wrote them.
+    discovery_searches: z.array(discoverySearchSchema).optional(),
     recommended: z.array(z.object({ task: z.number().int(), minutes: z.number() }).strict()),
     recommended_minutes: z.tuple([z.number(), z.number()]),
     next: z.enum(["ask", "go_on"]),
@@ -1778,7 +1783,7 @@ async function plannedResearch(
   if (call.planning.status === "skipped") {
     return call.planning.reason === "off" ? undefined : { reason: call.planning.reason };
   }
-  const { about, steering_choice, tasks, searches, lane, goOn } = call.planning.plan;
+  const { about, steering_choice, tasks, searches, lane, goOn, discoverySearches } = call.planning.plan;
   const asked = planning.asked !== undefined;
   // AskRigor steps aside only from the person's own words. A plan made from the AI's research target alone cannot
   // tell what the person asked, and nothing in a step-aside answer is checked: such a plan is not used, and the AI
@@ -1790,8 +1795,10 @@ async function plannedResearch(
     return asked && searches > 0 ? { aside: true, about, searches, asked } : { reason: "unreadable" };
   }
   const light = lane === "light";
+  // AskRigor#527: the open discovery search's searches go with the menu whose first task is that search.
   const menu = researchMenuSchema.safeParse({ research_target: plainAnswer.researchTarget,
-    plain_answer_receipt: receipt, steering_choice, tasks, ...(light ? { lane: "light" } : {}) });
+    plain_answer_receipt: receipt, steering_choice, tasks, ...(light ? { lane: "light" } : {}),
+    ...(discoverySearches === undefined ? {} : { discovery_searches: discoverySearches }) });
   if (!menu.success) return { reason: "unreadable" };
   // Owner answer 304a: the plan says the person's newest message told the AI to go on, and this call carried such a
   // message (a plan kept from the hour's cache may have been made for a call that did): the menu gets AskRigor's

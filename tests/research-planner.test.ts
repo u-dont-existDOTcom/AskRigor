@@ -43,7 +43,8 @@ import { FINALIZE_REMINDER } from "../apps/research-mcp/src/research-finalizatio
 import { heldFor, heldText } from "../apps/research-mcp/src/askrigor-holds.js";
 import { OWNER_POINTERS } from "../apps/research-mcp/src/owner-pointers.js";
 import { PLANNER_OFF_NOTHING_PAUSED, PLANNER_PAUSE_ENDED, createManageResearchAccessHandler,
-  manageResearchAccessInputSchema, planBuildingLine, menuHistoryOf, personReasonOf, plannerPausedText, waitForPendingMenuChoices }
+  manageResearchAccessInputSchema, manageResearchAccessRuntimeOutputSchema, planBuildingLine, menuHistoryOf,
+  personReasonOf, plannerPausedText, waitForPendingMenuChoices }
   from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import { issueResearchReceipt, plainAnswerAccountBinding, verifyResearchReceipt }
   from "../apps/research-mcp/src/research-receipts.js";
@@ -68,6 +69,7 @@ import {
   STYLE_REPLY,
   TRADITIONAL_SYSTEM_AT_THE_SCREEN,
   OPEN_HEALTH_OPTIONS_AT_THE_SCREEN,
+  DISCOVERY_GO_AHEAD,
   WENT_ON_AS_ASKED,
   asideGuidance,
   asideNextStep,
@@ -670,10 +672,11 @@ const LIGHT_REPLY = { ...NONE, lane: "light", tasks: ONE_TASK };
 describe("AskRigor's own planning call: the three lanes (owner answer 302)", () => {
   it("asks the model for a lane, which the output schema requires", () => {
     expect(RESEARCH_PLANNER_OUTPUT_SCHEMA.required).toEqual(["about", "steering_choice", "lane", "tasks",
-      "person_said_go_on"]);
-    // The lane is written before the tasks, whose number it decides.
+      "discovery_searches", "person_said_go_on"]);
+    // The lane is written before the tasks, whose number it decides; the open discovery search's searches after them
+    // (AskRigor#527).
     expect(Object.keys(RESEARCH_PLANNER_OUTPUT_SCHEMA.properties)).toEqual(["about", "steering_choice", "lane", "tasks",
-      "person_said_go_on"]);
+      "discovery_searches", "person_said_go_on"]);
     expect(RESEARCH_PLANNER_OUTPUT_SCHEMA.properties.person_said_go_on.type).toBe("boolean");
     expect(RESEARCH_PLANNER_OUTPUT_SCHEMA.properties.lane).toEqual({ type: "string", enum: ["research", "light", "aside"],
       description: "research, light (one fact one named source states, to be opened and quoted) or aside (a plain " +
@@ -2670,7 +2673,7 @@ describe("a test round's pause of the planning call (owner answer 395b)", () => 
 // before; a question on 8 of 9 invented cases that need one); this keeps the rule's text from drifting back.
 describe("the plan names a question only when the research needs the person's answer (21 Nov 2026)", () => {
   it("asks for a fact only the person can give, or between two things one answer can't serve, and else goes on", () => {
-    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-11-22.3");
+    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-11-27.1");
     expect(RESEARCH_PLANNER_RUBRIC).toContain("Write none unless the research needs\nthe person's answer");
     expect(RESEARCH_PLANNER_RUBRIC).toContain("- A fact only they can give, for a decision about one person or one thing:");
     expect(RESEARCH_PLANNER_RUBRIC).toContain("- Two different things: their words can mean two or more different things");
@@ -2684,7 +2687,7 @@ describe("the plan names a question only when the research needs the person's an
 describe("tasks the person's own words asked for (21 Nov 2026)", () => {
   it("requires the model to declare person_asked on every output task", () => {
     const task = RESEARCH_PLANNER_OUTPUT_SCHEMA.properties.tasks.items;
-    expect(task.required).toEqual(["task", "kind", "could_change", "person_asked", "sources"]);
+    expect(task.required).toEqual(["task", "kind", "could_change", "person_asked", "sources", "discovery"]);
     expect(task.properties.person_asked).toEqual({ type: "boolean", description: "true only for a task doing a way " +
       "of researching the person's own words still ask for, or one such a task needs first (a method, source, " +
       "comparison or check they named or described, also loosely); naming a subject or a study, or asking about it " +
@@ -2738,7 +2741,7 @@ describe("tasks the person's own words asked for (21 Nov 2026)", () => {
 
 describe("the planner's reading of forms (22 Nov 2026)", () => {
   it("plans for forms people buy or prepare and names the nearest excluded reading", () => {
-    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-11-22.3");
+    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-11-27.1");
     expect(RESEARCH_PLANNER_RUBRIC.replace(/\s+/gu, " ")).toContain("a substance or thing that comes in several forms: plan for the whole class, with its main members grouped. Before you plan, list for yourself the forms a person asking this could have in hand: what is sold, and what people make or prepare themselves. When they differ much in strength, content or how they are used, the form a person is most likely to have gets a task of its own. Say in about what you took it to cover: which members or forms, and the nearest one left out;");
     expect(RESEARCH_PLANNER_RUBRIC.replace(/\s+/gu, " ")).toContain("Say in about what you took it to cover: which members or forms, and the nearest one left out;");
     expect(RESEARCH_PLANNER_RUBRIC).toContain("In about, say which meaning the research takes and the nearest one it leaves out.");
@@ -2765,7 +2768,7 @@ describe("Round 3: one whole-class reading instruction", () => {
 
 describe("traditional accounts in the plan (owner answer 402a)", () => {
   it("keeps the approved instruction exactly in step 3 after people's reports", () => {
-    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-11-22.3");
+    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-11-27.1");
     const approved = "When the question is about a traditional, regional or folk medical system's concepts or claims, or about " +
       "a remedy, diagnostic method or practice known or sold as traditional even when no system is named, the " +
       "tasks include what that tradition's own sources say that could change the answer (who it is for and not " +
@@ -2790,10 +2793,64 @@ describe("open health options in the plan (owner answer 410b)", () => {
       "Honour explicit topic/source limits and omit source work they exclude; do not widen confined treatment, diagnostic, " +
       "administrative or lookup requests, or add this search during an emergency. Combine overlapping work; split only " +
       "distinct questions. Preserve serious-risk tasks and existing task limits.";
-    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-11-22.3");
+    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-11-27.1");
     const step3 = RESEARCH_PLANNER_RUBRIC.slice(RESEARCH_PLANNER_RUBRIC.indexOf("\n3. "),
       RESEARCH_PLANNER_RUBRIC.indexOf("\n4. ")).replace(/\s+/gu, " ");
-    expect(step3).toContain(`preparation, and keep urgent safety work first. ${approved} When the question takes`);
+    // Since AskRigor#527 (owner answer 424a) the open discovery search's paragraph follows it.
+    expect(step3).toContain(`preparation, and keep urgent safety work first. ${approved} For an open request for ways`);
     expect(RESEARCH_PLANNER_RUBRIC.replace(/\s+/gu, " ").split(approved)).toHaveLength(2);
+  });
+});
+
+// AskRigor#527 (owner answer 424a, 27 Nov 2026): an open request's plan starts with the open discovery search, which
+// the registration hands over as the menu's first task, with its searches, and plan_research's go-ahead names.
+describe("the open discovery search from the plan to the go-ahead (AskRigor#527)", () => {
+  const DISCOVERY_REPLY = { ...NONE, lane: "research", tasks: [
+    { task: "Search trials comparing the oil with the tea", kind: "study_search", could_change: "confidence",
+      sources: 1, discovery: false },
+    { task: "Find what is being tried for this, by condition, stage and outcomes, past the first page",
+      kind: "study_search", could_change: "conclusion", sources: 3, discovery: true },
+  ], discovery_searches: [{ source: "pubmed", query: "condition stage outcome", sort: "date" },
+    { source: "clinical_trials", query: "condition stage", sort: "date" }] };
+
+  it("hands a dev account the discovery task first, with its searches, and the go-ahead names them", async () => {
+    const memory = memoryPlanner(() => ({ status: "planned", plan: researchPlanOf(DISCOVERY_REPLY, 1)! }));
+    const { call, service } = await tool(memory.planner);
+    await service.setResearchSteering("auth0|dev", { style: "balanced" });
+    const registered = await call({ action: "register_plain_answer", plainAnswer: PLAIN,
+      later_inputs: { asked: SOURCE.asked } });
+    expect(registered.isError, words(registered)).not.toBe(true);
+    const menu = (registered.structuredContent as { planned_later_inputs: { researchMenu: ResearchMenuInput } })
+      .planned_later_inputs.researchMenu;
+    expect(menu.tasks.map(({ task, discovery }) => [task.slice(0, 20), discovery])).toEqual([
+      ["Find what is being t", true], ["Search trials compar", undefined]]);
+    expect(menu.discovery_searches).toEqual(DISCOVERY_REPLY.discovery_searches);
+    expect(manageResearchAccessRuntimeOutputSchema.safeParse(registered.structuredContent).success).toBe(true);
+    // A balanced first menu goes on; its go-ahead names the discovery task and its searches.
+    const planned = await call({ action: "plan_research", later_inputs: { researchMenu: menu } });
+    expect(planned.isError, words(planned)).not.toBe(true);
+    const content = planned.structuredContent as { next_step: string; researchMenu: Record<string, unknown> };
+    expect(content.researchMenu).toMatchObject({ next: "go_on", tasks: [{ n: 1, discovery: true }, { n: 2 }],
+      discovery_searches: DISCOVERY_REPLY.discovery_searches });
+    expect(manageResearchAccessRuntimeOutputSchema.safeParse(planned.structuredContent).success).toBe(true);
+    for (const text of [words(planned), content.next_step]) {
+      expect(text).toContain(`Task 1 ${DISCOVERY_GO_AHEAD} Its searches, as AskRigor's plan wrote them: PubMed ` +
+        `(search_pubmed) "condition stage outcome", sort date; ClinicalTrials.gov (search_clinical_trials) ` +
+        `"condition stage", sort date.`);
+    }
+  });
+
+  it("hands over no discovery task or searches for a plan the model did not mark", async () => {
+    const memory = memoryPlanner(() => ({ status: "planned", plan: researchPlanOf({ ...DISCOVERY_REPLY,
+      tasks: DISCOVERY_REPLY.tasks.map((entry) => ({ ...entry, discovery: false })) }, 1)! }));
+    const { call } = await tool(memory.planner);
+    const registered = await call({ action: "register_plain_answer", plainAnswer: PLAIN,
+      later_inputs: { asked: SOURCE.asked } });
+    const menu = (registered.structuredContent as { planned_later_inputs: { researchMenu: ResearchMenuInput } })
+      .planned_later_inputs.researchMenu;
+    expect(menu.tasks.some(({ discovery }) => discovery === true)).toBe(false);
+    expect(menu).not.toHaveProperty("discovery_searches");
+    const planned = await call({ action: "plan_research", later_inputs: { researchMenu: menu } });
+    expect(words(planned)).not.toContain(DISCOVERY_GO_AHEAD);
   });
 });

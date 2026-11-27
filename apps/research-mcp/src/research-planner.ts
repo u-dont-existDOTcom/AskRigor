@@ -25,6 +25,7 @@ import {
   type DossierConflictCall,
 } from "./findings/dossier-conflict-reading.js";
 import { keyFromSecretFile } from "./meaning-judge.js";
+import { DISCOVERY_SEARCH_SOURCES, SEARCH_SORTS, type DiscoverySearch } from "./open-discovery.js";
 import { researchTargetDigest } from "./research-receipts.js";
 import { ASKED_LIMIT, COULD_CHANGE, PLAN_LIMITS, PLAN_TASK_KINDS, PLANNER_PAUSE_MAX_MINUTES, RESEARCH_LANES, isLightLane,
   steeringChoiceUnclear, type Framing, type PlanTask, type PlannerNotUsedReason, type ResearchLane }
@@ -127,6 +128,16 @@ import { ASKED_LIMIT, COULD_CHANGE, PLAN_LIMITS, PLAN_TASK_KINDS, PLANNER_PAUSE_
  * traditions' own accounts beside matched benefit and harm checks, preserving explicit limits, confined
  * requests, emergency priority, serious-risk tasks and existing task limits; overlapping work is combined.
  *
+ * The open discovery search (rubric 2026-11-27.1, AskRigor#527, owner answer 424a). Research on an open question about
+ * the best treatments for a condition never searched for a treatment its quick answer didn't name: the plan grew out of
+ * the options the assistant already knew. So for an open request for ways to address a health problem or goal, step 3
+ * puts first a study search seeded only by the condition, its stage and the outcomes that matter, never by an option's
+ * name, marked discovery, with its searches (PubMed, Europe PMC and ClinicalTrials.gov, each with its order) in
+ * discovery_searches; and a task after it follows up by name the families it turns up. Whether a request is open is the
+ * model's judgment, in any language: requests confined to named options, standard care, a diagnosis or a look-up, and
+ * emergencies, are not widened. Code only reads the marks (researchPlanOf): it keeps the first marked study or registry
+ * search, puts it first, keeps its searches, and never adds one.
+ *
  * A plan made without a web search is asked for once more (21 November 2026). Step 1 of the rubric says the call's
  * first step is always a web search, and its wording was tightened four times for that (13 and 14 November); still, in
  * the clean comparison's first round (21 Nov, owner answer 395b) three of the five live plans ran none, and so did 3 of
@@ -159,7 +170,7 @@ import { ASKED_LIMIT, COULD_CHANGE, PLAN_LIMITS, PLAN_TASK_KINDS, PLANNER_PAUSE_
  * the counts go on in memory. Without the setting nothing is read or written.
  */
 
-export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-11-22.3";
+export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-11-27.1";
 
 // Stable instructions first, so the API's prompt cache can serve them across calls; the bundle follows them.
 export const RESEARCH_PLANNER_RUBRIC = `You plan research for AskRigor, a health and science research service. A person asked their AI assistant a
@@ -308,6 +319,18 @@ accounts and benefit/harm checks for the actual preparations and populations. Ho
 limits and omit source work they exclude; do not widen confined treatment, diagnostic, administrative or
 lookup requests, or add this search during an emergency. Combine overlapping work; split only distinct
 questions. Preserve serious-risk tasks and existing task limits.
+For an open request for ways to address a health problem or reach a goal, in any wording or language, the
+first task is an open discovery search, before any task picks options to read: a study_search seeded only by
+the condition, its stage and the outcomes that matter to the person (such as daily function, thinking or
+mood), never by an option's name, for recent human studies, reviews and registered trials, emerging and
+investigational options included. Mark it discovery true and give its searches in discovery_searches: one each
+in pubmed, europe_pmc and clinical_trials, with its query and its sort (date, or citations in europe_pmc); its
+line says it reads past the first page. The options you know, the quick answer and your other tasks are not
+that search. After it, a task follows up by name the families of options it turns up that the question and the
+quick answer didn't name. Do not add it to a request confined to named options, standard care, a diagnosis or
+a look-up, or one whose words limit the options or sources, and never during an emergency, where urgent care
+comes first. Every other task has discovery false, and discovery_searches is an empty list without such a
+task.
 When the question takes something for granted (a fact, a cause, a
 comparison, or that something has not been done), include a task that could show it wrong. When it asks whether
 something could happen or be made, one task looks at the routes already being tried that differ in kind from the
@@ -450,20 +473,34 @@ export const RESEARCH_PLANNER_OUTPUT_SCHEMA = {
         "or described, also loosely); naming a subject or a study, or asking about it without saying how to research " +
         "it, asks for none; false otherwise." },
       sources: { type: "integer", description: "How many searches, abstracts, papers, threads, videos or records." },
-    }, required: ["task", "kind", "could_change", "person_asked", "sources"], additionalProperties: false } },
+      // AskRigor#527 (owner answer 424a): the open discovery search of an open request, a judgment of the model's.
+      discovery: { type: "boolean", description: "true only for the open discovery search of an open request for " +
+        "ways to address a health problem or goal: a study search seeded only by the condition, its stage and the " +
+        "outcomes that matter, never by an option's name; false otherwise." },
+    }, required: ["task", "kind", "could_change", "person_asked", "sources", "discovery"], additionalProperties: false } },
+    // AskRigor#527: the open discovery search's searches, empty unless a task is marked discovery.
+    discovery_searches: { type: "array", items: { type: "object", properties: {
+      source: { type: "string", enum: [...DISCOVERY_SEARCH_SOURCES] },
+      query: { type: "string", description: "The search's words: the condition, its stage and the outcomes that " +
+        "matter, never an option's name." },
+      sort: { type: "string", enum: [...SEARCH_SORTS], description: "date, newest first; citations, most cited " +
+        "first (europe_pmc only)." },
+    }, required: ["source", "query", "sort"], additionalProperties: false } },
     // Owner answer 304a (14 November 2026): whether the person's newest message tells the assistant to go on. A
     // judgment of the model's, used only when the call had such a message and the plan names no question
     // (researchPlanOf). It comes last: it changes nothing in what is planned.
     person_said_go_on: { type: "boolean", description: "true only when latest_message is an instruction to carry on " +
       "with research already under way on this question; false otherwise, and when latest_message is null." },
   },
-  required: ["about", "steering_choice", "lane", "tasks", "person_said_go_on"],
+  required: ["about", "steering_choice", "lane", "tasks", "discovery_searches", "person_said_go_on"],
   additionalProperties: false,
 } as const;
 
 // Five tasks in a plan, up to eight only for the tasks the person asked for and those a serious risk needs (the
 // rubric's step 3, Codex's review of 21 Nov 2026): the parser keeps eight, so none of them is cut away unseen.
-export const RESEARCH_PLANNER_LIMITS = Object.freeze({ about: 600, tasks: 8, asked: ASKED_LIMIT, searches: 2 });
+export const RESEARCH_PLANNER_LIMITS = Object.freeze({ about: 600, tasks: 8, asked: ASKED_LIMIT, searches: 2,
+  // AskRigor#527: the open discovery search's searches, and each one's words.
+  discoverySearches: 6, discoveryQuery: 500 });
 /** A task of kind other has no usual time; the planner's get this one, a page read or a short look-up. */
 export const PLANNED_OTHER_MINUTES = Object.freeze([1, 3] as const);
 
@@ -483,6 +520,11 @@ export interface ResearchPlan {
    * a research plan with no question, made from a call that carried more than one of the person's messages.
    */
   goOn: boolean;
+  /**
+   * AskRigor#527 (owner answer 424a): the open discovery search's searches, when the plan's first task is the open
+   * discovery search (its task carries discovery: true). Absent otherwise.
+   */
+  discoverySearches?: DiscoverySearch[];
 }
 
 export type ResearchPlannerSkipReason = "off" | PlannerNotUsedReason;
@@ -692,7 +734,11 @@ const replySchema = z.object({
     could_change: z.enum(COULD_CHANGE),
     person_asked: z.boolean().optional(),
     sources: z.number().optional(),
+    // A reply without it marks no discovery search (AskRigor#527).
+    discovery: z.boolean().optional(),
   })),
+  // A search that isn't one is left out; a reply without them has none.
+  discovery_searches: z.array(z.unknown()).optional(),
   // A reply without it is research.
   lane: z.enum(RESEARCH_LANES).optional(),
   // A reply without it did not say so (owner answer 304a).
@@ -717,6 +763,12 @@ export function plainLine(value: string, key: string, limit: number): string | u
  *
  * Whether the person told the AI to go on (owner answer 304a) is the model's judgment too, kept only for a research
  * plan with no question whose call carried more than one of the person's messages (followUp).
+ *
+ * The open discovery search (AskRigor#527, owner answer 424a): whether a request is open is the model's judgment, so
+ * only its marks are read. The first task marked discovery that is a study or registry search is kept as the discovery
+ * search and put first, and the plan is then research; any other mark is dropped. Its searches are kept as given, each
+ * with a source and an order the plan lists (a source that can't sort by citations sorts by date), at most six, and
+ * only beside such a task. Nothing here adds a discovery search or decides that a request is open.
  */
 export function researchPlanOf(reply: unknown, searches: number, key = "\u0000", followUp = false,
   personWords = true): ResearchPlan | undefined {
@@ -732,11 +784,16 @@ export function researchPlanOf(reply: unknown, searches: number, key = "\u0000",
     return { about, steering_choice: "none", tasks: [], lane: "aside", searches: searched, goOn: false };
   }
   const tasks: PlanTask[] = [];
+  // AskRigor#527: the first task marked as the open discovery search, when it is a study or registry search.
+  let discoveryAt: number | undefined;
   for (const entry of parsed.data.tasks.slice(0, RESEARCH_PLANNER_LIMITS.tasks)) {
     const task = plainLine(entry.task, key, PLAN_LIMITS.task);
     if (task === undefined || task.length < 3) return undefined;
     const sources = typeof entry.sources === "number" && Number.isInteger(entry.sources)
       ? Math.min(Math.max(entry.sources, 1), 10) : 1;
+    if (discoveryAt === undefined && entry.discovery === true && DISCOVERY_TASK_KINDS.has(entry.kind)) {
+      discoveryAt = tasks.length;
+    }
     tasks.push({ task, kind: entry.kind, could_change: entry.could_change,
       // A mark the call could not have made: without the person's own words nothing was asked of it (Codex's review).
       ...(entry.person_asked === true && personWords ? { person_asked: true as const } : {}),
@@ -747,11 +804,47 @@ export function researchPlanOf(reply: unknown, searches: number, key = "\u0000",
   // Any value that is neither the word none nor a sentence ("none needed", "n/a") is not a plan: plan_research would
   // hand it back, and AskRigor does not guess which of the two it means.
   if (!none && steeringChoiceUnclear(choice)) return undefined;
-  const lane: ResearchLane = none && isLightLane({ lane: parsed.data.lane, tasks }) ? "light" : "research";
+  // The open discovery search goes first, marked; a plan with one is research, since a look-up searches for nothing.
+  if (discoveryAt !== undefined) {
+    const [discovery] = tasks.splice(discoveryAt, 1);
+    tasks.unshift({ ...discovery!, discovery: true });
+  }
+  const discoverySearches = discoveryAt === undefined ? [] : discoverySearchesOf(parsed.data.discovery_searches, key);
+  const lane: ResearchLane = discoveryAt === undefined && none && isLightLane({ lane: parsed.data.lane, tasks })
+    ? "light" : "research";
   // Owner answer 304a: the judgment counts only where it can mean something, which is checked here by shape alone: the
   // call carried more than one of the person's messages (followUp), the plan names no question, and it is research.
   const goOn = followUp && none && lane === "research" && parsed.data.person_said_go_on === true;
-  return { about, steering_choice: none ? "none" : choice, tasks, lane, searches: searched, goOn };
+  return { about, steering_choice: none ? "none" : choice, tasks, lane, searches: searched, goOn,
+    ...(discoverySearches.length === 0 ? {} : { discoverySearches }) };
+}
+
+/** The kinds of task that can be the open discovery search: a literature search, or a registry search. */
+const DISCOVERY_TASK_KINDS: ReadonlySet<string> = new Set(["study_search", "trial_registry"]);
+
+/**
+ * The open discovery search's searches as the plan gave them (AskRigor#527): each with a listed source, its words as one
+ * plain line and a listed order; PubMed and ClinicalTrials.gov sort by date only, so citations there is date. A search
+ * that isn't one is left out, as is a repeat; at most six are kept. Shape only: what the words say is the model's.
+ */
+function discoverySearchesOf(given: readonly unknown[] | undefined, key: string): DiscoverySearch[] {
+  const kept: DiscoverySearch[] = [];
+  for (const entry of given ?? []) {
+    if (kept.length >= RESEARCH_PLANNER_LIMITS.discoverySearches) break;
+    if (entry === null || typeof entry !== "object" || Array.isArray(entry)) continue;
+    const { source, query, sort } = entry as { source?: unknown; query?: unknown; sort?: unknown };
+    const where = DISCOVERY_SEARCH_SOURCES.find((value) => value === source);
+    const order = SEARCH_SORTS.find((value) => value === sort);
+    const words = typeof query === "string" ? plainLine(query, key, RESEARCH_PLANNER_LIMITS.discoveryQuery) : undefined;
+    if (where === undefined || order === undefined || words === undefined || words.length < 3) continue;
+    // A query cut at its limit is no search the plan wrote: it is left out.
+    if (words.endsWith("…") && words.length === RESEARCH_PLANNER_LIMITS.discoveryQuery) continue;
+    const search: DiscoverySearch = { source: where, query: words,
+      sort: order === "citations" && where !== "europe_pmc" ? "date" : order };
+    if (kept.some((other) => other.source === search.source && other.query === search.query)) continue;
+    kept.push(search);
+  }
+  return kept;
 }
 
 /**

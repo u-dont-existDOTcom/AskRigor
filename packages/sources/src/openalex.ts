@@ -36,7 +36,9 @@ const searchInputSchema = z.object({
   dateRange: z.object({ start: dateSchema, end: dateSchema }).strict().refine(({ start, end }) => start <= end).optional(),
   pageSize: z.number().int().min(1).max(OPENALEX_MAX_PAGE_SIZE).optional(),
   cursor: z.string().min(1).max(4_096).optional(),
-  apiKey: z.string().min(1).max(200).optional()
+  apiKey: z.string().min(1).max(200).optional(),
+  // AskRigor#527: newest publication first, or most cited first; left out, OpenAlex's own relevance order.
+  sort: z.enum(["date", "citations"]).optional()
 }).strict();
 const workSchema = z.object({
   id: z.string().regex(/^https:\/\/openalex\.org\/W\d+$/u),
@@ -74,6 +76,8 @@ export interface SearchOpenAlexInput {
   cursor?: string;
   /** The operator's free OpenAlex key, when set; sent only to OpenAlex, never returned or logged. */
   apiKey?: string;
+  /** date: newest publication first; citations: most cited first; left out, OpenAlex's own relevance order. */
+  sort?: "date" | "citations";
 }
 
 /** A work in the Europe PMC record's fields, so results read alike; source is always OPENALEX and id the W number. */
@@ -101,7 +105,7 @@ export const searchOpenAlex = async (input: SearchOpenAlexInput): Promise<Proven
   if (!parsedInput.success) {
     throw new Error("Invalid OpenAlex search input");
   }
-  const { query, dateRange, cursor, apiKey } = parsedInput.data;
+  const { query, dateRange, cursor, apiKey, sort } = parsedInput.data;
   const pageSize = parsedInput.data.pageSize ?? OPENALEX_DEFAULT_PAGE_SIZE;
   const pagination = { ...(cursor === undefined ? {} : { cursor }), page_size: pageSize };
   const queryRecord = { query, ...(dateRange === undefined ? {} : { date_range: dateRange }) };
@@ -112,6 +116,7 @@ export const searchOpenAlex = async (input: SearchOpenAlexInput): Promise<Proven
     url.searchParams.set("per_page", String(pageSize));
     url.searchParams.set("cursor", cursor ?? "*");
     url.searchParams.set("select", SELECT);
+    if (sort !== undefined) url.searchParams.set("sort", sort === "date" ? "publication_date:desc" : "cited_by_count:desc");
     if (dateRange !== undefined) {
       url.searchParams.set("filter", `from_publication_date:${dateRange.start},to_publication_date:${dateRange.end}`);
     }

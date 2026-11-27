@@ -16,6 +16,7 @@ import { createHash } from "node:crypto";
 import { COMPLETE_CHECKS_TIP, repeatPassNote, SOURCE_LINE_SHAPE_NOTE } from "./final-check-messages.js";
 import { significanceLanguageNotes, significanceMentions } from "./significance-language-lint.js";
 import { communityLeadVideo, leadKey, leadPhrase, readCommunityLeads } from "./community-leads.js";
+import { reviewOpenDiscovery } from "./open-discovery.js";
 import { ABSENCE_SWEEP_RULES, nameFormInQuery, sameName } from "./absence-searches.js";
 import {
   answerReadingRule, DECLARABLE_WITHOUT_RECEIPT, declarableReading, deepestRead, deepestShown, identifierShown,
@@ -3026,6 +3027,15 @@ export function finalizeResearch(
       rule`${joinNames(leadsNotSearched.map(leadPhrase))}): say so in the answer, as the caveat does.`),
     notSearchedLeadsCaveat(leadsNotSearched));
   }
+  // AskRigor#527 (owner answer 424a; HRP OpenDiscoveryBeforeShortlist): the open discovery search and the families of
+  // treatments it turned up, declared in later_inputs.open_discovery and checked exactly against this call's receipts
+  // (open-discovery.ts). Whether the question was open stays the AI's declaration. Notes and limits only: the six
+  // blocking checks stay six.
+  const openDiscovery = reviewOpenDiscovery(input.open_discovery, { receipts: verified,
+    treatmentChoice: input.treatment_choice,
+    internalLabels: (text) => internalLabels(text, options.protocolNames ?? new Set()) });
+  for (const { kind, note } of openDiscovery.notes) addStep(kind, note);
+  for (const limit of openDiscovery.limits) caveatOnce(rule`${limit}`, limit);
 
   // Key studies.
   const validatedIds = new Set<string>();
@@ -4670,6 +4680,8 @@ export function finalizeResearch(
         ...(input.safety_claims ?? []).map(({ quote }, index) => ({ at: `safety_claims[${index}]`, quote })),
         // Each declared safety limit is said in the answer, by the sentence its entry copies (promise P69).
         ...(safetyLimits?.quotes ?? []),
+        // So is each family the open discovery search turned up and followed up by name (AskRigor#527).
+        ...openDiscovery.quotes,
         // A harm the screen found is shown in the answer by the sentence the entry copies.
         ...harmScreen.flatMap(({ state, answer_quote: quote }, index) =>
           (state === "label_warning" || state === "reported_signal") && quote !== undefined
