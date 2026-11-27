@@ -481,7 +481,7 @@ The target is copied only through
 300 characters; longer targets use the existing placeholder. `heldVariants` still selects a result within the
 client byte limit. A handed-over research or light plan, or an aside, gets no outline.
 
-The dev planner rubric is `2026-11-27.1`: consider both sold and self-prepared forms, give the likely form its own
+The dev planner rubric is `2026-11-27.2`: consider both sold and self-prepared forms, give the likely form its own
 task when strength, content or use differs much, and name the nearest form or reading left out. Owner answer 402a
 also includes the tradition's own sources and material differences for traditional, regional or folk concepts,
 claims, remedies, diagnoses or practices, including safety questions with no system named; safety and benefit
@@ -497,9 +497,11 @@ work is combined, only distinct questions split, and serious-risk tasks and exis
 Owner answer 424a (AskRigor#527, HRP 20.6.48 OpenDiscoveryBeforeShortlist) puts first, for an open request for ways
 to address a health problem or goal, an open discovery search: a study or registry search seeded only by the
 condition, its stage and the outcomes that matter, never by an option's name. The planner marks that task
-`discovery` and gives its searches (PubMed, Europe PMC and ClinicalTrials.gov, each with an order: date, or
-citations in Europe PMC) in `discovery_searches`, with a task after it that follows up by name the families it turns
-up. Whether a request is open is the planner's judgment; code keeps only the first marked study or registry search,
+`discovery` and gives its searches in `discovery_searches`, with a task after it that follows up by name the families
+it turns up: in PubMed and Europe PMC, groups of words joined by OR (the condition's names, its stage, the outcomes,
+treatment or therapy) joined by AND over about the last five years, in the source's own order (`relevance`); in
+ClinicalTrials.gov the condition's names, newest first. Rubric `2026-11-27.1` gave no query form, and its plans' bags
+of words with study designs in them found 1 to 8 PubMed records or old reviews first (the plan's outcome test). Whether a request is open is the planner's judgment; code keeps only the first marked study or registry search,
 puts it first, and never adds one. The menu carries the mark and the searches, plan_research always recommends the
 task, and its go-ahead names the searches. Every account's screen and structured framing next step carry the same
 instruction after the 410b sentence. Requests confined to named options, standard care, a diagnosis or a lookup, and

@@ -25,7 +25,7 @@ import {
   type DossierConflictCall,
 } from "./findings/dossier-conflict-reading.js";
 import { keyFromSecretFile } from "./meaning-judge.js";
-import { DISCOVERY_SEARCH_SOURCES, SEARCH_SORTS, type DiscoverySearch } from "./open-discovery.js";
+import { DISCOVERY_SEARCH_SOURCES, DISCOVERY_SORTS, type DiscoverySearch } from "./open-discovery.js";
 import { researchTargetDigest } from "./research-receipts.js";
 import { ASKED_LIMIT, COULD_CHANGE, PLAN_LIMITS, PLAN_TASK_KINDS, PLANNER_PAUSE_MAX_MINUTES, RESEARCH_LANES, isLightLane,
   steeringChoiceUnclear, type Framing, type PlanTask, type PlannerNotUsedReason, type ResearchLane }
@@ -128,15 +128,19 @@ import { ASKED_LIMIT, COULD_CHANGE, PLAN_LIMITS, PLAN_TASK_KINDS, PLANNER_PAUSE_
  * traditions' own accounts beside matched benefit and harm checks, preserving explicit limits, confined
  * requests, emergency priority, serious-risk tasks and existing task limits; overlapping work is combined.
  *
- * The open discovery search (rubric 2026-11-27.1, AskRigor#527, owner answer 424a). Research on an open question about
- * the best treatments for a condition never searched for a treatment its quick answer didn't name: the plan grew out of
- * the options the assistant already knew. So for an open request for ways to address a health problem or goal, step 3
+ * The open discovery search (rubrics 2026-11-27.1 and .2, AskRigor#527, owner answer 424a). Research on an open
+ * question about the best treatments for a condition never searched for a treatment its quick answer didn't name: the
+ * plan grew out of the options the assistant already knew. So for an open request for ways to address a health problem or goal, step 3
  * puts first a study search seeded only by the condition, its stage and the outcomes that matter, never by an option's
  * name, marked discovery, with its searches (PubMed, Europe PMC and ClinicalTrials.gov, each with its order) in
  * discovery_searches; and a task after it follows up by name the families it turns up. Whether a request is open is the
  * model's judgment, in any language: requests confined to named options, standard care, a diagnosis or a look-up, and
  * emergencies, are not widened. Code only reads the marks (researchPlanOf): it keeps the first marked study or registry
- * search, puts it first, keeps its searches, and never adds one.
+ * search, puts it first, keeps its searches, and never adds one. Rubric .2 says how to write the searches: the outcome
+ * test of 27 Nov 2026 found .1's queries were bags of words with study designs in them, which PubMed reads as all
+ * required (1 to 8 records) and Europe PMC by citations ranks old reviews first, while groups of words joined by OR,
+ * the groups joined by AND, over recent years in the indexes' own order, and the registry newest first, brought up
+ * what the first plans missed within two pages (docs/superpowers/plans/2026-11-27-open-discovery-527.md).
  *
  * A plan made without a web search is asked for once more (21 November 2026). Step 1 of the rubric says the call's
  * first step is always a web search, and its wording was tightened four times for that (13 and 14 November); still, in
@@ -170,7 +174,7 @@ import { ASKED_LIMIT, COULD_CHANGE, PLAN_LIMITS, PLAN_TASK_KINDS, PLANNER_PAUSE_
  * the counts go on in memory. Without the setting nothing is read or written.
  */
 
-export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-11-27.1";
+export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-11-27.2";
 
 // Stable instructions first, so the API's prompt cache can serve them across calls; the bundle follows them.
 export const RESEARCH_PLANNER_RUBRIC = `You plan research for AskRigor, a health and science research service. A person asked their AI assistant a
@@ -323,14 +327,17 @@ For an open request for ways to address a health problem or reach a goal, in any
 first task is an open discovery search, before any task picks options to read: a study_search seeded only by
 the condition, its stage and the outcomes that matter to the person (such as daily function, thinking or
 mood), never by an option's name, for recent human studies, reviews and registered trials, emerging and
-investigational options included. Mark it discovery true and give its searches in discovery_searches: one each
-in pubmed, europe_pmc and clinical_trials, with its query and its sort (date, or citations in europe_pmc); its
-line says it reads past the first page. The options you know, the quick answer and your other tasks are not
-that search. After it, a task follows up by name the families of options it turns up that the question and the
-quick answer didn't name. Do not add it to a request confined to named options, standard care, a diagnosis or
-a look-up, or one whose words limit the options or sources, and never during an emergency, where urgent care
-comes first. Every other task has discovery false, and discovery_searches is an empty list without such a
-task.
+investigational options included. Mark it discovery true and give its searches in discovery_searches, one each
+in pubmed, europe_pmc and clinical_trials. In pubmed and europe_pmc, write the query as groups joined by AND,
+each group's words joined by OR: the condition's names, its stage, the outcomes, and treatment or therapy;
+limit it to about the last five years counted back from today (pubmed: 2021:2026[dp] when today is in 2026;
+europe_pmc: PUB_YEAR:[2021 TO 2026]), with sort relevance. In clinical_trials, write the condition's names
+alone, with sort date. No query names a study design or an option. Its line says it reads past the first page.
+The options you know, the quick answer and your other tasks are not that search. After it, a task follows up
+by name the families of options it turns up that the question and the quick answer didn't name. Do not add it
+to a request confined to named options, standard care, a diagnosis or a look-up, or one whose words limit the
+options or sources, and never during an emergency, where urgent care comes first. Every other task has
+discovery false, and discovery_searches is an empty list without such a task.
 When the question takes something for granted (a fact, a cause, a
 comparison, or that something has not been done), include a task that could show it wrong. When it asks whether
 something could happen or be made, one task looks at the routes already being tried that differ in kind from the
@@ -483,8 +490,8 @@ export const RESEARCH_PLANNER_OUTPUT_SCHEMA = {
       source: { type: "string", enum: [...DISCOVERY_SEARCH_SOURCES] },
       query: { type: "string", description: "The search's words: the condition, its stage and the outcomes that " +
         "matter, never an option's name." },
-      sort: { type: "string", enum: [...SEARCH_SORTS], description: "date, newest first; citations, most cited " +
-        "first (europe_pmc only)." },
+      sort: { type: "string", enum: [...DISCOVERY_SORTS], description: "relevance, the source's own order; date, " +
+        "newest first; citations, most cited first (europe_pmc only)." },
     }, required: ["source", "query", "sort"], additionalProperties: false } },
     // Owner answer 304a (14 November 2026): whether the person's newest message tells the assistant to go on. A
     // judgment of the model's, used only when the call had such a message and the plan names no question
@@ -834,7 +841,7 @@ function discoverySearchesOf(given: readonly unknown[] | undefined, key: string)
     if (entry === null || typeof entry !== "object" || Array.isArray(entry)) continue;
     const { source, query, sort } = entry as { source?: unknown; query?: unknown; sort?: unknown };
     const where = DISCOVERY_SEARCH_SOURCES.find((value) => value === source);
-    const order = SEARCH_SORTS.find((value) => value === sort);
+    const order = DISCOVERY_SORTS.find((value) => value === sort);
     const words = typeof query === "string" ? plainLine(query, key, RESEARCH_PLANNER_LIMITS.discoveryQuery) : undefined;
     if (where === undefined || order === undefined || words === undefined || words.length < 3) continue;
     // A query cut at its limit is no search the plan wrote: it is left out.

@@ -745,9 +745,12 @@ export const OPEN_HEALTH_OPTIONS_AT_THE_SCREEN = "For open health-problem or hea
 export const OPEN_DISCOVERY_AT_THE_SCREEN = "For an open request for ways to address a health problem or goal, load " +
   "HRP TreatmentLandscapeAndVideoSelectionGate/OpenDiscoveryBeforeShortlist: before choosing options to read, the " +
   "menu's first task is an open discovery search (discovery true), seeded only by the condition, its stage and the " +
-  "outcomes that matter, never by a treatment's name, in PubMed, Europe PMC and ClinicalTrials.gov, each call with " +
-  "later_inputs.discovery true; and a task after it follows up by name the families of treatments it turns up. Do " +
-  "not widen requests confined to named options, standard care, a diagnosis or a lookup; urgent action comes first.";
+  "outcomes that matter, never by a treatment's name or a study design, each call with later_inputs.discovery true: " +
+  "in PubMed and Europe PMC, groups of words joined by OR (the condition's names, its stage, the outcomes, treatment " +
+  "or therapy) joined by AND over about the last five years, in their own order; in ClinicalTrials.gov the " +
+  "condition's names, newest first (later_inputs.sort date); each read past the first page. A task after it follows " +
+  "up by name the families of treatments it turns up. Do not widen requests confined to named options, standard " +
+  "care, a diagnosis or a lookup; urgent action comes first.";
 
 /**
  * AskRigor#527: what plan_research's go-ahead says of a recommended open discovery task, after its number, and what
@@ -755,9 +758,9 @@ export const OPEN_DISCOVERY_AT_THE_SCREEN = "For an open request for ways to add
  */
 export const DISCOVERY_GO_AHEAD = "is the open discovery search (HRP OpenDiscoveryBeforeShortlist): do it first, " +
   "before choosing options to read, by the condition, its stage and the outcomes that matter, never by a " +
-  "treatment's name, each call with later_inputs.discovery true and later_inputs.sort date (or citations in Europe " +
-  "PMC), reading past the first page (the next cursor or page_token, with the same query and sort) while new " +
-  "families of treatments keep appearing.";
+  "treatment's name or a study design, each call with later_inputs.discovery true and the order its search gives, " +
+  "reading past the first page (the next cursor or page_token, with the same query and order) while new families " +
+  "of treatments keep appearing, and paging through the registry.";
 export const DISCOVERY_FOLLOW_UP = "Then follow up by name, in a search of its own, each family of treatments it " +
   "turned up that neither the question nor your plain answer named, or say in the answer why not; give a striking " +
   "result without a comparison group as a research priority, never ranked against results tested against one; and " +
@@ -772,7 +775,8 @@ export function discoveryGoAhead(result: Pick<ResearchPlanResult, "tasks" | "rec
   const searches = result.discovery_searches ?? [];
   return `Task ${task.n} ${DISCOVERY_GO_AHEAD}` + (searches.length === 0 ? ""
     : ` Its searches, as AskRigor's plan wrote them: ${searches.map(({ source, query, sort }) =>
-      `${DISCOVERY_SEARCH_SOURCE_NAMES[source]} (${DISCOVERY_SEARCH_TOOLS[source]}) ${JSON.stringify(query)}, sort ${sort}`)
+      `${DISCOVERY_SEARCH_SOURCE_NAMES[source]} (${DISCOVERY_SEARCH_TOOLS[source]}) ${JSON.stringify(query)}, ` +
+      (sort === "relevance" ? "in its own order (no later_inputs.sort)" : `later_inputs.sort ${sort}`))
       .join("; ")}.`) + ` ${DISCOVERY_FOLLOW_UP}`;
 }
 /**

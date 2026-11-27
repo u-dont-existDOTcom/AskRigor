@@ -27,17 +27,24 @@ export type SearchSort = (typeof SEARCH_SORTS)[number];
 
 /** The sources an open discovery search runs in, as AskRigor's own plan names them (the menu's discovery_searches). */
 export const DISCOVERY_SEARCH_SOURCES = ["pubmed", "europe_pmc", "clinical_trials"] as const;
+/**
+ * The orders a plan's discovery search can name: relevance, the source's own order (no later_inputs.sort), or one of
+ * SEARCH_SORTS. The outcome test of 27 Nov 2026 found the literature indexes' own order better at bringing up a missed
+ * family than an order by date or citations, and the registry's newest-first order (the plan's record,
+ * docs/superpowers/plans/2026-11-27-open-discovery-527.md).
+ */
+export const DISCOVERY_SORTS = ["relevance", ...SEARCH_SORTS] as const;
 /** One search of the open discovery search, as the plan gives it: where, its words and its order. */
 export interface DiscoverySearch {
   source: (typeof DISCOVERY_SEARCH_SOURCES)[number];
   query: string;
-  sort: SearchSort;
+  sort: (typeof DISCOVERY_SORTS)[number];
 }
 /** The plan's searches as a menu carries them back to plan_research, exactly as the plan gave them. */
 export const discoverySearchSchema = z.object({
   source: z.enum(DISCOVERY_SEARCH_SOURCES),
   query: z.string().trim().min(3).max(500),
-  sort: z.enum(SEARCH_SORTS),
+  sort: z.enum(DISCOVERY_SORTS),
 }).strict();
 /** Each source's name as a reader knows it. */
 export const DISCOVERY_SEARCH_SOURCE_NAMES: Readonly<Record<DiscoverySearch["source"], string>> = Object.freeze({

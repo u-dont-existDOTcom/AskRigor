@@ -338,6 +338,7 @@ const OPEN_REPLY = {
   discovery_searches: [
     { source: "pubmed", query: "injury[tiab] AND chronic AND (function OR cognition OR mood)", sort: "date" },
     { source: "europe_pmc", query: "chronic injury recovery function trial", sort: "citations" },
+    { source: "europe_pmc", query: "(chronic) AND (injury) AND (function OR mood)", sort: "relevance" },
     { source: "clinical_trials", query: "chronic injury", sort: "citations" },
     { source: "pubmed", query: "injury[tiab] AND chronic AND (function OR cognition OR mood)", sort: "date" },
     { source: "scholar", query: "not a source this plan can name", sort: "date" },
@@ -345,7 +346,7 @@ const OPEN_REPLY = {
   ],
 };
 
-describe("the planning call's open discovery search (rubric 2026-11-27.1)", () => {
+describe("the planning call's open discovery search (rubric 2026-11-27.2)", () => {
   it("puts the marked study search first, marked, with its searches, each source in an order it can give", () => {
     const plan = researchPlanOf(OPEN_REPLY, 2)!;
     expect(plan.lane).toBe("research");
@@ -355,6 +356,8 @@ describe("the planning call's open discovery search (rubric 2026-11-27.1)", () =
     expect(plan.discoverySearches).toEqual([
       { source: "pubmed", query: "injury[tiab] AND chronic AND (function OR cognition OR mood)", sort: "date" },
       { source: "europe_pmc", query: "chronic injury recovery function trial", sort: "citations" },
+      // The source's own order is relevance.
+      { source: "europe_pmc", query: "(chronic) AND (injury) AND (function OR mood)", sort: "relevance" },
       // The registry sorts by date only.
       { source: "clinical_trials", query: "chronic injury", sort: "date" },
     ]);
@@ -395,6 +398,8 @@ describe("the planning call's open discovery search (rubric 2026-11-27.1)", () =
     const rubric = RESEARCH_PLANNER_RUBRIC.replace(/\s+/gu, " ");
     expect(rubric).toContain("the first task is an open discovery search, before any task picks options to read");
     expect(rubric).toContain("never by an option's name");
+    expect(rubric).toContain("write the query as groups joined by AND, each group's words joined by OR");
+    expect(rubric).toContain("No query names a study design or an option.");
     expect(rubric).toContain("Do not add it to a request confined to named options, standard care, a diagnosis or a " +
       "look-up, or one whose words limit the options or sources, and never during an emergency");
   });
@@ -407,7 +412,8 @@ const MENU = (overrides: Partial<ResearchMenuInput> = {}): ResearchMenuInput => 
   tasks: [{ task: "Find what is being tried, by condition, stage and outcomes", kind: "study_search",
     could_change: "detail", sources: 3, discovery: true },
   { task: "Read the strongest trial in full", kind: "full_text", could_change: "conclusion" }],
-  discovery_searches: [{ source: "pubmed", query: "injury chronic function", sort: "date" }],
+  discovery_searches: [{ source: "pubmed", query: "injury chronic function", sort: "relevance" },
+    { source: "clinical_trials", query: "injury", sort: "date" }],
   ...overrides,
 });
 
@@ -418,9 +424,11 @@ describe("the menu's open discovery task and its go-ahead", () => {
     // Marked detail, it is recommended all the same, as a task the person asked for is.
     expect(result.recommended.map(({ task }) => task)).toEqual([1, 2]);
     expect(result.tasks[0]).toMatchObject({ discovery: true });
-    expect(result.discovery_searches).toEqual([{ source: "pubmed", query: "injury chronic function", sort: "date" }]);
+    expect(result.discovery_searches).toEqual([{ source: "pubmed", query: "injury chronic function", sort: "relevance" },
+      { source: "clinical_trials", query: "injury", sort: "date" }]);
     const go = `Task 1 ${DISCOVERY_GO_AHEAD} Its searches, as AskRigor's plan wrote them: PubMed (search_pubmed) ` +
-      `"injury chronic function", sort date. ${DISCOVERY_FOLLOW_UP}`;
+      `"injury chronic function", in its own order (no later_inputs.sort); ClinicalTrials.gov (search_clinical_trials) ` +
+      `"injury", later_inputs.sort date. ${DISCOVERY_FOLLOW_UP}`;
     expect(planResearchText(result, new Set())).toContain(go);
     expect(planNextStep(result)).toContain(go);
   });
