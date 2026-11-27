@@ -192,7 +192,9 @@ describe("later_inputs (owner answer 189a)", () => {
 
   it("declares channel filtering as a later input and rejects unknown keys with the exact allowed names", async () => {
     for (const operation of RESEARCH_OPERATIONS) {
-      const expected = operation.name === "search_youtube" ? ["channel_id"]
+      const expected = operation.name === "search_youtube" ? ["channel_id", "discovery"]
+        // AskRigor#527 (the owner's addition of 27 Nov 2026): a search of people's reports marked as the discovery search.
+        : operation.name === "survey_youtube_community" || operation.name === "search_reddit_threads" ? ["discovery"]
         // Owner answer 283a: the same search over OpenAlex, the free all-journal index.
         : operation.name === "search_europe_pmc" ? ["index", "discovery", "sort"]
         // AskRigor#527 (owner answer 424a): the open discovery search's mark, and its order.

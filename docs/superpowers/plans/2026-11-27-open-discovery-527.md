@@ -74,6 +74,22 @@ without its abbreviation; the controls are question 424's three: two named drugs
   could not find the missed family in the literature indexes. claude -p reported USD 1.09 equivalent in all, which is
   plan usage, not money. No reply needed the no-search retry; no refusal.
 
+People's reports (the owner's addition, Inbox reply on question 424, 27 Nov 16:08 UTC: the loop between forums
+and research "has never worked?"). Cause, from the rules' own words (the original run's transcript isn't available):
+every place that sends the AI to people's reports frames them around a named intervention. HRP ScopeAxesBeforeSampling
+defines the forum estimand by the intervention before reports are collected; ForumSignalDefaultTrigger speaks of
+whether an intervention works; the screen's PEOPLE_FIRST_WHEN_USED and PEOPLE_TASK_MISSING, and the planning call's
+step 3, ask for "what people who used it report". An open question names no option, so the reports read were those
+about the options the AI already knew, and the loop to studies (`community_leads`, CommunityToFormalHypothesisTransfer)
+had nothing new to carry. Only the YouTube scout's first round searches by a population target by design, and it runs
+in the video lane. The guess that community searches are seeded by the shortlist holds for forums and for YouTube
+searches beyond the scout's first round; it is not a rule's words but the intervention framing around them. Changed,
+no HRP words: rubric `2026-11-27.3` (a reddit and a youtube discovery search in people's own words, the reports' task
+marked too and kept second); `later_inputs.discovery` on search_reddit_threads, search_youtube and
+survey_youtube_community, signed `dv` (the scout's first round counts by its population target); the go-ahead, the
+screen and the search results say the same; the final check makes a missing discovery of people's reports a limit when
+community evidence was researched for an open question; the families the reports discuss go to `community_leads`.
+
 What the outcome test does not show: that a person's AI then follows the go-ahead, reads past the first page, names
 the family in its answer as a research priority beside the studies tested against a comparison group, and declares it
 at the final check. That is the full regression of `docs/owner-regressions.md` (PR #528), run after the release.

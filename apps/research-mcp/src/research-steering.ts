@@ -748,9 +748,11 @@ export const OPEN_DISCOVERY_AT_THE_SCREEN = "For an open request for ways to add
   "outcomes that matter, never by a treatment's name or a study design, each call with later_inputs.discovery true: " +
   "in PubMed and Europe PMC, groups of words joined by OR (the condition's names, its stage, the outcomes, treatment " +
   "or therapy) joined by AND over about the last five years, in their own order; in ClinicalTrials.gov the " +
-  "condition's names, newest first (later_inputs.sort date); each in large pages, read past the first page. A task " +
-  "after it follows up by name the families of treatments it turns up. Do not widen requests confined to named " +
-  "options, standard care, a diagnosis or a lookup; urgent action comes first.";
+  "condition's names, newest first (later_inputs.sort date); each in large pages, read past the first page. When " +
+  "people's reports could matter, search them the same way first, in people's own words, with search_reddit_threads " +
+  "and the YouTube scout or search_youtube (later_inputs.discovery true). A task after it follows up by name the " +
+  "families of treatments it turns up, and those people's reports discuss (later_inputs.community_leads). Do not " +
+  "widen requests confined to named options, standard care, a diagnosis or a lookup; urgent action comes first.";
 
 /**
  * AskRigor#527: what plan_research's go-ahead says of a recommended open discovery task, after its number, and what
@@ -768,19 +770,24 @@ export const DISCOVERY_GO_AHEAD = "is the open discovery search (HRP OpenDiscove
 export const DISCOVERY_FOLLOW_UP = "Then follow up by name, in a search of its own, each family of treatments it " +
   "turned up that neither the question nor your plain answer named, or say in the answer why not; give a striking " +
   "result without a comparison group as a research priority, never ranked against results tested against one; and " +
-  "declare them in finalize_research's later_inputs.open_discovery.";
+  "declare them in finalize_research's later_inputs.open_discovery, and the families people's reports discuss in " +
+  "later_inputs.community_leads, each searched in studies by name or with why not.";
 
 /** The go-ahead's sentences for a recommended open discovery task, with the plan's own searches when it gave them. */
 export function discoveryGoAhead(result: Pick<ResearchPlanResult, "tasks" | "recommended" | "discovery_searches">):
   string | undefined {
-  const task = result.tasks.find(({ n, discovery }) => discovery === true &&
+  const tasks = result.tasks.filter(({ n, discovery }) => discovery === true &&
     result.recommended.some(({ task: recommended }) => recommended === n));
-  if (task === undefined) return undefined;
+  if (tasks.length === 0) return undefined;
   const searches = result.discovery_searches ?? [];
-  return `Task ${task.n} ${DISCOVERY_GO_AHEAD}` + (searches.length === 0 ? ""
+  const numbers = tasks.map(({ n }) => n);
+  return `Task ${numbers[0]} ${DISCOVERY_GO_AHEAD}` + numbers.slice(1).map((n) => ` Task ${n} searches people's ` +
+    "reports the same way first, in people's own words, each call with later_inputs.discovery true, and reads the " +
+    "threads and videos it turns up.").join("") + (searches.length === 0 ? ""
     : ` Its searches, as AskRigor's plan wrote them: ${searches.map(({ source, query, sort }) =>
       `${DISCOVERY_SEARCH_SOURCE_NAMES[source]} (${DISCOVERY_SEARCH_TOOLS[source]}) ${JSON.stringify(query)}, ` +
-      (sort === "relevance" ? "in its own order (no later_inputs.sort)" : `later_inputs.sort ${sort}`))
+      (source === "reddit" ? `sort ${sort === "date" ? "new" : sort === "citations" ? "top" : "relevance"}`
+        : sort === "relevance" ? "in its own order (no later_inputs.sort)" : `later_inputs.sort ${sort}`))
       .join("; ")}.`) + ` ${DISCOVERY_FOLLOW_UP}`;
 }
 /**

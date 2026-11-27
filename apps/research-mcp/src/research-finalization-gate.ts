@@ -3032,7 +3032,7 @@ export function finalizeResearch(
   // (open-discovery.ts). Whether the question was open stays the AI's declaration. Notes and limits only: the six
   // blocking checks stay six.
   const openDiscovery = reviewOpenDiscovery(input.open_discovery, { receipts: verified,
-    treatmentChoice: input.treatment_choice,
+    treatmentChoice: input.treatment_choice, communityResearched: input.community_evidence === "researched",
     internalLabels: (text) => internalLabels(text, options.protocolNames ?? new Set()) });
   for (const { kind, note } of openDiscovery.notes) addStep(kind, note);
   for (const limit of openDiscovery.limits) caveatOnce(rule`${limit}`, limit);

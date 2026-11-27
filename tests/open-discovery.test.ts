@@ -6,8 +6,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { loadProtocol } from "../packages/protocol/src/index.js";
 import {
-  DISCOVERY_SEARCH_NOTE, OPEN_DISCOVERY_FIRST_PAGE_START, OPEN_DISCOVERY_NOT_RUN, familyPhrase, notFollowedUpCaveat,
-  reviewOpenDiscovery,
+  COMMUNITY_DISCOVERY_SEARCH_NOTE, DISCOVERY_SEARCH_NOTE, OPEN_COMMUNITY_DISCOVERY_NOT_RUN, OPEN_DISCOVERY_FIRST_PAGE_START,
+  OPEN_DISCOVERY_NOT_RUN, familyPhrase, notFollowedUpCaveat, reviewOpenDiscovery,
 } from "../apps/research-mcp/src/open-discovery.js";
 import { laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
 import {
@@ -346,7 +346,7 @@ const OPEN_REPLY = {
   ],
 };
 
-describe("the planning call's open discovery search (rubric 2026-11-27.2)", () => {
+describe("the planning call's open discovery search (rubric 2026-11-27.3)", () => {
   it("puts the marked study search first, marked, with its searches, each source in an order it can give", () => {
     const plan = researchPlanOf(OPEN_REPLY, 2)!;
     expect(plan.lane).toBe("research");
@@ -382,10 +382,12 @@ describe("the planning call's open discovery search (rubric 2026-11-27.2)", () =
     }
   });
 
-  it("keeps a discovery mark only on a study or registry search, and makes a marked plan research", () => {
-    const forum = researchPlanOf({ ...OPEN_REPLY, tasks: [task("Read reports", "forum_thread", true)] }, 1)!;
-    expect(forum.tasks[0]).not.toHaveProperty("discovery");
-    expect(forum).not.toHaveProperty("discoverySearches");
+  it("keeps a discovery mark only on a study, registry, forum or video comment task, and makes a marked plan research", () => {
+    for (const kind of ["abstract_screen", "full_text", "method_audit", "video_claims", "other"]) {
+      const other = researchPlanOf({ ...OPEN_REPLY, tasks: [task("Read reports", kind, true)] }, 1)!;
+      expect(other.tasks[0], kind).not.toHaveProperty("discovery");
+      expect(other, kind).not.toHaveProperty("discoverySearches");
+    }
     const light = researchPlanOf({ ...OPEN_REPLY, lane: "light", tasks: [task("Search the registry openly", "trial_registry", true)] }, 1)!;
     expect(light.lane).toBe("research");
     expect(light.tasks[0]).toMatchObject({ discovery: true });
@@ -478,8 +480,160 @@ describe("the fix is general: no condition or treatment is named in its rules, p
     const rule = /<Rule name="OpenDiscoveryBeforeShortlist"[\s\S]*?<\/Rule>/u.exec(hrp)![0];
     for (const text of [RESEARCH_PLANNER_RUBRIC, JSON.stringify(RESEARCH_PLANNER_OUTPUT_SCHEMA),
       OPEN_DISCOVERY_AT_THE_SCREEN, DISCOVERY_GO_AHEAD, DISCOVERY_FOLLOW_UP, DISCOVERY_SEARCH_NOTE,
-      OPEN_DISCOVERY_NOT_RUN, OPEN_DISCOVERY_FIRST_PAGE_START, RESEARCH_MENU_SHAPE, rule]) {
+      COMMUNITY_DISCOVERY_SEARCH_NOTE, OPEN_DISCOVERY_NOT_RUN, OPEN_COMMUNITY_DISCOVERY_NOT_RUN,
+      OPEN_DISCOVERY_FIRST_PAGE_START, RESEARCH_MENU_SHAPE, rule]) {
       for (const name of NAMES) expect(text, String(name)).not.toMatch(name);
     }
+  });
+});
+
+// People's reports in the open discovery (the owner's addition of 27 Nov 2026: "we already were supposed to have a
+// feedback loop as well between forums and research, looks like that has never worked?") ----------------------------
+
+describe("the open discovery search of people's reports (the owner's addition of 27 Nov 2026)", () => {
+  const literature = searchReceipt(DISCOVERY_QUERY, { dv: "1", x: "1" });
+  const target = discoveryQueryDigest(["Ways to recover function years after an injury"]);
+  // The declaration as given; undefined when none was (a default parameter would take its place).
+  const review = (receipts: string[], communityResearched = true, raw: unknown = { open: true, leads: [] },
+    declared = true) =>
+    reviewOpenDiscovery(declared ? raw : undefined, { receipts: receipts.map((token) => {
+      const verified = verifyResearchReceipt(token, { secret: SECRET });
+      if (!verified.ok) throw new Error("unverified");
+      return verified;
+    }), communityResearched });
+
+  it("takes a discovery mark on the searches of people's reports, as later inputs", () => {
+    expect(laterInputNames("search_reddit_threads")).toEqual(["discovery"]);
+    expect(laterInputNames("survey_youtube_community")).toEqual(["discovery"]);
+    expect(laterInputNames("search_youtube")).toEqual(["channel_id", "discovery"]);
+  });
+
+  it("makes a missing discovery of people's reports a limit when the community was researched", () => {
+    const missing = review([literature]);
+    expect(missing.limits).toEqual([OPEN_COMMUNITY_DISCOVERY_NOT_RUN]);
+    expect(missing.notes.map(({ note }) => note.text).join(" ")).toContain("no search of people's reports passed " +
+      "here was marked as the open discovery search");
+    // Marked on a Reddit, YouTube or survey search; or the YouTube scout's first round, by the population target alone.
+    for (const community of [
+      sign("forum_search", { q: discoveryQueryDigest(["what finally worked"]), u: [], dv: "1" }),
+      sign("youtube_search", { videos: [], access: "complete", q: discoveryQueryDigest(["what finally worked"]), dv: "1" }),
+      sign("youtube_survey", { videos: [], access: "complete", searches: 1, q: target, target, dv: "1" }),
+      sign("youtube_scout", { videos: [], open: 0, q: target, target }),
+    ]) {
+      const found = review([literature, community]);
+      expect(found.limits).toEqual([]);
+      expect(found.communityDiscoverySearches).toBe(1);
+    }
+    // A scout round searched with rediscovery leads, or an unmarked search, is no discovery of people's reports.
+    for (const community of [
+      sign("youtube_scout", { videos: [], open: 0, q: discoveryQueryDigest(["target", "a named lead"]), target }),
+      sign("forum_search", { q: discoveryQueryDigest(["a named lead"]), u: [] }),
+    ]) {
+      expect(review([literature, community]).limits).toEqual([OPEN_COMMUNITY_DISCOVERY_NOT_RUN]);
+    }
+  });
+
+  it("asks nothing of people's reports when the community was not researched, or the question is not open", () => {
+    expect(review([literature], false).limits).toEqual([]);
+    expect(review([literature], true, { open: false }).limits).toEqual([]);
+    expect(review([literature], true, { open: false }).notes).toEqual([]);
+  });
+
+  it("asks for the declaration, and names community_leads, when only people's reports were searched as discovery", () => {
+    const asked = review([sign("forum_search", { q: discoveryQueryDigest(["what finally worked"]), u: [], dv: "1" })],
+      true, undefined, false);
+    const said = asked.notes.map(({ note }) => note.text).join(" ");
+    expect(said).toContain("open_discovery is missing: this research marked 1 search as the open discovery search.");
+    expect(said).toContain("The families people's reports discuss go in later_inputs.community_leads.");
+  });
+
+  it("signs a YouTube search marked as the discovery of people's reports", async () => {
+    vi.stubEnv("YOUTUBE_API_KEY", "open-discovery-youtube-key");
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    const page = JSON.parse(await readFile(new URL("fixtures/youtube/search-page-1.json", import.meta.url), "utf8"));
+    delete page.nextPageToken;
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json(page)));
+    const server = createAskRigorServer();
+    const client = new Client({ name: "open-discovery-youtube", version: "0.1.0" });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await server.connect(serverTransport);
+    await client.connect(clientTransport);
+    try {
+      for (const discovery of [true, false]) {
+        const result = await client.callTool({ name: "search_youtube", arguments: { query: "what finally worked",
+          ...(discovery ? { later_inputs: { discovery: true } } : {}) } });
+        const receipt = verifyResearchReceipt((result.structuredContent as { research_receipt: string }).research_receipt,
+          { secret: SECRET });
+        const text = (result.content as Array<{ text?: string }>).map(({ text: line }) => line ?? "").join("\n");
+        if (discovery) {
+          expect(receipt).toMatchObject({ ok: true, kind: "youtube_search", claims: { dv: "1" } });
+          expect(text).toContain(COMMUNITY_DISCOVERY_SEARCH_NOTE);
+        } else {
+          expect(receipt.ok && receipt.claims).not.toHaveProperty("dv");
+          expect(text).not.toContain(COMMUNITY_DISCOVERY_SEARCH_NOTE);
+        }
+      }
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+
+  it("signs a YouTube survey marked as the discovery of people's reports, and sends the survey no mark", async () => {
+    vi.stubEnv("YOUTUBE_API_KEY", "open-discovery-youtube-key");
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    const page = JSON.parse(await readFile(new URL("fixtures/youtube/search-page-1.json", import.meta.url), "utf8"));
+    delete page.nextPageToken;
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json(page)));
+    const server = createAskRigorServer();
+    const client = new Client({ name: "open-discovery-survey", version: "0.1.0" });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await server.connect(serverTransport);
+    await client.connect(clientTransport);
+    try {
+      const result = await client.callTool({ name: "survey_youtube_community", arguments: {
+        research_question: TARGET, searches: [{ direction: "general", query: "what finally worked" }],
+        later_inputs: { discovery: true } } });
+      expect(result.isError, JSON.stringify(result.content).slice(0, 300)).not.toBe(true);
+      const receipt = verifyResearchReceipt((result.structuredContent as { research_receipt: string }).research_receipt,
+        { secret: SECRET });
+      expect(receipt).toMatchObject({ ok: true, kind: "youtube_survey", claims: { dv: "1" } });
+      expect((result.content as Array<{ text?: string }>).map(({ text: line }) => line ?? "").join("\n"))
+        .toContain(COMMUNITY_DISCOVERY_SEARCH_NOTE);
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+
+  it("keeps the discovery of people's reports second, marked, with its searches in an order each source can give", () => {
+    const plan = researchPlanOf({ ...OPEN_REPLY, tasks: [
+      task("Read what people who recovered report", "forum_thread", true),
+      task("Find the treatments with the strongest trials", "study_search"),
+      task("Find what is being tried, by condition, stage and outcomes, past page 1", "study_search", true),
+    ], discovery_searches: [
+      { source: "reddit", query: "condition what finally worked", sort: "citations" },
+      { source: "youtube", query: "condition what finally worked", sort: "date" },
+      { source: "pubmed", query: "(condition) AND (treatment OR therapy)", sort: "relevance" },
+    ] }, 2)!;
+    expect(plan.tasks.map(({ task: line, discovery }) => [line.slice(0, 24), discovery ?? false])).toEqual([
+      ["Find what is being tried", true], ["Read what people who rec", true], ["Find the treatments with", false]]);
+    expect(plan.discoverySearches).toEqual([
+      // Reddit orders by upvotes, as citations; YouTube's search by its own order.
+      { source: "reddit", query: "condition what finally worked", sort: "citations" },
+      { source: "youtube", query: "condition what finally worked", sort: "relevance" },
+      { source: "pubmed", query: "(condition) AND (treatment OR therapy)", sort: "relevance" },
+    ]);
+    const result = planResearch(researchMenuSchema.parse({ research_target: TARGET, steering_choice: "none",
+      tasks: plan.tasks, discovery_searches: plan.discoverySearches }), { ...DEFAULT_RESEARCH_STEERING, style: "autonomous" });
+    const go = planNextStep(result);
+    expect(go).toContain(`Task 1 ${DISCOVERY_GO_AHEAD} Task 2 searches people's reports the same way first, in ` +
+      "people's own words, each call with later_inputs.discovery true, and reads the threads and videos it turns up.");
+    expect(go).toContain('Reddit (search_reddit_threads) "condition what finally worked", sort top; YouTube ' +
+      '(scout_gemini_youtube_candidates as research_target, or search_youtube) "condition what finally worked", in its ' +
+      'own order (no later_inputs.sort)');
+    expect(DISCOVERY_FOLLOW_UP).toContain("the families people's reports discuss in later_inputs.community_leads");
+    expect(OPEN_DISCOVERY_AT_THE_SCREEN).toContain("search_reddit_threads and the YouTube scout or search_youtube " +
+      "(later_inputs.discovery true)");
   });
 });

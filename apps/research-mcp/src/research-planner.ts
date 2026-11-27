@@ -140,7 +140,11 @@ import { ASKED_LIMIT, COULD_CHANGE, PLAN_LIMITS, PLAN_TASK_KINDS, PLANNER_PAUSE_
  * test of 27 Nov 2026 found .1's queries were bags of words with study designs in them, which PubMed reads as all
  * required (1 to 8 records) and Europe PMC by citations ranks old reviews first, while groups of words joined by OR,
  * the groups joined by AND, over recent years in the indexes' own order, and the registry newest first, brought up
- * what the first plans missed within two pages (docs/superpowers/plans/2026-11-27-open-discovery-527.md).
+ * what the first plans missed within two pages (docs/superpowers/plans/2026-11-27-open-discovery-527.md). Rubric .3
+ * (the owner's addition of 27 Nov 2026: the loop between forums and research "has never worked") adds people's reports:
+ * when they could matter, the task that reads them is part of the discovery, marked too, with a reddit and a youtube
+ * search in people's own words for the condition, its stage and the outcomes; researchPlanOf keeps the first such
+ * forum or video task, after the literature's.
  *
  * A plan made without a web search is asked for once more (21 November 2026). Step 1 of the rubric says the call's
  * first step is always a web search, and its wording was tightened four times for that (13 and 14 November); still, in
@@ -174,7 +178,7 @@ import { ASKED_LIMIT, COULD_CHANGE, PLAN_LIMITS, PLAN_TASK_KINDS, PLANNER_PAUSE_
  * the counts go on in memory. Without the setting nothing is read or written.
  */
 
-export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-11-27.2";
+export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-11-27.3";
 
 // Stable instructions first, so the API's prompt cache can serve them across calls; the bundle follows them.
 export const RESEARCH_PLANNER_RUBRIC = `You plan research for AskRigor, a health and science research service. A person asked their AI assistant a
@@ -332,12 +336,15 @@ in pubmed, europe_pmc and clinical_trials. In pubmed and europe_pmc, write the q
 each group's words joined by OR: the condition's names, its stage, the outcomes, and treatment or therapy;
 limit it to about the last five years counted back from today (pubmed: 2021:2026[dp] when today is in 2026;
 europe_pmc: PUB_YEAR:[2021 TO 2026]), with sort relevance. In clinical_trials, write the condition's names
-alone, with sort date. No query names a study design or an option. Its line says it reads past the first page.
-The options you know, the quick answer and your other tasks are not that search. After it, a task follows up
-by name the families of options it turns up that the question and the quick answer didn't name. Do not add it
-to a request confined to named options, standard care, a diagnosis or a look-up, or one whose words limit the
-options or sources, and never during an emergency, where urgent care comes first. Every other task has
-discovery false, and discovery_searches is an empty list without such a task.
+alone, with sort date. When people's reports could matter, the task that reads them is part of the discovery
+too: mark it discovery true and add one reddit and one youtube search, each the condition's usual names with
+people's own words for its stage and the outcomes (such as what finally worked), with sort relevance. No query
+names a study design or an option. Its line says it reads past the first page. The options you know, the quick
+answer and your other tasks are not that search. After it, a task follows up by name the families of options
+it turns up that the question and the quick answer didn't name. Do not add it to a request confined to named
+options, standard care, a diagnosis or a look-up, or one whose words limit the options or sources, and never
+during an emergency, where urgent care comes first. Every other task has discovery false, and
+discovery_searches is an empty list without such a task.
 When the question takes something for granted (a fact, a cause, a
 comparison, or that something has not been done), include a task that could show it wrong. When it asks whether
 something could happen or be made, one task looks at the routes already being tried that differ in kind from the
@@ -491,7 +498,7 @@ export const RESEARCH_PLANNER_OUTPUT_SCHEMA = {
       query: { type: "string", description: "The search's words: the condition, its stage and the outcomes that " +
         "matter, never an option's name." },
       sort: { type: "string", enum: [...DISCOVERY_SORTS], description: "relevance, the source's own order; date, " +
-        "newest first; citations, most cited first (europe_pmc only)." },
+        "newest first; citations, most cited first (europe_pmc only; in reddit, most upvoted)." },
     }, required: ["source", "query", "sort"], additionalProperties: false } },
     // Owner answer 304a (14 November 2026): whether the person's newest message tells the assistant to go on. A
     // judgment of the model's, used only when the call had such a message and the plan names no question
@@ -791,8 +798,10 @@ export function researchPlanOf(reply: unknown, searches: number, key = "\u0000",
     return { about, steering_choice: "none", tasks: [], lane: "aside", searches: searched, goOn: false };
   }
   const tasks: PlanTask[] = [];
-  // AskRigor#527: the first task marked as the open discovery search, when it is a study or registry search.
+  // AskRigor#527: the first task marked as the open discovery search, when it is a study or registry search, and the
+  // first marked task that reads people's reports, their discovery (the owner's addition of 27 Nov 2026).
   let discoveryAt: number | undefined;
+  let communityAt: number | undefined;
   for (const entry of parsed.data.tasks.slice(0, RESEARCH_PLANNER_LIMITS.tasks)) {
     const task = plainLine(entry.task, key, PLAN_LIMITS.task);
     if (task === undefined || task.length < 3) return undefined;
@@ -800,6 +809,9 @@ export function researchPlanOf(reply: unknown, searches: number, key = "\u0000",
       ? Math.min(Math.max(entry.sources, 1), 10) : 1;
     if (discoveryAt === undefined && entry.discovery === true && DISCOVERY_TASK_KINDS.has(entry.kind)) {
       discoveryAt = tasks.length;
+    }
+    if (communityAt === undefined && entry.discovery === true && COMMUNITY_TASK_KINDS.has(entry.kind)) {
+      communityAt = tasks.length;
     }
     tasks.push({ task, kind: entry.kind, could_change: entry.could_change,
       // A mark the call could not have made: without the person's own words nothing was asked of it (Codex's review).
@@ -811,13 +823,16 @@ export function researchPlanOf(reply: unknown, searches: number, key = "\u0000",
   // Any value that is neither the word none nor a sentence ("none needed", "n/a") is not a plan: plan_research would
   // hand it back, and AskRigor does not guess which of the two it means.
   if (!none && steeringChoiceUnclear(choice)) return undefined;
-  // The open discovery search goes first, marked; a plan with one is research, since a look-up searches for nothing.
-  if (discoveryAt !== undefined) {
-    const [discovery] = tasks.splice(discoveryAt, 1);
-    tasks.unshift({ ...discovery!, discovery: true });
+  // The open discovery search goes first, marked, with the discovery of people's reports after it; a plan with one is
+  // research, since a look-up searches for nothing.
+  const marked = [discoveryAt, communityAt].filter((at): at is number => at !== undefined);
+  if (marked.length > 0) {
+    const firsts = marked.map((at) => ({ ...tasks[at]!, discovery: true as const }));
+    for (const at of [...marked].sort((a, b) => b - a)) tasks.splice(at, 1);
+    tasks.unshift(...firsts);
   }
-  const discoverySearches = discoveryAt === undefined ? [] : discoverySearchesOf(parsed.data.discovery_searches, key);
-  const lane: ResearchLane = discoveryAt === undefined && none && isLightLane({ lane: parsed.data.lane, tasks })
+  const discoverySearches = marked.length === 0 ? [] : discoverySearchesOf(parsed.data.discovery_searches, key);
+  const lane: ResearchLane = marked.length === 0 && none && isLightLane({ lane: parsed.data.lane, tasks })
     ? "light" : "research";
   // Owner answer 304a: the judgment counts only where it can mean something, which is checked here by shape alone: the
   // call carried more than one of the person's messages (followUp), the plan names no question, and it is research.
@@ -828,6 +843,8 @@ export function researchPlanOf(reply: unknown, searches: number, key = "\u0000",
 
 /** The kinds of task that can be the open discovery search: a literature search, or a registry search. */
 const DISCOVERY_TASK_KINDS: ReadonlySet<string> = new Set(["study_search", "trial_registry"]);
+/** The kinds of task that can be the discovery of people's reports: a forum's threads, or videos' comments. */
+const COMMUNITY_TASK_KINDS: ReadonlySet<string> = new Set(["forum_thread", "video_comments"]);
 
 /**
  * The open discovery search's searches as the plan gave them (AskRigor#527): each with a listed source, its words as one
@@ -846,8 +863,10 @@ function discoverySearchesOf(given: readonly unknown[] | undefined, key: string)
     if (where === undefined || order === undefined || words === undefined || words.length < 3) continue;
     // A query cut at its limit is no search the plan wrote: it is left out.
     if (words.endsWith("…") && words.length === RESEARCH_PLANNER_LIMITS.discoveryQuery) continue;
+    // Europe PMC and Reddit order by citations or upvotes; PubMed and the registry by date; YouTube's search by its own.
     const search: DiscoverySearch = { source: where, query: words,
-      sort: order === "citations" && where !== "europe_pmc" ? "date" : order };
+      sort: where === "youtube" ? "relevance"
+        : order === "citations" && where !== "europe_pmc" && where !== "reddit" ? "date" : order };
     if (kept.some((other) => other.source === search.source && other.query === search.query)) continue;
     kept.push(search);
   }

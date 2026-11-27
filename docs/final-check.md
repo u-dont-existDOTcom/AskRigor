@@ -318,6 +318,15 @@ stage and the outcomes, and which families it turned up, are the AI's to say, wh
 receipts sign no research target, so a discovery search made for another question within the receipts' 24 hours counts
 too; and Gemini's catalog, which has no later inputs and no final check, is unchanged.
 
+People's reports join the open discovery search (the owner's addition of 27 November 2026, on question 424: the loop
+between forums and research "has never worked"). `search_reddit_threads`, `search_youtube` and
+`survey_youtube_community` take `later_inputs.discovery` too, and their receipts sign `dv`; the YouTube scout's first
+round, whose query digest is its research target's with no rediscovery leads, counts as one by its own design (a
+population target, not a list of treatments). With `open` true and `community_evidence` researched, no such receipt is
+a limit ("AskRigor recorded no open discovery search of people's reports for this open question …") with a note saying
+how to search them; the families the reports discuss go in `community_leads`, whose leads not searched in studies are
+the limit described above. The mark itself goes to no provider. No HRP rule's words changed for this.
+
 How each study was read, said beside it (the owner, 5 November 2026: "make sure askrigor is enforcing that the AI tells
 people what it actually read, like 'In this study (abstract read/full text read/full text and images analyzed)' that will
 make it much easier to understand the evidentiary basis"; released 6 November 2026) adds one later input and no blocking rule:

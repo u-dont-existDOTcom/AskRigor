@@ -8,6 +8,7 @@ import { z } from "zod";
 
 import { isDeidentifiedResearchTarget, researchTargetScreenRefusal } from "./actions/gemini-scout-route.js";
 import { COMMUNITY_LEADS_GUIDANCE } from "./community-leads.js";
+import { COMMUNITY_DISCOVERY_SEARCH_NOTE } from "./open-discovery.js";
 import { CONTINUATION_NOT_VALID, CONTINUATION_OTHER_THREAD, redditReaderFromEnv } from "./reddit-reader-client.js";
 import {
   comparableUrl, forumLinkDigest, forumPageDigest, forumReadLink, forumSiteDigest, forumTextDigest, forumThreadDigest,
@@ -312,7 +313,11 @@ export function registerForumTools(
   registrar.registerTool("search_reddit_threads", {
     description: "First choice for finding Reddit threads: searches them with deidentified research words, with explicit pagination and access state. Results give thread links, subreddits and titles for reading with read_forum_thread.",
     inputSchema: searchInput, outputSchema: envelope(searchData), annotations
-  }, async (input, extra) => {
+  }, async (given, extra) => {
+    // AskRigor#527 (the owner's addition of 27 Nov 2026): a search marked as the open discovery search of people's
+    // reports (later_inputs.discovery), signed dv; the reader gets the search alone.
+    const { discovery: marked, ...input } = given as typeof given & { discovery?: unknown };
+    const discovery = marked === true;
     const empty = { threads: [], returned: 0 };
     if (await researchUseAccount(extra as ResearchOperationExtra, options.researchContributorAccessService) === undefined) {
       return result("forum_search", { ...empty, access_state: "needs_research_access" }, SEARCH_GUIDANCE, ACCESS_GUIDANCE);
@@ -338,8 +343,10 @@ export function registerForumTools(
       // (h). The final check reads it only as a search AskRigor tried and couldn't make (its recheck), never as nothing
       // found, and counts it nowhere else.
       const formatChanged = answer.host_code === "WEBSITE_FORMAT_CHANGED";
-      return result("forum_search", data, SEARCH_GUIDANCE, searched.note,
+      return result("forum_search", data, SEARCH_GUIDANCE + (discovery ? ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}` : ""),
+        searched.note,
         (data.access_state === "read" || data.access_state === "searched") ? receipt("forum_search", {
+        ...(discovery ? { dv: "1" } : {}),
         q: discoveryQueryDigest([input.query]), u: data.threads.slice(0, 25).map(({ url }) => forumThreadDigest(url)),
         ...(input.subreddit === undefined ? {} : { sr: input.subreddit.toLowerCase() }),
         ...(more === undefined ? {} : { more })

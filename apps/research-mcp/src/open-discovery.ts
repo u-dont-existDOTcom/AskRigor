@@ -25,8 +25,14 @@ import type { NextStepKind } from "./next-step-kinds.js";
 export const SEARCH_SORTS = ["date", "citations"] as const;
 export type SearchSort = (typeof SEARCH_SORTS)[number];
 
-/** The sources an open discovery search runs in, as AskRigor's own plan names them (the menu's discovery_searches). */
-export const DISCOVERY_SEARCH_SOURCES = ["pubmed", "europe_pmc", "clinical_trials"] as const;
+/**
+ * The sources an open discovery search runs in, as AskRigor's own plan names them (the menu's discovery_searches): the
+ * literature indexes and the registry, and, when people's reports could matter, Reddit and YouTube (the owner's
+ * addition of 27 Nov 2026, below).
+ */
+export const DISCOVERY_SEARCH_SOURCES = ["pubmed", "europe_pmc", "clinical_trials", "reddit", "youtube"] as const;
+/** The sources of people's reports among them. */
+export const COMMUNITY_DISCOVERY_SOURCES: ReadonlySet<string> = new Set(["reddit", "youtube"]);
 /**
  * The orders a plan's discovery search can name: relevance, the source's own order (no later_inputs.sort), or one of
  * SEARCH_SORTS. The outcome test of 27 Nov 2026 found the literature indexes' own order better at bringing up a missed
@@ -48,12 +54,40 @@ export const discoverySearchSchema = z.object({
 }).strict();
 /** Each source's name as a reader knows it. */
 export const DISCOVERY_SEARCH_SOURCE_NAMES: Readonly<Record<DiscoverySearch["source"], string>> = Object.freeze({
-  pubmed: "PubMed", europe_pmc: "Europe PMC", clinical_trials: "ClinicalTrials.gov",
+  pubmed: "PubMed", europe_pmc: "Europe PMC", clinical_trials: "ClinicalTrials.gov", reddit: "Reddit",
+  youtube: "YouTube",
 });
 /** The tool each source's search runs in. */
 export const DISCOVERY_SEARCH_TOOLS: Readonly<Record<DiscoverySearch["source"], string>> = Object.freeze({
   pubmed: "search_pubmed", europe_pmc: "search_europe_pmc", clinical_trials: "search_clinical_trials",
+  reddit: "search_reddit_threads", youtube: "scout_gemini_youtube_candidates as research_target, or search_youtube",
 });
+
+/**
+ * People's reports (the owner, 27 Nov 2026, on question 424: "we already were supposed to have a feedback loop as well
+ * between forums and research, looks like that has never worked?"). The forum rules frame people's reports around an
+ * intervention: HRP ScopeAxesBeforeSampling defines the forum estimand by the intervention before reports are
+ * collected, ForumSignalDefaultTrigger speaks of whether an intervention works, and the screen and the planning call ask
+ * for what people who used it report. For an open question no option is named, so the reports read were those about
+ * the options the AI already knew, and the loop from reports to studies (community_leads) had nothing new to carry.
+ * So a search of people's reports can be marked as the open discovery search too: search_reddit_threads,
+ * search_youtube, survey_youtube_community and scout_gemini_youtube_candidates take later_inputs.discovery, and their
+ * receipts sign it (dv). The families the reports discuss go to the existing loop: each is searched in studies by name,
+ * or not, with why, in later_inputs.community_leads, whose leads not searched are a limit. Only HRP's own words govern
+ * the research; none of them changed for this.
+ */
+export const COMMUNITY_DISCOVERY_RECEIPT_KINDS: ReadonlySet<string> = new Set(["forum_search", "youtube_search",
+  "youtube_survey", "youtube_scout"]);
+export const COMMUNITY_DISCOVERY_SEARCH_DESCRIPTION = "true when this search is the open discovery search of people's " +
+  "reports for an open request for ways to address a health problem or goal (HRP OpenDiscoveryBeforeShortlist): " +
+  "seeded only by the condition, its stage and the outcomes that matter, in people's own words, never by a " +
+  "treatment's name. Its research_receipt records it.";
+/** What a search of people's reports says once it is marked as the open discovery search. */
+export const COMMUNITY_DISCOVERY_SEARCH_NOTE = "Recorded as the open discovery search of people's reports (HRP " +
+  "OpenDiscoveryBeforeShortlist). Read what it turns up, and its next pages and the communities it leads to, while new " +
+  "families of treatments keep appearing; then search in studies, by name, each family people discuss that neither " +
+  "the question nor your plain answer named, or say in the answer why not, and declare each in finalize_research's " +
+  "later_inputs.community_leads.";
 
 /** The sources whose searches can be marked as the discovery search, by the literature_search receipt's src. */
 export const DISCOVERY_RECEIPT_SOURCES: Readonly<Record<string, string>> = Object.freeze({
@@ -116,6 +150,9 @@ export const OPEN_DISCOVERY_NOT_RUN = "No open discovery search was run for this
   "didn't name may be missing.";
 export const OPEN_DISCOVERY_FIRST_PAGE_START = "The open discovery search read only the first page of its results, so " +
   "treatments listed further down may be missing:";
+export const OPEN_COMMUNITY_DISCOVERY_NOT_RUN = "AskRigor recorded no open discovery search of people's reports " +
+  "for this open question (one by the condition, its stage and the outcomes that matter, never by a treatment's " +
+  "name), so treatments people discuss that the first answer didn't name may be missing.";
 export const OPEN_DISCOVERY_NOT_FOLLOWED_STARTS = {
   one: "A family of treatments the open discovery search turned up that this research did not follow up by name:",
   several: "Families of treatments the open discovery search turned up that this research did not follow up by name:",
@@ -157,6 +194,8 @@ export interface OpenDiscoveryContext {
   receipts: readonly Receipt[];
   /** finalize_research's treatment_choice, as declared. */
   treatmentChoice?: string | undefined;
+  /** Whether the call declares community evidence researched (community_evidence researched): the forum module ran. */
+  communityResearched?: boolean;
   /** The internal labels a family would show a reader (the gate's own check), for the limit that names it. */
   internalLabels?: (text: string) => readonly string[];
 }
@@ -170,6 +209,8 @@ export interface OpenDiscoveryReview {
   quotes: Array<{ at: string; quote: string }>;
   /** How many literature searches passed here were marked as the open discovery search. */
   discoverySearches: number;
+  /** How many searches of people's reports passed here were marked as the open discovery search. */
+  communityDiscoverySearches: number;
 }
 
 const text = (value: string | string[] | undefined): string | undefined => typeof value === "string" ? value : undefined;
@@ -193,7 +234,14 @@ export function reviewOpenDiscovery(raw: unknown, context: OpenDiscoveryContext)
   const quotes: OpenDiscoveryReview["quotes"] = [];
   const searches = context.receipts.filter(({ kind }) => kind === "literature_search");
   const discovery = searches.filter(({ claims }) => text(claims.dv) === "1");
-  const review = (): OpenDiscoveryReview => ({ notes, limits, quotes, discoverySearches: discovery.length });
+  // A search of people's reports marked as the discovery search; and the YouTube scout's first round, which searches by
+  // the population target alone (its query digest is the target's, with no rediscovery leads), as its own description
+  // asks: a group of people, their condition and their goal, not a list of treatments.
+  const community = context.receipts.filter(({ kind, claims }) => COMMUNITY_DISCOVERY_RECEIPT_KINDS.has(kind) &&
+    (text(claims.dv) === "1" || (kind === "youtube_scout" && text(claims.q) !== undefined && text(claims.q) === text(claims.target))));
+  const marked = discovery.length + community.length;
+  const review = (): OpenDiscoveryReview => ({ notes, limits, quotes, discoverySearches: discovery.length,
+    communityDiscoverySearches: community.length });
 
   // The declaration, read field by field: an unusable part is dropped with a note naming its place.
   let open: boolean | undefined;
@@ -231,14 +279,15 @@ export function reviewOpenDiscovery(raw: unknown, context: OpenDiscoveryContext)
 
   if (open === undefined) {
     // Nothing usable declared. Whether the question was open is the AI's to say, so the check asks; it never decides.
-    if (raw === undefined && discovery.length > 0) {
+    if (raw === undefined && marked > 0) {
       notes.push({ kind: "declaration", note: joinRules(
-        rule`open_discovery is missing: this research marked ${discovery.length} ${discovery.length === 1 ? rule`search` : rule`searches`} as the open discovery search. `,
+        rule`open_discovery is missing: this research marked ${marked} ${marked === 1 ? rule`search` : rule`searches`} as the open discovery search. `,
         "In later_inputs.open_discovery give open true and leads: each family of treatments it turned up that neither ",
         "the question nor your plain answer named, as {family, state, search_query, answer_quote, reason}: followed_up ",
         "gives the exact search_query of the search_pubmed, search_europe_pmc or search_clinical_trials call that ",
         "followed it up by name and the answer's sentence on what it found as answer_quote; not_followed_up gives ",
-        "reason. An empty list means it turned up nothing new.") });
+        "reason. An empty list means it turned up nothing new. The families people's reports discuss go in ",
+        "later_inputs.community_leads.") });
     } else if (raw === undefined && context.treatmentChoice === "compared") {
       notes.push({ kind: "declaration", note: joinRules(
         "open_discovery is missing: the answer compares treatment options. When the question was an open request for ",
@@ -288,6 +337,18 @@ export function reviewOpenDiscovery(raw: unknown, context: OpenDiscoveryContext)
         "families of treatments keep appearing, and pass its research_receipt.") });
       limits.push(completed(OPEN_DISCOVERY_FIRST_PAGE_START, firstPageOnly));
     }
+  }
+
+  // People's reports, when the call says community evidence was researched: their research starts with a search marked
+  // as the open discovery search of people's reports too. Their families go to community_leads, checked there.
+  if (context.communityResearched === true && community.length === 0) {
+    notes.push({ kind: "research", note: joinRules(
+      "open_discovery says the question is open, and no search of people's reports passed here was marked as the open ",
+      "discovery search: search them by the condition, its stage and the outcomes that matter, in people's own words, ",
+      "never by a treatment's name (search_reddit_threads, scout_gemini_youtube_candidates or search_youtube, each with ",
+      "later_inputs.discovery true), and declare each family they discuss that the question and your plain answer ",
+      "didn't name in later_inputs.community_leads. Until then the answer states the limit.") });
+    limits.push(OPEN_COMMUNITY_DISCOVERY_NOT_RUN);
   }
 
   // Each family it turned up, followed up by name in a search of its own, or not, with why.

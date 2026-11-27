@@ -9,7 +9,8 @@ import {
   REPEAT_PASS_NOTES_HEADING
 } from "./final-check-messages.js";
 import { COMMUNITY_LEADS_GUIDANCE } from "./community-leads.js";
-import { DISCOVERY_SEARCH_NOTE, SEARCH_SORTS, sortNotAvailableNote, type SearchSort } from "./open-discovery.js";
+import { COMMUNITY_DISCOVERY_SEARCH_NOTE, DISCOVERY_SEARCH_NOTE, SEARCH_SORTS, sortNotAvailableNote, type SearchSort }
+  from "./open-discovery.js";
 import { aiReadingsMarker, finalCheckAsked, findingsSaveOff, withLaterInputs } from "./later-inputs.js";
 import { openToolOutputSchema } from "./connector-input-schema.js";
 import { atlasLookupInputSchema, atlasLookupOutputSchema, atlasLookupToolResult, atlasOrigin, configuredAtlasLookupSource } from "./atlas/lookup-tool.js";
@@ -1749,6 +1750,9 @@ function defineResearchOperations(
     async (input) => {
       const { query, page_size, cursor, research_target, product_identity } = input;
       const { channel_id } = input as { channel_id?: string };
+      // AskRigor#527 (the owner's addition of 27 Nov 2026): a search of people's reports marked as the open discovery
+      // search (later_inputs.discovery), signed dv.
+      const discovery = (input as { discovery?: unknown }).discovery === true;
       try {
         const result = await searchYoutube({
           query,
@@ -1767,9 +1771,11 @@ function defineResearchOperations(
         // A search a rate limit or the daily quota stopped is signed too: its
         // signed limit keeps discovery open until it is rerun.
         return withResearchReceipt(youtubeToolResult(
-          `YouTube search returned ${result.pagination.returned} video record(s); access status ${result.access_status}.`,
+          `YouTube search returned ${result.pagination.returned} video record(s); access status ${result.access_status}.` +
+            (discovery ? ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}` : ""),
           result
         ), researchReceipt("youtube_search", {
+          ...(discovery ? { dv: "1" } : {}),
           videos,
           access: result.access_status,
           ...searchLimits([result]),
@@ -1979,7 +1985,11 @@ function defineResearchOperations(
       outputSchema: youtubeCommunitySurveyOutputSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async (input) => {
+    async (given) => {
+      // AskRigor#527 (the owner's addition of 27 Nov 2026): the survey marked as the open discovery search of people's
+      // reports (later_inputs.discovery), signed dv; the mark itself goes to no provider.
+      const { discovery: marked, ...input } = given as typeof given & { discovery?: unknown };
+      const discovery = marked === true;
       let result: YoutubeCommunitySurveyOutput;
       let failed = false;
       try {
@@ -1992,10 +2002,11 @@ function defineResearchOperations(
       // signed too: its limits keep discovery open. Only a failed call signs nothing.
       return withResearchReceipt(youtubeToolResult(
         `YouTube community survey returned ${result.candidates.length} deduplicated candidate video(s).` +
-          (failed ? "" : ` ${COMMUNITY_RESEARCH_REMINDER}`),
+          (failed ? "" : ` ${COMMUNITY_RESEARCH_REMINDER}`) + (failed || !discovery ? "" : ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}`),
         result
       ), !failed
         ? researchReceipt("youtube_survey", {
+            ...(discovery ? { dv: "1" } : {}),
             access: result.access_status,
             ...searchLimits(result.searches),
             searches: result.searches.length,

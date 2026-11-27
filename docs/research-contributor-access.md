@@ -481,7 +481,7 @@ The target is copied only through
 300 characters; longer targets use the existing placeholder. `heldVariants` still selects a result within the
 client byte limit. A handed-over research or light plan, or an aside, gets no outline.
 
-The dev planner rubric is `2026-11-27.2`: consider both sold and self-prepared forms, give the likely form its own
+The dev planner rubric is `2026-11-27.3`: consider both sold and self-prepared forms, give the likely form its own
 task when strength, content or use differs much, and name the nearest form or reading left out. Owner answer 402a
 also includes the tradition's own sources and material differences for traditional, regional or folk concepts,
 claims, remedies, diagnoses or practices, including safety questions with no system named; safety and benefit
@@ -501,7 +501,9 @@ condition, its stage and the outcomes that matter, never by an option's name. Th
 it turns up: in PubMed and Europe PMC, groups of words joined by OR (the condition's names, its stage, the outcomes,
 treatment or therapy) joined by AND over about the last five years, in the source's own order (`relevance`); in
 ClinicalTrials.gov the condition's names, newest first. Rubric `2026-11-27.1` gave no query form, and its plans' bags
-of words with study designs in them found 1 to 8 PubMed records or old reviews first (the plan's outcome test). Whether a request is open is the planner's judgment; code keeps only the first marked study or registry search,
+of words with study designs in them found 1 to 8 PubMed records or old reviews first (the plan's outcome test).
+Rubric `2026-11-27.3` adds people's reports when they could matter: the task that reads them is marked too, kept
+second, with a reddit and a youtube search in people's own words for the condition, its stage and the outcomes. Whether a request is open is the planner's judgment; code keeps only the first marked study or registry search,
 puts it first, and never adds one. The menu carries the mark and the searches, plan_research always recommends the
 task, and its go-ahead names the searches. Every account's screen and structured framing next step carry the same
 instruction after the 410b sentence. Requests confined to named options, standard care, a diagnosis or a lookup, and

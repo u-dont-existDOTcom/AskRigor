@@ -24,8 +24,8 @@ import { newsDateInputSchema, newsNumberInputSchema } from "./news/inputs.js";
 import { dossierFindingInputSchema, dossierImportanceInputSchema, dossierLivingPersonInputSchema, dossierNumberInputSchema,
   dossierOverrideConflictsInputSchema, dossierStateInputSchema, dossierVersionInputSchema } from "./atlas/dossier-review.js";
 import { claimCoverageSchema } from "./claim-coverage.js";
-import { DISCOVERY_SEARCH_DESCRIPTION, OPEN_DISCOVERY_DESCRIPTION, SEARCH_SORTS, SEARCH_SORT_DESCRIPTION }
-  from "./open-discovery.js";
+import { COMMUNITY_DISCOVERY_SEARCH_DESCRIPTION, DISCOVERY_SEARCH_DESCRIPTION, OPEN_DISCOVERY_DESCRIPTION, SEARCH_SORTS,
+  SEARCH_SORT_DESCRIPTION } from "./open-discovery.js";
 import { ASKED_LIMIT, PLANNER_PAUSE_MAX_MINUTES, framingSchema, researchMenuSchema, researchSteeringInputSchema }
   from "./research-steering.js";
 
@@ -49,6 +49,10 @@ export const SEARCH_INDEXES = ["europe_pmc", "all_journals"] as const;
 const DISCOVERY_SEARCH_INPUTS = {
   discovery: z.boolean().optional().describe(DISCOVERY_SEARCH_DESCRIPTION),
   sort: z.enum(SEARCH_SORTS).optional().describe(SEARCH_SORT_DESCRIPTION),
+};
+/** The owner's addition of 27 Nov 2026: a search of people's reports marked as the open discovery search. */
+const COMMUNITY_DISCOVERY_INPUT = {
+  discovery: z.boolean().optional().describe(COMMUNITY_DISCOVERY_SEARCH_DESCRIPTION),
 };
 
 /**
@@ -255,8 +259,11 @@ const LATER_INPUT_SHAPES = Object.freeze({
   search_clinical_trials: { ...DISCOVERY_SEARCH_INPUTS },
   search_youtube: {
     channel_id: z.string().regex(/^UC[A-Za-z0-9_-]{22}$/u).optional()
-      .describe("The caller's exact YouTube channel id; only matching results are returned, even when the query names a channel.")
+      .describe("The caller's exact YouTube channel id; only matching results are returned, even when the query names a channel."),
+    ...COMMUNITY_DISCOVERY_INPUT,
   },
+  survey_youtube_community: { ...COMMUNITY_DISCOVERY_INPUT },
+  search_reddit_threads: { ...COMMUNITY_DISCOVERY_INPUT },
   // The recheck of 5 Nov 2026: a test run's audits leave nothing in the review inbox, so a marked check of the method is
   // never held for it.
   validate_study_method_audit: {
