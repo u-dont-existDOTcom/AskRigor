@@ -46,6 +46,34 @@ controls not widened, the plan's marks, the go-ahead, no condition or treatment 
 test in `tests/research-planner.test.ts`.
 
 Outcome test (question 424's check before release): the planner's rubric and schema from this branch, run through the
-signed-in `claude -p` on the owner's plan (no API key, no money), with the harness of
-`/home/joel/askrigor-releases/20261124-measure-413a-p90/`; records in `/home/joel/askrigor-releases/20261127-527-open-discovery/`.
-Results are added below when the runs finish.
+signed-in `claude -p` on the owner's plan (no API key, no money; Opus 5.5 at low effort, two web searches at most, as
+the API call has), with the harness of `/home/joel/askrigor-releases/20261124-measure-413a-p90/`; records in
+`/home/joel/askrigor-releases/20261127-527-open-discovery/` (`questions.json`, fixed before any run, SHA-256
+`0dbae8a9…`; each round's rubric, schema, raw replies under `runs/`, `plans.json` read by `researchPlanOf`, and
+`discovery-searches.json`, the plans' discovery searches run through AskRigor's own adapters, two pages of 100 in
+PubMed and Europe PMC and six of 100 in the registry). The open questions are the report's own and a rewording
+without its abbreviation; the controls are question 424's three: two named drugs, an emergency, a look-up.
+
+- Round 1, rubric `2026-11-27.1` (a429a958), 12 calls: the discovery search came first in 6 of 6 open plans, each with
+  three searches, none naming an option; no control was widened (two named drugs: research, no discovery search;
+  emergency: urgent care first, none; look-up: lane aside). But its queries were bags of words with study designs in
+  them: PubMed found 0 to 8 records for five of them (433 for one), and Europe PMC ordered by citations listed old
+  reviews first; the missed family showed only in the registry, newest first, at positions 149 and 575 of 600 for
+  the original question and not in 600 for the rewording.
+- Probes of the same free indexes (no model): groups of words joined by OR, the groups joined by AND (condition,
+  stage, outcomes, treatment or therapy), over recent years in each index's own order, brought up the missed study's
+  12-month follow-up at positions 14 to 35 in PubMed and the family at 24 to 74 in Europe PMC; ordered by date or
+  citations, Europe PMC showed none of it in 200.
+- Round 2, rubric `2026-11-27.2` (62ed02ee), 7 calls: the discovery search came first in 4 of 4 open plans, with
+  queries in that form and no option named; the 3 controls were not widened. Every discovery search found the
+  missed family: the 12-month follow-up in PubMed at positions 52, 103, 29 and 42; the whole-root case series in
+  Europe PMC at 18, 42 and 38; the registry's trial of the missed drug at 154, 186 and 222 of 600 newest first. None
+  stood in a first page of the tools' default 20, so the go-ahead asks for large pages (100; 50 in the registry,
+  whose records are larger) and for reading past the first page.
+- 19 planner calls in all (about 15 were planned): the second round was needed because the first round's queries
+  could not find the missed family in the literature indexes. claude -p reported USD 1.09 equivalent in all, which is
+  plan usage, not money. No reply needed the no-search retry; no refusal.
+
+What the outcome test does not show: that a person's AI then follows the go-ahead, reads past the first page, names
+the family in its answer as a research priority beside the studies tested against a comparison group, and declares it
+at the final check. That is the full regression of `docs/owner-regressions.md` (PR #528), run after the release.

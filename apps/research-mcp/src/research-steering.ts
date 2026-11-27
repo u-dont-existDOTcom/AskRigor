@@ -748,19 +748,23 @@ export const OPEN_DISCOVERY_AT_THE_SCREEN = "For an open request for ways to add
   "outcomes that matter, never by a treatment's name or a study design, each call with later_inputs.discovery true: " +
   "in PubMed and Europe PMC, groups of words joined by OR (the condition's names, its stage, the outcomes, treatment " +
   "or therapy) joined by AND over about the last five years, in their own order; in ClinicalTrials.gov the " +
-  "condition's names, newest first (later_inputs.sort date); each read past the first page. A task after it follows " +
-  "up by name the families of treatments it turns up. Do not widen requests confined to named options, standard " +
-  "care, a diagnosis or a lookup; urgent action comes first.";
+  "condition's names, newest first (later_inputs.sort date); each in large pages, read past the first page. A task " +
+  "after it follows up by name the families of treatments it turns up. Do not widen requests confined to named " +
+  "options, standard care, a diagnosis or a lookup; urgent action comes first.";
 
 /**
  * AskRigor#527: what plan_research's go-ahead says of a recommended open discovery task, after its number, and what
- * follows it. Which families it turned up, and whether a result is striking, stay the model's judgment.
+ * follows it. Which families it turned up, and whether a result is striking, stay the model's judgment. Large pages:
+ * in the outcome test of 27 Nov 2026 the records the first plans missed stood at positions 29 to 103 in PubMed, 18 to
+ * 42 in Europe PMC and 154 to 222 in the registry, past any first page of the tools' default 20; a registry page of 50
+ * keeps a result small enough for apps that cut what several calls return together.
  */
 export const DISCOVERY_GO_AHEAD = "is the open discovery search (HRP OpenDiscoveryBeforeShortlist): do it first, " +
   "before choosing options to read, by the condition, its stage and the outcomes that matter, never by a " +
   "treatment's name or a study design, each call with later_inputs.discovery true and the order its search gives, " +
-  "reading past the first page (the next cursor or page_token, with the same query and order) while new families " +
-  "of treatments keep appearing, and paging through the registry.";
+  "in large pages (page_size 100 in PubMed and Europe PMC, 50 in the registry), reading past the first page (the " +
+  "next cursor or page_token, with the same query and order) while new families of treatments keep appearing, and " +
+  "paging through the registry.";
 export const DISCOVERY_FOLLOW_UP = "Then follow up by name, in a search of its own, each family of treatments it " +
   "turned up that neither the question nor your plain answer named, or say in the answer why not; give a striking " +
   "result without a comparison group as a research priority, never ranked against results tested against one; and " +
