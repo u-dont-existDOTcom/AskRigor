@@ -86,8 +86,8 @@ export const COMMUNITY_DISCOVERY_SEARCH_DESCRIPTION = "true when this search is 
 export const COMMUNITY_DISCOVERY_SEARCH_NOTE = "Recorded as the open discovery search of people's reports (HRP " +
   "OpenDiscoveryBeforeShortlist). Read what it turns up, and its next pages and the communities it leads to, while new " +
   "families of treatments keep appearing; then search in studies, by name, each family people discuss that neither " +
-  "the question nor your plain answer named, or say in the answer why not, and declare each in finalize_research's " +
-  "later_inputs.community_leads.";
+  "the question nor your plain answer named (by the family's own name, not only the one option a person named), or " +
+  "say in the answer why not, and declare each in finalize_research's later_inputs.community_leads.";
 
 /** The sources whose searches can be marked as the discovery search, by the literature_search receipt's src. */
 export const DISCOVERY_RECEIPT_SOURCES: Readonly<Record<string, string>> = Object.freeze({

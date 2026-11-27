@@ -70,9 +70,15 @@ without its abbreviation; the controls are question 424's three: two named drugs
   Europe PMC at 18, 42 and 38; the registry's trial of the missed drug at 154, 186 and 222 of 600 newest first. None
   stood in a first page of the tools' default 20, so the go-ahead asks for large pages (100; 50 in the registry,
   whose records are larger) and for reading past the first page.
-- 19 planner calls in all (about 15 were planned): the second round was needed because the first round's queries
-  could not find the missed family in the literature indexes. claude -p reported USD 1.09 equivalent in all, which is
-  plan usage, not money. No reply needed the no-search retry; no refusal.
+- Round 3, rubric `2026-11-27.3` (d43bab93, with people's reports), 5 calls: in 4 of 4 open plans the literature
+  discovery search came first and the discovery search of people's reports second (a Reddit and a YouTube search in
+  people's own words, by condition, stage and outcomes), none naming an option; the control with two named drugs had
+  none. Literature: the 12-month follow-up at 119, 87, 87 and 98 in PubMed; the case series at 22, 32 and 45 in Europe
+  PMC (one search unreachable, a timeout); the registry's trial at 154 (and a second at 593) for the original
+  question, but none in 600 for the rewording, whose plans put the stage word into the registry's query.
+- 24 planner calls in all (about 15 were planned): the second round was needed because the first round's queries
+  could not find the missed family in the literature indexes, the third for people's reports. claude -p reported
+  USD 1.43 equivalent in all, which is plan usage, not money. No reply needed the no-search retry; no refusal.
 
 People's reports (the owner's addition, Inbox reply on question 424, 27 Nov 16:08 UTC: the loop between forums
 and research "has never worked?"). Cause, from the rules' own words (the original run's transcript isn't available):
@@ -89,6 +95,18 @@ marked too and kept second); `later_inputs.discovery` on search_reddit_threads, 
 survey_youtube_community, signed `dv` (the scout's first round counts by its population target); the go-ahead, the
 screen and the search results say the same; the final check makes a missing discovery of people's reports a limit when
 community evidence was researched for an open question; the families the reports discuss go to `community_leads`.
+
+The outcome test for people's reports (round 3's plans; records in `round3/community/` of the release folder): the
+plans' Reddit searches through the reader AskRigor's search_reddit_threads uses gave Reddit's first page of seven
+threads each, none titled with the missed family; a thread they found had comments naming only another member of its
+wider class. AskRigor's own YouTube search (the API's order, two pages of 50) listed a video on the missed family at
+37 and 82 for two of the four plans' searches, none in the first 20; YouTube's website search, not AskRigor's path,
+showed none in 20 (one at 20 of 20 limited to the past year). The loop to studies: by the class member's own name
+PubMed held none of the missed studies; by the class's name the missed 12-month follow-up came first in PubMed and
+seventh in Europe PMC. So the go-ahead now asks for large pages past the first in people's reports too (page_size 50
+on YouTube), and the follow-up, in the go-ahead and in the search's note, searches a family by its own name, not only
+by the one option a record or report named. The YouTube scout (a Gemini call) was not run in this test. The searches
+name no option; the family's name comes from what the reports discuss.
 
 What the outcome test does not show: that a person's AI then follows the go-ahead, reads past the first page, names
 the family in its answer as a research priority beside the studies tested against a comparison group, and declares it

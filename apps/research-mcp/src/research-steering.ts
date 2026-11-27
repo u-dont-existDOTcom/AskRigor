@@ -759,7 +759,12 @@ export const OPEN_DISCOVERY_AT_THE_SCREEN = "For an open request for ways to add
  * follows it. Which families it turned up, and whether a result is striking, stay the model's judgment. Large pages:
  * in the outcome test of 27 Nov 2026 the records the first plans missed stood at positions 29 to 103 in PubMed, 18 to
  * 42 in Europe PMC and 154 to 222 in the registry, past any first page of the tools' default 20; a registry page of 50
- * keeps a result small enough for apps that cut what several calls return together.
+ * keeps a result small enough for apps that cut what several calls return together. In its third round, AskRigor's own
+ * YouTube search (the API's order, two pages of 50) found a video on the missed family at 37 and 82 for two of the
+ * four plans' searches of people's reports, and none in the first 20. And a read thread's comments named only another
+ * member of the family: searched in studies by that member's name the missed study stood nowhere in 27 records; by
+ * the family's own name it came first of 89 in PubMed and seventh of 457 in Europe PMC. So the follow-up searches the
+ * family by its own name.
  */
 export const DISCOVERY_GO_AHEAD = "is the open discovery search (HRP OpenDiscoveryBeforeShortlist): do it first, " +
   "before choosing options to read, by the condition, its stage and the outcomes that matter, never by a " +
@@ -768,7 +773,8 @@ export const DISCOVERY_GO_AHEAD = "is the open discovery search (HRP OpenDiscove
   "next cursor or page_token, with the same query and order) while new families of treatments keep appearing, and " +
   "paging through the registry.";
 export const DISCOVERY_FOLLOW_UP = "Then follow up by name, in a search of its own, each family of treatments it " +
-  "turned up that neither the question nor your plain answer named, or say in the answer why not; give a striking " +
+  "turned up that neither the question nor your plain answer named (by the family's own name, not only the one " +
+  "option a record or report named), or say in the answer why not; give a striking " +
   "result without a comparison group as a research priority, never ranked against results tested against one; and " +
   "declare them in finalize_research's later_inputs.open_discovery, and the families people's reports discuss in " +
   "later_inputs.community_leads, each searched in studies by name or with why not.";
@@ -782,8 +788,9 @@ export function discoveryGoAhead(result: Pick<ResearchPlanResult, "tasks" | "rec
   const searches = result.discovery_searches ?? [];
   const numbers = tasks.map(({ n }) => n);
   return `Task ${numbers[0]} ${DISCOVERY_GO_AHEAD}` + numbers.slice(1).map((n) => ` Task ${n} searches people's ` +
-    "reports the same way first, in people's own words, each call with later_inputs.discovery true, and reads the " +
-    "threads and videos it turns up.").join("") + (searches.length === 0 ? ""
+    "reports the same way first, in people's own words, each call with later_inputs.discovery true, in large pages " +
+    "(page_size 50 on YouTube), reading past the first page while new families of treatments keep appearing, and " +
+    "reads the threads and videos it turns up.").join("") + (searches.length === 0 ? ""
     : ` Its searches, as AskRigor's plan wrote them: ${searches.map(({ source, query, sort }) =>
       `${DISCOVERY_SEARCH_SOURCE_NAMES[source]} (${DISCOVERY_SEARCH_TOOLS[source]}) ${JSON.stringify(query)}, ` +
       (source === "reddit" ? `sort ${sort === "date" ? "new" : sort === "citations" ? "top" : "relevance"}`

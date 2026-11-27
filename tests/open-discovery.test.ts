@@ -628,11 +628,17 @@ describe("the open discovery search of people's reports (the owner's addition of
       tasks: plan.tasks, discovery_searches: plan.discoverySearches }), { ...DEFAULT_RESEARCH_STEERING, style: "autonomous" });
     const go = planNextStep(result);
     expect(go).toContain(`Task 1 ${DISCOVERY_GO_AHEAD} Task 2 searches people's reports the same way first, in ` +
-      "people's own words, each call with later_inputs.discovery true, and reads the threads and videos it turns up.");
+      "people's own words, each call with later_inputs.discovery true, in large pages (page_size 50 on YouTube), " +
+      "reading past the first page while new families of treatments keep appearing, and reads the threads and videos " +
+      "it turns up.");
     expect(go).toContain('Reddit (search_reddit_threads) "condition what finally worked", sort top; YouTube ' +
       '(scout_gemini_youtube_candidates as research_target, or search_youtube) "condition what finally worked", in its ' +
       'own order (no later_inputs.sort)');
     expect(DISCOVERY_FOLLOW_UP).toContain("the families people's reports discuss in later_inputs.community_leads");
+    // The third round: a thread named only another member of the family; the family's own name found the missed study.
+    expect(DISCOVERY_FOLLOW_UP).toContain("by the family's own name, not only the one option a record or report named");
+    expect(COMMUNITY_DISCOVERY_SEARCH_NOTE)
+      .toContain("by the family's own name, not only the one option a person named");
     expect(OPEN_DISCOVERY_AT_THE_SCREEN).toContain("search_reddit_threads and the YouTube scout or search_youtube " +
       "(later_inputs.discovery true)");
   });
