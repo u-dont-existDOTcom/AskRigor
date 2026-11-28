@@ -130,6 +130,24 @@ describe("error-log entry projection", () => {
     expect(entry).toMatchObject({ search_words: { query: "sleep DNA-binding T-cell review" } });
   });
 
+  it.each([
+    ["sleep MRN:abcd review", 3],
+    ["sleep mrn = abcd review", 5],
+    ["sleep medical record number # abcd review", 7],
+    ["sleep ＭＲＮ：abcd review", 3],
+  ])("keeps the whole failed query shape-only when it contains a labeled record value (%s)", (query, count) => {
+    const entry = buildResearchErrorLogEntry({ ...base, tool: "search_pubmed", keepWords: true,
+      attemptedSources: new Set(["pubmed"]), input: { query },
+      result: { ...errorResult, structuredContent: { provider: "pubmed", error: { http_status: 503 } } },
+    });
+    expect(entry).toMatchObject({ shape: { fields: ["query"], word_counts: { query: count }, options: {} } });
+    expect(entry).not.toHaveProperty("search_words");
+  });
+
+  it("keeps queries that mention MRN without assigning a value", () => {
+    expect(screenFailedSearch("sleep MRN review")).toBe("sleep MRN review");
+  });
+
   it("keeps comma-joined biomedical terms while redacting entire identifier compounds", () => {
     expect(screenFailedSearch("sleep IL-6,BRCA1 review")).toBe("sleep IL-6,BRCA1 review");
     expect(screenFailedSearch("sleep BRCA2,covid-19,IL-6 review")).toBe("sleep BRCA2,covid-19,IL-6 review");
