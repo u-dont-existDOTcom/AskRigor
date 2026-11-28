@@ -497,6 +497,10 @@ A row records the time, duration, tool, known app and provider-confirmed public 
 
 The log excludes accounts, user/session/request IDs, network addresses, credentials, tokens, headers, URLs, tool results, answers, source text and raw errors. YouTube-capable and unknown destinations keep shape only. · Decided 27–28 Nov 2026, owner answers 432 1b 2a 3a and 433a.
 
+**Pause retention of search words while continuing to save account preferences.**
+
+Successive reviews found identifier formats the screen missed. `ASKRIGOR_ERROR_LOG_SEARCH_WORDS` defaults to `off`, so failed searches keep only their shape. The Atlas switch and notice checkbox still save the account preference. The privacy page discloses the pause. · Decided 28 Nov 2026.
+
 **Offer one unticked checkbox for the 30-day failed-search log when a person accepts AskRigor's notice.**
 
 The notice page asks “Help fix AskRigor: keep my failed searches for 30 days”. ChatGPT and Claude ask the same question when showing the notice and send `later_inputs.keepFailedSearches: true` only after an explicit yes to that question. Accepting with the box unticked or without a yes in chat preserves the account's saved preference or default. If the account or preference changes during a notice submission, the page reports that the checkbox choice was not saved. The developer-account default stays on. Anyone with a research account can change the setting on their Atlas account page. · Decided 28 Nov 2026, owner answer 434a.
