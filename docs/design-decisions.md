@@ -10,6 +10,9 @@ How to use this:
 
 ## Research and sources
 
+**When an answer points someone to a named firm for a health product whose quality depends on that firm, the user's AI checks the regulator record and reports findings beside the name.**\
+HRP 20.6.50 adds the approved wording as `NamedSellerRecordCheck` immediately after `ProductQuality`. The rule calls for searching under each name and in the product text, giving the regulator's findings beside the name, and stating the limits of an empty search. Decided 27 Nov 2026 (owner answer 428b). The per-seller declaration and nonblocking final-check limit are separate follow-up work.
+
 **When someone is weighing how much something matters for a health outcome, answer the question first, then put the effect beside the main causes or options.**\
 HRP 20.6.49 adds the approved wording as `SizeInContextOfAlternatives` immediately after `RiskContextualization`. The rule states when sourced figures can be ranked or charted, when to tabulate them with their differences, and how the direct or shared-comparator requirement applies to benefits. Decided 27 Nov 2026 (owner answer 427a). The associated planner task and nonblocking final-check note are to be tested behind a switch before a release decision.
 
