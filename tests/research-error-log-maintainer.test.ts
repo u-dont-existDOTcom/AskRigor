@@ -16,6 +16,8 @@ const maintainer = "askrigor_error_log_maintainer";
 const migratorPassword = "a".repeat(64);
 const maintainerPassword = "b".repeat(64);
 const provisioner = "infra/living-evidence-production/provision-research-access-role.sh";
+const coordinatorCommand = "infra/living-evidence-production/read-research-error-log.sh";
+const coordinatorSudoers = "infra/living-evidence-production/askrigor-error-log-maintainer.sudoers";
 const migration = "packages/evidence-repository/migrations/0045_research_error_log.sql";
 
 const db = vi.hoisted(() => ({ query: vi.fn(), connect: vi.fn(), release: vi.fn(), end: vi.fn() }));
@@ -96,6 +98,75 @@ describe("error log reader", () => {
   });
 });
 
+it("delegates only the weekly report and validated date windows to the coordinator", () => {
+  const commandPath = "/opt/askrigor/living-evidence/read-research-error-log.sh";
+  expect(readFileSync(coordinatorSudoers, "utf8").trim().split("\n")).toEqual([
+    `Defaults!${commandPath} env_reset`,
+    `%askrigor-error-log-coordinator ALL=(root) NOPASSWD: NOSETENV: NOLOG_INPUT: NOLOG_OUTPUT: ${commandPath}`,
+  ]);
+
+  const directory = mkdtempSync(join(tmpdir(), "askrigor-error-log-command-"));
+  try {
+    const compose = join(directory, "compose");
+    const report = join(directory, "weekly-counts.json");
+    const command = join(directory, "read-error-log");
+    const project = mkdtempSync(join(directory, "project-"));
+    const selector = join(project, "living-evidence-image.env");
+    const image = "askrigor-research:reviewed";
+    const counts = '{"counts":[{"day":"2026-11-28","calls":"3"}]}\n';
+    writeFileSync(report, counts, { mode: 0o600 });
+    writeFileSync(selector, `ASKRIGOR_RESEARCH_IMAGE=${image}\n`, { mode: 0o600 });
+    writeFileSync(compose, [
+      "#!/bin/sh",
+      'if IFS= read -r ignored; then exit 4; fi',
+      'test -z "${COMPOSE_FILE:-}${DOCKER_CONTEXT:-}${NODE_OPTIONS:-}" || exit 5',
+      'printf "%s\\n" "$DOCKER_HOST" "$PWD" "$ASKRIGOR_RESEARCH_IMAGE" "$@"',
+      "",
+    ].join("\n"), { mode: 0o700 });
+    writeFileSync(command, readFileSync(coordinatorCommand, "utf8")
+      .replace("/usr/libexec/docker/cli-plugins/docker-compose", compose)
+      .replace("project_dir=/opt/askrigor", `project_dir="${project}"`)
+      .replace("/var/lib/askrigor-research-error-log/weekly-counts.json", report), { mode: 0o700 });
+    const run = (...args: string[]) => spawnSync(command, args, {
+      cwd: directory, encoding: "utf8", input: "untrusted stdin\n",
+      env: {
+        COMPOSE_FILE: "untrusted.yml", DOCKER_HOST: "untrusted", DOCKER_CONTEXT: "untrusted",
+        NODE_OPTIONS: "untrusted", ASKRIGOR_RESEARCH_IMAGE: "untrusted",
+      },
+    });
+
+    const weekly = run("--weekly");
+    expect([weekly.status, weekly.stdout]).toEqual([0, counts]);
+    expect(weekly.stderr).toContain("Weekly counts generated (UTC)");
+
+    const from = "2026-11-28T00:00:00Z";
+    const to = "2026-11-28T00:00:00.001Z";
+    const diagnostic = run(from, to);
+    expect([diagnostic.status, diagnostic.stderr]).toEqual([0, ""]);
+    expect(diagnostic.stdout.trim().split("\n")).toEqual([
+      "unix:///var/run/docker.sock", project, image, "--project-name", "askrigor", "--file", join(project, "compose.yaml"),
+      "--file", join(project, "compose.living-evidence.yaml"), "run", "--rm", "--no-deps", "--pull", "never",
+      "--interactive=false", "-T", "research-error-log-maintainer", from, to,
+    ]);
+
+    for (const args of [
+      [], ["--weekly", "--env=PGPASSWORD=fixture"], ["--entrypoint", "/bin/sh"], [from, to, "--volume=/"],
+      [to, from], [from, "2026-11-28T00:00:00.000Z"], ["2026-11-31T00:00:00Z", to],
+      [from, `${to}\n/bin/sh`], [from, "ALTER ROLE"],
+    ]) {
+      const denied = run(...args);
+      expect([denied.status, denied.stdout], args.join(" ")).toEqual([2, ""]);
+      expect(denied.stderr).toContain("Usage:");
+    }
+    writeFileSync(selector, "DOCKER_HOST=untrusted\n");
+    const invalidSelector = run(from, to);
+    expect([invalidSelector.status, invalidSelector.stdout]).toEqual([1, ""]);
+    expect(invalidSelector.stderr).toContain("Expected ASKRIGOR_RESEARCH_IMAGE");
+  } finally {
+    rmSync(directory, { recursive: true });
+  }
+});
+
 it("renders only the maintainer grants and passes the new password separately to stubbed psql", () => {
   const directory = mkdtempSync(join(tmpdir(), "askrigor-error-log-sql-"));
   try {
@@ -134,6 +205,8 @@ it("renders only the maintainer grants and passes the new password separately to
     expect(sql).toContain("REVOKE TEMPORARY ON DATABASE askrigor_living_evidence FROM PUBLIC;");
     expect(sql).toContain("REVOKE CONNECT ON DATABASE postgres, template1 FROM PUBLIC");
     expect(sql).toContain("REVOKE EXECUTE ON FUNCTION pg_catalog.lo_creat(integer), pg_catalog.lo_create(oid)");
+    expect(sql).toContain("REVOKE EXECUTE ON FUNCTION pg_catalog.pg_logical_emit_message(boolean, text, text, boolean),\n" +
+      `  pg_catalog.pg_logical_emit_message(boolean, text, bytea, boolean) FROM PUBLIC, askrigor_error_log_reader, ${maintainer};`);
     expect(sql).toContain(`\\password ${maintainer}\nCOMMIT;`);
   } finally {
     rmSync(directory, { recursive: true });
@@ -205,6 +278,8 @@ it.skipIf(process.env.ASKRIGOR_ERROR_LOG_POSTGRES_ACCEPTANCE !== "1")(
         "CREATE SCHEMA error_log_probe",
         "CREATE ROLE error_log_probe",
         "SELECT pg_catalog.lo_create(0::oid)",
+        "SELECT pg_catalog.pg_logical_emit_message(true, 'test', 'fixture'::text, false)",
+        "SELECT pg_catalog.pg_logical_emit_message(true, 'test', 'fixture'::bytea, false)",
         "SET ROLE askrigor_error_log_reader",
       ]) {
         const result = psql(`BEGIN READ WRITE; ${sql}; ROLLBACK`, maintainer);

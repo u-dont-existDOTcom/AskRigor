@@ -87,6 +87,9 @@ REVOKE ALL ON ALL FUNCTIONS IN SCHEMA living_evidence FROM askrigor_error_log_re
 -- Large-object creation also writes persistent data, independently of schema privileges.
 REVOKE EXECUTE ON FUNCTION pg_catalog.lo_creat(integer), pg_catalog.lo_create(oid),
   pg_catalog.lo_from_bytea(oid, bytea) FROM PUBLIC, askrigor_error_log_reader, askrigor_error_log_maintainer;
+-- Logical decoding messages also write to WAL without a table grant.
+REVOKE EXECUTE ON FUNCTION pg_catalog.pg_logical_emit_message(boolean, text, text, boolean),
+  pg_catalog.pg_logical_emit_message(boolean, text, bytea, boolean) FROM PUBLIC, askrigor_error_log_reader, askrigor_error_log_maintainer;
 GRANT USAGE ON SCHEMA living_evidence TO askrigor_error_log_reader;
 GRANT SELECT ON TABLE living_evidence.research_error_log TO askrigor_error_log_reader;
 ALTER ROLE askrigor_error_log_maintainer SET default_transaction_read_only = on;
