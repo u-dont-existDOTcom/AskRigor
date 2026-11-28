@@ -483,7 +483,8 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
     });
     const consent = await answer(browser, notice.html, "accept", { keep_failed_searches: "true" });
     expect(isConsentPage(consent.html)).toBe(true);
-    expect(consent.html).toContain(escaped(CONSENT_NOTICE_NOTES.checkbox_not_saved));
+    expect(consent.html).toContain(escaped(CONSENT_NOTICE_NOTES.not_recorded));
+    expect(consent.html).toContain("Your checkbox choice for “keep my failed searches” was not saved.");
     expect(store.allAccounts()).toMatchObject([{ noticeAcceptedBy: "PERSON", keepFailedSearches: false }]);
   });
 

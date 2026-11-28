@@ -15,6 +15,7 @@ import { RESEARCH_USE_SCOPE } from "../apps/research-mcp/src/oauth-resource-serv
 import { buildResearchErrorLogEntry, screenFailedSearch } from "../apps/research-mcp/src/research-error-log-entry.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { ResearchErrorLogTransport } from "../apps/research-mcp/src/research-error-log-transport.js";
+import * as sourceHttp from "../packages/sources/src/http.js";
 
 const receivedAt = new Date("2026-11-28T00:15:00.000Z");
 const schema = z.object({
@@ -118,6 +119,21 @@ describe("error-log entry projection", () => {
       result: { ...errorResult, structuredContent: { provider: "pubmed", error: { http_status: 503 } } },
     });
     expect(entry).toMatchObject({ search_words: { query: "sleep Crohn’s BRCA1 IL-6 covid-19 T-cell review" } });
+  });
+
+  it("redacts mixed-case record codes from failed PubMed searches", () => {
+    const entry = buildResearchErrorLogEntry({ ...base, tool: "search_pubmed", keepWords: true,
+      attemptedSources: new Set(["pubmed"]),
+      input: { query: "sleep MR-AbCd MRN-aBcD sample,MR-eFgH,draft DNA-binding T-cell review" },
+      result: { ...errorResult, structuredContent: { provider: "pubmed", error: { http_status: 503 } } },
+    });
+    expect(entry).toMatchObject({ search_words: { query: "sleep DNA-binding T-cell review" } });
+  });
+
+  it("keeps comma-joined biomedical terms while redacting entire identifier compounds", () => {
+    expect(screenFailedSearch("sleep IL-6,BRCA1 review")).toBe("sleep IL-6,BRCA1 review");
+    expect(screenFailedSearch("sleep BRCA2,covid-19,IL-6 review")).toBe("sleep BRCA2,covid-19,IL-6 review");
+    expect(screenFailedSearch("sleep IL-6,AB1234 AB12,CD34 review")).toBe("sleep review");
   });
 
   it("redacts codes with internal Unicode punctuation and symbols from failed searches", () => {
@@ -336,6 +352,42 @@ describe("opt-in and final MCP response", () => {
       expect(recordWithFailedSearchPreference).toHaveBeenCalledWith(expect.objectContaining({
         kind: "source_http_error", source: "pubmed", search_words: { query: "sleep review" },
       }), accountKey, false);
+    } finally {
+      await server.close();
+    }
+  });
+
+  it.each([true, false])("logs a DOI only when Unpaywall confirmed it before PDF retrieval (match: %s)", async (matches) => {
+    const doi = "10.4444/synthetic-paper";
+    const pdfUrl = "https://publisher.example.invalid/synthetic-paper.pdf";
+    vi.stubEnv("ASKRIGOR_UNPAYWALL_EMAIL", "fixture@example.invalid");
+    vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request) => {
+      const url = new URL(String(input));
+      if (url.hostname === "www.ebi.ac.uk") return Response.json({ hitCount: 0, request: {
+        queryString: `DOI:"${doi}"`, cursorMark: "*", pageSize: 10,
+      }, resultList: { result: [] } });
+      if (url.hostname !== "api.unpaywall.org") throw new Error("Unexpected fixture request");
+      return Response.json({ doi: matches ? doi.toUpperCase() : "10.4444/synthetic-mismatch", is_oa: true,
+        oa_status: "gold", best_oa_location: { url_for_pdf: pdfUrl } });
+    }));
+    const download = vi.spyOn(sourceHttp, "fetchDiscoveredDocument").mockRejectedValue(new sourceHttp.UpstreamHttpError(503));
+    const record = vi.fn().mockResolvedValue(undefined);
+    const transport = new ResearchErrorLogTransport({ record, sweep: async () => 0 }, "/mcp");
+    const sent = vi.spyOn(StreamableHTTPServerTransport.prototype, "send").mockResolvedValue();
+    const server = createAskRigorServer();
+    try {
+      await server.connect(transport);
+      transport.onmessage?.({ jsonrpc: "2.0", method: "tools/call", id: 1, params: {
+        name: "acquire_open_full_text", arguments: { doi },
+      } });
+      await vi.waitFor(() => expect(record).toHaveBeenCalledOnce());
+      expect(sent.mock.calls[0]?.[0]).toMatchObject({ result: { structuredContent: { status: "possibly_useful_lead" } } });
+      if (matches) expect(download).toHaveBeenCalledWith(pdfUrl, undefined);
+      else expect(download).not.toHaveBeenCalled();
+      expect(record.mock.calls[0]![0]).toMatchObject({ outcome: "error", source: "unpaywall",
+        ...(matches ? { kind: "source_http_error", http_status_class: "5xx" } : {}),
+        paper_identifiers: matches ? [{ type: "doi", value: doi }] : [],
+      });
     } finally {
       await server.close();
     }

@@ -45,6 +45,7 @@ export {
 } from "./openalex.js";
 export {
   resolveUnpaywallOpenAccess,
+  withUnpaywallDoiObserver,
   type UnpaywallConfig,
   type UnpaywallOpenAccessData,
   type UnpaywallOpenLocation

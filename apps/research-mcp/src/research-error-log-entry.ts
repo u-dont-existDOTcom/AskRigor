@@ -58,6 +58,7 @@ const opaqueValue = /\b(?:[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}|[a-z0-9_+\
 const codeSeparators = /[\p{P}\p{S}\u02BC]+/u;
 const wordOrCode = new RegExp(String.raw`[\p{L}\p{N}\p{M}]+(?:${codeSeparators.source}[\p{L}\p{N}\p{M}]+)*`, "gu");
 const shortHyphenatedTerm = /^(?:IL|CD|HLA)\p{Pd}\p{Nd}{1,2}$|^covid\p{Pd}19$/iu;
+const brcaGene = /^BRCA[12]$/iu;
 const sensitiveAssignment =
   /\b(?:authorization|proxy-authorization|x-api-key|api[_-]?key|access[_-]?token|refresh[_-]?token|token|(?:set-)?cookie|password|secret|credentials?|headers?|user-agent|x-forwarded-for|session[_-]?id|request[_-]?id|account[_-]?id|user[_-]?id)\b\s*[:=]|\bbearer\s+[a-z0-9+/_.=-]+|\beyJ[\w-]+\.[\w-]+\.[\w-]+\b/iu;
 
@@ -65,10 +66,15 @@ function looksLikeIdentifier(token: string): boolean {
   const digits = token.match(/\p{Nd}/gu)?.length ?? 0;
   if (digits === 0) {
     const parts = token.split(codeSeparators);
-    return /[_\\#=%~]/u.test(token) || (parts.length >= 2 && parts.every((part) => /^\p{Lu}{2,}$/u.test(part)));
+    // A letter-only code can have an uppercase prefix and mixed-case components.
+    return /[_\\#=%~]/u.test(token) || parts.some((part, index) => index > 0 && /^\p{Lu}{2,}$/u.test(parts[index - 1]!) &&
+      /^[\p{L}\p{M}]{2,}$/u.test(part) && /\p{Lu}/u.test(part));
   }
   if (/\p{Nd}{6}/u.test(token)) return true;
   if (shortHyphenatedTerm.test(token)) return false;
+  // Keep a list only when every comma-delimited part is a recognized short term.
+  if (token.includes(",") && token.split(",").every((part) =>
+    shortHyphenatedTerm.test(part) || brcaGene.test(part))) return false;
   if (codeSeparators.test(token)) return true;
   return digits >= 3 && [...token].length >= 6 && /\p{L}/u.test(token);
 }
@@ -184,7 +190,7 @@ function argumentMetadata(
 const providerRecords = new Set(["pubmed:pubmed_search_result", "pubmed:pubmed_record",
   "europe_pmc:europe_pmc_search_result", "openalex:openalex_search_result", "crossref:retraction_status"]);
 
-function confirmedPaperIdentifiers(content: Record<string, unknown>): ResearchPaperIdentifier[] {
+function confirmedPaperIdentifiers(content: Record<string, unknown>, unpaywallDois?: ReadonlySet<string>): ResearchPaperIdentifier[] {
   const ids: ResearchPaperIdentifier[] = [];
   const keep = (record: unknown) => {
     const fields = object(record);
@@ -215,6 +221,7 @@ function confirmedPaperIdentifiers(content: Record<string, unknown>): ResearchPa
       keepIdentifier(ids, "doi", fullText.doi);
     }
   }
+  for (const doi of unpaywallDois ?? []) keepIdentifier(ids, "doi", doi);
   return ids;
 }
 
@@ -272,6 +279,7 @@ export function buildResearchErrorLogEntry(call: {
   rpcKind?: ResearchErrorLogKind;
   keepWords?: boolean;
   attemptedSources?: ReadonlySet<ResearchErrorLogSource>;
+  unpaywallDois?: ReadonlySet<string>;
 }): ResearchErrorLogEntry | undefined {
   const { tool, schema, input } = call;
   const result = object(call.result);
@@ -298,11 +306,11 @@ export function buildResearchErrorLogEntry(call: {
       failed ? Math.max(0, Math.round(call.durationMs)) : Math.max(SLOW_MS + 1, Math.round(call.durationMs))),
     tool, app: call.app,
   };
-  if (!failed) return { ...base, outcome: "slow", paper_identifiers: confirmedPaperIdentifiers(content) };
+  if (!failed) return { ...base, outcome: "slow", paper_identifiers: confirmedPaperIdentifiers(content, call.unpaywallDois) };
 
   const classified = failureFor(tool, result, failureKind, attempt);
   const { failure } = classified;
-  // Bridge dispatch alone cannot confirm a search ran when its browser was busy or unavailable.
+  // The reader can confirm an attempt independently of the public access state.
   const redditSearchMayNotHaveRun = tool === "search_reddit_threads" &&
     (forumState === "busy" || forumState === "not_available");
   const refusal = classified.refusal || forumState === "blocked" || forumState === "robots_disallowed" ||
@@ -310,7 +318,7 @@ export function buildResearchErrorLogEntry(call: {
   const { source } = failure;
   const shape: ResearchErrorLogShape = { fields: [], word_counts: {}, options: {} };
   argumentMetadata(tool, schema, input, shape);
-  const paper_identifiers = refusal ? [] : confirmedPaperIdentifiers(content);
+  const paper_identifiers = refusal ? [] : confirmedPaperIdentifiers(content, call.unpaywallDois);
   const entry: ResearchErrorLogEntry = { ...base, outcome: "error", ...failure, shape, paper_identifiers };
   const compatibleProvider = source === providerForSearch[tool] || (tool === "search_europe_pmc" && source === "openalex");
   if (call.keepWords !== true || refusal || !compatibleProvider || !call.attemptedSources?.has(source) ||

@@ -154,8 +154,10 @@ export function createGeminiSignInRoutes(
   };
 
   /** The consent step, with what the notice step before it recorded when it came first. */
-  const showConsent = (response: ServerResponse, uid: string, sessionUid: string, notice?: ConsentNoticeNote) => {
-    show(response, 200, consentPage({ uid, formToken: formToken(uid, sessionUid), ...(notice === undefined ? {} : { notice }) }));
+  const showConsent = (response: ServerResponse, uid: string, sessionUid: string, notice?: ConsentNoticeNote,
+    checkboxChoiceNotSaved = false) => {
+    show(response, 200, consentPage({ uid, formToken: formToken(uid, sessionUid), checkboxChoiceNotSaved,
+      ...(notice === undefined ? {} : { notice }) }));
     note("consent", "shown");
   };
 
@@ -244,7 +246,7 @@ export function createGeminiSignInRoutes(
     }
     const answered = noticeAnswered(result.answer);
     note("notice", answered.outcome, "notRecorded" in result.answer ? { reason: result.answer.notRecorded } : undefined);
-    showConsent(response, uid, session.uid, result.checkboxChoiceNotSaved ? "checkbox_not_saved" : answered.note);
+    showConsent(response, uid, session.uid, answered.note, result.checkboxChoiceNotSaved);
   };
 
   /**

@@ -147,16 +147,16 @@ export function answerPage(input: { continueUrl: URL; token: string; state: stri
   checkboxChoiceNotSaved?: boolean }): string {
   const token = checkedToken(input.token);
   const action = wayOnHref(input.continueUrl, input.state);
-  const said = input.checkboxChoiceNotSaved ? `<p>${FAILED_SEARCHES_CHOICE_NOT_SAVED}</p>\n`
-    : input.kind === "not_recorded"
+  const said = input.kind === "not_recorded"
     ? `<p>AskRigor couldn't take an answer this time. ${NOTHING_RECORDED}</p>\n`
     : "";
+  const checkboxWarning = input.checkboxChoiceNotSaved ? `<p>${FAILED_SEARCHES_CHOICE_NOT_SAVED}</p>\n` : "";
   const wayOn = input.kind === "declined"
     ? ""
     : `<p>If Continue doesn't work, <a href="${action}">go on to your app here</a>` +
       `${input.kind === "accepted" ? "; your answer is already recorded" : ""}.</p>\n`;
   return page("Continuing your sign-in", `<h1>Continuing your sign-in</h1>
-${said}<form id="continue" method="post" action="${action}">
+${said}${checkboxWarning}<form id="continue" method="post" action="${action}">
 <input type="hidden" name="${TERMS_TOKEN_FIELD}" value="${token}">
 <p>If nothing happens, choose Continue.</p>
 <div class="buttons"><button class="accept" type="submit">Continue</button></div>

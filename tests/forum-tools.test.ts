@@ -494,22 +494,25 @@ describe("forum tools", () => {
     }
   });
   it.each([
-    ["LOGIN_REQUIRED", "not_available", "source_unavailable"],
-    ["BROWSER_BUSY", "busy", "rate_limited"],
-  ])("logs only the search shape when the Reddit bridge returns %s", async (hostCode, access_state, kind) => {
-    const reader = fixtureReader(`error-${hostCode}`);
+    ["error-LOGIN_REQUIRED", "not_available", "source_unavailable", false],
+    ["error-BROWSER_BUSY", "busy", "rate_limited", false],
+    ["always-crash", "unavailable", "source_unavailable", false],
+    ["error-WEBSITE_FORMAT_CHANGED", "unavailable", "source_unavailable", true],
+  ] as const)("requires confirmation from the Reddit reader before logging words for %s", async (mode, access_state, kind, confirmed) => {
+    const reader = fixtureReader(mode);
     try {
       const caller = await client({ redditReader: reader });
       const name = "search_reddit_threads";
       const input = { query: "exercise outcomes" };
       const attemptedSources = new Set<ResearchErrorLogSource>();
       const result = await observeSearchAttempts(attemptedSources, () => caller.callTool({ name, arguments: input }));
-      expect(attemptedSources.has("reddit")).toBe(true);
+      expect(attemptedSources.has("reddit")).toBe(confirmed);
       expect(result.isError).not.toBe(true);
       expect(result.structuredContent).toMatchObject({ data: { access_state } });
       const entry = logForumResult(name, input, result, attemptedSources);
       expect(entry).toMatchObject({ kind, source: "reddit", shape: { word_counts: { query: 2 } } });
-      expect(entry).not.toHaveProperty("search_words");
+      if (confirmed) expect(entry).toHaveProperty("search_words", input);
+      else expect(entry).not.toHaveProperty("search_words");
     } finally { await reader.close(); }
   });
   // On 2 Nov reads and searches failed within 1.5 seconds for minutes at a time, each one only "unavailable".

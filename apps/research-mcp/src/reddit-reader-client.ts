@@ -244,7 +244,6 @@ export function createRedditReaderClient(options: {
         const remaining = end - Date.now();
         if (remaining <= 0 || signal.aborted) throw new ReaderError("unavailable");
         const client = await connect(signal, remaining);
-        if (name === "search_reddit" && !signal.aborted) noteSearchAttempt("reddit");
         result = await client.callTool({ name, arguments: input }, undefined,
           { signal, timeout: remaining, maxTotalTimeout: remaining }) as CallToolResult;
         break;
@@ -271,6 +270,8 @@ export function createRedditReaderClient(options: {
       const error = reported.success ? reported.data.error : undefined;
       // Only a code's name passes on, never the host's message.
       const code = error !== undefined && HOST_CODE.test(error.code) ? error.code : undefined;
+      // The reader reached Reddit's results page in this case, even if it could not parse it.
+      if (name === "search_reddit" && code === "WEBSITE_FORMAT_CHANGED") noteSearchAttempt("reddit");
       const state = (code === undefined ? undefined : HOST_FAILURES.get(code)) ?? "unavailable";
       if (code === "RATE_LIMITED") {
         const seconds = Math.min(300, Math.max(30, Math.ceil(error?.retry_after_seconds ?? RATE_LIMIT_WAIT_SECONDS)));
@@ -324,6 +325,7 @@ export function createRedditReaderClient(options: {
         if (!request.success) throw new ReaderError("invalid");
         return await queued(async (signal, end): Promise<RedditSearchResult> => {
           const result = await call("search_reddit", { ...request.data, limit: SEARCH_PAGE_SIZE }, searchSchema, signal, end);
+          noteSearchAttempt("reddit");
           const threads = result.posts.map(({ url, subreddit, title }) => ({ url, subreddit, title }));
           return { access_state: "searched", threads, returned: threads.length, ...(result.next_page_token === null ? {} : { after: result.next_page_token }) };
         });

@@ -61,7 +61,7 @@ export function noticeStepPage(input: { uid: string; formToken: string; noticeVe
  * What the consent step says when the notice step came first: the answer the person gave, that none could be taken, or
  * (unchecked) that the account couldn't be read, so whether it needed the notice is unknown.
  */
-export type ConsentNoticeNote = "accepted" | "declined" | "not_recorded" | "unchecked" | "checkbox_not_saved";
+export type ConsentNoticeNote = "accepted" | "declined" | "not_recorded" | "unchecked";
 
 const LATER = "To accept it later, connect Gemini to AskRigor again, or accept it in Claude or ChatGPT.";
 
@@ -71,7 +71,6 @@ export const CONSENT_NOTICE_NOTES: Readonly<Record<ConsentNoticeNote, string>> =
     "AskRigor's research tools won't run for this account until the notice is accepted or paid private access is " +
     `active. ${LATER}`,
   not_recorded: `AskRigor couldn't take an answer to its free-use notice this time. ${NOTHING_RECORDED} ${LATER}`,
-  checkbox_not_saved: FAILED_SEARCHES_CHOICE_NOT_SAVED,
   unchecked: "AskRigor couldn't check your account's answer to its free-use notice this time, and nothing was " +
     "recorded. If your account hasn't accepted the notice, AskRigor's research tools won't run until it is accepted. " +
     LATER,
@@ -81,12 +80,14 @@ export const CONSENT_NOTICE_NOTES: Readonly<Record<ConsentNoticeNote, string>> =
  * The consent step, after the person signed in to AskRigor. Allow and Cancel post back to the same interaction. notice:
  * what the notice step before it recorded, said above the question; absent when no notice was shown or needed.
  */
-export function consentPage(input: { uid: string; formToken: string; notice?: ConsentNoticeNote }): string {
+export function consentPage(input: { uid: string; formToken: string; notice?: ConsentNoticeNote;
+  checkboxChoiceNotSaved?: boolean }): string {
   if (!UID.test(input.uid) || !TOKEN.test(input.formToken)) throw new Error("GEMINI_SIGN_IN_PAGE_INPUT_INVALID");
   const action = `/oauth/gemini/interaction/${input.uid}`;
   const note = input.notice === undefined ? "" : `<p class="note">${escapeHtml(CONSENT_NOTICE_NOTES[input.notice])}</p>\n`;
+  const checkboxWarning = input.checkboxChoiceNotSaved ? `<p class="note">${escapeHtml(FAILED_SEARCHES_CHOICE_NOT_SAVED)}</p>\n` : "";
   return page("Connect Google Gemini to AskRigor", `<h1>Connect Google Gemini to AskRigor?</h1>
-${note}<p>Google Gemini is asking to run AskRigor research as you, with the AskRigor account you just signed in to.</p>
+${note}${checkboxWarning}<p>Google Gemini is asking to run AskRigor research as you, with the AskRigor account you just signed in to.</p>
 <ul>
 <li>It can use AskRigor's research tools with your account, under your account's notice and limits.</li>
 <li>It can't use AskRigor's owner review tools.</li>

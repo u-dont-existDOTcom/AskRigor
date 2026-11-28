@@ -441,6 +441,7 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
       const page = await post(base, { session_token: await actionToken(), state: STATE,
         notice_version: RESEARCH_USE_NOTICE_VERSION, decision: "accept", keep_failed_searches: "true" });
       expect(page.response.status).toBe(200);
+      expect(page.body).toContain("AskRigor couldn't take an answer this time. Nothing was recorded");
       expect(page.body).toContain("Your checkbox choice for “keep my failed searches” was not saved.");
       expect(page.body).not.toContain(ANSWER_SCRIPT);
       expect((await answerOf(page.body)).payload).toMatchObject({ not_recorded: "account_changed" });
