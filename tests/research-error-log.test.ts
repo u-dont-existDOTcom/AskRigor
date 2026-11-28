@@ -136,6 +136,15 @@ describe("error-log entry projection", () => {
     expect(screenFailedSearch("sleep IL-6,AB1234 AB12,CD34 review")).toBe("sleep review");
   });
 
+  it("keeps ordinary words comma-joined to short biomedical terms in a failed PubMed search", () => {
+    const entry = buildResearchErrorLogEntry({ ...base, tool: "search_pubmed", keepWords: true,
+      attemptedSources: new Set(["pubmed"]),
+      input: { query: "sleep,IL-6 BRCA1,Sleep IL-6,AB1234 IL-6,MR-AbCd IL-6,ABCD review" },
+      result: { ...errorResult, structuredContent: { provider: "pubmed", error: { http_status: 503 } } },
+    });
+    expect(entry).toMatchObject({ search_words: { query: "sleep,IL-6 BRCA1,Sleep review" } });
+  });
+
   it("redacts codes with internal Unicode punctuation and symbols from failed searches", () => {
     const entry = buildResearchErrorLogEntry({ ...base, tool: "search_pubmed", keepWords: true,
       attemptedSources: new Set(["pubmed"]),

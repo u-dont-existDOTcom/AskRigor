@@ -59,6 +59,7 @@ const codeSeparators = /[\p{P}\p{S}\u02BC]+/u;
 const wordOrCode = new RegExp(String.raw`[\p{L}\p{N}\p{M}]+(?:${codeSeparators.source}[\p{L}\p{N}\p{M}]+)*`, "gu");
 const shortHyphenatedTerm = /^(?:IL|CD|HLA)\p{Pd}\p{Nd}{1,2}$|^covid\p{Pd}19$/iu;
 const brcaGene = /^BRCA[12]$/iu;
+const plainSearchWord = /^[\p{Lu}\p{Lt}]?[\p{Ll}\p{Lo}\p{Lm}][\p{Ll}\p{Lo}\p{Lm}\p{M}]*$/u;
 const sensitiveAssignment =
   /\b(?:authorization|proxy-authorization|x-api-key|api[_-]?key|access[_-]?token|refresh[_-]?token|token|(?:set-)?cookie|password|secret|credentials?|headers?|user-agent|x-forwarded-for|session[_-]?id|request[_-]?id|account[_-]?id|user[_-]?id)\b\s*[:=]|\bbearer\s+[a-z0-9+/_.=-]+|\beyJ[\w-]+\.[\w-]+\.[\w-]+\b/iu;
 
@@ -72,9 +73,12 @@ function looksLikeIdentifier(token: string): boolean {
   }
   if (/\p{Nd}{6}/u.test(token)) return true;
   if (shortHyphenatedTerm.test(token)) return false;
-  // Keep a list only when every comma-delimited part is a recognized short term.
-  if (token.includes(",") && token.split(",").every((part) =>
-    shortHyphenatedTerm.test(part) || brcaGene.test(part))) return false;
+  if (token.includes(",")) {
+    const parts = token.split(",");
+    const isShortTerm = (part: string) => shortHyphenatedTerm.test(part) || brcaGene.test(part);
+    // Allow recognized terms and plain words in the same list. Screen other compounds as a whole.
+    if (parts.some(isShortTerm) && parts.every((part) => isShortTerm(part) || plainSearchWord.test(part))) return false;
+  }
   if (codeSeparators.test(token)) return true;
   return digits >= 3 && [...token].length >= 6 && /\p{L}/u.test(token);
 }
