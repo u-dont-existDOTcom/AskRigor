@@ -1,0 +1,10 @@
+[Unit]
+Description=Generate the AskRigor research error counts each Monday UTC
+
+[Timer]
+OnCalendar=Mon *-*-* 00:00:00 UTC
+Persistent=true
+Unit=askrigor-research-error-log-weekly.service
+
+[Install]
+WantedBy=timers.target

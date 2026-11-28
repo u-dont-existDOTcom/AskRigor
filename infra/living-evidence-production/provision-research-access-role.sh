@@ -1,9 +1,8 @@
 #!/bin/sh
+set +x
 set -eu
 
-access_password_file="${ASKRIGOR_RESEARCH_ACCESS_PASSWORD_FILE:?research access password file is required}"
 migrator_password_file="${POSTGRES_PASSWORD_FILE:?migrator password file is required}"
-access_password="$(tr -d '\r\n' < "$access_password_file")"
 migrator_password="$(tr -d '\r\n' < "$migrator_password_file")"
 
 validate_hex_password() {
@@ -21,14 +20,88 @@ validate_hex_password() {
   fi
 }
 
-validate_hex_password "research access" "$access_password"
 validate_hex_password "living-evidence migrator" "$migrator_password"
 
-PGPASSWORD="$migrator_password" psql \
-  --host 127.0.0.1 \
-  --set ON_ERROR_STOP=1 \
-  --username "$POSTGRES_USER" \
-  --dbname "$POSTGRES_DB" <<SQL
+psql_as_migrator() {
+  PGPASSWORD="$migrator_password" psql --no-psqlrc --no-password \
+    --host 127.0.0.1 --set ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" "$@"
+}
+
+if [ "$#" -ne 0 ]; then
+  if [ "$#" -ne 1 ] || [ "$1" != --error-log-maintainer ] || [ "$POSTGRES_DB" != askrigor_living_evidence ]; then
+    echo 'Usage: provision-research-access-role [--error-log-maintainer < host-password-file] (AskRigor database)' >&2
+    exit 1
+  fi
+  maintainer_password="$(tr -d '\r\n')"
+  validate_hex_password "error log maintainer" "$maintainer_password"
+
+  # Under docker compose exec -T, psql reads both password prompts on stdin and SQL on fd 3.
+  # \password sends a SCRAM verifier, so the plaintext never enters SQL or the command line.
+  printf '%s\n%s\n' "$maintainer_password" "$maintainer_password" |
+    psql_as_migrator --quiet --file /dev/fd/3 3<<'SQL'
+BEGIN;
+SET LOCAL password_encryption = 'scram-sha-256';
+SELECT pg_advisory_xact_lock(hashtextextended('askrigor_error_log_maintainer', 0)) \g /dev/null
+
+DO $error_log_roles$
+DECLARE
+  reader_oid oid;
+  maintainer_oid oid;
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_error_log_reader') THEN
+    CREATE ROLE askrigor_error_log_reader NOLOGIN;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_error_log_maintainer') THEN
+    CREATE ROLE askrigor_error_log_maintainer NOLOGIN;
+  END IF;
+  SELECT oid INTO STRICT reader_oid FROM pg_roles WHERE rolname = 'askrigor_error_log_reader';
+  SELECT oid INTO STRICT maintainer_oid FROM pg_roles WHERE rolname = 'askrigor_error_log_maintainer';
+  IF EXISTS (
+    SELECT 1 FROM pg_auth_members
+    WHERE (roleid IN (reader_oid, maintainer_oid) OR member IN (reader_oid, maintainer_oid))
+      AND (roleid, member) <> (reader_oid, maintainer_oid)
+  ) THEN
+    RAISE EXCEPTION 'Unexpected research error log role membership';
+  END IF;
+END
+$error_log_roles$;
+
+ALTER ROLE askrigor_error_log_reader NOLOGIN PASSWORD NULL
+  NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+ALTER ROLE askrigor_error_log_maintainer LOGIN INHERIT
+  NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+GRANT askrigor_error_log_reader TO askrigor_error_log_maintainer WITH INHERIT TRUE;
+GRANT askrigor_error_log_reader TO askrigor_error_log_maintainer WITH SET FALSE;
+GRANT askrigor_error_log_reader TO askrigor_error_log_maintainer WITH ADMIN FALSE;
+
+-- This dedicated cluster's maintenance databases otherwise admit every login via PUBLIC.
+REVOKE CONNECT ON DATABASE postgres, template1 FROM PUBLIC, askrigor_error_log_reader, askrigor_error_log_maintainer;
+REVOKE TEMPORARY ON DATABASE askrigor_living_evidence FROM PUBLIC;
+REVOKE ALL ON DATABASE askrigor_living_evidence FROM askrigor_error_log_reader, askrigor_error_log_maintainer;
+GRANT CONNECT ON DATABASE askrigor_living_evidence TO askrigor_error_log_maintainer;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+REVOKE ALL ON SCHEMA public, living_evidence FROM askrigor_error_log_reader, askrigor_error_log_maintainer;
+REVOKE ALL ON ALL TABLES IN SCHEMA living_evidence FROM askrigor_error_log_reader, askrigor_error_log_maintainer;
+REVOKE ALL ON ALL SEQUENCES IN SCHEMA living_evidence FROM askrigor_error_log_reader, askrigor_error_log_maintainer;
+REVOKE ALL ON ALL FUNCTIONS IN SCHEMA living_evidence FROM askrigor_error_log_reader, askrigor_error_log_maintainer;
+-- Large-object creation also writes persistent data, independently of schema privileges.
+REVOKE EXECUTE ON FUNCTION pg_catalog.lo_creat(integer), pg_catalog.lo_create(oid),
+  pg_catalog.lo_from_bytea(oid, bytea) FROM PUBLIC, askrigor_error_log_reader, askrigor_error_log_maintainer;
+GRANT USAGE ON SCHEMA living_evidence TO askrigor_error_log_reader;
+GRANT SELECT ON TABLE living_evidence.research_error_log TO askrigor_error_log_reader;
+ALTER ROLE askrigor_error_log_maintainer SET default_transaction_read_only = on;
+ALTER ROLE askrigor_error_log_maintainer SET search_path = pg_catalog;
+\password askrigor_error_log_maintainer
+COMMIT;
+SQL
+  exit 0
+fi
+
+access_password_file="${ASKRIGOR_RESEARCH_ACCESS_PASSWORD_FILE:?research access password file is required}"
+access_password="$(tr -d '\r\n' < "$access_password_file")"
+validate_hex_password "research access" "$access_password"
+
+psql_as_migrator <<SQL
 DO \$role\$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_research_access') THEN

@@ -77,6 +77,28 @@ services:
       - living_evidence_private
     restart: "no"
 
+  research-error-log-maintainer:
+    profiles: [research-error-log-maintainer]
+    image: ${ASKRIGOR_RESEARCH_IMAGE:?set exact reviewed AskRigor image}
+    user: "0:0" # Reads the maintainer's root-only password bind.
+    entrypoint: [node, scripts/read-research-error-log.mts]
+    command: ["--weekly"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    logging:
+      driver: "none"
+    volumes:
+      - type: bind
+        source: /opt/askrigor/secrets/research-error-log-maintainer-password
+        target: /run/secrets/research_error_log_maintainer_password
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      - living_evidence_private
+    restart: "no"
+
 secrets:
   living_evidence_migrator_password:
     file: /opt/askrigor/secrets/living-evidence-migrator-password
