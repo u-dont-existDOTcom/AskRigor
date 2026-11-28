@@ -25,12 +25,15 @@ import type { TermsAnswer } from "./tokens.js";
  */
 
 /** What the notice step needs of the connector's research accounts. */
-export type AccountTermsAccess = Pick<ResearchContributorAccessService, "signInNoticeStatus" | "acceptFreeContributor">;
+export type AccountTermsAccess = Pick<ResearchContributorAccessService,
+  "signInNoticeStatus" | "readSignInNotice" | "acceptFreeContributorFromNotice">;
 
 export type NoticeDecision = "accept" | "decline";
 
 export const FAILED_SEARCHES_OPT_IN_LABEL = "Help fix AskRigor: keep my failed searches for 30 days";
 export const KEEP_FAILED_SEARCHES_FIELD = "keep_failed_searches";
+export const FAILED_SEARCHES_CHOICE_NOT_SAVED =
+  "Your checkbox choice for “keep my failed searches” was not saved. You can change it on your Atlas account page.";
 
 export function keepFailedSearchesFromNoticeForm(form: URLSearchParams): boolean {
   const values = form.getAll(KEEP_FAILED_SEARCHES_FIELD);
@@ -72,7 +75,7 @@ export type NoticeDecisionResult =
   /** The token was used for the other answer: nothing changes, and the step does not go on from here. */
   | { kind: "answered_otherwise" }
   /** The step's answer: accepted (and what is recorded), declined, or not recorded with a reason. */
-  | { kind: "answer"; answer: TermsAnswer };
+  | { kind: "answer"; answer: TermsAnswer; checkboxChoiceNotSaved?: true };
 
 /**
  * One press of Accept or Decline on the notice, for the person a verified token names. tokenSha256 keys the token's one
@@ -106,14 +109,16 @@ export async function decideNotice(input: {
   if (decision === "decline") return { kind: "answer", answer: { accepted: false } };
   // Accept. An account the step would not have asked (a yes given meanwhile in an app, or by this token's first press)
   // is not written over, and a paid private account is never switched to free use from here.
-  const recorded = await recordedNoticeAnswer(access, subject);
-  if (recorded !== "ask") return { kind: "answer", answer: recorded };
-  // Only the request that claimed the token records: a second press whose first press recorded nothing records nothing
-  // either.
-  if (!claim.claimed) return { kind: "answer", answer: { notRecorded: "already_answered" } };
   try {
-    await access.acceptFreeContributor(subject, NOTICE_AGREEMENT, "PERSON_SIGN_IN_PAGE",
-      input.keepFailedSearches === true ? { keepFailedSearches: true } : undefined);
+    const { status, account } = await access.readSignInNotice(subject);
+    const recorded = answerWithoutAsking(status);
+    if (recorded !== undefined) return { kind: "answer", answer: recorded,
+      ...(claim.claimed && input.keepFailedSearches ? { checkboxChoiceNotSaved: true } : {}) };
+    // Only the request that claimed the token can record the submission.
+    if (!claim.claimed) return { kind: "answer", answer: { notRecorded: "already_answered" } };
+    if (!await access.acceptFreeContributorFromNotice(subject, NOTICE_AGREEMENT, account, input.keepFailedSearches)) {
+      return { kind: "answer", answer: { notRecorded: "account_changed" }, checkboxChoiceNotSaved: true };
+    }
   } catch {
     return { kind: "answer", answer: { notRecorded: "account_store_unavailable" } };
   }

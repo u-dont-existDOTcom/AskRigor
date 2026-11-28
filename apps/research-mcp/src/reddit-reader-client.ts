@@ -8,6 +8,7 @@ import { ErrorCode, McpError, type CallToolResult } from "@modelcontextprotocol/
 import { redditPostId } from "@askrigor/sources";
 import { z } from "zod";
 
+import { noteSearchAttempt } from "./research-error-log-attempts.js";
 import { researchReceiptSecretFromEnv } from "./research-receipts.js";
 
 // A call ends within this, its wait for its turn included, so it answers before the strictest client limit the
@@ -243,6 +244,7 @@ export function createRedditReaderClient(options: {
         const remaining = end - Date.now();
         if (remaining <= 0 || signal.aborted) throw new ReaderError("unavailable");
         const client = await connect(signal, remaining);
+        if (name === "search_reddit" && !signal.aborted) noteSearchAttempt("reddit");
         result = await client.callTool({ name, arguments: input }, undefined,
           { signal, timeout: remaining, maxTotalTimeout: remaining }) as CallToolResult;
         break;

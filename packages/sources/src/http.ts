@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { lookup } from "node:dns/promises";
 import type { IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
@@ -24,6 +25,13 @@ const MAX_RETRIES = 4;
 const MAX_RESPONSE_BYTES = 10 * 1024 * 1024;
 const MAX_DISCOVERED_DOCUMENT_BYTES = 30 * 1024 * 1024;
 const RETRYABLE_STATUSES = new Set([429, 500, 502, 503, 504]);
+
+const requestObserver = new AsyncLocalStorage<(endpoint: string) => void>();
+
+/** Observe the destination of a request after local checks and immediately before dispatch. */
+export function withUpstreamRequestObserver<T>(observe: (endpoint: string) => void, run: () => T): T {
+  return requestObserver.run(observe, run);
+}
 
 export function isTransientTransportError(error: unknown): boolean {
   return error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError" ||
@@ -225,6 +233,10 @@ export const fetchText = async (
 
   for (let retry = 0; retry <= retryLimit; retry += 1) {
     await beforeAttempt?.();
+    if (!signal.aborted) {
+      try { requestObserver.getStore()?.(upstreamUrl.origin + upstreamUrl.pathname); }
+      catch { /* Diagnostics can't prevent dispatch. */ }
+    }
     const response = await fetch(upstreamUrl, {
       ...init,
       redirect: "error",

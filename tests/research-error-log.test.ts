@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import {
   InMemoryResearchContributorAccessStore, PostgresResearchErrorLogStore,
   RESEARCH_ERROR_LOG_RETENTION_MS, ResearchContributorAccessService, researchAccountReference,
-  type ResearchErrorLogEntry,
+  type ResearchErrorLogEntry, type ResearchErrorLogSource,
 } from "@askrigor/evidence-repository";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -20,6 +20,7 @@ const receivedAt = new Date("2026-11-28T00:15:00.000Z");
 const schema = z.object({
   query: z.string(), page_size: z.number().int().min(1).max(100).optional(),
   cursor: z.string().optional(), pmid: z.string().optional(), pmcid: z.string().optional(), doi: z.string().optional(),
+  related_issue: z.number().int().optional(),
   sort: z.enum(["relevance", "recent"]).optional(), later_inputs: z.unknown().optional(),
 }).strict();
 const errorResult = {
@@ -29,39 +30,51 @@ const errorResult = {
     error: { code: "untrusted_error_code", failure_kind: "timeout", message: "private exception contents" } },
 };
 const base = { receivedAt, durationMs: 850, tool: "search_europe_pmc", schema, app: "chatgpt" as const };
+const attemptedSources = new Set<ResearchErrorLogSource>(["europe_pmc"]);
 
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
 });
 
 describe("error-log entry projection", () => {
-  it("keeps fixed metadata, valid paper IDs and the shape, without arbitrary fields or error payloads", () => {
+  it("keeps fixed metadata, confirmed paper IDs and the shape, without caller IDs or error payloads", () => {
     const entry = buildResearchErrorLogEntry({
       ...base,
       input: {
         query: "private query phrase", page_size: 10, cursor: "private cursor",
         pmid: "812345", pmcid: "PMC812345", doi: "10.4444/synthetic-paper",
-        sort: "arbitrary text", later_inputs: { sort: "recent", page_size: 90000, "private-key": "private-value" },
+        sort: "arbitrary text", related_issue: 652184,
+        later_inputs: { sort: "recent", page_size: 90000, related_issue: 734181, "private-key": "private-value" },
         accountId: "private account", userId: "private user", requestId: "private request",
         headers: { "user-agent": "private header" }, URL: "private link",
       },
       result: { ...errorResult, structuredContent: { ...errorResult.structuredContent,
         source_identity: { doi: "malformed", pmid: "811234", canonical_url: "private source link" },
+        primary_identifier: "10.4444/fictional-lookup-key",
         data: [{ pmid: "812346", title: "private result" }], query: "private echo",
       } },
     });
     expect(entry).toEqual({
       received_at: receivedAt.toISOString(), duration_ms: 850, tool: "search_europe_pmc", app: "chatgpt",
       outcome: "error", kind: "source_timeout", source: "europe_pmc",
-      paper_identifiers: [{ type: "pmid", value: "812345" }, { type: "pmcid", value: "PMC812345" },
-        { type: "doi", value: "10.4444/synthetic-paper" }, { type: "pmid", value: "811234" }],
+      paper_identifiers: [{ type: "pmid", value: "811234" }],
       shape: {
-        fields: ["cursor", "doi", "later_inputs", "later_inputs.page_size", "later_inputs.sort", "page_size",
-          "pmcid", "pmid", "query", "sort"],
+        fields: ["cursor", "doi", "later_inputs", "later_inputs.page_size", "later_inputs.related_issue",
+          "later_inputs.sort", "page_size", "pmcid", "pmid", "query", "related_issue", "sort"],
         word_counts: { query: 3 }, options: { page_size: 10, "later_inputs.sort": "recent" },
       },
     });
+  });
+
+  it("drops unverified paper identifiers from unsigned calls and numeric IDs from lesson arguments", () => {
+    const entry = buildResearchErrorLogEntry({ ...base, tool: "submit_lesson_candidate", rpcKind: "auth_refused",
+      input: { pmid: "1234567890", pmcid: "PMC9876543210", doi: "10.4444/fictional-lookup-key", related_issue: 413279 } });
+    expect(entry).toMatchObject({ paper_identifiers: [], shape: {
+      fields: ["doi", "pmcid", "pmid", "related_issue"], options: {},
+    } });
+    expect(JSON.stringify(entry)).not.toMatch(/1234567890|9876543210|fictional-lookup-key|413279/u);
   });
 
   it.each([
@@ -90,20 +103,46 @@ describe("error-log entry projection", () => {
     expect(screenFailedSearch("sleep -----BEGIN PRIVATE KEY-----")).toBeUndefined();
   });
 
+  it("redacts whole synthetic identifiers and retains ordinary words and short biomedical terms", () => {
+    expect(screenFailedSearch("sleep ABC123 AB1234 AB-12-CD 123456 ref_2 543/21 ΩΒΓ٤٥٦ AB-CD-EF zz_marker BRCA1 IL-6 covid-19 T-cell review"))
+      .toBe("sleep BRCA1 IL-6 covid-19 T-cell review");
+    expect(screenFailedSearch("ＡＢＣ１２３ ١٢٣٤٥٦ ZX:12:QY")).toBeUndefined();
+    expect(screenFailedSearch("sleep ABC123 sk-syntheticsecret12345678 review")).toBeUndefined();
+    expect(screenFailedSearch("sleep AB\u200bC123 review")).toBeUndefined();
+  });
+
   it.each(["search_youtube", "search_youtube_comments", "scout_gemini_youtube_candidates", "survey_youtube_community",
     "assess_treatment_landscape_coverage", "unmapped_tool"])("retains shape only for destination %s", (tool) => {
-    const entry = buildResearchErrorLogEntry({ ...base, tool, input: { query: "sleep review" }, result: errorResult, keepWords: true });
+    const entry = buildResearchErrorLogEntry({ ...base, tool, input: { query: "sleep review" },
+      result: errorResult, keepWords: true, attemptedSources });
     expect(entry).toMatchObject({ shape: { word_counts: { query: 2 } } });
     expect(entry).not.toHaveProperty("search_words");
   });
 
-  it("keeps screened words only with permission and a recognized destination", () => {
+  it("keeps screened words only with permission and a matching provider attempt", () => {
     const input = { query: "sleep example@example.invalid review" };
-    expect(buildResearchErrorLogEntry({ ...base, input, result: errorResult })).not.toHaveProperty("search_words");
-    expect(buildResearchErrorLogEntry({ ...base, input, result: errorResult, keepWords: true }))
+    expect(buildResearchErrorLogEntry({ ...base, input, result: errorResult, attemptedSources })).not.toHaveProperty("search_words");
+    expect(buildResearchErrorLogEntry({ ...base, input, result: errorResult, keepWords: true })).not.toHaveProperty("search_words");
+    expect(buildResearchErrorLogEntry({ ...base, input, result: errorResult, keepWords: true, attemptedSources }))
       .toMatchObject({ search_words: { query: "sleep review" } });
     const result = { ...errorResult, structuredContent: { provider: "next_provider" } };
-    expect(buildResearchErrorLogEntry({ ...base, input, result, keepWords: true })).not.toHaveProperty("search_words");
+    expect(buildResearchErrorLogEntry({ ...base, input, result, keepWords: true, attemptedSources })).not.toHaveProperty("search_words");
+  });
+
+  it.each([{ code: "authorization_required" }, { code: "invalid_input" }, { http_status: 403 }])(
+    "suppresses words for a refusal even if a matching provider was attempted, case %#", (error) => {
+      const result = { ...errorResult, structuredContent: { provider: "europe_pmc", error } };
+      expect(buildResearchErrorLogEntry({ ...base, input: { query: "sleep review" }, result, keepWords: true, attemptedSources }))
+        .not.toHaveProperty("search_words");
+    },
+  );
+
+  it("keeps a forum privacy refusal as shape even if an attempt was marked", () => {
+    const entry = buildResearchErrorLogEntry({ ...base, tool: "search_reddit_threads", input: { query: "my sleep report" },
+      result: { structuredContent: { provider: "reddit_reader", data: { access_state: "refused" } } },
+      keepWords: true, attemptedSources: new Set(["reddit"]) });
+    expect(entry).toMatchObject({ kind: "validation_error", shape: { word_counts: { query: 3 } } });
+    expect(entry).not.toHaveProperty("search_words");
   });
 
   it("treats a full-text route failure as terminal only when a working copy is missing", () => {
@@ -113,21 +152,31 @@ describe("error-log entry projection", () => {
     const result = { structuredContent: { status: "possibly_useful_lead", discovery_attempts } };
     expect(buildResearchErrorLogEntry({ ...call, result })).toMatchObject({
       outcome: "error", kind: "source_http_error", source: "infoaccess", http_status_class: "5xx",
-      paper_identifiers: [{ type: "doi", value: "10.4444/synthetic-paper" }],
+      paper_identifiers: [],
     });
     expect(buildResearchErrorLogEntry({ ...call, result: { structuredContent: {
       status: "full_text_available", discovery_attempts,
     } } })).toBeUndefined();
   });
 
-  it("logs a successful fallback only if slow, keeping identifiers only from arguments", () => {
+  it("logs a successful fallback only if slow and keeps the PubMed response's paper IDs", () => {
     const result = { ...errorResult, isError: false,
-      structuredContent: { ...errorResult.structuredContent, primary_identifier: "PMC813456", pubmed_search_instead: {} } };
+      structuredContent: { ...errorResult.structuredContent, primary_identifier: "PMC813456",
+        pubmed_search_instead: { provider: "pubmed", record_type: "pubmed_search_result", data: [{ pmid: "812367" }] } } };
     const call = { ...base, input: { query: "sleep review", doi: "10.4444/synthetic-paper" }, result, keepWords: true };
     expect(buildResearchErrorLogEntry({ ...call, durationMs: 10_000 })).toBeUndefined();
     expect(buildResearchErrorLogEntry({ ...call, durationMs: 10_001 })).toEqual({
       received_at: receivedAt.toISOString(), duration_ms: 10_001, tool: "search_europe_pmc", app: "chatgpt", outcome: "slow",
-      paper_identifiers: [{ type: "doi", value: "10.4444/synthetic-paper" }],
+      paper_identifiers: [{ type: "pmid", value: "812367" }],
+    });
+  });
+
+  it("keeps paper numbers from successful provider records and skips echoed lookup keys", () => {
+    const result = { structuredContent: { provider: "crossref", record_type: "doi_resolution",
+      primary_identifier: "10.4444/fictional-lookup-key",
+      data: { candidates: [{ doi: "10.4444/synthetic-confirmed-paper" }], resolved_doi: "10.4444/fictional-lookup-key" } } };
+    expect(buildResearchErrorLogEntry({ ...base, result, durationMs: 10_001, input: {} })).toMatchObject({
+      paper_identifiers: [{ type: "doi", value: "10.4444/synthetic-confirmed-paper" }],
     });
   });
 });
@@ -175,12 +224,15 @@ describe("opt-in and final MCP response", () => {
     }
   });
 
-  it("observes SDK validation, raw throws, and consent without contacting providers", async () => {
+  it("keeps shape only for SDK validation, raw throws without a provider attempt, and unsigned calls", async () => {
     const { service, accountKey } = await account();
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
     vi.stubEnv("ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT", "");
     const entries: ResearchErrorLogEntry[] = [];
-    const store = { record: async (entry: ResearchErrorLogEntry) => { entries.push(entry); }, sweep: async () => 0 };
+    const recordWithFailedSearchPreference = vi.fn<NonNullable<
+      ConstructorParameters<typeof ResearchErrorLogTransport>[0]["recordWithFailedSearchPreference"]>>().mockResolvedValue();
+    const store = { record: async (entry: ResearchErrorLogEntry) => { entries.push(entry); }, sweep: async () => 0,
+      recordWithFailedSearchPreference };
     const transport = new ResearchErrorLogTransport(store, "/mcp/claude", service);
     const sent = vi.spyOn(StreamableHTTPServerTransport.prototype, "send").mockResolvedValue();
     const server = new McpServer({ name: "fixture", version: "1.0.0" });
@@ -205,14 +257,47 @@ describe("opt-in and final MCP response", () => {
       await service.setKeepFailedSearches(accountKey, true);
       receive(2, { query: "sleep review" }, privateExtra);
       await vi.waitFor(() => expect(entries).toHaveLength(2));
-      expect(entries[1]).toMatchObject({ outcome: "error", kind: "internal_error", search_words: { query: "sleep review" } });
-      vi.spyOn(service, "failedSearchPreference").mockRejectedValue(new Error("private lookup exception"));
-      receive(3, { query: "sleep review" }, privateExtra);
-      receive(4, { query: "sleep research" }, undefined);
-      await vi.waitFor(() => expect(entries).toHaveLength(4));
-      expect(entries.slice(2).every((entry) => !Object.hasOwn(entry, "search_words"))).toBe(true);
-      expect(sent).toHaveBeenCalledTimes(4);
+      expect(entries[1]).toMatchObject({ outcome: "error", kind: "internal_error" });
+      receive(3, { query: "sleep research" }, undefined);
+      await vi.waitFor(() => expect(entries).toHaveLength(3));
+      expect(entries.every((entry) => !Object.hasOwn(entry, "search_words"))).toBe(true);
+      expect(recordWithFailedSearchPreference).not.toHaveBeenCalled();
+      expect(sent).toHaveBeenCalledTimes(3);
       expect(JSON.stringify(entries)).not.toMatch(/private|synthetic-account/u);
+    } finally {
+      await server.close();
+    }
+  });
+
+  it("uses the actual upstream dispatch to distinguish a PubMed failure from a pre-dispatch error", async () => {
+    const { service, accountKey } = await account();
+    const record = vi.fn().mockResolvedValue(undefined);
+    const recordWithFailedSearchPreference = vi.fn().mockResolvedValue(undefined);
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
+    vi.stubEnv("ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT", "");
+    vi.stubEnv("NCBI_EMAIL", "fixture@example.invalid");
+    const fetch = vi.fn(async () => new Response(null, { status: 501 }));
+    vi.stubGlobal("fetch", fetch);
+    const transport = new ResearchErrorLogTransport({ record, recordWithFailedSearchPreference, sweep: async () => 0 },
+      "/mcp/claude", service);
+    vi.spyOn(StreamableHTTPServerTransport.prototype, "send").mockResolvedValue();
+    const server = createAskRigorServer();
+    const extra: MessageExtraInfo = { authInfo: { token: "synthetic", clientId: "synthetic", scopes: [RESEARCH_USE_SCOPE],
+      expiresAt: Date.now() / 1_000 + 300, extra: { subject } } };
+    const receive = (id: number, args: Record<string, unknown>) => transport.onmessage?.({ jsonrpc: "2.0",
+      method: "tools/call", id, params: { name: "search_pubmed", arguments: args } }, extra);
+    try {
+      await server.connect(transport);
+      receive(1, { query: "sleep ABC123 review", cursor: "synthetic-invalid-cursor" });
+      await vi.waitFor(() => expect(record).toHaveBeenCalledOnce());
+      expect(record.mock.calls[0]![0]).not.toHaveProperty("search_words");
+      expect(fetch).not.toHaveBeenCalled();
+      receive(2, { query: "sleep ABC123 review" });
+      await vi.waitFor(() => expect(recordWithFailedSearchPreference).toHaveBeenCalledOnce());
+      expect(fetch).toHaveBeenCalledOnce();
+      expect(recordWithFailedSearchPreference).toHaveBeenCalledWith(expect.objectContaining({
+        kind: "source_http_error", source: "pubmed", search_words: { query: "sleep review" },
+      }), accountKey, false);
     } finally {
       await server.close();
     }
@@ -220,6 +305,50 @@ describe("opt-in and final MCP response", () => {
 });
 
 describe("error-log storage", () => {
+  it.each([
+    { stored: false, defaultOn: true, retain: false },
+    { stored: true, defaultOn: false, retain: true },
+    { stored: null, defaultOn: true, retain: true },
+    { stored: undefined, defaultOn: true, retain: false },
+  ])("locks the account through the insert using $stored and default $defaultOn", async ({ stored, defaultOn, retain }) => {
+    const words = { query: "sleep review" };
+    const entry = buildResearchErrorLogEntry({ ...base, input: words, result: errorResult, keepWords: true, attemptedSources })!;
+    expect(entry).toHaveProperty("search_words", words);
+    if (entry.outcome !== "error") throw new Error("expected error entry");
+    const query = vi.fn(async (sql: string, _values?: unknown[]) =>
+      sql.startsWith("SELECT") ? { rows: stored === undefined ? [] : [{ keep_failed_searches: stored }] } : { rows: [] });
+    const release = vi.fn();
+    const outsideQuery = vi.fn();
+    const store = new PostgresResearchErrorLogStore({
+      connect: async () => ({ query, release }), query: outsideQuery,
+    } as unknown as Pool);
+    await store.recordWithFailedSearchPreference(entry, "synthetic-account-key", defaultOn);
+    expect(query.mock.calls.map(([sql]) => sql.split(/\s/u, 1)[0])).toEqual(["BEGIN", "SELECT", "INSERT", "COMMIT"]);
+    expect(query).toHaveBeenNthCalledWith(2,
+      "SELECT keep_failed_searches FROM living_evidence.research_use_accounts WHERE account_key = $1 FOR UPDATE",
+      ["synthetic-account-key"]);
+    const insertBindings = query.mock.calls[2]![1]!;
+    expect(insertBindings.at(-1)).toEqual(retain ? words : null);
+    expect(insertBindings).not.toContain("synthetic-account-key");
+    expect(outsideQuery).not.toHaveBeenCalled();
+    expect(release).toHaveBeenCalledOnce();
+  });
+
+  it("rolls back a failed insert while the account lock is held", async () => {
+    const entry = buildResearchErrorLogEntry({ ...base, input: { query: "sleep review" }, result: errorResult,
+      keepWords: true, attemptedSources })!;
+    if (entry.outcome !== "error") throw new Error("expected error entry");
+    const query = vi.fn(async (sql: string) => {
+      if (sql.startsWith("INSERT")) throw new Error("fixture insert failure");
+      return { rows: [{ keep_failed_searches: true }] };
+    });
+    const release = vi.fn();
+    const store = new PostgresResearchErrorLogStore({ connect: async () => ({ query, release }) } as unknown as Pool);
+    await expect(store.recordWithFailedSearchPreference(entry, "synthetic-account-key", false))
+      .rejects.toThrow("fixture insert failure");
+    expect(query.mock.calls.map(([sql]) => sql.split(/\s/u, 1)[0])).toEqual(["BEGIN", "SELECT", "INSERT", "ROLLBACK"]);
+    expect(release).toHaveBeenCalledOnce();
+  });
   it("sweeps rows at the exact 30-day boundary using only their timestamp", async () => {
     const now = new Date("2026-11-28T12:00:00.000Z");
     const boundary = now.getTime() - RESEARCH_ERROR_LOG_RETENTION_MS;

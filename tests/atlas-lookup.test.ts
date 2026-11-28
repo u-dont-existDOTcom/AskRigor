@@ -1,13 +1,14 @@
 import { advisoryNotes } from "./helpers/finalize-next-steps-contract.js";
 import { describe, expect, it } from "vitest";
 import { InMemoryAtlasPageSource, InMemoryAtlasPublicationStore, type AtlasPageSource, type AtlasPageFinding } from "@askrigor/evidence-repository";
-import { ATLAS_LOOKUP_MAX_BYTES, atlasLookupInputSchema, lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
+import { ATLAS_LOOKUP_MAX_BYTES, atlasLookupInputSchema, atlasLookupToolResult, lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { loadAtlasSearch } from "../apps/research-mcp/src/atlas/page-data.js";
 import { atlasSearchQuery } from "../apps/research-mcp/src/atlas/search.js";
 import { ATLAS_LOOKUP_FAILED_CAVEAT, atlasReceiptFinding, atlasSourceDigest, checkAtlasReuse, uncheckedAtlasCaveat } from "../apps/research-mcp/src/atlas/reuse.js";
 import { issueResearchReceipt, researchTargetDigest, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { finalizeResearch as finalizeResearchUnwrapped, type FinalizeResearchInput } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { RESEARCH_OPERATIONS, registerTools } from "../apps/research-mcp/src/register-tools.js";
+import { buildResearchErrorLogEntry } from "../apps/research-mcp/src/research-error-log-entry.js";
 import { publications } from "./helpers/atlas-participation-fixture.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 
@@ -172,6 +173,22 @@ describe("Atlas lookup through the existing public search tool", () => {
     const output = await lookupAtlas({ query: "zentarine" }, { source: { read: async () => { throw Error("PRIVATE ERROR"); } }, receipt, now });
     expect(output.status).toBe("error"); expect(output.research_receipt).toBeUndefined();
     expect(JSON.stringify(output)).not.toContain("PRIVATE ERROR");
+  });
+
+  it("logs a fast failed lookup with an attempt receipt and leaves the client reply intact", async () => {
+    const tool = "search_research_frontiers";
+    const input = { query: "zentarine", research_target: TARGET };
+    const schema = RESEARCH_OPERATIONS.find(({ name }) => name === tool)!.runtimeInputSchema;
+    for (const source of [undefined, { read: async () => { throw Error("synthetic read failure"); } }]) {
+      const result = await atlasLookupToolResult(input, { ...(source === undefined ? {} : { source }), receipt, now });
+      expect(result.isError).toBeUndefined();
+      expect(verified(result.structuredContent!.research_receipt as string).claims)
+        .toMatchObject({ failed: source === undefined ? "inaccessible" : "error" });
+      const entry = buildResearchErrorLogEntry({ receivedAt: now(), durationMs: 50, app: "claude", keepWords: true,
+        tool, input, result, schema });
+      expect(entry).toMatchObject({ outcome: "error", kind: "source_unavailable", source: "atlas" });
+      expect(entry).not.toHaveProperty("search_words");
+    }
   });
 
   it("signs an attempt receipt marked failed when the lookup cannot run, which the check accepts with a stated limit", async () => {

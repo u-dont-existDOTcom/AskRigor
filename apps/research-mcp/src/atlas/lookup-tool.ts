@@ -2,6 +2,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { PostgresAtlasPageSource, type AtlasPageSource } from "@askrigor/evidence-repository";
 import { z } from "zod";
 import { livingEvidenceReuseConfigFromEnv } from "../config.js";
+import { noteSearchAttempt } from "../research-error-log-attempts.js";
 import { getResearchFrontier, type ResearchFrontierReader } from "../research-frontier-tool.js";
 import { searchResearchFrontiers, researchFrontierSearchOutputSchema, type ResearchFrontierCatalogReader } from "../research-frontier-search-tool.js";
 import { issueResearchReceipt, researchTargetDigest, type ResearchReceiptOptions } from "../research-receipts.js";
@@ -128,6 +129,7 @@ export async function lookupAtlas(raw: unknown, dependencies: AtlasLookupDepende
       findings = page.findings.slice(0, input.limit);
       output.has_more = page.before !== null || page.findings.length > input.limit;
     } else {
+      noteSearchAttempt("atlas");
       const search = await loadAtlasSearch(dependencies.source, { search: query, includeKept: true, ...topicKey });
       findings = search.results.slice(0, input.limit).map(({ finding }) => finding);
       output.has_more = search.total > findings.length;

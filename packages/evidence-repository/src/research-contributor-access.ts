@@ -401,13 +401,14 @@ interface AccountSaveOptions {
 }
 
 export interface ResearchContributorAccessStore {
-  getAccount(accountKey: string): Promise<ResearchUseAccountRecord | null>;
+  getAccount(accountKey: string, includeFailedSearchPreference?: boolean): Promise<ResearchUseAccountRecord | null>;
   saveAccount(record: ResearchUseAccountRecord, options?: AccountSaveOptions): Promise<void>;
   /**
-   * Saves the record only while the stored row still has the status, mode, notice version and update time it had when
-   * `read` was read; false, and nothing written, when it changed in between.
+   * Saves the account only if the expected row still matches, or inserts if read was null and it is still absent.
+   * Notice submissions pass options to compare the failed-search preference in the same write.
    */
-  saveAccountIfUnchanged(record: ResearchUseAccountRecord, read: ResearchUseAccountRecord): Promise<boolean>;
+  saveAccountIfUnchanged(record: ResearchUseAccountRecord, read: ResearchUseAccountRecord | null,
+    options?: AccountSaveOptions): Promise<boolean>;
   hasActivePrivateEntitlement(accountKey: string, at: string): Promise<boolean>;
   insertProposal(
     record: ResearchContributionProposalRecord,
@@ -597,8 +598,24 @@ export class ResearchContributorAccessService {
     const how = personNoticeAcceptanceSchema.parse(acceptedBy);
     const accountKey = this.accountKeyForSubject(subject);
     const prior = await this.store.getAccount(accountKey);
+    const record = this.freeContributorRecord(accountKey, agreement, how, prior);
+    await this.store.saveAccount(record, options);
+    return accessView("ACTIVE", "FREE_CONTRIBUTOR", record.activatedAt, record.updatedAt, noticeAcceptance(record));
+  }
+
+  async acceptFreeContributorFromNotice(subject: string, agreementInput: unknown, read: ResearchUseAccountRecord | null,
+    keepFailedSearches: boolean): Promise<boolean> {
+    const agreement = freeContributorAgreementSchema.parse(agreementInput);
+    const accountKey = this.accountKeyForSubject(subject);
+    if (read !== null && read.accountKey !== accountKey) return false;
+    const record = this.freeContributorRecord(accountKey, agreement, "PERSON_SIGN_IN_PAGE", read);
+    return this.store.saveAccountIfUnchanged(record, read, keepFailedSearches ? { keepFailedSearches: true } : {});
+  }
+
+  private freeContributorRecord(accountKey: string, agreement: FreeContributorAgreement, how: PersonNoticeAcceptance,
+    prior: ResearchUseAccountRecord | null): ResearchUseAccountRecord {
     const at = this.now();
-    const record: ResearchUseAccountRecord = {
+    return {
       accountKey,
       status: "ACTIVE",
       mode: "FREE_CONTRIBUTOR",
@@ -610,8 +627,6 @@ export class ResearchContributorAccessService {
       updatedAt: at,
       noticeAcceptedBy: how,
     };
-    await this.store.saveAccount(record, options);
-    return accessView("ACTIVE", "FREE_CONTRIBUTOR", at, at, noticeAcceptance(record));
   }
 
   /**
@@ -620,6 +635,15 @@ export class ResearchContributorAccessService {
    */
   async signInNoticeStatus(subject: string): Promise<SignInNoticeStatus> {
     const account = await this.store.getAccount(this.accountKeyForSubject(subject));
+    return this.noticeStatus(account);
+  }
+
+  async readSignInNotice(subject: string): Promise<{ status: SignInNoticeStatus; account: ResearchUseAccountRecord | null }> {
+    const account = await this.store.getAccount(this.accountKeyForSubject(subject), true);
+    return { status: this.noticeStatus(account), account };
+  }
+
+  private noticeStatus(account: ResearchUseAccountRecord | null): SignInNoticeStatus {
     if (account === null || account.status !== "ACTIVE") return "ask";
     if (account.mode === "PAID_PRIVATE") return "paid_private";
     if (account.mode !== "FREE_CONTRIBUTOR") return "ask";
@@ -1027,11 +1051,15 @@ implements ResearchContributorAccessStore {
     this.accounts.set(record.accountKey, saved);
   }
 
-  async saveAccountIfUnchanged(record: ResearchUseAccountRecord, read: ResearchUseAccountRecord): Promise<boolean> {
+  async saveAccountIfUnchanged(record: ResearchUseAccountRecord, read: ResearchUseAccountRecord | null,
+    options?: AccountSaveOptions): Promise<boolean> {
     const stored = this.accounts.get(record.accountKey);
-    if (stored === undefined || stored.status !== read.status || stored.mode !== read.mode ||
-        stored.noticeVersion !== read.noticeVersion || stored.updatedAt !== read.updatedAt) return false;
-    this.accounts.set(record.accountKey, this.keepingSettings(record));
+    if (read === null ? stored !== undefined : stored === undefined || stored.status !== read.status ||
+      stored.mode !== read.mode || stored.noticeVersion !== read.noticeVersion || stored.updatedAt !== read.updatedAt ||
+      (options !== undefined && stored.keepFailedSearches !== read.keepFailedSearches)) return false;
+    const saved = this.keepingSettings(record);
+    if (options?.keepFailedSearches === true) saved.keepFailedSearches = true;
+    this.accounts.set(record.accountKey, saved);
     return true;
   }
 
@@ -1287,12 +1315,13 @@ implements ResearchContributorAccessStore {
     return new PostgresResearchDossierPublisher(this.pool, this.schema);
   }
 
-  async getAccount(accountKey: string): Promise<ResearchUseAccountRecord | null> {
+  async getAccount(accountKey: string, includeFailedSearchPreference = false): Promise<ResearchUseAccountRecord | null> {
     const result = await this.pool.query<ResearchUseAccountRow>(
       `SELECT account_key, status, mode, notice_version, agreement_json,
               activated_at, revoked_at, created_at, updated_at,
               plain_answer_note, detailed_lesson_reports, findings_save, notice_accepted_by,
-              research_style, check_back_minutes, adjustment_detail, learn_menu_choices
+              research_style, check_back_minutes, adjustment_detail, learn_menu_choices${
+                includeFailedSearchPreference ? ", keep_failed_searches" : ""}
          FROM ${this.schema}.research_use_accounts
         WHERE account_key = $1`,
       [accountKey],
@@ -1453,16 +1482,21 @@ implements ResearchContributorAccessStore {
   // How the notice was accepted goes with the acceptance time, activated_at: migration 0031's trigger clears the pair
   // whenever a write changes activated_at without it, as an image from before 0031 does, so a stale value never stays.
   async saveAccount(record: ResearchUseAccountRecord, options?: AccountSaveOptions): Promise<void> {
+    await this.insertAccount(record, options);
+  }
+
+  private async insertAccount(record: ResearchUseAccountRecord, options?: AccountSaveOptions,
+    onlyIfAbsent = false): Promise<boolean> {
     const acceptedBy = record.noticeAcceptedBy ?? null;
     // Include the preference in the same write only on explicit opt-in. Other writes keep the stored value and
     // use the same SQL on schemas from before the error-log migration.
     const optedIn = options?.keepFailedSearches === true;
-    await this.pool.query(
+    const result = await this.pool.query(
       `INSERT INTO ${this.schema}.research_use_accounts
         (account_key, status, mode, notice_version, agreement_json, activated_at, revoked_at, created_at, updated_at,
          notice_accepted_by, notice_accepted_at${optedIn ? ", keep_failed_searches" : ""})
        VALUES ($1, $2, $3, $4, $5::jsonb, $6, $7, $8, $9, $10, $11${optedIn ? ", TRUE" : ""})
-       ON CONFLICT (account_key) DO UPDATE SET
+       ON CONFLICT (account_key) DO ${onlyIfAbsent ? "NOTHING" : `UPDATE SET
          status = EXCLUDED.status,
          mode = EXCLUDED.mode,
          notice_version = EXCLUDED.notice_version,
@@ -1471,7 +1505,7 @@ implements ResearchContributorAccessStore {
          revoked_at = EXCLUDED.revoked_at,
          updated_at = EXCLUDED.updated_at,
          notice_accepted_by = EXCLUDED.notice_accepted_by,
-         notice_accepted_at = EXCLUDED.notice_accepted_at${optedIn ? ",\n         keep_failed_searches = TRUE" : ""}`,
+         notice_accepted_at = EXCLUDED.notice_accepted_at${optedIn ? ",\n         keep_failed_searches = TRUE" : ""}`}`,
       [
         record.accountKey,
         record.status,
@@ -1486,21 +1520,26 @@ implements ResearchContributorAccessStore {
         acceptedBy === null ? null : record.activatedAt,
       ],
     );
+    return result.rowCount === 1;
   }
 
   // Only onto the row as it was read: the same status, mode, notice version and update time, the time compared to the
   // millisecond, as AskRigor writes it. A revoke or a mode switch in between changes them, and nothing is written.
-  async saveAccountIfUnchanged(record: ResearchUseAccountRecord, read: ResearchUseAccountRecord): Promise<boolean> {
+  async saveAccountIfUnchanged(record: ResearchUseAccountRecord, read: ResearchUseAccountRecord | null,
+    options?: AccountSaveOptions): Promise<boolean> {
+    if (read === null) return this.insertAccount(record, options, true);
     const acceptedBy = record.noticeAcceptedBy ?? null;
     const result = await this.pool.query(
       `UPDATE ${this.schema}.research_use_accounts
           SET status = $2, mode = $3, notice_version = $4, agreement_json = $5::jsonb, activated_at = $6,
-              revoked_at = $7, updated_at = $8, notice_accepted_by = $9, notice_accepted_at = $10
+              revoked_at = $7, updated_at = $8, notice_accepted_by = $9, notice_accepted_at = $10${
+                options?.keepFailedSearches === true ? ", keep_failed_searches = TRUE" : ""}
         WHERE account_key = $1
           AND status = $11
           AND mode IS NOT DISTINCT FROM $12
           AND notice_version IS NOT DISTINCT FROM $13
-          AND date_trunc('milliseconds', updated_at) = date_trunc('milliseconds', $14::timestamptz)`,
+          AND date_trunc('milliseconds', updated_at) = date_trunc('milliseconds', $14::timestamptz)${
+            options === undefined ? "" : " AND keep_failed_searches IS NOT DISTINCT FROM $15"}`,
       [
         record.accountKey,
         record.status,
@@ -1516,6 +1555,7 @@ implements ResearchContributorAccessStore {
         read.mode,
         read.noticeVersion,
         read.updatedAt,
+        ...(options === undefined ? [] : [read.keepFailedSearches ?? null]),
       ],
     );
     return result.rowCount === 1;
@@ -1677,6 +1717,7 @@ interface ResearchUseAccountRow {
   detailed_lesson_reports: boolean;
   findings_save: boolean;
   notice_accepted_by: string | null;
+  keep_failed_searches?: boolean | null;
   research_style: string;
   check_back_minutes: number;
   adjustment_detail: string;
@@ -1734,6 +1775,7 @@ function accountFromRow(row: ResearchUseAccountRow): ResearchUseAccountRecord {
     detailedLessonReports: row.detailed_lesson_reports === true,
     findingsSave: row.findings_save !== false,
     noticeAcceptedBy: row.notice_accepted_by === null ? null : noticeAcceptedBySchema.parse(row.notice_accepted_by),
+    ...(typeof row.keep_failed_searches === "boolean" ? { keepFailedSearches: row.keep_failed_searches } : {}),
     researchSteering: researchSteeringSchema.parse({
       style: row.research_style,
       checkBackMinutes: row.check_back_minutes,

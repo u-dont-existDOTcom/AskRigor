@@ -437,7 +437,8 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
     const failing = async () => { throw new Error("synthetic store failure"); };
     // The account store can't be read: the consent step comes at once and says nothing was recorded (whether the
     // account needed the notice is unknown).
-    const unreadable: AccountTermsAccess = { signInNoticeStatus: failing, acceptFreeContributor: failing };
+    const unreadable: AccountTermsAccess = { signInNoticeStatus: failing, readSignInNotice: failing,
+      acceptFreeContributorFromNotice: failing };
     const first = await start({ access: unreadable, diagnostic: (record) => records.push(record) });
     const page = await begin(first.browser);
     expect(isConsentPage(page.html)).toBe(true);
@@ -448,7 +449,8 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
     ]);
     // The yes can't be written: nothing recorded, and a second press records nothing either.
     records.length = 0;
-    const unwritable: AccountTermsAccess = { signInNoticeStatus: async () => "ask", acceptFreeContributor: failing };
+    const unwritable: AccountTermsAccess = { signInNoticeStatus: async () => "ask",
+      readSignInNotice: async () => ({ status: "ask", account: null }), acceptFreeContributorFromNotice: failing };
     const second = await start({ access: unwritable, diagnostic: (record) => records.push(record) });
     const notice = await begin(second.browser);
     for (let press = 0; press < 2; press += 1) {
@@ -468,6 +470,21 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
     const declined = await answer(fourth.browser, (await begin(fourth.browser)).html, "decline");
     expect(declined.html).toContain(escaped(CONSENT_NOTICE_NOTES.declined));
     await allowToCode(fourth.browser, declined.html);
+  });
+
+  it("shows that the checkbox choice was not saved when the account changes", async () => {
+    const { browser, service, store } = await start();
+    const notice = await begin(browser);
+    const save = store.saveAccountIfUnchanged.bind(store);
+    vi.spyOn(store, "saveAccountIfUnchanged").mockImplementationOnce(async (...args) => {
+      await service.acceptFreeContributor(PERSON, AGREEMENT);
+      await service.setKeepFailedSearches(service.accountKeyForSubject(PERSON), false);
+      return save(...args);
+    });
+    const consent = await answer(browser, notice.html, "accept", { keep_failed_searches: "true" });
+    expect(isConsentPage(consent.html)).toBe(true);
+    expect(consent.html).toContain(escaped(CONSENT_NOTICE_NOTES.checkbox_not_saved));
+    expect(store.allAccounts()).toMatchObject([{ noticeAcceptedBy: "PERSON", keepFailedSearches: false }]);
   });
 
   it("keeps each answer by its form token's SHA-256 until a minute past the step's interaction, never the token", async () => {

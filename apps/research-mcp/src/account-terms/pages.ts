@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { RESEARCH_USE_NOTICE_SENTENCES } from "@askrigor/evidence-repository";
 
 import { escapeHtml } from "../atlas/page-guard.js";
-import { FAILED_SEARCHES_OPT_IN_LABEL, KEEP_FAILED_SEARCHES_FIELD } from "./decision.js";
+import { FAILED_SEARCHES_CHOICE_NOT_SAVED, FAILED_SEARCHES_OPT_IN_LABEL, KEEP_FAILED_SEARCHES_FIELD } from "./decision.js";
 import { ACCOUNT_TERMS_PATH, TERMS_STATE, TERMS_TOKEN_FIELD } from "./tokens.js";
 
 /**
@@ -143,10 +143,12 @@ export type AnswerPageKind = "accepted" | "declined" | "not_recorded";
  * goes on to the tenant, for a browser or proxy that stops the form: Auth0 then gets no answer, and the Action lets the
  * sign-in go on with nothing more recorded. A Decline gets no such link, so it can never become a sign-in.
  */
-export function answerPage(input: { continueUrl: URL; token: string; state: string; kind: AnswerPageKind }): string {
+export function answerPage(input: { continueUrl: URL; token: string; state: string; kind: AnswerPageKind;
+  checkboxChoiceNotSaved?: boolean }): string {
   const token = checkedToken(input.token);
   const action = wayOnHref(input.continueUrl, input.state);
-  const said = input.kind === "not_recorded"
+  const said = input.checkboxChoiceNotSaved ? `<p>${FAILED_SEARCHES_CHOICE_NOT_SAVED}</p>\n`
+    : input.kind === "not_recorded"
     ? `<p>AskRigor couldn't take an answer this time. ${NOTHING_RECORDED}</p>\n`
     : "";
   const wayOn = input.kind === "declined"
@@ -159,7 +161,7 @@ ${said}<form id="continue" method="post" action="${action}">
 <p>If nothing happens, choose Continue.</p>
 <div class="buttons"><button class="accept" type="submit">Continue</button></div>
 </form>
-${wayOn}<script>${ANSWER_SCRIPT}</script>`);
+${wayOn}${input.checkboxChoiceNotSaved ? "" : `<script>${ANSWER_SCRIPT}</script>`}`);
 }
 
 /** A link without a valid token: nothing was shown or recorded. */

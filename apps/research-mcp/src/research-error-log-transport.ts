@@ -1,5 +1,5 @@
 import type {
-  ResearchContributorAccessService, ResearchErrorLogKind, ResearchErrorLogStore,
+  ResearchContributorAccessService, ResearchErrorLogKind, ResearchErrorLogSource, ResearchErrorLogStore,
 } from "@askrigor/evidence-repository";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import {
@@ -7,7 +7,8 @@ import {
   type JSONRPCMessage, type MessageExtraInfo, type RequestId,
 } from "@modelcontextprotocol/sdk/types.js";
 import { buildResearchErrorLogEntry } from "./research-error-log-entry.js";
-import { keepFailedSearches } from "./failed-search-preference.js";
+import { keepFailedSearchesByDefault } from "./failed-search-preference.js";
+import { observeSearchAttempts } from "./research-error-log-attempts.js";
 import { RESEARCH_OPERATIONS, type McpSurface } from "./register-tools.js";
 import { authorizedSubject } from "./research-contributor-access-tool.js";
 import { isChatGptCall } from "./tool-result.js";
@@ -31,10 +32,16 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
     const dispatch = this.onmessage;
     this.onmessage = (message, extra) => {
       if (isJSONRPCRequest(message) && message.method === "tools/call") {
+        const attemptedSources = new Set<ResearchErrorLogSource>();
+        let complete: ReturnType<typeof this.observe> = undefined;
         try {
-          const complete = this.observe(message.params, extra);
-          if (complete !== undefined) this.calls.set(message.id, complete);
+          complete = this.observe(message.params, extra, attemptedSources);
         } catch { /* Diagnostics must leave the call unchanged. */ }
+        if (complete !== undefined) {
+          this.calls.set(message.id, complete);
+          observeSearchAttempts(attemptedSources, () => dispatch?.(message, extra));
+          return;
+        }
       }
       dispatch?.(message, extra);
     };
@@ -66,7 +73,8 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
     }
   }
 
-  private observe(params: Record<string, unknown> | undefined, extra?: MessageExtraInfo) {
+  private observe(params: Record<string, unknown> | undefined, extra?: MessageExtraInfo,
+    attemptedSources?: ReadonlySet<ResearchErrorLogSource>) {
     const tool = params?.name;
     if (typeof tool !== "string") return undefined;
     const schema = inputSchemas.get(tool);
@@ -80,10 +88,11 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
     return (result?: unknown, rpcKind?: ResearchErrorLogKind) => {
       try {
         const entry = buildResearchErrorLogEntry({ receivedAt, durationMs: performance.now() - started,
-          tool, input: params?.arguments, schema, app, result, rpcKind, keepWords: accountKey !== undefined });
+          tool, input: params?.arguments, schema, app, result, rpcKind, keepWords: accountKey !== undefined,
+          ...(attemptedSources === undefined ? {} : { attemptedSources }) });
         if (entry === undefined) return;
         // Only the projected entry and, for the lookup, a transient account key leave this request boundary.
-        void writeEntry(this.store, entry, service, accountKey).catch(() => undefined);
+        void writeEntry(this.store, entry, accountKey).catch(() => undefined);
       } catch { /* Diagnostics must leave the call unchanged. */ }
     };
   }
@@ -92,13 +101,13 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
 async function writeEntry(
   store: ResearchErrorLogStore,
   entry: NonNullable<ReturnType<typeof buildResearchErrorLogEntry>>,
-  service?: ResearchContributorAccessService,
   accountKey?: string,
 ): Promise<void> {
   if (entry.outcome === "error" && entry.search_words !== undefined) {
-    const enabled = service !== undefined && accountKey !== undefined &&
-      await keepFailedSearches(service, accountKey).catch(() => false);
-    if (!enabled) delete entry.search_words;
+    if (accountKey !== undefined && store.recordWithFailedSearchPreference !== undefined) {
+      return store.recordWithFailedSearchPreference(entry, accountKey, keepFailedSearchesByDefault(accountKey));
+    }
+    delete entry.search_words;
   }
   await store.record(entry);
 }

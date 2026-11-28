@@ -244,7 +244,7 @@ export function createGeminiSignInRoutes(
     }
     const answered = noticeAnswered(result.answer);
     note("notice", answered.outcome, "notRecorded" in result.answer ? { reason: result.answer.notRecorded } : undefined);
-    showConsent(response, uid, session.uid, answered.note);
+    showConsent(response, uid, session.uid, result.checkboxChoiceNotSaved ? "checkbox_not_saved" : answered.note);
   };
 
   /**

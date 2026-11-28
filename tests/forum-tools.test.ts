@@ -11,7 +11,8 @@ import {
   comparableUrl, forumPageDigest, forumSiteDigest, forumTextDigest, isRedditLink, sameSiteRedirect
 } from "../apps/research-mcp/src/forum-thread-links.js";
 import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
-import type { RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
+import { RESEARCH_OPERATIONS, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
+import { buildResearchErrorLogEntry } from "../apps/research-mcp/src/research-error-log-entry.js";
 import { builtContent } from "./helpers/text-payload.js";
 import { createRedditReaderClient } from "../apps/research-mcp/src/reddit-reader-client.js";
 
@@ -26,6 +27,10 @@ const servers: ReturnType<typeof createAskRigorServer>[] = [];
 const thread = vi.fn();
 const search = vi.fn();
 const page = vi.fn();
+function logForumResult(tool: string, input: unknown, result: unknown) {
+  return buildResearchErrorLogEntry({ receivedAt: new Date(), durationMs: 50, tool, input, result, app: "claude",
+    keepWords: true, schema: RESEARCH_OPERATIONS.find(({ name }) => name === tool)!.runtimeInputSchema });
+}
 async function client(options: RegisterToolsOptions = {}) {
   const server = createAskRigorServer("standard", { redditReader: { readThread: thread, searchThreads: search, close: async () => undefined },
     forumPageReader: page, ...options });
@@ -536,7 +541,8 @@ describe("forum tools", () => {
     } finally { await reader.close(); }
   });
   it("refuses personal search words with quoted matches before contacting the reader", async () => {
-    const result = await (await client()).callTool({ name: "search_reddit_threads", arguments: { query: "how can I fix my bad hip" } });
+    const input = { query: "how can I fix my bad hip" };
+    const result = await (await client()).callTool({ name: "search_reddit_threads", arguments: input });
     expect(result.isError).not.toBe(true);
     expect(result.structuredContent).toMatchObject({ data: { access_state: "refused" } });
     expect(JSON.stringify(result.content)).toContain("my");
@@ -544,6 +550,9 @@ describe("forum tools", () => {
     expect(JSON.stringify(result.content)).not.toContain("This research_target");
     expect(search).not.toHaveBeenCalled();
     expect(result.structuredContent).not.toHaveProperty("research_receipt");
+    const entry = logForumResult("search_reddit_threads", input, result);
+    expect(entry).toMatchObject({ outcome: "error", kind: "validation_error", shape: { word_counts: { query: 7 } } });
+    expect(entry).not.toHaveProperty("search_words");
   });
   it.each([
     ['"copper(I)"', "a term in quotes (l30 on #412's build)"],
@@ -589,9 +598,13 @@ describe("forum tools", () => {
   it.each(["robots_disallowed", "blocked", "needs_a_browser", "not_found", "unavailable"])("issues no read receipt for %s, only what stopped the reader", async (access_state) => {
     page.mockResolvedValue({ url: "https://forum.example/thread/1", access_state });
     const caller = await client();
-    const result = await caller.callTool({ name: "read_forum_thread", arguments: { url: "https://www.forum.example/thread/1" } });
+    const input = { url: "https://www.forum.example/thread/1" };
+    const result = await caller.callTool({ name: "read_forum_thread", arguments: input });
     expect(result.isError).not.toBe(true);
     expect(result.structuredContent).toMatchObject({ data: { access_state } });
+    const entry = logForumResult("read_forum_thread", input, result);
+    expect(entry).toMatchObject({ outcome: "error", kind: "source_unavailable", source: "publisher" });
+    expect(JSON.stringify(entry)).not.toContain(input.url);
     const verified = verifyResearchReceipt(result.structuredContent!.research_receipt as string, { secret: SECRET });
     expect(verified).toMatchObject({ ok: true, kind: "forum_page_unread", claims: {
       u: forumThreadDigest("https://www.forum.example/thread/1"), s: access_state,

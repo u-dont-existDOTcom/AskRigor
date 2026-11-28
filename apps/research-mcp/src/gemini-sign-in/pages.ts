@@ -1,3 +1,4 @@
+import { FAILED_SEARCHES_CHOICE_NOT_SAVED } from "../account-terms/decision.js";
 import { NOTHING_RECORDED, freeUseNoticePage } from "../account-terms/pages.js";
 import { escapeHtml } from "../atlas/page-guard.js";
 
@@ -60,7 +61,7 @@ export function noticeStepPage(input: { uid: string; formToken: string; noticeVe
  * What the consent step says when the notice step came first: the answer the person gave, that none could be taken, or
  * (unchecked) that the account couldn't be read, so whether it needed the notice is unknown.
  */
-export type ConsentNoticeNote = "accepted" | "declined" | "not_recorded" | "unchecked";
+export type ConsentNoticeNote = "accepted" | "declined" | "not_recorded" | "unchecked" | "checkbox_not_saved";
 
 const LATER = "To accept it later, connect Gemini to AskRigor again, or accept it in Claude or ChatGPT.";
 
@@ -70,6 +71,7 @@ export const CONSENT_NOTICE_NOTES: Readonly<Record<ConsentNoticeNote, string>> =
     "AskRigor's research tools won't run for this account until the notice is accepted or paid private access is " +
     `active. ${LATER}`,
   not_recorded: `AskRigor couldn't take an answer to its free-use notice this time. ${NOTHING_RECORDED} ${LATER}`,
+  checkbox_not_saved: FAILED_SEARCHES_CHOICE_NOT_SAVED,
   unchecked: "AskRigor couldn't check your account's answer to its free-use notice this time, and nothing was " +
     "recorded. If your account hasn't accepted the notice, AskRigor's research tools won't run until it is accepted. " +
     LATER,

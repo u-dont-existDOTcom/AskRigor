@@ -5,6 +5,7 @@ import type { AddressInfo } from "node:net";
 import {
   InMemoryResearchContributorAccessStore,
   InMemoryTermsPageAnswerStore,
+  PostgresResearchContributorAccessStore,
   RESEARCH_USE_NOTICE,
   RESEARCH_USE_NOTICE_VERSION,
   ResearchContributorAccessService,
@@ -12,6 +13,7 @@ import {
   type TermsPageAnswerStore,
 } from "@askrigor/evidence-repository";
 import { SignJWT, base64url, createLocalJWKSet, exportJWK, generateKeyPair, jwtVerify } from "jose";
+import { Pool } from "pg";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ANSWER_POLICY, ANSWER_SCRIPT, PAGE_POLICY } from "../apps/research-mcp/src/account-terms/pages.js";
@@ -423,6 +425,51 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
     await expect(service.failedSearchPreference(service.accountKeyForSubject(PERSON))).resolves.toEqual({ enabled: true });
   });
 
+  it.each([false, true])("reports an unsaved choice when the account changes during the submission, existing row %s",
+    async (existing) => {
+      const { base, service, store } = await start();
+      const earlier = accountOf(service, PERSON, { noticeVersion: V5 as never });
+      if (existing) await store.saveAccount(earlier);
+      const save = store.saveAccountIfUnchanged.bind(store);
+      vi.spyOn(store, "saveAccountIfUnchanged").mockImplementationOnce(async (...args) => {
+        // A concurrent sign-in may create the account. On an existing row, changing only the preference must also
+        // make the notice's snapshot stale, including when switching from the default to explicit Off.
+        if (!existing) await service.acceptFreeContributor(PERSON, AGREEMENT);
+        await service.setKeepFailedSearches(earlier.accountKey, false);
+        return save(...args);
+      });
+      const page = await post(base, { session_token: await actionToken(), state: STATE,
+        notice_version: RESEARCH_USE_NOTICE_VERSION, decision: "accept", keep_failed_searches: "true" });
+      expect(page.response.status).toBe(200);
+      expect(page.body).toContain("Your checkbox choice for “keep my failed searches” was not saved.");
+      expect(page.body).not.toContain(ANSWER_SCRIPT);
+      expect((await answerOf(page.body)).payload).toMatchObject({ not_recorded: "account_changed" });
+      expect(store.allAccounts()).toMatchObject([{ noticeAcceptedBy: "PERSON", keepFailedSearches: false,
+        noticeVersion: existing ? V5 : RESEARCH_USE_NOTICE_VERSION }]);
+    });
+
+  it("makes both Postgres notice writes conditional and includes the preference in the same write", async () => {
+    const { service } = await start();
+    const read = accountOf(service, PERSON, { noticeVersion: V5 as never });
+    const next = accountOf(service, PERSON, { noticeAcceptedBy: "PERSON_SIGN_IN_PAGE" });
+    const query = vi.spyOn(Pool.prototype, "query").mockResolvedValue({ rowCount: 0, rows: [] } as never);
+    const store = new PostgresResearchContributorAccessStore({ connectionString: "postgresql://127.0.0.1/fixture" });
+    try {
+      await expect(store.saveAccountIfUnchanged(next, null, { keepFailedSearches: true })).resolves.toBe(false);
+      expect(query.mock.calls[0]![0]).toContain("ON CONFLICT (account_key) DO NOTHING");
+      await expect(store.saveAccountIfUnchanged(next, read, { keepFailedSearches: true })).resolves.toBe(false);
+      expect(query.mock.calls[1]![0]).toContain("keep_failed_searches = TRUE");
+      expect(query.mock.calls[1]![0]).toContain("AND keep_failed_searches IS NOT DISTINCT FROM $15");
+      expect((query.mock.calls[1]![1] as unknown[]).at(-1)).toBeNull();
+      await expect(store.saveAccountIfUnchanged(next, { ...read, keepFailedSearches: false }, {})).resolves.toBe(false);
+      expect(query.mock.calls[2]![0]).not.toContain("keep_failed_searches = TRUE");
+      expect((query.mock.calls[2]![1] as unknown[]).at(-1)).toBe(false);
+    } finally {
+      await store.close();
+      query.mockRestore();
+    }
+  });
+
   it("requires one exact checkbox value to opt in", async () => {
     const { base, service } = await start();
     const body = new URLSearchParams({ session_token: await actionToken(), state: STATE,
@@ -603,7 +650,8 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
   it("lets the sign-in go on with nothing recorded when the account store fails, and still honours a Decline", async () => {
     const reading: AccountTermsAccess = {
       signInNoticeStatus: async () => { throw new Error("synthetic store failure"); },
-      acceptFreeContributor: async () => { throw new Error("synthetic store failure"); },
+      readSignInNotice: async () => { throw new Error("synthetic store failure"); },
+      acceptFreeContributorFromNotice: async () => { throw new Error("synthetic store failure"); },
     };
     const first = await start({ access: reading });
     const token = await actionToken();
@@ -613,7 +661,8 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
     // The write fails after the read: nothing recorded, and the person goes on.
     const writing: AccountTermsAccess = {
       signInNoticeStatus: async () => "ask",
-      acceptFreeContributor: async () => { throw new Error("synthetic write failure"); },
+      readSignInNotice: async () => ({ status: "ask", account: null }),
+      acceptFreeContributorFromNotice: async () => { throw new Error("synthetic write failure"); },
     };
     const second = await start({ access: writing });
     await expectNotRecorded(await accept(second.base, await actionToken()), "account_store_unavailable", { sub: PERSON });
