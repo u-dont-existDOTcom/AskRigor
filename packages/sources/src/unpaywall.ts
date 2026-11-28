@@ -1,4 +1,3 @@
-import { AsyncLocalStorage } from "node:async_hooks";
 import {
   errorEnvelope,
   okEnvelope,
@@ -7,16 +6,11 @@ import {
 } from "@askrigor/contracts";
 import { z } from "zod";
 
+import { noteConfirmedPaperIdentifiers } from "./confirmed-paper-identifiers.js";
 import { doiFromInput, DOI_PATTERN, doiUrl } from "./doi.js";
 import { upstreamFailureDetails, fetchJson, UpstreamHttpError } from "./http.js";
 
 const UNPAYWALL_API_ROOT = "https://api.unpaywall.org/v2";
-const doiObserver = new AsyncLocalStorage<(doi: string) => void>();
-
-/** Observe matching provider DOIs without exposing diagnostics in the acquisition result. */
-export function withUnpaywallDoiObserver<T>(observe: (doi: string) => void, run: () => T): T {
-  return doiObserver.run(observe, run);
-}
 
 const doiSchema = z.string().trim().max(2_048).transform((value) => doiFromInput(value))
   .refine((value) => DOI_PATTERN.test(value), "must be a valid DOI");
@@ -125,7 +119,7 @@ export async function resolveUnpaywallOpenAccess(
         retryable: false
       });
     }
-    try { doiObserver.getStore()?.(confirmedDoi); } catch { /* Diagnostics must leave the resolution unchanged. */ }
+    noteConfirmedPaperIdentifiers({ doi: confirmedDoi });
 
     const locations = parsed.data.oa_locations.map(toOpenLocation);
     const bestLocation = parsed.data.best_oa_location === null

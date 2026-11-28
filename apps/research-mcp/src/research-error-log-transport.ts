@@ -1,7 +1,7 @@
 import type {
   ResearchContributorAccessService, ResearchErrorLogKind, ResearchErrorLogSource, ResearchErrorLogStore,
 } from "@askrigor/evidence-repository";
-import { withUnpaywallDoiObserver } from "@askrigor/sources";
+import { withConfirmedPaperIdentifiersObserver, type ConfirmedPaperIdentifiers } from "@askrigor/sources";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import {
   ErrorCode, isJSONRPCErrorResponse, isJSONRPCRequest, isJSONRPCResponse,
@@ -35,16 +35,17 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
     this.onmessage = (message, extra) => {
       if (isJSONRPCRequest(message) && message.method === "tools/call") {
         const attemptedSources = new Set<ResearchErrorLogSource>();
-        const unpaywallDois = message.params?.name === "acquire_open_full_text" ? new Set<string>() : undefined;
+        const observedIdentifiers: ConfirmedPaperIdentifiers[] | undefined =
+          message.params?.name === "acquire_open_full_text" ? [] : undefined;
         let complete: ReturnType<typeof this.observe> = undefined;
         try {
-          complete = this.observe(message.params, extra, attemptedSources, unpaywallDois);
+          complete = this.observe(message.params, extra, attemptedSources, observedIdentifiers);
         } catch { /* Diagnostics must leave the call unchanged. */ }
         if (complete !== undefined) {
           this.calls.set(message.id, complete);
           const run = () => dispatch?.(message, extra);
-          observeSearchAttempts(attemptedSources, () => unpaywallDois === undefined ? run()
-            : withUnpaywallDoiObserver((doi) => unpaywallDois.add(doi), run));
+          observeSearchAttempts(attemptedSources, () => observedIdentifiers === undefined ? run()
+            : withConfirmedPaperIdentifiersObserver((identifiers) => observedIdentifiers.push(identifiers), run));
           return;
         }
       }
@@ -79,7 +80,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
   }
 
   private observe(params: Record<string, unknown> | undefined, extra?: MessageExtraInfo,
-    attemptedSources?: ReadonlySet<ResearchErrorLogSource>, unpaywallDois?: ReadonlySet<string>) {
+    attemptedSources?: ReadonlySet<ResearchErrorLogSource>, observedIdentifiers?: readonly ConfirmedPaperIdentifiers[]) {
     const tool = params?.name;
     if (typeof tool !== "string") return undefined;
     const schema = inputSchemas.get(tool);
@@ -96,7 +97,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
           tool, input: params?.arguments, schema, app, result, rpcKind,
           keepWords: accountKey !== undefined && errorLogSearchWordsFromEnv(),
           ...(attemptedSources === undefined ? {} : { attemptedSources }),
-          ...(unpaywallDois === undefined ? {} : { unpaywallDois }) });
+          ...(observedIdentifiers === undefined ? {} : { observedIdentifiers }) });
         if (entry === undefined) return;
         // Only the projected entry and, for the lookup, a transient account key leave this request boundary.
         void writeEntry(this.store, entry, accountKey).catch(() => undefined);

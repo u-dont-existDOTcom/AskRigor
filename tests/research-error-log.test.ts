@@ -418,6 +418,49 @@ describe("opt-in and final MCP response", () => {
       await server.close();
     }
   });
+
+  it.each(["exact", "mismatch", "ambiguous"])("uses Europe PMC metadata on full-text failure only for a unique exact match (%s)", async (match) => {
+    const pmcid = "PMC894217654321";
+    const pmid = "894217654322";
+    const doi = "10.4444/synthetic-europe-pmc-paper";
+    const exact = { source: "MED", id: pmid, pmid, pmcid, doi: doi.toUpperCase() };
+    const mismatch = { ...exact, pmcid: "PMC894217654323" };
+    const records = match === "exact" ? [exact, mismatch] : match === "ambiguous" ? [exact, exact] : [mismatch];
+    const fullText = vi.fn(() => new Response(null, { status: 503 }));
+    vi.stubGlobal("fetch", vi.fn(async (input: string | URL | Request) => {
+      const url = new URL(String(input));
+      if (url.hostname !== "www.ebi.ac.uk") throw new Error("Unexpected fixture host");
+      if (url.pathname.endsWith("/search")) return Response.json({ hitCount: records.length, request: {
+        queryString: url.searchParams.get("query"), cursorMark: "*", pageSize: 10,
+      }, resultList: { result: records } });
+      if (url.pathname.endsWith(`/${pmcid}/fullTextXML`)) return fullText();
+      throw new Error("Unexpected fixture path");
+    }));
+    vi.useFakeTimers();
+    const record = vi.fn().mockResolvedValue(undefined);
+    const transport = new ResearchErrorLogTransport({ record, sweep: async () => 0 }, "/mcp");
+    const sent = vi.spyOn(StreamableHTTPServerTransport.prototype, "send").mockResolvedValue();
+    const server = createAskRigorServer();
+    try {
+      await server.connect(transport);
+      transport.onmessage?.({ jsonrpc: "2.0", method: "tools/call", id: 1, params: {
+        name: "acquire_open_full_text", arguments: { pmcid },
+      } });
+      await vi.runAllTimersAsync();
+      expect(record).toHaveBeenCalledOnce();
+      expect(fullText).toHaveBeenCalled();
+      expect(sent.mock.calls[0]?.[0]).toMatchObject({ result: { structuredContent: { status: "possibly_useful_lead" } } });
+      expect(record.mock.calls[0]![0]).toMatchObject({ outcome: "error", source: "europe_pmc",
+        kind: "source_http_error", http_status_class: "5xx",
+        paper_identifiers: match === "exact" ? [
+          { type: "pmid", value: pmid }, { type: "pmcid", value: pmcid }, { type: "doi", value: doi },
+        ] : [],
+      });
+    } finally {
+      vi.useRealTimers();
+      await server.close();
+    }
+  });
 });
 
 describe("error-log storage", () => {

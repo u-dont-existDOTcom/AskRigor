@@ -5,7 +5,9 @@ import {
   type ResearchErrorLogSource, type ResearchPaperIdentifier,
 } from "@askrigor/evidence-repository";
 import { ErrorCode } from "@modelcontextprotocol/sdk/types.js";
-import { failedPrimaryRoutes, hasFailedFullTextAcquisition, normalizeDoiIdentifier } from "@askrigor/sources";
+import {
+  failedPrimaryRoutes, hasFailedFullTextAcquisition, normalizeDoiIdentifier, type ConfirmedPaperIdentifiers,
+} from "@askrigor/sources";
 import { z } from "zod";
 import { containsSecretLikeData, screenPrivateText } from "./lessons/privacy-screen.js";
 
@@ -194,7 +196,8 @@ function argumentMetadata(
 const providerRecords = new Set(["pubmed:pubmed_search_result", "pubmed:pubmed_record",
   "europe_pmc:europe_pmc_search_result", "openalex:openalex_search_result", "crossref:retraction_status"]);
 
-function confirmedPaperIdentifiers(content: Record<string, unknown>, unpaywallDois?: ReadonlySet<string>): ResearchPaperIdentifier[] {
+function confirmedPaperIdentifiers(content: Record<string, unknown>,
+  observedIdentifiers?: readonly ConfirmedPaperIdentifiers[]): ResearchPaperIdentifier[] {
   const ids: ResearchPaperIdentifier[] = [];
   const keep = (record: unknown) => {
     const fields = object(record);
@@ -225,7 +228,7 @@ function confirmedPaperIdentifiers(content: Record<string, unknown>, unpaywallDo
       keepIdentifier(ids, "doi", fullText.doi);
     }
   }
-  for (const doi of unpaywallDois ?? []) keepIdentifier(ids, "doi", doi);
+  for (const record of observedIdentifiers ?? []) keep(record);
   return ids;
 }
 
@@ -283,7 +286,7 @@ export function buildResearchErrorLogEntry(call: {
   rpcKind?: ResearchErrorLogKind;
   keepWords?: boolean;
   attemptedSources?: ReadonlySet<ResearchErrorLogSource>;
-  unpaywallDois?: ReadonlySet<string>;
+  observedIdentifiers?: readonly ConfirmedPaperIdentifiers[];
 }): ResearchErrorLogEntry | undefined {
   const { tool, schema, input } = call;
   const result = object(call.result);
@@ -310,7 +313,7 @@ export function buildResearchErrorLogEntry(call: {
       failed ? Math.max(0, Math.round(call.durationMs)) : Math.max(SLOW_MS + 1, Math.round(call.durationMs))),
     tool, app: call.app,
   };
-  if (!failed) return { ...base, outcome: "slow", paper_identifiers: confirmedPaperIdentifiers(content, call.unpaywallDois) };
+  if (!failed) return { ...base, outcome: "slow", paper_identifiers: confirmedPaperIdentifiers(content, call.observedIdentifiers) };
 
   const classified = failureFor(tool, result, failureKind, attempt);
   const { failure } = classified;
@@ -322,7 +325,7 @@ export function buildResearchErrorLogEntry(call: {
   const { source } = failure;
   const shape: ResearchErrorLogShape = { fields: [], word_counts: {}, options: {} };
   argumentMetadata(tool, schema, input, shape);
-  const paper_identifiers = refusal ? [] : confirmedPaperIdentifiers(content, call.unpaywallDois);
+  const paper_identifiers = refusal ? [] : confirmedPaperIdentifiers(content, call.observedIdentifiers);
   const entry: ResearchErrorLogEntry = { ...base, outcome: "error", ...failure, shape, paper_identifiers };
   const compatibleProvider = source === providerForSearch[tool] || (tool === "search_europe_pmc" && source === "openalex");
   if (call.keepWords !== true || refusal || !compatibleProvider || !call.attemptedSources?.has(source) ||
