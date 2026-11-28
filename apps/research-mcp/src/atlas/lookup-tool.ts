@@ -6,7 +6,7 @@ import { noteSearchAttempt } from "../research-error-log-attempts.js";
 import { getResearchFrontier, type ResearchFrontierReader } from "../research-frontier-tool.js";
 import { searchResearchFrontiers, researchFrontierSearchOutputSchema, type ResearchFrontierCatalogReader } from "../research-frontier-search-tool.js";
 import { issueResearchReceipt, researchTargetDigest, type ResearchReceiptOptions } from "../research-receipts.js";
-import { loadAtlasFindings, loadAtlasSearch, loadAtlasTopic, NOT_CHECKED_LABEL, type ShownFinding } from "./page-data.js";
+import { loadAtlasFindings, loadAtlasSearchIndex, loadAtlasTopic, NOT_CHECKED_LABEL, searchAtlasIndex, type ShownFinding } from "./page-data.js";
 import { machineFinding } from "./person-claims.js";
 import { personMarkSinceFromEnv } from "./person-reading.js";
 import { atlasSearchQuery } from "./search.js";
@@ -129,8 +129,9 @@ export async function lookupAtlas(raw: unknown, dependencies: AtlasLookupDepende
       findings = page.findings.slice(0, input.limit);
       output.has_more = page.before !== null || page.findings.length > input.limit;
     } else {
+      const index = await loadAtlasSearchIndex(dependencies.source, true);
       noteSearchAttempt("atlas");
-      const search = await loadAtlasSearch(dependencies.source, { search: query, includeKept: true, ...topicKey });
+      const search = searchAtlasIndex(index, { search: query, ...topicKey });
       findings = search.results.slice(0, input.limit).map(({ finding }) => finding);
       output.has_more = search.total > findings.length;
     }

@@ -66,21 +66,33 @@ export class PostgresResearchErrorLogStore implements ResearchErrorLogStore {
   async recordWithFailedSearchPreference(entry: Extract<ResearchErrorLogEntry, { outcome: "error" }>,
     accountKey: string, enabledByDefault: boolean): Promise<void> {
     const client = await this.pool.connect();
+    let readingPreference = false;
+    let discardClient = false;
     try {
       await client.query("BEGIN");
       // The account page's UPDATE takes the same row lock, held here until the insert commits.
+      readingPreference = true;
       const { rows: [account] } = await client.query<{ keep_failed_searches: boolean | null }>(
         `SELECT keep_failed_searches FROM ${this.accounts} WHERE account_key = $1 FOR UPDATE`, [accountKey],
       );
+      readingPreference = false;
       const enabled = account !== undefined && (account.keep_failed_searches ?? enabledByDefault);
       await this.insert(client, entry, enabled ? entry.search_words : undefined);
       await client.query("COMMIT");
+      return;
     } catch (error) {
-      await client.query("ROLLBACK");
-      throw error;
+      try {
+        await client.query("ROLLBACK");
+      } catch (rollbackError) {
+        discardClient = true;
+        throw rollbackError;
+      }
+      if (!readingPreference) throw error;
     } finally {
-      client.release();
+      client.release(discardClient);
     }
+    // The preference read failed before any insert. Without a verified preference, record only the shape.
+    await this.record(entry);
   }
 
   private async insert(db: Pool | PoolClient, entry: ResearchErrorLogEntry,

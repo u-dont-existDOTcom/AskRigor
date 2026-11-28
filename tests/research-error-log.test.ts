@@ -111,6 +111,15 @@ describe("error-log entry projection", () => {
     expect(screenFailedSearch("sleep AB\u200bC123 review")).toBeUndefined();
   });
 
+  it("redacts whole uppercase and apostrophe-separated codes from failed PubMed searches", () => {
+    const entry = buildResearchErrorLogEntry({ ...base, tool: "search_pubmed", keepWords: true,
+      attemptedSources: new Set(["pubmed"]),
+      input: { query: "sleep MR-ABCD MR–ABCDEFGH AB’1234 AB'1234 Crohn’s BRCA1 IL-6 covid-19 T-cell review" },
+      result: { ...errorResult, structuredContent: { provider: "pubmed", error: { http_status: 503 } } },
+    });
+    expect(entry).toMatchObject({ search_words: { query: "sleep Crohn’s BRCA1 IL-6 covid-19 T-cell review" } });
+  });
+
   it.each(["search_youtube", "search_youtube_comments", "scout_gemini_youtube_candidates", "survey_youtube_community",
     "assess_treatment_landscape_coverage", "unmapped_tool"])("retains shape only for destination %s", (tool) => {
     const entry = buildResearchErrorLogEntry({ ...base, tool, input: { query: "sleep review" },
@@ -178,6 +187,22 @@ describe("error-log entry projection", () => {
     expect(buildResearchErrorLogEntry({ ...base, result, durationMs: 10_001, input: {} })).toMatchObject({
       paper_identifiers: [{ type: "doi", value: "10.4444/synthetic-confirmed-paper" }],
     });
+  });
+
+  it("keeps only the DOI confirmed by a slow Unpaywall-backed PDF acquisition", () => {
+    const input = { doi: "10.4444/synthetic-requested-doi" };
+    const call = { ...base, tool: "acquire_open_full_text", durationMs: 10_001, input };
+    const content = { status: "full_text_available", requested_doi: input.doi, source: {
+      provider: "unpaywall_open_location", format: "pdf_text", doi: "10.4444/Synthetic-Confirmed-DOI",
+      primary_identifier: input.doi, pmid: "811234", pmcid: "PMC812345", identity_verification: "doi_exact",
+    } };
+    expect(buildResearchErrorLogEntry({ ...call, result: { structuredContent: content } })).toMatchObject({
+      outcome: "slow", paper_identifiers: [{ type: "doi", value: "10.4444/synthetic-confirmed-doi" }],
+    });
+    for (const source of [{ ...content.source, identity_verification: "title_match" }, { ...content.source, doi: undefined }]) {
+      expect(buildResearchErrorLogEntry({ ...call, result: { structuredContent: { ...content, source } } }))
+        .toMatchObject({ outcome: "slow", paper_identifiers: [] });
+    }
   });
 });
 
@@ -334,19 +359,58 @@ describe("error-log storage", () => {
     expect(release).toHaveBeenCalledOnce();
   });
 
-  it("rolls back a failed insert while the account lock is held", async () => {
+  it.each([true, false])("falls back to a shape-only insert after a preference read timeout only if rollback succeeds (%s)", async (rollbackSucceeds) => {
+    const entry = buildResearchErrorLogEntry({ ...base, input: { query: "sleep review" }, result: errorResult,
+      keepWords: true, attemptedSources })!;
+    if (entry.outcome !== "error") throw new Error("expected error entry");
+    expect(entry).toHaveProperty("search_words");
+    const steps: string[] = [];
+    const query = vi.fn(async (sql: string) => {
+      steps.push(sql.split(/\s/u, 1)[0]!);
+      if (sql.startsWith("SELECT")) throw Object.assign(new Error("fixture preference lock timeout"), { code: "55P03" });
+      if (sql === "ROLLBACK" && !rollbackSucceeds) throw new Error("fixture rollback failure");
+      return { rows: [] };
+    });
+    const release = vi.fn(() => { steps.push("RELEASE"); });
+    const outsideQuery = vi.fn(async (_sql: string, _bindings: unknown[]) => { steps.push("INSERT"); });
+    const store = new PostgresResearchErrorLogStore({
+      connect: async () => ({ query, release }), query: outsideQuery,
+    } as unknown as Pool);
+    const write = store.recordWithFailedSearchPreference(entry, "synthetic-account-key", true);
+    if (rollbackSucceeds) {
+      await write;
+      expect(steps).toEqual(["BEGIN", "SELECT", "ROLLBACK", "RELEASE", "INSERT"]);
+      expect(outsideQuery).toHaveBeenCalledOnce();
+      const [sql, bindings] = outsideQuery.mock.calls[0]!;
+      expect(sql).toMatch(/^INSERT INTO living_evidence\.research_error_log/u);
+      expect(bindings.slice(-2)).toEqual([entry.shape, null]);
+      expect(bindings).not.toContain("synthetic-account-key");
+    } else {
+      await expect(write).rejects.toThrow("fixture rollback failure");
+      expect(steps).toEqual(["BEGIN", "SELECT", "ROLLBACK", "RELEASE"]);
+      expect(outsideQuery).not.toHaveBeenCalled();
+      expect(release).toHaveBeenCalledWith(true);
+    }
+  });
+
+  it.each(["INSERT", "COMMIT"] as const)("rolls back a failed %s without attempting a second insert", async (failingStatement) => {
     const entry = buildResearchErrorLogEntry({ ...base, input: { query: "sleep review" }, result: errorResult,
       keepWords: true, attemptedSources })!;
     if (entry.outcome !== "error") throw new Error("expected error entry");
     const query = vi.fn(async (sql: string) => {
-      if (sql.startsWith("INSERT")) throw new Error("fixture insert failure");
+      if (sql.startsWith(failingStatement)) throw new Error("fixture write failure");
       return { rows: [{ keep_failed_searches: true }] };
     });
     const release = vi.fn();
-    const store = new PostgresResearchErrorLogStore({ connect: async () => ({ query, release }) } as unknown as Pool);
+    const outsideQuery = vi.fn();
+    const store = new PostgresResearchErrorLogStore({
+      connect: async () => ({ query, release }), query: outsideQuery,
+    } as unknown as Pool);
     await expect(store.recordWithFailedSearchPreference(entry, "synthetic-account-key", false))
-      .rejects.toThrow("fixture insert failure");
-    expect(query.mock.calls.map(([sql]) => sql.split(/\s/u, 1)[0])).toEqual(["BEGIN", "SELECT", "INSERT", "ROLLBACK"]);
+      .rejects.toThrow("fixture write failure");
+    expect(query.mock.calls.map(([sql]) => sql.split(/\s/u, 1)[0]))
+      .toEqual(["BEGIN", "SELECT", "INSERT", ...(failingStatement === "COMMIT" ? ["COMMIT"] : []), "ROLLBACK"]);
+    expect(outsideQuery).not.toHaveBeenCalled();
     expect(release).toHaveBeenCalledOnce();
   });
   it("sweeps rows at the exact 30-day boundary using only their timestamp", async () => {

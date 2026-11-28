@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import type { ResearchErrorLogSource } from "@askrigor/evidence-repository";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { fileURLToPath } from "node:url";
@@ -12,6 +13,7 @@ import {
 } from "../apps/research-mcp/src/forum-thread-links.js";
 import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { RESEARCH_OPERATIONS, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
+import { observeSearchAttempts } from "../apps/research-mcp/src/research-error-log-attempts.js";
 import { buildResearchErrorLogEntry } from "../apps/research-mcp/src/research-error-log-entry.js";
 import { builtContent } from "./helpers/text-payload.js";
 import { createRedditReaderClient } from "../apps/research-mcp/src/reddit-reader-client.js";
@@ -27,9 +29,10 @@ const servers: ReturnType<typeof createAskRigorServer>[] = [];
 const thread = vi.fn();
 const search = vi.fn();
 const page = vi.fn();
-function logForumResult(tool: string, input: unknown, result: unknown) {
+function logForumResult(tool: string, input: unknown, result: unknown, attemptedSources?: ReadonlySet<ResearchErrorLogSource>) {
   return buildResearchErrorLogEntry({ receivedAt: new Date(), durationMs: 50, tool, input, result, app: "claude",
-    keepWords: true, schema: RESEARCH_OPERATIONS.find(({ name }) => name === tool)!.runtimeInputSchema });
+    keepWords: true, schema: RESEARCH_OPERATIONS.find(({ name }) => name === tool)!.runtimeInputSchema,
+    ...(attemptedSources === undefined ? {} : { attemptedSources }) });
 }
 async function client(options: RegisterToolsOptions = {}) {
   const server = createAskRigorServer("standard", { redditReader: { readThread: thread, searchThreads: search, close: async () => undefined },
@@ -489,6 +492,22 @@ describe("forum tools", () => {
       expect(result.structuredContent).not.toHaveProperty("research_receipt");
       expect((result.content[0] as { text: string }).text).toContain(note);
     }
+  });
+  it("logs only the search shape when the Reddit bridge refuses a search because it needs to sign in", async () => {
+    const reader = fixtureReader("error-LOGIN_REQUIRED");
+    try {
+      const caller = await client({ redditReader: reader });
+      const name = "search_reddit_threads";
+      const input = { query: "exercise outcomes" };
+      const attemptedSources = new Set<ResearchErrorLogSource>();
+      const result = await observeSearchAttempts(attemptedSources, () => caller.callTool({ name, arguments: input }));
+      expect(attemptedSources.has("reddit")).toBe(true);
+      expect(result.isError).not.toBe(true);
+      expect(result.structuredContent).toMatchObject({ data: { access_state: "not_available" } });
+      const entry = logForumResult(name, input, result, attemptedSources);
+      expect(entry).toMatchObject({ kind: "source_unavailable", source: "reddit", shape: { word_counts: { query: 2 } } });
+      expect(entry).not.toHaveProperty("search_words");
+    } finally { await reader.close(); }
   });
   // On 2 Nov reads and searches failed within 1.5 seconds for minutes at a time, each one only "unavailable".
   it.each([

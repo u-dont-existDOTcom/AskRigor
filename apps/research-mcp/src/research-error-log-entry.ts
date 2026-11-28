@@ -54,17 +54,21 @@ const domains = /(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+(?:[\p{L}]{2,
 const ipv4 = /(?<![\p{L}\p{N}])(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?(?:[/?#][^\s<>"']*)?/gu;
 const ipv6 = /\[?(?:[a-f0-9]{0,4}:){2,}[a-f0-9:.]*(?:%[\p{L}\p{N}_.-]+)?(?:\]:\d+|\])?(?:[/?#][^\s<>"']*)?/giu;
 const opaqueValue = /\b(?:[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}|[a-z0-9_+\/-]{32,}={0,2})\b/giu;
-const wordOrCode = /[\p{L}\p{N}\p{M}]+(?:[\p{Pd}_./\\:#=%+~|]+[\p{L}\p{N}\p{M}]+)*/gu;
+const codeSeparators = /[\p{Pd}_./\\:#=%+~|'’‘\u02BC]+/u;
+const wordOrCode = new RegExp(String.raw`[\p{L}\p{N}\p{M}]+(?:${codeSeparators.source}[\p{L}\p{N}\p{M}]+)*`, "gu");
 const shortHyphenatedTerm = /^(?:IL|CD|HLA)\p{Pd}\p{Nd}{1,2}$|^covid\p{Pd}19$/iu;
 const sensitiveAssignment =
   /\b(?:authorization|proxy-authorization|x-api-key|api[_-]?key|access[_-]?token|refresh[_-]?token|token|(?:set-)?cookie|password|secret|credentials?|headers?|user-agent|x-forwarded-for|session[_-]?id|request[_-]?id|account[_-]?id|user[_-]?id)\b\s*[:=]|\bbearer\s+[a-z0-9+/_.=-]+|\beyJ[\w-]+\.[\w-]+\.[\w-]+\b/iu;
 
 function looksLikeIdentifier(token: string): boolean {
   const digits = token.match(/\p{Nd}/gu)?.length ?? 0;
-  if (digits === 0) return /[_\\#=%~]|^[A-Z]{2,6}(?:[/-][A-Z]{2,6}){2,}$/u.test(token);
+  if (digits === 0) {
+    const parts = token.split(codeSeparators);
+    return /[_\\#=%~]/u.test(token) || (parts.length >= 2 && parts.every((part) => /^\p{Lu}{2,}$/u.test(part)));
+  }
   if (/\p{Nd}{6}/u.test(token)) return true;
   if (shortHyphenatedTerm.test(token)) return false;
-  if (/[\p{Pd}_./\\:#=%+~|]/u.test(token)) return true;
+  if (codeSeparators.test(token)) return true;
   return digits >= 3 && [...token].length >= 6 && /\p{L}/u.test(token);
 }
 
@@ -203,8 +207,12 @@ function confirmedPaperIdentifiers(content: Record<string, unknown>): ResearchPa
     for (const record of fallback.data) keep(record);
   }
   const fullText = object(content.source);
-  if (content.status === "full_text_available" && fullText.provider === "europe_pmc" &&
-      fullText.identity_verification === "pmcid_exact") keep(fullText);
+  if (content.status === "full_text_available") {
+    if (fullText.provider === "europe_pmc" && fullText.identity_verification === "pmcid_exact") keep(fullText);
+    if (fullText.provider === "unpaywall_open_location" && fullText.identity_verification === "doi_exact") {
+      keepIdentifier(ids, "doi", fullText.doi);
+    }
+  }
   return ids;
 }
 
@@ -292,7 +300,8 @@ export function buildResearchErrorLogEntry(call: {
 
   const classified = failureFor(tool, result, failureKind, attempt);
   const { failure } = classified;
-  const refusal = classified.refusal || forumState === "blocked" || forumState === "robots_disallowed";
+  const refusal = classified.refusal || forumState === "blocked" || forumState === "robots_disallowed" ||
+    (tool === "search_reddit_threads" && forumState === "not_available");
   const { source } = failure;
   const shape: ResearchErrorLogShape = { fields: [], word_counts: {}, options: {} };
   argumentMetadata(tool, schema, input, shape);

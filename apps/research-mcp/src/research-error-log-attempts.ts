@@ -11,8 +11,8 @@ const searchDestinations = new Map<string, ResearchErrorLogSource>([
 ]);
 const searchAttempts = new AsyncLocalStorage<Set<ResearchErrorLogSource>>();
 
-export function observeSearchAttempts(attempts: Set<ResearchErrorLogSource>, dispatch: () => void): void {
-  searchAttempts.run(attempts, () => withUpstreamRequestObserver((endpoint) => {
+export function observeSearchAttempts<T>(attempts: Set<ResearchErrorLogSource>, dispatch: () => T): T {
+  return searchAttempts.run(attempts, () => withUpstreamRequestObserver((endpoint) => {
     const source = searchDestinations.get(endpoint);
     if (source !== undefined) attempts.add(source);
   }, dispatch));
