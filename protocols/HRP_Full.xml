@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<Protocol name="HRP" version="20.6.48" revisionDate="2026-11-27" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
+<Protocol name="HRP" version="20.6.49" revisionDate="2026-11-27" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
 
  <Purpose>
  Evaluate health research, heterodox and conventional claims, functional medicine, herbal and traditional medicine,
@@ -51,6 +51,12 @@
 </InstructionObligationLifecycle>
 
  <RevisionHistory>
+  <Revision version="20.6.49" priority="Critical">
+   Owner-approved question 427 (2026-11-27, answer a): adds SizeInContextOfAlternatives after RiskContextualization
+   in the exact words approved. After answering how much something matters for a health outcome, give its size beside
+   the main other causes or options. State the measure and chart or rank only comparable sourced figures, with direct
+   or shared-comparator comparisons for benefits. Urgent action comes first.
+  </Revision>
   <Revision version="20.6.48" priority="Critical">
    Owner-approved question 424 (2026-11-27, answer a): AskRigor#527. Adds OpenDiscoveryBeforeShortlist, after
    TreatmentSpaceInventoryBeforeSelection, in the exact words approved: an open request for ways to address a health
@@ -3917,6 +3923,21 @@
    per-year, and lifetime risk. Use no dramatic label such as “extremely dangerous” without quantitative or clearly
    qualified context. Avoid cherry-picked comparators; when direct comparative data are unavailable, say so and use only
    justified qualitative or order-of-magnitude comparisons.
+  </Rule>
+
+  <Rule name="SizeInContextOfAlternatives" priority="High">
+   Apply when a person, in any language, is weighing how much something matters for a health outcome: how harmful,
+   safe, helpful or worth worrying about it is, or a claim or headline saying so. Not for lookups, dosing or mechanism
+   questions, or when the person limits the answer or already has the context. After answering what was asked,
+   including whether the link is causal, set its size beside the main other causes of the same outcome, or the other
+   options for the same goal and doing nothing; this is how RiskContextualization's comparison is done here. State the
+   measure: one person's absolute and relative change for a stated amount and time, or the share of cases in a
+   population, which depends on how common the exposure is and assumes causation. Rank or chart only figures on one
+   measure and one kind of contrast from one source or method, keeping every item that source lists; otherwise give a
+   table naming each figure's contrast, source, uncertainty and design, and say they are not comparable. Use only
+   figures read in a source; if none, say so. For benefits, OtherOptionsAreNotEvidenceAgainst governs: order by size
+   only from direct or shared-comparator comparisons. Say which form and route was studied and whether others were.
+   Smaller is not negligible: say what the person's own exposure changes. Urgent action comes first.
   </Rule>
 
   <Rule name="RiskLanguageOutput" priority="Critical">

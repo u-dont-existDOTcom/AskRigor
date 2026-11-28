@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { getProtocolManifest, loadProtocol, protocolNamedElements, protocolSections } from "../packages/protocol/src/index.js";
 import { HRP_20_6_47_SHA256, INVENTORY_LIST_20_6_47, INVENTORY_LIST_20_6_48, undoOpenDiscovery527 }
   from "./helpers/undo-open-discovery-527.js";
+import { HRP_20_6_48_SHA256, undoSizeInContextOfAlternatives } from "./helpers/undo-size-in-context-of-alternatives.js";
 
 /**
  * The owner's approved words (owner answer 424a, 27 Nov 2026; AskRigor#527), copied exactly from the owner's decisions
@@ -24,6 +25,7 @@ const WIDTH = 118;
 
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 const flat = (text: string) => text.replace(/\s+/gu, " ").trim();
+const loadHrp20_6_48 = async () => undoSizeInContextOfAlternatives(await loadProtocol("hrp"));
 
 /** The one element with this name, with its exact XML. */
 function element(text: string, name: string) {
@@ -54,11 +56,9 @@ describe("HRP 20.6.48: OpenDiscoveryBeforeShortlist (owner answer 424a, AskRigor
   });
 
   it("names the new version and puts its revision first", async () => {
-    const text = await loadProtocol("hrp");
-    await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: "20.6.48", revisionDate: "2026-11-27", sha256: hash(text),
-    });
-    expect(hash(text)).toBe("c599319a6eee7df85363724da2b1cdf09979600124591f0e36d0c1e592f6b525");
+    const text = await loadHrp20_6_48();
+    expect(text).toContain('<Protocol name="HRP" version="20.6.48" revisionDate="2026-11-27"');
+    expect(hash(text)).toBe(HRP_20_6_48_SHA256);
     expect(text).toContain(' <RevisionHistory>\n  <Revision version="20.6.48" priority="Critical">\n' +
       "   Owner-approved question 424 (2026-11-27, answer a): AskRigor#527. ");
     const revision = /  <Revision version="20\.6\.48" priority="Critical">[\s\S]*?<\/Revision>/u.exec(text)![0];
@@ -69,7 +69,7 @@ describe("HRP 20.6.48: OpenDiscoveryBeforeShortlist (owner answer 424a, AskRigor
   });
 
   it("adds the rule word for word right after TreatmentSpaceInventoryBeforeSelection, in its neighbours' wrapping", async () => {
-    const text = await loadProtocol("hrp");
+    const text = await loadHrp20_6_48();
     const rule = element(text, "OpenDiscoveryBeforeShortlist");
     expect(rule).toMatchObject({ tag: "Rule", section: "TreatmentLandscapeAndVideoSelectionGate" });
     const lines = rule.xml.split("\n");
@@ -94,7 +94,7 @@ describe("HRP 20.6.48: OpenDiscoveryBeforeShortlist (owner answer 424a, AskRigor
   });
 
   it("adds emerging or investigational options to the inventory rule's list of option kinds, and nothing else", async () => {
-    const text = await loadProtocol("hrp");
+    const text = await loadHrp20_6_48();
     const inventory = element(text, "TreatmentSpaceInventoryBeforeSelection");
     expect(inventory.xml).toContain(INVENTORY_LIST_20_6_48);
     expect(flat(inventory.xml)).toContain("heterodox or adjunct approaches; emerging or investigational options; " +
@@ -108,7 +108,7 @@ describe("HRP 20.6.48: OpenDiscoveryBeforeShortlist (owner answer 424a, AskRigor
   });
 
   it("changes no other rule's text and no other byte: without the additions the file is HRP 20.6.47", async () => {
-    const text = await loadProtocol("hrp");
+    const text = await loadHrp20_6_48();
     const previous = undoOpenDiscovery527(text);
     expect(hash(previous)).toBe(HRP_20_6_47_SHA256);
     expect(undoOpenDiscovery527(previous)).toBe(previous);
@@ -119,7 +119,7 @@ describe("HRP 20.6.48: OpenDiscoveryBeforeShortlist (owner answer 424a, AskRigor
   });
 
   it("would catch a changed word in any other rule", async () => {
-    const text = await loadProtocol("hrp");
+    const text = await loadHrp20_6_48();
     const tampered = text.replace("Fingerprint each material candidate and comparator by components;",
       "Fingerprint each candidate and comparator by components;");
     expect(tampered).not.toBe(text);
@@ -127,7 +127,7 @@ describe("HRP 20.6.48: OpenDiscoveryBeforeShortlist (owner answer 424a, AskRigor
   });
 
   it("leaves every module's index line, the always-loaded core and Universal unchanged", async () => {
-    const text = await loadProtocol("hrp");
+    const text = await loadHrp20_6_48();
     const now = protocolSections("hrp", text);
     const before = protocolSections("hrp", undoOpenDiscovery527(text));
     const index = (sections: typeof now) => sections.map(({ name, summary, core, runtime }) =>

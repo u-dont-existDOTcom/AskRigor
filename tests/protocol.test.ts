@@ -19,7 +19,7 @@ import {
 } from "@askrigor/protocol";
 
 const HRP_SHA_256 =
-  "c599319a6eee7df85363724da2b1cdf09979600124591f0e36d0c1e592f6b525";
+  "c7c55f619920bda145e011b6bbcb0d0dd925dc04aa59e6327a4fef4f775d5bf9";
 const UNIVERSAL_SHA_256 =
   "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e";
 
@@ -37,7 +37,7 @@ describe("canonical protocol loader", () => {
   it("derives the HRP manifest from its root attributes", async () => {
     await expect(getProtocolManifest("hrp")).resolves.toMatchObject({
       name: "HRP",
-      version: "20.6.48",
+      version: "20.6.49",
       revisionDate: "2026-11-27"
     });
   });
@@ -254,7 +254,7 @@ describe("canonical protocol loader", () => {
     };
 
     expect(text).toMatch(
-      /<Protocol name="HRP" version="20\.6\.48" revisionDate="2026-11-27"/
+      /<Protocol name="HRP" version="20\.6\.49" revisionDate="2026-11-27"/
     );
     for (const required of [
       '<Revision version="20.5.19" priority="Critical">',

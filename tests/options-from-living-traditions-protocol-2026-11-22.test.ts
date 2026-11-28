@@ -33,7 +33,7 @@ const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 describe("HRP 20.6.46: open options from living traditions (owner answer 410b)", () => {
   it("preserves the approved rule bytes immediately after TraditionOwnAccount", async () => {
     const { text, manifest } = await loadProtocolSectionSnapshot("hrp");
-    expect(manifest).toMatchObject({ version: "20.6.48", revisionDate: "2026-11-27" });
+    expect(manifest).toMatchObject({ version: "20.6.49", revisionDate: "2026-11-27" });
     expect(text).toContain(`  </Rule>
 ${RULE}
   <Rule name="WhichTradition"`);
