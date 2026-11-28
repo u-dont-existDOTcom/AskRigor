@@ -1544,16 +1544,20 @@ machine JSON.
 ### Research error log (owner answers 432, 433a and 438a)
 
 Run migration `0045_research_error_log` before starting the image that writes the
-log. Run the research-access role provisioner after migration. The runtime can
-insert rows and delete expired rows using the timestamp, and it can update the
-account preference.
+log. The research-access role provisioner below grants the runtime permission
+to insert rows, delete expired rows using the timestamp, and update the account
+preference.
 
 The Atlas account page offers **Keep my failed searches**. The existing `ASKRIGOR_DEV_ACCOUNT_KEYS` starts those accounts on. `ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT` is off by default and accepts `enabled`. Explicit account preferences take priority. Release the approved privacy wording with the writer and set the effective date at release.
 
-For the owner's server-side coordinator, install the reviewed role script and
-Compose overlay and export `ASKRIGOR_RESEARCH_IMAGE` with the exact reviewed
-image for the Compose commands below. Run the following as root. The password
-file is generated once and reused on retry. Keep it out of the runtime
+Install the reviewed `provision-research-access-role.sh` and Compose overlay at
+the host paths under Reversible activation. Export `ASKRIGOR_RESEARCH_IMAGE`
+with the exact reviewed image, then run the following as root after migration.
+Replacing a single-file bind source can leave the running container on the old
+file. If the checksums differ, the command recreates only the PostgreSQL
+service, waits for health, and checks the mount again before provisioning. Plan
+for a brief database interruption if recreation is needed. The maintainer
+password file is generated once and reused on retry. Keep it out of the runtime
 environment and other services' mounts.
 
 ```sh
@@ -1561,6 +1565,24 @@ environment and other services' mounts.
   set +x
   set -eu
   umask 077
+  db_compose() {
+    docker compose --project-name askrigor \
+      -f /opt/askrigor/compose.yaml -f /opt/askrigor/compose.living-evidence.yaml "$@"
+  }
+  provisioner=/usr/local/bin/provision-research-access-role
+  host_sum=$(sha256sum /opt/askrigor/living-evidence/provision-research-access-role.sh)
+  mounted_sum=$(db_compose exec -T living-evidence-postgres sha256sum "$provisioner" </dev/null)
+  if [ "${mounted_sum%% *}" != "${host_sum%% *}" ]; then
+    db_compose up --detach --no-deps --force-recreate --pull never \
+      --timeout 60 --wait --wait-timeout 120 living-evidence-postgres
+    mounted_sum=$(db_compose exec -T living-evidence-postgres sha256sum "$provisioner" </dev/null)
+    if [ "${mounted_sum%% *}" != "${host_sum%% *}" ]; then
+      echo 'The mounted research-access provisioner differs from the installed host script' >&2
+      exit 1
+    fi
+  fi
+  db_compose exec -T living-evidence-postgres "$provisioner" </dev/null
+
   password_file=/opt/askrigor/secrets/research-error-log-maintainer-password
   if [ ! -e "$password_file" ]; then
     temporary_password=$(mktemp "${password_file}.XXXXXX")
@@ -1571,10 +1593,7 @@ environment and other services' mounts.
   fi
   test ! -L "$password_file"
   test "$(stat -c '%u:%g:%a' -- "$password_file")" = '0:0:600'
-  docker compose --project-name askrigor \
-    -f /opt/askrigor/compose.yaml -f /opt/askrigor/compose.living-evidence.yaml \
-    exec -T living-evidence-postgres /usr/local/bin/provision-research-access-role \
-    --error-log-maintainer < "$password_file"
+  db_compose exec -T living-evidence-postgres "$provisioner" --error-log-maintainer < "$password_file"
 )
 ```
 

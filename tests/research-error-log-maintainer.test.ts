@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { open, type FileHandle } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -165,6 +165,76 @@ it("delegates only the weekly report and validated date windows to the coordinat
   } finally {
     rmSync(directory, { recursive: true });
   }
+});
+
+describe("error log release step", () => {
+  const containerPath = "/usr/local/bin/provision-research-access-role";
+  const serviceExec = "exec -T living-evidence-postgres";
+  const checksum = `${serviceExec} sha256sum ${containerPath}`;
+  const recreate = "up --detach --no-deps --force-recreate --pull never --timeout 60 --wait --wait-timeout 120 living-evidence-postgres";
+  const provisionAccess = `${serviceExec} ${containerPath}`;
+  const provisionMaintainer = `${provisionAccess} --error-log-maintainer`;
+
+  it.each([
+    { mount: "current", status: 0, commands: [checksum, provisionAccess, provisionMaintainer] },
+    { mount: "stale", status: 0, commands: [checksum, recreate, checksum, provisionAccess, provisionMaintainer] },
+    { mount: "still stale", status: 1, commands: [checksum, recreate, checksum] },
+    { mount: "unhealthy on recreate", status: 1, commands: [checksum, recreate] },
+  ])("checks the provisioner before granting roles when the mount is $mount", ({ mount, status, commands }) => {
+    const runbook = readFileSync("infra/living-evidence-production/README.md", "utf8");
+    const releaseStep = runbook.split("### Research error log (")[1]?.match(/```sh\n([\s\S]*?)\n```/u)?.[1];
+    expect(releaseStep).toBeDefined();
+
+    const directory = mkdtempSync(join(tmpdir(), "askrigor-error-log-release-"));
+    try {
+      const hostScript = join(directory, "living-evidence", "provision-research-access-role.sh");
+      const mountedScript = join(directory, "mounted-provisioner");
+      const passwordFile = join(directory, "secrets", "research-error-log-maintainer-password");
+      const trace = join(directory, "compose-trace");
+      mkdirSync(join(directory, "living-evidence"));
+      mkdirSync(join(directory, "secrets"));
+      const reviewedScript = readFileSync(provisioner, "utf8");
+      writeFileSync(hostScript, reviewedScript);
+      writeFileSync(mountedScript, mount === "current" ? reviewedScript : "#!/bin/sh\nexit 0\n");
+      writeFileSync(passwordFile, `${maintainerPassword}\n`, { mode: 0o600 });
+      writeFileSync(join(directory, "stat"), "#!/bin/sh\nprintf '%s\\n' '0:0:600'\n", { mode: 0o700 });
+      writeFileSync(join(directory, "docker"), [
+        "#!/bin/sh", "set -eu",
+        'printf "%s\\n" "$*" >> "$FIXTURE_TRACE"',
+        "shift 7",
+        'case "$*" in',
+        `  '${checksum}') sha256sum "$FIXTURE_MOUNT" ;;`,
+        `  '${recreate}')`,
+        '    case "$FIXTURE_SCENARIO" in',
+        '      stale) cp "$FIXTURE_HOST" "$FIXTURE_MOUNT" ;;',
+        '      "still stale") ;;',
+        '      "unhealthy on recreate") exit 1 ;;',
+        '      *) exit 2 ;;',
+        '    esac ;;',
+        `  '${provisionAccess}') test -z "$(cat)" ;;`,
+        `  '${provisionMaintainer}') test "$(cat)" = "$FIXTURE_PASSWORD" ;;`,
+        '  *) exit 2 ;;',
+        'esac', "",
+      ].join("\n"), { mode: 0o700 });
+
+      const result = spawnSync("sh", ["-c", releaseStep!.replaceAll("/opt/askrigor/", `${directory}/`)], {
+        encoding: "utf8",
+        env: {
+          PATH: `${directory}:${process.env.PATH}`, FIXTURE_TRACE: trace, FIXTURE_HOST: hostScript,
+          FIXTURE_MOUNT: mountedScript, FIXTURE_PASSWORD: maintainerPassword, FIXTURE_SCENARIO: mount,
+        },
+      });
+      expect(result.status, result.stderr).toBe(status);
+      const compose = `compose --project-name askrigor -f ${join(directory, "compose.yaml")} -f ${join(directory, "compose.living-evidence.yaml")}`;
+      expect(readFileSync(trace, "utf8").trim().split("\n")).toEqual(commands.map(command => `${compose} ${command}`));
+      expect(`${result.stdout}${result.stderr}`).not.toContain(maintainerPassword);
+      if (mount === "still stale") {
+        expect(result.stderr).toContain("The mounted research-access provisioner differs");
+      }
+    } finally {
+      rmSync(directory, { recursive: true });
+    }
+  });
 });
 
 it("renders only the maintainer grants and passes the new password separately to stubbed psql", () => {
