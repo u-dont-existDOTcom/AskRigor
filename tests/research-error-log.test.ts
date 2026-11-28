@@ -120,6 +120,16 @@ describe("error-log entry projection", () => {
     expect(entry).toMatchObject({ search_words: { query: "sleep Crohn’s BRCA1 IL-6 covid-19 T-cell review" } });
   });
 
+  it("redacts codes with internal Unicode punctuation and symbols from failed searches", () => {
+    const entry = buildResearchErrorLogEntry({ ...base, tool: "search_pubmed", keepWords: true,
+      attemptedSources: new Set(["pubmed"]),
+      input: { query: "sleep, AB−1234 AB·1234 AB÷1234 AB،١٢٣٤ AB※CD BRCA1 IL-6 covid-19 T-cell review" },
+      result: { ...errorResult, structuredContent: { provider: "pubmed", error: { http_status: 503 } } },
+    });
+    expect(entry).toMatchObject({ search_words: { query: "sleep, BRCA1 IL-6 covid-19 T-cell review" } });
+    expect(screenFailedSearch("AB−1234 AB·1234")).toBeUndefined();
+  });
+
   it.each(["search_youtube", "search_youtube_comments", "scout_gemini_youtube_candidates", "survey_youtube_community",
     "assess_treatment_landscape_coverage", "unmapped_tool"])("retains shape only for destination %s", (tool) => {
     const entry = buildResearchErrorLogEntry({ ...base, tool, input: { query: "sleep review" },
@@ -189,17 +199,20 @@ describe("error-log entry projection", () => {
     });
   });
 
-  it("keeps only the DOI confirmed by a slow Unpaywall-backed PDF acquisition", () => {
+  it.each(["doi_exact", "title_match", "pii_exact"])("keeps the Unpaywall DOI when the PDF matched by %s", (identity_verification) => {
     const input = { doi: "10.4444/synthetic-requested-doi" };
     const call = { ...base, tool: "acquire_open_full_text", durationMs: 10_001, input };
     const content = { status: "full_text_available", requested_doi: input.doi, source: {
       provider: "unpaywall_open_location", format: "pdf_text", doi: "10.4444/Synthetic-Confirmed-DOI",
-      primary_identifier: input.doi, pmid: "811234", pmcid: "PMC812345", identity_verification: "doi_exact",
+      primary_identifier: input.doi, pmid: "811234", pmcid: "PMC812345", identity_verification,
     } };
     expect(buildResearchErrorLogEntry({ ...call, result: { structuredContent: content } })).toMatchObject({
       outcome: "slow", paper_identifiers: [{ type: "doi", value: "10.4444/synthetic-confirmed-doi" }],
     });
-    for (const source of [{ ...content.source, identity_verification: "title_match" }, { ...content.source, doi: undefined }]) {
+    for (const source of [
+      { ...content.source, provider: "direct_candidate", identity_verification: "title_match", doi: input.doi },
+      { ...content.source, doi: undefined },
+    ]) {
       expect(buildResearchErrorLogEntry({ ...call, result: { structuredContent: { ...content, source } } }))
         .toMatchObject({ outcome: "slow", paper_identifiers: [] });
     }

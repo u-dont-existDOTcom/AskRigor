@@ -54,7 +54,8 @@ const domains = /(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+(?:[\p{L}]{2,
 const ipv4 = /(?<![\p{L}\p{N}])(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?(?:[/?#][^\s<>"']*)?/gu;
 const ipv6 = /\[?(?:[a-f0-9]{0,4}:){2,}[a-f0-9:.]*(?:%[\p{L}\p{N}_.-]+)?(?:\]:\d+|\])?(?:[/?#][^\s<>"']*)?/giu;
 const opaqueValue = /\b(?:[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}|[a-z0-9_+\/-]{32,}={0,2})\b/giu;
-const codeSeparators = /[\p{Pd}_./\\:#=%+~|'’‘\u02BC]+/u;
+// Punctuation and symbols between word characters can join an identifier in any script.
+const codeSeparators = /[\p{P}\p{S}\u02BC]+/u;
 const wordOrCode = new RegExp(String.raw`[\p{L}\p{N}\p{M}]+(?:${codeSeparators.source}[\p{L}\p{N}\p{M}]+)*`, "gu");
 const shortHyphenatedTerm = /^(?:IL|CD|HLA)\p{Pd}\p{Nd}{1,2}$|^covid\p{Pd}19$/iu;
 const sensitiveAssignment =
@@ -209,7 +210,8 @@ function confirmedPaperIdentifiers(content: Record<string, unknown>): ResearchPa
   const fullText = object(content.source);
   if (content.status === "full_text_available") {
     if (fullText.provider === "europe_pmc" && fullText.identity_verification === "pmcid_exact") keep(fullText);
-    if (fullText.provider === "unpaywall_open_location" && fullText.identity_verification === "doi_exact") {
+    // Unpaywall confirms the DOI in its metadata before the PDF's separate identity check.
+    if (fullText.provider === "unpaywall_open_location") {
       keepIdentifier(ids, "doi", fullText.doi);
     }
   }
@@ -300,8 +302,11 @@ export function buildResearchErrorLogEntry(call: {
 
   const classified = failureFor(tool, result, failureKind, attempt);
   const { failure } = classified;
+  // Bridge dispatch alone cannot confirm a search ran when its browser was busy or unavailable.
+  const redditSearchMayNotHaveRun = tool === "search_reddit_threads" &&
+    (forumState === "busy" || forumState === "not_available");
   const refusal = classified.refusal || forumState === "blocked" || forumState === "robots_disallowed" ||
-    (tool === "search_reddit_threads" && forumState === "not_available");
+    redditSearchMayNotHaveRun;
   const { source } = failure;
   const shape: ResearchErrorLogShape = { fields: [], word_counts: {}, options: {} };
   argumentMetadata(tool, schema, input, shape);

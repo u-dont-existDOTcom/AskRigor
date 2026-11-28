@@ -493,8 +493,11 @@ describe("forum tools", () => {
       expect((result.content[0] as { text: string }).text).toContain(note);
     }
   });
-  it("logs only the search shape when the Reddit bridge refuses a search because it needs to sign in", async () => {
-    const reader = fixtureReader("error-LOGIN_REQUIRED");
+  it.each([
+    ["LOGIN_REQUIRED", "not_available", "source_unavailable"],
+    ["BROWSER_BUSY", "busy", "rate_limited"],
+  ])("logs only the search shape when the Reddit bridge returns %s", async (hostCode, access_state, kind) => {
+    const reader = fixtureReader(`error-${hostCode}`);
     try {
       const caller = await client({ redditReader: reader });
       const name = "search_reddit_threads";
@@ -503,9 +506,9 @@ describe("forum tools", () => {
       const result = await observeSearchAttempts(attemptedSources, () => caller.callTool({ name, arguments: input }));
       expect(attemptedSources.has("reddit")).toBe(true);
       expect(result.isError).not.toBe(true);
-      expect(result.structuredContent).toMatchObject({ data: { access_state: "not_available" } });
+      expect(result.structuredContent).toMatchObject({ data: { access_state } });
       const entry = logForumResult(name, input, result, attemptedSources);
-      expect(entry).toMatchObject({ kind: "source_unavailable", source: "reddit", shape: { word_counts: { query: 2 } } });
+      expect(entry).toMatchObject({ kind, source: "reddit", shape: { word_counts: { query: 2 } } });
       expect(entry).not.toHaveProperty("search_words");
     } finally { await reader.close(); }
   });
