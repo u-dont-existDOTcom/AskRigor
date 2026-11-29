@@ -841,7 +841,7 @@ function activePlanner(options: ResearchContributorToolOptions, accountKey: stri
   const planner = options.researchPlanner?.();
   return planner?.enabled === true && planner.pausedUntil?.(accountKey) === undefined ? planner : undefined;
 }
-
+const NOTICE_QUESTION = "Do you accept the terms so I can use AskRigor? Here are the terms:";
 
 /**
  * What inspect asks of an account whose research waits on the free-use notice: one not enrolled, one revoked, or one
@@ -849,9 +849,15 @@ function activePlanner(options: ResearchContributorToolOptions, accountKey: stri
  * login hadn't accepted the new notice, ChatGPT only told them they couldn't use AskRigor, and never showed the notice
  * or asked them to agree). The research tools' refusal already says to call inspect and show the notice.
  */
-export function noticeNextStep(): string {
-  return "Show the user this notice, word for word, and ask whether they accept it for free research (or use paid " +
-    "private access if they have it). Only after their yes, call manage_research_access with action " +
+export function noticeNextStep(outdatedNoticeVersion?: ResearchAccessView["outdatedNoticeVersion"]): string {
+  const reason = outdatedNoticeVersion === undefined ? ""
+    : outdatedNoticeVersion === null
+      ? `This account has no recorded acceptance covering the current free contributor notice (${RESEARCH_USE_NOTICE_VERSION}). ` +
+        "It needs to accept the current notice before free research can continue. "
+      : `AskRigor's free contributor notice has changed from ${outdatedNoticeVersion} to ${RESEARCH_USE_NOTICE_VERSION}. ` +
+        "The current notice allows AskRigor to collect or publish more, so the account needs to accept it before free research can continue. ";
+  return reason + `Show the user this notice word for word with the direct question "${NOTICE_QUESTION}" ` +
+    "Mention paid private access if they have an entitlement. Only after their yes, call manage_research_access with action " +
     `accept_free_contributor and agreement {noticeVersion: "${RESEARCH_USE_NOTICE_VERSION}", ` +
     "eligibleDeidentifiedResearchContributionRequired: true, prohibitedPrivateAndRawContentExcluded: true, " +
     "proposalReviewAndNoAuthorityAcknowledged: true, paidPrivateAlternativeAcknowledged: true}. Never accept for them. " +
@@ -1468,7 +1474,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             "start a new chat, or refresh or reconnect AskRigor in the app's settings.",
         );
       }
-      const access = parsed.action === "inspect"
+      const { outdatedNoticeVersion, ...access } = parsed.action === "inspect"
         ? await options.service.inspect(auth.subject)
         : parsed.action === "accept_free_contributor"
           ? await options.service.acceptFreeContributor(
@@ -1496,7 +1502,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         : undefined;
       // Inspected, an account whose research waits on the notice is told to show it and ask, with the notice itself in
       // the text too, for an app that shows the model a tool's text alone.
-      const nextStep = parsed.action === "inspect" && access.status !== "ACTIVE" ? noticeNextStep() : undefined;
+      const nextStep = parsed.action === "inspect" && access.status !== "ACTIVE"
+        ? noticeNextStep(outdatedNoticeVersion) : undefined;
       // Owner answer 303a: a dev account is told whether learn mode is on and how many of its menu choices are kept.
       const learnOn = settings?.steering.learnMenuChoices === true;
       const learnMode = settings === undefined || !devAccount ? undefined : { on: learnOn,
@@ -1517,16 +1524,19 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         : undefined;
       const inspectStep = [fullProtocolLine, nextStep ?? (planned ? ASKED_REQUEST : undefined), firstLine]
         .filter(Boolean).join(" ");
+      const accessMessage = access.status === "ACTIVE"
+        ? `AskRigor research access is active in ${access.mode === "FREE_CONTRIBUTOR" ? "free contributor" : "paid private"} mode.` +
+          noticeAcceptanceSentence(access.acceptance)
+        : access.status === "REVOKED"
+          ? "AskRigor research access is revoked."
+          : outdatedNoticeVersion === undefined
+            ? "Choose free contributor mode or activate an existing paid private entitlement before research use."
+            : undefined;
+      const noticeMessage = nextStep === undefined ? undefined : `${nextStep} The notice, ${access.noticeVersion}: ${access.notice}`;
       return {
         content: [{
           type: "text",
-          text: (fullProtocolLine === undefined ? "" : `${fullProtocolLine} `) + (access.status === "ACTIVE"
-            ? `AskRigor research access is active in ${access.mode === "FREE_CONTRIBUTOR" ? "free contributor" : "paid private"} mode.` +
-              noticeAcceptanceSentence(access.acceptance)
-            : access.status === "REVOKED"
-              ? "AskRigor research access is revoked."
-              : "Choose free contributor mode or activate an existing paid private entitlement before research use.") +
-            (nextStep === undefined ? "" : ` ${nextStep} The notice, ${access.noticeVersion}: ${access.notice}`) +
+          text: [fullProtocolLine, accessMessage, noticeMessage].filter(Boolean).join(" ") +
             (plain === undefined ? "" : ` ${plainAnswerRequest(plain.note,
               options.claimAccounting?.(accountKey, devAccount) === true, planned)}`) +
             (planned ? ` ${ASKED_REQUEST}` : "") +
