@@ -47,7 +47,6 @@ const validationCodes: ReadonlySet<unknown> = new Set([
   "invalid_input", "invalid_arguments", "validation_error", "invalid_request", "invalid_protocol", "invalid_page",
   "bad_request", "invalid_later_inputs", "crossref_input_invalid", "crossref_identifier_invalid",
 ]);
-const refusalHttpStatuses = new Set([400, 401, 403, 422, 451]);
 const transientClientHttpStatuses = new Set([408, 425, 429]);
 const opaqueField = /(?:^|_)(?:ids?|identifiers?|keys?|urls?|links?|cursor|token|after|handle|receipt|sha256|hash|date|pmid|pmcid|doi|credentials?|headers?|password|secret|auth|bearer)(?:_|$)/iu;
 const email = /[\p{L}\p{N}.!#$%&'*+/=?^_\x60{|}~-]+@[\p{L}\p{N}_.-]+/gu;
@@ -239,6 +238,11 @@ function sourceFor(tool: string, content: Record<string, unknown>): ResearchErro
   return content.provider === undefined ? providerForSearch[tool] ?? "server" : "server";
 }
 
+function isPermanentClientRefusal(status: number | undefined): boolean {
+  return status !== undefined && Number.isInteger(status) && status >= 400 && status < 500 &&
+    !transientClientHttpStatuses.has(status);
+}
+
 function failureFor(
   tool: string,
   result: Record<string, unknown>,
@@ -271,7 +275,7 @@ function failureFor(
     (kind === "auth_refused" || kind === "validation_error" || kind === "internal_error") ? "server" : source;
   return {
     failure: { kind, source: where, ...(http_status_class === undefined ? {} : { http_status_class }) } as const,
-    refusal: kind === "auth_refused" || kind === "validation_error" || refusalHttpStatuses.has(status),
+    refusal: kind === "auth_refused" || kind === "validation_error" || isPermanentClientRefusal(status),
   };
 }
 
@@ -324,9 +328,7 @@ export function buildResearchErrorLogEntry(call: {
   const redditSearchMayNotHaveRun = tool === "search_reddit_threads" &&
     (forumState === "busy" || forumState === "not_available");
   const fallbackStatus = call.pubmedFallbackStatus;
-  const fallbackRefusedOrUnknown = fallbackStatus === "unknown" ||
-    (fallbackStatus !== undefined && fallbackStatus >= 400 && fallbackStatus < 500 &&
-      !transientClientHttpStatuses.has(fallbackStatus));
+  const fallbackRefusedOrUnknown = fallbackStatus === "unknown" || isPermanentClientRefusal(fallbackStatus);
   const refusal = classified.refusal || forumState === "blocked" || forumState === "robots_disallowed" ||
     redditSearchMayNotHaveRun || fallbackRefusedOrUnknown;
   const { source } = failure;

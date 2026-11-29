@@ -224,6 +224,17 @@ describe("error-log entry projection", () => {
     },
   );
 
+  it.each([
+    { status: 404, keep: false }, { status: 414, keep: false }, { status: 499, keep: false },
+    { status: 408, keep: true }, { status: 425, keep: true }, { status: 429, keep: true },
+  ])("screens words after the search's own HTTP $status", ({ status, keep }) => {
+    const result = { isError: true, structuredContent: { provider: "europe_pmc", error: { http_status: status } } };
+    const entry = buildResearchErrorLogEntry({ ...base, input: { query: "sleep review" }, result, keepWords: true, attemptedSources });
+    expect(entry).toMatchObject({ http_status_class: "4xx", shape: { word_counts: { query: 2 } } });
+    if (keep) expect(entry).toHaveProperty("search_words.query", "sleep review");
+    else expect(entry).not.toHaveProperty("search_words");
+  });
+
   it("keeps a forum privacy refusal as shape even if an attempt was marked", () => {
     const entry = buildResearchErrorLogEntry({ ...base, tool: "search_reddit_threads", input: { query: "my sleep report" },
       result: { structuredContent: { provider: "reddit_reader", data: { access_state: "refused" } } },
@@ -464,14 +475,15 @@ describe("opt-in and final MCP response", () => {
     }
   });
 
-  it("uses the actual upstream dispatch to distinguish a PubMed failure from a pre-dispatch error", async () => {
+  it.each([414, 501])("records an upstream PubMed %s and a pre-dispatch error", async (status) => {
     const { service, accountKey } = await account();
     const record = vi.fn().mockResolvedValue(undefined);
     const recordWithFailedSearchPreference = vi.fn().mockResolvedValue(undefined);
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
     vi.stubEnv("ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT", "");
     vi.stubEnv("NCBI_EMAIL", "fixture@example.invalid");
-    const fetch = vi.fn(async () => new Response(null, { status: 501 }));
+    await service.setKeepFailedSearches(accountKey, true);
+    const fetch = vi.fn(async () => new Response(null, { status }));
     vi.stubGlobal("fetch", fetch);
     const transport = new ResearchErrorLogTransport({ record, recordWithFailedSearchPreference, sweep: async () => 0 },
       "/mcp/claude", service);
@@ -488,11 +500,18 @@ describe("opt-in and final MCP response", () => {
       expect(record.mock.calls[0]![0]).not.toHaveProperty("search_words");
       expect(fetch).not.toHaveBeenCalled();
       receive(2, { query: "sleep ABC123 review" });
-      await vi.waitFor(() => expect(recordWithFailedSearchPreference).toHaveBeenCalledOnce());
+      if (status === 414) {
+        await vi.waitFor(() => expect(record).toHaveBeenCalledTimes(2));
+        expect(record.mock.calls[1]![0]).toMatchObject({ kind: "source_http_error", source: "pubmed", http_status_class: "4xx",
+          shape: { word_counts: { query: 3 } } });
+        expect(record.mock.calls[1]![0]).not.toHaveProperty("search_words");
+        expect(recordWithFailedSearchPreference).not.toHaveBeenCalled();
+      } else {
+        await vi.waitFor(() => expect(recordWithFailedSearchPreference).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+          kind: "source_http_error", source: "pubmed", search_words: { query: "sleep review" },
+        }), accountKey, false));
+      }
       expect(fetch).toHaveBeenCalledOnce();
-      expect(recordWithFailedSearchPreference).toHaveBeenCalledWith(expect.objectContaining({
-        kind: "source_http_error", source: "pubmed", search_words: { query: "sleep review" },
-      }), accountKey, false);
     } finally {
       await server.close();
     }
