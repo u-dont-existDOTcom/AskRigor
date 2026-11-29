@@ -517,6 +517,7 @@ for required_member in \
   site/terms/index.html \
   site/support/index.html \
   site/add/index.html \
+  site/sign-in-help/index.html \
   site/roadmap/index.html \
   site/how-to-research/index.html \
   site/compare/index.html \
@@ -655,6 +656,7 @@ verify_public_routes() {
     https://askrigor.com/terms \
     https://askrigor.com/support \
     https://askrigor.com/add \
+    https://askrigor.com/sign-in-help \
     https://askrigor.com/roadmap \
     https://askrigor.com/how-to-research \
     https://askrigor.com/compare \

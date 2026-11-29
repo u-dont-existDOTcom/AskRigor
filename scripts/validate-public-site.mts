@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { relative, resolve } from "node:path";
 
 export interface SiteValidationResult {
-  pages: 9;
+  pages: number;
   internalLinks: number;
   errors: string[];
 }
@@ -92,9 +92,27 @@ const pageRequirements = [
       "paste this address: <code>https://mcp.askrigor.com/mcp/claude</code>",
       "use ChatGPT's address, <code>https://mcp.askrigor.com/mcp</code>",
       "<code>https://mcp.askrigor.com/mcp/gemini</code>",
+      '<a href="/sign-in-help">If Gemini shows a sign-in error</a>',
       "Add custom connector",
       "coming to ChatGPT's app directory",
       "doesn't diagnose, treat or prescribe"
+    ]
+  },
+  {
+    path: "sign-in-help/index.html",
+    title: "Sign-in help | AskRigor",
+    canonical: "https://askrigor.com/sign-in-help",
+    fragments: [
+      "<h1>AskRigor couldn't sign you in</h1>",
+      '<meta name="referrer" content="no-referrer">',
+      '<meta name="robots" content="noindex">',
+      '<p id="restart-sign-in">',
+      '<p id="gemini-sign-in">',
+      "<code>https://mcp.askrigor.com/mcp/gemini</code>",
+      '<a href="/add#gemini">Follow the Gemini setup steps</a>',
+      '<a href="/add">add AskRigor</a>',
+      '<a href="/support">Support</a>',
+      "<script>"
     ]
   },
   {
@@ -209,7 +227,6 @@ const commonFragments = [
 ] as const;
 
 const prohibitedPatterns = [
-  [/<script\b/i, "must not contain scripts"],
   [/<form\b/i, "must not contain forms"],
   [/http:\/\//i, "must not contain insecure HTTP URLs"],
   [/https?:\/\/[^\s"']+\.(?:css|woff2?|ttf|png|jpe?g|gif|svg|webp)/i, "must not load remote assets"],
@@ -291,6 +308,11 @@ function validateHtml(path: string, html: string, requirement: (typeof pageRequi
   for (const fragment of requirement.fragments) {
     if (!html.includes(fragment)) add(`is missing required content: ${fragment}`);
   }
+  // Only this page can use one inline script. Its deployed CSP pins the script bytes.
+  const withoutAllowedScript = requirement.path === "sign-in-help/index.html"
+    ? html.replace(/<script>[\s\S]*?<\/script>/i, "")
+    : html;
+  if (/<script\b/i.test(withoutAllowedScript)) add("contains an unexpected script");
   for (const [pattern, message] of prohibitedPatterns) {
     if (pattern.test(html)) add(message);
   }
@@ -375,15 +397,16 @@ function validateCss(css: string): string[] {
 
 export async function validatePublicSite(root: URL): Promise<SiteValidationResult> {
   const rootPath = fileURLToPath(root);
+  const pages = pageRequirements.length;
   const errors: string[] = [];
   let rootStatus;
   try {
     rootStatus = await lstat(rootPath);
   } catch {
-    return { pages: 9, internalLinks: 0, errors: [pathError(".", "site root is missing or unreadable")] };
+    return { pages, internalLinks: 0, errors: [pathError(".", "site root is missing or unreadable")] };
   }
   if (!rootStatus.isDirectory() || rootStatus.isSymbolicLink()) {
-    return { pages: 9, internalLinks: 0, errors: [pathError(".", "site root must be a real directory")] };
+    return { pages, internalLinks: 0, errors: [pathError(".", "site root must be a real directory")] };
   }
 
   const { files, errors: fileErrors } = await collectFiles(rootPath);
@@ -443,7 +466,7 @@ export async function validatePublicSite(root: URL): Promise<SiteValidationResul
     }
   }
 
-  return { pages: 9, internalLinks, errors: errors.sort((left, right) => left.localeCompare(right)) };
+  return { pages, internalLinks, errors: errors.sort((left, right) => left.localeCompare(right)) };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

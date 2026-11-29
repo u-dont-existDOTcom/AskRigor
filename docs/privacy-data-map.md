@@ -151,6 +151,14 @@ AskRigor sends it no participant case or proposal content. API RBAC restricts
 `cases:review` to the owner role; the exact owner subject is checked again by
 AskRigor and is not a global research-user allowlist.
 
+If Auth0 redirects to `/sign-in-help`, its error parameters arrive in the
+initial request URL. The static site skips access logging for that route and
+sends no-store and no-referrer headers. The browser reads the client identifier
+or error description only to order two fixed help messages, then removes the
+query from the current history entry. The page does not display the parameters,
+store them in browser storage, or forward them. With JavaScript disabled both
+messages remain visible and the browser retains the original address.
+
 The local and conditionally authorized Railway pilot boundaries are defined by
 `docs/living-evidence-source-storage-policy.md` and
 `docs/living-evidence-repository-threat-model.md`. Railway must be isolated,

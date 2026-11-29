@@ -1,7 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { describe, expect, it } from "vitest";
+import { runInNewContext } from "node:vm";
+import { describe, expect, it, vi } from "vitest";
 import { validatePublicSite, validateRobots, validateWhatsNew } from "../scripts/validate-public-site.mts";
 
 const rootFile = (file: string) =>
@@ -12,16 +13,17 @@ const pages = [
   ["site/privacy/index.html", "Privacy | AskRigor", "https://askrigor.com/privacy"],
   ["site/terms/index.html", "Terms | AskRigor", "https://askrigor.com/terms"],
   ["site/support/index.html", "Support | AskRigor", "https://askrigor.com/support"],
+  ["site/sign-in-help/index.html", "Sign-in help | AskRigor", "https://askrigor.com/sign-in-help"],
   ["site/how-to-research/index.html", "How to research | AskRigor", "https://askrigor.com/how-to-research"]
 ] as const;
 
 const pageHtml = async (file: string) => readFile(rootFile(file), "utf8");
 
 describe("AskRigor public site", () => {
-  it("ships exactly nine complete public pages", async () => {
+  it("ships exactly ten complete public pages", async () => {
     const result = await validatePublicSite(rootFile("site/"));
     expect(result.errors).toEqual([]);
-    expect(result.pages).toBe(9);
+    expect(result.pages).toBe(10);
     expect(result.internalLinks).toBeGreaterThanOrEqual(16);
   });
 
@@ -53,7 +55,8 @@ describe("AskRigor public site", () => {
     // 128 since the 21 Nov 2026 release record: the roadmap's "What's new" links the user count page and the privacy notice.
     // 131 since release b's record: its roadmap lines link the privacy notice, the terms and the How to research page.
     // The homepage adds a Support AskRigor link in the introduction as well as the footer link.
-    expect(result.internalLinks).toBe(132);
+    // The sign-in help page has 15 links, and Add AskRigor links to it once.
+    expect(result.internalLinks).toBe(148);
   });
 
   it("puts the approved cautions on the How to research page, linked from every page's menu (owner answer 365 1a)", async () => {
@@ -116,9 +119,15 @@ describe("AskRigor public site", () => {
     expect(html).toContain('aria-label="Footer navigation"');
   });
 
-  it.each(pages)("keeps %s static and free of unsafe placeholders", async (file) => {
+  it.each(pages)("keeps %s free of unexpected scripts and unsafe placeholders", async (file) => {
     const html = await pageHtml(file);
-    expect(html).not.toMatch(/<script\b/i);
+    const scripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi) ?? [];
+    if (file === "site/sign-in-help/index.html") {
+      expect(scripts).toHaveLength(1);
+      expect(scripts[0]).toMatch(/^<script>/iu);
+    } else {
+      expect(scripts).toHaveLength(0);
+    }
     expect(html).not.toMatch(/<form\b/i);
     expect(html).not.toContain("http://");
     expect(html).not.toMatch(/https?:\/\/[^\s"']+\.(?:css|woff2?|ttf|png|jpe?g|gif|svg|webp)/i);
@@ -449,6 +458,53 @@ describe("AskRigor public site", () => {
       "accessibility", "security", "Do not email API keys", "emergency", "local emergency services",
       "joel@askrigor.com"
     ]) expect(html).toContain(fragment);
+  });
+
+  it("shows both recovery paths without JavaScript and links back to the Gemini setup steps", async () => {
+    const html = await pageHtml("site/sign-in-help/index.html");
+    expect(html).toContain('<p id="restart-sign-in">Return to the app');
+    expect(html).toContain("Skip bookmarks, old sign-in links and the browser’s back button.");
+    expect(html).toContain('<p id="gemini-sign-in">Adding AskRigor to Gemini? Remove it and add it again with this address: ' +
+      '<code>https://mcp.askrigor.com/mcp/gemini</code>. <a href="/add#gemini">Follow the Gemini setup steps</a>.');
+    expect(html.indexOf('id="restart-sign-in"')).toBeLessThan(html.indexOf('id="gemini-sign-in"'));
+    const add = await pageHtml("site/add/index.html");
+    const geminiSection = add.match(/<section aria-labelledby="gemini">([\s\S]*?)<\/section>/u)?.[1];
+    expect(geminiSection).toContain('<a href="/sign-in-help">If Gemini shows a sign-in error</a>');
+  });
+
+  const googleClient = "https://accountlinking.google.com/clientidmetadata/example";
+
+  it.each([
+    ["a Google client ID", { client_id: googleClient }, true],
+    ["an unregistered Google client in the description", { error_description: `Unknown client: ${googleClient}` }, true],
+    ["a missing sign-in session", { error: "invalid_request", error_description: "You may have pressed the back button." }, false],
+    ["a lookalike client host", { client_id: "https://accountlinking.google.com.example/clientidmetadata/example" }, false],
+    ["a Google URL outside the client metadata path", { client_id: "https://accountlinking.google.com/other" }, false],
+    ["an unrelated description containing the URL", { error_description: `See ${googleClient}` }, false],
+    ["a clean visit", {}, false]
+  ] as const)("orders the sign-in help for %s", async (_label, parameters, geminiFirst) => {
+    const html = await pageHtml("site/sign-in-help/index.html");
+    const script = /<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/iu.exec(html)?.[1];
+    if (!script) throw new Error("Missing sign-in help script");
+
+    const query = new URLSearchParams(parameters).toString();
+    const replaceState = vi.fn();
+    const before = vi.fn();
+    const gemini = {};
+    const elements = { "restart-sign-in": { before }, "gemini-sign-in": gemini };
+    const getElementById = vi.fn((id: keyof typeof elements) => elements[id]);
+    runInNewContext(script, {
+      URLSearchParams,
+      document: { getElementById },
+      window: {
+        location: { search: query ? `?${query}` : "", pathname: "/sign-in-help", hash: "#content" },
+        history: { replaceState }
+      }
+    });
+
+    expect(getElementById.mock.calls).toEqual(geminiFirst ? [["restart-sign-in"], ["gemini-sign-in"]] : []);
+    expect(before.mock.calls).toEqual(geminiFirst ? [[gemini]] : []);
+    expect(replaceState.mock.calls).toEqual(query ? [[null, "", "/sign-in-help#content"]] : []);
   });
 
   it("points crawlers to the sitemap of reviewed findings and lets them read every finding page's noindex", async () => {
