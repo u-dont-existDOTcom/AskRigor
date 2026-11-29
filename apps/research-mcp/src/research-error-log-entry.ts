@@ -48,6 +48,7 @@ const validationCodes: ReadonlySet<unknown> = new Set([
   "bad_request", "invalid_later_inputs", "crossref_input_invalid", "crossref_identifier_invalid",
 ]);
 const refusalHttpStatuses = new Set([400, 401, 403, 422, 451]);
+const transientClientHttpStatuses = new Set([408, 425, 429]);
 const opaqueField = /(?:^|_)(?:ids?|identifiers?|keys?|urls?|links?|cursor|token|after|handle|receipt|sha256|hash|date|pmid|pmcid|doi|credentials?|headers?|password|secret|auth|bearer)(?:_|$)/iu;
 const email = /[\p{L}\p{N}.!#$%&'*+/=?^_\x60{|}~-]+@[\p{L}\p{N}_.-]+/gu;
 const handle = /(?<![\p{L}\p{N}])@[\p{L}\p{N}_.-]+/gu;
@@ -315,7 +316,8 @@ export function buildResearchErrorLogEntry(call: {
     (forumState === "busy" || forumState === "not_available");
   const fallbackStatus = call.pubmedFallbackStatus;
   const fallbackRefusedOrUnknown = fallbackStatus === "unknown" ||
-    (fallbackStatus !== undefined && refusalHttpStatuses.has(fallbackStatus));
+    (fallbackStatus !== undefined && fallbackStatus >= 400 && fallbackStatus < 500 &&
+      !transientClientHttpStatuses.has(fallbackStatus));
   const refusal = classified.refusal || forumState === "blocked" || forumState === "robots_disallowed" ||
     redditSearchMayNotHaveRun || fallbackRefusedOrUnknown;
   const { source } = failure;

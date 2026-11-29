@@ -516,8 +516,12 @@ describe("opt-in and final MCP response", () => {
     }
   });
 
-  it.each([403, "unknown", 501] as const)(
-    "accounts for PubMed fallback outcome %s when logging a Europe PMC outage", async (fallback) => {
+  it.each([
+    { fallback: 403, keepWords: false }, { fallback: 414, keepWords: false },
+    { fallback: "unknown", keepWords: false }, { fallback: 408, keepWords: true },
+    { fallback: 425, keepWords: true }, { fallback: 429, keepWords: true }, { fallback: 501, keepWords: true },
+  ] as const)(
+    "accounts for PubMed fallback outcome $fallback when logging a Europe PMC outage", async ({ fallback, keepWords }) => {
       const { service, accountKey } = await account();
       await service.setKeepFailedSearches(accountKey, true);
       const record = vi.fn().mockResolvedValue(undefined);
@@ -541,10 +545,13 @@ describe("opt-in and final MCP response", () => {
         } }, { authInfo: { token: "synthetic", clientId: "synthetic", scopes: [RESEARCH_USE_SCOPE],
           expiresAt: Date.now() / 1_000 + 300, extra: { subject } } });
         await vi.runAllTimersAsync();
-        expect(fetch.mock.calls.map(([url]) => url.hostname)).toEqual(["www.ebi.ac.uk", "eutils.ncbi.nlm.nih.gov"]);
+        const [primary, ...fallbackRequests] = fetch.mock.calls.map(([url]) => url.hostname);
+        expect(primary).toBe("www.ebi.ac.uk");
+        expect(fallbackRequests).not.toHaveLength(0);
+        expect(new Set(fallbackRequests)).toEqual(new Set(["eutils.ncbi.nlm.nih.gov"]));
         const expected = { outcome: "error", source: "europe_pmc", kind: "source_http_error", http_status_class: "5xx",
           shape: { fields: ["query"], word_counts: { query: 2 }, options: {} } };
-        if (fallback === 501) {
+        if (keepWords) {
           expect(record).not.toHaveBeenCalled();
           expect(recordWithFailedSearchPreference).toHaveBeenCalledExactlyOnceWith(
             expect.objectContaining({ ...expected, search_words: { query: "sleep review" } }), accountKey, expect.any(Boolean),
