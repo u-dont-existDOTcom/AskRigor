@@ -439,7 +439,7 @@ Not done: Gemini on `/mcp` (it can't be told from ChatGPT before sign-in); a reg
 The handshake's version field carries the running versions. Gemini's compact catalog includes `submit_lesson_candidate` and uses the shared research-access and report checks. · Decided: the owner's 27 Nov Inbox request and answer 432 2a.
 
 **Gemini gets a read-only final check for key citations and declared reading depth, with notes for missing or late protocol evidence.**\
-AskRigor issues signed receipts for a signed-in run and checks the draft in memory using those receipts. The switch defaults to off. Claude reviews the receipts and Gemini is tested before the release question. · Decided: 29 Nov 2026 (owner answer 440a).
+AskRigor issues signed receipts for a signed-in run and checks the draft in memory using those receipts. The switch defaults to off. In dev mode, only signed-in development accounts receive the final-check catalog. In trial mode, those accounts receive it only during a window with Gemini's final check enabled. Claude reviews the receipts and Gemini is tested before the release question. · Decided: 29 Nov 2026 (owner answer 440a and follow-up).
 
 **New work targets the ChatGPT app, the Claude connector and the Codex plugin, not Custom GPTs.**\
 Why: the owner, 17 Oct: "GPTs are on the way out, so it doesn't make sense to build a new feature for custom GPT if it doesn't work for plugins".\

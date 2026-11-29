@@ -12,6 +12,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { FINAL_CHECK_PANEL_URI, finalCheckPanelHtml, finalCheckPanelWidgetDomain } from "./final-check-panel.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import { isJsonContentType } from "@modelcontextprotocol/sdk/shared/mediaType.js";
 import type { PublicEvidenceGapIntakeService } from
   "@askrigor/evidence-repository";
@@ -32,6 +33,7 @@ import {
   actionsAreEnabled,
   atlasReviewEnabledFromEnv,
   CLAUDE_MCP_PATH,
+  devAccountKeysFromEnv,
   geminiFinalCheckModeFromEnv,
   type GeminiFinalCheckMode,
   GEMINI_COMPATIBLE_MCP_PATH,
@@ -144,10 +146,13 @@ import { createAtlasPagesHandlerFromEnv, type AtlasPagesHandler } from "./atlas/
 import { atlasNewsFromEnv, type AtlasNewsOptions } from "./news/runtime.js";
 import { createAccountTermsRoutes, type AccountTermsRoutes } from "./account-terms/routes.js";
 import { accountTermsSettingsFromEnv } from "./account-terms/tokens.js";
+import { authorizedSubject, isDevAccount } from "./research-contributor-access-tool.js";
+import { researchTrialWindows, switchHolds } from "./research-trial.js";
 
 export type McpToolCatalogProfile = "standard" | "gemini";
 
 export interface AskRigorMcpServerOptions {
+  /** The HTTP route resolves account-scoped modes before creating a request's server. */
   geminiFinalCheckMode?: GeminiFinalCheckMode;
   researchCallRecord?: ResearchCallRecordStore;
   /** AskRigor#477 stage 1: where free contributors' research dossiers are saved privately; none without it. */
@@ -201,9 +206,9 @@ export function createAskRigorServer(
     },
     { instructions: SERVER_INSTRUCTIONS }
   );
-  const geminiFinalCheckMode = options.geminiFinalCheckMode ?? geminiFinalCheckModeFromEnv();
+  const geminiFinalCheckEnabled = (options.geminiFinalCheckMode ?? geminiFinalCheckModeFromEnv()) === "on";
   registerTools(server, profile === "gemini"
-    ? { ...options, geminiFinalCheckMode, mcpSurface: GEMINI_COMPATIBLE_MCP_PATH } : options);
+    ? { ...options, geminiFinalCheckEnabled, mcpSurface: GEMINI_COMPATIBLE_MCP_PATH } : options);
   if (profile !== "gemini") {
     // Build at registration so a changed bundle fails before serving the catalog.
     const html = finalCheckPanelHtml();
@@ -226,9 +231,21 @@ export function createAskRigorServer(
     }));
   }
   if (profile === "gemini") {
-    installGeminiCompatibleToolCatalog(server, geminiFinalCheckMode !== "off");
+    installGeminiCompatibleToolCatalog(server, geminiFinalCheckEnabled);
   }
   return server;
+}
+
+function geminiFinalCheckForRequest(request: IncomingMessage, service: ResearchContributorAccessService | undefined): boolean {
+  const mode = geminiFinalCheckModeFromEnv();
+  if (mode === "on" || mode === "off") return mode === "on";
+  const authInfo = (request as IncomingMessage & { auth?: AuthInfo }).auth;
+  if (authInfo === undefined || service === undefined) return false;
+  const auth = authorizedSubject({ authInfo }, undefined);
+  if ("error" in auth) return false;
+  const accountKey = service.accountKeyForSubject(auth.subject);
+  return switchHolds(mode, isDevAccount(accountKey, devAccountKeysFromEnv()),
+    mode === "trial" && researchTrialWindows.window(accountKey)?.geminiFinalCheck === true);
 }
 
 /** "hrp.20.6.10.universal.20.5.34.build.5640e6d": semver build identifiers only. */
@@ -633,27 +650,21 @@ export function createAskRigorHttpServer(
     ...(geminiLinks === undefined ? {} : { geminiLinks }),
     ...(options.sharedAnswers === undefined ? {} : { sharedAnswers: options.sharedAnswers }),
   });
-  // Each surface's tool list version (owner request, 2026-10-22), taken at its first MCP request from a server made
-  // without the running versions, so a release that changes no tool keeps it; after a failure the surface gives none.
-  const toolListVersions = new Map<McpSurface | undefined, Promise<string | undefined>>();
+  // Each catalog's tool list version (owner request, 2026-10-22), taken at its first MCP request from a server made
+  // without the running versions. Gemini's baseline and final-check catalogs each have their own version.
+  const toolListVersions = new Map<McpSurface | "gemini-final-check" | undefined, Promise<string | undefined>>();
   const toolListVersionFor = (profile: McpToolCatalogProfile, serverOptions: AskRigorMcpServerOptions) => {
-    let version = toolListVersions.get(serverOptions.mcpSurface);
+    const catalog = profile === "gemini" && serverOptions.geminiFinalCheckMode === "on"
+      ? "gemini-final-check" : serverOptions.mcpSurface;
+    let version = toolListVersions.get(catalog);
     if (version === undefined) {
       version = Promise.resolve()
-        .then(() => toolListVersionOf(createAskRigorServer(profile, serverOptions)))
+        .then(() => toolListVersionOf(createAskRigorServer(profile, { ...serverOptions, signIn: undefined })))
         .catch(() => undefined);
-      toolListVersions.set(serverOptions.mcpSurface, version);
+      toolListVersions.set(catalog, version);
     }
     return version;
   };
-  const createMcpServer: (profile?: McpToolCatalogProfile, signIn?: SignInState, toolListVersion?: string) => McpServer =
-    options.createMcpServer ?? ((profile, signIn, toolListVersion) => createAskRigorServer(profile, {
-      ...mcpServerOptions(profile, signIn), runningVersions, toolListVersion,
-    }));
-  const createClaudeMcpServer = (signIn?: SignInState, toolListVersion?: string) => options.createMcpServer !== undefined
-    ? options.createMcpServer("standard", signIn)
-    : createAskRigorServer("standard", { ...claudeMcpServerOptions(signIn), runningVersions, toolListVersion });
-
   const httpServer = createServer(async (request, response) => {
     const pathname = exactOriginFormPath(request.url);
     if (pathname === undefined) {
@@ -907,16 +918,21 @@ export function createAskRigorHttpServer(
           writeGeminiChallenge(response, geminiSignIn.routes.resourceMetadataUrl);
           return;
         }
-        const profile = pathname === GEMINI_COMPATIBLE_MCP_PATH
-          ? "gemini"
-          : "standard";
+        const profile = geminiSurface ? "gemini" : "standard";
         await runningVersionsRead;
-        const toolListVersion = options.createMcpServer !== undefined ? undefined : await (claudeSurface
-          ? toolListVersionFor("standard", claudeMcpServerOptions())
-          : toolListVersionFor(profile, mcpServerOptions(profile)));
-        server = claudeSurface
-          ? createClaudeMcpServer(signIn, toolListVersion)
-          : createMcpServer(profile, signIn, toolListVersion);
+        const createMcpServer = options.createMcpServer;
+        if (createMcpServer !== undefined) {
+          server = createMcpServer(profile, signIn);
+        } else {
+          const serverOptions = claudeSurface ? claudeMcpServerOptions(signIn) : mcpServerOptions(profile, signIn);
+          // Each stateless Gemini request selects its catalog after bearer verification, including tools/list.
+          if (geminiSurface) {
+            serverOptions.geminiFinalCheckMode = geminiFinalCheckForRequest(request, researchContributorAccessService)
+              ? "on" : "off";
+          }
+          const toolListVersion = await toolListVersionFor(profile, serverOptions);
+          server = createAskRigorServer(profile, { ...serverOptions, runningVersions, toolListVersion });
+        }
         const transport = logTransport ?? new StreamableHTTPServerTransport({
           sessionIdGenerator: undefined
         });

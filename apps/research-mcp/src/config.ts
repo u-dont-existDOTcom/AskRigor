@@ -454,11 +454,10 @@ export function fullProtocolModeFromEnv(value = process.env.ASKRIGOR_FULL_PROTOC
   return researchSwitchMode(value);
 }
 
-export type GeminiFinalCheckMode = Exclude<ResearchSwitchMode, "trial">;
+export type GeminiFinalCheckMode = ResearchSwitchMode;
 
 export function geminiFinalCheckModeFromEnv(value = process.env.ASKRIGOR_GEMINI_FINAL_CHECK): GeminiFinalCheckMode {
-  const mode = researchSwitchMode(value);
-  return mode === "dev" || mode === "on" ? mode : "off";
+  return researchSwitchMode(value);
 }
 
 /**

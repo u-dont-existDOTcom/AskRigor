@@ -16,7 +16,7 @@ import { z } from "zod";
  * order, with no other account and no setting changed. Like a pause of the planning call (owner answer 395b,
  * research-planner.ts), it is set through manage_research_access, ends by itself, is in this process's memory only, and
  * inspect says nothing of it, so the person's AI is not told of a test. It names its account by digest, never the key,
- * and holds four yes-or-no settings and two times; nothing of a question, and it is neither stored nor logged.
+ * and holds switch settings and two times; nothing of a question, and it is neither stored nor logged.
  */
 export const RESEARCH_SWITCH_MODES = ["off", "trial", "dev", "on"] as const;
 export type ResearchSwitchMode = (typeof RESEARCH_SWITCH_MODES)[number];
@@ -36,6 +36,7 @@ export const RESEARCH_TRIAL_SWITCHES = Object.freeze({
   hrpCore: "HRP's core with the registration of the quick answer",
   indirectEvidence: "AskRigor's own plan reaching for evidence one step away",
   fullProtocol: "the full-protocol line in AskRigor's first result",
+  geminiFinalCheck: "Gemini's final check",
 });
 export type ResearchTrialSwitch = keyof typeof RESEARCH_TRIAL_SWITCHES;
 export type ResearchSwitchModes = Readonly<Record<ResearchTrialSwitch, ResearchSwitchMode>>;
@@ -52,6 +53,7 @@ export const researchTrialInputSchema = z.object({
   hrpCore: z.boolean(),
   indirectEvidence: z.boolean(),
   fullProtocol: z.boolean().default(false),
+  geminiFinalCheck: z.boolean().default(false),
   minutes: z.number().int().min(0).max(RESEARCH_TRIAL_MAX_MINUTES),
 }).strict();
 export type ResearchTrialInput = z.input<typeof researchTrialInputSchema>;
@@ -122,7 +124,8 @@ export const trialOffered = (modes: ResearchSwitchModes): boolean =>
 
 /** What each switch comes to on this dev account now, in plain words: as the window has it, or as the server's setting does. */
 function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined): string {
-  return SWITCH_NAMES.map((name) => {
+  const shown = SWITCH_NAMES.filter((name) => name !== "geminiFinalCheck" || modes[name] === "trial");
+  return shown.map((name) => {
     const on = switchHolds(modes[name], true, window?.[name] === true);
     const why = modes[name] === "trial"
       ? window === undefined ? ", with no window" : ""
@@ -144,8 +147,10 @@ export function researchTrialText(modes: ResearchSwitchModes, window: ResearchTr
 
 /** What set_research_trial's result carries: what holds on the account now, and until when the window runs. */
 export function researchTrialState(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined) {
+  const { geminiFinalCheck, ...switches } = eachSwitch((name) => switchHolds(modes[name], true, window?.[name] === true));
   return {
-    ...eachSwitch((name) => switchHolds(modes[name], true, window?.[name] === true)),
+    ...switches,
+    ...(modes.geminiFinalCheck === "trial" ? { geminiFinalCheck } : {}),
     until: window === undefined ? null : new Date(window.until).toISOString(),
   };
 }

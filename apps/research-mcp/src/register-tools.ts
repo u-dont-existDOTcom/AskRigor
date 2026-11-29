@@ -144,7 +144,6 @@ import {
   findingsLibraryEnabledFromEnv,
   fullProtocolModeFromEnv,
   geminiFinalCheckModeFromEnv,
-  type GeminiFinalCheckMode,
   hrpCoreModeFromEnv,
   ncbiConfigFromEnv,
   optionalLivingEvidenceReuseConfigFromEnv,
@@ -1053,7 +1052,7 @@ const CONNECTOR_ONLY_OPERATION_NAMES = new Set([
 export type McpSurface = "/mcp" | "/mcp/gemini" | "/mcp/claude";
 
 export interface RegisterToolsOptions {
-  geminiFinalCheckMode?: GeminiFinalCheckMode;
+  geminiFinalCheckEnabled?: boolean;
   /** Replaces the configured second reader for deterministic tests. */
   secondReader?: SecondReader;
   /** Replaces the configured meaning judge (owner answer 221) for deterministic tests. */
@@ -3541,13 +3540,11 @@ function findingsLedgerFor(options: RegisterToolsOptions, devAccount: () => bool
     ((options.findingsLedgerAccounts ?? findingsLedgerAccountsFromEnv()) === "all" || devAccount());
 }
 
-/**
- * The modes of the research switches, as the server is set: the three of 24 November 2026 (owner answers 413a and 412a,
- * and P90) and the full-protocol line of 28 November 2026.
- */
+/** The modes of the research switches, as the server is set. */
 function researchSwitchModes(): ResearchSwitchModes {
   return { claimAccounting: claimAccountingModeFromEnv(), hrpCore: hrpCoreModeFromEnv(),
-    indirectEvidence: planIndirectModeFromEnv(), fullProtocol: fullProtocolModeFromEnv() };
+    indirectEvidence: planIndirectModeFromEnv(), fullProtocol: fullProtocolModeFromEnv(),
+    geminiFinalCheck: geminiFinalCheckModeFromEnv() };
 }
 
 /** Whether one of them holds for an account: its mode, and for a dev account its test window (research-trial.ts). */
@@ -5108,8 +5105,7 @@ export function registerTools(
   const operations = Object.keys(options).length === 0
     ? RESEARCH_OPERATIONS
     : collectResearchOperations(options);
-  const geminiCheck = options.mcpSurface === GEMINI_RUN_ROUTE
-    ? options.geminiFinalCheckMode ?? geminiFinalCheckModeFromEnv() : "off";
+  const geminiCheck = options.mcpSurface === GEMINI_RUN_ROUTE && options.geminiFinalCheckEnabled === true;
   // Every tool on every MCP surface (/mcp, /mcp/claude, /mcp/gemini) is registered here and nowhere else, so each
   // result reaches a client that reads only text with its payload in the text too (lesson #59, tool-result.ts). The
   // Custom GPT Action adapter calls operation.execute itself and returns structured output alone.
@@ -5117,10 +5113,10 @@ export function registerTools(
     if (options.mcpSurface === GEMINI_RUN_ROUTE && operation.name === "finalize_research") {
       // This read-only check never enters the full finalizer or the call-record wrapper.
       server.registerTool(operation.name, GEMINI_FINAL_CHECK_TOOL, forTextClients(operation.name, async (input, extra) => {
-        if (geminiCheck === "off") return geminiCheckUnavailable("check_unavailable", "AskRigor’s final check is unavailable for this connection.");
+        if (!geminiCheck) return geminiCheckUnavailable("check_unavailable", "AskRigor’s final check is unavailable for this connection.");
         const auth = authorizedSubject(extra, options.oauthResourceMetadataUrl, options.signIn);
         if ("error" in auth) return auth.error;
-        const binding = geminiRunBinding(geminiCheck, options, auth.subject);
+        const binding = geminiRunBinding(auth.subject);
         if (binding === undefined) return geminiCheckUnavailable("check_unavailable", "AskRigor’s final check is unavailable for this connection.");
         return finalizeGeminiResearch(input, binding);
       }));
@@ -5129,8 +5125,8 @@ export function registerTools(
     const recording = options.researchCallRecord === undefined || options.researchContributorAccessService === undefined
       ? undefined : researchCallRecordingOptions(options.researchCallRecord,
         options.researchContributorAccessService, options.mcpSurface ?? "/mcp");
-    const handler = geminiCheck !== "off" && isGeminiRunTool(operation.name)
-      ? withGeminiRun(operation.name, operation.execute, geminiCheck, options) : operation.execute;
+    const handler = geminiCheck && isGeminiRunTool(operation.name)
+      ? withGeminiRun(operation.name, operation.execute, options) : operation.execute;
     const execute = forTextClients(operation.name, handler, recording);
     register(operation.name, operation.mcpConfig, options.mcpSurface === "/mcp/gemini" && operation.name !== "load_protocol"
       ? withGeminiFullProtocol(execute, options)
@@ -5142,16 +5138,12 @@ const GEMINI_RUN_GUIDANCE = "Pass run with subsequent research and protocol call
   "including continuation pages. Before sending an answer, call finalize_research with the exact draft, run, receipts, " +
   "key sources with exact reading disclosures, and required protocol sections. Relay its line. If unavailable or skipped, say so.";
 
-function geminiRunBinding(mode: GeminiFinalCheckMode, options: RegisterToolsOptions, subject: string): RunBinding | undefined {
-  if (mode === "dev") {
-    const account = options.researchContributorAccessService?.accountKeyForSubject(subject);
-    if (account === undefined || !isDevAccount(account, devAccountKeysFromEnv())) return undefined;
-  }
+function geminiRunBinding(subject: string): RunBinding | undefined {
   const secret = researchReceiptSecretFromEnv();
   return secret === undefined ? undefined : { secret, account: subject, route: GEMINI_RUN_ROUTE };
 }
 
-function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler, mode: GeminiFinalCheckMode,
+function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler,
   options: RegisterToolsOptions): ResearchOperationHandler {
   return async (input, extra) => {
     const { run: token, ...args } = input;
@@ -5159,7 +5151,7 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler, m
     if (!startsRun && token === undefined) return execute(input, extra);
     const auth = authorizedSubject(extra, options.oauthResourceMetadataUrl, options.signIn);
     if ("error" in auth) return startsRun ? execute(input, extra) : auth.error;
-    const binding = geminiRunBinding(mode, options, auth.subject);
+    const binding = geminiRunBinding(auth.subject);
     if (binding === undefined) return startsRun ? execute(input, extra)
       : geminiCheckUnavailable("check_unavailable", "AskRigor cannot verify a run for this connection.");
     const started = Date.now();
@@ -5276,7 +5268,7 @@ function collectResearchOperations(
           : name === STUDY_AUDIT_TOOL ? studyMethodAuditRuntimeOutputSchema
             : publishedOutputSchema;
       const runtimeOutputSchema = options.mcpSurface === GEMINI_RUN_ROUTE && isGeminiRunTool(name) &&
-          (options.geminiFinalCheckMode ?? geminiFinalCheckModeFromEnv()) !== "off"
+          options.geminiFinalCheckEnabled === true
         ? sharedRuntimeOutputSchema.safeExtend({ gemini_receipt: z.string().optional(),
           ...(name === "load_protocol" ? { run: z.string().optional() } : {}) })
         : sharedRuntimeOutputSchema;

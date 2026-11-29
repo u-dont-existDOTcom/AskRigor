@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type { Server as HttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { okEnvelope } from "@askrigor/contracts";
@@ -19,6 +20,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { FULL_PROTOCOL_GEMINI } from "../apps/research-mcp/src/full-protocol.js";
 import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import type { GeminiSignIn } from "../apps/research-mcp/src/gemini-sign-in/index.js";
+import { digestCanonicalJson } from "../apps/research-mcp/src/lessons/incident-contracts.js";
 import * as lessonRuntime from "../apps/research-mcp/src/lessons/runtime.js";
 import {
   countGeminiLinks,
@@ -160,6 +162,16 @@ const initialize = (bearer?: string) => ({
 });
 
 const text = (result: unknown) => JSON.stringify((result as { content: unknown }).content);
+
+async function geminiWireResult(base: URL, method: "tools/list" | "tools/call", bearer?: string, params?: object) {
+  const response = await fetch(new URL("/mcp/gemini", base), {
+    ...initialize(bearer), body: JSON.stringify({ jsonrpc: "2.0", id: 2, method, params }),
+  });
+  expect(response.status).toBe(200);
+  const wire = (await response.text()).split("\n").find((line) => line.startsWith("data: "))?.slice(6);
+  expect(wire).toBeDefined();
+  return wire!;
+}
 
 describe("Gemini's sign-in on the HTTP server", () => {
   it("serves nothing new when it is off", async () => {
@@ -400,6 +412,110 @@ describe("the full-protocol line on /mcp/gemini", () => {
 
 describe("the read-only final check over Gemini's HTTP route", () => {
   const secret = "hermetic-gemini-final-check-signing-secret";
+  const baselineCatalogSha = "ef15a5e5f9f1a4bbfe11b89f4a6fa327cf0af46095ff63c8f66f8c77c9414506";
+
+  it("serves the exact main catalog and research bytes to ordinary accounts in dev mode", async () => {
+    vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "off");
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", undefined);
+    vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", undefined);
+    const { base, fixture, service } = await start({ gemini: true, notice: true });
+    const ordinaryToken = await geminiToken(fixture, "accept");
+    const devSubject = "auth0|gemini-catalog-test-dev";
+    fixture.auth0.subject = devSubject;
+    const devToken = await geminiToken(fixture, "accept");
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(devSubject));
+
+    const list = (bearer?: string) => geminiWireResult(base, "tools/list", bearer);
+    const baseline = await list(ordinaryToken);
+    const baselineList = JSON.parse(baseline).result;
+    expect(baselineList.tools).toHaveLength(23);
+    expect(createHash("sha256").update(JSON.stringify(baselineList)).digest("hex")).toBe(baselineCatalogSha);
+    const query = "Synthetic Gemini catalog parity";
+    vi.mocked(searchOpenAlex).mockResolvedValue(okEnvelope({
+      provider: "openalex", recordType: "openalex_search_result", query: { query },
+      retrievedAt: "2026-11-26T00:00:00.000Z", accessStatus: "complete", pagination: { exhausted: true },
+      rawMetadata: { hit_count: 1 }, data: [{ source: "OPENALEX", id: "W987654321012", title: "Fixture result" }],
+    }));
+    const research = (run?: string) => geminiWireResult(base, "tools/call", ordinaryToken, {
+      name: "search_europe_pmc", arguments: { query, later_inputs: { index: "all_journals" }, ...(run === undefined ? {} : { run }) },
+    });
+    const baselineResearch = await research();
+    expect(JSON.parse(baselineResearch).result.structuredContent).toMatchObject({ provider: "openalex", access_status: "complete" });
+    const baselineWithRun = await research("cached-run");
+    // Exact SSE data from origin/main for the retained envelope call, with and without a cached run argument.
+    expect(createHash("sha256").update(baselineResearch).digest("hex"))
+      .toBe("3f520e14b1d9a0f60744db8ed2eaa7c57a8bbfe3f1022287aa515d433464777d");
+    expect(createHash("sha256").update(baselineWithRun).digest("hex"))
+      .toBe("7a3c397b0a03f13ac36bf2ac10982530f89a9415cc8159e515afc03f6dfb1faf");
+
+    vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "dev");
+    expect(await list()).toBe(baseline);
+    const enabled = await list(devToken);
+    const enabledList = JSON.parse(enabled).result;
+    expect(enabledList.tools).toHaveLength(24);
+    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBe(24_452);
+    expect(await list(ordinaryToken)).toBe(baseline);
+    expect(await research()).toBe(baselineResearch);
+    expect(await research("cached-run")).toBe(baselineWithRun);
+    expect(searchOpenAlex).toHaveBeenCalledWith(expect.objectContaining({ query }));
+
+    // The first unauthenticated catalog must not pin the version for the signed-in developer.
+    const versionOf = (catalog: typeof baselineList) => digestCanonicalJson(catalog.tools).slice(0, 16);
+    const manifest = (token: string, version: string) => geminiWireResult(base, "tools/call", token, {
+      name: "get_protocol_manifest", arguments: { protocol: "hrp", tool_list_version: version },
+    });
+    const ownVersion = await manifest(devToken, versionOf(enabledList));
+    expect(JSON.parse(ownVersion).result.structuredContent.ok).toBe(true);
+    expect(ownVersion).not.toContain("copy of AskRigor's tools is older");
+    expect(await manifest(devToken, versionOf(baselineList))).toContain("copy of AskRigor's tools is older");
+    expect(await manifest(ordinaryToken, versionOf(baselineList))).not.toContain("copy of AskRigor's tools is older");
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
+    const index = await geminiWireResult(base, "tools/call", devToken, {
+      name: "load_protocol", arguments: { protocol: "hrp", section: "index" },
+    });
+    expect(JSON.parse(index).result.structuredContent.run).toMatch(/^ar-gr1\./u);
+
+    vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "on");
+    expect(await list(ordinaryToken)).toBe(enabled);
+    expect(await list()).toBe(enabled);
+    vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "off");
+    expect(await list(devToken)).toBe(baseline);
+    expect(await list()).toBe(baseline);
+  });
+
+  it("serves the enabled catalog and signs runs only during the developer's opted-in trial window", async () => {
+    vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "trial");
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
+    const { base, fixture, service, signAuth0 } = await start({ gemini: true, notice: true });
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(PERSON));
+    const devToken = await geminiToken(fixture, "accept");
+    fixture.auth0.subject = "auth0|gemini-catalog-test-ordinary";
+    const ordinaryToken = await geminiToken(fixture, "accept");
+    const primary = await connect(base, "/mcp", await signAuth0({}));
+    const list = (bearer: string) => geminiWireResult(base, "tools/list", bearer);
+    const load = () => geminiWireResult(base, "tools/call", devToken, {
+      name: "load_protocol", arguments: { protocol: "hrp", section: "index" },
+    });
+    const setWindow = (minutes: number) => primary.callTool({ name: "manage_research_access", arguments: {
+      action: "set_research_trial", later_inputs: { researchTrial: {
+        claimAccounting: false, hrpCore: false, indirectEvidence: false, geminiFinalCheck: true, minutes,
+      } },
+    } });
+    const baseline = await list(devToken);
+    const baselineLoad = await load();
+    expect(JSON.parse(baseline).result.tools).toHaveLength(23);
+    expect(JSON.parse(baselineLoad).result.structuredContent.run).toBeUndefined();
+    try {
+      expect((await setWindow(1)).structuredContent).toMatchObject({ researchTrial: { geminiFinalCheck: true } });
+      expect(JSON.parse(await list(devToken)).result.tools).toHaveLength(24);
+      expect(JSON.parse(await load()).result.structuredContent.run).toMatch(/^ar-gr1\./u);
+      expect(await list(ordinaryToken)).toBe(baseline);
+    } finally {
+      expect((await setWindow(0)).structuredContent).toMatchObject({ researchTrial: { geminiFinalCheck: false } });
+    }
+    expect(await list(devToken)).toBe(baseline);
+    expect(await load()).toBe(baselineLoad);
+  });
 
   it("keeps the signed-in index byte-identical with the switch off", async () => {
     vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", undefined);
