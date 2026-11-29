@@ -497,6 +497,10 @@ A row records the time, duration, tool, known app and provider-confirmed public 
 
 The log excludes accounts, user/session/request IDs, network addresses, credentials, tokens, headers, URLs, tool results, answers, source text and raw errors. YouTube-capable and unknown destinations keep shape only. · Decided 27–28 Nov 2026, owner answers 432 1b 2a 3a and 433a.
 
+**Release the improved search-word screen and delete pre-fix error-log entries at release.**
+
+Accounts that turned on **Keep my failed searches** keep words from failed searches that reached an allowlisted source and pass the stricter screen. Rarer identifier shapes can still slip through. The release kit deletes entries made before the fix. For every caller, signed in or out, the log keeps only provider-confirmed numbers for the paper a lookup or full-text request was about. Search result lists could reveal the topic for callers who never opted in, so the log omits them. · Decided 29 Nov 2026, owner answer 439b.
+
 **Offer one unticked checkbox for the 30-day failed-search log when a person accepts AskRigor's notice.**
 
 The notice page asks “Help fix AskRigor: keep my failed searches for 30 days”. ChatGPT and Claude ask the same question when showing the notice and send `later_inputs.keepFailedSearches: true` only after an explicit yes to that question. Accepting with the box unticked or without a yes in chat preserves the account's saved preference or default. If the account or preference changes during a notice submission, the page reports that the checkbox choice was not saved. The developer-account default stays on. Anyone with a research account can change the setting on their Atlas account page. · Decided 28 Nov 2026, owner answer 434a.
