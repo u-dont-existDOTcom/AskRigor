@@ -403,6 +403,32 @@ now names both columns), before the image that reads them serves. An earlier ima
 rollback needs no step; its writes leave the pair cleared, which reads as "not recorded", and the notice hold and
 restore scripts leave it cleared too. Undo no migration.
 
+Owner answer 419a (26 November 2026; built, not yet released; plan
+`../../docs/superpowers/plans/2026-11-25-terms-at-sign-up.md`): AskRigor's terms page at sign-in records a person's
+yes there as `PERSON_SIGN_IN_PAGE`. Migration `0044_research_notice_sign_in_page` replaces 0031's
+`research_use_accounts_notice_acceptance_check`, under the same name and only while it lacks that value, with one that
+also admits it, and adds `research_terms_page_answers` (the security review of 26 Nov 2026): the first answer given
+with each of the Action's tokens, by the token's SHA-256, kept only until the token can no longer be used, so it answers
+once; each use of the page deletes the rows past their time. Nothing in a row names a person, and no other column, row,
+trigger or grant changes; it is safe to run again. Release: run the one-shot admin `migrate`, then re-run
+`/usr/local/bin/provision-research-access-role` inside the PostgreSQL container (the grant now names the new table:
+select, insert and delete), before the image that uses them serves; the access role's grant already names
+`notice_accepted_by`. The page, `/account/terms`, answers 503 until `ASKRIGOR_AUTH0_TERMS_SECRET` is in the research
+server's environment, the same value as the Auth0 Action's `TERMS_SECRET`, and is reached only once the owner attaches
+the Action. An earlier image never reads `research_terms_page_answers`; leave it in place on a rollback, or empty it
+(`DELETE FROM living_evidence.research_terms_page_answers`), which only lets a token still within its ten minutes answer
+again. Image rollback hazard: an image from before 0044 cannot read an account row holding `PERSON_SIGN_IN_PAGE`, and
+that account's research fails on it. Detach the Auth0 Action first (`../../ops/auth0/actions/terms-at-first-sign-in.md`),
+so no new row gets it, then, as the migrator, before the earlier image serves:
+
+```sql
+SELECT count(*) FROM living_evidence.research_use_accounts WHERE notice_accepted_by = 'PERSON_SIGN_IN_PAGE';
+UPDATE living_evidence.research_use_accounts SET notice_accepted_by = 'PERSON'
+ WHERE notice_accepted_by = 'PERSON_SIGN_IN_PAGE';
+```
+
+The person's own yes stays theirs, at the same time; only where they gave it is lost. Undo no migration.
+
 Owner answers 279a and 280a (9 November 2026; built, not yet released; plan
 `../../docs/superpowers/plans/2026-11-09-research-steering.md`): migration `0032_research_call_record` adds the
 content-free call record (`research_call_record`, each row deleted 7 days after its call), and
@@ -461,17 +487,26 @@ reports it, with one line above the final check panel's fold (`docs/final-check.
 other value, or none, turns it off, which is its rollback: nothing is stored, so nothing needs undoing. AskRigor's own
 planning call and review log `fallback_answered` or `fallback_refused` whatever the setting.
 
-Owner answers 413a and 412a, and promise P90 (24 November 2026; built, not released): `ASKRIGOR_CLAIM_ACCOUNTING`,
-`ASKRIGOR_HRP_CORE` and `ASKRIGOR_PLAN_INDIRECT` in `runtime.env`, each `off` (the default, and any other value), `trial`,
-`dev` or `on`, then recreate `research-mcp`. The first has the research menu account for the quick answer's claims; the
-second has `register_plain_answer` (or, without room for it there, `plan_research`) hand over HRP's core, with the final
-check's one note when no receipt shows it (`docs/research-contributor-access.md`, `docs/final-check.md`); the third has
-AskRigor's own plan reach for evidence one step away, so it changes nothing while `ASKRIGOR_RESEARCH_PLANNER` is off, and
-nothing for an account AskRigor does not plan for, whatever its mode. In mode `trial` a switch holds for a dev account only
-while a session's test window has it on (`manage_research_access` action `set_research_trial`), so nothing changes for
-anyone by setting it; `dev` holds for every dev account, `on` for every account. Nothing is stored by any of them, a window
-is in the process's memory alone, and setting all three to `off` (or removing them) and recreating the service is the
+Owner answers 413a, 412a and 416a, and promise P90 (24 and 27 November 2026; built, not released):
+`ASKRIGOR_CLAIM_ACCOUNTING`, `ASKRIGOR_HRP_CORE`, `ASKRIGOR_PLAN_INDIRECT` and `ASKRIGOR_CLOSING_COMPARISON` in
+`runtime.env`, each `off` (the default, and any other value), `trial`, `dev` or `on`, then recreate `research-mcp`. The
+first has the research menu account for the quick answer's claims; the second has `register_plain_answer` (or, without
+room for it there, `plan_research`) hand over HRP's core, with the final check's one note when no receipt shows it
+(`docs/research-contributor-access.md`, `docs/final-check.md`); the third has AskRigor's own plan reach for evidence one
+step away, so it changes nothing while `ASKRIGOR_RESEARCH_PLANNER` is off, and nothing for an account AskRigor does not
+plan for, whatever its mode. The fourth has the final check's closing comparison count a study read in full or as its
+abstract and show the paper's sentence a point rests on when it finds it (`docs/final-check.md`), looking each sentence
+up in the texts and under the deadline the source lines use. In mode `trial` a switch holds for a dev account only while
+a session's test window has it on (`manage_research_access` action `set_research_trial`), so nothing changes for anyone
+by setting it; `dev` holds for every dev account, `on` for every account. Nothing is stored by any of them, a window is
+in the process's memory alone, and setting all four to `off` (or removing them) and recreating the service is the
 rollback: no migration, grant or tool-list change goes with them.
+
+`ASKRIGOR_FULL_PROTOCOL` in `runtime.env` uses the same four modes and defaults to `off`. It adds the full-protocol
+instruction to active accounts' `inspect` results and to successful signed-in calls on `/mcp/gemini` other than
+`load_protocol`. In `trial` mode, `later_inputs.researchTrial.fullProtocol` enables it for one dev account's window.
+Recreate `research-mcp` after changing the setting. For rollback, set it to `off` or remove it and recreate the service.
+The instruction adds no stored data. Each rollout stage requires the owner's approval because answers may take longer.
 
 Optional, off by default, the owner's decision (Codex's final check): `ASKRIGOR_DOSSIER_PRIVACY_READING=on` in
 `runtime.env` has every dossier read for personal details before it is stored
@@ -1508,3 +1543,17 @@ machine JSON.
 - This first production phase adds no automatic off-host backup. Treat host
   loss as a declared durability limitation until a reviewed encrypted backup,
   restore, retention, and deletion design is activated.
+
+### Research error log (owner answers 432 and 433a)
+
+Run migration `0045_research_error_log` before starting the image that writes the log. Run the research-access role provisioner after migration. The runtime can insert rows and delete expired rows using the timestamp, and it can update the account preference. The maintainer's read capability uses a separate restricted login that inherits the `askrigor_error_log_reader` group role. If the role did not exist at migration time, create the NOLOGIN role and grant it schema USAGE and SELECT on `living_evidence.research_error_log` using the database administrator. Reserve membership for maintainers.
+
+The Atlas account page offers **Keep my failed searches**. The existing `ASKRIGOR_DEV_ACCOUNT_KEYS` starts those accounts on. `ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT` is off by default and accepts `enabled`. Explicit account preferences take priority. Release the approved privacy wording with the writer and set the effective date at release.
+
+Set `ASKRIGOR_ERROR_LOG_READER_DATABASE_URL` in the maintainer's host-side environment. Pass the reader two UTC timestamps.
+
+```sh
+./node_modules/.bin/tsx scripts/read-research-error-log.mts 2026-11-28T00:00:00Z 2026-11-29T00:00:00Z
+```
+
+The script returns counts per UTC day, tool, error kind, source, app and outcome, plus the entries in the window. It uses a read-only snapshot and excludes expired rows. Use the terminal output for diagnosis and avoid capturing it in shared logs, reports or backups. Verify every configured logical database backup adds `--exclude-table-data=living_evidence.research_error_log` and check that volume snapshots and database statement logging exclude row payloads. The table is unlogged so WAL and PostgreSQL physical backups omit its contents. If rolling back to an image without the sweep, stop the writer and empty `living_evidence.research_error_log` using the database administrator. Keep the nullable account preference column. Verify expiry and role isolation before accepting the release.

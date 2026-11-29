@@ -446,6 +446,24 @@ export function planIndirectModeFromEnv(value = process.env.ASKRIGOR_PLAN_INDIRE
 }
 
 /**
+ * Owner answer 416a: ASKRIGOR_CLOSING_COMPARISON, off (the default, and any other value), trial, dev or on
+ * (research-trial.ts). Where it holds, the closing comparison with the quick answer counts what was read of each study
+ * and says how, and shows the paper's sentence AskRigor finds, or says the AI says it (closing-comparison.ts).
+ */
+export function closingComparisonModeFromEnv(value = process.env.ASKRIGOR_CLOSING_COMPARISON): ResearchSwitchMode {
+  return researchSwitchMode(value);
+}
+
+/**
+ * The owner's request of 27 November 2026 (full-protocol.ts): ASKRIGOR_FULL_PROTOCOL, off (the default, and any other
+ * value), trial, dev or on (research-trial.ts). Where it holds, an active account's inspect, and on /mcp/gemini every
+ * successful result but load_protocol's, carry the full-protocol line.
+ */
+export function fullProtocolModeFromEnv(value = process.env.ASKRIGOR_FULL_PROTOCOL): ResearchSwitchMode {
+  return researchSwitchMode(value);
+}
+
+/**
  * Whether the owner's findings actions for the Atlas are open on review_research_contribution (Atlas phase 2 design,
  * section 3): ASKRIGOR_ATLAS_REVIEW set to "enabled". It stays closed until the release has applied migration 0017,
  * granted the review role its functions, bound the promotion timer to the deployed image and checked the catalog;
@@ -513,6 +531,11 @@ export function devAccountKeysFromEnv(
   return new Set((value ?? "").split(",").map((key) => key.trim().toLowerCase())
     .filter((key) => /^(?:[a-f0-9]{12}|[a-f0-9]{64})$/u.test(key))
     .map((key) => key.slice(0, DEV_ACCOUNT_REFERENCE_CHARACTERS)));
+}
+
+/** The initial preference for accounts outside the existing developer-account list. */
+export function keepFailedSearchesDefaultFromEnv(value = process.env.ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT): boolean {
+  return value?.trim() === "enabled";
 }
 
 // RESEARCH_ACCOUNT_REFERENCE_CHARACTERS in @askrigor/evidence-repository; a test holds the two equal.

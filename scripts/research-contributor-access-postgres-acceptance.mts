@@ -29,10 +29,13 @@ import {
   PostgresHeldYouTubeFindingsStore,
   PostgresResearchContributorAccessStore,
   PostgresResearchCallRecordStore,
+  PostgresResearchErrorLogStore,
   PostgresResearchUserCounts,
+  PostgresTermsPageAnswerStore,
   PostgresResearchDossierEraser,
   PostgresResearchDossierStore,
   RESEARCH_CALL_RECORD_RETENTION_MS,
+  RESEARCH_ERROR_LOG_RETENTION_MS,
   PostgresResearchContributionPromotionRunner,
   PostgresResearchContributionReviewStore,
   RESEARCH_MAP_CONSENT,
@@ -59,6 +62,7 @@ import {
   type ContributionPrivacyBoundary,
   type HeldYouTubeFindingContent,
   type LivingEvidenceContribution,
+  type ResearchErrorLogEntry,
 } from "../packages/evidence-repository/src/index.js";
 import { readAtlasStateWith } from "../packages/evidence-repository/src/atlas-postgres.js";
 import { buildStagedAnalysis } from "../apps/research-mcp/src/analysis-staging.js";
@@ -492,6 +496,7 @@ async function verify(
     // without it (an image from before 0031) clears both, and only the two named ways are admitted.
     await verifyNoticeAcceptance({ admin, restricted, store, adminUrl, checks });
     await verifyCallRecord({ admin, restricted, checks });
+    await verifyResearchErrorLog({ admin, restricted, checks });
     // The public user count (the owner's request of 20 Nov 2026): two aggregates, on the access role.
     await verifyUserCounts({ admin, restricted, checks });
     // Owner answer 303a: learn mode, a dev account's own menu choices, and the plan's lane in the call record (0035).
@@ -842,6 +847,67 @@ async function verifyUserCounts(context: { admin: Pool; restricted: Pool; checks
   }
 }
 
+async function verifyResearchErrorLog(context: { admin: Pool; restricted: Pool; checks: string[] }): Promise<void> {
+  const { admin, restricted, checks } = context;
+  const table = `${SCHEMA}.research_error_log`;
+  const record = new PostgresResearchErrorLogStore(restricted, SCHEMA);
+  const now = (await admin.query<{ now: Date }>("SELECT clock_timestamp() AS now")).rows[0]!.now;
+  const cutoff = new Date(now.getTime() - RESEARCH_ERROR_LOG_RETENTION_MS);
+  const fresh = now.toISOString();
+  const key = (label: string) => createHash("sha256").update(`error-log-acceptance:${label}`).digest("hex");
+  const optedIn = key("opted-in");
+  const optedOut = key("opted-out");
+  const absent = key("absent");
+  const entry = { received_at: fresh, duration_ms: 20, tool: "search_pubmed",
+    outcome: "error", app: "unknown", paper_identifiers: [], kind: "source_timeout", source: "pubmed",
+    shape: { fields: ["query"], word_counts: { query: 2 }, options: {} }, search_words: { query: "synthetic fixture" },
+  } satisfies ResearchErrorLogEntry;
+  const preferenceCases = [
+    { label: "OPTED_IN", accountKey: optedIn, enabledByDefault: false, words: entry.search_words },
+    { label: "OPTED_OUT", accountKey: optedOut, enabledByDefault: true, words: null },
+    { label: "ABSENT_ACCOUNT", accountKey: absent, enabledByDefault: true, words: null },
+  ].map((testCase, index) => ({ ...testCase, receivedAt: new Date(now.getTime() + index + 1).toISOString() }));
+  const freshStamps = [fresh, ...preferenceCases.map(({ receivedAt }) => receivedAt)];
+  const older = new Date(cutoff.getTime() - 1);
+  const newer = new Date(cutoff.getTime() + 1);
+  const wordsAt = (receivedAt: string) => admin.query<{ search_words: Record<string, string> | null }>(
+    `SELECT search_words FROM ${table} WHERE received_at = $1`, [receivedAt]);
+  try {
+    await record.record(entry);
+    await expectPermissionDenied(() => restricted.query(`SELECT search_words FROM ${table}`));
+    const current = await wordsAt(fresh);
+    assert(current.rows.length === 1 && current.rows[0]?.search_words === null, "ERROR_LOG_INSERT_WRONG");
+
+    await admin.query(`INSERT INTO ${SCHEMA}.research_use_accounts
+      (account_key, status, mode, notice_version, agreement_json, activated_at, revoked_at, created_at, updated_at, keep_failed_searches)
+      VALUES ($1, 'ACTIVE', 'PAID_PRIVATE', NULL, '{}'::jsonb, $3, NULL, $3, $3, TRUE),
+             ($2, 'ACTIVE', 'PAID_PRIVATE', NULL, '{}'::jsonb, $3, NULL, $3, $3, FALSE)`, [optedIn, optedOut, now]);
+    for (const { label, accountKey, enabledByDefault, words, receivedAt } of preferenceCases) {
+      await record.recordWithFailedSearchPreference({ ...entry, received_at: receivedAt }, accountKey, enabledByDefault);
+      const result = await wordsAt(receivedAt);
+      assert(result.rows.length === 1 && isDeepStrictEqual(result.rows[0]?.search_words, words), `ERROR_LOG_${label}_WRONG`);
+    }
+    checks.push("research_error_log_only_keeps_words_for_an_existing_opted_in_account");
+
+    const canonical = await admin.query<{ allowed: boolean }>(
+      "SELECT has_table_privilege('askrigor_reader', $1, 'SELECT') AS allowed", [table]);
+    assert(canonical.rows[0]?.allowed === false, "ERROR_LOG_EXPOSED_TO_CANONICAL_READER");
+
+    await admin.query(`INSERT INTO ${table} (received_at, duration_ms, tool, outcome, app, paper_identifiers)
+      SELECT stamp, 10001, 'search_pubmed', 'slow', 'unknown', '[]'::jsonb FROM unnest($1::timestamptz[]) AS calls(stamp)`,
+    [[older, cutoff, newer]]);
+    assert(await record.sweep(now) === 2, "ERROR_LOG_RETENTION_DELETE_WRONG");
+    const remaining = await admin.query<{ received_at: Date }>(`SELECT received_at FROM ${table} ORDER BY received_at`);
+    assert(isDeepStrictEqual(remaining.rows.map(({ received_at }) => received_at.toISOString()),
+      [newer.toISOString(), ...freshStamps]), "ERROR_LOG_RETENTION_REMAINING_WRONG");
+    checks.push("research_error_log_restricted_writer_and_exact_30_day_expiry");
+  } finally {
+    await admin.query(`DELETE FROM ${table} WHERE tool = 'search_pubmed' AND received_at = ANY($1::timestamptz[])`,
+      [[...freshStamps, older, cutoff, newer]]);
+    await admin.query(`DELETE FROM ${SCHEMA}.research_use_accounts WHERE account_key IN ($1, $2)`, [optedIn, optedOut]);
+  }
+}
+
 async function verifyCallRecord(context: { admin: Pool; restricted: Pool; checks: string[] }): Promise<void> {
   const { admin, restricted, checks } = context;
   const applied = await admin.query(`SELECT migration_id FROM ${SCHEMA}.schema_migrations
@@ -1141,6 +1207,33 @@ async function verifyNoticeAcceptance(context: {
   await person.acceptFreeContributor(OWNER_SUBJECT, FREE_AGREEMENT);
   const own = await row(OWNER_SUBJECT, person);
   assert(own?.notice_accepted_by === "PERSON" && own.same_time === true, "PERSON_ACCEPTANCE_NOT_RECORDED");
+  // Owner answer 419a: a yes on AskRigor's terms page at sign-in is the same record, noted PERSON_SIGN_IN_PAGE, which
+  // migration 0044 admits; the access role writes it, and inspect shows it as the person's own.
+  const pageSubject = "auth0|synthetic-postgres-terms-page";
+  assert(await person.signInNoticeStatus(pageSubject) === "ask", "SIGN_IN_PAGE_DID_NOT_ASK");
+  await person.acceptFreeContributor(pageSubject, FREE_AGREEMENT, "PERSON_SIGN_IN_PAGE");
+  const onPage = await row(pageSubject, person);
+  assert(onPage?.notice_version === RESEARCH_USE_NOTICE_VERSION && onPage.notice_accepted_by === "PERSON_SIGN_IN_PAGE" &&
+    onPage.same_time === true, "SIGN_IN_PAGE_ACCEPTANCE_NOT_RECORDED");
+  assert((await person.inspect(pageSubject)).acceptance?.acceptedBy === "PERSON_SIGN_IN_PAGE",
+    "SIGN_IN_PAGE_ACCEPTANCE_NOT_SHOWN");
+  assert(await person.signInNoticeStatus(pageSubject) === "covered", "SIGN_IN_PAGE_ACCEPTANCE_NOT_COVERED");
+  checks.push("sign_in_page_acceptance_written_through_access_role");
+  // The security review of 26 Nov 2026: each of the Action's tokens answers once, kept by its SHA-256 through the access
+  // role, which can't change an answer; six concurrent first claims leave exactly one winner.
+  const answers = new PostgresTermsPageAnswerStore(restricted, SCHEMA);
+  const answeredAt = new Date(NOW);
+  const usableUntil = new Date(answeredAt.getTime() + 690_000);
+  assert(isDeepStrictEqual(await answers.claim("c".repeat(64), "decline", usableUntil, answeredAt), { claimed: true }),
+    "TERMS_ANSWER_NOT_CLAIMED");
+  assert(isDeepStrictEqual(await answers.claim("c".repeat(64), "accept", usableUntil, answeredAt),
+    { claimed: false, decision: "decline" }), "TERMS_DECLINE_BECAME_ANOTHER_ANSWER");
+  const raced = await Promise.all(Array.from({ length: 6 }, () =>
+    answers.claim("d".repeat(64), "accept", usableUntil, answeredAt)));
+  assert(raced.filter(({ claimed }) => claimed).length === 1, "TERMS_ANSWER_CLAIMED_TWICE");
+  await expectPermissionDenied(() => restricted.query(`UPDATE ${SCHEMA}.research_terms_page_answers SET decision = 'accept'`));
+  await admin.query(`DELETE FROM ${SCHEMA}.research_terms_page_answers`);
+  checks.push("terms_page_token_answers_once_through_access_role");
 
   // Under the notice before the current one, v5 (as the v1 to v5 loop above sets one), the owner's login accepts the
   // current one, v6 (owner answer 307b, material), by the standing instruction, recorded with its time; another
@@ -4207,10 +4300,9 @@ async function migrateAsTheImageBefore0041(adminUrl: string, schema: string): Pr
   const repository = await readFile(new URL("../packages/evidence-repository/src/postgres.ts", import.meta.url), "utf8");
   const listed = repository.slice(repository.indexOf("async migrate()"), repository.indexOf("].map(async (migrationId)"));
   const order = [...listed.matchAll(/"(\d{4}_[a-z0-9_]+)"/gu)].map(([, id]) => id!)
-    // That image (main's, with Atlas news) has neither 0041 nor this release's other new migrations, 0040 and 0042
-    // (Atlas Release B's).
-    .filter((id) => id !== "0040_research_dossier_publications" && id !== "0041_atlas_show_saved_findings" &&
-      id !== "0042_atlas_person_readings");
+    // That image ends at Atlas news (0043) and predates the parallel 0040–0042 release migrations.
+    .filter((id) => id < "0044_" && id !== "0040_research_dossier_publications" &&
+      id !== "0041_atlas_show_saved_findings" && id !== "0042_atlas_person_readings");
   assert(order.length > 30 && order.at(-1) === "0043_atlas_news_items", "EARLIER_IMAGE_MIGRATION_LIST");
   const pool = new Pool({ connectionString: adminUrl, max: 1 });
   const client = await pool.connect();
