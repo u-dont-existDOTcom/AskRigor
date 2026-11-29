@@ -121,10 +121,10 @@ describe("AskRigor public site", () => {
 
   it.each(pages)("keeps %s free of unexpected scripts and unsafe placeholders", async (file) => {
     const html = await pageHtml(file);
-    const scripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script>/gi) ?? [];
+    const scripts = html.match(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi) ?? [];
     if (file === "site/sign-in-help/index.html") {
       expect(scripts).toHaveLength(1);
-      expect(scripts[0]).toMatch(/^<script>/u);
+      expect(scripts[0]).toMatch(/^<script>/iu);
     } else {
       expect(scripts).toHaveLength(0);
     }
@@ -484,7 +484,7 @@ describe("AskRigor public site", () => {
     ["a clean visit", {}, false]
   ] as const)("orders the sign-in help for %s", async (_label, parameters, geminiFirst) => {
     const html = await pageHtml("site/sign-in-help/index.html");
-    const script = /<script>([\s\S]*?)<\/script>/u.exec(html)?.[1];
+    const script = /<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/iu.exec(html)?.[1];
     if (!script) throw new Error("Missing sign-in help script");
 
     const query = new URLSearchParams(parameters).toString();

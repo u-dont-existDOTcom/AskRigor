@@ -89,7 +89,7 @@ describe("public-site deployment packet", () => {
 
   it("serves sign-in help without logging, caching or forwarding the error query", async () => {
     const html = await readFile(resolve(root, "site/sign-in-help/index.html"), "utf8");
-    const script = /<script>([\s\S]*?)<\/script>/u.exec(html)?.[1];
+    const script = /<script\b[^>]*>([\s\S]*?)<\/script\b[^>]*>/iu.exec(html)?.[1];
     if (!script) throw new Error("Missing sign-in help script");
     const digest = createHash("sha256").update(script).digest("base64");
     const route = caddy.match(/\thandle \/sign-in-help \{\n([\s\S]*?)\n\t\}/u)?.[1];
