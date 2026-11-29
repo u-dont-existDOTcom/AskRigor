@@ -65,6 +65,12 @@ export const FINAL_CHECK_RUNTIME_DESCRIPTION = "Final check of a research answer
 // YouTube never searched and Reddit rate-limited. The panel already says the check "does not judge the reasoning or
 // whether the conclusions are right"; every passing result now says it to the AI too, inside its pass sentence.
 export const PASS_SCOPE = "a pass covers the six checks, not whether the search was complete";
+// Lesson #64: the caller sees its external connector's receipts. AskRigor can explain what to report from them.
+export const REVIEW_RETRIEVAL_GUIDANCE = "For buyer-review retrieval, report the specific result shown by each route. " +
+  "An Unknown tool response (MCP -32601) means the connector could not call that tool. An HTTP 404 means the review " +
+  "page returned 404. If the request timed out, say it timed out. If the response was partial and its continuation " +
+  "could not be used, say so and state how many written reviews were usable, if known. Name the next supported route " +
+  "if you verified one. Reserve 'no relevant reviews found' for a search that completed within the stated scope.";
 // Sentences the passing result gives word for word (such as a caveat or the reading sentence) are not a change to the
 // checked draft (11 Nov 2026, the review). Closing questions are: the AI writes them and says what each answer would
 // change, which can bring claims and figures no check read (12 Nov 2026, the review), so after a first pass they take the

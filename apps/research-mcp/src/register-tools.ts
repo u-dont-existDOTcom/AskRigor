@@ -6,7 +6,7 @@ import type { readForumPage } from "@askrigor/sources";
 import {
   CALLER_READINGS_NOTE, CLOSING_QUESTIONS_GUIDANCE, FINAL_CHECK_RUNTIME_DESCRIPTION, FIRST_PASS_GUIDANCE,
   PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE,
-  REPEAT_PASS_NOTES_HEADING
+  REPEAT_PASS_NOTES_HEADING, REVIEW_RETRIEVAL_GUIDANCE
 } from "./final-check-messages.js";
 import { COMMUNITY_LEADS_GUIDANCE } from "./community-leads.js";
 import { aiReadingsMarker, finalCheckAsked, findingsSaveOff, withLaterInputs } from "./later-inputs.js";
@@ -3249,6 +3249,15 @@ function defineResearchOperations(
       if (ledgerKey !== undefined) {
         ledgerMemory.update(ledgerKey, (remembered) =>
           settleFindingsLedger(result, { late: lateFindings, coverage: lateCoverage, remembered })?.remember);
+      }
+      // This is reporting guidance, not a finding or a check of any third-party retrieval.
+      const reviewRetrievalLimited = checkedInput?.community_searches?.some(({ platform, access_boundary, review_corpora }) =>
+        platform === "review_site" &&
+        (access_boundary === "retrieval_failed" || access_boundary === "not_found" ||
+          access_boundary === "no_relevant_results" ||
+          review_corpora?.some(({ selection }) => selection === "other_partial")));
+      if (reviewRetrievalLimited) {
+        result.notes = [...(result.notes ?? []), REVIEW_RETRIEVAL_GUIDANCE];
       }
       const card = result.findings_card;
       const analyses = result.analyses_saved;
