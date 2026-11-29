@@ -504,3 +504,5 @@ Accounts that turned on **Keep my failed searches** keep words from failed searc
 **Offer one unticked checkbox for the 30-day failed-search log when a person accepts AskRigor's notice.**
 
 The notice page asks “Help fix AskRigor: keep my failed searches for 30 days”. ChatGPT and Claude ask the same question when showing the notice and send `later_inputs.keepFailedSearches: true` only after an explicit yes to that question. Accepting with the box unticked or without a yes in chat preserves the account's saved preference or default. If the account or preference changes during a notice submission, the page reports that the checkbox choice was not saved. The developer-account default stays on. Anyone with a research account can change the setting on their Atlas account page. · Decided 28 Nov 2026, owner answer 434a.
+
+Keep the current search-word screen and disclose on the privacy page and beside the notice checkbox that it leaves names in retained search words. · Decided 29 Nov 2026, owner answer 441a.

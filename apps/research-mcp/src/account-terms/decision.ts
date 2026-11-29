@@ -31,6 +31,7 @@ export type AccountTermsAccess = Pick<ResearchContributorAccessService,
 export type NoticeDecision = "accept" | "decline";
 
 export const FAILED_SEARCHES_OPT_IN_LABEL = "Help fix AskRigor: keep my failed searches for 30 days";
+export const FAILED_SEARCHES_OPT_IN_DISCLOSURE = "Names in your searches are not taken out.";
 export const KEEP_FAILED_SEARCHES_FIELD = "keep_failed_searches";
 export const FAILED_SEARCHES_CHOICE_NOT_SAVED =
   "Your checkbox choice for “keep my failed searches” was not saved. You can change it on your Atlas account page.";

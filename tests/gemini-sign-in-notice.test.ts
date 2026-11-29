@@ -200,6 +200,9 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
     expect(form.action).toMatch(/^\/oauth\/gemini\/interaction\/[A-Za-z0-9_-]{1,64}\/notice$/u);
     expect(form.token).toMatch(/^[A-Za-z0-9_-]{43}$/u);
     expect(form.version).toBe(RESEARCH_USE_NOTICE_VERSION);
+    expect(page.html).toContain('<label><input type="checkbox" name="keep_failed_searches" value="true" ' +
+      'aria-describedby="failed-searches-disclosure"> Help fix AskRigor: keep my failed searches for 30 days</label>\n' +
+      '<p id="failed-searches-disclosure">Names in your searches are not taken out.</p>');
     expect(page.html).toContain('<button class="accept" type="submit" name="decision" value="accept">Accept and continue</button>');
     expect(page.html).toContain('<button type="submit" name="decision" value="decline">Decline</button>');
     expect(page.html.match(/<button/gu)).toHaveLength(2);
@@ -212,7 +215,6 @@ describe("Gemini's sign-in: AskRigor's free-use notice before Allow (owner answe
   it("records Accept as the person's own yes, as accept_free_contributor and /account/terms do, then goes on to Allow and tokens", async () => {
     const { fixture, store, service, answers, browser } = await start();
     const notice = await begin(browser);
-    expect(notice.html).toContain('<input type="checkbox" name="keep_failed_searches" value="true">');
     const accepted = await answer(browser, notice.html, "accept", { keep_failed_searches: "true" });
     expect(accepted.response.status).toBe(200);
     expect(isConsentPage(accepted.html)).toBe(true);

@@ -307,7 +307,8 @@ describe("AskRigor public site", () => {
     expect(privacy).toContain("For a failed call from an account with “keep my failed searches” turned on, it " +
       "may also keep screened words from a search AskRigor attempted with a known provider, because a fault can depend on them; they can include parts of " +
       "your question, health details included. Email addresses, phone numbers, links and similar details are taken out first, " +
-      "but the screen can miss some. You can turn it on when you accept AskRigor's notice, and on or off at any time on your Atlas " +
+      "but the screen can miss some. Names are not taken out. You can turn it on when you accept AskRigor's notice, " +
+      "and on or off at any time on your Atlas " +
       "account page. If your account has no saved choice, AskRigor's default setting can turn it on. " +
       "For other failed calls it keeps only the search's shape: which fields were filled, how many words, " +
       "and which filters. It keeps no search words for YouTube searches, or for a search whose destination AskRigor can't tell.");

@@ -36,7 +36,7 @@ import {
 } from "@askrigor/evidence-repository";
 import { z } from "zod";
 
-import { FAILED_SEARCHES_OPT_IN_LABEL } from "./account-terms/decision.js";
+import { FAILED_SEARCHES_OPT_IN_DISCLOSURE, FAILED_SEARCHES_OPT_IN_LABEL } from "./account-terms/decision.js";
 import {
   permissiveConnectorInputSchema,
   relaxedConnectorInputSchema,
@@ -855,7 +855,8 @@ export function noticeNextStep(): string {
     `accept_free_contributor and agreement {noticeVersion: "${RESEARCH_USE_NOTICE_VERSION}", ` +
     "eligibleDeidentifiedResearchContributionRequired: true, prohibitedPrivateAndRawContentExcluded: true, " +
     "proposalReviewAndNoAuthorityAcknowledged: true, paidPrivateAlternativeAcknowledged: true}. Never accept for them. " +
-    `When you show the notice, also ask the person once, in these exact words: "${FAILED_SEARCHES_OPT_IN_LABEL}". ` +
+    "When you show the notice, also ask the person once and give the warning in these exact words.\n" +
+    `${FAILED_SEARCHES_OPT_IN_LABEL}\n${FAILED_SEARCHES_OPT_IN_DISCLOSURE}\n` +
     "Treat their answer to this optional question as no unless they explicitly say yes to it. " +
     "Include later_inputs: { keepFailedSearches: true } only if they say yes to this question.";
 }
