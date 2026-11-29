@@ -1,5 +1,6 @@
 import type { Server as HttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
+import { okEnvelope } from "@askrigor/contracts";
 import { loadProtocolSectionSnapshot, protocolTextPage } from "@askrigor/protocol";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -11,11 +12,12 @@ import {
   type ResearchCallRecordStore,
   type ResearchErrorLogStore,
 } from "@askrigor/evidence-repository";
-import { fetchPubmedRecord, searchPubmed } from "@askrigor/sources";
+import { fetchPubmedRecord, searchOpenAlex, searchPubmed } from "@askrigor/sources";
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from "jose";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { FULL_PROTOCOL_GEMINI } from "../apps/research-mcp/src/full-protocol.js";
+import { MCP_RESULT_MAX_BYTES } from "../apps/research-mcp/src/config.js";
 import type { GeminiSignIn } from "../apps/research-mcp/src/gemini-sign-in/index.js";
 import * as lessonRuntime from "../apps/research-mcp/src/lessons/runtime.js";
 import {
@@ -30,7 +32,10 @@ import {
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
 import { GEMINI_RUN_ROUTE, openGeminiRun, verifyGeminiResult } from "../apps/research-mcp/src/gemini-run-receipts.js";
 import { waitForPendingCallRecords } from "../apps/research-mcp/src/tool-result.js";
+import { auditYoutubeCommunity } from "../apps/research-mcp/src/youtube-community-audit.js";
+import { auditYoutubeVideoCommunity } from "../apps/research-mcp/src/youtube-video-community-audit.js";
 import { lessonDiagnostics } from "./fixtures/lesson-diagnostics.js";
+import { clientViewBytes } from "./helpers/text-payload.js";
 import {
   Browser,
   GOOGLE_REDIRECT,
@@ -44,6 +49,8 @@ import {
 
 vi.mock("../apps/research-mcp/src/lessons/runtime.js", { spy: true });
 vi.mock("@askrigor/sources", { spy: true });
+vi.mock("../apps/research-mcp/src/youtube-community-audit.js", { spy: true });
+vi.mock("../apps/research-mcp/src/youtube-video-community-audit.js", { spy: true });
 
 // /mcp/gemini with AskRigor's own authorization server (owner answer 386b): Gemini's tokens work there and only there,
 // a refused token gets a transport 401 naming the Gemini resource metadata, /mcp and /mcp/claude are unchanged.
@@ -65,6 +72,9 @@ afterEach(async () => {
   vi.unstubAllEnvs();
   vi.mocked(searchPubmed).mockReset();
   vi.mocked(fetchPubmedRecord).mockReset();
+  vi.mocked(searchOpenAlex).mockReset();
+  vi.mocked(auditYoutubeCommunity).mockReset();
+  vi.mocked(auditYoutubeVideoCommunity).mockReset();
   vi.mocked(submitConnectorLessonCandidate).mockReset();
 });
 
@@ -421,6 +431,93 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const gemini = await connect(base, "/mcp/gemini", await geminiToken(fixture, "accept"));
     expect((await gemini.callTool(call)).structuredContent).toMatchObject({ status: "unavailable", code: "check_unavailable" });
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
+  });
+
+  it("fits Gemini receipts alongside audit and search rows and signs only the rows returned", async () => {
+    vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "on");
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
+    const { base, fixture } = await start({ gemini: true, notice: true });
+    const gemini = await connect(base, "/mcp/gemini", await geminiToken(fixture, "accept"));
+    const index = await gemini.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: "index" } });
+    const run = index.structuredContent?.run as string;
+    const binding = { secret, account: PERSON, route: GEMINI_RUN_ROUTE };
+    const scope = openGeminiRun(binding, run, Date.now())!;
+    const checkFit = (result: Awaited<ReturnType<Client["callTool"]>>) => {
+      expect(result.isError, text(result)).not.toBe(true);
+      const bytes = clientViewBytes(result);
+      expect(bytes.textOnly).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+      expect(bytes.textOnly).toBeGreaterThan(37_000);
+      const token = (result.structuredContent as Record<string, string>).gemini_receipt!;
+      expect(token).toMatch(/^ar-ge1\./u);
+      return verifyGeminiResult(binding, scope, token, Date.now())!;
+    };
+
+    const videoId = "A1B2C3D4E5F";
+    const videoUrl = `https://www.youtube.com/watch?v=${videoId}`;
+    const retrieved = 100;
+    const retrievedAt = "2026-11-29T12:00:00.000Z";
+    const comments = Array.from({ length: retrieved }, (_, index) => {
+      const commentId = `fixture-comment-${index}-${"x".repeat(30)}`;
+      return { comment_id: commentId, top_level_comment_id: commentId, video_id: videoId, parent_id: null, is_reply: false,
+        text: "Synthetic café comment. ".repeat(10), like_count: 0, published_at: retrievedAt, updated_at: retrievedAt };
+    });
+    const sample = { mode: "all" as const, corpus_count: retrieved, sampled_count: retrieved, comments };
+    const common = { provider: "youtube" as const, retrieved_at: retrievedAt, access_status: "api_visible_complete" as const, limitations: [] };
+    const auditReceipt = { completion_state: "api_visible_complete" as const, synthesis_lock: "pass" as const,
+      query_bounded_comments_used_as_corpus: false as const, blockers: [] };
+    vi.mocked(auditYoutubeVideoCommunity).mockResolvedValueOnce({
+      ...common, record_type: "youtube_video_community_audit", video_id: videoId, canonical_url: videoUrl, analysis_limit: retrieved,
+      segment_index: 0, metadata_access_status: "api_visible_complete", extraction_coverage: "api_visible_complete",
+      top_level_comments_retrieved_this_call: retrieved, replies_retrieved_this_call: 0, records_retrieved_this_call: retrieved,
+      comment_thread_pages_this_call: 1, reply_pages_this_call: 0, top_level_comments_retrieved_cumulative: retrieved,
+      replies_retrieved_cumulative: 0, records_retrieved_cumulative: retrieved, comment_thread_pages_cumulative: 1,
+      reply_pages_cumulative: 0, records_returned_for_analysis: retrieved, top_level_records_returned_for_analysis: retrieved,
+      reply_records_returned_for_analysis: 0, reply_count_mismatches: [], corpus_rolling_sha256: "a".repeat(64),
+      insufficient_depth: false, continuation_recommended: false, sample,
+      receipt: { ...auditReceipt, chain_started_at_first_page: true, top_level_pagination_exhausted: true, replies_reconciled: true },
+    });
+    const searches = [{ direction: "general" as const, query: "Fixture community" }];
+    vi.mocked(auditYoutubeCommunity).mockResolvedValueOnce({
+      ...common, record_type: "youtube_community_audit", research_question: "Fixture question",
+      selection: { basis: "bounded_provider_ranked_round_robin", max_videos: 1, candidates_considered: 1 },
+      searches: searches.map(({ direction, query }) => ({ directions: [direction], query, access_status: "complete",
+        pagination: { returned: 1, exhausted: true }, limitations: [], candidate_video_ids: [videoId] })),
+      videos: [{ video_id: videoId, directions: ["general"], search_queries: [searches[0]!.query],
+        metadata_access_status: "api_visible_complete", metadata: { video_id: videoId }, comments_access_status: "api_visible_complete",
+        sample, limitations: [] }],
+      receipt: { ...auditReceipt, searches_requested: 1, searches_completed: 1, selected_video_ids: [videoId],
+        unfiltered_retrieval_attempted_for_all: true, replies_requested_for_all: true,
+        pagination_exhausted_for_complete_videos: true, replies_reconciled_for_complete_videos: true },
+    });
+    const video = await gemini.callTool({ name: "audit_youtube_video_community", arguments: { video_id_or_url: videoId, run } });
+    const community = await gemini.callTool({ name: "audit_youtube_community", arguments: {
+      research_question: "Fixture question", searches, max_videos: 1, sample_comments_per_video: retrieved, run,
+    } });
+    for (const [result, view] of [[video, video.structuredContent], [community,
+      (community.structuredContent?.videos as Array<Record<string, unknown>> | undefined)?.[0]]] as const) {
+      const proof = checkFit(result);
+      const returned = view?.sample as { comments: { id: string }[]; corpus_count: number };
+      expect(returned.corpus_count).toBe(retrieved);
+      expect(returned.comments.length).toBeLessThan(retrieved);
+      expect(proof.sources?.flatMap(({ ids }) => ids.filter((id) => id.startsWith("youtube-comment:")))).toEqual(
+        returned.comments.map(({ id }) => `youtube-comment:${id}`),
+      );
+    }
+
+    const records = Array.from({ length: 40 }, (_, index) => ({ source: "OPENALEX" as const, id: `W${987654320001 + index}`,
+      doi: `10.88888/fixture-gemini-fit-${index}`, abstractText: "Synthetic café abstract. ".repeat(43) }));
+    vi.mocked(searchOpenAlex).mockResolvedValueOnce(okEnvelope({ provider: "openalex", recordType: "openalex_search_result",
+      query: { query: "Fixture search" }, accessStatus: "complete", pagination: { exhausted: true },
+      rawMetadata: { hit_count: records.length }, data: records }));
+    const search = await gemini.callTool({ name: "search_europe_pmc", arguments: {
+      query: "Fixture search", later_inputs: { index: "all_journals" }, run,
+    } });
+    const proof = checkFit(search);
+    const returned = search.structuredContent?.data as typeof records;
+    expect(returned.length).toBeLessThan(records.length);
+    expect(search.structuredContent?.pagination).toMatchObject({ returned: returned.length, exhausted: false,
+      next_cursor: `askrigor-whole-search-from:${returned.length}` });
+    expect(proof.sources?.map(({ ids }) => ids[0])).toEqual(returned.map(({ doi }) => `doi:${doi}`));
   });
 
   it("mints a signed-in run, signs each combined protocol page, and checks research without the call record", async () => {

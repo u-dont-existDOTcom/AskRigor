@@ -19,6 +19,7 @@ export const GEMINI_RECEIPT_MAX_LENGTH = 40_000;
 export const GEMINI_RUN_MAX_LENGTH = 120;
 const RUN_PREFIX = "ar-gr1";
 const RECEIPT_PREFIX = "ar-ge1";
+const RECEIPT_NONCE_BYTES = 12;
 export const GEMINI_RUN_ROUTE = "/mcp/gemini";
 
 export const SOURCE_DEPTHS = ["lead", "metadata", "abstract", "partial", "full", "audited"] as const;
@@ -89,11 +90,21 @@ export function openGeminiRun(binding: RunBinding, token: string, now: number): 
 
 export function signGeminiResult(binding: RunBinding, run: GeminiRun, receipt: RunReceipt): string | undefined {
   if (receipt.started < run.started || receipt.issued < receipt.started || receipt.issued >= run.expires) return undefined;
-  const encoded = Buffer.from(JSON.stringify({ ...receipt, nonce: randomBytes(12).toString("base64url") }), "utf8")
-    .toString("base64url");
+  const encoded = encodeGeminiResult(receipt, randomBytes(RECEIPT_NONCE_BYTES).toString("base64url"));
   const body = `${RECEIPT_PREFIX}.${encoded}`;
   const token = `${body}.${signature(binding, "result", body, run.token)}`;
   return token.length <= GEMINI_RECEIPT_MAX_LENGTH ? token : undefined;
+}
+
+/** A same-size ASCII stand-in for sizing a result before its evidence is signed. */
+export function geminiResultReceiptPlaceholder(receipt: RunReceipt): string {
+  const encoded = encodeGeminiResult(receipt, Buffer.alloc(RECEIPT_NONCE_BYTES).toString("base64url"));
+  const mac = Buffer.alloc(32).toString("base64url");
+  return `${RECEIPT_PREFIX}.${encoded}.${mac}`;
+}
+
+function encodeGeminiResult(receipt: RunReceipt, nonce: string): string {
+  return Buffer.from(JSON.stringify({ ...receipt, nonce }), "utf8").toString("base64url");
 }
 
 export function verifyGeminiResult(binding: RunBinding, run: GeminiRun, token: string, now: number): RunReceipt | undefined {

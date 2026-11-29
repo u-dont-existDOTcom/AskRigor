@@ -30,8 +30,9 @@ import { FULL_PROTOCOL_GEMINI } from "./full-protocol.js";
 import { GEMINI_FINAL_CHECK_TOOL, finalizeGeminiResearch, geminiCheckUnavailable }
   from "./gemini-final-check.js";
 import { geminiResultEvidence } from "./gemini-result-evidence.js";
-import { GEMINI_RUN_MAX_LENGTH, GEMINI_RUN_ROUTE, isGeminiRunTool, issueGeminiRun, openGeminiRun, signGeminiResult,
-  type ByteRange, type GeminiRunTool, type ProtocolEvidence, type RunBinding } from "./gemini-run-receipts.js";
+import { GEMINI_RECEIPT_MAX_LENGTH, GEMINI_RUN_MAX_LENGTH, GEMINI_RUN_ROUTE, geminiResultReceiptPlaceholder,
+  isGeminiRunTool, issueGeminiRun, openGeminiRun, signGeminiResult,
+  type ByteRange, type GeminiRunTool, type ProtocolEvidence, type RunBinding, type RunReceipt } from "./gemini-run-receipts.js";
 import { researchTrialWindows, switchHolds, type ResearchSwitchModes, type ResearchTrialSwitch, type ResearchTrialWindows }
   from "./research-trial.js";
 import { HRP_CORE_CLAIM, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCoreDigest, hrpCoreReceiptUse, type HrpCore }
@@ -1631,7 +1632,7 @@ function defineResearchOperations(
       const { query, date_range, page_size, cursor } = args;
       // Owner answer 283a (9 Nov 2026): later_inputs.index all_journals searches OpenAlex instead (later-inputs.ts).
       if ((args as { index?: unknown }).index === "all_journals") {
-        return searchAllJournals(query, date_range, page_size, cursor);
+        return searchAllJournals(query, date_range, page_size, cursor, (extra as ResearchOperationExtra | undefined)?.geminiResultBytes);
       }
       const sections = europePmcSections(query);
       const scope = sections.length === 0 ? {} : {
@@ -2002,16 +2003,25 @@ function defineResearchOperations(
             ...pageClaims(input.searches.map(({ query }) => query), result.searches)
           })
         : undefined;
+      const build = (view: McpYoutubeCommunityAuditOutput, legacyReceipt: boolean) => {
+        const read = view.videos.filter(({ sample }) => sample?.comments.some(youtubeCommentContentReadable)).map(({ video_id }) => video_id);
+        const unshown = view.videos.some(({ sample }) => sample !== undefined && sample.corpus_count > 0 && sample.comments.length === 0);
+        const text = failed ? summary : read.length > 0 ? `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF}`
+          : unshown ? `${summary} ${MCP_COMMENTS_NOT_SHOWN}` : summary;
+        return withResearchReceipt(youtubeToolResult(text, view), legacyReceipt ? receiptFor(read) : undefined, true);
+      };
+      const geminiBytes = (extra as ResearchOperationExtra | undefined)?.geminiResultBytes;
       let view: McpYoutubeCommunityAuditOutput;
       try {
         view = compactYoutubeCommunityAuditForMcp(
           result,
           // Room for the longest text and receipt this result can carry.
-          MCP_YOUTUBE_AUDIT_MAX_BYTES - reservedResultBytes(
+          geminiBytes !== undefined ? MCP_YOUTUBE_AUDIT_MAX_BYTES : MCP_YOUTUBE_AUDIT_MAX_BYTES - reservedResultBytes(
             `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF} ${MCP_COMMENTS_NOT_SHOWN}`,
             receiptFor(result.receipt.selected_video_ids)
           ),
-          MCP_BOUNDED_SAMPLE_LIMITATION
+          MCP_BOUNDED_SAMPLE_LIMITATION,
+          geminiBytes === undefined ? undefined : (candidate) => geminiBytes(build(candidate, false))
         );
       } catch (error) {
         if (!(error instanceof YoutubeMcpResponseTooLargeError)) throw error;
@@ -2025,16 +2035,7 @@ function defineResearchOperations(
           isError: true
         };
       }
-      const read = view.videos.filter(({ sample }) => sample?.comments.some(youtubeCommentContentReadable)).map(({ video_id }) => video_id);
-      // Every video with comments shows the same number of them, so either
-      // each shows some or, when even one per video does not fit, none does.
-      const unshown = view.videos.some(({ sample }) => sample !== undefined && sample.corpus_count > 0 && sample.comments.length === 0);
-      const text = failed
-        ? summary
-        : read.length > 0
-          ? `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF}`
-          : unshown ? `${summary} ${MCP_COMMENTS_NOT_SHOWN}` : summary;
-      return withResearchReceipt(youtubeToolResult(text, view), receiptFor(read), true);
+      return build(view, geminiBytes === undefined);
     }
   );
 
@@ -2160,12 +2161,27 @@ function defineResearchOperations(
             rr: result.receipt.replies_reconciled ? 1 : 0,
             bl: result.receipt.blockers.length
           });
+      const build = (view: McpYoutubeVideoCommunityAuditOutput, legacyReceipt: boolean) => {
+        const shown = view.records_returned_for_analysis;
+        const sampled = shown > 0 && shown < result.records_retrieved_cumulative &&
+          view.sample?.mode === "deterministic_hash_chronological"
+          ? ` ${commentsShownSentence(shown, result.records_retrieved_cumulative)}` : "";
+        const text = !complete ? summary : shown > 0 ? `${retrievedLine}${sampled}${reminders} ${MCP_COMMENT_FINDINGS_HANDOFF}`
+          : result.records_retrieved_cumulative > 0 ? `${summary} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` : summary;
+        return withResearchReceipt(youtubeToolResult(text, view), legacyReceipt ? receiptFor({
+          shown,
+          ret: view.records_returned_for_analysis,
+          rtop: view.top_level_records_returned_for_analysis,
+          rrep: view.reply_records_returned_for_analysis
+        }) : undefined, result.error?.code === "youtube_video_audit_identifier_membership_boundary");
+      };
+      const geminiBytes = (extra as ResearchOperationExtra | undefined)?.geminiResultBytes;
       let view: McpYoutubeVideoCommunityAuditOutput;
       try {
         view = compactYoutubeAuditForMcp(
           result,
           // Room for the longest text and receipt this result can carry.
-          MCP_YOUTUBE_AUDIT_MAX_BYTES - reservedResultBytes(
+          geminiBytes !== undefined ? MCP_YOUTUBE_AUDIT_MAX_BYTES : MCP_YOUTUBE_AUDIT_MAX_BYTES - reservedResultBytes(
             // The shown count is at most the retrieved count, so the sentence with both reserves enough room.
             complete ? `${summary} ${commentsShownSentence(result.records_retrieved_cumulative,
               result.records_retrieved_cumulative)} ${MCP_COMMENT_FINDINGS_HANDOFF} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` : summary,
@@ -2177,7 +2193,8 @@ function defineResearchOperations(
               rrep: result.reply_records_returned_for_analysis
             })
           ),
-          MCP_BOUNDED_SAMPLE_LIMITATION
+          MCP_BOUNDED_SAMPLE_LIMITATION,
+          geminiBytes === undefined ? undefined : (candidate) => geminiBytes(build(candidate, false))
         );
       } catch (error) {
         if (!(error instanceof YoutubeMcpResponseTooLargeError)) throw error;
@@ -2193,24 +2210,7 @@ function defineResearchOperations(
           isError: true
         };
       }
-      const shown = view.records_returned_for_analysis;
-      // AskRigor#438: a view cut to the budget showed 104 of 997 retrieved records, and the report that mattered most
-      // was among the rest; the cut was said only in structuredContent.limitations. The text now says it next to the
-      // retrieval count.
-      const sampled = shown > 0 && shown < result.records_retrieved_cumulative &&
-        view.sample?.mode === "deterministic_hash_chronological"
-        ? ` ${commentsShownSentence(shown, result.records_retrieved_cumulative)}` : "";
-      const text = !complete
-        ? summary
-        : shown > 0
-          ? `${retrievedLine}${sampled}${reminders} ${MCP_COMMENT_FINDINGS_HANDOFF}`
-          : result.records_retrieved_cumulative > 0 ? `${summary} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` : summary;
-      return withResearchReceipt(youtubeToolResult(text, view), receiptFor({
-        shown,
-        ret: view.records_returned_for_analysis,
-        rtop: view.top_level_records_returned_for_analysis,
-        rrep: view.reply_records_returned_for_analysis
-      }), result.error?.code === "youtube_video_audit_identifier_membership_boundary");
+      return build(view, geminiBytes === undefined);
     }
   );
 
@@ -4017,7 +4017,8 @@ async function searchAllJournals(
   query: string,
   dateRange: { start: string; end: string } | undefined,
   pageSize: number | undefined,
-  cursor: string | undefined
+  cursor: string | undefined,
+  geminiBytes?: ResearchOperationExtra["geminiResultBytes"]
 ): Promise<CallToolResult> {
   const apiKey = openAlexApiKey();
   const capped = pageSize !== undefined && pageSize > OPENALEX_MAX_PAGE_SIZE;
@@ -4053,8 +4054,8 @@ async function searchAllJournals(
     const whole = result.error === undefined && total !== undefined && total <= WHOLE_SEARCH_RECORDS &&
       start + result.pagination.returned >= total;
     return fittedAllJournalsResult(result, text,
-      (page) => literatureSearchReceipt("openalex", query, page, total, dateRange),
-      whole ? (shown) => wholeSearchCursor(start + shown) : undefined);
+      (page) => geminiBytes === undefined ? literatureSearchReceipt("openalex", query, page, total, dateRange) : undefined,
+      whole ? (shown) => wholeSearchCursor(start + shown) : undefined, geminiBytes);
   } catch (error) {
     return europePmcToolResult(
       "OpenAlex (all journals) search retrieval failed; access status error.",
@@ -4115,7 +4116,7 @@ export function allJournalsShownSentence(shown: number, returned: number, contin
  */
 function fittedAllJournalsResult<Page extends { data: unknown[]; pagination: { returned: number; next_cursor?: string;
   exhausted?: boolean }; error?: unknown }>(page: Page, text: string, receiptFor: (page: Page) => string | undefined,
-  continuation?: (shown: number) => string): CallToolResult {
+  continuation?: (shown: number) => string, bytes = clientResultBytes): CallToolResult {
   const returned = page.data.length;
   const build = (shown: number): CallToolResult => {
     if (shown >= returned) return withResearchReceipt(europePmcToolResult(text, page), receiptFor(page));
@@ -4127,7 +4128,7 @@ function fittedAllJournalsResult<Page extends { data: unknown[]; pagination: { r
     return withResearchReceipt(europePmcToolResult(text + allJournalsShownSentence(shown, returned, next !== undefined),
       cut), receiptFor(cut));
   };
-  const fits = (result: CallToolResult) => clientResultBytes(result) <= MCP_RESULT_MAX_BYTES;
+  const fits = (result: CallToolResult) => bytes(result) <= MCP_RESULT_MAX_BYTES;
   const whole = build(returned);
   if (page.error !== undefined || fits(whole)) return whole;
   let best = build(0);
@@ -5169,7 +5170,19 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler, m
     }
 
     let protocol: ProtocolEvidence | undefined;
-    const result = await execute(args, tool === "load_protocol" ? { ...extra, geminiProtocolPage: (page) => { protocol = page; } } : extra);
+    const evidenceFor = (result: CallToolResult, issued: number, startedAt = started): RunReceipt => ({
+      ...geminiResultEvidence(tool, args, result.structuredContent ?? {}, result.isError === true),
+      ...(protocol === undefined ? {} : { protocol }), tool, started: startedAt, issued,
+    });
+    const result = await execute(args, tool === "load_protocol"
+      ? { ...extra, geminiProtocolPage: (page) => { protocol = page; } }
+      : { ...extra, geminiResultBytes: (candidate) => {
+        const placeholder = geminiResultReceiptPlaceholder(evidenceFor(candidate, run === undefined ? started : run.expires - 1));
+        if (placeholder.length > GEMINI_RECEIPT_MAX_LENGTH) return Infinity;
+        const reminderBytes = candidate.isError !== true && geminiFullProtocolApplies(extra, options)
+          ? Buffer.byteLength(FULL_PROTOCOL_GEMINI, "utf8") : 0;
+        return clientResultBytes(withGeminiReceipt(candidate, placeholder)) + reminderBytes;
+      } });
     const body = result.structuredContent;
     if (body === undefined) return result;
     const issued = Date.now();
@@ -5177,31 +5190,36 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler, m
       ? issueGeminiRun(binding, issued) : undefined;
     const activeRun = freshToken === undefined ? run : openGeminiRun(binding, freshToken, issued);
     if (activeRun === undefined) return result;
-    const evidence = geminiResultEvidence(tool, args, body, result.isError === true);
-    const receipt = signGeminiResult(binding, activeRun, {
-      ...evidence, ...(protocol === undefined ? {} : { protocol }), tool, started: freshToken === undefined ? started : issued, issued,
-    });
+    const receipt = signGeminiResult(binding, activeRun, evidenceFor(result, issued, freshToken === undefined ? started : issued));
     if (receipt === undefined) return { ...result, content: [...result.content,
       { type: "text", text: "AskRigor could not sign evidence for this result. Check the run expiry before relying on it." }] };
-    const { research_receipt: _legacyReceipt, ...fields } = body;
-    const content = result.content.filter((block) => block.type !== "text" ||
-      (!block.text.startsWith("research_receipt: ") && block.text !== FINALIZE_REMINDER));
-    return {
-      ...result,
-      content: freshToken === undefined ? content : [...content, { type: "text", text: GEMINI_RUN_GUIDANCE }],
-      structuredContent: { ...fields, gemini_receipt: receipt, ...(freshToken === undefined ? {} : { run: freshToken }) },
-    };
+    return withGeminiReceipt(result, receipt, freshToken);
   };
+}
+
+function withGeminiReceipt(result: CallToolResult, receipt: string, freshToken?: string): CallToolResult {
+  const { research_receipt: _legacyReceipt, ...fields } = result.structuredContent ?? {};
+  const content = result.content.filter((block) => block.type !== "text" ||
+    (!block.text.startsWith("research_receipt: ") && block.text !== FINALIZE_REMINDER));
+  return {
+    ...result,
+    content: freshToken === undefined ? content : [...content, { type: "text", text: GEMINI_RUN_GUIDANCE }],
+    structuredContent: { ...fields, gemini_receipt: receipt, ...(freshToken === undefined ? {} : { run: freshToken }) },
+  };
+}
+
+function geminiFullProtocolApplies(extra: ResearchOperationExtra | undefined, options: RegisterToolsOptions): boolean {
+  if (fullProtocolModeFromEnv() === "off") return false;
+  const accountKey = callAccountKey(extra, options.researchContributorAccessService);
+  return accountKey !== undefined &&
+    switchHoldsFor(options, "fullProtocol", accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()));
 }
 
 /** Append after forTextClients, so any text copy of structured content stays where it was. */
 function withGeminiFullProtocol(execute: ResearchOperationHandler, options: RegisterToolsOptions): ResearchOperationHandler {
   return async (input, extra) => {
     const result = await execute(input, extra);
-    if (result.isError === true || fullProtocolModeFromEnv() === "off") return result;
-    const accountKey = callAccountKey(extra, options.researchContributorAccessService);
-    if (accountKey === undefined ||
-        !switchHoldsFor(options, "fullProtocol", accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()))) return result;
+    if (result.isError === true || !geminiFullProtocolApplies(extra, options)) return result;
     return { ...result, content: [...result.content, { type: "text", text: FULL_PROTOCOL_GEMINI }] };
   };
 }
