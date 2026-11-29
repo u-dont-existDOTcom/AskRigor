@@ -211,6 +211,24 @@ describe("Gemini's two read-only final checks", () => {
     expect(external.sources?.[0]?.urls).toEqual([]);
   });
 
+  it("reports full-text protocol coverage relative to the first continuation when the acquisition receipt is absent", async () => {
+    const run = session();
+    const snapshot = await loadProtocolSectionSnapshot("hrp");
+    const name = "UniversalFullTextAcquisitionProtocol";
+    const section = snapshot.sections.find((candidate) => candidate.name === name)!;
+    const continuation = run.sign("continue_open_full_text", {}, 100);
+    for (const [offset, status] of [[50, "served"], [150, "served_late"]] as const) {
+      const page = run.sign("load_protocol", { protocol: {
+        protocol: "hrp", version: snapshot.manifest.version, sha256: snapshot.manifest.sha256,
+        ranges: [[section.byte_start, section.byte_end_exclusive]],
+      } }, offset);
+      const result = await check(run.token, [page, continuation], { key_sources: [], sections: [name] });
+      expect(result.structuredContent?.notes).toMatchObject({ sections: expect.arrayContaining([
+        { protocol: "hrp", section: name, status },
+      ]) });
+    }
+  });
+
   it("reports missed or late canonical protocol pages and distinguishes discovery from a completed comment audit", async () => {
     const run = session();
     const snapshot = await loadProtocolSectionSnapshot("hrp");

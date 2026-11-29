@@ -124,7 +124,7 @@ function relevantStep(section: string, receipts: RunReceipt[]): RunReceipt[] | u
   if (COMMUNITY_MODULES.has(section)) return receipts.filter(({ tool }) => tool.includes("youtube"));
   switch (section) {
     case "UniversalFullTextAcquisitionProtocol":
-      return receipts.filter(({ tool }) => tool === "acquire_open_full_text");
+      return receipts.filter(({ tool }) => tool === "acquire_open_full_text" || tool === "continue_open_full_text");
     case "StudyMethodReliabilityGate":
       return receipts.filter(({ tool }) => tool === "validate_study_method_audit" || tool === "validate_review_method_audit");
     default:
