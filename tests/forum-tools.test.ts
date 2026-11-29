@@ -505,7 +505,7 @@ describe("forum tools", () => {
       const name = "search_reddit_threads";
       const input = { query: "exercise outcomes" };
       const attemptedSources = new Set<ResearchErrorLogSource>();
-      const result = await observeSearchAttempts(attemptedSources, () => caller.callTool({ name, arguments: input }));
+      const result = await observeSearchAttempts({ attemptedSources }, () => caller.callTool({ name, arguments: input }));
       expect(attemptedSources.has("reddit")).toBe(confirmed);
       expect(result.isError).not.toBe(true);
       expect(result.structuredContent).toMatchObject({ data: { access_state } });
