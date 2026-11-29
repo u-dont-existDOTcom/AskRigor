@@ -399,6 +399,42 @@ describe("opt-in and final MCP response", () => {
     }
   });
 
+  it("keeps only the citation shape when Crossref rejects it, without changing the tool result", async () => {
+    const { service, accountKey } = await account();
+    await service.setKeepFailedSearches(accountKey, true);
+    const record = vi.fn().mockResolvedValue(undefined);
+    const recordWithFailedSearchPreference = vi.fn().mockResolvedValue(undefined);
+    vi.stubEnv("CROSSREF_MAILTO", "fixture@example.invalid");
+    const fetch = vi.fn(async () => new Response(null, { status: 400 }));
+    vi.stubGlobal("fetch", fetch);
+    const transport = new ResearchErrorLogTransport({ record, recordWithFailedSearchPreference, sweep: async () => 0 },
+      "/mcp/claude", service);
+    const sent = vi.spyOn(StreamableHTTPServerTransport.prototype, "send").mockResolvedValue();
+    const server = createAskRigorServer();
+    try {
+      await server.connect(transport);
+      transport.onmessage?.({ jsonrpc: "2.0", method: "tools/call", id: 1, params: {
+        name: "resolve_doi", arguments: { doi_or_citation: "Synthetic title for a sleep review" },
+      } }, { authInfo: { token: "synthetic", clientId: "synthetic", scopes: [RESEARCH_USE_SCOPE],
+        expiresAt: Date.now() / 1_000 + 300, extra: { subject } } });
+      await vi.waitFor(() => expect(record).toHaveBeenCalledOnce());
+      expect(fetch).toHaveBeenCalledOnce();
+      expect(recordWithFailedSearchPreference).not.toHaveBeenCalled();
+      expect(record.mock.calls[0]![0]).toMatchObject({ outcome: "error", source: "crossref",
+        kind: "source_http_error", http_status_class: "4xx",
+        shape: { fields: ["doi_or_citation"], word_counts: { doi_or_citation: 6 }, options: {} },
+      });
+      expect(record.mock.calls[0]![0]).not.toHaveProperty("search_words");
+      expect(sent.mock.calls[0]?.[0]).toMatchObject({ result: { isError: true, structuredContent: {
+        access_status: "error", data: { resolved_doi: null, candidates: [] },
+        error: { code: "crossref_request_failed", message: "Crossref request failed", retryable: false },
+      } } });
+      expect(sent.mock.calls[0]?.[0]).not.toHaveProperty("result.structuredContent.error.http_status");
+    } finally {
+      await server.close();
+    }
+  });
+
   it.each([true, false])("logs a DOI only when Unpaywall confirmed it before PDF retrieval (match: %s)", async (matches) => {
     const doi = "10.4444/synthetic-paper";
     const pdfUrl = "https://publisher.example.invalid/synthetic-paper.pdf";

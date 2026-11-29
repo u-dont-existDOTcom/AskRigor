@@ -1,5 +1,5 @@
 import type {
-  ResearchContributorAccessService, ResearchErrorLogKind, ResearchErrorLogSource, ResearchErrorLogStore,
+  ResearchContributorAccessService, ResearchErrorLogKind, ResearchErrorLogStore,
 } from "@askrigor/evidence-repository";
 import { withConfirmedPaperIdentifiersObserver, type ConfirmedPaperIdentifiers } from "@askrigor/sources";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
@@ -9,7 +9,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { buildResearchErrorLogEntry } from "./research-error-log-entry.js";
 import { keepFailedSearchesByDefault } from "./failed-search-preference.js";
-import { observeSearchAttempts } from "./research-error-log-attempts.js";
+import { observeSearchAttempts, type SearchDiagnostics } from "./research-error-log-attempts.js";
 import { RESEARCH_OPERATIONS, type McpSurface } from "./register-tools.js";
 import { authorizedSubject } from "./research-contributor-access-tool.js";
 import { isChatGptCall } from "./tool-result.js";
@@ -33,17 +33,17 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
     const dispatch = this.onmessage;
     this.onmessage = (message, extra) => {
       if (isJSONRPCRequest(message) && message.method === "tools/call") {
-        const attemptedSources = new Set<ResearchErrorLogSource>();
+        const diagnostics: SearchDiagnostics = { attemptedSources: new Set() };
         const observedIdentifiers: ConfirmedPaperIdentifiers[] | undefined =
           message.params?.name === "acquire_open_full_text" ? [] : undefined;
         let complete: ReturnType<typeof this.observe> = undefined;
         try {
-          complete = this.observe(message.params, extra, attemptedSources, observedIdentifiers);
+          complete = this.observe(message.params, extra, diagnostics, observedIdentifiers);
         } catch { /* Diagnostics must leave the call unchanged. */ }
         if (complete !== undefined) {
           this.calls.set(message.id, complete);
           const run = () => dispatch?.(message, extra);
-          observeSearchAttempts(attemptedSources, () => observedIdentifiers === undefined ? run()
+          observeSearchAttempts(diagnostics, () => observedIdentifiers === undefined ? run()
             : withConfirmedPaperIdentifiersObserver((identifiers) => observedIdentifiers.push(identifiers), run));
           return;
         }
@@ -79,7 +79,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
   }
 
   private observe(params: Record<string, unknown> | undefined, extra?: MessageExtraInfo,
-    attemptedSources?: ReadonlySet<ResearchErrorLogSource>, observedIdentifiers?: readonly ConfirmedPaperIdentifiers[]) {
+    diagnostics?: SearchDiagnostics, observedIdentifiers?: readonly ConfirmedPaperIdentifiers[]) {
     const tool = params?.name;
     if (typeof tool !== "string") return undefined;
     const schema = inputSchemas.get(tool);
@@ -94,7 +94,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
       try {
         const entry = buildResearchErrorLogEntry({ receivedAt, durationMs: performance.now() - started,
           tool, input: params?.arguments, schema, app, result, rpcKind, keepWords: accountKey !== undefined,
-          ...(attemptedSources === undefined ? {} : { attemptedSources }),
+          ...diagnostics,
           ...(observedIdentifiers === undefined ? {} : { observedIdentifiers }) });
         if (entry === undefined) return;
         // Only the projected entry and, for the lookup, a transient account key leave this request boundary.

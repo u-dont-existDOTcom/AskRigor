@@ -1,4 +1,5 @@
 import { registerForumTools } from "./forum-tools.js";
+import { noteCrossrefSearchStatus } from "./research-error-log-attempts.js";
 import { findingsCardReminder } from "./findings/card-reminder.js";
 import { resultSizeDeclarationsFromEnv, resultSizeMeta } from "./result-size-limits.js";
 import type { RedditReaderClient } from "./reddit-reader-client.js";
@@ -1724,7 +1725,13 @@ function defineResearchOperations(
     },
     async ({ doi_or_citation }) => {
       try {
-        const result = await resolveDoi(doi_or_citation, crossrefConfig());
+        let result = await resolveDoi(doi_or_citation, crossrefConfig());
+        // Only 404 and 429 were exposed in the tool result before status was preserved for diagnostics.
+        if (result.error?.http_status !== undefined && ![404, 429].includes(result.error.http_status)) {
+          const { http_status, ...error } = result.error;
+          noteCrossrefSearchStatus(http_status);
+          result = { ...result, error };
+        }
         const resolvedDoi = result.data.resolved_doi;
         const candidate = typeof resolvedDoi === "string"
           ? result.data.candidates.find(({ doi }) => doi.toLowerCase() === resolvedDoi.toLowerCase())

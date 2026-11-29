@@ -418,6 +418,18 @@ describe("Crossref DOI and retraction retrieval", () => {
     expect(result).toMatchObject({ access_status: "error", error: { code: "crossref_response_invalid" } });
   });
 
+  it.each(["Smith J. A citation. Journal. 2024.", "10.5555/synthetic-paper"])(
+    "preserves Crossref's HTTP refusal for %s", async (input) => {
+      vi.stubGlobal("fetch", vi.fn(async () => new Response(null, { status: 400 })));
+      const result = await resolveDoi(input, crossrefConfig);
+      expect(result).toMatchObject({
+        access_status: "error",
+        error: { code: "crossref_request_failed", message: "Crossref request failed", retryable: false, http_status: 400 },
+        data: { resolved_doi: null, candidates: [] },
+      });
+    },
+  );
+
   it("rejects a malformed returned citation candidate instead of silently filtering it", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
       status: "ok", "message-type": "work-list", message: {

@@ -243,13 +243,15 @@ function failureFor(
   result: Record<string, unknown>,
   kindHint?: ResearchErrorLogKind,
   attempt?: ReturnType<typeof failedPrimaryRoutes>[number],
+  observedStatus?: number,
 ) {
   const content = object(result.structuredContent);
   const error = object(content.error ?? attempt);
   const provider = content.provider ?? attempt?.route;
   const source = sourceFor(tool, { provider });
   const code = error.code ?? content.code ?? content.error_code ?? object(result._meta)["askrigor/errorCode"];
-  const status = typeof error.http_status === "number" && Number.isInteger(error.http_status) ? error.http_status : 0;
+  const httpStatus = error.http_status ?? observedStatus;
+  const status = typeof httpStatus === "number" && Number.isInteger(httpStatus) ? httpStatus : 0;
   const http_status_class: "4xx" | "5xx" | undefined = status >= 400 && status < 500 ? "4xx" : status >= 500 && status < 600 ? "5xx" : undefined;
   const sdkText = object(Array.isArray(result.content) ? result.content[0] : undefined).text;
   const sdkValidationPrefix = "MCP error " + ErrorCode.InvalidParams + ": Input validation error: Invalid arguments for tool ";
@@ -283,6 +285,7 @@ export function buildResearchErrorLogEntry(call: {
   rpcKind?: ResearchErrorLogKind;
   keepWords?: boolean;
   attemptedSources?: ReadonlySet<ResearchErrorLogSource>;
+  crossrefStatus?: number;
   observedIdentifiers?: readonly ConfirmedPaperIdentifiers[];
 }): ResearchErrorLogEntry | undefined {
   const { tool, schema, input } = call;
@@ -312,7 +315,7 @@ export function buildResearchErrorLogEntry(call: {
   };
   if (!failed) return { ...base, outcome: "slow", paper_identifiers: confirmedPaperIdentifiers(content, call.observedIdentifiers) };
 
-  const classified = failureFor(tool, result, failureKind, attempt);
+  const classified = failureFor(tool, result, failureKind, attempt, call.crossrefStatus);
   const { failure } = classified;
   // The reader can confirm an attempt independently of the public access state.
   const redditSearchMayNotHaveRun = tool === "search_reddit_threads" &&

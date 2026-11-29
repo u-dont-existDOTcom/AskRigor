@@ -140,7 +140,7 @@ export async function resolveDoi(doiOrCitation: string, config: CrossrefConfig):
         data: { resolved_doi: input.doi, candidates: [candidateFromMessage(work)] }
       });
     } catch (error) {
-      return resolveErrorEnvelope(crossrefFailure(error), input.doi);
+      return resolveErrorEnvelope(crossrefFailure(error), input.doi, httpStatus(error));
     }
   }
 
@@ -170,7 +170,7 @@ export async function resolveDoi(doiOrCitation: string, config: CrossrefConfig):
       data: { resolved_doi: !partial && matches.length === 1 ? matches[0]!.doi : null, candidates }
     });
   } catch (error) {
-    return resolveErrorEnvelope(crossrefFailure(error));
+    return resolveErrorEnvelope(crossrefFailure(error), undefined, httpStatus(error));
   }
 }
 
@@ -642,9 +642,10 @@ const failureDetails = (code: CrossrefFailureCode): { accessStatus: AccessStatus
   if (code === "crossref_identifier_invalid") return { accessStatus: "error", message: "Crossref DOI identifier is invalid", retryable: false };
   return { accessStatus: "error", message: "Crossref request failed", retryable: false };
 };
-const resolveErrorEnvelope = (code: CrossrefFailureCode, doi?: string): ProvenanceEnvelope<ResolveDoiData> => {
+const resolveErrorEnvelope = (code: CrossrefFailureCode, doi?: string, status?: number): ProvenanceEnvelope<ResolveDoiData> => {
   const details = failureDetails(code);
-  return errorEnvelope({ provider: "crossref", recordType: "doi_resolution", ...(doi === undefined ? {} : { primaryIdentifier: doi }), pagination: { exhausted: false }, returned: 0, accessStatus: details.accessStatus, limitations: [UNKNOWN_LIMITATION], code, message: details.message, ...(details.httpStatus === undefined ? {} : { httpStatus: details.httpStatus }), retryable: details.retryable, data: { resolved_doi: null, candidates: [] } }) as ProvenanceEnvelope<ResolveDoiData>;
+  const upstreamStatus = status ?? details.httpStatus;
+  return errorEnvelope({ provider: "crossref", recordType: "doi_resolution", ...(doi === undefined ? {} : { primaryIdentifier: doi }), pagination: { exhausted: false }, returned: 0, accessStatus: details.accessStatus, limitations: [UNKNOWN_LIMITATION], code, message: details.message, ...(upstreamStatus === undefined ? {} : { httpStatus: upstreamStatus }), retryable: details.retryable, data: { resolved_doi: null, candidates: [] } }) as ProvenanceEnvelope<ResolveDoiData>;
 };
 const integrityErrorEnvelope = (
   code: CrossrefFailureCode,

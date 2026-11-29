@@ -9,15 +9,24 @@ const searchDestinations = new Map<string, ResearchErrorLogSource>([
   ["https://api.crossref.org/works", "crossref"],
   ["https://api.openalex.org/works", "openalex"],
 ]);
-const searchAttempts = new AsyncLocalStorage<Set<ResearchErrorLogSource>>();
+export interface SearchDiagnostics {
+  attemptedSources: Set<ResearchErrorLogSource>;
+  crossrefStatus?: number;
+}
+const searchDiagnostics = new AsyncLocalStorage<SearchDiagnostics>();
 
-export function observeSearchAttempts<T>(attempts: Set<ResearchErrorLogSource>, dispatch: () => T): T {
-  return searchAttempts.run(attempts, () => withUpstreamRequestObserver((endpoint) => {
+export function observeSearchAttempts<T>(diagnostics: SearchDiagnostics, dispatch: () => T): T {
+  return searchDiagnostics.run(diagnostics, () => withUpstreamRequestObserver((endpoint) => {
     const source = searchDestinations.get(endpoint);
-    if (source !== undefined) attempts.add(source);
+    if (source !== undefined) diagnostics.attemptedSources.add(source);
   }, dispatch));
 }
 
 export function noteSearchAttempt(source: "atlas" | "reddit"): void {
-  searchAttempts.getStore()?.add(source);
+  searchDiagnostics.getStore()?.attemptedSources.add(source);
+}
+
+export function noteCrossrefSearchStatus(status: number): void {
+  const diagnostics = searchDiagnostics.getStore();
+  if (diagnostics !== undefined) diagnostics.crossrefStatus = status;
 }
