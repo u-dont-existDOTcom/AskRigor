@@ -5113,9 +5113,10 @@ export function registerTools(
   // result reaches a client that reads only text with its payload in the text too (lesson #59, tool-result.ts). The
   // Custom GPT Action adapter calls operation.execute itself and returns structured output alone.
   for (const operation of operations) {
-    if (geminiCheck !== "off" && operation.name === "finalize_research") {
+    if (options.mcpSurface === GEMINI_RUN_ROUTE && operation.name === "finalize_research") {
       // This read-only check never enters the full finalizer or the call-record wrapper.
       server.registerTool(operation.name, GEMINI_FINAL_CHECK_TOOL, forTextClients(operation.name, async (input, extra) => {
+        if (geminiCheck === "off") return geminiCheckUnavailable("check_unavailable", "AskRigor’s final check is unavailable for this connection.");
         const auth = authorizedSubject(extra, options.oauthResourceMetadataUrl, options.signIn);
         if ("error" in auth) return auth.error;
         const binding = geminiRunBinding(geminiCheck, options, auth.subject);

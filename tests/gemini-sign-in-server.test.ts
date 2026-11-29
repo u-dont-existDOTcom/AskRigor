@@ -406,6 +406,23 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect((await gemini.listTools()).tools.map(({ name }) => name)).not.toContain("finalize_research");
   });
 
+  it("refuses a cached final check after rollback without logging draft metadata", async () => {
+    vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "off");
+    const errorLog = { record: vi.fn<ResearchErrorLogStore["record"]>(async () => {}), sweep: vi.fn(async () => 0) };
+    const { base, fixture } = await start({ gemini: true, notice: true, errorLog });
+    const args = { answer_draft: "Synthetic private draft for the rollback test.", run: "cached-run",
+      receipts: [], key_sources: [], sections: [] };
+    const call = { name: "finalize_research", arguments: args };
+    const refused = await fetch(new URL("/mcp/gemini", base), {
+      ...initialize("invalid-bearer"), body: JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/call", params: call }),
+    });
+    expect(refused.status).toBe(401);
+    await refused.text();
+    const gemini = await connect(base, "/mcp/gemini", await geminiToken(fixture, "accept"));
+    expect((await gemini.callTool(call)).structuredContent).toMatchObject({ status: "unavailable", code: "check_unavailable" });
+    expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
+  });
+
   it("mints a signed-in run, signs each combined protocol page, and checks research without the call record", async () => {
     vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "on");
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
