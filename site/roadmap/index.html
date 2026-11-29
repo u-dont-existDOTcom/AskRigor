@@ -173,6 +173,33 @@
       <p class="meta">Changes you'd notice, newest first. Small fixes are left out.</p>
 
       <details open>
+        <summary>29 November 2026</summary>
+        <ul class="roadmap">
+          <li>The error log keeps less. It keeps public numbers only for the paper a lookup or full-text request was about. For accounts that keep failed-search words, it keeps words only from searches that reached a source and screens them more strictly.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>28 November 2026</summary>
+        <ul class="roadmap">
+          <li>AskRigor now keeps a short record of research calls that fail or take more than 10 seconds, so problems can be found and fixed: which tool, how long it took, and which source failed. It keeps no account, no answers and no source text, and deletes each record after 30 days.</li>
+          <li>The words of a failed search are kept only if you say yes: with a new box, unticked, where you accept AskRigor's notice ("Help fix AskRigor: keep my failed searches for 30 days"), or with the "Keep my failed searches" switch on your Atlas account page.</li>
+          <li>In Google Gemini, AskRigor's name is now just "AskRigor", and Gemini can send AskRigor a report about a problem after showing it to you. To get both, remove AskRigor in Gemini's settings and add it again once.</li>
+          <li>The Add page now says how to add AskRigor to Gemini.</li>
+          <li>askrigor.com/donate and similar addresses now lead to the Support page, and every page links to it as "Support AskRigor".</li>
+          <li>The privacy notice now says what the failed-search record keeps, and how to turn the words on or off.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>27 November 2026</summary>
+        <ul class="roadmap">
+          <li>If you use AskRigor in Google Gemini and your AskRigor account hasn't accepted AskRigor's free-use notice, Gemini's sign-in now shows you the notice before you choose whether to connect. Gemini can't show it in its chat, so until now research there was refused for such an account. Accept records your yes; Decline records nothing, and Gemini still connects.</li>
+          <li>The privacy notice now says what that step records.</li>
+        </ul>
+      </details>
+
+      <details>
         <summary>25 November 2026</summary>
         <ul class="roadmap">
           <li>When a Europe PMC search fails on Europe PMC's side, AskRigor now searches PubMed itself with the same words, and the result says so.</li>
@@ -221,6 +248,14 @@
         <ul class="roadmap">
           <li><a href="/atlas/topics/inositol">The comprehensive inositol research overview</a> now brings together the different forms, human and animal evidence, safety, and sources in one place.</li>
           <li>Searching the Atlas for inositol now also finds related IP6/phytate findings. Each individual finding retains its supervisor-review status.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>15 November 2026</summary>
+        <ul class="roadmap">
+          <li>If your message already says to go ahead, for example "accept everything on the menu" or "just answer", AskRigor no longer stops to show you the research menu. If it had a question for you, the answer starts by saying which answer it assumed.</li>
+          <li>Findings from research where your own app made the final check's AI readings, such as AskRigor's runner on your computer, are now saved to the Atlas. Each such finding's page says who checked what.</li>
         </ul>
       </details>
 
@@ -536,6 +571,6 @@
       <p>AskRigor doesn't diagnose, treat or prescribe, and it isn't a substitute for professional advice. AskRigor is a product operated by Mayan Roots LLC.</p>
     </section>
   </main>
-  <footer class="site-footer"><div class="shell footer-row"><p>AskRigor by Mayan Roots LLC · <a href="mailto:joel@askrigor.com">joel@askrigor.com</a></p><nav aria-label="Footer navigation"><ul class="nav-list"><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/support">Support</a></li></ul></nav></div></footer>
+  <footer class="site-footer"><div class="shell footer-row"><p>AskRigor by Mayan Roots LLC · <a href="mailto:joel@askrigor.com">joel@askrigor.com</a></p><nav aria-label="Footer navigation"><ul class="nav-list"><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/support">Support AskRigor</a></li></ul></nav></div></footer>
 </body>
 </html>

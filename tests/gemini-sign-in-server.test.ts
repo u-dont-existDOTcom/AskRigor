@@ -5,21 +5,27 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import {
   InMemoryResearchContributorAccessStore,
+  InMemoryTermsPageAnswerStore,
   ResearchContributorAccessService,
 } from "@askrigor/evidence-repository";
+import { searchPubmed } from "@askrigor/sources";
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from "jose";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { FULL_PROTOCOL_GEMINI } from "../apps/research-mcp/src/full-protocol.js";
 import type { GeminiSignIn } from "../apps/research-mcp/src/gemini-sign-in/index.js";
+import * as lessonRuntime from "../apps/research-mcp/src/lessons/runtime.js";
 import {
   countGeminiLinks,
   disconnectGeminiLinks,
 } from "../apps/research-mcp/src/gemini-sign-in/resource.js";
+import { submitConnectorLessonCandidate } from "../apps/research-mcp/src/lessons/runtime.js";
 import {
   RESEARCH_USE_SCOPE,
   createJwtOAuthResourceServer,
 } from "../apps/research-mcp/src/oauth-resource-server.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
+import { lessonDiagnostics } from "./fixtures/lesson-diagnostics.js";
 import {
   Browser,
   GOOGLE_REDIRECT,
@@ -30,6 +36,9 @@ import {
   tokenRequest,
   type GeminiFixture,
 } from "./helpers/gemini-sign-in-fixture.js";
+
+vi.mock("../apps/research-mcp/src/lessons/runtime.js", { spy: true });
+vi.mock("@askrigor/sources", { spy: true });
 
 // /mcp/gemini with AskRigor's own authorization server (owner answer 386b): Gemini's tokens work there and only there,
 // a refused token gets a transport 401 naming the Gemini resource metadata, /mcp and /mcp/claude are unchanged.
@@ -48,9 +57,12 @@ afterEach(async () => {
   await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => server.close(() => resolve()))));
   await Promise.all(fixtures.splice(0).map((fixture) => fixture.close()));
   resourceChecks.length = 0;
+  vi.unstubAllEnvs();
+  vi.mocked(searchPubmed).mockReset();
+  vi.mocked(submitConnectorLessonCandidate).mockReset();
 });
 
-async function start(options: { gemini: boolean }) {
+async function start(options: { gemini: boolean; notice?: boolean }) {
   const { publicKey, privateKey } = await generateKeyPair("RS256");
   const jwk: JWK = { ...(await exportJWK(publicKey)), kid: "gemini-server-test" };
   const jwks = createLocalJWKSet({ keys: [jwk] });
@@ -58,7 +70,14 @@ async function start(options: { gemini: boolean }) {
     iss: issuerUrl.href, aud: primaryResource.href, exp: Math.floor(Date.now() / 1_000) + 300,
     client_id: "chatgpt-client", scope: RESEARCH_USE_SCOPE, sub: PERSON, ...claims,
   }).setProtectedHeader({ alg: "RS256", kid: jwk.kid }).sign(privateKey);
-  const fixture = await startGeminiFixture();
+  const service = new ResearchContributorAccessService({
+    store: new InMemoryResearchContributorAccessStore(),
+    identitySecret: Buffer.alloc(32, 7),
+  });
+  // The free-use notice before Allow (owner answer 419a), on the server's own research accounts.
+  const fixture = await startGeminiFixture(options.notice === true
+    ? { notice: { access: service, answers: new InMemoryTermsPageAnswerStore() } }
+    : {});
   fixtures.push(fixture);
   const geminiSignIn: GeminiSignIn = {
     server: fixture.server,
@@ -81,19 +100,16 @@ async function start(options: { gemini: boolean }) {
       resourceUrl: claudeResource, issuerUrl, jwks, allowedClientIds: ["claude-client"], reviewerSubjects: ["owner"],
     }),
     geminiSignIn: options.gemini ? geminiSignIn : null,
-    researchContributorAccessService: new ResearchContributorAccessService({
-      store: new InMemoryResearchContributorAccessStore(),
-      identitySecret: Buffer.alloc(32, 7),
-    }),
+    researchContributorAccessService: service,
   });
   servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = new URL(`http://127.0.0.1:${(server.address() as AddressInfo).port}`);
-  return { base, fixture, signAuth0 };
+  return { base, fixture, signAuth0, service };
 }
 
-async function geminiToken(fixture: GeminiFixture): Promise<string> {
-  const { code, verifier } = await linkToCode(fixture, new Browser(fixture.baseUrl));
+async function geminiToken(fixture: GeminiFixture, notice?: "accept" | "decline"): Promise<string> {
+  const { code, verifier } = await linkToCode(fixture, new Browser(fixture.baseUrl), notice === undefined ? {} : { notice });
   const response = await tokenRequest(fixture, {
     grant_type: "authorization_code", code, redirect_uri: GOOGLE_REDIRECT, code_verifier: verifier,
     client_assertion_type: "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
@@ -176,6 +192,69 @@ describe("Gemini's sign-in on the HTTP server", () => {
     expect(shown).not.toContain("Call manage_research_access");
   });
 
+  // Owner answer 419a for Gemini (the owner, 27 Nov 2026: "gemini is still not working"): the notice on AskRigor's own
+  // page during the link, since Gemini can't show it in its chat.
+  it("lets a Gemini-only account accept the free-use notice during the link, after which research is ready on /mcp/gemini", async () => {
+    const { base, fixture, service } = await start({ gemini: true, notice: true });
+    const client = await connect(base, "/mcp/gemini", await geminiToken(fixture, "accept"));
+    const manifest = await client.callTool({ name: "get_protocol_manifest", arguments: { protocol: "hrp" } });
+    expect(manifest.structuredContent).toMatchObject({ connection: { sign_in: "accepted", research_access: "ready" } });
+    const research = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: "index" } });
+    expect(research.isError).not.toBe(true);
+    expect(await service.inspect(PERSON)).toMatchObject({ acceptance: { acceptedBy: "PERSON_SIGN_IN_PAGE", current: "accepted" } });
+  });
+
+  it("completes the link after Decline, and research stays refused with Gemini's guidance to connect again", async () => {
+    const { base, fixture, service } = await start({ gemini: true, notice: true });
+    const client = await connect(base, "/mcp/gemini", await geminiToken(fixture, "decline"));
+    const refused = await client.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: "index" } });
+    expect(refused.isError).toBe(true);
+    const shown = text(refused);
+    expect(shown).toContain("Choose free contributor mode");
+    expect(shown).toContain("This connector can't show AskRigor's research notice. Tell the person to remove AskRigor " +
+      "in Gemini's settings and add it again (AskRigor shows the notice when they sign in), or to open AskRigor once in " +
+      "Claude or ChatGPT (https://askrigor.com/add), read the notice there and choose; then retry here.");
+    expect(await service.inspect(PERSON)).toMatchObject({ status: "UNENROLLED" });
+  });
+
+  it("uses the shared lesson submission only after Gemini sign-in and research access", async () => {
+    const receipt = { status: "submitted", retryable: false, candidate_id: "ARL-0042", occurrence_count: 1 } as const;
+    const submit = vi.spyOn(lessonRuntime, "submitConnectorLessonCandidate").mockResolvedValue(receipt);
+    const { base, fixture } = await start({ gemini: true, notice: true });
+    const candidate = {
+      category: "missing_sources",
+      general_lesson: "When a search fails, AskRigor should explain which sources were unavailable.",
+      expected_behavior: "Report the source access failure before drawing a conclusion from the search.",
+      failure_reason: "The reply described a failed source search as an empty result.",
+      synthetic_regression_example: "Invent an unavailable source and verify that the reply reports the access failure.",
+      evidence_basis: "tool_receipt_conflict",
+      consent_scope: "once",
+      existing_rules: { none: "The example supplies no covering rule." },
+      observed_behavior: "The source search returned an access error, which the tool reported as no results.",
+      part_to_change: { kind: "tool", name: "search_pubmed" },
+    };
+    const report = (client: Client) => client.callTool({ name: "submit_lesson_candidate", arguments: candidate });
+
+    try {
+      const anonymous = await report(await connect(base, "/mcp/gemini"));
+      expect(anonymous.isError).toBe(true);
+      expect(JSON.stringify(anonymous)).toContain(GEMINI_METADATA);
+
+      const declined = await report(await connect(base, "/mcp/gemini", await geminiToken(fixture, "decline")));
+      expect(declined.isError).toBe(true);
+      expect(text(declined)).toContain("Choose free contributor mode");
+      expect(submit).not.toHaveBeenCalled();
+
+      const accepted = await report(await connect(base, "/mcp/gemini", await geminiToken(fixture, "accept")));
+      expect(accepted.isError).not.toBe(true);
+      expect(accepted.structuredContent).toEqual(receipt);
+      expect(text(accepted)).toContain("Lesson saved for review");
+      expect(submit).toHaveBeenCalledExactlyOnceWith(candidate, { detailedReports: false });
+    } finally {
+      submit.mockRestore();
+    }
+  });
+
   it("refuses a Gemini token on /mcp and /mcp/claude", async () => {
     const { base, fixture } = await start({ gemini: true });
     const token = await geminiToken(fixture);
@@ -205,5 +284,98 @@ describe("Gemini's sign-in on the HTTP server", () => {
     expect((await fetch(new URL("/mcp/gemini", base), initialize(token))).status).toBe(401);
     const again = await client.callTool({ name: "manage_research_access", arguments: { action: "disconnect_gemini" } });
     expect(text(again)).toContain("no Gemini link to end");
+  });
+});
+
+describe("the full-protocol line on /mcp/gemini", () => {
+  it("appends one block to successful results and preserves the original result bytes", async () => {
+    vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", undefined);
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", undefined);
+    vi.stubEnv("ASKRIGOR_HRP_CORE", "off");
+    vi.mocked(submitConnectorLessonCandidate).mockResolvedValue({
+      status: "submitted", candidate_id: "ARL-0042", occurrence_count: 1, retryable: false,
+    });
+    const query = "synthetic search query";
+    vi.mocked(searchPubmed).mockResolvedValue({
+      provider: "pubmed", record_type: "pubmed_search_result", retrieved_at: "2026-11-28T00:00:00.000Z",
+      query: { query }, source_identity: {}, pagination: { exhausted: true, returned: 0 }, access_status: "complete",
+      limitations: [], raw_metadata: { total_count: 0 }, data: [],
+    });
+    const { base, fixture, signAuth0, service } = await start({ gemini: true, notice: true });
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(PERSON));
+    const gemini = await connect(base, "/mcp/gemini", await geminiToken(fixture, "accept"));
+    const manifest = { name: "get_protocol_manifest", arguments: { protocol: "hrp" } };
+    const search = { name: "search_pubmed", arguments: { query } };
+    // Call the registered handler directly, independent of the separate Gemini catalog change.
+    const lesson = { name: "submit_lesson_candidate", arguments: {
+      ...lessonDiagnostics, category: "missing_sources",
+      general_lesson: "When material factual claims are made, AskRigor should attach traceable sources.",
+      expected_behavior: "Cite each material claim near the sentence it supports and expose any source-access boundary.",
+      failure_reason: "The answer asserted a conclusion without giving the user a way to inspect its evidence.",
+      synthetic_regression_example: "A response ranks two interventions and provides no citations for either ranking.",
+      evidence_basis: "assistant_self_check", consent_scope: "once",
+    } };
+    const successful = [manifest, search, lesson];
+    const baseline = [];
+    for (const request of successful) {
+      const result = await gemini.callTool(request);
+      expect(result.isError, text(result)).not.toBe(true);
+      baseline.push(result);
+    }
+    expect(searchPubmed).toHaveBeenCalledWith(expect.objectContaining({ query }), expect.any(Object));
+    expect(baseline[1]?.structuredContent).toMatchObject({ access_status: "complete" });
+    expect(baseline[2]?.structuredContent).toMatchObject({ status: "submitted" });
+
+    for (const mode of ["off", "bogus", "trial"]) {
+      vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", mode);
+      for (const [index, request] of successful.entries()) {
+        expect(JSON.stringify(await gemini.callTool(request)), `${mode} ${request.name}`).toBe(JSON.stringify(baseline[index]));
+      }
+    }
+
+    const anonymous = await connect(base, "/mcp/gemini");
+    const waiting = await connect(base, "/mcp/gemini", await signAuth0({ sub: "auth0|waiting" }));
+    const primary = await connect(base, "/mcp", await signAuth0({}));
+    const claude = await connect(base, "/mcp/claude", await signAuth0({ aud: claudeResource.href, client_id: "claude-client" }));
+    const untouched = [
+      [gemini, { name: "load_protocol", arguments: { protocol: "hrp", section: "index" } }],
+      [waiting, search], [anonymous, manifest], [primary, manifest], [claude, manifest],
+    ] as const;
+    vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "off");
+    const before = [];
+    for (const [client, request] of untouched) before.push(await client.callTool(request));
+    expect(before[0]?.isError).not.toBe(true);
+    expect(before[1]?.isError).toBe(true);
+    expect(before[2]?.isError).not.toBe(true);
+
+    vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "on");
+    for (const [index, request] of successful.entries()) {
+      const result = await gemini.callTool(request);
+      expect(result.content, request.name).toBeInstanceOf(Array);
+      const blocks = result.content as unknown[];
+      expect(blocks.at(-1)).toEqual({ type: "text", text: FULL_PROTOCOL_GEMINI });
+      expect(JSON.stringify({ ...result, content: blocks.slice(0, -1) })).toBe(JSON.stringify(baseline[index]));
+    }
+    for (const [index, [client, request]] of untouched.entries()) {
+      expect(JSON.stringify(await client.callTool(request)), request.name).toBe(JSON.stringify(before[index]));
+    }
+
+    const geminiLine = { type: "text", text: FULL_PROTOCOL_GEMINI };
+    const manifestLast = async () => ((await gemini.callTool(manifest)).content as unknown[]).at(-1);
+    vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "dev");
+    expect(await manifestLast()).toEqual(geminiLine);
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
+    expect(await manifestLast()).not.toEqual(geminiLine);
+    vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "trial");
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(PERSON));
+    const setWindow = (minutes: number) => primary.callTool({ name: "manage_research_access", arguments: {
+      action: "set_research_trial", later_inputs: { researchTrial: {
+        claimAccounting: false, hrpCore: false, indirectEvidence: false, fullProtocol: true, minutes,
+      } },
+    } });
+    expect((await setWindow(1)).structuredContent).toMatchObject({ researchTrial: { fullProtocol: true } });
+    expect(await manifestLast()).toEqual(geminiLine);
+    expect((await setWindow(0)).structuredContent).toMatchObject({ researchTrial: { fullProtocol: false } });
+    expect(await manifestLast()).not.toEqual(geminiLine);
   });
 });
