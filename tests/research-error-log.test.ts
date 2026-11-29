@@ -350,20 +350,13 @@ describe("opt-in and final MCP response", () => {
     }
   });
 
-  it.each([
-    { mode: "on", keepWords: true },
-    { mode: "off", keepWords: false },
-    { mode: undefined, keepWords: false },
-    { mode: "unexpected", keepWords: false },
-  ])("applies the server setting ($mode) to an attempted PubMed search for an opted-in account", async ({ mode, keepWords }) => {
+  it("uses the actual upstream dispatch to distinguish a PubMed failure from a pre-dispatch error", async () => {
     const { service, accountKey } = await account();
     const record = vi.fn().mockResolvedValue(undefined);
     const recordWithFailedSearchPreference = vi.fn().mockResolvedValue(undefined);
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
     vi.stubEnv("ASKRIGOR_KEEP_FAILED_SEARCHES_DEFAULT", "");
-    vi.stubEnv("ASKRIGOR_ERROR_LOG_SEARCH_WORDS", mode);
     vi.stubEnv("NCBI_EMAIL", "fixture@example.invalid");
-    await expect(service.setKeepFailedSearches(accountKey, true)).resolves.toBe(true);
     const fetch = vi.fn(async () => new Response(null, { status: 501 }));
     vi.stubGlobal("fetch", fetch);
     const transport = new ResearchErrorLogTransport({ record, recordWithFailedSearchPreference, sweep: async () => 0 },
@@ -381,21 +374,11 @@ describe("opt-in and final MCP response", () => {
       expect(record.mock.calls[0]![0]).not.toHaveProperty("search_words");
       expect(fetch).not.toHaveBeenCalled();
       receive(2, { query: "sleep ABC123 review" });
-      const recordAttempt = keepWords ? recordWithFailedSearchPreference : record;
-      await vi.waitFor(() => expect(recordAttempt).toHaveBeenCalledTimes(keepWords ? 1 : 2));
+      await vi.waitFor(() => expect(recordWithFailedSearchPreference).toHaveBeenCalledOnce());
       expect(fetch).toHaveBeenCalledOnce();
-      const entry = recordAttempt.mock.lastCall?.[0];
-      expect(entry).toMatchObject({ kind: "source_http_error", source: "pubmed",
-        shape: { fields: ["query"], word_counts: { query: 3 }, options: {} },
-      });
-      if (keepWords) {
-        expect(entry).toHaveProperty("search_words", { query: "sleep review" });
-        expect(recordWithFailedSearchPreference).toHaveBeenCalledWith(entry, accountKey, false);
-      } else {
-        expect(entry).not.toHaveProperty("search_words");
-        expect(recordWithFailedSearchPreference).not.toHaveBeenCalled();
-      }
-      await expect(keepFailedSearches(service, accountKey)).resolves.toBe(true);
+      expect(recordWithFailedSearchPreference).toHaveBeenCalledWith(expect.objectContaining({
+        kind: "source_http_error", source: "pubmed", search_words: { query: "sleep review" },
+      }), accountKey, false);
     } finally {
       await server.close();
     }

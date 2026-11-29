@@ -529,11 +529,6 @@ export function keepFailedSearchesDefaultFromEnv(value = process.env.ASKRIGOR_KE
   return value?.trim() === "enabled";
 }
 
-/** Whether the error log may keep search words when an account's preference allows them. */
-export function errorLogSearchWordsFromEnv(value = process.env.ASKRIGOR_ERROR_LOG_SEARCH_WORDS): boolean {
-  return value?.trim() === "on";
-}
-
 // RESEARCH_ACCOUNT_REFERENCE_CHARACTERS in @askrigor/evidence-repository; a test holds the two equal.
 export const DEV_ACCOUNT_REFERENCE_CHARACTERS = 12;
 

@@ -8,7 +8,6 @@ import {
   type JSONRPCMessage, type MessageExtraInfo, type RequestId,
 } from "@modelcontextprotocol/sdk/types.js";
 import { buildResearchErrorLogEntry } from "./research-error-log-entry.js";
-import { errorLogSearchWordsFromEnv } from "./config.js";
 import { keepFailedSearchesByDefault } from "./failed-search-preference.js";
 import { observeSearchAttempts } from "./research-error-log-attempts.js";
 import { RESEARCH_OPERATIONS, type McpSurface } from "./register-tools.js";
@@ -94,8 +93,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
     return (result?: unknown, rpcKind?: ResearchErrorLogKind) => {
       try {
         const entry = buildResearchErrorLogEntry({ receivedAt, durationMs: performance.now() - started,
-          tool, input: params?.arguments, schema, app, result, rpcKind,
-          keepWords: accountKey !== undefined && errorLogSearchWordsFromEnv(),
+          tool, input: params?.arguments, schema, app, result, rpcKind, keepWords: accountKey !== undefined,
           ...(attemptedSources === undefined ? {} : { attemptedSources }),
           ...(observedIdentifiers === undefined ? {} : { observedIdentifiers }) });
         if (entry === undefined) return;
