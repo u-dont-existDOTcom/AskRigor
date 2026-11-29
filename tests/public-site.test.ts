@@ -301,8 +301,8 @@ describe("AskRigor public site", () => {
     const privacy = await pageHtml("site/privacy/index.html");
     expect(privacy).toContain("To find and fix faults, AskRigor keeps an error log of research tool calls that end in " +
       "an error, and of calls that take more than 10 seconds even when they succeed.");
-    expect(privacy).toContain("any public numbers (PubMed, PubMed Central or DOI) a source confirmed for the one paper " +
-      "a lookup or full-text request was about, and, for a call that failed, the kind of error and where it happened, " +
+    expect(privacy).toContain("a public paper number (PubMed, PubMed Central or DOI) used for the lookup, if the source " +
+      "confirms that exact number in a successful lookup or full-text result, and, for a call that failed, the kind of error and where it happened, " +
       "in words set in advance (for example, “Europe PMC timed out”). It never keeps a search's result list.");
     expect(privacy).toContain("For a failed call from an account with “keep my failed searches” turned on, it " +
       "may also keep screened words from a search AskRigor attempted with a known provider, because a fault can depend on them; they can include parts of " +
