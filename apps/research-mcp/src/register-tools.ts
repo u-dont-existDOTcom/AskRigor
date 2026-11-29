@@ -1,4 +1,5 @@
 import { registerForumTools } from "./forum-tools.js";
+import { noteCrossrefSearchStatus, notePubmedFallbackFailure } from "./research-error-log-attempts.js";
 import { findingsCardReminder } from "./findings/card-reminder.js";
 import { resultSizeDeclarationsFromEnv, resultSizeMeta } from "./result-size-limits.js";
 import type { RedditReaderClient } from "./reddit-reader-client.js";
@@ -1724,7 +1725,13 @@ function defineResearchOperations(
     },
     async ({ doi_or_citation }) => {
       try {
-        const result = await resolveDoi(doi_or_citation, crossrefConfig());
+        let result = await resolveDoi(doi_or_citation, crossrefConfig());
+        // Only 404 and 429 were exposed in the tool result before status was preserved for diagnostics.
+        if (result.error?.http_status !== undefined && ![404, 429].includes(result.error.http_status)) {
+          const { http_status, ...error } = result.error;
+          noteCrossrefSearchStatus(http_status);
+          result = { ...result, error };
+        }
         const resolvedDoi = result.data.resolved_doi;
         const candidate = typeof resolvedDoi === "string"
           ? result.data.candidates.find(({ doi }) => doi.toLowerCase() === resolvedDoi.toLowerCase())
@@ -3941,10 +3948,14 @@ async function searchPubmedInstead(
   try {
     const search = pubmedSearch(query, dateRange);
     const first = await withinDeadline(search(pageSize), PUBMED_INSTEAD_MS, undefined);
-    if (first === undefined || first.error !== undefined) return undefined;
+    if (first === undefined || first.error !== undefined) {
+      notePubmedFallbackFailure(first?.error?.http_status ?? "unknown");
+      return undefined;
+    }
     const result = await readSmallSearchWhole(first, true, pubmedTotal, search, deadline - Date.now());
     return { result, total: pubmedTotal(result) };
   } catch {
+    notePubmedFallbackFailure("unknown");
     return undefined;
   }
 }

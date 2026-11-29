@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 
-import { auditableDocumentIndexSchema, type AuditableDocumentBlock, type AuditableDocumentIndex } from "./auditable-document-index.js";
-import { admitFullText, compactIdentityText, FULL_TEXT_BODY_MIN_CHARACTERS, INLINE_SECTION_HEADINGS, sourceClassification, sectionKind, titleVariants, verifyArticleIdentity, type CandidateText, type CandidateUrl, type FrozenArticleIdentity, type FullTextCandidate } from "./full-text-admission.js";
+import { auditableDocumentIndexSchema, rememberDocumentDeclaredDoi, type AuditableDocumentBlock, type AuditableDocumentIndex } from "./auditable-document-index.js";
+import { admitFullText, compactIdentityText, declaredArticleDoi, FULL_TEXT_BODY_MIN_CHARACTERS, INLINE_SECTION_HEADINGS, sourceClassification, sectionKind, titleVariants, verifyArticleIdentity, type CandidateText, type CandidateUrl, type FrozenArticleIdentity, type FullTextCandidate } from "./full-text-admission.js";
 import { DiscoveredDocumentError, fetchCandidateDocument, UpstreamHttpError, type DiscoveredDocumentFetchRuntime } from "./http.js";
 import { extractAuditablePdf } from "./unpaywall-full-text.js";
 
@@ -111,6 +111,8 @@ function inspectCandidateText(
   format: "html_text" | "plain_text",
   html?: string
 ): { candidate: FullTextCandidate; index?: AuditableDocumentIndex } {
+  let declarationText = extracted.text;
+  let citationDoi = extracted.doi;
   let verification = verifyArticleIdentity(identity, extracted.text, extracted.title,
     extracted.doi === undefined ? {} : { citation_doi: extracted.doi });
   let blocks = textBlocks(extracted.text);
@@ -120,6 +122,8 @@ function inspectCandidateText(
     const embedded = uniqueEmbeddedBlock(extracted.text, identity);
     if (embedded !== undefined) {
       const text = splitInlineHeadings(embedded);
+      declarationText = text;
+      citationDoi = undefined;
       verification = verifyArticleIdentity(identity, text);
       blocks = textBlocks(text);
       admission = admitFullText(blocks);
@@ -144,6 +148,7 @@ function inspectCandidateText(
       content_sha256: hash, document_completeness: "full_text_with_body", identity_verification: verification },
     blocks, section_paths: [...new Map(blocks.map((block) => [JSON.stringify(block.section_path), block.section_path])).values()]
   });
+  rememberDocumentDeclaredDoi(index, declaredArticleDoi(declarationText, { citation_doi: citationDoi }));
   return { candidate: record, index };
 }
 

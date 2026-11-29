@@ -6,7 +6,6 @@ import {
 } from "@askrigor/contracts";
 import { z } from "zod";
 
-import { noteConfirmedPaperIdentifiers } from "./confirmed-paper-identifiers.js";
 import { doiFromInput, DOI_PATTERN, doiUrl } from "./doi.js";
 import { upstreamFailureDetails, fetchJson, UpstreamHttpError } from "./http.js";
 
@@ -119,8 +118,6 @@ export async function resolveUnpaywallOpenAccess(
         retryable: false
       });
     }
-    noteConfirmedPaperIdentifiers({ doi: confirmedDoi });
-
     const locations = parsed.data.oa_locations.map(toOpenLocation);
     const bestLocation = parsed.data.best_oa_location === null
       ? undefined

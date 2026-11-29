@@ -12,7 +12,6 @@ import { indexJatsStudyDocument } from "./jats-study-index.js";
 import { acquireUnpaywallFullText, type AcquireUnpaywallFullTextRuntime, extractAuditablePdf } from "./unpaywall-full-text.js";
 import { upstreamFailureDetails } from "./http.js";
 import type { UnpaywallConfig } from "./unpaywall.js";
-import { noteConfirmedPaperIdentifiers } from "./confirmed-paper-identifiers.js";
 
 const PMCID_PATTERN = /^PMC[1-9]\d{0,15}$/u;
 const PMID_PATTERN = /^[1-9]\d{0,15}$/u;
@@ -109,11 +108,6 @@ export async function acquireOpenFullText(
           : record.pmid === pmid || record.source === "MED" && record.id === pmid);
       if (records.length === 1) {
         const record = records[0]!;
-        noteConfirmedPaperIdentifiers({
-          pmid: record.pmid ?? (record.source === "MED" ? record.id : undefined),
-          pmcid: record.pmcid ?? (record.source === "PMC" ? record.id : undefined),
-          doi: record.doi,
-        });
         identity = { ...identity, ...identityFromRecord(record, doi ?? record.doi) };
         abstractText = record.abstractText;
         resolvedPmcid ??= record.pmcid?.toUpperCase();

@@ -132,15 +132,15 @@ export async function resolveDoi(doiOrCitation: string, config: CrossrefConfig):
 
   if (input.kind === "doi") {
     try {
-      const work = await fetchWork(input.doi, parsedConfig.data);
+      const { work, doi } = await fetchWork(input.doi, parsedConfig.data);
       return okEnvelope({
         provider: "crossref", recordType: "doi_resolution", primaryIdentifier: input.doi,
         sourceIdentity: sourceIdentity(work, input.doi), accessStatus: "metadata_only",
         pagination: { exhausted: true }, returned: 1,
-        data: { resolved_doi: input.doi, candidates: [candidateFromMessage(work)] }
+        data: { resolved_doi: doi, candidates: [candidateFromMessage(work)] }
       });
     } catch (error) {
-      return resolveErrorEnvelope(crossrefFailure(error), input.doi);
+      return resolveErrorEnvelope(crossrefFailure(error), input.doi, httpStatus(error));
     }
   }
 
@@ -170,7 +170,7 @@ export async function resolveDoi(doiOrCitation: string, config: CrossrefConfig):
       data: { resolved_doi: !partial && matches.length === 1 ? matches[0]!.doi : null, candidates }
     });
   } catch (error) {
-    return resolveErrorEnvelope(crossrefFailure(error));
+    return resolveErrorEnvelope(crossrefFailure(error), undefined, httpStatus(error));
   }
 }
 
@@ -202,7 +202,7 @@ export async function checkCrossrefPublicationIntegrity(
   const parsedConfig = configSchema.safeParse(config);
   if (!parsedConfig.success) return integrityErrorEnvelope("crossref_configuration_invalid", normalized);
   try {
-    const work = await fetchWork(normalized, parsedConfig.data);
+    const { work, doi } = await fetchWork(normalized, parsedConfig.data);
     const events = collectPublicationIntegrityEvents(work, normalized);
     const recordState = derivePublicationRecordState(events, normalized);
     const hasOutboundOnlyMarkers =
@@ -217,20 +217,23 @@ export async function checkCrossrefPublicationIntegrity(
         ? [hasOutboundOnlyMarkers ? OUTBOUND_MARKER_LIMITATION : NO_MARKER_LIMITATION]
         : [],
       pagination: { exhausted: true }, returned: 1,
-      data: { doi: normalized, record_state: recordState, events, sources_checked: ["crossref"] }
+      data: { doi, record_state: recordState, events, sources_checked: ["crossref"] }
     });
   } catch (error) {
     return integrityErrorEnvelope(crossrefFailure(error), normalized);
   }
 }
 
-const fetchWork = async (doi: string, config: CrossrefConfig): Promise<Message> => {
+const fetchWork = async (doi: string, config: CrossrefConfig): Promise<{ work: Message; doi: string }> => {
   const url = new URL(`${WORKS_URL}/${encodeURIComponent(doi)}`);
   url.searchParams.set("mailto", config.mailto);
   const response = workResponseSchema.safeParse(await crossrefFetchJson(url.toString(), config));
-  if (!response.success || normalizeDoi(response.data.message.DOI) !== doi) throw new CrossrefResponseError();
-  validateMarkerContainers(response.data.message);
-  return response.data.message;
+  if (!response.success) throw new CrossrefResponseError();
+  const work = response.data.message;
+  const confirmedDoi = normalizeDoi(work.DOI);
+  if (confirmedDoi !== doi) throw new CrossrefResponseError();
+  validateMarkerContainers(work);
+  return { work, doi: confirmedDoi };
 };
 
 const crossrefFetchJson = <T = unknown>(url: string, config: CrossrefConfig): Promise<T> =>
@@ -642,9 +645,10 @@ const failureDetails = (code: CrossrefFailureCode): { accessStatus: AccessStatus
   if (code === "crossref_identifier_invalid") return { accessStatus: "error", message: "Crossref DOI identifier is invalid", retryable: false };
   return { accessStatus: "error", message: "Crossref request failed", retryable: false };
 };
-const resolveErrorEnvelope = (code: CrossrefFailureCode, doi?: string): ProvenanceEnvelope<ResolveDoiData> => {
+const resolveErrorEnvelope = (code: CrossrefFailureCode, doi?: string, status?: number): ProvenanceEnvelope<ResolveDoiData> => {
   const details = failureDetails(code);
-  return errorEnvelope({ provider: "crossref", recordType: "doi_resolution", ...(doi === undefined ? {} : { primaryIdentifier: doi }), pagination: { exhausted: false }, returned: 0, accessStatus: details.accessStatus, limitations: [UNKNOWN_LIMITATION], code, message: details.message, ...(details.httpStatus === undefined ? {} : { httpStatus: details.httpStatus }), retryable: details.retryable, data: { resolved_doi: null, candidates: [] } }) as ProvenanceEnvelope<ResolveDoiData>;
+  const upstreamStatus = status ?? details.httpStatus;
+  return errorEnvelope({ provider: "crossref", recordType: "doi_resolution", ...(doi === undefined ? {} : { primaryIdentifier: doi }), pagination: { exhausted: false }, returned: 0, accessStatus: details.accessStatus, limitations: [UNKNOWN_LIMITATION], code, message: details.message, ...(upstreamStatus === undefined ? {} : { httpStatus: upstreamStatus }), retryable: details.retryable, data: { resolved_doi: null, candidates: [] } }) as ProvenanceEnvelope<ResolveDoiData>;
 };
 const integrityErrorEnvelope = (
   code: CrossrefFailureCode,

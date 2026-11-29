@@ -204,7 +204,7 @@ describe("Atlas lookup through the existing public search tool", () => {
       throw new Error("synthetic Atlas read failure");
     } };
     const attemptedSources = new Set<ResearchErrorLogSource>();
-    const result = await observeSearchAttempts(attemptedSources,
+    const result = await observeSearchAttempts({ attemptedSources },
       () => atlasLookupToolResult(input, { source: failingSource, reader, receipt, now }));
     expect(reads).toBe(indexLoaded ? 2 : 1);
     expect(result.isError).toBeUndefined();

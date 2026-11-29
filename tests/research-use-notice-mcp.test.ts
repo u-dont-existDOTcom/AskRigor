@@ -217,7 +217,8 @@ describe("inspect's next step for an account whose research waits on the notice"
     `accept_free_contributor and agreement {noticeVersion: "${V6}", eligibleDeidentifiedResearchContributionRequired: ` +
     "true, prohibitedPrivateAndRawContentExcluded: true, proposalReviewAndNoAuthorityAcknowledged: true, " +
     "paidPrivateAlternativeAcknowledged: true}. Never accept for them. " +
-    `When you show the notice, also ask the person once, in these exact words: "${OPT_IN_LABEL}". ` +
+    "When you show the notice, also ask the person once and give the warning in these exact words.\n" +
+    `${OPT_IN_LABEL}\nNames in your searches are not taken out.\n` +
     "Treat their answer to this optional question as no unless they explicitly say yes to it. " +
     "Include later_inputs: { keepFailedSearches: true } only if they say yes to this question.";
   const inspect = async (client: Client) =>

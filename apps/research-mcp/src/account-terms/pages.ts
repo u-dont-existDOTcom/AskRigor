@@ -3,7 +3,12 @@ import { createHash } from "node:crypto";
 import { RESEARCH_USE_NOTICE_SENTENCES } from "@askrigor/evidence-repository";
 
 import { escapeHtml } from "../atlas/page-guard.js";
-import { FAILED_SEARCHES_CHOICE_NOT_SAVED, FAILED_SEARCHES_OPT_IN_LABEL, KEEP_FAILED_SEARCHES_FIELD } from "./decision.js";
+import {
+  FAILED_SEARCHES_CHOICE_NOT_SAVED,
+  FAILED_SEARCHES_OPT_IN_DISCLOSURE,
+  FAILED_SEARCHES_OPT_IN_LABEL,
+  KEEP_FAILED_SEARCHES_FIELD,
+} from "./decision.js";
 import { ACCOUNT_TERMS_PATH, TERMS_STATE, TERMS_TOKEN_FIELD } from "./tokens.js";
 
 /**
@@ -128,7 +133,8 @@ ${input.lead === undefined ? "" : `<p class="lead">${escapeHtml(input.lead)}</p>
 <a href="${SITE}/privacy" target="_blank" rel="noopener noreferrer">Privacy</a></p>
 <form method="post" action="${input.action}">
 ${fields}<input type="hidden" name="notice_version" value="${input.noticeVersion}">
-<label><input type="checkbox" name="${KEEP_FAILED_SEARCHES_FIELD}" value="true"> ${FAILED_SEARCHES_OPT_IN_LABEL}</label>
+<label><input type="checkbox" name="${KEEP_FAILED_SEARCHES_FIELD}" value="true" aria-describedby="failed-searches-disclosure"> ${FAILED_SEARCHES_OPT_IN_LABEL}</label>
+<p id="failed-searches-disclosure">${FAILED_SEARCHES_OPT_IN_DISCLOSURE}</p>
 <div class="buttons"><button class="accept" type="submit" name="decision" value="accept">Accept and continue</button>
 <button type="submit" name="decision" value="decline">Decline</button></div>
 </form>${input.after === undefined ? "" : `\n<p class="after">${escapeHtml(input.after)}</p>`}`);

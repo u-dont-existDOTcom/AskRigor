@@ -6,7 +6,7 @@ import {
 } from "@askrigor/evidence-repository";
 import { ErrorCode } from "@modelcontextprotocol/sdk/types.js";
 import {
-  failedPrimaryRoutes, hasFailedFullTextAcquisition, normalizeDoiIdentifier, type ConfirmedPaperIdentifiers,
+  doiFromInput, failedPrimaryRoutes, hasFailedFullTextAcquisition, normalizeDoiIdentifier,
 } from "@askrigor/sources";
 import { z } from "zod";
 import { containsSecretLikeData, screenPrivateText } from "./lessons/privacy-screen.js";
@@ -47,6 +47,7 @@ const validationCodes: ReadonlySet<unknown> = new Set([
   "invalid_input", "invalid_arguments", "validation_error", "invalid_request", "invalid_protocol", "invalid_page",
   "bad_request", "invalid_later_inputs", "crossref_input_invalid", "crossref_identifier_invalid",
 ]);
+const transientClientHttpStatuses = new Set([408, 425, 429]);
 const opaqueField = /(?:^|_)(?:ids?|identifiers?|keys?|urls?|links?|cursor|token|after|handle|receipt|sha256|hash|date|pmid|pmcid|doi|credentials?|headers?|password|secret|auth|bearer)(?:_|$)/iu;
 const email = /[\p{L}\p{N}.!#$%&'*+/=?^_\x60{|}~-]+@[\p{L}\p{N}_.-]+/gu;
 const handle = /(?<![\p{L}\p{N}])@[\p{L}\p{N}_.-]+/gu;
@@ -65,6 +66,10 @@ const plainSearchWord = /^[\p{Lu}\p{Lt}]?[\p{Ll}\p{Lo}\p{Lm}][\p{Ll}\p{Lo}\p{Lm}
 const sensitiveAssignment =
   /\b(?:authorization|proxy-authorization|x-api-key|api[_-]?key|access[_-]?token|refresh[_-]?token|token|(?:set-)?cookie|password|secret|credentials?|headers?|user-agent|x-forwarded-for|session[_-]?id|request[_-]?id|account[_-]?id|user[_-]?id)\b\s*[:=]|\bbearer\s+[a-z0-9+/_.=-]+|\beyJ[\w-]+\.[\w-]+\.[\w-]+\b/iu;
 const labeledRecordValue = /(?<![\p{L}\p{N}\p{M}_])(?:mrn|medical\s+record(?:\s+(?:number|no\.?|id))?|patient\s+id)\s*[:=#]\s*\S/iu;
+const repeatedPaperLabel = /(?:pmid|pmcid|doi)(?![\p{L}\p{N}\p{M}])/iuy;
+const paperLabel = new RegExp(String.raw`(?<![\p{L}\p{N}\p{M}_])${repeatedPaperLabel.source}`, "giu");
+const paperLabelSeparators = /[\s\p{P}\p{S}]+/uy;
+const paperLabelValue = /\S+(?:\s*[\p{Pe}\p{Pf}"'])*/uy;
 
 function looksLikeIdentifier(token: string): boolean {
   const digits = token.match(/\p{Nd}/gu)?.length ?? 0;
@@ -91,6 +96,25 @@ function flaggedSearchSpans(value: string): Array<{ start: number; end: number }
   const mark = ({ 0: text, index }: RegExpExecArray) => spans.push({ start: index, end: index + text.length });
   for (const pattern of [urls, opaqueValue, email, handle, ipv6, ipv4, domains]) {
     for (const match of value.matchAll(pattern)) mark(match);
+  }
+  const labels = new RegExp(paperLabel);
+  for (let label = labels.exec(value); label !== null; label = labels.exec(value)) {
+    const labelEnd = labels.lastIndex;
+    let valueStart = labelEnd;
+    while (true) {
+      paperLabelSeparators.lastIndex = valueStart;
+      if (!paperLabelSeparators.test(value)) break;
+      valueStart = paperLabelSeparators.lastIndex;
+      repeatedPaperLabel.lastIndex = valueStart;
+      if (!repeatedPaperLabel.test(value)) break;
+      valueStart = repeatedPaperLabel.lastIndex;
+    }
+    if (valueStart === labelEnd) continue;
+    // Skip the labels already consumed, but still scan for labels attached to the value.
+    labels.lastIndex = valueStart;
+    paperLabelValue.lastIndex = valueStart;
+    const end = paperLabelValue.test(value) ? paperLabelValue.lastIndex : valueStart;
+    spans.push({ start: label.index, end });
   }
   for (const match of value.matchAll(phoneOrDigitRun)) {
     if ((match[0].match(/\p{Nd}/gu)?.length ?? 0) >= 6) mark(match);
@@ -122,17 +146,6 @@ export function screenFailedSearch(value: string): string | undefined {
 
 function object(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
-}
-
-function keepIdentifier(ids: ResearchPaperIdentifier[], type: string, value: unknown): void {
-  if (typeof value !== "string" || value.length > 2_048 || ids.length >= 100) return;
-  if (type === "pmid" && !/^[1-9]\d{0,11}$/u.test(value)) return;
-  if (type === "pmcid" && !/^PMC[1-9]\d{0,11}$/iu.test(value)) return;
-  if (type === "doi" && (!canonicalDoiSchema.safeParse(value.toLowerCase()).success ||
-    /:\/\/|(?:https?|ftp|mailto):/iu.test(value))) return;
-  if (type !== "pmid" && type !== "pmcid" && type !== "doi") return;
-  const canonical = type === "doi" ? value.toLowerCase() : type === "pmcid" ? value.toUpperCase() : value;
-  if (!ids.some((id) => id.type === type && id.value === canonical)) ids.push({ type, value: canonical });
 }
 
 function unwrap(schema: z.ZodType): z.ZodType {
@@ -194,39 +207,42 @@ function argumentMetadata(
   shape.fields = [...fields].sort();
 }
 
-const providerRecords = new Set(["pubmed:pubmed_record", "crossref:retraction_status"]);
+function exactLookupKey(type: ResearchPaperIdentifier["type"], key: string | undefined,
+  confirmed: unknown): ResearchPaperIdentifier[] {
+  return key !== undefined && key === confirmed ? [{ type, value: key }] : [];
+}
 
-function confirmedPaperIdentifiers(content: Record<string, unknown>,
-  observedIdentifiers?: readonly ConfirmedPaperIdentifiers[]): ResearchPaperIdentifier[] {
-  const ids: ResearchPaperIdentifier[] = [];
-  const keep = (record: unknown) => {
-    const fields = object(record);
-    for (const type of ["pmid", "pmcid", "doi"]) keepIdentifier(ids, type, fields[type]);
-  };
-  if (content.provider !== "server" && RESEARCH_ERROR_LOG_SOURCES.includes(content.provider as ResearchErrorLogSource)) {
-    keep(content.source_identity);
+function confirmedPaperIdentifiers(tool: string, rawInput: unknown,
+  content: Record<string, unknown>, fullTextDeclaredDoi?: string): ResearchPaperIdentifier[] {
+  if (content.error !== undefined) return [];
+  const input = object(rawInput);
+  const record = object(content.data);
+  if (tool === "fetch_pubmed_record" && content.provider === "pubmed" && content.record_type === "pubmed_record" &&
+      (content.access_status === "api_visible_complete" || content.access_status === "complete")) {
+    const pmid = typeof input.pmid === "string" && /^[1-9]\d{0,15}$/u.test(input.pmid) ? input.pmid : undefined;
+    return exactLookupKey("pmid", pmid, record.pmid);
   }
-  // Error envelopes, primary_identifier, and failed discovery attempts may echo the lookup key.
-  if (content.error === undefined && typeof content.provider === "string" && typeof content.record_type === "string") {
-    if (providerRecords.has(content.provider + ":" + content.record_type)) {
-      for (const record of Array.isArray(content.data) ? content.data : [content.data]) keep(record);
-    } else if (content.provider === "crossref" && content.record_type === "doi_resolution") {
-      const { candidates } = object(content.data);
-      if (Array.isArray(candidates) && candidates.length === 1) {
-        keepIdentifier(ids, "doi", object(candidates[0]).doi);
-      }
+  if (content.provider === "crossref" && content.access_status === "metadata_only") {
+    if (tool === "resolve_doi" && content.record_type === "doi_resolution") {
+      return exactLookupKey("doi", normalizeDoiIdentifier(input.doi_or_citation), record.resolved_doi);
+    }
+    if (tool === "check_retraction_status" && content.record_type === "retraction_status") {
+      return exactLookupKey("doi", normalizeDoiIdentifier(input.identifier ?? input.doi), record.doi);
     }
   }
-  const fullText = object(content.source);
-  if (content.status === "full_text_available") {
-    if (fullText.provider === "europe_pmc" && fullText.identity_verification === "pmcid_exact") keep(fullText);
-    // Unpaywall confirms the DOI in its metadata before the PDF's separate identity check.
-    if (fullText.provider === "unpaywall_open_location") {
-      keepIdentifier(ids, "doi", fullText.doi);
+  if (tool === "acquire_open_full_text" && content.status === "full_text_available") {
+    const source = object(content.source);
+    if (source.identity_verification === "pmcid_exact" && typeof input.pmcid === "string" &&
+        input.pmcid.trim().toUpperCase() === source.pmcid) {
+      return [{ type: "pmcid", value: source.pmcid }];
+    }
+    if (fullTextDeclaredDoi !== undefined) {
+      const given = input.doi ?? object(input.later_inputs).doi;
+      const doi = canonicalDoiSchema.safeParse(typeof given === "string" ? doiFromInput(given) : undefined);
+      if (doi.success) return exactLookupKey("doi", doi.data, fullTextDeclaredDoi);
     }
   }
-  for (const record of observedIdentifiers ?? []) keep(record);
-  return ids;
+  return [];
 }
 
 function sourceFor(tool: string, content: Record<string, unknown>): ResearchErrorLogSource {
@@ -238,18 +254,25 @@ function sourceFor(tool: string, content: Record<string, unknown>): ResearchErro
   return content.provider === undefined ? providerForSearch[tool] ?? "server" : "server";
 }
 
+function isPermanentClientRefusal(status: number | undefined): boolean {
+  return status !== undefined && Number.isInteger(status) && status >= 400 && status < 500 &&
+    !transientClientHttpStatuses.has(status);
+}
+
 function failureFor(
   tool: string,
   result: Record<string, unknown>,
   kindHint?: ResearchErrorLogKind,
   attempt?: ReturnType<typeof failedPrimaryRoutes>[number],
+  observedStatus?: number,
 ) {
   const content = object(result.structuredContent);
   const error = object(content.error ?? attempt);
   const provider = content.provider ?? attempt?.route;
   const source = sourceFor(tool, { provider });
   const code = error.code ?? content.code ?? content.error_code ?? object(result._meta)["askrigor/errorCode"];
-  const status = typeof error.http_status === "number" && Number.isInteger(error.http_status) ? error.http_status : 0;
+  const httpStatus = error.http_status ?? observedStatus;
+  const status = typeof httpStatus === "number" && Number.isInteger(httpStatus) ? httpStatus : 0;
   const http_status_class: "4xx" | "5xx" | undefined = status >= 400 && status < 500 ? "4xx" : status >= 500 && status < 600 ? "5xx" : undefined;
   const sdkText = object(Array.isArray(result.content) ? result.content[0] : undefined).text;
   const sdkValidationPrefix = "MCP error " + ErrorCode.InvalidParams + ": Input validation error: Invalid arguments for tool ";
@@ -268,7 +291,7 @@ function failureFor(
     (kind === "auth_refused" || kind === "validation_error" || kind === "internal_error") ? "server" : source;
   return {
     failure: { kind, source: where, ...(http_status_class === undefined ? {} : { http_status_class }) } as const,
-    refusal: kind === "auth_refused" || kind === "validation_error" || [400, 401, 403, 422, 451].includes(status),
+    refusal: kind === "auth_refused" || kind === "validation_error" || isPermanentClientRefusal(status),
   };
 }
 
@@ -283,7 +306,9 @@ export function buildResearchErrorLogEntry(call: {
   rpcKind?: ResearchErrorLogKind;
   keepWords?: boolean;
   attemptedSources?: ReadonlySet<ResearchErrorLogSource>;
-  observedIdentifiers?: readonly ConfirmedPaperIdentifiers[];
+  crossrefStatus?: number;
+  pubmedFallbackStatus?: number | "unknown";
+  fullTextDeclaredDoi?: string;
 }): ResearchErrorLogEntry | undefined {
   const { tool, schema, input } = call;
   const result = object(call.result);
@@ -310,20 +335,22 @@ export function buildResearchErrorLogEntry(call: {
       failed ? Math.max(0, Math.round(call.durationMs)) : Math.max(SLOW_MS + 1, Math.round(call.durationMs))),
     tool, app: call.app,
   };
-  if (!failed) return { ...base, outcome: "slow", paper_identifiers: confirmedPaperIdentifiers(content, call.observedIdentifiers) };
+  if (!failed) return { ...base, outcome: "slow",
+    paper_identifiers: confirmedPaperIdentifiers(tool, input, content, call.fullTextDeclaredDoi) };
 
-  const classified = failureFor(tool, result, failureKind, attempt);
+  const classified = failureFor(tool, result, failureKind, attempt, call.crossrefStatus);
   const { failure } = classified;
   // The reader can confirm an attempt independently of the public access state.
   const redditSearchMayNotHaveRun = tool === "search_reddit_threads" &&
     (forumState === "busy" || forumState === "not_available");
+  const fallbackStatus = call.pubmedFallbackStatus;
+  const fallbackRefusedOrUnknown = fallbackStatus === "unknown" || isPermanentClientRefusal(fallbackStatus);
   const refusal = classified.refusal || forumState === "blocked" || forumState === "robots_disallowed" ||
-    redditSearchMayNotHaveRun;
+    redditSearchMayNotHaveRun || fallbackRefusedOrUnknown;
   const { source } = failure;
   const shape: ResearchErrorLogShape = { fields: [], word_counts: {}, options: {} };
   argumentMetadata(tool, schema, input, shape);
-  const paper_identifiers = refusal ? [] : confirmedPaperIdentifiers(content, call.observedIdentifiers);
-  const entry: ResearchErrorLogEntry = { ...base, outcome: "error", ...failure, shape, paper_identifiers };
+  const entry: ResearchErrorLogEntry = { ...base, outcome: "error", ...failure, shape, paper_identifiers: [] };
   const compatibleProvider = source === providerForSearch[tool] || (tool === "search_europe_pmc" && source === "openalex");
   if (call.keepWords !== true || refusal || !compatibleProvider || !call.attemptedSources?.has(source) ||
       !Object.hasOwn(searchFields, tool)) return entry;
