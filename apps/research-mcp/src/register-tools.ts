@@ -7,7 +7,7 @@ import type { readForumPage } from "@askrigor/sources";
 import {
   CALLER_READINGS_NOTE, CLOSING_QUESTIONS_GUIDANCE, FINAL_CHECK_RUNTIME_DESCRIPTION, FIRST_PASS_GUIDANCE,
   PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE,
-  REPEAT_PASS_NOTES_HEADING
+  REPEAT_PASS_NOTES_HEADING, REVIEW_RETRIEVAL_GUIDANCE
 } from "./final-check-messages.js";
 import { COMMUNITY_LEADS_GUIDANCE } from "./community-leads.js";
 import { COMMUNITY_DISCOVERY_SEARCH_NOTE, DISCOVERY_SEARCH_NOTE, SEARCH_SORTS, sortNotAvailableNote, type SearchSort }
@@ -158,6 +158,7 @@ import {
 import type { AtlasReview } from "./findings/atlas-review.js";
 import { createConcurrencyLimiter } from "./rate-limit.js";
 import {
+  CORRECTION_REPORT_RECEIPT_GUIDANCE,
   DETAILED_REPORT_RULE,
   EXISTING_RULES_RULE,
   connectorLessonInputSchema,
@@ -3327,6 +3328,21 @@ function defineResearchOperations(
         ledgerMemory.update(ledgerKey, (remembered) =>
           settleFindingsLedger(result, { late: lateFindings, coverage: lateCoverage, remembered })?.remember);
       }
+      // This is reporting guidance, not a finding or a check of any third-party retrieval.
+      const reviewRetrievalLimited = checkedInput?.community_searches?.some(({ platform, access_boundary, review_corpora }) =>
+        platform === "review_site" &&
+        (access_boundary === "retrieval_failed" || access_boundary === "not_found" ||
+          access_boundary === "no_relevant_results" ||
+          review_corpora?.some(({ selection }) => selection === "other_partial")));
+      if (reviewRetrievalLimited) {
+        result.notes = [...(result.notes ?? []), REVIEW_RETRIEVAL_GUIDANCE];
+      }
+      if (checkedInput?.corrections?.some(({ by_user, report }) => by_user === true && report !== undefined)) {
+        result.notes = [...(result.notes ?? []),
+          "When the user agrees to send the correction report, pass its preventing_rule and any missing_rule " +
+          "exactly as shown to submit_lesson_candidate. " + CORRECTION_REPORT_RECEIPT_GUIDANCE + " " +
+          "It is this correction's one report: send no separate lesson about it."];
+      }
       const card = result.findings_card;
       const analyses = result.analyses_saved;
       const passing = result.status === "ready" || result.status === "ready_with_limits";
@@ -3398,11 +3414,6 @@ function defineResearchOperations(
             "\nAfter the check line or the unchecked line, end the answer with this question, as written (in the " +
               "answer's language when the answer is not in English): " +
               `${result.share_offer.line}\n${result.share_offer.on_yes}`) +
-          ((checkedInput?.corrections ?? []).some(({ by_user, report }) => by_user === true && report !== undefined)
-            ? "\nWhen the user agrees to send the correction report, pass its preventing_rule and any missing_rule " +
-              "exactly as shown to submit_lesson_candidate. It is this correction's one report: send no separate " +
-              "lesson about it."
-            : "") +
           (result.previous_check === undefined ? "" :
             `\nThe previous final check in this conversation did not pass (${result.previous_check.open.join(", ") || "steps open"}), ` +
               "so an answer given after it went out unchecked; if one did, this answer says what changed from it.") +

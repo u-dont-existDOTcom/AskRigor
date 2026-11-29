@@ -14,6 +14,7 @@ import {
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
 import { withSourceReading } from "./helpers/source-reading.js";
+import { textOnly } from "./helpers/text-payload.js";
 
 // The owner, 5 Nov 2026: an answer says beside each key study it cites how it was read, its words copied in
 // source_reading. These fixtures isolate other checks, so each call gets the shared helper's reading words.
@@ -93,6 +94,61 @@ describe.each(["gate", "MCP endpoint"] as const)("buyer-review outcome search th
     const first = await call(input);
     return call({ ...input, answer_draft: `${input.answer_draft}\n\n${first.caveats.join(" ")}` });
   };
+
+  it.each(["same entry", "separate entries"] as const)("keeps the reviews read when a continuation fails (%s)", async (layout) => {
+    const input = packageFor({ selection: "other_partial", outcome_search_boundary: "no_text_search" });
+    const search = input.community_searches![0]!;
+    if (layout === "same entry") {
+      search.access_boundary = "retrieval_failed";
+    } else {
+      input.community_searches!.unshift({
+        community: search.community, platform: "review_site", queries: search.queries, threads_read: [],
+        url: "https://reviews.example/", access_boundary: "retrieval_failed",
+      });
+    }
+    const result = await call(input);
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.next_steps).toEqual([]);
+    expect(result.must_report).toEqual(expect.arrayContaining([expect.stringContaining("10 reviews read")]));
+    expect(result.limits).toContain("Some pages of a community I read could not be retrieved: iHerb. Reports on those pages are not included.");
+    expect(result.limits).not.toContain("A community whose pages could not be retrieved: iHerb. Reports there are not included.");
+  });
+
+  if (surface === "MCP endpoint") {
+    it("reports distinct review retrieval limits without turning them into a failed check or an empty corpus", async () => {
+      const failed = packageFor();
+      const search = failed.community_searches![0]!;
+      search.url = "https://reviews.example/";
+      search.threads_read = [];
+      search.review_corpora = undefined;
+      search.access_boundary = "retrieval_failed";
+      const partial = packageFor({ selection: "other_partial" });
+      const complete = packageFor({ selection: "all", outcome_search: OUTCOME_SEARCH });
+
+      for (const input of [failed, partial, complete]) {
+        const result = await client!.callTool({ name: "finalize_research", arguments: withSourceReading(input) });
+        const output = assertNextStepsContract(result.structuredContent as FinalizeResearchOutput);
+        expect(output.status).toBe("ready_with_limits");
+        expect(output.next_steps).toEqual([]);
+        const instruction = output.notes?.find((note) => note.startsWith("For buyer-review retrieval"));
+        if (input === complete) {
+          expect(instruction).toBeUndefined();
+          continue;
+        }
+        if (input === failed) {
+          expect(output.limits).toContain("A community whose pages could not be retrieved: iHerb. Reports there are not included.");
+        }
+        expect(instruction).toBeDefined();
+        expect(textOnly(result)[0]).toContain(instruction!);
+        expect(instruction).toContain("Unknown tool response (MCP -32601) means the connector could not call that tool");
+        expect(instruction).toContain("HTTP 404 means the review page returned 404");
+        expect(instruction).toContain("If the request timed out, say it timed out");
+        expect(instruction).toContain("response was partial and its continuation could not be used");
+        expect(instruction).toContain("how many written reviews were usable");
+        expect(instruction).toContain("Reserve 'no relevant reviews found' for a search that completed");
+      }
+    });
+  }
 
   it("blocks the iHerb first-page preview without outcome_search or outcome_search_boundary", async () => {
     const result = await complete(packageFor());

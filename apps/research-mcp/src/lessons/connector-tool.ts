@@ -88,6 +88,9 @@ export const ONE_REPORT_PER_INCIDENT = "One report per incident: a defect that c
   "step, a tool or check that misbehaved) gets one detailed bug report, and a preference, feature request or style " +
   "feedback gets one lesson, never both, so send nothing more about this incident.";
 
+export const CORRECTION_REPORT_RECEIPT_GUIDANCE = "Tell the person what the submission returned: saved for review, " +
+  "already in review, or not saved and why. Include the candidate ID when the receipt gives one.";
+
 /** The lesson Action's public receipt: no issue number, URL, lesson text or fingerprint. */
 export const connectorLessonOutputSchema = z.object({
   status: z.enum([
