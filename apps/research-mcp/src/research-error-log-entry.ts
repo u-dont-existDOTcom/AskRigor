@@ -66,6 +66,7 @@ const plainSearchWord = /^[\p{Lu}\p{Lt}]?[\p{Ll}\p{Lo}\p{Lm}][\p{Ll}\p{Lo}\p{Lm}
 const sensitiveAssignment =
   /\b(?:authorization|proxy-authorization|x-api-key|api[_-]?key|access[_-]?token|refresh[_-]?token|token|(?:set-)?cookie|password|secret|credentials?|headers?|user-agent|x-forwarded-for|session[_-]?id|request[_-]?id|account[_-]?id|user[_-]?id)\b\s*[:=]|\bbearer\s+[a-z0-9+/_.=-]+|\beyJ[\w-]+\.[\w-]+\.[\w-]+\b/iu;
 const labeledRecordValue = /(?<![\p{L}\p{N}\p{M}_])(?:mrn|medical\s+record(?:\s+(?:number|no\.?|id))?|patient\s+id)\s*[:=#]\s*\S/iu;
+const labeledPaperValue = /(?<![\p{L}\p{N}\p{M}_])(?:pmid|pmcid|doi)(?:\s*[:=#]\s*|\s+)\S+/giu;
 
 function looksLikeIdentifier(token: string): boolean {
   const digits = token.match(/\p{Nd}/gu)?.length ?? 0;
@@ -90,7 +91,7 @@ function looksLikeIdentifier(token: string): boolean {
 function flaggedSearchSpans(value: string): Array<{ start: number; end: number }> {
   const spans: Array<{ start: number; end: number }> = [];
   const mark = ({ 0: text, index }: RegExpExecArray) => spans.push({ start: index, end: index + text.length });
-  for (const pattern of [urls, opaqueValue, email, handle, ipv6, ipv4, domains]) {
+  for (const pattern of [urls, opaqueValue, email, handle, ipv6, ipv4, domains, labeledPaperValue]) {
     for (const match of value.matchAll(pattern)) mark(match);
   }
   for (const match of value.matchAll(phoneOrDigitRun)) {

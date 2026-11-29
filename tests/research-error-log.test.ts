@@ -104,6 +104,21 @@ describe("error-log entry projection", () => {
     expect(screenFailedSearch("sleep -----BEGIN PRIVATE KEY-----")).toBeUndefined();
   });
 
+  it.each([
+    "PMID: 12345 sleep review",
+    "sleep pmid#1 review",
+    "sleep PMCID = PMC5 review",
+    "sleep doi 10.4444/a review",
+    "sleep ＰＭＩＤ １ review",
+    "sleep PMID:1 PMCID#PMC2 DOI=10.4444/b review",
+  ])("removes labeled paper numbers from retained search words (%s)", (query) => {
+    const entry = buildResearchErrorLogEntry({
+      ...base, tool: "search_pubmed", input: { query }, keepWords: true, attemptedSources: new Set(["pubmed"]),
+      result: { ...errorResult, structuredContent: { provider: "pubmed", error: { http_status: 501 } } },
+    });
+    expect(entry).toMatchObject({ outcome: "error", search_words: { query: "sleep review" }, paper_identifiers: [] });
+  });
+
   it("redacts whole synthetic identifiers and retains ordinary words and short biomedical terms", () => {
     expect(screenFailedSearch("sleep ABC123 AB1234 AB-12-CD 123456 ref_2 543/21 ΩΒΓ٤٥٦ AB-CD-EF zz_marker BRCA1 IL-6 covid-19 T-cell review"))
       .toBe("sleep BRCA1 IL-6 covid-19 T-cell review");
