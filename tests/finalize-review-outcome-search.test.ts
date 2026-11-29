@@ -95,6 +95,25 @@ describe.each(["gate", "MCP endpoint"] as const)("buyer-review outcome search th
     return call({ ...input, answer_draft: `${input.answer_draft}\n\n${first.caveats.join(" ")}` });
   };
 
+  it.each(["same entry", "separate entries"] as const)("keeps the reviews read when a continuation fails (%s)", async (layout) => {
+    const input = packageFor({ selection: "other_partial", outcome_search_boundary: "no_text_search" });
+    const search = input.community_searches![0]!;
+    if (layout === "same entry") {
+      search.access_boundary = "retrieval_failed";
+    } else {
+      input.community_searches!.unshift({
+        community: search.community, platform: "review_site", queries: search.queries, threads_read: [],
+        url: "https://reviews.example/", access_boundary: "retrieval_failed",
+      });
+    }
+    const result = await call(input);
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.next_steps).toEqual([]);
+    expect(result.must_report).toEqual(expect.arrayContaining([expect.stringContaining("10 reviews read")]));
+    expect(result.limits).toContain("Some pages of a community I read could not be retrieved: iHerb. Reports on those pages are not included.");
+    expect(result.limits).not.toContain("A community whose pages could not be retrieved: iHerb. Reports there are not included.");
+  });
+
   if (surface === "MCP endpoint") {
     it("reports distinct review retrieval limits without turning them into a failed check or an empty corpus", async () => {
       const failed = packageFor();
@@ -115,6 +134,9 @@ describe.each(["gate", "MCP endpoint"] as const)("buyer-review outcome search th
         if (input === complete) {
           expect(instruction).toBeUndefined();
           continue;
+        }
+        if (input === failed) {
+          expect(output.limits).toContain("A community whose pages could not be retrieved: iHerb. Reports there are not included.");
         }
         expect(instruction).toBeDefined();
         expect(textOnly(result)[0]).toContain(instruction!);

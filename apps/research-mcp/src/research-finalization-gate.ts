@@ -7409,6 +7409,12 @@ function communityCoverage(
   const readByReader = new Set((input.community_searches ?? []).filter(({ threads_read }) =>
     threads_read.some(({ url }) => forumReadUrls.has(forumThreadDigest(url))))
     .map(({ community, platform }) => communityKey(community, platform)));
+  // Buyer-review corpora are declared by the caller. Match them by site even when the failed page has its own entry.
+  const reviewSitesWithReads = new Set((input.community_searches ?? []).flatMap(({ platform, review_corpora, threads_read, url }) => {
+    if (platform !== "review_site" || !review_corpora?.length) return [];
+    const reviewPage = threads_read[0]?.url ?? url;
+    return reviewPage === undefined ? [] : [siteOf(reviewPage)];
+  }));
   // Communities with a thread declared read in any entry, the reader's or the AI's own search's: a declared boundary there
   // stopped only some of their pages, which an unbacked boundary's limit says.
   const withThreads = new Set((input.community_searches ?? []).filter(({ threads_read }) => threads_read.length > 0)
@@ -7608,7 +7614,8 @@ function communityCoverage(
           ? `${completedCaveat("Some pages of a community were not read here:", name)} Reports on those pages are not included.`
           : `${completedCaveat("A community not read here:", name)} Reports there are not included.`);
     } else if (search.access_boundary !== undefined) {
-      const pagesLeft = readByReader.has(key) ? pagesLeftCaveat(name, search.access_boundary) : undefined;
+      const reviewsRead = search.platform === "review_site" && site !== undefined && reviewSitesWithReads.has(site);
+      const pagesLeft = readByReader.has(key) || reviewsRead ? pagesLeftCaveat(name, search.access_boundary) : undefined;
       out.requireLimit(
         pagesLeft !== undefined ? rule`Some pages of ${name}, a community read here, stopped at an access boundary (${search.access_boundary}); say so.` : search.access_boundary === "supplied_by_user" ? rule`The user supplied reports from ${name}; AskRigor did not search that community itself.` : search.access_boundary === "no_relevant_results" ? rule`The search of ${name} found no relevant reports; say so.` : search.access_boundary === "not_found" ? rule`${name} could not be found; say so.` : rule`The search of ${name} ended at an access boundary (${search.access_boundary}); say so.`,
         pagesLeft ?? boundaryCaveat(name, search.access_boundary)
