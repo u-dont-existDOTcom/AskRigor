@@ -14,7 +14,8 @@ import { askrigorBuildCommitFromEnv } from "./config.js";
 import type { RunningVersions } from "./version.js";
 import { createHash } from "node:crypto";
 import { COMPLETE_CHECKS_TIP, repeatPassNote, SOURCE_LINE_SHAPE_NOTE } from "./final-check-messages.js";
-import { evidenceExplorerRow, evidenceExplorerRowSchema, evidenceQuoteLocations } from "./evidence-explorer.js";
+import { evidenceExplorerRow, evidenceExplorerRowSchema, evidenceQuoteLocations,
+  explorerCurrentReading } from "./evidence-explorer.js";
 import { HRP_CORE_CLAIM, HRP_CORE_NOT_SHOWN } from "./hrp-core.js";
 import { significanceLanguageNotes, significanceMentions } from "./significance-language-lint.js";
 import { communityLeadVideo, leadKey, leadPhrase, readCommunityLeads } from "./community-leads.js";
@@ -3561,6 +3562,7 @@ export function finalizeResearch(
   // checks don't name them. A link to a key source's own paper is that source's, checked above, and so is a link rule 1
   // gives a key source that names no paper exactly.
   const linkedReadings: LinkedReadingCheck[] = [];
+  const linkedExplorerRows: ReturnType<typeof evidenceExplorerRow>[] = [];
   if (input.answer_draft !== undefined) {
     const pageOf = (link: string): string | undefined => linkedPapers.paperOfPage(link);
     // Each key source's paper as the linked studies tie it: its identifiers, and the paper its web address names.
@@ -3608,7 +3610,11 @@ export function finalizeResearch(
       }
       for (const name of names) listed.add(name);
       const name = linkedStudyName(label, paper);
-      linkedReadings.push({ source: paper, name, reading: linkedReading(shown) });
+      const reading = linkedReading(shown);
+      linkedReadings.push({ source: paper, name, reading });
+      if (explorerReports !== undefined) {
+        linkedExplorerRows.push(evidenceExplorerRow(name, explorerCurrentReading(shown) ?? reading));
+      }
       if (deepest === undefined) unlooked.push(name);
     }
     // The first thing to do is to look a study up (the review of #422, fourth round): a PubMed page of a study read by
@@ -5256,14 +5262,14 @@ export function finalizeResearch(
       const id = keyLinks[index]!.id;
       if (rows.has(id)) continue;
       const shown = shownReadings[index]!;
-      const recorded = deepestRead(shown) ?? (shown.has("partial_text") ? "partial_text" : deepestShown(shown));
+      const recorded = explorerCurrentReading(shown) ?? deepestShown(shown);
       rows.set(id, evidenceExplorerRow(keySourceName(source).text, recorded, explorerReports.get(id)));
     }
     for (const line of sourceLineChecks) {
       const row = rows.get(normalizeIdentifier(line.source));
       if (row !== undefined) row.quotes.push(...evidenceQuoteLocations(line));
     }
-    output.evidence_explorer = [...rows.values(), ...linkedReadings.map(({ name, reading }) => evidenceExplorerRow(name, reading))];
+    output.evidence_explorer = [...rows.values(), ...linkedExplorerRows];
   }
   // The owner, 6 Nov 2026: how much of the research AskRigor read, counted exactly from the verified receipts, under
   // every status that has research receipts (reading-summary.ts).

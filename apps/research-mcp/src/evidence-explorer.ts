@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { ANSWER_READING_LABELS, LINKED_READING_LABELS, SHOWN_READING_LABELS,
+import { ANSWER_READING_LABELS, deepestRead, LINKED_READING_LABELS, SHOWN_READING_LABELS,
   type AnswerReading, type LinkedReading, type ShownReading } from "./source-reading.js";
 import type { SourceLineCheck } from "./source-lines.js";
 
@@ -19,6 +19,13 @@ export const evidenceExplorerRowSchema = z.object({
   quotes: z.array(z.string()),
 }).strict();
 export type EvidenceExplorerRow = z.output<typeof evidenceExplorerRowSchema>;
+
+/** For the explorer, a checked Atlas finding is a fallback for reading from this run. */
+export function explorerCurrentReading(shown: ReadonlySet<ShownReading>): AnswerReading | undefined {
+  const current = new Set(shown);
+  current.delete("atlas_checked");
+  return deepestRead(current) ?? (current.has("partial_text") ? "partial_text" : undefined);
+}
 
 export function evidenceExplorerRow(name: string, recorded: ShownReading | LinkedReading | undefined,
   reported: readonly AnswerReading[] = []): EvidenceExplorerRow {

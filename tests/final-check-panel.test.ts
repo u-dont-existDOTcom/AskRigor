@@ -7,6 +7,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { atlasSourceDigest } from "../apps/research-mcp/src/atlas/reuse.js";
 import { verifyCarriedState } from "../apps/research-mcp/src/carried-state.js";
 import { evidenceExplorerText } from "../apps/research-mcp/src/evidence-explorer.js";
 import {
@@ -22,8 +23,8 @@ import { registerTools, type McpSurface } from "../apps/research-mcp/src/registe
 import {
   COMMUNITY_SKIP_LIMIT, communitySkipCaveat, finalizeResearch as finalizeResearchUnwrapped, type FinalizeResearchInput, type FinalizeResearchOutput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
-import { comparable, comparisonCall, OPTIONS as SAVED_OPTIONS } from "./helpers/closing-comparison-cases.js";
+import { issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
+import { comparable, comparisonCall, FULL, OPTIONS as SAVED_OPTIONS, RECEIPTS, TARGET } from "./helpers/closing-comparison-cases.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 import { builtContent } from "./helpers/text-payload.js";
 
@@ -433,6 +434,37 @@ describe("evidence explorer replay", () => {
     const checked = fold(render(saved.audited), "What AskRigor checked");
     expect(checked.textContent).toContain("What AskRigor read:");
     expect(checked.all("button")).toEqual([]);
+  });
+
+  it("replays Atlas reuse with current full-text reads for key and linked studies", () => {
+    const atlasOnly = "10.1000/atlas-only";
+    const page = "https://askrigor.com/atlas/findings/P-1001";
+    const quote = `[The Atlas finding](${page}) agrees.`;
+    const seed = comparisonCall(["full"], undefined);
+    const hashes = [FULL, AUDITED, atlasOnly].map((value) => atlasSourceDigest({ scheme: "doi", value }));
+    const atlas = issueResearchReceipt("atlas_lookup", {
+      words: ["synthetic"], target: researchTargetDigest(TARGET), origin: "https://askrigor.com",
+      found: [`P-1001|F-1001|c|${hashes.join(".")}`],
+    }, SAVED_OPTIONS);
+    const call = {
+      ...seed,
+      receipts: [RECEIPTS.full, RECEIPTS.audited, atlas],
+      atlas_reuse: [{ number: "P-1001", relation: "confirms", answer_quote: quote, page_url: page }],
+      answer_draft: `${seed.answer_draft}\n\n${quote}\n\n[Linked trial](https://doi.org/${AUDITED}). ` +
+        `[Atlas-only cohort](https://doi.org/${atlasOnly}).`,
+    };
+    const off = finalizeResearchUnwrapped(call, SAVED_OPTIONS);
+    const { evidence_explorer, ...rest } = finalizeResearchUnwrapped(call, { ...SAVED_OPTIONS, evidenceExplorer: true });
+    expect(rest.status).toBe("ready_with_limits");
+    expect(comparable(rest)).toEqual(comparable(off));
+    expect(evidence_explorer).toEqual([
+      { name: `"Full-text cohort" (${FULL})`, depth: "full_text", recorded: "full text read", reported: ["full text read"], quotes: [] },
+      { name: `"Linked trial" (${AUDITED})`, depth: "full_text", recorded: "full text read, methods audited by AskRigor", reported: [], quotes: [] },
+      { name: `"Atlas-only cohort" (${atlasOnly})`, depth: "other", recorded: "from a checked Atlas finding", reported: [], quotes: [] },
+    ]);
+    const checked = fold(render(JSON.parse(JSON.stringify({ ...rest, evidence_explorer }))), "What AskRigor checked");
+    expect(checked.all("button").map(({ textContent }) => textContent))
+      .toEqual(["All (3)", "Full text (2)", "Abstract only (0)", "Other (1)"]);
   });
 
   it("replays a mixed result with independent receipt and AI readings, quote locations and working filters", () => {
