@@ -496,8 +496,8 @@ describe("evidence explorer replay", () => {
     expect(result.evidence_explorer).toEqual([
       { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", recorded: "abstract only",
         reported: ["abstract only", "only its title and record read"], quotes: [
-          "Sentence found in the source’s abstract (Results).",
-          "Conclusion found in the source’s abstract (Conclusion).",
+          "Source line 1: Sentence found in the source’s abstract (Results).",
+          "Source line 2: Conclusion found in the source’s abstract (Conclusion).",
         ] },
     ]);
     const checked = fold(render(JSON.parse(JSON.stringify(result))), "What AskRigor checked");
@@ -523,6 +523,39 @@ describe("evidence explorer replay", () => {
     expect(evidenceExplorerText(result.evidence_explorer!)).not.toContain(AUDITED_SENTENCE);
   });
 
+  it("groups locations by the same source-line numbers shown beside the checked quotes", () => {
+    const seed = comparisonCall(["audited"], undefined);
+    const call = {
+      ...seed, receipts: [RECEIPTS.audited],
+      later_inputs: { ...(seed.later_inputs as object), source_lines: [LINE,
+        { ...LINE, sentence: "No participants were seen after follow-up.", conclusion: "The later effect was unknown." },
+        { ...LINE, sentence: "Participants completed a second survey.", conclusion: "The estimate remains uncertain." },
+      ] },
+    };
+    const options = { ...SAVED_OPTIONS, sourceLineLookups: [
+      { source: LINE.source, sentence: "found", sentence_section: "Results", conclusion: "found",
+        conclusion_section: "Discussion", text: "full_text" },
+      { source: LINE.source, sentence: "not_found", conclusion: "not_found", text: "full_text" },
+      { source: LINE.source, sentence: "found", sentence_section: "Table 2", conclusion: "found",
+        conclusion_section: "Limitations", text: "full_text" },
+    ] } as const;
+    const result = finalizeResearchUnwrapped(call, { ...options, evidenceExplorer: true });
+    expect(result.status, result.next_steps.join("\n")).toBe("ready_with_limits");
+    const locations = [
+      "Source line 1: Sentence found in the source’s full text (Results). Conclusion found in the source’s full text (Discussion).",
+      "Source line 3: Sentence found in the source’s full text (Table 2). Conclusion found in the source’s full text (Limitations).",
+    ];
+    expect(result.evidence_explorer![0]!.quotes).toEqual(locations);
+    const checked = fold(render(JSON.parse(JSON.stringify(result))), "What AskRigor checked");
+    const row = fold(checked.all("section")[0]!, '"Audited trial"');
+    expect(row.all("p").map(({ textContent }) => textContent).slice(2)).toEqual(locations);
+    expect(checked.all("li").map(({ textContent }) => textContent).filter((text) => text.startsWith("Source line ")))
+      .toEqual([1, 2, 3].map((number) => expect.stringMatching(new RegExp(`^Source line ${number} · Audited trial:`))));
+    const fallback = evidenceExplorerText(result.evidence_explorer!);
+    for (const location of locations) expect(fallback).toContain(location);
+    expect(render(finalizeResearchUnwrapped(call, options)).textContent).not.toContain("Source line 1 ·");
+  });
+
   it("replays a mixed result with independent receipt and AI readings, quote locations and working filters", () => {
     const seed = comparisonCall(["audited", "abstract"], undefined);
     const call = { ...seed,
@@ -543,7 +576,7 @@ describe("evidence explorer replay", () => {
     expect(rest.status).toBe("ready_with_limits");
     expect(evidence_explorer).toEqual([
       { name: `"Audited trial" (${AUDITED})`, depth: "full_text", recorded: "full text read, methods audited by AskRigor",
-        reported: ["abstract only"], quotes: ["Sentence found in the source’s full text (Results <b>table</b>)."] },
+        reported: ["abstract only"], quotes: ["Source line 1: Sentence found in the source’s full text (Results <b>table</b>)."] },
       { name: '"Abstract study" (39000001)', depth: "abstract_only", recorded: "abstract only", reported: ["abstract only"], quotes: [] },
       { name: '"Linked only" (10.1000/linked-only)', depth: "other", recorded: "not looked up by AskRigor", reported: [], quotes: [] },
     ]);
@@ -568,7 +601,7 @@ describe("evidence explorer replay", () => {
     const detail = fold(explorer, '"Audited trial"');
     expect(detail.all("p").map(({ textContent }) => textContent)).toEqual([
       "AskRigor recorded: full text read, methods audited by AskRigor", "AI reported: abstract only",
-      "Sentence found in the source’s full text (Results <b>table</b>).",
+      "Source line 1: Sentence found in the source’s full text (Results <b>table</b>).",
     ]);
     expect(root.all("b")).toEqual([]);
     expect(checked.textContent).toContain("NOT found");

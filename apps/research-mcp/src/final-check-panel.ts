@@ -217,7 +217,8 @@ function renderFinalCheck(doc, structuredContent) {
     appendText("p", "Key studies whose methods were audited: " + strings(sources.validated).length +
       ". Used only as leads: " + strings(sources.lead_only).length +
       ". Communities searched: " + strings(community.communities_searched).length + ".", checked);
-    if (Array.isArray(result.evidence_explorer)) {
+    const hasExplorer = Array.isArray(result.evidence_explorer);
+    if (hasExplorer) {
       renderEvidenceExplorer(doc, checked, result.evidence_explorer, appendText);
     } else {
       const readings = Array.isArray(result.source_reading) ? result.source_reading.filter((entry) => entry &&
@@ -253,7 +254,10 @@ function renderFinalCheck(doc, structuredContent) {
     if (quoted.length > 0) {
       appendText("p", SOURCE_LINES_LEAD, checked);
       const list = doc.createElement("ul");
-      for (const line of quoted) appendText("li", line.label + ": " + sourceLineOutcome(line), list);
+      for (const [index, line] of quoted.entries()) {
+        const number = hasExplorer ? "Source line " + (index + 1) + " · " : "";
+        appendText("li", number + line.label + ": " + sourceLineOutcome(line), list);
+      }
       checked.appendChild(list);
     }
     if (limits > 0) {

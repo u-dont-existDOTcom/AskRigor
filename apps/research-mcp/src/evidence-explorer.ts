@@ -53,13 +53,13 @@ export function evidenceQuoteLocation(label: string, text: keyof typeof QUOTE_TE
 }
 
 /** Locations already returned by the quote check. No passages or document handles go into the explorer. */
-export function evidenceQuoteLocations(line: SourceLineCheck): string[] {
+export function evidenceSourceLineLocations(line: SourceLineCheck, number: number): string | undefined {
   const { text } = line;
-  if (text === undefined) return [];
+  if (text === undefined) return undefined;
   const quotes: string[] = [];
   if (line.sentence === "found") quotes.push(evidenceQuoteLocation("Sentence", text, line.sentence_section));
   if (line.conclusion === "found") quotes.push(evidenceQuoteLocation("Conclusion", text, line.conclusion_section));
-  return quotes;
+  return quotes.length === 0 ? undefined : `Source line ${number}: ${quotes.join(" ")}`;
 }
 
 export function evidenceExplorerText(rows: readonly EvidenceExplorerRow[]): string {

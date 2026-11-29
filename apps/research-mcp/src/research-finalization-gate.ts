@@ -14,7 +14,7 @@ import { askrigorBuildCommitFromEnv } from "./config.js";
 import type { RunningVersions } from "./version.js";
 import { createHash } from "node:crypto";
 import { COMPLETE_CHECKS_TIP, repeatPassNote, SOURCE_LINE_SHAPE_NOTE } from "./final-check-messages.js";
-import { evidenceExplorerRow, evidenceExplorerRowSchema, evidenceQuoteLocation, evidenceQuoteLocations,
+import { evidenceExplorerRow, evidenceExplorerRowSchema, evidenceQuoteLocation, evidenceSourceLineLocations,
   explorerCurrentReading } from "./evidence-explorer.js";
 import { HRP_CORE_CLAIM, HRP_CORE_NOT_SHOWN } from "./hrp-core.js";
 import { significanceLanguageNotes, significanceMentions } from "./significance-language-lint.js";
@@ -5279,9 +5279,9 @@ export function finalizeResearch(
       const id = paperKey(source);
       if (!rows.has(id)) rows.set(id, row);
     }
-    for (const line of sourceLineChecks) {
-      const row = rows.get(paperKey(line.source));
-      if (row !== undefined) row.quotes.push(...evidenceQuoteLocations(line));
+    for (const [index, line] of sourceLineChecks.entries()) {
+      const location = evidenceSourceLineLocations(line, index + 1);
+      if (location !== undefined) rows.get(paperKey(line.source))?.quotes.push(location);
     }
     for (const { source, location } of explorerComparisonLocations) {
       rows.get(paperKey(source))?.quotes.push(location);
