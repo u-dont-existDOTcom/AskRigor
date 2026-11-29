@@ -319,16 +319,30 @@ describe("load_protocol's receipt for HRP's core", () => {
     expect(texts(chatGpt)).toHaveLength(2);
     expect(slipIn(chatGpt)).toBeDefined();
     expect(chatGpt.structuredContent).toEqual(plainResult.structuredContent);
-    // A request that names the core among others gives it too, with the last page; the core's own digest, not the text's.
+    // A combined request signs the core's digest only on a page that contains the entire core.
     const section = `${core.furtherSections[0]}, core`;
     const { page_count: pages, scope_sha256 } = (await call("load_protocol", { protocol: "hrp", section }))
       .structuredContent as { page_count: number; scope_sha256: string };
     expect(scope_sha256).not.toBe(core.sha256);
     for (let page = 1; page <= pages; page += 1) {
-      const given = slipIn(await call("load_protocol", { protocol: "hrp", section, page }));
-      expect(given === undefined, `${page} of ${pages}`).toBe(page < pages);
+      const result = await call("load_protocol", { protocol: "hrp", section, page });
+      const given = slipIn(result);
+      expect(given !== undefined, `${page} of ${pages}`).toBe((result.structuredContent!.text as string).includes(core.text));
       if (given !== undefined) expect(claimsOf(given)).toMatchObject({ hrp: hrpCoreDigest(core) });
     }
+  });
+
+  it("does not sign the later page of core plus InstructionObligationLifecycle", async () => {
+    const { call } = await server("on");
+    const section = "core, InstructionObligationLifecycle";
+    const core = (await currentHrpCore())!;
+    const first = await call("load_protocol", { protocol: "hrp", section, page: 1 });
+    expect(first.structuredContent).toMatchObject({ next_page: 2, text: expect.stringContaining(core.text) });
+    expect(claimsOf(slipIn(first)!)).toMatchObject({ hrp: hrpCoreDigest(core) });
+    const second = await call("load_protocol", { protocol: "hrp", section, page: 2 });
+    expect(second.structuredContent).toMatchObject({ page: 2, complete: true });
+    expect(second.structuredContent!.text).not.toContain(core.text);
+    expect(slipIn(second)).toBeUndefined();
   });
 
   it("comes with nothing else of the protocols", async () => {

@@ -36,6 +36,7 @@ import {
 } from "@askrigor/evidence-repository";
 import { z } from "zod";
 
+import { FAILED_SEARCHES_OPT_IN_LABEL } from "./account-terms/decision.js";
 import {
   permissiveConnectorInputSchema,
   relaxedConnectorInputSchema,
@@ -139,6 +140,7 @@ import {
 } from "./research-steering.js";
 import { plannedClaimKey, type MenuHistoryEntry, type ResearchPlan, type ResearchPlanner } from "./research-planner.js";
 import type { ResearchReviewer } from "./research-reviewer.js";
+import { FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_WITH_CORE } from "./full-protocol.js";
 import { TRIAL_OFF_NOTHING_CHANGED, researchTrialState, researchTrialText, trialOffered, type ResearchSwitchModes,
   type ResearchTrialWindows } from "./research-trial.js";
 import { CLOSING_COMPARISON_REGISTERED } from "./closing-comparison.js";
@@ -210,8 +212,8 @@ export const manageResearchAccessInputSchema = z.object({
     "disconnect_gemini",
     // Owner answer 395b (21 Nov 2026, runtime only): a test round's pause of a dev account's planning call.
     "pause_research_planner",
-    // Owner answers 413a and 412a (24 Nov 2026, runtime only): a dev account's test window for its switches (four since
-    // owner answer 416a).
+    // Owner answers 413a, 412a and 416a (24 Nov 2026, runtime only), and the full-protocol line (28 Nov 2026): a dev account's
+    // test window for the research switches.
     "set_research_trial",
   ]),
   agreement: freeContributorAgreementSchema.extend({ noticeVersion: noticeVersionSchema }).strict().optional(),
@@ -476,18 +478,21 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     .describe("With register_plain_answer and a research's first plan_research, where HRP's core is handed over: whether " +
       "it is in this result (here), comes with plan_research's, is to be loaded with load_protocol (load_it), is held " +
       "already or is not for this research."),
-  // Owner answers 413a, 412a and 416a, and P90 (runtime only): what the four switches come to on a dev account after its
-  // test window was set, and until when it runs; null once none runs. Only that call's own result carries it, as for the
-  // pause.
+  // Owner answers 413a, 412a and 416a, P90 and the full-protocol line (runtime only): what the switches come to on a dev account
+  // after its test window was set, and until when it runs; null once none runs. Only that call's own result carries it,
+  // as for the pause.
   researchTrial: z.object({
     claimAccounting: z.boolean(),
     hrpCore: z.boolean(),
     indirectEvidence: z.boolean(),
     closingComparison: z.boolean(),
+    fullProtocol: z.boolean(),
     until: z.iso.datetime().nullable(),
   }).strict().optional()
     .describe("With set_research_trial: whether each switch holds for this account now, and when its test window ends, " +
       "in UTC; null when none runs."),
+  // The full-protocol line (28 Nov 2026; runtime only): inspect carries it, so a test round can tell its runs apart.
+  full_protocol_line: z.literal(true).optional(),
   // Owner answer 412a (24 Nov 2026; runtime only): HRP's core, the bytes load_protocol serves for section "core". The last
   // field, its text the last of it, so that what an app cuts short is the text's end, which ends_with shows.
   hrp_core: z.object({
@@ -701,6 +706,8 @@ export interface ResearchContributorToolOptions {
    */
   hrpCore?: () => Promise<HrpCore | undefined>;
   hrpCoreFor?: (accountKey: string, devAccount: boolean) => boolean;
+  /** Whether an active account's inspect result carries the full-protocol line. */
+  fullProtocolFor?: (accountKey: string, devAccount: boolean) => boolean;
   /** The receipt load_protocol gives for the core, for a plan_research result that hands it over; undefined: unsigned. */
   hrpCoreReceipt?: (core: HrpCore) => string | undefined;
   /**
@@ -854,7 +861,10 @@ export function noticeNextStep(): string {
     "private access if they have it). Only after their yes, call manage_research_access with action " +
     `accept_free_contributor and agreement {noticeVersion: "${RESEARCH_USE_NOTICE_VERSION}", ` +
     "eligibleDeidentifiedResearchContributionRequired: true, prohibitedPrivateAndRawContentExcluded: true, " +
-    "proposalReviewAndNoAuthorityAcknowledged: true, paidPrivateAlternativeAcknowledged: true}. Never accept for them.";
+    "proposalReviewAndNoAuthorityAcknowledged: true, paidPrivateAlternativeAcknowledged: true}. Never accept for them. " +
+    `When you show the notice, also ask the person once, in these exact words: "${FAILED_SEARCHES_OPT_IN_LABEL}". ` +
+    "Treat their answer to this optional question as no unless they explicitly say yes to it. " +
+    "Include later_inputs: { keepFailedSearches: true } only if they say yes to this question.";
 }
 
 /**
@@ -1142,6 +1152,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       return accessError("invalid_request",
         "later_inputs.pauseMinutes goes only with action pause_research_planner, which needs it.");
     }
+    if (input.action !== "accept_free_contributor" && input.keepFailedSearches !== undefined) {
+      return accessError("invalid_request", "later_inputs.keepFailedSearches goes only with action accept_free_contributor.");
+    }
     // Owner answers 413a and 412a: and later_inputs.researchTrial with set_research_trial.
     if ((input.action === "set_research_trial") !== (input.researchTrial !== undefined)) {
       return accessError("invalid_request",
@@ -1427,8 +1440,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             plannerPausedUntil: until === undefined ? null : new Date(until).toISOString() }),
         };
       }
-      // Owner answers 413a and 412a, and P90 (24 Nov 2026): a test round turns one of the three changes on or off for a dev
-      // account, for at most two hours, so the same question can be asked with it and without it; it ends by itself.
+      // Owner answers 413a and 412a, and P90 (24 Nov 2026), and the full-protocol line (28 Nov 2026): a test round turns
+      // one of the changes on or off for a dev account, for at most two hours, so the same question can be asked with it
+      // and without it; it ends by itself.
       if (parsed.action === "set_research_trial") {
         const accountKey = options.service.accountKeyForSubject(auth.subject);
         if (!isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set())) {
@@ -1469,6 +1483,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           ? await options.service.acceptFreeContributor(
               auth.subject,
               parsed.agreement!,
+              "PERSON",
+              parsed.keepFailedSearches === true ? { keepFailedSearches: true } : undefined,
             )
           : parsed.action === "activate_paid_private"
             ? await options.service.activatePaidPrivate(auth.subject)
@@ -1504,11 +1520,16 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const planned = plain !== undefined && activePlanner(options, accountKey, devAccount) !== undefined;
       const firstLine = parsed.action === "inspect" && access.status === "ACTIVE" && !isChatGptCall(extra)
         ? planBuildingLine(planned) : undefined;
-      const inspectStep = [nextStep ?? (planned ? ASKED_REQUEST : undefined), firstLine].filter(Boolean).join(" ");
+      const fullProtocolLine = parsed.action === "inspect" && access.status === "ACTIVE" &&
+          options.fullProtocolFor?.(accountKey, devAccount) === true
+        ? (options.hrpCoreFor?.(accountKey, devAccount) === true ? FULL_PROTOCOL_INSPECT_WITH_CORE : FULL_PROTOCOL_INSPECT)
+        : undefined;
+      const inspectStep = [fullProtocolLine, nextStep ?? (planned ? ASKED_REQUEST : undefined), firstLine]
+        .filter(Boolean).join(" ");
       return {
         content: [{
           type: "text",
-          text: (access.status === "ACTIVE"
+          text: (fullProtocolLine === undefined ? "" : `${fullProtocolLine} `) + (access.status === "ACTIVE"
             ? `AskRigor research access is active in ${access.mode === "FREE_CONTRIBUTOR" ? "free contributor" : "paid private"} mode.` +
               noticeAcceptanceSentence(access.acceptance)
             : access.status === "REVOKED"
@@ -1541,6 +1562,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           ...(settings === undefined ? {} : { steering: shownSteering(settings.steering, devAccount) }),
           accountReference,
           ...(geminiLinks === undefined || geminiLinks === 0 ? {} : { geminiLinks }),
+          ...(fullProtocolLine === undefined ? {} : { full_protocol_line: true }),
           ...(inspectStep ? { next_step: inspectStep } : {}),
         }),
       };
@@ -2620,7 +2642,9 @@ export function createResearchAccessGuard(
         mapped.code !== "research_access_required"
           ? mapped.message
           : options.noticeElsewhere === true
-            ? `${mapped.message} This connector can't show AskRigor's research notice. Tell the person to open AskRigor ` +
+            // Gemini's sign-in shows the notice on AskRigor's own page (owner answer 419a), so connecting again reaches it.
+            ? `${mapped.message} This connector can't show AskRigor's research notice. Tell the person to remove AskRigor ` +
+              "in Gemini's settings and add it again (AskRigor shows the notice when they sign in), or to open AskRigor " +
               "once in Claude or ChatGPT (https://askrigor.com/add), read the notice there and choose; then retry here."
             : `${mapped.message} Call manage_research_access with action inspect, show the user the notice it returns, and let them choose.`,
       );
