@@ -66,8 +66,10 @@ const plainSearchWord = /^[\p{Lu}\p{Lt}]?[\p{Ll}\p{Lo}\p{Lm}][\p{Ll}\p{Lo}\p{Lm}
 const sensitiveAssignment =
   /\b(?:authorization|proxy-authorization|x-api-key|api[_-]?key|access[_-]?token|refresh[_-]?token|token|(?:set-)?cookie|password|secret|credentials?|headers?|user-agent|x-forwarded-for|session[_-]?id|request[_-]?id|account[_-]?id|user[_-]?id)\b\s*[:=]|\bbearer\s+[a-z0-9+/_.=-]+|\beyJ[\w-]+\.[\w-]+\.[\w-]+\b/iu;
 const labeledRecordValue = /(?<![\p{L}\p{N}\p{M}_])(?:mrn|medical\s+record(?:\s+(?:number|no\.?|id))?|patient\s+id)\s*[:=#]\s*\S/iu;
-const paperLabel = /(?<![\p{L}\p{N}\p{M}_])(?:pmid|pmcid|doi)(?![\p{L}\p{N}\p{M}_])/giu;
-const paperLabelValue = /[\s:=#\p{Ps}\p{Pi}"']+\S+(?:\s*[\p{Pe}\p{Pf}"'])*/uy;
+const repeatedPaperLabel = /(?:pmid|pmcid|doi)(?![\p{L}\p{N}\p{M}])/iuy;
+const paperLabel = new RegExp(String.raw`(?<![\p{L}\p{N}\p{M}_])${repeatedPaperLabel.source}`, "giu");
+const paperLabelSeparators = /[\s\p{P}\p{S}]+/uy;
+const paperLabelValue = /\S+(?:\s*[\p{Pe}\p{Pf}"'])*/uy;
 
 function looksLikeIdentifier(token: string): boolean {
   const digits = token.match(/\p{Nd}/gu)?.length ?? 0;
@@ -95,10 +97,24 @@ function flaggedSearchSpans(value: string): Array<{ start: number; end: number }
   for (const pattern of [urls, opaqueValue, email, handle, ipv6, ipv4, domains]) {
     for (const match of value.matchAll(pattern)) mark(match);
   }
-  // Scan labels on their own so a label inside a previous match is screened too.
-  for (const { 0: label, index } of value.matchAll(paperLabel)) {
-    paperLabelValue.lastIndex = index + label.length;
-    if (paperLabelValue.test(value)) spans.push({ start: index, end: paperLabelValue.lastIndex });
+  const labels = new RegExp(paperLabel);
+  for (let label = labels.exec(value); label !== null; label = labels.exec(value)) {
+    const labelEnd = labels.lastIndex;
+    let valueStart = labelEnd;
+    while (true) {
+      paperLabelSeparators.lastIndex = valueStart;
+      if (!paperLabelSeparators.test(value)) break;
+      valueStart = paperLabelSeparators.lastIndex;
+      repeatedPaperLabel.lastIndex = valueStart;
+      if (!repeatedPaperLabel.test(value)) break;
+      valueStart = repeatedPaperLabel.lastIndex;
+    }
+    if (valueStart === labelEnd) continue;
+    // Skip the labels already consumed, but still scan for labels attached to the value.
+    labels.lastIndex = valueStart;
+    paperLabelValue.lastIndex = valueStart;
+    const end = paperLabelValue.test(value) ? paperLabelValue.lastIndex : valueStart;
+    spans.push({ start: label.index, end });
   }
   for (const match of value.matchAll(phoneOrDigitRun)) {
     if ((match[0].match(/\p{Nd}/gu)?.length ?? 0) >= 6) mark(match);

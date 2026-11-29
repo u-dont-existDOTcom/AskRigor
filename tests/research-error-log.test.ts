@@ -129,6 +129,17 @@ describe("error-log entry projection", () => {
     expect(screenFailedSearch("doi = 10.1000/xyz123 trial")).toBe("trial");
   });
 
+  it.each([
+    "PMID: [PMID] 12345 sleep review",
+    "PMCID: { [PMCID] } = PMC12345 sleep review",
+    "DOI: ［〈DOI〉］；# 10.4444/synthetic-paper sleep review",
+    "PMID: (PMCID) / [DOI] # [PMID] 12345 sleep review",
+    "PMID__PMID 12345 sleep review",
+    "PMID:12345,[PMID] 54321 sleep review",
+  ])("drops bracketed paper labels and values in %s", (query) => {
+    expect(screenFailedSearch(query)).toBe("sleep review");
+  });
+
   it("redacts whole synthetic identifiers and retains ordinary words and short biomedical terms", () => {
     expect(screenFailedSearch("sleep ABC123 AB1234 AB-12-CD 123456 ref_2 543/21 ΩΒΓ٤٥٦ AB-CD-EF zz_marker BRCA1 IL-6 covid-19 T-cell review"))
       .toBe("sleep BRCA1 IL-6 covid-19 T-cell review");
