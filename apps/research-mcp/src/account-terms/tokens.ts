@@ -39,7 +39,8 @@ export const TERMS_CLOCK_TOLERANCE_SECONDS = 30;
  * Why the page let a sign-in go on without an answer: nothing was recorded, and the research tools still refuse. A token
  * that did not check out; an account store that did not answer; a second press whose first press recorded nothing.
  */
-export const TERMS_NOT_RECORDED_REASONS = ["link_not_verified", "account_store_unavailable", "already_answered"] as const;
+export const TERMS_NOT_RECORDED_REASONS = ["link_not_verified", "account_store_unavailable", "already_answered",
+  "account_changed"] as const;
 export type TermsNotRecordedReason = typeof TERMS_NOT_RECORDED_REASONS[number];
 
 export interface AccountTermsSettings {

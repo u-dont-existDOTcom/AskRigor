@@ -514,6 +514,22 @@ function joinedProtocolParts(text: string, parts: readonly ProtocolPart[]): Buff
   ]));
 }
 
+/** A receipt for one page requires that page to contain every core section in full. */
+function pageContainsProtocolCore(
+  sections: readonly ProtocolSection[], parts: readonly ProtocolPart[], page: ReturnType<typeof protocolTextPage>,
+): boolean {
+  let offset = 0;
+  const delivered = parts.flatMap(({ byte_start, byte_end_exclusive }) => {
+    const start = Math.max(byte_start, byte_start + page.byte_start - offset);
+    const end = Math.min(byte_end_exclusive, byte_start + page.byte_end_exclusive - offset);
+    offset += byte_end_exclusive - byte_start + PROTOCOL_PART_SEPARATOR.length;
+    return start < end ? [{ start, end }] : [];
+  });
+  const core = sections.filter((section) => section.core);
+  return core.length > 0 && core.every(({ byte_start, byte_end_exclusive }) =>
+    delivered.some(({ start, end }) => start <= byte_start && byte_end_exclusive <= end));
+}
+
 /** A protocol's core, the bytes load_protocol serves for section "core", with their SHA-256 and the core's section names. */
 function protocolCore({ manifest, sections, text }: Awaited<ReturnType<typeof loadProtocolSectionSnapshot>>):
   { bytes: Buffer; sha256: string; names: string[] } | undefined {
@@ -1403,7 +1419,8 @@ function defineResearchOperations(
               scope_sha256: textPage.scope_sha256,
               text: textPage.text
             }
-          ), protocol === "hrp" && textPage.complete && namesProtocolCore(section!) && hrpCoreReceiptsFor(options, extra)
+          ), protocol === "hrp" && namesProtocolCore(section!) && hrpCoreReceiptsFor(options, extra) &&
+            pageContainsProtocolCore(sections, several.parts, textPage)
             ? protocolCore(snapshot)?.sha256 : undefined);
         }
         const target = section === undefined

@@ -5,6 +5,7 @@ export {
   type DiscoveredDocumentFetchRuntime,
   fetchJson,
   fetchText,
+  withUpstreamRequestObserver,
   type UpstreamFetchOptions,
 } from "./http.js";
 export { decodeCursor, encodeCursor } from "./cursor.js";
@@ -48,6 +49,7 @@ export {
   type UnpaywallOpenAccessData,
   type UnpaywallOpenLocation
 } from "./unpaywall.js";
+export { withConfirmedPaperIdentifiersObserver, type ConfirmedPaperIdentifiers } from "./confirmed-paper-identifiers.js";
 export {
   acquireUnpaywallFullText,
   extractAuditablePdf,

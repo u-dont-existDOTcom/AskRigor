@@ -5,9 +5,11 @@ import {
   type ResearchErrorLogSource, type ResearchPaperIdentifier,
 } from "@askrigor/evidence-repository";
 import { ErrorCode } from "@modelcontextprotocol/sdk/types.js";
-import { failedPrimaryRoutes, hasFailedFullTextAcquisition, normalizeDoiIdentifier } from "@askrigor/sources";
+import {
+  failedPrimaryRoutes, hasFailedFullTextAcquisition, normalizeDoiIdentifier, type ConfirmedPaperIdentifiers,
+} from "@askrigor/sources";
 import { z } from "zod";
-import { screenPrivateText } from "./lessons/privacy-screen.js";
+import { containsSecretLikeData, screenPrivateText } from "./lessons/privacy-screen.js";
 
 const SLOW_MS = 10_000;
 /** Only these fields have a known search destination that cannot use YouTube. */
@@ -27,41 +29,95 @@ const providerForSearch: Readonly<Record<string, ResearchErrorLogSource>> = {
   search_reddit_threads: "reddit",
   search_research_frontiers: "atlas",
 };
+const numericSearchFilters = new Map<string, string>([
+  ["search_pubmed", "page_size"],
+  ["search_europe_pmc", "page_size"],
+  ["search_clinical_trials", "page_size"],
+  ["search_youtube", "page_size"],
+  ["search_research_frontiers", "limit"],
+]);
 const authorizationCodes: ReadonlySet<unknown> = new Set([
   "authorization_required", "insufficient_scope", "research_access_required", "research_access_revoked",
   "dev_account_required", "free_contributor_required", "research_use_notice_required",
   "paid_private_entitlement_required", "reviewer_required", "not_authorized",
   "AUTHORIZATION_REQUIRED", "RESEARCH_ACCESS_REQUIRED", "PAID_PRIVATE_ENTITLEMENT_REQUIRED",
+  "crossref_access_denied",
 ]);
 const validationCodes: ReadonlySet<unknown> = new Set([
   "invalid_input", "invalid_arguments", "validation_error", "invalid_request", "invalid_protocol", "invalid_page",
-  "bad_request", "invalid_later_inputs",
+  "bad_request", "invalid_later_inputs", "crossref_input_invalid", "crossref_identifier_invalid",
 ]);
 const opaqueField = /(?:^|_)(?:ids?|identifiers?|keys?|urls?|links?|cursor|token|after|handle|receipt|sha256|hash|date|pmid|pmcid|doi|credentials?|headers?|password|secret|auth|bearer)(?:_|$)/iu;
 const email = /[\p{L}\p{N}.!#$%&'*+/=?^_\x60{|}~-]+@[\p{L}\p{N}_.-]+/gu;
-const phoneOrDigitRun = /[+\u0028]?\p{Nd}(?:[\p{Nd} ().\-\u2010-\u2014]*\p{Nd})?/gu;
+const handle = /(?<![\p{L}\p{N}])@[\p{L}\p{N}_.-]+/gu;
+const phoneOrDigitRun = /(?<![\p{L}\p{N}\p{M}_.:/\\#=%~\p{Pd}])[+(]?\p{Nd}(?:[\p{Nd} ().\p{Pd}]*\p{Nd})?(?![\p{L}\p{N}\p{M}_:/\\#=%~\p{Pd}]|\.[\p{L}\p{N}\p{M}])/gu;
 const urls = /(?:[a-z][a-z0-9+.-]*:\/\/|(?:mailto|tel|data|urn):|(?<!:)\/\/)[^\s<>"']+/giu;
 const domains = /(?:[\p{L}\p{N}](?:[\p{L}\p{N}-]*[\p{L}\p{N}])?\.)+(?:[\p{L}]{2,63}|xn--[a-z0-9-]+)(?=$|[^\p{L}\p{N}-])(?::\d+)?(?:[/?#][^\s<>"'\])}]*)?/giu;
 const ipv4 = /(?<![\p{L}\p{N}])(?:\d{1,3}\.){3}\d{1,3}(?::\d+)?(?:[/?#][^\s<>"']*)?/gu;
 const ipv6 = /\[?(?:[a-f0-9]{0,4}:){2,}[a-f0-9:.]*(?:%[\p{L}\p{N}_.-]+)?(?:\]:\d+|\])?(?:[/?#][^\s<>"']*)?/giu;
 const opaqueValue = /\b(?:[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}|[a-z0-9_+\/-]{32,}={0,2})\b/giu;
+// Punctuation and symbols between word characters can join an identifier in any script.
+const codeSeparators = /[\p{P}\p{S}\u02BC]+/u;
+const wordOrCode = new RegExp(String.raw`[\p{L}\p{N}\p{M}]+(?:${codeSeparators.source}[\p{L}\p{N}\p{M}]+)*`, "gu");
+const shortHyphenatedTerm = /^(?:IL|CD|HLA)\p{Pd}\p{Nd}{1,2}$|^covid\p{Pd}19$/iu;
+const brcaGene = /^BRCA[12]$/iu;
+const plainSearchWord = /^[\p{Lu}\p{Lt}]?[\p{Ll}\p{Lo}\p{Lm}][\p{Ll}\p{Lo}\p{Lm}\p{M}]*$/u;
 const sensitiveAssignment =
   /\b(?:authorization|proxy-authorization|x-api-key|api[_-]?key|access[_-]?token|refresh[_-]?token|token|(?:set-)?cookie|password|secret|credentials?|headers?|user-agent|x-forwarded-for|session[_-]?id|request[_-]?id|account[_-]?id|user[_-]?id)\b\s*[:=]|\bbearer\s+[a-z0-9+/_.=-]+|\beyJ[\w-]+\.[\w-]+\.[\w-]+\b/iu;
+const labeledRecordValue = /(?<![\p{L}\p{N}\p{M}_])(?:mrn|medical\s+record(?:\s+(?:number|no\.?|id))?|patient\s+id)\s*[:=#]\s*\S/iu;
 
-/** Redact direct identifiers before invoking the existing reject-only privacy screen. */
+function looksLikeIdentifier(token: string): boolean {
+  const digits = token.match(/\p{Nd}/gu)?.length ?? 0;
+  if (digits === 0) {
+    const parts = token.split(codeSeparators);
+    // A letter-only code can have an uppercase prefix and mixed-case components.
+    return /[_\\#=%~]/u.test(token) || parts.some((part, index) => index > 0 && /^\p{Lu}{2,}$/u.test(parts[index - 1]!) &&
+      /^[\p{L}\p{M}]{2,}$/u.test(part) && /\p{Lu}/u.test(part));
+  }
+  if (/\p{Nd}{6}/u.test(token)) return true;
+  if (shortHyphenatedTerm.test(token)) return false;
+  if (token.includes(",")) {
+    const parts = token.split(",");
+    const isShortTerm = (part: string) => shortHyphenatedTerm.test(part) || brcaGene.test(part);
+    // Allow recognized terms and plain words in the same list. Screen other compounds as a whole.
+    if (parts.some(isShortTerm) && parts.every((part) => isShortTerm(part) || plainSearchWord.test(part))) return false;
+  }
+  if (codeSeparators.test(token)) return true;
+  return digits >= 3 && [...token].length >= 6 && /\p{L}/u.test(token);
+}
+
+function flaggedSearchSpans(value: string): Array<{ start: number; end: number }> {
+  const spans: Array<{ start: number; end: number }> = [];
+  const mark = ({ 0: text, index }: RegExpExecArray) => spans.push({ start: index, end: index + text.length });
+  for (const pattern of [urls, opaqueValue, email, handle, ipv6, ipv4, domains]) {
+    for (const match of value.matchAll(pattern)) mark(match);
+  }
+  for (const match of value.matchAll(phoneOrDigitRun)) {
+    if ((match[0].match(/\p{Nd}/gu)?.length ?? 0) >= 6) mark(match);
+  }
+  for (const match of value.matchAll(wordOrCode)) {
+    if (looksLikeIdentifier(match[0])) mark(match);
+  }
+  return spans;
+}
+
+/** Redact whole identifier-like tokens before running the reject-only privacy screen. */
 export function screenFailedSearch(value: string): string | undefined {
   if (value.length > 5_000) return undefined;
   const normalized = value.normalize("NFKC");
-  if (sensitiveAssignment.test(normalized)) return undefined;
-  const screened = normalized.replace(urls, " ")
-    .replace(opaqueValue, " ")
-    .replace(email, " ")
-    .replace(ipv6, " ")
-    .replace(ipv4, " ")
-    .replace(domains, " ")
-    .replace(phoneOrDigitRun, (candidate) => (candidate.match(/\p{Nd}/gu)?.length ?? 0) >= 7 ? " " : candidate)
-    .replace(/ +/gu, " ").trim();
-  return screened === "" || screenPrivateText(screened) !== undefined ? undefined : screened;
+  if (sensitiveAssignment.test(normalized) || labeledRecordValue.test(normalized) || containsSecretLikeData(normalized) ||
+      /[\p{Cc}\p{Cf}]/u.test(normalized)) return undefined;
+  // Match against the original text so a partial match cannot hide a larger identifier from a later screen.
+  const kept: string[] = [];
+  let cursor = 0;
+  for (const { start, end } of flaggedSearchSpans(normalized).sort((a, b) => a.start - b.start)) {
+    if (start >= cursor) kept.push(normalized.slice(cursor, start), " ");
+    cursor = Math.max(cursor, end);
+  }
+  kept.push(normalized.slice(cursor));
+  const screened = kept.join("").replace(/ +/gu, " ").trim();
+  return !/[\p{L}\p{N}]/u.test(screened) || flaggedSearchSpans(screened).length > 0 ||
+    screenPrivateText(screened) !== undefined ? undefined : screened;
 }
 
 function object(value: unknown): Record<string, unknown> {
@@ -88,7 +144,7 @@ function unwrap(schema: z.ZodType): z.ZodType {
 
 /** Traverse only declared fields. Array items share the same fixed paths and their word counts are summed. */
 function argumentMetadata(
-  tool: string, schema: z.ZodObject, input: unknown, paperIds: ResearchPaperIdentifier[], shape?: ResearchErrorLogShape,
+  tool: string, schema: z.ZodObject, input: unknown, shape: ResearchErrorLogShape,
 ): void {
   const fields = new Set<string>();
   const walk = (field: z.ZodType, value: unknown, path: string, options: boolean, depth: number): void => {
@@ -108,16 +164,13 @@ function argumentMetadata(
       return;
     }
     const name = path.slice(path.lastIndexOf(".") + 1);
-    const doiField = name === "doi" || name === "doi_or_citation" ||
-      (tool === "check_retraction_status" && name === "identifier");
-    if (doiField) keepIdentifier(paperIds, "doi", normalizeDoiIdentifier(value));
-    else keepIdentifier(paperIds, name, value);
-    if (shape === undefined || (name !== "doi_or_citation" && path.split(".").some((part) =>
-      opaqueField.test(part.replace(/([a-z])([A-Z])/gu, "$1_$2"))))) return;
+    if (name !== "doi_or_citation" && path.split(".").some((part) =>
+      opaqueField.test(part.replace(/([a-z])([A-Z])/gu, "$1_$2")))) return;
     if (type instanceof z.ZodString && typeof value === "string") {
       shape.word_counts[path] = (shape.word_counts[path] ?? 0) + (value.trim().match(/\S+/gu)?.length ?? 0);
-    } else if (options && (type instanceof z.ZodEnum || type instanceof z.ZodLiteral ||
-        type instanceof z.ZodNumber || type instanceof z.ZodBoolean) &&
+    } else if (options && (typeof value !== "number" || numericSearchFilters.get(tool) === name) &&
+        (type instanceof z.ZodEnum || type instanceof z.ZodLiteral ||
+          type instanceof z.ZodNumber || type instanceof z.ZodBoolean) &&
         (typeof value === "string" || typeof value === "number" || typeof value === "boolean") &&
         type.safeParse(value).success) {
       shape.options[path] = value;
@@ -128,7 +181,7 @@ function argumentMetadata(
       if (!Object.hasOwn(values, name) || values[name] === undefined || values[name] === null ||
           values[name] === "" || (Array.isArray(values[name]) && values[name].length === 0)) continue;
       const path = prefix === "" ? name : prefix + "." + name;
-      if (shape !== undefined) fields.add(path);
+      fields.add(path);
       walk(type as z.ZodType, values[name], path, options, depth);
     }
   };
@@ -138,7 +191,42 @@ function argumentMetadata(
     const { later_inputs: _envelope, ...laterFields } = schema.shape;
     visit(laterFields, object(raw.later_inputs), "later_inputs", true, 0);
   }
-  if (shape !== undefined) shape.fields = [...fields].sort();
+  shape.fields = [...fields].sort();
+}
+
+const providerRecords = new Set(["pubmed:pubmed_record", "crossref:retraction_status"]);
+
+function confirmedPaperIdentifiers(content: Record<string, unknown>,
+  observedIdentifiers?: readonly ConfirmedPaperIdentifiers[]): ResearchPaperIdentifier[] {
+  const ids: ResearchPaperIdentifier[] = [];
+  const keep = (record: unknown) => {
+    const fields = object(record);
+    for (const type of ["pmid", "pmcid", "doi"]) keepIdentifier(ids, type, fields[type]);
+  };
+  if (content.provider !== "server" && RESEARCH_ERROR_LOG_SOURCES.includes(content.provider as ResearchErrorLogSource)) {
+    keep(content.source_identity);
+  }
+  // Error envelopes, primary_identifier, and failed discovery attempts may echo the lookup key.
+  if (content.error === undefined && typeof content.provider === "string" && typeof content.record_type === "string") {
+    if (providerRecords.has(content.provider + ":" + content.record_type)) {
+      for (const record of Array.isArray(content.data) ? content.data : [content.data]) keep(record);
+    } else if (content.provider === "crossref" && content.record_type === "doi_resolution") {
+      const { candidates } = object(content.data);
+      if (Array.isArray(candidates) && candidates.length === 1) {
+        keepIdentifier(ids, "doi", object(candidates[0]).doi);
+      }
+    }
+  }
+  const fullText = object(content.source);
+  if (content.status === "full_text_available") {
+    if (fullText.provider === "europe_pmc" && fullText.identity_verification === "pmcid_exact") keep(fullText);
+    // Unpaywall confirms the DOI in its metadata before the PDF's separate identity check.
+    if (fullText.provider === "unpaywall_open_location") {
+      keepIdentifier(ids, "doi", fullText.doi);
+    }
+  }
+  for (const record of observedIdentifiers ?? []) keep(record);
+  return ids;
 }
 
 function sourceFor(tool: string, content: Record<string, unknown>): ResearchErrorLogSource {
@@ -178,7 +266,10 @@ function failureFor(
   else kind = "internal_error";
   const where = provider === undefined &&
     (kind === "auth_refused" || kind === "validation_error" || kind === "internal_error") ? "server" : source;
-  return { kind, source: where, ...(http_status_class === undefined ? {} : { http_status_class }) } as const;
+  return {
+    failure: { kind, source: where, ...(http_status_class === undefined ? {} : { http_status_class }) } as const,
+    refusal: kind === "auth_refused" || kind === "validation_error" || [400, 401, 403, 422, 451].includes(status),
+  };
 }
 
 export function buildResearchErrorLogEntry(call: {
@@ -191,6 +282,8 @@ export function buildResearchErrorLogEntry(call: {
   result?: unknown;
   rpcKind?: ResearchErrorLogKind;
   keepWords?: boolean;
+  attemptedSources?: ReadonlySet<ResearchErrorLogSource>;
+  observedIdentifiers?: readonly ConfirmedPaperIdentifiers[];
 }): ResearchErrorLogEntry | undefined {
   const { tool, schema, input } = call;
   const result = object(call.result);
@@ -200,41 +293,40 @@ export function buildResearchErrorLogEntry(call: {
   const forumKind = forumState === "needs_research_access" ? "auth_refused"
     : forumState === "refused" || forumState === "invalid" ? "validation_error"
       : forumState === "busy" ? "rate_limited"
-        : forumState === "unavailable" || forumState === "not_available" ? "source_unavailable" : undefined;
+        : ["unavailable", "not_available", "blocked", "robots_disallowed", "needs_a_browser", "not_found"]
+          .some((state) => state === forumState) ? "source_unavailable" : undefined;
+  const atlasFailed = tool === "search_research_frontiers" && (content.status === "error" || content.status === "inaccessible");
   const acquisition = content as Parameters<typeof hasFailedFullTextAcquisition>[0];
   const acquisitionFailed = tool === "acquire_open_full_text" && content.status === "possibly_useful_lead" &&
     hasFailedFullTextAcquisition(acquisition);
   const attempt = acquisitionFailed ? failedPrimaryRoutes(acquisition)[0] ??
     acquisition.discovery_attempts?.find(({ result }) => result === "error") : undefined;
-  const failureKind = call.rpcKind ?? forumKind ?? (acquisitionFailed && attempt === undefined ? "source_unavailable" : undefined);
+  const failureKind = call.rpcKind ?? forumKind ??
+    (atlasFailed || (acquisitionFailed && attempt === undefined) ? "source_unavailable" : undefined);
   const failed = failureKind !== undefined || acquisitionFailed || result.isError === true;
   if (!failed && call.durationMs <= SLOW_MS) return undefined;
-  const paper_identifiers: ResearchPaperIdentifier[] = [];
-  const shape: ResearchErrorLogShape | undefined = failed ? { fields: [], word_counts: {}, options: {} } : undefined;
-  argumentMetadata(tool, schema, input, paper_identifiers, shape);
   const base = {
     received_at: call.receivedAt.toISOString(), duration_ms: Math.min(86_400_000,
       failed ? Math.max(0, Math.round(call.durationMs)) : Math.max(SLOW_MS + 1, Math.round(call.durationMs))),
-    tool, app: call.app, paper_identifiers,
+    tool, app: call.app,
   };
-  if (shape === undefined) return { ...base, outcome: "slow" };
+  if (!failed) return { ...base, outcome: "slow", paper_identifiers: confirmedPaperIdentifiers(content, call.observedIdentifiers) };
 
-  const failure = failureFor(tool, result, failureKind, attempt);
+  const classified = failureFor(tool, result, failureKind, attempt);
+  const { failure } = classified;
+  // The reader can confirm an attempt independently of the public access state.
+  const redditSearchMayNotHaveRun = tool === "search_reddit_threads" &&
+    (forumState === "busy" || forumState === "not_available");
+  const refusal = classified.refusal || forumState === "blocked" || forumState === "robots_disallowed" ||
+    redditSearchMayNotHaveRun;
   const { source } = failure;
-  if (RESEARCH_ERROR_LOG_SOURCES.includes(content.provider as ResearchErrorLogSource)) {
-    for (const key of ["pmid", "pmcid", "doi"]) keepIdentifier(paper_identifiers, key, object(content.source_identity)[key]);
-    const primaryType = typeof content.primary_identifier === "string" && content.primary_identifier.startsWith("PMC")
-      ? "pmcid" : source === "pubmed" ? "pmid" : "doi";
-    keepIdentifier(paper_identifiers, primaryType, content.primary_identifier);
-  }
-  if (attempt !== undefined) {
-    keepIdentifier(paper_identifiers, "pmcid", attempt.identifier);
-    keepIdentifier(paper_identifiers, "doi", attempt.identifier);
-  }
-  const entry: ResearchErrorLogEntry = { ...base, outcome: "error", ...failure, shape };
-  const compatibleProvider = content.provider === undefined || source === providerForSearch[tool] ||
-    (tool === "search_europe_pmc" && source === "openalex");
-  if (call.keepWords !== true || !compatibleProvider || !Object.hasOwn(searchFields, tool)) return entry;
+  const shape: ResearchErrorLogShape = { fields: [], word_counts: {}, options: {} };
+  argumentMetadata(tool, schema, input, shape);
+  const paper_identifiers = refusal ? [] : confirmedPaperIdentifiers(content, call.observedIdentifiers);
+  const entry: ResearchErrorLogEntry = { ...base, outcome: "error", ...failure, shape, paper_identifiers };
+  const compatibleProvider = source === providerForSearch[tool] || (tool === "search_europe_pmc" && source === "openalex");
+  if (call.keepWords !== true || refusal || !compatibleProvider || !call.attemptedSources?.has(source) ||
+      !Object.hasOwn(searchFields, tool)) return entry;
   const field = searchFields[tool]!;
   const query = object(input)[field];
   if (typeof query === "string" && (field !== "doi_or_citation" || normalizeDoiIdentifier(query) === undefined)) {

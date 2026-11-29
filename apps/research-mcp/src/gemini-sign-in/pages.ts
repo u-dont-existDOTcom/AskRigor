@@ -1,3 +1,4 @@
+import { FAILED_SEARCHES_CHOICE_NOT_SAVED } from "../account-terms/decision.js";
 import { NOTHING_RECORDED, freeUseNoticePage } from "../account-terms/pages.js";
 import { escapeHtml } from "../atlas/page-guard.js";
 
@@ -79,12 +80,14 @@ export const CONSENT_NOTICE_NOTES: Readonly<Record<ConsentNoticeNote, string>> =
  * The consent step, after the person signed in to AskRigor. Allow and Cancel post back to the same interaction. notice:
  * what the notice step before it recorded, said above the question; absent when no notice was shown or needed.
  */
-export function consentPage(input: { uid: string; formToken: string; notice?: ConsentNoticeNote }): string {
+export function consentPage(input: { uid: string; formToken: string; notice?: ConsentNoticeNote;
+  checkboxChoiceNotSaved?: boolean }): string {
   if (!UID.test(input.uid) || !TOKEN.test(input.formToken)) throw new Error("GEMINI_SIGN_IN_PAGE_INPUT_INVALID");
   const action = `/oauth/gemini/interaction/${input.uid}`;
   const note = input.notice === undefined ? "" : `<p class="note">${escapeHtml(CONSENT_NOTICE_NOTES[input.notice])}</p>\n`;
+  const checkboxWarning = input.checkboxChoiceNotSaved ? `<p class="note">${escapeHtml(FAILED_SEARCHES_CHOICE_NOT_SAVED)}</p>\n` : "";
   return page("Connect Google Gemini to AskRigor", `<h1>Connect Google Gemini to AskRigor?</h1>
-${note}<p>Google Gemini is asking to run AskRigor research as you, with the AskRigor account you just signed in to.</p>
+${note}${checkboxWarning}<p>Google Gemini is asking to run AskRigor research as you, with the AskRigor account you just signed in to.</p>
 <ul>
 <li>It can use AskRigor's research tools with your account, under your account's notice and limits.</li>
 <li>It can't use AskRigor's owner review tools.</li>

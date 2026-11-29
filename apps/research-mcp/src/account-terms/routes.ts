@@ -91,10 +91,12 @@ export function createAccountTermsRoutes(options: AccountTermsOptions): AccountT
     response.end(body);
   };
 
-  const goBack = async (response: ServerResponse, back: TermsReturn, answer: TermsAnswer, secret: Uint8Array) => {
+  const goBack = async (response: ServerResponse, back: TermsReturn, answer: TermsAnswer, secret: Uint8Array,
+    checkboxChoiceNotSaved = false) => {
     const token = await signTermsAnswer(back, answer, secret, now());
     const kind = "notRecorded" in answer ? "not_recorded" : answer.accepted ? "accepted" : "declined";
-    write(response, 200, answerPage({ continueUrl: back.continueUrl, token, state: back.state, kind }), ANSWER_POLICY);
+    write(response, 200, answerPage({ continueUrl: back.continueUrl, token, state: back.state, kind,
+      checkboxChoiceNotSaved }), ANSWER_POLICY);
   };
 
   const show = async (query: URLSearchParams, response: ServerResponse, settings: AccountTermsSettings,
@@ -141,7 +143,7 @@ export function createAccountTermsRoutes(options: AccountTermsOptions): AccountT
         changed: true }));
     }
     if (result.kind === "answered_otherwise") return write(response, 409, answeredPage());
-    await goBack(response, visit, result.answer, secret);
+    await goBack(response, visit, result.answer, secret, result.checkboxChoiceNotSaved);
   };
 
   return {
