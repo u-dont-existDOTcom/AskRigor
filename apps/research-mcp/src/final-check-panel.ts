@@ -5,7 +5,7 @@ import {
   FINAL_CHECK_PANEL_SOURCE_LINES_LEAD,
 } from "./final-check-messages.js";
 import { ANSWER_READING_LABELS, LINKED_READING_LABELS, SHOWN_READING_LABELS } from "./source-reading.js";
-import { EVIDENCE_EXPLORER_BASIS, EVIDENCE_EXPLORER_EMPTY, EVIDENCE_EXPLORER_TITLE, EVIDENCE_FILTERS,
+import { EVIDENCE_AMBIGUOUS_PAGE, EVIDENCE_EXPLORER_BASIS, EVIDENCE_EXPLORER_EMPTY, EVIDENCE_EXPLORER_TITLE, EVIDENCE_FILTERS,
   EVIDENCE_REPORT_ABSENT } from "./evidence-explorer.js";
 import { FINAL_CHECK_PANEL_FINDINGS_LEAD } from "./findings-ledger.js";
 // Promise P69: the panel shows one line above its fold for AskRigor's own safety limits, found by their fixed starts;
@@ -90,6 +90,7 @@ const EVIDENCE_TITLE = ${JSON.stringify(EVIDENCE_EXPLORER_TITLE)};
 const EVIDENCE_BASIS = ${JSON.stringify(EVIDENCE_EXPLORER_BASIS)};
 const EVIDENCE_EMPTY = ${JSON.stringify(EVIDENCE_EXPLORER_EMPTY)};
 const EVIDENCE_REPORT_ABSENT = ${JSON.stringify(EVIDENCE_REPORT_ABSENT)};
+const EVIDENCE_AMBIGUOUS_PAGE = ${JSON.stringify(EVIDENCE_AMBIGUOUS_PAGE)};
 function sourceLineOutcome(line) {
   const place = line.text === "abstract" ? "the paper's abstract"
     : line.text === "search_copy" ? "a copy the AI supplied, not one AskRigor fetched itself" : "the paper's full text";
@@ -136,7 +137,8 @@ function renderEvidenceExplorer(doc, parent, rows, appendText) {
   const items = rows.map((row) => {
     const detail = doc.createElement("details");
     explorer.appendChild(detail);
-    appendText("summary", row.name + " · " + EVIDENCE_FILTERS[row.depth], detail);
+    appendText("summary", row.name + " · " + EVIDENCE_FILTERS[row.depth] +
+      (row.ambiguous === true ? " · " + EVIDENCE_AMBIGUOUS_PAGE : ""), detail);
     appendText("p", "AskRigor recorded: " + row.recorded, detail);
     appendText("p", "AI reported: " + (row.reported.join(" · ") || EVIDENCE_REPORT_ABSENT), detail);
     for (const quote of row.quotes) appendText("p", quote, detail);

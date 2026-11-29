@@ -10,6 +10,7 @@ export const EVIDENCE_EXPLORER_TITLE = "What did AskRigor read?";
 export const EVIDENCE_EXPLORER_BASIS = "Filters use AskRigor’s receipts for the sources listed here.";
 export const EVIDENCE_EXPLORER_EMPTY = "No sources in this view.";
 export const EVIDENCE_REPORT_ABSENT = "No reading statement recorded.";
+export const EVIDENCE_AMBIGUOUS_PAGE = "Ambiguous landing page";
 
 export const evidenceExplorerRowSchema = z.object({
   name: z.string(),
@@ -17,6 +18,7 @@ export const evidenceExplorerRowSchema = z.object({
   recorded: z.string(),
   reported: z.array(z.string()),
   quotes: z.array(z.string()),
+  ambiguous: z.literal(true).optional(),
 }).strict();
 export type EvidenceExplorerRow = z.output<typeof evidenceExplorerRowSchema>;
 
@@ -28,7 +30,7 @@ export function explorerCurrentReading(shown: ReadonlySet<ShownReading>): Answer
 }
 
 export function evidenceExplorerRow(name: string, recorded: ShownReading | LinkedReading | undefined,
-  reported: readonly AnswerReading[] = []): EvidenceExplorerRow {
+  reported: readonly AnswerReading[] = [], ambiguous = false): EvidenceExplorerRow {
   const depth = recorded === "full_text_audited" || recorded === "full_text_read" ||
     recorded === "search_copy_audited" || recorded === "search_copy_read" ? "full_text"
     : recorded === "abstract_only" || recorded === "conference_abstract" ? "abstract_only" : "other";
@@ -38,6 +40,7 @@ export function evidenceExplorerRow(name: string, recorded: ShownReading | Linke
       : recorded === "not_looked_up" ? LINKED_READING_LABELS[recorded] : SHOWN_READING_LABELS[recorded],
     reported: [...new Set(reported.map((value) => ANSWER_READING_LABELS[value]))],
     quotes: [],
+    ...(ambiguous ? { ambiguous: true } : {}),
   };
 }
 
@@ -68,7 +71,7 @@ export function evidenceExplorerText(rows: readonly EvidenceExplorerRow[]): stri
   return [
     EVIDENCE_EXPLORER_TITLE, EVIDENCE_EXPLORER_BASIS, counts,
     ...(rows.length === 0 ? [EVIDENCE_EXPLORER_EMPTY] : rows.map((row) => [
-      `${row.name} · ${EVIDENCE_FILTERS[row.depth]}`,
+      `${row.name} · ${EVIDENCE_FILTERS[row.depth]}${row.ambiguous ? ` · ${EVIDENCE_AMBIGUOUS_PAGE}` : ""}`,
       `AskRigor recorded: ${row.recorded}`,
       `AI reported: ${row.reported.join(" · ") || EVIDENCE_REPORT_ABSENT}`,
       ...row.quotes,

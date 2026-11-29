@@ -21,12 +21,14 @@ import {
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { registerTools, type McpSurface } from "../apps/research-mcp/src/register-tools.js";
 import {
-  COMMUNITY_SKIP_LIMIT, communitySkipCaveat, finalizeResearch as finalizeResearchUnwrapped, type FinalizeResearchInput, type FinalizeResearchOutput,
+  COMMUNITY_SKIP_LIMIT, communitySkipCaveat, comparisonSentenceRequestsOf, finalizeResearch as finalizeResearchUnwrapped,
+  sourceLineRequestsOf,
+  type FinalizeResearchInput, type FinalizeResearchOutput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 import {
-  ABSTRACT_DOI, ABSTRACT_PMID, AUDITED_SENTENCE, comparable, comparisonCall, FULL, OFF_CASES, OPTIONS as SAVED_OPTIONS,
-  RECEIPTS, TARGET,
+  ABSTRACT_DOI, ABSTRACT_PMID, ABSTRACT_SENTENCE, AUDITED_SENTENCE, CLAIMS, comparable, comparisonCall, FULL, HANDLE_AUDITED,
+  OFF_CASES, OPTIONS as SAVED_OPTIONS, QUOTES, RECEIPTS, TARGET,
 } from "./helpers/closing-comparison-cases.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 import { builtContent } from "./helpers/text-payload.js";
@@ -505,6 +507,97 @@ describe("evidence explorer replay", () => {
       .toEqual(["All (1)", "Full text (0)", "Abstract only (1)", "Other (0)"]);
   });
 
+  it("keeps papers that signed the same landing page separate, with their own readings and quotes", () => {
+    const shared = "https://journal.example/issue/1";
+    const seed = comparisonCall(["audited", "abstract"], undefined);
+    const call = {
+      ...seed,
+      receipts: [
+        issueResearchReceipt("study_audit", { doi: AUDITED, url: shared, handle: HANDLE_AUDITED }, SAVED_OPTIONS),
+        issueResearchReceipt("pubmed_record", {
+          doi: ABSTRACT_DOI, pmid: ABSTRACT_PMID, abs: "1", url: shared,
+        }, SAVED_OPTIONS),
+        issueResearchReceipt("full_text_lead", { doi: AUDITED, pmid: ABSTRACT_PMID, state: "ABSTRACT_ONLY" }, SAVED_OPTIONS),
+      ],
+      answer_draft: `${seed.answer_draft}\n\n[Shared landing page](${shared}/?utm_source=journal).`,
+      later_inputs: { ...(seed.later_inputs as object), source_lines: [LINE, { ...LINE, source: ABSTRACT_PMID }] },
+    };
+    const options = { ...SAVED_OPTIONS, evidenceExplorer: true };
+    const initial = finalizeResearchUnwrapped(call, options);
+    expect(sourceLineRequestsOf(initial)).toEqual([
+      { line: 0, keySource: true, handles: [HANDLE_AUDITED], pmids: [] },
+      { line: 1, keySource: true, handles: [], pmids: [ABSTRACT_PMID] },
+    ]);
+    const result = finalizeResearchUnwrapped(call, { ...options, sourceLineLookups: [
+      { source: LINE.source, sentence: "found", conclusion: "not_found", text: "full_text", sentence_section: "Results" },
+      { source: ABSTRACT_PMID, sentence: "found", conclusion: "not_found", text: "abstract", sentence_section: "Methods" },
+    ] });
+    expect(result.status, result.next_steps.join("\n")).toBe("ready_with_limits");
+    expect(result.evidence_explorer).toEqual([
+      { name: `"Audited trial" (${AUDITED})`, depth: "full_text", ambiguous: true,
+        recorded: "full text read, methods audited by AskRigor", reported: ["full text read, methods audited by AskRigor"],
+        quotes: ["Source line 1: Sentence found in the source’s full text (Results)."] },
+      { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", ambiguous: true,
+        recorded: "abstract only", reported: ["abstract only"],
+        quotes: ["Source line 2: Sentence found in the source’s abstract (Methods)."] },
+    ]);
+    const explorer = fold(render(result), "What AskRigor checked").all("section")[0]!;
+    expect(explorer.all("button").map(({ textContent }) => textContent))
+      .toEqual(["All (2)", "Full text (1)", "Abstract only (1)", "Other (0)"]);
+    const summaries = explorer.all("summary").map(({ textContent }) => textContent);
+    expect(summaries).toEqual([
+      `"Audited trial" (${AUDITED}) · Full text · Ambiguous landing page`,
+      `"Abstract study" (${ABSTRACT_PMID}) · Abstract only · Ambiguous landing page`,
+    ]);
+    for (const summary of summaries) expect(evidenceExplorerText(result.evidence_explorer!)).toContain(summary);
+  });
+
+  it("uses a signed Europe PMC record to group DOI and PMID citations and attach a PMID match to the DOI row", () => {
+    const abstract = issueResearchReceipt("pubmed_record", { pmid: ABSTRACT_PMID, abs: "1", t: 2_100 }, SAVED_OPTIONS);
+    const search = issueResearchReceipt("literature_search", {
+      src: "europepmc", ids: [ABSTRACT_DOI, ABSTRACT_PMID], rg: ["0.1"], ret: "1", t: 2_000,
+    }, SAVED_OPTIONS);
+    const seed = comparisonCall(["abstract"], undefined);
+    const doiLink = `[DOI citation](https://doi.org/${ABSTRACT_DOI}).`;
+    const call = {
+      ...seed,
+      receipts: [abstract, search],
+      key_sources: [...seed.key_sources as FinalizeResearchInput["key_sources"], {
+        id: ABSTRACT_DOI, status: "lead_only", read_depth: "found_in_search", answer_marker: "DOI citation",
+      }],
+      answer_draft: `${seed.answer_draft}\n\n${doiLink} The search listed it.`,
+      later_inputs: { ...(seed.later_inputs as object), source_reading: [
+        { source: ABSTRACT_PMID, reading: "abstract_only", quote: "was read as an abstract" },
+        { source: ABSTRACT_DOI, reading: "found_in_search", quote: "The search listed it." },
+      ] },
+    };
+    const options = { ...SAVED_OPTIONS, evidenceExplorer: true };
+    const grouped = finalizeResearchUnwrapped(call, options);
+    expect(grouped.status, grouped.next_steps.join("\n")).toBe("ready_with_limits");
+    expect(grouped.evidence_explorer).toEqual([
+      { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", recorded: "abstract only",
+        reported: ["abstract only", "found in a search, not read"], quotes: [] },
+    ]);
+    const linkedSeed = comparisonCall([], undefined);
+    const linked = finalizeResearchUnwrapped({ ...linkedSeed,
+      receipts: [RECEIPTS.plain, abstract, search],
+      answer_draft: `${linkedSeed.answer_draft}\n\n${doiLink}`,
+      later_inputs: { plain_answer_comparison: [
+        { claim: CLAIMS[0], outcome: "qualified", answer_quote: QUOTES.uncommon, sources: [ABSTRACT_PMID],
+          source_sentence: ABSTRACT_SENTENCE },
+        { claim: CLAIMS[1], outcome: "not_checked" },
+      ] },
+    }, { ...options, closingComparison: true,
+      comparisonSentenceLookups: [{ entry: 0, outcome: "found", source: ABSTRACT_PMID, text: "abstract", section: "Results" }],
+    });
+    expect(linked.status, linked.next_steps.join("\n")).toBe("ready_with_limits");
+    expect(linked.plain_answer_note).toContain(ABSTRACT_SENTENCE);
+    expect(linked.evidence_explorer).toEqual([
+      { name: `"DOI citation" (${ABSTRACT_DOI})`, depth: "abstract_only", recorded: "abstract only", reported: [],
+        quotes: ["Closing comparison sentence found in the source’s abstract (Results)."] },
+    ]);
+  });
+
   it("replays a saved closing-comparison sentence match in the study’s explorer row", () => {
     const { call } = OFF_CASES.find(({ name }) => name === "sentence in later_inputs")!;
     const result = finalizeResearchUnwrapped(call, { ...SAVED_OPTIONS, closingComparison: true, evidenceExplorer: true,
@@ -622,6 +715,37 @@ describe("evidence explorer replay", () => {
     checked.all("button")[1]!.click();
     expect(empty.hidden).toBe(false);
     expect(render({ status: "not_ready", evidence_explorer: [] }).all("section")).toEqual([]);
+  });
+
+  it("uses the audit from a signed alias when planning closing-comparison quote lookups", () => {
+    const pmid = "39000002";
+    const search = issueResearchReceipt("literature_search", {
+      src: "europepmc", ids: [AUDITED, pmid], rg: ["0.1"], ret: "1", t: 2_100,
+    }, SAVED_OPTIONS);
+    const lead = issueResearchReceipt("full_text_lead", {
+      doi: AUDITED, pmid: ABSTRACT_PMID, state: "ABSTRACT_ONLY", t: 2_200,
+    }, SAVED_OPTIONS);
+    const seed = comparisonCall(["audited"], undefined);
+    const call = {
+      ...seed, receipts: [RECEIPTS.plain, RECEIPTS.audited, search, lead],
+      later_inputs: { ...(seed.later_inputs as object), plain_answer_comparison: [
+        { claim: CLAIMS[0], outcome: "confirmed", answer_quote: QUOTES.slower, sources: [pmid],
+          source_sentence: AUDITED_SENTENCE },
+        { claim: CLAIMS[1], outcome: "not_checked" },
+      ] },
+    };
+    const options = { ...SAVED_OPTIONS, evidenceExplorer: true, closingComparison: true };
+    const planned = finalizeResearchUnwrapped(call, options);
+    expect(comparisonSentenceRequestsOf(planned)).toEqual([{
+      entry: 0, sentence: AUDITED_SENTENCE, papers: [{ source: pmid, handles: [HANDLE_AUDITED], pmids: [pmid] }],
+    }]);
+    const checked = finalizeResearchUnwrapped(call, { ...options,
+      comparisonSentenceLookups: [{ entry: 0, outcome: "found", source: pmid, text: "full_text", section: "Results" }],
+    });
+    expect(checked.plain_answer_note).toContain("from a full-text audit of 1 study");
+    expect(checked.evidence_explorer).toMatchObject([
+      { name: `"Audited trial" (${AUDITED})`, quotes: [expect.stringContaining("Closing comparison sentence found")] },
+    ]);
   });
 });
 

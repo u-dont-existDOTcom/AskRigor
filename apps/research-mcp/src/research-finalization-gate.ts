@@ -3117,7 +3117,7 @@ export function finalizeResearch(
   // resolve_doi names the page a DOI is registered to. A link to any of them links the paper (#336's publisher and
   // Europe PMC pages). A lead receipt's PMCID is left out: no copy confirmed it.
   const papers = new PaperLinks();
-  // The studies the answer links that aren't key sources (linked_reading) are tied apart, so that rule 1 is fed exactly
+  // Linked-study notes and the evidence explorer use a separate graph, so that rule 1 is fed exactly
   // what it was fed before 6 November 2026 (the review of #422, third round): the same receipts tie them, a Europe PMC
   // search's receipt ties each record's identifiers too, as the database lists them (its record groups), and a page
   // receipts of two papers sign names neither.
@@ -3247,12 +3247,17 @@ export function finalizeResearch(
   };
   // The search-result, record, full-text, audit, lead and route-failure receipts naming a source's identifiers or pages.
   const paperReceipts = ({ linkIds, linkPages }: Pick<ReturnType<typeof sourceLinks>, "linkIds" | "linkPages">): VerifiedReceipt[] => {
-    const receiptIds = [...new Set([...linkIds, ...linkPages.values()].map(normalizeIdentifier))];
-    return verified.filter(({ kind, claims }) =>
-      (PAPER_TIE_KINDS.has(kind) || kind === "literature_search" || kind === "full_text_lead" ||
-        kind === "full_text_route_failure") &&
-      [...["id", "doi", "pmid", "pmcid", "url"].map((key) => text(claims[key])), ...list(claims.ids)]
-        .some((value) => value !== "" && receiptIds.includes(normalizeIdentifier(value))));
+    const receiptIds = new Set([...linkIds, ...linkPages.values()].map(normalizeIdentifier));
+    return verified.filter((receipt) => paperReceiptNames(receipt).some((id) => receiptIds.has(id)));
+  };
+  const explorerReceipts = options.evidenceExplorer === true ? linkedPapers.attributedReceipts(verified) : undefined;
+  const quoteTextsFor = (id: string | undefined, receipts: readonly VerifiedReceipt[], paper?: string) => {
+    const handles = [...new Set(receipts.flatMap(({ kind, claims }) =>
+      SOURCE_TEXT_KINDS.has(kind) && text(claims.handle) !== "" ? [text(claims.handle)] : []))];
+    const pmids = [...new Set([...(id !== undefined && isPmid(id) ? [id] : []),
+      ...receipts.flatMap(({ claims }) => text(claims.pmid) === "" ? [] : [text(claims.pmid)])])];
+    // A lead can sign an attempted PMID without tying it to the paper whose text we need.
+    return { handles, pmids: paper === undefined ? pmids : pmids.filter((pmid) => linkedPapers.identity(pmid) === paper) };
   };
   // A forum thread read_forum_thread read: its verified forum_thread_read receipt signs the thread's comparable link,
   // so any link to the same thread matches it (#394's run, 3 Nov: r376-forum-500 and r376-later-phase lost a round each
@@ -3562,7 +3567,6 @@ export function finalizeResearch(
   // checks don't name them. A link to a key source's own paper is that source's, checked above, and so is a link rule 1
   // gives a key source that names no paper exactly.
   const linkedReadings: LinkedReadingCheck[] = [];
-  const linkedExplorerRows = new Map<string, ReturnType<typeof evidenceExplorerRow>>();
   if (input.answer_draft !== undefined) {
     const pageOf = (link: string): string | undefined => linkedPapers.paperOfPage(link);
     // Each key source's paper as the linked studies tie it: its identifiers, and the paper its web address names.
@@ -3612,9 +3616,6 @@ export function finalizeResearch(
       const name = linkedStudyName(label, paper);
       const reading = linkedReading(shown);
       linkedReadings.push({ source: paper, name, reading });
-      if (explorerReports !== undefined) {
-        linkedExplorerRows.set(paper, evidenceExplorerRow(name, explorerCurrentReading(shown) ?? reading));
-      }
       if (deepest === undefined) unlooked.push(name);
     }
     // The first thing to do is to look a study up (the review of #422, fourth round): a PubMed page of a study read by
@@ -4628,29 +4629,28 @@ export function finalizeResearch(
           for (const source of sources) {
             const id = normalizeIdentifier(source);
             if (!isDoi(id) && !isPmid(id) && !isPmcid(id)) continue;
-            const receipts = paperReceipts(sourceLinks(source));
+            const key = explorerReceipts === undefined ? paperKey(source) : linkedPapers.identity(source);
+            const receipts = explorerReceipts === undefined ? paperReceipts(sourceLinks(source)) : explorerReceipts.get(key) ?? [];
             const shown = receiptReadings(receipts, false);
-            const depth = auditedStudy(source) ? "audit" as const
+            const audited = explorerReceipts === undefined ? auditedStudy(source)
+              : shown.has("full_text_audited") || shown.has("search_copy_audited");
+            const depth = audited ? "audit" as const
               : shown.has("full_text_read") || shown.has("search_copy_read") ? "full" as const
               : shown.has("abstract_only") ? "abstract" as const : undefined;
             if (depth === undefined) continue;
             counted.add(source);
-            const key = paperKey(source);
             const before = deepest.get(key);
             if (before === undefined || before === "abstract" || (before === "full" && depth === "audit")) {
               deepest.set(key, depth);
             }
             if (before !== undefined) continue;
-            paperList.push({ source,
-              handles: [...new Set(receipts.flatMap(({ kind, claims }) =>
-                SOURCE_TEXT_KINDS.has(kind) && text(claims.handle) !== "" ? [text(claims.handle)] : []))],
-              pmids: [...new Set([...(isPmid(id) ? [id] : []),
-                ...receipts.flatMap(({ claims }) => text(claims.pmid) === "" ? [] : [text(claims.pmid)])])] });
+            paperList.push({ source, ...quoteTextsFor(id, receipts, explorerReceipts === undefined ? undefined : key) });
           }
           const depths = [...deepest.values()];
           const read: ComparisonReadings = { fullTexts: depths.filter((depth) => depth === "full").length,
             abstracts: depths.filter((depth) => depth === "abstract").length };
-          return { counted, read, papers: paperList };
+          const auditPapers = new Set([...deepest].flatMap(([paper, depth]) => depth === "audit" ? [paper] : []));
+          return { counted, read, papers: paperList, auditPapers };
         };
         // How the note names one of a point's papers: by the answer's label and its identifier, as a limit does.
         const paperName = (source: string): string => {
@@ -4686,7 +4686,9 @@ export function finalizeResearch(
           })).values()];
           // Owner answer 416a: where its switch holds, a study read here without an audit backs a point too.
           const studies = closing ? comparisonPapers(sources) : undefined;
-          const unbacked = sources.filter((source) => !auditedStudy(source) && studies?.counted.has(source) !== true &&
+          const previewComparison = explorerReceipts !== undefined && studies !== undefined;
+          const unbacked = sources.filter((source) => studies?.counted.has(source) !== true &&
+            (previewComparison || !auditedStudy(source)) &&
             !commentVideos.has(source) && !threadsRead.has(comparableUrl(source)));
           if (unbacked.length > 0) {
             addStep("declaration", closing
@@ -4697,6 +4699,7 @@ export function finalizeResearch(
               : joinRules(joinRules(rule`${at}.sources lists ${unbacked.join(", ")}, which no full-text method audit or comment `, "audit passed here covers and no community_searches threads_read declares: list studies audited in full text here (DOI, PMID or PMCID), videos whose "), "comments were read here (video ID) and forum threads read here (the link threads_read gives), or leave sources out."));
           }
           const work = verifiedWork(sources, entry.answer_quote);
+          if (previewComparison) work.studies = studies.auditPapers;
           const backed = basesOf(work).length > 0 || threads.length > 0 ||
             (studies !== undefined && studies.read.fullTexts + studies.read.abstracts > 0);
           // Owner answer 210b: a claim that cannot be shown as declared goes in the note as not checked, with the step
@@ -4942,27 +4945,26 @@ export function finalizeResearch(
   // Where a quote said to come from a source may be looked up: the texts its key source's verified receipts name. For the
   // news card's lines alone (`webPages`), also the page a key source that is a web address was read as, when no receipt
   // of a paper names it.
-  const quoteRequest = (source: string, line: number, webPages = false): NewsLineRequest => {
+  const quoteRequest = (source: string, line: number, kind: "source" | "backing" | "news"): NewsLineRequest => {
     const key = input.key_sources.find(({ id }) => normalizeIdentifier(id) === normalizeIdentifier(source));
-    const receipts = key === undefined ? [] : paperReceipts(sourceLinks(key.id));
-    const handles = [...new Set(receipts.flatMap(({ kind, claims }) =>
-      SOURCE_TEXT_KINDS.has(kind) && text(claims.handle) !== "" ? [text(claims.handle)] : []))];
-    const pmids = [...new Set([...(key !== undefined && isPmid(normalizeIdentifier(key.id)) ? [normalizeIdentifier(key.id)] : []),
-      ...receipts.flatMap(({ claims }) => text(claims.pmid) === "" ? [] : [text(claims.pmid)])])];
-    const page = !webPages || key === undefined || receipts.length > 0 ? undefined : webPageRead(key.id);
-    return { line, keySource: key !== undefined, handles, pmids, ...(page === undefined ? {} : { page }) };
+    const id = key === undefined ? undefined : normalizeIdentifier(key.id);
+    const paper = kind === "source" && explorerReceipts !== undefined && id !== undefined ? linkedPapers.identity(id) : undefined;
+    const receipts = key === undefined ? [] : paper === undefined
+      ? paperReceipts(sourceLinks(key.id)) : explorerReceipts?.get(paper) ?? [];
+    const page = kind !== "news" || key === undefined || receipts.length > 0 ? undefined : webPageRead(key.id);
+    return { line, keySource: key !== undefined, ...quoteTextsFor(id, receipts, paper), ...(page === undefined ? {} : { page }) };
   };
-  const sourceLineRequests: SourceLineRequest[] = sourceLines.map(({ source }, line) => quoteRequest(source, line));
+  const sourceLineRequests: SourceLineRequest[] = sourceLines.map(({ source }, line) => quoteRequest(source, line, "source"));
   // Owner answer 252a: a checked card's backing lines are looked up the same way, once the check passes; what came of
   // it is signed into the finalization receipt, so the save keeps only quotes found word for word.
   const backingLines = findingsCard.status === "checked" && input.findings_card !== undefined
     ? input.findings_card.findings.flatMap((finding, index) => (finding.backing ?? []).map((line, place) =>
       ({ finding: index, line: place, source: line.source, sentence: line.sentence, conclusion: line.conclusion })))
     : [];
-  const backingRequests: SourceLineRequest[] = backingLines.map(({ source }, line) => quoteRequest(source, line));
+  const backingRequests: SourceLineRequest[] = backingLines.map(({ source }, line) => quoteRequest(source, line, "backing"));
   // Atlas news, stage 1: the news card's backing lines are looked up the same way, once the check passes.
   const newsLines = options.newsCard?.card.backing ?? [];
-  const newsRequests: NewsLineRequest[] = newsLines.map(({ source }, line) => quoteRequest(source, line, true));
+  const newsRequests: NewsLineRequest[] = newsLines.map(({ source }, line) => quoteRequest(source, line, "news"));
   const backingLookups = options.backingLookups ?? [];
   const backingItems: Array<{ item: string; full: boolean; notes: string[]; passages: string[];
     objected?: Map<string, string[]> }> = [];
@@ -5262,29 +5264,36 @@ export function finalizeResearch(
   if (studyMapCheck !== undefined) output.study_map = studyMapCheck;
   if (sourceReadings.length > 0) output.source_reading = sourceReadings;
   if (linkedReadings.length > 0) output.linked_reading = linkedReadings;
-  if (passed && draft !== undefined && explorerReports !== undefined) {
+  if (passed && draft !== undefined && explorerReports !== undefined && explorerReceipts !== undefined) {
+    const ambiguous = linkedPapers.ambiguousIdentities();
+    const shownFor = (id: string) => receiptReadings(explorerReceipts.get(id) ?? [],
+      linkedPapers.identifiers(id).some(checkedInAtlas));
     const papersShown = new Map<string, { name: string; shown: Set<ShownReading>; reported: AnswerReading[] }>();
     for (const [index, source] of input.key_sources.entries()) {
-      const id = paperKey(source.id);
-      const paper = papersShown.get(id) ?? { name: keySourceName(source).text, shown: new Set<ShownReading>(), reported: [] };
-      for (const reading of shownReadings[index]!) paper.shown.add(reading);
+      const id = linkedPapers.identity(source.id);
+      const paper = papersShown.get(id) ?? { name: keySourceName(source).text, shown: shownFor(id), reported: [] };
+      if (checkedInAtlas(source.id)) paper.shown.add("atlas_checked");
+      const reading = readings[index];
+      if (reading !== undefined && threadReadHere(source.id)) paper.shown.add(reading);
       paper.reported.push(...explorerReports.get(keyLinks[index]!.id) ?? []);
       papersShown.set(id, paper);
     }
     const rows = new Map<string, ReturnType<typeof evidenceExplorerRow>>();
     for (const [id, { name, shown, reported }] of papersShown) {
-      rows.set(id, evidenceExplorerRow(name, explorerCurrentReading(shown) ?? deepestShown(shown), reported));
+      rows.set(id, evidenceExplorerRow(name, explorerCurrentReading(shown) ?? deepestShown(shown), reported, ambiguous.has(id)));
     }
-    for (const [source, row] of linkedExplorerRows) {
-      const id = paperKey(source);
-      if (!rows.has(id)) rows.set(id, row);
+    for (const { source, name } of linkedReadings) {
+      const id = linkedPapers.identity(source);
+      if (rows.has(id)) continue;
+      const shown = shownFor(id);
+      rows.set(id, evidenceExplorerRow(name, explorerCurrentReading(shown) ?? linkedReading(shown), [], ambiguous.has(id)));
     }
     for (const [index, line] of sourceLineChecks.entries()) {
       const location = evidenceSourceLineLocations(line, index + 1);
-      if (location !== undefined) rows.get(paperKey(line.source))?.quotes.push(location);
+      if (location !== undefined) rows.get(linkedPapers.identity(line.source))?.quotes.push(location);
     }
     for (const { source, location } of explorerComparisonLocations) {
-      rows.get(paperKey(source))?.quotes.push(location);
+      rows.get(linkedPapers.identity(source))?.quotes.push(location);
     }
     output.evidence_explorer = [...rows.values()];
   }
@@ -6869,6 +6878,13 @@ const PAPER_TIE_KINDS: ReadonlySet<string> = new Set([
 // The receipts that name the handle of a text AskRigor holds (owner answer 237a).
 const SOURCE_TEXT_KINDS: ReadonlySet<string> = new Set(["full_text_read", "study_audit", "review_audit"]);
 
+function paperReceiptNames({ kind, claims }: VerifiedReceipt): string[] {
+  if (!PAPER_TIE_KINDS.has(kind) && kind !== "literature_search" && kind !== "full_text_lead" &&
+      kind !== "full_text_route_failure") return [];
+  return [...["id", "doi", "pmid", "pmcid", "url"].map((key) => text(claims[key])), ...list(claims.ids)]
+    .filter(Boolean).map(normalizeIdentifier);
+}
+
 /** One paper's identifiers and pages across receipts: each receipt joins the identifiers it names. */
 class PaperLinks {
   private readonly parent = new Map<string, string>();
@@ -6953,6 +6969,44 @@ class LinkedPapers {
     this.groups = undefined;
   }
 
+  /** A key for grouping a citation or quote. A shared page has its own key, independent of its signers. */
+  identity(source: string): string {
+    const id = normalizeIdentifier(source);
+    if (!/^https?:\/\//iu.test(id)) return this.root(id);
+    const page = paperPageKey(id);
+    if (this.pageRoots(page).size > 1) return page;
+    const paper = exactLinkPaper(id, (link) => this.paperOfPage(link));
+    return paper === undefined ? page : this.root(paper);
+  }
+
+  /** The shared pages and every distinct paper whose receipts signed them. */
+  ambiguousIdentities(): Set<string> {
+    const ambiguous = new Set<string>();
+    for (const page of this.signers.keys()) {
+      const roots = this.pageRoots(page);
+      if (roots.size <= 1) continue;
+      ambiguous.add(page);
+      for (const root of roots) ambiguous.add(root);
+    }
+    return ambiguous;
+  }
+
+  /** Each receipt follows the papers it names. A shared page alone cannot attribute a receipt. */
+  attributedReceipts(receipts: readonly VerifiedReceipt[]): Map<string, VerifiedReceipt[]> {
+    const byPaper = new Map<string, VerifiedReceipt[]>();
+    for (const receipt of receipts) {
+      const identities = new Set(paperReceiptNames(receipt)
+        .filter((id) => !/^https?:\/\//iu.test(id) || this.pageRoots(paperPageKey(id)).size <= 1)
+        .map((id) => this.identity(id)));
+      for (const id of identities) {
+        const existing = byPaper.get(id) ?? [];
+        existing.push(receipt);
+        byPaper.set(id, existing);
+      }
+    }
+    return byPaper;
+  }
+
   /** Every identifier tied to this one, itself included: its paper's identifiers and the pages that are its alone. */
   identifiers(id: string): string[] {
     const root = /^https?:\/\//iu.test(id) ? this.pageRoot(paperPageKey(id)) : this.root(id);
@@ -6984,10 +7038,12 @@ class LinkedPapers {
 
   /** The paper a page belongs to: undefined when no receipt naming a paper signed it, or receipts of two papers did. */
   private pageRoot(key: string): string | undefined {
-    const entry = this.signers.get(key);
-    if (entry === undefined) return undefined;
-    const roots = new Set(entry.papers.map((paper) => this.root(paper)));
+    const roots = this.pageRoots(key);
     return roots.size === 1 ? [...roots][0] : undefined;
+  }
+
+  private pageRoots(key: string): Set<string> {
+    return new Set(this.signers.get(key)?.papers.map((paper) => this.root(paper)));
   }
 
   private indexed(): Map<string, { ids: string[]; pages: Array<[string, string]> }> {
