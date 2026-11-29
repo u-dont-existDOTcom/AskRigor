@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { chmod, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -86,6 +87,24 @@ describe("public-site deployment packet", () => {
     expect(caddy.indexOf("handle @support_aliases {")).toBeLessThan(caddy.lastIndexOf("handle {"));
   });
 
+  it("serves sign-in help without logging, caching or forwarding the error query", async () => {
+    const html = await readFile(resolve(root, "site/sign-in-help/index.html"), "utf8");
+    const script = /<script>([\s\S]*?)<\/script>/u.exec(html)?.[1];
+    if (!script) throw new Error("Missing sign-in help script");
+    const digest = createHash("sha256").update(script).digest("base64");
+    const route = caddy.match(/\thandle \/sign-in-help \{\n([\s\S]*?)\n\t\}/u)?.[1];
+    expect(route).toContain(`script-src 'sha256-${digest}'`);
+    expect(route).toContain("connect-src 'none'");
+    expect(route).toContain("Referrer-Policy no-referrer");
+    expect(route).toContain("Cache-Control no-store");
+    expect(route).toContain("rewrite * /sign-in-help/index.html");
+    expect(caddy).toMatch(/^\tlog_skip \/sign-in-help$/mu);
+    expect(caddy).toContain("@standard_site_policy not path /atlas /atlas/* /sign-in-help");
+    expect(caddy.match(/script-src /gu)).toHaveLength(1);
+    expect(installer).toContain("site/sign-in-help/index.html");
+    expect(installer).toContain("https://askrigor.com/sign-in-help");
+  });
+
   it("proxies /atlas to the research server with the pages' own headers, before the final 404", () => {
     const atlas = atlasHandle(caddy);
     const rest = caddy.replace(atlas, "");
@@ -113,7 +132,8 @@ describe("public-site deployment packet", () => {
     expect(atlas).not.toMatch(/script-src|unsafe-|form-action 'none'/u);
     // The site's headers skip /atlas, so its form-action 'none' never joins the pages' policy.
     expect(rest).toContain("@site not path /atlas /atlas/*");
-    expect(rest.match(/^\s*header\b.*$/gmu)).toEqual(["\theader @site {"]);
+    expect(rest).toContain("@standard_site_policy not path /atlas /atlas/* /sign-in-help");
+    expect(rest.match(/^\theader\b.*$/gmu)).toEqual(["\theader @site {", "\theader @standard_site_policy {"]);
     expect(rest).toContain("form-action 'none'");
     // The /atlas handle comes after the site's own routes and before the final 404, which answers every other path.
     expect(caddy.indexOf("handle @atlas {")).toBeGreaterThan(caddy.indexOf("handle @assets {"));

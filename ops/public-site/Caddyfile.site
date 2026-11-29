@@ -2,16 +2,20 @@ askrigor.com {
 	root * /srv/askrigor-site
 	encode zstd gzip
 
-	# Every response but the Atlas pages', which set their own headers below.
+	# Headers shared by the static site. Atlas sets its own below.
 	@site not path /atlas /atlas/*
 	header @site {
-		Content-Security-Policy "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'; connect-src 'none'; upgrade-insecure-requests"
 		X-Frame-Options DENY
 		X-Content-Type-Options nosniff
-		Referrer-Policy strict-origin-when-cross-origin
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=(), interest-cohort=()"
 		Strict-Transport-Security "max-age=31536000"
 		-Server
+	}
+
+	@standard_site_policy not path /atlas /atlas/* /sign-in-help
+	header @standard_site_policy {
+		Content-Security-Policy "default-src 'none'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'; connect-src 'none'; upgrade-insecure-requests"
+		Referrer-Policy strict-origin-when-cross-origin
 	}
 
 	handle / {
@@ -43,6 +47,18 @@ askrigor.com {
 
 	handle /add {
 		rewrite * /add/index.html
+		file_server
+	}
+
+	# Auth0 can include error details in the redirect URL.
+	log_skip /sign-in-help
+	handle /sign-in-help {
+		header {
+			Content-Security-Policy "default-src 'none'; script-src 'sha256-uBau08HyQCyhJkIWpqb4YWL2pA/yvPgjM5kkdMRZHMQ='; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'; connect-src 'none'; upgrade-insecure-requests"
+			Referrer-Policy no-referrer
+			Cache-Control no-store
+		}
+		rewrite * /sign-in-help/index.html
 		file_server
 	}
 
