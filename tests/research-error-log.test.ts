@@ -16,6 +16,7 @@ import { buildResearchErrorLogEntry, screenFailedSearch } from "../apps/research
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { ResearchErrorLogTransport } from "../apps/research-mcp/src/research-error-log-transport.js";
 import * as sourceHttp from "../packages/sources/src/http.js";
+import { syntheticArticleText } from "./helpers/synthetic-full-text.js";
 
 const receivedAt = new Date("2026-11-28T00:15:00.000Z");
 const schema = z.object({
@@ -40,7 +41,7 @@ afterEach(() => {
 });
 
 describe("error-log entry projection", () => {
-  it("keeps fixed metadata, confirmed paper IDs and the shape, without caller IDs or error payloads", () => {
+  it("keeps fixed metadata and shape while dropping identifiers and payloads from errors", () => {
     const entry = buildResearchErrorLogEntry({
       ...base,
       input: {
@@ -60,7 +61,7 @@ describe("error-log entry projection", () => {
     expect(entry).toEqual({
       received_at: receivedAt.toISOString(), duration_ms: 850, tool: "search_europe_pmc", app: "chatgpt",
       outcome: "error", kind: "source_timeout", source: "europe_pmc",
-      paper_identifiers: [{ type: "pmid", value: "811234" }],
+      paper_identifiers: [],
       shape: {
         fields: ["cursor", "doi", "later_inputs", "later_inputs.page_size", "later_inputs.related_issue",
           "later_inputs.sort", "page_size", "pmcid", "pmid", "query", "related_issue", "sort"],
@@ -261,39 +262,104 @@ describe("error-log entry projection", () => {
       .toMatchObject({ outcome: "slow", paper_identifiers: [] });
   });
 
-  it.each([
-    { candidateDois: ["10.4444/synthetic-confirmed-paper"], expected: [{ type: "doi", value: "10.4444/synthetic-confirmed-paper" }] },
-    { candidateDois: ["10.4444/synthetic-confirmed-paper", "10.4444/synthetic-other-paper"], expected: [] },
-  ])("keeps a citation lookup's DOI only for a single candidate (case %#)", ({ candidateDois, expected }) => {
+  it.each([null, "10.4444/synthetic-paper"])("drops citation candidate DOIs even when resolved_doi is %s", (resolved_doi) => {
     const result = { structuredContent: { provider: "crossref", record_type: "doi_resolution",
-      primary_identifier: "10.4444/fictional-lookup-key",
-      data: { candidates: candidateDois.map((doi) => ({ doi })), resolved_doi: "10.4444/fictional-lookup-key" } } };
-    expect(buildResearchErrorLogEntry({ ...base, tool: "resolve_doi", result, durationMs: 10_001, input: {} }))
-      .toMatchObject({ outcome: "slow", paper_identifiers: expected });
+      access_status: "metadata_only", data: { candidates: [{ doi: "10.4444/synthetic-paper" }], resolved_doi } } };
+    expect(buildResearchErrorLogEntry({ ...base, tool: "resolve_doi", result, durationMs: 10_001,
+      input: { doi_or_citation: "Synthetic paper citation" } })).toMatchObject({ outcome: "slow", paper_identifiers: [] });
   });
 
-  it.each(["doi_exact", "title_match", "pii_exact"])("keeps the Unpaywall DOI when the PDF matched by %s", (identity_verification) => {
-    const input = { doi: "10.4444/synthetic-requested-doi" };
-    const call = { ...base, tool: "acquire_open_full_text", durationMs: 10_001, input };
-    const content = { status: "full_text_available", requested_doi: input.doi, source: {
-      provider: "unpaywall_open_location", format: "pdf_text", doi: "10.4444/Synthetic-Confirmed-DOI",
-      primary_identifier: input.doi, pmid: "811234", pmcid: "PMC812345", identity_verification,
+  it.each([
+    { verification: "doi_exact", doi: "10.4444/synthetic<doi>", keep: true },
+    { verification: "doi_exact", doi: "10.4444/different-doi", keep: false },
+    { verification: "doi_exact", doi: undefined, keep: false },
+    { verification: "title_match", doi: "10.4444/synthetic<doi>", keep: false },
+    { verification: "pii_exact", doi: "10.4444/synthetic<doi>", keep: false },
+  ])("keeps only an exactly verified full-text lookup DOI ($verification, $doi)", ({ verification, doi, keep }) => {
+    const content = { status: "full_text_available", source: {
+      provider: "unpaywall_open_location", doi, primary_identifier: "10.4444/synthetic<doi>",
+      pmid: "811234", pmcid: "PMC812345", identity_verification: verification,
     } };
-    expect(buildResearchErrorLogEntry({ ...call, result: { structuredContent: content } })).toMatchObject({
-      outcome: "slow", paper_identifiers: [{ type: "doi", value: "10.4444/synthetic-confirmed-doi" }],
-    });
-    for (const source of [
-      { ...content.source, provider: "direct_candidate", identity_verification: "title_match", doi: input.doi },
-      { ...content.source, doi: undefined },
-    ]) {
-      expect(buildResearchErrorLogEntry({ ...call, result: { structuredContent: { ...content, source } } }))
-        .toMatchObject({ outcome: "slow", paper_identifiers: [] });
+    for (const tool of ["acquire_open_full_text", "continue_open_full_text"]) {
+      const input = tool === "acquire_open_full_text" ? { doi: "http://doi.org/10.4444/Synthetic%3CDOI%3E", pmcid: "PMC812345" }
+        : { document_handle: "synthetic-handle" };
+      expect(buildResearchErrorLogEntry({ ...base, tool, durationMs: 10_001, input, result: { structuredContent: content } }))
+        .toMatchObject({ outcome: "slow", paper_identifiers: keep && tool === "acquire_open_full_text"
+          ? [{ type: "doi", value: "10.4444/synthetic<doi>" }] : [] });
     }
   });
 });
 
 describe("opt-in and final MCP response", () => {
   const subject = "synthetic-account";
+  async function callSlowTool(name: string, args: Record<string, unknown>) {
+    const record = vi.fn().mockResolvedValue(undefined);
+    const transport = new ResearchErrorLogTransport({ record, sweep: async () => 0 }, "/mcp", undefined,
+      { receivedAt, started: performance.now() - 10_001 });
+    const sent = vi.spyOn(StreamableHTTPServerTransport.prototype, "send").mockResolvedValue();
+    const server = createAskRigorServer();
+    try {
+      await server.connect(transport);
+      transport.onmessage?.({ jsonrpc: "2.0", method: "tools/call", id: 1, params: { name, arguments: args } });
+      await vi.waitFor(() => expect(record).toHaveBeenCalledOnce());
+      const reply = sent.mock.calls[0]?.[0];
+      if (reply === undefined || !("result" in reply)) throw new Error("Expected a tool result");
+      return { entry: record.mock.calls[0]![0], content: reply.result.structuredContent };
+    } finally {
+      await server.close();
+    }
+  }
+
+  it.each([true, false])("keeps only the PMID from its own successful PubMed record (match: %s)", async (matches) => {
+    const pmid = "894217654356";
+    const xml = (await readFile(new URL("fixtures/pubmed/efetch-record.xml", import.meta.url), "utf8"))
+      .replaceAll("40123456", matches ? pmid : "894217654357")
+      .replace("<ArticleIdList>", '<ArticleIdList><ArticleId IdType="pmc">PMC894217654358</ArticleId>');
+    vi.stubEnv("NCBI_EMAIL", "fixture@example.invalid");
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(xml)));
+    const { entry, content } = await callSlowTool("fetch_pubmed_record", { pmid });
+    expect(content).toMatchObject(matches ? { data: { pmid, pmcid: "PMC894217654358", doi: "10.1234/recorded.example" } }
+      : { primary_identifier: pmid, error: { code: "pubmed_record_mismatch" } });
+    expect(entry).toMatchObject({ outcome: matches ? "slow" : "error", paper_identifiers: matches ? [{ type: "pmid", value: pmid }] : [] });
+  });
+
+  it.each([
+    { name: "resolve_doi", args: { doi_or_citation: "doi:10.4444/SYNTHETIC-WORK" } },
+    { name: "check_retraction_status", args: { identifier: "https://doi.org/10.4444/SYNTHETIC-WORK", doi: "10.4444/unused-alias" } },
+    { name: "check_retraction_status", args: { doi: "https://doi.org/10.4444/SYNTHETIC-WORK" } },
+  ])("keeps only the DOI verified by $name for $args", async ({ name, args }) => {
+    const doi = "10.4444/synthetic-work";
+    vi.stubEnv("CROSSREF_MAILTO", "fixture@example.invalid");
+    const fetch = vi.fn(async () => Response.json({ status: "ok", "message-type": "work", message: {
+      DOI: doi.toUpperCase(), "updated-by": [{ DOI: "10.4444/synthetic-retraction", type: "retraction" }],
+    } }));
+    vi.stubGlobal("fetch", fetch);
+    const { entry, content } = await callSlowTool(name, args);
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(content).toMatchObject({ access_status: "metadata_only", data: name === "resolve_doi" ? { resolved_doi: doi }
+      : { doi, status: "retracted", evidence: [{ doi: "10.4444/synthetic-retraction" }] } });
+    expect(entry).toMatchObject({ outcome: "slow", paper_identifiers: [{ type: "doi", value: doi }] });
+  });
+
+  it.each(["resolve_doi", "check_retraction_status"])("drops the requested DOI when %s returns another work", async (name) => {
+    const doi = "10.4444/synthetic-work";
+    vi.stubEnv("CROSSREF_MAILTO", "fixture@example.invalid");
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ status: "ok", "message-type": "work",
+      message: { DOI: "10.4444/synthetic-different-work" } })));
+    const { entry, content } = await callSlowTool(name, name === "resolve_doi" ? { doi_or_citation: doi } : { doi });
+    expect(content).toMatchObject({ primary_identifier: doi, access_status: "error" });
+    expect(entry).toMatchObject({ outcome: "error", paper_identifiers: [] });
+  });
+
+  it("omits the sole unrelated Crossref citation candidate", async () => {
+    vi.stubEnv("CROSSREF_MAILTO", "fixture@example.invalid");
+    const doi = "10.4444/synthetic-unrelated-paper";
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ status: "ok", "message-type": "work-list",
+      message: { "total-results": 1, items: [{ DOI: doi, title: ["An unrelated synthetic title"] }] } })));
+    const { entry, content } = await callSlowTool("resolve_doi", { doi_or_citation: "Synthetic sleep duration review" });
+    expect(content).toMatchObject({ data: { resolved_doi: null, candidates: [{ doi }] } });
+    expect(entry).toMatchObject({ outcome: "slow", paper_identifiers: [] });
+  });
   async function account() {
     const store = new InMemoryResearchContributorAccessStore();
     const service = new ResearchContributorAccessService({ store, identitySecret: Buffer.alloc(32, 19) });
@@ -499,7 +565,7 @@ describe("opt-in and final MCP response", () => {
     },
   );
 
-  it.each([true, false])("logs a DOI only when Unpaywall confirmed it before PDF retrieval (match: %s)", async (matches) => {
+  it.each([true, false])("drops Unpaywall metadata on a full-text failure (metadata match: %s)", async (matches) => {
     const doi = "10.4444/synthetic-paper";
     const pdfUrl = "https://publisher.example.invalid/synthetic-paper.pdf";
     vi.stubEnv("ASKRIGOR_UNPAYWALL_EMAIL", "fixture@example.invalid");
@@ -528,14 +594,14 @@ describe("opt-in and final MCP response", () => {
       else expect(download).not.toHaveBeenCalled();
       expect(record.mock.calls[0]![0]).toMatchObject({ outcome: "error", source: "unpaywall",
         ...(matches ? { kind: "source_http_error", http_status_class: "5xx" } : {}),
-        paper_identifiers: matches ? [{ type: "doi", value: doi }] : [],
+        paper_identifiers: [],
       });
     } finally {
       await server.close();
     }
   });
 
-  it.each([false, true])("keeps only the admitted paper's identifiers on a slow full-text success (shared PMCID: %s)", async (sharedPmcid) => {
+  it.each(["pmcid", "pmid", "doi"])("keeps the XML's exact PMCID only when the full-text call supplies it (%s)", async (given) => {
     const pmcid = "PMC894217654361";
     const pmid = "894217654362";
     const metadataPmid = "894217654363";
@@ -546,37 +612,44 @@ describe("opt-in and final MCP response", () => {
     vi.stubGlobal("fetch", vi.fn(async (input: URL) => {
       if (input.hostname !== "www.ebi.ac.uk") throw new Error("Unexpected fixture host");
       if (input.pathname.endsWith("/search")) return Response.json({ hitCount: 1, request: {
-        queryString: `DOI:"${doi}"`, cursorMark: "*", pageSize: 10,
+        queryString: input.searchParams.get("query"), cursorMark: "*", pageSize: 10,
       }, resultList: { result: [{ source: "MED", id: metadataPmid, pmid: metadataPmid,
-        pmcid: sharedPmcid ? pmcid.toLowerCase() : "PMC894217654364", doi: doi.toUpperCase(),
+        pmcid: pmcid.toLowerCase(), doi: doi.toUpperCase(), ...(given === "pmid" ? { id: pmid, pmid } : {}),
       }] } });
       if (input.pathname.endsWith(`/${pmcid}/fullTextXML`)) return new Response(xml);
       throw new Error("Unexpected fixture path");
     }));
-    const record = vi.fn().mockResolvedValue(undefined);
-    const transport = new ResearchErrorLogTransport({ record, sweep: async () => 0 }, "/mcp", undefined,
-      { receivedAt, started: performance.now() - 10_001 });
-    const sent = vi.spyOn(StreamableHTTPServerTransport.prototype, "send").mockResolvedValue();
-    const server = createAskRigorServer();
-    try {
-      await server.connect(transport);
-      transport.onmessage?.({ jsonrpc: "2.0", method: "tools/call", id: 1, params: {
-        name: "acquire_open_full_text", arguments: { doi, pmcid },
-      } });
-      await vi.waitFor(() => expect(record).toHaveBeenCalledOnce());
-      expect(sent.mock.calls[0]?.[0]).toMatchObject({ result: { structuredContent: { status: "full_text_available",
-        source: { provider: "europe_pmc", pmcid, pmid, identity_verification: "pmcid_exact" },
-      } } });
-      expect(record.mock.calls[0]![0]).toMatchObject({ outcome: "slow", paper_identifiers: [
-        { type: "pmid", value: pmid }, { type: "pmcid", value: pmcid },
-        ...(sharedPmcid ? [{ type: "doi", value: doi }] : []),
-      ] });
-    } finally {
-      await server.close();
-    }
+    const args = given === "pmcid" ? { doi, pmcid: pmcid.toLowerCase() } : given === "pmid" ? { pmid } : { doi };
+    const { entry, content } = await callSlowTool("acquire_open_full_text", args);
+    expect(content).toMatchObject({ status: "full_text_available",
+      source: { provider: "europe_pmc", pmcid, pmid, identity_verification: "pmcid_exact" } });
+    expect(entry).toMatchObject({ outcome: "slow", paper_identifiers: given === "pmcid" ? [{ type: "pmcid", value: pmcid }] : [] });
   });
 
-  it.each(["exact", "mismatch", "ambiguous"])("uses Europe PMC metadata on full-text failure only for a unique exact match (%s)", async (match) => {
+  it.each(["title_match", "doi_exact"])("logs only the lookup DOI a supplied copy verifies exactly (%s)", async (identity) => {
+    const doi = "10.4444/synthetic<lookup>";
+    const pmid = "894217654359";
+    const pmcid = "PMC894217654360";
+    const title = "A synthetic study of two candidate copies";
+    vi.stubEnv("ASKRIGOR_UNPAYWALL_EMAIL", "");
+    vi.stubGlobal("fetch", vi.fn(async (url: URL) => {
+      if (url.hostname !== "www.ebi.ac.uk") throw new Error("Unexpected fixture host");
+      if (url.pathname.endsWith("/search")) return Response.json({ hitCount: 1, request: {
+        queryString: url.searchParams.get("query"), cursorMark: "*", pageSize: 10,
+      }, resultList: { result: [{ source: "MED", id: pmid, pmid, pmcid, doi, title, pubYear: "2026" }] } });
+      if (url.pathname.endsWith(`/${pmcid}/fullTextXML`)) return new Response(null, { status: 404 });
+      throw new Error("Unexpected fixture path");
+    }));
+    const copyDoi = identity === "doi_exact" ? doi : "10.4444/synthetic-other-paper";
+    const { entry, content } = await callSlowTool("acquire_open_full_text", { pmcid, later_inputs: { doi: doi.toUpperCase() },
+      candidate_texts: [{ url: "https://repository.example.invalid/study", retrieved_via: "client_search_index",
+        text: syntheticArticleText(`${title}\n2026\nDOI: ${copyDoi}`) }] });
+    expect(content).toMatchObject({ status: "full_text_available",
+      source: { provider: "client_supplied", doi, pmid, pmcid, identity_verification: identity } });
+    expect(entry).toMatchObject({ outcome: "slow", paper_identifiers: identity === "doi_exact" ? [{ type: "doi", value: doi }] : [] });
+  });
+
+  it.each(["exact", "mismatch", "ambiguous"])("drops Europe PMC metadata on a full-text failure (%s)", async (match) => {
     const pmcid = "PMC894217654321";
     const pmid = "894217654322";
     const doi = "10.4444/synthetic-europe-pmc-paper";
@@ -609,9 +682,7 @@ describe("opt-in and final MCP response", () => {
       expect(sent.mock.calls[0]?.[0]).toMatchObject({ result: { structuredContent: { status: "possibly_useful_lead" } } });
       expect(record.mock.calls[0]![0]).toMatchObject({ outcome: "error", source: "europe_pmc",
         kind: "source_http_error", http_status_class: "5xx",
-        paper_identifiers: match === "exact" ? [
-          { type: "pmid", value: pmid }, { type: "pmcid", value: pmcid }, { type: "doi", value: doi },
-        ] : [],
+        paper_identifiers: [],
       });
     } finally {
       vi.useRealTimers();

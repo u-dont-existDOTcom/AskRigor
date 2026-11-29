@@ -49,7 +49,6 @@ export {
   type UnpaywallOpenAccessData,
   type UnpaywallOpenLocation
 } from "./unpaywall.js";
-export { withConfirmedPaperIdentifiersObserver, type ConfirmedPaperIdentifiers } from "./confirmed-paper-identifiers.js";
 export {
   acquireUnpaywallFullText,
   extractAuditablePdf,

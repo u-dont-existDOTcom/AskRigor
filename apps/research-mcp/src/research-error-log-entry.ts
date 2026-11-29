@@ -6,7 +6,7 @@ import {
 } from "@askrigor/evidence-repository";
 import { ErrorCode } from "@modelcontextprotocol/sdk/types.js";
 import {
-  failedPrimaryRoutes, hasFailedFullTextAcquisition, normalizeDoiIdentifier, type ConfirmedPaperIdentifiers,
+  doiFromInput, failedPrimaryRoutes, hasFailedFullTextAcquisition, normalizeDoiIdentifier,
 } from "@askrigor/sources";
 import { z } from "zod";
 import { containsSecretLikeData, screenPrivateText } from "./lessons/privacy-screen.js";
@@ -126,17 +126,6 @@ function object(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
 }
 
-function keepIdentifier(ids: ResearchPaperIdentifier[], type: string, value: unknown): void {
-  if (typeof value !== "string" || value.length > 2_048 || ids.length >= 100) return;
-  if (type === "pmid" && !/^[1-9]\d{0,11}$/u.test(value)) return;
-  if (type === "pmcid" && !/^PMC[1-9]\d{0,11}$/iu.test(value)) return;
-  if (type === "doi" && (!canonicalDoiSchema.safeParse(value.toLowerCase()).success ||
-    /:\/\/|(?:https?|ftp|mailto):/iu.test(value))) return;
-  if (type !== "pmid" && type !== "pmcid" && type !== "doi") return;
-  const canonical = type === "doi" ? value.toLowerCase() : type === "pmcid" ? value.toUpperCase() : value;
-  if (!ids.some((id) => id.type === type && id.value === canonical)) ids.push({ type, value: canonical });
-}
-
 function unwrap(schema: z.ZodType): z.ZodType {
   if (schema instanceof z.ZodOptional || schema instanceof z.ZodNullable ||
       schema instanceof z.ZodDefault || schema instanceof z.ZodReadonly) return unwrap(schema.unwrap() as z.ZodType);
@@ -196,50 +185,41 @@ function argumentMetadata(
   shape.fields = [...fields].sort();
 }
 
-const providerRecords = new Set(["pubmed:pubmed_record", "crossref:retraction_status"]);
+function exactLookupKey(type: ResearchPaperIdentifier["type"], key: string | undefined,
+  confirmed: unknown): ResearchPaperIdentifier[] {
+  return key !== undefined && key === confirmed ? [{ type, value: key }] : [];
+}
 
-function confirmedPaperIdentifiers(content: Record<string, unknown>,
-  observedIdentifiers?: readonly ConfirmedPaperIdentifiers[]): ResearchPaperIdentifier[] {
-  const ids: ResearchPaperIdentifier[] = [];
-  const keep = (record: unknown, into = ids) => {
-    const fields = object(record);
-    for (const type of ["pmid", "pmcid", "doi"]) keepIdentifier(into, type, fields[type]);
-  };
-  if (content.status === "full_text_available") {
-    const fullText = object(content.source);
-    const documentIds: ResearchPaperIdentifier[] = [];
-    keep(fullText, documentIds);
-    if (fullText.provider === "europe_pmc" && fullText.identity_verification === "pmcid_exact") ids.push(...documentIds);
-    // Unpaywall confirms the DOI in its metadata before the PDF's separate identity check.
-    if (fullText.provider === "unpaywall_open_location") keepIdentifier(ids, "doi", fullText.doi);
-
-    for (const record of observedIdentifiers ?? []) {
-      const observed: ResearchPaperIdentifier[] = [];
-      keep(record, observed);
-      // Match each provider record against the document itself, before adding any observed numbers.
-      if (!observed.some(({ type, value }) => documentIds.some((id) => id.type === type && id.value === value))) continue;
-      for (const id of observed) {
-        if (!ids.some(({ type }) => type === id.type)) ids.push(id);
-      }
+function confirmedPaperIdentifiers(tool: string, rawInput: unknown,
+  content: Record<string, unknown>): ResearchPaperIdentifier[] {
+  if (content.error !== undefined) return [];
+  const input = object(rawInput);
+  const record = object(content.data);
+  if (tool === "fetch_pubmed_record" && content.provider === "pubmed" && content.record_type === "pubmed_record" &&
+      (content.access_status === "api_visible_complete" || content.access_status === "complete")) {
+    const pmid = typeof input.pmid === "string" && /^[1-9]\d{0,15}$/u.test(input.pmid) ? input.pmid : undefined;
+    return exactLookupKey("pmid", pmid, record.pmid);
+  }
+  if (content.provider === "crossref" && content.access_status === "metadata_only") {
+    if (tool === "resolve_doi" && content.record_type === "doi_resolution") {
+      return exactLookupKey("doi", normalizeDoiIdentifier(input.doi_or_citation), record.resolved_doi);
     }
-    return ids;
-  }
-  if (content.provider !== "server" && RESEARCH_ERROR_LOG_SOURCES.includes(content.provider as ResearchErrorLogSource)) {
-    keep(content.source_identity);
-  }
-  // Error envelopes, primary_identifier, and failed discovery attempts may echo the lookup key.
-  if (content.error === undefined && typeof content.provider === "string" && typeof content.record_type === "string") {
-    if (providerRecords.has(content.provider + ":" + content.record_type)) {
-      for (const record of Array.isArray(content.data) ? content.data : [content.data]) keep(record);
-    } else if (content.provider === "crossref" && content.record_type === "doi_resolution") {
-      const { candidates } = object(content.data);
-      if (Array.isArray(candidates) && candidates.length === 1) {
-        keepIdentifier(ids, "doi", object(candidates[0]).doi);
-      }
+    if (tool === "check_retraction_status" && content.record_type === "retraction_status") {
+      return exactLookupKey("doi", normalizeDoiIdentifier(input.identifier ?? input.doi), record.doi);
     }
   }
-  for (const record of observedIdentifiers ?? []) keep(record);
-  return ids;
+  if (tool === "acquire_open_full_text" && content.status === "full_text_available") {
+    const source = object(content.source);
+    if (source.identity_verification === "pmcid_exact" && typeof input.pmcid === "string") {
+      return exactLookupKey("pmcid", input.pmcid.trim().toUpperCase(), source.pmcid);
+    }
+    if (source.identity_verification === "doi_exact") {
+      const given = input.doi ?? object(input.later_inputs).doi;
+      const doi = canonicalDoiSchema.safeParse(typeof given === "string" ? doiFromInput(given) : undefined);
+      if (doi.success) return exactLookupKey("doi", doi.data, source.doi);
+    }
+  }
+  return [];
 }
 
 function sourceFor(tool: string, content: Record<string, unknown>): ResearchErrorLogSource {
@@ -300,7 +280,6 @@ export function buildResearchErrorLogEntry(call: {
   attemptedSources?: ReadonlySet<ResearchErrorLogSource>;
   crossrefStatus?: number;
   pubmedFallbackStatus?: number | "unknown";
-  observedIdentifiers?: readonly ConfirmedPaperIdentifiers[];
 }): ResearchErrorLogEntry | undefined {
   const { tool, schema, input } = call;
   const result = object(call.result);
@@ -327,7 +306,7 @@ export function buildResearchErrorLogEntry(call: {
       failed ? Math.max(0, Math.round(call.durationMs)) : Math.max(SLOW_MS + 1, Math.round(call.durationMs))),
     tool, app: call.app,
   };
-  if (!failed) return { ...base, outcome: "slow", paper_identifiers: confirmedPaperIdentifiers(content, call.observedIdentifiers) };
+  if (!failed) return { ...base, outcome: "slow", paper_identifiers: confirmedPaperIdentifiers(tool, input, content) };
 
   const classified = failureFor(tool, result, failureKind, attempt, call.crossrefStatus);
   const { failure } = classified;
@@ -342,8 +321,7 @@ export function buildResearchErrorLogEntry(call: {
   const { source } = failure;
   const shape: ResearchErrorLogShape = { fields: [], word_counts: {}, options: {} };
   argumentMetadata(tool, schema, input, shape);
-  const paper_identifiers = refusal ? [] : confirmedPaperIdentifiers(content, call.observedIdentifiers);
-  const entry: ResearchErrorLogEntry = { ...base, outcome: "error", ...failure, shape, paper_identifiers };
+  const entry: ResearchErrorLogEntry = { ...base, outcome: "error", ...failure, shape, paper_identifiers: [] };
   const compatibleProvider = source === providerForSearch[tool] || (tool === "search_europe_pmc" && source === "openalex");
   if (call.keepWords !== true || refusal || !compatibleProvider || !call.attemptedSources?.has(source) ||
       !Object.hasOwn(searchFields, tool)) return entry;
