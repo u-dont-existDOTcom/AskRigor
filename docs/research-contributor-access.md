@@ -504,7 +504,7 @@ The target is copied only through
 300 characters; longer targets use the existing placeholder. `heldVariants` still selects a result within the
 client byte limit. A handed-over research or light plan, or an aside, gets no outline.
 
-The dev planner rubric is `2026-11-22.3`: consider both sold and self-prepared forms, give the likely form its own
+The dev planner rubric is `2026-11-27.3`: consider both sold and self-prepared forms, give the likely form its own
 task when strength, content or use differs much, and name the nearest form or reading left out. Owner answer 402a
 also includes the tradition's own sources and material differences for traditional, regional or folk concepts,
 claims, remedies, diagnoses or practices, including safety questions with no system named; safety and benefit
@@ -517,6 +517,20 @@ living traditions' own accounts and benefit/harm checks matched to the actual pr
 Explicit topic/source limits are honoured, excluded source work is omitted, confined treatment, diagnostic,
 administrative and lookup requests are not widened, and the search is not added during an emergency. Overlapping
 work is combined, only distinct questions split, and serious-risk tasks and existing task limits are preserved.
+Owner answer 424a (AskRigor#527, HRP 20.6.48 OpenDiscoveryBeforeShortlist) puts first, for an open request for ways
+to address a health problem or goal, an open discovery search: a study or registry search seeded only by the
+condition, its stage and the outcomes that matter, never by an option's name. The planner marks that task
+`discovery` and gives its searches in `discovery_searches`, with a task after it that follows up by name the families
+it turns up: in PubMed and Europe PMC, groups of words joined by OR (the condition's names, its stage, the outcomes,
+treatment or therapy) joined by AND over about the last five years, in the source's own order (`relevance`); in
+ClinicalTrials.gov the condition's names, newest first. Rubric `2026-11-27.1` gave no query form, and its plans' bags
+of words with study designs in them found 1 to 8 PubMed records or old reviews first (the plan's outcome test).
+Rubric `2026-11-27.3` adds people's reports when they could matter: the task that reads them is marked too, kept
+second, with a reddit and a youtube search in people's own words for the condition, its stage and the outcomes. Whether a request is open is the planner's judgment; code keeps only the first marked study or registry search,
+puts it first, and never adds one. The menu carries the mark and the searches, plan_research always recommends the
+task, and its go-ahead names the searches. Every account's screen and structured framing next step carry the same
+instruction after the 410b sentence. Requests confined to named options, standard care, a diagnosis or a lookup, and
+emergencies, are not widened.
 Ask-first stops remain before the screen guidance. Part B is not built:
 ordinary accounts' steering judgment and form questions, guided approval and existing time checkpoints retain their
 decisions. No live steering acceptance is claimed; nothing here says steering has been proven to work.
@@ -619,19 +633,30 @@ ends with a shorter text block naming the `load_protocol` calls, for a signed-in
 the result, its structured content included, is unchanged. No tool description, schema, server instruction, skill or
 protocol changes, so no app needs a refresh, and nothing is stored.
 
-### The four switches and a test window (24 November 2026, the fourth 28 November 2026; built, switched off, not released)
+### The closing comparison counts what was read and shows the paper's sentence (owner answer 416a, 27 November 2026; built, switched off, not released)
 
-`ASKRIGOR_CLAIM_ACCOUNTING`, `ASKRIGOR_HRP_CORE`, `ASKRIGOR_PLAN_INDIRECT` and `ASKRIGOR_FULL_PROTOCOL` are each off (the
-default, and any other value), trial, dev or on (`apps/research-mcp/src/research-trial.ts`). dev holds for every dev
-account, on for every account. In mode trial a switch holds for a dev account only while its test window has it on: the
-runtime-only action `set_research_trial` (the published tool list is unchanged) with `later_inputs.researchTrial`
-{claimAccounting, hrpCore, indirectEvidence, minutes, and fullProtocol, false when left out} opens one for 1 to 120 whole
-minutes from now, never more than 120 minutes after it began however often it is set again; 0 minutes ends it, and so
-does a restart. Only a dev account, only its own window (`dev_account_required`), and only while one of the switches is
-in mode trial (`trial_off`). Its result says in plain words what each of the four comes to and until when; `inspect` says
-nothing of the window, as of a pause of the planning call. Each call goes by the window as it is when the call is made,
-so a test round starts each of its parts with `inspect` and a new registration. With every switch off every text and
-result is as before; only an error that lists the known actions or later inputs names the new ones.
+Where `ASKRIGOR_CLOSING_COMPARISON` holds for the account, `register_plain_answer`'s result adds one passage after it
+says how `plain_answer_comparison` gives each claim (`CLOSING_COMPARISON_REGISTERED` in
+`apps/research-mcp/src/closing-comparison.ts`): a point may rest on a study read here, audited, read in full or read as
+its abstract, and the note says which; for such a point the comparison may give `source_sentence`, the study's own
+sentence it rests on, copied whole and exactly, with the whole comparison sent in `later_inputs.plain_answer_comparison`;
+the note shows that sentence when AskRigor finds it in the study's text it holds, and otherwise says the AI says the
+research found the point. The final check's side is in `docs/final-check.md`. Off, the result is as before.
+
+### The switches and a test window (24 and 27 November 2026; built, switched off, not released)
+
+`ASKRIGOR_CLAIM_ACCOUNTING`, `ASKRIGOR_HRP_CORE`, `ASKRIGOR_PLAN_INDIRECT`,
+`ASKRIGOR_CLOSING_COMPARISON`, `ASKRIGOR_FULL_PROTOCOL` and `ASKRIGOR_GEMINI_FINAL_CHECK` are each off (the default, and
+any other value), trial, dev or on
+(`apps/research-mcp/src/research-trial.ts`). dev holds for every dev account, on for every account. In mode trial a switch
+holds for a dev account only while its test window has it on: the runtime-only action `set_research_trial` (the published tool
+list is unchanged) with `later_inputs.researchTrial` {claimAccounting, hrpCore, indirectEvidence, minutes, and optionally
+closingComparison, fullProtocol and geminiFinalCheck, off when left out} opens one for 1 to 120 whole minutes from now, never more than 120 minutes after it began
+however often it is set again; 0 minutes ends it, and so does a restart. Only a dev account, only its own window
+(`dev_account_required`), and only while one of the switches is in mode trial (`trial_off`). Its result says in plain words
+what is on and until when; `inspect` says nothing of it, as of a pause of the planning call. Each call goes by the window as it
+is when the call is made, so a test round starts each of its parts with `inspect` and a new registration. With every switch off
+every text and result is as before; only an error that lists the known actions or later inputs names the new ones.
 
 ### AskRigor's own planning call, on dev accounts (owner answer 298b, 13 November 2026)
 

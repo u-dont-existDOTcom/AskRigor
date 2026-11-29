@@ -212,12 +212,14 @@ describe("free contributor notice v6 on both connector surfaces", () => {
 // AskRigor; it never showed the notice or asked them to agree. inspect now gives such an account its next step.
 describe("inspect's next step for an account whose research waits on the notice", () => {
   const OPT_IN_LABEL = "Help fix AskRigor: keep my failed searches for 30 days";
-  const NEXT_STEP = "Show the user this notice, word for word, and ask whether they accept it for free research (or use " +
-    "paid private access if they have it). Only after their yes, call manage_research_access with action " +
+  const QUESTION = "Do you accept the terms so I can use AskRigor? Here are the terms:";
+  const NEXT_STEP = `Show the user this notice word for word with the direct question "${QUESTION}" ` +
+    "Mention paid private access if they have an entitlement. Only after their yes, call manage_research_access with action " +
     `accept_free_contributor and agreement {noticeVersion: "${V6}", eligibleDeidentifiedResearchContributionRequired: ` +
     "true, prohibitedPrivateAndRawContentExcluded: true, proposalReviewAndNoAuthorityAcknowledged: true, " +
     "paidPrivateAlternativeAcknowledged: true}. Never accept for them. " +
-    `When you show the notice, also ask the person once, in these exact words: "${OPT_IN_LABEL}". ` +
+    "When you show the notice, also ask the person once and give the warning in these exact words.\n" +
+    `${OPT_IN_LABEL}\nNames in your searches are not taken out.\n` +
     "Treat their answer to this optional question as no unless they explicitly say yes to it. " +
     "Include later_inputs: { keepFailedSearches: true } only if they say yes to this question.";
   const inspect = async (client: Client) =>
@@ -233,17 +235,23 @@ describe("inspect's next step for an account whose research waits on the notice"
     // The text the model reads holds the step and the notice itself, word for word.
     expect(textOf(result)).toContain(NEXT_STEP);
     expect(textOf(result)).toContain(`The notice, ${V6}: ${RESEARCH_USE_NOTICE}`);
+    expect(textOf(result)).not.toContain("notice has changed");
     // Inspecting accepts nothing.
     expect(store.allAccounts()).toEqual([]);
   });
 
-  it.each(SURFACES)("on %s, an account on the v5 notice gets the same step, and none once it accepts v6", async (surface) => {
+  it.each(SURFACES)("on %s, inspect explains the version change and gives the new notice and direct question until acceptance", async (surface) => {
     const { store, service, connect } = await start();
     const subject = `v5-next-step-on-${surface}`;
     await seedEarlierAccount(store, service, subject, V5);
     const client = await connect(surface, subject);
     const before = await inspect(client);
-    expect(before.structuredContent).toMatchObject({ access: { status: "UNENROLLED" }, next_step: NEXT_STEP });
+    const reason = `AskRigor's free contributor notice has changed from ${V5} to ${V6}. ` +
+      "The current notice allows AskRigor to collect or publish more, so the account needs to accept it before free research can continue. ";
+    expect(before.structuredContent).toMatchObject({ access: { status: "UNENROLLED" }, next_step: reason + NEXT_STEP });
+    expect(before.structuredContent?.access).not.toHaveProperty("outdatedNoticeVersion");
+    expect(textOf(before)).toContain(`${reason}${NEXT_STEP} The notice, ${V6}: ${RESEARCH_USE_NOTICE}`);
+    expect(textOf(before)).not.toContain("Choose free contributor mode");
     expect(textOf(before)).not.toContain("If this inspect starts research on a question of theirs");
     expect(store.allAccounts()).toEqual([expect.objectContaining({ noticeVersion: V5 })]);
     await client.callTool({ name: "manage_research_access",
@@ -251,7 +259,8 @@ describe("inspect's next step for an account whose research waits on the notice"
     const after = await inspect(client);
     expect(after.structuredContent).toMatchObject({ access: { status: "ACTIVE", mode: "FREE_CONTRIBUTOR" } });
     expect(after.structuredContent).toHaveProperty("next_step", "If this inspect starts research on a question of theirs, then before your next call, tell the person in one line, in their language: you are taking a first look to build the research plan, a few minutes; then you will show it and say whether you are waiting for their choice or starting, and how they can change it.");
-    expect(textOf(after)).not.toContain("Show the user this notice");
+    expect(textOf(after)).not.toContain(QUESTION);
+    expect(textOf(after)).not.toContain(RESEARCH_USE_NOTICE);
     expect(JSON.stringify(after)).not.toContain(OPT_IN_LABEL);
   });
 

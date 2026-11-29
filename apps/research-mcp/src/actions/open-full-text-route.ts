@@ -15,6 +15,7 @@ import type { ProtocolManifest } from "@askrigor/protocol";
 import { z } from "zod";
 
 import { RESEARCH_ACTION_RESPONSE_MAX_BYTES } from "../config.js";
+import { noteAdmittedDocument } from "../research-error-log-attempts.js";
 import {
   reviewMethodAuditReceiptSchema,
   reviewMethodAuditSubmissionSchema,
@@ -443,7 +444,9 @@ export function createOpenFullTextExecutor(
         page.cursor,
         advertisedVersionId
       );
-      return availableOutput(data, data.document_index, handle, page, repositoryStudyAudit);
+      const output = availableOutput(data, data.document_index, handle, page, repositoryStudyAudit);
+      noteAdmittedDocument(data.document_index);
+      return output;
     },
     async continue({ document_handle: handle }) {
       const parsedHandle = continueOpenFullTextActionInputSchema.parse({

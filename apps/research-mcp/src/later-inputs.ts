@@ -24,6 +24,8 @@ import { newsDateInputSchema, newsNumberInputSchema } from "./news/inputs.js";
 import { dossierFindingInputSchema, dossierImportanceInputSchema, dossierLivingPersonInputSchema, dossierNumberInputSchema,
   dossierOverrideConflictsInputSchema, dossierStateInputSchema, dossierVersionInputSchema } from "./atlas/dossier-review.js";
 import { claimCoverageSchema } from "./claim-coverage.js";
+import { COMMUNITY_DISCOVERY_SEARCH_DESCRIPTION, DISCOVERY_SEARCH_DESCRIPTION, OPEN_DISCOVERY_DESCRIPTION, SEARCH_SORTS,
+  SEARCH_SORT_DESCRIPTION } from "./open-discovery.js";
 import { ASKED_LIMIT, PLANNER_PAUSE_MAX_MINUTES, claimsResearchMenuSchema, framingSchema, researchSteeringInputSchema }
   from "./research-steering.js";
 import { RESEARCH_TRIAL_MAX_MINUTES, researchTrialInputSchema } from "./research-trial.js";
@@ -40,6 +42,19 @@ export const callsPageSchema = z.object({
 
 /** search_europe_pmc's later index (owner answer 283a): europe_pmc, the default, or all_journals (OpenAlex). */
 export const SEARCH_INDEXES = ["europe_pmc", "all_journals"] as const;
+
+/**
+ * AskRigor#527 (owner answer 424a, 27 Nov 2026): a literature search marked as the open discovery search, and its order.
+ * Later inputs of the three searches that can be it, so no app's tool list changes (open-discovery.ts).
+ */
+const DISCOVERY_SEARCH_INPUTS = {
+  discovery: z.boolean().optional().describe(DISCOVERY_SEARCH_DESCRIPTION),
+  sort: z.enum(SEARCH_SORTS).optional().describe(SEARCH_SORT_DESCRIPTION),
+};
+/** The owner's addition of 27 Nov 2026: a search of people's reports marked as the open discovery search. */
+const COMMUNITY_DISCOVERY_INPUT = {
+  discovery: z.boolean().optional().describe(COMMUNITY_DISCOVERY_SEARCH_DESCRIPTION),
+};
 
 /**
  * The person's own words about the question, as the AI passes them on in later_inputs.asked (owner answer 298b): one
@@ -212,6 +227,10 @@ const LATER_INPUT_SHAPES = Object.freeze({
       .describe("Only for AskRigor's own news check: the news card, as the news check's instructions give its fields. " +
         "AskRigor checks it, looks its backing lines up in the texts it fetched, signs it into the receipt and, for " +
         "the owner's news run, stages it privately for the day's call."),
+    // AskRigor#527 (owner answer 424a): whether the question was open, and the families its open discovery search
+    // turned up. Read from the raw call (open-discovery.ts, reviewOpenDiscovery), so any value parses here and every
+    // problem is a note: it never holds back the answer.
+    open_discovery: z.unknown().optional().describe(OPEN_DISCOVERY_DESCRIPTION),
   },
   // Owner answer 219b: the card exactly as finalize_research checked it, its findings' declarations included.
   save_research_findings: {
@@ -233,13 +252,19 @@ const LATER_INPUT_SHAPES = Object.freeze({
     index: z.enum(SEARCH_INDEXES).optional()
       .describe("all_journals: search OpenAlex, a free index of nearly all journals, instead of Europe PMC, for papers " +
         "in journals PubMed and Europe PMC don't index, such as many plant, food, farming and regional journals. " +
-        "Only the query, date_range, page_size (up to 50) and cursor go to OpenAlex. europe_pmc, the default, " +
-        "searches Europe PMC.")
+        "Only the query, date_range, page_size (up to 50), cursor and sort go to OpenAlex. europe_pmc, the default, " +
+        "searches Europe PMC."),
+    ...DISCOVERY_SEARCH_INPUTS,
   },
+  search_pubmed: { ...DISCOVERY_SEARCH_INPUTS },
+  search_clinical_trials: { ...DISCOVERY_SEARCH_INPUTS },
   search_youtube: {
     channel_id: z.string().regex(/^UC[A-Za-z0-9_-]{22}$/u).optional()
-      .describe("The caller's exact YouTube channel id; only matching results are returned, even when the query names a channel.")
+      .describe("The caller's exact YouTube channel id; only matching results are returned, even when the query names a channel."),
+    ...COMMUNITY_DISCOVERY_INPUT,
   },
+  survey_youtube_community: { ...COMMUNITY_DISCOVERY_INPUT },
+  search_reddit_threads: { ...COMMUNITY_DISCOVERY_INPUT },
   // The recheck of 5 Nov 2026: a test run's audits leave nothing in the review inbox, so a marked check of the method is
   // never held for it.
   validate_study_method_audit: {
@@ -306,7 +331,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
     // window for the changes behind switches.
     researchTrial: researchTrialInputSchema.optional()
       .describe("With set_research_trial, on a dev account for a test round only: claimAccounting, hrpCore and " +
-        "indirectEvidence, each true or false, plus optional fullProtocol (defaults to false), for minutes whole " +
+        "indirectEvidence, each true or false, plus optional fullProtocol and geminiFinalCheck (both default to false), " +
+        "for minutes whole " +
         `minutes from now, at most ${RESEARCH_TRIAL_MAX_MINUTES}; 0 ends the window.`),
     // Owner answer 412a (24 Nov 2026): the AI says it holds HRP's core in this conversation, so it is not sent again. Any
     // value is accepted: one that is not the core's digest says nothing, and never refuses a registration (holdsHrpCore).

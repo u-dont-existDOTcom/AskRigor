@@ -4,9 +4,14 @@ import type {
 } from "@modelcontextprotocol/sdk/types.js";
 import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import type { z } from "zod";
+import type { ProtocolEvidence } from "./gemini-run-receipts.js";
 
 export interface ResearchOperationExtra {
   authInfo?: AuthInfo;
+  /** Request-local receiver for the canonical bytes served by a Gemini protocol page. */
+  geminiProtocolPage?: (page: ProtocolEvidence) => void;
+  /** Size of a candidate client result including its run receipt. */
+  geminiResultBytes?: (result: CallToolResult) => number;
   /**
    * Set by the Custom GPT Action adapter. Views shaped for MCP clients (such
    * as the compact audit sample) are skipped for it.

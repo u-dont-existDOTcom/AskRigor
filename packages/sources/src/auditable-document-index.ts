@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { publicBasisSchema } from "./full-text-admission.js";
+import { doiFromInput, DOI_PATTERN } from "./doi.js";
 
 import {
   jatsStudyIndexSchema,
@@ -49,6 +50,17 @@ export const auditableDocumentIndexSchema = z.object({
 export type AuditableDocumentBlock = z.output<typeof auditableDocumentBlockSchema>;
 export type AuditableDocumentIndex = z.output<typeof auditableDocumentIndexSchema>;
 
+// Source wrappers can replace the public provenance fields while retaining the same indexed blocks.
+const documentDoiByBlocks = new WeakMap<AuditableDocumentIndex["blocks"], string>();
+
+export function rememberDocumentDeclaredDoi(index: AuditableDocumentIndex, doi: string | undefined): void {
+  if (doi !== undefined) documentDoiByBlocks.set(index.blocks, doi);
+}
+
+export function documentDeclaredDoi(index: AuditableDocumentIndex): string | undefined {
+  return documentDoiByBlocks.get(index.blocks);
+}
+
 export function toAuditableDocumentIndex(
   rawIndex: JatsStudyIndex
 ): AuditableDocumentIndex {
@@ -56,7 +68,7 @@ export function toAuditableDocumentIndex(
   if (index.source.document_completeness !== "full_text_with_body") {
     throw new Error("Auditable document requires complete full text");
   }
-  return auditableDocumentIndexSchema.parse({
+  const document = auditableDocumentIndexSchema.parse({
     source: {
       provider: "europe_pmc",
       primary_identifier: index.source.pmcid,
@@ -73,4 +85,9 @@ export function toAuditableDocumentIndex(
     section_paths: index.section_paths,
     blocks: index.blocks
   });
+  if (index.source.doi !== undefined) {
+    const doi = doiFromInput(index.source.doi);
+    if (DOI_PATTERN.test(doi)) rememberDocumentDeclaredDoi(document, doi);
+  }
+  return document;
 }

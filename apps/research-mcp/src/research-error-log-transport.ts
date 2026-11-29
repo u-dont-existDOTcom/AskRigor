@@ -1,7 +1,6 @@
 import type {
-  ResearchContributorAccessService, ResearchErrorLogKind, ResearchErrorLogSource, ResearchErrorLogStore,
+  ResearchContributorAccessService, ResearchErrorLogKind, ResearchErrorLogStore,
 } from "@askrigor/evidence-repository";
-import { withConfirmedPaperIdentifiersObserver, type ConfirmedPaperIdentifiers } from "@askrigor/sources";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import {
   ErrorCode, isJSONRPCErrorResponse, isJSONRPCRequest, isJSONRPCResponse,
@@ -9,10 +8,11 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import { buildResearchErrorLogEntry } from "./research-error-log-entry.js";
 import { keepFailedSearchesByDefault } from "./failed-search-preference.js";
-import { observeSearchAttempts } from "./research-error-log-attempts.js";
+import { observeSearchAttempts, type SearchDiagnostics } from "./research-error-log-attempts.js";
 import { RESEARCH_OPERATIONS, type McpSurface } from "./register-tools.js";
 import { authorizedSubject } from "./research-contributor-access-tool.js";
 import { isChatGptCall } from "./tool-result.js";
+import { GEMINI_COMPATIBLE_MCP_PATH } from "./config.js";
 
 const inputSchemas = new Map(RESEARCH_OPERATIONS.map((operation) => [operation.name, operation.runtimeInputSchema]));
 
@@ -33,18 +33,14 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
     const dispatch = this.onmessage;
     this.onmessage = (message, extra) => {
       if (isJSONRPCRequest(message) && message.method === "tools/call") {
-        const attemptedSources = new Set<ResearchErrorLogSource>();
-        const observedIdentifiers: ConfirmedPaperIdentifiers[] | undefined =
-          message.params?.name === "acquire_open_full_text" ? [] : undefined;
+        const diagnostics: SearchDiagnostics = { attemptedSources: new Set() };
         let complete: ReturnType<typeof this.observe> = undefined;
         try {
-          complete = this.observe(message.params, extra, attemptedSources, observedIdentifiers);
+          complete = this.observe(message.params, extra, diagnostics);
         } catch { /* Diagnostics must leave the call unchanged. */ }
         if (complete !== undefined) {
           this.calls.set(message.id, complete);
-          const run = () => dispatch?.(message, extra);
-          observeSearchAttempts(attemptedSources, () => observedIdentifiers === undefined ? run()
-            : withConfirmedPaperIdentifiersObserver((identifiers) => observedIdentifiers.push(identifiers), run));
+          observeSearchAttempts(diagnostics, () => dispatch?.(message, extra));
           return;
         }
       }
@@ -79,9 +75,13 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
   }
 
   private observe(params: Record<string, unknown> | undefined, extra?: MessageExtraInfo,
-    attemptedSources?: ReadonlySet<ResearchErrorLogSource>, observedIdentifiers?: readonly ConfirmedPaperIdentifiers[]) {
+    diagnostics?: SearchDiagnostics) {
     const tool = params?.name;
     if (typeof tool !== "string") return undefined;
+    // Cached Gemini catalogs can still send private drafts after the switch is turned off.
+    if (tool === "finalize_research" && this.route === GEMINI_COMPATIBLE_MCP_PATH) {
+      return undefined;
+    }
     const schema = inputSchemas.get(tool);
     if (schema === undefined) return undefined;
     const { receivedAt, started } = this.httpTiming ?? { receivedAt: new Date(), started: performance.now() };
@@ -94,8 +94,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
       try {
         const entry = buildResearchErrorLogEntry({ receivedAt, durationMs: performance.now() - started,
           tool, input: params?.arguments, schema, app, result, rpcKind, keepWords: accountKey !== undefined,
-          ...(attemptedSources === undefined ? {} : { attemptedSources }),
-          ...(observedIdentifiers === undefined ? {} : { observedIdentifiers }) });
+          ...diagnostics });
         if (entry === undefined) return;
         // Only the projected entry and, for the lookup, a transient account key leave this request boundary.
         void writeEntry(this.store, entry, accountKey).catch(() => undefined);

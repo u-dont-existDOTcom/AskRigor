@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import type { AuditableDocumentBlock } from "./auditable-document-index.js";
+import { doiFromInput, DOI_PATTERN } from "./doi.js";
 
 export const acquisitionStateSchema = z.enum([
   "FULL_TEXT_READABLE", "PARTIAL_TEXT_READABLE", "ABSTRACT_ONLY",
@@ -200,14 +201,7 @@ export function verifyArticleIdentity(
     const doi = options.citation_doi.trim().toLowerCase().replace(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*)/iu, "");
     return doi === identity.doi.toLowerCase() ? "doi_exact" : undefined;
   }
-  // PDFs supply pages one and two, including footers, up to references. Other
-  // formats retain the front area so quotations in a review cannot verify it.
-  const area = options.pdf ? text : text.slice(0, 8_000);
-  const lines = area.split(/\r?\n/u);
-  const boundary = lines.findIndex((line) => options.pdf
-    ? sectionKind(line) === "references"
-    : sectionKind(line) !== undefined || IDENTITY_BODY_BOUNDARIES.includes(normalizedHeading(line)));
-  const front = boundary < 0 ? area : lines.slice(0, boundary).join("\n");
+  const front = articleIdentityFront(text, options.pdf);
   if (identity.doi !== undefined) {
     const escaped = identity.doi.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
     if (new RegExp(`(?:^|[^a-z0-9/])${escaped}(?=$|[\\s<>.,;)])`, "u").test(front.toLowerCase())) return "doi_exact";
@@ -226,6 +220,41 @@ export function verifyArticleIdentity(
     const target = compactIdentityText(title);
     return target.length >= 24 && compact.includes(target);
   }) && supporting ? "title_match" : undefined;
+}
+
+// PDFs supply pages one and two, up to references. Other formats use the front area.
+function articleIdentityFront(text: string, pdf = false): string {
+  const area = pdf ? text : text.slice(0, 8_000);
+  const lines = area.split(/\r?\n/u);
+  const boundary = lines.findIndex((line) => pdf
+    ? sectionKind(line) === "references"
+    : sectionKind(line) !== undefined || IDENTITY_BODY_BOUNDARIES.includes(normalizedHeading(line)));
+  return boundary < 0 ? area : lines.slice(0, boundary).join("\n");
+}
+
+/** For diagnostics, use an own DOI declaration and read the whole token, including suffix punctuation. */
+export function declaredArticleDoi(text: string, options: { pdf?: boolean; citation_doi?: string } = {}): string | undefined {
+  if (options.citation_doi !== undefined) {
+    const doi = doiFromInput(options.citation_doi.trim().replace(/^doi:\s*/iu, ""));
+    return DOI_PATTERN.test(doi) ? doi : undefined;
+  }
+  let front = articleIdentityFront(text, options.pdf);
+  // A token that crosses the front-area limit cannot confirm a lookup.
+  if (!options.pdf && front.length === 8_000 && !/[\r\n]/u.test(text.charAt(8_000)) && text.length > 8_000) {
+    front = front.slice(0, front.lastIndexOf("\n") + 1);
+  }
+  let declared: string | undefined;
+  for (const line of front.split(/\r?\n/u)) {
+    const field = /^doi(?:\s*:\s*|\s+)(\S*)/iu.exec(line.trim());
+    const doi = doiFromInput(field?.[1] ?? line);
+    if (!DOI_PATTERN.test(doi)) {
+      if (field !== null) return undefined;
+      continue;
+    }
+    if (declared !== undefined && doi !== declared) return undefined;
+    declared = doi;
+  }
+  return declared;
 }
 
 // Optional www is enumerated, rather than trusting arbitrary suffix matches.

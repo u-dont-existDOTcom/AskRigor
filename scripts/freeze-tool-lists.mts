@@ -21,6 +21,7 @@ export const TOOL_LIST_CHANGED_MESSAGE = "The served tool list differs from test
 export function frozenSurfaceServer(surface: FrozenSurface): McpServer {
   return createAskRigorServer(surface === "gemini" ? "gemini" : "standard", {
     mcpSurface: surface === "mcp" ? "/mcp" : surface === "claude" ? "/mcp/claude" : "/mcp/gemini",
+    ...(surface === "gemini" ? { geminiFinalCheckMode: "on" } : {}),
   });
 }
 

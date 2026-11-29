@@ -208,8 +208,9 @@ describe("AskRigor's terms page at sign-in (owner answer 419a)", () => {
     expect(page.body).toContain(`<input type="hidden" name="session_token" value="${token}">`);
     expect(page.body).toContain(`<input type="hidden" name="state" value="${STATE}">`);
     expect(page.body).toContain(`<input type="hidden" name="notice_version" value="${RESEARCH_USE_NOTICE_VERSION}">\n` +
-      '<label><input type="checkbox" name="keep_failed_searches" value="true"> ' +
-      'Help fix AskRigor: keep my failed searches for 30 days</label>\n<div class="buttons">');
+      '<label><input type="checkbox" name="keep_failed_searches" value="true" aria-describedby="failed-searches-disclosure"> ' +
+      'Help fix AskRigor: keep my failed searches for 30 days</label>\n' +
+      '<p id="failed-searches-disclosure">Names in your searches are not taken out.</p>\n<div class="buttons">');
     expect(page.body.match(/type="checkbox"/gu)).toHaveLength(1);
     expect(page.body).toContain('<button class="accept" type="submit" name="decision" value="accept">Accept and continue</button>');
     expect(page.body).toContain('<button type="submit" name="decision" value="decline">Decline</button>');

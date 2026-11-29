@@ -3,6 +3,8 @@ import { ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 
 import { LATER_INPUTS_DESCRIPTION } from "./later-inputs.js";
+import { GEMINI_FINAL_CHECK_TOOL } from "./gemini-final-check.js";
+import { isGeminiRunTool } from "./gemini-run-receipts.js";
 
 import { RESEARCH_OPERATIONS } from "./register-tools.js";
 
@@ -33,6 +35,11 @@ const PRODUCT_IDENTITY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   maker_names: "Brands/makers distinguishing variants.",
   other_variant_names: "Sibling and other makers' variants."
 };
+const RUN_FIELD_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  query: "Search query.", date_range: "Inclusive publication dates.", page_size: "",
+  cursor: "From prior result.", page_token: "From prior result.", document_handle: "From acquisition.",
+  continuation_token: "From prior result.", video_id_or_url: "YouTube ID or URL.", pmid: "", nct_id: "",
+};
 
 // The longest schemas can leave routine bounds and format checks to the shared runtime validator.
 // Keep array sizes when they specify a fixed count, and keep numeric ranges and defaults.
@@ -43,8 +50,7 @@ const TOOLS_WITH_COMPACT_FIELD_HINTS = new Set([
   "survey_youtube_community", "audit_youtube_video_community"
 ]);
 
-// Inputs that only bind research receipts for finalize_research, which this
-// catalog does not offer; leaving them out keeps it inside its size budget.
+// Inputs that only bind research receipts for the full final check.
 // A study audit's headline figures and its programs' routes are read only by
 // finalize_research (owner questions 87 to 89). A dotted name is nested.
 const FINALIZATION_ONLY_INPUTS: Readonly<Record<string, readonly string[]>> = {
@@ -71,7 +77,7 @@ const GEMINI_FUNCTION_SCHEMA_KEYS = new Set([
   "$defs"
 ]);
 
-export function installGeminiCompatibleToolCatalog(server: McpServer): void {
+export function installGeminiCompatibleToolCatalog(server: McpServer, finalCheck: boolean): void {
   const operations = RESEARCH_OPERATIONS
     .filter(({ name }) => ![
       "review_evidence_gap_submissions",
@@ -87,16 +93,20 @@ export function installGeminiCompatibleToolCatalog(server: McpServer): void {
       "read_forum_thread",
       "search_reddit_threads",
     ].includes(name));
-  const fullTools = operations
-    .map((operation) => ({
-    name: operation.name,
-    description: operation.description,
-    inputSchema: withoutInputs(
-      geminiCompatibleInputSchema(operation.name, operation.publishedInputSchema),
-      FINALIZATION_ONLY_INPUTS[operation.name] ?? []
-    ),
-    annotations: operation.annotations
-    }));
+  const fullTools = operations.map(({ name, description, publishedInputSchema, annotations }) => {
+    const inputSchema = withoutInputs(geminiCompatibleInputSchema(name, publishedInputSchema, finalCheck), [
+      ...(FINALIZATION_ONLY_INPUTS[name] ?? []), ...(finalCheck ? ["later_inputs"] : []),
+    ]);
+    if (finalCheck && isGeminiRunTool(name)) {
+      inputSchema.properties = { ...(inputSchema.properties as Record<string, unknown>), run: { type: "string" } };
+    }
+    return { name, description, inputSchema, annotations };
+  });
+  if (finalCheck) fullTools.push({
+    name: "finalize_research", description: GEMINI_FINAL_CHECK_TOOL.description,
+    inputSchema: geminiCompatibleInputSchema("finalize_research", GEMINI_FINAL_CHECK_TOOL.inputSchema, finalCheck),
+    annotations: GEMINI_FINAL_CHECK_TOOL.annotations,
+  });
 
   // Owner answer 189a permits Gemini-only envelope omissions if every envelope cannot fit. Preserve every
   // existing tool/input; at the minimum tool-description length, omit envelopes from the end of this fixed order.
@@ -104,7 +114,10 @@ export function installGeminiCompatibleToolCatalog(server: McpServer): void {
   while (Buffer.byteLength(JSON.stringify({ tools: compactTools(GEMINI_DESCRIPTION_MIN_CHARACTERS) }), "utf8") >= GEMINI_CATALOG_MAX_BYTES) {
     const tool = fullTools.findLast(({ inputSchema }) =>
       Object.hasOwn(inputSchema.properties as Record<string, unknown>, "later_inputs"));
-    if (tool === undefined) throw new Error("Gemini tool catalog exceeds its byte budget without later inputs");
+    if (tool === undefined) {
+      const bytes = Buffer.byteLength(JSON.stringify({ tools: compactTools(GEMINI_DESCRIPTION_MIN_CHARACTERS) }), "utf8");
+      throw new Error(`Gemini tool catalog is ${bytes} bytes at its minimum description length`);
+    }
     tool.inputSchema = withoutInputs(tool.inputSchema, ["later_inputs"]);
   }
 
@@ -125,9 +138,8 @@ export function installGeminiCompatibleToolCatalog(server: McpServer): void {
   function compactTools(maximumCharacters: number) {
     return fullTools.map((tool) => ({
       ...tool,
-      description: tool.name === LESSON_TOOL
-        ? LESSON_DESCRIPTION
-        : compactGeminiDescription(tool.description, maximumCharacters)
+      description: tool.name === LESSON_TOOL ? LESSON_DESCRIPTION : tool.name === "finalize_research"
+        ? tool.description : compactGeminiDescription(tool.description, maximumCharacters)
     }));
   }
 }
@@ -165,12 +177,13 @@ function compactGeminiDescription(description: string, maximumCharacters: number
   return `${prefix.slice(0, Math.max(1, boundary)).replace(/[.;,:]+$/u, "")}.`;
 }
 
-function geminiCompatibleInputSchema(tool: string, inputSchema: unknown): Record<string, unknown> {
+function geminiCompatibleInputSchema(tool: string, inputSchema: unknown, finalCheck: boolean): Record<string, unknown> {
   const zodSchema = isZodSchema(inputSchema)
     ? inputSchema
     : z.object(inputSchema as z.ZodRawShape);
   const jsonSchema = z.toJSONSchema(zodSchema, { target: "draft-7" });
-  const compactFieldHints = TOOLS_WITH_COMPACT_FIELD_HINTS.has(tool);
+  const compactFieldHints = TOOLS_WITH_COMPACT_FIELD_HINTS.has(tool) || (finalCheck && isGeminiRunTool(tool)) ||
+    tool === "finalize_research";
   return sanitizeSchema(jsonSchema);
 
   function sanitizeSchema(schema: Record<string, unknown>, field?: string, productIdentity = false): Record<string, unknown> {
@@ -185,7 +198,8 @@ function geminiCompatibleInputSchema(tool: string, inputSchema: unknown): Record
         continue;
       }
       if (key === "description" && typeof value === "string") {
-        sanitized.description = describeField(value, field, keepFullHints);
+        const description = describeField(value, field, keepFullHints);
+        if (description !== "") sanitized.description = description;
         continue;
       }
       sanitized[key] = sanitizeSchemaValue(value, keepFullHints);
@@ -208,7 +222,10 @@ function geminiCompatibleInputSchema(tool: string, inputSchema: unknown): Record
     if (productIdentity && field !== undefined && Object.hasOwn(PRODUCT_IDENTITY_DESCRIPTIONS, field)) {
       return PRODUCT_IDENTITY_DESCRIPTIONS[field]!;
     }
-    return compactGeminiDescription(description, 50);
+    if (finalCheck && isGeminiRunTool(tool) && field !== undefined && Object.hasOwn(RUN_FIELD_DESCRIPTIONS, field)) {
+      return RUN_FIELD_DESCRIPTIONS[field]!;
+    }
+    return compactGeminiDescription(description, finalCheck && isGeminiRunTool(tool) ? 42 : 50);
   }
 
   function sanitizeNamedSchemas(value: unknown, keepFullHints: boolean): Record<string, unknown> {

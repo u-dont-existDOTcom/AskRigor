@@ -36,7 +36,7 @@ import {
 } from "@askrigor/evidence-repository";
 import { z } from "zod";
 
-import { FAILED_SEARCHES_OPT_IN_LABEL } from "./account-terms/decision.js";
+import { FAILED_SEARCHES_OPT_IN_DISCLOSURE, FAILED_SEARCHES_OPT_IN_LABEL } from "./account-terms/decision.js";
 import {
   permissiveConnectorInputSchema,
   relaxedConnectorInputSchema,
@@ -50,12 +50,14 @@ import {
   type SignInState,
 } from "./oauth-resource-server.js";
 import {
+  CORRECTION_REPORT_OFFER,
   FINALIZE_REMINDER,
   PLAIN_ANSWER_LIMITS,
   plainAnswerClaimDigest,
   sameQuote,
   sentencesOf,
 } from "./research-finalization-gate.js";
+import { CORRECTION_REPORT_RECEIPT_GUIDANCE } from "./lessons/connector-tool.js";
 import { NAMED_VIDEOS_SIGNED, namedVideoIdsIn, researchMapSavedLine } from "./findings/card.js";
 import {
   RESEARCH_DOSSIER_GUARDS,
@@ -138,11 +140,13 @@ import {
   type ResearchMenuInput,
   type ResearchSteeringInput,
 } from "./research-steering.js";
+import { discoverySearchSchema } from "./open-discovery.js";
 import { plannedClaimKey, type MenuHistoryEntry, type ResearchPlan, type ResearchPlanner } from "./research-planner.js";
 import type { ResearchReviewer } from "./research-reviewer.js";
 import { FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_WITH_CORE } from "./full-protocol.js";
 import { TRIAL_OFF_NOTHING_CHANGED, researchTrialState, researchTrialText, trialOffered, type ResearchSwitchModes,
   type ResearchTrialWindows } from "./research-trial.js";
+import { CLOSING_COMPARISON_REGISTERED } from "./closing-comparison.js";
 import type { ResearchOperationExtra, ResearchOperationHandler } from "./research-operation.js";
 import {
   SHARED_ANSWER_KEPT,
@@ -362,9 +366,13 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
       kind: z.enum(PLAN_TASK_KINDS),
       could_change: z.enum(COULD_CHANGE),
       person_asked: z.literal(true).optional(),
+      // AskRigor#527 (owner answer 424a; runtime only): the open discovery search of an open request.
+      discovery: z.literal(true).optional(),
       loop: z.enum(RESEARCH_LOOPS).optional(),
       minutes: z.tuple([z.number(), z.number()]).nullable(),
     }).strict()),
+    // AskRigor#527 (runtime only): the open discovery search's searches, as AskRigor's own plan wrote them.
+    discovery_searches: z.array(discoverySearchSchema).optional(),
     recommended: z.array(z.object({ task: z.number().int(), minutes: z.number() }).strict()),
     recommended_minutes: z.tuple([z.number(), z.number()]),
     next: z.enum(["ask", "go_on"]),
@@ -485,6 +493,8 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     hrpCore: z.boolean(),
     indirectEvidence: z.boolean(),
     fullProtocol: z.boolean(),
+    closingComparison: z.boolean(),
+    geminiFinalCheck: z.boolean().optional(),
     until: z.iso.datetime().nullable(),
   }).strict().optional()
     .describe("With set_research_trial: whether each switch holds for this account now, and when its test window ends, " +
@@ -713,6 +723,11 @@ export interface ResearchContributorToolOptions {
    * Undefined or false: the plan is made as before.
    */
   indirectEvidence?: (accountKey: string, devAccount: boolean) => boolean;
+  /**
+   * Owner answer 416a: whether the closing comparison counts what was read and takes the paper's sentence on this
+   * account (closing-comparison.ts), which the registration's result then says. Undefined or false: it is as before.
+   */
+  closingComparison?: (accountKey: string, devAccount: boolean) => boolean;
   /** The switches' modes and the test windows (research-trial.ts), for set_research_trial; undefined: none offered. */
   researchTrial?: () => { modes: ResearchSwitchModes; windows: ResearchTrialWindows };
 }
@@ -769,6 +784,10 @@ export const DETAILED_REPORTS_ON = "Detailed lesson reports are on for this acco
   "report, shown to the user with the lesson before asking.";
 export const DETAILED_REPORTS_OFF = "Detailed lesson reports are off for this account, so a lesson carries no " +
   "detailed report.";
+const DETAILED_CORRECTION_REPORT_GUIDANCE = "When a recheck confirms an AskRigor bug the person pointed out, " +
+  `show the deidentified report and its details in your reply and ask them directly: "${CORRECTION_REPORT_OFFER}" ` +
+  "Wait for their yes to that report before calling submit_lesson_candidate with it. " +
+  CORRECTION_REPORT_RECEIPT_GUIDANCE;
 
 export const FINDINGS_SAVE_ON = "Findings-card saving is on for this dev account.";
 export const FINDINGS_SAVE_OFF = "Findings-card saving is off for this dev account; its final check still checks " +
@@ -841,7 +860,7 @@ function activePlanner(options: ResearchContributorToolOptions, accountKey: stri
   const planner = options.researchPlanner?.();
   return planner?.enabled === true && planner.pausedUntil?.(accountKey) === undefined ? planner : undefined;
 }
-
+const NOTICE_QUESTION = "Do you accept the terms so I can use AskRigor? Here are the terms:";
 
 /**
  * What inspect asks of an account whose research waits on the free-use notice: one not enrolled, one revoked, or one
@@ -849,13 +868,20 @@ function activePlanner(options: ResearchContributorToolOptions, accountKey: stri
  * login hadn't accepted the new notice, ChatGPT only told them they couldn't use AskRigor, and never showed the notice
  * or asked them to agree). The research tools' refusal already says to call inspect and show the notice.
  */
-export function noticeNextStep(): string {
-  return "Show the user this notice, word for word, and ask whether they accept it for free research (or use paid " +
-    "private access if they have it). Only after their yes, call manage_research_access with action " +
+export function noticeNextStep(outdatedNoticeVersion?: ResearchAccessView["outdatedNoticeVersion"]): string {
+  const reason = outdatedNoticeVersion === undefined ? ""
+    : outdatedNoticeVersion === null
+      ? `This account has no recorded acceptance covering the current free contributor notice (${RESEARCH_USE_NOTICE_VERSION}). ` +
+        "It needs to accept the current notice before free research can continue. "
+      : `AskRigor's free contributor notice has changed from ${outdatedNoticeVersion} to ${RESEARCH_USE_NOTICE_VERSION}. ` +
+        "The current notice allows AskRigor to collect or publish more, so the account needs to accept it before free research can continue. ";
+  return reason + `Show the user this notice word for word with the direct question "${NOTICE_QUESTION}" ` +
+    "Mention paid private access if they have an entitlement. Only after their yes, call manage_research_access with action " +
     `accept_free_contributor and agreement {noticeVersion: "${RESEARCH_USE_NOTICE_VERSION}", ` +
     "eligibleDeidentifiedResearchContributionRequired: true, prohibitedPrivateAndRawContentExcluded: true, " +
     "proposalReviewAndNoAuthorityAcknowledged: true, paidPrivateAlternativeAcknowledged: true}. Never accept for them. " +
-    `When you show the notice, also ask the person once, in these exact words: "${FAILED_SEARCHES_OPT_IN_LABEL}". ` +
+    "When you show the notice, also ask the person once and give the warning in these exact words.\n" +
+    `${FAILED_SEARCHES_OPT_IN_LABEL}\n${FAILED_SEARCHES_OPT_IN_DISCLOSURE}\n` +
     "Treat their answer to this optional question as no unless they explicitly say yes to it. " +
     "Include later_inputs: { keepFailedSearches: true } only if they say yes to this question.";
 }
@@ -1354,7 +1380,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           options.hrpCoreFor?.(accountKey, devAccount) !== true ? undefined : {
             read: options.hrpCore ?? (async () => undefined), held: parsed.hrpCoreHeld,
             shown: (result) => withToolListNotice(result, input, options.toolListVersion),
-          });
+          },
+          // Owner answer 416a: the closing comparison's later form, said before the research on an account that has it.
+          options.closingComparison?.(accountKey, devAccount) === true);
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on. A test round's
@@ -1468,7 +1496,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             "start a new chat, or refresh or reconnect AskRigor in the app's settings.",
         );
       }
-      const access = parsed.action === "inspect"
+      const { outdatedNoticeVersion, ...access } = parsed.action === "inspect"
         ? await options.service.inspect(auth.subject)
         : parsed.action === "accept_free_contributor"
           ? await options.service.acceptFreeContributor(
@@ -1496,7 +1524,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         : undefined;
       // Inspected, an account whose research waits on the notice is told to show it and ask, with the notice itself in
       // the text too, for an app that shows the model a tool's text alone.
-      const nextStep = parsed.action === "inspect" && access.status !== "ACTIVE" ? noticeNextStep() : undefined;
+      const nextStep = parsed.action === "inspect" && access.status !== "ACTIVE"
+        ? noticeNextStep(outdatedNoticeVersion) : undefined;
       // Owner answer 303a: a dev account is told whether learn mode is on and how many of its menu choices are kept.
       const learnOn = settings?.steering.learnMenuChoices === true;
       const learnMode = settings === undefined || !devAccount ? undefined : { on: learnOn,
@@ -1515,18 +1544,23 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           options.fullProtocolFor?.(accountKey, devAccount) === true
         ? (options.hrpCoreFor?.(accountKey, devAccount) === true ? FULL_PROTOCOL_INSPECT_WITH_CORE : FULL_PROTOCOL_INSPECT)
         : undefined;
-      const inspectStep = [fullProtocolLine, nextStep ?? (planned ? ASKED_REQUEST : undefined), firstLine]
+      const correctionReportStep = parsed.action === "inspect" && settings?.detailedLessonReports === true
+        ? DETAILED_CORRECTION_REPORT_GUIDANCE : undefined;
+      const inspectStep = [fullProtocolLine, nextStep ?? (planned ? ASKED_REQUEST : undefined), firstLine, correctionReportStep]
         .filter(Boolean).join(" ");
+      const accessMessage = access.status === "ACTIVE"
+        ? `AskRigor research access is active in ${access.mode === "FREE_CONTRIBUTOR" ? "free contributor" : "paid private"} mode.` +
+          noticeAcceptanceSentence(access.acceptance)
+        : access.status === "REVOKED"
+          ? "AskRigor research access is revoked."
+          : outdatedNoticeVersion === undefined
+            ? "Choose free contributor mode or activate an existing paid private entitlement before research use."
+            : undefined;
+      const noticeMessage = nextStep === undefined ? undefined : `${nextStep} The notice, ${access.noticeVersion}: ${access.notice}`;
       return {
         content: [{
           type: "text",
-          text: (fullProtocolLine === undefined ? "" : `${fullProtocolLine} `) + (access.status === "ACTIVE"
-            ? `AskRigor research access is active in ${access.mode === "FREE_CONTRIBUTOR" ? "free contributor" : "paid private"} mode.` +
-              noticeAcceptanceSentence(access.acceptance)
-            : access.status === "REVOKED"
-              ? "AskRigor research access is revoked."
-              : "Choose free contributor mode or activate an existing paid private entitlement before research use.") +
-            (nextStep === undefined ? "" : ` ${nextStep} The notice, ${access.noticeVersion}: ${access.notice}`) +
+          text: [fullProtocolLine, accessMessage, noticeMessage].filter(Boolean).join(" ") +
             (plain === undefined ? "" : ` ${plainAnswerRequest(plain.note,
               options.claimAccounting?.(accountKey, devAccount) === true, planned)}`) +
             (planned ? ` ${ASKED_REQUEST}` : "") +
@@ -1534,6 +1568,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             (settings === undefined
               ? ""
               : ` ${settings.detailedLessonReports ? DETAILED_REPORTS_ON : DETAILED_REPORTS_OFF}`) +
+            (correctionReportStep === undefined ? "" : ` ${correctionReportStep}`) +
             (settings === undefined || !devAccount ? "" : ` ${settings.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF}`) +
             (settings === undefined ? "" : ` ${steeringInspectText(settings.steering)}`) +
             (learnMode === undefined ? "" : ` ${learnModeInspectSentence(learnMode.on, learnMode.kept)}`) +
@@ -1735,6 +1770,8 @@ async function registerPlainAnswer(
   // Owner answer 412a, on an account that has it: HRP's core, what the call said of holding it, and the result as the app
   // gets it (with a notice about its copy of the tools), whose size the core's room is measured by.
   hrp?: { read: () => Promise<HrpCore | undefined>; held: unknown; shown: (result: CallToolResult) => CallToolResult },
+  // Owner answer 416a, on an account that has it: the result says what can back a point and how to give its sentence.
+  closingComparison = false,
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -1792,7 +1829,8 @@ async function registerPlainAnswer(
       : "Treat each claim as something to check, confirm or correct, and look beyond the claims too. ") + "Pass " +
     "this research_receipt to finalize_research with the others; there, plain_answer_comparison gives each claim, " +
     "copied exactly as listed here, with whether the research confirmed, corrected or qualified it, or did not check " +
-    "it. Claims: " + plainAnswer.claims.map((claim, index) =>
+    // Owner answer 416a: what can back a point, and its paper's sentence, said before the research where the switch holds.
+    `it. ${closingComparison ? `${CLOSING_COMPARISON_REGISTERED} ` : ""}Claims: ` + plainAnswer.claims.map((claim, index) =>
       `${index + (accounting ? 1 : 0)} ${JSON.stringify(claim)}`).join("; ") + ". " +
     // #434 (8 Nov 2026): a final check given the question in other words, after the person said "continue", found no
     // plain answer for it, and the answer ended without the comparison.
@@ -2040,7 +2078,7 @@ async function plannedResearch(
   if (call.planning.status === "skipped") {
     return call.planning.reason === "off" ? undefined : { reason: call.planning.reason };
   }
-  const { about, steering_choice, tasks, searches, lane, goOn } = call.planning.plan;
+  const { about, steering_choice, tasks, searches, lane, goOn, discoverySearches } = call.planning.plan;
   const asked = planning.asked !== undefined;
   // AskRigor steps aside only from the person's own words. A plan made from the AI's research target alone cannot
   // tell what the person asked, and nothing in a step-aside answer is checked: such a plan is not used, and the AI
@@ -2056,6 +2094,7 @@ async function plannedResearch(
   const menu = claimsResearchMenuSchema.safeParse({ research_target: plainAnswer.researchTarget,
     plain_answer_receipt: receipt, steering_choice, tasks: claims?.tasks ?? tasks,
     ...(light ? { lane: "light" } : {}),
+    ...(discoverySearches === undefined ? {} : { discovery_searches: discoverySearches }),
     ...(claims === undefined || claims.left_out.length === 0 ? {} : { left_out: claims.left_out }) });
   if (!menu.success) return { reason: "unreadable" };
   // Owner answer 304a: the plan says the person's newest message told the AI to go on, and this call carried such a

@@ -476,6 +476,8 @@ export interface ResearchAccessView {
   notice: string;
   /** An active free account's yes: the notice it holds, when and how it was accepted, and whether it was carried forward. */
   acceptance?: ResearchUseNoticeAcceptance;
+  /** Internal to inspect: the earlier version that no longer covers free use, or null if it wasn't recorded. */
+  outdatedNoticeVersion?: ResearchUseNoticeVersion | null;
   contributionRequired: boolean;
   privateEntitlementRequired: boolean;
   paidCheckoutAvailable: false;
@@ -572,7 +574,10 @@ export class ResearchContributorAccessService {
     if (account === null) return accessView("UNENROLLED", null, null, null);
     // A free account whose notice has changed materially since its yes is shown the current one to accept.
     if (outdatedFreeNotice(account)) {
-      return accessView("UNENROLLED", null, null, account.updatedAt);
+      return {
+        ...accessView("UNENROLLED", null, null, account.updatedAt),
+        outdatedNoticeVersion: account.noticeVersion,
+      };
     }
     return accessView(
       account.status,

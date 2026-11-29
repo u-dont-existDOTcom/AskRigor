@@ -198,6 +198,52 @@ older description of the note's figure replacement and of a first-turn correctio
 research began is not compared, and the registration's result no longer says it was registered before research: the
 server keeps no record of the research, so only the final check can tell, by the receipts' signed order.
 
+Owner answer 416a (24 November 2026, "both changes"; built behind `ASKRIGOR_CLOSING_COMPARISON`, off, not released) changes
+the note in two ways and adds no blocking rule, step or required field (`apps/research-mcp/src/closing-comparison.ts`). The
+owner's saved answers showed two faults: a "confirmed" whose only proof was the answer's own sentence (a magnesium note
+said a full-text audit confirmed that acute kidney injury slows magnesium clearance, and that paper never mentions acute
+kidney injury), and "did not check" said of points the research had read about (11 of 47 points in ten saved answers, 5 to
+8 of them looked up in abstracts, partly read papers, reports or web pages). Where the switch holds for the account:
+
+- **What was read counts, and the note says how.** A change may also rest on a paper whose verified receipts show it was
+  read in full without a method audit (a `full_text_read` receipt, of AskRigor's copy or the AI's), or read as its
+  abstract (a `pubmed_record` receipt of a record that had one), named by its DOI, PMID or PMCID: "from the abstract of 1
+  study", "from the full text of 1 study, methods not audited". Each paper counts once, at the deepest reading its receipts
+  show, whichever of its identifiers the entry gives. A report, a web page, a search's listing, a lead and a record
+  without an abstract still count for nothing, and the step naming such a source says so; comments, forum threads and the
+  sentences AskRigor checks (nothing found, a correction) back a change as before. Parts that hold a comma of their own
+  are set apart with semicolons ("from a full-text audit of 1 study; the full text of 1 study, methods not audited; and the
+  abstract of 1 study").
+- **The paper's sentence.** Each entry of the comparison's later form may give `source_sentence`, the study's own sentence
+  the point rests on, copied whole and exactly in the paper's language, at the top level or in
+  `later_inputs.plain_answer_comparison` (given in both, the later one is used, with a note). Once the check passes, it is
+  looked up in the text AskRigor holds for each of the point's papers, in the order given: the full text a receipt's
+  handle still holds, otherwise the PubMed abstract, with the source lines' exact matcher (owner answer 237a: spacing,
+  case, Unicode form, quotation marks, dashes, emphasis and a word a PDF broke across lines set aside and nothing else,
+  only as one or more whole sentences, in any language, with no model), under the source lines' deadline and cache.
+  Found in a text AskRigor fetched, the note shows it after the answer's sentence ("In the study's abstract, AskRigor
+  found: “…”", the paper named when the point rests on more than one) and keeps "This research confirmed that"; a note
+  showing one ends "AskRigor checked only that each sentence it quotes from a paper is in that paper, not that it proves
+  the point." A change resting on a paper with no sentence, one not found, one not looked up (its full text no longer
+  held, its abstract unreadable just then or not in time, no text, or too short to mean much) or one found only in a copy
+  the AI supplied (shown as that copy's, as a source line found there gets no tick) reads "The AI says this research
+  confirmed that" (corrected, qualified). A change resting on no paper reads as before.
+- **Notes only.** A point resting on a study with no sentence, a sentence not found or not looked up, one found only in the
+  AI's copy, and one given for a point no study backs are notes for the AI, given only while the account's note is on. A
+  sentence that doesn't parse (over 600 characters) is dropped alone, with a note, and the comparison stands; a later form
+  that doesn't parse beside a usable top-level comparison gives way to it, as the other inputs the check only reads do, so
+  no comparison is lost to it. Nothing here is stored or signed, and the finalization receipt is the same with or without
+  a sentence.
+
+The registration's result says, where the switch holds, that a point may rest on a study audited, read in full or read
+as its abstract, and how to give its sentence. The published `plain_answer_comparison` still names only audited studies
+in `sources` and has no `source_sentence` (`docs/tool-list-changes-waiting.md`); no app needs a refresh. Off, every text and
+result is as before, which `tests/closing-comparison-off.test.ts` checks against results recorded before the switch.
+Limits: whether the sentence backs the point is meaning, which the match doesn't judge (the meaning judge's job 2 reads
+whether a change's sources back it, where it runs); a whole sentence can still be quoted out of its paragraph's context;
+a full text is held for an hour after its last read, so a later check finds only what the abstract holds; and the note
+is longer.
+
 
 Owner answer 237a (4 November 2026) adds one optional field and no blocking rule. `source_lines`, a later input of
 `finalize_research`, gives for each key claim the key source's id, the claim, the paper's sentence and its own
@@ -295,6 +341,39 @@ two links are one thread, so a card giving both lists it twice. A redirect to an
 vouches for nothing but where it landed; a same-site redirect to a login page could still sign the link given (the
 reader's own access states are the guard). The other direction, a study's finding followed up in the communities, is
 next.
+
+The open discovery search (AskRigor#527; owner answer 424a, 27 November 2026; HRP 20.6.48 OpenDiscoveryBeforeShortlist)
+adds one later input and no blocking rule (`apps/research-mcp/src/open-discovery.ts`). Research on an open question
+about the best treatments for a condition never searched for a treatment its first answer didn't name. Now a
+`search_pubmed`, `search_europe_pmc` or `search_clinical_trials` call marked `later_inputs.discovery` true signs `dv` in
+its `literature_search` receipt, and every literature search signs the order the source applied (`so`, from
+`later_inputs.sort`: date, or citations where the source can), a later page (`pa`: a cursor or page token was given)
+and the end of its results (`x`). `later_inputs.open_discovery` gives `open`, whether the question was an open request
+for ways to address a health problem or goal, which is the AI's judgment in any language, and `leads`: each family of
+treatments the discovery search turned up that neither the question nor the plain answer named, `followed_up` with the
+exact query of a search of its own and the answer's sentence on what it found, or `not_followed_up` with why. Each part
+is checked exactly: with `open` true and no receipt marked as the discovery search, the limit says no open discovery
+search was run; when every discovery query of a source stopped at its first page with more records left (no later page
+under the same database and query digest, marked or not, and no end), the limit names each such source with how many
+of how many records it read; a family whose follow-up query no literature search passed here signed, or whose query is
+a discovery query itself, and a family declared `not_followed_up`, are one limit naming each. The follow-up's sentence
+is looked up with the other declared quotes; a repeated family, a missing query, sentence or reason, and an unusable
+part are notes naming the entry by its place. Without a declaration, a check whose receipts include a discovery search,
+or whose answer compares treatment options (`treatment_choice` compared), gets a note asking for it; with `open` false
+nothing more is asked, so a question confined to named options, standard care, a diagnosis or a lookup, or an
+emergency, is never widened by the check. Limits: whether the discovery search was seeded only by the condition, its
+stage and the outcomes, and which families it turned up, are the AI's to say, which the check doesn't judge; search
+receipts sign no research target, so a discovery search made for another question within the receipts' 24 hours counts
+too; and Gemini's catalog, which has no later inputs and no final check, is unchanged.
+
+People's reports join the open discovery search (the owner's addition of 27 November 2026, on question 424: the loop
+between forums and research "has never worked"). `search_reddit_threads`, `search_youtube` and
+`survey_youtube_community` take `later_inputs.discovery` too, and their receipts sign `dv`; the YouTube scout's first
+round, whose query digest is its research target's with no rediscovery leads, counts as one by its own design (a
+population target, not a list of treatments). With `open` true and `community_evidence` researched, no such receipt is
+a limit ("AskRigor recorded no open discovery search of people's reports for this open question …") with a note saying
+how to search them; the families the reports discuss go in `community_leads`, whose leads not searched in studies are
+the limit described above. The mark itself goes to no provider. No HRP rule's words changed for this.
 
 How each study was read, said beside it (the owner, 5 November 2026: "make sure askrigor is enforcing that the AI tells
 people what it actually read, like 'In this study (abstract read/full text read/full text and images analyzed)' that will
