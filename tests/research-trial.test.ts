@@ -159,7 +159,7 @@ const words = (result: Result): string => result.content.map((block) => block.ty
 /** The tool's own text, before the copy of the structured content that apps reading only text get. */
 const said = (result: Result): string => (result.content[0] as { text: string }).text;
 
-async function tool(modes: { claims?: string; core?: string; indirect?: string; full?: string; comparison?: string } = {},
+async function tool(modes: { claims?: string; core?: string; indirect?: string; full?: string; comparison?: string; gemini?: string } = {},
   windows: ResearchTrialWindows = createResearchTrialWindows()) {
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "research-trial-test-secret-0123456789abcdef");
   vi.stubEnv("ASKRIGOR_CLAIM_ACCOUNTING", modes.claims ?? "");
@@ -167,7 +167,7 @@ async function tool(modes: { claims?: string; core?: string; indirect?: string; 
   vi.stubEnv("ASKRIGOR_PLAN_INDIRECT", modes.indirect ?? "");
   vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", modes.full ?? "");
   vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", modes.comparison ?? "");
-  vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "off");
+  vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", modes.gemini ?? "off");
   const service = new ResearchContributorAccessService({ store: new InMemoryResearchContributorAccessStore(),
     identitySecret: new TextEncoder().encode("synthetic-research-identity-secret-with-at-least-thirty-two-bytes") });
   for (const subject of ["auth0|dev", "auth0|dev2", "auth0|person"]) await service.acceptFreeContributor(subject, AGREEMENT);
@@ -198,7 +198,9 @@ describe("set_research_trial", () => {
     const text = words(opened);
     for (const part of ["Test window for this dev account, for a test round, until 10:45 UTC (2026-11-24T10:45:00.000Z)",
       "the menu's accounting of the quick answer's claims is on; HRP's core with the registration of the quick answer is off; " +
-      "AskRigor's own plan reaching for evidence one step away is on; the full-protocol line in AskRigor's first result is on",
+      "AskRigor's own plan reaching for evidence one step away is on; the full-protocol line in AskRigor's first result is on; " +
+      "the closing comparison's count of what was read and the paper's sentence is off, by this server's own setting (off), " +
+      "which a window does not change.",
       "0 minutes ends it now", "a restart of AskRigor's server ends it too", "at most 120 minutes after it"]) {
       expect(text).toContain(part);
     }
@@ -206,7 +208,7 @@ describe("set_research_trial", () => {
     expect(researchTrialInputSchema.parse(legacyInput).fullProtocol).toBe(false);
     const legacy = await set(legacyInput);
     expect(legacy.isError, words(legacy)).not.toBe(true);
-    expect(legacy.structuredContent?.researchTrial).toMatchObject({ fullProtocol: false });
+    expect(legacy.structuredContent?.researchTrial).toMatchObject({ fullProtocol: false, closingComparison: false });
     at += 10 * MINUTE;
     const ended = await set({ claimAccounting: true, hrpCore: true, indirectEvidence: true, minutes: 0 });
     expect(ended.structuredContent).toEqual({ ok: true,
@@ -250,7 +252,8 @@ describe("set_research_trial", () => {
     }
     for (const wrong of [{ ...ON, minutes: 121 }, { ...ON, minutes: -1 }, { ...ON, minutes: 2.5 }, { ...ON, minutes: "30" },
       { claimAccounting: true, minutes: 30 }, { claimAccounting: true, hrpCore: true, minutes: 30 }, { ...ON, hrpCore: "yes" },
-      { ...ON, indirectEvidence: 1 }, { ...ON, fullProtocol: 1 }, { ...ON, other: 1 }, "on", 30]) {
+      { ...ON, indirectEvidence: 1 }, { ...ON, fullProtocol: 1 }, { ...ON, closingComparison: 1 }, { ...ON, other: 1 },
+      "on", 30]) {
       const refused = await set(wrong);
       expect(refused.isError, JSON.stringify(wrong)).toBe(true);
       expect(refused._meta?.["askrigor/errorCode"], JSON.stringify(wrong)).toBe("invalid_input");
@@ -268,12 +271,27 @@ describe("set_research_trial", () => {
   });
 
   it("opens a window while any one switch is in trial mode", async () => {
-    for (const modes of [{ claims: "trial" }, { core: "trial" }, { indirect: "trial" }, { full: "trial" }]) {
+    for (const modes of [{ claims: "trial" }, { core: "trial" }, { indirect: "trial" }, { full: "trial" }, { comparison: "trial" },
+      { gemini: "trial" }]) {
       const { set } = await tool(modes);
-      expect((await set(ON)).structuredContent, JSON.stringify(modes)).toMatchObject({ ok: true, researchTrial: {
+      const result = await set({ ...ON, closingComparison: true, geminiFinalCheck: true });
+      expect(result.structuredContent, JSON.stringify(modes)).toMatchObject({ ok: true, researchTrial: {
         claimAccounting: "claims" in modes, hrpCore: "core" in modes, indirectEvidence: "indirect" in modes,
-        fullProtocol: "full" in modes } });
+        fullProtocol: "full" in modes, closingComparison: "comparison" in modes,
+        ...("gemini" in modes ? { geminiFinalCheck: true } : {}) } });
     }
+  });
+
+  it("sets the closing comparison, full-protocol line and Gemini final check in the same window", async () => {
+    const { set } = await tool({ comparison: "trial", full: "trial", gemini: "trial" });
+    const opened = await set({ ...ON, closingComparison: true, geminiFinalCheck: true });
+    expect(opened.structuredContent?.researchTrial).toMatchObject({
+      closingComparison: true, fullProtocol: true, geminiFinalCheck: true,
+    });
+    const updated = await set({ ...ON, fullProtocol: false, geminiFinalCheck: true });
+    expect(updated.structuredContent?.researchTrial).toMatchObject({
+      closingComparison: false, fullProtocol: false, geminiFinalCheck: true,
+    });
   });
 
   // Owner answer 416a: the closing comparison switch, which a window may leave out, as one set before it did.
