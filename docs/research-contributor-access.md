@@ -646,11 +646,12 @@ research found the point. The final check's side is in `docs/final-check.md`. Of
 ### The switches and a test window (24 and 27 November 2026; built, switched off, not released)
 
 `ASKRIGOR_CLAIM_ACCOUNTING`, `ASKRIGOR_HRP_CORE`, `ASKRIGOR_PLAN_INDIRECT`,
-`ASKRIGOR_CLOSING_COMPARISON` and `ASKRIGOR_FULL_PROTOCOL` are each off (the default, and any other value), trial, dev or on
+`ASKRIGOR_CLOSING_COMPARISON`, `ASKRIGOR_FULL_PROTOCOL` and `ASKRIGOR_GEMINI_FINAL_CHECK` are each off (the default, and
+any other value), trial, dev or on
 (`apps/research-mcp/src/research-trial.ts`). dev holds for every dev account, on for every account. In mode trial a switch
 holds for a dev account only while its test window has it on: the runtime-only action `set_research_trial` (the published tool
 list is unchanged) with `later_inputs.researchTrial` {claimAccounting, hrpCore, indirectEvidence, minutes, and optionally
-closingComparison and fullProtocol, off when left out} opens one for 1 to 120 whole minutes from now, never more than 120 minutes after it began
+closingComparison, fullProtocol and geminiFinalCheck, off when left out} opens one for 1 to 120 whole minutes from now, never more than 120 minutes after it began
 however often it is set again; 0 minutes ends it, and so does a restart. Only a dev account, only its own window
 (`dev_account_required`), and only while one of the switches is in mode trial (`trial_off`). Its result says in plain words
 what is on and until when; `inspect` says nothing of it, as of a pause of the planning call. Each call goes by the window as it

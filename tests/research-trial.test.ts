@@ -223,14 +223,16 @@ describe("set_research_trial", () => {
     const window = { claimAccounting: true, hrpCore: true, indirectEvidence: true, closingComparison: true, fullProtocol: true, geminiFinalCheck: false, until };
     expect(researchTrialText({ claimAccounting: "trial", hrpCore: "off", indirectEvidence: "trial", closingComparison: "trial", fullProtocol: "trial", geminiFinalCheck: "off" },
       window)).toContain("claims is on; HRP's core with the registration of the quick answer is off, by this server's own " +
-      "setting (off), which a window does not change; AskRigor's own plan reaching for evidence one step away is on; the " +
-      "closing comparison's count of what was read and the paper's sentence is on;");
+      "setting (off), which a window does not change; AskRigor's own plan reaching for evidence one step away is on; " +
+      "the full-protocol line in AskRigor's first result is on; the closing comparison's count of what was read and the " +
+      "paper's sentence is on.");
     expect(researchTrialText({ claimAccounting: "on", hrpCore: "trial", indirectEvidence: "off", closingComparison: "dev", fullProtocol: "trial", geminiFinalCheck: "off" },
       { ...window, claimAccounting: false, hrpCore: false }))
       .toContain("claims is on, by this server's own setting (on), which a window does not change; HRP's core with the " +
         "registration of the quick answer is off; AskRigor's own plan reaching for evidence one step away is off, by this " +
-        "server's own setting (off), which a window does not change; the closing comparison's count of what was read and " +
-        "the paper's sentence is on, by this server's own setting (dev), which a window does not change;");
+        "server's own setting (off), which a window does not change; the full-protocol line in AskRigor's first result is on; " +
+        "the closing comparison's count of what was read and the paper's sentence is on, by this server's own setting (dev), " +
+        "which a window does not change.");
     const { set } = await tool({ claims: "trial", core: "dev" });
     expect((await set({ claimAccounting: true, hrpCore: false, indirectEvidence: true, minutes: 5 })).structuredContent).toMatchObject({
       researchTrial: { claimAccounting: true, hrpCore: true, indirectEvidence: false } });
@@ -274,11 +276,11 @@ describe("set_research_trial", () => {
     }
   });
 
-  // Owner answer 416a: the fourth switch, which a window may leave out, as one set before it did.
+  // Owner answer 416a: the closing comparison switch, which a window may leave out, as one set before it did.
   it("takes the closing comparison's switch, and opens a window without it, which is then off", async () => {
     const { set } = await tool({ comparison: "trial" });
     expect((await set(ON)).structuredContent).toEqual({ ok: true, researchTrial: { claimAccounting: false, hrpCore: false,
-      indirectEvidence: false, closingComparison: false, until: expect.any(String) } });
+      indirectEvidence: false, fullProtocol: false, closingComparison: false, until: expect.any(String) } });
     expect((await set({ ...ON, closingComparison: true })).structuredContent).toMatchObject({ ok: true,
       researchTrial: { claimAccounting: false, closingComparison: true } });
     for (const wrong of [{ ...ON, closingComparison: "yes" }, { ...ON, closingComparison: 1 }, { ...ON, closingComparison: null }]) {
