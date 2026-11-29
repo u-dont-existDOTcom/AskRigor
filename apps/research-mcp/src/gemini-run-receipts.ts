@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 
 import type { ProtocolName } from "@askrigor/protocol";
+import type { YoutubeCommunityAuditOutput } from "./youtube-community-audit.js";
 
 export const GEMINI_RUN_TOOLS = [
   "load_protocol", "search_pubmed", "fetch_pubmed_record", "search_europe_pmc",
@@ -37,7 +38,12 @@ export type FullTextEvidence = {
   audited?: boolean;
   external?: boolean;
 };
-export type CommentAuditEvidence = { from?: string; next?: string; complete: boolean };
+export type CommentAuditEvidence = {
+  from?: string;
+  next?: string;
+  complete: boolean;
+  state?: YoutubeCommunityAuditOutput["receipt"]["completion_state"];
+};
 export type ResultEvidence = {
   sources?: SourceEvidence[];
   protocol?: ProtocolEvidence;

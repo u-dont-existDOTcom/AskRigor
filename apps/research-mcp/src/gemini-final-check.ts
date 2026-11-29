@@ -97,7 +97,10 @@ function completedFullText(receipts: RunReceipt[]) {
 }
 
 function completedCommentAudit(receipts: RunReceipt[]): boolean {
-  const steps = Map.groupBy(receipts.flatMap(({ commentAudit }) => commentAudit === undefined ? [] : [commentAudit]),
+  if (receipts.some(({ tool, commentAudit }) => tool === "audit_youtube_community" &&
+    commentAudit?.complete === true && commentAudit.state === "api_visible_complete")) return true;
+  const steps = Map.groupBy(receipts.flatMap(({ tool, commentAudit }) =>
+    tool !== "audit_youtube_video_community" || commentAudit === undefined ? [] : [commentAudit]),
     ({ from }) => from);
   const visited = new Set<string | undefined>();
   const pending: (string | undefined)[] = [undefined];
@@ -152,8 +155,10 @@ async function protocolNotes(sections: string[], receipts: RunReceipt[], audited
   const communityStep = !community ? undefined : completedCommentAudit(research) ? "completed_comment_audit" :
     research.some(({ tool, failed }) => (tool === "search_youtube" || tool === "survey_youtube_community") && failed !== true)
       ? "discovery_only" : "no_completed_comment_audit";
+  const auditStates = [...new Set(research.flatMap(({ commentAudit }) => commentAudit?.state === undefined ? [] : [commentAudit.state]))];
   const moduleSteps = [
-    ...(communityStep === undefined ? [] : [{ step: "youtube_community", status: communityStep }]),
+    ...(communityStep === undefined ? [] : [{ step: "youtube_community", status: communityStep,
+      ...(auditStates.length === 0 ? {} : { audit_states: auditStates }) }]),
     ...(sections.includes("UniversalFullTextAcquisitionProtocol") ? [{ step: "full_text_acquisition",
       status: research.some(({ tool }) => tool === "acquire_open_full_text") ? "attempt_seen" : "missing" }] : []),
     ...(sections.includes("StudyMethodReliabilityGate") ? [{ step: "method_audit",

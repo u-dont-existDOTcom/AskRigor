@@ -1,5 +1,6 @@
 import { evidenceDigest, type GeminiRunTool, type ResultEvidence, type SourceDepth, type SourceEvidence } from "./gemini-run-receipts.js";
 import { sourceIdentifier, sourceUrl, sourceUrlDigest } from "./gemini-source-identity.js";
+import { youtubeCommunityAuditOutputSchema } from "./youtube-community-audit.js";
 
 type Fields = Record<string, unknown>;
 const fields = (value: unknown): Fields => value !== null && typeof value === "object" && !Array.isArray(value)
@@ -106,6 +107,7 @@ export function geminiResultEvidence(tool: GeminiRunTool, input: Fields, body: F
     }
     case "audit_youtube_community": {
       const audit = fields(body.receipt);
+      const state = youtubeCommunityAuditOutputSchema.shape.receipt.shape.completion_state.safeParse(audit.comment_retrieval_state);
       return {
         sources: rows(body.videos).flatMap((entry) => {
           const metadata = fields(entry.metadata);
@@ -115,7 +117,10 @@ export function geminiResultEvidence(tool: GeminiRunTool, input: Fields, body: F
             ...comments(entry.video_id, rows(fields(entry.sample).comments)),
           ];
         }),
-        commentAudit: { complete: audit.youtube_comments_lock === "pass" },
+        commentAudit: {
+          complete: state.data === "api_visible_complete" && audit.youtube_comments_lock === "pass",
+          ...(state.success ? { state: state.data } : {}),
+        },
       };
     }
     case "search_europe_pmc": {

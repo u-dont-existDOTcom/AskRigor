@@ -48,6 +48,24 @@ describe("Gemini's two read-only final checks", () => {
     expect(evidence.sources).toEqual([{ ids: [`youtube:${available}`], urls: [], depth: "metadata" }]);
   });
 
+  it("requires completed comment retrieval and reports the outcome of each community audit", async () => {
+    const run = session();
+    const audit = (state: string, lock: string) => run.sign("audit_youtube_community", geminiResultEvidence("audit_youtube_community", {}, {
+      receipt: { comment_retrieval_state: state, youtube_comments_lock: lock },
+    }, false));
+    const sections = ["CommunityCorpusCompletionGate"];
+    const noCandidates = audit("complete_no_candidates", "pass");
+    const boundary = audit("completed_with_access_boundary", "pass");
+    const legacy = run.sign("audit_youtube_community", { commentAudit: { complete: true } });
+    const attempts = [noCandidates, boundary, legacy, audit("api_visible_complete", "block")];
+    const notes = async (receipts: string[]) => (await check(run.token, receipts, { sections, key_sources: [] })).structuredContent?.notes;
+    expect(await notes(attempts)).toMatchObject({ module_steps: [{ step: "youtube_community", status: "no_completed_comment_audit",
+      audit_states: ["complete_no_candidates", "completed_with_access_boundary", "api_visible_complete"] }] });
+    expect(await notes([...attempts, audit("api_visible_complete", "pass")])).toMatchObject({
+      module_steps: [{ step: "youtube_community", status: "completed_comment_audit" }],
+    });
+  });
+
   it("passes the exact draft, follows reference links, and permits a corrected draft using the same evidence", async () => {
     const run = session();
     const receipt = run.sign("fetch_pubmed_record", abstract);
