@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { ResearchErrorLogSource } from "@askrigor/evidence-repository";
-import { withUpstreamRequestObserver } from "@askrigor/sources";
+import { documentDeclaredDoi, withUpstreamRequestObserver, type AuditableDocumentIndex } from "@askrigor/sources";
 
 const searchDestinations = new Map<string, ResearchErrorLogSource>([
   ["https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi", "pubmed"],
@@ -13,6 +13,7 @@ export interface SearchDiagnostics {
   attemptedSources: Set<ResearchErrorLogSource>;
   crossrefStatus?: number;
   pubmedFallbackStatus?: number | "unknown";
+  fullTextDeclaredDoi?: string;
 }
 const searchDiagnostics = new AsyncLocalStorage<SearchDiagnostics>();
 
@@ -35,4 +36,9 @@ export function noteCrossrefSearchStatus(status: number): void {
 export function notePubmedFallbackFailure(status: number | "unknown"): void {
   const diagnostics = searchDiagnostics.getStore();
   if (diagnostics !== undefined) diagnostics.pubmedFallbackStatus = status;
+}
+
+export function noteAdmittedDocument(index: AuditableDocumentIndex): void {
+  const diagnostics = searchDiagnostics.getStore();
+  if (diagnostics !== undefined) diagnostics.fullTextDeclaredDoi = documentDeclaredDoi(index);
 }

@@ -198,7 +198,7 @@ function exactLookupKey(type: ResearchPaperIdentifier["type"], key: string | und
 }
 
 function confirmedPaperIdentifiers(tool: string, rawInput: unknown,
-  content: Record<string, unknown>): ResearchPaperIdentifier[] {
+  content: Record<string, unknown>, fullTextDeclaredDoi?: string): ResearchPaperIdentifier[] {
   if (content.error !== undefined) return [];
   const input = object(rawInput);
   const record = object(content.data);
@@ -217,13 +217,14 @@ function confirmedPaperIdentifiers(tool: string, rawInput: unknown,
   }
   if (tool === "acquire_open_full_text" && content.status === "full_text_available") {
     const source = object(content.source);
-    if (source.identity_verification === "pmcid_exact" && typeof input.pmcid === "string") {
-      return exactLookupKey("pmcid", input.pmcid.trim().toUpperCase(), source.pmcid);
+    if (source.identity_verification === "pmcid_exact" && typeof input.pmcid === "string" &&
+        input.pmcid.trim().toUpperCase() === source.pmcid) {
+      return [{ type: "pmcid", value: source.pmcid }];
     }
-    if (source.identity_verification === "doi_exact") {
+    if (fullTextDeclaredDoi !== undefined) {
       const given = input.doi ?? object(input.later_inputs).doi;
       const doi = canonicalDoiSchema.safeParse(typeof given === "string" ? doiFromInput(given) : undefined);
-      if (doi.success) return exactLookupKey("doi", doi.data, source.doi);
+      if (doi.success) return exactLookupKey("doi", doi.data, fullTextDeclaredDoi);
     }
   }
   return [];
@@ -287,6 +288,7 @@ export function buildResearchErrorLogEntry(call: {
   attemptedSources?: ReadonlySet<ResearchErrorLogSource>;
   crossrefStatus?: number;
   pubmedFallbackStatus?: number | "unknown";
+  fullTextDeclaredDoi?: string;
 }): ResearchErrorLogEntry | undefined {
   const { tool, schema, input } = call;
   const result = object(call.result);
@@ -313,7 +315,8 @@ export function buildResearchErrorLogEntry(call: {
       failed ? Math.max(0, Math.round(call.durationMs)) : Math.max(SLOW_MS + 1, Math.round(call.durationMs))),
     tool, app: call.app,
   };
-  if (!failed) return { ...base, outcome: "slow", paper_identifiers: confirmedPaperIdentifiers(tool, input, content) };
+  if (!failed) return { ...base, outcome: "slow",
+    paper_identifiers: confirmedPaperIdentifiers(tool, input, content, call.fullTextDeclaredDoi) };
 
   const classified = failureFor(tool, result, failureKind, attempt, call.crossrefStatus);
   const { failure } = classified;

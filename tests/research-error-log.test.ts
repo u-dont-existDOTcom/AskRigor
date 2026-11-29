@@ -4,6 +4,7 @@ import {
   RESEARCH_ERROR_LOG_RETENTION_MS, ResearchContributorAccessService, researchAccountReference,
   type ResearchErrorLogEntry, type ResearchErrorLogSource,
 } from "@askrigor/evidence-repository";
+import { documentDeclaredDoi, extractAuditablePdf } from "@askrigor/sources";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import type { JSONRPCMessage, MessageExtraInfo } from "@modelcontextprotocol/sdk/types.js";
@@ -16,7 +17,7 @@ import { buildResearchErrorLogEntry, screenFailedSearch } from "../apps/research
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { ResearchErrorLogTransport } from "../apps/research-mcp/src/research-error-log-transport.js";
 import * as sourceHttp from "../packages/sources/src/http.js";
-import { syntheticArticleText } from "./helpers/synthetic-full-text.js";
+import { syntheticArticleText, syntheticPdf } from "./helpers/synthetic-full-text.js";
 
 const receivedAt = new Date("2026-11-28T00:15:00.000Z");
 const schema = z.object({
@@ -278,23 +279,32 @@ describe("error-log entry projection", () => {
   });
 
   it.each([
-    { verification: "doi_exact", doi: "10.4444/synthetic<doi>", keep: true },
-    { verification: "doi_exact", doi: "10.4444/different-doi", keep: false },
-    { verification: "doi_exact", doi: undefined, keep: false },
-    { verification: "title_match", doi: "10.4444/synthetic<doi>", keep: false },
-    { verification: "pii_exact", doi: "10.4444/synthetic<doi>", keep: false },
-  ])("keeps only an exactly verified full-text lookup DOI ($verification, $doi)", ({ verification, doi, keep }) => {
+    { verification: "doi_exact", fullTextDeclaredDoi: "10.4444/synthetic<doi>", keep: true },
+    { verification: "doi_exact", fullTextDeclaredDoi: "10.4444/synthetic<doi>.other", keep: false },
+    { verification: "doi_exact", fullTextDeclaredDoi: undefined, keep: false },
+    { verification: "title_match", fullTextDeclaredDoi: "10.4444/synthetic<doi>", keep: true },
+    { verification: "pii_exact", fullTextDeclaredDoi: undefined, keep: false },
+  ])("keeps only an exactly verified full-text lookup DOI ($verification, $fullTextDeclaredDoi)", ({ verification, fullTextDeclaredDoi, keep }) => {
     const content = { status: "full_text_available", source: {
-      provider: "unpaywall_open_location", doi, primary_identifier: "10.4444/synthetic<doi>",
+      provider: "unpaywall_open_location", doi: "10.4444/synthetic<doi>", primary_identifier: "10.4444/synthetic<doi>",
       pmid: "811234", pmcid: "PMC812345", identity_verification: verification,
     } };
     for (const tool of ["acquire_open_full_text", "continue_open_full_text"]) {
       const input = tool === "acquire_open_full_text" ? { doi: "http://doi.org/10.4444/Synthetic%3CDOI%3E", pmcid: "PMC812345" }
         : { document_handle: "synthetic-handle" };
-      expect(buildResearchErrorLogEntry({ ...base, tool, durationMs: 10_001, input, result: { structuredContent: content } }))
+      const call = { ...base, tool, durationMs: 10_001, input, fullTextDeclaredDoi, result: { structuredContent: content } };
+      expect(buildResearchErrorLogEntry(call))
         .toMatchObject({ outcome: "slow", paper_identifiers: keep && tool === "acquire_open_full_text"
           ? [{ type: "doi", value: "10.4444/synthetic<doi>" }] : [] });
     }
+  });
+
+  it.each(["", ".other"])("reads the PDF's full DOI declaration with suffix '%s'", async (suffix) => {
+    const doi = "10.4444/synthetic-study";
+    const index = await extractAuditablePdf({ doi, canonicalUrl: "https://repository.example.invalid/study.pdf",
+      bytes: syntheticPdf(syntheticArticleText(`Synthetic treatment study\nDOI: ${doi}${suffix}`)) });
+    expect(index?.source).toMatchObject({ doi, identity_verification: "doi_exact" });
+    expect(documentDeclaredDoi(index!)).toBe(doi + suffix);
   });
 });
 
@@ -616,14 +626,15 @@ describe("opt-in and final MCP response", () => {
     }
   });
 
-  it.each(["pmcid", "pmid", "doi"])("keeps the XML's exact PMCID only when the full-text call supplies it (%s)", async (given) => {
+  it.each(["pmcid", "pmid", "doi", "declared-doi"])("keeps only the lookup key declared by the XML (%s)", async (given) => {
     const pmcid = "PMC894217654361";
     const pmid = "894217654362";
     const metadataPmid = "894217654363";
     const doi = "10.4444/synthetic-europe-pmc-lookup";
     const xml = (await readFile(new URL("fixtures/europe-pmc/full-text.xml", import.meta.url), "utf8"))
       .replace("PMC1234567", pmcid).replace("40123456", pmid)
-      .replace(/\s*<article-id pub-id-type="doi">[^<]*<\/article-id>/u, "");
+      .replace('<article-id pub-id-type="doi">10.1234/recorded.example</article-id>',
+        given === "declared-doi" ? `<article-id pub-id-type="doi">${doi.toUpperCase()}</article-id>` : "");
     vi.stubGlobal("fetch", vi.fn(async (input: URL) => {
       if (input.hostname !== "www.ebi.ac.uk") throw new Error("Unexpected fixture host");
       if (input.pathname.endsWith("/search")) return Response.json({ hitCount: 1, request: {
@@ -638,11 +649,19 @@ describe("opt-in and final MCP response", () => {
     const { entry, content } = await callSlowTool("acquire_open_full_text", args);
     expect(content).toMatchObject({ status: "full_text_available",
       source: { provider: "europe_pmc", pmcid, pmid, identity_verification: "pmcid_exact" } });
-    expect(entry).toMatchObject({ outcome: "slow", paper_identifiers: given === "pmcid" ? [{ type: "pmcid", value: pmcid }] : [] });
+    expect(entry).toMatchObject({ outcome: "slow", paper_identifiers: given === "pmcid" ? [{ type: "pmcid", value: pmcid }]
+      : given === "declared-doi" ? [{ type: "doi", value: doi }] : [] });
   });
 
-  it.each(["title_match", "doi_exact"])("logs only the lookup DOI a supplied copy verifies exactly (%s)", async (identity) => {
-    const doi = "10.4444/synthetic<lookup>";
+  it.each([
+    { declaration: "DOI: 10.4444/synthetic-study", identity: "doi_exact", keep: true },
+    { declaration: "DOI: https://doi.org/10.4444/SYNTHETIC-STUDY", identity: "title_match", keep: true },
+    { declaration: "DOI: 10.4444/synthetic-study.other", identity: "doi_exact", keep: false },
+    { declaration: "DOI: 10.4444/synthetic-other-paper", identity: "title_match", keep: false },
+    { declaration: "Related paper 10.4444/synthetic-study", identity: "doi_exact", keep: false },
+    { declaration: "DOI: 10.4444/synthetic-study.other\nDOI: 10.4444/synthetic-study", identity: "doi_exact", keep: false },
+  ])("logs only the lookup DOI a supplied copy declares exactly ($declaration)", async ({ declaration, identity, keep }) => {
+    const doi = "10.4444/synthetic-study";
     const pmid = "894217654359";
     const pmcid = "PMC894217654360";
     const title = "A synthetic study of two candidate copies";
@@ -655,13 +674,13 @@ describe("opt-in and final MCP response", () => {
       if (url.pathname.endsWith(`/${pmcid}/fullTextXML`)) return new Response(null, { status: 404 });
       throw new Error("Unexpected fixture path");
     }));
-    const copyDoi = identity === "doi_exact" ? doi : "10.4444/synthetic-other-paper";
     const { entry, content } = await callSlowTool("acquire_open_full_text", { pmcid, later_inputs: { doi: doi.toUpperCase() },
       candidate_texts: [{ url: "https://repository.example.invalid/study", retrieved_via: "client_search_index",
-        text: syntheticArticleText(`${title}\n2026\nDOI: ${copyDoi}`) }] });
+        text: syntheticArticleText(`${title}\n2026\n${declaration}`) }] });
     expect(content).toMatchObject({ status: "full_text_available",
       source: { provider: "client_supplied", doi, pmid, pmcid, identity_verification: identity } });
-    expect(entry).toMatchObject({ outcome: "slow", paper_identifiers: identity === "doi_exact" ? [{ type: "doi", value: doi }] : [] });
+    expect(content).not.toHaveProperty("fullTextDeclaredDoi");
+    expect(entry).toMatchObject({ outcome: "slow", paper_identifiers: keep ? [{ type: "doi", value: doi }] : [] });
   });
 
   it.each(["exact", "mismatch", "ambiguous"])("drops Europe PMC metadata on a full-text failure (%s)", async (match) => {

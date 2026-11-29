@@ -73,6 +73,7 @@ export {
 export {
   auditableDocumentBlockSchema,
   auditableDocumentIndexSchema,
+  documentDeclaredDoi,
   toAuditableDocumentIndex,
   type AuditableDocumentBlock,
   type AuditableDocumentIndex

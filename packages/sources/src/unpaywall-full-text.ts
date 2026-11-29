@@ -11,6 +11,7 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 
 import {
   auditableDocumentIndexSchema,
+  rememberDocumentDeclaredDoi,
   type AuditableDocumentBlock,
   type AuditableDocumentIndex
 } from "./auditable-document-index.js";
@@ -28,7 +29,7 @@ import {
 } from "./unpaywall.js";
 
 import { doiFromInput, DOI_PATTERN, doiUrl } from "./doi.js";
-import { admitFullText, titleVariants, verifyArticleIdentity, type AcquisitionState, type FrozenArticleIdentity, type FullTextAdmission, type PublicBasis } from "./full-text-admission.js";
+import { admitFullText, declaredArticleDoi, titleVariants, verifyArticleIdentity, type AcquisitionState, type FrozenArticleIdentity, type FullTextAdmission, type PublicBasis } from "./full-text-admission.js";
 
 const MAX_PDF_PAGES = 1_000;
 const PDFJS_DIRECTORY = dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json"));
@@ -259,7 +260,8 @@ export async function extractAuditablePdf(
       }
       pageTexts.push(text);
     }
-    const identity = verifyArticleIdentity(input.identity ?? { doi: input.doi, title: input.title }, pageTexts.slice(0, 2).join("\n"), undefined, { pdf: true });
+    const frontPages = pageTexts.slice(0, 2).join("\n");
+    const identity = verifyArticleIdentity(input.identity ?? { doi: input.doi, title: input.title }, frontPages, undefined, { pdf: true });
     if (identity === undefined) return undefined;
     input.onIdentity?.(identity);
     const blocks: AuditableDocumentBlock[] = [];
@@ -286,7 +288,7 @@ export async function extractAuditablePdf(
     const admission = admitFullText(blocks);
     input.onInspection?.(admission);
     if (admission.state !== "FULL_TEXT_READABLE") return undefined;
-    return auditableDocumentIndexSchema.parse({
+    const index = auditableDocumentIndexSchema.parse({
       source: {
         provider: "unpaywall_open_location",
         primary_identifier: input.doi ?? input.identity?.pmcid ?? input.identity?.pmid,
@@ -304,6 +306,8 @@ export async function extractAuditablePdf(
       section_paths: sectionPaths,
       blocks
     });
+    rememberDocumentDeclaredDoi(index, declaredArticleDoi(frontPages, { pdf: true }));
+    return index;
   } finally {
     await loadingTask.destroy();
   }
