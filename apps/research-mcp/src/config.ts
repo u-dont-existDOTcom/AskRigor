@@ -454,6 +454,13 @@ export function fullProtocolModeFromEnv(value = process.env.ASKRIGOR_FULL_PROTOC
   return researchSwitchMode(value);
 }
 
+export type GeminiFinalCheckMode = Exclude<ResearchSwitchMode, "trial">;
+
+export function geminiFinalCheckModeFromEnv(value = process.env.ASKRIGOR_GEMINI_FINAL_CHECK): GeminiFinalCheckMode {
+  const mode = researchSwitchMode(value);
+  return mode === "dev" || mode === "on" ? mode : "off";
+}
+
 /**
  * Whether the owner's findings actions for the Atlas are open on review_research_contribution (Atlas phase 2 design,
  * section 3): ASKRIGOR_ATLAS_REVIEW set to "enabled". It stays closed until the release has applied migration 0017,

@@ -32,6 +32,8 @@ import {
   actionsAreEnabled,
   atlasReviewEnabledFromEnv,
   CLAUDE_MCP_PATH,
+  geminiFinalCheckModeFromEnv,
+  type GeminiFinalCheckMode,
   GEMINI_COMPATIBLE_MCP_PATH,
   GEMINI_COMPATIBLE_SERVICE_NAME,
   HEALTH_PAYLOAD,
@@ -146,6 +148,7 @@ import { accountTermsSettingsFromEnv } from "./account-terms/tokens.js";
 export type McpToolCatalogProfile = "standard" | "gemini";
 
 export interface AskRigorMcpServerOptions {
+  geminiFinalCheckMode?: GeminiFinalCheckMode;
   researchCallRecord?: ResearchCallRecordStore;
   /** AskRigor#477 stage 1: where free contributors' research dossiers are saved privately; none without it. */
   researchDossiers?: ResearchDossierStore;
@@ -198,7 +201,9 @@ export function createAskRigorServer(
     },
     { instructions: SERVER_INSTRUCTIONS }
   );
-  registerTools(server, profile === "gemini" ? { ...options, mcpSurface: GEMINI_COMPATIBLE_MCP_PATH } : options);
+  const geminiFinalCheckMode = options.geminiFinalCheckMode ?? geminiFinalCheckModeFromEnv();
+  registerTools(server, profile === "gemini"
+    ? { ...options, geminiFinalCheckMode, mcpSurface: GEMINI_COMPATIBLE_MCP_PATH } : options);
   if (profile !== "gemini") {
     // Build at registration so a changed bundle fails before serving the catalog.
     const html = finalCheckPanelHtml();
@@ -221,7 +226,7 @@ export function createAskRigorServer(
     }));
   }
   if (profile === "gemini") {
-    installGeminiCompatibleToolCatalog(server);
+    installGeminiCompatibleToolCatalog(server, geminiFinalCheckMode !== "off");
   }
   return server;
 }

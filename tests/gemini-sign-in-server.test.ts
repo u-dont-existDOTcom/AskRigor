@@ -1,5 +1,6 @@
 import type { Server as HttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
+import { loadProtocolSectionSnapshot, protocolTextPage } from "@askrigor/protocol";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
@@ -7,8 +8,10 @@ import {
   InMemoryResearchContributorAccessStore,
   InMemoryTermsPageAnswerStore,
   ResearchContributorAccessService,
+  type ResearchCallRecordStore,
+  type ResearchErrorLogStore,
 } from "@askrigor/evidence-repository";
-import { searchPubmed } from "@askrigor/sources";
+import { fetchPubmedRecord, searchPubmed } from "@askrigor/sources";
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from "jose";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -25,6 +28,8 @@ import {
   createJwtOAuthResourceServer,
 } from "../apps/research-mcp/src/oauth-resource-server.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
+import { GEMINI_RUN_ROUTE, openGeminiRun, verifyGeminiResult } from "../apps/research-mcp/src/gemini-run-receipts.js";
+import { waitForPendingCallRecords } from "../apps/research-mcp/src/tool-result.js";
 import { lessonDiagnostics } from "./fixtures/lesson-diagnostics.js";
 import {
   Browser,
@@ -59,10 +64,11 @@ afterEach(async () => {
   resourceChecks.length = 0;
   vi.unstubAllEnvs();
   vi.mocked(searchPubmed).mockReset();
+  vi.mocked(fetchPubmedRecord).mockReset();
   vi.mocked(submitConnectorLessonCandidate).mockReset();
 });
 
-async function start(options: { gemini: boolean; notice?: boolean }) {
+async function start(options: { gemini: boolean; notice?: boolean; callRecord?: ResearchCallRecordStore; errorLog?: ResearchErrorLogStore }) {
   const { publicKey, privateKey } = await generateKeyPair("RS256");
   const jwk: JWK = { ...(await exportJWK(publicKey)), kid: "gemini-server-test" };
   const jwks = createLocalJWKSet({ keys: [jwk] });
@@ -101,6 +107,8 @@ async function start(options: { gemini: boolean; notice?: boolean }) {
     }),
     geminiSignIn: options.gemini ? geminiSignIn : null,
     researchContributorAccessService: service,
+    ...(options.callRecord === undefined ? {} : { researchCallRecord: options.callRecord }),
+    ...(options.errorLog === undefined ? {} : { researchErrorLog: options.errorLog }),
   });
   servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
@@ -377,5 +385,117 @@ describe("the full-protocol line on /mcp/gemini", () => {
     expect(await manifestLast()).toEqual(geminiLine);
     expect((await setWindow(0)).structuredContent).toMatchObject({ researchTrial: { fullProtocol: false } });
     expect(await manifestLast()).not.toEqual(geminiLine);
+  });
+});
+
+describe("the read-only final check over Gemini's HTTP route", () => {
+  const secret = "hermetic-gemini-final-check-signing-secret";
+
+  it("keeps the signed-in index byte-identical with the switch off", async () => {
+    vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", undefined);
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
+    const { base, fixture } = await start({ gemini: true, notice: true });
+    const gemini = await connect(base, "/mcp/gemini", await geminiToken(fixture, "accept"));
+    const load = () => gemini.callTool({ name: "load_protocol", arguments: { protocol: "hrp", section: "index" } });
+    const baseline = await load();
+    expect(baseline.structuredContent).toMatchObject({ ok: true });
+    expect(baseline.structuredContent).not.toHaveProperty("run");
+    expect(baseline.structuredContent).not.toHaveProperty("gemini_receipt");
+    vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "off");
+    expect(await load()).toEqual(baseline);
+    expect((await gemini.listTools()).tools.map(({ name }) => name)).not.toContain("finalize_research");
+  });
+
+  it("mints a signed-in run, signs each combined protocol page, and checks research without the call record", async () => {
+    vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "on");
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
+    const callRecord = { record: vi.fn<ResearchCallRecordStore["record"]>(async () => {}),
+      list: vi.fn(async () => []), sweep: vi.fn(async () => 0) };
+    const errorLog = { record: vi.fn<ResearchErrorLogStore["record"]>(async () => {}), sweep: vi.fn(async () => 0) };
+    const { base, fixture, signAuth0 } = await start({ gemini: true, notice: true, callRecord, errorLog });
+    const anonymous = await connect(base, "/mcp/gemini");
+    const indexArgs = { protocol: "hrp", section: "index" };
+    const anon = await anonymous.callTool({ name: "load_protocol", arguments: indexArgs });
+    expect(anon.structuredContent?.run).toBeUndefined();
+    const gemini = await connect(base, "/mcp/gemini", await geminiToken(fixture, "accept"));
+    const index = await gemini.callTool({ name: "load_protocol", arguments: indexArgs });
+    const run = index.structuredContent?.run as string;
+    const other = await gemini.callTool({ name: "load_protocol", arguments: indexArgs });
+    expect(run).toMatch(/^ar-gr1\./u);
+    expect(other.structuredContent?.run).not.toBe(run);
+    expect(text(index)).toContain("Collect their gemini_receipt values");
+    const binding = { secret, account: PERSON, route: GEMINI_RUN_ROUTE };
+    const scope = openGeminiRun(binding, run, Date.now())!;
+    const getReceipt = (result: { structuredContent?: Record<string, unknown> }) => result.structuredContent?.gemini_receipt as string;
+    const indexReceipt = getReceipt(index);
+    expect(verifyGeminiResult(binding, scope, indexReceipt, Date.now())?.protocol?.ranges).toEqual([]);
+
+    const names = ["CoreHierarchy", "StressTestExpectations", "Purpose"];
+    const snapshot = await loadProtocolSectionSnapshot("hrp");
+    const canonical = Buffer.from(snapshot.text, "utf8");
+    const selected = names.map((name) => snapshot.sections.find((section) => section.name === name)!);
+    const joined = Buffer.from(selected.map(({ byte_start, byte_end_exclusive }) =>
+      canonical.subarray(byte_start, byte_end_exclusive).toString("utf8")).join("\n\n"), "utf8");
+    const numPages = protocolTextPage(joined, 1).page_count;
+    expect(numPages).toBeGreaterThan(1);
+    const receipts = [indexReceipt];
+    const delivered: [number, number][] = [];
+    for (let page = 1; page <= numPages; page += 1) {
+      const result = await gemini.callTool({ name: "load_protocol", arguments: {
+        protocol: "hrp", section: names.join(","), page, run, later_inputs: {},
+      } });
+      expect(result.structuredContent?.text).toBe(protocolTextPage(joined, page).text);
+      const receipt = getReceipt(result);
+      const proof = verifyGeminiResult(binding, scope, receipt, Date.now())!.protocol!;
+      expect(proof).toMatchObject({ protocol: "hrp", version: snapshot.manifest.version, sha256: snapshot.manifest.sha256 });
+      for (const [start, end] of proof.ranges) {
+        expect(selected.some(({ byte_start, byte_end_exclusive }) => byte_start <= start && end <= byte_end_exclusive)).toBe(true);
+        delivered.push([start, end]);
+      }
+      receipts.push(receipt);
+    }
+    for (const { byte_start, byte_end_exclusive } of selected) {
+      const ranges = delivered.filter(([start, end]) => byte_start <= start && end <= byte_end_exclusive);
+      expect(ranges[0]?.[0]).toBe(byte_start);
+      expect(ranges.at(-1)?.[1]).toBe(byte_end_exclusive);
+      expect(ranges.reduce((sum, [start, end]) => sum + end - start, 0)).toBe(byte_end_exclusive - byte_start);
+    }
+
+    const pmid = "987654321987";
+    const url = `https://pubmed.ncbi.nlm.nih.gov/${pmid}/`;
+    vi.mocked(fetchPubmedRecord).mockResolvedValueOnce({ provider: "pubmed", record_type: "pubmed_record", primary_identifier: pmid,
+      retrieved_at: "2026-11-26T00:00:00.000Z", source_identity: { canonical_url: url }, access_status: "complete",
+      pagination: { returned: 1, exhausted: true }, limitations: [], data: { pmid, abstract: "Synthetic test abstract." },
+    });
+    const paper = await gemini.callTool({ name: "fetch_pubmed_record", arguments: { pmid, run } });
+    expect(paper.isError, text(paper)).not.toBe(true);
+    const paperReceipt = getReceipt(paper);
+    expect(paperReceipt).toMatch(/^ar-ge1\./u);
+    expect(verifyGeminiResult(binding, scope, paperReceipt, Date.now())?.sources).toEqual([
+      { ids: [`pmid:${pmid}`], urls: [], depth: "abstract" },
+    ]);
+    const replay = await gemini.callTool({ name: "fetch_pubmed_record", arguments: { pmid, run: run.replace("ar-gr1", "forged") } });
+    expect(replay.structuredContent).toMatchObject({ status: "unavailable", code: "invalid_run" });
+    expect(vi.mocked(fetchPubmedRecord)).toHaveBeenCalledTimes(1);
+    const quote = "I read the abstract.";
+    const checked = await gemini.callTool({ name: "finalize_research", arguments: {
+      run, receipts: [...receipts, paperReceipt], sections: names, key_sources: [{ id: pmid, url, depth: "abstract", quote }],
+      answer_draft: `${quote} [The record](${url})`,
+    } });
+    expect(checked.structuredContent).toMatchObject({ status: "passed", matched_source_links: 1, notes: {
+      sections: expect.arrayContaining(names.map((section) => ({ protocol: "hrp", section, status: "served" }))),
+    } });
+    expect(text(checked)).toContain("AskRigor matched 1 declared source link");
+    const refused = await gemini.callTool({ name: "finalize_research", arguments: {
+      run: "forged", receipts: [], sections: [], key_sources: [], answer_draft: "Private draft fixture.",
+    } });
+    expect(refused.structuredContent).toMatchObject({ status: "unavailable", code: "invalid_run" });
+    const standard = await connect(base, "/mcp", await signAuth0({}));
+    const ordinaryIndex = await standard.callTool({ name: "load_protocol", arguments: indexArgs });
+    expect(ordinaryIndex.structuredContent).not.toHaveProperty("run");
+    await waitForPendingCallRecords(callRecord);
+    expect(callRecord.list).not.toHaveBeenCalled();
+    expect(callRecord.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
+    expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
   });
 });

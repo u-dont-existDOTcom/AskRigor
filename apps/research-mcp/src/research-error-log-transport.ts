@@ -13,6 +13,7 @@ import { observeSearchAttempts } from "./research-error-log-attempts.js";
 import { RESEARCH_OPERATIONS, type McpSurface } from "./register-tools.js";
 import { authorizedSubject } from "./research-contributor-access-tool.js";
 import { isChatGptCall } from "./tool-result.js";
+import { geminiFinalCheckModeFromEnv, GEMINI_COMPATIBLE_MCP_PATH } from "./config.js";
 
 const inputSchemas = new Map(RESEARCH_OPERATIONS.map((operation) => [operation.name, operation.runtimeInputSchema]));
 
@@ -82,6 +83,9 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
     attemptedSources?: ReadonlySet<ResearchErrorLogSource>, observedIdentifiers?: readonly ConfirmedPaperIdentifiers[]) {
     const tool = params?.name;
     if (typeof tool !== "string") return undefined;
+    if (tool === "finalize_research" && this.route === GEMINI_COMPATIBLE_MCP_PATH && geminiFinalCheckModeFromEnv() !== "off") {
+      return undefined;
+    }
     const schema = inputSchemas.get(tool);
     if (schema === undefined) return undefined;
     const { receivedAt, started } = this.httpTiming ?? { receivedAt: new Date(), started: performance.now() };

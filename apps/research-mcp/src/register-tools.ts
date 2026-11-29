@@ -27,6 +27,11 @@ import { meaningJudgeBundle, meaningJudgeFromEnv, type MeaningJudge } from "./me
 import { researchPlannerFromEnv, type ResearchPlanner } from "./research-planner.js";
 import type { ResearchLane } from "./research-steering.js";
 import { FULL_PROTOCOL_GEMINI } from "./full-protocol.js";
+import { GEMINI_FINAL_CHECK_TOOL, finalizeGeminiResearch, geminiCheckUnavailable }
+  from "./gemini-final-check.js";
+import { geminiResultEvidence } from "./gemini-result-evidence.js";
+import { GEMINI_RUN_MAX_LENGTH, GEMINI_RUN_ROUTE, isGeminiRunTool, issueGeminiRun, openGeminiRun, signGeminiResult,
+  type ByteRange, type GeminiRunTool, type ProtocolEvidence, type RunBinding } from "./gemini-run-receipts.js";
 import { researchTrialWindows, switchHolds, type ResearchSwitchModes, type ResearchTrialSwitch, type ResearchTrialWindows }
   from "./research-trial.js";
 import { HRP_CORE_CLAIM, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCoreDigest, hrpCoreReceiptUse, type HrpCore }
@@ -137,6 +142,8 @@ import {
   safetyLimitsFromEnv,
   findingsLibraryEnabledFromEnv,
   fullProtocolModeFromEnv,
+  geminiFinalCheckModeFromEnv,
+  type GeminiFinalCheckMode,
   hrpCoreModeFromEnv,
   ncbiConfigFromEnv,
   optionalLivingEvidenceReuseConfigFromEnv,
@@ -514,20 +521,22 @@ function joinedProtocolParts(text: string, parts: readonly ProtocolPart[]): Buff
   ]));
 }
 
-/** A receipt for one page requires that page to contain every core section in full. */
-function pageContainsProtocolCore(
-  sections: readonly ProtocolSection[], parts: readonly ProtocolPart[], page: ReturnType<typeof protocolTextPage>,
-): boolean {
+/** Map a page of joined text back to each canonical span it actually returned, skipping the inserted separators. */
+function protocolPageRanges(parts: readonly ProtocolPart[], page: ReturnType<typeof protocolTextPage>): ByteRange[] {
   let offset = 0;
-  const delivered = parts.flatMap(({ byte_start, byte_end_exclusive }) => {
+  return parts.flatMap(({ byte_start, byte_end_exclusive }): ByteRange[] => {
     const start = Math.max(byte_start, byte_start + page.byte_start - offset);
     const end = Math.min(byte_end_exclusive, byte_start + page.byte_end_exclusive - offset);
     offset += byte_end_exclusive - byte_start + PROTOCOL_PART_SEPARATOR.length;
-    return start < end ? [{ start, end }] : [];
+    return start < end ? [[start, end]] : [];
   });
+}
+
+/** A receipt for one page requires that page to contain every core section in full. */
+function pageContainsProtocolCore(sections: readonly ProtocolSection[], delivered: readonly ByteRange[]): boolean {
   const core = sections.filter((section) => section.core);
   return core.length > 0 && core.every(({ byte_start, byte_end_exclusive }) =>
-    delivered.some(({ start, end }) => start <= byte_start && byte_end_exclusive <= end));
+    delivered.some(([start, end]) => start <= byte_start && byte_end_exclusive <= end));
 }
 
 /** A protocol's core, the bytes load_protocol serves for section "core", with their SHA-256 and the core's section names. */
@@ -1043,6 +1052,7 @@ const CONNECTOR_ONLY_OPERATION_NAMES = new Set([
 export type McpSurface = "/mcp" | "/mcp/gemini" | "/mcp/claude";
 
 export interface RegisterToolsOptions {
+  geminiFinalCheckMode?: GeminiFinalCheckMode;
   /** Replaces the configured second reader for deterministic tests. */
   secondReader?: SecondReader;
   /** Replaces the configured meaning judge (owner answer 221) for deterministic tests. */
@@ -1365,6 +1375,9 @@ function defineResearchOperations(
             );
           }
           const core = sections.filter((entry) => entry.core).map(({ name }) => name);
+          (extra as ResearchOperationExtra | undefined)?.geminiProtocolPage?.({
+            protocol, version: manifest.version, sha256: manifest.sha256, ranges: [],
+          });
           return successfulToolResult(
             `${manifest.name} ${manifest.version} index: ${sections.length} sections. ` +
               `Load the core sections first: section "core" loads all of them (${core.join(", ")}) in one call. ` +
@@ -1401,6 +1414,10 @@ function defineResearchOperations(
             );
           }
           const textPage = protocolTextPage(joined, page ?? 1);
+          const ranges = protocolPageRanges(several.parts, textPage);
+          (extra as ResearchOperationExtra | undefined)?.geminiProtocolPage?.({
+            protocol, version: manifest.version, sha256: manifest.sha256, ranges,
+          });
           return withHrpCoreReceipt(successfulToolResult(
             `Loaded ${manifest.name} ${several.parts.map(({ label }) => label).join(", ")}, page ${textPage.page} of ` +
               `${textPage.page_count} (exact canonical bytes of each, in this order, a blank line between two).` +
@@ -1420,7 +1437,7 @@ function defineResearchOperations(
               text: textPage.text
             }
           ), protocol === "hrp" && namesProtocolCore(section!) && hrpCoreReceiptsFor(options, extra) &&
-            pageContainsProtocolCore(sections, several.parts, textPage)
+            pageContainsProtocolCore(sections, ranges)
             ? protocolCore(snapshot)?.sha256 : undefined);
         }
         const target = section === undefined
@@ -1464,6 +1481,10 @@ function defineResearchOperations(
         }
         const textPage = protocolTextPage(scope, requestedPage);
         const offset = span?.byte_start ?? 0;
+        (extra as ResearchOperationExtra | undefined)?.geminiProtocolPage?.({
+          protocol, version: manifest.version, sha256: manifest.sha256,
+          ranges: [[offset + textPage.byte_start, offset + textPage.byte_end_exclusive]],
+        });
         const label = target !== undefined
           ? `${manifest.name} section ${target.name}`
           : element !== undefined
@@ -4796,7 +4817,7 @@ async function invokeOpenFullTextMcp(
   operationId: string,
   body: unknown,
   runtime?: AcquireOpenFullTextRuntime,
-  // /mcp/gemini, whose catalog has no finalize_research: its sentences leave out the final check (11 Nov 2026).
+  // Gemini leaves out guidance for the full final check. Its slim check uses the run receipt.
   gemini = false
 ): Promise<CallToolResult> {
   const routes = runtime === undefined ? OPEN_FULL_TEXT_MCP_ROUTES : createOpenFullTextActionRoutes({
@@ -5086,18 +5107,90 @@ export function registerTools(
   const operations = Object.keys(options).length === 0
     ? RESEARCH_OPERATIONS
     : collectResearchOperations(options);
+  const geminiCheck = options.mcpSurface === GEMINI_RUN_ROUTE
+    ? options.geminiFinalCheckMode ?? geminiFinalCheckModeFromEnv() : "off";
   // Every tool on every MCP surface (/mcp, /mcp/claude, /mcp/gemini) is registered here and nowhere else, so each
   // result reaches a client that reads only text with its payload in the text too (lesson #59, tool-result.ts). The
   // Custom GPT Action adapter calls operation.execute itself and returns structured output alone.
   for (const operation of operations) {
+    if (geminiCheck !== "off" && operation.name === "finalize_research") {
+      // This read-only check never enters the full finalizer or the call-record wrapper.
+      server.registerTool(operation.name, GEMINI_FINAL_CHECK_TOOL, forTextClients(operation.name, async (input, extra) => {
+        const auth = authorizedSubject(extra, options.oauthResourceMetadataUrl, options.signIn);
+        if ("error" in auth) return auth.error;
+        const binding = geminiRunBinding(geminiCheck, options, auth.subject);
+        if (binding === undefined) return geminiCheckUnavailable("check_unavailable", "AskRigor’s final check is unavailable for this connection.");
+        return finalizeGeminiResearch(input, binding);
+      }));
+      continue;
+    }
     const recording = options.researchCallRecord === undefined || options.researchContributorAccessService === undefined
       ? undefined : researchCallRecordingOptions(options.researchCallRecord,
         options.researchContributorAccessService, options.mcpSurface ?? "/mcp");
-    const execute = forTextClients(operation.name, operation.execute, recording);
+    const handler = geminiCheck !== "off" && isGeminiRunTool(operation.name)
+      ? withGeminiRun(operation.name, operation.execute, geminiCheck, options) : operation.execute;
+    const execute = forTextClients(operation.name, handler, recording);
     register(operation.name, operation.mcpConfig, options.mcpSurface === "/mcp/gemini" && operation.name !== "load_protocol"
       ? withGeminiFullProtocol(execute, options)
       : execute);
   }
+}
+
+const GEMINI_RUN_GUIDANCE = "Pass run with subsequent research and protocol calls. Collect their gemini_receipt values, " +
+  "including continuation pages. Before sending an answer, call finalize_research with the exact draft, run, receipts, " +
+  "key sources with exact reading disclosures, and required protocol sections. Relay its line. If unavailable or skipped, say so.";
+
+function geminiRunBinding(mode: GeminiFinalCheckMode, options: RegisterToolsOptions, subject: string): RunBinding | undefined {
+  if (mode === "dev") {
+    const account = options.researchContributorAccessService?.accountKeyForSubject(subject);
+    if (account === undefined || !isDevAccount(account, devAccountKeysFromEnv())) return undefined;
+  }
+  const secret = researchReceiptSecretFromEnv();
+  return secret === undefined ? undefined : { secret, account: subject, route: GEMINI_RUN_ROUTE };
+}
+
+function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler, mode: GeminiFinalCheckMode,
+  options: RegisterToolsOptions): ResearchOperationHandler {
+  return async (input, extra) => {
+    const { run: token, ...args } = input;
+    const startsRun = tool === "load_protocol" && args.protocol === "hrp" && args.section === "index" && token === undefined;
+    if (!startsRun && token === undefined) return execute(input, extra);
+    const auth = authorizedSubject(extra, options.oauthResourceMetadataUrl, options.signIn);
+    if ("error" in auth) return startsRun ? execute(input, extra) : auth.error;
+    const binding = geminiRunBinding(mode, options, auth.subject);
+    if (binding === undefined) return startsRun ? execute(input, extra)
+      : geminiCheckUnavailable("check_unavailable", "AskRigor cannot verify a run for this connection.");
+    const started = Date.now();
+    const run = typeof token === "string" && token.length <= GEMINI_RUN_MAX_LENGTH
+      ? openGeminiRun(binding, token, started) : undefined;
+    if (!startsRun && run === undefined) {
+      return geminiCheckUnavailable("invalid_run", "AskRigor could not verify this run. Load the signed-in HRP index to start a new run.");
+    }
+
+    let protocol: ProtocolEvidence | undefined;
+    const result = await execute(args, tool === "load_protocol" ? { ...extra, geminiProtocolPage: (page) => { protocol = page; } } : extra);
+    const body = result.structuredContent;
+    if (body === undefined) return result;
+    const issued = Date.now();
+    const freshToken = startsRun && result.isError !== true && body.ok === true && Array.isArray(body.index)
+      ? issueGeminiRun(binding, issued) : undefined;
+    const activeRun = freshToken === undefined ? run : openGeminiRun(binding, freshToken, issued);
+    if (activeRun === undefined) return result;
+    const evidence = geminiResultEvidence(tool, args, body, result.isError === true);
+    const receipt = signGeminiResult(binding, activeRun, {
+      ...evidence, ...(protocol === undefined ? {} : { protocol }), tool, started: freshToken === undefined ? started : issued, issued,
+    });
+    if (receipt === undefined) return { ...result, content: [...result.content,
+      { type: "text", text: "AskRigor could not sign evidence for this result. Check the run expiry before relying on it." }] };
+    const { research_receipt: _legacyReceipt, ...fields } = body;
+    const content = result.content.filter((block) => block.type !== "text" ||
+      (!block.text.startsWith("research_receipt: ") && block.text !== FINALIZE_REMINDER));
+    return {
+      ...result,
+      content: freshToken === undefined ? content : [...content, { type: "text", text: GEMINI_RUN_GUIDANCE }],
+      structuredContent: { ...fields, gemini_receipt: receipt, ...(freshToken === undefined ? {} : { run: freshToken }) },
+    };
+  };
 }
 
 /** Append after forTextClients, so any text copy of structured content stays where it was. */
@@ -5152,7 +5245,7 @@ function collectResearchOperations(
         name === "submit_research_contribution" ? { schema: submitResearchContributionInputSchema, handler: "validates" } : {});
       const publishedOutputSchema = config.outputSchema instanceof z.ZodObject
         ? config.outputSchema : z.object(config.outputSchema as z.ZodRawShape);
-      const runtimeOutputSchema = name === "finalize_research" ? finalizeResearchOutputSchema
+      const sharedRuntimeOutputSchema = name === "finalize_research" ? finalizeResearchOutputSchema
         : name === "manage_research_access" ? manageResearchAccessRuntimeOutputSchema
         : name === "submit_research_contribution" ? submitResearchContributionRuntimeOutputSchema
         : name === "review_research_contribution" ? researchContributionReviewRuntimeOutputSchema
@@ -5163,6 +5256,11 @@ function collectResearchOperations(
           ? publishedOutputSchema.extend({ ...ALL_JOURNALS_OUTPUT_SHAPE, ...PUBMED_INSTEAD_OUTPUT_SHAPE })
           : name === STUDY_AUDIT_TOOL ? studyMethodAuditRuntimeOutputSchema
             : publishedOutputSchema;
+      const runtimeOutputSchema = options.mcpSurface === GEMINI_RUN_ROUTE && isGeminiRunTool(name) &&
+          (options.geminiFinalCheckMode ?? geminiFinalCheckModeFromEnv()) !== "off"
+        ? sharedRuntimeOutputSchema.safeExtend({ gemini_receipt: z.string().optional(),
+          ...(name === "load_protocol" ? { run: z.string().optional() } : {}) })
+        : sharedRuntimeOutputSchema;
       const outputSchema = openToolOutputSchema(runtimeOutputSchema, publishedOutputSchema);
       // 12 Nov 2026: plan_research's menu is read in its own names before the inputs are checked, and a menu still not
       // readable is refused with an example built from the call's own (withResearchMenuReading).

@@ -16,10 +16,6 @@
         "tool_list_version": {
           "description": "The version of AskRigor's tool list this app. Length: ≤100.",
           "type": "string"
-        },
-        "later_inputs": {
-          "type": "object",
-          "description": "Inputs added since this app loaded its tools, named by AskRigor results or the loaded protocol; omitted otherwise."
         }
       },
       "required": [
@@ -51,9 +47,8 @@
         "page": {
           "type": "number"
         },
-        "later_inputs": {
-          "type": "object",
-          "description": "Inputs added since this app loaded its tools, named by AskRigor results or the loaded protocol; omitted otherwise."
+        "run": {
+          "type": "string"
         }
       },
       "required": [
@@ -83,10 +78,6 @@
         "expected_sha256": {
           "description": "Optional lowercase SHA-256 digest that must. Pattern: ^[a-f0-9]{64}$.",
           "type": "string"
-        },
-        "later_inputs": {
-          "type": "object",
-          "description": "Inputs added since this app loaded its tools, named by AskRigor results or the loaded protocol; omitted otherwise."
         }
       },
       "required": [
@@ -107,10 +98,10 @@
       "properties": {
         "query": {
           "type": "string",
-          "description": "PubMed search query."
+          "description": "Search query."
         },
         "date_range": {
-          "description": "Inclusive publication-date range in YYYY-MM-DD.",
+          "description": "Inclusive publication dates.",
           "type": "object",
           "properties": {
             "start": {
@@ -126,11 +117,14 @@
           ]
         },
         "page_size": {
-          "description": "Requested records per page; allowed range is 1. Range: 1–100.",
-          "type": "integer"
+          "type": "integer",
+          "description": "Range: 1–100."
         },
         "cursor": {
-          "description": "Opaque cursor returned by a previous PubMed.",
+          "description": "From prior result.",
+          "type": "string"
+        },
+        "run": {
           "type": "string"
         }
       },
@@ -151,8 +145,10 @@
       "type": "object",
       "properties": {
         "pmid": {
-          "type": "string",
-          "description": "PubMed identifier. Pattern: ^[1-9]\\d{0,15}$."
+          "type": "string"
+        },
+        "run": {
+          "type": "string"
         }
       },
       "required": [
@@ -173,10 +169,10 @@
       "properties": {
         "query": {
           "type": "string",
-          "description": "Europe PMC search query."
+          "description": "Search query."
         },
         "date_range": {
-          "description": "Inclusive publication-date range in YYYY-MM-DD.",
+          "description": "Inclusive publication dates.",
           "type": "object",
           "properties": {
             "start": {
@@ -192,11 +188,14 @@
           ]
         },
         "page_size": {
-          "description": "Requested records per page; allowed range is 1. Range: 1–100.",
-          "type": "integer"
+          "type": "integer",
+          "description": "Range: 1–100."
         },
         "cursor": {
-          "description": "Opaque Europe PMC cursor returned by a previous.",
+          "description": "From prior result.",
+          "type": "string"
+        },
+        "run": {
           "type": "string"
         }
       },
@@ -258,15 +257,15 @@
               "url": {
                 "type": "string",
                 "format": "uri",
-                "description": "Records the public HTTPS page represented by the."
+                "description": "Records the public HTTPS page."
               },
               "text": {
                 "type": "string",
-                "description": "Accepts the page text returned by the client's."
+                "description": "Accepts the page text returned by the."
               },
               "retrieved_via": {
                 "type": "string",
-                "description": "Records client search-index retrieval; AskRigor."
+                "description": "Records client search-index retrieval."
               }
             },
             "required": [
@@ -275,7 +274,7 @@
               "retrieved_via"
             ]
           },
-          "description": "Accepts up to two AI-supplied public-page."
+          "description": "Accepts up to two AI-supplied."
         },
         "public_copy_search": {
           "type": "object",
@@ -290,6 +289,9 @@
           "required": [
             "queries"
           ]
+        },
+        "run": {
+          "type": "string"
         }
       }
     },
@@ -306,8 +308,10 @@
       "type": "object",
       "properties": {
         "document_handle": {
-          "type": "string",
-          "description": "Pattern: ^aft1_[A-Za-z0-9_-]{32}$."
+          "type": "string"
+        },
+        "run": {
+          "type": "string"
         }
       },
       "required": [
@@ -573,6 +577,9 @@
         "repository_analysis_version_id": {
           "type": "string",
           "format": "uuid"
+        },
+        "run": {
+          "type": "string"
         }
       },
       "required": [
@@ -783,6 +790,9 @@
             "domain_findings",
             "claim_capabilities"
           ]
+        },
+        "run": {
+          "type": "string"
         }
       },
       "required": [
@@ -804,14 +814,17 @@
       "properties": {
         "query": {
           "type": "string",
-          "description": "ClinicalTrials.gov search query. Length: 1–5000."
+          "description": "Search query."
         },
         "page_size": {
-          "description": "Requested studies per page; allowed range is 1. Range: 1–100.",
-          "type": "integer"
+          "type": "integer",
+          "description": "Range: 1–100."
         },
         "page_token": {
-          "description": "Provider page token returned by a previous. Length: 1–4096.",
+          "description": "From prior result.",
+          "type": "string"
+        },
+        "run": {
           "type": "string"
         }
       },
@@ -832,8 +845,10 @@
       "type": "object",
       "properties": {
         "nct_id": {
-          "type": "string",
-          "description": "ClinicalTrials.gov NCT identifier. Pattern: ^NCT\\d{8}$."
+          "type": "string"
+        },
+        "run": {
+          "type": "string"
         }
       },
       "required": [
@@ -854,7 +869,10 @@
       "properties": {
         "doi_or_citation": {
           "type": "string",
-          "description": "DOI URL, doi: identifier, bare DOI, or. Length: 1–5000."
+          "description": "DOI URL, doi: identifier, bare DOI, or."
+        },
+        "run": {
+          "type": "string"
         }
       },
       "required": [
@@ -930,14 +948,17 @@
         },
         "query": {
           "type": "string",
-          "description": "YouTube video search query."
+          "description": "Search query."
         },
         "page_size": {
-          "description": "Requested video results per page; allowed range. Range: 1–50.",
-          "type": "integer"
+          "type": "integer",
+          "description": "Range: 1–50."
         },
         "cursor": {
-          "description": "Opaque YouTube page token returned by a previous.",
+          "description": "From prior result.",
+          "type": "string"
+        },
+        "run": {
           "type": "string"
         }
       },
@@ -959,7 +980,10 @@
       "properties": {
         "video_id_or_url": {
           "type": "string",
-          "description": "Supported YouTube video ID, youtu.be URL. Length: 1–2048."
+          "description": "YouTube ID or URL."
+        },
+        "run": {
+          "type": "string"
         }
       },
       "required": [
@@ -980,14 +1004,17 @@
       "properties": {
         "video_id_or_url": {
           "type": "string",
-          "description": "Supported YouTube video ID, youtu.be URL. Length: 1–2048."
+          "description": "YouTube ID or URL."
         },
         "include_replies": {
-          "description": "Fetch every independently paginated API-visible. Default: true.",
+          "description": "Fetch every independently paginated. Default: true.",
           "type": "boolean"
         },
         "cursor": {
-          "description": "Opaque YouTube commentThreads page token at. Length: 1–4096.",
+          "description": "From prior result.",
+          "type": "string"
+        },
+        "run": {
           "type": "string"
         }
       },
@@ -1009,19 +1036,22 @@
       "properties": {
         "video_id_or_url": {
           "type": "string",
-          "description": "Supported YouTube video ID, youtu.be URL."
+          "description": "YouTube ID or URL."
         },
         "include_replies": {
-          "description": "Fetch every independently paginated API-visible. Default: true.",
+          "description": "Fetch every independently paginated. Default: true.",
           "type": "boolean"
         },
         "cursor": {
-          "description": "Opaque YouTube commentThreads page token at.",
+          "description": "From prior result.",
           "type": "string"
         },
         "query": {
           "type": "string",
-          "description": "Nonempty YouTube comment-thread searchTerms query."
+          "description": "Search query."
+        },
+        "run": {
+          "type": "string"
         }
       },
       "required": [
@@ -1110,6 +1140,9 @@
         "sample_comments_per_video": {
           "type": "integer",
           "description": "Default: 250. Range: 20–500."
+        },
+        "run": {
+          "type": "string"
         }
       },
       "required": [
@@ -1197,6 +1230,9 @@
         "results_per_search": {
           "type": "integer",
           "description": "Default: 10. Range: 1–10."
+        },
+        "run": {
+          "type": "string"
         }
       },
       "required": [
@@ -1256,8 +1292,11 @@
           "type": "string"
         },
         "analysis_limit": {
-          "description": "Analysis sample limit for a complete corpus. Default: 500. Range: 1–500.",
+          "description": "Analysis sample limit for a complete. Default: 500. Range: 1–500.",
           "type": "integer"
+        },
+        "run": {
+          "type": "string"
         }
       }
     },
@@ -1568,6 +1607,81 @@
       "readOnlyHint": false,
       "destructiveHint": false,
       "idempotentHint": true,
+      "openWorldHint": false
+    }
+  },
+  {
+    "name": "finalize_research",
+    "description": "Before sending, check source links and reading depth. Send the exact draft, its run and receipts, key sources, and required sections. Relay the returned line.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "answer_draft": {
+          "type": "string"
+        },
+        "run": {
+          "type": "string"
+        },
+        "receipts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "key_sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "depth": {
+                "type": "string",
+                "enum": [
+                  "lead",
+                  "metadata",
+                  "abstract",
+                  "partial",
+                  "full",
+                  "audited"
+                ]
+              },
+              "quote": {
+                "type": "string",
+                "description": "Exact draft wording about how you read this."
+              }
+            },
+            "required": [
+              "id",
+              "url",
+              "depth",
+              "quote"
+            ]
+          }
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Canonical protocol section names."
+        }
+      },
+      "required": [
+        "answer_draft",
+        "run",
+        "receipts",
+        "key_sources",
+        "sections"
+      ]
+    },
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
       "openWorldHint": false
     }
   }
