@@ -3562,7 +3562,7 @@ export function finalizeResearch(
   // checks don't name them. A link to a key source's own paper is that source's, checked above, and so is a link rule 1
   // gives a key source that names no paper exactly.
   const linkedReadings: LinkedReadingCheck[] = [];
-  const linkedExplorerRows: ReturnType<typeof evidenceExplorerRow>[] = [];
+  const linkedExplorerRows = new Map<string, ReturnType<typeof evidenceExplorerRow>>();
   if (input.answer_draft !== undefined) {
     const pageOf = (link: string): string | undefined => linkedPapers.paperOfPage(link);
     // Each key source's paper as the linked studies tie it: its identifiers, and the paper its web address names.
@@ -3613,7 +3613,7 @@ export function finalizeResearch(
       const reading = linkedReading(shown);
       linkedReadings.push({ source: paper, name, reading });
       if (explorerReports !== undefined) {
-        linkedExplorerRows.push(evidenceExplorerRow(name, explorerCurrentReading(shown) ?? reading));
+        linkedExplorerRows.set(paper, evidenceExplorerRow(name, explorerCurrentReading(shown) ?? reading));
       }
       if (deepest === undefined) unlooked.push(name);
     }
@@ -5257,19 +5257,27 @@ export function finalizeResearch(
   if (sourceReadings.length > 0) output.source_reading = sourceReadings;
   if (linkedReadings.length > 0) output.linked_reading = linkedReadings;
   if (passed && draft !== undefined && explorerReports !== undefined) {
-    const rows = new Map<string, ReturnType<typeof evidenceExplorerRow>>();
+    const papersShown = new Map<string, { name: string; shown: Set<ShownReading>; reported: AnswerReading[] }>();
     for (const [index, source] of input.key_sources.entries()) {
-      const id = keyLinks[index]!.id;
-      if (rows.has(id)) continue;
-      const shown = shownReadings[index]!;
-      const recorded = explorerCurrentReading(shown) ?? deepestShown(shown);
-      rows.set(id, evidenceExplorerRow(keySourceName(source).text, recorded, explorerReports.get(id)));
+      const id = paperKey(source.id);
+      const paper = papersShown.get(id) ?? { name: keySourceName(source).text, shown: new Set<ShownReading>(), reported: [] };
+      for (const reading of shownReadings[index]!) paper.shown.add(reading);
+      paper.reported.push(...explorerReports.get(keyLinks[index]!.id) ?? []);
+      papersShown.set(id, paper);
+    }
+    const rows = new Map<string, ReturnType<typeof evidenceExplorerRow>>();
+    for (const [id, { name, shown, reported }] of papersShown) {
+      rows.set(id, evidenceExplorerRow(name, explorerCurrentReading(shown) ?? deepestShown(shown), reported));
+    }
+    for (const [source, row] of linkedExplorerRows) {
+      const id = paperKey(source);
+      if (!rows.has(id)) rows.set(id, row);
     }
     for (const line of sourceLineChecks) {
-      const row = rows.get(normalizeIdentifier(line.source));
+      const row = rows.get(paperKey(line.source));
       if (row !== undefined) row.quotes.push(...evidenceQuoteLocations(line));
     }
-    output.evidence_explorer = [...rows.values(), ...linkedExplorerRows];
+    output.evidence_explorer = [...rows.values()];
   }
   // The owner, 6 Nov 2026: how much of the research AskRigor read, counted exactly from the verified receipts, under
   // every status that has research receipts (reading-summary.ts).

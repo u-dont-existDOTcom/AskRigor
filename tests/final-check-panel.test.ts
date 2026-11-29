@@ -24,7 +24,9 @@ import {
   COMMUNITY_SKIP_LIMIT, communitySkipCaveat, finalizeResearch as finalizeResearchUnwrapped, type FinalizeResearchInput, type FinalizeResearchOutput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
-import { comparable, comparisonCall, FULL, OPTIONS as SAVED_OPTIONS, RECEIPTS, TARGET } from "./helpers/closing-comparison-cases.js";
+import {
+  ABSTRACT_DOI, ABSTRACT_PMID, comparable, comparisonCall, FULL, OPTIONS as SAVED_OPTIONS, RECEIPTS, TARGET,
+} from "./helpers/closing-comparison-cases.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 import { builtContent } from "./helpers/text-payload.js";
 
@@ -465,6 +467,41 @@ describe("evidence explorer replay", () => {
     const checked = fold(render(JSON.parse(JSON.stringify({ ...rest, evidence_explorer }))), "What AskRigor checked");
     expect(checked.all("button").map(({ textContent }) => textContent))
       .toEqual(["All (3)", "Full text (2)", "Abstract only (0)", "Other (1)"]);
+  });
+
+  it("replays two citations to one receipt-linked study with both declarations and quote locations", () => {
+    const seed = comparisonCall(["abstract"], undefined);
+    const metadata = "The database record was read.";
+    const call = {
+      ...seed,
+      receipts: [RECEIPTS.abstract],
+      key_sources: [...seed.key_sources as FinalizeResearchInput["key_sources"], {
+        id: ABSTRACT_DOI, status: "lead_only", read_depth: "metadata_only", answer_marker: "DOI citation",
+      }],
+      answer_draft: `${seed.answer_draft}\n\n[DOI citation](https://doi.org/${ABSTRACT_DOI}). ${metadata}`,
+      later_inputs: { ...(seed.later_inputs as object), source_reading: [
+        { source: ABSTRACT_PMID, reading: "abstract_only", quote: "was read as an abstract" },
+        { source: ABSTRACT_DOI, reading: "metadata_only", quote: metadata },
+      ], source_lines: [ABSTRACT_PMID, ABSTRACT_DOI].map((source) => ({ ...LINE, source })) },
+    };
+    const result = finalizeResearchUnwrapped(call, {
+      ...SAVED_OPTIONS, evidenceExplorer: true,
+      sourceLineLookups: [
+        { source: ABSTRACT_PMID, sentence: "found", sentence_section: "Results", conclusion: "not_found", text: "abstract" },
+        { source: ABSTRACT_DOI, sentence: "not_found", conclusion: "found", conclusion_section: "Conclusion", text: "abstract" },
+      ],
+    });
+    expect(result.status, result.next_steps.join("\n")).toBe("ready_with_limits");
+    expect(result.evidence_explorer).toEqual([
+      { name: `"Abstract study" (${ABSTRACT_PMID})`, depth: "abstract_only", recorded: "abstract only",
+        reported: ["abstract only", "only its title and record read"], quotes: [
+          "Sentence found in the source’s abstract (Results).",
+          "Conclusion found in the source’s abstract (Conclusion).",
+        ] },
+    ]);
+    const checked = fold(render(JSON.parse(JSON.stringify(result))), "What AskRigor checked");
+    expect(checked.all("button").map(({ textContent }) => textContent))
+      .toEqual(["All (1)", "Full text (0)", "Abstract only (1)", "Other (0)"]);
   });
 
   it("replays a mixed result with independent receipt and AI readings, quote locations and working filters", () => {
