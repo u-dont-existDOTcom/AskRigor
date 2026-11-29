@@ -107,6 +107,9 @@ describe("error-log entry projection", () => {
 
   it.each([
     "PMID: 12345 sleep review",
+    "PMID: ( 12345 ) sleep review",
+    "sleep PMID: PMID: 12345 review",
+    "sleep PMCID: [ PMC5 ] review",
     "sleep pmid#1 review",
     "sleep PMCID = PMC5 review",
     "sleep doi 10.4444/a review",
@@ -118,6 +121,11 @@ describe("error-log entry projection", () => {
       result: { ...errorResult, structuredContent: { provider: "pubmed", error: { http_status: 501 } } },
     });
     expect(entry).toMatchObject({ outcome: "error", search_words: { query: "sleep review" }, paper_identifiers: [] });
+  });
+
+  it("screens every repeated label and keeps the word after a labeled DOI", () => {
+    expect(screenFailedSearch("PMID: PMID: 12345")).toBeUndefined();
+    expect(screenFailedSearch("doi = 10.1000/xyz123 trial")).toBe("trial");
   });
 
   it("redacts whole synthetic identifiers and retains ordinary words and short biomedical terms", () => {
