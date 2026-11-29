@@ -36,6 +36,18 @@ function check(run: string, receipts: string[], input: Partial<Parameters<typeof
 }
 
 describe("Gemini's two read-only final checks", () => {
+  it("credits metadata only for community audit videos whose metadata was returned", () => {
+    const available = "A1B2C3D4E5F";
+    const unavailable = "G1H2I3J4K5L";
+    const missing = "M1N2O3P4Q5R";
+    const evidence = geminiResultEvidence("audit_youtube_community", {}, { videos: [
+      { video_id: unavailable, metadata_access_status: "error", metadata_error: { code: "youtube_video_lookup_failed" } },
+      { video_id: missing, metadata_access_status: "api_visible_complete" },
+      { video_id: available, metadata_access_status: "api_visible_complete", metadata: { video_id: available, title: "Fixture" } },
+    ] }, false);
+    expect(evidence.sources).toEqual([{ ids: [`youtube:${available}`], urls: [], depth: "metadata" }]);
+  });
+
   it("passes the exact draft, follows reference links, and permits a corrected draft using the same evidence", async () => {
     const run = session();
     const receipt = run.sign("fetch_pubmed_record", abstract);

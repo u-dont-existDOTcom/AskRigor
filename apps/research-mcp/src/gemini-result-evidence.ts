@@ -107,9 +107,14 @@ export function geminiResultEvidence(tool: GeminiRunTool, input: Fields, body: F
     case "audit_youtube_community": {
       const audit = fields(body.receipt);
       return {
-        sources: rows(body.videos).flatMap((entry) => [
-          ...video("metadata", entry), ...comments(entry.video_id, rows(fields(entry.sample).comments)),
-        ]),
+        sources: rows(body.videos).flatMap((entry) => {
+          const metadata = fields(entry.metadata);
+          return [
+            ...(entry.metadata_access_status === "api_visible_complete" && metadata.video_id === entry.video_id
+              ? video("metadata", metadata) : []),
+            ...comments(entry.video_id, rows(fields(entry.sample).comments)),
+          ];
+        }),
         commentAudit: { complete: audit.youtube_comments_lock === "pass" },
       };
     }
