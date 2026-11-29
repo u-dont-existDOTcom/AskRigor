@@ -50,12 +50,14 @@ import {
   type SignInState,
 } from "./oauth-resource-server.js";
 import {
+  CORRECTION_REPORT_OFFER,
   FINALIZE_REMINDER,
   PLAIN_ANSWER_LIMITS,
   plainAnswerClaimDigest,
   sameQuote,
   sentencesOf,
 } from "./research-finalization-gate.js";
+import { CORRECTION_REPORT_RECEIPT_GUIDANCE } from "./lessons/connector-tool.js";
 import { NAMED_VIDEOS_SIGNED, namedVideoIdsIn, researchMapSavedLine } from "./findings/card.js";
 import {
   RESEARCH_DOSSIER_GUARDS,
@@ -769,6 +771,10 @@ export const DETAILED_REPORTS_ON = "Detailed lesson reports are on for this acco
   "report, shown to the user with the lesson before asking.";
 export const DETAILED_REPORTS_OFF = "Detailed lesson reports are off for this account, so a lesson carries no " +
   "detailed report.";
+const DETAILED_CORRECTION_REPORT_GUIDANCE = "When a recheck confirms an AskRigor bug the person pointed out, " +
+  `show the deidentified report and its details in your reply and ask them directly: "${CORRECTION_REPORT_OFFER}" ` +
+  "Wait for their yes to that report before calling submit_lesson_candidate with it. " +
+  CORRECTION_REPORT_RECEIPT_GUIDANCE;
 
 export const FINDINGS_SAVE_ON = "Findings-card saving is on for this dev account.";
 export const FINDINGS_SAVE_OFF = "Findings-card saving is off for this dev account; its final check still checks " +
@@ -1522,7 +1528,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           options.fullProtocolFor?.(accountKey, devAccount) === true
         ? (options.hrpCoreFor?.(accountKey, devAccount) === true ? FULL_PROTOCOL_INSPECT_WITH_CORE : FULL_PROTOCOL_INSPECT)
         : undefined;
-      const inspectStep = [fullProtocolLine, nextStep ?? (planned ? ASKED_REQUEST : undefined), firstLine]
+      const correctionReportStep = parsed.action === "inspect" && settings?.detailedLessonReports === true
+        ? DETAILED_CORRECTION_REPORT_GUIDANCE : undefined;
+      const inspectStep = [fullProtocolLine, nextStep ?? (planned ? ASKED_REQUEST : undefined), firstLine, correctionReportStep]
         .filter(Boolean).join(" ");
       const accessMessage = access.status === "ACTIVE"
         ? `AskRigor research access is active in ${access.mode === "FREE_CONTRIBUTOR" ? "free contributor" : "paid private"} mode.` +
@@ -1544,6 +1552,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             (settings === undefined
               ? ""
               : ` ${settings.detailedLessonReports ? DETAILED_REPORTS_ON : DETAILED_REPORTS_OFF}`) +
+            (correctionReportStep === undefined ? "" : ` ${correctionReportStep}`) +
             (settings === undefined || !devAccount ? "" : ` ${settings.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF}`) +
             (settings === undefined ? "" : ` ${steeringInspectText(settings.steering)}`) +
             (learnMode === undefined ? "" : ` ${learnModeInspectSentence(learnMode.on, learnMode.kept)}`) +

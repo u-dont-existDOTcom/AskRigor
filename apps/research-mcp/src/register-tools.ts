@@ -147,6 +147,7 @@ import {
 import type { AtlasReview } from "./findings/atlas-review.js";
 import { createConcurrencyLimiter } from "./rate-limit.js";
 import {
+  CORRECTION_REPORT_RECEIPT_GUIDANCE,
   DETAILED_REPORT_RULE,
   EXISTING_RULES_RULE,
   connectorLessonInputSchema,
@@ -3332,8 +3333,8 @@ function defineResearchOperations(
               `${result.share_offer.line}\n${result.share_offer.on_yes}`) +
           ((checkedInput?.corrections ?? []).some(({ by_user, report }) => by_user === true && report !== undefined)
             ? "\nWhen the user agrees to send the correction report, pass its preventing_rule and any missing_rule " +
-              "exactly as shown to submit_lesson_candidate. It is this correction's one report: send no separate " +
-              "lesson about it."
+              "exactly as shown to submit_lesson_candidate. " + CORRECTION_REPORT_RECEIPT_GUIDANCE + " " +
+              "It is this correction's one report: send no separate lesson about it."
             : "") +
           (result.previous_check === undefined ? "" :
             `\nThe previous final check in this conversation did not pass (${result.previous_check.open.join(", ") || "steps open"}), ` +

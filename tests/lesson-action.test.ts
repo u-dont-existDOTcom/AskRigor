@@ -46,7 +46,7 @@ import {
   createAskRigorHttpServer,
   createAskRigorServer,
 } from "../apps/research-mcp/src/server.js";
-import { builtContent } from "./helpers/text-payload.js";
+import { builtContent, textOnly } from "./helpers/text-payload.js";
 import { ONE_REPORT_PER_INCIDENT } from "../apps/research-mcp/src/lessons/connector-tool.js";
 
 const validCandidate = {
@@ -759,6 +759,36 @@ describe("detailed lesson reports on the connector", () => {
       .toMatchObject({ ok: false, error: { code: "research_access_revoked" } });
     expect(store.allAccounts()).toHaveLength(2);
     expect(row("auth0|off")).not.toHaveProperty("detailedLessonReports");
+  });
+
+  it.each(["No", "Yes"] as const)("hands the offer and receipt to a scripted text-only correction conversation with reply %s", async (answer) => {
+    const { service } = await accounts();
+    const { queued, service: lessons } = lessonQueue();
+    const { manage, submit } = tools({
+      researchContributorAccessService: service,
+      lessonSubmission: (raw, context) => lessons.submit(raw, "connector", context),
+    });
+    await manage({ action: "set_detailed_lesson_reports", detailedLessonReports: true }, "auth0|on");
+    const inspected = await manage({ action: "inspect" }, "auth0|on");
+    const question = "May AskRigor send a bug report about this correction, or would you like to clarify something first?";
+    for (const instructions of [inspected.structuredContent?.next_step, textOnly(inspected)[0]]) {
+      expect(instructions).toContain(`show the deidentified report and its details in your reply and ask them directly: "${question}"`);
+      expect(instructions).toContain("Wait for their yes to that report before calling submit_lesson_candidate with it.");
+      expect(instructions).toContain("Tell the person what the submission returned");
+    }
+    expect(textOnly(await manage({ action: "inspect" }, "auth0|off")).join("\n")).not.toContain(question);
+
+    // Report displayed in the scripted conversation. A reply of No ends it without a submission.
+    const shown = { ...connectorCandidate, detailed_report: report, preventing_rule: "corrections_and_calibration" };
+    expect(queued).toEqual([]);
+    if (answer === "No") return;
+
+    const receipt = await submit(shown, "auth0|on");
+    expect(textOnly(receipt)[0]).toBe(`Lesson saved for review as ARL-0042. ${ONE_REPORT_PER_INCIDENT}`);
+    expect(queued).toEqual([expect.objectContaining({
+      candidate: expect.objectContaining({ general_lesson: shown.general_lesson }),
+      detailedReport: shown.detailed_report,
+    })]);
   });
 
   it("saves a detailed report only for an account that turned detailed lesson reports on", async () => {
