@@ -4745,10 +4745,13 @@ export function finalizeResearch(
               withoutSentence.push(index);
             } else if (lookup?.outcome === "found" && lookup.text !== undefined) {
               const source = lookup.source ?? studies.papers[0]!.source;
-              sentence = { sentence: given, text: lookup.text, paper: paperName(source) };
-              if (explorerReports !== undefined && noteOn) {
+              // The registered number stays with the match when the note sorts by outcome.
+              const claimLabel = explorerReports === undefined ? undefined : `Claim ${number + plainAnswer.first}`;
+              sentence = { sentence: given, text: lookup.text, paper: paperName(source),
+                ...(claimLabel === undefined ? {} : { claimLabel }) };
+              if (claimLabel !== undefined && noteOn) {
                 explorerComparisonLocations.push({ source,
-                  location: evidenceQuoteLocation("Closing comparison sentence", lookup.text, lookup.section) });
+                  location: evidenceQuoteLocation(`${claimLabel} · Closing comparison sentence`, lookup.text, lookup.section) });
               }
               if (!ownTextSentence(sentence)) tell(sentenceInSuppliedCopyNote(at, entry.outcome), true);
             } else if (lookup !== undefined) {
@@ -6265,7 +6268,7 @@ interface ComparedClaim {
    */
   read?: ComparisonReadings;
   papers?: number;
-  sentence?: ShownSentence;
+  sentence?: ShownSentence & { claimLabel?: string };
 }
 
 type RegisteredPlainAnswer =
@@ -6500,7 +6503,8 @@ function plainAnswerNote(compared: readonly ComparedClaim[], draft: string, clos
       ...(threads === undefined ? [] : [readThreadsPhrase(threads)])];
     const from = parts.length === 0 ? "" : `, from ${joinedParts(parts)}`;
     const onPaper = (papers ?? 0) > 0;
-    const shown = sentence === undefined ? "" : ` ${shownSentenceLine(sentence, papers === 1, quotation)}`;
+    const shown = sentence === undefined ? "" :
+      ` ${sentence.claimLabel === undefined ? "" : `${sentence.claimLabel} · `}${shownSentenceLine(sentence, papers === 1, quotation)}`;
     return `${lead} said: ${quotation(claim)} ${comparisonVerb(outcome, onPaper, ownTextSentence(sentence))}${from}` +
       `${figuresUnchecked ? ", but not its figures" : ""}: ${quotation(quote!)}${shown}`;
   });

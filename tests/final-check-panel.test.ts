@@ -25,7 +25,7 @@ import {
   sourceLineRequestsOf,
   type FinalizeResearchInput, type FinalizeResearchOutput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
+import { issueResearchReceipt, researchTargetDigest, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import {
   ABSTRACT_DOI, ABSTRACT_PMID, ABSTRACT_SENTENCE, AUDITED_SENTENCE, CLAIMS, comparable, comparisonCall, FULL, HANDLE_AUDITED,
   OFF_CASES, OPTIONS as SAVED_OPTIONS, QUOTES, RECEIPTS, TARGET,
@@ -594,7 +594,7 @@ describe("evidence explorer replay", () => {
     expect(linked.plain_answer_note).toContain(ABSTRACT_SENTENCE);
     expect(linked.evidence_explorer).toEqual([
       { name: `"DOI citation" (${ABSTRACT_DOI})`, depth: "abstract_only", recorded: "abstract only", reported: [],
-        quotes: ["Closing comparison sentence found in the source’s abstract (Results)."] },
+        quotes: ["Claim 0 · Closing comparison sentence found in the source’s abstract (Results)."] },
     ]);
   });
 
@@ -605,7 +605,7 @@ describe("evidence explorer replay", () => {
     });
     expect(result.status, result.next_steps.join("\n")).toBe("ready_with_limits");
     expect(result.plain_answer_note).toContain(AUDITED_SENTENCE);
-    const location = "Closing comparison sentence found in the source’s full text (Results).";
+    const location = "Claim 0 · Closing comparison sentence found in the source’s full text (Results).";
     expect(result.evidence_explorer).toEqual([
       { name: `"Audited trial" (${AUDITED})`, depth: "full_text", recorded: "full text read, methods audited by AskRigor",
         reported: ["full text read, methods audited by AskRigor"], quotes: [location] },
@@ -614,6 +614,43 @@ describe("evidence explorer replay", () => {
     expect(fold(checked.all("section")[0]!, '"Audited trial"').textContent).toContain(location);
     expect(evidenceExplorerText(result.evidence_explorer!)).toContain(location);
     expect(evidenceExplorerText(result.evidence_explorer!)).not.toContain(AUDITED_SENTENCE);
+  });
+
+  it("labels each closing-comparison match by registered claim number even when the note reverses the order", () => {
+    const receipt = verifyResearchReceipt(RECEIPTS.plain, SAVED_OPTIONS);
+    if (!receipt.ok) throw new Error("Could not read the synthetic registration receipt");
+    const plain = issueResearchReceipt("plain_answer", { ...receipt.claims, first: "1" }, SAVED_OPTIONS);
+    const seed = comparisonCall(["audited"], undefined);
+    const call = {
+      ...seed, receipts: [plain, RECEIPTS.audited],
+      later_inputs: { ...(seed.later_inputs as object), plain_answer_comparison: [
+        { claim: CLAIMS[0], outcome: "confirmed", answer_quote: QUOTES.slower, sources: [AUDITED], source_sentence: SENTENCE },
+        { claim: CLAIMS[1], outcome: "corrected", answer_quote: QUOTES.daily, sources: [AUDITED], source_sentence: CONCLUSION },
+      ] },
+    };
+    const options = { ...SAVED_OPTIONS, closingComparison: true, comparisonSentenceLookups: [
+      { entry: 0, outcome: "found", source: AUDITED, text: "full_text", section: "Results" },
+      { entry: 1, outcome: "found", source: AUDITED, text: "full_text", section: "Methods" },
+    ] } as const;
+    const result = finalizeResearchUnwrapped(call, { ...options, evidenceExplorer: true });
+    expect(result.status, result.next_steps.join("\n")).toBe("ready_with_limits");
+    const root = render(result);
+    const note = fold(root, "How this answer differs from a quick answer").textContent;
+    const methods = `Claim 2 · In the study's full text, AskRigor found: “${CONCLUSION}”`;
+    const results = `Claim 1 · In the study's full text, AskRigor found: “${SENTENCE}”`;
+    expect(note).toContain(methods);
+    expect(note).toContain(results);
+    expect(note.indexOf(methods)).toBeLessThan(note.indexOf(results));
+    const row = fold(fold(root, "What AskRigor checked").all("section")[0]!, '"Audited trial"');
+    const locations = [
+      "Claim 1 · Closing comparison sentence found in the source’s full text (Results).",
+      "Claim 2 · Closing comparison sentence found in the source’s full text (Methods).",
+    ];
+    expect(row.all("p").map(({ textContent }) => textContent).slice(2)).toEqual(locations);
+    expect(result.evidence_explorer![0]!.quotes).toEqual(locations);
+    for (const location of locations) expect(evidenceExplorerText(result.evidence_explorer!)).toContain(location);
+    expect(finalizeResearchUnwrapped(call, options).plain_answer_note).toBe(
+      result.plain_answer_note!.replaceAll(/Claim [12] · /gu, ""));
   });
 
   it("groups locations by the same source-line numbers shown beside the checked quotes", () => {
