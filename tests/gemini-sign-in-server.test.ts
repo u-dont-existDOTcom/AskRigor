@@ -532,8 +532,32 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect((await gemini.listTools()).tools.map(({ name }) => name)).not.toContain("finalize_research");
   });
 
-  it("refuses a cached final check after rollback without logging draft metadata", async () => {
+  it("returns the exact main response to a direct legacy finalize_research call when the account is excluded", async () => {
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", undefined);
+    const { base, fixture, service } = await start({ gemini: true, notice: true });
+    const token = await geminiToken(fixture, "accept");
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("auth0|gemini-finalizer-test-dev"));
+    const call = { name: "finalize_research", arguments: {
+      answer_draft: "A square has four sides.", research_target: "How many sides does a square have?",
+      community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome",
+      not_relevant_reason: "This is a definition.", question_about: "other", treatment_choice: "not_compared",
+      receipts: [], key_sources: [], safety_question: false, later_inputs: { ai_readings: "caller" },
+    } };
+    for (const mode of ["dev", "trial", "off"]) {
+      vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", mode);
+      const wire = await geminiWireResult(base, "tools/call", token, call);
+      expect(JSON.parse(wire).result.structuredContent, mode).toMatchObject({
+        status: "receipts_unavailable", ai_readings: { by: "caller" },
+      });
+      // Exact SSE data for this signed-in call against origin/main at 3a9fb988.
+      expect(createHash("sha256").update(wire).digest("hex"), mode)
+        .toBe("6903b8ea4c7885ba309252fbf983315e4df6702dfd73bd662a006f89835510bb");
+    }
+  });
+
+  it("handles a cached final check with the legacy registration in off mode without logging draft metadata", async () => {
     vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "off");
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", undefined);
     const errorLog = { record: vi.fn<ResearchErrorLogStore["record"]>(async () => {}), sweep: vi.fn(async () => 0) };
     const { base, fixture } = await start({ gemini: true, notice: true, errorLog });
     const args = { answer_draft: "Synthetic private draft for the rollback test.", run: "cached-run",
@@ -544,8 +568,12 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     });
     expect(refused.status).toBe(401);
     await refused.text();
-    const gemini = await connect(base, "/mcp/gemini", await geminiToken(fixture, "accept"));
-    expect((await gemini.callTool(call)).structuredContent).toMatchObject({ status: "unavailable", code: "check_unavailable" });
+    const token = await geminiToken(fixture, "accept");
+    const wire = await geminiWireResult(base, "tools/call", token, call);
+    // Main passes this slim input to legacy validation.
+    expect(JSON.parse(wire).result.structuredContent).toMatchObject({ status: "not_ready" });
+    expect(createHash("sha256").update(wire).digest("hex"))
+      .toBe("7edae9878c010c40084e47d8d1358725dfd2c47a3509601220db7e5b35dff187");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
   });
 
