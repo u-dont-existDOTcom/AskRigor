@@ -297,15 +297,19 @@ describe("AskRigor public site", () => {
     expect(privacy.match(/only record of calls is/giu)).toHaveLength(1);
   });
 
-  it("discloses the approved error-log opt-in, destination limits and deletion period", async () => {
+  it("discloses error-log preferences, screening limits, paper identifiers and deletion", async () => {
     const privacy = await pageHtml("site/privacy/index.html");
     expect(privacy).toContain("To find and fix faults, AskRigor keeps an error log of research tool calls that end in " +
       "an error, and of calls that take more than 10 seconds even when they succeed.");
+    expect(privacy).toContain("any public numbers (PubMed, PubMed Central or DOI) a source confirmed for the one paper " +
+      "a lookup or full-text request was about, and, for a call that failed, the kind of error and where it happened, " +
+      "in words set in advance (for example, “Europe PMC timed out”). It never keeps a search's result list.");
     expect(privacy).toContain("For a failed call from an account with “keep my failed searches” turned on, it " +
       "may also keep screened words from a search AskRigor attempted with a known provider, because a fault can depend on them; they can include parts of " +
-      "your question, health details included. Email addresses, phone numbers and similar details are taken out of " +
-      "them first. You can turn it on when you accept AskRigor's notice, and on or off at any time on your Atlas " +
-      "account page. For other failed calls it keeps only the search's shape: which fields were filled, how many words, " +
+      "your question, health details included. Email addresses, phone numbers, links and similar details are taken out first, " +
+      "but the screen can miss some. You can turn it on when you accept AskRigor's notice, and on or off at any time on your Atlas " +
+      "account page. If your account has no saved choice, AskRigor's default setting can turn it on. " +
+      "For other failed calls it keeps only the search's shape: which fields were filled, how many words, " +
       "and which filters. It keeps no search words for YouTube searches, or for a search whose destination AskRigor can't tell.");
     expect(privacy).toContain("Only AskRigor's maintainers can read the error log, only to find and fix faults, and " +
       "AskRigor deletes each entry, and any copy it controls, within 30 days.");
