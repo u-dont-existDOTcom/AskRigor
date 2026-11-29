@@ -72,7 +72,9 @@ function compared(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResea
     ...input,
     receipts: [...input.receipts, sign("literature_search", { src: "pubmed", q: discoveryQueryDigest([CLASS_QUERY]), ret: 1, n: 1 })],
     option_classes: [{ option_class: "mineral forms", state: "researched", search_query: CLASS_QUERY, answer_quote: CLASS_SENTENCE }],
-    answer_draft: `${input.answer_draft}\n\n${CLASS_SENTENCE}`
+    answer_draft: `${input.answer_draft}\n\n${CLASS_SENTENCE}`,
+    // AskRigor#527: the fixture isolates the comparison declarations, so it declares no open request.
+    open_discovery: { open: false }
   };
 }
 const run = (input: FinalizeResearchInput) =>

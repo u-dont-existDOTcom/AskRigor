@@ -33,15 +33,16 @@ const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 describe("HRP 20.6.46: open options from living traditions (owner answer 410b)", () => {
   it("preserves the approved rule bytes immediately after TraditionOwnAccount", async () => {
     const { text, manifest } = await loadProtocolSectionSnapshot("hrp");
-    expect(manifest).toMatchObject({ version: "20.6.46", revisionDate: "2026-11-22" });
+    expect(manifest).toMatchObject({ version: "20.6.48", revisionDate: "2026-11-27" });
     expect(text).toContain(`  </Rule>
 ${RULE}
   <Rule name="WhichTradition"`);
     expect(text.split(RULE)).toHaveLength(2);
     const own = text.indexOf('<Rule name="TraditionOwnAccount"');
     expect(text.indexOf(RULE)).toBe(text.indexOf("  </Rule>", own) + "  </Rule>\n".length);
-    expect(text.replace(/\s+/gu, " ")).toContain("heterodox or adjunct approaches; traditional, regional or folk options " +
-      "(TraditionalSystemAccount/OptionsFromLivingTraditions); procedures and surgery;");
+    // Since HRP 20.6.48 (owner answer 424a) the list also names emerging or investigational options before them.
+    expect(text.replace(/\s+/gu, " ")).toContain("heterodox or adjunct approaches; emerging or investigational options; " +
+      "traditional, regional or folk options (TraditionalSystemAccount/OptionsFromLivingTraditions); procedures and surgery;");
     expect(text.indexOf('<Revision version="20.6.46"')).toBeLessThan(text.indexOf('<Revision version="20.6.45"'));
   });
 

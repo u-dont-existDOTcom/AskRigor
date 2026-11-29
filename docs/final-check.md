@@ -342,6 +342,39 @@ vouches for nothing but where it landed; a same-site redirect to a login page co
 reader's own access states are the guard). The other direction, a study's finding followed up in the communities, is
 next.
 
+The open discovery search (AskRigor#527; owner answer 424a, 27 November 2026; HRP 20.6.48 OpenDiscoveryBeforeShortlist)
+adds one later input and no blocking rule (`apps/research-mcp/src/open-discovery.ts`). Research on an open question
+about the best treatments for a condition never searched for a treatment its first answer didn't name. Now a
+`search_pubmed`, `search_europe_pmc` or `search_clinical_trials` call marked `later_inputs.discovery` true signs `dv` in
+its `literature_search` receipt, and every literature search signs the order the source applied (`so`, from
+`later_inputs.sort`: date, or citations where the source can), a later page (`pa`: a cursor or page token was given)
+and the end of its results (`x`). `later_inputs.open_discovery` gives `open`, whether the question was an open request
+for ways to address a health problem or goal, which is the AI's judgment in any language, and `leads`: each family of
+treatments the discovery search turned up that neither the question nor the plain answer named, `followed_up` with the
+exact query of a search of its own and the answer's sentence on what it found, or `not_followed_up` with why. Each part
+is checked exactly: with `open` true and no receipt marked as the discovery search, the limit says no open discovery
+search was run; when every discovery query of a source stopped at its first page with more records left (no later page
+under the same database and query digest, marked or not, and no end), the limit names each such source with how many
+of how many records it read; a family whose follow-up query no literature search passed here signed, or whose query is
+a discovery query itself, and a family declared `not_followed_up`, are one limit naming each. The follow-up's sentence
+is looked up with the other declared quotes; a repeated family, a missing query, sentence or reason, and an unusable
+part are notes naming the entry by its place. Without a declaration, a check whose receipts include a discovery search,
+or whose answer compares treatment options (`treatment_choice` compared), gets a note asking for it; with `open` false
+nothing more is asked, so a question confined to named options, standard care, a diagnosis or a lookup, or an
+emergency, is never widened by the check. Limits: whether the discovery search was seeded only by the condition, its
+stage and the outcomes, and which families it turned up, are the AI's to say, which the check doesn't judge; search
+receipts sign no research target, so a discovery search made for another question within the receipts' 24 hours counts
+too; and Gemini's catalog, which has no later inputs and no final check, is unchanged.
+
+People's reports join the open discovery search (the owner's addition of 27 November 2026, on question 424: the loop
+between forums and research "has never worked"). `search_reddit_threads`, `search_youtube` and
+`survey_youtube_community` take `later_inputs.discovery` too, and their receipts sign `dv`; the YouTube scout's first
+round, whose query digest is its research target's with no rediscovery leads, counts as one by its own design (a
+population target, not a list of treatments). With `open` true and `community_evidence` researched, no such receipt is
+a limit ("AskRigor recorded no open discovery search of people's reports for this open question …") with a note saying
+how to search them; the families the reports discuss go in `community_leads`, whose leads not searched in studies are
+the limit described above. The mark itself goes to no provider. No HRP rule's words changed for this.
+
 How each study was read, said beside it (the owner, 5 November 2026: "make sure askrigor is enforcing that the AI tells
 people what it actually read, like 'In this study (abstract read/full text read/full text and images analyzed)' that will
 make it much easier to understand the evidentiary basis"; released 6 November 2026) adds one later input and no blocking rule:

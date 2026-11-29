@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { COMMUNITY_LEADS_GUIDANCE } from "../apps/research-mcp/src/community-leads.js";
+import { COMMUNITY_DISCOVERY_SEARCH_NOTE } from "../apps/research-mcp/src/open-discovery.js";
 import { forumThreadDigest } from "../apps/research-mcp/src/research-finalization-gate.js";
 import {
   comparableUrl, forumPageDigest, forumSiteDigest, forumTextDigest, isRedditLink, sameSiteRedirect
@@ -406,6 +407,19 @@ describe("forum tools", () => {
     expect(COMMUNITY_LEADS_GUIDANCE).toBe("Turn each option, dose, form, responder group or harm these reports raise " +
       "that the question didn't name into a study search, as a task on the person's menu (manage_research_access " +
       "plan_research, loop people_to_studies), and declare it in finalize_research's later_inputs.community_leads.");
+  });
+  // AskRigor#527 (the owner's addition of 27 Nov 2026): a search of people's reports marked as the open discovery search.
+  it("signs a search marked as the open discovery search of people's reports, and sends the reader the search alone", async () => {
+    search.mockResolvedValue({ access_state: "searched", threads: [{ url: URL, subreddit: "example", title: "Experiences" }], returned: 1 });
+    const caller = await client();
+    const marked = await caller.callTool({ name: "search_reddit_threads", arguments: { query: "what finally worked",
+      sort: "top", later_inputs: { discovery: true } } });
+    expect(search).toHaveBeenLastCalledWith({ query: "what finally worked", sort: "top" });
+    expect(receiptOf(marked.structuredContent!)).toMatchObject({ dv: "1", u: [forumThreadDigest(URL)] });
+    expect((marked.content[0] as { text: string }).text).toContain(COMMUNITY_DISCOVERY_SEARCH_NOTE);
+    const plain = await caller.callTool({ name: "search_reddit_threads", arguments: { query: "what finally worked" } });
+    expect(receiptOf(plain.structuredContent!)).not.toHaveProperty("dv");
+    expect((plain.content[0] as { text: string }).text).not.toContain(COMMUNITY_DISCOVERY_SEARCH_NOTE);
   });
   it("signs searches, including no results, with only thread digests", async () => {
     search.mockResolvedValueOnce({ access_state: "searched", threads: [{ url: URL, subreddit: "example", title: "Experiences" }], returned: 1, after: "next" })

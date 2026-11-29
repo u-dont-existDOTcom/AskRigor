@@ -72,7 +72,9 @@ const packageFor = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeRes
   key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
   mechanism_claims: [], recommendations: [], safety_claims: [], safety_question: false,
-  option_classes: [supplements], answer_draft: `${STUDY_LINE}\n\n${SEARCHED}`, ...overrides
+  option_classes: [supplements], answer_draft: `${STUDY_LINE}\n\n${SEARCHED}`,
+  // AskRigor#527: the fixture isolates the option classes, so it declares no open request for its discovery search.
+  open_discovery: { open: false }, ...overrides
 });
 const missing = (gap: "is missing" | "lists no class") => `option_classes ${gap}: the answer compares treatment ` +
   "options, so option_classes lists each materially plausible class of treatment and whether it was searched by " +

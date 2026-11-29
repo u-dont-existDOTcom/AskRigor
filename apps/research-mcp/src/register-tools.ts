@@ -10,6 +10,8 @@ import {
   REPEAT_PASS_NOTES_HEADING
 } from "./final-check-messages.js";
 import { COMMUNITY_LEADS_GUIDANCE } from "./community-leads.js";
+import { COMMUNITY_DISCOVERY_SEARCH_NOTE, DISCOVERY_SEARCH_NOTE, SEARCH_SORTS, sortNotAvailableNote, type SearchSort }
+  from "./open-discovery.js";
 import { aiReadingsMarker, finalCheckAsked, findingsSaveOff, withLaterInputs } from "./later-inputs.js";
 import { openToolOutputSchema } from "./connector-input-schema.js";
 import { atlasLookupInputSchema, atlasLookupOutputSchema, atlasLookupToolResult, atlasOrigin, configuredAtlasLookupSource } from "./atlas/lookup-tool.js";
@@ -1543,13 +1545,19 @@ function defineResearchOperations(
       outputSchema: pubmedSearchEnvelopeSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ query, date_range, page_size, cursor }) => {
+    async (args) => {
+      const { query, date_range, page_size, cursor } = args;
+      // AskRigor#527: the open discovery search's mark and its order (later inputs). PubMed sorts by date only.
+      const { discovery, sort } = discoverySearchInputs(args);
+      const applied = sort === "date" ? sort : undefined;
       try {
-        const search = pubmedSearch(query, date_range, cursor);
+        const search = pubmedSearch(query, date_range, cursor, applied);
         const result = await readSmallSearchWhole(await search(page_size), cursor === undefined, pubmedTotal, search);
         const total = pubmedTotal(result);
-        return withResearchReceipt(pubmedToolResult(pubmedSearchText(result, total), result),
-          literatureSearchReceipt("pubmed", query, result, total, date_range));
+        return withResearchReceipt(pubmedToolResult(pubmedSearchText(result, total) +
+            discoverySearchText("PubMed", sort, applied, discovery), result),
+          literatureSearchReceipt("pubmed", query, result, total, date_range,
+            { discovery, sort: applied, later: cursor !== undefined }));
       } catch (error) {
         return pubmedToolResult(
           "PubMed search retrieval failed; access status error.",
@@ -1612,9 +1620,11 @@ function defineResearchOperations(
     },
     async (args, extra) => {
       const { query, date_range, page_size, cursor } = args;
+      // AskRigor#527: the open discovery search's mark and its order (later inputs); both indexes take both orders.
+      const { discovery, sort } = discoverySearchInputs(args);
       // Owner answer 283a (9 Nov 2026): later_inputs.index all_journals searches OpenAlex instead (later-inputs.ts).
       if ((args as { index?: unknown }).index === "all_journals") {
-        return searchAllJournals(query, date_range, page_size, cursor);
+        return searchAllJournals(query, date_range, page_size, cursor, { discovery, sort });
       }
       const sections = europePmcSections(query);
       const scope = sections.length === 0 ? {} : {
@@ -1625,7 +1635,8 @@ function defineResearchOperations(
           query,
           ...(date_range === undefined ? {} : { dateRange: date_range }),
           ...(pageSize === undefined ? {} : { pageSize }),
-          ...(cursor === undefined ? {} : { cursor })
+          ...(cursor === undefined ? {} : { cursor }),
+          ...(sort === undefined ? {} : { sort })
         });
         const europePmcTotal = (page: { raw_metadata?: unknown }) =>
           (page.raw_metadata as { hit_count?: number } | undefined)?.hit_count;
@@ -1637,9 +1648,11 @@ function defineResearchOperations(
         const total = europePmcTotal(result);
         return withResearchReceipt(europePmcToolResult(
           `Europe PMC search returned ${result.pagination.returned} record(s); access status ${result.access_status}.` +
-            smallLiteratureSearchNote(total) + literatureOutageNote("europe_pmc", result.error) + angleBracketDoiNote(result.data),
+            smallLiteratureSearchNote(total) + literatureOutageNote("europe_pmc", result.error) + angleBracketDoiNote(result.data) +
+            discoverySearchText("Europe PMC", sort, sort, discovery),
           { ...result, ...scope }
-        ), literatureSearchReceipt("europepmc", query, result, total, date_range));
+        ), literatureSearchReceipt("europepmc", query, result, total, date_range,
+          { discovery, sort, later: cursor !== undefined }));
       } catch (error) {
         return europePmcToolResult(
           "Europe PMC search retrieval failed; access status error.",
@@ -1660,20 +1673,27 @@ function defineResearchOperations(
       outputSchema: clinicalTrialsSearchEnvelopeSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ query, page_size, page_token }) => {
+    async (args) => {
+      const { query, page_size, page_token } = args;
+      // AskRigor#527: the open discovery search's mark and its order (later inputs). The registry sorts by date only.
+      const { discovery, sort } = discoverySearchInputs(args);
+      const applied = sort === "date" ? sort : undefined;
       try {
         const result = await searchClinicalTrials({
           query,
           ...(page_size === undefined ? {} : { pageSize: page_size }),
-          ...(page_token === undefined ? {} : { pageToken: page_token })
+          ...(page_token === undefined ? {} : { pageToken: page_token }),
+          ...(applied === undefined ? {} : { sort: applied })
         });
         // ClinicalTrials.gov gives no total: a first page that ends the results is all of them.
         const total = page_token === undefined && result.pagination.exhausted ? result.pagination.returned : undefined;
         return withResearchReceipt(clinicalTrialsToolResult(
           `ClinicalTrials.gov search returned ${result.pagination.returned} study record(s); access status ` +
-            `${result.access_status}.${sparseSearchNote(total)}`,
+            `${result.access_status}.${sparseSearchNote(total)}` +
+            discoverySearchText("ClinicalTrials.gov", sort, applied, discovery),
           result
-        ), literatureSearchReceipt("ctgov", query, result, total));
+        ), literatureSearchReceipt("ctgov", query, result, total, undefined,
+          { discovery, sort: applied, later: page_token !== undefined }));
       } catch (error) {
         return clinicalTrialsToolResult(
           "ClinicalTrials.gov search retrieval failed; access status error.",
@@ -1807,6 +1827,9 @@ function defineResearchOperations(
     async (input) => {
       const { query, page_size, cursor, research_target, product_identity } = input;
       const { channel_id } = input as { channel_id?: string };
+      // AskRigor#527 (the owner's addition of 27 Nov 2026): a search of people's reports marked as the open discovery
+      // search (later_inputs.discovery), signed dv.
+      const discovery = (input as { discovery?: unknown }).discovery === true;
       try {
         const result = await searchYoutube({
           query,
@@ -1825,9 +1848,11 @@ function defineResearchOperations(
         // A search a rate limit or the daily quota stopped is signed too: its
         // signed limit keeps discovery open until it is rerun.
         return withResearchReceipt(youtubeToolResult(
-          `YouTube search returned ${result.pagination.returned} video record(s); access status ${result.access_status}.`,
+          `YouTube search returned ${result.pagination.returned} video record(s); access status ${result.access_status}.` +
+            (discovery ? ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}` : ""),
           result
         ), researchReceipt("youtube_search", {
+          ...(discovery ? { dv: "1" } : {}),
           videos,
           access: result.access_status,
           ...searchLimits([result]),
@@ -2037,7 +2062,11 @@ function defineResearchOperations(
       outputSchema: youtubeCommunitySurveyOutputSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async (input) => {
+    async (given) => {
+      // AskRigor#527 (the owner's addition of 27 Nov 2026): the survey marked as the open discovery search of people's
+      // reports (later_inputs.discovery), signed dv; the mark itself goes to no provider.
+      const { discovery: marked, ...input } = given as typeof given & { discovery?: unknown };
+      const discovery = marked === true;
       let result: YoutubeCommunitySurveyOutput;
       let failed = false;
       try {
@@ -2050,10 +2079,11 @@ function defineResearchOperations(
       // signed too: its limits keep discovery open. Only a failed call signs nothing.
       return withResearchReceipt(youtubeToolResult(
         `YouTube community survey returned ${result.candidates.length} deduplicated candidate video(s).` +
-          (failed ? "" : ` ${COMMUNITY_RESEARCH_REMINDER}`),
+          (failed ? "" : ` ${COMMUNITY_RESEARCH_REMINDER}`) + (failed || !discovery ? "" : ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}`),
         result
       ), !failed
         ? researchReceipt("youtube_survey", {
+            ...(discovery ? { dv: "1" } : {}),
             access: result.access_status,
             ...searchLimits(result.searches),
             searches: result.searches.length,
@@ -3799,11 +3829,15 @@ const RESEARCH_RECEIPT_OUTPUT_SHAPE = {
 function literatureSearchReceipt(
   source: "pubmed" | "europepmc" | "ctgov" | "openalex",
   query: string,
-  result: { error?: unknown; pagination: { returned: number }; data: unknown },
+  result: { error?: unknown; pagination: { returned: number; exhausted?: boolean }; data: unknown },
   total: number | undefined,
   // The publication dates the search was restricted to (review finding 8), signed as "start/end", so a search that
   // found nothing within them is carried with its range; a search without one signs none.
-  dateRange?: { start: string; end: string }
+  dateRange?: { start: string; end: string },
+  // AskRigor#527 (owner answer 424a): the open discovery search's mark (dv), the order the source applied (so), a later
+  // page (pa: a cursor or page token was given) and the end of the results (x), so the final check can tell whether the
+  // discovery search ran and read past its first page.
+  marks: { discovery?: boolean; sort?: SearchSort | undefined; later?: boolean } = {}
 ): string | undefined {
   if (result.error !== undefined) return undefined;
   const sections = source === "europepmc" ? europePmcSections(query) : [];
@@ -3822,8 +3856,29 @@ function literatureSearchReceipt(
       ? { rg: europePmcRecordGroups(records, ids) } : {}),
     ...(sections.length === 0 ? {} : { ft: sections }),
     ...(total === undefined ? {} : { n: total }),
-    ...(dateRange === undefined ? {} : { dr: `${dateRange.start}/${dateRange.end}` })
+    ...(dateRange === undefined ? {} : { dr: `${dateRange.start}/${dateRange.end}` }),
+    ...(marks.discovery === true ? { dv: "1" } : {}),
+    ...(marks.sort === undefined ? {} : { so: marks.sort }),
+    ...(marks.later === true ? { pa: "1" } : {}),
+    ...(result.pagination.exhausted === true ? { x: "1" } : {})
   });
+}
+
+/**
+ * AskRigor#527: a literature search's later inputs discovery (true marks the open discovery search) and sort, as the
+ * runtime schema parsed them; anything else is no mark and no order.
+ */
+function discoverySearchInputs(args: unknown): { discovery: boolean; sort: SearchSort | undefined } {
+  const given = args !== null && typeof args === "object" ? args as { discovery?: unknown; sort?: unknown } : {};
+  const sort = SEARCH_SORTS.find((value) => value === given.sort);
+  return { discovery: given.discovery === true, sort };
+}
+
+/** What a search's text adds for its order and its discovery mark: an order the source can't give, then the mark. */
+function discoverySearchText(source: string, asked: SearchSort | undefined, applied: SearchSort | undefined,
+  discovery: boolean): string {
+  return (asked !== undefined && applied === undefined ? sortNotAvailableNote(source, asked) : "") +
+    (discovery ? ` ${DISCOVERY_SEARCH_NOTE}` : "");
 }
 
 // Owner rule (geosmin report, 2026-09-30): before anything is called not
@@ -3935,12 +3990,14 @@ interface PubmedInstead {
 }
 
 /** PubMed's search of one query, by page size: search_pubmed's, and the second search's. */
-function pubmedSearch(query: string, dateRange: { start: string; end: string } | undefined, cursor?: string) {
+function pubmedSearch(query: string, dateRange: { start: string; end: string } | undefined, cursor?: string,
+  sort?: "date") {
   return (pageSize: number | undefined): Promise<PubmedSearchPage> => searchPubmed({
     query,
     ...(dateRange === undefined ? {} : { dateRange }),
     ...(pageSize === undefined ? {} : { pageSize: Math.min(pageSize, MAX_PUBMED_PAGE_SIZE) }),
-    ...(cursor === undefined ? {} : { cursor })
+    ...(cursor === undefined ? {} : { cursor }),
+    ...(sort === undefined ? {} : { sort })
   }, ncbiConfig());
 }
 
@@ -4026,7 +4083,9 @@ async function searchAllJournals(
   query: string,
   dateRange: { start: string; end: string } | undefined,
   pageSize: number | undefined,
-  cursor: string | undefined
+  cursor: string | undefined,
+  // AskRigor#527: the open discovery search's mark and its order; OpenAlex takes both orders.
+  { discovery = false, sort }: { discovery?: boolean; sort?: SearchSort | undefined } = {}
 ): Promise<CallToolResult> {
   const apiKey = openAlexApiKey();
   const capped = pageSize !== undefined && pageSize > OPENALEX_MAX_PAGE_SIZE;
@@ -4039,7 +4098,8 @@ async function searchAllJournals(
     ...(dateRange === undefined ? {} : { dateRange }),
     ...(size === undefined ? {} : { pageSize: Math.min(size, OPENALEX_MAX_PAGE_SIZE) }),
     ...(openAlexCursor === undefined ? {} : { cursor: openAlexCursor }),
-    ...(apiKey === undefined ? {} : { apiKey })
+    ...(apiKey === undefined ? {} : { apiKey }),
+    ...(sort === undefined ? {} : { sort })
   });
   const totalOf = (page: { raw_metadata?: unknown }) => (page.raw_metadata as { hit_count?: number } | undefined)?.hit_count;
   try {
@@ -4056,13 +4116,15 @@ async function searchAllJournals(
       (start === 0 ? "" : `, from record ${start + 1} of the whole search on, as next_cursor asked`) +
       `; access status ${result.access_status}.` +
       (capped ? ` Its pages hold at most ${OPENALEX_MAX_PAGE_SIZE} records here.` : "") +
-      (total === undefined || total > WHOLE_SEARCH_RECORDS ? "" : SPARSE_SEARCH_NOTE) + note;
+      (total === undefined || total > WHOLE_SEARCH_RECORDS ? "" : SPARSE_SEARCH_NOTE) + note +
+      discoverySearchText("OpenAlex", sort, sort, discovery);
     // Greptile's review of 12 Nov 2026: a small search is read whole, so a smaller page_size read it whole again and was
     // cut to the same first records; its continuation now goes on from the first record not shown.
     const whole = result.error === undefined && total !== undefined && total <= WHOLE_SEARCH_RECORDS &&
       start + result.pagination.returned >= total;
     return fittedAllJournalsResult(result, text,
-      (page) => literatureSearchReceipt("openalex", query, page, total, dateRange),
+      (page) => literatureSearchReceipt("openalex", query, page, total, dateRange,
+        { discovery, sort, later: cursor !== undefined }),
       whole ? (shown) => wholeSearchCursor(start + shown) : undefined);
   } catch (error) {
     return europePmcToolResult(
