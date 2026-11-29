@@ -3260,6 +3260,12 @@ function defineResearchOperations(
       if (reviewRetrievalLimited) {
         result.notes = [...(result.notes ?? []), REVIEW_RETRIEVAL_GUIDANCE];
       }
+      if (checkedInput?.corrections?.some(({ by_user, report }) => by_user === true && report !== undefined)) {
+        result.notes = [...(result.notes ?? []),
+          "When the user agrees to send the correction report, pass its preventing_rule and any missing_rule " +
+          "exactly as shown to submit_lesson_candidate. " + CORRECTION_REPORT_RECEIPT_GUIDANCE + " " +
+          "It is this correction's one report: send no separate lesson about it."];
+      }
       const card = result.findings_card;
       const analyses = result.analyses_saved;
       const passing = result.status === "ready" || result.status === "ready_with_limits";
@@ -3331,11 +3337,6 @@ function defineResearchOperations(
             "\nAfter the check line or the unchecked line, end the answer with this question, as written (in the " +
               "answer's language when the answer is not in English): " +
               `${result.share_offer.line}\n${result.share_offer.on_yes}`) +
-          ((checkedInput?.corrections ?? []).some(({ by_user, report }) => by_user === true && report !== undefined)
-            ? "\nWhen the user agrees to send the correction report, pass its preventing_rule and any missing_rule " +
-              "exactly as shown to submit_lesson_candidate. " + CORRECTION_REPORT_RECEIPT_GUIDANCE + " " +
-              "It is this correction's one report: send no separate lesson about it."
-            : "") +
           (result.previous_check === undefined ? "" :
             `\nThe previous final check in this conversation did not pass (${result.previous_check.open.join(", ") || "steps open"}), ` +
               "so an answer given after it went out unchecked; if one did, this answer says what changed from it.") +

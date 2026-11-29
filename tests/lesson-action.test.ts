@@ -37,6 +37,7 @@ import {
   registerTools,
   type RegisterToolsOptions,
 } from "../apps/research-mcp/src/register-tools.js";
+import { finalizeResearchConnectorInputSchema } from "../apps/research-mcp/src/research-finalization-gate.js";
 import {
   DETAILED_REPORTS_OFF,
   DETAILED_REPORTS_ON,
@@ -46,6 +47,7 @@ import {
   createAskRigorHttpServer,
   createAskRigorServer,
 } from "../apps/research-mcp/src/server.js";
+import { withAtlasLookupFixture } from "./helpers/atlas-lookup-fixture.js";
 import { builtContent, textOnly } from "./helpers/text-payload.js";
 import { ONE_REPORT_PER_INCIDENT } from "../apps/research-mcp/src/lessons/connector-tool.js";
 
@@ -254,6 +256,7 @@ const temporaryDirectories: string[] = [];
 
 afterEach(async () => {
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   for (const key of runtimeEnvironmentKeys) {
     const value = originalEnvironment[key];
     if (value === undefined) delete process.env[key];
@@ -700,9 +703,14 @@ describe("detailed lesson reports on the connector", () => {
         handlers.set(name, execute);
       },
     } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp/claude", ...options });
-    const call = (name: "manage_research_access" | "submit_lesson_candidate") =>
+    const schemas = {
+      manage_research_access: manageResearchAccessInputSchema,
+      submit_lesson_candidate: connectorLessonInputSchema,
+      finalize_research: finalizeResearchConnectorInputSchema(false),
+    };
+    const call = (name: keyof typeof schemas) =>
       async (input: Record<string, unknown>, subject: string) => handlers.get(name)!(
-        (name === "manage_research_access" ? manageResearchAccessInputSchema : connectorLessonInputSchema).parse(input),
+        schemas[name].parse(input),
         {
           authInfo: {
             token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
@@ -710,7 +718,7 @@ describe("detailed lesson reports on the connector", () => {
           },
         },
       );
-    return { manage: call("manage_research_access"), submit: call("submit_lesson_candidate") };
+    return { manage: call("manage_research_access"), submit: call("submit_lesson_candidate"), finalize: call("finalize_research") };
   }
 
   it("shows the setting on inspect, off by default, and turns it on and off for one account", async () => {
@@ -761,11 +769,14 @@ describe("detailed lesson reports on the connector", () => {
     expect(row("auth0|off")).not.toHaveProperty("detailedLessonReports");
   });
 
-  it.each(["No", "Yes"] as const)("hands the offer and receipt to a scripted text-only correction conversation with reply %s", async (answer) => {
+  it.each(["No", "Yes"] as const)("hands the finalizer's correction offer and receipt to both client formats with reply %s", async (answer) => {
+    const secret = "lesson-correction-test-secret-0123456789";
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
     const { service } = await accounts();
     const { queued, service: lessons } = lessonQueue();
-    const { manage, submit } = tools({
+    const { manage, finalize, submit } = tools({
       researchContributorAccessService: service,
+      findingsLibrary: false,
       lessonSubmission: (raw, context) => lessons.submit(raw, "connector", context),
     });
     await manage({ action: "set_detailed_lesson_reports", detailedLessonReports: true }, "auth0|on");
@@ -778,15 +789,43 @@ describe("detailed lesson reports on the connector", () => {
     }
     expect(textOnly(await manage({ action: "inspect" }, "auth0|off")).join("\n")).not.toContain(question);
 
-    // Report displayed in the scripted conversation. A reply of No ends it without a submission.
-    const shown = { ...connectorCandidate, detailed_report: report, preventing_rule: "corrections_and_calibration" };
+    const correction = {
+      retracted: "Every trial found a benefit.",
+      change: "Only one of the three trials found a benefit.",
+      by_user: true,
+      report: report.observed,
+      preventing_rule: "no_rule",
+      missing_rule: "State how many trials found a benefit.",
+    };
+    const finalized = await finalize(withAtlasLookupFixture({
+      research_target: "Synthetic trial count correction", receipts: [], research_depth: "deep",
+      treatment_choice: "not_compared", community_evidence: "not_relevant", not_relevant_basis: "emergency_before_triage",
+      not_relevant_reason: "Synthetic correction fixture.", key_sources: [], safety_question: false,
+      corrections: [correction], answer_draft: `${correction.change}\n\n${correction.report}`,
+    }, { secret }), "auth0|on");
+    expect(finalized.isError).not.toBe(true);
+    expect(finalized.structuredContent?.caveats).toContain(question);
+    expect(finalized.structuredContent?.limits).toContain(`Missing rule: ${correction.missing_rule}`);
+    expect(textOnly(finalized)[0]).toContain(question);
+    const notes = (finalized.structuredContent?.notes as string[] | undefined) ?? [];
+    const followUp = notes.find((note) => note.startsWith("When the user agrees to send the correction report"));
+    expect(followUp).toBeDefined();
+    expect(followUp).toContain("pass its preventing_rule and any missing_rule exactly as shown to submit_lesson_candidate");
+    expect(followUp).toContain("Include the candidate ID when the receipt gives one.");
+    expect(textOnly(finalized)[0]).toContain(followUp);
+
+    // The scripted client displays the report and consent question before it acts on the reply.
+    const shown = { ...connectorCandidate, detailed_report: report,
+      preventing_rule: correction.preventing_rule, missing_rule: correction.missing_rule };
     expect(queued).toEqual([]);
     if (answer === "No") return;
 
     const receipt = await submit(shown, "auth0|on");
+    expect(receipt.structuredContent).toEqual(submitted());
     expect(textOnly(receipt)[0]).toBe(`Lesson saved for review as ARL-0042. ${ONE_REPORT_PER_INCIDENT}`);
     expect(queued).toEqual([expect.objectContaining({
       candidate: expect.objectContaining({ general_lesson: shown.general_lesson }),
+      correctionRule: { name: shown.preventing_rule, missing: shown.missing_rule },
       detailedReport: shown.detailed_report,
     })]);
   });
