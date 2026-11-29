@@ -147,7 +147,7 @@ export function geminiResultEvidence(tool: GeminiRunTool, input: Fields, body: F
     case "get_youtube_comments":
     case "search_youtube_comments": {
       const url = sourceUrl(fields(body.source_identity).canonical_url);
-      return { sources: comments(url?.searchParams.get("v"), rows(body.data)) };
+      return { sources: comments(url?.searchParams.get("v"), rows(record.comments)) };
     }
     case "survey_youtube_community": return { sources: rows(body.candidates).flatMap((entry) => video("lead", entry)) };
   }

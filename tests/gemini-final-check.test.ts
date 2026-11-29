@@ -66,6 +66,24 @@ describe("Gemini's two read-only final checks", () => {
     });
   });
 
+  it.each(["get_youtube_comments", "search_youtube_comments"] as const)("verifies links to comments returned by %s", async (tool) => {
+    const run = session();
+    const videoUrl = "https://www.youtube.com/watch?v=A1B2C3D4E5F";
+    const commentId = "fixture-comment-123";
+    const commentUrl = `${videoUrl}&lc=${commentId}`;
+    const wording = "I read the returned comment.";
+    const evidence = geminiResultEvidence(tool, {}, {
+      access_status: "api_visible_complete", source_identity: { canonical_url: videoUrl },
+      data: { comments: [{ comment_id: commentId, text: "Fixture comment." }, { comment_id: "comment-without-text" }] },
+    }, false);
+    expect(evidence.sources?.map(({ ids }) => ids)).toEqual([[`youtube-comment:${commentId}`]]);
+    const result = await check(run.token, [run.sign(tool, evidence)], {
+      answer_draft: `${wording} [Comment](${commentUrl})`,
+      key_sources: [{ id: `youtube-comment:${commentId}`, url: commentUrl, depth: "partial", quote: wording }],
+    });
+    expect(result.structuredContent).toMatchObject({ status: "passed", matched_source_links: 1 });
+  });
+
   it("passes the exact draft, follows reference links, and permits a corrected draft using the same evidence", async () => {
     const run = session();
     const receipt = run.sign("fetch_pubmed_record", abstract);
