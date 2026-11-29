@@ -200,10 +200,29 @@ const providerRecords = new Set(["pubmed:pubmed_record", "crossref:retraction_st
 function confirmedPaperIdentifiers(content: Record<string, unknown>,
   observedIdentifiers?: readonly ConfirmedPaperIdentifiers[]): ResearchPaperIdentifier[] {
   const ids: ResearchPaperIdentifier[] = [];
-  const keep = (record: unknown) => {
+  const keep = (record: unknown, into = ids) => {
     const fields = object(record);
-    for (const type of ["pmid", "pmcid", "doi"]) keepIdentifier(ids, type, fields[type]);
+    for (const type of ["pmid", "pmcid", "doi"]) keepIdentifier(into, type, fields[type]);
   };
+  if (content.status === "full_text_available") {
+    const fullText = object(content.source);
+    const documentIds: ResearchPaperIdentifier[] = [];
+    keep(fullText, documentIds);
+    if (fullText.provider === "europe_pmc" && fullText.identity_verification === "pmcid_exact") ids.push(...documentIds);
+    // Unpaywall confirms the DOI in its metadata before the PDF's separate identity check.
+    if (fullText.provider === "unpaywall_open_location") keepIdentifier(ids, "doi", fullText.doi);
+
+    for (const record of observedIdentifiers ?? []) {
+      const observed: ResearchPaperIdentifier[] = [];
+      keep(record, observed);
+      // Match each provider record against the document itself, before adding any observed numbers.
+      if (!observed.some(({ type, value }) => documentIds.some((id) => id.type === type && id.value === value))) continue;
+      for (const id of observed) {
+        if (!ids.some(({ type }) => type === id.type)) ids.push(id);
+      }
+    }
+    return ids;
+  }
   if (content.provider !== "server" && RESEARCH_ERROR_LOG_SOURCES.includes(content.provider as ResearchErrorLogSource)) {
     keep(content.source_identity);
   }
@@ -216,14 +235,6 @@ function confirmedPaperIdentifiers(content: Record<string, unknown>,
       if (Array.isArray(candidates) && candidates.length === 1) {
         keepIdentifier(ids, "doi", object(candidates[0]).doi);
       }
-    }
-  }
-  const fullText = object(content.source);
-  if (content.status === "full_text_available") {
-    if (fullText.provider === "europe_pmc" && fullText.identity_verification === "pmcid_exact") keep(fullText);
-    // Unpaywall confirms the DOI in its metadata before the PDF's separate identity check.
-    if (fullText.provider === "unpaywall_open_location") {
-      keepIdentifier(ids, "doi", fullText.doi);
     }
   }
   for (const record of observedIdentifiers ?? []) keep(record);

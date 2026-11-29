@@ -520,6 +520,47 @@ describe("opt-in and final MCP response", () => {
     }
   });
 
+  it.each([false, true])("keeps only the admitted paper's identifiers on a slow full-text success (shared PMCID: %s)", async (sharedPmcid) => {
+    const pmcid = "PMC894217654361";
+    const pmid = "894217654362";
+    const metadataPmid = "894217654363";
+    const doi = "10.4444/synthetic-europe-pmc-lookup";
+    const xml = (await readFile(new URL("fixtures/europe-pmc/full-text.xml", import.meta.url), "utf8"))
+      .replace("PMC1234567", pmcid).replace("40123456", pmid)
+      .replace(/\s*<article-id pub-id-type="doi">[^<]*<\/article-id>/u, "");
+    vi.stubGlobal("fetch", vi.fn(async (input: URL) => {
+      if (input.hostname !== "www.ebi.ac.uk") throw new Error("Unexpected fixture host");
+      if (input.pathname.endsWith("/search")) return Response.json({ hitCount: 1, request: {
+        queryString: `DOI:"${doi}"`, cursorMark: "*", pageSize: 10,
+      }, resultList: { result: [{ source: "MED", id: metadataPmid, pmid: metadataPmid,
+        pmcid: sharedPmcid ? pmcid.toLowerCase() : "PMC894217654364", doi: doi.toUpperCase(),
+      }] } });
+      if (input.pathname.endsWith(`/${pmcid}/fullTextXML`)) return new Response(xml);
+      throw new Error("Unexpected fixture path");
+    }));
+    const record = vi.fn().mockResolvedValue(undefined);
+    const transport = new ResearchErrorLogTransport({ record, sweep: async () => 0 }, "/mcp", undefined,
+      { receivedAt, started: performance.now() - 10_001 });
+    const sent = vi.spyOn(StreamableHTTPServerTransport.prototype, "send").mockResolvedValue();
+    const server = createAskRigorServer();
+    try {
+      await server.connect(transport);
+      transport.onmessage?.({ jsonrpc: "2.0", method: "tools/call", id: 1, params: {
+        name: "acquire_open_full_text", arguments: { doi, pmcid },
+      } });
+      await vi.waitFor(() => expect(record).toHaveBeenCalledOnce());
+      expect(sent.mock.calls[0]?.[0]).toMatchObject({ result: { structuredContent: { status: "full_text_available",
+        source: { provider: "europe_pmc", pmcid, pmid, identity_verification: "pmcid_exact" },
+      } } });
+      expect(record.mock.calls[0]![0]).toMatchObject({ outcome: "slow", paper_identifiers: [
+        { type: "pmid", value: pmid }, { type: "pmcid", value: pmcid },
+        ...(sharedPmcid ? [{ type: "doi", value: doi }] : []),
+      ] });
+    } finally {
+      await server.close();
+    }
+  });
+
   it.each(["exact", "mismatch", "ambiguous"])("uses Europe PMC metadata on full-text failure only for a unique exact match (%s)", async (match) => {
     const pmcid = "PMC894217654321";
     const pmid = "894217654322";
