@@ -219,9 +219,10 @@ function renderFinalCheck(doc, structuredContent) {
     appendText("p", "Key studies whose methods were audited: " + strings(sources.validated).length +
       ". Used only as leads: " + strings(sources.lead_only).length +
       ". Communities searched: " + strings(community.communities_searched).length + ".", checked);
-    const hasExplorer = Array.isArray(result.evidence_explorer);
+    const explorerRows = result.evidence_explorer?.rows;
+    const hasExplorer = Array.isArray(explorerRows);
     if (hasExplorer) {
-      renderEvidenceExplorer(doc, checked, result.evidence_explorer, appendText);
+      renderEvidenceExplorer(doc, checked, explorerRows, appendText);
     } else {
       const readings = Array.isArray(result.source_reading) ? result.source_reading.filter((entry) => entry &&
         typeof entry.name === "string" && Object.hasOwn(ANSWER_READING_LABELS, entry.reading)) : [];

@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { ANSWER_READING_LABELS, deepestRead, LINKED_READING_LABELS, SHOWN_READING_LABELS,
-  type AnswerReading, type LinkedReading, type ShownReading } from "./source-reading.js";
-import type { SourceLineCheck } from "./source-lines.js";
+import { ANSWER_READING_LABELS, LINKED_READING_LABELS, SHOWN_READING_LABELS,
+  type ShownReading, type LinkedReading } from "./source-reading.js";
+import type { ResolvedEvidencePaper, VerifiedQuoteMatch } from "./research-finalization-gate.js";
 
 export const EVIDENCE_FILTERS = {
   all: "All", full_text: "Full text", abstract_only: "Abstract only", other: "Other",
@@ -22,25 +22,28 @@ export const evidenceExplorerRowSchema = z.object({
 }).strict();
 export type EvidenceExplorerRow = z.output<typeof evidenceExplorerRowSchema>;
 
-/** For the explorer, a checked Atlas finding is a fallback for reading from this run. */
-export function explorerCurrentReading(shown: ReadonlySet<ShownReading>): AnswerReading | undefined {
-  const current = new Set(shown);
-  current.delete("atlas_checked");
-  return deepestRead(current) ?? (current.has("partial_text") ? "partial_text" : undefined);
+export const evidenceExplorerPanelSchema = z.object({
+  rows: z.array(evidenceExplorerRowSchema),
+  plain_text: z.string(),
+}).strict();
+
+export function evidenceExplorerPanel(papers: readonly ResolvedEvidencePaper[]): z.output<typeof evidenceExplorerPanelSchema> {
+  const rows = papers.map(evidenceExplorerRow);
+  return { rows, plain_text: evidenceExplorerText(rows) };
 }
 
-export function evidenceExplorerRow(name: string, recorded: ShownReading | LinkedReading | undefined,
-  reported: readonly AnswerReading[] = [], ambiguous = false): EvidenceExplorerRow {
+function evidenceExplorerRow(paper: ResolvedEvidencePaper): EvidenceExplorerRow {
+  const recorded: ShownReading | LinkedReading | undefined = paper.reading;
   const depth = recorded === "full_text_audited" || recorded === "full_text_read" ||
     recorded === "search_copy_audited" || recorded === "search_copy_read" ? "full_text"
     : recorded === "abstract_only" || recorded === "conference_abstract" ? "abstract_only" : "other";
   return {
-    name, depth,
+    name: paper.name, depth,
     recorded: recorded === undefined ? "No reading shown by the receipts."
       : recorded === "not_looked_up" ? LINKED_READING_LABELS[recorded] : SHOWN_READING_LABELS[recorded],
-    reported: [...new Set(reported.map((value) => ANSWER_READING_LABELS[value]))],
-    quotes: [],
-    ...(ambiguous ? { ambiguous: true } : {}),
+    reported: paper.declarations.map((reading) => ANSWER_READING_LABELS[reading]),
+    quotes: paper.matches.map(quoteLocation),
+    ...(paper.ambiguous ? { ambiguous: true } : {}),
   };
 }
 
@@ -51,18 +54,17 @@ const QUOTE_TEXT = {
   library_copy: "the full-text library copy",
 } as const;
 
-export function evidenceQuoteLocation(label: string, text: keyof typeof QUOTE_TEXT, section: string | undefined): string {
+function location(label: string, text: keyof typeof QUOTE_TEXT, section: string | undefined): string {
   return `${label} found in ${QUOTE_TEXT[text]}${section ? ` (${section})` : ""}.`;
 }
 
-/** Locations already returned by the quote check. No passages or document handles go into the explorer. */
-export function evidenceSourceLineLocations(line: SourceLineCheck, number: number): string | undefined {
-  const { text } = line;
-  if (text === undefined) return undefined;
-  const quotes: string[] = [];
-  if (line.sentence === "found") quotes.push(evidenceQuoteLocation("Sentence", text, line.sentence_section));
-  if (line.conclusion === "found") quotes.push(evidenceQuoteLocation("Conclusion", text, line.conclusion_section));
-  return quotes.length === 0 ? undefined : `Source line ${number}: ${quotes.join(" ")}`;
+function quoteLocation(match: VerifiedQuoteMatch): string {
+  if (match.kind === "comparison") {
+    return location(`Claim ${match.number} · Closing comparison sentence`, match.text, match.section);
+  }
+  const quotes = match.locations.map(({ kind, section }) =>
+    location(kind === "sentence" ? "Sentence" : "Conclusion", match.text, section));
+  return `Source line ${match.number}: ${quotes.join(" ")}`;
 }
 
 export function evidenceExplorerText(rows: readonly EvidenceExplorerRow[]): string {

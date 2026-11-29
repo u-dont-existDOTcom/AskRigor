@@ -96,11 +96,13 @@ under every status, folded under one closed line, "Notes for the AI", that opens
 
 Owner answer 443 3a adds a preview inside “What AskRigor checked” on ChatGPT and Claude. Set
 `ASKRIGOR_EVIDENCE_EXPLORER=dev` to show it on signed-in development accounts. The default is off.
-“What did AskRigor read?” lists key sources and the studies linked in the checked draft. All, Full text,
-Abstract only and Other count the rows in this view by the reading AskRigor recorded. Opening a source shows
-that record, any AI reading declarations whose words were found in the draft, and locations of quotes found
-by the existing source-line check. A result also carries the plain-text version for clients that cannot open
-the panel. The preview needs no new model call, source lookup, stored data or tool-list refresh.
+“What did AskRigor read?” shows the final check’s resolved sources, including papers cited only in the closing
+comparison. All, Full text, Abstract only and Other count the rows by the reading AskRigor recorded. Each row also
+shows the AI’s reading declarations found in the draft and the check’s verified quote locations. Closing-comparison
+matches carry the registered claim number used in the comparison itself. The optional panel field includes the
+plain-text rendering for clients that cannot open the panel. The Claude connector omits the field if it would push
+the inline text over 50,000 characters. The switch controls delivery of the panel field after the check and its
+provider requests finish.
 
 Following HRP 20.6.34 (owner answer 205a, 30 October 2026), a passing check's answer states in its own words
 only the limits that change what the person should believe or do, with which limits matter left to the AI; the

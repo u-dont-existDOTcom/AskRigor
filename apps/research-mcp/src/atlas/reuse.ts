@@ -35,20 +35,32 @@ export function uncheckedAtlasCaveat(number: string): string {
   return `Atlas finding ${number} has not been checked by supervisors; it is a lead, not an established finding.`;
 }
 
-export function checkedAtlasSources(receipts: readonly { kind: string; claims: Record<string, string | string[]> }[],
-  target: string, declarations: readonly AtlasReuse[]): Set<string> {
+interface AtlasSourceReceipt { kind: string; claims: Record<string, string | string[]> }
+
+export function checkedAtlasSourceReceipts<T extends AtlasSourceReceipt>(receipts: readonly T[],
+  target: string, declarations: readonly AtlasReuse[]): Map<string, Set<T>> {
   const used = new Set(declarations.filter(({ relation }) => relation !== "not_relevant").map(({ number }) => number));
-  const sources = new Set<string>();
-  for (const { kind, claims } of receipts) {
+  const sources = new Map<string, Set<T>>();
+  for (const receipt of receipts) {
+    const { kind, claims } = receipt;
     if (kind !== "atlas_lookup" || claims.target !== target) continue;
     const found = claims.found === undefined ? [] : Array.isArray(claims.found) ? claims.found : [claims.found];
     for (const row of found) {
       const [publication, accepted, state, hashes] = row.split("|");
-      if (state === "c" && (used.has(publication!) || used.has(accepted!)))
-        for (const hash of hashes?.split(".").filter(Boolean) ?? []) sources.add(hash);
+      if (state !== "c" || (!used.has(publication!) && !used.has(accepted!))) continue;
+      for (const hash of hashes?.split(".").filter(Boolean) ?? []) {
+        const backing = sources.get(hash) ?? new Set<T>();
+        backing.add(receipt);
+        sources.set(hash, backing);
+      }
     }
   }
   return sources;
+}
+
+export function checkedAtlasSources(receipts: readonly AtlasSourceReceipt[],
+  target: string, declarations: readonly AtlasReuse[]): Set<string> {
+  return new Set(checkedAtlasSourceReceipts(receipts, target, declarations).keys());
 }
 
 /** Only exact receipts and declarations: relevance, relation and whether wording calls something a lead belong to the model. */

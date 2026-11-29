@@ -10,3 +10,11 @@ Owner answer 443 3a authorizes a local owner-only preview for the existing ChatG
 
 - Use the existing LinkedPapers graph for explorer rows, receipt attribution, and quote locations. The previous merge treated shared landing pages as paper aliases and missed aliases from signed Europe PMC records. Replay both cases and show when a landing page is ambiguous.
 - Label each closing-comparison match with its registered claim number in the comparison and in the explorer. Replay a comparison that displays the matches in a different order.
+
+
+## Third review round
+
+- Resolve the paper inventory inside finalization. Reuse the same paper identity and receipts for reading disclosures and quote requests. Record each match as the check accepts it so the comparison and the explorer share its registered claim number.
+- Keep the existing comparison credit rules for the meaning judge. Apply the explorer switch at the final response, after the provider work. Keep the fallback inside the panel field and omit the field on Claude when adding it would cross the inline size limit.
+- Replay the saved checks and the review’s shared-page, signed-alias, comparison-only paper, claim-number and result-size cases. Compare the full result and local provider requests across switch settings. Preserve the frozen catalogs.
+- The repeated defect came from recomputing paper membership for a display. The invariant tests compare the display with the completed check’s records and exercise the switch at the connector.
