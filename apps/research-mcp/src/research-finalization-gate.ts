@@ -14,7 +14,7 @@ import { askrigorBuildCommitFromEnv } from "./config.js";
 import type { RunningVersions } from "./version.js";
 import { createHash } from "node:crypto";
 import { COMPLETE_CHECKS_TIP, repeatPassNote, SOURCE_LINE_SHAPE_NOTE } from "./final-check-messages.js";
-import { evidenceExplorerRow, evidenceExplorerRowSchema, evidenceQuoteLocations,
+import { evidenceExplorerRow, evidenceExplorerRowSchema, evidenceQuoteLocation, evidenceQuoteLocations,
   explorerCurrentReading } from "./evidence-explorer.js";
 import { HRP_CORE_CLAIM, HRP_CORE_NOT_SHOWN } from "./hrp-core.js";
 import { significanceLanguageNotes, significanceMentions } from "./significance-language-lint.js";
@@ -4412,6 +4412,7 @@ export function finalizeResearch(
   const creditedComparison = new Set<number>();
   // Owner answer 416a: the papers' sentences the comparison gives, looked up once the check passes, where the switch holds.
   const comparisonSentenceRequests: ComparisonSentenceRequest[] = [];
+  const explorerComparisonLocations: Array<{ source: string; location: string }> = [];
   if (draft === undefined) {
     requireDeclaration(
       rule`Pass the answer you are about to give as answer_draft, exactly as the user will see it; the final check reads it.`
@@ -4740,7 +4741,12 @@ export function finalizeResearch(
             } else if (given === undefined) {
               withoutSentence.push(index);
             } else if (lookup?.outcome === "found" && lookup.text !== undefined) {
-              sentence = { sentence: given, text: lookup.text, paper: paperName(lookup.source ?? studies.papers[0]!.source) };
+              const source = lookup.source ?? studies.papers[0]!.source;
+              sentence = { sentence: given, text: lookup.text, paper: paperName(source) };
+              if (explorerReports !== undefined && noteOn) {
+                explorerComparisonLocations.push({ source,
+                  location: evidenceQuoteLocation("Closing comparison sentence", lookup.text, lookup.section) });
+              }
               if (!ownTextSentence(sentence)) tell(sentenceInSuppliedCopyNote(at, entry.outcome), true);
             } else if (lookup !== undefined) {
               tell(inputNote(comparisonSentenceNote(at, entry.outcome, lookup,
@@ -5276,6 +5282,9 @@ export function finalizeResearch(
     for (const line of sourceLineChecks) {
       const row = rows.get(paperKey(line.source));
       if (row !== undefined) row.quotes.push(...evidenceQuoteLocations(line));
+    }
+    for (const { source, location } of explorerComparisonLocations) {
+      rows.get(paperKey(source))?.quotes.push(location);
     }
     output.evidence_explorer = [...rows.values()];
   }

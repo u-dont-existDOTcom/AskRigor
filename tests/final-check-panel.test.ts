@@ -25,7 +25,8 @@ import {
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 import {
-  ABSTRACT_DOI, ABSTRACT_PMID, comparable, comparisonCall, FULL, OPTIONS as SAVED_OPTIONS, RECEIPTS, TARGET,
+  ABSTRACT_DOI, ABSTRACT_PMID, AUDITED_SENTENCE, comparable, comparisonCall, FULL, OFF_CASES, OPTIONS as SAVED_OPTIONS,
+  RECEIPTS, TARGET,
 } from "./helpers/closing-comparison-cases.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 import { builtContent } from "./helpers/text-payload.js";
@@ -502,6 +503,24 @@ describe("evidence explorer replay", () => {
     const checked = fold(render(JSON.parse(JSON.stringify(result))), "What AskRigor checked");
     expect(checked.all("button").map(({ textContent }) => textContent))
       .toEqual(["All (1)", "Full text (0)", "Abstract only (1)", "Other (0)"]);
+  });
+
+  it("replays a saved closing-comparison sentence match in the study’s explorer row", () => {
+    const { call } = OFF_CASES.find(({ name }) => name === "sentence in later_inputs")!;
+    const result = finalizeResearchUnwrapped(call, { ...SAVED_OPTIONS, closingComparison: true, evidenceExplorer: true,
+      comparisonSentenceLookups: [{ entry: 0, outcome: "found", source: AUDITED, text: "full_text", section: "Results" }],
+    });
+    expect(result.status, result.next_steps.join("\n")).toBe("ready_with_limits");
+    expect(result.plain_answer_note).toContain(AUDITED_SENTENCE);
+    const location = "Closing comparison sentence found in the source’s full text (Results).";
+    expect(result.evidence_explorer).toEqual([
+      { name: `"Audited trial" (${AUDITED})`, depth: "full_text", recorded: "full text read, methods audited by AskRigor",
+        reported: ["full text read, methods audited by AskRigor"], quotes: [location] },
+    ]);
+    const checked = fold(render(JSON.parse(JSON.stringify(result))), "What AskRigor checked");
+    expect(fold(checked.all("section")[0]!, '"Audited trial"').textContent).toContain(location);
+    expect(evidenceExplorerText(result.evidence_explorer!)).toContain(location);
+    expect(evidenceExplorerText(result.evidence_explorer!)).not.toContain(AUDITED_SENTENCE);
   });
 
   it("replays a mixed result with independent receipt and AI readings, quote locations and working filters", () => {

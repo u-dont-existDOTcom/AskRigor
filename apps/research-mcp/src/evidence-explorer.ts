@@ -48,15 +48,17 @@ const QUOTE_TEXT = {
   library_copy: "the full-text library copy",
 } as const;
 
+export function evidenceQuoteLocation(label: string, text: keyof typeof QUOTE_TEXT, section: string | undefined): string {
+  return `${label} found in ${QUOTE_TEXT[text]}${section ? ` (${section})` : ""}.`;
+}
+
 /** Locations already returned by the quote check. No passages or document handles go into the explorer. */
 export function evidenceQuoteLocations(line: SourceLineCheck): string[] {
-  if (line.text === undefined) return [];
-  const where = QUOTE_TEXT[line.text];
-  const location = (label: string, section: string | undefined) =>
-    `${label} found in ${where}${section ? ` (${section})` : ""}.`;
+  const { text } = line;
+  if (text === undefined) return [];
   const quotes: string[] = [];
-  if (line.sentence === "found") quotes.push(location("Sentence", line.sentence_section));
-  if (line.conclusion === "found") quotes.push(location("Conclusion", line.conclusion_section));
+  if (line.sentence === "found") quotes.push(evidenceQuoteLocation("Sentence", text, line.sentence_section));
+  if (line.conclusion === "found") quotes.push(evidenceQuoteLocation("Conclusion", text, line.conclusion_section));
   return quotes;
 }
 
