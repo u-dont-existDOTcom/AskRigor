@@ -194,8 +194,7 @@ function argumentMetadata(
   shape.fields = [...fields].sort();
 }
 
-const providerRecords = new Set(["pubmed:pubmed_search_result", "pubmed:pubmed_record",
-  "europe_pmc:europe_pmc_search_result", "openalex:openalex_search_result", "crossref:retraction_status"]);
+const providerRecords = new Set(["pubmed:pubmed_record", "crossref:retraction_status"]);
 
 function confirmedPaperIdentifiers(content: Record<string, unknown>,
   observedIdentifiers?: readonly ConfirmedPaperIdentifiers[]): ResearchPaperIdentifier[] {
@@ -213,13 +212,10 @@ function confirmedPaperIdentifiers(content: Record<string, unknown>,
       for (const record of Array.isArray(content.data) ? content.data : [content.data]) keep(record);
     } else if (content.provider === "crossref" && content.record_type === "doi_resolution") {
       const { candidates } = object(content.data);
-      if (Array.isArray(candidates)) for (const candidate of candidates) keep(candidate);
+      if (Array.isArray(candidates) && candidates.length === 1) {
+        keepIdentifier(ids, "doi", object(candidates[0]).doi);
+      }
     }
-  }
-  const fallback = object(content.pubmed_search_instead);
-  if (content.provider === "europe_pmc" && fallback.provider === "pubmed" &&
-      fallback.record_type === "pubmed_search_result" && fallback.error === undefined && Array.isArray(fallback.data)) {
-    for (const record of fallback.data) keep(record);
   }
   const fullText = object(content.source);
   if (content.status === "full_text_available") {

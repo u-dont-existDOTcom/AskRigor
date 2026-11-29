@@ -221,7 +221,7 @@ describe("error-log entry projection", () => {
     } } })).toBeUndefined();
   });
 
-  it("logs a successful fallback only if slow and keeps the PubMed response's paper IDs", () => {
+  it("logs a successful fallback only if slow and omits the PubMed result list's paper IDs", () => {
     const result = { ...errorResult, isError: false,
       structuredContent: { ...errorResult.structuredContent, primary_identifier: "PMC813456",
         pubmed_search_instead: { provider: "pubmed", record_type: "pubmed_search_result", data: [{ pmid: "812367" }] } } };
@@ -229,17 +229,32 @@ describe("error-log entry projection", () => {
     expect(buildResearchErrorLogEntry({ ...call, durationMs: 10_000 })).toBeUndefined();
     expect(buildResearchErrorLogEntry({ ...call, durationMs: 10_001 })).toEqual({
       received_at: receivedAt.toISOString(), duration_ms: 10_001, tool: "search_europe_pmc", app: "chatgpt", outcome: "slow",
-      paper_identifiers: [{ type: "pmid", value: "812367" }],
+      paper_identifiers: [],
     });
   });
 
-  it("keeps paper numbers from successful provider records and skips echoed lookup keys", () => {
+  it.each([
+    { tool: "search_pubmed", provider: "pubmed", record_type: "pubmed_search_result" },
+    { tool: "search_europe_pmc", provider: "europe_pmc", record_type: "europe_pmc_search_result" },
+    { tool: "search_europe_pmc", provider: "openalex", record_type: "openalex_search_result" },
+  ])("omits paper numbers from a slow $tool result list from $provider", ({ tool, provider, record_type }) => {
+    const result = { structuredContent: { provider, record_type, data: [
+      { pmid: "811234", doi: "10.4444/synthetic-first-paper" },
+      { pmcid: "PMC812345", doi: "10.4444/synthetic-second-paper" },
+    ] } };
+    expect(buildResearchErrorLogEntry({ ...base, tool, result, durationMs: 10_001, input: { query: "sleep review" } }))
+      .toMatchObject({ outcome: "slow", paper_identifiers: [] });
+  });
+
+  it.each([
+    { candidateDois: ["10.4444/synthetic-confirmed-paper"], expected: [{ type: "doi", value: "10.4444/synthetic-confirmed-paper" }] },
+    { candidateDois: ["10.4444/synthetic-confirmed-paper", "10.4444/synthetic-other-paper"], expected: [] },
+  ])("keeps a citation lookup's DOI only for a single candidate (case %#)", ({ candidateDois, expected }) => {
     const result = { structuredContent: { provider: "crossref", record_type: "doi_resolution",
       primary_identifier: "10.4444/fictional-lookup-key",
-      data: { candidates: [{ doi: "10.4444/synthetic-confirmed-paper" }], resolved_doi: "10.4444/fictional-lookup-key" } } };
-    expect(buildResearchErrorLogEntry({ ...base, result, durationMs: 10_001, input: {} })).toMatchObject({
-      paper_identifiers: [{ type: "doi", value: "10.4444/synthetic-confirmed-paper" }],
-    });
+      data: { candidates: candidateDois.map((doi) => ({ doi })), resolved_doi: "10.4444/fictional-lookup-key" } } };
+    expect(buildResearchErrorLogEntry({ ...base, tool: "resolve_doi", result, durationMs: 10_001, input: {} }))
+      .toMatchObject({ outcome: "slow", paper_identifiers: expected });
   });
 
   it.each(["doi_exact", "title_match", "pii_exact"])("keeps the Unpaywall DOI when the PDF matched by %s", (identity_verification) => {
