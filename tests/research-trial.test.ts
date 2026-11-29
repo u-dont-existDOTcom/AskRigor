@@ -13,7 +13,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CLAIMS_ON_THE_MENU } from "../apps/research-mcp/src/claim-accounting.js";
 import {
-  claimAccountingModeFromEnv, closingComparisonModeFromEnv, fullProtocolModeFromEnv, hrpCoreModeFromEnv, planIndirectModeFromEnv
+  claimAccountingModeFromEnv, closingComparisonModeFromEnv, fullProtocolModeFromEnv, geminiFinalCheckModeFromEnv, hrpCoreModeFromEnv, planIndirectModeFromEnv
 } from "../apps/research-mcp/src/config.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import { manageResearchAccessInputSchema, manageResearchAccessOutputSchema, plainAnswerRequest }
@@ -49,12 +49,15 @@ describe("the research switches' modes", () => {
     vi.stubEnv("ASKRIGOR_HRP_CORE", "trial");
     vi.stubEnv("ASKRIGOR_PLAN_INDIRECT", "on");
     vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "trial");
+    vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "trial");
     expect([claimAccountingModeFromEnv(), hrpCoreModeFromEnv(), planIndirectModeFromEnv()]).toEqual(["dev", "trial", "on"]);
     expect(fullProtocolModeFromEnv()).toBe("trial");
+    expect(geminiFinalCheckModeFromEnv()).toBe("trial");
     vi.stubEnv("ASKRIGOR_CLAIM_ACCOUNTING", "yes");
     vi.stubEnv("ASKRIGOR_HRP_CORE", "");
     vi.stubEnv("ASKRIGOR_PLAN_INDIRECT", "ON");
     vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "ON");
+    vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "ON");
     expect([claimAccountingModeFromEnv(), hrpCoreModeFromEnv(), planIndirectModeFromEnv()]).toEqual(["off", "off", "off"]);
     expect(fullProtocolModeFromEnv()).toBe("off");
     vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "trial");
@@ -63,6 +66,7 @@ describe("the research switches' modes", () => {
     expect(closingComparisonModeFromEnv()).toBe("off");
     vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", "");
     expect(closingComparisonModeFromEnv()).toBe("off");
+    expect(geminiFinalCheckModeFromEnv()).toBe("off");
   });
 
   it("hold for an account by mode, whether it is a dev account, and its window", () => {
@@ -83,9 +87,10 @@ describe("a dev account's test window", () => {
     const windows = createResearchTrialWindows(() => at);
     expect(windows.window("account-a")).toBeUndefined();
     expect(windows.set("account-a", { claimAccounting: true, hrpCore: false, indirectEvidence: false, minutes: 30 }))
-      .toEqual({ claimAccounting: true, hrpCore: false, indirectEvidence: false, fullProtocol: false, closingComparison: false, until: START + 30 * MINUTE });
+      .toEqual({ claimAccounting: true, hrpCore: false, indirectEvidence: false, fullProtocol: false, closingComparison: false, geminiFinalCheck: false,
+        until: START + 30 * MINUTE });
     expect(windows.window("account-a")).toEqual({ claimAccounting: true, hrpCore: false, indirectEvidence: false,
-      fullProtocol: false, closingComparison: false, until: START + 30 * MINUTE });
+      fullProtocol: false, closingComparison: false, geminiFinalCheck: false, until: START + 30 * MINUTE });
     expect(windows.window("account-b")).toBeUndefined();
     at += 30 * MINUTE - 1;
     expect(windows.window("account-a")).toBeDefined();
@@ -109,7 +114,7 @@ describe("a dev account's test window", () => {
     // Set again for longer, and with the other switch on: at most two hours after it began.
     expect(windows.set("account-a", { claimAccounting: false, hrpCore: true, indirectEvidence: true, closingComparison: true,
       minutes: RESEARCH_TRIAL_MAX_MINUTES }))
-      .toEqual({ claimAccounting: false, hrpCore: true, indirectEvidence: true, closingComparison: true, fullProtocol: false,
+      .toEqual({ claimAccounting: false, hrpCore: true, indirectEvidence: true, closingComparison: true, fullProtocol: false, geminiFinalCheck: false,
         until: START + 120 * MINUTE });
     at += 59 * MINUTE;
     expect(windows.set("account-a", { claimAccounting: true, hrpCore: true, indirectEvidence: true, minutes: 90 }))
@@ -162,6 +167,7 @@ async function tool(modes: { claims?: string; core?: string; indirect?: string; 
   vi.stubEnv("ASKRIGOR_PLAN_INDIRECT", modes.indirect ?? "");
   vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", modes.full ?? "");
   vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", modes.comparison ?? "");
+  vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", "off");
   const service = new ResearchContributorAccessService({ store: new InMemoryResearchContributorAccessStore(),
     identitySecret: new TextEncoder().encode("synthetic-research-identity-secret-with-at-least-thirty-two-bytes") });
   for (const subject of ["auth0|dev", "auth0|dev2", "auth0|person"]) await service.acceptFreeContributor(subject, AGREEMENT);
@@ -214,12 +220,12 @@ describe("set_research_trial", () => {
 
   it("says of a switch the server sets itself that the window does not change it", async () => {
     const until = START + 30 * MINUTE;
-    const window = { claimAccounting: true, hrpCore: true, indirectEvidence: true, closingComparison: true, fullProtocol: true, until };
-    expect(researchTrialText({ claimAccounting: "trial", hrpCore: "off", indirectEvidence: "trial", closingComparison: "trial", fullProtocol: "trial" },
+    const window = { claimAccounting: true, hrpCore: true, indirectEvidence: true, closingComparison: true, fullProtocol: true, geminiFinalCheck: false, until };
+    expect(researchTrialText({ claimAccounting: "trial", hrpCore: "off", indirectEvidence: "trial", closingComparison: "trial", fullProtocol: "trial", geminiFinalCheck: "off" },
       window)).toContain("claims is on; HRP's core with the registration of the quick answer is off, by this server's own " +
       "setting (off), which a window does not change; AskRigor's own plan reaching for evidence one step away is on; the " +
       "closing comparison's count of what was read and the paper's sentence is on;");
-    expect(researchTrialText({ claimAccounting: "on", hrpCore: "trial", indirectEvidence: "off", closingComparison: "dev", fullProtocol: "trial" },
+    expect(researchTrialText({ claimAccounting: "on", hrpCore: "trial", indirectEvidence: "off", closingComparison: "dev", fullProtocol: "trial", geminiFinalCheck: "off" },
       { ...window, claimAccounting: false, hrpCore: false }))
       .toContain("claims is on, by this server's own setting (on), which a window does not change; HRP's core with the " +
         "registration of the quick answer is off; AskRigor's own plan reaching for evidence one step away is off, by this " +

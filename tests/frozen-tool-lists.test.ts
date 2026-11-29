@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { createHash } from "node:crypto";
 import { RESEARCH_USE_NOTICE_VERSION } from "@askrigor/evidence-repository";
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
@@ -14,6 +15,8 @@ import { openToolOutputSchema } from "../apps/research-mcp/src/connector-input-s
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { FINALIZE_RESEARCH_CONTRACT } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
+import { GEMINI_FINAL_CHECK_INPUT } from "../apps/research-mcp/src/gemini-final-check.js";
+import { GEMINI_RUN_TOOLS, isGeminiRunTool } from "../apps/research-mcp/src/gemini-run-receipts.js";
 
 function closedPaths(value: unknown, path = ""): string[] {
   if (value === null || typeof value !== "object") return [];
@@ -30,6 +33,23 @@ function closedValuePaths(value: unknown, path = ""): string[] {
 const RUNNING = { hrp: "synthetic-hrp", universal: "synthetic-universal", build: "synthetic-build" };
 
 describe("recorded tool definitions: a change rewrites the fixtures and costs each app one refresh", () => {
+  it("serves the previous Gemini wire catalog with the switch unset and advertises only the slim contract when on", async () => {
+    const off = await servedToolList(createAskRigorServer("gemini", { geminiFinalCheckMode: "off" }));
+    expect(createHash("sha256").update(JSON.stringify({ tools: off })).digest("hex"))
+      .toBe("ef15a5e5f9f1a4bbfe11b89f4a6fa327cf0af46095ff63c8f66f8c77c9414506");
+    const on = await servedToolList(frozenSurfaceServer("gemini"));
+    const final = on.find(({ name }) => name === "finalize_research");
+    expect(final?.annotations).toMatchObject({ readOnlyHint: true, destructiveHint: false, openWorldHint: false });
+    const fields = ["answer_draft", "run", "receipts", "key_sources", "sections"];
+    expect(Object.keys(final?.inputSchema.properties ?? {})).toEqual(fields);
+    expect(final?.inputSchema.required).toEqual(fields);
+    expect(on.filter(({ name }) => name !== "finalize_research").map(({ name }) => name)).toEqual(off.map(({ name }) => name));
+    const supportsRun = on.filter(({ name, inputSchema }) => name !== "finalize_research" && inputSchema.properties?.run !== undefined);
+    expect(supportsRun.map(({ name }) => name)).toEqual(GEMINI_RUN_TOOLS);
+    expect(supportsRun).toHaveLength(18);
+    for (const tool of supportsRun) expect(tool.inputSchema.required ?? []).not.toContain("run");
+    for (const tool of on) expect(tool.inputSchema.properties).not.toHaveProperty("later_inputs");
+  });
   it.each(FROZEN_TOOL_LIST_SURFACES)("records the served %s list and its exact digest", async (surface) => {
     const fixture = JSON.parse(await readFile(frozenToolListPath(surface), "utf8"));
     expect(await servedToolList(frozenSurfaceServer(surface)), TOOL_LIST_CHANGED_MESSAGE).toStrictEqual(fixture);
@@ -41,6 +61,7 @@ describe("recorded tool definitions: a change rewrites the fixtures and costs ea
     const canonical = await servedToolList(frozenSurfaceServer(surface));
     const running = await servedToolList(createAskRigorServer(surface === "gemini" ? "gemini" : "standard", {
       mcpSurface: surface === "claude" ? "/mcp/claude" : surface === "gemini" ? "/mcp/gemini" : "/mcp",
+      ...(surface === "gemini" ? { geminiFinalCheckMode: "on" } : {}),
       runningVersions: RUNNING,
     }));
     expect(running).toEqual(canonical);
@@ -61,11 +82,16 @@ describe("recorded tool definitions: a change rewrites the fixtures and costs ea
   it.each(FROZEN_TOOL_LIST_SURFACES)("keeps every %s published property and required input compatible with runtime", async (surface) => {
     for (const tool of await servedToolList(frozenSurfaceServer(surface))) {
       const operation = RESEARCH_OPERATIONS.find(({ name }) => name === tool.name)!;
-      const runtime = z.toJSONSchema(operation.runtimeInputSchema, { target: "draft-7", io: "input" });
+      const slimCheck = surface === "gemini" && tool.name === "finalize_research";
+      const runtime = z.toJSONSchema(slimCheck ? GEMINI_FINAL_CHECK_INPUT : operation.runtimeInputSchema,
+        { target: "draft-7", io: "input" });
       const published = tool.inputSchema;
       for (const property of Object.keys(published.properties ?? {})) {
+        // Gemini's authenticated dispatch consumes run before calling the shared tool schema.
+        if (surface === "gemini" && property === "run" && isGeminiRunTool(tool.name)) continue;
         expect(Object.hasOwn(runtime.properties!, property), `${surface}/${tool.name}/${property}`).toBe(true);
       }
+      if (slimCheck) continue;
       for (const property of runtime.required ?? []) {
         expect(published.required ?? [], `${surface}/${tool.name}/${property}`).toContain(property);
       }
@@ -89,7 +115,7 @@ describe("recorded tool definitions: a change rewrites the fixtures and costs ea
     }
     if (surface !== "gemini") expect(omitted).toEqual([]);
     else {
-      expect(Buffer.byteLength(JSON.stringify({ tools }))).toBeLessThan(25_000);
+      expect(Buffer.byteLength(JSON.stringify({ tools }))).toBeLessThan(24_500);
       // Exact omissions are part of the frozen served catalog and are reported at freeze/closeout.
       expect(omitted).toEqual(JSON.parse(await readFile(frozenToolListPath(surface), "utf8"))
         .filter((tool: { inputSchema: { properties: object } }) => !Object.hasOwn(tool.inputSchema.properties, "later_inputs"))

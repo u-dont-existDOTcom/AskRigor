@@ -492,6 +492,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     indirectEvidence: z.boolean(),
     fullProtocol: z.boolean(),
     closingComparison: z.boolean(),
+    geminiFinalCheck: z.boolean().optional(),
     until: z.iso.datetime().nullable(),
   }).strict().optional()
     .describe("With set_research_trial: whether each switch holds for this account now, and when its test window ends, " +

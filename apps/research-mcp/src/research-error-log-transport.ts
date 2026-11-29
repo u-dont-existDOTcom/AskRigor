@@ -12,6 +12,7 @@ import { observeSearchAttempts, type SearchDiagnostics } from "./research-error-
 import { RESEARCH_OPERATIONS, type McpSurface } from "./register-tools.js";
 import { authorizedSubject } from "./research-contributor-access-tool.js";
 import { isChatGptCall } from "./tool-result.js";
+import { GEMINI_COMPATIBLE_MCP_PATH } from "./config.js";
 
 const inputSchemas = new Map(RESEARCH_OPERATIONS.map((operation) => [operation.name, operation.runtimeInputSchema]));
 
@@ -77,6 +78,10 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
     diagnostics?: SearchDiagnostics) {
     const tool = params?.name;
     if (typeof tool !== "string") return undefined;
+    // Cached Gemini catalogs can still send private drafts after the switch is turned off.
+    if (tool === "finalize_research" && this.route === GEMINI_COMPATIBLE_MCP_PATH) {
+      return undefined;
+    }
     const schema = inputSchemas.get(tool);
     if (schema === undefined) return undefined;
     const { receivedAt, started } = this.httpTiming ?? { receivedAt: new Date(), started: performance.now() };

@@ -454,6 +454,12 @@ export function fullProtocolModeFromEnv(value = process.env.ASKRIGOR_FULL_PROTOC
   return researchSwitchMode(value);
 }
 
+export type GeminiFinalCheckMode = ResearchSwitchMode;
+
+export function geminiFinalCheckModeFromEnv(value = process.env.ASKRIGOR_GEMINI_FINAL_CHECK): GeminiFinalCheckMode {
+  return researchSwitchMode(value);
+}
+
 /**
  * Owner answer 416a: ASKRIGOR_CLOSING_COMPARISON, off (the default, and any other value), trial, dev or on
  * (research-trial.ts). Where it holds, the closing comparison with the quick answer counts what was read of each study

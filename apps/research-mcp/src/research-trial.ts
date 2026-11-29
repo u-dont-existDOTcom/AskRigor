@@ -38,6 +38,7 @@ export const RESEARCH_TRIAL_SWITCHES = Object.freeze({
   indirectEvidence: "AskRigor's own plan reaching for evidence one step away",
   fullProtocol: "the full-protocol line in AskRigor's first result",
   closingComparison: "the closing comparison's count of what was read and the paper's sentence",
+  geminiFinalCheck: "Gemini's final check",
 });
 export type ResearchTrialSwitch = keyof typeof RESEARCH_TRIAL_SWITCHES;
 export type ResearchSwitchModes = Readonly<Record<ResearchTrialSwitch, ResearchSwitchMode>>;
@@ -56,6 +57,7 @@ export const researchTrialInputSchema = z.object({
   fullProtocol: z.boolean().default(false),
   // Owner answer 416a: optional, so a window set as before it, with three settings, still opens; left out, it is off.
   closingComparison: z.boolean().optional(),
+  geminiFinalCheck: z.boolean().default(false),
   minutes: z.number().int().min(0).max(RESEARCH_TRIAL_MAX_MINUTES),
 }).strict();
 export type ResearchTrialInput = z.input<typeof researchTrialInputSchema>;
@@ -126,7 +128,8 @@ export const trialOffered = (modes: ResearchSwitchModes): boolean =>
 
 /** What each switch comes to on this dev account now, in plain words: as the window has it, or as the server's setting does. */
 function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined): string {
-  return SWITCH_NAMES.map((name) => {
+  const shown = SWITCH_NAMES.filter((name) => name !== "geminiFinalCheck" || modes[name] === "trial");
+  return shown.map((name) => {
     const on = switchHolds(modes[name], true, window?.[name] === true);
     const why = modes[name] === "trial"
       ? window === undefined ? ", with no window" : ""
@@ -148,8 +151,10 @@ export function researchTrialText(modes: ResearchSwitchModes, window: ResearchTr
 
 /** What set_research_trial's result carries: what holds on the account now, and until when the window runs. */
 export function researchTrialState(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined) {
+  const { geminiFinalCheck, ...switches } = eachSwitch((name) => switchHolds(modes[name], true, window?.[name] === true));
   return {
-    ...eachSwitch((name) => switchHolds(modes[name], true, window?.[name] === true)),
+    ...switches,
+    ...(modes.geminiFinalCheck === "trial" ? { geminiFinalCheck } : {}),
     until: window === undefined ? null : new Date(window.until).toISOString(),
   };
 }
