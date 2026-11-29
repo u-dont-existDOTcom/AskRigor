@@ -62,6 +62,7 @@ import {
   type ContributionPrivacyBoundary,
   type HeldYouTubeFindingContent,
   type LivingEvidenceContribution,
+  type ResearchErrorLogEntry,
 } from "../packages/evidence-repository/src/index.js";
 import { readAtlasStateWith } from "../packages/evidence-repository/src/atlas-postgres.js";
 import { buildStagedAnalysis } from "../apps/research-mcp/src/analysis-staging.js";
@@ -853,31 +854,57 @@ async function verifyResearchErrorLog(context: { admin: Pool; restricted: Pool; 
   const now = (await admin.query<{ now: Date }>("SELECT clock_timestamp() AS now")).rows[0]!.now;
   const cutoff = new Date(now.getTime() - RESEARCH_ERROR_LOG_RETENTION_MS);
   const fresh = now.toISOString();
+  const key = (label: string) => createHash("sha256").update(`error-log-acceptance:${label}`).digest("hex");
+  const optedIn = key("opted-in");
+  const optedOut = key("opted-out");
+  const absent = key("absent");
+  const entry = { received_at: fresh, duration_ms: 20, tool: "search_pubmed",
+    outcome: "error", app: "unknown", paper_identifiers: [], kind: "source_timeout", source: "pubmed",
+    shape: { fields: ["query"], word_counts: { query: 2 }, options: {} }, search_words: { query: "synthetic fixture" },
+  } satisfies ResearchErrorLogEntry;
+  const preferenceCases = [
+    { label: "OPTED_IN", accountKey: optedIn, enabledByDefault: false, words: entry.search_words },
+    { label: "OPTED_OUT", accountKey: optedOut, enabledByDefault: true, words: null },
+    { label: "ABSENT_ACCOUNT", accountKey: absent, enabledByDefault: true, words: null },
+  ].map((testCase, index) => ({ ...testCase, receivedAt: new Date(now.getTime() + index + 1).toISOString() }));
+  const freshStamps = [fresh, ...preferenceCases.map(({ receivedAt }) => receivedAt)];
+  const older = new Date(cutoff.getTime() - 1);
+  const newer = new Date(cutoff.getTime() + 1);
+  const wordsAt = (receivedAt: string) => admin.query<{ search_words: Record<string, string> | null }>(
+    `SELECT search_words FROM ${table} WHERE received_at = $1`, [receivedAt]);
   try {
-    await record.record({ received_at: fresh, duration_ms: 20, tool: "search_pubmed",
-      outcome: "error", app: "unknown", paper_identifiers: [], kind: "source_timeout", source: "pubmed",
-      shape: { fields: ["query"], word_counts: { query: 2 }, options: {} }, search_words: { query: "synthetic fixture" } });
+    await record.record(entry);
     await expectPermissionDenied(() => restricted.query(`SELECT search_words FROM ${table}`));
-    const current = await admin.query(`SELECT search_words FROM ${table} WHERE received_at = $1`, [fresh]);
-    assert(current.rows.length === 1 && current.rows[0]?.search_words?.query === "synthetic fixture", "ERROR_LOG_INSERT_WRONG");
+    const current = await wordsAt(fresh);
+    assert(current.rows.length === 1 && current.rows[0]?.search_words === null, "ERROR_LOG_INSERT_WRONG");
+
+    await admin.query(`INSERT INTO ${SCHEMA}.research_use_accounts
+      (account_key, status, mode, notice_version, agreement_json, activated_at, revoked_at, created_at, updated_at, keep_failed_searches)
+      VALUES ($1, 'ACTIVE', 'PAID_PRIVATE', NULL, '{}'::jsonb, $3, NULL, $3, $3, TRUE),
+             ($2, 'ACTIVE', 'PAID_PRIVATE', NULL, '{}'::jsonb, $3, NULL, $3, $3, FALSE)`, [optedIn, optedOut, now]);
+    for (const { label, accountKey, enabledByDefault, words, receivedAt } of preferenceCases) {
+      await record.recordWithFailedSearchPreference({ ...entry, received_at: receivedAt }, accountKey, enabledByDefault);
+      const result = await wordsAt(receivedAt);
+      assert(result.rows.length === 1 && isDeepStrictEqual(result.rows[0]?.search_words, words), `ERROR_LOG_${label}_WRONG`);
+    }
+    checks.push("research_error_log_only_keeps_words_for_an_existing_opted_in_account");
+
     const canonical = await admin.query<{ allowed: boolean }>(
       "SELECT has_table_privilege('askrigor_reader', $1, 'SELECT') AS allowed", [table]);
     assert(canonical.rows[0]?.allowed === false, "ERROR_LOG_EXPOSED_TO_CANONICAL_READER");
 
-    const older = new Date(cutoff.getTime() - 1);
-    const newer = new Date(cutoff.getTime() + 1);
     await admin.query(`INSERT INTO ${table} (received_at, duration_ms, tool, outcome, app, paper_identifiers)
       SELECT stamp, 10001, 'search_pubmed', 'slow', 'unknown', '[]'::jsonb FROM unnest($1::timestamptz[]) AS calls(stamp)`,
     [[older, cutoff, newer]]);
     assert(await record.sweep(now) === 2, "ERROR_LOG_RETENTION_DELETE_WRONG");
     const remaining = await admin.query<{ received_at: Date }>(`SELECT received_at FROM ${table} ORDER BY received_at`);
-    assert(remaining.rows.map(({ received_at }) => received_at.toISOString()).join(",") === `${newer.toISOString()},${fresh}`,
-      "ERROR_LOG_RETENTION_REMAINING_WRONG");
+    assert(isDeepStrictEqual(remaining.rows.map(({ received_at }) => received_at.toISOString()),
+      [newer.toISOString(), ...freshStamps]), "ERROR_LOG_RETENTION_REMAINING_WRONG");
     checks.push("research_error_log_restricted_writer_and_exact_30_day_expiry");
   } finally {
-    await admin.query(`DELETE FROM ${table} WHERE tool = 'search_pubmed' AND (received_at = $1 OR
-      received_at BETWEEN $2::timestamptz - interval '1 millisecond' AND $2::timestamptz + interval '1 millisecond')`,
-    [fresh, cutoff]);
+    await admin.query(`DELETE FROM ${table} WHERE tool = 'search_pubmed' AND received_at = ANY($1::timestamptz[])`,
+      [[...freshStamps, older, cutoff, newer]]);
+    await admin.query(`DELETE FROM ${SCHEMA}.research_use_accounts WHERE account_key IN ($1, $2)`, [optedIn, optedOut]);
   }
 }
 
@@ -4273,10 +4300,9 @@ async function migrateAsTheImageBefore0041(adminUrl: string, schema: string): Pr
   const repository = await readFile(new URL("../packages/evidence-repository/src/postgres.ts", import.meta.url), "utf8");
   const listed = repository.slice(repository.indexOf("async migrate()"), repository.indexOf("].map(async (migrationId)"));
   const order = [...listed.matchAll(/"(\d{4}_[a-z0-9_]+)"/gu)].map(([, id]) => id!)
-    // That image (main's, with Atlas news) has neither 0041 nor this release's other new migrations, 0040 and 0042
-    // (Atlas Release B's), nor 0044, which came later (owner answer 419a).
-    .filter((id) => id !== "0040_research_dossier_publications" && id !== "0041_atlas_show_saved_findings" &&
-      id !== "0042_atlas_person_readings" && id !== "0044_research_notice_sign_in_page");
+    // That image ends at Atlas news (0043) and predates the parallel 0040–0042 release migrations.
+    .filter((id) => id < "0044_" && id !== "0040_research_dossier_publications" &&
+      id !== "0041_atlas_show_saved_findings" && id !== "0042_atlas_person_readings");
   assert(order.length > 30 && order.at(-1) === "0043_atlas_news_items", "EARLIER_IMAGE_MIGRATION_LIST");
   const pool = new Pool({ connectionString: adminUrl, max: 1 });
   const client = await pool.connect();
