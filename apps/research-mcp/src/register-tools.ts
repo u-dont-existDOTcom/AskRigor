@@ -1,5 +1,5 @@
 import { registerForumTools } from "./forum-tools.js";
-import { noteCrossrefSearchStatus } from "./research-error-log-attempts.js";
+import { noteCrossrefSearchStatus, notePubmedFallbackFailure } from "./research-error-log-attempts.js";
 import { findingsCardReminder } from "./findings/card-reminder.js";
 import { resultSizeDeclarationsFromEnv, resultSizeMeta } from "./result-size-limits.js";
 import type { RedditReaderClient } from "./reddit-reader-client.js";
@@ -3948,10 +3948,14 @@ async function searchPubmedInstead(
   try {
     const search = pubmedSearch(query, dateRange);
     const first = await withinDeadline(search(pageSize), PUBMED_INSTEAD_MS, undefined);
-    if (first === undefined || first.error !== undefined) return undefined;
+    if (first === undefined || first.error !== undefined) {
+      notePubmedFallbackFailure(first?.error?.http_status ?? "unknown");
+      return undefined;
+    }
     const result = await readSmallSearchWhole(first, true, pubmedTotal, search, deadline - Date.now());
     return { result, total: pubmedTotal(result) };
   } catch {
+    notePubmedFallbackFailure("unknown");
     return undefined;
   }
 }

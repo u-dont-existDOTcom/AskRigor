@@ -47,6 +47,7 @@ const validationCodes: ReadonlySet<unknown> = new Set([
   "invalid_input", "invalid_arguments", "validation_error", "invalid_request", "invalid_protocol", "invalid_page",
   "bad_request", "invalid_later_inputs", "crossref_input_invalid", "crossref_identifier_invalid",
 ]);
+const refusalHttpStatuses = new Set([400, 401, 403, 422, 451]);
 const opaqueField = /(?:^|_)(?:ids?|identifiers?|keys?|urls?|links?|cursor|token|after|handle|receipt|sha256|hash|date|pmid|pmcid|doi|credentials?|headers?|password|secret|auth|bearer)(?:_|$)/iu;
 const email = /[\p{L}\p{N}.!#$%&'*+/=?^_\x60{|}~-]+@[\p{L}\p{N}_.-]+/gu;
 const handle = /(?<![\p{L}\p{N}])@[\p{L}\p{N}_.-]+/gu;
@@ -270,7 +271,7 @@ function failureFor(
     (kind === "auth_refused" || kind === "validation_error" || kind === "internal_error") ? "server" : source;
   return {
     failure: { kind, source: where, ...(http_status_class === undefined ? {} : { http_status_class }) } as const,
-    refusal: kind === "auth_refused" || kind === "validation_error" || [400, 401, 403, 422, 451].includes(status),
+    refusal: kind === "auth_refused" || kind === "validation_error" || refusalHttpStatuses.has(status),
   };
 }
 
@@ -286,6 +287,7 @@ export function buildResearchErrorLogEntry(call: {
   keepWords?: boolean;
   attemptedSources?: ReadonlySet<ResearchErrorLogSource>;
   crossrefStatus?: number;
+  pubmedFallbackStatus?: number | "unknown";
   observedIdentifiers?: readonly ConfirmedPaperIdentifiers[];
 }): ResearchErrorLogEntry | undefined {
   const { tool, schema, input } = call;
@@ -320,8 +322,11 @@ export function buildResearchErrorLogEntry(call: {
   // The reader can confirm an attempt independently of the public access state.
   const redditSearchMayNotHaveRun = tool === "search_reddit_threads" &&
     (forumState === "busy" || forumState === "not_available");
+  const fallbackStatus = call.pubmedFallbackStatus;
+  const fallbackRefusedOrUnknown = fallbackStatus === "unknown" ||
+    (fallbackStatus !== undefined && refusalHttpStatuses.has(fallbackStatus));
   const refusal = classified.refusal || forumState === "blocked" || forumState === "robots_disallowed" ||
-    redditSearchMayNotHaveRun;
+    redditSearchMayNotHaveRun || fallbackRefusedOrUnknown;
   const { source } = failure;
   const shape: ResearchErrorLogShape = { fields: [], word_counts: {}, options: {} };
   argumentMetadata(tool, schema, input, shape);

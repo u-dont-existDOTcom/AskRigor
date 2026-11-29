@@ -435,6 +435,55 @@ describe("opt-in and final MCP response", () => {
     }
   });
 
+  it.each([403, "unknown", 501] as const)(
+    "accounts for PubMed fallback outcome %s when logging a Europe PMC outage", async (fallback) => {
+      const { service, accountKey } = await account();
+      await service.setKeepFailedSearches(accountKey, true);
+      const record = vi.fn().mockResolvedValue(undefined);
+      const recordWithFailedSearchPreference = vi.fn().mockResolvedValue(undefined);
+      vi.stubEnv("NCBI_EMAIL", "fixture@example.invalid");
+      const fetch = vi.fn(async (input: URL) => {
+        if (input.hostname === "www.ebi.ac.uk") return new Response(null, { status: 501 });
+        if (input.hostname !== "eutils.ncbi.nlm.nih.gov") throw new Error("Unexpected fixture host");
+        return fallback === "unknown" ? new Promise<Response>(() => {}) : new Response(null, { status: fallback });
+      });
+      vi.stubGlobal("fetch", fetch);
+      vi.useFakeTimers();
+      const transport = new ResearchErrorLogTransport({ record, recordWithFailedSearchPreference, sweep: async () => 0 },
+        "/mcp/claude", service);
+      const sent = vi.spyOn(StreamableHTTPServerTransport.prototype, "send").mockResolvedValue();
+      const server = createAskRigorServer();
+      try {
+        await server.connect(transport);
+        transport.onmessage?.({ jsonrpc: "2.0", method: "tools/call", id: 1, params: {
+          name: "search_europe_pmc", arguments: { query: "sleep review" },
+        } }, { authInfo: { token: "synthetic", clientId: "synthetic", scopes: [RESEARCH_USE_SCOPE],
+          expiresAt: Date.now() / 1_000 + 300, extra: { subject } } });
+        await vi.runAllTimersAsync();
+        expect(fetch.mock.calls.map(([url]) => url.hostname)).toEqual(["www.ebi.ac.uk", "eutils.ncbi.nlm.nih.gov"]);
+        const expected = { outcome: "error", source: "europe_pmc", kind: "source_http_error", http_status_class: "5xx",
+          shape: { fields: ["query"], word_counts: { query: 2 }, options: {} } };
+        if (fallback === 501) {
+          expect(record).not.toHaveBeenCalled();
+          expect(recordWithFailedSearchPreference).toHaveBeenCalledExactlyOnceWith(
+            expect.objectContaining({ ...expected, search_words: { query: "sleep review" } }), accountKey, expect.any(Boolean),
+          );
+        } else {
+          expect(recordWithFailedSearchPreference).not.toHaveBeenCalled();
+          expect(record).toHaveBeenCalledExactlyOnceWith(expect.objectContaining(expected));
+          expect(record.mock.calls[0]![0]).not.toHaveProperty("search_words");
+        }
+        expect(sent.mock.calls[0]?.[0]).toMatchObject({ result: { isError: true, structuredContent: {
+          provider: "europe_pmc", error: { http_status: 501 },
+        } } });
+        expect(sent.mock.calls[0]?.[0]).not.toHaveProperty("result.structuredContent.pubmed_search_instead");
+      } finally {
+        vi.useRealTimers();
+        await server.close();
+      }
+    },
+  );
+
   it.each([true, false])("logs a DOI only when Unpaywall confirmed it before PDF retrieval (match: %s)", async (matches) => {
     const doi = "10.4444/synthetic-paper";
     const pdfUrl = "https://publisher.example.invalid/synthetic-paper.pdf";

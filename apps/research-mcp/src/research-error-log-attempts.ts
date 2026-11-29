@@ -12,6 +12,7 @@ const searchDestinations = new Map<string, ResearchErrorLogSource>([
 export interface SearchDiagnostics {
   attemptedSources: Set<ResearchErrorLogSource>;
   crossrefStatus?: number;
+  pubmedFallbackStatus?: number | "unknown";
 }
 const searchDiagnostics = new AsyncLocalStorage<SearchDiagnostics>();
 
@@ -29,4 +30,9 @@ export function noteSearchAttempt(source: "atlas" | "reddit"): void {
 export function noteCrossrefSearchStatus(status: number): void {
   const diagnostics = searchDiagnostics.getStore();
   if (diagnostics !== undefined) diagnostics.crossrefStatus = status;
+}
+
+export function notePubmedFallbackFailure(status: number | "unknown"): void {
+  const diagnostics = searchDiagnostics.getStore();
+  if (diagnostics !== undefined) diagnostics.pubmedFallbackStatus = status;
 }
