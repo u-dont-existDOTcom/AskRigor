@@ -2429,6 +2429,13 @@ pending-proposal stores have their own strict contracts and authority boundaries
 
 ## Response minimization and security controls
 
+The final-check evidence explorer preview (owner answer 443 3a) adds request-local result data only on a
+passing check of a draft from an active development account on the standard or Claude MCP connector and
+with `ASKRIGOR_EVIDENCE_EXPLORER=dev`. Its rows reuse source names, reading labels from receipts or the
+AI's declarations, and the document kinds and section names returned by the existing quote check. The
+same result carries a plain-text rendering for the caller. The explorer adds no quote text, account keys,
+receipts, draft text, provider access, logs, or storage.
+
 - Of 33 MCP operations, 27 are annotated `readOnlyHint: true`. The six
   explicit writes (research-access mode, plain-answer note and detailed lesson reports settings, pending proposal, owner review, lesson
   candidate, `finalize_research`, which saves a free contributor's checked

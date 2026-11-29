@@ -5,6 +5,8 @@ import {
   FINAL_CHECK_PANEL_SOURCE_LINES_LEAD,
 } from "./final-check-messages.js";
 import { ANSWER_READING_LABELS, LINKED_READING_LABELS, SHOWN_READING_LABELS } from "./source-reading.js";
+import { EVIDENCE_EXPLORER_BASIS, EVIDENCE_EXPLORER_EMPTY, EVIDENCE_EXPLORER_TITLE, EVIDENCE_FILTERS,
+  EVIDENCE_REPORT_ABSENT } from "./evidence-explorer.js";
 import { FINAL_CHECK_PANEL_FINDINGS_LEAD } from "./findings-ledger.js";
 // Promise P69: the panel shows one line above its fold for AskRigor's own safety limits, found by their fixed starts;
 // each limit says which step and who reports it, and AskRigor doesn't vouch for the report.
@@ -83,6 +85,11 @@ const ANSWER_READING_LABELS = ${JSON.stringify(ANSWER_READING_LABELS)};
 const SHOWN_READING_LABELS = ${JSON.stringify(SHOWN_READING_LABELS)};
 const LINKED_READING_LABELS = ${JSON.stringify(LINKED_READING_LABELS)};
 const FINDINGS_LEAD = ${JSON.stringify(FINAL_CHECK_PANEL_FINDINGS_LEAD)};
+const EVIDENCE_FILTERS = ${JSON.stringify(EVIDENCE_FILTERS)};
+const EVIDENCE_TITLE = ${JSON.stringify(EVIDENCE_EXPLORER_TITLE)};
+const EVIDENCE_BASIS = ${JSON.stringify(EVIDENCE_EXPLORER_BASIS)};
+const EVIDENCE_EMPTY = ${JSON.stringify(EVIDENCE_EXPLORER_EMPTY)};
+const EVIDENCE_REPORT_ABSENT = ${JSON.stringify(EVIDENCE_REPORT_ABSENT)};
 function sourceLineOutcome(line) {
   const place = line.text === "abstract" ? "the paper's abstract"
     : line.text === "search_copy" ? "a copy the AI supplied, not one AskRigor fetched itself" : "the paper's full text";
@@ -114,6 +121,43 @@ function answerFigures(text) {
   const figures = [];
   for (const match of kept.matchAll(figure)) if (!figures.includes(match[0])) figures.push(match[0]);
   return figures;
+}
+function renderEvidenceExplorer(doc, parent, rows, appendText) {
+  const explorer = doc.createElement("section");
+  explorer.className = "evidence-explorer";
+  parent.appendChild(explorer);
+  appendText("h2", EVIDENCE_TITLE, explorer);
+  appendText("p", EVIDENCE_BASIS, explorer);
+  const filters = doc.createElement("div");
+  filters.className = "evidence-filters";
+  filters.setAttribute("role", "group");
+  filters.setAttribute("aria-label", "Filter sources by reading depth");
+  explorer.appendChild(filters);
+  const items = rows.map((row) => {
+    const detail = doc.createElement("details");
+    explorer.appendChild(detail);
+    appendText("summary", row.name + " · " + EVIDENCE_FILTERS[row.depth], detail);
+    appendText("p", "AskRigor recorded: " + row.recorded, detail);
+    appendText("p", "AI reported: " + (row.reported.join(" · ") || EVIDENCE_REPORT_ABSENT), detail);
+    for (const quote of row.quotes) appendText("p", quote, detail);
+    return { depth: row.depth, detail };
+  });
+  const empty = appendText("p", EVIDENCE_EMPTY, explorer);
+  empty.setAttribute("role", "status");
+  const buttons = new Map();
+  const select = (selected) => {
+    for (const [depth, button] of buttons) button.setAttribute("aria-pressed", String(depth === selected));
+    for (const { depth, detail } of items) detail.hidden = selected !== "all" && depth !== selected;
+    empty.hidden = items.some(({ detail }) => !detail.hidden);
+  };
+  for (const [depth, label] of Object.entries(EVIDENCE_FILTERS)) {
+    const count = depth === "all" ? items.length : items.filter((item) => item.depth === depth).length;
+    const button = appendText("button", label + " (" + count + ")", filters);
+    button.type = "button";
+    button.addEventListener("click", () => select(depth));
+    buttons.set(depth, button);
+  }
+  select("all");
 }
 function renderFinalCheck(doc, structuredContent) {
   const root = doc.getElementById("final-check-panel");
@@ -173,25 +217,29 @@ function renderFinalCheck(doc, structuredContent) {
     appendText("p", "Key studies whose methods were audited: " + strings(sources.validated).length +
       ". Used only as leads: " + strings(sources.lead_only).length +
       ". Communities searched: " + strings(community.communities_searched).length + ".", checked);
-    const readings = Array.isArray(result.source_reading) ? result.source_reading.filter((entry) => entry &&
-      typeof entry.name === "string" && Object.hasOwn(ANSWER_READING_LABELS, entry.reading)) : [];
-    const shownReadings = readings.filter((entry) => entry.shown !== false);
-    const apart = readings.filter((entry) => entry.shown === false);
-    if (shownReadings.length > 0) {
-      appendText("p", "What AskRigor read: " + shownReadings.map((entry) => entry.name + ", " +
-        ANSWER_READING_LABELS[entry.reading]).join("; ") + ".", checked);
-    }
-    if (apart.length > 0) {
-      appendText("p", "As the AI gives them, which AskRigor's receipts don't show: " + apart.map((entry) =>
-        entry.name + ", " + ANSWER_READING_LABELS[entry.reading] +
-        (entry.reading !== "other_tool" && Object.hasOwn(SHOWN_READING_LABELS, entry.receipts)
-          ? " (AskRigor's receipts show: " + SHOWN_READING_LABELS[entry.receipts] + ")" : "")).join("; ") + ".", checked);
-    }
-    const linked = Array.isArray(result.linked_reading) ? result.linked_reading.filter((entry) => entry &&
-      typeof entry.name === "string" && Object.hasOwn(LINKED_READING_LABELS, entry.reading)) : [];
-    if (linked.length > 0) {
-      appendText("p", "Other studies the answer links, as AskRigor's receipts show them: " + linked.map((entry) =>
-        entry.name + ", " + LINKED_READING_LABELS[entry.reading]).join("; ") + ".", checked);
+    if (Array.isArray(result.evidence_explorer)) {
+      renderEvidenceExplorer(doc, checked, result.evidence_explorer, appendText);
+    } else {
+      const readings = Array.isArray(result.source_reading) ? result.source_reading.filter((entry) => entry &&
+        typeof entry.name === "string" && Object.hasOwn(ANSWER_READING_LABELS, entry.reading)) : [];
+      const shownReadings = readings.filter((entry) => entry.shown !== false);
+      const apart = readings.filter((entry) => entry.shown === false);
+      if (shownReadings.length > 0) {
+        appendText("p", "What AskRigor read: " + shownReadings.map((entry) => entry.name + ", " +
+          ANSWER_READING_LABELS[entry.reading]).join("; ") + ".", checked);
+      }
+      if (apart.length > 0) {
+        appendText("p", "As the AI gives them, which AskRigor's receipts don't show: " + apart.map((entry) =>
+          entry.name + ", " + ANSWER_READING_LABELS[entry.reading] +
+          (entry.reading !== "other_tool" && Object.hasOwn(SHOWN_READING_LABELS, entry.receipts)
+            ? " (AskRigor's receipts show: " + SHOWN_READING_LABELS[entry.receipts] + ")" : "")).join("; ") + ".", checked);
+      }
+      const linked = Array.isArray(result.linked_reading) ? result.linked_reading.filter((entry) => entry &&
+        typeof entry.name === "string" && Object.hasOwn(LINKED_READING_LABELS, entry.reading)) : [];
+      if (linked.length > 0) {
+        appendText("p", "Other studies the answer links, as AskRigor's receipts show them: " + linked.map((entry) =>
+          entry.name + ", " + LINKED_READING_LABELS[entry.reading]).join("; ") + ".", checked);
+      }
     }
     if (typeof result.checked_answer === "string") {
       const figures = answerFigures(result.checked_answer);
@@ -302,6 +350,14 @@ p { margin: 0; white-space: pre-wrap; }
 h2 { font-size: 1em; margin: 12px 0 4px; }
 summary { margin: 12px 0 4px; cursor: pointer; }
 ul { margin: 0 0 12px; padding-left: 20px; white-space: pre-wrap; }
+.evidence-explorer { margin: 12px 0; }
+.evidence-filters { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.evidence-filters button { font: inherit; color: inherit; background: transparent; border: 1px solid currentColor;
+  border-radius: 5px; cursor: pointer; padding: 4px 8px; }
+.evidence-filters button[aria-pressed="true"] { background: CanvasText; color: Canvas; border-color: CanvasText; }
+.evidence-filters button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.evidence-explorer details { border-block-end: 1px solid GrayText; }
+.evidence-explorer details > p { margin: 4px 0 4px 16px; }
 @media (prefers-color-scheme: dark) { :root { color: #e7e9ed; background: #191b20; } }
 </style>
 </head>

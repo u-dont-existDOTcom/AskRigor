@@ -14,6 +14,7 @@ import { askrigorBuildCommitFromEnv } from "./config.js";
 import type { RunningVersions } from "./version.js";
 import { createHash } from "node:crypto";
 import { COMPLETE_CHECKS_TIP, repeatPassNote, SOURCE_LINE_SHAPE_NOTE } from "./final-check-messages.js";
+import { evidenceExplorerRow, evidenceExplorerRowSchema, evidenceQuoteLocations } from "./evidence-explorer.js";
 import { HRP_CORE_CLAIM, HRP_CORE_NOT_SHOWN } from "./hrp-core.js";
 import { significanceLanguageNotes, significanceMentions } from "./significance-language-lint.js";
 import { communityLeadVideo, leadKey, leadPhrase, readCommunityLeads } from "./community-leads.js";
@@ -1831,6 +1832,8 @@ export const finalizeResearchOutputSchema = finalizeResearchRetainedOutputSchema
     .describe("For each study the answer links that isn't a key source: its identifier (or its link), how the answer " +
       "names it, and the deepest reading its verified receipts show, or not_looked_up when no receipt ties it. The " +
       "answer says it beside the study; it never holds the answer back."),
+  // Owner answer 443 3a: a runtime-only preview of the evidence for a passing check.
+  evidence_explorer: z.array(evidenceExplorerRowSchema).optional(),
   // The owner, 6 Nov 2026, runtime only (owner answer 189a): how much of the research AskRigor read, counted exactly.
   reading_summary: readingSummarySchema.optional()
     .describe("With research receipts: the distinct studies AskRigor's verified receipts show read, by how deep, and " +
@@ -1911,6 +1914,8 @@ export interface FinalizeResearchOptions {
   meaningJudgment?: MeaningJudgment;
   /** Each source line's quotes as looked up after this check's earlier pass (owner answer 237a), in the lines' order. */
   sourceLineLookups?: readonly SourceLineLookup[];
+  /** Build the owner-only panel preview from this check's existing reading and quote checks. */
+  evidenceExplorer?: boolean;
   /** The study map's texts and registry records as looked up after this check's earlier pass (owner answer 249a). */
   studyMapLookup?: StudyMapLookup;
   /**
@@ -3440,6 +3445,7 @@ export function finalizeResearch(
   // claiming less among them, is a note. Each key source's reading goes back in the result, for the answer to say
   // before a check blocks, and for the panel to list under a passing one, apart when AskRigor's receipts don't show it.
   const sourceReadings: SourceReadingCheck[] = [];
+  const explorerReports = options.evidenceExplorer === true ? new Map<string, AnswerReading[]>() : undefined;
   {
     const keyIds = input.key_sources.map(({ id }) => normalizeIdentifier(id));
     const entries = new Map<string, SourceReadingQuote[]>();
@@ -3486,6 +3492,7 @@ export function finalizeResearch(
         entry,
         verdict: bar === undefined ? "same" as const : judgeSourceReading(entry.reading, bar, shownSet, { otherRoute })
       }));
+      explorerReports?.set(key, shownEntries.map(({ entry }) => entry.reading));
       if (placed.length > 0) {
         for (const entry of given.filter((one) => !placed.some(({ entry: shown }) => shown === one))) {
           addStep("declaration", rule`source_reading's entry claiming ${entry.reading} for ${source.id} quotes words the answer doesn't show, so it is set aside: copy them exactly from answer_draft, or leave the entry out.`);
@@ -5243,6 +5250,21 @@ export function finalizeResearch(
   if (studyMapCheck !== undefined) output.study_map = studyMapCheck;
   if (sourceReadings.length > 0) output.source_reading = sourceReadings;
   if (linkedReadings.length > 0) output.linked_reading = linkedReadings;
+  if (passed && draft !== undefined && explorerReports !== undefined) {
+    const rows = new Map<string, ReturnType<typeof evidenceExplorerRow>>();
+    for (const [index, source] of input.key_sources.entries()) {
+      const id = keyLinks[index]!.id;
+      if (rows.has(id)) continue;
+      const shown = shownReadings[index]!;
+      const recorded = deepestRead(shown) ?? (shown.has("partial_text") ? "partial_text" : deepestShown(shown));
+      rows.set(id, evidenceExplorerRow(keySourceName(source).text, recorded, explorerReports.get(id)));
+    }
+    for (const line of sourceLineChecks) {
+      const row = rows.get(normalizeIdentifier(line.source));
+      if (row !== undefined) row.quotes.push(...evidenceQuoteLocations(line));
+    }
+    output.evidence_explorer = [...rows.values(), ...linkedReadings.map(({ name, reading }) => evidenceExplorerRow(name, reading))];
+  }
   // The owner, 6 Nov 2026: how much of the research AskRigor read, counted exactly from the verified receipts, under
   // every status that has research receipts (reading-summary.ts).
   const readingSummary = researchReadingSummary(verified, normalizeIdentifier);

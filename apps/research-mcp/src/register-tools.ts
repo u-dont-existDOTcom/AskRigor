@@ -60,6 +60,7 @@ import {
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { FINAL_CHECK_PANEL_URI } from "./final-check-panel.js";
+import { evidenceExplorerText } from "./evidence-explorer.js";
 import type {
   CallToolResult,
   ToolAnnotations
@@ -144,6 +145,7 @@ import {
   crossrefConfigFromEnv,
   devAccountKeysFromEnv,
   dossierPrivacyReadingFromEnv,
+  evidenceExplorerModeFromEnv,
   safetyLimitsFromEnv,
   findingsLibraryEnabledFromEnv,
   fullProtocolModeFromEnv,
@@ -2929,6 +2931,8 @@ function defineResearchOperations(
         ...((options.safetyLimits ?? safetyLimitsFromEnv()) ? { safetyLimits: true } : {}),
         ...(options.toolListVersion === undefined ? {} : { toolListVersion: options.toolListVersion }),
         ...(ledgerKey === undefined ? {} : { findingsLedger: { account: researcher?.accountKey, deferred: true } }),
+        ...(options.mcpSurface !== "/mcp/gemini" && devResearcher && evidenceExplorerModeFromEnv() === "dev"
+          ? { evidenceExplorer: true } : {}),
         ...(redditLinks.length === 0 ? {} : { redditThreads: await lookupRedditThreads(redditLinks) }),
         // Owner answer 190a: every active research account's plain answer, registered before research, is compared
         // with the answer, on the MCP connector only.
@@ -3483,7 +3487,10 @@ function defineResearchOperations(
               (result.turn_already_passed === true
                 ? ", the turn's last check. Only if finalize_research is called again in this turn despite that, " +
                   "pass this as round_token: "
-                : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token),
+                : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token) +
+          (result.evidence_explorer === undefined ? "" :
+            "\n\nIf the final-check panel cannot open, show this plain-text evidence view:\n\n" +
+              evidenceExplorerText(result.evidence_explorer)),
         result as unknown as Record<string, unknown>
       );
       return toolResult;

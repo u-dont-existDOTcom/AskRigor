@@ -92,7 +92,17 @@ a number in digits of any script, as written, with its decimal or group separato
 sign; links, DOIs, PubMed numbers, citation markers, list numbers and the digits of a name such as COVID-19 are not
 figures. The advisory notes, written for the AI, come last in the panel
 under every status, folded under one closed line, "Notes for the AI", that opens on a click (the owner on 30 October
-2026, of a panel whose five notes came before the answer). So, following HRP 20.6.34 (owner answer 205a, 30 October 2026), a passing check's answer states in its own words
+2026, of a panel whose five notes came before the answer).
+
+Owner answer 443 3a adds a preview inside “What AskRigor checked” on ChatGPT and Claude. Set
+`ASKRIGOR_EVIDENCE_EXPLORER=dev` to show it on signed-in development accounts. The default is off.
+“What did AskRigor read?” lists key sources and the studies linked in the checked draft. All, Full text,
+Abstract only and Other count the rows in this view by the reading AskRigor recorded. Opening a source shows
+that record, any AI reading declarations whose words were found in the draft, and locations of quotes found
+by the existing source-line check. A result also carries the plain-text version for clients that cannot open
+the panel. The preview needs no new model call, source lookup, stored data or tool-list refresh.
+
+Following HRP 20.6.34 (owner answer 205a, 30 October 2026), a passing check's answer states in its own words
 only the limits that change what the person should believe or do, with which limits matter left to the AI; the
 result gives all limits for reference on one numbered line (`[1] ... [2] ...`) after guidance not to copy them,
 adds a non-blocking note, which asks for the check again, without consuming a round when the passing draft

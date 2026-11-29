@@ -469,6 +469,11 @@ export function closingComparisonModeFromEnv(value = process.env.ASKRIGOR_CLOSIN
   return researchSwitchMode(value);
 }
 
+/** Owner answer 443 3a: the explorer preview is only for development accounts. */
+export function evidenceExplorerModeFromEnv(value = process.env.ASKRIGOR_EVIDENCE_EXPLORER): "off" | "dev" {
+  return researchSwitchMode(value) === "dev" ? "dev" : "off";
+}
+
 /**
  * Whether the owner's findings actions for the Atlas are open on review_research_contribution (Atlas phase 2 design,
  * section 3): ASKRIGOR_ATLAS_REVIEW set to "enabled". It stays closed until the release has applied migration 0017,

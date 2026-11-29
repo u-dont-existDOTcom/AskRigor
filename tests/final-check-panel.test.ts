@@ -1,8 +1,14 @@
+import { readFileSync } from "node:fs";
 import { Script, runInNewContext } from "node:vm";
+import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService }
+  from "@askrigor/evidence-repository";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { verifyCarriedState } from "../apps/research-mcp/src/carried-state.js";
+import { evidenceExplorerText } from "../apps/research-mcp/src/evidence-explorer.js";
 import {
   COMPLETE_CHECKS_TIP, FINAL_CHECK_PANEL_DIFFERENCE_LEAD, FINAL_CHECK_PANEL_NO_COMPARISON, FINAL_CHECK_PANEL_SCOPE,
   PASSING_LIMITS_GUIDANCE,
@@ -12,10 +18,12 @@ import {
   finalCheckPanelHtml, finalCheckPanelWidgetDomain, inlineFinalCheckAppBundle,
 } from "../apps/research-mcp/src/final-check-panel.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
+import { registerTools, type McpSurface } from "../apps/research-mcp/src/register-tools.js";
 import {
   COMMUNITY_SKIP_LIMIT, communitySkipCaveat, finalizeResearch as finalizeResearchUnwrapped, type FinalizeResearchInput, type FinalizeResearchOutput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { comparable, comparisonCall, OPTIONS as SAVED_OPTIONS } from "./helpers/closing-comparison-cases.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 import { builtContent } from "./helpers/text-payload.js";
 
@@ -375,6 +383,9 @@ describe("self-contained panel document", () => {
 // The repository has no DOM library. This shim deliberately rejects HTML assignment.
 class Element {
   children: Element[] = [];
+  hidden = false;
+  private readonly attributes = new Map<string, string>();
+  private readonly listeners = new Map<string, () => void>();
   private text = "";
   constructor(readonly tagName: string) {}
   get textContent(): string { return this.text + this.children.map((child) => child.textContent).join(""); }
@@ -382,6 +393,10 @@ class Element {
   set innerHTML(_value: string) { throw new Error("Result text must never be HTML"); }
   appendChild(child: Element): Element { this.children.push(child); return child; }
   replaceChildren(): void { this.children = []; this.text = ""; }
+  getAttribute(name: string): string | undefined { return this.attributes.get(name); }
+  setAttribute(name: string, value: string): void { this.attributes.set(name, value); }
+  addEventListener(name: string, listener: () => void): void { this.listeners.set(name, listener); }
+  click(): void { this.listeners.get("click")?.(); }
   all(tag: string): Element[] { return this.children.flatMap((child) => [...(child.tagName === tag ? [child] : []), ...child.all(tag)]); }
 }
 function documentShim() {
@@ -403,6 +418,139 @@ function fold(root: Element, opening: string): Element {
 }
 const COUNTS = (audited: number, leads: number, communities: number) => `Key studies whose methods were audited: ` +
   `${audited}. Used only as leads: ${leads}. Communities searched: ${communities}.`;
+
+describe("evidence explorer replay", () => {
+  const AUDITED = "10.1000/mag-audited";
+  const REPORT = "I saw the summary of the trial.";
+  const SENTENCE = "The cohort was followed for six months.";
+  const CONCLUSION = "The finding needs replication in another cohort.";
+  const LINE = { source: `https://doi.org/${AUDITED}`, claim: "Follow-up was six months.", sentence: SENTENCE,
+    conclusion: CONCLUSION, against: "A later follow-up was unavailable." };
+  const unrelated = { ...LINE, source: "10.1000/unrelated" };
+  const saved = JSON.parse(readFileSync(new URL("./fixtures/closing-comparison-off.json", import.meta.url), "utf8"));
+
+  it("replays the saved result with its original disclosure when the preview field is absent", () => {
+    const checked = fold(render(saved.audited), "What AskRigor checked");
+    expect(checked.textContent).toContain("What AskRigor read:");
+    expect(checked.all("button")).toEqual([]);
+  });
+
+  it("replays a mixed result with independent receipt and AI readings, quote locations and working filters", () => {
+    const seed = comparisonCall(["audited", "abstract"], undefined);
+    const call = { ...seed,
+      answer_draft: `${seed.answer_draft}\n\n${REPORT}\n\n${SENTENCE} ${CONCLUSION}\n\n` +
+        "[Linked only](https://doi.org/10.1000/linked-only)",
+      later_inputs: { ...(seed.later_inputs as object), source_lines: [LINE, unrelated], source_reading: [
+        { source: AUDITED, reading: "abstract_only", quote: REPORT },
+        { source: "39000001", reading: "abstract_only", quote: "was read as an abstract" },
+      ] },
+    };
+    const options = { secret: SAVED_OPTIONS.secret, now: SAVED_OPTIONS.now, sourceLineLookups: [
+      { source: LINE.source, sentence: "found", sentence_section: "Results <b>table</b>", conclusion: "not_found", text: "full_text" },
+      { source: unrelated.source, sentence: "not_checked", conclusion: "not_checked", reason: "not_a_key_source" },
+    ] } as const;
+    const off = finalizeResearchUnwrapped(call, options);
+    const { evidence_explorer, ...rest } = finalizeResearchUnwrapped(call, { ...options, evidenceExplorer: true });
+    expect(comparable(rest)).toEqual(comparable(off));
+    expect(rest.status).toBe("ready_with_limits");
+    expect(evidence_explorer).toEqual([
+      { name: `"Audited trial" (${AUDITED})`, depth: "full_text", recorded: "full text read, methods audited by AskRigor",
+        reported: ["abstract only"], quotes: ["Sentence found in the source’s full text (Results <b>table</b>)."] },
+      { name: '"Abstract study" (39000001)', depth: "abstract_only", recorded: "abstract only", reported: ["abstract only"], quotes: [] },
+      { name: '"Linked only" (10.1000/linked-only)', depth: "other", recorded: "not looked up by AskRigor", reported: [], quotes: [] },
+    ]);
+
+    // The harness reads serialized result data the same way it reads a previously saved result.
+    const root = render(JSON.parse(JSON.stringify({ ...rest, evidence_explorer })));
+    const checked = fold(root, "What AskRigor checked");
+    const explorer = checked.all("section")[0]!;
+    const buttons = explorer.all("button");
+    expect(buttons.map(({ textContent }) => textContent))
+      .toEqual(["All (3)", "Full text (1)", "Abstract only (1)", "Other (1)"]);
+    const visible = () => explorer.all("details").filter((entry) => !entry.hidden);
+    expect(visible()).toHaveLength(3);
+    for (const [index, text] of ["Audited trial", "Abstract study", "Linked only"].entries()) {
+      buttons[index + 1]!.click();
+      expect(buttons.map((button) => button.getAttribute("aria-pressed")))
+        .toEqual(buttons.map((_, which) => String(which === index + 1)));
+      expect(visible()).toHaveLength(1);
+      expect(visible()[0]!.all("summary")[0]!.textContent).toContain(text);
+    }
+    buttons[0]!.click();
+    const detail = fold(explorer, '"Audited trial"');
+    expect(detail.all("p").map(({ textContent }) => textContent)).toEqual([
+      "AskRigor recorded: full text read, methods audited by AskRigor", "AI reported: abstract only",
+      "Sentence found in the source’s full text (Results <b>table</b>).",
+    ]);
+    expect(root.all("b")).toEqual([]);
+    expect(checked.textContent).toContain("NOT found");
+    const fallback = evidenceExplorerText(evidence_explorer!);
+    for (const { textContent } of [...buttons, ...explorer.all("summary"), ...detail.all("p")]) {
+      expect(fallback).toContain(textContent);
+    }
+    expect(fallback).not.toContain(SENTENCE);
+    expect(fallback).not.toContain(REPORT);
+  });
+
+  it("shows zero counts and an empty state, and omits the preview for a check that has not passed", () => {
+    const checked = fold(render({ status: "ready", evidence_explorer: [] }), "What AskRigor checked");
+    expect(checked.all("button").map(({ textContent }) => textContent))
+      .toEqual(["All (0)", "Full text (0)", "Abstract only (0)", "Other (0)"]);
+    const empty = checked.all("p").find((entry) => entry.getAttribute("role") === "status")!;
+    expect(empty.textContent).toBe("No sources in this view.");
+    checked.all("button")[1]!.click();
+    expect(empty.hidden).toBe(false);
+    expect(render({ status: "not_ready", evidence_explorer: [] }).all("section")).toEqual([]);
+  });
+});
+
+describe("evidence explorer switch and text fallback", () => {
+  it.each(["/mcp", "/mcp/claude", "/mcp/gemini"] satisfies McpSurface[])("scopes the runtime data to the owner on %s", async (surface) => {
+    const service = new ResearchContributorAccessService({
+      store: new InMemoryResearchContributorAccessStore(), identitySecret: Buffer.alloc(32, 9),
+    });
+    for (const subject of ["dev", "other"]) await service.acceptFreeContributor(subject, {
+      noticeVersion: RESEARCH_USE_NOTICE_VERSION, eligibleDeidentifiedResearchContributionRequired: true,
+      prohibitedPrivateAndRawContentExcluded: true, proposalReviewAndNoAuthorityAcknowledged: true, paidPrivateAlternativeAcknowledged: true,
+    });
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("dev"));
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", undefined);
+    const handlers = new Map<string, (input: unknown, extra?: unknown) => Promise<CallToolResult>>();
+    registerTools({ registerTool: (name: string, _config: unknown, execute: (input: unknown, extra?: unknown) =>
+      Promise<CallToolResult>) => handlers.set(name, execute) } as unknown as McpServer, {
+      mcpSurface: surface, researchAccessRequired: false, researchContributorAccessService: service, findingsLibrary: false,
+    });
+    const input = withSourceReading({ ...fixture(), later_inputs: { ai_readings: "caller" } }, { check: { secret: SECRET } });
+    const finish = (subject?: string) => handlers.get("finalize_research")!(input, {
+      ...(subject === undefined ? {} : { authInfo: { token: "test", clientId: "test", scopes: ["research:use"],
+        expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject } } }),
+    });
+    const text = (result: CallToolResult) => (result.content[0] as { text: string }).text;
+    const disabled = await finish("dev");
+    expect(disabled.structuredContent?.status).toBe("ready_with_limits");
+    expect(disabled.structuredContent).not.toHaveProperty("evidence_explorer");
+    expect(text(disabled)).not.toContain("What did AskRigor read?");
+    vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", "on");
+    expect((await finish("dev")).structuredContent).not.toHaveProperty("evidence_explorer");
+    vi.stubEnv("ASKRIGOR_EVIDENCE_EXPLORER", "dev");
+    for (const subject of ["other", undefined]) {
+      const result = await finish(subject);
+      expect(result.structuredContent).not.toHaveProperty("evidence_explorer");
+      expect(text(result)).not.toContain("What did AskRigor read?");
+    }
+    const result = await finish("dev");
+    if (surface === "/mcp/gemini") {
+      expect(result.structuredContent).not.toHaveProperty("evidence_explorer");
+      expect(text(result)).not.toContain("What did AskRigor read?");
+    } else {
+      expect(result.structuredContent?.evidence_explorer).toMatchObject([{ depth: "full_text" }]);
+      expect(text(result)).toContain("If the final-check panel cannot open, show this plain-text evidence view:");
+      expect(text(result)).toContain("All (1) · Full text (1) · Abstract only (0) · Other (0)");
+      expect(fold(render(result.structuredContent), "What AskRigor checked").all("button")).toHaveLength(4);
+    }
+  });
+});
 
 // The verdict line remains as owner question 108 specified; owner answer 187 adds the stopped steps, and owner answer
 // 217b folds a passing check's detail: the comparison with the quick answer, then what was checked with the limits.
