@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 
 import {
+  publicationIntegrityAssessmentSchema, integrityCapability, assertIntegrityAssessmentBinding,
+  type PublicationIntegrityAssessment,
   externalEvidenceProviderSchema,
   externalEvidenceSha256Schema,
 } from "@askrigor/contracts";
@@ -271,6 +273,7 @@ export const studyMethodAuditPublishedSubmissionSchema = z.object(submissionShap
   validateSubmissionCoverage(audit, context);
 });
 export const studyMethodAuditSubmissionSchema = studyMethodAuditPublishedSubmissionSchema.safeExtend({
+  publication_integrity_assessments: z.array(publicationIntegrityAssessmentSchema).max(50).optional(),
   reported_figures: z.array(reportedFigureRuntimeSchema).max(30).optional()
 });
 
@@ -284,7 +287,8 @@ export const studyMethodAuditExternalSubmissionSchema = z.object({
   ...submissionShape,
   reported_figures: z.array(reportedFigureRuntimeSchema).max(30).optional(),
   domain_findings: z.array(externalDomainFindingSchema).length(STUDY_METHOD_AUDIT_DOMAINS.length),
-  external_evidence_binding: studyMethodAuditExternalBindingSchema
+  external_evidence_binding: studyMethodAuditExternalBindingSchema,
+  publication_integrity_assessments: z.array(publicationIntegrityAssessmentSchema).max(50).optional()
 }).strict().superRefine((audit, context) => {
   validateSubmissionCoverage(audit, context);
 });
@@ -295,6 +299,7 @@ function validateSubmissionCoverage(
     claim_capabilities: Array<{ capability: "can_support" | "cannot_support" | "uncertain" }>;
     reported_figures?: unknown[] | undefined;
     reported_figures_none_reason?: string | undefined;
+    publication_integrity_assessments?: PublicationIntegrityAssessment[];
   },
   context: z.RefinementCtx
 ): void {
@@ -325,7 +330,9 @@ function validateSubmissionCoverage(
       });
     }
   }
-  if (!audit.claim_capabilities.some(({ capability }) => capability === "can_support")) {
+  if (!audit.claim_capabilities.some(({ capability }) => capability === "can_support") &&
+      !(audit.publication_integrity_assessments?.length &&
+        audit.publication_integrity_assessments.every(({ claim_use }) => claim_use !== "usable_with_limits"))) {
     context.addIssue({
       code: "custom",
       path: ["claim_capabilities"],
@@ -399,6 +406,7 @@ export function validateStudyMethodAudit(
   const submission = studyMethodAuditSubmissionSchema.parse(rawSubmission);
   verifyAuditSource("Study audit", index.source, submission);
   verifyPdfBodySupport("Study audit", index, submission.claim_capabilities);
+  validateIntegrityAssessments(submission);
 
   const knownBlockIds = new Set(index.blocks.map(({ block_id }) => block_id));
   const citedBlockIds = new Set<string>();
@@ -412,7 +420,7 @@ export function validateStudyMethodAudit(
 
   const unresolved = submission.domain_findings.some((finding) =>
     finding.status === "unclear" || finding.unresolved_fields.length > 0
-  );
+  ) || (submission.publication_integrity_assessments ?? []).some(({ claim_use }) => claim_use === "unresolved");
   const canonicalSubmission = JSON.stringify(submission);
   return studyMethodAuditReceiptSchema.parse({
     ...submission,
@@ -449,6 +457,7 @@ export function validateStudyMethodAuditWithExternalEvidence(
   verifyPdfBodySupport("Study audit", index, submission.claim_capabilities);
   const externalAudit = studyExternalEvidenceAuditOutputSchema.parse(rawExternalAudit);
   const { bundle, receipt, provider_artifacts: providerArtifacts } = externalAudit;
+
   const { bundle_hash: suppliedBundleHash, ...bundleCore } = bundle;
   if (computeStudyExternalEvidenceBundleHash(bundleCore) !== suppliedBundleHash) {
     throw new Error("Study audit external evidence bundle hash mismatch");
@@ -471,6 +480,15 @@ export function validateStudyMethodAuditWithExternalEvidence(
     throw new Error("Study audit external evidence binding mismatch");
   }
   verifySourceIdentityAndCompleteness(index, submission);
+  const recordedState = bundle.publication_integrity.record_state;
+  const expectedIntegrityStatus = recordedState === "active_retraction_or_withdrawal" ? "retracted"
+    : recordedState === "expression_of_concern_recorded" ? "expression_of_concern" : undefined;
+  validateIntegrityAssessments(submission, expectedIntegrityStatus !== undefined);
+  for (const review of submission.publication_integrity_assessments ?? []) {
+    if (expectedIntegrityStatus !== undefined) assertIntegrityAssessmentBinding(review, {
+      claim: review.assessed_claim, publicationStatus: expectedIntegrityStatus,
+    });
+  }
 
   const knownBlockIds = new Set(index.blocks.map(({ block_id }) => block_id));
   const citedBlockIds = new Set<string>();
@@ -499,7 +517,7 @@ export function validateStudyMethodAuditWithExternalEvidence(
 
   const unresolved = submission.domain_findings.some((finding) =>
     finding.status === "unclear" || finding.unresolved_fields.length > 0
-  );
+  ) || (submission.publication_integrity_assessments ?? []).some(({ claim_use }) => claim_use === "unresolved");
   return studyMethodAuditExternalReceiptSchema.parse({
     ...submission,
     receipt_name: "askrigor_study_method_audit_external",
@@ -774,4 +792,33 @@ function isGenericProgramName(value: string): boolean {
     "treatment",
     "usual care"
   ]).has(value.trim().toLowerCase());
+}
+
+function validateIntegrityAssessments(
+  submission: {
+    source_primary_identifier: string; source_content_sha256: string;
+    claim_capabilities: Array<{ claim: string; capability: "can_support" | "cannot_support" | "uncertain" }>;
+    publication_integrity_assessments?: PublicationIntegrityAssessment[];
+  },
+  required = false,
+): void {
+  const reviews = submission.publication_integrity_assessments ?? [];
+  if (new Set(reviews.map(({ assessed_claim }) => assessed_claim)).size !== reviews.length)
+    throw new Error("Study audit publication-integrity assessments repeat a claim.");
+  for (const review of reviews) {
+    const claim = submission.claim_capabilities.find(({ claim }) => claim === review.assessed_claim);
+    if (claim === undefined) throw new Error("Study audit integrity assessment names no audited claim.");
+    assertIntegrityAssessmentBinding(review, {
+      sourceIdentifier: submission.source_primary_identifier,
+      sourceContentSha256: submission.source_content_sha256,
+      claim: claim.claim,
+    });
+    if (claim.capability !== integrityCapability(review))
+      throw new Error("Study audit claim capability contradicts its publication-integrity assessment.");
+  }
+  if (required && (reviews.length === 0 || submission.claim_capabilities.some(({ claim, capability }) =>
+      capability !== "cannot_support" && !reviews.some(({ assessed_claim }) => assessed_claim === claim)))) {
+    throw new Error("Study audit requires publication_integrity_assessments for the flagged paper's usable or unresolved claims: " +
+      "read the notice/version, substantively assess the authors' reply and independent evidence, and record claim-specific usability.");
+  }
 }

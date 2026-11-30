@@ -1402,6 +1402,8 @@ describe("research session controller core", () => {
       unrestricted_decision_use: false
     };
     excludedFormal.sources[0]!.external_evidence.effect_claims_excluded = true;
+    // Legacy explicit exclusions remain readable; this fixture tests the separate report-use gate.
+    delete excludedFormal.sources[0]!.external_evidence.claim_integrity_assessments;
     const excludedEvidence = { ...evidence, formalEvidence: excludedFormal };
     const excludedWork = createReportSynthesisWorkPackage(
       initialResearchReportState(),
@@ -1463,7 +1465,7 @@ describe("research session controller core", () => {
     for (const [recordState, eventKind, expected] of [[
       "active_retraction_or_withdrawal",
       "retraction",
-      "active retraction"
+      "retraction or withdrawal record"
     ], [
       "expression_of_concern_recorded",
       "expression_of_concern",
@@ -1479,9 +1481,8 @@ describe("research session controller core", () => {
         record_state: recordState,
         events: [{ event_kind: eventKind, event_hash: "f".repeat(64) }]
       };
-      if (recordState === "active_retraction_or_withdrawal") {
-        source.external_evidence.effect_claims_excluded = true;
-      }
+      // A changed publication label alone does not establish effect invalidity.
+      expect(source.external_evidence.effect_claims_excluded).toBe(false);
       const reparsed = stateAfterFormalEvidenceChange(changed);
       expect(deriveResearchFinalizationLimitations(reparsed)).toEqual(
         expect.arrayContaining([

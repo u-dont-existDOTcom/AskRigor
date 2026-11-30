@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "status": "active",
+  "exclusive_writer": true,
+  "owned_branch": "chat/retraction-dispute-audit-20261130",
+  "integration_branch": "main",
+  "integration_base_sha": "2d681820d893e017fc59314aa2f25d4960fb4980",
+  "parent_integrator": "parent research supervisor",
+  "scope": "Claim-specific publication-integrity audit; no merge or deployment"
+}

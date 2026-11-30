@@ -78,6 +78,10 @@ export const researchContributionReviewInputSchema = z.object({
       "unpublish one."),
   ...atlasReviewInputShape,
 }).strict().superRefine((value, context) => {
+  if ((value as { integrityReviews?: unknown }).integrityReviews !== undefined &&
+      !["accept_finding", "edit_finding"].includes(value.action)) {
+    context.addIssue({ code: "custom", path: ["integrityReviews"], message: `${value.action} does not take integrityReviews` });
+  }
   // Atlas news, stage 1: each news input only with the action that takes it, and nothing else with a news action.
   const news = value as { news_day?: unknown; news_number?: unknown; news_date?: unknown };
   const newsTakes = { news_day: ["publish_news_day"], news_number: ["withdraw_news_item", "list_news_items"],

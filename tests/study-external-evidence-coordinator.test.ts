@@ -540,7 +540,7 @@ describe("server-owned external study-evidence coordinator", () => {
     expect(output.bundle.publication_integrity.events.flatMap(({ assertions }) => assertions)
       .map(({ provider }) => provider)).toEqual(["crossref", "retraction_watch"]);
     expect(output.bundle.controller_directives.map(({ directive }) => directive))
-      .toContain("exclude_source_from_effect_claims");
+      .not.toContain("exclude_source_from_effect_claims");
     expect(() => verifyStudyExternalEvidenceReceipt(
       output.receipt,
       expectedReceiptContext(output),
@@ -961,9 +961,9 @@ describe("server-owned external study-evidence coordinator", () => {
     }));
     const activeOutput = await active.audit({ session_id: SESSION_ID, doi: DOI });
     expect(activeOutput.bundle.controller_directives.map(({ directive }) => directive))
-      .toContain("exclude_source_from_effect_claims");
+      .not.toContain("exclude_source_from_effect_claims");
     expect(activeOutput.bundle.claim_local_limitations.map(({ limitation }) => limitation))
-      .toContain("This source is excluded from ordinary effect claims while the retraction or withdrawal remains active and unresolved.");
+      .toContainEqual(expect.stringContaining("claim-specific"));
 
     const expression = createStudyExternalEvidenceCoordinator(options({
       providers: {
@@ -989,7 +989,7 @@ describe("server-owned external study-evidence coordinator", () => {
     }));
     const withdrawnOutput = await withdrawn.audit({ session_id: SESSION_ID, doi: DOI });
     expect(withdrawnOutput.bundle.controller_directives.map(({ directive }) => directive))
-      .toContain("exclude_source_from_effect_claims");
+      .not.toContain("exclude_source_from_effect_claims");
   });
 
   it("hashes normalized evidence deterministically and changes the hash for material provider evidence", async () => {

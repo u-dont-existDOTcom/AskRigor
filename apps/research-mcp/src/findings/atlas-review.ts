@@ -73,6 +73,7 @@ import {
 } from "@askrigor/evidence-repository";
 import type { CrossrefConfig, PubmedConfig } from "@askrigor/sources";
 import { z } from "zod";
+import { publicationIntegrityAssessmentSchema, type PublicationIntegrityAssessment } from "@askrigor/contracts";
 
 import {
   ATLAS_PUBLICATION_ACTIONS,
@@ -463,6 +464,8 @@ export interface AtlasReviewRequest {
   correction?: boolean;
   eraseWording?: boolean;
   confirm?: boolean;
+  /** Explicit claim-specific publication-integrity judgments, from later_inputs. */
+  integrityReviews?: PublicationIntegrityAssessment[];
   relation?: AtlasLinkRelation | "unlink";
   to?: string;
   disagreement?: AtlasDisagreement;
@@ -652,7 +655,7 @@ export function refineAtlasReviewInput(
     case "edit_finding":
       if (after) {
         findingOrCard();
-        const newText = CHANGE_FIELDS.some((field) => has(field));
+        const newText = CHANGE_FIELDS.some((field) => has(field)) || ((value as { integrityReviews?: PublicationIntegrityAssessment[] }).integrityReviews?.length ?? 0) > 0;
         if (!newText && value.eraseWording === true) {
           // Decision 7 alone: the earlier versions' wording is erased and the latest stays as it is.
           for (const field of ["note", "correction", "confirm"] as const) {
@@ -665,7 +668,7 @@ export function refineAtlasReviewInput(
         }
         if (!newText) {
           issue("edit_finding after acceptance needs a new wording, appliesTo, whyNotUsual, whatWouldChangeIt, " +
-            "sources, numbers, kind, subject, subjectType or direction, or eraseWording", "wording");
+            "sources, numbers, kind, subject, subjectType or direction, integrityReviews, or eraseWording", "wording");
         }
         if (value.correction !== false && !has("note")) {
           issue("a correction needs its public note; set correction to false for a wording fix", "note");
@@ -2026,6 +2029,7 @@ export class AtlasReview {
         "atlasNumber.");
     }
     const plan = sourceChecks === undefined ? emptySourcePlan() : planSources(sourceChecks, state, request.confirm === true);
+    applyIntegrityReviews(plan, request.integrityReviews, accepted.wording);
     problems.push(...plan.problems);
     const madeWith = madeWithOf(item.record.stamp);
     if (madeWith.protocols.length === 0) problems.push(stampProblem());
@@ -2313,6 +2317,7 @@ export class AtlasReview {
     const plan = sourceChecks === undefined
       ? emptySourcePlan()
       : planFamilySources(sourceChecks, keptFamilies, request.confirm === true);
+    applyIntegrityReviews(plan, request.integrityReviews, request.wording ?? latest.content.wording);
     problems.push(...plan.problems);
     // The review of 5 November, finding 4: a source the owner drops from the revision leaves its research too.
     const keepsSource = request.sources === undefined || openLead ? undefined : (source: string) => {
@@ -2330,7 +2335,7 @@ export class AtlasReview {
       ...storedFields,
     }, latest.content, keepsSource);
     const unchanged = stableJson(content) === stableJson(latest.content) &&
-      keptFamilies.length === families.length;
+      keptFamilies.length === families.length && (request.integrityReviews?.length ?? 0) === 0;
     if (unchanged) {
       problems.push({ code: "nothing_changed", message: `The edit leaves ${resolved}'s version ${latest.versionNumber} ` +
         "as it is: send a new text, sources or numbers, or a new kind, subject, subjectType or direction." });
@@ -3536,20 +3541,34 @@ function fieldsView(fields: DeclaredFields) {
  */
 function intentTexts(payload: unknown): Record<string, string | undefined> {
   const intent = payload as AtlasFindingIntent;
+  // Schema-validated bibliographic identifiers, hashes, enums and dates are metadata, not prose.
+  // Screen every narrative field and source URL separately so an opaque hash/date is not mistaken for a phone number.
+  const integrityTexts: Record<string, string> = {};
+  if ("sources" in intent) intent.sources.forEach((source, index) => {
+    const review = source.integrityAssessment;
+    if (review === undefined) return;
+    const prefix = `sources[${index}].integrityAssessment`;
+    const values = [review.assessed_claim, review.version_history, review.notice.reason_and_scope,
+      review.author_response.substantive_argument, review.author_response.assessment,
+      review.independent_evidence.assessment, review.rationale, ...review.limitations,
+      ...review.notice.source_urls, ...review.author_response.source_urls, ...review.independent_evidence.source_urls];
+    values.forEach((value, ordinal) => { integrityTexts[`${prefix}[${ordinal}]`] = value; });
+  });
   switch (intent.kind) {
     case "accept":
       // The topic's key is stored for good (topics are never erased), so it is screened too, read as words. The payload
       // is not parsed yet: with no topic, its key is missing, and the checks name that (topic_missing).
-      return contentTexts(intent.content, { topicLabel: intent.topic.label, question: intent.question,
+      return contentTexts(intent.content, { ...integrityTexts, topicLabel: intent.topic.label, question: intent.question,
         topicKey: typeof intent.topic.key === "string" ? topicKeyText(intent.topic.key) : undefined });
     case "revise":
-      return contentTexts(intent.content, { note: intent.note });
+      return contentTexts(intent.content, { ...integrityTexts, note: intent.note });
     case "withdraw":
     case "unlink":
       return { note: intent.note };
     case "link":
       return { rationale: intent.rationale };
     case "recheck":
+      return integrityTexts;
     case "erase":
       return {};
   }
@@ -3810,11 +3829,11 @@ function confirmationOf(source: string, check: AtlasCheckedSource): string {
   const status = check.retraction.status;
   const notices = check.retraction.notices.length;
   return status === "retracted"
-    ? `${source} is retracted, so it would be bound as context only, never as support`
+    ? `${source} is retracted; without a claim-specific notice/version, author-response and independent-evidence audit it stays unresolved context, not proven unusable. Pass that assessment in later_inputs.integrityReviews to establish a different claim-specific use`
     : status === "unknown"
       ? `no provider could read ${source}'s retraction status`
       : `${source} has ${status === "expression_of_concern" ? "an expression of concern" : "a correction or update"} ` +
-        `(${notices} notice${notices === 1 ? "" : "s"}), which the owner's confirm records as cleared`;
+        `(${notices} notice${notices === 1 ? "" : "s"}); confirm acknowledges this record and does not establish scientific validity`;
 }
 
 /**
@@ -4549,4 +4568,30 @@ function decodeCursor(cursor: string): CursorKey | null {
 /** A card's figures as the Atlas takes them: each without the source the card names for it (owner answer 252a). */
 function atlasFiguresOf(numbers: ReadonlyArray<AtlasNumberEntry & { source?: string }> | undefined): AtlasNumberEntry[] {
   return (numbers ?? []).map(({ source: _source, ...figure }) => figure);
+}
+
+/** Attach reviewer judgments to the exact checked source and final wording; never infer them from owner confirmation. */
+function applyIntegrityReviews(
+  plan: SourcePlan,
+  reviews: readonly PublicationIntegrityAssessment[] | undefined,
+  wording: string,
+): void {
+  for (const review of reviews ?? []) {
+    const source = plan.sources.find(({ identifiers }) => identifiers.some(({ scheme, value }) =>
+      review.source_identifier === value || review.source_identifier === `${scheme}:${value}`));
+    if (source === undefined || review.assessed_claim !== wording ||
+        review.publication_status !== source.check.retractionStatus) {
+      plan.problems.push({ code: "source_conflict",
+        message: "A publication-integrity review must name this finding's exact source, current checked status and final wording." });
+      continue;
+    }
+    if (source.integrityAssessment !== undefined) {
+      plan.problems.push({ code: "source_conflict", message: "Give one integrity assessment per source and finding." });
+      continue;
+    }
+    source.integrityAssessment = publicationIntegrityAssessmentSchema.parse(review);
+    const view = plan.views.find(({ identifier }) => source.identifiers.some(({ scheme, value }) =>
+      identifier === `${scheme}:${value}`));
+    if (view !== undefined) view.binding = review.claim_use === "usable_with_limits" ? "supports" : "context_only";
+  }
 }
