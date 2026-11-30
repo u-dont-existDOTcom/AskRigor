@@ -33,7 +33,7 @@ A reporter can close their issue on GitHub, or contact AskRigor using its existi
 | A public issue title contains part of a person's research, or is edited after review | Default to a neutral link. Require a human check of the exact title before storing or searching the displayed copy. Clear approval when the source title changes. |
 | A pull request looks like an issue, or a repository moves or becomes private | Select one fixed public repository and match each result to it. Reject redirects and partial reads. Ignore pull requests and withhold the list when a refresh fails. |
 | A report comes back after someone asks for removal | Save a withdrawal record before deleting the index entry. Apply that record on every refresh and discard votes and priority with the withdrawn report. |
-| Repeated submissions or another site's form change the count | Require a current AskRigor session, same-origin POST, and a form token tied to the action and item. Make each account's vote unique in the database. |
+| Repeated submissions or another site's form change the count | Require a current AskRigor session, a form sent from AskRigor, and a token tied to the action and item. Make each account's vote unique in the database. Someone with several accounts can still cast several votes, so the owner can intervene. |
 | A popular proposed fix blocks a faster or safer repair | Keep fix votes separate from report ranking. Use the votes only to show preferences. |
 | A tie or one extra vote with no change in order nags the owner | Put a single reminder in the owner view, and compare only pairs with different vote counts. |
 | An AI assessment repeats issue text, seems binding, or outlives a changed order | Leave it out of the preview. Propose a later, clearly labeled assessment bound to the two orders it reviewed, based on checked public summaries and aggregate counts. |
@@ -51,3 +51,7 @@ A reporter can close their issue on GitHub, or contact AskRigor using its existi
 - Check membership, owner-only actions, cross-site refusals, repeat votes, search, overrides, and ties. Verify proposal votes never change bug order.
 - Check that a full GitHub refresh reconciles closures and title edits, partial refreshes preserve stored state, and a withdrawn report stays out.
 - Run the repository's deterministic and site checks. Hand the draft and test results to the follow-on Claude review.
+
+## Continue the review
+
+On a development instance with Atlas sign-in, apply the database migration and set `ASKRIGOR_BUG_REPORT_INDEX=dev`. Sign in with the existing owner account or a listed development account and open `/atlas/bug-reports`. The switch accepts only `dev`. Set it back to `off` to hide the route and stop refreshes while preserving the preview's database state. A public release needs the decisions above and a separate review.
