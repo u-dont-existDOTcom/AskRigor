@@ -20,6 +20,7 @@ export {
   type BugIndexChange,
   type BugIndexItem,
   type BugReportIndexStore,
+  type BugVoteSession,
   type PublicIssueMarker,
 } from "./bug-report-index.js";
 export {

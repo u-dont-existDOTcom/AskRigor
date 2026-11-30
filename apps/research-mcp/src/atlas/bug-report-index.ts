@@ -1,75 +1,35 @@
+import { createHmac } from "node:crypto";
+
 import {
   sha256,
   type BugIndexChange,
   type BugIndexItem,
   type BugReportIndexStore,
+  type BugVoteSession,
   type PublicIssueMarker,
 } from "@askrigor/evidence-repository";
-import { z } from "zod";
 import { atlasSearchWords } from "./search.js";
+import { issueHasLabel, readGitHubIssueSnapshot } from "./github-bug-issues.js";
+
+export { GITHUB_BUG_REPOSITORY, MAX_ISSUE_NUMBER } from "./github-bug-issues.js";
 
 export const BUG_REPORT_INDEX_PATH = "/atlas/bug-reports";
-export const GITHUB_BUG_REPOSITORY = "https://github.com/u-dont-existDOTcom/AskRigor";
-const API_REPOSITORY = "https://api.github.com/repos/u-dont-existDOTcom/AskRigor";
-const REPOSITORY_ID = 1329486598;
-const PER_PAGE = 100;
 const MAX_PAGES = 30;
 const REFRESH_MS = 5 * 60_000;
 const RETRY_MS = 30_000;
-export const MAX_ISSUE_NUMBER = 2_147_483_647;
 
-const repoSchema = z.object({ id: z.literal(REPOSITORY_ID), private: z.literal(false), visibility: z.literal("public") });
-const issueSchema = z.object({
-  number: z.int().positive().max(MAX_ISSUE_NUMBER),
-  state: z.literal("open"),
-  title: z.string().min(1).max(256),
-  repository_url: z.string().refine((url) => url.toLowerCase() === API_REPOSITORY.toLowerCase()),
-  labels: z.array(z.union([z.string(), z.object({ name: z.string() })])),
-  pull_request: z.object({}).optional(),
-});
-const pageSchema = z.array(issueSchema).max(PER_PAGE);
+export const bugReportVoterKey = (secret: Uint8Array, participantKey: string) =>
+  createHmac("sha256", secret).update("askrigor-bug-index-v1\0").update(participantKey).digest("hex");
 
-/** Keep only what the index needs. Use no credential, provider search, issue bodies, or comment endpoint. */
-export async function readPublicBugIssues(request: typeof fetch = fetch): Promise<PublicIssueMarker[]> {
-  const signal = AbortSignal.timeout(12_000);
-  const read = async (url: string) => {
-    const response = await request(url, {
-      credentials: "omit",
-      redirect: "error",
-      headers: {
-        Accept: "application/vnd.github+json",
-        "User-Agent": "AskRigor bug index",
-        "X-GitHub-Api-Version": "2022-11-28",
-      },
-      signal,
-    });
-    if (!response.ok) throw new Error("BUG_INDEX_SOURCE_UNAVAILABLE");
-    return response;
-  };
-  const checkRepository = async () => repoSchema.parse(await (await read(API_REPOSITORY)).json());
-  await checkRepository();
-  const markers: PublicIssueMarker[] = [];
-  const seen = new Set<number>();
-  for (let page = 1; page <= MAX_PAGES; page += 1) {
-    const response = await read(`${API_REPOSITORY}/issues?state=open&sort=created&direction=asc&per_page=${PER_PAGE}&page=${page}`);
-    const entries = pageSchema.parse(await response.json());
-    for (const issue of entries) {
-      if (seen.has(issue.number)) throw new Error("BUG_INDEX_SNAPSHOT_CHANGED");
-      seen.add(issue.number);
-      if (issue.pull_request === undefined) markers.push({
-        issueNumber: issue.number,
-        titleDigest: sha256(issue.title),
-        // Read GitHub's bug label and literal declarations. The owner classifies unmarked reports.
-        declaredBug: issue.labels.some((label) => (typeof label === "string" ? label : label.name).toLowerCase() === "bug") ||
-          /^(?:bug(?: report)?|regression):/iu.test(issue.title),
-      });
-    }
-    if (entries.length < PER_PAGE && !/\brel="next"/u.test(response.headers.get("link") ?? "")) {
-      await checkRepository();
-      return markers;
-    }
-  }
-  throw new Error("BUG_INDEX_SNAPSHOT_TOO_LARGE");
+/** Keep only the fingerprint and the issue metadata needed for the preview. */
+export async function readPublicBugIssues(request: typeof fetch = fetch, previous: readonly number[] = []) {
+  const snapshot = await readGitHubIssueSnapshot(request, previous, MAX_PAGES);
+  const issues: PublicIssueMarker[] = snapshot.issues.map((issue) => ({
+    issueNumber: issue.number,
+    titleDigest: sha256(issue.title),
+    declaredBug: issueHasLabel(issue, "bug") || /^(?:bug(?: report)?|regression):/iu.test(issue.title),
+  }));
+  return { issues, removed: snapshot.removed };
 }
 
 export class BugReportIndex {
@@ -78,7 +38,7 @@ export class BugReportIndex {
 
   constructor(
     private readonly store: BugReportIndexStore,
-    private readonly readIssues: () => Promise<PublicIssueMarker[]> = readPublicBugIssues,
+    private readonly readIssues = (previous: readonly number[]) => readPublicBugIssues(fetch, previous),
   ) {}
 
   private async refresh(now: Date): Promise<void> {
@@ -88,7 +48,8 @@ export class BugReportIndex {
       if (checked !== null && now.getTime() - checked.getTime() < REFRESH_MS) return;
       if (now.getTime() < this.retryAfter) throw new Error("BUG_INDEX_SOURCE_UNAVAILABLE");
       try {
-        await this.store.refresh(await this.readIssues(), now);
+        const snapshot = await this.readIssues(await this.store.trackedIssueNumbers());
+        await this.store.refresh(snapshot.issues, now, snapshot.removed);
       } catch {
         this.retryAfter = now.getTime() + RETRY_MS;
         throw new Error("BUG_INDEX_SOURCE_UNAVAILABLE");
@@ -102,9 +63,9 @@ export class BugReportIndex {
     return this.store.list(voter);
   }
 
-  async change(change: BugIndexChange, now: Date): ReturnType<BugReportIndexStore["change"]> {
+  async change(change: BugIndexChange, now: Date, session?: BugVoteSession): ReturnType<BugReportIndexStore["change"]> {
     if (change.kind !== "withdraw" && !(change.kind === "vote" && !change.voted)) await this.refresh(now);
-    return this.store.change(change, new Date(now.getTime() - REFRESH_MS));
+    return this.store.change(change, new Date(now.getTime() - REFRESH_MS), session);
   }
 }
 
@@ -114,8 +75,6 @@ export interface RankedBugReport extends BugIndexItem {
 }
 
 const mostVotes = (a: BugIndexItem, b: BugIndexItem) => b.votes - a.votes || a.issueNumber - b.issueNumber;
-const priorityOrder = (a: BugIndexItem, b: BugIndexItem) =>
-  (a.priority ?? Number.MAX_SAFE_INTEGER) - (b.priority ?? Number.MAX_SAFE_INTEGER) || mostVotes(a, b);
 
 export function rankBugReports(items: BugIndexItem[]): {
   reports: RankedBugReport[];
@@ -130,7 +89,18 @@ export function rankBugReports(items: BugIndexItem[]): {
     fixes.push(fix);
     fixesByReport.set(parent, fixes);
   }
-  const reports = [...community].sort(priorityOrder)
+  const pins = community.flatMap((report) => report.priority === null ? [] : [{ report, position: report.priority }])
+    .sort((a, b) => a.position - b.position || mostVotes(a.report, b.report));
+  const slots = new Map<number, BugIndexItem>();
+  let nextSlot = 0;
+  for (const [index, pin] of pins.entries()) {
+    const lastSlot = community.length - pins.length + index;
+    const slot = Math.min(Math.max(nextSlot, pin.position - 1), lastSlot);
+    slots.set(slot, pin.report);
+    nextSlot = slot + 1;
+  }
+  const unpinned = community.filter((report) => report.priority === null).values();
+  const reports = community.map((_, index) => slots.get(index) ?? unpinned.next().value!)
     .map((report, index) => ({ ...report, rank: index + 1, fixes: fixesByReport.get(report.issueNumber) ?? [] }));
   let earlier: BugIndexItem | undefined;
   for (const report of reports) {

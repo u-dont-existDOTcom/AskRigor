@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import { Readable } from "node:stream";
 import { describe, expect, it, vi } from "vitest";
 import {
-  researchAccountKeyForSubject, sha256, type BugIndexChange, type BugIndexItem, type BugReportIndexStore,
+  InMemoryAtlasPageSource, InMemoryAtlasPublicationStore, researchAccountKeyForSubject, sha256, type BugIndexChange, type BugIndexItem, type BugReportIndexStore,
 } from "@askrigor/evidence-repository";
 import {
   BUG_REPORT_INDEX_PATH as PATH, BugReportIndex, rankBugReports, readPublicBugIssues, searchBugReports,
@@ -18,7 +18,8 @@ const ORIGIN = "https://preview.example";
 const API = "https://api.github.com/repos/u-dont-existDOTcom/AskRigor";
 const repo = { id: 1329486598, private: false, visibility: "public" };
 const githubIssue = (number: number, title: string) => ({
-  number, title, repository_url: API, state: "open", labels: [],
+  number, title, repository_url: API, html_url: "https://github.com/u-dont-existDOTcom/AskRigor/issues/" + number,
+  state: "open", labels: [],
   body: "Synthetic report text that must never be carried into the index",
   user: { login: "synthetic-reporter" },
 });
@@ -34,20 +35,20 @@ describe("the public GitHub source", () => {
       .mockResolvedValueOnce(Response.json([
         githubIssue(52, "Bug: Import button loops"),
         { ...githubIssue(53, "Bug: A pull request"), pull_request: {} },
-      ], { headers: { link: '<https://other.example/ignored>; rel="next"' } }))
+      ], { headers: { link: '<https://api.github.com/repositories/1329486598/issues?after=opaque%2Bcursor&page=2>; rel="next"' } }))
       .mockResolvedValueOnce(Response.json([
         { ...githubIssue(61, "Login redirects"), labels: [{ name: "bug" }] },
         githubIssue(62, "An unmarked software issue"),
       ]))
       .mockResolvedValueOnce(Response.json(repo));
-    expect(await readPublicBugIssues(read)).toEqual([
+    expect(await readPublicBugIssues(read, [62])).toEqual({ issues: [
       { issueNumber: 52, titleDigest: sha256("Bug: Import button loops"), declaredBug: true },
       { issueNumber: 61, titleDigest: sha256("Login redirects"), declaredBug: true },
       { issueNumber: 62, titleDigest: sha256("An unmarked software issue"), declaredBug: false },
-    ]);
+    ], removed: [] });
     expect(read.mock.calls.map(([url]) => String(url))).toEqual([
-      API, expect.stringMatching(/^https:\/\/api\.github\.com\/.*page=1$/u),
-      expect.stringMatching(/^https:\/\/api\.github\.com\/.*page=2$/u), API,
+      API, expect.stringContaining(API + "/issues?"),
+      expect.stringContaining("/repositories/1329486598/issues?after=opaque%2Bcursor&page=2"), API,
     ]);
     expect(read.mock.calls.every(([, init]) => init?.credentials === "omit" && init.redirect === "error" &&
       !new Headers(init.headers).has("authorization"))).toBe(true);
@@ -72,10 +73,42 @@ describe("the public GitHub source", () => {
     await expect(readPublicBugIssues(changedVisibility)).rejects.toThrow();
   });
 
+  it("recovers an open report missing from the listing and confirms closed and gone reports separately", async () => {
+    const read = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json(repo))
+      .mockResolvedValueOnce(Response.json([githubIssue(52, "Bug: On the first page")]))
+      .mockResolvedValueOnce(Response.json(githubIssue(55, "Bug: Skipped but still open")))
+      .mockResolvedValueOnce(Response.json({ ...githubIssue(56, "Bug: Closed"), state: "closed" }))
+      .mockResolvedValueOnce(new Response(null, { status: 410 }))
+      .mockResolvedValueOnce(Response.json(repo));
+    expect(await readPublicBugIssues(read, [52, 55, 56, 57])).toEqual({
+      issues: [
+        { issueNumber: 52, titleDigest: sha256("Bug: On the first page"), declaredBug: true },
+        { issueNumber: 55, titleDigest: sha256("Bug: Skipped but still open"), declaredBug: true },
+      ],
+      removed: [56, 57],
+    });
+    expect(read.mock.calls.slice(2, 5).map(([url]) => String(url))).toEqual([
+      API + "/issues/55", API + "/issues/56", API + "/issues/57",
+    ]);
+  });
+
+  it("rejects an untrusted cursor and an ambiguous removal", async () => {
+    const outside = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(repo))
+      .mockResolvedValueOnce(Response.json([githubIssue(52, "Bug: first page")], { headers: {
+        link: '<https://api.github.com/repositories/1/issues?after=unknown>; rel="next"',
+      } }));
+    await expect(readPublicBugIssues(outside)).rejects.toThrow();
+    expect(outside).toHaveBeenCalledTimes(2);
+    const limited = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(repo))
+      .mockResolvedValueOnce(Response.json([])).mockResolvedValueOnce(new Response(null, { status: 429 }));
+    await expect(readPublicBugIssues(limited, [52])).rejects.toThrow();
+  });
+
   it("withholds stale reports during a source outage, keeps stored votes, and still allows withdrawal", async () => {
     const store = {
       checkedAt: vi.fn(async () => new Date("2026-11-30T00:00:00Z")),
-      refresh: vi.fn(), list: vi.fn(), change: vi.fn<BugReportIndexStore["change"]>().mockResolvedValue("saved"),
+      trackedIssueNumbers: vi.fn().mockResolvedValue([]), refresh: vi.fn(), list: vi.fn(), change: vi.fn<BugReportIndexStore["change"]>().mockResolvedValue("saved"),
     };
     const read = vi.fn(async () => { throw new Error("provider unavailable"); });
     const index = new BugReportIndex(store, read);
@@ -105,6 +138,14 @@ describe("the bug priority list", () => {
     rows[2]!.priority = null;
     expect(rankBugReports(rows).disagreement).toBeUndefined();
     expect(rankBugReports([item(81, "Slow sync", 2, 1), item(63, "Import fails", 2)]).disagreement).toBeUndefined();
+  });
+
+  it("reserves a lower numbered position for the most-voted bug", () => {
+    const rows = [item(81, "Slow sync", 12, 3), item(63, "Import fails", 3), item(71, "Sorting resets", 2),
+      item(79, "Dropdown closes", 1, 1), item(99, "Two tabs open", 0)];
+    expect(rankBugReports(rows).reports.map(({ issueNumber }) => issueNumber)).toEqual([79, 63, 81, 71, 99]);
+    expect(rankBugReports(rows.map((row) => row.issueNumber === 71 ? { ...row, priority: 3 } : row))
+      .reports.map(({ issueNumber }) => issueNumber)).toEqual([79, 63, 81, 71, 99]);
   });
 
   it("searches checked titles, linked fixes and exact issue numbers, and escapes displayed text", () => {
@@ -138,19 +179,22 @@ function routeFixture(enabled = true) {
   const dev = account("synthetic-developer");
   const ordinary = account("synthetic-reader");
   const current = vi.fn(async () => true);
+  const erase = vi.fn().mockResolvedValue({ votes: 0, comments: 0, reports: 0 });
   const participation = {
     settings,
-    store: { sessionCurrent: current },
+    store: { sessionCurrent: current, forgetParticipant: erase },
     owner: { participantKeys: new Set([owner.participantKey]) },
   } as unknown as AtlasParticipationRuntime;
   const store = {
     checkedAt: vi.fn(async () => AT),
+    trackedIssueNumbers: vi.fn().mockResolvedValue([]),
     refresh: vi.fn(),
     list: vi.fn(async () => [item(71, "Owner's chosen bug", 0, 1), item(81, "Readers' most-voted bug", 4)]),
     change: vi.fn<BugReportIndexStore["change"]>().mockResolvedValue("saved"),
   };
   const handler = createAtlasPagesHandler({
     enabled: true, now: () => AT.getTime(), publicOrigin: ORIGIN, participation,
+    source: new InMemoryAtlasPageSource({ publications: new InMemoryAtlasPublicationStore() }),
     ...(enabled ? { bugReports: { index: new BugReportIndex(store), developmentAccounts: new Set([dev.accountKey!.slice(0, 12)]) } } : {}),
   });
   const request = async (options: {
@@ -180,7 +224,7 @@ function routeFixture(enabled = true) {
     expect(await handler.dispatch(req, res, { pathname: page.split("?")[0]!, clientIp: "127.0.0.1" })).toBe(true);
     return response;
   };
-  return { request, store, current, owner, dev, ordinary };
+  return { request, store, current, erase, owner, dev, ordinary };
 }
 
 describe("the development preview route", () => {
@@ -227,6 +271,20 @@ describe("the development preview route", () => {
       action: "priority", issue: "71", priority: "", csrf: tokenFor(f.owner, "priority", 71),
     } })).status).toBe(303);
     expect(f.store.change.mock.calls[1]![0]).toEqual({ kind: "priority", issue: 71, priority: null });
+  });
+
+  it("erases the same voting key through account deletion after the preview is switched off", async () => {
+    const on = routeFixture();
+    const vote = { action: "vote", issue: "81", vote: "yes", csrf: tokenFor(on.dev, "vote", 81) };
+    expect((await on.request({ session: on.dev, form: vote })).status).toBe(303);
+    const cast = on.store.change.mock.calls[0]![0];
+    expect(cast.kind).toBe("vote");
+    if (cast.kind !== "vote") throw new Error("Expected a vote");
+    const off = routeFixture(false);
+    const form = { confirm: "yes", csrf: csrfToken(settings, off.dev, "forget") };
+    expect((await off.request({ session: off.dev, url: "/atlas/account/delete", form })).status).toBe(303);
+    expect(off.erase).toHaveBeenCalledExactlyOnceWith(off.dev.participantKey, AT.toISOString(), cast.voter);
+    expect(off.store.change).not.toHaveBeenCalled();
   });
 
   it("requires an explicit title check and provides the withdrawal form even when GitHub is unavailable", async () => {

@@ -6,7 +6,7 @@ Give readers a searchable list of outstanding AskRigor bugs, a vote for each rep
 
 ## Where the list comes from
 
-GitHub is the source of which reports are open. AskRigor's database holds one copy of the information needed to build both views. The preview reads the public AskRigor repository through GitHub's ordinary read-only interface, without credentials. It checks that the repository is still public, walks all pages, and replaces the snapshot only after a complete read. It excludes pull requests. The preview refreshes when opened after five minutes, and shows an unavailable page if it cannot refresh. The owner can still take a report down during a GitHub outage.
+GitHub is the source of which reports are open. AskRigor's database holds one copy of the information needed to build both views. The preview reads the public AskRigor repository through GitHub's ordinary read-only interface, without credentials. It checks the exact repository ID and its public visibility before and after reading. It follows GitHub's validated next-page link. When a saved issue is missing from the list, it checks the issue directly and keeps the saved votes and priority if the issue is still open. It excludes pull requests. The preview refreshes when opened after five minutes, and shows an unavailable page if it cannot refresh. The owner can still take a report down during a GitHub outage.
 
 Some open reports are labeled `bug` or start with an explicit `Bug:` or `Regression:` marker. Many have no consistent marker. Those declarations can identify a report automatically. The owner can add an unmarked issue by its GitHub issue number. A neutral link to the original issue is enough to list a report. The owner can make it searchable by title after reviewing the exact title on GitHub for personal or research details. Search matches approved titles, including the titles of proposed fixes, and issue numbers. A change to a title withdraws the old approved copy automatically. Closing an issue removes it and its votes on the next complete refresh. This approach keeps GitHub state and vote totals in sync without re-entering them.
 
@@ -14,7 +14,7 @@ The owner can attach an open issue from the same repository as a proposed fix fo
 
 ## Voting, the owner's order and the reminder
 
-Reuse AskRigor's web sign-in. A signed-in account can cast or remove one vote per bug and one per proposed fix. Store a private voting key and the item voted for. Show totals and the signed-in person's own vote. The final priority list starts with the bugs the owner puts in numbered positions, then lists the remaining bugs from most to fewest votes. Within an equal owner position or vote count, use the community order and then the older issue number to keep ties stable. Clearing a position returns the bug to the community order. People can work on or ship a fix at any vote total.
+Reuse AskRigor's web sign-in. A signed-in account can cast or remove one vote per bug and one per proposed fix. Store a private voting key and the item voted for. Show totals and the signed-in person's own vote. The final priority list reserves the owner's numbered positions and fills the gaps from most to fewest votes. That lets the owner move a popular bug lower. When pins compete for a position, use votes and then the older issue number to keep the order stable. Clearing a position returns the bug to the community order. People can work on or ship a fix at any vote total.
 
 The owner's preview shows the community order beside the working priority order. It shows a reminder on every visit where a report with strictly more votes sits below a report with fewer votes because of an override. It gives an example and clears when the orders agree on all strict preferences. No message is sent off-site. Other development accounts can try voting and search, while the owner alone can set positions, approve titles, attach fixes, and withdraw reports.
 
@@ -24,7 +24,7 @@ Keep the feature off by default. The first switch admits only the owner's AskRig
 
 Store issue numbers, whether the issue declared itself a bug, a fingerprint of its current title, and any expressly checked title. Keep report bodies, comments, submitted research, reporter names, attachments and private lessons out of the store and the page. Display copy is plain text and links point only to that repository's issue pages. The database keeps no query history. A checked title must be about the software. If its wording cannot be reused without exposing research, leave the neutral link.
 
-A reporter can close their issue on GitHub, or contact AskRigor using its existing privacy contact if they cannot close it or need it taken down sooner. The owner can withdraw it from the preview immediately. Withdrawal removes the local text, votes, priority and attached proposals and remembers the issue number so a refresh cannot bring it back. The withdrawal leaves the source issue under GitHub's own controls. A preview voter can undo their votes.
+A reporter can close their issue on GitHub, or contact AskRigor using its existing privacy contact if they cannot close it or need it taken down sooner. The owner can withdraw it from the preview immediately. Withdrawal removes the local text, votes, priority and attached proposals and remembers the issue number so a refresh cannot bring it back. The withdrawal leaves the source issue under GitHub's own controls. A preview voter can undo a vote. The Atlas account erase action removes their report and fix votes even when the preview is off or their account can no longer use it.
 
 ## Red-team changes
 
@@ -49,9 +49,13 @@ A reporter can close their issue on GitHub, or contact AskRigor using its existi
 
 - Exercise the same server route and voting store used by the preview with synthetic issues and accounts.
 - Check membership, owner-only actions, cross-site refusals, repeat votes, search, overrides, and ties. Verify proposal votes never change bug order.
-- Check that a full GitHub refresh reconciles closures and title edits, partial refreshes preserve stored state, and a withdrawn report stays out.
+- Check that a full GitHub refresh reconciles verified closures and title edits, an omitted open issue keeps its votes, and a withdrawal before the first refresh keeps the report out. Check that a request in flight cannot save a vote after account erase.
 - Run the repository's deterministic and site checks. Hand the draft and test results to the follow-on Claude review.
 
 ## Continue the review
 
 On a development instance with Atlas sign-in, apply the database migration and set `ASKRIGOR_BUG_REPORT_INDEX=dev`. Sign in with the existing owner account or a listed development account and open `/atlas/bug-reports`. The switch accepts only `dev`. Set it back to `off` to hide the route and stop refreshes while preserving the preview's database state. A public release needs the decisions above and a separate review.
+
+## Follow-on review
+
+This duplicate draft stays open for the owner to close. The retained preview also puts the disagreement reminder on the owner's private page and uses the same exact repository checks.

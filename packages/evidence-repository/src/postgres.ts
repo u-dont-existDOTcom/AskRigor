@@ -255,6 +255,7 @@ export class PostgresEvidenceRepository {
       "0044_research_notice_sign_in_page",
       "0045_research_error_log",
       "0046_bug_report_index",
+      "0047_bug_report_index_erase_votes",
     ].map(async (migrationId) => ({
       migrationId,
       sql: await readFile(new URL(`../migrations/${migrationId}.sql`, import.meta.url), "utf8"),

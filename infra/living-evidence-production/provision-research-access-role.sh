@@ -125,6 +125,20 @@ GRANT EXECUTE ON FUNCTION living_evidence.atlas_session_current(text, timestampt
   TO askrigor_research_access;
 GRANT EXECUTE ON FUNCTION living_evidence.forget_atlas_participant(text, timestamptz)
   TO askrigor_research_access;
+DO \$bug_index_grants\$
+BEGIN
+  IF to_regclass('living_evidence.bug_index_snapshot') IS NOT NULL THEN
+    GRANT SELECT, UPDATE ON TABLE living_evidence.bug_index_snapshot TO askrigor_research_access;
+    GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE living_evidence.bug_index_issues, living_evidence.bug_index_votes
+      TO askrigor_research_access;
+    GRANT SELECT, INSERT ON TABLE living_evidence.bug_index_withdrawals TO askrigor_research_access;
+  END IF;
+  IF to_regprocedure('living_evidence.forget_atlas_participant_with_bug_votes(text,timestamptz,text)') IS NOT NULL THEN
+    GRANT EXECUTE ON FUNCTION living_evidence.forget_atlas_participant_with_bug_votes(text, timestamptz, text)
+      TO askrigor_research_access;
+  END IF;
+END
+\$bug_index_grants\$;
 -- Owner answer 229a (migration 0026): people's reports and the answers on them.
 GRANT EXECUTE ON FUNCTION living_evidence.submit_atlas_report(text, text, jsonb, timestamptz)
   TO askrigor_research_access;

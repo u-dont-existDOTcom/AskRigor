@@ -22,11 +22,17 @@ export type BugIndexChange =
   | { kind: "review"; issue: number; title: string | null; fixFor: number | null }
   | { kind: "withdraw"; issue: number };
 
+export interface BugVoteSession {
+  participantKey: string;
+  signedInAt: string;
+}
+
 export interface BugReportIndexStore {
   checkedAt(): Promise<Date | null>;
-  refresh(issues: readonly PublicIssueMarker[], checkedAt: Date): Promise<void>;
+  trackedIssueNumbers(): Promise<number[]>;
+  refresh(issues: readonly PublicIssueMarker[], checkedAt: Date, removed: readonly number[]): Promise<void>;
   list(voter: string): Promise<BugIndexItem[]>;
-  change(change: BugIndexChange, freshSince: Date): Promise<"saved" | "not_found" | "stale">;
+  change(change: BugIndexChange, freshSince: Date, session?: BugVoteSession): Promise<"saved" | "not_found" | "stale" | "session_ended">;
 }
 
 const isReport = (alias: "issue" | "parent") => `${alias}.fix_for IS NULL AND
@@ -39,7 +45,7 @@ export class PostgresBugReportIndexStore implements BugReportIndexStore {
   private readonly snapshot: string;
   private readonly withdrawals: string;
 
-  constructor(private readonly pool: Pool, schema: string) {
+  constructor(private readonly pool: Pool, private readonly schema: string) {
     if (!/^[a-z][a-z0-9_]{0,62}$/u.test(schema)) throw new Error("INVALID_SCHEMA");
     this.issues = `${schema}.bug_index_issues`;
     this.votes = `${schema}.bug_index_votes`;
@@ -72,11 +78,15 @@ export class PostgresBugReportIndexStore implements BugReportIndexStore {
     }
   }
 
-  async refresh(issues: readonly PublicIssueMarker[], checkedAt: Date): Promise<void> {
+  async trackedIssueNumbers(): Promise<number[]> {
+    const { rows } = await this.pool.query<{ issue_number: number }>(`SELECT issue_number FROM ${this.issues}`);
+    return rows.map(({ issue_number }) => issue_number);
+  }
+
+  async refresh(issues: readonly PublicIssueMarker[], checkedAt: Date, removed: readonly number[]): Promise<void> {
     await this.withSnapshotLock(async (client, previous) => {
       if (previous !== null && previous >= checkedAt) return;
-      await client.query(`DELETE FROM ${this.issues} WHERE issue_number <> ALL($1::int[])`,
-        [issues.map(({ issueNumber }) => issueNumber)]);
+      await client.query(`DELETE FROM ${this.issues} WHERE issue_number = ANY($1::int[])`, [removed]);
       const incoming = JSON.stringify(issues);
       const records = `jsonb_to_recordset($1::jsonb)
         AS incoming("issueNumber" integer, "titleDigest" text, "declaredBug" boolean)`;
@@ -112,14 +122,13 @@ export class PostgresBugReportIndexStore implements BugReportIndexStore {
     return result.rows;
   }
 
-  async change(change: BugIndexChange, freshSince: Date): Promise<"saved" | "not_found" | "stale"> {
+  async change(change: BugIndexChange, freshSince: Date, session?: BugVoteSession): Promise<"saved" | "not_found" | "stale" | "session_ended"> {
     return this.withSnapshotLock(async (client, checkedAt) => {
       const { issue } = change;
       if (change.kind === "withdraw") {
-        const removed = await client.query(`WITH issue AS (
-          DELETE FROM ${this.issues} WHERE issue_number = $1 RETURNING issue_number
-        ) INSERT INTO ${this.withdrawals} SELECT issue_number FROM issue ON CONFLICT DO NOTHING`, [issue]);
-        return removed.rowCount ? "saved" : "not_found";
+        await client.query(`INSERT INTO ${this.withdrawals} (issue_number) VALUES ($1) ON CONFLICT DO NOTHING`, [issue]);
+        await client.query(`DELETE FROM ${this.issues} WHERE issue_number = $1`, [issue]);
+        return "saved";
       }
       if (change.kind === "vote" && !change.voted) {
         await client.query(`DELETE FROM ${this.votes} WHERE issue_number = $1 AND voter_key = $2`, [issue, change.voter]);
@@ -128,6 +137,12 @@ export class PostgresBugReportIndexStore implements BugReportIndexStore {
       if (checkedAt === null || checkedAt < freshSince) return "stale";
       switch (change.kind) {
         case "vote": {
+          if (session !== undefined) {
+            const { rows: [current] } = await client.query<{ session_current: boolean }>(
+              `SELECT session_current FROM ${this.schema}.atlas_session_current($1::text, $2::timestamptz)`,
+              [session.participantKey, session.signedInAt]);
+            if (!current?.session_current) return "session_ended";
+          }
           const item = await client.query(`SELECT 1 FROM ${this.issues} AS issue
             WHERE issue.issue_number = $1 AND ${this.visible()}`, [issue]);
           if (!item.rowCount) return "not_found";

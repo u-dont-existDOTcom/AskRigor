@@ -1,5 +1,5 @@
 import { keepFailedSearches } from "../failed-search-preference.js";
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { createRemoteJWKSet } from "jose";
@@ -32,7 +32,7 @@ import {
 } from "../config.js";
 import type { AtlasPersonClaimStore } from "@askrigor/evidence-repository";
 import { isDevAccount } from "../research-contributor-access-tool.js";
-import { BUG_REPORT_INDEX_PATH, BugReportIndex } from "./bug-report-index.js";
+import { BUG_REPORT_INDEX_PATH, BugReportIndex, bugReportVoterKey } from "./bug-report-index.js";
 import {
   bugIndexChangeOf, bugIndexFormPurpose, renderBugIndex, renderBugIndexUnavailable,
 } from "./bug-report-page.js";
@@ -1030,8 +1030,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       return write(response, 405, TEXT, "Method not allowed\n", { ...headers, allow: "GET, HEAD, POST", connection: "close" });
     }
     const token = (purpose: string) => csrfToken(participation.settings, session, purpose);
-    const voter = createHmac("sha256", participation.settings.participantSecret)
-      .update("askrigor-bug-index-v1\0").update(session.participantKey).digest("hex");
+    const voter = bugReportVoterKey(participation.settings.participantSecret, session.participantKey);
     try {
       if (method !== "POST") {
         if (declaresBody(request)) return write(response, 400, TEXT, "Bad request\n", { ...headers, connection: "close" });
@@ -1048,7 +1047,9 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       if (!validCsrfToken(participation.settings, session, bugIndexFormPurpose(change.kind, change.issue), form.get("csrf"))) {
         return write(response, 403, TEXT, "Open the bug report page again to refresh the form.\n", headers);
       }
-      const result = await preview.index.change(change, now);
+      const result = await preview.index.change(change, now, { participantKey: session.participantKey,
+        signedInAt: new Date(session.signedInAt).toISOString() });
+      if (result === "session_ended") return refuse();
       if (result === "stale") throw new Error("BUG_INDEX_SOURCE_UNAVAILABLE");
       if (result === "not_found") {
         return write(response, 409, HTML, renderAtlasMessage("Check the GitHub issue",
@@ -1577,7 +1578,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           // Deleting everything also ends every session signed in with: this browser's included. Reports go first, so
           // a failure leaves the votes and comments to delete again rather than reports nobody can take down.
           await runtime.reports?.forgetReports(key);
-          await runtime.store.forgetParticipant(key, at);
+          await runtime.store.forgetParticipant(key, at, bugReportVoterKey(runtime.settings.participantSecret, key));
           return done("forgotten", "comments", [clearSession]);
         }
       }
