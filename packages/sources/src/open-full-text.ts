@@ -223,6 +223,9 @@ export async function acquireOpenFullText(
         }
         attempts.push({ route: "owner_library", identifier: doi,
           result: admission === undefined ? "identity_mismatch" : admission.state === "ABSTRACT_ONLY" ? "abstract_only" : "partial_text" });
+        if (admission?.state === "PARTIAL_TEXT_READABLE") {
+          libraryBoundary = " The owner library supplied a PDF whose article identity was verified. Its extracted text falls short of the full-text audit requirements.";
+        }
       } catch (error) {
         const code = error !== null && typeof error === "object" && "code" in error ? error.code : undefined;
         // The library answered that it cannot use what it found: the search there ended, so a lead is not held back for
