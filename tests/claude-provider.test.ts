@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { scryptSync } from "node:crypto";
 import { once } from "node:events";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -14,6 +14,8 @@ import { createResearchReviewer } from "../apps/research-mcp/src/research-review
 const MODEL = "claude-opus-5-5";
 const VENICE_KEY = "synthetic-venice-test-key-never-logged";
 const ANTHROPIC_KEY = "synthetic-anthropic-test-key-never-logged";
+const VERIFICATION_SALT = Buffer.alloc(16, 1);
+const VERIFIED_FINGERPRINT = scryptSync(VENICE_KEY, VERIFICATION_SALT, 32).toString("hex");
 const NOW = Date.parse("2026-11-30T12:00:00Z");
 const BUNDLE: MeaningJudgeBundle = {
   answer: "A synthetic answer.", card: null, comments_read: false, key_sources: [],
@@ -90,7 +92,8 @@ afterEach(async () => {
 
 function verification(diem = 5, overrides: Body = {}) {
   return JSON.stringify({
-    keySha256: createHash("sha256").update(VENICE_KEY).digest("hex"),
+    keySalt: VERIFICATION_SALT.toString("hex"),
+    keyFingerprint: VERIFIED_FINGERPRINT,
     apiKeyType: "INFERENCE",
     limitPeriod: "EPOCH",
     consumptionLimits: { usd: 0, diem },
@@ -138,6 +141,8 @@ describe("Venice-first Claude calls", () => {
   it.each([
     ["missing key verification", { ASKRIGOR_VENICE_KEY_VERIFICATION: undefined }],
     ["unreadable key verification", { ASKRIGOR_VENICE_KEY_VERIFICATION: "invalid JSON" }],
+    ["a missing fingerprint salt", { ASKRIGOR_VENICE_KEY_VERIFICATION: verification(5, { keySalt: "" }) }],
+    ["a malformed fingerprint", { ASKRIGOR_VENICE_KEY_VERIFICATION: verification(5, { keyFingerprint: "bad" }) }],
     ["a rotated secret", { ASKRIGOR_VENICE_API_KEY: "different-synthetic-key" }],
     ["an admin key", { ASKRIGOR_VENICE_KEY_VERIFICATION: verification(5, { apiKeyType: "ADMIN" }) }],
     ["a limit that resets monthly", { ASKRIGOR_VENICE_KEY_VERIFICATION: verification(5, { limitPeriod: "MONTH" }) }],

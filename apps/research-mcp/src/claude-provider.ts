@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { scryptSync, timingSafeEqual } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
 import { openAiChat } from "./openai-chat.js";
 
@@ -59,12 +59,17 @@ const dollars = (value: unknown): number | undefined =>
 // the MCP server. The operator records the observed limits and binds them to the exact inference secret.
 function hasVerifiedVeniceLimits(key: string, dailyCap: number, verification: string | undefined): boolean {
   if (!verification) return false;
-  let limits: unknown;
-  try { limits = JSON.parse(verification); } catch { return false; }
-  if (!object(limits) || !object(limits.consumptionLimits)) return false;
-  return limits.keySha256 === createHash("sha256").update(key).digest("hex") &&
-    limits.apiKeyType === "INFERENCE" && limits.limitPeriod === "EPOCH" &&
-    limits.consumptionLimits.usd === 0 && limits.consumptionLimits.diem === dailyCap;
+  try {
+    const limits: unknown = JSON.parse(verification);
+    if (!object(limits) || !object(limits.consumptionLimits) ||
+      limits.apiKeyType !== "INFERENCE" || limits.limitPeriod !== "EPOCH" ||
+      limits.consumptionLimits.usd !== 0 || limits.consumptionLimits.diem !== dailyCap) return false;
+    const { keySalt, keyFingerprint } = limits;
+    if (typeof keySalt !== "string" || !/^[a-f0-9]{32}$/u.test(keySalt) ||
+      typeof keyFingerprint !== "string" || !/^[a-f0-9]{64}$/u.test(keyFingerprint)) return false;
+    const fingerprint = scryptSync(key, Buffer.from(keySalt, "hex"), 32);
+    return timingSafeEqual(fingerprint, Buffer.from(keyFingerprint, "hex"));
+  } catch { return false; }
 }
 
 interface VeniceModel { input: number; output: number; responseSchema: boolean; reasoningEffort: boolean }
