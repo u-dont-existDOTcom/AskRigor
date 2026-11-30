@@ -142,14 +142,19 @@ export class PostgresBugReportIndexStore implements BugReportIndexStore {
         }
         case "review": {
           const { title, fixFor } = change;
-          const result = await client.query(`UPDATE ${this.issues} AS issue
-            SET checked_title = $2, confirmed_bug = $3::int IS NULL, fix_for = $3
-            WHERE issue.issue_number = $1 AND ($4::text IS NULL OR issue.title_digest = $4)
-              AND (($3 IS NULL AND issue.fix_for IS NULL) OR
-                ($3 <> $1 AND $2 IS NOT NULL AND NOT (issue.confirmed_bug OR issue.declared_bug)
-                  AND (issue.fix_for IS NULL OR issue.fix_for = $3) AND EXISTS (
+          const result = await client.query(`WITH review AS (
+            SELECT $1::int AS issue_number, $2::text AS title, $3::int AS fix_for, $4::text AS title_digest
+          ) UPDATE ${this.issues} AS issue
+            SET checked_title = review.title, confirmed_bug = review.fix_for IS NULL, fix_for = review.fix_for
+            FROM review
+            WHERE issue.issue_number = review.issue_number
+              AND (review.title_digest IS NULL OR issue.title_digest = review.title_digest)
+              AND ((review.fix_for IS NULL AND issue.fix_for IS NULL) OR
+                (review.fix_for <> issue.issue_number AND review.title IS NOT NULL
+                  AND NOT (issue.confirmed_bug OR issue.declared_bug)
+                  AND (issue.fix_for IS NULL OR issue.fix_for = review.fix_for) AND EXISTS (
                     SELECT 1 FROM ${this.issues} AS parent
-                    WHERE parent.issue_number = $3 AND ${isReport("parent")}
+                    WHERE parent.issue_number = review.fix_for AND ${isReport("parent")}
                   )))`, [issue, title, fixFor, title === null ? null : sha256(title)]);
           return result.rowCount ? "saved" : "not_found";
         }

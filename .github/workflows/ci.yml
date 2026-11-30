@@ -42,9 +42,12 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
-      - name: Run deterministic verification
+      - name: Check bug report storage in PostgreSQL
         env:
           ASKRIGOR_BUG_INDEX_PG_URL: postgresql://askrigor_ci:ci-only-password@127.0.0.1:5432/askrigor_living_evidence
+        run: npm run typecheck && npm run test:run -- tests/bug-report-index.postgres.test.ts
+
+      - name: Run deterministic verification
         run: npm run verify
 
       - name: Run PostgreSQL living-evidence acceptance and fixture pilot
