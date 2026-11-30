@@ -470,7 +470,10 @@ describe("AskRigor public site", () => {
     expect(help).toContain("Report this as a bug to AskRigor.");
     expect(help).toContain("shows you the report first and sends it only if you say yes");
     expect(help).toContain('href="mailto:joel@askrigor.com?subject=AskRigor%20bug%20report"');
-    expect(help).toMatch(/<time datetime="\d{4}-\d{2}-\d{2}">[^<]+<\/time>, we counted <strong>\d+ open bug reports<\/strong>/u);
+    expect(help).toMatch(/<time datetime="2026-11-30">November 30, 2026<\/time>, we counted <strong>43 open bug reports<\/strong> among 65 open public issues/u);
+    expect(help).toContain("includes problems in research answers");
+    expect(help).toContain("still need a fix or a check that the fix worked");
+    expect(help).toContain("excludes feature requests, questions, duplicates and issues already classified as fixed");
     expect(help).toContain('href="https://github.com/u-dont-existDOTcom/AskRigor/issues?q=is%3Aissue+is%3Aopen"');
     expect(help).toMatch(/<h3>Coming to AskRigor<\/h3>\s*<ul>[\s\S]*?<strong>A forum\.<\/strong>[\s\S]*?N=1 evidence/u);
   });
@@ -481,11 +484,17 @@ describe("AskRigor public site", () => {
     for (const example of ["Fix a complex bug", "Put out a release", "Improve a research rule"]) {
       expect(pledge).toContain(example);
     }
-    expect(pledge).toContain("share of the weekly allowance the work used");
     expect(html).toContain("it isn't a donation to a charity, and it isn't tax-deductible.");
     expect(html).toContain('href="https://buy.stripe.com/4gMfZg0Hk8MebbW9z17Vm00"');
     expect(html).toContain('href="https://github.com/sponsors/u-dont-existDOTcom"');
     expect(html).toContain('href="bitcoin:3MqdnSoHBAJbwo3DgZByHPjg3iFQaXyK9f"');
+  });
+
+  it("explains measured weekly costs in one sentence", async () => {
+    const html = await pageHtml("site/support/index.html");
+    const pledge = html.match(/<section aria-labelledby="pledge">([\s\S]*?)<\/section>/u)?.[1];
+    expect(pledge).toContain("<p>For each job, we multiply each plan's weekly cost (monthly price × 12 ÷ 52) " +
+      "by the measured share of its weekly allowance used on that job, then add the two amounts.</p>");
   });
 
   it("shows both recovery paths without JavaScript and links back to the Gemini setup steps", async () => {
