@@ -12,7 +12,8 @@ import {
 import { COMMUNITY_LEADS_GUIDANCE } from "./community-leads.js";
 import { COMMUNITY_DISCOVERY_SEARCH_NOTE, DISCOVERY_SEARCH_NOTE, SEARCH_SORTS, sortNotAvailableNote, type SearchSort }
   from "./open-discovery.js";
-import { aiReadingsMarker, finalCheckAsked, findingsSaveOff, withLaterInputs } from "./later-inputs.js";
+import { aiReadingsMarker, finalCheckAsked, findingsSaveOff, laterInputShape, withLaterInputs } from "./later-inputs.js";
+import { ownAiPlanningInputs } from "./own-ai-planner.js";
 import { openToolOutputSchema } from "./connector-input-schema.js";
 import { atlasLookupInputSchema, atlasLookupOutputSchema, atlasLookupToolResult, atlasOrigin, configuredAtlasLookupSource } from "./atlas/lookup-tool.js";
 import { personMarkSinceFromEnv } from "./atlas/person-reading.js";
@@ -36,7 +37,7 @@ import { geminiResultEvidence } from "./gemini-result-evidence.js";
 import { GEMINI_RECEIPT_MAX_LENGTH, GEMINI_RUN_MAX_LENGTH, GEMINI_RUN_ROUTE, geminiResultReceiptPlaceholder,
   isGeminiRunTool, issueGeminiRun, openGeminiRun, signGeminiResult,
   type ByteRange, type GeminiRunTool, type ProtocolEvidence, type RunBinding, type RunReceipt } from "./gemini-run-receipts.js";
-import { researchTrialWindows, switchHolds, type ResearchSwitchModes, type ResearchTrialSwitch, type ResearchTrialWindows }
+import { ownAiPlannerTrial, researchTrialWindows, switchHolds, type ResearchSwitchModes, type ResearchTrialSwitch, type ResearchTrialWindows }
   from "./research-trial.js";
 import { HRP_CORE_CLAIM, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCoreDigest, hrpCoreReceiptUse, type HrpCore }
   from "./hrp-core.js";
@@ -152,6 +153,7 @@ import {
   ncbiConfigFromEnv,
   optionalLivingEvidenceReuseConfigFromEnv,
   planIndirectModeFromEnv,
+  ownAiPlannerModeFromEnv,
   askrigorBuildCommitFromEnv,
   SERVICE_VERSION
 } from "./config.js";
@@ -2359,13 +2361,14 @@ function defineResearchOperations(
             if (secret === undefined) return undefined;
             const verified = verifyResearchReceipt(receipt, { secret });
             if (!verified.ok || verified.kind !== "plain_answer") return undefined;
-            const { acct, target, claims, first, hrp, core } = verified.claims;
+            const { acct, target, claims, first, hrp, core, own_plan } = verified.claims;
             return acct === plainAnswerAccountBinding(secret, accountKey) && typeof target === "string"
               // Owner answer 413a: the claims' digests too, in the order registered, when they were registered to be
               // accounted for on the menu (first: counted from 1, as the registration's result listed them). Owner answer
               // 412a: and what the registration said of HRP's core.
               ? { target, issuedAt: verified.issued_at,
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
+                ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
                 ...(typeof hrp === "string" && HRP_CORE_CLAIM.test(hrp) ? { hrpCore: "handed" as const }
                   : core === HRP_CORE_COMES_WITH_PLAN || core === HRP_CORE_HELD_ALREADY ? { hrpCore: core } : {}) }
               : undefined;
@@ -3612,7 +3615,8 @@ function findingsLedgerFor(options: RegisterToolsOptions, devAccount: () => bool
 function researchSwitchModes(): ResearchSwitchModes {
   return { claimAccounting: claimAccountingModeFromEnv(), hrpCore: hrpCoreModeFromEnv(),
     indirectEvidence: planIndirectModeFromEnv(), fullProtocol: fullProtocolModeFromEnv(),
-    closingComparison: closingComparisonModeFromEnv(), geminiFinalCheck: geminiFinalCheckModeFromEnv() };
+    closingComparison: closingComparisonModeFromEnv(), geminiFinalCheck: geminiFinalCheckModeFromEnv(),
+    ownAiPlanner: ownAiPlannerModeFromEnv() };
 }
 
 /** Whether one of them holds for an account: its mode, and for a dev account its test window (research-trial.ts). */
@@ -3695,6 +3699,8 @@ const LANE_WAIT_MS = 2_000;
  */
 function plannedLane(options: RegisterToolsOptions, asked: string | undefined, accountKey: string,
   researchTarget: string): Promise<ResearchLane | undefined> {
+  // An earlier paid test run for these same words may still have a cached lane.
+  if (ownAiPlannerFor(options, accountKey)) return Promise.resolve(undefined);
   let timer: NodeJS.Timeout | undefined;
   try {
     const lane = Promise.race([configuredPlanner(options).lane(asked, accountKey, researchTarget),
@@ -3708,6 +3714,11 @@ function plannedLane(options: RegisterToolsOptions, asked: string | undefined, a
     clearTimeout(timer);
     return Promise.resolve(undefined);
   }
+}
+
+function ownAiPlannerFor(options: RegisterToolsOptions, accountKey: string): boolean {
+  return isDevAccount(accountKey, devAccountKeysFromEnv()) && ownAiPlannerTrial(researchSwitchModes(),
+    (options.researchTrialWindows ?? researchTrialWindows).window(accountKey)) === "own_ai";
 }
 
 /** The work's result, or `late` once the deadline passes; the work itself carries on. */
@@ -5357,6 +5368,18 @@ function collectResearchOperations(
         name === "finalize_research" ? { schema: finalizeResearchRuntimeInputSchema(), normalize: normalizeFinalizeResearchInput, handler: "merges" } :
         name === "validate_study_method_audit" ? { schema: studyMethodAuditActionInputSchema } :
         name === "submit_research_contribution" ? { schema: submitResearchContributionInputSchema, handler: "validates" } : {});
+      // Keep the caller plan out of both the published list and ordinary later-input error messages.
+      const ownAiInputs = name === "manage_research_access" && ownAiPlannerModeFromEnv() === "trial"
+        ? withLaterInputs(name, config.inputSchema, execute, {
+          ...laterInputShape("manage_research_access"), ...ownAiPlanningInputs,
+        })
+        : undefined;
+      const accountInputs: ResearchOperationHandler = ownAiInputs === undefined ? evolving.execute : (input, extra) => {
+        const accountKey = input.action === "register_plain_answer"
+          ? callAccountKey(extra, options.researchContributorAccessService) : undefined;
+        return accountKey !== undefined && ownAiPlannerFor(options, accountKey)
+          ? ownAiInputs.execute(input, extra) : evolving.execute(input, extra);
+      };
       const publishedOutputSchema = config.outputSchema instanceof z.ZodObject
         ? config.outputSchema : z.object(config.outputSchema as z.ZodRawShape);
       const sharedRuntimeOutputSchema = name === "finalize_research" ? finalizeResearchOutputSchema
@@ -5379,7 +5402,7 @@ function collectResearchOperations(
       // 12 Nov 2026: plan_research's menu is read in its own names before the inputs are checked, and a menu still not
       // readable is refused with an example built from the call's own (withResearchMenuReading).
       const evolvingExecute = name === "manage_research_access"
-        ? withResearchMenuReading(evolving.execute, { ...(options.toolListVersion === undefined ? {}
+        ? withResearchMenuReading(accountInputs, { ...(options.toolListVersion === undefined ? {}
           : { toolListVersion: options.toolListVersion }),
           // Owner answer 297c (13 Nov 2026): a dev account's refused menu comes back with steering_choice's place
           // marked, so the corrected call names the question it would ask, or none.

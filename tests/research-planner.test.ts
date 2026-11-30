@@ -48,6 +48,7 @@ import { PLANNER_OFF_NOTHING_PAUSED, PLANNER_PAUSE_ENDED, createManageResearchAc
   from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import { issueResearchReceipt, plainAnswerAccountBinding, verifyResearchReceipt }
   from "../apps/research-mcp/src/research-receipts.js";
+import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
 import type { ResearchReviewer } from "../apps/research-mcp/src/research-reviewer.js";
 import {
   GO_AHEAD_BEFORE_ASK,
@@ -2852,5 +2853,199 @@ describe("the open discovery search from the plan to the go-ahead (AskRigor#527)
     expect(menu).not.toHaveProperty("discovery_searches");
     const planned = await call({ action: "plan_research", later_inputs: { researchMenu: menu } });
     expect(words(planned)).not.toContain(DISCOVERY_GO_AHEAD);
+  });
+});
+
+describe("the development trial for planning in the caller", () => {
+  const submitted = {
+    status: "plan",
+    screen_searches: 1,
+    requirements: {
+      open_discovery: "literature_and_community",
+      family_follow_up_task: 3,
+      options_checklist: "required",
+      options_checklist_task: 3,
+      reading_depth: "full_text",
+    },
+    reply: {
+      about: "This question asks what else could help with a persistent symptom.",
+      steering_choice: "none",
+      lane: "research",
+      person_said_go_on: false,
+      tasks: [
+        { task: "Find recent options by symptom and outcome; read past page one.",
+          kind: "study_search", discovery: true },
+        { task: "See what people tried by searching the symptom in their words; read past page one.",
+          kind: "forum_thread", discovery: true },
+        { task: "Use the treatment-options checklist and search newly found families by name.",
+          kind: "study_search", discovery: false },
+        { task: "Read the key comparative study in full to check outcomes and harms.",
+          kind: "full_text", discovery: false },
+      ].map((task) => ({ ...task, could_change: "conclusion", person_asked: false, sources: 1 })),
+      discovery_searches: [
+        { source: "pubmed", query: "persistent symptom recovery", sort: "relevance" },
+        { source: "europe_pmc", query: "persistent symptom function", sort: "relevance" },
+        { source: "clinical_trials", query: "persistent symptom", sort: "date" },
+        { source: "reddit", query: "persistent symptom what finally worked", sort: "relevance" },
+        { source: "youtube", query: "persistent symptom get back to daily life", sort: "relevance" },
+      ],
+    },
+  };
+  const registration = { action: "register_plain_answer", plainAnswer: PLAIN,
+    later_inputs: { asked: ["What might help with this persistent symptom?", "Please continue."] } };
+  const window = { claimAccounting: false, hrpCore: false, indirectEvidence: false, minutes: 30 };
+  const openWindow = (ownAiPlanner: boolean) => ({
+    action: "set_research_trial", later_inputs: { researchTrial: { ...window, ownAiPlanner } },
+  });
+
+  async function fixture(mode?: string, devAccounts = ["auth0|dev", "auth0|other-dev"]) {
+    vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", mode);
+    let now = Date.now();
+    const windows = createResearchTrialWindows(() => now);
+    const { planner, seen } = memoryPlanner();
+    const { call } = await tool(planner, devAccounts, { researchTrialWindows: windows });
+    return { call, seen, expire: () => { now += 31 * 60_000; } };
+  }
+
+  const from = (result: Result): string => {
+    const receipt = result.structuredContent?.research_receipt;
+    expect(typeof receipt).toBe("string");
+    return receipt as string;
+  };
+  const submit = (receipt: string, plan: object = submitted) => ({
+    ...registration, later_inputs: { ...registration.later_inputs, own_ai_plan: { ...plan, receipt } },
+  });
+
+  it.each([undefined, "off", "on", "dev"])("leaves the paid/dev behavior alone with the switch %s", async (mode) => {
+    const { call, seen } = await fixture(mode);
+    const config = await call(openWindow(true));
+    expect(config.isError).toBe(true);
+    const result = await call(registration);
+    expect(result.structuredContent?.research_plan).toMatchObject({ source: "askrigor_planning_call" });
+    expect(result.structuredContent).not.toHaveProperty("planner_trial");
+    expect(result.structuredContent).not.toHaveProperty("own_ai_planner");
+    expect(seen).toHaveLength(1);
+    expect((await call(submit(from(result)))).isError).toBe(true);
+    expect(seen).toHaveLength(1);
+  });
+
+  it("requires an account's own dev window, with the paid control selected separately", async () => {
+    const { call, seen } = await fixture("trial", ["auth0|dev", "auth0|person"]);
+    expect((await call(openWindow(true), "auth0|ordinary")).isError).toBe(true);
+    const otherBefore = await call(registration, "auth0|person");
+    const on = await call(openWindow(true));
+    expect(on.structuredContent?.researchTrial).toMatchObject({ ownAiPlanner: true });
+    const challenged = await call(registration);
+    expect(challenged.structuredContent).toMatchObject({
+      planner_trial: { status: "draft", cost_usd: 0 },
+      own_ai_planner: { rubric: RESEARCH_PLANNER_RUBRIC, version: RESEARCH_PLANNER_RUBRIC_VERSION,
+        reply_schema: RESEARCH_PLANNER_OUTPUT_SCHEMA },
+    });
+    expect(challenged.structuredContent).not.toHaveProperty("research_plan");
+    expect(seen).toHaveLength(1);
+    const otherAfter = await call(registration, "auth0|person");
+    expect(otherAfter.structuredContent?.research_plan).toEqual(otherBefore.structuredContent?.research_plan);
+    expect(otherAfter.structuredContent).not.toHaveProperty("planner_trial");
+
+    await call(openWindow(false));
+    const control = await call(registration);
+    expect(control.structuredContent?.research_plan).toMatchObject({ source: "askrigor_planning_call" });
+    expect(control.structuredContent?.planner_trial).toMatchObject({
+      status: "paid", cost_usd: expect.any(Number), planner_milliseconds: expect.any(Number), cached: false,
+    });
+    expect(seen).toHaveLength(3);
+    expect((await call(submit(from(challenged)))).isError).toBe(true);
+    expect(seen).toHaveLength(3);
+  });
+
+  it("keeps the ordinary signed-in account on its previous planning path", async () => {
+    const { call, seen } = await fixture("trial");
+    expect((await call(openWindow(true), "auth0|person")).isError).toBe(true);
+    await call(openWindow(true));
+    const ordinary = await call(registration, "auth0|person");
+    expect(ordinary.structuredContent).toMatchObject({ ok: true, menu_outline: expect.any(Object) });
+    expect(ordinary.structuredContent).not.toHaveProperty("own_ai_planner");
+    expect((await call(submit(from(ordinary)), "auth0|person")).isError).toBe(true);
+    expect(seen).toHaveLength(0);
+  });
+
+  it("names missing discovery, checklist and reading work, then gives the repaired plan to the usual menu", async () => {
+    const { call, seen } = await fixture("trial");
+    await call(openWindow(true));
+    const draft = await call(registration);
+    const token = from(draft);
+    const incomplete = structuredClone(submitted);
+    incomplete.reply.discovery_searches = incomplete.reply.discovery_searches.filter(({ source }) => source !== "reddit");
+    incomplete.reply.tasks.pop();
+    const repair = await call(submit(token, { ...incomplete,
+      requirements: { ...incomplete.requirements, options_checklist_task: null } }));
+    expect(repair.structuredContent).toMatchObject({ ok: false, planner_trial: { status: "repair", cost_usd: 0 } });
+    expect(words(repair)).toContain("open discovery query in reddit");
+    expect(words(repair)).toContain("treatment-options checklist");
+    expect(words(repair)).toContain("Match reading_depth");
+    expect(repair.structuredContent).not.toHaveProperty("planned_later_inputs");
+
+    const accepted = await call(submit(token, { ...submitted, reply: { ...submitted.reply, person_said_go_on: true } }));
+    expect(accepted.structuredContent).toMatchObject({ ok: true, planner_trial: { status: "accepted", cost_usd: 0 },
+      research_plan: { source: "own_ai", searches: 1 } });
+    const later = accepted.structuredContent?.planned_later_inputs as Record<string, unknown>;
+    expect(later.researchMenu).not.toHaveProperty("go_on_asked");
+    expect(words(accepted)).toContain("web searches are your report");
+    const menu = await call({ action: "plan_research", later_inputs: { ...later, findings_save: "off" } });
+    expect(menu.structuredContent).toMatchObject({ researchMenu: {
+      next: "go_on", discovery_searches: submitted.reply.discovery_searches,
+      tasks: [{ discovery: true }, { discovery: true }, { kind: "study_search" }, { kind: "full_text" }],
+    } });
+    expect(seen).toHaveLength(0);
+  });
+
+  it("checks the signed account, original registration and expiry without charging a fallback", async () => {
+    const { call, seen, expire } = await fixture("trial", ["auth0|dev", "auth0|person"]);
+    await call(openWindow(true));
+    await call(openWindow(true), "auth0|person");
+    const token = from(await call(registration));
+    expect((await call(submit(token), "auth0|person")).isError).toBe(true);
+    expect((await call({ ...submit(token), plainAnswer: { ...PLAIN, researchTarget: "A different question" } })).isError)
+      .toBe(true);
+    expect((await call(submit("forged"))).isError).toBe(true);
+    expire();
+    expect((await call(submit(token))).isError).toBe(true);
+    expect(seen).toHaveLength(0);
+  });
+
+  it("routes a checked named-source lookup through the menu and declines an unchecked answer", async () => {
+    const { call, seen } = await fixture("trial");
+    await call(openWindow(true));
+    const token = from(await call(registration));
+    const lookup = { ...submitted, requirements: { open_discovery: "none", family_follow_up_task: null,
+      options_checklist: "not_applicable", options_checklist_task: null, reading_depth: "full_text" },
+      reply: { ...submitted.reply, lane: "light", tasks: [submitted.reply.tasks[3]], discovery_searches: [] } };
+    const light = await call(submit(token, lookup));
+    expect(light.structuredContent).toMatchObject({ research_plan: { source: "own_ai", lane: "light" } });
+    const later = light.structuredContent?.planned_later_inputs as Record<string, unknown>;
+    const menu = await call({ action: "plan_research", later_inputs: later });
+    expect(menu.structuredContent).toMatchObject({ researchMenu: { lane: "light" } });
+
+    const aside = await call(submit(token, { ...lookup, requirements: { ...lookup.requirements, reading_depth: "none" },
+      reply: { ...lookup.reply, lane: "aside", tasks: [] } }));
+    expect(aside.structuredContent).toMatchObject({ ok: false, planner_trial: { status: "repair" } });
+    expect(aside.structuredContent).not.toHaveProperty("research_plan");
+    expect(seen).toHaveLength(0);
+  });
+
+  it("reports a missing initial search and falls back to an ordinary menu when the caller cannot plan", async () => {
+    const { call, seen } = await fixture("trial");
+    await call(openWindow(true));
+    const token = from(await call(registration));
+    const searchless = await call(submit(token, { ...submitted, screen_searches: 0 }));
+    expect(searchless.structuredContent).toMatchObject({ ok: false, planner_trial: { status: "repair" } });
+    expect(words(searchless)).toContain("screen_searches");
+
+    const fallback = await call(submit(token, { status: "unavailable" }));
+    expect(fallback.structuredContent).toMatchObject({ ok: true, menu_outline: expect.any(Object),
+      planner_trial: { status: "fallback", cost_usd: 0 } });
+    expect(fallback.structuredContent).not.toHaveProperty("own_ai_planner");
+    expect(words(fallback)).toContain("ordinary brief screen");
+    expect(seen).toHaveLength(0);
   });
 });

@@ -413,6 +413,15 @@ Not done: turning off Auth0's generic sign-up message. · Decided: 27 to 28 Sep 
 
 ## Spending and models
 
+**Compare the paid planner with the person's ChatGPT using AskRigor's planning rules.**\
+The owner approved building the comparison on 30 November 2026. The switch starts off and applies only in a
+signed-in development account's test window. AskRigor checks submitted plans, gives the AI a chance to repair
+them, and falls back to the ordinary screen when needed. The ChatGPT arm makes no paid planning call.
+The comparison uses the owner's private saved questions and a blind answer check, with planning time and cost
+measured separately. Release, enabling the switch and running the comparison each need the owner's yes.
+Protocol: `docs/superpowers/plans/2026-11-30-own-ai-planner-trial.md`.
+
+
 **Research tests run in the runner, on the owner's ChatGPT plan by default, with Claude where it proves needed or to check GPT.**\
 Why: the owner, 16 Nov 2026: "for future run every research in the runner unless you're specifically testing the plugin or regular ai answers. and run on my chatgpt plan since i have more chatgpt credits, unless we find that claude is so much smarter that it's required for certain questions, or to check gpt". The owner also wants a setting for which AI checks which, and for how many rounds (or until a check finds no major flaws).\
 Not done: until the runner has GPT as a provider, its runs use Claude. · Decided: 16 Nov 2026 (the owner, in the Inbox).

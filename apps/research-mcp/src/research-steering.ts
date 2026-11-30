@@ -1206,6 +1206,8 @@ export interface PlannedResearch {
   /** The plan's lane (owner answer 302). An aside plan has no menu, so it is not a PlannedResearch (asideGuidance). */
   lane: "research" | "light";
   later_inputs: { researchMenu: ResearchMenuInput };
+  /** The development trial uses the same menu without treating reported searches as verified. */
+  ownAi?: true;
 }
 
 /** How many web searches AskRigor's own planning call ran, in words. */
@@ -1219,22 +1221,31 @@ const searchedWords = (searches: number): string => searches === 0 ? "no web sea
 export const LIGHT_LANE_PLANNED = "AskRigor's plan puts this in the light lane: after plan_research's go-ahead do only " +
   "what its menu lists and one final check, as that result says.";
 
-const DOUBT_BEFORE_PLANNED = "If a doubt that could be false, not only unclear, is not yet a claim of the plain " +
+const DOUBT_BEFORE_PAID_PLAN = "If a doubt that could be false, not only unclear, is not yet a claim of the plain " +
   "answer, register the plain answer again first, with the same later_inputs.framing and later_inputs.asked and a " +
   "sentence giving your quick verdict on it among the claims, so the final check compares it (the plan is kept).";
+
+const doubtBeforePlan = (ownAi: boolean): string => ownAi
+  ? "If a premise could be false and is missing from the plain answer's claims, register the plain answer again with " +
+    "that claim before deep research. Follow the new registration's planning instructions."
+  : DOUBT_BEFORE_PAID_PLAN;
 
 /** register_plain_answer's first text when AskRigor made the plan: no screen, the reading found, and the call to send. */
 export function plannedGuidance(framing: Framing | undefined, planned: PlannedResearch): string {
   return [
     URGENT_FIRST,
-    `AskRigor planned this research itself, with its own model call (${searchedWords(planned.searches)}), so do not ` +
-      "screen and do not write a menu of your own.",
-    `What the question is about, as that call found it: ${JSON.stringify(planned.about)}. If your plain answer or ` +
+    planned.ownAi === true
+      ? "AskRigor checked the structure of your plan. The web searches are your report. Use this menu for the next call."
+      : `AskRigor planned this research itself, with its own model call (${searchedWords(planned.searches)}), so do not ` +
+        "screen and do not write a menu of your own.",
+    (planned.ownAi === true ? "What the question is about: " : "What the question is about, as that call found it: ") +
+      `${JSON.stringify(planned.about)}. If your plain answer or ` +
       "your research target rests on another reading, say so in one line at the start of your reply; and when the " +
       "research target itself names the wrong thing, register the plain answer again for the corrected research " +
-      "target, with the same later_inputs.asked, before the next step (the plan is kept).",
+      "target, with the same later_inputs.asked, before the next step" + (planned.ownAi === true
+        ? " and follow the new registration's planning instructions." : " (the plan is kept)."),
     ...(planned.lane === "light" ? [LIGHT_LANE_PLANNED] : []),
-    ...((framing?.premise_doubts ?? []).length > 0 ? [DOUBT_BEFORE_PLANNED] : []),
+    ...((framing?.premise_doubts ?? []).length > 0 ? [doubtBeforePlan(planned.ownAi === true)] : []),
     "Then call manage_research_access with action plan_research and these later_inputs, which carry the plan, " +
       `changing nothing but what the next sentence adds: ${JSON.stringify(planned.later_inputs)} ` +
       `${PERSON_GO_AHEAD_RULE} Otherwise AskRigor gives each task a time range and says whether to ask the person ` +
@@ -1246,8 +1257,10 @@ export function plannedGuidance(framing: Framing | undefined, planned: PlannedRe
 
 /** The same for an app that hands its model only the structured content: the call is in planned_later_inputs. */
 export function plannedNextStep(framing: Framing | undefined, planned: PlannedResearch): string {
-  return ((framing?.premise_doubts ?? []).length > 0 ? `${DOUBT_BEFORE_PLANNED} ` : "") +
-    "AskRigor planned this research itself: do not screen. Call action plan_research now with planned_later_inputs, " +
+  return ((framing?.premise_doubts ?? []).length > 0 ? `${doubtBeforePlan(planned.ownAi === true)} ` : "") +
+    (planned.ownAi === true ? "AskRigor checked the structure of your plan. " :
+      "AskRigor planned this research itself: do not screen. ") +
+    "Call action plan_research now with planned_later_inputs, " +
     `as given, adding only a go-ahead as the next sentence says; its result says whether to ask the person first. ` +
     `${PERSON_GO_AHEAD_RULE} ` +
     "research_plan.about says what the question " +
