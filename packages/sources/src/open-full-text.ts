@@ -15,6 +15,8 @@ import type { UnpaywallConfig } from "./unpaywall.js";
 
 const PMCID_PATTERN = /^PMC[1-9]\d{0,15}$/u;
 const PMID_PATTERN = /^[1-9]\d{0,15}$/u;
+const JATS_AUXILIARY_MATERIAL_LIMIT = "The readable article body is available. Some funding, disclosure, or " +
+  "back-matter text exceeded the indexing limit and was left out.";
 
 export interface AcquireOpenFullTextInput {
   doi?: string;
@@ -131,7 +133,9 @@ export async function acquireOpenFullText(
           const admission = admitFullText(rawIndex.blocks);
           if (article.document_completeness === "full_text_with_body") {
             attempts.push({ route: "europe_pmc", result: "indexed", identifier: resolvedPmcid });
-            return indexed(requested, attempts, toAuditableDocumentIndex(rawIndex), undefined, checkPublicCopySearch(identity, search));
+            return indexed(requested, attempts, toAuditableDocumentIndex(rawIndex), undefined,
+              checkPublicCopySearch(identity, search),
+              rawIndex.oversized_auxiliary_block_omitted ? JATS_AUXILIARY_MATERIAL_LIMIT : undefined);
           }
           attempts.push({ route: "europe_pmc", result: admission.state === "ABSTRACT_ONLY" ? "abstract_only" : "partial_text", identifier: resolvedPmcid });
         }
@@ -268,15 +272,17 @@ export async function acquireOpenFullText(
       discovery_attempts: attempts, acquisition_state: state, public_copy_search: publicCopySearch, ...(candidates.length === 0 ? {} : { candidates }), access_boundary: boundary }
   }) as ProvenanceEnvelope<OpenFullTextAcquisitionData>;
 }
-function indexed(requested: Pick<OpenFullTextAcquisitionData, "requested_doi" | "requested_pmcid" | "requested_pmid">, attempts: OpenFullTextAcquisitionData["discovery_attempts"], index: AuditableDocumentIndex, candidates?: FullTextCandidate[], publicCopySearch?: PublicCopySearchResult): ProvenanceEnvelope<OpenFullTextAcquisitionData> {
+function indexed(requested: Pick<OpenFullTextAcquisitionData, "requested_doi" | "requested_pmcid" | "requested_pmid">, attempts: OpenFullTextAcquisitionData["discovery_attempts"], index: AuditableDocumentIndex, candidates?: FullTextCandidate[], publicCopySearch?: PublicCopySearchResult, accessBoundary?: string): ProvenanceEnvelope<OpenFullTextAcquisitionData> {
   return okEnvelope({ provider: "open_full_text", recordType: "open_full_text_acquisition", primaryIdentifier: requested.requested_doi ?? requested.requested_pmcid ?? requested.requested_pmid,
     sourceIdentity: { canonical_url: index.source.canonical_url, ...(index.source.title === undefined ? {} : { title: index.source.title }) },
     pagination: { exhausted: true }, returned: 1, accessStatus: "complete",
     limitations: ["The admitted document is available for a source-linked method audit; retrieval and identity verification do not establish study validity.",
-      "Claims remain limited to the exact study version, program, population, comparator, outcomes, horizon, and methods actually audited."],
+      "Claims remain limited to the exact study version, program, population, comparator, outcomes, horizon, and methods actually audited.",
+      ...(accessBoundary === undefined ? [] : [accessBoundary])],
     rawMetadata: { selected_route: index.source.provider, format: index.source.format, content_sha256: index.source.content_sha256, block_count: index.blocks.length },
     data: { ...requested, outcome: "full_text_indexed",
-      discovery_attempts: attempts, document_index: index, public_copy_search: publicCopySearch, acquisition_state: "FULL_TEXT_READABLE", ...(candidates === undefined ? {} : { candidates }) }
+      discovery_attempts: attempts, document_index: index, public_copy_search: publicCopySearch, acquisition_state: "FULL_TEXT_READABLE",
+      ...(candidates === undefined ? {} : { candidates }), ...(accessBoundary === undefined ? {} : { access_boundary: accessBoundary }) }
   });
 }
 function identityFromRecord(record: EuropePmcRecord, doi: string | undefined): FrozenArticleIdentity {

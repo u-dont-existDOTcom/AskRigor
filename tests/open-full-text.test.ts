@@ -6,10 +6,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   acquireOpenFullText,
+  indexJatsStudyDocument,
   type AuditableDocumentIndex,
   type EuropePmcFullTextArticle,
   type UnpaywallFullTextData
 } from "../packages/sources/src/index.js";
+import { createOpenFullTextExecutor } from "../apps/research-mcp/src/actions/open-full-text-route.js";
 
 import { syntheticArticleText } from "./helpers/synthetic-full-text.js";
 
@@ -74,6 +76,52 @@ describe("automatic open-full-text routing", () => {
         }
       }
     });
+    expect(result.data.access_boundary).toBeUndefined();
+  });
+
+  it("keeps readable Europe PMC content and reports an oversized appendix table", async () => {
+    const article = await fixtureArticle();
+    const establishedBlocks = indexJatsStudyDocument(article).blocks;
+    const xml = article.xml.replace("</article>", `
+      <back><app-group><app><sec><title>Appendix</title>
+        <table-wrap><table><tbody><tr><td>${"Large table cell. ".repeat(12_000)}</td></tr></tbody></table></table-wrap>
+        <p>A short appendix note follows the table.</p>
+      </sec></app></app-group></back>
+    </article>`);
+    const result = await acquireOpenFullText({ pmcid: article.pmcid }, undefined, {
+      searchEuropePmc: async () => okEnvelope({
+        provider: "europe_pmc", recordType: "europe_pmc_search_result",
+        pagination: { exhausted: true }, returned: 0, accessStatus: "complete", data: []
+      }),
+      fetchEuropePmcFullText: async () => okEnvelope({
+        provider: "europe_pmc", recordType: "europe_pmc_full_text",
+        pagination: { exhausted: true }, returned: 1, accessStatus: "complete",
+        data: { ...article, xml, content_bytes: Buffer.byteLength(xml),
+          content_sha256: createHash("sha256").update(xml, "utf8").digest("hex") }
+      })
+    });
+
+    expect(result).toMatchObject({
+      access_status: "complete",
+      data: {
+        outcome: "full_text_indexed",
+        discovery_attempts: [{ route: "europe_pmc", result: "indexed", identifier: article.pmcid }]
+      }
+    });
+    const blocks = result.data.document_index?.blocks;
+    expect(blocks?.slice(0, establishedBlocks.length)).toEqual(establishedBlocks);
+    expect(blocks?.slice(establishedBlocks.length)).toEqual([expect.objectContaining({
+      section_path: ["Back matter", "Appendix"], text: "A short appendix note follows the table."
+    })]);
+
+    const reader = createOpenFullTextExecutor({ acquire: async () => result });
+    const page = await reader.acquire({ pmcid: article.pmcid });
+    expect(page).toMatchObject({
+      status: "full_text_available",
+      coverage_receipt: { exhausted: true },
+      access_boundary: expect.stringMatching(/back-matter text exceeded the indexing limit/u)
+    });
+    expect(result.limitations).toContain(page.access_boundary);
   });
 
   it("falls through to an Unpaywall-discovered PDF when Europe PMC has no match", async () => {

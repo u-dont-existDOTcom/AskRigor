@@ -14,6 +14,7 @@ const orderedParser = new XMLParser({
   trimValues: false
 });
 const sha256Schema = z.string().regex(/^[a-f0-9]{64}$/u);
+const MAX_BLOCK_TEXT_LENGTH = 200_000;
 const AUTHOR_DISCLOSURE_FOOTNOTE_TYPES = new Set([
   "conflict", "coi-statement", "COI-statement", "financial-disclosure", "supported-by"
 ]);
@@ -22,7 +23,7 @@ export const jatsStudyBlockSchema = z.object({
   block_id: z.string().regex(/^jats_[0-9]{6}_[a-f0-9]{12}$/u),
   kind: z.enum(["abstract", "paragraph", "table", "figure_caption", "list_item"]),
   section_path: z.array(z.string().min(1).max(500)).max(20),
-  text: z.string().min(1).max(200_000),
+  text: z.string().min(1).max(MAX_BLOCK_TEXT_LENGTH),
   text_sha256: sha256Schema
 }).strict();
 
@@ -36,7 +37,8 @@ export const jatsStudyIndexSchema = z.object({
     document_completeness: z.enum(["full_text_with_body", "front_matter_only"])
   }).strict(),
   section_paths: z.array(z.array(z.string().min(1).max(500)).max(20)).max(10_000),
-  blocks: z.array(jatsStudyBlockSchema).max(100_000)
+  blocks: z.array(jatsStudyBlockSchema).max(100_000),
+  oversized_auxiliary_block_omitted: z.literal(true).optional()
 }).strict();
 
 export type JatsStudyBlock = z.output<typeof jatsStudyBlockSchema>;
@@ -76,11 +78,12 @@ export function indexJatsStudyDocument(
   if (body !== undefined) visitContainer(body, [], blocks, sectionPaths);
 
   // Append newly indexed sections so established abstract and body block IDs stay stable.
+  const auxiliaryCoverage = { omittedOversizedBlock: false };
   const articleMeta = front === undefined ? undefined : findNamedChildren(front, "article-meta")[0];
   if (articleMeta !== undefined) {
     const addFrontMatter = (path: string[], nodes: OrderedNode[][]): void => {
       const before = blocks.length;
-      for (const children of nodes) addBlock(blocks, "paragraph", path, textContent(children));
+      for (const children of nodes) addBlock(blocks, "paragraph", path, textContent(children), auxiliaryCoverage);
       if (blocks.length > before) sectionPaths.set(JSON.stringify(path), path);
     };
     addFrontMatter(["Funding"], findNamedChildren(articleMeta, "funding-group"));
@@ -99,7 +102,7 @@ export function indexJatsStudyDocument(
   if (back !== undefined) {
     const path = ["Back matter"];
     const before = blocks.length;
-    visitContainer(back, path, blocks, sectionPaths, true);
+    visitContainer(back, path, blocks, sectionPaths, auxiliaryCoverage);
     if (blocks.length > before) sectionPaths.set(JSON.stringify(path), path);
   }
 
@@ -113,55 +116,58 @@ export function indexJatsStudyDocument(
       document_completeness: article.document_completeness
     },
     section_paths: [...sectionPaths.values()],
-    blocks
+    blocks,
+    ...(auxiliaryCoverage.omittedOversizedBlock ? { oversized_auxiliary_block_omitted: true } : {})
   };
   return jatsStudyIndexSchema.parse(index);
 }
+
+type AuxiliaryCoverage = { omittedOversizedBlock: boolean };
 
 function visitContainer(
   nodes: OrderedNode[],
   sectionPath: string[],
   blocks: JatsStudyBlock[],
   sectionPaths: Map<string, string[]>,
-  skipReferences = false
+  auxiliaryCoverage?: AuxiliaryCoverage
 ): void {
   for (const node of nodes) {
-    if (skipReferences && namedChildren(node, "ref-list") !== undefined) continue;
+    if (auxiliaryCoverage !== undefined && namedChildren(node, "ref-list") !== undefined) continue;
     const sec = namedChildren(node, "sec");
     if (sec !== undefined) {
       const title = directNamedText(sec, "title") ?? "Untitled section";
       const nextPath = [...sectionPath, title];
       sectionPaths.set(JSON.stringify(nextPath), nextPath);
-      visitContainer(sec, nextPath, blocks, sectionPaths, skipReferences);
+      visitContainer(sec, nextPath, blocks, sectionPaths, auxiliaryCoverage);
       continue;
     }
     const paragraph = namedChildren(node, "p");
     if (paragraph !== undefined) {
-      addBlock(blocks, "paragraph", sectionPath, textContent(paragraph));
+      addBlock(blocks, "paragraph", sectionPath, textContent(paragraph), auxiliaryCoverage);
       continue;
     }
     const table = namedChildren(node, "table-wrap");
     if (table !== undefined) {
-      addBlock(blocks, "table", sectionPath, textContent(table));
+      addBlock(blocks, "table", sectionPath, textContent(table), auxiliaryCoverage);
       continue;
     }
     const figure = namedChildren(node, "fig");
     if (figure !== undefined) {
       const caption = findNamedDescendants(figure, "caption")[0];
       if (caption !== undefined) {
-        addBlock(blocks, "figure_caption", sectionPath, textContent(caption));
+        addBlock(blocks, "figure_caption", sectionPath, textContent(caption), auxiliaryCoverage);
       }
       continue;
     }
     const list = namedChildren(node, "list");
     if (list !== undefined) {
       for (const item of findNamedDescendants(list, "list-item")) {
-        addBlock(blocks, "list_item", sectionPath, textContent(item));
+        addBlock(blocks, "list_item", sectionPath, textContent(item), auxiliaryCoverage);
       }
       continue;
     }
     for (const child of childArrays(node)) {
-      visitContainer(child, sectionPath, blocks, sectionPaths, skipReferences);
+      visitContainer(child, sectionPath, blocks, sectionPaths, auxiliaryCoverage);
     }
   }
 }
@@ -170,11 +176,16 @@ function addBlock(
   blocks: JatsStudyBlock[],
   kind: JatsStudyBlock["kind"],
   sectionPath: string[],
-  rawText: string
+  rawText: string,
+  auxiliaryCoverage?: AuxiliaryCoverage
 ): void {
   const text = normalizeText(rawText);
   if (text.length === 0) return;
-  if (text.length > 200_000) {
+  if (text.length > MAX_BLOCK_TEXT_LENGTH) {
+    if (auxiliaryCoverage !== undefined) {
+      auxiliaryCoverage.omittedOversizedBlock = true;
+      return;
+    }
     throw new Error("JATS study block exceeds indexing limit");
   }
   const textHash = sha256(text);
