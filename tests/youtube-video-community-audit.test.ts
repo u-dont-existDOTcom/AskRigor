@@ -560,6 +560,44 @@ describe("adaptive per-video YouTube community audit", () => {
     );
   });
 
+  it("returns comments already fetched on a partial page when its sample refetch runs out of time", async () => {
+    const firstComments = makeComments(3);
+    const laterComments = makeComments(2, 3);
+    const unavailableRefetch = vi.fn(async () => ({
+      access_status: "partial" as const, comments: [], limitations: ["The fixture exhausted its refetch budget."]
+    }));
+    const getSegment = vi.fn(async ({ cursor }: { cursor?: unknown }) => ({
+      video_id: VIDEO_ID,
+      comments: cursor === undefined ? firstComments : laterComments,
+      top_level_comments_retrieved: cursor === undefined ? firstComments.length : laterComments.length,
+      replies_retrieved: 0,
+      comment_thread_pages: 1,
+      reply_pages: 0,
+      reply_count_mismatches: [],
+      exhausted: false,
+      next_cursor: { top_level_page_token: cursor === undefined ? "later-page" : "another-page",
+        thread_offset: 0, top_level_emitted: false },
+      access_status: "partial" as const,
+      limitations: []
+    }));
+    const runtime = { now: () => NOW, dependencies: {
+      get_video: vi.fn(async () => videoEnvelope("7")),
+      get_segment: getSegment,
+      get_comments_by_ids: unavailableRefetch
+    } };
+    const first = await auditYoutubeVideoCommunity({ video_id_or_url: VIDEO_ID }, CONFIG, runtime);
+    expect(first).toMatchObject({ records_returned_for_analysis: firstComments.length,
+      sample: { mode: "all", corpus_count: firstComments.length, comments: firstComments },
+      continuation_recommended: true, receipt: { completion_state: "incomplete", synthesis_lock: "block" } });
+    expect(first.limitations).toContainEqual(expect.stringContaining("partial corpus"));
+
+    const second = await auditYoutubeVideoCommunity({ continuation_token: first.continuation_token }, CONFIG, runtime);
+    expect(second).toMatchObject({ records_returned_for_analysis: laterComments.length,
+      sample: { mode: "deterministic_hash_chronological", corpus_count: firstComments.length + laterComments.length,
+        comments: laterComments },
+      continuation_recommended: true, receipt: { completion_state: "incomplete", synthesis_lock: "block" } });
+  });
+
   it("reports provider-count disagreement literally without downgrading a complete API-visible corpus", async () => {
     const result = await auditYoutubeVideoCommunity(
       { video_id_or_url: VIDEO_ID },
