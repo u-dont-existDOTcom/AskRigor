@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { undoRetractionDisputeAudit } from "./undo-retraction-dispute.js";
 
 /** HRP 20.6.47's lines of TreatmentSpaceInventoryBeforeSelection's list, which HRP 20.6.48 rewrapped. */
 export const INVENTORY_LIST_20_6_47 =
@@ -19,6 +20,7 @@ export const HRP_20_6_47_SHA256 = "46b635b8a7e900aee5761c4b2e6a9c509278a87f4edb5
  * options; AskRigor#527) to every byte of HRP 20.6.47, before older exact protocol fixtures are compared.
  */
 export function undoOpenDiscovery527(text: string): string {
+  text = undoRetractionDisputeAudit(text);
   if (!text.includes('<Protocol name="HRP" version="20.6.48" revisionDate="2026-11-27"')) return text;
   for (const expression of [
     /  <Revision version="20\.6\.48" priority="Critical">\n[\s\S]*?<\/Revision>\n/u,

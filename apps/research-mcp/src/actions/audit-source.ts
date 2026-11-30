@@ -6,6 +6,8 @@
  * identifier and a hash of a public document, so returning them discloses nothing new.
  */
 
+import { PDF_ARTICLE_BODY_SECTION, type AuditableDocumentIndex } from "@askrigor/sources";
+
 /** Which source check failed: the primary identifier, the content SHA-256, or the document's completeness. */
 export type AuditSourceCheck = "identifier" | "content_sha256" | "completeness";
 
@@ -74,6 +76,22 @@ export function verifyAuditSource(
 ): void {
   const mismatches = auditSourceMismatches(source, submission, checkCompleteness);
   if (mismatches.length > 0) throw new AuditSourceMismatchError(audit, mismatches);
+}
+
+export function verifyPdfBodySupport(
+  audit: "Study audit" | "Review audit",
+  index: AuditableDocumentIndex,
+  claims: readonly { capability: string; evidence_block_ids: readonly string[] }[]
+): void {
+  if (index.pdf_body_review !== true) return;
+  const bodyIds = new Set(index.blocks
+    .filter(({ section_path }) => section_path.at(-1) === PDF_ARTICLE_BODY_SECTION)
+    .map(({ block_id }) => block_id));
+  for (const claim of claims) {
+    if (claim.capability === "can_support" && !claim.evidence_block_ids.some((id) => bodyIds.has(id))) {
+      throw new Error(`${audit} requires an Article body block for each supported claim on this PDF`);
+    }
+  }
 }
 
 function auditSourceMismatchMessage(audit: string, mismatches: readonly AuditSourceMismatch[]): string {

@@ -160,7 +160,7 @@ export const openFullTextLeadActionOutputSchema = z.object({
   unseen_content_used_as_evidence: z.literal(false)
 }).strict();
 export const openFullTextActionOutputSchema = z.union([
-  availableOpenFullTextActionOutputSchema,
+  availableOpenFullTextActionOutputSchema.extend({ access_boundary: z.string().optional() }),
   openFullTextLeadActionOutputSchema
 ]);
 export const openFullTextMcpOutputSchema = z.object({
@@ -312,8 +312,10 @@ export const studyMethodAuditRouteOutputSchema = z.object({
     context.addIssue({ code: "custom", message: "a fresh-audit boundary requires its reason and next capability" });
   }
 });
+const { publication_integrity_assessments: _runtimeIntegrityAssessments, ...publishedAuditReceiptShape } =
+  studyMethodAuditReceiptSchema.shape;
 export const studyMethodAuditPublishedRouteOutputSchema = studyMethodAuditRouteOutputSchema.safeExtend({
-  audit_receipt: studyMethodAuditReceiptSchema.safeExtend({
+  audit_receipt: z.object(publishedAuditReceiptShape).strict().extend({
     reported_figures: studyMethodAuditPublishedSubmissionSchema.shape.reported_figures
   }).optional()
 });
@@ -425,14 +427,20 @@ export function createOpenFullTextExecutor(
           unseen_content_used_as_evidence: false
         });
       }
-      const repositoryStudyAudit = parsed.doi === undefined ? undefined
+      const repositoryStudyAudit = parsed.doi === undefined || data.document_index.pdf_body_review === true ? undefined
         : await repositoryStudyAuditFor(data.document_index, parsed.doi);
+      const accessBoundary = data.document_index.pdf_body_review === true
+        ? "The verified PDF uses an unconventional section layout. Read the pages in order, then locate the authors’ " +
+          "own methods, findings, and interpretation in the Article body blocks. Cite those blocks for supported claims. " +
+          "Report missing details in the audit and distinguish cited earlier work from this paper’s findings."
+        : undefined;
       const extraMetadataCharacters = JSON.stringify({
         source: data.document_index.source,
         discovery_attempts: data.discovery_attempts,
         candidates: data.candidates,
         public_copy_search: data.public_copy_search,
-        repository_study_audit: repositoryStudyAudit?.projection
+        repository_study_audit: repositoryStudyAudit?.projection,
+        access_boundary: accessBoundary
       }).length;
       const page = pageFrom(data.document_index, initialCursor(),
         Math.max(1, RESPONSE_PAGE_CHARACTERS - extraMetadataCharacters));
@@ -446,7 +454,7 @@ export function createOpenFullTextExecutor(
       );
       const output = availableOutput(data, data.document_index, handle, page, repositoryStudyAudit);
       noteAdmittedDocument(data.document_index);
-      return output;
+      return accessBoundary === undefined ? output : { ...output, access_boundary: accessBoundary };
     },
     async continue({ document_handle: handle }) {
       const parsedHandle = continueOpenFullTextActionInputSchema.parse({

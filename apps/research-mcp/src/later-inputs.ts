@@ -1,5 +1,6 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
+import { publicationIntegrityAssessmentSchema } from "@askrigor/contracts";
 
 import { permissiveConnectorInputSchema, type ConnectorJsonSchema } from "./connector-input-schema.js";
 import { laterUserObservationSchema, openLeadsSchema, researchPlanSchema } from "./carried-state.js";
@@ -341,6 +342,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "characters of its scope_sha256, as that result gave them, so the core is not sent again."),
   },
   review_research_contribution: {
+    integrityReviews: z.array(publicationIntegrityAssessmentSchema).max(10).optional()
+      .describe("accept_finding/edit_finding: exact-source and final-wording publication-integrity audits. Status or owner confirmation alone cannot establish claim usability."),
     sharedAnswerId: sharedAnswerIdSchema.optional()
       .describe("With read_shared_answer or delete_shared_answer: the ID list_shared_answers gave."),
     // Owner answers 229a and 231a: findings kept for AskRigor's research only.

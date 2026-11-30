@@ -189,7 +189,7 @@ function pdfMetadata(result: CallToolResult): z.output<typeof metadataSchema> {
   }
   for (const record of records) {
     const parsed = metadataSchema.safeParse({ url: record.download_url ?? record.url ?? record.uri ?? resource?.url,
-      size: record.size ?? record.size_bytes ?? resource?.size, sha256: record.sha256 ?? resource?.sha256 });
+      size: record.bytes ?? record.size ?? record.size_bytes ?? resource?.size, sha256: record.sha256 ?? resource?.sha256 });
     if (!parsed.success) continue;
     if (parsed.data.size > MAXIMUM_BYTES) throw new InfoAccessError("too_large");
     return parsed.data;

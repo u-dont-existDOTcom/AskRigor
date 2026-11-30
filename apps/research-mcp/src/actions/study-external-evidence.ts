@@ -613,20 +613,15 @@ function deriveExternalEvidenceState(input: {
     directives.push(directive(
       "require_update_notice_audit",
       event.event_hash,
-      `Inspect the ${event.event_kind.replaceAll("_", " ")} notice and affected source version before ordinary evidential use.`,
+      `Inspect the ${event.event_kind.replaceAll("_", " ")} notice, current version and history; read and assess the authors' substantive response and independent evidence, then record claim-specific usable, unresolved or unusable dispositions. Publication status and author denial are not scientific verdicts.`,
     ));
     if (
       input.publicationRecordState === "active_retraction_or_withdrawal" &&
       (event.event_kind === "retraction" || event.event_kind === "withdrawal")
     ) {
-      directives.push(directive(
-        "exclude_source_from_effect_claims",
-        event.event_hash,
-        "An active retraction or withdrawal assertion prevents ordinary effect-claim use until the exact history is resolved.",
-      ));
       claimLocalLimitations.push({
         claim_id: `publication_event:${event.event_hash}`,
-        limitation: "This source is excluded from ordinary effect claims while the retraction or withdrawal remains active and unresolved.",
+        limitation: "This source has a retraction or withdrawal record. Its exact notice, current version, authors' response and independent evidence need claim-specific audit; unresolved material concerns cannot be decisive causal support, and confirmed unusable data are excluded from effect estimates.",
         source_item_hashes: [event.event_hash],
       });
     }

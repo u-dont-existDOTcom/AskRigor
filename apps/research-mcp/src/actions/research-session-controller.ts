@@ -2398,7 +2398,7 @@ function deriveResearchFinalizationLimitationsFromState(
       add({
         scope: "claim_capability",
         source_id: source.source_id,
-        plain_language: "This study is excluded from ordinary treatment-effect claims because its current publication record restricts that use."
+        plain_language: "The recorded claim-specific disposition excludes the affected treatment-effect claims; preserve the stated defect and its scope."
       });
     }
   }
@@ -2672,7 +2672,7 @@ function publicationIntegrityLimitation(
 ): string {
   const values = {
     active_retraction_or_withdrawal:
-      "This study has an active retraction or withdrawal record and is excluded from ordinary treatment-effect claims.",
+      "This study has a retraction or withdrawal record. Preserve its current version and notice history; use only claims supported by the explicit dispute audit, keep unresolved material concerns non-decisive, and exclude confirmed unusable data from effect estimates.",
     expression_of_concern_recorded:
       "This study has an expression of concern and cannot serve as the sole or decisive support for a conclusion.",
     correction_recorded:

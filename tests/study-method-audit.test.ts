@@ -1,3 +1,5 @@
+import { publicationIntegrityDisposition } from "../apps/research-mcp/src/actions/research-formal-evidence.js";
+import { integrityAssessment } from "./helpers/publication-integrity.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
@@ -21,11 +23,13 @@ import {
   type StudyMethodAuditSubmission
 } from "../apps/research-mcp/src/index.js";
 import {
+  extractAuditablePdf,
   indexJatsStudyDocument,
   type CrossrefPublicationIntegrityData,
   type ForrtReplicationLookupData,
   type EuropePmcFullTextArticle
 } from "../packages/sources/src/index.js";
+import { syntheticPdf } from "./helpers/synthetic-full-text.js";
 
 const EXTERNAL_SESSION_ID = `ars1_${"E".repeat(32)}`;
 const EXTERNAL_SECRET = "method-audit-external-receipt-secret-32-bytes";
@@ -126,7 +130,7 @@ async function submission(): Promise<StudyMethodAuditSubmission> {
   };
 }
 
-async function externalAudit(): Promise<StudyExternalEvidenceAuditOutput> {
+async function externalAudit(flagged = false): Promise<StudyExternalEvidenceAuditOutput> {
   const doi = "10.1234/recorded.example";
   const originalCore = {
     doi,
@@ -180,7 +184,7 @@ async function externalAudit(): Promise<StudyExternalEvidenceAuditOutput> {
     returned: 1,
     data: {
       doi,
-      record_state: "no_update_marker_found",
+      record_state: flagged ? "active_retraction_or_withdrawal" : "no_update_marker_found",
       events: [],
       sources_checked: ["crossref"],
     },
@@ -255,6 +259,32 @@ async function externalSubmission(
 }
 
 describe("study-method audit receipts", () => {
+  it("requires body evidence for a supported claim on an unconventional PDF", async () => {
+    const doi = "10.1234/verified.pdf";
+    const index = await extractAuditablePdf({
+      doi,
+      canonicalUrl: `https://doi.org/${doi}`,
+      allowVerifiedPdfBody: true,
+      bytes: syntheticPdf(`Synthetic article\nDOI ${doi}\nAbstract\nThe programs were compared.\nKeywords: exercise\n` +
+        "Introduction\nThe study assigned the programs and measured each outcome after twelve weeks.\n" +
+        "References\nSynthetic bibliography.")
+    });
+    expect(index?.pdf_body_review).toBe(true);
+    if (index === undefined) throw new Error("Missing verified PDF fixture index");
+    const front = index.blocks.find((block) => block.section_path.at(-1) === "Front matter")!.block_id;
+    const body = index.blocks.find((block) => block.section_path.at(-1) === "Article body")!.block_id;
+    const audit = await submission();
+    audit.source_primary_identifier = index.source.primary_identifier;
+    audit.source_content_sha256 = index.source.content_sha256;
+    for (const finding of audit.domain_findings) {
+      if (finding.evidence_block_ids.length > 0) finding.evidence_block_ids = [body];
+    }
+    const claim = audit.claim_capabilities[0]!;
+    claim.evidence_block_ids = [front];
+    expect(() => validateStudyMethodAudit(index, audit)).toThrow("requires an Article body block");
+    claim.evidence_block_ids = [body];
+    expect(validateStudyMethodAudit(index, audit).source_content_sha256).toBe(index.source.content_sha256);
+  });
   it("binds every audit domain and claim capability to one exact full-text index", async () => {
     const index = await sourceIndex();
     const audit = await submission();
@@ -420,5 +450,70 @@ describe("study-method audit receipts", () => {
       { sessionId: EXTERNAL_SESSION_ID, protocolIdentities: output.receipt.protocol_identities },
       EXTERNAL_SECRET,
     )).toThrow("binding mismatch");
+  });
+});
+
+describe("claim-specific publication-integrity audit binding (ARL-0107)", () => {
+  it("keeps a substantiated author response and notice with the exact source hash and claim", async () => {
+    const index = await sourceIndex();
+    const audit = await submission();
+    const review = integrityAssessment({ source_identifier: audit.source_primary_identifier,
+      source_content_sha256: audit.source_content_sha256, assessed_claim: audit.claim_capabilities[0]!.claim });
+    audit.publication_integrity_assessments = [review];
+    const receipt = validateStudyMethodAudit(index, audit);
+    expect(receipt.publication_integrity_assessments).toEqual([review]);
+    const baseline = validateStudyMethodAudit(index, await submission());
+    expect(receipt.audit_sha256).not.toBe(baseline.audit_sha256);
+    for (const bad of [{ source_identifier: "10.0000/another-paper" },
+      { source_content_sha256: "f".repeat(64) }, { assessed_claim: "A different claim." }]) {
+      expect(() => validateStudyMethodAudit(index, { ...audit,
+        publication_integrity_assessments: [{ ...review, ...bad }] })).toThrow();
+    }
+  });
+  it.each(["unresolved", "unusable"] as const)("preserves %s findings without forcing a positive capability", async (use) => {
+    const index = await sourceIndex();
+    const audit = await submission();
+    audit.claim_capabilities[0]!.capability = use === "unusable" ? "cannot_support" : "uncertain";
+    audit.publication_integrity_assessments = [integrityAssessment({
+      source_identifier: audit.source_primary_identifier, source_content_sha256: audit.source_content_sha256,
+      assessed_claim: audit.claim_capabilities[0]!.claim, claim_use: use,
+      material_defect: use === "unusable" ? "confirmed_unusable_for_claim" : "unresolved",
+    })];
+    expect(validateStudyMethodAudit(index, audit).claim_capabilities[0]!.capability)
+      .toBe(use === "unusable" ? "cannot_support" : "uncertain");
+    audit.claim_capabilities[0]!.capability = "can_support";
+    expect(() => validateStudyMethodAudit(index, audit)).toThrow(/contradicts/u);
+  });
+  it("requires a substantive assessment for a flagged external record and rejects a different status", async () => {
+    const index = await sourceIndex();
+    const output = await externalAudit(true);
+    const audit = await externalSubmission(output);
+    const validate = () => validateStudyMethodAuditWithExternalEvidence(index, audit, output,
+      { sessionId: EXTERNAL_SESSION_ID, protocolIdentities: output.receipt.protocol_identities }, EXTERNAL_SECRET);
+    expect(validate).toThrow(/requires publication_integrity_assessments/u);
+    audit.publication_integrity_assessments = [integrityAssessment({
+      source_identifier: audit.source_primary_identifier, source_content_sha256: audit.source_content_sha256,
+      assessed_claim: audit.claim_capabilities[0]!.claim,
+    })];
+    expect(validate().publication_integrity_assessments).toHaveLength(1);
+    audit.publication_integrity_assessments[0]!.publication_status = "corrected_or_updated";
+    expect(validate).toThrow(/different source, version, claim or status/u);
+  });
+});
+
+describe("partial outcome integrity disposition (ARL-0107)", () => {
+  it("keeps an unaffected usable outcome when another corrected outcome is unusable", async () => {
+    const audit = await submission();
+    audit.claim_capabilities.push({ ...audit.claim_capabilities[0]!, claim: "The second outcome's data were fabricated.",
+      capability: "cannot_support" });
+    audit.publication_integrity_assessments = [integrityAssessment({
+      source_identifier: audit.source_primary_identifier, source_content_sha256: audit.source_content_sha256,
+      assessed_claim: audit.claim_capabilities[2]!.claim, publication_status: "corrected_or_updated",
+      current_version_status: "corrected", claim_use: "unusable", material_defect: "confirmed_unusable_for_claim",
+    })];
+    validateStudyMethodAudit(await sourceIndex(), audit);
+    expect(publicationIntegrityDisposition(audit)).toEqual({ allUnusable: false, boundedIntegrity: true });
+    audit.claim_capabilities[0]!.capability = "cannot_support";
+    expect(publicationIntegrityDisposition(audit)).toEqual({ allUnusable: true, boundedIntegrity: true });
   });
 });
