@@ -35,3 +35,7 @@ export const FULL_PROTOCOL_GEMINI = "AskRigor: follow every step of the AskRigor
   'action first; then call load_protocol (protocol "hrp") now for whichever of section "index" and section "core" this ' +
   "conversation does not hold yet, index first. Load each further section the question needs before the step that " +
   "uses it (HRP ProtocolExecutionAndComplianceGate), and only those. " + RESEARCH_DEPTH_GUIDANCE;
+
+// The owner's sense-check trial adds this direction only where the account has the pilot.
+export const SENSE_CHECK_FIX_LINE = "Fix every confirmed sense-check item before answering. If you change the draft, " +
+  "check the revised draft once more with the ordinary final check. Open and rejected flags are notes.";

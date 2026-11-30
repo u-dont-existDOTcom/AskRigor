@@ -2997,3 +2997,18 @@ The research MCP server saves one row for a failed tool call or a successful cal
 The research-access role inserts and expires rows in the unlogged PostgreSQL table `research_error_log`. A dedicated maintainer role can read those rows through a read-only operator script. The hourly call-record sweep expires them within 30 days, with a sweep at startup. Logical backups exclude the table's data, and physical backups exclude unlogged row contents. Use operator output only for immediate diagnosis. See the production runbook for deployment and rollback checks.
 
 When a person accepts the free-use notice, ticking the notice page's box, which starts unticked, or an explicit yes in chat sets the account preference to true. Accepting without opting in preserves the stored preference, including a null that uses the server default. The Atlas account page can turn it on or off.
+
+
+## Sense-check development pilot
+
+With the pilot enabled, the person's AI can send the first reader's findings and a second reader's verdicts
+alongside the exact draft at finalization. The code checks quotations in memory. The comparison, quotations and
+draft digest are returned to that app. This feature adds no draft, quotation or model reply storage to the
+findings ledger, dossiers or server logs.
+
+On the owner's active development accounts, the separately enabled Venice route sends the draft and question to
+the configured reader by way of Venice. The second reader receives the same draft and question plus grounded
+quotations with candidate IDs. In the compact Gemini route only the draft is available. For that route an
+in-memory digest of the signed run expires with the run. The cost log keeps model names, stage, outcome and
+reported costs. It carries no draft, question, quotations, raw reply, credentials or account identifier.
+The request disables provider storage and hosted search.

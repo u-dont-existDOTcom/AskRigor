@@ -839,3 +839,34 @@ threads exist." These remain advisory notes and consume no rounds. Search and re
 relevant threads in full, continue when `more` or `next_page` is present, count people rather than comments, and
 report how many threads it found and read and why it stopped. A receipt records actual retrieval, not the truth or
 representativeness of a public report.
+
+
+## Sense-check pilot
+
+An active development account gets the reader prompts from `manage_research_access` when
+`ASKRIGOR_SENSE_CHECK=on`. The first reader looks for a conclusion that fails to follow, a contradiction,
+circular reasoning, or an unexplained term. A reader from a different company sees the exact draft, the question,
+and just the first reader's flag IDs and quotations. It forms its own judgment.
+
+The app sends the unchanged draft and the replies in `later_inputs.sense_check`. Use
+`{"mode":"caller","first":{…},"second":{…}}` and put `company` in each reader's reply. Leave the second reply out
+when no independent verdict was available. AskRigor verifies that each quotation occurs exactly once in the draft.
+It can verify the quotations and the declared companies. Each app is responsible for using the readers it declares.
+
+The result's `sense_check.fix` lists what both readers confirmed in the same category. Its `notes` lists open and
+rejected flags. `draft_sha256` identifies the exact draft checked. The full-protocol line tells the AI to fix every
+confirmed item and run the ordinary final check once more if it changes the answer. The results have the same
+blocking checks, next steps, receipt, and saving rules they already had. An absent or unusable quote, disagreement,
+or a missing verdict stays open. The quotes and replies are used in the request and returned to the calling app.
+
+With `ASKRIGOR_SENSE_CHECK_VENICE=on` as well, a development account can request
+`{"mode":"server"}` in the same field. Supply the original question as `later_inputs.asked`. In the Gemini app the
+compact connector sends the draft without a separate question. It can request one reading sequence on the first
+draft that passes in a signed run per server process. Revised drafts in that run still get the existing source and
+reading-depth checks. Both switches default to off.
+
+The server uses Opus 5.5 followed, only when it has quotations to confirm, by OpenAI's GPT-6.2 Sol through Venice.
+The Venice provider uses only the owner's expiring credit, records each submitted read's reported credit and cash cost
+when available, and stops when the next read cannot fit the remaining credit. A missing price receipt leaves the
+reading unavailable. A failed confirmation leaves grounded flags open. The sense-check route has no direct model API
+fallback.

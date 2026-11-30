@@ -29,7 +29,10 @@ import {
 import { meaningJudgeBundle, meaningJudgeFromEnv, type MeaningJudge } from "./meaning-judge.js";
 import { researchPlannerFromEnv, type ResearchPlanner } from "./research-planner.js";
 import type { ResearchLane } from "./research-steering.js";
-import { FULL_PROTOCOL_GEMINI } from "./full-protocol.js";
+import { FULL_PROTOCOL_GEMINI, SENSE_CHECK_FIX_LINE } from "./full-protocol.js";
+import { checkSense, senseCheckFromCall, senseCheckPilotEnabled, senseCheckText, senseCheckVeniceEnabled,
+  stripSenseCheck, type SenseCheckReader } from "./sense-check.js";
+import { configuredSenseCheckReader } from "./sense-check-venice.js";
 import { GEMINI_FINAL_CHECK_TOOL, finalizeGeminiResearch, geminiCheckUnavailable }
   from "./gemini-final-check.js";
 import { geminiResultEvidence } from "./gemini-result-evidence.js";
@@ -1062,6 +1065,8 @@ export type McpSurface = "/mcp" | "/mcp/gemini" | "/mcp/claude";
 
 export interface RegisterToolsOptions {
   geminiFinalCheckEnabled?: boolean;
+  /** Fake Venice transport in deterministic final-check tests. Both pilot switches still apply. */
+  senseCheckReader?: SenseCheckReader;
   /** Replaces the configured second reader for deterministic tests. */
   secondReader?: SecondReader;
   /** Replaces the configured meaning judge (owner answer 221) for deterministic tests. */
@@ -2334,6 +2339,7 @@ function defineResearchOperations(
       hrpCore: currentHrpCore,
       hrpCoreFor: (accountKey, devAccount) => switchHoldsFor(options, "hrpCore", accountKey, devAccount),
       fullProtocolFor: (accountKey, devAccount) => switchHoldsFor(options, "fullProtocol", accountKey, devAccount),
+      senseCheck: () => senseCheckPilotEnabled() ? { venice: senseCheckFallback(options) !== undefined } : undefined,
       hrpCoreReceipt: protocolCoreReceipt,
       // Promise P90: AskRigor's own plan reaches for evidence one step away, on an account that has it.
       indirectEvidence: (accountKey, devAccount) => switchHoldsFor(options, "indirectEvidence", accountKey, devAccount),
@@ -2853,7 +2859,8 @@ function defineResearchOperations(
       // It writes: a free contributor's checked findings card is saved.
       annotations: MUTATING_ANNOTATIONS
     },
-    async (input, extra) => {
+    async (rawInput, extra) => {
+      const input = stripSenseCheck(rawInput);
       // Reddit's public embed endpoint confirms each cited Reddit thread's
       // subreddit and title; only the links are sent.
       const parsed = parseFinalizeResearchInput(input);
@@ -2901,6 +2908,12 @@ function defineResearchOperations(
       // never for a light look-up (the review of 24 Nov 2026, F1), which gets no core at its registration. Only a dev
       // account's research, the only kind AskRigor plans, can be one.
       const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
+      const senseDeclaration = senseCheckPilotEnabled() && devResearcher && (extra as ResearchOperationExtra | undefined)?.surface !== "action"
+        ? senseCheckFromCall(rawInput) : undefined;
+      const checkingSense = senseDeclaration !== undefined && checkedInput !== undefined && draft !== undefined
+        ? checkSense(senseDeclaration, draft, finalCheckAsked(input) ?? checkedInput.research_target,
+          senseCheckFallback(options))
+        : undefined;
       const coreChecked = researcher !== undefined && secret !== undefined &&
         switchHoldsFor(options, "hrpCore", researcher.accountKey, devResearcher);
       const laneAsked = reviewer?.enabled === true || (coreChecked && devResearcher && checkedInput !== undefined);
@@ -3346,6 +3359,8 @@ function defineResearchOperations(
           "exactly as shown to submit_lesson_candidate. " + CORRECTION_REPORT_RECEIPT_GUIDANCE + " " +
           "It is this correction's one report: send no separate lesson about it."];
       }
+      const sense = await checkingSense;
+      if (sense !== undefined) result.sense_check = sense;
       const card = result.findings_card;
       const analyses = result.analyses_saved;
       const passing = result.status === "ready" || result.status === "ready_with_limits";
@@ -3354,6 +3369,7 @@ function defineResearchOperations(
         `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
+          (sense === undefined ? "" : `\n${senseCheckText(sense)}`) +
           // 11 Nov 2026: under a pass, a note asking for an input waits for a later answer and one saying the answer is
           // wrong is fixed now (the 10 Nov timing runs: 49 of 88 checks came after a pass in the same turn, most invited
           // by notes about later inputs).
@@ -5235,7 +5251,25 @@ export function registerTools(
         if ("error" in auth) return auth.error;
         const binding = geminiRunBinding(auth.subject);
         if (binding === undefined) return geminiCheckUnavailable("check_unavailable", "AskRigor’s final check is unavailable for this connection.");
-        return finalizeGeminiResearch(input, binding);
+        const result = await finalizeGeminiResearch(input, binding);
+        if (result.structuredContent?.status !== "passed" || !senseCheckPilotEnabled() || !senseCheckVeniceEnabled()) {
+          return result;
+        }
+        const account = await researchUseAccount(extra, options.researchContributorAccessService);
+        if (account === undefined || !isDevAccount(account.accountKey, devAccountKeysFromEnv())) return result;
+        const now = Date.now();
+        const run = openGeminiRun(binding, input.run, now);
+        if (run === undefined) return result;
+        for (const [key, expiry] of geminiSenseRuns) if (expiry <= now) geminiSenseRuns.delete(key);
+        const key = createHash("sha256").update(input.run).digest("hex");
+        if (geminiSenseRuns.has(key)) return result;
+        geminiSenseRuns.set(key, run.expires);
+        const sense = await checkSense({ mode: "server" }, input.answer_draft, null, senseCheckFallback(options));
+        return successfulToolResult(
+          String(result.structuredContent.relay) + "\n" + senseCheckText(sense),
+          { ...result.structuredContent, sense_check: sense,
+            ...(sense.instruction === undefined ? {} : { instruction: sense.instruction }) }
+        );
       }));
       continue;
     }
@@ -5249,6 +5283,14 @@ export function registerTools(
       ? withGeminiFullProtocol(execute, options)
       : execute);
   }
+}
+
+// Gemini uses a fresh server per HTTP request. Store only the signed run's digest and expiry
+// in this process so the ordinary check can be retried after edits without making more model calls.
+const geminiSenseRuns = new Map<string, number>();
+
+function senseCheckFallback(options: RegisterToolsOptions): SenseCheckReader | undefined {
+  return senseCheckVeniceEnabled() ? options.senseCheckReader ?? configuredSenseCheckReader() : undefined;
 }
 
 const GEMINI_RUN_GUIDANCE = "Pass run with subsequent research and protocol calls. Collect their gemini_receipt values, " +
@@ -5302,7 +5344,13 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler,
     const receipt = signGeminiResult(binding, activeRun, evidenceFor(result, issued, freshToken === undefined ? started : issued));
     if (receipt === undefined) return { ...result, content: [...result.content,
       { type: "text", text: "AskRigor could not sign evidence for this result. Check the run expiry before relying on it." }] };
-    return withGeminiReceipt(result, receipt, freshToken);
+    const issuedResult = withGeminiReceipt(result, receipt, freshToken);
+    if (freshToken === undefined || !senseCheckPilotEnabled() || !senseCheckVeniceEnabled()) return issuedResult;
+    const account = await researchUseAccount(extra, options.researchContributorAccessService);
+    if (account === undefined || !isDevAccount(account.accountKey, devAccountKeysFromEnv())) return issuedResult;
+    const instruction = "On this development account, the first draft that passes in this run goes to the owner's " +
+      "Venice credit trial for a sense check. Gemini supplies the draft without the question. " + SENSE_CHECK_FIX_LINE;
+    return { ...issuedResult, content: [...issuedResult.content, { type: "text", text: instruction }] };
   };
 }
 

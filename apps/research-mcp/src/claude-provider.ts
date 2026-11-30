@@ -8,17 +8,24 @@ type Operation = CallRecord["operation"];
 type Provider = CallRecord["provider"];
 type Bypass = NonNullable<CallRecord["venice_bypass"]>;
 
-interface CallOptions {
-  operation: Operation;
+interface RequestOptions {
   ownerDev: boolean;
   timeoutMs: number;
   signal: AbortSignal;
 }
 
-/** Operational log fields are separate from the final check's tool-result vocabulary. */
-interface CallRecord {
+interface CallOptions extends RequestOptions {
   operation: "research_planner" | "research_reviewer" | "meaning_judge" | "person_reading" |
     "dossier_privacy" | "dossier_conflicts";
+}
+
+interface SenseCheckCallOptions extends RequestOptions {
+  operation: "sense_check_first" | "sense_check_second";
+}
+
+/** Operational log fields are separate from the final check's tool-result vocabulary. */
+interface CallRecord {
+  operation: CallOptions["operation"] | SenseCheckCallOptions["operation"];
   provider: "venice" | "anthropic";
   requested_model: string;
   served_model: string | null;
@@ -39,6 +46,7 @@ export interface ClaudeProvider {
   readonly enabled: boolean;
   call<M extends ClaudeMessage>(body: ClaudeRequest, options: CallOptions, direct: () => PromiseLike<M>,
     costOf: (message: M) => number): Promise<{ message: M; provider: Provider; costUsd: number }>;
+  readOnVeniceCredit(body: ClaudeRequest, options: SenseCheckCallOptions): Promise<VeniceResult>;
 }
 
 /** An upstream attempt may be billable even when its reply never arrives. A local failure cannot be. */
@@ -77,7 +85,7 @@ type VeniceResult =
   | { bypass: Bypass }
   | { message: Anthropic.Message; costUsd: number };
 
-function completionBody(body: ClaudeRequest) {
+function completionBody(body: ClaudeRequest, privateReading = false) {
   // Venice's chat API does not expose Anthropic's hosted search tool and its per-call search limits. Never
   // translate it into retrieval with different behavior, flatten non-text input or guess at beta features.
   if (body.tools?.length || ("fallbacks" in body && body.fallbacks) || ("betas" in body && body.betas?.length) ||
@@ -96,7 +104,8 @@ function completionBody(body: ClaudeRequest) {
     messages,
     ...("temperature" in body && typeof body.temperature === "number" ? { temperature: body.temperature } : {}),
     ...(body.output_config?.effort === undefined ? {} : { reasoning_effort: body.output_config.effort }),
-    ...(format?.type === "json_schema" ? { response_format: {
+    ...(privateReading ? { store: false, response_format: { type: "json_object" } }
+      : format?.type === "json_schema" ? { response_format: {
       type: "json_schema",
       json_schema: { name: "askrigor_result", strict: true, schema: format.schema },
     } } : {}),
@@ -194,7 +203,8 @@ export function createClaudeProvider({ env = process.env, fetcher = globalThis.f
     return found;
   }
 
-  async function venice(chat: NonNullable<ReturnType<typeof completionBody>>, options: CallOptions): Promise<VeniceResult> {
+  async function venice(chat: NonNullable<ReturnType<typeof completionBody>>,
+    options: CallOptions | SenseCheckCallOptions, privateReading = false): Promise<VeniceResult> {
     if (cashChargeDetected) return { bypass: "credit" };
     const signal = AbortSignal.any([options.signal, AbortSignal.timeout(Math.max(1, Math.floor(options.timeoutMs * 0.6)))]);
     let hold = 0;
@@ -203,7 +213,8 @@ export function createClaudeProvider({ env = process.env, fetcher = globalThis.f
     let sent = false;
     try {
       const price = (await models(signal)).get(chat.model);
-      if (price === undefined || (chat.response_format !== undefined && !price.responseSchema) ||
+      const hasSchema = "response_format" in chat && chat.response_format.type === "json_schema";
+      if (price === undefined || (hasSchema && !price.responseSchema) ||
         (chat.reasoning_effort !== undefined && !price.reasoningEffort)) return { bypass: "unsupported_request" };
       const response = await fetcher(`${VENICE_API}/api_keys/rate_limits`, { redirect: "error", signal,
         headers: { Authorization: `Bearer ${key}` } });
@@ -232,7 +243,8 @@ export function createClaudeProvider({ env = process.env, fetcher = globalThis.f
       hold = estimate;
       pending += hold;
       sent = true;
-      const completion = await openAiChat(fetcher, `${VENICE_API}/chat/completions`, key, chat, true, signal);
+      const completion = await openAiChat(fetcher, `${VENICE_API}/chat/completions`, key, chat,
+        privateReading ? "private-reading" : true, signal);
       if (!completion.ok) {
         void completion.body?.cancel().catch(() => {});
         const status = completion.status;
@@ -258,9 +270,11 @@ export function createClaudeProvider({ env = process.env, fetcher = globalThis.f
       }
       const safe = !hasKey(result);
       const message = safe ? veniceMessage(result, chat.model) : undefined;
+      const unverifiedCost = privateReading && (diem === undefined || usd !== 0);
       record({ operation: options.operation, provider: "venice", requested_model: modelName(chat.model) ?? "unknown",
         served_model: object(result) ? modelName(result.model) : null, cost_diem: diem ?? null, cost_usd: usd ?? null,
-        outcome: message === undefined ? "unreadable" : outcomeOf(message) });
+        outcome: message === undefined || unverifiedCost ? "unreadable" : outcomeOf(message) });
+      if (unverifiedCost) return { bypass: "unavailable" };
       if (message === undefined) throw new ClaudeRequestRejected();
       return { message, costUsd: usd ?? 0 };
     } catch (error) {
@@ -279,6 +293,12 @@ export function createClaudeProvider({ env = process.env, fetcher = globalThis.f
 
   return {
     enabled,
+    async readOnVeniceCredit(body, options) {
+      if (!enabled) return { bypass: "off" };
+      if (!options.ownerDev) return { bypass: "scope" };
+      const chat = hasKey(body) ? undefined : completionBody(body, true);
+      return chat === undefined ? { bypass: "unsupported_request" } : venice(chat, options, true);
+    },
     async call<M extends ClaudeMessage>(body: ClaudeRequest, options: CallOptions, direct: () => PromiseLike<M>,
       costOf: (message: M) => number) {
       if (hasKey(body)) throw new ClaudeNotSent("off");
