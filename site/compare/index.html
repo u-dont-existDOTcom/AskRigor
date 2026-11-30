@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="The same AI, with and without AskRigor: real questions answered both ways, with what the research added circled.">
+  <meta name="description" content="Read answers to the same questions with and without AskRigor, and see what changed when we checked the sources.">
   <title>Compare: the same AI, with and without AskRigor | AskRigor</title>
   <link rel="canonical" href="https://askrigor.com/compare">
   <link rel="icon" href="/assets/askrigor-mark.svg" type="image/svg+xml">
@@ -20,7 +20,7 @@
     <section class="hero">
       <p class="meta">Compare</p>
       <h1>The same AI, with and without AskRigor.</h1>
-      <p class="lede">Why should people with money have better information, especially when it comes to health? AskRigor aims to narrow the gap and democratize knowledge, with the help of people like you. Here are real questions, each asked twice in the same app: once as usual, once with AskRigor doing the research. Each comparison shows both answers in full, circles what the research added, and says what it cost in time.</p>
+      <p class="lede">Why should people with money have better information, especially when it comes to health? AskRigor aims to narrow the gap and democratize knowledge, with the help of people like you. See what changed when people asked the same questions with and without AskRigor.</p>
     </section>
 
     <section aria-labelledby="comparisons">
@@ -36,9 +36,90 @@
           </span>
         </a>
       </div>
-      <p class="meta">More comparisons are coming, across other questions and apps.</p>
-      <p><a class="button" href="/add">Add AskRigor to your AI →</a></p>
     </section>
+
+    <section aria-labelledby="saved-runs">
+      <h2 id="saved-runs">Four questions from saved runs</h2>
+      <p>These excerpts are from answers saved on November 29, 2026. The ChatGPT pairs used GPT-6.2 with extra-high reasoning. The runs shown with AskRigor also asked the AI to follow every step of its protocol. Earlier chat context and settings are only partly known. This small set shows what these answers did well and where they fell short.</p>
+    </section>
+
+    <section aria-labelledby="freemasonry">
+      <h2 id="freemasonry">Is Freemasonry satanic?</h2>
+      <div class="answers">
+        <article class="answer">
+          <header><h3>ChatGPT without AskRigor</h3></header>
+          <div class="body"><p><q>In 1884, Pope Leo XIII explicitly associated Freemasonry with the kingdom of Satan in his encyclical Humanum Genus.</q></p></div>
+        </article>
+        <article class="answer with">
+          <header><h3>ChatGPT with AskRigor</h3></header>
+          <div class="body"><p><q>In his 1884 encyclical Humanum Genus, Pope Leo XIII explicitly describes Freemasonry within the context of the struggle between God's kingdom and Satan's kingdom.</q></p></div>
+        </article>
+      </div>
+      <p class="fair">Both answers found Leo XIII's language. The longer answer also read the lines around Albert Pike's famous <q>Light-bearer</q> passage. In that passage Pike describes a faith that <q>despises all the pomps and works of Lucifer</q>. The historical text lets readers check the interpretation for themselves. <a href="https://sacred-texts.com/book/morals-and-dogma/xix-grand-pontiff">Pike's <cite>Morals and Dogma</cite>, page 321</a>.</p>
+
+      <div class="answers">
+        <article class="answer">
+          <header><h3>Gemini Neon High without AskRigor</h3></header>
+          <div class="body"><p><q>The Catholic Church maintained this ban on doctrinal irreconcilability in 1983 (Declaration on Masonic Associations, 1983) and reaffirmed it in November 2023 (Dicastery for the Doctrine of the Faith, 2023).</q></p></div>
+        </article>
+        <article class="answer with">
+          <header><h3>Gemini Neon High with AskRigor</h3></header>
+          <div class="body"><p><q>On November 13, 2023, the Dicastery for the Doctrine of the Faith (signed by Cardinal Víctor Fernández and approved by Pope Francis) issued a Note reaffirming the ban</q>.</p></div>
+        </article>
+      </div>
+      <p class="fair">Both Gemini runs shown found the 2023 note, which the two ChatGPT answers left out. The assisted Gemini run reported that its source check could not verify the draft. Separately, the saved Claude Opus 5.5 answer without AskRigor mentioned the 2023 reaffirmation and omitted Leo XIII's 1884 wording. A paired Claude run is still needed.</p>
+      <p>Leo XIII describes the Freemasons as aiding the side he calls the <q>kingdom of Satan</q>. The 1983 declaration says Catholic members <q>are in a state of grave sin and may not receive Holy Communion</q>. The 2023 note reaffirms the ban on active membership because Catholic doctrine and Freemasonry are considered incompatible. These passages record the Church's judgments. <a href="https://www.vatican.va/content/leo-xiii/en/encyclicals/documents/hf_l-xiii_enc_18840420_humanum-genus.html">1884 encyclical</a> · <a href="https://www.vatican.va/roman_curia/congregations/cfaith/documents/rc_con_cfaith_doc_19831126_declaration-masonic_en.html">1983 declaration</a> · <a href="https://www.vatican.va/roman_curia/congregations/cfaith/documents/rc_ddf_doc_20231113_richiesta-cortes-massoneria_en.html">2023 note</a>.</p>
+    </section>
+
+    <section aria-labelledby="human-dna">
+      <h2 id="human-dna">Do humans have alien DNA?</h2>
+      <div class="answers">
+        <article class="answer">
+          <header><h3>ChatGPT without AskRigor</h3></header>
+          <div class="body"><p><q>No credible scientific evidence shows that humans contain extraterrestrial DNA.</q></p></div>
+        </article>
+        <article class="answer with">
+          <header><h3>ChatGPT with AskRigor</h3></header>
+          <div class="body"><p><q>His algorithm detects discrepancies between recorded parental and offspring genetic variants. It does not directly identify foreign DNA sequences.</q></p></div>
+        </article>
+      </div>
+      <p class="fair">The answers reached the same bottom line. The longer one found a 2025 preprint and explained what the analysis actually counted. It identified existing DNA records for a follow-up test and left the comparison open. <a href="https://vixra.org/pdf/2505.0194v1.pdf">Preprint and methods</a> · <a href="https://eichlerlab.gs.washington.edu/public/HPRC_HGSVC_assemblies/">Long-read assembly files</a>.</p>
+    </section>
+
+    <section aria-labelledby="cia-and-ai">
+      <h2 id="cia-and-ai">Does the CIA own or control Anthropic and OpenAI?</h2>
+      <div class="answers">
+        <article class="answer">
+          <header><h3>ChatGPT without AskRigor</h3></header>
+          <div class="body"><p><q>Public records cannot conclusively exclude undisclosed intelligence relationships.</q></p></div>
+        </article>
+        <article class="answer with">
+          <header><h3>ChatGPT with AskRigor</h3></header>
+          <div class="body"><p><q>OpenAI's nonprofit foundation retains the exclusive authority to appoint and remove the directors of its commercial corporation.</q></p></div>
+        </article>
+      </div>
+      <div class="fair">
+        <p>Both answers distinguished government ties from company control. The longer answer added the Delaware attorney general's review, which ties OpenAI's board appointment powers to a special class of shares held by its nonprofit. <a href="https://news.delaware.gov/files/2025/10/2025-10-28-OpenAI-DEAG-Statement-of-Nonobjection.pdf">Delaware review, page 2</a>.</p>
+        <p>The regular answer cited Anthropic's account of government feedback on the specialized Claude Gov models. Both answers cited a February OpenAI announcement for classified work. That announcement describes an agreement to deploy models. <a href="https://www.anthropic.com/news/claude-gov-models-for-u-s-national-security-customers">Anthropic's announcement</a> · <a href="https://openai.com/index/our-agreement-with-the-department-of-war/">OpenAI's announcement</a>.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="government-and-psychopathy">
+      <h2 id="government-and-psychopathy">Is government controlled by psychopaths?</h2>
+      <div class="answers">
+        <article class="answer">
+          <header><h3>ChatGPT without AskRigor</h3></header>
+          <div class="body"><p><q>There is no comparably reliable prevalence estimate for senior government officials.</q></p></div>
+        </article>
+        <article class="answer with">
+          <header><h3>ChatGPT with AskRigor</h3></header>
+          <div class="body"><p><q>These were predominantly organizational studies, not studies of governments.</q></p></div>
+        </article>
+      </div>
+      <p class="fair">Both answers cited the same review of personality traits and leadership. The longer answer made the size and setting of the findings clearer. The review found a weak association with becoming a leader and a weak association with lower leadership effectiveness. The review measures associations with traits and provides no estimate of who controls governments. <a href="https://www.apa.org/pubs/journals/features/apl-apl0000357.pdf">Leadership review, abstract and Table 2</a>.</p>
+    </section>
+
+    <p><a class="button" href="/add">Add AskRigor to your AI →</a></p>
 
     <section>
       <h2>What AskRigor is</h2>
