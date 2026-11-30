@@ -87,6 +87,13 @@ describe("AskRigor Chat/Work authority policy", () => {
       .toEqual(["owner decision OWNER_VENICE_FIRST_W8 still requires separate release approval before model API spending"]);
   });
 
+  it("cannot use a daily ceiling to override an existing Anthropic monthly approval", () => {
+    const edited = withDecision({ ceiling: { ...decision221.ceiling, maximumModelApiSpendUsdPerDay: 999 } });
+    expect(validateCanonicalPolicy(edited)).toContain("paid model inference decision OWNER_ANSWER_221 must use its existing monthly API credit ceiling");
+    expect(evaluateGateRequest(edited, request({ modelApiSpendScope: "MEANING_JUDGE_ON_OWNER_DEV_ACCOUNTS",
+      modelApiSpendUsd: 401 }))).toEqual(["model API spend 401 exceeds the ceiling 400 of owner decision OWNER_ANSWER_221"]);
+  });
+
   it("refuses a nonzero ceiling without a decision that names its date, scope, funding and ceiling", () => {
     const opened: ChatWorkPolicy = {
       ...policy,

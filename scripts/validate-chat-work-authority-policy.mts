@@ -181,7 +181,8 @@ export function evaluateGateRequest(policy: ChatWorkPolicy, request: GateRequest
   // A path a recorded owner decision names has that decision's ceiling; every other path keeps the zero ceiling.
   const decision = paidDecisionFor(policy, request.modelApiSpendScope);
   if (decision !== undefined) {
-    const ceiling = decision.ceiling.maximumModelApiSpendUsdPerDay ?? decision.ceiling.maximumModelApiSpendUsdPerMonth;
+    const ceiling = decision.provider === "VENICE_CLAUDE_API"
+      ? decision.ceiling.maximumModelApiSpendUsdPerDay : decision.ceiling.maximumModelApiSpendUsdPerMonth;
     if (ceiling !== undefined && request.modelApiSpendUsd > ceiling) {
       errors.push(`model API spend ${request.modelApiSpendUsd} exceeds the ceiling ${ceiling} of owner decision ${decision.decisionId}`);
     }
@@ -377,6 +378,9 @@ export function validatePaidModelInferenceDecisions(policy: ChatWorkPolicy): str
     }
     if (!daily && decision.scopes?.includes("VENICE_FIRST_FOR_OWNER_DEV_CLAUDE_CALLS")) {
       errors.push(`${at} must name Venice as the provider for the Venice scope`);
+    }
+    if (!daily && ceiling?.maximumModelApiSpendUsdPerDay !== undefined) {
+      errors.push(`${at} must use its existing monthly API credit ceiling`);
     }
     if (!text(decision?.question)) errors.push(`${at} must record the question the owner answered`);
     if (!Array.isArray(decision?.ownerWords) || decision.ownerWords.length === 0 || !decision.ownerWords.every(text)) {
