@@ -27,6 +27,7 @@ records decisions and their sources; it adds no authority to the list above.
 
 ## Validation and release
 
+- [Retraction and author-dispute audit](superpowers/plans/2026-11-30-retraction-dispute-audit.md): claim-specific publication-integrity judgment, current-version history, author rebuttal assessment, regression tests and the ARL-0107 release boundary.
 - [Forum reader build](superpowers/plans/2026-11-01-forum-reader.md): public-page and Reddit readers, signed thread/search receipts, privacy boundaries and release preparation; two added tools require one app refresh at release
 - [Private-map leak check](private-map-leak-check.md): the exact pre-push check that refuses numbers and IDs from the
   owner's private comment maps (owner answers 175, 208b, 212b); its plan and history replay are
