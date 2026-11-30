@@ -4,7 +4,13 @@ import { z } from "zod";
 
 import { CLAIM_ACCOUNTING_LIMITS } from "./claim-accounting.js";
 import { discoverySearchSchema, DISCOVERY_SEARCH_SOURCES } from "./open-discovery.js";
-import { RESEARCH_RECEIPT_MAX_CHARACTERS } from "./research-receipts.js";
+import {
+  RESEARCH_RECEIPT_MAX_CHARACTERS,
+  plainAnswerAccountBinding,
+  receiptIssueOrder,
+  researchTargetDigest,
+  verifyResearchReceipt,
+} from "./research-receipts.js";
 import {
   RESEARCH_PLANNER_CLAIMS_OUTPUT_SCHEMA,
   RESEARCH_PLANNER_LIMITS,
@@ -15,17 +21,22 @@ import {
   type PlannerRules,
   type ResearchPlan,
 } from "./research-planner.js";
-import { PLAN_LIMITS, RESEARCH_LANES, URGENT_FIRST } from "./research-steering.js";
+import { PLAN_LIMITS, RESEARCH_LANES, URGENT_FIRST, type ResearchLane } from "./research-steering.js";
 
 const MAX_TASK_LINE = 180;
+const OPTIONS_CHECKLIST_MODULE = "TreatmentLandscapeAndVideoSelectionGate";
 const readingDepths = ["none", "abstract_screen", "full_text", "method_audit"] as const;
 const taskNumber = z.number().int().min(1).max(RESEARCH_PLANNER_LIMITS.tasks);
+const applicabilityReason = z.string().trim().min(3).max(300);
 const requirementsSchema = z.strictObject({
   open_discovery: z.boolean(),
+  open_discovery_not_applicable_reason: applicabilityReason.nullable(),
   community_discovery: z.boolean(),
   family_follow_up_task: taskNumber.nullable(),
-  options_checklist: z.enum(["required", "not_applicable"]),
-  options_checklist_task: taskNumber.nullable(),
+  options_checklist: z.discriminatedUnion("status", [
+    z.strictObject({ status: z.literal("required"), module: z.literal(OPTIONS_CHECKLIST_MODULE), task: taskNumber }),
+    z.strictObject({ status: z.literal("not_applicable"), reason: applicabilityReason }),
+  ]),
   reading_depth: z.enum(readingDepths),
 });
 
@@ -54,13 +65,16 @@ export const OWN_AI_REGISTER = URGENT_FIRST + " Use own_ai_planner to make the p
 
 const REQUIREMENTS_GUIDANCE = "Use the rubric to declare open_discovery true when it applies, and " +
   "community_discovery true when it includes people's reports. Number tasks from 1. For an open request set family_follow_up_task to a later, unmarked " +
-  "study_search or trial_registry task that follows up the families by name. Declare whether the options checklist " +
-  "is required and set options_checklist_task to the task " +
-  "that loads HRP TreatmentLandscapeAndVideoSelectionGate and uses its treatment-options checklist before shortlisting. " +
-  "Do this for treatment choices, alternatives, comparisons and first-pass study searches when that module applies. " +
-  "Use null for either task only when it does not apply. Set reading_depth to your deepest planned study reading " +
+  "study_search or trial_registry task that follows up the families by name. Otherwise give null for that task and " +
+  "say why open discovery does not apply in open_discovery_not_applicable_reason. Declare options_checklist as required " +
+  "for open discovery and for treatment choices, alternatives, comparisons and first-pass study searches when its " +
+  `module applies. Give module ${OPTIONS_CHECKLIST_MODULE} and the number of the unmarked study_search or trial_registry ` +
+  "task that loads it and applies its treatment-options checklist before shortlisting. Put that work before study " +
+  "reading and before or in the named family follow-up task. If the checklist does not apply, state your reason. " +
+  "You decide which rules apply to the question. AskRigor checks the declarations and the order of the tasks they name. " +
+  "Set reading_depth to your deepest planned study reading " +
   "(none, abstract_screen, full_text, or method_audit). Plan full text and a method audit where HRP calls for them, " +
-  "and disclose actual reading depths at the final check. A plan is a promise of what to do, not a receipt for doing it.";
+  "and disclose actual reading depths at the final check with receipts for the work done.";
 
 export function ownAiPlannerRequest(rules: PlannerRules, receipt: string) {
   const rubric = researchPlannerRubric(rules);
@@ -75,10 +89,13 @@ export function ownAiPlannerRequest(rules: PlannerRules, receipt: string) {
       screen_searches: "Count the one or two searches you actually ran with your own web tool.",
       requirements: {
         open_discovery: "true or false",
+        open_discovery_not_applicable_reason: "null for open discovery, otherwise why it does not apply",
         community_discovery: "true or false",
         family_follow_up_task: "task number or null",
-        options_checklist: "required or not_applicable",
-        options_checklist_task: "task number or null",
+        options_checklist: {
+          required: { status: "required", module: OPTIONS_CHECKLIST_MODULE, task: "task number" },
+          not_applicable: { status: "not_applicable", reason: "why the checklist does not apply" },
+        },
         reading_depth: "none, abstract_screen, full_text, or method_audit",
       },
       reply: "Your plan in the reply_schema shape.",
@@ -98,6 +115,31 @@ export function ownAiPlannerRequest(rules: PlannerRules, receipt: string) {
 /** The plain-answer receipt binds a submission to the same inputs and rubric without carrying their text. */
 export function ownAiPlanningDigest(rules: PlannerRules, inputs: unknown): string {
   return createHash("sha256").update(JSON.stringify([researchPlannerRubric(rules).version, inputs])).digest("hex");
+}
+
+/** A newer matching registration supersedes earlier ones, including when it has no accepted plan yet. */
+export function ownAiAcceptedLane(
+  receipts: readonly string[], secret: string, accountKey: string, researchTarget: string,
+): ResearchLane | undefined {
+  const account = plainAnswerAccountBinding(secret, accountKey);
+  const target = researchTargetDigest(researchTarget);
+  let latest = -Infinity;
+  let lane: ResearchLane | undefined;
+  for (const receipt of receipts) {
+    const verified = verifyResearchReceipt(receipt, { secret });
+    if (!verified.ok || verified.kind !== "plain_answer" || verified.claims.acct !== account ||
+        verified.claims.target !== target) continue;
+    const order = receiptIssueOrder(verified);
+    const accepted = verified.claims.own_lane;
+    const next = accepted === "light" || accepted === "research" ? accepted : undefined;
+    if (order > latest) {
+      latest = order;
+      lane = next;
+    } else if (order === latest && lane !== next) {
+      lane = undefined;
+    }
+  }
+  return lane;
 }
 
 const taskShape = researchPlannerReplySchema.shape.tasks.element.extend({
@@ -139,12 +181,16 @@ export function checkedOwnAiPlan(
   if (!parsed.success) return { problems: ownAiShapeProblems(parsed.error.issues, "own_ai_plan.reply") };
 
   const reply = parsed.data;
-  const { open_discovery, community_discovery, options_checklist_task, family_follow_up_task, reading_depth } = given.requirements;
+  const { open_discovery, open_discovery_not_applicable_reason, community_discovery, options_checklist,
+    family_follow_up_task, reading_depth } = given.requirements;
   const problems: string[] = [];
   const tasks = reply.tasks;
 
   if (reply.lane === "aside") {
     problems.push("An unchecked lookup requires a search AskRigor can verify. Use light for a named source you can open, or send unavailable.");
+  }
+  if (open_discovery !== (open_discovery_not_applicable_reason === null)) {
+    problems.push("Say why open discovery does not apply in open_discovery_not_applicable_reason, or give null when it applies.");
   }
   if (!open_discovery) {
     if (community_discovery || tasks.some((task) => task.discovery) || reply.discovery_searches.length > 0 ||
@@ -178,9 +224,18 @@ export function checkedOwnAiPlan(
     if (reading_depth === "none") problems.push("Include a study-reading task after open discovery and declare its depth.");
   }
 
-  const checklistRequired = given.requirements.options_checklist === "required" || open_discovery;
-  if (checklistRequired && (options_checklist_task === null || tasks[options_checklist_task - 1] === undefined)) {
-    problems.push("Name a task on this plan that uses HRP's treatment-options checklist.");
+  if (options_checklist.status === "not_applicable" && open_discovery) {
+    problems.push("Open discovery requires HRP's treatment-options checklist.");
+  }
+  if (options_checklist.status === "required") {
+    const at = options_checklist.task - 1;
+    const task = tasks[at];
+    const earlierReading = tasks.slice(0, at).some(({ kind }) => readingDepths.some((depth) => depth === kind));
+    if (task === undefined || task.discovery || !literature.has(task.kind) || task.could_change === "detail" ||
+        earlierReading || (family_follow_up_task !== null && options_checklist.task > family_follow_up_task)) {
+      problems.push("Name the unmarked study or registry search that applies HRP's treatment-options checklist " +
+        "before study reading and before or in the family follow-up task. This task must be able to affect the conclusion or confidence.");
+    }
   }
   const plannedDepth = readingDepths.reduce((deepest, kind) =>
     tasks.some((task) => task.kind === kind) ? kind : deepest, "none");
@@ -195,7 +250,7 @@ export function checkedOwnAiPlan(
     }
   } else if (reply.lane === "light" && (!personWords || plan.lane !== "light" || tasks.length !== 1 ||
     !lightReading.has(tasks[0]!.kind) || tasks[0]!.could_change !== "conclusion" ||
-    options_checklist_task !== null)) {
+    options_checklist.status === "required")) {
     problems.push("For a light lookup, use the person's own words, no steering question, and one task opening the named source and quoting its result. Otherwise use research.");
   }
   if (plan === undefined || problems.length > 0) return { problems };

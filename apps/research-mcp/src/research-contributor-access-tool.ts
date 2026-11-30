@@ -1869,6 +1869,7 @@ async function registerPlainAnswer(
     ...(namedVideos.length === 0 ? {} : { vids: namedVideos }),
     ...(accounting ? { first: "1" } : {}),
     ...(ownAiDigest === undefined ? {} : { own_plan: ownAiDigest }),
+    ...(callerPlan === undefined ? {} : { own_lane: callerPlan.lane }),
     ...(coreHeld ? { core: HRP_CORE_HELD_ALREADY } : {}),
   };
   const receipt = plain!.sign(claimsSigned, account.accountKey);

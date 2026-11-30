@@ -1235,7 +1235,8 @@ export function plannedGuidance(framing: Framing | undefined, planned: PlannedRe
   return [
     URGENT_FIRST,
     planned.ownAi === true
-      ? "AskRigor checked the structure of your plan. The web searches are your report. Use this menu for the next call."
+      ? "AskRigor checked the structure of your plan. The web searches are your report, and you decide which " +
+        "rules apply. Use this menu for the next call."
       : `AskRigor planned this research itself, with its own model call (${searchedWords(planned.searches)}), so do not ` +
         "screen and do not write a menu of your own.",
     (planned.ownAi === true ? "What the question is about: " : "What the question is about, as that call found it: ") +

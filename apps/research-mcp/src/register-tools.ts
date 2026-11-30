@@ -13,7 +13,7 @@ import { COMMUNITY_LEADS_GUIDANCE } from "./community-leads.js";
 import { COMMUNITY_DISCOVERY_SEARCH_NOTE, DISCOVERY_SEARCH_NOTE, SEARCH_SORTS, sortNotAvailableNote, type SearchSort }
   from "./open-discovery.js";
 import { aiReadingsMarker, finalCheckAsked, findingsSaveOff, laterInputShape, withLaterInputs } from "./later-inputs.js";
-import { ownAiPlanningInputs } from "./own-ai-planner.js";
+import { ownAiAcceptedLane, ownAiPlanningInputs } from "./own-ai-planner.js";
 import { openToolOutputSchema } from "./connector-input-schema.js";
 import { atlasLookupInputSchema, atlasLookupOutputSchema, atlasLookupToolResult, atlasOrigin, configuredAtlasLookupSource } from "./atlas/lookup-tool.js";
 import { personMarkSinceFromEnv } from "./atlas/person-reading.js";
@@ -361,6 +361,7 @@ import {
   comparisonSentenceRequestsOf,
   settleFindingsLedger,
   shortLookupDeclared,
+  type FinalizeResearchInput,
   type FinalizeResearchOptions,
   type FinalizeResearchOutput
 } from "./research-finalization-gate.js";
@@ -2909,13 +2910,13 @@ function defineResearchOperations(
       // review reads the research target alone.
       const asked = laneAsked ? finalCheckAsked(input) : undefined;
       // Owner answer 302: a light look-up's draft is not reviewed, and the review counts nothing for it. The lane is
-      // the one AskRigor's own plan gave this account's same words or research target (plannedLane), which can
-      // neither fail the check nor hold it up: no lane, a throw or a rejection, and the draft is reviewed as before.
+      // the one accepted in the caller's trial receipt or given by AskRigor's planner for this account and target.
+      // It can neither fail the check nor hold it up. With no lane, the draft is reviewed as before.
       const reviewed = (lane: ResearchLane | undefined) => lane === "light" ? LIGHT_LANE_NOT_REVIEWED
         : reviewer!.review({ asked, researchTarget: checkedInput!.research_target, answer: draft! },
           researcher!.accountKey);
       const lane = !laneAsked ? undefined
-        : plannedLane(options, asked, researcher!.accountKey, checkedInput!.research_target);
+        : plannedLane(options, asked, researcher!.accountKey, checkedInput!, secret);
       const reviewing = reviewer?.enabled !== true ? undefined
         : lane!.then(reviewed, () => reviewed(undefined)).catch(() => REVIEW_FAILED);
       const lightLookUp = coreChecked && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
@@ -3691,19 +3692,23 @@ const LIGHT_LANE_NOT_REVIEWED: ResearchReviewerCall = { reviewing: { status: "sk
 const LANE_WAIT_MS = 2_000;
 
 /**
- * The lane AskRigor's own plan gave this account's same words, or its same research target when the words differ
- * (owner answer 302), for a dev account's final check. A
+ * For a dev account's final check, the signed lane accepted in the own-AI trial or the lane AskRigor's own plan gave
+ * this account's same words, or its same research target when the words differ (owner answer 302). A
  * planner that has none, throws or takes longer than LANE_WAIT_MS gives no lane; one that rejects gives a rejection,
  * which the caller reads as no lane. Either way the draft is reviewed as before. It adds as few steps as it can before
  * the review starts, so the review still runs while the check's own lookups wait.
  */
 function plannedLane(options: RegisterToolsOptions, asked: string | undefined, accountKey: string,
-  researchTarget: string): Promise<ResearchLane | undefined> {
+  input: Pick<FinalizeResearchInput, "research_target" | "receipts">, secret: string | undefined):
+  Promise<ResearchLane | undefined> {
   // An earlier paid test run for these same words may still have a cached lane.
-  if (ownAiPlannerFor(options, accountKey)) return Promise.resolve(undefined);
+  if (ownAiPlannerFor(options, accountKey)) {
+    return Promise.resolve(secret === undefined ? undefined
+      : ownAiAcceptedLane(input.receipts, secret, accountKey, input.research_target));
+  }
   let timer: NodeJS.Timeout | undefined;
   try {
-    const lane = Promise.race([configuredPlanner(options).lane(asked, accountKey, researchTarget),
+    const lane = Promise.race([configuredPlanner(options).lane(asked, accountKey, input.research_target),
       new Promise<undefined>((resolve) => {
         timer = setTimeout(() => resolve(undefined), LANE_WAIT_MS);
         timer.unref();
