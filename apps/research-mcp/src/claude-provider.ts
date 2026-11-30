@@ -3,11 +3,9 @@ import { openAiChat } from "./openai-chat.js";
 
 type ClaudeRequest = Anthropic.MessageCreateParamsNonStreaming | Anthropic.Beta.MessageCreateParamsNonStreaming;
 type ClaudeMessage = Anthropic.Message | Anthropic.Beta.BetaMessage;
-type Operation = "research_planner" | "research_reviewer" | "meaning_judge" | "person_reading" |
-  "dossier_privacy" | "dossier_conflicts";
-type Provider = "venice" | "anthropic";
-type Bypass = "off" | "scope" | "unsupported_request" | "budget" | "credit" | "quota" | "unavailable";
-type Outcome = "answered" | "refused" | "unreadable" | "failed";
+type Operation = CallRecord["operation"];
+type Provider = CallRecord["provider"];
+type Bypass = NonNullable<CallRecord["venice_bypass"]>;
 
 interface CallOptions {
   operation: Operation;
@@ -16,15 +14,17 @@ interface CallOptions {
   signal: AbortSignal;
 }
 
+/** Operational log fields are separate from the final check's tool-result vocabulary. */
 interface CallRecord {
-  operation: Operation;
-  provider: Provider;
+  operation: "research_planner" | "research_reviewer" | "meaning_judge" | "person_reading" |
+    "dossier_privacy" | "dossier_conflicts";
+  provider: "venice" | "anthropic";
   requested_model: string;
   served_model: string | null;
   fallback_model?: string;
   cost_usd: number | null;
-  outcome: Outcome;
-  venice_bypass?: Bypass;
+  outcome: "answered" | "refused" | "unreadable" | "failed";
+  venice_bypass?: "off" | "scope" | "unsupported_request" | "budget" | "credit" | "quota" | "unavailable";
 }
 
 export interface ClaudeProvider {
@@ -282,7 +282,7 @@ export function createClaudeProvider({ env = process.env, fetcher = globalThis.f
 
 class ClaudeRequestRejected extends Error {}
 
-function outcomeOf(message: ClaudeMessage): Outcome {
+function outcomeOf(message: ClaudeMessage): CallRecord["outcome"] {
   return message.stop_reason === "refusal" ? "refused" : message.stop_reason === "end_turn" ? "answered" : "unreadable";
 }
 
