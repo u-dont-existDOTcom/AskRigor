@@ -59,12 +59,12 @@ describe("AskRigor public site", () => {
     expect(result.internalLinks).toBe(148);
   });
 
-  it("summarizes what the four saved comparisons showed near the top", async () => {
+  it("summarizes the differences across the four saved comparisons near the top", async () => {
     const html = await pageHtml("site/compare/index.html");
     const hero = html.match(/<section class="hero">([\s\S]*?)<\/section>/u)?.[1];
+    expect(hero).not.toContain("the answers reached much the same conclusions");
     for (const takeaway of [
-      "the answers reached much the same conclusions", "context for a historical quote",
-      "a way to check a DNA claim", "who appoints OpenAI's board", "limits on the leadership evidence"
+      "historical quote", "DNA", "corporate control", "political power"
     ]) expect(hero).toContain(takeaway);
   });
 
@@ -91,6 +91,18 @@ describe("AskRigor public site", () => {
     const comparison = html.split(`<section aria-labelledby="${id}">`)[1]?.split("</section>")[0];
     expect(comparison).toContain(advantage);
     for (const source of sources) expect(comparison).toContain(`href="${source}"`);
+  });
+
+  it.each([
+    ["freemasonry", "secrecy and political favoritism as its strongest criticisms", "emphasized Christian theological objections"],
+    ["human-dna", "gave a direct response", "proposed using existing DNA records to test it"],
+    ["cia-and-ai", "distinguished government collaboration, influence, and covert control", "a former CIA deputy director to an advisory council"],
+    ["government-and-psychopathy", "ended by recommending checks on power", "called for studies that measure decision-making power directly"]
+  ])("states how the saved judgments differ in the %s comparison", async (id, regular, assisted) => {
+    const html = await pageHtml("site/compare/index.html");
+    const comparison = html.split(`<section aria-labelledby="${id}">`)[1]?.split("</section>")[0];
+    expect(comparison).toContain(regular);
+    expect(comparison).toContain(assisted);
   });
 
   it.each([
