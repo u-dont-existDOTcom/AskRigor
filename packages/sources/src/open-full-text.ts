@@ -210,10 +210,10 @@ export async function acquireOpenFullText(
         const index = await (runtime.candidateRuntime?.extractPdf ?? extractAuditablePdf)({
           doi, title: frozenIdentity.title, identity: frozenIdentity,
           canonicalUrl: runtime.ownerLibrary.access === "public_only" ? publicBasis!.url : doiUrl(doi),
-          bytes: pdf.bytes, onInspection: (value) => { inspection = value; }
+          bytes: pdf.bytes, allowVerifiedPdfBody: true, onInspection: (value) => { inspection = value; }
         });
         const admission = index === undefined ? inspection : admitFullText(index.blocks);
-        if (index !== undefined && admission?.state === "FULL_TEXT_READABLE") {
+        if (index !== undefined && (index.pdf_body_review === true || admission?.state === "FULL_TEXT_READABLE")) {
           attempts.push({ route: "owner_library", result: "indexed", identifier: doi });
           return indexed(requested, attempts, { ...index, source: { ...index.source,
             provider: "owner_library", retrieval_provider: "owner_library",

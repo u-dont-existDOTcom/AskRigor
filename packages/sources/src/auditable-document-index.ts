@@ -10,6 +10,8 @@ import {
 
 const sha256Schema = z.string().regex(/^[a-f0-9]{64}$/u);
 
+export const PDF_ARTICLE_BODY_SECTION = "Article body";
+
 export const auditableDocumentBlockSchema = z.object({
   block_id: z.string().regex(/^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$/u),
   kind: z.enum([
@@ -44,7 +46,8 @@ export const auditableDocumentIndexSchema = z.object({
     identity_verification: z.enum(["pmcid_exact", "doi_exact", "pii_exact", "title_match"])
   }).strict(),
   section_paths: z.array(z.array(z.string().min(1).max(500)).max(20)).max(10_000),
-  blocks: z.array(auditableDocumentBlockSchema).min(1).max(100_000)
+  blocks: z.array(auditableDocumentBlockSchema).min(1).max(100_000),
+  pdf_body_review: z.literal(true).optional()
 }).strict();
 
 export type AuditableDocumentBlock = z.output<typeof auditableDocumentBlockSchema>;
