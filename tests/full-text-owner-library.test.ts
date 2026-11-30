@@ -261,6 +261,11 @@ for (const surface of ["function", "mcp"] as const) describe(`owner library thro
     const result = await run(surface, { public_copy_search: SEARCH });
     expect(result.discovery_attempts.at(-1)).toMatchObject({ route: "owner_library", result: kind === "third_page_identity" ? "identity_mismatch" : kind });
     expect(result.blocks).toBeUndefined();
+    if (kind === "partial_text") {
+      expect(result.access_boundary).toContain("The owner library supplied a PDF whose article identity was verified");
+      expect(result.access_boundary).toContain("Its extracted text falls short of the full-text audit requirements");
+      expect(result.access_boundary).not.toContain(LIBRARY_URL);
+    }
   });
   it.each(["paid", "free"])("returns not_public for a %s account only after an exact public-copy search with no basis", async (subject) => {
     const result = await run(surface, { public_copy_search: SEARCH }, subject);
