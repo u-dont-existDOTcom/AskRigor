@@ -56,7 +56,8 @@ describe("AskRigor public site", () => {
     // 131 since release b's record: its roadmap lines link the privacy notice, the terms and the How to research page.
     // The homepage adds a Support AskRigor link in the introduction as well as the footer link.
     // The sign-in help page has 15 links, and Add AskRigor links to it once.
-    expect(result.internalLinks).toBe(148);
+    // Support links to each app's setup steps and to the roadmap.
+    expect(result.internalLinks).toBe(152);
   });
 
   it("puts the approved cautions on the How to research page, linked from every page's menu (owner answer 365 1a)", async () => {
@@ -458,6 +459,33 @@ describe("AskRigor public site", () => {
       "accessibility", "security", "Do not email API keys", "emergency", "local emergency services",
       "joel@askrigor.com"
     ]) expect(html).toContain(fragment);
+  });
+
+  it("explains how to report bugs from each app and dates the public backlog count", async () => {
+    const html = await pageHtml("site/support/index.html");
+    const help = html.match(/<section aria-labelledby="help-improve">([\s\S]*?)<\/section>/u)?.[1];
+    for (const app of ["chatgpt", "claude", "gemini"]) {
+      expect(help).toContain(`href="/add#${app}"`);
+    }
+    expect(help).toContain("Report this as a bug to AskRigor.");
+    expect(help).toContain("shows you the report first and sends it only if you say yes");
+    expect(help).toContain('href="mailto:joel@askrigor.com?subject=AskRigor%20bug%20report"');
+    expect(help).toMatch(/<time datetime="\d{4}-\d{2}-\d{2}">[^<]+<\/time>, we counted <strong>\d+ open bug reports<\/strong>/u);
+    expect(help).toContain('href="https://github.com/u-dont-existDOTcom/AskRigor/issues?q=is%3Aissue+is%3Aopen"');
+    expect(help).toMatch(/<h3>Coming to AskRigor<\/h3>\s*<ul>[\s\S]*?<strong>A forum\.<\/strong>[\s\S]*?N=1 evidence/u);
+  });
+
+  it("adds pledge examples and preserves the approved support wording and payment methods", async () => {
+    const html = await pageHtml("site/support/index.html");
+    const pledge = html.match(/<section aria-labelledby="pledge">([\s\S]*?)<\/section>/u)?.[1];
+    for (const example of ["Fix a complex bug", "Put out a release", "Improve a research rule"]) {
+      expect(pledge).toContain(example);
+    }
+    expect(pledge).toContain("share of the weekly allowance the work used");
+    expect(html).toContain("it isn't a donation to a charity, and it isn't tax-deductible.");
+    expect(html).toContain('href="https://buy.stripe.com/4gMfZg0Hk8MebbW9z17Vm00"');
+    expect(html).toContain('href="https://github.com/sponsors/u-dont-existDOTcom"');
+    expect(html).toContain('href="bitcoin:3MqdnSoHBAJbwo3DgZByHPjg3iFQaXyK9f"');
   });
 
   it("shows both recovery paths without JavaScript and links back to the Gemini setup steps", async () => {
