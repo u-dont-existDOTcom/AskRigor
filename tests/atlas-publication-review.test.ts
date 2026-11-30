@@ -274,6 +274,11 @@ describe("the publications through the owner's review", () => {
       .toBe(false);
     expect((await h.call({ action: "move_publication", publication: "P-1001",
       topicKey: "bad-topic", topicLabel: "Please contact editor@example.test" })).structured.ok).toBe(false);
+    const reserved = await h.call({ action: "move_publication", publication: "P-1001",
+      topicKey: "inositol", topicLabel: "An unrelated editorial label" });
+    expect(reserved.structured.error.code).toBe("invalid_request");
+    expect(reserved.text).toContain("reserved for a curated Atlas collection");
+    expect((await loadAtlasFinding(source, "P-1001"))?.finding.topic).toEqual(topic);
     expect((await move("P-9999")).structured.error.code).toBe("publication_not_found");
     expect((await h.call({ action: "move_publication", publication: "P-1001" })).structured.ok).toBe(true);
     expect((await loadAtlasFinding(source, "P-1001"))?.finding).toEqual(before[0]!.finding);

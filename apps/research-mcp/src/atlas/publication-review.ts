@@ -25,6 +25,7 @@ import {
 } from "../findings/github-findings-review.js";
 import { publicFindingsCardId } from "../findings/github-findings.js";
 import { passesPageGuard } from "./page-guard.js";
+import { atlasTopicFamily } from "./topic-families.js";
 import type { FindingsRecord } from "../findings/service.js";
 import type { AtlasSourceTitleLookup, AtlasSourceTitles } from "../findings/source-checks.js";
 import {
@@ -212,6 +213,9 @@ export class AtlasPublicationReview {
       topicKey === undefined && topicLabel === undefined ? null : { key: topicKey, label: topicLabel },
     );
     if (!topic.success) return invalid("Give both topicKey and topicLabel to move a publication, or omit both to reset it.");
+    if (topic.data !== null && atlasTopicFamily(topic.data.key) !== undefined) {
+      return invalid("That topic key is reserved for a curated Atlas collection. Choose a regular Atlas topic key.");
+    }
     if (topic.data !== null && [topic.data.key, topic.data.label]
       .some((text) => textHoldReasons(text).length > 0 || !passesPageGuard(text))) {
       return invalid("The topic contains text that cannot be shown on an Atlas page.");
@@ -221,8 +225,10 @@ export class AtlasPublicationReview {
         error: { code: "publication_not_found", message: "No available publication has that number." } };
     }
     return { ok: true, outcome: "publication_topic_set",
-      text: topic.data === null ? `${publication} uses its original topic again.`
-        : `${publication} is filed under ${topic.data.label}. Its review status and visibility are unchanged.` };
+      text: (topic.data === null ? `Display topic reset for ${publication}.`
+        : `Display topic saved for ${publication}: ${topic.data.label}.`) +
+        " Where Atlas privacy screening is active, it applies before the topic appears. The supervisor review status " +
+        "and the public listing setting were kept." };
   }
 
   // list_publications -------------------------------------------------------------------------------------------------

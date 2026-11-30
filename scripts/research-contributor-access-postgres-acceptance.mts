@@ -2532,8 +2532,13 @@ async function verifyReviewBacklog(admin: Pool, checks: string[]): Promise<void>
              jsonb_build_object('topic', jsonb_build_object('canonicalKey', 'synthetic-review-backlog-' || n),
                'frontier', jsonb_build_object('candidateVersions', (
                  SELECT jsonb_agg(jsonb_build_object('identifiers', jsonb_build_array(jsonb_build_object(
-                    'scheme', 'doi', 'value', CASE WHEN k = 1 THEN '10.0000/synthetic-review-backlog-shared'
-                     ELSE '10.0000/synthetic-review-backlog-' || n || '-' || k END))))
+                    'scheme', CASE WHEN k = 64 AND n <= 2 THEN 'url' ELSE 'doi' END,
+                    'value', CASE
+                      WHEN k = 64 AND n <= 2 THEN 'https://example.test/' || (
+                        SELECT string_agg(chr(20480 + i), '' ORDER BY i) FROM generate_series(1, 1800) i
+                      )
+                      WHEN k = 1 THEN '10.0000/synthetic-review-backlog-shared'
+                      ELSE '10.0000/synthetic-review-backlog-' || n || '-' || k END))))
                    FROM generate_series(1, 64) k
                ))),
              '{}'::jsonb, true, 'PENDING_REVIEW', '2026-11-06T00:00:00Z'::timestamptz

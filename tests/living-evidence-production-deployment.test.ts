@@ -312,7 +312,8 @@ describe("production living-evidence deployment", () => {
     const topics = await read("packages/evidence-repository/migrations/0047_atlas_publication_topics.sql");
     expect(repository).toContain('"0045_research_error_log",\n      "0046_research_review_identity_index",\n' +
       '      "0047_atlas_publication_topics",');
-    expect(index).toContain("USING gin (review_identity_keys)");
+    expect(index).toContain("USING gin ((review_identity_keys -> 'hashes'))");
+    expect(index).toContain("(other.review_identity_keys -> 'keys') ?| (SELECT keys FROM own)");
     expect(index).toContain("REVOKE ALL ON FUNCTION research_contribution_identity_keys(jsonb) FROM PUBLIC;");
     expect(access).toContain("GRANT EXECUTE ON FUNCTION living_evidence.research_contribution_identity_keys(jsonb)");
     expect(review).not.toContain("research_contribution_identity_keys");

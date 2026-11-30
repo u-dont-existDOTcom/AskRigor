@@ -20,7 +20,10 @@ query, so an application rollback does not run an older migration command.
 
 Inspect or check the original proposal again before making any acceptance decision. Use the owner review action
 `move_publication` with a single P number, `topicKey` and `topicLabel`. Omit both topic fields to restore its original
-placement. Moving a publication kept for research does not add it to public topic listings. The existing
+placement. Curated collections reserve their keys and determine membership separately. Moving a publication kept
+for research does not add it to public topic listings. Where the person-claim privacy screen is active, a newly
+filed topic can wait for a reading. The original topic and finding can continue to show while the prior reading
+still attests to them. A move never releases topics held by the screen. The existing
 `show_on_pages` action is a separate owner decision and preserves the review label.
 
 ## Delivery boundary

@@ -786,6 +786,12 @@ function shownFindingOf(
   return shown === undefined || !rowPassesPageGuard({ ...shown, namedVideos: [] }) ? undefined : shown;
 }
 
+function originalTopicOf(publication: AtlasPagePublication, findings: ReadonlyMap<string, AtlasPageFinding>):
+ShownFinding["topic"] {
+  if (publication.state === "unreviewed") return publication.published?.topic ?? null;
+  return publication.atlasNumber === null ? null : findings.get(publication.atlasNumber)?.topic ?? null;
+}
+
 async function shownFindings(reads: AtlasPageReads, publications: readonly AtlasPagePublication[], raw = false):
   Promise<ShownFinding[]> {
   const findings = await readFindings(reads, publications.flatMap(({ atlasNumber }) => atlasNumber === null ? [] : [atlasNumber]));
@@ -795,7 +801,10 @@ async function shownFindings(reads: AtlasPageReads, publications: readonly Atlas
   });
   // Atlas Release B, while the mark is on: a finding's public change notes are read with it, on every path alike.
   if (reads.personClaims !== undefined) await withChangeNotes(reads, shown);
-  return raw ? shown : await markedFindings(reads, shown);
+  if (raw) return shown;
+  const originalTopics = new Map(publications.flatMap((publication) => publication.displayTopic === undefined ? []
+    : [[publication.publicationNumber, originalTopicOf(publication, findings)] as const]));
+  return await markedFindings(reads, shown, { originalTopics });
 }
 
 /** Where one public change note sits among a finding's owner texts: stable as more notes come. */
@@ -862,7 +871,10 @@ export async function markedGlanceRows(reads: AtlasPageReads, rows: readonly Atl
  * mark was switched on and not yet read is left out (Fable's recheck, change 1).
  */
 export async function markedFindings(reads: AtlasPageReads, shown: readonly ShownFinding[],
-  options: Pick<PersonClaimContext, "leaveOutUnverified" | "hideUnread"> & { now?: Date } = {}): Promise<ShownFinding[]> {
+  options: Pick<PersonClaimContext, "leaveOutUnverified" | "hideUnread"> & {
+    now?: Date;
+    originalTopics?: ReadonlyMap<string, ShownFinding["topic"]>;
+  } = {}): Promise<ShownFinding[]> {
   const person = reads.personClaims;
   if (person === undefined || shown.length === 0) return [...shown];
   // The same complete raw view on every path (Codex's third review of B): the direct page's findings carry their change
@@ -884,16 +896,29 @@ export async function markedFindings(reads: AtlasPageReads, shown: readonly Show
     removals.push(...(await person.readRemovalsByNumber(unique(repeats))).filter(({ removalNumber }) => !known.has(removalNumber)));
   }
   const memory = await person.listTakenOffMemory();
-  const keys = unique(shown.flatMap((finding) => personSentencesOf(finding).map(({ key }) => key)));
+  const { now = new Date(), originalTopics, ...rest } = options;
+  const withOriginalTopics = shown.map((finding) => {
+    const topic = originalTopics?.get(finding.publicationNumber);
+    return { finding, original: topic === undefined ? undefined : { ...finding, topic } };
+  });
+  const keys = unique(withOriginalTopics.flatMap(({ finding, original }) =>
+    [finding, ...(original === undefined ? [] : [original])].flatMap((version) =>
+      personSentencesOf(version).map(({ key }) => key))));
   const globalRemovals = keys.length === 0 ? [] : await person.readRemovalsBySentenceKeys(keys);
   const unread = shown.some((finding) => personReadingState(finding, readings.get(finding.publicationNumber),
     relevantRemovalNumbers(finding, memory)) === "unread");
   const removedNames = unread ? await person.listRemovedNames() : [];
-  const { now = new Date(), ...rest } = options;
-  return shown.flatMap((finding) => {
-    const marked = applyPersonClaims(finding, { since: person.since, reading: readings.get(finding.publicationNumber),
-      removals, removedNames, now, memory, globalRemovals, ...rest });
-    return marked === undefined ? [] : [marked];
+  return withOriginalTopics.flatMap(({ finding, original }) => {
+    const reading = readings.get(finding.publicationNumber);
+    const context = { since: person.since, reading, removals, removedNames, now, memory, globalRemovals, ...rest };
+    const marked = applyPersonClaims(finding, context);
+    // A display-topic change stays behind the privacy reading. Until that reading arrives, retain the
+    // original view only if the stored reading still attests to that exact view and its removal context.
+    const previous = original !== undefined && marked?.topic == null &&
+      personReadingState(original, reading, relevantRemovalNumbers(original, memory)) === "read"
+      ? applyPersonClaims(original, context) : undefined;
+    const displayed = previous ?? marked;
+    return displayed === undefined ? [] : [displayed];
   });
 }
 
@@ -1023,10 +1048,12 @@ export async function loadAtlasTopic(source: AtlasPageSource, topicKey: string, 
   const family = atlasTopicFamily(topicKey);
   if (family !== undefined) return loadAtlasTopicFamily(source, family);
   return await source.read(async (reads) => {
-    const shown = oncePerFinding(await shownFindings(reads,
-      await reads.listPublications({ topicKey, limit: ATLAS_TOPIC_FINDINGS, includeKept: options.includeKept === true })))
-      // A finding shows on the page of the topic it shows with.
-      .filter((finding) => finding.topic?.key === topicKey);
+    const candidates = await shownFindings(reads, await reads.listPublications({
+      topicKey, limit: ATLAS_TOPIC_FINDINGS, includeKept: options.includeKept === true,
+      includeOriginalTopic: reads.personClaims !== undefined,
+    }));
+    // A finding shows on just the topic the privacy reading currently allows.
+    const shown = oncePerFinding(candidates.filter((finding) => finding.topic?.key === topicKey));
     if (shown.length === 0) return undefined;
     const label = shown.find((finding) => finding.status.kind !== "unreviewed")?.topic?.label ??
       shown[0]!.topic!.label;
@@ -1518,7 +1545,11 @@ export async function loadAtlasFinding(
     const related = await relatedFindings(reads, partners);
     const unmarked = shownFindingOf(publication, findings, related);
     if (unmarked === undefined) return undefined;
-    const [shown] = await markedFindings(reads, [unmarked], options.now === undefined ? {} : { now: options.now });
+    const [shown] = await markedFindings(reads, [unmarked], {
+      ...(options.now === undefined ? {} : { now: options.now }),
+      ...(publication.displayTopic === undefined ? {}
+        : { originalTopics: new Map([[publicationNumber, originalTopicOf(publication, findings)]]) }),
+    });
     if (shown === undefined) return undefined;
     const siblingNumbers = (await reads.listCardSiblings([publicationNumber])).map(({ siblingNumber }) => siblingNumber);
     const siblings = siblingNumbers.length === 0 ? []
