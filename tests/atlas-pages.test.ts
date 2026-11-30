@@ -1184,15 +1184,15 @@ describe("the pages' PostgreSQL reads", () => {
     // kept (owner answers 229a and 231a): whether it is kept for research, never the owner's reason for it; a
     // challenge mark's usual view, source and verdict (the owner, 6 Nov 2026), never who marked it; and how it reached
     // the pages (migration 0041).
-    expect(select.sql).toMatch(/^SELECT listed\.publication_number, listed\.state, listed\.atlas_number, listed\.published_json, listed\.published_at, listed\.state_changed_at, listed\.kept_for_research_at IS NOT NULL AS kept, listed\.challenge_usual_view, listed\.challenge_source_url, listed\.challenge_source_label, listed\.challenge_verdict, listed\.shown_by, listed\.shown_test_verdict FROM atlas_publications listed WHERE/u);
+    expect(select.sql).toMatch(/^SELECT listed\.publication_number, listed\.state, listed\.atlas_number, listed\.published_json, listed\.published_at, listed\.state_changed_at, listed\.kept_for_research_at IS NOT NULL AS kept, listed\.challenge_usual_view, listed\.challenge_source_url, listed\.challenge_source_label, listed\.challenge_verdict, listed\.shown_by, listed\.shown_test_verdict, listed\.display_topic_key, listed\.display_topic_label FROM atlas_publications listed WHERE/u);
     expect(select.sql).not.toContain("challenge_marked_by");
     expect(select.sql).toContain("ORDER BY listed.state_changed_at DESC");
-    expect(select.values).toEqual([null, null, null, "velmor-syndrome", 20, null, false, false]);
+    expect(select.values).toEqual([null, null, null, "velmor-syndrome", 20, null, false, false, false]);
     await source.read((reads) => reads.listPublications({ before: "P-1001", limit: 20 }));
     const cursorRead = calls.filter(({ sql }) => sql.includes("FROM atlas_publications")).at(-1)!;
     expect(cursorRead.sql).toContain("listed.published_at");
     expect(cursorRead.sql).toContain("substring(anchor.publication_number FROM 3)::bigint");
-    expect(cursorRead.values).toEqual([null, null, null, null, 20, "P-1001", false, false]);
+    expect(cursorRead.values).toEqual([null, null, null, null, 20, "P-1001", false, false, false]);
     for (const { sql } of calls) {
       expect(sql).not.toMatch(/card_number|card_sha256|owner_reason|kept_reason|held_because|withdrawn_because|finding_number|card_forgotten_at|texts_erased_at|'held'|'rejected'|'withdrawn'/u);
       expect(sql).not.toMatch(/\b(?:INSERT|UPDATE|DELETE|nextval)\b|inspect_atlas_publications|atlas_card_decisions|atlas_finding_intents/u);
@@ -2563,6 +2563,6 @@ describe("findings that challenge the usual view", () => {
     const select = calls.find(({ sql }) => sql.includes("FROM atlas_publications"))!;
     expect(select.sql).toContain("AND (NOT $8::boolean OR listed.challenge_marked_at IS NOT NULL)");
     expect(select.sql).not.toContain("challenge_marked_by");
-    expect(select.values).toEqual([null, null, null, null, 20, null, false, true]);
+    expect(select.values).toEqual([null, null, null, null, 20, null, false, true, false]);
   });
 });

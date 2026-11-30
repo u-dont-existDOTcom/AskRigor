@@ -155,12 +155,15 @@ export type AtlasPublishedForumSignal = z.infer<typeof atlasPublishedForumSignal
  * public record gave them. Never the ARF number, the account or contributor, the thread key, the answer quote, the
  * surface or the reported model: the schema is strict and has no field for them.
  */
+export const atlasPublicationTopicSchema = z.object({
+  key: z.string().regex(/^[a-z0-9][a-z0-9._-]{0,199}$/u),
+  label: publishedText(200),
+}).strict();
+export type AtlasPublicationTopic = z.infer<typeof atlasPublicationTopicSchema>;
+
 export const atlasPublishedFindingSchema = z.object({
   schema: z.enum([ATLAS_PUBLICATION_SCHEMA, ATLAS_PUBLICATION_SCHEMA_V2, ATLAS_PUBLICATION_SCHEMA_V3]),
-  topic: z.object({
-    key: z.string().regex(/^[a-z0-9][a-z0-9._-]{0,199}$/u),
-    label: publishedText(200),
-  }).strict().nullable(),
+  topic: atlasPublicationTopicSchema.nullable(),
   claim: publishedText(500),
   certainty: z.enum(ATLAS_CERTAINTIES),
   applies_to: publishedText(300),
@@ -367,6 +370,8 @@ export interface AtlasPublicationStore {
   /** Publishes a card's findings, idempotently by the card's digest and each finding's place. */
   publish(input: AtlasPublishInput): Promise<AtlasPublishedRow[]>;
   inspect(query: AtlasPublicationQuery): Promise<AtlasPublicationView[]>;
+  /** Sets or clears editorial placement. Returns false for a missing or unavailable publication. */
+  setDisplayTopic(publicationNumber: string, topic: AtlasPublicationTopic | null): Promise<boolean>;
   /** The owner's decision on a card's finding: its publications not withdrawn become accepted, edited or rejected. */
   decide(decision: AtlasPublicationDecision): Promise<AtlasPublicationView[]>;
   /** An edit after acceptance: the publications naming the F number move from accepted to edited. */
@@ -628,6 +633,7 @@ const iso = (value: string) => new Date(value).toISOString();
  */
 export class InMemoryAtlasPublicationStore implements AtlasPublicationStore {
   private readonly rows: AtlasPublicationView[] = [];
+  private readonly displayTopics = new Map<string, AtlasPublicationTopic>();
   private nextNumber = 1_001;
   // How each publication reached the pages, when its draft or the showing said (migration 0041's shown_by), and the
   // quick-answer test's verdict with its route (shown_test_verdict).
@@ -709,6 +715,20 @@ export class InMemoryAtlasPublicationStore implements AtlasPublicationStore {
       .sort((left, right) => atlasPublicationOrder(right.publicationNumber) - atlasPublicationOrder(left.publicationNumber))
       .slice(0, query.limit)
       .map((row) => structuredClone(row));
+  }
+
+  async setDisplayTopic(publicationNumber: string, topic: AtlasPublicationTopic | null): Promise<boolean> {
+    const parsed = atlasPublicationTopicSchema.nullable().parse(topic);
+    const row = this.rows.find((entry) => entry.publicationNumber === publicationNumber);
+    if (row === undefined || (row.state !== "accepted" && row.state !== "edited" &&
+      !(row.state === "unreviewed" && row.published !== null))) return false;
+    if (parsed === null) this.displayTopics.delete(publicationNumber);
+    else this.displayTopics.set(publicationNumber, parsed);
+    return true;
+  }
+
+  displayTopicOf(publicationNumber: string): AtlasPublicationTopic | null {
+    return structuredClone(this.displayTopics.get(publicationNumber) ?? null);
   }
 
   async decide(decision: AtlasPublicationDecision): Promise<AtlasPublicationView[]> {
@@ -947,6 +967,15 @@ export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
       ],
     );
     return result.rows.map(publicationFromRow);
+  }
+
+  async setDisplayTopic(publicationNumber: string, topic: AtlasPublicationTopic | null): Promise<boolean> {
+    const parsed = atlasPublicationTopicSchema.nullable().parse(topic);
+    const result = await this.call<{ changed: boolean }>(
+      `SELECT ${this.schema}.set_atlas_publication_topic($1::text, $2::text, $3::text) AS changed`,
+      [publicationNumber, parsed?.key ?? null, parsed?.label ?? null],
+    );
+    return result.rows[0]?.changed === true;
   }
 
   async decide(decision: AtlasPublicationDecision): Promise<AtlasPublicationView[]> {
