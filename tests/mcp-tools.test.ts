@@ -3228,15 +3228,15 @@ describe("AskRigor MCP tools", () => {
         protocol: "hrp",
         manifest: {
           name: "HRP",
-          version: "20.6.50",
+          version: "20.6.51",
           revisionDate: "2026-11-30",
-          sha256: "2f9aaa6798202de8d2e8c99de5230e6e27f7f636ff757c496e99ff48deaf34aa"
+          sha256: "24982f9c77d7518de20d040ea49e75ff7ac99587218e2a2aa7aef7f568deb3da"
         },
         scope: "full",
         page: 1,
         next_page: 2,
         complete: false,
-        scope_sha256: "2f9aaa6798202de8d2e8c99de5230e6e27f7f636ff757c496e99ff48deaf34aa"
+        scope_sha256: "24982f9c77d7518de20d040ea49e75ff7ac99587218e2a2aa7aef7f568deb3da"
       });
       const pageCount = (first.structuredContent as { page_count: number }).page_count;
       expect(builtContent(first, "load_protocol")).toEqual([
