@@ -21,7 +21,8 @@ const MAX_TASK_LINE = 180;
 const readingDepths = ["none", "abstract_screen", "full_text", "method_audit"] as const;
 const taskNumber = z.number().int().min(1).max(RESEARCH_PLANNER_LIMITS.tasks);
 const requirementsSchema = z.strictObject({
-  open_discovery: z.enum(["none", "literature", "literature_and_community"]),
+  open_discovery: z.boolean(),
+  community_discovery: z.boolean(),
   family_follow_up_task: taskNumber.nullable(),
   options_checklist: z.enum(["required", "not_applicable"]),
   options_checklist_task: taskNumber.nullable(),
@@ -34,7 +35,7 @@ export const ownAiPlanningInputs = { own_ai_plan: z.unknown().optional() };
 const receipt = z.string().min(1).max(RESEARCH_RECEIPT_MAX_CHARACTERS);
 export const ownAiPlanSubmission = z.discriminatedUnion("status", [
   z.strictObject({
-    status: z.literal("plan"),
+    status: z.literal("submitted"),
     receipt,
     screen_searches: z.number().int().min(1).max(RESEARCH_PLANNER_LIMITS.searches),
     requirements: requirementsSchema,
@@ -51,8 +52,8 @@ export const OWN_AI_REGISTER = URGENT_FIRST + " Use own_ai_planner to make the p
   "register_plain_answer again, keeping the original arguments and adding the requested later_inputs.own_ai_plan. " +
   "Wait for the plan check before deep research.";
 
-const REQUIREMENTS_GUIDANCE = "With your plan, declare open_discovery as none, literature, or literature_and_community " +
-  "using the rubric. Number tasks from 1. For an open request set family_follow_up_task to a later, unmarked " +
+const REQUIREMENTS_GUIDANCE = "Use the rubric to declare open_discovery true when it applies, and " +
+  "community_discovery true when it includes people's reports. Number tasks from 1. For an open request set family_follow_up_task to a later, unmarked " +
   "study_search or trial_registry task that follows up the families by name. Declare whether the options checklist " +
   "is required and set options_checklist_task to the task " +
   "that loads HRP TreatmentLandscapeAndVideoSelectionGate and uses its treatment-options checklist before shortlisting. " +
@@ -69,11 +70,12 @@ export function ownAiPlannerRequest(rules: PlannerRules, receipt: string) {
     today: new Date().toISOString().slice(0, 10),
     reply_schema: rules.accounting ? RESEARCH_PLANNER_CLAIMS_OUTPUT_SCHEMA : RESEARCH_PLANNER_OUTPUT_SCHEMA,
     submission: {
-      status: "plan",
+      status: "submitted",
       receipt,
       screen_searches: "Count the one or two searches you actually ran with your own web tool.",
       requirements: {
-        open_discovery: "none, literature, or literature_and_community",
+        open_discovery: "true or false",
+        community_discovery: "true or false",
         family_follow_up_task: "task number or null",
         options_checklist: "required or not_applicable",
         options_checklist_task: "task number or null",
@@ -128,7 +130,7 @@ export function ownAiShapeProblems(issues: readonly z.core.$ZodIssue[], field: s
   return issues.slice(0, 12).map(({ path }) => [field, ...path].join(".") + " needs the value specified in the planning instructions.");
 }
 
-type SubmittedPlan = Extract<z.output<typeof ownAiPlanSubmission>, { status: "plan" }>;
+type SubmittedPlan = Extract<z.output<typeof ownAiPlanSubmission>, { status: "submitted" }>;
 
 export function checkedOwnAiPlan(
   given: SubmittedPlan, personWords: boolean, claims?: readonly string[],
@@ -137,28 +139,28 @@ export function checkedOwnAiPlan(
   if (!parsed.success) return { problems: ownAiShapeProblems(parsed.error.issues, "own_ai_plan.reply") };
 
   const reply = parsed.data;
-  const { open_discovery, options_checklist_task, family_follow_up_task, reading_depth } = given.requirements;
+  const { open_discovery, community_discovery, options_checklist_task, family_follow_up_task, reading_depth } = given.requirements;
   const problems: string[] = [];
   const tasks = reply.tasks;
 
   if (reply.lane === "aside") {
     problems.push("An unchecked lookup requires a search AskRigor can verify. Use light for a named source you can open, or send unavailable.");
   }
-  if (open_discovery === "none") {
-    if (tasks.some((task) => task.discovery) || reply.discovery_searches.length > 0 || family_follow_up_task !== null) {
+  if (!open_discovery) {
+    if (community_discovery || tasks.some((task) => task.discovery) || reply.discovery_searches.length > 0 ||
+      family_follow_up_task !== null) {
       problems.push("Declare open discovery if the marked tasks and searches apply, or remove the open-discovery marks and follow-up reference.");
     }
   } else {
-    const includesCommunity = open_discovery === "literature_and_community";
     const markedTasks = tasks.filter((task) => task.discovery);
     if (tasks[0]?.kind !== "study_search" || !tasks[0].discovery ||
-        (includesCommunity && (tasks[1] === undefined || !tasks[1].discovery || !community.has(tasks[1].kind))) ||
-        markedTasks.length !== (includesCommunity ? 2 : 1)) {
-      problems.push(includesCommunity
+        (community_discovery && (tasks[1] === undefined || !tasks[1].discovery || !community.has(tasks[1].kind))) ||
+        markedTasks.length !== (community_discovery ? 2 : 1)) {
+      problems.push(community_discovery
         ? "Put the marked open study search first and the marked discovery of people's reports second, with no other discovery marks."
         : "Put the marked open study search first, with no other discovery marks.");
     }
-    const wanted = DISCOVERY_SEARCH_SOURCES.slice(0, includesCommunity ? DISCOVERY_SEARCH_SOURCES.length : 3);
+    const wanted = DISCOVERY_SEARCH_SOURCES.slice(0, community_discovery ? DISCOVERY_SEARCH_SOURCES.length : 3);
     for (const source of wanted) {
       const matches = reply.discovery_searches.filter((search) => search.source === source);
       const sort = source === "clinical_trials" ? "date" : "relevance";
@@ -176,7 +178,7 @@ export function checkedOwnAiPlan(
     if (reading_depth === "none") problems.push("Include a study-reading task after open discovery and declare its depth.");
   }
 
-  const checklistRequired = given.requirements.options_checklist === "required" || open_discovery !== "none";
+  const checklistRequired = given.requirements.options_checklist === "required" || open_discovery;
   if (checklistRequired && (options_checklist_task === null || tasks[options_checklist_task - 1] === undefined)) {
     problems.push("Name a task on this plan that uses HRP's treatment-options checklist.");
   }

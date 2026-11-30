@@ -2858,10 +2858,11 @@ describe("the open discovery search from the plan to the go-ahead (AskRigor#527)
 
 describe("the development trial for planning in the caller", () => {
   const submitted = {
-    status: "plan",
+    status: "submitted",
     screen_searches: 1,
     requirements: {
-      open_discovery: "literature_and_community",
+      open_discovery: true,
+      community_discovery: true,
       family_follow_up_task: 3,
       options_checklist: "required",
       options_checklist_task: 3,
@@ -2937,7 +2938,7 @@ describe("the development trial for planning in the caller", () => {
     expect(on.structuredContent?.researchTrial).toMatchObject({ ownAiPlanner: true });
     const challenged = await call(registration);
     expect(challenged.structuredContent).toMatchObject({
-      planner_trial: { status: "draft", cost_usd: 0 },
+      planner_trial: { status: "pending", cost_usd: 0 },
       own_ai_planner: { rubric: RESEARCH_PLANNER_RUBRIC, version: RESEARCH_PLANNER_RUBRIC_VERSION,
         reply_schema: RESEARCH_PLANNER_OUTPUT_SCHEMA },
     });
@@ -2951,7 +2952,7 @@ describe("the development trial for planning in the caller", () => {
     const control = await call(registration);
     expect(control.structuredContent?.research_plan).toMatchObject({ source: "askrigor_planning_call" });
     expect(control.structuredContent?.planner_trial).toMatchObject({
-      status: "paid", cost_usd: expect.any(Number), planner_milliseconds: expect.any(Number), cached: false,
+      source: "askrigor_planning_call", status: "accepted", cost_usd: expect.any(Number), planner_milliseconds: expect.any(Number), cached: false,
     });
     expect(seen).toHaveLength(3);
     expect((await call(submit(from(challenged)))).isError).toBe(true);
@@ -2979,7 +2980,7 @@ describe("the development trial for planning in the caller", () => {
     incomplete.reply.tasks.pop();
     const repair = await call(submit(token, { ...incomplete,
       requirements: { ...incomplete.requirements, options_checklist_task: null } }));
-    expect(repair.structuredContent).toMatchObject({ ok: false, planner_trial: { status: "repair", cost_usd: 0 } });
+    expect(repair.structuredContent).toMatchObject({ ok: false, planner_trial: { status: "not_ready", cost_usd: 0 } });
     expect(words(repair)).toContain("open discovery query in reddit");
     expect(words(repair)).toContain("treatment-options checklist");
     expect(words(repair)).toContain("Match reading_depth");
@@ -2987,7 +2988,7 @@ describe("the development trial for planning in the caller", () => {
 
     const accepted = await call(submit(token, { ...submitted, reply: { ...submitted.reply, person_said_go_on: true } }));
     expect(accepted.structuredContent).toMatchObject({ ok: true, planner_trial: { status: "accepted", cost_usd: 0 },
-      research_plan: { source: "own_ai", searches: 1 } });
+      research_plan: { source: "caller", searches: 1 } });
     const later = accepted.structuredContent?.planned_later_inputs as Record<string, unknown>;
     expect(later.researchMenu).not.toHaveProperty("go_on_asked");
     expect(words(accepted)).toContain("web searches are your report");
@@ -3017,18 +3018,19 @@ describe("the development trial for planning in the caller", () => {
     const { call, seen } = await fixture("trial");
     await call(openWindow(true));
     const token = from(await call(registration));
-    const lookup = { ...submitted, requirements: { open_discovery: "none", family_follow_up_task: null,
+    const lookup = { ...submitted, requirements: { open_discovery: false, community_discovery: false,
+      family_follow_up_task: null,
       options_checklist: "not_applicable", options_checklist_task: null, reading_depth: "full_text" },
       reply: { ...submitted.reply, lane: "light", tasks: [submitted.reply.tasks[3]], discovery_searches: [] } };
     const light = await call(submit(token, lookup));
-    expect(light.structuredContent).toMatchObject({ research_plan: { source: "own_ai", lane: "light" } });
+    expect(light.structuredContent).toMatchObject({ research_plan: { source: "caller", lane: "light" } });
     const later = light.structuredContent?.planned_later_inputs as Record<string, unknown>;
     const menu = await call({ action: "plan_research", later_inputs: later });
     expect(menu.structuredContent).toMatchObject({ researchMenu: { lane: "light" } });
 
     const aside = await call(submit(token, { ...lookup, requirements: { ...lookup.requirements, reading_depth: "none" },
       reply: { ...lookup.reply, lane: "aside", tasks: [] } }));
-    expect(aside.structuredContent).toMatchObject({ ok: false, planner_trial: { status: "repair" } });
+    expect(aside.structuredContent).toMatchObject({ ok: false, planner_trial: { status: "not_ready" } });
     expect(aside.structuredContent).not.toHaveProperty("research_plan");
     expect(seen).toHaveLength(0);
   });
@@ -3038,12 +3040,12 @@ describe("the development trial for planning in the caller", () => {
     await call(openWindow(true));
     const token = from(await call(registration));
     const searchless = await call(submit(token, { ...submitted, screen_searches: 0 }));
-    expect(searchless.structuredContent).toMatchObject({ ok: false, planner_trial: { status: "repair" } });
+    expect(searchless.structuredContent).toMatchObject({ ok: false, planner_trial: { status: "not_ready" } });
     expect(words(searchless)).toContain("screen_searches");
 
     const fallback = await call(submit(token, { status: "unavailable" }));
     expect(fallback.structuredContent).toMatchObject({ ok: true, menu_outline: expect.any(Object),
-      planner_trial: { status: "fallback", cost_usd: 0 } });
+      planner_trial: { status: "unavailable", cost_usd: 0 } });
     expect(fallback.structuredContent).not.toHaveProperty("own_ai_planner");
     expect(words(fallback)).toContain("ordinary brief screen");
     expect(seen).toHaveLength(0);

@@ -438,7 +438,8 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     submission: z.unknown(), instruction: z.string(),
   }).strict().optional(),
   planner_trial: z.object({
-    status: z.enum(["draft", "repair", "accepted", "fallback", "paid"]),
+    source: z.enum(["caller", "askrigor_planning_call"]),
+    status: z.enum(["pending", "not_ready", "accepted", "unavailable", "skipped"]),
     // Billing data comes from the paid planning call itself, including any search retry. Never logged here.
     cost_usd: z.number().nonnegative().optional(),
     planner_milliseconds: z.number().nonnegative().optional(),
@@ -451,7 +452,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
   // own model call made, the plan_research call that carries it, or why that call was not used.
   // Owner answer 302 (14 Nov 2026; runtime only, as the rest of this field): every plan has a lane.
   research_plan: z.object({
-    source: z.enum(["askrigor_planning_call", "own_ai"]),
+    source: z.enum(["askrigor_planning_call", "caller"]),
     about: z.string(),
     steering_choice: z.string(),
     searches: z.number().int().min(0),
@@ -1930,9 +1931,12 @@ async function registerPlainAnswer(
     return ownAiRepair(["The plan did not fit the research menu. Shorten its task lines and check its discovery queries."]);
   }
   const plannerTrial = !ownAi ? controlMeasurement === undefined ? undefined : {
-    status: "paid" as const, cost_usd: controlMeasurement.costUsd, planner_milliseconds: controlMeasurement.milliseconds,
+    source: "askrigor_planning_call" as const,
+    status: controlMeasurement.planning.status === "planned" ? "accepted" as const : "skipped" as const,
+    cost_usd: controlMeasurement.costUsd, planner_milliseconds: controlMeasurement.milliseconds,
     cached: controlMeasurement.cached,
-  } : { status: callerPlan !== undefined ? "accepted" as const : callerFallback ? "fallback" as const : "draft" as const,
+  } : { source: "caller" as const,
+    status: callerPlan !== undefined ? "accepted" as const : callerFallback ? "unavailable" as const : "pending" as const,
     cost_usd: 0 };
   const heldAll = await holding;
   const plan = planned !== undefined && "menuFor" in planned ? planned : undefined;
@@ -1959,10 +1963,10 @@ async function registerPlainAnswer(
   const given = status === "here" ? handedReceipt! : status === "with_plan_research" ? withPlanReceipt! : receipt;
   const made = plan === undefined ? undefined : { ...plan, later_inputs: { researchMenu: plan.menuFor(given) },
     ...(ownAi ? { ownAi: true as const } : {}) };
-  const request = plannerTrial?.status === "draft" && !omitTrialRequest ? ownAiPlannerRequest(plannerRules, given) : undefined;
+  const request = plannerTrial?.status === "pending" && !omitTrialRequest ? ownAiPlannerRequest(plannerRules, given) : undefined;
   const isFallback = callerFallback || omitTrialRequest;
   const trialFields = plannerTrial === undefined ? {} : {
-    planner_trial: isFallback ? { status: "fallback", cost_usd: 0 } : plannerTrial,
+    planner_trial: isFallback ? { source: "caller", status: "unavailable", cost_usd: 0 } : plannerTrial,
   };
   const outline = outlined && request === undefined ? registrationMenuOutline(plainAnswer.researchTarget, given, devAccount, accounting) : undefined;
   const coreSaid = handed !== undefined ? hrpCoreText(handed, chatGpt) : coreElsewhereSaid(status);
@@ -2034,7 +2038,7 @@ async function registerPlainAnswer(
         (coreStep === undefined ? "" : ` ${coreStep}`),
       ...(outline === undefined ? {} : { menu_outline: outline }),
       ...(made === undefined ? {} : {
-        research_plan: { source: made.ownAi === true ? "own_ai" : "askrigor_planning_call", about: made.about,
+        research_plan: { source: made.ownAi === true ? "caller" : "askrigor_planning_call", about: made.about,
           steering_choice: made.later_inputs.researchMenu.steering_choice ?? "none", searches: made.searches,
           from_asked: made.asked, lane: made.lane,
           ...(made.later_inputs.researchMenu.go_on_asked === undefined ? {} : { person_said_go_on: true as const }) },
@@ -2060,10 +2064,10 @@ async function registerPlainAnswer(
   // is the result of before.
   const results = heldVariants(heldAll).map((held) => resultWith(held, coreElsewhere));
   // The full rubric uses the same client limits as a result carrying HRP's full core.
-  const fitting = results.find((result) => plannerTrial?.status === "draft"
+  const fitting = results.find((result) => plannerTrial?.status === "pending"
     ? planningResultFits(hrp?.shown(result) ?? result, chatGpt)
     : clientResultBytes(result) <= MCP_RESULT_MAX_BYTES);
-  return fitting ?? (plannerTrial?.status === "draft" ? resultWith(undefined, coreElsewhere, true) : results[results.length - 1]!);
+  return fitting ?? (plannerTrial?.status === "pending" ? resultWith(undefined, coreElsewhere, true) : results[results.length - 1]!);
 }
 
 function ownAiRepair(problems: string[]): CallToolResult {
@@ -2072,7 +2076,7 @@ function ownAiRepair(problems: string[]): CallToolResult {
     content: [{ type: "text", text: instruction }],
     structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
       ok: false, next_step: instruction, problems,
-      planner_trial: { status: "repair", cost_usd: 0 },
+      planner_trial: { source: "caller", status: "not_ready", cost_usd: 0 },
     }),
   };
 }
