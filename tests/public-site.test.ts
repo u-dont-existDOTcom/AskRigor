@@ -472,14 +472,17 @@ describe("AskRigor public site", () => {
     expect(geminiSection).toContain('<a href="/sign-in-help">If Gemini shows a sign-in error</a>');
   });
 
-  it("labels the Grok instructions as untried and uses the same AskRigor address in the apps and terminal", async () => {
+  it("documents the observed Grok web setup and distinguishes a saved connector from sign-in", async () => {
     const add = await pageHtml("site/add/index.html");
     const grok = add.match(/<section aria-labelledby="grok">([\s\S]*?)<\/section>/u)?.[1];
     if (!grok) throw new Error("Missing Grok setup section");
     expect(grok).toContain('<h2 id="grok">In Grok</h2>');
-    expect(grok).toContain("<strong>Not yet tried.</strong>");
-    expect(grok).toContain('href="https://grok.com/connectors"');
-    expect(grok).toContain("<b>New Connector</b>, then <b>Custom</b>");
+    expect(grok).toContain("<strong>Web research was blocked in our test.</strong>");
+    expect(grok).toContain('href="https://grok.com/connectors">Connect Apps</a>');
+    expect(grok).toContain("Scroll all the way to the bottom and choose <b>Add a custom connector</b>.");
+    expect(grok).toContain("Leave <b>Headers</b> blank");
+    expect(grok).toContain("the connected-app count at the top right");
+    expect(grok.match(/<strong>Not yet tried\.<\/strong>/gu)).toHaveLength(2);
     expect(grok).toContain("<h3>Grok on iOS and Android</h3>");
     expect(grok).toContain("<b>Settings → Connectors</b>");
     expect(grok).toContain("<code>https://mcp.askrigor.com/mcp</code>");

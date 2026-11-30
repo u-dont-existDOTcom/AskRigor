@@ -67,19 +67,22 @@
 
     <section aria-labelledby="grok">
       <h2 id="grok">In Grok</h2>
-      <p><strong>Not yet tried.</strong> Grok supports custom connectors. We still need to check that AskRigor can sign in and run a search in Grok.</p>
-      <p>Use this address for AskRigor. <code>https://mcp.askrigor.com/mcp</code></p>
+      <p>Use <code>https://mcp.askrigor.com/mcp</code> as the AskRigor server address.</p>
       <p>xAI says connectors are available to all Grok users. On Grok Business and Enterprise, a team admin needs to add AskRigor in the cloud console before team members can connect. <a href="https://docs.x.ai/grok/connector-management">Steps for team admins</a>.</p>
 
       <h3>On grok.com</h3>
+      <p><strong>Web research was blocked in our test.</strong> Grok showed AskRigor as <b>Connected</b> and still reported that AskRigor required sign-in for research.</p>
       <ol class="steps">
-        <li>Sign in to Grok and open <a href="https://grok.com/connectors">Connectors</a>.</li>
-        <li>Choose <b>New Connector</b>, then <b>Custom</b>.</li>
-        <li>Paste the AskRigor address above. If AskRigor asks you to sign in, follow the prompts and return to Grok.</li>
+        <li>Sign in to Grok and open <a href="https://grok.com/connectors">Connect Apps</a> in Settings.</li>
+        <li>Scroll all the way to the bottom and choose <b>Add a custom connector</b>.</li>
+        <li>Enter <b>AskRigor</b> as the name and paste the server address above. Leave <b>Headers</b> blank, including both the <b>Key</b> and <b>Value</b> fields.</li>
+        <li>Choose <b>Add MCP</b>. If Grok opens AskRigor’s sign-in page, sign in and return to Grok.</li>
       </ol>
-      <p><a href="https://docs.x.ai/grok/connectors">xAI’s web connector guide</a>.</p>
+      <p>To see whether Grok saved AskRigor, select the connected-app count at the top right of <b>Connect Apps</b>, such as <b>1 connected</b>.</p>
+      <p>On Free Grok, a full research question may use up your allowance before the answer is ready.</p>
 
       <h3>Grok on iOS and Android</h3>
+      <p><strong>Not yet tried.</strong></p>
       <ol class="steps">
         <li>In the Grok app, open <b>Settings → Connectors</b>.</li>
         <li>Choose the option to add a custom connector, then paste the same AskRigor address.</li>
@@ -88,6 +91,7 @@
       <p><a href="https://x.ai/news/grok-connectors">xAI’s guide to connectors on mobile</a>.</p>
 
       <h3>Grok Build in a terminal</h3>
+      <p><strong>Not yet tried.</strong></p>
       <p>xAI lists limited Grok Build access on its Free plan. Its launch guide also lists access for SuperGrok and X Premium Plus subscribers. <a href="https://x.ai/pricing">Compare current plans</a>. <a href="https://x.ai/news/grok-build-cli">Grok Build launch guide</a>.</p>
       <ol class="steps">
         <li>Install Grok Build for your computer. <a href="https://docs.x.ai/build/overview#install">xAI’s installation steps</a>.</li>
