@@ -72,6 +72,34 @@ export function indexJatsStudyDocument(
   const body = findNamedChildren(articleNode, "body")[0];
   if (body !== undefined) visitContainer(body, [], blocks, sectionPaths);
 
+  // Append newly indexed sections so established abstract and body block IDs stay stable.
+  const articleMeta = front === undefined ? undefined : findNamedChildren(front, "article-meta")[0];
+  if (articleMeta !== undefined) {
+    const addFrontMatter = (path: string[], nodes: OrderedNode[][]): void => {
+      const before = blocks.length;
+      for (const children of nodes) addBlock(blocks, "paragraph", path, textContent(children));
+      if (blocks.length > before) sectionPaths.set(JSON.stringify(path), path);
+    };
+    addFrontMatter(["Funding"], findNamedChildren(articleMeta, "funding-group"));
+    const disclosures: OrderedNode[][] = [];
+    for (const notes of findNamedChildren(articleMeta, "author-notes")) {
+      for (const node of notes) {
+        const type = asAttributes(node)?.["@_fn-type"];
+        if (type !== "conflict" && type !== "financial-disclosure" && type !== "supported-by") continue;
+        const note = namedChildren(node, "fn");
+        if (note !== undefined) disclosures.push(note);
+      }
+    }
+    addFrontMatter(["Author disclosures"], disclosures);
+  }
+  const back = findNamedChildren(articleNode, "back")[0];
+  if (back !== undefined) {
+    const path = ["Back matter"];
+    const before = blocks.length;
+    visitContainer(back, path, blocks, sectionPaths, true);
+    if (blocks.length > before) sectionPaths.set(JSON.stringify(path), path);
+  }
+
   const index = {
     source: {
       pmcid: article.pmcid,
@@ -91,15 +119,17 @@ function visitContainer(
   nodes: OrderedNode[],
   sectionPath: string[],
   blocks: JatsStudyBlock[],
-  sectionPaths: Map<string, string[]>
+  sectionPaths: Map<string, string[]>,
+  skipReferences = false
 ): void {
   for (const node of nodes) {
+    if (skipReferences && namedChildren(node, "ref-list") !== undefined) continue;
     const sec = namedChildren(node, "sec");
     if (sec !== undefined) {
       const title = directNamedText(sec, "title") ?? "Untitled section";
       const nextPath = [...sectionPath, title];
       sectionPaths.set(JSON.stringify(nextPath), nextPath);
-      visitContainer(sec, nextPath, blocks, sectionPaths);
+      visitContainer(sec, nextPath, blocks, sectionPaths, skipReferences);
       continue;
     }
     const paragraph = namedChildren(node, "p");
@@ -128,7 +158,7 @@ function visitContainer(
       continue;
     }
     for (const child of childArrays(node)) {
-      visitContainer(child, sectionPath, blocks, sectionPaths);
+      visitContainer(child, sectionPath, blocks, sectionPaths, skipReferences);
     }
   }
 }
@@ -155,6 +185,11 @@ function addBlock(
 }
 
 type OrderedNode = Record<string, unknown>;
+
+function asAttributes(node: OrderedNode): OrderedNode | undefined {
+  const attributes = node[":@"];
+  return isRecord(attributes) ? attributes : undefined;
+}
 
 function findNamedChildren(nodes: OrderedNode[], name: string): OrderedNode[][] {
   const found: OrderedNode[][] = [];
