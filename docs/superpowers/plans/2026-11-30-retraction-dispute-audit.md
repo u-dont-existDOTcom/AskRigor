@@ -1,6 +1,6 @@
 # Retraction status and claim-specific evidence use
 
-Task: retraction-dispute-audit-20261130. Status: OPEN.
+Task: retraction-dispute-audit-20261130. Status: IMPLEMENTED; final verification and release disposition tracked in PR569.
 Base: 2d681820d893e017fc59314aa2f25d4960fb4980.
 Owned branch: chat/retraction-dispute-audit-20261130. Integration/release owner: parent research supervisor.
 
@@ -45,6 +45,8 @@ Atlas review uses existing later_inputs; owner confirmation alone leaves a retra
 
 Focused integration: 115 tests in six suites passed, including the registered audit tool's later_inputs path for unusable/unresolved claims, historical controller gates, source checks, the current release-packet pin, and all 18 frozen-tool-list checks. Separately, the actual Atlas review/promotion/revision/erasure path passed all five new cases. Independent read-only reviewer ran 24 schema/protocol/method tests, all passed, and found no remaining blocker after the status-binding and partial-outcome fixes.
 
-The first complete suite ran 8,080 tests: 8,058 passed, 8 skipped, 14 failed. Integration expectations (generated vocabulary, current README manifest, later-input inventory and flagged-source defaults) were corrected; ordinary unverified-source polarity was restored to avoid an unrelated change. Six timeout cases and one isolated child-process timeout are being retested with two workers and the unchanged ten-second test timeout. Required final npm run verify is pending on the final implementation commit.
+The first complete suite ran 8,080 tests: 8,058 passed, 8 skipped, 14 failed. Integration expectations (generated vocabulary, current README manifest, later-input inventory and flagged-source defaults) were corrected; ordinary unverified-source polarity was restored to avoid an unrelated change. Six timeout cases and one isolated child-process timeout were retested with two workers and the unchanged ten-second timeout. Required npm run verify then passed on implementation f50e4199b10df29310bd39bf3251c5aeea257354: typecheck, 424 passed / 3 skipped test files, 8,074 passed / 8 skipped tests, and build. The independently observed hosted deterministic verification and workflow-policy checks passed that same head.
 
-A fresh fetch confirmed origin/main still equals the base 2d681820; no rebase or upstream overlap. No public tool-list change, database migration, paid inference, live deployment, or change to conversational withdrawn-claim final checks. Parent controls merge, exact image release, protocol-manifest acceptance, timer image alignment and rollback.
+A later fetch found concurrent main release f97c9a55ade99430aeb137f27030426bdeacf22d (PR570, verified PDF unconventional headings). This task branch merges that exact main release without changing the shared checkout or replacing production. The sole semantic overlap in study-method-audit retains both independent checks: supported unconventional-PDF claims require article-body evidence, and publication-integrity assessments retain their source/claim/status checks. Both test sets and the upstream PDF extraction path remain. The reconciled head must pass the same full verification; its exact result and hosted checks are recorded in PR569 and the private handoff receipt.
+
+No public tool-list change, database migration, paid inference, live deployment, or change to conversational withdrawn-claim final checks. Parent controls merge, exact image release, protocol-manifest acceptance, timer image alignment and rollback. The rollback target must be the actual current production image, not this task's older base.
