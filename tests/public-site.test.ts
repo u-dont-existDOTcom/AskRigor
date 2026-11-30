@@ -79,6 +79,26 @@ describe("AskRigor public site", () => {
     },
   );
 
+  it.each(["README.md", "site/add/index.html"])(
+    "distinguishes the free-contributor agreement from action-specific consent in %s", async (file) => {
+      const content = (await pageHtml(file)).replace(/\s+/gu, " ");
+      expect(content).toContain("Eligible findings can then be saved under that agreement.");
+      expect(content).toContain(
+        "AskRigor asks for separate consent before sharing a copy of an answer, sending feedback or saving paid-private findings.",
+      );
+      expect(content).toContain("ChatGPT can still ask before actions it treats as changes.");
+    },
+  );
+
+  it("scopes the ChatGPT permission advice and keeps the Thinking tip with setup", async () => {
+    const addPage = await pageHtml("site/add/index.html");
+    const howTo = await pageHtml("site/how-to-research/index.html");
+    expect(addPage).toContain("may reduce prompts during research");
+    expect(addPage.indexOf("On free ChatGPT, choose Thinking")).toBeLessThan(addPage.indexOf('id="chatgpt-permissions"'));
+    expect(howTo).toContain("may reduce these prompts");
+    expect(howTo).toContain("save, send, publish, delete or change settings without a separate ChatGPT approval");
+  });
+
   it("puts the approved cautions on the How to research page, linked from every page's menu (owner answer 365 1a)", async () => {
     const page = await pageHtml("site/how-to-research/index.html");
     // The draft's page text only: its review notes and sources table stay with the draft.

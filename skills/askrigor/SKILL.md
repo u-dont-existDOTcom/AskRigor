@@ -13,7 +13,7 @@ Paste this into each **@AskRigor** research message, including follow-ups, even 
 
 Allow extra time for repairs. **Allow all tools** can reduce prompts when
 opening PDFs. Choose it only if you're comfortable letting ChatGPT call tools
-that save, send, publish or delete without a separate ChatGPT approval.
+that save, send, publish, delete or change settings without a separate ChatGPT approval.
 AskRigor's own consent requirements still apply. See the [README's tool list](../../README.md#get-the-full-research-in-chatgpt).
 
 ## Research access and shared learning

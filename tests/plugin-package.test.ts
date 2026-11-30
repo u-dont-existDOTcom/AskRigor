@@ -89,7 +89,7 @@ describe("AskRigor plugin package", () => {
       .replace(/\s+/gu, " ");
     expectFragmentsInOrder(setup, [
       "**Allow all tools**",
-      "save, send, publish or delete without a separate ChatGPT approval",
+      "save, send, publish, delete or change settings without a separate ChatGPT approval",
       "AskRigor's own consent requirements still apply.",
     ]);
   });

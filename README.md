@@ -18,23 +18,26 @@ your project's instructions.
 Allow extra time for ChatGPT to fix the problems AskRigor finds.
 
 In **Settings → Apps** (or **Plugins**), select **AskRigor** and open
-**Permissions**. We recommend **Allow all tools**, if offered, for fewer prompts
-when opening papers and PDFs. Choose it if you're also comfortable with ChatGPT
-calling the actions below without a separate ChatGPT approval. **Allow read-only
-tools**, where available, keeps approval prompts for changes.
+**Permissions**. **Allow all tools**, if offered, may reduce prompts during
+research, including when opening papers and PDFs. Choose it only if you're
+comfortable letting ChatGPT call the actions below without a separate ChatGPT
+approval. With **Allow read-only tools**, where available, ChatGPT can still ask
+before actions it treats as changes.
 
 | Tool | What it can do |
 | --- | --- |
-| `finalize_research` | Check the answer and save eligible free-contributor findings and supporting research. Eligible findings may appear in the public Atlas. |
+| `finalize_research` | Check the answer and save eligible free-contributor findings and validated study or review audits. Eligible findings may appear in the public Atlas. |
 | `save_research_findings` | Save checked paid-private findings for review after the user agrees to share them. |
-| `submit_research_contribution` | Send eligible structured research with identifying details removed for review. |
+| `submit_research_contribution` | Send eligible structured research progress for review under the free-contributor agreement. |
 | `submit_lesson_candidate` | Send approved feedback or a bug report for private review. |
-| `manage_research_access` | Change research settings, including whether to send detailed bug reports and keep failed search words for up to 30 days. It can also share or take down an Atlas report or send or delete a copy of an answer you agreed to share. |
+| `manage_research_access` | Change research settings, including whether to enable detailed bug reports and keep failed search words for up to 30 days. It can also share or take down an Atlas report or send or delete a copy of an answer you agreed to share. |
 | `review_research_contribution` | Let AskRigor's owner approve, publish or withdraw findings. |
 
-AskRigor's own consent requirements still apply to free-contributor mode,
-answer sharing, feedback and paid-private saves. Keeping failed search words
-requires a separate yes when you accept AskRigor's notice.
+If you choose free-contributor mode, you agree to it when accepting AskRigor's
+notice. Eligible findings can then be saved under that agreement. AskRigor
+asks for separate consent before sharing a copy of an answer, sending feedback
+or saving paid-private findings. Keeping failed search words requires a
+separate yes when you accept AskRigor's notice.
 
 ## Authority and source map
 

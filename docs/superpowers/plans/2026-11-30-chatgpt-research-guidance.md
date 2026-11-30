@@ -5,7 +5,7 @@ How to research, the README and the plugin skill. The copy names the tools that
 can save, send, publish or remove something without a separate ChatGPT approval
 under **Allow all tools**. AskRigor's own consent still applies. The Add page and
 README name detailed bug reports and the separate yes for keeping failed search
-words for up to 30 days. The two proposals below are awaiting a decision.
+words for up to 30 days. On 30 November 2026 the owner approved the two comparisons and approved publishing the guides after Claude checks the wording.
 
 ## Should we correct the labels ChatGPT uses to decide when to ask?
 
@@ -38,6 +38,14 @@ and attempting a save or deletion. Compare a fresh chat before and after one app
 refresh with the same permissions. Check that write actions still need the right
 account permissions and consent. ChatGPT already receives the read-only hint for
 PDFs. A source audit alone cannot tell why a particular prompt appeared.
+
+In the owner-only sample app on 30 November, ChatGPT opened and paged the
+toy PDF without an approval card in read-only mode. Inspecting the dummy
+account raised an approval card both before and after refreshing the
+sample app's tools. With Allow all tools, the same six sample calls finished
+without a ChatGPT approval card, and the test service still refused the two
+requests that lacked its consent. This result applies to the sample app in
+ChatGPT web.
 
 Sources for the labels and prompt behavior are the
 [OpenAI tool reference](https://developers.openai.com/plugins/reference#annotations)
@@ -85,5 +93,4 @@ preserves answer quality and honest handling of checks that cannot pass. Report
 the time tradeoff and any added calls before asking to release it. Until that
 comparison is run, the draft guidance stays in place.
 
-To resume, review this draft, then run the approved comparisons against a test
-app with sample data.
+Use the approved sample comparisons to assess tool labels and final-check wording before proposing any changes to the running service.
