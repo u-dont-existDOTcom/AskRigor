@@ -27,12 +27,17 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 30
+    env:
+      ASKRIGOR_EXPLORER_BASE: ${{ github.event.pull_request.base.sha }}
     steps:
       - name: Check out repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          fetch-depth: 2
           persist-credentials: false
+
+      - name: Fetch the exact pull request base for the evidence replay
+        if: github.event_name == 'pull_request'
+        run: git fetch --no-tags --depth=1 origin "$ASKRIGOR_EXPLORER_BASE"
 
       - name: Set up exact Node runtime
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -44,8 +49,6 @@ jobs:
         run: npm ci
 
       - name: Run deterministic verification
-        env:
-          ASKRIGOR_EXPLORER_BASE: ${{ github.event.pull_request.base.sha }}
         run: npm run verify
 
       - name: Run PostgreSQL living-evidence acceptance and fixture pilot

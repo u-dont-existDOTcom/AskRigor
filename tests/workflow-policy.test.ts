@@ -46,10 +46,13 @@ describe("repository workflow policy", () => {
   it("runs the evidence replay with the exact pull-request base in deterministic verification", () => {
     const workflow = readFileSync(resolve(root, ".github/workflows/ci.yml"), "utf8");
     const steps = workflow.split(/^      - name: /mu);
-    const checkout = steps.find((step) => step.includes("uses: actions/checkout@"));
-    const verification = steps.find((step) => step.includes("run: npm run verify"));
-    expect(checkout).toContain("fetch-depth: 2");
-    expect(verification).toContain("ASKRIGOR_EXPLORER_BASE: ${{ github.event.pull_request.base.sha }}");
+    const fetchBase = steps.findIndex((step) =>
+      step.includes('git fetch --no-tags --depth=1 origin "$ASKRIGOR_EXPLORER_BASE"'));
+    const verification = steps.findIndex((step) => step.includes("run: npm run verify"));
+    expect(fetchBase).toBeGreaterThan(0);
+    expect(workflow).toContain("    env:\n      ASKRIGOR_EXPLORER_BASE: ${{ github.event.pull_request.base.sha }}");
+    expect(steps[fetchBase]).toContain("if: github.event_name == 'pull_request'");
+    expect(verification).toBeGreaterThan(fetchBase);
   });
 
   it("rejects an actual pull_request_target checkout", () => {
