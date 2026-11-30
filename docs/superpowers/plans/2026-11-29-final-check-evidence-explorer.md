@@ -8,8 +8,9 @@ Claude. Gemini is excluded. This draft follows up on [the earlier evidence explo
 - Start from main's final check. Take the explorer's list from the key sources and linked papers the check lists,
   plus papers it counts in the closing comparison. Keep the same lookup requests and the same comparison wording.
 - Group the display by the check's signed paper identities. Use the actual receipt for each study's reading depth
-  when distinct papers share a landing page. Attach a quote location to the paper whose text was used. An abstract
-  fetched during a quote lookup counts as read even when neither quote matched.
+  when distinct papers share a landing page. List the paper whose text the lookup used even if the final check
+  omitted it from its list. If the lookup's receipts cannot identify the paper, label that location as uncertain.
+  An abstract fetched during a quote lookup counts as read even when neither quote matched.
 - Keep the plain-text view inside the panel field. Claude skips that field when it would push the reply over the
   inline size limit.
 
@@ -17,6 +18,7 @@ Claude. Gemini is excluded. This draft follows up on [the earlier evidence explo
 
 Run `npm run verify` and `npm run test:explorer-parity`. The parity test reads main from the local
 `origin/main` by default. Set `ASKRIGOR_EXPLORER_BASE` to a different local ref to replay against that version.
+GitHub's pull-request verification supplies the exact base commit for that run.
 It runs all saved closing-comparison calls against main and the draft, with both comparison settings and both
 explorer settings. It compares the whole tool reply, including signed tokens, and the calls supplied to the
 meaning judge and quote readers. The only ignored field is the explorer itself, including its copy in Claude’s

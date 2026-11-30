@@ -5631,7 +5631,7 @@ interface SourceLineQuoteMatch {
   locations: Array<{ kind: "sentence" | "conclusion"; section: string | undefined }>;
 }
 
-export type VerifiedQuoteMatch = ComparisonQuoteMatch | SourceLineQuoteMatch;
+export type VerifiedQuoteMatch = (ComparisonQuoteMatch | SourceLineQuoteMatch) & { unidentifiedOrigin?: true };
 
 /** One source the completed check used, grouped for display by its signed paper identity. */
 export interface ResolvedEvidencePaper {
@@ -5661,8 +5661,8 @@ function resolveEvidencePapers(
     quoteEvidence: QuoteEvidence;
   }
 ): ResolvedEvidencePaper[] {
-  // The completed check chooses the rows. Use its linked-paper identities to group those rows and attribute
-  // individual receipts, since the check's older comparison graph also joins identifiers through shared pages.
+  // Start with the completed check's sources. Group rows and attribute receipts by paper, since the check's
+  // older comparison graph also joins identifiers through shared pages.
   const ambiguous = linkedPapers.ambiguousIdentities();
   const receiptsByPaper = linkedPapers.attributedReceipts(receipts);
   const rows = new Map<string, {
@@ -5673,14 +5673,18 @@ function resolveEvidencePapers(
     linked: boolean;
     atlasChecked: boolean;
   }>();
-  for (const { source, name, reading } of sources) {
-    const id = linkedPapers.identity(source);
+  const rowFor = (id: string, name = id, linked = false) => {
     let row = rows.get(id);
     if (row === undefined) {
       row = { name, shown: receiptReadings(receiptsByPaper.get(id) ?? [], false),
-        declarations: new Set(), matches: [], linked: reading !== undefined, atlasChecked: false };
+        declarations: new Set(), matches: [], linked, atlasChecked: false };
       rows.set(id, row);
     }
+    return row;
+  };
+  for (const { source, name, reading } of sources) {
+    const id = linkedPapers.identity(source);
+    const row = rowFor(id, name, reading !== undefined);
     if (observations.checkedInAtlas(source) || linkedPapers.identifiers(id).some(observations.checkedInAtlas)) {
       row.atlasChecked = true;
     }
@@ -5708,14 +5712,18 @@ function resolveEvidencePapers(
     const observed = observations.quoteEvidence.get(lookup);
     const claimed = linkedPapers.identity(source);
     for (const pmid of observed?.abstractPmids ?? []) {
-      rows.get(linkedPapers.identity(pmid))?.shown.add("abstract_only");
+      rowFor(linkedPapers.identity(pmid)).shown.add("abstract_only");
     }
-    // A shared page can make the older check look in a different paper. Only display the location on a row
-    // for the text it actually used. A replay supplying a saved lookup may only carry the matched source.
+    // The check can look in a different paper through a shared page. Add the paper whose text it actually used.
+    // For a new row, show only a bibliographic identifier. A replay may only carry the saved lookup's source.
     const id = observed === undefined ? claimed
       : observed.matchOrigin === undefined ? undefined : originPaper(observed.matchOrigin);
-    const row = id === undefined ? undefined : rows.get(id);
-    if (row === undefined) continue;
+    const row = id === undefined ? undefined : rows.get(id) ??
+      (observed !== undefined && (isDoi(id) || isPmid(id) || isPmcid(id)) ? rowFor(id) : undefined);
+    if (row === undefined) {
+      if (match !== undefined) rows.get(claimed)?.matches.push({ ...match, unidentifiedOrigin: true });
+      continue;
+    }
     if (lookup.text === "abstract") row.shown.add("abstract_only");
     if (match !== undefined) row.matches.push(match);
   }

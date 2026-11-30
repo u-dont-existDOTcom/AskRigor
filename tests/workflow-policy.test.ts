@@ -43,6 +43,15 @@ describe("repository workflow policy", () => {
     expect(result.stdout).toContain("workflow policy passed");
   });
 
+  it("runs the evidence replay with the exact pull-request base in deterministic verification", () => {
+    const workflow = readFileSync(resolve(root, ".github/workflows/ci.yml"), "utf8");
+    const steps = workflow.split(/^      - name: /mu);
+    const checkout = steps.find((step) => step.includes("uses: actions/checkout@"));
+    const verification = steps.find((step) => step.includes("run: npm run verify"));
+    expect(checkout).toContain("fetch-depth: 2");
+    expect(verification).toContain("ASKRIGOR_EXPLORER_BASE: ${{ github.event.pull_request.base.sha }}");
+  });
+
   it("rejects an actual pull_request_target checkout", () => {
     const temporary = mkdtempSync(join(tmpdir(), "askrigor-workflow-policy-"));
     try {

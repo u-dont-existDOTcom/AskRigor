@@ -31,6 +31,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
+          fetch-depth: 2
           persist-credentials: false
 
       - name: Set up exact Node runtime
@@ -43,6 +44,8 @@ jobs:
         run: npm ci
 
       - name: Run deterministic verification
+        env:
+          ASKRIGOR_EXPLORER_BASE: ${{ github.event.pull_request.base.sha }}
         run: npm run verify
 
       - name: Run PostgreSQL living-evidence acceptance and fixture pilot

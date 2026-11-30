@@ -59,12 +59,13 @@ function location(label: string, text: keyof typeof QUOTE_TEXT, section: string 
 }
 
 function quoteLocation(match: VerifiedQuoteMatch): string {
+  const origin = match.unidentifiedOrigin ? " Paper identity uncertain." : "";
   if (match.kind === "comparison") {
-    return location(`Claim ${match.number} · Closing comparison sentence`, match.text, match.section);
+    return location(`Claim ${match.number} · Closing comparison sentence`, match.text, match.section) + origin;
   }
   const quotes = match.locations.map(({ kind, section }) =>
     location(kind === "sentence" ? "Sentence" : "Conclusion", match.text, section));
-  return `Source line ${match.number}: ${quotes.join(" ")}`;
+  return `Source line ${match.number}: ${quotes.join(" ")}${origin}`;
 }
 
 export function evidenceExplorerText(rows: readonly EvidenceExplorerRow[]): string {

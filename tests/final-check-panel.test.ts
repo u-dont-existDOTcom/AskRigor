@@ -1,6 +1,7 @@
-import { execFileSync } from "node:child_process";
+import { execFile } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { promisify } from "node:util";
 import { Script, runInNewContext } from "node:vm";
 import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService }
   from "@askrigor/evidence-repository";
@@ -989,16 +990,18 @@ describe("evidence explorer switch and text fallback", () => {
         SAVED_OPTIONS) : value) };
   }
 
-  const baseRef = process.env.ASKRIGOR_EXPLORER_BASE;
+  const baseRef = process.env.ASKRIGOR_EXPLORER_BASE || undefined;
   let baseDirectory: string | undefined;
   let mainRegister: typeof registerTools | undefined;
   beforeAll(async () => {
     if (baseRef === undefined) return;
-    const base = execFileSync("git", ["rev-parse", "--verify", "--end-of-options", `${baseRef}^{commit}`], { encoding: "utf8" }).trim();
+    const run = promisify(execFile);
+    const { stdout } = await run("git", ["rev-parse", "--verify", "--end-of-options", `${baseRef}^{commit}`]);
     baseDirectory = mkdtempSync(resolve(".explorer-replay-"));
-    const archive = execFileSync("git", ["archive", base, "apps/research-mcp", "packages", "protocols", "tsconfig.base.json"],
-      { maxBuffer: 32 * 1024 * 1024 });
-    execFileSync("tar", ["-x", "-C", baseDirectory], { input: archive });
+    const archive = join(baseDirectory, "base.tar");
+    await run("git", ["archive", "--output", archive, stdout.trim(),
+      "apps/research-mcp", "packages", "protocols", "tsconfig.base.json"]);
+    await run("tar", ["-xf", archive, "-C", baseDirectory]);
     const path = join(baseDirectory, "apps/research-mcp/src/register-tools.ts");
     ({ registerTools: mainRegister } = await import(/* @vite-ignore */ path));
   });
@@ -1066,6 +1069,64 @@ describe("evidence explorer switch and text fallback", () => {
       { name: AUDITED, depth: "full_text", ambiguous: true,
         quotes: ["Claim 0 · Closing comparison sentence found in the source’s full text (Results)."] },
     ], plain_text: expect.stringContaining("All (2) · Full text (1) · Abstract only (1) · Other (0)") });
+  });
+
+  it.each([true, false])("shows a fetched abstract absent from the final-check list (quote match %s)", async (matched) => {
+    const runtime = await connector("/mcp/claude", SAVED_SECRET);
+    const baseline = mainRegister === undefined ? undefined : await connector("/mcp/claude", SAVED_SECRET, mainRegister);
+    const seed = comparisonCall(["audited"], undefined);
+    const shared = "https://example.org/journal/landing";
+    const expiredHandle = "expired-synthetic-copy";
+    const call = {
+      ...seed,
+      receipts: [
+        issueResearchReceipt("study_audit", { doi: AUDITED, url: shared, handle: expiredHandle }, SAVED_OPTIONS),
+        issueResearchReceipt("pubmed_record", { doi: ABSTRACT_DOI, pmid: ABSTRACT_PMID, url: shared, abs: "0" },
+          SAVED_OPTIONS),
+      ],
+      answer_draft: `${seed.answer_draft}\n\n[Second paper](https://doi.org/${ABSTRACT_DOI}).`,
+      later_inputs: { ...(seed.later_inputs as object), source_lines: [{
+        source: AUDITED, claim: QUOTES.slower,
+        sentence: matched ? ABSTRACT_SENTENCE : "This synthetic sentence is absent from the paper.",
+        conclusion: "The study did not establish a causal relationship.", against: "No further follow-up was available.",
+      }] },
+    };
+    const run = await compareSwitch(call, runtime, baseline);
+    expect(run.fullText).toEqual([[expiredHandle]]);
+    expect(run.abstract).toEqual([[ABSTRACT_PMID]]);
+    expect(run.result.structuredContent?.linked_reading).toBeUndefined();
+    expect(run.result.structuredContent?.source_lines).toMatchObject([
+      { source: AUDITED, sentence: matched ? "found" : "not_checked", text: "abstract" },
+    ]);
+    expect(run.result.structuredContent?.evidence_explorer).toMatchObject({ rows: [
+      { name: `"Audited trial" (${AUDITED})`, depth: "full_text", ambiguous: true, quotes: [] },
+      { name: ABSTRACT_DOI, depth: "abstract_only", ambiguous: true, reported: [],
+        quotes: matched ? ["Source line 1: Sentence found in the source’s abstract (Results)."] : [] },
+    ] });
+  });
+
+  it("keeps a verified location when a shared text handle cannot identify one paper", async () => {
+    const runtime = await connector("/mcp/claude", SAVED_SECRET);
+    const baseline = mainRegister === undefined ? undefined : await connector("/mcp/claude", SAVED_SECRET, mainRegister);
+    const seed = comparisonCall(["audited"], undefined);
+    const shared = "https://example.org/journal/landing";
+    const call = {
+      ...seed,
+      receipts: [AUDITED, ABSTRACT_DOI].map((doi) =>
+        issueResearchReceipt("study_audit", { doi, url: shared, handle: HANDLE_AUDITED }, SAVED_OPTIONS)),
+      later_inputs: { ...(seed.later_inputs as object), source_lines: [{
+        source: AUDITED, claim: QUOTES.slower, sentence: AUDITED_SENTENCE,
+        conclusion: "The study did not establish a causal relationship.", against: "No further follow-up was available.",
+      }] },
+    };
+    const run = await compareSwitch(call, runtime, baseline);
+    expect(run.fullText).toEqual([[HANDLE_AUDITED]]);
+    expect(run.abstract).toEqual([]);
+    expect(run.result.structuredContent?.source_lines).toMatchObject([{ source: AUDITED, sentence: "found" }]);
+    expect(run.result.structuredContent?.evidence_explorer).toMatchObject({ rows: [{
+      name: `"Audited trial" (${AUDITED})`, depth: "full_text", ambiguous: true,
+      quotes: ["Source line 1: Sentence found in the source’s full text (Results). Paper identity uncertain."],
+    }] });
   });
 
   it.each([true, false])("moves a fetched abstract out of Other with a quote match of %s", async (matches) => {
