@@ -30,9 +30,10 @@ that people's reports matter, the plan also needs the marked community task and 
 The plan names its deepest study reading and contains a task of that kind. Errors name the fields or tasks
 to fix. The AI can resubmit the corrected plan with the same receipt.
 
-The AI decides which rules apply and how well its searches and tasks address the question. The server
-checks the declarations and task structure. ChatGPT reports its own screening searches. The existing
-research and final checks handle what was actually read. ChatGPT's plan never supplies AskRigor's signed
+The AI declares whether open discovery and the treatment-options checklist apply. AskRigor checks the
+declaration and the order and type of the tasks it points to. Whether an exemption fits the person's
+question, or a planned search would find the right studies, requires a judgment about the question.
+ChatGPT reports its own screening searches. The existing research and final checks handle what was actually read. ChatGPT's plan never supplies AskRigor's signed
 instruction to continue without asking. A light lookup still opens the named source and uses the final
 check. If ChatGPT proposes an unchecked lookup, AskRigor asks for a source-opening plan or the ordinary
 planning path.
@@ -46,11 +47,11 @@ planning call is made. If the window ends or the receipt fails to match, stop th
 
 Use the original prompts and any necessary preceding messages from the owner's private AskRigor pages.
 Include the five distinct test questions and eight regression questions reused in the November 21 and 22
-planner measurements. Find the November 21 criteria and saved ChatGPT inputs under `askrigor/planner-measurement/2026-11-21/`, and
-the November 22 replay criteria and input list under `askrigor/planner-measurement/2026-11-22/cheaper-models/`. That replay contains repeated prompts. Run each distinct question
-once per arm, with the original lead-in if it changes the task. Also include the two regression questions filed
-on November 21 and 22 outside that replay in `askrigor/regression-cases/`. Use their own records of what a satisfactory answer covers and
-the accompanying criteria where applicable. A review of a case adds criteria to that case. It adds no run.
+planner measurements. Use the saved criteria and inputs listed on the private run sheet. The November 22 replay
+contains repeated prompts. Run each distinct question once per arm, with the original lead-in if it changes
+the task. Include the two additional regression questions filed on those dates outside that replay. Use the
+case's own record of a satisfactory answer and its accompanying criteria. Treat a later review as additional
+criteria for the same question.
 
 Before the first run, privately save the exact input, the clarification replies available for each question,
 and an itemized answer key for every question. Use the owner's stated target and corrections if the old
@@ -99,6 +100,12 @@ the answer's actual conclusions, safety cautions, evidence, citations, limitatio
 that affected what it answered. Have Claude cite passages and grade every point as **met**, **partial**,
 **missed**, or **contradicted**, in that order from best to worst. Grade each answer against the saved
 expectations first. Lock the grades before revealing the arms.
+
+After locking the answer grades, give Claude the frozen case questions and the two anonymized plans.
+For each plan, have Claude independently judge whether the question required open discovery and the
+treatment-options checklist and record whether each applicable step appears in the right order. Use the
+question and plan as evidence for these judgments. Use the original answer grades for the pass bar
+and report the planning findings alongside them.
 
 **Pass bar** Each ChatGPT-planned answer must score at least as well as its paid-planner counterpart on
 **every key point of every question**. A gain elsewhere cannot make up a loss. Report points both arms
