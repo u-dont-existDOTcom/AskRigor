@@ -48,10 +48,12 @@ import {
   ATLAS_PUBLICATION_ROUTES,
   atlasPublicationOrder,
   atlasPublishedFindingSchema,
+  atlasPublicationTopicSchema,
   validChallengeMark,
   type AtlasChallengeMark,
   type AtlasChallengeVerdict,
   type AtlasPublicationRoute,
+  type AtlasPublicationTopic,
   type AtlasPublishedFinding,
   type InMemoryAtlasPublicationStore,
 } from "./atlas-publications.js";
@@ -92,6 +94,7 @@ export interface AtlasPagePublication {
   atlasNumber: string | null;
   /** Its published fields; null once erased (an unreviewed publication is read only with them). */
   published: AtlasPublishedFinding | null;
+  displayTopic?: AtlasPublicationTopic;
   publishedAt: string;
   stateChangedAt: string;
   /** Kept for AskRigor's research only (owner answers 229a and 231a): its page shows; no list does. */
@@ -124,7 +127,7 @@ export interface AtlasPagePublicationQuery {
   before?: string;
   publicationNumbers?: readonly string[];
   atlasNumbers?: readonly string[];
-  /** An unreviewed publication by its published topic key; an accepted or edited one by its F number's topic key. */
+  /** The display topic when set, otherwise the original published or canonical topic. */
   topicKey?: string;
   states?: readonly AtlasPageState[];
   /** published (the default): newest published first; changed: newest state change first. */
@@ -317,6 +320,7 @@ function pagePublicationOf(row: {
   state: string;
   atlasNumber: string | null;
   published: unknown;
+  displayTopic?: unknown;
   publishedAt: string;
   stateChangedAt: string;
   kept: boolean;
@@ -330,11 +334,13 @@ function pagePublicationOf(row: {
   const published = parsed?.success === true ? parsed.data : null;
   if (state === "unreviewed" && published === null) return undefined;
   if (state !== "unreviewed" && (row.atlasNumber === null || !ATLAS_NUMBER.test(row.atlasNumber))) return undefined;
+  const displayTopic = atlasPublicationTopicSchema.safeParse(row.displayTopic);
   return {
     publicationNumber: row.publicationNumber,
     state,
     atlasNumber: state === "unreviewed" ? null : row.atlasNumber,
     published,
+    ...(displayTopic.success ? { displayTopic: displayTopic.data } : {}),
     publishedAt: row.publishedAt,
     stateChangedAt: row.stateChangedAt,
     kept: row.kept,
@@ -444,7 +450,7 @@ const changeKindSchema = z.enum(ATLAS_PAGE_CHANGE_KINDS);
 const PAGE_PUBLICATION_COLUMNS = "listed.publication_number, listed.state, listed.atlas_number, listed.published_json, " +
   "listed.published_at, listed.state_changed_at, listed.kept_for_research_at IS NOT NULL AS kept, " +
   "listed.challenge_usual_view, listed.challenge_source_url, listed.challenge_source_label, listed.challenge_verdict, " +
-  "listed.shown_by, listed.shown_test_verdict";
+  "listed.shown_by, listed.shown_test_verdict, listed.display_topic_key, listed.display_topic_label";
 
 function publicationsSql(order: "published" | "changed"): string {
   return `SELECT ${PAGE_PUBLICATION_COLUMNS}
@@ -456,16 +462,18 @@ function publicationsSql(order: "published" | "changed"): string {
      AND ($3::text[] IS NULL OR listed.atlas_number = ANY($3::text[]))
      AND ($7::boolean OR listed.kept_for_research_at IS NULL)
      AND (NOT $8::boolean OR listed.challenge_marked_at IS NOT NULL)
-     AND ($4::text IS NULL
-          OR (listed.state = 'unreviewed' AND listed.published_json -> 'topic' ->> 'key' = $4::text)
-          OR (listed.state IN ('accepted', 'edited') AND EXISTS (
+     AND ($4::text IS NULL OR CASE
+          WHEN listed.display_topic_key IS NOT NULL THEN listed.display_topic_key = $4::text
+          WHEN listed.state = 'unreviewed' THEN listed.published_json -> 'topic' ->> 'key' = $4::text
+          ELSE EXISTS (
             SELECT 1
               FROM atlas_findings finding
               JOIN claims claim ON claim.claim_id = finding.claim_id
               JOIN questions question ON question.question_id = claim.question_id
               JOIN topics topic ON topic.topic_id = question.topic_id
              WHERE finding.public_number = listed.atlas_number
-               AND topic.canonical_key = $4::text)))
+               AND topic.canonical_key = $4::text)
+          END)
      AND ($6::text IS NULL OR
           (${order === "changed" ? "listed.state_changed_at" : "listed.published_at"},
            substring(listed.publication_number FROM 3)::bigint) < (
@@ -600,6 +608,8 @@ function postgresReads(client: PoolClient): AtlasPageReads {
         challenge_verdict?: string | null;
         shown_by?: string | null;
         shown_test_verdict?: string | null;
+        display_topic_key: string | null;
+        display_topic_label: string | null;
       }>(publicationsSql(query.order), [
         query.states === undefined ? null : [...query.states],
         query.publicationNumbers === undefined ? null : [...query.publicationNumbers],
@@ -616,6 +626,7 @@ function postgresReads(client: PoolClient): AtlasPageReads {
           state: row.state,
           atlasNumber: row.atlas_number,
           published: row.published_json,
+          displayTopic: { key: row.display_topic_key, label: row.display_topic_label },
           publishedAt: instant(row.published_at),
           stateChangedAt: instant(row.state_changed_at),
           kept: row.kept === true,
@@ -953,13 +964,16 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
           .filter((row) => (query.states === undefined || (query.states as readonly string[]).includes(row.state)) &&
             (query.publicationNumbers === undefined || query.publicationNumbers.includes(row.publicationNumber)) &&
             (query.atlasNumbers === undefined || (row.atlasNumber !== null && query.atlasNumbers.includes(row.atlasNumber))) &&
-            (query.topicKey === undefined || (row.state === "unreviewed"
-              ? row.published?.topic?.key === query.topicKey
-              : row.atlasNumber !== null && topicKeyOf.get(row.atlasNumber) === query.topicKey)))
+            (query.topicKey === undefined || query.topicKey ===
+              (this.stores.publications.displayTopicOf(row.publicationNumber)?.key ?? (row.state === "unreviewed"
+                ? row.published?.topic?.key
+                : row.atlasNumber === null ? undefined : topicKeyOf.get(row.atlasNumber)))))
           .sort((left, right) => time(right) - time(left) ||
             atlasPublicationOrder(right.publicationNumber) - atlasPublicationOrder(left.publicationNumber))
           .flatMap((row) => {
-            const publication = pagePublicationOf({ ...row, kept: this.stores.publications.isKept(row.publicationNumber),
+            const publication = pagePublicationOf({ ...row,
+              displayTopic: this.stores.publications.displayTopicOf(row.publicationNumber),
+              kept: this.stores.publications.isKept(row.publicationNumber),
               challenge: this.stores.publications.challengeOf(row.publicationNumber),
               shownBy: this.stores.publications.shownByOf(row.publicationNumber),
               shownTestVerdict: this.stores.publications.testVerdictOf(row.publicationNumber) });

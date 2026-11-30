@@ -1184,7 +1184,7 @@ describe("the pages' PostgreSQL reads", () => {
     // kept (owner answers 229a and 231a): whether it is kept for research, never the owner's reason for it; a
     // challenge mark's usual view, source and verdict (the owner, 6 Nov 2026), never who marked it; and how it reached
     // the pages (migration 0041).
-    expect(select.sql).toMatch(/^SELECT listed\.publication_number, listed\.state, listed\.atlas_number, listed\.published_json, listed\.published_at, listed\.state_changed_at, listed\.kept_for_research_at IS NOT NULL AS kept, listed\.challenge_usual_view, listed\.challenge_source_url, listed\.challenge_source_label, listed\.challenge_verdict, listed\.shown_by, listed\.shown_test_verdict FROM atlas_publications listed WHERE/u);
+    expect(select.sql).toMatch(/^SELECT listed\.publication_number, listed\.state, listed\.atlas_number, listed\.published_json, listed\.published_at, listed\.state_changed_at, listed\.kept_for_research_at IS NOT NULL AS kept, listed\.challenge_usual_view, listed\.challenge_source_url, listed\.challenge_source_label, listed\.challenge_verdict, listed\.shown_by, listed\.shown_test_verdict, listed\.display_topic_key, listed\.display_topic_label FROM atlas_publications listed WHERE/u);
     expect(select.sql).not.toContain("challenge_marked_by");
     expect(select.sql).toContain("ORDER BY listed.state_changed_at DESC");
     expect(select.values).toEqual([null, null, null, "velmor-syndrome", 20, null, false, false]);

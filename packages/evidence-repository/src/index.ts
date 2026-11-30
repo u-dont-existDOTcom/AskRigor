@@ -517,6 +517,7 @@ export {
   PostgresAtlasPublicationStore,
   atlasPublicationOrder,
   atlasPublishedFindingSchema,
+  atlasPublicationTopicSchema,
   atlasPublishedNumberSchema,
   atlasPublishedSourceDetailSchema,
   type AtlasPublicationDecision,

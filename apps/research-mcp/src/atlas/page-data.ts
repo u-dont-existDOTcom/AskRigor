@@ -780,6 +780,7 @@ function shownFindingOf(
   const shown = publication.state === "unreviewed"
     ? publication.published === null ? undefined : fromPublished(publication, publication.published)
     : canonicalShows(finding) ? fromCanonical(publication, finding, related) : undefined;
+  if (shown !== undefined && publication.displayTopic !== undefined) shown.topic = publication.displayTopic;
   // Owner answer 307b: its named videos are watch links of one exact form (shownNamedVideos), which the page writes
   // as the one link the last check sets aside; every text of the row is read as before.
   return shown === undefined || !rowPassesPageGuard({ ...shown, namedVideos: [] }) ? undefined : shown;

@@ -5,6 +5,7 @@ import {
   ATLAS_PUBLICATION_STATES,
   ATLAS_PUBLICATION_WITHDRAWN_REASONS,
   atlasPublicationOrder,
+  atlasPublicationTopicSchema,
   type AtlasDecisionView,
   type AtlasIntentView,
   type AtlasPublicationDraft,
@@ -23,6 +24,7 @@ import {
   type FindingsCardInbox,
 } from "../findings/github-findings-review.js";
 import { publicFindingsCardId } from "../findings/github-findings.js";
+import { passesPageGuard } from "./page-guard.js";
 import type { FindingsRecord } from "../findings/service.js";
 import type { AtlasSourceTitleLookup, AtlasSourceTitles } from "../findings/source-checks.js";
 import {
@@ -32,6 +34,7 @@ import {
   decidedPublicationState,
   planCardPublication,
   publicationHoldReasons,
+  textHoldReasons,
   withCardContext,
   type CardPublicationProblem,
   type DecidedPublicationState,
@@ -46,10 +49,12 @@ import {
  * cards set-aside and withdraws their publications. They share the findings actions' switch and owner authorization.
  */
 
-export const ATLAS_PUBLICATION_ACTIONS = ["list_publications", "unpublish_finding", "publish_cards", "set_aside_cards"] as const;
+export const ATLAS_PUBLICATION_ACTIONS = [
+  "list_publications", "unpublish_finding", "publish_cards", "set_aside_cards", "move_publication",
+] as const;
 export type AtlasPublicationAction = typeof ATLAS_PUBLICATION_ACTIONS[number];
 export const ATLAS_PUBLICATION_OUTCOMES = [
-  "publications_listed", "publication_withdrawn", "cards_published", "cards_set_aside",
+  "publications_listed", "publication_withdrawn", "cards_published", "cards_set_aside", "publication_topic_set",
 ] as const;
 export type AtlasPublicationOutcome = typeof ATLAS_PUBLICATION_OUTCOMES[number];
 export const ATLAS_PUBLICATION_ERROR_CODES = ["publication_not_found"] as const;
@@ -193,8 +198,31 @@ export class AtlasPublicationReview {
       case "list_publications": return await this.list(request);
       case "unpublish_finding": return await this.unpublish(request);
       case "publish_cards": return await this.publishCards(request);
+      case "move_publication": return await this.movePublication(request);
       case "set_aside_cards": return await this.setAsideCards(request);
     }
+  }
+
+  private async movePublication({ publication, topicKey, topicLabel }: AtlasPublicationRequest):
+  Promise<AtlasPublicationResult> {
+    if (publication === undefined || !publicationNumberSchema.safeParse(publication).success) {
+      return invalid("move_publication needs a publication number, such as P-1003.");
+    }
+    const topic = atlasPublicationTopicSchema.nullable().safeParse(
+      topicKey === undefined && topicLabel === undefined ? null : { key: topicKey, label: topicLabel },
+    );
+    if (!topic.success) return invalid("Give both topicKey and topicLabel to move a publication, or omit both to reset it.");
+    if (topic.data !== null && [topic.data.key, topic.data.label]
+      .some((text) => textHoldReasons(text).length > 0 || !passesPageGuard(text))) {
+      return invalid("The topic contains text that cannot be shown on an Atlas page.");
+    }
+    if (!await this.deps.publications.setDisplayTopic(publication, topic.data)) {
+      return { ok: false, text: "No available publication has that number.",
+        error: { code: "publication_not_found", message: "No available publication has that number." } };
+    }
+    return { ok: true, outcome: "publication_topic_set",
+      text: topic.data === null ? `${publication} uses its original topic again.`
+        : `${publication} is filed under ${topic.data.label}. Its review status and visibility are unchanged.` };
   }
 
   // list_publications -------------------------------------------------------------------------------------------------

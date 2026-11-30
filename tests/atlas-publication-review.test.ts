@@ -15,7 +15,7 @@ import {
 } from "@askrigor/evidence-repository";
 
 import { CONTEXT_REASON, AtlasPublicationReview } from "../apps/research-mcp/src/atlas/publication-review.js";
-import { loadAtlasFinding } from "../apps/research-mcp/src/atlas/page-data.js";
+import { loadAtlasFinding, loadAtlasTopic } from "../apps/research-mcp/src/atlas/page-data.js";
 import { QUICK_ANSWER_MISSES_IT, renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
 import { AtlasCardPublisher, publishedFindingOf } from "../apps/research-mcp/src/atlas/publication.js";
 import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
@@ -200,6 +200,7 @@ describe("the publication actions' access and input", () => {
       { action: "unpublish_finding", publication: "P-1001", reason: "Wrong." },
       { action: "publish_cards", cards: ["ARF-0042"] },
       { action: "set_aside_cards", cards: ["ARF-0042"] },
+      { action: "move_publication", publication: "P-1001", topicKey: "new-topic", topicLabel: "New topic" },
     ]) {
       expect((await h.call(input, {})).structured.error.code, input.action).toBe("authorization_required");
       expect((await h.call(input, owner(OWNER, ["research:use"]))).structured.error.code).toBe("insufficient_scope");
@@ -233,6 +234,51 @@ describe("the publication actions' access and input", () => {
 });
 
 describe("the publications through the owner's review", () => {
+  it("moves existing P numbers without changing evidence, review history or visibility", async () => {
+    const h = harness();
+    await h.save(VELMOR_CARD);
+    await h.save(DOI_CARD);
+    const publications = ["P-1001", "P-1002", "P-1003"];
+    const source = new InMemoryAtlasPageSource({ publications: h.publications });
+    const shown = await h.call({ action: "show_on_pages", items: ["P-1001", "P-1002"], shown_by: "owner" });
+    expect(shown.structured.ok).toBe(true);
+    const previousRows = await h.publications.inspect({});
+    const before = await Promise.all(publications.map((number) => loadAtlasFinding(source, number)));
+    expect(before.every((page) => page?.finding.status.kind === "unreviewed")).toBe(true);
+    expect(before.map((page) => page?.finding.kept)).toEqual([false, false, true]);
+    const topic = { key: "synthetic-umbrella", label: "An umbrella topic" };
+    const move = (publication: string) => h.call({
+      action: "move_publication", publication, topicKey: topic.key, topicLabel: topic.label,
+    });
+    for (const publication of publications) {
+      expect((await move(publication)).structured).toMatchObject({
+        ok: true, outcome: "publication_topic_set", canonicalEvidenceChangedByThisCall: false,
+      });
+    }
+    expect((await move("P-1001")).structured.ok).toBe(true);
+    expect(await h.publications.inspect({})).toEqual(previousRows);
+    expect(await h.review.inspectIntents()).toEqual([]);
+    for (const [index, publication] of publications.entries()) {
+      const page = await loadAtlasFinding(source, publication);
+      expect(page?.finding).toEqual({ ...before[index]!.finding, topic });
+      expect(renderAtlasFinding(page!)).toContain(`/atlas/topics/${topic.key}`);
+      expect(renderAtlasFinding(page!)).toContain("Not checked by supervisors yet");
+    }
+    const listed = (await loadAtlasTopic(source, topic.key))?.sections.flatMap(({ findings }) => findings);
+    expect(listed?.map(({ publicationNumber }) => publicationNumber).sort()).toEqual(["P-1001", "P-1002"]);
+    const kept = (await loadAtlasTopic(source, topic.key, { includeKept: true }))?.sections
+      .flatMap(({ findings }) => findings);
+    expect(kept?.map(({ publicationNumber }) => publicationNumber).sort()).toEqual(publications);
+
+    expect((await h.call({ action: "move_publication", publication: "P-1001", topicKey: "partial" })).structured.ok)
+      .toBe(false);
+    expect((await h.call({ action: "move_publication", publication: "P-1001",
+      topicKey: "bad-topic", topicLabel: "Please contact editor@example.test" })).structured.ok).toBe(false);
+    expect((await move("P-9999")).structured.error.code).toBe("publication_not_found");
+    expect((await h.call({ action: "move_publication", publication: "P-1001" })).structured.ok).toBe(true);
+    expect((await loadAtlasFinding(source, "P-1001"))?.finding).toEqual(before[0]!.finding);
+  });
+
   it("lists a saved free card's publications, which accepting, editing and rejecting then move", async () => {
     await stubProviders();
     const h = harness();
