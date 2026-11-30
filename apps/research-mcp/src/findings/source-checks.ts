@@ -72,17 +72,16 @@ export function parseAtlasSource(source: string): ParsedAtlasSource | undefined 
 export type AtlasRetractionStatus = typeof ATLAS_RETRACTION_STATUSES[number];
 
 /**
- * What each status asks of the owner, and how an accepted finding binds the source (design section 2): a retracted
- * source needs confirm and is then bound as context only, never as support; an expression of concern, a correction or
- * a status no provider could read needs confirm, and the owner's clearing is recorded; otherwise the source supports
- * the finding.
+ * Status checks flag the record for review; they do not judge the validity of the paper's claims.
+ * A retracted or concerned source defaults to unresolved/context pending the exact claim's integrity assessment.
+ * Confirmation acknowledges the record; only the separate substantive assessment can establish usability.
  */
 export const ATLAS_RETRACTION_RULES = {
   none_found: { needsConfirmation: false, binding: "supports" },
   not_applicable: { needsConfirmation: false, binding: "supports" },
   corrected_or_updated: { needsConfirmation: true, binding: "supports" },
-  expression_of_concern: { needsConfirmation: true, binding: "supports" },
-  unknown: { needsConfirmation: true, binding: "supports" },
+  expression_of_concern: { needsConfirmation: true, binding: "context_only" },
+  unknown: { needsConfirmation: true, binding: "context_only" },
   retracted: { needsConfirmation: true, binding: "context_only" }
 } as const satisfies Record<
   AtlasRetractionStatus,

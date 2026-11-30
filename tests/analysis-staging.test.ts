@@ -1,3 +1,4 @@
+import { integrityAssessment } from "./helpers/publication-integrity.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 
@@ -517,6 +518,34 @@ describe("the server sends a free contributor's validated analyses when the fina
     });
   }
 
+  it.each(["unusable", "unresolved"] as const)("returns a %s audit through the registered tool's later_inputs path", async (claim_use) => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const index = studyIndex();
+    acquire.mockResolvedValue({ access_status: "complete",
+      data: { requested_doi: DOI, discovery_attempts: [], document_index: index } });
+    integrity.mockResolvedValue(NO_RECORD);
+    const { service } = await accessService();
+    const call = tools(service);
+    const acquired = await call("acquire_open_full_text", { doi: DOI }, "auth0|free");
+    const handle = (acquired.structuredContent as { coverage_receipt: { document_handle: string } }).coverage_receipt.document_handle;
+    const base = studyAudit(index);
+    const audit = { ...base, claim_capabilities: base.claim_capabilities.map((claim, i) =>
+      i === 0 ? { ...claim, capability: claim_use === "unusable" ? "cannot_support" : "uncertain" } : claim),
+      publication_integrity_assessments: [integrityAssessment({
+        source_identifier: base.source_primary_identifier, source_content_sha256: base.source_content_sha256,
+        assessed_claim: base.claim_capabilities[0]!.claim, claim_use,
+        material_defect: claim_use === "unusable" ? "confirmed_unusable_for_claim" : "unresolved",
+      })] };
+    const result = await call("validate_study_method_audit", {
+      document_handle: handle, later_inputs: { audit, findings_save: "off" },
+    }, "auth0|free");
+    expect(result.isError).not.toBe(true);
+    expect(result.structuredContent).toMatchObject({ status: "source_linked_study_audit_validated",
+      audit_receipt: { publication_integrity_assessments: audit.publication_integrity_assessments,
+        claim_capabilities: [{ capability: claim_use === "unusable" ? "cannot_support" : "uncertain" },
+          { capability: "cannot_support" }] } });
+  });
+
   // The review of 11 Nov 2026: Gemini's catalog has no finalize_research, so the reading tools' and the audit's
   // sentences leave the final check and its inputs out there.
   it("says how the study was read, and to count groups of people, without the final check on Gemini", async () => {
@@ -760,5 +789,31 @@ describe("the server sends a free contributor's validated analyses when the fina
     // An account without a mode is refused by the research-access guard before any check runs.
     expect((await call("acquire_open_full_text", { doi: DOI }, "auth0|unregistered")).isError).toBe(true);
     expect(store.inserted).toHaveLength(0);
+  });
+});
+
+describe("staging audited publication disputes (ARL-0107)", () => {
+  it.each([
+    ["usable_with_limits", "not_established_for_claim", "can_support"],
+    ["unresolved", "unresolved", "uncertain"],
+    ["unusable", "confirmed_unusable_for_claim", "cannot_support"],
+  ] as const)("persists a source-bound %s assessment without equating freshness with validity", async (claim_use, material_defect, capability) => {
+    const index = studyIndex();
+    const base = studyAudit(index);
+    const audit = { ...base, claim_capabilities: base.claim_capabilities.map((claim, i) =>
+      i === 0 ? { ...claim, capability } : claim), publication_integrity_assessments: [integrityAssessment({
+        source_identifier: base.source_primary_identifier, source_content_sha256: base.source_content_sha256,
+        assessed_claim: base.claim_capabilities[0]!.claim, claim_use, material_defect,
+      })] };
+    const auditReceipt = validateStudyMethodAudit(index, audit);
+    const held = await buildStagedAnalysis({ kind: "study", index, auditReceipt, crossref: { mailto: "" },
+      now: () => NOW, protocolManifests: async () => PROTOCOLS,
+      checkIntegrity: async () => ({ ...NO_RECORD, data: { ...NO_RECORD.data, status: "retracted" } }) as never });
+    expect(held.ready).toBe(true);
+    if (!held.ready) throw new Error(held.reason);
+    const envelope = JSON.parse(held.contribution.analysis!.sections[0]!.content);
+    expect(envelope.audit_receipt.publication_integrity_assessments).toEqual(audit.publication_integrity_assessments);
+    expect(held.contribution.analysis!.claimCapabilities[0]!.capability).toBe(capability === "uncertain" ? "unclear" : capability);
+    expect(() => prepareResearchContributionProposal("SOURCE_ANALYSIS", held.contribution)).not.toThrow();
   });
 });
