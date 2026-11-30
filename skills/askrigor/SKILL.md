@@ -7,14 +7,14 @@ description: Run AskRigor with canonical protocols, provenance/access boundaries
 
 ## Setup tips for ChatGPT users
 
-Paste this into each **@AskRigor** research message, even with project instructions set.
+Paste this into each **@AskRigor** research message, including follow-ups, even with project instructions set.
 
-> Follow every step of AskRigor's protocol and fix everything AskRigor asks to fix.
+> follow every askrigor step exactly and fix every problem it lists
 
-Allow extra time for repairs. In AskRigor's ChatGPT permissions, we recommend
-**Allow all tools** for fewer PDF prompts if you're comfortable also approving
-calls that save, send or publish. See the [README's tool list](../../README.md#get-the-full-research-in-chatgpt).
-AskRigor's own consent requirements still apply.
+Allow extra time for repairs. **Allow all tools** can reduce prompts when
+opening PDFs. Choose it only if you're comfortable letting ChatGPT call tools
+that save, send, publish or delete without a separate ChatGPT approval.
+AskRigor's own consent requirements still apply. See the [README's tool list](../../README.md#get-the-full-research-in-chatgpt).
 
 ## Research access and shared learning
 

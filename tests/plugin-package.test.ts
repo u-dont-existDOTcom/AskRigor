@@ -83,6 +83,17 @@ describe("AskRigor plugin package", () => {
     expect(skill.split(/\s+/).filter(Boolean).length).toBeLessThan(1_350);
   });
 
+  it("explains which actions can skip a ChatGPT prompt and preserves AskRigor's own consent in setup", async () => {
+    const skill = await readFile(rootFile("skills/askrigor/SKILL.md"), "utf8");
+    const setup = sectionBetween(skill, "## Setup tips for ChatGPT users", "## Research access and shared learning")
+      .replace(/\s+/gu, " ");
+    expectFragmentsInOrder(setup, [
+      "**Allow all tools**",
+      "save, send, publish or delete without a separate ChatGPT approval",
+      "AskRigor's own consent requirements still apply.",
+    ]);
+  });
+
   it("gives the final gate a findings card and saves an offered card only after the user says yes", async () => {
     const skill = await readFile(rootFile("skills/askrigor/SKILL.md"), "utf8");
     const gate = sectionBetween(skill, "## Protocol gate", "## Forum Signal routing");

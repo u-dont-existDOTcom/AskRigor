@@ -13,7 +13,7 @@ Select **@AskRigor** and paste this into the message with your question. Include
 it in each research message, including when you ask to continue, even if it's in
 your project's instructions.
 
-> Follow every step of AskRigor's protocol and fix everything AskRigor asks to fix.
+> follow every askrigor step exactly and fix every problem it lists
 
 Allow extra time for ChatGPT to fix the problems AskRigor finds.
 
@@ -29,11 +29,12 @@ tools**, where available, keeps approval prompts for changes.
 | `save_research_findings` | Save checked paid-private findings for review after the user agrees to share them. |
 | `submit_research_contribution` | Send eligible structured research with identifying details removed for review. |
 | `submit_lesson_candidate` | Send approved feedback or a bug report for private review. |
-| `manage_research_access` | Change research settings, share or take down an Atlas report, or send or delete a copy of an answer the user agreed to share. |
+| `manage_research_access` | Change research settings, including whether to send detailed bug reports and keep failed search words for up to 30 days. It can also share or take down an Atlas report or send or delete a copy of an answer you agreed to share. |
 | `review_research_contribution` | Let AskRigor's owner approve, publish or withdraw findings. |
 
-AskRigor's own consent requirements still apply, including for free-contributor
-mode, answer sharing, feedback and paid-private saves.
+AskRigor's own consent requirements still apply to free-contributor mode,
+answer sharing, feedback and paid-private saves. Keeping failed search words
+requires a separate yes when you accept AskRigor's notice.
 
 ## Authority and source map
 

@@ -60,6 +60,25 @@ describe("AskRigor public site", () => {
     expect(result.internalLinks).toBe(149);
   });
 
+  it.each(["README.md", "site/add/index.html", "site/how-to-research/index.html", "skills/askrigor/SKILL.md"])(
+    "gives the owner's exact instruction for every research message in %s", async (file) => {
+      const content = await pageHtml(file);
+      expect(content).toMatch(/each research message|each \*\*@AskRigor\*\* research message/u);
+      expect(content).toMatch(
+        /(?:^> |<code>)follow every askrigor step exactly and fix every problem it lists(?:$|<\/code>)/mu,
+      );
+    },
+  );
+
+  it.each(["README.md", "site/add/index.html"])(
+    "explains the data settings and the separate consent for retaining failed searches in %s", async (file) => {
+      const content = (await pageHtml(file)).replace(/\s+/gu, " ");
+      expect(content).toContain("detailed bug reports");
+      expect(content).toContain("failed search words for up to 30 days");
+      expect(content).toContain("requires a separate yes when you accept AskRigor's notice");
+    },
+  );
+
   it("puts the approved cautions on the How to research page, linked from every page's menu (owner answer 365 1a)", async () => {
     const page = await pageHtml("site/how-to-research/index.html");
     // The draft's page text only: its review notes and sources table stay with the draft.

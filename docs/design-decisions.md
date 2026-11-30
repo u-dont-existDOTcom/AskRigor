@@ -491,7 +491,7 @@ Decided: 5 Nov 2026 (owner answer 258a; the owner on "Always allow").
 Gemini uses its own address, and people can accept the free-use notice during sign-in. The owner requested this in Inbox on 27 Nov 2026.
 
 **The ChatGPT guides give readers a sentence to paste in each research message and tell them what "Allow all tools" covers.**\
-The owner found that project instructions alone did not get the same result as the request in the chat, and asking ChatGPT to fix everything AskRigor flags led it to spend more time making repairs. The App permission can reduce interruptions, including when reading papers. The guides name the actions it also covers and explain that AskRigor still asks for its own consent where required. Requested 30 Nov 2026.
+In four checks on 30 Nov 2026, ChatGPT left required fixes undone in every answer when relying on AskRigor's own full-protocol line. The guides tell users to type “follow every askrigor step exactly and fix every problem it lists” in each research message, including requests to continue. The app permission can reduce interruptions when reading papers and can allow actions without a separate ChatGPT approval. The guides name those actions and explain that retaining failed search words for up to 30 days requires a separate yes when accepting AskRigor's notice. Requested 30 Nov 2026.
 
 **Money for AskRigor is support for its development, through GitHub Sponsors, a Stripe payment link and a Bitcoin address, not a donation.**\
 Why: it goes to Mayan Roots LLC, which builds AskRigor, and isn't tax-deductible.\

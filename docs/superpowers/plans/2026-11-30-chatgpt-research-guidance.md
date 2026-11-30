@@ -2,8 +2,10 @@
 
 The draft adds the paste-in sentence and the permission guidance to Add AskRigor,
 How to research, the README and the plugin skill. The copy names the tools that
-can save, send, publish or remove something under the permissions already granted
-to an account. The two proposals below are awaiting a decision.
+can save, send, publish or remove something without a separate ChatGPT approval
+under **Allow all tools**. AskRigor's own consent still applies. The Add page and
+README name detailed bug reports and the separate yes for keeping failed search
+words for up to 30 days. The two proposals below are awaiting a decision.
 
 ## Should we correct the labels ChatGPT uses to decide when to ask?
 
@@ -43,8 +45,13 @@ and [ChatGPT permission help](https://help.openai.com/en/articles/20001495-manag
 
 ## Should we test a direct instruction in AskRigor's final check?
 
-**Recommendation.** Measure whether it works before choosing to change the result
-or remove the sentence from the guides. The candidate for a check with required
+In four answers on 30 November, ChatGPT left the listed fixes undone when
+relying on AskRigor's own full-protocol line. The guides ask the person to type
+the exact instruction in every research message, including follow-ups.
+
+**Recommendation.** Keep the user's instruction in the guides. Measure whether
+a more direct final-check line improves repairs before changing the result.
+The candidate for a check with required
 steps still open is **“Fix every item listed under Required fixes before answering.
 Then check the revised answer again.”** Use the existing list of blocking steps.
 Passing checks, advice, limits to disclose and stopped checks keep their current
