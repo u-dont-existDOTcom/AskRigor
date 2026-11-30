@@ -59,6 +59,49 @@ describe("AskRigor public site", () => {
     expect(result.internalLinks).toBe(148);
   });
 
+  it("summarizes what the four saved comparisons showed near the top", async () => {
+    const html = await pageHtml("site/compare/index.html");
+    const hero = html.match(/<section class="hero">([\s\S]*?)<\/section>/u)?.[1];
+    for (const takeaway of [
+      "the answers reached much the same conclusions", "context for a historical quote",
+      "a way to check a DNA claim", "who appoints OpenAI's board", "limits on the leadership evidence"
+    ]) expect(hero).toContain(takeaway);
+  });
+
+  it("discloses the extra instruction in the saved runs and gives readers the words to use", async () => {
+    const html = await pageHtml("site/compare/index.html");
+    const note = html.match(/<section aria-labelledby="saved-runs">([\s\S]*?)<\/section>/u)?.[1];
+    expect(note).toContain("the person also asked the AI to follow every step of the protocol");
+    expect(note).toContain("select AskRigor in your AI and add");
+    expect(note).toContain("<q>follow every askrigor step exactly and fix every problem it lists</q>");
+  });
+
+  it("describes what the saved answer did with Pike's text", async () => {
+    const html = await pageHtml("site/compare/index.html");
+    expect(html).toContain("quoted and discussed the lines around Albert Pike's");
+  });
+
+  it.each([
+    ["freemasonry", "The regular Gemini answer also linked to Léo Taxil's confession", ["https://freemasonry.bcy.ca/texts/taxil_confessed.html"]],
+    ["human-dna", "The regular answer gave a direct response and drew on examples from human evolution", []],
+    ["cia-and-ai", "The regular answer cited Anthropic's account of government feedback", ["https://www.anthropic.com/news/claude-gov-models-for-u-s-national-security-customers"]],
+    ["government-and-psychopathy", "The regular answer supplied two additional studies", ["https://pubmed.ncbi.nlm.nih.gov/22823288/", "https://doi.org/10.1016/j.paid.2021.111412"]]
+  ])("credits the regular answer in the %s comparison", async (id, advantage, sources) => {
+    const html = await pageHtml("site/compare/index.html");
+    const comparison = html.split(`<section aria-labelledby="${id}">`)[1]?.split("</section>")[0];
+    expect(comparison).toContain(advantage);
+    for (const source of sources) expect(comparison).toContain(`href="${source}"`);
+  });
+
+  it.each([
+    ["cia-and-ai", "47 seconds", "3 minutes 43 seconds"],
+    ["government-and-psychopathy", "40 seconds", "12 minutes 39 seconds"]
+  ])("reports the displayed times for the saved %s pair", async (id, regular, assisted) => {
+    const html = await pageHtml("site/compare/index.html");
+    const comparison = html.split(`<section aria-labelledby="${id}">`)[1]?.split("</section>")[0];
+    expect(comparison).toContain(`In this pair, ChatGPT displayed ${regular} without AskRigor and ${assisted} with it.`);
+  });
+
   it("puts the approved cautions on the How to research page, linked from every page's menu (owner answer 365 1a)", async () => {
     const page = await pageHtml("site/how-to-research/index.html");
     // The draft's page text only: its review notes and sources table stay with the draft.
