@@ -1,7 +1,7 @@
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure } from "./research-error-log-attempts.js";
 import { findingsCardReminder } from "./findings/card-reminder.js";
-import { resultSizeDeclarationsFromEnv, resultSizeMeta } from "./result-size-limits.js";
+import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS, resultSizeDeclarationsFromEnv, resultSizeMeta } from "./result-size-limits.js";
 import type { RedditReaderClient } from "./reddit-reader-client.js";
 import type { readForumPage } from "@askrigor/sources";
 import {
@@ -45,7 +45,7 @@ import {
 } from "./research-reviewer.js";
 import {
   abstractDocument, lookUpSourceLines, quoteCache, SOURCE_LINE_CONFIRMED, sourceLineConfirmed, sourceLineDocument,
-  type QuoteCache, type SourceLineDocument, type SourceLineTexts
+  type QuoteCache, type QuoteEvidence, type SourceLineDocument, type SourceLineTexts
 } from "./source-lines.js";
 import {
   linkedReadingGuidance, READING_RESULT_WHEN, readingResultNote, receiptReadingNote, sourceReadingGuidance,
@@ -60,6 +60,7 @@ import {
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { FINAL_CHECK_PANEL_URI } from "./final-check-panel.js";
+import { evidenceExplorerPanel, evidenceExplorerPanelSchema } from "./evidence-explorer.js";
 import type {
   CallToolResult,
   ToolAnnotations
@@ -144,6 +145,7 @@ import {
   crossrefConfigFromEnv,
   devAccountKeysFromEnv,
   dossierPrivacyReadingFromEnv,
+  evidenceExplorerModeFromEnv,
   safetyLimitsFromEnv,
   findingsLibraryEnabledFromEnv,
   fullProtocolModeFromEnv,
@@ -349,6 +351,7 @@ import {
   finalizeResearchOutputSchema,
   finalizeResearchPublishedOutputSchema,
   findingsCardRequested,
+  resolvedEvidenceOf,
   meaningJudgeSourceOf,
   newsDoiVerifiedOf,
   newsPubmedFallbackRequestOf,
@@ -2895,10 +2898,12 @@ function defineResearchOperations(
       const reviewer = !callerReads && researcher !== undefined && checkedInput !== undefined && draft !== undefined &&
         draft.trim() !== "" && isDevAccount(researcher.accountKey, devAccountKeysFromEnv())
         ? configuredReviewer(options) : undefined;
+      const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
+      const explorerEnabled = options.mcpSurface !== "/mcp/gemini" && devResearcher && evidenceExplorerModeFromEnv() === "dev";
+      const quoteEvidence: QuoteEvidence | undefined = explorerEnabled ? new WeakMap() : undefined;
       // Owner answer 412a, option c: one note when no receipt shows HRP's core, while its switch holds for the account;
       // never for a light look-up (the review of 24 Nov 2026, F1), which gets no core at its registration. Only a dev
       // account's research, the only kind AskRigor plans, can be one.
-      const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       const coreChecked = researcher !== undefined && secret !== undefined &&
         switchHoldsFor(options, "hrpCore", researcher.accountKey, devResearcher);
       const laneAsked = reviewer?.enabled === true || (coreChecked && devResearcher && checkedInput !== undefined);
@@ -2918,6 +2923,7 @@ function defineResearchOperations(
       const lightLookUp = coreChecked && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
       const finalizeOptions = {
         secret,
+        ...(quoteEvidence === undefined ? {} : { evidenceExplorer: quoteEvidence }),
         protocolNames: await protocolNames(),
         protocolElements: await currentProtocolElementNames(),
         ...(options.runningVersions === undefined ? {} : { runningVersions: options.runningVersions }),
@@ -3009,7 +3015,7 @@ function defineResearchOperations(
         const late = requests.map(({ line }) => ({ source: lines[line]!.source,
           sentence: "not_checked" as const, conclusion: "not_checked" as const, reason: "text_unavailable" as const }));
         const looking = requests.length === 0 ? undefined : withinDeadline(
-          lookUpSourceLines(lines, requests, lineTexts, lineCache).catch(() => late),
+          lookUpSourceLines(lines, requests, lineTexts, lineCache, "standard", quoteEvidence).catch(() => late),
           SOURCE_LINE_DEADLINE_MILLISECONDS, late);
         // Atlas news, stage 1: the news card's lines are looked up in the same texts, apart and under their own deadline,
         // so a slow one never costs the source and backing lines theirs (Codex's review of 21 Nov 2026, finding 4). They
@@ -3035,7 +3041,7 @@ function defineResearchOperations(
           SOURCE_LINE_DEADLINE_MILLISECONDS, newsPages.map(newsLate));
         const sentencesLate = sentences === undefined ? [] : lateComparisonSentences(sentences);
         const sentencesLooking = sentences === undefined ? undefined : withinDeadline(
-          lookUpComparisonSentences(sentences, lineTexts, lineCache).catch(() => sentencesLate),
+          lookUpComparisonSentences(sentences, lineTexts, lineCache, quoteEvidence).catch(() => sentencesLate),
           SOURCE_LINE_DEADLINE_MILLISECONDS, sentencesLate);
         const [looked, studyMapLookup, newsLooked, newsPagesLooked, sentencesLooked] = await Promise.all([
           looking,
@@ -3347,8 +3353,7 @@ function defineResearchOperations(
       const analyses = result.analyses_saved;
       const passing = result.status === "ready" || result.status === "ready_with_limits";
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
-      const toolResult = successfulToolResult(
-        `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
+      const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
           // 11 Nov 2026: under a pass, a note asking for an input waits for a later answer and one saying the answer is
@@ -3483,10 +3488,20 @@ function defineResearchOperations(
               (result.turn_already_passed === true
                 ? ", the turn's last check. Only if finalize_research is called again in this turn despite that, " +
                   "pass this as round_token: "
-                : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token),
-        result as unknown as Record<string, unknown>
-      );
-      return toolResult;
+                : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token);
+      const structured = result as unknown as Record<string, unknown>;
+      if (explorerEnabled) {
+        const evidence = resolvedEvidenceOf(result);
+        if (evidence !== undefined) {
+          const withPanel = { ...structured, evidence_explorer: evidenceExplorerPanel(evidence) };
+          // The Claude text fallback also carries the structured result. Keep it inline when the panel would tip it over.
+          if (options.mcpSurface !== "/mcp/claude" ||
+              summary.length + JSON.stringify(withPanel).length <= CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS) {
+            return successfulToolResult(summary, withPanel);
+          }
+        }
+      }
+      return successfulToolResult(summary, structured);
     }
   );
 
@@ -5359,7 +5374,8 @@ function collectResearchOperations(
         name === "submit_research_contribution" ? { schema: submitResearchContributionInputSchema, handler: "validates" } : {});
       const publishedOutputSchema = config.outputSchema instanceof z.ZodObject
         ? config.outputSchema : z.object(config.outputSchema as z.ZodRawShape);
-      const sharedRuntimeOutputSchema = name === "finalize_research" ? finalizeResearchOutputSchema
+      const sharedRuntimeOutputSchema = name === "finalize_research"
+        ? finalizeResearchOutputSchema.extend({ evidence_explorer: evidenceExplorerPanelSchema.optional() })
         : name === "manage_research_access" ? manageResearchAccessRuntimeOutputSchema
         : name === "submit_research_contribution" ? submitResearchContributionRuntimeOutputSchema
         : name === "review_research_contribution" ? researchContributionReviewRuntimeOutputSchema

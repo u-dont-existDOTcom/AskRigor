@@ -15,6 +15,7 @@
     "typecheck": "tsc -b --pretty false packages/contracts packages/protocol packages/sources packages/evidence-repository apps/research-mcp",
     "test": "vitest",
     "test:run": "vitest run",
+    "test:explorer-parity": "ASKRIGOR_EXPLORER_BASE=${ASKRIGOR_EXPLORER_BASE:-origin/main} vitest run tests/final-check-panel.test.ts",
     "test:site": "tsx scripts/validate-public-site.mts",
     "test:site-deploy": "vitest run tests/public-site-deployment.test.ts",
     "test:live": "NO_COLOR=1 ASKRIGOR_LIVE_TESTS=1 vitest run tests/live-smoke.test.ts",

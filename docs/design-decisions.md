@@ -224,6 +224,9 @@ Not done: simplifying answers so they pass (the owner: "no need to dumb down the
 Why: answers were often reworded after the check and another instruction didn't stop it; a figure missing from the panel's list was added after the check.\
 Not done: repeating the whole checked answer in the panel (dropped 2 Nov). · Decided: 16 Oct 2026 (owner answers 99a, 100a); folded panel, 2 Nov (217b); checked figures, 2 Nov (220a).
 
+**Preview a filterable evidence explorer inside the existing ChatGPT final-check panel for the owner's account, with the same view in Claude and a plain-text version.**\
+Why: the owner can inspect each source's reading record, the AI's reading declaration and the locations of quotes the check found. The preview uses the existing check and defaults to off. · Decided: 29 Nov 2026 (owner answer 443 3a).
+
 **Under a passing check, the answer states in its own words only the limits that change what the person should believe or do; the panel lists them all.**\
 Why: checks gave long lists of limits about the research itself (ten for one simple everyday question), and answers pasted them word for word.\
 Not done: printing every limit in every answer. · Decided: 30 Oct 2026 (owner answer 205a).

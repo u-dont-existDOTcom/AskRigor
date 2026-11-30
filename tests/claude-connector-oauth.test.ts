@@ -24,6 +24,7 @@ import {
   createJwtOAuthResourceServer,
 } from "../apps/research-mcp/src/oauth-resource-server.js";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
+import { FINAL_CHECK_PANEL_URI } from "../apps/research-mcp/src/final-check-panel.js";
 
 // The Claude custom connector gets its own resource (/mcp/claude): its own audience and
 // OAuth client, the same functionality as /mcp (research, plus case review for the single
@@ -157,6 +158,21 @@ describe("Claude custom-connector surface", () => {
     const client = await connect(base, "/mcp/claude", await token(sign));
     const { tools } = await client.listTools();
     expect(tools.map((tool) => tool.name)).toContain("manage_research_access");
+  });
+
+  it("serves the same final-check explorer panel resource to ChatGPT and Claude", async () => {
+    const { base, sign } = await start({ claude: true });
+    const [chatgpt, claude] = await Promise.all([
+      connect(base, "/mcp", await token(sign, { aud: primaryResource.href, client_id: "chatgpt-client" })),
+      connect(base, "/mcp/claude", await token(sign)),
+    ]);
+    const [primary, other] = await Promise.all([chatgpt, claude].map(async (client) => {
+      const { tools } = await client.listTools();
+      expect(tools.find(({ name }) => name === "finalize_research")?._meta?.ui).toMatchObject({ resourceUri: FINAL_CHECK_PANEL_URI });
+      return client.readResource({ uri: FINAL_CHECK_PANEL_URI });
+    }));
+    expect(other.contents).toEqual(primary.contents);
+    expect(other.contents[0]?.text).toContain("What did AskRigor read?");
   });
 
   it("allows owner case review for the owner subject only", async () => {
