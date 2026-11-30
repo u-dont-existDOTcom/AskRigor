@@ -106,7 +106,7 @@ export interface ResearchReviewerBundle {
 }
 
 export const RESEARCH_REVIEWER_LIMITS = Object.freeze({
-  /** The draft is cut to this many characters, ending with an ellipsis when cut. */
+  /** Maximum length of a complete draft the whole-answer review can accept. */
   answer: 24_000,
   gaps: 3,
   what: 400,
@@ -115,21 +115,12 @@ export const RESEARCH_REVIEWER_LIMITS = Object.freeze({
   searches: 2,
 });
 
-/** A text cut to a limit, ending with an ellipsis when cut, and never inside a character's two halves. */
-function cutText(text: string, limit: number): string {
-  if (text.length <= limit) return text;
-  let end = limit - 1;
-  const last = text.charCodeAt(end - 1);
-  if (last >= 0xd800 && last <= 0xdbff) end -= 1;
-  return `${text.slice(0, end).trimEnd()}…`;
-}
-
 export function researchReviewerBundle(source: ResearchReviewerSource, today: string): ResearchReviewerBundle {
   return {
     today,
     asked: source.asked ?? null,
     research_target: source.researchTarget,
-    answer: cutText(source.answer, RESEARCH_REVIEWER_LIMITS.answer),
+    answer: source.answer,
   };
 }
 
@@ -505,10 +496,17 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
     accountDailyCalls: accountCalls,
     async review(source, accountKey) {
       const current = now();
-      turnDay();
       // Keyed by the account and the question: the person's words when given, otherwise the research target.
       const hash = createHash("sha256").update(JSON.stringify([model, effort, RESEARCH_REVIEWER_RUBRIC_VERSION,
         accountKey, source.asked ?? source.researchTarget])).digest("hex");
+      // The reviewer judges omissions from the whole answer. A prefix cannot support that judgment.
+      if (source.answer.length > RESEARCH_REVIEWER_LIMITS.answer) {
+        const previous = given.get(hash);
+        if (previous !== undefined && previous.until > current) return skipped("given_before");
+        log("draft_over_limit");
+        return skipped("error");
+      }
+      turnDay();
       for (const [entry, kept] of given) if (kept.until <= current) given.delete(entry);
       // Running, or reviewed within the hour: no call and no count.
       if (given.has(hash)) return skipped("given_before");
