@@ -1,4 +1,6 @@
+import { createHash } from "node:crypto";
 import { once } from "node:events";
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import Anthropic from "@anthropic-ai/sdk";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -22,7 +24,8 @@ type Body = Record<string, unknown>;
 let veniceStatus: number;
 let anthropicStatus: number;
 let funding: { USD: number; DIEM: number };
-let requestedCost: number;
+let diemCost: number;
+let cashCost: number;
 let replyModel: string | undefined;
 let replyText: string | undefined;
 let finishReason: string;
@@ -50,7 +53,7 @@ const server = createServer(async (request, response) => {
   }
   if (path === "/api/v1/chat/completions") {
     if (veniceStatus !== 200) return send(veniceStatus, { error: VENICE_KEY });
-    return send(200, { model: replyModel ?? body.model, cost: { diem: requestedCost, usd: 0 },
+    return send(200, { model: replyModel ?? body.model, cost: { diem: diemCost, usd: cashCost },
       choices: [{ finish_reason: finishReason,
         message: { content: replyText ?? JSON.stringify(body.model === MODEL ? JUDGMENT : { conflicts: [] }) } }],
       usage: { prompt_tokens: 100, completion_tokens: 50 },
@@ -69,7 +72,8 @@ beforeEach(async () => {
   veniceStatus = 200;
   anthropicStatus = 200;
   funding = { USD: 0, DIEM: 5 };
-  requestedCost = 0.01;
+  diemCost = 0.01;
+  cashCost = 0;
   replyModel = undefined;
   replyText = undefined;
   finishReason = "stop";
@@ -84,8 +88,23 @@ afterEach(async () => {
   await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
 });
 
+function verification(diem = 5, overrides: Body = {}) {
+  return JSON.stringify({
+    keySha256: createHash("sha256").update(VENICE_KEY).digest("hex"),
+    apiKeyType: "INFERENCE",
+    limitPeriod: "EPOCH",
+    consumptionLimits: { usd: 0, diem },
+    ...overrides,
+  });
+}
+
 function fixture(extra: NodeJS.ProcessEnv = {}) {
-  const env = { ASKRIGOR_VENICE_API_KEY: VENICE_KEY, ...extra };
+  const env = {
+    ASKRIGOR_VENICE_API_KEY: VENICE_KEY,
+    ASKRIGOR_VENICE_DATA_FLOW_APPROVED: "on",
+    ASKRIGOR_VENICE_KEY_VERIFICATION: verification(Number(extra.ASKRIGOR_VENICE_DAILY_CAP_USD ?? 5)),
+    ...extra,
+  };
   const log = vi.fn();
   const failure = vi.fn();
   const claudeProvider = createClaudeProvider({ env, now: () => time, log, fetcher: (input, options) => {
@@ -109,10 +128,45 @@ const judgeFrom = (dependencies = fixture()) => createMeaningJudge({
 });
 
 describe("Venice-first Claude calls", () => {
+  it("sends nothing to Venice until the owner approves the data flow, even with a verified key", async () => {
+    const dependencies = fixture({ ASKRIGOR_VENICE_DATA_FLOW_APPROVED: undefined });
+    expect(await judgeFrom(dependencies).judge(BUNDLE)).toMatchObject({ judgment: { status: "ran" } });
+    expect(requests.map(({ path }) => path)).toEqual(["/v1/messages"]);
+    expect(dependencies.claudeProvider.enabled).toBe(false);
+  });
+
+  it.each([
+    ["missing key verification", { ASKRIGOR_VENICE_KEY_VERIFICATION: undefined }],
+    ["unreadable key verification", { ASKRIGOR_VENICE_KEY_VERIFICATION: "invalid JSON" }],
+    ["a rotated secret", { ASKRIGOR_VENICE_API_KEY: "different-synthetic-key" }],
+    ["an admin key", { ASKRIGOR_VENICE_KEY_VERIFICATION: verification(5, { apiKeyType: "ADMIN" }) }],
+    ["a limit that resets monthly", { ASKRIGOR_VENICE_KEY_VERIFICATION: verification(5, { limitPeriod: "MONTH" }) }],
+    ["no non-DIEM limit", { ASKRIGOR_VENICE_KEY_VERIFICATION: verification(5, { consumptionLimits: { diem: 5 } }) }],
+    ["a positive non-DIEM limit", { ASKRIGOR_VENICE_KEY_VERIFICATION: verification(5, { consumptionLimits: { usd: 1, diem: 5 } }) }],
+    ["a provider limit above the configured cap", { ASKRIGOR_VENICE_KEY_VERIFICATION: verification(6) }],
+    ["a cap above the owner's decision", { ASKRIGOR_VENICE_DAILY_CAP_USD: "10" }],
+  ] as Array<[string, NodeJS.ProcessEnv]>)("does not use Venice with %s", async (_reason, env) => {
+    const dependencies = fixture(env);
+    expect(await judgeFrom(dependencies).judge(BUNDLE)).toMatchObject({ judgment: { status: "ran" } });
+    expect(requests.map(({ path }) => path)).toEqual(["/v1/messages"]);
+    expect(dependencies.claudeProvider.enabled).toBe(false);
+  });
+
+  it("documents both routes, the upstream retention uncertainty, and the ineffective store field", () => {
+    const map = readFileSync(new URL("../docs/privacy-data-map.md", import.meta.url), "utf8")
+      .split("## Venice for development accounts")[1]!.split("## Purpose and boundary")[0]!;
+    expect(map).toContain("without retaining their content");
+    expect(map).toContain("the prompt reaches Anthropic");
+    expect(map).toContain("within 30 days");
+    expect(map).toContain("Venice’s agreement with Anthropic");
+    expect(map).toContain("`store: false`");
+    expect(map).toContain("the same prompt can be sent directly to Anthropic");
+  });
+
   it("keeps the same model, prompt and JSON schema when Venice runs out of credit and Anthropic answers", async () => {
     const dependencies = fixture();
     const judge = judgeFrom(dependencies);
-    expect(await judge.judge(BUNDLE)).toMatchObject({ judgment: { status: "ran" }, costUsd: requestedCost });
+    expect(await judge.judge(BUNDLE)).toMatchObject({ judgment: { status: "ran" }, costUsd: 0 });
     expect(anthropicCalls()).toHaveLength(0);
     veniceStatus = 402;
     expect(await judge.judge({ ...BUNDLE, comments_read: true })).toMatchObject({
@@ -130,11 +184,12 @@ describe("Venice-first Claude calls", () => {
       response_format: { json_schema: { schema: direct.output_config!.format!.schema } },
       venice_parameters: { include_venice_system_prompt: false },
     });
+    expect(secondVenice!.body).not.toHaveProperty("store");
     expect(secondVenice!.authorization).toBe(`Bearer ${VENICE_KEY}`);
     expect(anthropic!.authorization).toBe(`Bearer ${ANTHROPIC_KEY}`);
     expect(dependencies.log.mock.calls.flat()).toMatchObject([
-      { provider: "venice", requested_model: MODEL, served_model: MODEL, cost_usd: requestedCost, outcome: "answered" },
-      { provider: "venice", served_model: null, cost_usd: 0, outcome: "failed" },
+      { provider: "venice", requested_model: MODEL, served_model: MODEL, cost_diem: diemCost, cost_usd: 0, outcome: "answered" },
+      { provider: "venice", served_model: null, cost_diem: 0, cost_usd: 0, outcome: "failed" },
       { provider: "anthropic", requested_model: MODEL, served_model: MODEL, cost_usd: 0.006, venice_bypass: "credit" },
     ]);
     // Only the Anthropic answer consumed its budget. Venice can still answer after that budget is exhausted.
@@ -151,7 +206,7 @@ describe("Venice-first Claude calls", () => {
     anthropicStatus = 529;
     expect((await judgeFrom(dependencies).judge(BUNDLE)).judgment).toEqual({ status: "skipped", reason: "error" });
     expect(dependencies.log.mock.calls.flat()).toMatchObject([
-      { provider: "venice", outcome: "failed", cost_usd: null },
+      { provider: "venice", outcome: "failed", cost_diem: null, cost_usd: null },
       { provider: "anthropic", outcome: "failed", cost_usd: null, venice_bypass: "unavailable" },
     ]);
     expect(JSON.stringify([dependencies.log.mock.calls, dependencies.failure.mock.calls])).not.toMatch(/synthetic-.*-key/);
@@ -165,7 +220,7 @@ describe("Venice-first Claude calls", () => {
     replyModel = "claude-sonnet-5-5";
     expect((await judgeFrom(dependencies).judge(BUNDLE)).judgment.status).toBe("skipped");
     expect(dependencies.log.mock.calls.flat().at(-1)).toMatchObject({
-      requested_model: MODEL, served_model: replyModel, outcome: "unreadable", cost_usd: requestedCost,
+      requested_model: MODEL, served_model: replyModel, outcome: "unreadable", cost_diem: diemCost, cost_usd: 0,
     });
     replyModel = undefined;
     replyText = VENICE_KEY;
@@ -175,14 +230,33 @@ describe("Venice-first Claude calls", () => {
     expect(anthropicCalls()).toHaveLength(0);
   });
 
+  it("alerts on a cash charge even when the reply is unusable and stops further Venice requests", async () => {
+    const dependencies = fixture();
+    cashCost = 0.02;
+    replyModel = "claude-unexpected-model";
+    const result = await judgeFrom(dependencies).judge(BUNDLE);
+    expect(result.judgment.status).toBe("skipped");
+    expect(anthropicCalls()).toHaveLength(0);
+    expect(dependencies.log.mock.calls.flat()).toMatchObject([
+      { event: "venice_unexpected_usd_charge", operation: "meaning_judge", usd_charged: 0.02 },
+      { provider: "venice", cost_diem: diemCost, cost_usd: 0.02, outcome: "unreadable" },
+    ]);
+    const requestCount = requests.length;
+    time += 86_400_000;
+    expect((await judgeFrom(dependencies).judge(BUNDLE)).judgment.status).toBe("ran");
+    expect(requests.slice(requestCount).map(({ path }) => path)).toEqual(["/v1/messages"]);
+  });
+
   it("keeps the configured cap across calls sharing the route and uses the new credit day after reset", async () => {
     const dependencies = fixture({ ASKRIGOR_VENICE_DAILY_CAP_USD: "0.5" });
-    requestedCost = 0.3;
-    expect((await judgeFrom(dependencies).judge(BUNDLE)).costUsd).toBe(0.3);
+    diemCost = 0.3;
+    expect((await judgeFrom(dependencies).judge(BUNDLE)).costUsd).toBe(0);
+    expect(dependencies.log.mock.calls.flat().at(-1)).toMatchObject({ provider: "venice", cost_diem: 0.3 });
     expect((await judgeFrom(dependencies).judge(BUNDLE)).costUsd).toBe(0.006);
     expect(dependencies.log.mock.calls.flat().at(-1)).toMatchObject({ provider: "anthropic", venice_bypass: "budget" });
     time += 86_400_000;
-    expect((await judgeFrom(dependencies).judge(BUNDLE)).costUsd).toBe(0.3);
+    expect((await judgeFrom(dependencies).judge(BUNDLE)).costUsd).toBe(0);
+    expect(dependencies.log.mock.calls.flat().at(-1)).toMatchObject({ provider: "venice", cost_diem: 0.3 });
     expect(veniceCalls()).toHaveLength(2);
     funding = { DIEM: 5, USD: 1 };
     expect((await judgeFrom(dependencies).judge(BUNDLE)).costUsd).toBe(0.006);

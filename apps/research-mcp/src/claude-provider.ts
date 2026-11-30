@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type Anthropic from "@anthropic-ai/sdk";
 import { openAiChat } from "./openai-chat.js";
 
@@ -23,8 +24,15 @@ interface CallRecord {
   served_model: string | null;
   fallback_model?: string;
   cost_usd: number | null;
+  cost_diem?: number | null;
   outcome: "answered" | "refused" | "unreadable" | "failed";
   venice_bypass?: "off" | "scope" | "unsupported_request" | "budget" | "credit" | "quota" | "unavailable";
+}
+
+interface VeniceUsdCharge {
+  event: "venice_unexpected_usd_charge";
+  operation: Operation;
+  usd_charged: number;
 }
 
 export interface ClaudeProvider {
@@ -39,11 +47,25 @@ export class ClaudeNotSent extends Error {
 }
 
 const VENICE_API = "https://api.venice.ai/api/v1";
+// Owner's daily ceiling in governance/chat-work-authority-policy.json (OWNER_VENICE_FIRST_W8).
+const VENICE_DAILY_CREDIT_CEILING = 5;
 const MODEL_CACHE_MS = 60 * 60 * 1000;
 const object = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value);
 const dollars = (value: unknown): number | undefined =>
   typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : undefined;
+
+// Venice exposes configured key limits only to its dashboard or an admin key. Keep admin access out of
+// the MCP server. The operator records the observed limits and binds them to the exact inference secret.
+function hasVerifiedVeniceLimits(key: string, dailyCap: number, verification: string | undefined): boolean {
+  if (!verification) return false;
+  let limits: unknown;
+  try { limits = JSON.parse(verification); } catch { return false; }
+  if (!object(limits) || !object(limits.consumptionLimits)) return false;
+  return limits.keySha256 === createHash("sha256").update(key).digest("hex") &&
+    limits.apiKeyType === "INFERENCE" && limits.limitPeriod === "EPOCH" &&
+    limits.consumptionLimits.usd === 0 && limits.consumptionLimits.diem === dailyCap;
+}
 
 interface VeniceModel { input: number; output: number; responseSchema: boolean; reasoningEffort: boolean }
 type VeniceResult =
@@ -67,7 +89,6 @@ function completionBody(body: ClaudeRequest) {
     model: body.model,
     max_completion_tokens: body.max_tokens,
     messages,
-    store: false,
     ...("temperature" in body && typeof body.temperature === "number" ? { temperature: body.temperature } : {}),
     ...(body.output_config?.effort === undefined ? {} : { reasoning_effort: body.output_config.effort }),
     ...(format?.type === "json_schema" ? { response_format: {
@@ -117,25 +138,30 @@ function veniceMessage(reply: unknown, model: string): Anthropic.Message | undef
 }
 
 export function createClaudeProvider({ env = process.env, fetcher = globalThis.fetch, now = Date.now,
-  log = (record: CallRecord) => console.info("askrigor model call", JSON.stringify(record)) }: {
+  log = (record: CallRecord | VeniceUsdCharge) => console.info(
+    "event" in record ? "askrigor model billing alert" : "askrigor model call", JSON.stringify(record),
+  ) }: {
   env?: NodeJS.ProcessEnv;
   fetcher?: typeof fetch;
   now?: () => number;
-  log?: (record: CallRecord) => void;
+  log?: (record: CallRecord | VeniceUsdCharge) => void;
 } = {}): ClaudeProvider {
   const key = env.ASKRIGOR_VENICE_API_KEY?.trim() ?? "";
-  const cap = Number(env.ASKRIGOR_VENICE_DAILY_CAP_USD ?? 5);
-  const enabled = key.length > 0 && !/\s/u.test(key) && Number.isFinite(cap) && cap > 0 && cap <= 10;
-  // The app-wide cap is shared within the process. The dedicated Venice key's provider-side daily cap
-  // also limits charges across restarts and processes. Use the provider's expiring credit balance for admission.
+  const cap = Number(env.ASKRIGOR_VENICE_DAILY_CAP_USD ?? VENICE_DAILY_CREDIT_CEILING);
+  const enabled = env.ASKRIGOR_VENICE_DATA_FLOW_APPROVED === "on" &&
+    key.length > 0 && !/\s/u.test(key) && Number.isFinite(cap) && cap > 0 && cap <= VENICE_DAILY_CREDIT_CEILING &&
+    hasVerifiedVeniceLimits(key, cap, env.ASKRIGOR_VENICE_KEY_VERIFICATION);
+  // Venice enforces the key's daily cap across processes and restarts. The local reservations avoid
+  // submitting calls above the remaining reported credit or above the process's daily allowance.
   let epoch = "";
-  let charged = 0;
+  let chargedDiem = 0;
   let pending = 0;
+  let cashChargeDetected = false;
   let catalog: { models: Map<string, VeniceModel>; until: number } | undefined;
   const hasKey = (value: unknown) => key !== "" && JSON.stringify(value)?.includes(key);
   const modelName = (name: unknown) =>
     typeof name === "string" && /^[A-Za-z0-9._:-]{1,100}$/u.test(name) && !hasKey(name) ? name : null;
-  const record = (entry: CallRecord) => {
+  const record = (entry: CallRecord | VeniceUsdCharge) => {
     try { log(entry); } catch { /* A logging error must not retry a charged call. */ }
   };
 
@@ -164,10 +190,11 @@ export function createClaudeProvider({ env = process.env, fetcher = globalThis.f
   }
 
   async function venice(chat: NonNullable<ReturnType<typeof completionBody>>, options: CallOptions): Promise<VeniceResult> {
+    if (cashChargeDetected) return { bypass: "credit" };
     const signal = AbortSignal.any([options.signal, AbortSignal.timeout(Math.max(1, Math.floor(options.timeoutMs * 0.6)))]);
     let hold = 0;
     let limitEpoch = "";
-    let costUsd = 0;
+    let costDiem = 0;
     let sent = false;
     try {
       const price = (await models(signal)).get(chat.model);
@@ -190,12 +217,12 @@ export function createClaudeProvider({ env = process.env, fetcher = globalThis.f
       if (!Number.isFinite(nextEpoch) || nextEpoch <= now()) return { bypass: "unavailable" };
       limitEpoch = new Date(nextEpoch).toISOString();
       if (limitEpoch < epoch) return { bypass: "unavailable" }; // A slower reply from the previous credit day.
-      if (limitEpoch !== epoch) { epoch = limitEpoch; charged = 0; }
+      if (limitEpoch !== epoch) { epoch = limitEpoch; chargedDiem = 0; }
       // Include full (uncached) input and the output limit. Count input conservatively in bytes, plus framing.
       const estimate = ((Buffer.byteLength(JSON.stringify(chat)) + 128) * price.input +
         chat.max_completion_tokens * price.output) / 1e6;
-      if (charged + pending + estimate > cap) return { bypass: "budget" };
-      if (pending + estimate > credit) return { bypass: "credit" };
+      if (cashChargeDetected || pending + estimate > credit) return { bypass: "credit" };
+      if (chargedDiem + pending + estimate > cap) return { bypass: "budget" };
       if (signal.aborted) return { bypass: "unavailable" };
       hold = estimate;
       pending += hold;
@@ -204,9 +231,11 @@ export function createClaudeProvider({ env = process.env, fetcher = globalThis.f
       if (!completion.ok) {
         void completion.body?.cancel().catch(() => {});
         const status = completion.status;
-        if (status >= 500) costUsd = hold; // A server error can arrive after inference ran.
+        const mayHaveCharged = status === 408 || status >= 500;
+        if (mayHaveCharged) costDiem = hold;
         record({ operation: options.operation, provider: "venice", requested_model: modelName(chat.model) ?? "unknown",
-          served_model: null, cost_usd: costUsd === 0 ? 0 : null, outcome: "failed" });
+          served_model: null, cost_diem: mayHaveCharged ? null : 0, cost_usd: mayHaveCharged ? null : 0,
+          outcome: "failed" });
         if (status === 402) return { bypass: "credit" };
         if (status === 429) return { bypass: "quota" };
         if (status === 401 || status === 404 || status === 408 || status >= 500) return { bypass: "unavailable" };
@@ -217,26 +246,29 @@ export function createClaudeProvider({ env = process.env, fetcher = globalThis.f
       const cost = object(result) && object(result.cost) ? result.cost : {};
       const diem = dollars(cost.diem);
       const usd = dollars(cost.usd);
-      costUsd = (diem === undefined || usd === undefined) ? hold : diem + usd;
+      costDiem = diem ?? hold;
+      if (usd !== undefined && usd > 0) {
+        cashChargeDetected = true;
+        record({ event: "venice_unexpected_usd_charge", operation: options.operation, usd_charged: usd });
+      }
       const safe = !hasKey(result);
       const message = safe ? veniceMessage(result, chat.model) : undefined;
       record({ operation: options.operation, provider: "venice", requested_model: modelName(chat.model) ?? "unknown",
-        served_model: object(result) ? modelName(result.model) : null, cost_usd: diem === undefined || usd === undefined
-          ? null : costUsd, outcome: message === undefined ? "unreadable" : outcomeOf(message) });
+        served_model: object(result) ? modelName(result.model) : null, cost_diem: diem ?? null, cost_usd: usd ?? null,
+        outcome: message === undefined ? "unreadable" : outcomeOf(message) });
       if (message === undefined) throw new ClaudeRequestRejected();
-      if ((usd ?? 0) > 0) charged = cap; // A credit-only key should never return a cash charge.
-      return { message, costUsd };
+      return { message, costUsd: usd ?? 0 };
     } catch (error) {
       if (error instanceof ClaudeRequestRejected) throw error;
       if (sent) {
-        costUsd = hold;
+        costDiem = hold;
         record({ operation: options.operation, provider: "venice", requested_model: modelName(chat.model) ?? "unknown",
-          served_model: null, cost_usd: null, outcome: "failed" });
+          served_model: null, cost_diem: null, cost_usd: null, outcome: "failed" });
       }
       return { bypass: "unavailable" };
     } finally {
       pending -= hold;
-      if (epoch === limitEpoch) charged += costUsd;
+      if (epoch === limitEpoch) chargedDiem += costDiem;
     }
   }
 

@@ -79,12 +79,30 @@ describe("AskRigor Chat/Work authority policy", () => {
     const decision = policy.paidModelInferenceDecisions?.find(({ scopes }) => scopes.includes(scope));
     expect(decision).toMatchObject({
       date: "2026-11-30", provider: "VENICE_CLAUDE_API", funding: "OWNER_EXPIRING_DAILY_VENICE_CREDIT",
-      ceiling: { maximumModelApiSpendUsdPerDay: 5, spendBeyondCreditsPermitted: false },
+      scopes: [scope],
+      ceiling: {
+        basis: "OWNER_EXPIRING_DAILY_VENICE_CREDIT",
+        maximumModelApiSpendUsdPerDay: 5,
+        spendBeyondCreditsPermitted: false,
+        note: expect.stringContaining("Nothing is spent beyond that credit."),
+      },
+      ownerWords: [
+        "i have $5 daily credit on venice (and maybe soon $10) which expires every day, so you should be using venice api before using claude directly, and yes max out my venice api for sure (so keep using it until it says no credits/fails)",
+      ],
+      notRecorded: ["the API key", "the key's location"],
       releaseApprovalRequired: true, codexOrWorkMayAuthorPaidProposal: false,
     });
     expect(evaluateGateRequest(policy, request({ modelApiSpendScope: scope, modelApiSpendUsd: 0 }))).toEqual([]);
     expect(evaluateGateRequest(policy, request({ modelApiSpendScope: scope, modelApiSpendUsd: 1 })))
       .toEqual(["owner decision OWNER_VENICE_FIRST_W8 still requires separate release approval before model API spending"]);
+  });
+
+  it.each(["INFERENCE", "ADMIN"])("refuses to record a Venice %s key in a decision", (keyType) => {
+    const candidate = ["VENICE", keyType, "KEY", "x".repeat(42)].join("_");
+    const edited = withDecision({ ownerWords: [candidate] });
+    expect(validateCanonicalPolicy(edited)).toContain(
+      "paid model inference decision OWNER_ANSWER_221 must not record a key, a workspace ID or a local path",
+    );
   });
 
   it("cannot use a daily ceiling to override an existing Anthropic monthly approval", () => {

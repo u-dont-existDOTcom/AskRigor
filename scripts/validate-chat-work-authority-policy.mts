@@ -320,7 +320,7 @@ export function paidDecisionFor(
 }
 
 // A key, a workspace ID or a local path in a decision's record: each exact and structural.
-const KEY_MATERIAL_OR_LOCATOR = /sk-ant-[A-Za-z0-9_-]{4,}|wrkspc_[A-Za-z0-9]{4,}|(?:^|[\s:"'(])\/(?:home|Users|root|mnt|tmp)\//u;
+const KEY_MATERIAL_OR_LOCATOR = /sk-ant-[A-Za-z0-9_-]{4,}|VENICE[_-](?:INFERENCE|ADMIN)[_-]KEY[_-][A-Za-z0-9_-]{42}|wrkspc_[A-Za-z0-9]{4,}|(?:^|[\s:"'(])\/(?:home|Users|root|mnt|tmp)\//u;
 
 /**
  * Each recorded decision names its date (newer than the zero-spend decision), its scope (known paths only, each in one
