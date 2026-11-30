@@ -43,6 +43,7 @@ import {
 
 import { RESEARCH_USE_NOTICE_CHANGES, type ResearchUseNoticeChange } from "./research-use-notice-changes.js";
 import { PostgresResearchCallRecordStore } from "./research-call-record.js";
+import { PostgresBugReportIndexStore } from "./bug-report-index.js";
 import { PostgresResearchErrorLogStore } from "./research-error-log.js";
 import { PostgresResearchUserCounts } from "./research-user-counts.js";
 import { PostgresResearchDossierStore } from "./research-dossiers.js";
@@ -1293,6 +1294,10 @@ implements ResearchContributorAccessStore {
 
   errorLogStore(): PostgresResearchErrorLogStore {
     return new PostgresResearchErrorLogStore(this.pool, this.schema);
+  }
+
+  bugReportIndexStore(): PostgresBugReportIndexStore {
+    return new PostgresBugReportIndexStore(this.pool, this.schema);
   }
 
   /** AskRigor#477 stage 1 (owner answer 329a): the private research dossiers, on this store's pool and schema. */

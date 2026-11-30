@@ -1,5 +1,5 @@
 import { keepFailedSearches } from "../failed-search-preference.js";
-import { timingSafeEqual } from "node:crypto";
+import { createHmac, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { createRemoteJWKSet } from "jose";
@@ -17,6 +17,7 @@ import {
   type AtlasPageSource,
   type AtlasParticipationStore,
   type AtlasReportStore,
+  type BugReportIndexStore,
   type ResearchUserCountsSource,
   type PublicDossierPageSource,
 } from "@askrigor/evidence-repository";
@@ -30,6 +31,11 @@ import {
   researchContributorAccessConfigFromEnv,
 } from "../config.js";
 import type { AtlasPersonClaimStore } from "@askrigor/evidence-repository";
+import { isDevAccount } from "../research-contributor-access-tool.js";
+import { BUG_REPORT_INDEX_PATH, BugReportIndex } from "./bug-report-index.js";
+import {
+  bugIndexChangeOf, bugIndexFormPurpose, renderBugIndex, renderBugIndexUnavailable,
+} from "./bug-report-page.js";
 import {
   PERSON_DISPUTE_PROBLEMS,
   PERSON_DISPUTE_ROUTE,
@@ -583,6 +589,8 @@ export interface CreateAtlasPagesHandlerOptions {
   now?: () => number;
   /** Votes, comments and sign-in (ASKRIGOR_ATLAS_PARTICIPATION=enabled); without them only GET search forms show. */
   participation?: AtlasParticipationRuntime;
+  /** The bug report index has a development-only runtime and is absent by default. */
+  bugReports?: { index: BugReportIndex; developmentAccounts: ReadonlySet<string> };
   /** The public user count (ASKRIGOR_PUBLIC_USER_COUNTS); without it, as when it is off. */
   userCounts?: PublicUserCounts;
   /**
@@ -1004,6 +1012,56 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     }
     const present = typeof request.headers.cookie === "string" && request.headers.cookie.includes(`${ATLAS_SESSION_COOKIE}=`);
     return { session: current ? opened : undefined, clear: !current && present ? [clearSession] : [] };
+  };
+
+  const bugReportRoute = async (request: IncomingMessage, response: ServerResponse, method: string) => {
+    const headers = { "cache-control": PRIVATE, "referrer-policy": "no-referrer", "x-robots-tag": "noindex, nofollow" };
+    const preview = options.bugReports;
+    const refuse = () => write(response, 404, TEXT, "Not found\n", headers);
+    if (preview === undefined || participation === undefined || request.headers.host?.toLowerCase() !== publicHost) {
+      return refuse();
+    }
+    const now = clock();
+    const { session, clear } = await currentSession(request, participation, now);
+    if (session?.accountKey == null) return refuse();
+    const owner = participation.owner?.participantKeys.has(session.participantKey) === true;
+    if (!owner && !isDevAccount(session.accountKey, preview.developmentAccounts)) return refuse();
+    if (method !== "GET" && method !== "HEAD" && method !== "POST") {
+      return write(response, 405, TEXT, "Method not allowed\n", { ...headers, allow: "GET, HEAD, POST", connection: "close" });
+    }
+    const token = (purpose: string) => csrfToken(participation.settings, session, purpose);
+    const voter = createHmac("sha256", participation.settings.participantSecret)
+      .update("askrigor-bug-index-v1\0").update(session.participantKey).digest("hex");
+    try {
+      if (method !== "POST") {
+        if (declaresBody(request)) return write(response, 400, TEXT, "Bad request\n", { ...headers, connection: "close" });
+        const page = renderBugIndex(await preview.index.list(voter, now), queryOf(request), owner, token);
+        return write(response, 200, HTML, page, { ...headers, vary: "Cookie" }, clear);
+      }
+      if (!sameSitePost(request, participation.settings.publicOrigin)) {
+        return write(response, 403, TEXT, "Open the bug report page and try again.\n", headers);
+      }
+      const form = await readForm(request);
+      const change = bugIndexChangeOf(form, voter);
+      if (change === undefined) return write(response, 400, TEXT, "Check the form and try again.\n", headers);
+      if (!owner && change.kind !== "vote") return refuse();
+      if (!validCsrfToken(participation.settings, session, bugIndexFormPurpose(change.kind, change.issue), form.get("csrf"))) {
+        return write(response, 403, TEXT, "Open the bug report page again to refresh the form.\n", headers);
+      }
+      const result = await preview.index.change(change, now);
+      if (result === "stale") throw new Error("BUG_INDEX_SOURCE_UNAVAILABLE");
+      if (result === "not_found") {
+        return write(response, 409, HTML, renderAtlasMessage("Check the GitHub issue",
+          "Check that the issue is open, that any title matches GitHub, and that a proposed fix points to a bug in the index.",
+          { href: BUG_REPORT_INDEX_PATH, text: "Back to bug reports" }), headers);
+      }
+      return write(response, 303, TEXT, "", { ...headers, location: `${BUG_REPORT_INDEX_PATH}?saved=yes` });
+    } catch (error) {
+      if (error instanceof AtlasFormError) {
+        return write(response, error.status, TEXT, "Check the form and try again.\n", { ...headers, connection: "close" });
+      }
+      return write(response, 503, HTML, renderBugIndexUnavailable(owner, token), headers);
+    }
   };
 
   /** Error pages also carry the header, without turning a failed session lookup into a failed page. */
@@ -1589,6 +1647,15 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         plainFailure(response, 429, renderAtlasTooManyRequests(), { "retry-after": "60" });
         return true;
       }
+      if (pathname === BUG_REPORT_INDEX_PATH) {
+        try {
+          await bugReportRoute(request, response, method);
+        } catch {
+          if (!response.headersSent) write(response, 503, TEXT, "Bug reports are temporarily unavailable.\n",
+            { "cache-control": PRIVATE });
+        }
+        return true;
+      }
       if (route === undefined) {
         await failurePage(request, response, 404, renderAtlasNotFound);
         return true;
@@ -1778,6 +1845,7 @@ export interface AtlasPagesSharedParts {
     Partial<Pick<ResearchContributorAccessService, "failedSearchPreference" | "setKeepFailedSearches">>;
   /** The research-access database's two aggregates for the public user count, on the connector's pool. */
   userCounts?: ResearchUserCountsSource;
+  bugReportStore?: BugReportIndexStore;
   /** The subjects the connector's owner review admits (ASKRIGOR_OAUTH_ALLOWED_SUBJECT). */
   ownerSubjects?: ReadonlySet<string>;
 }
@@ -1933,6 +2001,11 @@ export function createAtlasPagesHandlerFromEnv(env: NodeJS.ProcessEnv = process.
   const personClaims: { store?: AtlasPersonClaimStore } | undefined = personSince === undefined || source === undefined
     ? undefined : started.store === undefined ? {} : { store: started.store };
   const participation = atlasParticipationFromEnv(env, shared);
+  const bugReports = env.ASKRIGOR_BUG_REPORT_INDEX?.trim() === "dev" && participation !== undefined &&
+    shared.bugReportStore !== undefined ? {
+      index: new BugReportIndex(shared.bugReportStore),
+      developmentAccounts: devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS),
+    } : undefined;
   // The proxy's secret, as the other secrets: 32 random bytes in canonical base64url, else none.
   const proxySecret = secretFromBase64Url(env.ASKRIGOR_ATLAS_PROXY_SECRET) === undefined ? null
     : env.ASKRIGOR_ATLAS_PROXY_SECRET!.trim();
@@ -1942,6 +2015,7 @@ export function createAtlasPagesHandlerFromEnv(env: NodeJS.ProcessEnv = process.
     proxySecret,
     source,
     ...(participation === undefined ? {} : { participation }),
+    ...(bugReports === undefined ? {} : { bugReports }),
     userCounts: publicUserCountsFromEnv(env, shared.userCounts),
     ...(dossiers === undefined ? {} : { dossiers }),
     ...(personClaims === undefined ? {} : { personClaims }),

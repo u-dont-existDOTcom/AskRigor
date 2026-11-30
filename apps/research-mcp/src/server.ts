@@ -575,6 +575,7 @@ export function createAskRigorHttpServer(
     ...(researchContributorAccessService === undefined ? {} : { researchAccess: researchContributorAccessService }),
     // The public user count's two aggregates, on the research-access pool (ASKRIGOR_PUBLIC_USER_COUNTS; off by default).
     ...(researchAccessStore === undefined ? {} : { userCounts: researchAccessStore.userCounts() }),
+    ...(researchAccessStore === undefined ? {} : { bugReportStore: researchAccessStore.bugReportIndexStore() }),
     ...(oauthResourceServer === undefined ? {} : { ownerSubjects: oauthResourceServer.reviewerSubjects }),
   });
   // Owner answer 419a: the free-use notice right after a person's first sign-in, between Auth0's post-login Action and

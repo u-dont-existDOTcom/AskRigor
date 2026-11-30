@@ -16,6 +16,13 @@ export {
 } from "./contracts.js";
 export { deterministicUuid, sha256, stableJson } from "./hash.js";
 export {
+  PostgresBugReportIndexStore,
+  type BugIndexChange,
+  type BugIndexItem,
+  type BugReportIndexStore,
+  type PublicIssueMarker,
+} from "./bug-report-index.js";
+export {
   RESEARCH_CALL_RECORD_RETENTION_DAYS,
   RESEARCH_CALL_RECORD_RETENTION_MS,
   RESEARCH_PLAN_DECISIONS,
