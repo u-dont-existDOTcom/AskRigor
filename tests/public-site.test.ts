@@ -472,6 +472,20 @@ describe("AskRigor public site", () => {
     expect(geminiSection).toContain('<a href="/sign-in-help">If Gemini shows a sign-in error</a>');
   });
 
+  it("labels the Grok instructions as untried and uses the same AskRigor address in the apps and terminal", async () => {
+    const add = await pageHtml("site/add/index.html");
+    const grok = add.match(/<section aria-labelledby="grok">([\s\S]*?)<\/section>/u)?.[1];
+    if (!grok) throw new Error("Missing Grok setup section");
+    expect(grok).toContain('<h2 id="grok">In Grok</h2>');
+    expect(grok).toContain("<strong>Not yet tried.</strong>");
+    expect(grok).toContain('href="https://grok.com/connectors"');
+    expect(grok).toContain("<b>New Connector</b>, then <b>Custom</b>");
+    expect(grok).toContain("<h3>Grok on iOS and Android</h3>");
+    expect(grok).toContain("<b>Settings → Connectors</b>");
+    expect(grok).toContain("<code>https://mcp.askrigor.com/mcp</code>");
+    expect(grok).toContain("<code>grok mcp add --transport http askrigor https://mcp.askrigor.com/mcp</code>");
+  });
+
   const googleClient = "https://accountlinking.google.com/clientidmetadata/example";
 
   it.each([
