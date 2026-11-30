@@ -3106,13 +3106,12 @@ function defineResearchOperations(
       // resting on YouTube comments are held, before any save below. It never blocks: whatever happens to the call,
       // the check stays as it is, with a note when the judge did not run.
       const judge = options.meaningJudge ?? meaningJudgeFromEnv();
-      if (!callerReads && judge.enabled && researcher !== undefined &&
-        isDevAccount(researcher.accountKey, devAccountKeysFromEnv()) &&
+      if (!callerReads && judge.enabled && devResearcher &&
         (result.status === "ready" || result.status === "ready_with_limits")) {
         const source = meaningJudgeSourceOf(result);
         const bundle = source === undefined ? undefined : meaningJudgeBundle(source);
         if (bundle !== undefined) {
-          const judgment = await judge.judge(bundle).then(({ judgment: read }) => read,
+          const judgment = await judge.judge(bundle, devResearcher).then(({ judgment: read }) => read,
             () => ({ status: "skipped" as const, reason: "error" as const }));
           result = finalizeResearch(input, { ...gateOptions, meaningJudgment: judgment });
         }

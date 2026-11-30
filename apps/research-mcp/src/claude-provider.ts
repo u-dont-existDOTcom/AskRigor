@@ -187,8 +187,8 @@ export function createClaudeProvider({ env = process.env, fetcher = globalThis.f
       const output = dollars(spec.pricing.output.diem);
       const capabilities = object(spec.capabilities) ? spec.capabilities : {};
       if (input !== undefined && output !== undefined) found.set(entry.id, { input, output,
-        responseSchema: capabilities.supportsResponseSchema !== false,
-        reasoningEffort: capabilities.supportsReasoningEffort !== false });
+        responseSchema: capabilities.supportsResponseSchema === true,
+        reasoningEffort: capabilities.supportsReasoningEffort === true });
     }
     catalog = { models: found, until: now() + MODEL_CACHE_MS };
     return found;
@@ -282,10 +282,11 @@ export function createClaudeProvider({ env = process.env, fetcher = globalThis.f
     async call<M extends ClaudeMessage>(body: ClaudeRequest, options: CallOptions, direct: () => PromiseLike<M>,
       costOf: (message: M) => number) {
       if (hasKey(body)) throw new ClaudeNotSent("off");
-      const chat = enabled && options.ownerDev && body.model.startsWith("claude-") ? completionBody(body) : undefined;
+      const inScope = options.ownerDev && (options.operation === "meaning_judge" || options.operation === "dossier_conflicts");
+      const chat = enabled && inScope && body.model.startsWith("claude-") ? completionBody(body) : undefined;
       // Keep the SDK call synchronous up to its first await when a request cannot go to Venice.
       const first: VeniceResult = chat === undefined
-        ? { bypass: !enabled ? "off" : !options.ownerDev ? "scope" : "unsupported_request" }
+        ? { bypass: !enabled ? "off" : !inScope ? "scope" : "unsupported_request" }
         : await venice(chat, options);
       if ("message" in first) {
         // The text-only reply uses the common Messages fields. Anthropic's beta-only fields are optional at the

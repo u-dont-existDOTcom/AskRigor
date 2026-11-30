@@ -278,7 +278,7 @@ export interface MeaningJudge {
   readonly enabled: boolean;
   /** The day's cap in USD while it is on (ASKRIGOR_MEANING_JUDGE_DAILY_CAP_USD); the Atlas account page shows it. */
   readonly dailyCapUsd?: number;
-  judge(bundle: MeaningJudgeBundle): Promise<MeaningJudgeCall>;
+  judge(bundle: MeaningJudgeBundle, ownerDev?: boolean): Promise<MeaningJudgeCall>;
 }
 
 /** The part of the official SDK's client the judge uses, so tests can pass a fake one; no network in tests. */
@@ -445,7 +445,7 @@ export function createMeaningJudge(dependencies: MeaningJudgeDependencies = {}):
       tokens.cacheWrite * prices.cacheWrite + tokens.cacheRead * prices.cacheRead) / 1e6;
   };
 
-  async function request(bundle: MeaningJudgeBundle): Promise<MeaningJudgeCall> {
+  async function request(bundle: MeaningJudgeBundle, ownerDev: boolean): Promise<MeaningJudgeCall> {
     const started = now();
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -469,7 +469,7 @@ export function createMeaningJudge(dependencies: MeaningJudgeDependencies = {}):
         messages: [{ role: "user", content: JSON.stringify(bundle) }],
       };
       const { message, provider, costUsd } = await Promise.race([providers.call(body, {
-        operation: "meaning_judge", ownerDev: true, timeoutMs, signal: controller.signal,
+        operation: "meaning_judge", ownerDev, timeoutMs, signal: controller.signal,
       }, () => {
         turnDay();
         if (spent >= cap) throw new ClaudeNotSent("daily_budget");
@@ -499,11 +499,11 @@ export function createMeaningJudge(dependencies: MeaningJudgeDependencies = {}):
   return {
     enabled: true,
     dailyCapUsd: cap,
-    async judge(bundle) {
+    async judge(bundle, ownerDev = false) {
       const current = now();
-      // Keyed by everything the call sends: the same check called again reuses the judgment for an hour.
+      // The same check with the same provider eligibility reuses the judgment for an hour.
       const hash = createHash("sha256")
-        .update(JSON.stringify([model, effort, MEANING_JUDGE_RUBRIC_VERSION, bundle])).digest("hex");
+        .update(JSON.stringify([model, effort, MEANING_JUDGE_RUBRIC_VERSION, ownerDev, bundle])).digest("hex");
       for (const [entry, cached] of cache) if (cached.until <= current) cache.delete(entry);
       const cached = cache.get(hash);
       if (cached !== undefined) {
@@ -511,7 +511,7 @@ export function createMeaningJudge(dependencies: MeaningJudgeDependencies = {}):
         return { ...call, cached: true, costUsd: 0, milliseconds: 0 };
       }
       if (cache.size >= 200) cache.delete(cache.keys().next().value!);
-      const call = request(bundle);
+      const call = request(bundle, ownerDev);
       cache.set(hash, { until: current + HOUR, call });
       const result = await call;
       if (result.judgment.status !== "ran" && cache.get(hash)?.call === call) cache.delete(hash);

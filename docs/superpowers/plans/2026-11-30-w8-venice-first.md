@@ -7,7 +7,7 @@ The owner's 30 November 2026 instruction authorizes one draft from main. This wo
 - Use the owner development-account boundary and the available expiring credit, up to the recorded USD 5 ceiling. Keep the Anthropic limits on direct Anthropic sends. Record provider, model and charges in DIEM and USD separately without request or provider text.
 - Test against loopback fake providers. Check the existing planner, review, privacy and tool tests. Update the data map and record the owner's decision.
 
-Venice documents a web-search switch, while the planner and independent review use an Anthropic-hosted tool with its own query limit and a separate provider-managed refusal rule. Changing those features would change the research process. Keep the existing search and record the direct provider. The Atlas person reader can receive disputed text and runs for all authors. The dossier privacy notice names Anthropic. The second reader already has its own provider, account scope, and daily limit. These paths need distinct decisions before expanding the new route to them.
+Venice documents a web-search switch, while the planner and independent review use an Anthropic-hosted tool with its own query limit and a separate provider-managed refusal rule. Changing those features would change the research process. Keep the existing search and record the direct provider. The provider allows Venice only for the meaning judge and an eligible development account's dossier comparison. A comparison made later for owner review or admission still uses direct Anthropic. Venice must advertise the response schema and reasoning controls when a request uses them. The Atlas person reader can receive disputed text and runs for all authors. The dossier privacy notice names Anthropic. The second reader already has its own provider, account scope, and daily limit. These paths need distinct decisions before expanding the new route to them.
 
 Keep Venice off until the owner approves the relay and direct fallback described in the [privacy data map](../../privacy-data-map.md#venice-for-development-accounts). After that decision, set `ASKRIGOR_VENICE_DATA_FLOW_APPROVED=on` only for the approved configuration.
 
@@ -17,6 +17,6 @@ Install the inference secret as `ASKRIGOR_VENICE_API_KEY`. In private deployment
 
 If limits need changing, disable Venice and replace the key and its verification together. If Venice reports a USD charge, it raises a separate billing alert and stops new Venice sends from that process. Disable the route before restarting and check the limits in Venice before enabling it again.
 
-Review the exact models, structured response format and behavior with Claude before deciding whether to enable this route. Real key verification and installation remain pending.
+The owner approved the documented data flow on 30 November 2026 and reported checking the key limits in Venice. The operator still needs to bind the exact inference key to those verified limits in private deployment configuration. Review the exact models, structured response format and behavior with Claude before deciding whether to enable this route.
 
-Resume with the Claude review of the draft and the owner's release decision.
+Resume with the independent source review and the owner's release decision. Test the actual model and response format only within an authorized release check.
