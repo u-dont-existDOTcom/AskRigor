@@ -11,6 +11,7 @@ import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 
 import {
   auditableDocumentIndexSchema,
+  PDF_ARTICLE_BODY_SECTION,
   rememberDocumentDeclaredDoi,
   type AuditableDocumentBlock,
   type AuditableDocumentIndex
@@ -29,7 +30,7 @@ import {
 } from "./unpaywall.js";
 
 import { doiFromInput, DOI_PATTERN, doiUrl } from "./doi.js";
-import { admitFullText, declaredArticleDoi, titleVariants, verifyArticleIdentity, type AcquisitionState, type FrozenArticleIdentity, type FullTextAdmission, type PublicBasis } from "./full-text-admission.js";
+import { admitFullText, declaredArticleDoi, normalizedHeading, sectionKind, titleVariants, verifyArticleIdentity, type AcquisitionState, type FrozenArticleIdentity, type FullTextAdmission, type PublicBasis } from "./full-text-admission.js";
 
 const MAX_PDF_PAGES = 1_000;
 const PDFJS_DIRECTORY = dirname(createRequire(import.meta.url).resolve("pdfjs-dist/package.json"));
@@ -219,6 +220,8 @@ interface ExtractPdfInput {
   canonicalUrl: string;
   bytes: Uint8Array;
   identity?: FrozenArticleIdentity;
+  // Only the owner-library caller can opt in, after checking size and checksum.
+  allowVerifiedPdfBody?: boolean;
   onInspection?: (admission: FullTextAdmission) => void;
   onIdentity?: (verification: "doi_exact" | "pii_exact" | "title_match") => void;
 }
@@ -264,30 +267,17 @@ export async function extractAuditablePdf(
     const identity = verifyArticleIdentity(input.identity ?? { doi: input.doi, title: input.title }, frontPages, undefined, { pdf: true });
     if (identity === undefined) return undefined;
     input.onIdentity?.(identity);
-    const blocks: AuditableDocumentBlock[] = [];
-    const sectionPaths: string[][] = [];
-    for (let pageIndex = 0; pageIndex < pageTexts.length; pageIndex += 1) {
-      const text = pageTexts[pageIndex]!;
-      if (text.length === 0) continue;
-      const pageNumber = pageIndex + 1;
-      const path = [`Page ${pageNumber}`];
-      sectionPaths.push(path);
-      for (const chunk of splitText(text, 190_000)) {
-        const textHash = createHash("sha256").update(chunk, "utf8").digest("hex");
-        blocks.push({
-          block_id: `pdf_${String(blocks.length + 1).padStart(6, "0")}_${textHash.slice(0, 12)}`,
-          kind: "page_text",
-          section_path: path,
-          page_number: pageNumber,
-          text: chunk,
-          text_sha256: textHash
-        });
-      }
-    }
-    if (blocks.length === 0) return undefined;
-    const admission = admitFullText(blocks);
+    let indexed = indexPdfText(pageTexts.map((text, i) => ({ text, pageNumber: i + 1 })));
+    if (indexed.blocks.length === 0) return undefined;
+    const admission = admitFullText(indexed.blocks);
     input.onInspection?.(admission);
-    if (admission.state !== "FULL_TEXT_READABLE") return undefined;
+    const bodyReview = admission.state !== "FULL_TEXT_READABLE";
+    if (bodyReview) {
+      if (!input.allowVerifiedPdfBody || identity !== "doi_exact") return undefined;
+      const parts = verifiedPdfParts(pageTexts);
+      if (parts === undefined) return undefined;
+      indexed = indexPdfText(parts);
+    }
     const index = auditableDocumentIndexSchema.parse({
       source: {
         provider: "unpaywall_open_location",
@@ -303,14 +293,84 @@ export async function extractAuditablePdf(
         document_completeness: "full_text_with_body",
         identity_verification: identity
       },
-      section_paths: sectionPaths,
-      blocks
+      ...indexed,
+      ...(bodyReview ? { pdf_body_review: true } : {})
     });
     rememberDocumentDeclaredDoi(index, declaredArticleDoi(frontPages, { pdf: true }));
     return index;
   } finally {
     await loadingTask.destroy();
   }
+}
+
+interface PdfTextPart {
+  pageNumber: number;
+  text: string;
+  section?: string;
+}
+
+function indexPdfText(parts: readonly PdfTextPart[]): Pick<AuditableDocumentIndex, "blocks" | "section_paths"> {
+  const blocks: AuditableDocumentBlock[] = [];
+  const section_paths: string[][] = [];
+  for (const { text, pageNumber, section } of parts) {
+    if (text.length === 0) continue;
+    const path = [`Page ${pageNumber}`, ...(section === undefined ? [] : [section])];
+    section_paths.push(path);
+    for (const chunk of splitText(text, 190_000)) {
+      const textHash = createHash("sha256").update(chunk, "utf8").digest("hex");
+      blocks.push({
+        block_id: `pdf_${String(blocks.length + 1).padStart(6, "0")}_${textHash.slice(0, 12)}`,
+        kind: "page_text",
+        section_path: path,
+        page_number: pageNumber,
+        text: chunk,
+        text_sha256: textHash
+      });
+    }
+  }
+  return { blocks, section_paths };
+}
+
+const PDF_INTRODUCTIONS = new Set(["introduction", "introducción", "introdução", "einleitung", "introduzione"]);
+const PDF_ABSTRACT_END = /^(?:key ?words|index terms|mots[- ]cl[eé]s|palabras clave|palavras[- ]chave|schlüsselwörter|parole chiave)(?:\s*:|$)/iu;
+const PDF_PREVIEWS = new Set(["article preview", "abstract only", "conference abstract"]);
+
+/** Bound the body of a verified PDF without assigning methods or results to its prose. */
+function verifiedPdfParts(pageTexts: readonly string[]): PdfTextPart[] | undefined {
+  if (pageTexts.some((text) => text.length === 0)) return undefined;
+  const parts: PdfTextPart[] = [];
+  let section = "Front matter";
+  let inAbstract = false;
+  let bodyText = false;
+  let referenceText = false;
+  for (const [i, text] of pageTexts.entries()) {
+    const pageNumber = i + 1;
+    let lines: string[] = [];
+    for (const line of text.split("\n")) {
+      const heading = normalizedHeading(line);
+      let nextSection = section;
+      if (section !== "References" && sectionKind(line) === "references") {
+        if (section !== PDF_ARTICLE_BODY_SECTION) return undefined;
+        nextSection = "References";
+      } else if (section === "Front matter") {
+        if (PDF_PREVIEWS.has(heading)) return undefined;
+        if (sectionKind(line) === "abstract") inAbstract = true;
+        if (PDF_ABSTRACT_END.test(line.trim())) inAbstract = false;
+        if (!inAbstract && PDF_INTRODUCTIONS.has(heading)) nextSection = PDF_ARTICLE_BODY_SECTION;
+      }
+      if (nextSection !== section) {
+        parts.push({ text: lines.join("\n").trim(), pageNumber, section });
+        lines = [];
+        section = nextSection;
+      } else if (line.trim().length > 0) {
+        if (section === PDF_ARTICLE_BODY_SECTION) bodyText = true;
+        if (section === "References") referenceText = true;
+      }
+      lines.push(line);
+    }
+    parts.push({ text: lines.join("\n").trim(), pageNumber, section });
+  }
+  return bodyText && referenceText ? parts : undefined;
 }
 
 function pdfCandidates(discovery: UnpaywallOpenAccessData): UnpaywallOpenLocation[] {

@@ -21,11 +21,13 @@ import {
   type StudyMethodAuditSubmission
 } from "../apps/research-mcp/src/index.js";
 import {
+  extractAuditablePdf,
   indexJatsStudyDocument,
   type CrossrefPublicationIntegrityData,
   type ForrtReplicationLookupData,
   type EuropePmcFullTextArticle
 } from "../packages/sources/src/index.js";
+import { syntheticPdf } from "./helpers/synthetic-full-text.js";
 
 const EXTERNAL_SESSION_ID = `ars1_${"E".repeat(32)}`;
 const EXTERNAL_SECRET = "method-audit-external-receipt-secret-32-bytes";
@@ -255,6 +257,32 @@ async function externalSubmission(
 }
 
 describe("study-method audit receipts", () => {
+  it("requires body evidence for a supported claim on an unconventional PDF", async () => {
+    const doi = "10.1234/verified.pdf";
+    const index = await extractAuditablePdf({
+      doi,
+      canonicalUrl: `https://doi.org/${doi}`,
+      allowVerifiedPdfBody: true,
+      bytes: syntheticPdf(`Synthetic article\nDOI ${doi}\nAbstract\nThe programs were compared.\nKeywords: exercise\n` +
+        "Introduction\nThe study assigned the programs and measured each outcome after twelve weeks.\n" +
+        "References\nSynthetic bibliography.")
+    });
+    expect(index?.pdf_body_review).toBe(true);
+    if (index === undefined) throw new Error("Missing verified PDF fixture index");
+    const front = index.blocks.find((block) => block.section_path.at(-1) === "Front matter")!.block_id;
+    const body = index.blocks.find((block) => block.section_path.at(-1) === "Article body")!.block_id;
+    const audit = await submission();
+    audit.source_primary_identifier = index.source.primary_identifier;
+    audit.source_content_sha256 = index.source.content_sha256;
+    for (const finding of audit.domain_findings) {
+      if (finding.evidence_block_ids.length > 0) finding.evidence_block_ids = [body];
+    }
+    const claim = audit.claim_capabilities[0]!;
+    claim.evidence_block_ids = [front];
+    expect(() => validateStudyMethodAudit(index, audit)).toThrow("requires an Article body block");
+    claim.evidence_block_ids = [body];
+    expect(validateStudyMethodAudit(index, audit).source_content_sha256).toBe(index.source.content_sha256);
+  });
   it("binds every audit domain and claim capability to one exact full-text index", async () => {
     const index = await sourceIndex();
     const audit = await submission();

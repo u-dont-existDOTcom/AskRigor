@@ -74,6 +74,7 @@ export {
   auditableDocumentBlockSchema,
   auditableDocumentIndexSchema,
   documentDeclaredDoi,
+  PDF_ARTICLE_BODY_SECTION,
   toAuditableDocumentIndex,
   type AuditableDocumentBlock,
   type AuditableDocumentIndex

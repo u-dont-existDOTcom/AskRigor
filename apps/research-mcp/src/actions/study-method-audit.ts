@@ -14,7 +14,7 @@ import {
 import { z } from "zod";
 
 import { ADMINISTRATION_ROUTES } from "../administration-routes.js";
-import { verifyAuditSource } from "./audit-source.js";
+import { verifyAuditSource, verifyPdfBodySupport } from "./audit-source.js";
 import { extractUnsignedNumbers, firstNumberReadings, includesAbsoluteNumber } from "../unicode-numbers.js";
 import {
   computeStudyExternalEvidenceBundleHash,
@@ -398,6 +398,7 @@ export function validateStudyMethodAudit(
   const index = normalizeDocumentIndex(rawIndex);
   const submission = studyMethodAuditSubmissionSchema.parse(rawSubmission);
   verifyAuditSource("Study audit", index.source, submission);
+  verifyPdfBodySupport("Study audit", index, submission.claim_capabilities);
 
   const knownBlockIds = new Set(index.blocks.map(({ block_id }) => block_id));
   const citedBlockIds = new Set<string>();
@@ -445,6 +446,7 @@ export function validateStudyMethodAuditWithExternalEvidence(
 ): StudyMethodAuditExternalReceipt {
   const index = normalizeDocumentIndex(rawIndex);
   const submission = studyMethodAuditExternalSubmissionSchema.parse(rawSubmission);
+  verifyPdfBodySupport("Study audit", index, submission.claim_capabilities);
   const externalAudit = studyExternalEvidenceAuditOutputSchema.parse(rawExternalAudit);
   const { bundle, receipt, provider_artifacts: providerArtifacts } = externalAudit;
   const { bundle_hash: suppliedBundleHash, ...bundleCore } = bundle;

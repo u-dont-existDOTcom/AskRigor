@@ -35,6 +35,9 @@ const FREE_AGREEMENT = { noticeVersion: RESEARCH_USE_NOTICE_VERSION,
   proposalReviewAndNoAuthorityAcknowledged: true, paidPrivateAlternativeAcknowledged: true } as const;
 const FRONT = `${TITLE}\nDOI ${DOI}`;
 const PARTIAL = `${FRONT}\nAbstract\n${ABSTRACT}\nMethods\n${syntheticBody("methods")}`;
+const UNCONVENTIONAL_BODY = `Introduction\n${syntheticBody("assay procedures")}\n${syntheticBody("assay findings")}`;
+const PDF_REFERENCES = "References\nSynthetic reference to earlier measurements.";
+const UNCONVENTIONAL_ARTICLE = `${FRONT}\nAbstract\n${ABSTRACT}\nKeywords: assay\n${UNCONVENTIONAL_BODY}\n${PDF_REFERENCES}`;
 
 let runtime: AcquireOpenFullTextRuntime;
 let pdf: Uint8Array;
@@ -253,6 +256,31 @@ for (const surface of ["function", "mcp"] as const) describe(`owner library thro
     const result = await run(surface, { candidate_urls: [{ url: URL }], public_copy_search: SEARCH }, "paid");
     expect(result.discovery_attempts.at(-1)).toMatchObject({ route: "owner_library", result: "not_public" });
     expect(calls).toHaveLength(count);
+  });
+  it("gives a verified PDF with unconventional headings a page-linked audit", async () => {
+    pdf = syntheticPdf(UNCONVENTIONAL_ARTICLE);
+    const result = await run(surface, { public_copy_search: SEARCH });
+    expect(result).toMatchObject({
+      status: "full_text_available",
+      source: { canonical_url: `https://doi.org/${DOI}`, identity_verification: "doi_exact" },
+      coverage_receipt: { exhausted: true, method_audit_required: true }
+    });
+    expect(result.discovery_attempts.at(-1)).toMatchObject({ route: "owner_library", result: "indexed" });
+    expect(result.access_boundary).toContain("authors’ own methods, findings, and interpretation");
+    expect(result.blocks?.map(({ section_path }: { section_path: string[] }) => section_path.at(-1)))
+      .toEqual(["Front matter", "Article body", "Article body", "References"]);
+    expect(JSON.stringify(result)).not.toContain(LIBRARY_URL);
+  });
+  it.each([
+    ["a structured abstract", `${FRONT}\nAbstract\n${UNCONVENTIONAL_BODY}\n${PDF_REFERENCES}`],
+    ["a labeled preview", `Article preview\n${UNCONVENTIONAL_ARTICLE}`],
+    ["a truncated body", `${FRONT}\nAbstract\n${ABSTRACT}\nKeywords: assay\n${UNCONVENTIONAL_BODY}`]
+  ])("keeps %s out of the verified PDF fallback", async (_label, text) => {
+    pdf = syntheticPdf(text);
+    const result = await run(surface, { public_copy_search: SEARCH });
+    expect(result.status).toBe("possibly_useful_lead");
+    expect(result.blocks).toBeUndefined();
+    expect(result.coverage_receipt).toBeUndefined();
   });
   it.each(["abstract_only", "partial_text", "third_page_identity"])("rejects a library PDF with %s", async (kind) => {
     const text = kind === "abstract_only" ? `${FRONT}\nAbstract\n${ABSTRACT}` : kind === "partial_text" ? PARTIAL :
