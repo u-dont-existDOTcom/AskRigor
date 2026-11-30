@@ -16,6 +16,7 @@ import {
   AtlasPublicationError,
   AtlasReviewError,
   AtlasWriteConflict,
+  atlasTopicReviewSha256,
   PostgresAtlasModerationStore,
   PostgresAtlasNewsStore,
   PostgresAtlasPageSource,
@@ -2854,7 +2855,7 @@ const ATLAS_REVIEW_FUNCTIONS = [
 // Decision 171, section 4B: migration 0021's six functions for the Atlas publications.
 const ATLAS_PUBLICATION_FUNCTIONS = [
   "decide_atlas_publications", "edit_atlas_publications", "erase_atlas_publication_texts", "inspect_atlas_publications",
-  "publish_atlas_findings", "set_atlas_publication_topic", "withdraw_atlas_publications",
+  "publish_atlas_findings", "set_atlas_publication_topic", "set_atlas_caller_reviewed_topic", "withdraw_atlas_publications",
 ] as const;
 // Decision 171, section 4E: migration 0022's tables, and the functions each role is granted.
 const ATLAS_PARTICIPATION_TABLES = [
@@ -4449,9 +4450,18 @@ export async function verifyAtlasPages(context: {
 
     const editable = [unreviewed!, accepted!];
     const beforeTopicMove = await store.inspect({ publicationNumbers: editable });
-    const displayTopic = { key: "synthetic-display-topic", label: "Synthetic display topic" };
+    const displayTopic = { key: "synthetic-display-topic", label: "Synthetic display topic — reviewed" };
+    const validReceipt = atlasTopicReviewSha256(unreviewed!, displayTopic);
+    let staleReceiptRefused = false;
+    try {
+      await store.setCallerReviewedTopic(unreviewed!, { ...displayTopic, label: "Different topic", sha256: validReceipt });
+    } catch (error) {
+      staleReceiptRefused = (error as { code?: string }).code === "23514";
+    }
+    assert(staleReceiptRefused, "ATLAS_TOPIC_STALE_PRIVACY_RECEIPT_ACCEPTED");
     for (const number of editable) {
-      assert(await store.setDisplayTopic(number, displayTopic), "ATLAS_DISPLAY_TOPIC_WRITE_FAILED");
+      assert(await store.setCallerReviewedTopic(number, { ...displayTopic, sha256: atlasTopicReviewSha256(number, displayTopic) }),
+        "ATLAS_DISPLAY_TOPIC_WRITE_FAILED");
     }
     for (const number of [held!, rejected!]) {
       assert(!await store.setDisplayTopic(number, displayTopic), "ATLAS_UNAVAILABLE_PUBLICATION_MOVED");
@@ -4463,16 +4473,27 @@ export async function verifyAtlasPages(context: {
       assert(
         moved.map(({ publicationNumber, state }) => [publicationNumber, state]).sort().toString() ===
           [[unreviewed, "unreviewed"], [accepted, "accepted"]].sort().toString() &&
-          moved.every((publication) => isDeepStrictEqual(publication.displayTopic, displayTopic)) &&
+          moved.every((publication) => isDeepStrictEqual(publication.callerReviewedTopic, displayTopic)) &&
           !oldTopic.some(({ publicationNumber }) => publicationNumber === unreviewed) &&
           !canonicalTopic.some(({ publicationNumber }) => publicationNumber === accepted),
         "ATLAS_DISPLAY_TOPIC_READER_DID_NOT_MOVE_BOTH_STATES",
       );
     });
+    const rollbackView = await admin.query<{ legacy_empty: boolean }>(
+      `SELECT display_topic_key IS NULL AND display_topic_label IS NULL AS legacy_empty
+       FROM ${schema}.atlas_publications WHERE publication_number = ANY($1::text[])`, [editable]);
+    assert(rollbackView.rows.length === 2 && rollbackView.rows.every(({ legacy_empty }) => legacy_empty),
+      "ATLAS_CALLER_TOPIC_WOULD_REACH_THE_LEGACY_READER");
+    const privileges = await admin.query<{ allowed: boolean }>(
+      `SELECT has_function_privilege('askrigor_research_review', $1, 'EXECUTE')
+         AND NOT has_function_privilege('askrigor_research_access', $1, 'EXECUTE')
+         AND NOT has_function_privilege('askrigor_reader', $1, 'EXECUTE') AS allowed`,
+      [`${schema}.set_atlas_caller_reviewed_topic(text, text, text, text)`]);
+    assert(privileges.rows[0]?.allowed === true, "ATLAS_CALLER_TOPIC_REVIEW_ROLE_GRANT_WRONG");
     assert(isDeepStrictEqual(await store.inspect({ publicationNumbers: editable }), beforeTopicMove),
       "ATLAS_DISPLAY_TOPIC_CHANGED_PUBLICATION_CONTENT_OR_REVIEW_STATE");
     for (const number of editable) {
-      assert(await store.setDisplayTopic(number, null), "ATLAS_DISPLAY_TOPIC_RESET_FAILED");
+      assert(await store.setCallerReviewedTopic(number, null), "ATLAS_DISPLAY_TOPIC_RESET_FAILED");
     }
     checks.push("atlas_display_topic_moves_existing_publications_without_changing_review_or_content");
 

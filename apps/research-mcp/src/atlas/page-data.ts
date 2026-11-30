@@ -34,6 +34,7 @@ import { shownCommunity } from "../forum-thread-links.js";
 import { opensYouTube, passesPageGuard, rowPassesPageGuard } from "./page-guard.js";
 import { claimStrength, type ClaimStrength } from "./strength.js";
 import {
+  atlasSearchFold,
   foldAtlasSearchTexts,
   matchFoldedAtlasSearch,
   prepareAtlasSearch,
@@ -44,7 +45,7 @@ import {
 } from "./search.js";
 
 import { ATLAS_TOPIC_FAMILIES, atlasSearchFamily, atlasTopicFamily, type AtlasTopicFamily } from "./topic-families.js";
-import { applyPersonClaims, personKeptOutOfSearch, personReadingState, personSentencesOf, relevantRemovalNumbers,
+import { applyPersonClaims, personKeptOutOfSearch, personReadingState, personSentencesOf, personTopicSentences, relevantRemovalNumbers,
   type PersonClaimContext, type PersonClaimView } from "./person-claims.js";
 
 /**
@@ -780,7 +781,9 @@ function shownFindingOf(
   const shown = publication.state === "unreviewed"
     ? publication.published === null ? undefined : fromPublished(publication, publication.published)
     : canonicalShows(finding) ? fromCanonical(publication, finding, related) : undefined;
-  if (shown !== undefined && publication.displayTopic !== undefined) shown.topic = publication.displayTopic;
+  if (shown !== undefined && publication.displayTopic !== undefined) {
+    shown.topic = publication.displayTopic;
+  }
   // Owner answer 307b: its named videos are watch links of one exact form (shownNamedVideos), which the page writes
   // as the one link the last check sets aside; every text of the row is read as before.
   return shown === undefined || !rowPassesPageGuard({ ...shown, namedVideos: [] }) ? undefined : shown;
@@ -802,9 +805,21 @@ async function shownFindings(reads: AtlasPageReads, publications: readonly Atlas
   // Atlas Release B, while the mark is on: a finding's public change notes are read with it, on every path alike.
   if (reads.personClaims !== undefined) await withChangeNotes(reads, shown);
   if (raw) return shown;
-  const originalTopics = new Map(publications.flatMap((publication) => publication.displayTopic === undefined ? []
-    : [[publication.publicationNumber, originalTopicOf(publication, findings)] as const]));
-  return await markedFindings(reads, shown, { originalTopics });
+  return await markedFindings(reads, shown, displayTopicsOf(publications, findings));
+}
+
+function displayTopicsOf(publications: readonly AtlasPagePublication[], findings: ReadonlyMap<string, AtlasPageFinding>) {
+  const originalTopics = new Map<string, ShownFinding["topic"]>();
+  const callerTopics = new Map<string, NonNullable<ShownFinding["topic"]>>();
+  for (const publication of publications) {
+    if (publication.callerReviewedTopic !== undefined) {
+      callerTopics.set(publication.publicationNumber, publication.callerReviewedTopic);
+    }
+    if (publication.displayTopic !== undefined) {
+      originalTopics.set(publication.publicationNumber, originalTopicOf(publication, findings));
+    }
+  }
+  return { originalTopics, callerTopics };
 }
 
 /** Where one public change note sits among a finding's owner texts: stable as more notes come. */
@@ -874,9 +889,15 @@ export async function markedFindings(reads: AtlasPageReads, shown: readonly Show
   options: Pick<PersonClaimContext, "leaveOutUnverified" | "hideUnread"> & {
     now?: Date;
     originalTopics?: ReadonlyMap<string, ShownFinding["topic"]>;
+    callerTopics?: ReadonlyMap<string, NonNullable<ShownFinding["topic"]>>;
   } = {}): Promise<ShownFinding[]> {
   const person = reads.personClaims;
-  if (person === undefined || shown.length === 0) return [...shown];
+  const { now = new Date(), originalTopics, callerTopics, ...rest } = options;
+  if (person === undefined) return shown.map((finding) => {
+    const topic = callerTopics?.get(finding.publicationNumber);
+    return topic === undefined ? finding : { ...finding, topic };
+  });
+  if (shown.length === 0) return [];
   // The same complete raw view on every path (Codex's third review of B): the direct page's findings carry their change
   // notes too, as the worker's and the lists' do (the notes are attached once).
   await withChangeNotes(reads, shown as ShownFinding[]);
@@ -896,19 +917,23 @@ export async function markedFindings(reads: AtlasPageReads, shown: readonly Show
     removals.push(...(await person.readRemovalsByNumber(unique(repeats))).filter(({ removalNumber }) => !known.has(removalNumber)));
   }
   const memory = await person.listTakenOffMemory();
-  const { now = new Date(), originalTopics, ...rest } = options;
-  const withOriginalTopics = shown.map((finding) => {
+  const topics = shown.map((finding) => {
     const topic = originalTopics?.get(finding.publicationNumber);
-    return { finding, original: topic === undefined ? undefined : { ...finding, topic } };
+    const callerTopic = callerTopics?.get(finding.publicationNumber);
+    return { finding, original: topic === undefined ? undefined : { ...finding, topic },
+      callerTopic, callerSentences: callerTopic === undefined ? [] : personTopicSentences(callerTopic) };
   });
-  const keys = unique(withOriginalTopics.flatMap(({ finding, original }) =>
-    [finding, ...(original === undefined ? [] : [original])].flatMap((version) =>
-      personSentencesOf(version).map(({ key }) => key))));
+  const keys = unique(topics.flatMap(({ finding, original, callerSentences }) => [
+    ...personSentencesOf(finding), ...(original === undefined ? [] : personSentencesOf(original)), ...callerSentences,
+  ].map(({ key }) => key)));
   const globalRemovals = keys.length === 0 ? [] : await person.readRemovalsBySentenceKeys(keys);
+  const takenOff = new Set([...removals, ...globalRemovals].filter(({ state }) => state === "taken_off")
+    .map(({ sentenceKey }) => sentenceKey));
   const unread = shown.some((finding) => personReadingState(finding, readings.get(finding.publicationNumber),
     relevantRemovalNumbers(finding, memory)) === "unread");
-  const removedNames = unread ? await person.listRemovedNames() : [];
-  return withOriginalTopics.flatMap(({ finding, original }) => {
+  const removedNames = unread || topics.some(({ callerTopic }) => callerTopic !== undefined)
+    ? await person.listRemovedNames() : [];
+  return topics.flatMap(({ finding, original, callerTopic, callerSentences }) => {
     const reading = readings.get(finding.publicationNumber);
     const context = { since: person.since, reading, removals, removedNames, now, memory, globalRemovals, ...rest };
     const marked = applyPersonClaims(finding, context);
@@ -918,7 +943,17 @@ export async function markedFindings(reads: AtlasPageReads, shown: readonly Show
       personReadingState(original, reading, relevantRemovalNumbers(original, memory)) === "read"
       ? applyPersonClaims(original, context) : undefined;
     const displayed = previous ?? marked;
-    return displayed === undefined ? [] : [displayed];
+    if (displayed === undefined) return [];
+    // An editorial topic has its own reading. Keep the original finding and its privacy verdicts intact.
+    const privacy = displayed.personClaims;
+    if (callerTopic !== undefined && privacy?.state === "read" &&
+      (finding.topic === null || displayed.topic !== null) &&
+      !callerSentences.some(({ key, text }) => takenOff.has(key) ||
+        privacy.sentences.some((sentence) => sentence.key === key && (sentence.verdict !== "plain" || sentence.disputed)) ||
+        removedNames.some((name) => name.length >= 4 && atlasSearchFold(text).includes(name)))) {
+      return [{ ...displayed, topic: callerTopic, personClaims: { ...privacy, callerTopicSentences: callerSentences } }];
+    }
+    return [displayed];
   });
 }
 
@@ -1547,8 +1582,7 @@ export async function loadAtlasFinding(
     if (unmarked === undefined) return undefined;
     const [shown] = await markedFindings(reads, [unmarked], {
       ...(options.now === undefined ? {} : { now: options.now }),
-      ...(publication.displayTopic === undefined ? {}
-        : { originalTopics: new Map([[publicationNumber, originalTopicOf(publication, findings)]]) }),
+      ...displayTopicsOf([publication], findings),
     });
     if (shown === undefined) return undefined;
     const siblingNumbers = (await reads.listCardSiblings([publicationNumber])).map(({ siblingNumber }) => siblingNumber);

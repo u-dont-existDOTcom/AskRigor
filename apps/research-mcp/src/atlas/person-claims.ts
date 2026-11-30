@@ -216,6 +216,12 @@ const piecesOf = (text: string): Piece[] => [...SENTENCES.segment(text)].map(({ 
   return { segment, text: trimmed, key: trimmed === "" ? "" : personSentenceKey(trimmed) };
 });
 
+/** Use the same sentence keys for an editorial topic and for a topic embedded in a finding. */
+export function personTopicSentences(topic: NonNullable<ShownFinding["topic"]>): ReadonlyArray<{ key: string; text: string }> {
+  return [topic.label, topicKeyText(topic.key)].flatMap(piecesOf)
+    .flatMap(({ key, text }) => key === "" ? [] : [{ key, text }]);
+}
+
 export interface PersonSentence { n: number; key: string; text: string; paths: string[] }
 
 /** The finding's sentences, each once (a sentence shown in two places is one sentence), numbered from 1. */
@@ -564,6 +570,8 @@ export interface PersonClaimView {
   /** Fable 4.4: the texts machine-read output uses where they differ from the pages'. */
   machine: Record<string, string>;
   sentences: PersonViewSentence[];
+  /** Visible editorial text goes to owner review if disputed. */
+  callerTopicSentences?: ReadonlyArray<{ key: string; text: string }>;
 }
 
 export interface PersonClaimContext {

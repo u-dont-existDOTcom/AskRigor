@@ -49,6 +49,7 @@ import {
   atlasPublicationOrder,
   atlasPublishedFindingSchema,
   atlasPublicationTopicSchema,
+  atlasTopicReviewSha256,
   validChallengeMark,
   type AtlasChallengeMark,
   type AtlasChallengeVerdict,
@@ -95,6 +96,7 @@ export interface AtlasPagePublication {
   /** Its published fields; null once erased (an unreviewed publication is read only with them). */
   published: AtlasPublishedFinding | null;
   displayTopic?: AtlasPublicationTopic;
+  callerReviewedTopic?: AtlasPublicationTopic;
   publishedAt: string;
   stateChangedAt: string;
   /** Kept for AskRigor's research only (owner answers 229a and 231a): its page shows; no list does. */
@@ -324,6 +326,8 @@ function pagePublicationOf(row: {
   atlasNumber: string | null;
   published: unknown;
   displayTopic?: unknown;
+  callerTopic?: unknown;
+  callerTopicReview?: string | null | undefined;
   publishedAt: string;
   stateChangedAt: string;
   kept: boolean;
@@ -338,12 +342,15 @@ function pagePublicationOf(row: {
   if (state === "unreviewed" && published === null) return undefined;
   if (state !== "unreviewed" && (row.atlasNumber === null || !ATLAS_NUMBER.test(row.atlasNumber))) return undefined;
   const displayTopic = atlasPublicationTopicSchema.safeParse(row.displayTopic);
+  const callerTopic = atlasPublicationTopicSchema.safeParse(row.callerTopic);
   return {
     publicationNumber: row.publicationNumber,
     state,
     atlasNumber: state === "unreviewed" ? null : row.atlasNumber,
     published,
     ...(displayTopic.success ? { displayTopic: displayTopic.data } : {}),
+    ...(callerTopic.success && row.callerTopicReview === atlasTopicReviewSha256(row.publicationNumber, callerTopic.data)
+      ? { callerReviewedTopic: callerTopic.data } : {}),
     publishedAt: row.publishedAt,
     stateChangedAt: row.stateChangedAt,
     kept: row.kept,
@@ -453,7 +460,8 @@ const changeKindSchema = z.enum(ATLAS_PAGE_CHANGE_KINDS);
 const PAGE_PUBLICATION_COLUMNS = "listed.publication_number, listed.state, listed.atlas_number, listed.published_json, " +
   "listed.published_at, listed.state_changed_at, listed.kept_for_research_at IS NOT NULL AS kept, " +
   "listed.challenge_usual_view, listed.challenge_source_url, listed.challenge_source_label, listed.challenge_verdict, " +
-  "listed.shown_by, listed.shown_test_verdict, listed.display_topic_key, listed.display_topic_label";
+  "listed.shown_by, listed.shown_test_verdict, listed.display_topic_key, listed.display_topic_label, " +
+  "listed.caller_topic_key, listed.caller_topic_label, listed.caller_topic_review_sha256";
 
 function publicationsSql(order: "published" | "changed"): string {
   return `SELECT ${PAGE_PUBLICATION_COLUMNS}
@@ -465,8 +473,9 @@ function publicationsSql(order: "published" | "changed"): string {
      AND ($3::text[] IS NULL OR listed.atlas_number = ANY($3::text[]))
      AND ($7::boolean OR listed.kept_for_research_at IS NULL)
      AND (NOT $8::boolean OR listed.challenge_marked_at IS NOT NULL)
-     AND ($4::text IS NULL OR listed.display_topic_key = $4::text OR
-          (($9::boolean OR listed.display_topic_key IS NULL) AND CASE
+     AND ($4::text IS NULL OR coalesce(listed.caller_topic_key, listed.display_topic_key) = $4::text
+          OR ($9::boolean AND listed.display_topic_key = $4::text)
+          OR (($9::boolean OR coalesce(listed.caller_topic_key, listed.display_topic_key) IS NULL) AND CASE
           WHEN listed.state = 'unreviewed' THEN listed.published_json -> 'topic' ->> 'key' = $4::text
           ELSE EXISTS (
             SELECT 1
@@ -613,6 +622,9 @@ function postgresReads(client: PoolClient): AtlasPageReads {
         shown_test_verdict?: string | null;
         display_topic_key: string | null;
         display_topic_label: string | null;
+        caller_topic_key: string | null;
+        caller_topic_label: string | null;
+        caller_topic_review_sha256: string | null;
       }>(publicationsSql(query.order), [
         query.states === undefined ? null : [...query.states],
         query.publicationNumbers === undefined ? null : [...query.publicationNumbers],
@@ -631,6 +643,8 @@ function postgresReads(client: PoolClient): AtlasPageReads {
           atlasNumber: row.atlas_number,
           published: row.published_json,
           displayTopic: { key: row.display_topic_key, label: row.display_topic_label },
+          callerTopic: { key: row.caller_topic_key, label: row.caller_topic_label },
+          callerTopicReview: row.caller_topic_review_sha256,
           publishedAt: instant(row.published_at),
           stateChangedAt: instant(row.state_changed_at),
           kept: row.kept === true,
@@ -971,8 +985,10 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
           .filter((row) => {
             if (query.topicKey === undefined) return true;
             const displayTopic = this.stores.publications.displayTopicOf(row.publicationNumber);
-            if (displayTopic?.key === query.topicKey) return true;
-            if (displayTopic !== null && query.includeOriginalTopic !== true) return false;
+            const callerTopic = this.stores.publications.callerTopicOf(row.publicationNumber);
+            if ((callerTopic ?? displayTopic)?.key === query.topicKey) return true;
+            if (query.includeOriginalTopic === true && displayTopic?.key === query.topicKey) return true;
+            if ((callerTopic ?? displayTopic) !== null && query.includeOriginalTopic !== true) return false;
             const originalKey = row.state === "unreviewed" ? row.published?.topic?.key
               : row.atlasNumber === null ? undefined : topicKeyOf.get(row.atlasNumber);
             return originalKey === query.topicKey;
@@ -980,8 +996,11 @@ export class InMemoryAtlasPageSource implements AtlasPageSource {
           .sort((left, right) => time(right) - time(left) ||
             atlasPublicationOrder(right.publicationNumber) - atlasPublicationOrder(left.publicationNumber))
           .flatMap((row) => {
+            const caller = this.stores.publications.callerTopicOf(row.publicationNumber);
             const publication = pagePublicationOf({ ...row,
               displayTopic: this.stores.publications.displayTopicOf(row.publicationNumber),
+              callerTopic: caller === null ? null : { key: caller.key, label: caller.label },
+              callerTopicReview: caller?.sha256,
               kept: this.stores.publications.isKept(row.publicationNumber),
               challenge: this.stores.publications.challengeOf(row.publicationNumber),
               shownBy: this.stores.publications.shownByOf(row.publicationNumber),
