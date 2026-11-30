@@ -106,7 +106,10 @@ describe("JATS study document index", () => {
         <funding-group><funding-statement>A synthetic foundation funded the trial.</funding-statement></funding-group>
         <author-notes>
           <corresp>Correspondence to fixture@example.org.</corresp>
+          <fn fn-type="corresp"><p>Another correspondence note.</p></fn>
           <fn fn-type="conflict"><p>An author advised the sponsor.</p></fn>
+          <fn fn-type="coi-statement"><p>An author consulted for the sponsor.</p></fn>
+          <fn fn-type="COI-statement"><p>An author received a grant.</p></fn>
         </author-notes>
       </article-meta>`)
       .replace("</article>", `
@@ -130,6 +133,10 @@ describe("JATS study document index", () => {
         text: "A synthetic foundation funded the trial." }),
       expect.objectContaining({ kind: "paragraph", section_path: ["Author disclosures"],
         text: "An author advised the sponsor." }),
+      expect.objectContaining({ kind: "paragraph", section_path: ["Author disclosures"],
+        text: "An author consulted for the sponsor." }),
+      expect.objectContaining({ kind: "paragraph", section_path: ["Author disclosures"],
+        text: "An author received a grant." }),
       expect.objectContaining({ kind: "paragraph", section_path: ["Back matter", "Disclosures"],
         text: "The sponsor did not analyze the data." }),
       expect.objectContaining({ kind: "table", section_path: ["Back matter", "Additional outcomes"],

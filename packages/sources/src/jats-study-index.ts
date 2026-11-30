@@ -14,6 +14,9 @@ const orderedParser = new XMLParser({
   trimValues: false
 });
 const sha256Schema = z.string().regex(/^[a-f0-9]{64}$/u);
+const AUTHOR_DISCLOSURE_FOOTNOTE_TYPES = new Set([
+  "conflict", "coi-statement", "COI-statement", "financial-disclosure", "supported-by"
+]);
 
 export const jatsStudyBlockSchema = z.object({
   block_id: z.string().regex(/^jats_[0-9]{6}_[a-f0-9]{12}$/u),
@@ -85,7 +88,7 @@ export function indexJatsStudyDocument(
     for (const notes of findNamedChildren(articleMeta, "author-notes")) {
       for (const node of notes) {
         const type = asAttributes(node)?.["@_fn-type"];
-        if (type !== "conflict" && type !== "financial-disclosure" && type !== "supported-by") continue;
+        if (typeof type !== "string" || !AUTHOR_DISCLOSURE_FOOTNOTE_TYPES.has(type)) continue;
         const note = namedChildren(node, "fn");
         if (note !== undefined) disclosures.push(note);
       }
