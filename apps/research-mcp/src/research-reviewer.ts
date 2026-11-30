@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 import Anthropic from "@anthropic-ai/sdk";
+import { ClaudeNotSent, claudeProviderFromEnv, type ClaudeProvider } from "./claude-provider.js";
 import { z } from "zod";
 
 import { keyFromSecretFile } from "./meaning-judge.js";
@@ -332,6 +333,7 @@ export interface ResearchReviewerDependencies {
   /** Builds the API client; the official SDK by default. */
   client?: (settings: { apiKey: string; workspaceId: string | undefined; timeoutMs: number }) => ResearchReviewerClient;
   now?: () => number;
+  claudeProvider?: ClaudeProvider;
   /** A failure's class only, never its message, which could hold request details. */
   log?: (failureClass: string) => void;
   /**
@@ -385,6 +387,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
     return off;
   }
   const timeoutMs = Math.round(timeoutSeconds * 1_000);
+  const providers = dependencies.claudeProvider ?? claudeProviderFromEnv(env);
   const client = (dependencies.client ?? sdkClient)({ apiKey, workspaceId: workspace, timeoutMs });
   // Each question reviewed: the digest of its key, with the time its review is forgotten (infinite while it runs) and the
   // call it belongs to. Nothing of the question or the review is kept.
@@ -427,7 +430,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   };
   const turnDay = () => { if (today() !== day) { day = today(); spent = 0; calls = new Map(); save(); } };
 
-  async function request(source: ResearchReviewerSource): Promise<ResearchReviewerCall> {
+  async function request(source: ResearchReviewerSource, account: string): Promise<ResearchReviewerCall> {
     const started = now();
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -435,21 +438,12 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
       log(reason);
       return { reviewing: { status: "skipped", reason }, costUsd, milliseconds: now() - started };
     };
-    // Held on the day the call is sent, the day it counts toward, and settled with what it really cost while that day
-    // lasts; in the state file before the call is sent, as the planner's.
-    turnDay();
-    const reservedOn = day;
-    spent += RESERVED_USD;
-    save();
-    const settle = (costUsd: number) => {
-      turnDay();
-      if (day === reservedOn) { spent = Math.max(0, spent + costUsd - RESERVED_USD); save(); }
-    };
+    let settle: ((costUsd: number) => void) | undefined;
     try {
       const timedOut = new Promise<never>((_, reject) => {
         timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); }, timeoutMs);
       });
-      const message = await Promise.race([Promise.resolve(client.beta.messages.create({
+      const body: Anthropic.Beta.MessageCreateParamsNonStreaming = {
         model,
         max_tokens: MAX_OUTPUT_TOKENS,
         // A request the model's safety classifiers decline is answered by Anthropic's default fallback model for that
@@ -464,10 +458,27 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
         tools: [{ type: "web_search_20260209", name: "web_search", max_uses: RESEARCH_REVIEWER_LIMITS.searches }],
         system: [{ type: "text", text: RESEARCH_REVIEWER_RUBRIC, cache_control: { type: "ephemeral" } }],
         messages: [{ role: "user", content: JSON.stringify(researchReviewerBundle(source, today())) }],
-      }, { signal: controller.signal, timeout: timeoutMs, maxRetries: 0 })), timedOut]);
-      // Each sampling iteration at its own model's price, and each search at USD 0.01 (replyCost).
-      const { costUsd, tokens, searches } = replyCost(message);
-      settle(costUsd);
+      };
+      const { message, costUsd } = await Promise.race([providers.call(body, {
+        operation: "research_reviewer", ownerDev: true, timeoutMs, signal: controller.signal,
+      }, () => {
+        turnDay();
+        if (spent + RESERVED_USD > cap) throw new ClaudeNotSent("daily_budget");
+        const used = calls.get(account) ?? 0;
+        if (used >= accountCalls) throw new ClaudeNotSent("account_limit");
+        const reservedOn = day;
+        calls.set(account, used + 1);
+        save();
+        spent += RESERVED_USD;
+        save();
+        settle = (cost) => {
+          turnDay();
+          if (day === reservedOn) { spent = Math.max(0, spent + cost - RESERVED_USD); save(); }
+        };
+        return client.beta.messages.create(body, { signal: controller.signal, timeout: timeoutMs, maxRetries: 0 });
+      }, (reply) => replyCost(reply).costUsd), timedOut]);
+      const { tokens, searches } = replyCost(message);
+      settle?.(costUsd);
       // Promise P69: a reply Anthropic's fallback model served is logged by its event alone; a chain whose last model
       // refused too is the refusal read below, logged as a fallback that refused.
       const fallbackModel = fallbackModelOf(message);
@@ -490,10 +501,13 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
     } catch (error) {
       // As the planner's: a call that timed out, or failed with no answer from the API, may have run and keeps what was
       // held for it; one the API answered with an error status did not run, and is not billed.
-      if (controller.signal.aborted) { settle(RESERVED_USD); return fail("timeout", RESERVED_USD); }
+      if (error instanceof ClaudeNotSent && (error.reason === "daily_budget" || error.reason === "account_limit")) {
+        return skipped(error.reason);
+      }
       const answered = error instanceof Anthropic.APIError && typeof error.status === "number";
-      settle(answered ? 0 : RESERVED_USD);
-      return fail("error", answered ? 0 : RESERVED_USD);
+      const costUsd = answered || settle === undefined ? 0 : RESERVED_USD;
+      settle?.(costUsd);
+      return fail(controller.signal.aborted ? "timeout" : "error", costUsd);
     } finally {
       clearTimeout(timer);
     }
@@ -512,13 +526,6 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
       for (const [entry, kept] of given) if (kept.until <= current) given.delete(entry);
       // Running, or reviewed within the hour: no call and no count.
       if (given.has(hash)) return skipped("given_before");
-      // A call is sent only while the cap has room for what is held for it.
-      if (spent + RESERVED_USD > cap) return skipped("daily_budget");
-      const account = accountDigest(accountKey);
-      const used = calls.get(account) ?? 0;
-      if (used >= accountCalls) return skipped("account_limit");
-      calls.set(account, used + 1);
-      save();
       // The oldest question whose review has been given leaves when 200 are held; one whose review is running stays, or
       // its next final check would start a second call (the review of 13 Nov 2026).
       if (given.size >= 200) {
@@ -530,7 +537,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
       given.set(hash, { until: Number.POSITIVE_INFINITY, call });
       let result: ResearchReviewerCall | undefined;
       try {
-        result = await request(source);
+        result = await request(source, accountDigest(accountKey));
         return result;
       } finally {
         if (given.get(hash)?.call === call) {

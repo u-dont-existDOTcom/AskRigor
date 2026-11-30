@@ -3,6 +3,7 @@ import { closeSync, fsyncSync, openSync, readFileSync, renameSync, unlinkSync, w
 import { basename, dirname, join } from "node:path";
 
 import Anthropic from "@anthropic-ai/sdk";
+import { ClaudeNotSent, claudeProviderFromEnv, type ClaudeProvider } from "./claude-provider.js";
 import { z } from "zod";
 
 import {
@@ -725,7 +726,7 @@ export interface ResearchPlanner {
    * dossier's findings with shown dossiers' (findings/dossier-conflict-reading.ts), on this planner's key, client, day's
    * cap and spending record, with the smallest model it prices. Present only while the planner is on; it never throws.
    */
-  readDossierConflicts?: DossierConflictCall;
+  readDossierConflicts?(body: string, ownerDev?: boolean): ReturnType<DossierConflictCall>;
 }
 
 /** The part of the official SDK's client the planner uses, so tests can pass a fake one; no network in tests. */
@@ -843,7 +844,7 @@ type Attempt = PlannedAttempt | { kind: "skipped"; reason: "timeout" | "error" |
   costUsd: number; model?: string; usage?: PlannerUsage; refusalCategory?: string; fallbackModel?: string }
   // A request left without the time for it once its hold was saved (a second one, with less than SEARCH_RETRY_MIN_MS):
   // never sent, its hold given back.
-  | { kind: "not_sent" };
+  | { kind: "not_sent"; reason?: ClaudeNotSent["reason"] };
 
 export const HOUR = 60 * 60 * 1_000;
 const DEFAULT_TIMEOUT_SECONDS = 45;
@@ -1084,6 +1085,7 @@ export interface ResearchPlannerDependencies {
   /** Builds the API client; the official SDK by default. */
   client?: (settings: { apiKey: string; workspaceId: string | undefined; timeoutMs: number }) => ResearchPlannerClient;
   now?: () => number;
+  claudeProvider?: ClaudeProvider;
   /** A failure's class only, never its message, which could hold request details. */
   log?: (failureClass: string) => void;
   /**
@@ -1136,6 +1138,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
     return off;
   }
   const timeoutMs = Math.round(timeoutSeconds * 1_000);
+  const providers = dependencies.claudeProvider ?? claudeProviderFromEnv(env);
   const client = (dependencies.client ?? sdkClient)({ apiKey, workspaceId: workspace, timeoutMs });
   // Each entry names its account by digest, so a pause (owner answer 395b) can forget the account's plans, and the
   // registration's number (sequence), so one that began before the account's latest pause is never taken.
@@ -1241,6 +1244,18 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
   };
   const turnDay = () => { if (today() !== day) { day = today(); spent = 0; calls = new Map(); save(); } };
 
+  function reserveAnthropic(usd: number): (costUsd: number) => void {
+    turnDay();
+    if (spent + usd > cap) throw new ClaudeNotSent("daily_budget");
+    const reservedOn = day;
+    spent += usd;
+    save();
+    return (costUsd) => {
+      turnDay();
+      if (day === reservedOn) { spent = Math.max(0, spent + costUsd - usd); save(); }
+    };
+  }
+
   /**
    * One request for a plan, answered by the deadline (milliseconds since the epoch, the call's own): the rubric and the
    * bundle, and after the bundle, for the second request of a plan made without a web search,
@@ -1250,28 +1265,22 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
    * SEARCH_RETRY_MIN_MS is not sent, and what was held for it is given back. It logs only a fallback's event (promise
    * P69), as each reply comes; request() logs the rest.
    */
-  async function attempt(source: ResearchPlannerSource, retry: boolean, deadline: number): Promise<Attempt> {
+  async function attempt(source: ResearchPlannerSource, retry: boolean, deadline: number,
+    admit: () => (() => void) | undefined): Promise<Attempt> {
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     // The reservation, made on the day the call is sent, which is the day the call counts toward: settled with what
     // the call really cost while that day lasts. A reply that arrives after midnight changes nothing of the new day,
     // whose cap its call was never admitted under. It is in the state file before the call is sent, so a call that
     // was running when the server stopped keeps what was held for it, as one that timed out does.
-    turnDay();
-    const reservedOn = day;
-    spent += RESERVED_USD;
-    save();
-    const settle = (costUsd: number) => {
-      turnDay();
-      if (day === reservedOn) { spent = Math.max(0, spent + costUsd - RESERVED_USD); save(); }
-    };
+    let settle: ((costUsd: number) => void) | undefined;
     const waitMs = deadline - now();
-    if (waitMs < (retry ? SEARCH_RETRY_MIN_MS : 1)) { settle(0); return { kind: "not_sent" }; }
+    if (waitMs < (retry ? SEARCH_RETRY_MIN_MS : 1)) return { kind: "not_sent" };
     try {
       const timedOut = new Promise<never>((_, reject) => {
         timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); }, waitMs);
       });
-      const message = await Promise.race([Promise.resolve(client.beta.messages.create({
+      const body: Anthropic.Beta.MessageCreateParamsNonStreaming = {
         model,
         max_tokens: MAX_OUTPUT_TOKENS,
         // A request the model's safety classifiers decline is answered by Anthropic's default fallback model for that
@@ -1292,11 +1301,24 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
           // and the rubric and the bundle stay the cache's prefix.
           ...(retry ? [{ role: "system" as const, content: RESEARCH_PLANNER_SEARCH_RETRY }] : []),
         ],
-      }, { signal: controller.signal, timeout: waitMs, maxRetries: 0 })), timedOut]);
-      // Each sampling iteration at its own model's price when the reply lists them (a fallback's are another
-      // model's); otherwise the whole reply at the answering model's.
-      const { costUsd, tokens, searches } = replyCost(message);
-      settle(costUsd);
+      };
+      const { message, costUsd } = await Promise.race([providers.call(body, {
+        operation: "research_planner", ownerDev: true, timeoutMs: waitMs, signal: controller.signal,
+      }, () => {
+        turnDay();
+        if (spent + RESERVED_USD > cap) throw new ClaudeNotSent("daily_budget");
+        if (deadline - now() < (retry ? SEARCH_RETRY_MIN_MS : 1)) throw new ClaudeNotSent("timeout");
+        const refundAccount = admit();
+        settle = reserveAnthropic(RESERVED_USD);
+        const remaining = deadline - now();
+        if (remaining < (retry ? SEARCH_RETRY_MIN_MS : 1)) {
+          refundAccount?.();
+          throw new ClaudeNotSent("timeout");
+        }
+        return client.beta.messages.create(body, { signal: controller.signal, timeout: remaining, maxRetries: 0 });
+      }, (reply) => replyCost(reply).costUsd), timedOut]);
+      const { tokens, searches } = replyCost(message);
+      settle?.(costUsd);
       // Promise P69: a reply Anthropic's fallback model served is logged by its event alone; a chain whose last model
       // refused too is the refusal read below, logged as a fallback that refused.
       const fallbackModel = fallbackModelOf(message);
@@ -1323,21 +1345,42 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       // A call that timed out may have run, so it keeps what was held for it. So does one that failed with no answer
       // from the API (a connection lost after the request went out). One the API answered with an error status did
       // not run, and is not billed.
-      if (controller.signal.aborted) { settle(RESERVED_USD); return { kind: "skipped", reason: "timeout", costUsd: RESERVED_USD }; }
+      if (error instanceof ClaudeNotSent) {
+        settle?.(0);
+        return { kind: "not_sent", reason: error.reason };
+      }
       const answered = error instanceof Anthropic.APIError && typeof error.status === "number";
-      settle(answered ? 0 : RESERVED_USD);
-      return { kind: "skipped", reason: "error", costUsd: answered ? 0 : RESERVED_USD };
+      const costUsd = answered || settle === undefined ? 0 : RESERVED_USD;
+      settle?.(costUsd);
+      return { kind: "skipped", reason: controller.signal.aborted ? "timeout" : "error", costUsd };
     } finally {
       clearTimeout(timer);
     }
   }
 
-  async function request(source: ResearchPlannerSource): Promise<ResearchPlannerCall> {
+  async function request(source: ResearchPlannerSource, account: string): Promise<ResearchPlannerCall> {
     const started = now();
     const deadline = started + timeoutMs;
-    const first = await attempt(source, false, deadline);
+    // A plan can send a second request for web search. Count this plan once, on its first Anthropic send.
+    let countedOn: string | undefined;
+    const admit = () => {
+      if (countedOn === day) return;
+      const used = calls.get(account) ?? 0;
+      if (used >= accountCalls) throw new ClaudeNotSent("account_limit");
+      calls.set(account, used + 1);
+      const admittedOn = day;
+      countedOn = day;
+      save();
+      return () => {
+        if (day !== admittedOn) return;
+        if (used === 0) calls.delete(account);
+        else calls.set(account, used);
+      };
+    };
+    const first = await attempt(source, false, deadline, admit);
     // The call's whole time went on saving its hold, which was given back: a timeout that cost nothing.
     if (first.kind === "not_sent") {
+      if (first.reason === "daily_budget" || first.reason === "account_limit") return skipped(first.reason);
       log("timeout");
       return { planning: { status: "skipped", reason: "timeout" }, cached: false, costUsd: 0, milliseconds: now() - started };
     }
@@ -1358,8 +1401,8 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
     // The plan ran no web search (21 Nov 2026): asked once more, with the instruction to search first, while the
     // call's time and the day's cap have room for a second request. The first plan stands unless the second searched.
     log("no_search");
-    const second = deadline - now() < SEARCH_RETRY_MIN_MS || spent + RESERVED_USD > cap ? { kind: "not_sent" as const }
-      : await attempt(source, true, deadline);
+    const second = deadline - now() < SEARCH_RETRY_MIN_MS ? { kind: "not_sent" as const }
+      : await attempt(source, true, deadline, admit);
     if (second.kind === "not_sent") {
       log("search_retry_skipped");
       return planned(first, first.costUsd, first.usage);
@@ -1383,22 +1426,14 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
   // is a reading that could not be made, which keeps the dossier unsaved; nothing is retried.
   // AskRigor#477 stage 2: one call of the conflict comparison, under the same day's cap and spending record, with its own
   // hold, reply bound and wait. Only made while public dossiers are on, for a copy that has shown candidates.
-  async function readDossierConflicts(body: string): ReturnType<DossierConflictCall> {
+  async function readDossierConflicts(body: string, ownerDev = false): ReturnType<DossierConflictCall> {
     type Unavailable = Extract<Awaited<ReturnType<DossierConflictCall>>, { status: "unavailable" }>;
     const unavailable = (reason: Unavailable["reason"]): Unavailable => {
       log(`dossier_conflicts_${reason}`);
       return { status: "unavailable", reason };
     };
     if (body.length > DOSSIER_CONFLICT_READING_LIMITS.characters) return unavailable("too_long");
-    turnDay();
-    if (spent + DOSSIER_CONFLICT_READING_RESERVED_USD > cap) return unavailable("daily_budget");
-    const reservedOn = day;
-    spent += DOSSIER_CONFLICT_READING_RESERVED_USD;
-    save();
-    const settle = (costUsd: number) => {
-      turnDay();
-      if (day === reservedOn) { spent = Math.max(0, spent + costUsd - DOSSIER_CONFLICT_READING_RESERVED_USD); save(); }
-    };
+    let settle: ((costUsd: number) => void) | undefined;
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
@@ -1406,7 +1441,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
         timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); },
           DOSSIER_CONFLICT_READING_LIMITS.timeoutMs);
       });
-      const message = await Promise.race([Promise.resolve(client.beta.messages.create({
+      const requestBody: Anthropic.Beta.MessageCreateParamsNonStreaming = {
         model: DOSSIER_CONFLICT_READING_MODEL,
         max_tokens: DOSSIER_CONFLICT_READING_LIMITS.outputTokens,
         output_config: {
@@ -1415,17 +1450,25 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
         },
         system: [{ type: "text", text: DOSSIER_CONFLICT_READING_RUBRIC }],
         messages: [{ role: "user", content: body }],
-      }, { signal: controller.signal, timeout: DOSSIER_CONFLICT_READING_LIMITS.timeoutMs, maxRetries: 0 })), timedOut]);
-      settle(replyCost(message).costUsd);
+      };
+      const { message, costUsd } = await Promise.race([providers.call(requestBody, {
+        operation: "dossier_conflicts", ownerDev,
+        timeoutMs: DOSSIER_CONFLICT_READING_LIMITS.timeoutMs, signal: controller.signal,
+      }, () => {
+        settle = reserveAnthropic(DOSSIER_CONFLICT_READING_RESERVED_USD);
+        return client.beta.messages.create(requestBody,
+          { signal: controller.signal, timeout: DOSSIER_CONFLICT_READING_LIMITS.timeoutMs, maxRetries: 0 });
+      }, (reply) => replyCost(reply).costUsd), timedOut]);
+      settle?.(costUsd);
       if (message.stop_reason === "refusal") return unavailable("refusal");
       const text = replyTextOf(message);
       if (message.stop_reason !== "end_turn" || text === undefined) return unavailable("unreadable");
       try { return { status: "reply", reply: JSON.parse(text) as unknown }; } catch { return unavailable("unreadable"); }
     } catch (error) {
-      if (controller.signal.aborted) { settle(DOSSIER_CONFLICT_READING_RESERVED_USD); return unavailable("timeout"); }
+      if (error instanceof ClaudeNotSent && error.reason === "daily_budget") return unavailable(error.reason);
       const answered = error instanceof Anthropic.APIError && typeof error.status === "number";
-      settle(answered ? 0 : DOSSIER_CONFLICT_READING_RESERVED_USD);
-      return unavailable("error");
+      settle?.(answered ? 0 : DOSSIER_CONFLICT_READING_RESERVED_USD);
+      return unavailable(controller.signal.aborted ? "timeout" : "error");
     } finally {
       clearTimeout(timer);
     }
@@ -1438,22 +1481,14 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
     };
     const body = dossierPrivacyReadingRequest(texts);
     if (body === undefined) return unavailable("too_long");
-    turnDay();
-    if (spent + DOSSIER_PRIVACY_READING_RESERVED_USD > cap) return unavailable("daily_budget");
-    const reservedOn = day;
-    spent += DOSSIER_PRIVACY_READING_RESERVED_USD;
-    save();
-    const settle = (costUsd: number) => {
-      turnDay();
-      if (day === reservedOn) { spent = Math.max(0, spent + costUsd - DOSSIER_PRIVACY_READING_RESERVED_USD); save(); }
-    };
+    let settle: ((costUsd: number) => void) | undefined;
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const timedOut = new Promise<never>((_, reject) => {
         timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); }, DOSSIER_PRIVACY_READING_LIMITS.timeoutMs);
       });
-      const message = await Promise.race([Promise.resolve(client.beta.messages.create({
+      const requestBody: Anthropic.Beta.MessageCreateParamsNonStreaming = {
         model: DOSSIER_PRIVACY_READING_MODEL,
         max_tokens: DOSSIER_PRIVACY_READING_LIMITS.outputTokens,
         output_config: {
@@ -1462,8 +1497,16 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
         },
         system: [{ type: "text", text: DOSSIER_PRIVACY_READING_RUBRIC }],
         messages: [{ role: "user", content: body }],
-      }, { signal: controller.signal, timeout: DOSSIER_PRIVACY_READING_LIMITS.timeoutMs, maxRetries: 0 })), timedOut]);
-      settle(replyCost(message).costUsd);
+      };
+      const { message, costUsd } = await Promise.race([providers.call(requestBody, {
+        operation: "dossier_privacy", ownerDev: false,
+        timeoutMs: DOSSIER_PRIVACY_READING_LIMITS.timeoutMs, signal: controller.signal,
+      }, () => {
+        settle = reserveAnthropic(DOSSIER_PRIVACY_READING_RESERVED_USD);
+        return client.beta.messages.create(requestBody,
+          { signal: controller.signal, timeout: DOSSIER_PRIVACY_READING_LIMITS.timeoutMs, maxRetries: 0 });
+      }, (reply) => replyCost(reply).costUsd), timedOut]);
+      settle?.(costUsd);
       if (message.stop_reason === "refusal") return unavailable("refusal");
       const text = replyTextOf(message);
       if (message.stop_reason !== "end_turn" || text === undefined) return unavailable("unreadable");
@@ -1471,10 +1514,10 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       try { reply = JSON.parse(text); } catch { return unavailable("unreadable"); }
       return dossierPrivacyReadingOf(reply, new Set(texts.map(({ path }) => path))) ?? unavailable("unreadable");
     } catch (error) {
-      if (controller.signal.aborted) { settle(DOSSIER_PRIVACY_READING_RESERVED_USD); return unavailable("timeout"); }
+      if (error instanceof ClaudeNotSent && error.reason === "daily_budget") return unavailable(error.reason);
       const answered = error instanceof Anthropic.APIError && typeof error.status === "number";
-      settle(answered ? 0 : DOSSIER_PRIVACY_READING_RESERVED_USD);
-      return unavailable("error");
+      settle?.(answered ? 0 : DOSSIER_PRIVACY_READING_RESERVED_USD);
+      return unavailable(controller.signal.aborted ? "timeout" : "error");
     } finally {
       clearTimeout(timer);
     }
@@ -1538,16 +1581,9 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
         keepLane(call, accountKey, source.researchTarget, current, cached.until, seq);
         return { ...call, cached: true, costUsd: 0, milliseconds: 0 };
       }
-      // A call is sent only while the cap has room for what is held for it, so the cap is passed only by a call that
-      // costs more than that.
-      if (spent + RESERVED_USD > cap) return skipped("daily_budget");
-      const account = accountDigest(accountKey);
-      const used = calls.get(account) ?? 0;
-      if (used >= accountCalls) return skipped("account_limit");
-      calls.set(account, used + 1);
-      save();
       if (cache.size >= 200) cache.delete(cache.keys().next().value!);
-      const call = request(source);
+      const account = accountDigest(accountKey);
+      const call = request(source, account);
       cache.set(hash, { until: current + HOUR, call, account, seq });
       // The plan leaves memory at the hour, also when no later call comes to sweep it out.
       const forget = setTimeout(() => { if (cache.get(hash)?.call === call) cache.delete(hash); }, HOUR);

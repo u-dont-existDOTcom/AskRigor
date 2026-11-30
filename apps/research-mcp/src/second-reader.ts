@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { openAiChat } from "./openai-chat.js";
 
 export const SECOND_READER_RUBRIC_VERSION = "2026-10-17.1";
 // reader-trial/reader.py's rubric, restricted by owner answer 117b to these three kinds.
@@ -102,14 +103,11 @@ export function createSecondReader(dependencies: {
     });
     try {
       const reply = await Promise.race([(async (): Promise<unknown> => {
-        const response = await fetcher(endpoint, {
-          method: "POST", redirect: "error", signal: controller.signal,
-          headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ model, temperature: 0, max_tokens: 3000, response_format: { type: "json_object" },
-            messages: [{ role: "system", content: SECOND_READER_RUBRIC }, { role: "user", content:
-              `ANSWER (as the user would see it):\n<<<\n${draft}\n>>>\n\nDECLARATIONS made to the final check (JSON):\n${json}` }],
-            ...(venice ? { venice_parameters: { include_venice_system_prompt: false } } : {}) })
-        });
+        const response = await openAiChat(fetcher, endpoint, key, {
+          model, temperature: 0, max_tokens: 3000, response_format: { type: "json_object" },
+          messages: [{ role: "system", content: SECOND_READER_RUBRIC }, { role: "user", content:
+            `ANSWER (as the user would see it):\n<<<\n${draft}\n>>>\n\nDECLARATIONS made to the final check (JSON):\n${json}` }],
+        }, venice, controller.signal);
         if (!response.ok) throw new Error();
         try { return await response.json(); } catch { return undefined; }
       })(), timedOut]);

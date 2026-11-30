@@ -74,6 +74,19 @@ describe("AskRigor Chat/Work authority policy", () => {
     expect(policy.ownerAuthority).toMatchObject({ paidModelInferenceAllowed: false, maximumModelApiSpendUsd: 0 });
   });
 
+  it("records Venice's daily development credit without authorizing a live test or release", () => {
+    const scope = "VENICE_FIRST_FOR_OWNER_DEV_CLAUDE_CALLS";
+    const decision = policy.paidModelInferenceDecisions?.find(({ scopes }) => scopes.includes(scope));
+    expect(decision).toMatchObject({
+      date: "2026-11-30", provider: "VENICE_CLAUDE_API", funding: "OWNER_EXPIRING_DAILY_VENICE_CREDIT",
+      ceiling: { maximumModelApiSpendUsdPerDay: 5, spendBeyondCreditsPermitted: false },
+      releaseApprovalRequired: true, codexOrWorkMayAuthorPaidProposal: false,
+    });
+    expect(evaluateGateRequest(policy, request({ modelApiSpendScope: scope, modelApiSpendUsd: 0 }))).toEqual([]);
+    expect(evaluateGateRequest(policy, request({ modelApiSpendScope: scope, modelApiSpendUsd: 1 })))
+      .toEqual(["owner decision OWNER_VENICE_FIRST_W8 still requires separate release approval before model API spending"]);
+  });
+
   it("refuses a nonzero ceiling without a decision that names its date, scope, funding and ceiling", () => {
     const opened: ChatWorkPolicy = {
       ...policy,

@@ -417,6 +417,10 @@ Not done: until the runner has GPT as a provider, its runs use Claude. · Decide
 Why: every cost is the owner's call, made in advance with a ceiling, and paid users' own model use, once payments exist, is theirs to pay.\
 Not done: paid paths a coding worker proposes on its own; spending beyond the credit. · Decided: by 1 Sep 2026 (spending policy); Gemini, 27 Sep; paid users, 29 Oct; 2 Nov (owner answer 221, USD 3 a day); the planning call, 13 Nov (298b); the review and the ceiling raised to USD 7 a day, 13 Nov (301a).
 
+**Use the owner's expiring Venice credit first for compatible Claude calls on development accounts, then send the same request directly to Anthropic under that feature's existing limit.**\
+Why: the credit expires each day. Start with USD 5 a day. Raise that setting to USD 10 when the owner confirms the daily credit has increased. A Venice call does not count against an Anthropic limit. The call log records the provider, requested and served model, and known cost.\
+Scope: the meaning judge and the dossier comparison started from a development account can use Venice in the draft. The planner and independent draft review require Anthropic's built-in web search and keep it. Atlas person readings lack a development-account boundary, the dossier privacy notice names Anthropic, and the separately configured second reader keeps its existing provider. The local web runner is outside the server change. The public notice, research instructions and tool results stay as they are. A Claude session reviews the draft, and release and installing the key require a separate yes. · Decided: 30 Nov 2026 (W8).
+
 **Model work runs on the owner's subscription plans; paid API calls only for what a real product would have to pay.**\
 Why: the owner, 2 Nov, after a costly pilot: "make sure before you spend so much that it's actually worthwhile", and "why we need to use the api credits if there's no web app".\
 Not done: spending before a free check of the setup, or in one big run instead of stages with a stop rule set beforehand. · Decided: 2 to 3 Nov 2026 (owner answer 226b).

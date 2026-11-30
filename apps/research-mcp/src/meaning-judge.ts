@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
+import { ClaudeNotSent, claudeProviderFromEnv, type ClaudeProvider } from "./claude-provider.js";
 import { significanceMentions } from "./significance-language-lint.js";
 
 /**
@@ -384,6 +385,7 @@ export interface MeaningJudgeDependencies {
   /** Builds the API client; the official SDK by default. */
   client?: (settings: { apiKey: string; workspaceId: string | undefined; timeoutMs: number }) => MeaningJudgeClient;
   now?: () => number;
+  claudeProvider?: ClaudeProvider;
   /** A failure's class only, never its message, which could hold request details. */
   log?: (failureClass: string) => void;
 }
@@ -397,13 +399,13 @@ export function createMeaningJudge(dependencies: MeaningJudgeDependencies = {}):
     ({ judgment: { status: "skipped", reason }, cached: false, costUsd: 0, milliseconds: 0 });
   const off: MeaningJudge = { enabled: false, judge: async () => skipped("off") };
   if (env.ASKRIGOR_MEANING_JUDGE !== "on") return off;
+  const providers = dependencies.claudeProvider ?? claudeProviderFromEnv(env);
   const keyFile = env.ASKRIGOR_MEANING_JUDGE_KEY_FILE?.trim();
-  if (keyFile === undefined || keyFile === "") { log("key_file_not_set"); return off; }
   let key: string | undefined;
   try {
-    key = keyFromSecretFile((dependencies.readFile ?? ((path: string) => readFileSync(path, "utf8")))(keyFile));
+    if (keyFile) key = keyFromSecretFile((dependencies.readFile ?? ((path: string) => readFileSync(path, "utf8")))(keyFile));
   } catch { key = undefined; }
-  if (key === undefined) { log("key_file_unreadable"); return off; }
+  if (key === undefined && !providers.enabled) { log(keyFile ? "key_file_unreadable" : "key_file_not_set"); return off; }
   const apiKey = key;
   const model = env.ASKRIGOR_MEANING_JUDGE_MODEL?.trim() || "claude-opus-5-5";
   const workspace = env.ASKRIGOR_MEANING_JUDGE_WORKSPACE_ID?.trim() || undefined;
@@ -419,11 +421,29 @@ export function createMeaningJudge(dependencies: MeaningJudgeDependencies = {}):
     return off;
   }
   const timeoutMs = Math.round(timeoutSeconds * 1_000);
-  const client = (dependencies.client ?? sdkClient)({ apiKey, workspaceId: workspace, timeoutMs });
+  const client = apiKey === undefined ? undefined :
+    (dependencies.client ?? sdkClient)({ apiKey, workspaceId: workspace, timeoutMs });
   const cache = new Map<string, { until: number; call: Promise<MeaningJudgeCall> }>();
   let day = "";
   let spent = 0;
   const today = () => new Date(now()).toISOString().slice(0, 10);
+
+  const turnDay = () => { if (today() !== day) { day = today(); spent = 0; } };
+  const count = (value: number | null | undefined) =>
+    typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0;
+  const usageOf = (message: Anthropic.Message) => ({
+    input: count(message.usage?.input_tokens),
+    output: count(message.usage?.output_tokens),
+    cacheWrite: count(message.usage?.cache_creation_input_tokens),
+    cacheRead: count(message.usage?.cache_read_input_tokens),
+    ...(message.usage?.output_tokens_details?.thinking_tokens === undefined ? {}
+      : { thinking: count(message.usage.output_tokens_details.thinking_tokens) }),
+  });
+  const costOf = (message: Anthropic.Message) => {
+    const tokens = usageOf(message);
+    return (tokens.input * prices.input + tokens.output * prices.output +
+      tokens.cacheWrite * prices.cacheWrite + tokens.cacheRead * prices.cacheRead) / 1e6;
+  };
 
   async function request(bundle: MeaningJudgeBundle): Promise<MeaningJudgeCall> {
     const started = now();
@@ -437,7 +457,7 @@ export function createMeaningJudge(dependencies: MeaningJudgeDependencies = {}):
       const timedOut = new Promise<never>((_, reject) => {
         timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); }, timeoutMs);
       });
-      const message = await Promise.race([Promise.resolve(client.messages.create({
+      const body: Anthropic.MessageCreateParamsNonStreaming = {
         model,
         max_tokens: MAX_OUTPUT_TOKENS,
         // The model's thinking is always on; effort is the only control (no thinking or temperature setting).
@@ -447,23 +467,17 @@ export function createMeaningJudge(dependencies: MeaningJudgeDependencies = {}):
         },
         system: [{ type: "text", text: MEANING_JUDGE_RUBRIC, cache_control: { type: "ephemeral" } }],
         messages: [{ role: "user", content: JSON.stringify(bundle) }],
-      }, { signal: controller.signal, timeout: timeoutMs, maxRetries: 0 })), timedOut]);
-      const usage = message.usage;
-      const count = (value: number | null | undefined) =>
-        typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0;
-      const tokens = {
-        input: count(usage?.input_tokens),
-        output: count(usage?.output_tokens),
-        cacheWrite: count(usage?.cache_creation_input_tokens),
-        cacheRead: count(usage?.cache_read_input_tokens),
-        ...(usage?.output_tokens_details?.thinking_tokens === undefined ? {}
-          : { thinking: count(usage.output_tokens_details.thinking_tokens) }),
       };
-      const costUsd = (tokens.input * prices!.input + tokens.output * prices!.output +
-        tokens.cacheWrite * prices!.cacheWrite + tokens.cacheRead * prices!.cacheRead) / 1e6;
-      // Charge the reply's UTC day, including a request that crossed midnight.
-      if (today() !== day) { day = today(); spent = 0; }
-      spent += costUsd;
+      const { message, provider, costUsd } = await Promise.race([providers.call(body, {
+        operation: "meaning_judge", ownerDev: true, timeoutMs, signal: controller.signal,
+      }, () => {
+        turnDay();
+        if (spent >= cap) throw new ClaudeNotSent("daily_budget");
+        if (client === undefined) throw new ClaudeNotSent("off");
+        return client.messages.create(body, { signal: controller.signal, timeout: timeoutMs, maxRetries: 0 });
+      }, costOf), timedOut]);
+      const tokens = usageOf(message);
+      if (provider === "anthropic") { turnDay(); spent += costUsd; }
       const measured = { costUsd, milliseconds: now() - started, usage: tokens };
       // A refusal is read before the content, which it may leave incomplete.
       if (message.stop_reason === "refusal") return { ...fail("refusal", costUsd), ...measured };
@@ -474,7 +488,8 @@ export function createMeaningJudge(dependencies: MeaningJudgeDependencies = {}):
       const items = judgmentItems(reply, bundle, apiKey);
       if (items === undefined) return { ...fail("unreadable", costUsd), ...measured };
       return { judgment: { status: "ran", ...items }, cached: false, ...measured };
-    } catch {
+    } catch (error) {
+      if (error instanceof ClaudeNotSent && error.reason !== "account_limit") return skipped(error.reason);
       return fail(controller.signal.aborted ? "timeout" : "error");
     } finally {
       clearTimeout(timer);
@@ -486,7 +501,6 @@ export function createMeaningJudge(dependencies: MeaningJudgeDependencies = {}):
     dailyCapUsd: cap,
     async judge(bundle) {
       const current = now();
-      if (today() !== day) { day = today(); spent = 0; }
       // Keyed by everything the call sends: the same check called again reuses the judgment for an hour.
       const hash = createHash("sha256")
         .update(JSON.stringify([model, effort, MEANING_JUDGE_RUBRIC_VERSION, bundle])).digest("hex");
@@ -496,7 +510,6 @@ export function createMeaningJudge(dependencies: MeaningJudgeDependencies = {}):
         const call = await cached.call;
         return { ...call, cached: true, costUsd: 0, milliseconds: 0 };
       }
-      if (spent >= cap) return skipped("daily_budget");
       if (cache.size >= 200) cache.delete(cache.keys().next().value!);
       const call = request(bundle);
       cache.set(hash, { until: current + HOUR, call });
@@ -508,7 +521,7 @@ export function createMeaningJudge(dependencies: MeaningJudgeDependencies = {}):
 }
 
 /** The official SDK's client, bound to the API itself whatever the environment says, with no retries of its own. */
-function sdkClient(settings: { apiKey: string; workspaceId: string | undefined; timeoutMs: number }): MeaningJudgeClient {
+export function sdkClient(settings: { apiKey: string; workspaceId: string | undefined; timeoutMs: number }): MeaningJudgeClient {
   return new Anthropic({
     apiKey: settings.apiKey,
     baseURL: "https://api.anthropic.com",

@@ -158,6 +158,31 @@
         "the API workspace ID"
       ],
       "codexOrWorkMayAuthorPaidProposal": false
+    },
+    {
+      "decisionId": "OWNER_VENICE_FIRST_W8",
+      "date": "2026-11-30",
+      "provider": "VENICE_CLAUDE_API",
+      "scopes": [
+        "VENICE_FIRST_FOR_OWNER_DEV_CLAUDE_CALLS"
+      ],
+      "funding": "OWNER_EXPIRING_DAILY_VENICE_CREDIT",
+      "ceiling": {
+        "basis": "OWNER_EXPIRING_DAILY_VENICE_CREDIT",
+        "maximumModelApiSpendUsdPerDay": 5,
+        "spendBeyondCreditsPermitted": false,
+        "note": "Use only the available daily Venice credit. The setting starts at USD 5 and may be raised to USD 10 once the owner confirms the credit has increased. Existing Anthropic approvals still govern direct fallback."
+      },
+      "question": "Use the daily Venice credit first for AskRigor's own Claude calls, then use the same Claude model directly where that path is already authorized?",
+      "ownerWords": [
+        "i have $5 daily credit on venice (and maybe soon $10) which expires every day, so you should be using venice api before using claude directly, and yes max out my venice api for sure (so keep using it until it says no credits/fails)"
+      ],
+      "notRecorded": [
+        "the API key",
+        "the key's location"
+      ],
+      "releaseApprovalRequired": true,
+      "codexOrWorkMayAuthorPaidProposal": false
     }
   ],
   "completion": {

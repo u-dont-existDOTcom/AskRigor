@@ -3278,8 +3278,10 @@ function defineResearchOperations(
             ...(options.publicDossierNotices === undefined ? {} : { noticeCovering: options.publicDossierNotices }),
             // Codex's review of stage 2, finding 3: the meaning-based conflict check on the planner's own paid path,
             // made only here, while public dossiers are on; with the planner off a copy with candidates is held.
-            conflictReader: async (conflictRequest) =>
-              await deadlineConflictReader(configuredPlanner(options).readDossierConflicts, saveStopsAt)(conflictRequest),
+            conflictReader: async (conflictRequest) => {
+              const read = configuredPlanner(options).readDossierConflicts;
+              return await deadlineConflictReader(read && ((body) => read(body, devResearcher)), saveStopsAt)(conflictRequest);
+            },
           } }),
           secret,
           versions: {
