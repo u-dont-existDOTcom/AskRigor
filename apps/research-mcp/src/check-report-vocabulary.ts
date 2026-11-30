@@ -1941,6 +1941,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "no_draft",
   "no_effect",
   "no_effect_or_failure",
+  "no_identifiable_person_or_sensitive_claim",
   "no_live_option_found",
   "no_loss_identified",
   "no_match",
