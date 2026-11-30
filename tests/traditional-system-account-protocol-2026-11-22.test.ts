@@ -15,7 +15,7 @@ const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 describe("HRP 20.6.45: the tradition's own account (owner answer 402a)", () => {
   it("preserves the approved module bytes, placement and single core pointer", async () => {
     const { text, sections, manifest } = await loadProtocolSectionSnapshot("hrp");
-    expect(manifest).toMatchObject({ version: "20.6.49", revisionDate: "2026-11-30" });
+    expect(manifest).toMatchObject({ version: "20.6.50", revisionDate: "2026-11-30" });
     const module = /^ <TraditionalSystemAccount priority="Critical">[\s\S]*?^ <\/TraditionalSystemAccount>/mu.exec(undoOptionsFromLivingTraditions(text))?.[0];
     expect(module).toBeDefined();
     // SHA-256 of the owner's approved XML block, including its indentation and internal newlines.

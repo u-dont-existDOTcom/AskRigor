@@ -1,3 +1,4 @@
+import { undoSizeInContextOfAlternatives } from "./helpers/undo-size-in-context-of-alternatives.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLValidator } from "fast-xml-parser";
@@ -63,6 +64,6 @@ describe("ordinary logic clarification source and delivery contract", () => {
 
   it("keeps the full health research protocol byte-for-byte unchanged", async () => {
     const hrp = await readFile(new URL("protocols/HRP_Full.xml", ROOT), "utf8");
-    expect(hash(hrp)).toBe("6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee");
+    expect(hash(undoSizeInContextOfAlternatives(hrp))).toBe("6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee");
   });
 });
