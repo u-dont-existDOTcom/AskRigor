@@ -56,7 +56,8 @@ describe("AskRigor public site", () => {
     // 131 since release b's record: its roadmap lines link the privacy notice, the terms and the How to research page.
     // The homepage adds a Support AskRigor link in the introduction as well as the footer link.
     // The sign-in help page has 15 links, and Add AskRigor links to it once.
-    expect(result.internalLinks).toBe(148);
+    // How to research links directly to the ChatGPT permissions on Add AskRigor.
+    expect(result.internalLinks).toBe(149);
   });
 
   it("puts the approved cautions on the How to research page, linked from every page's menu (owner answer 365 1a)", async () => {

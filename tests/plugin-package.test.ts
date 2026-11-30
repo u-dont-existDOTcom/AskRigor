@@ -79,8 +79,8 @@ describe("AskRigor plugin package", () => {
     expect(skill).not.toMatch(/<\/?(?:Protocol|Purpose|Research)/);
     // 1,100 until the findings card and its paid-private save (owner decisions Q9 to Q11, 2026-09-30); 1,125 until
     // "check this video" (owner decision 2026-09-27, AskRigor#248); 1,200 until how each study was read (the owner,
-    // 5 Nov 2026).
-    expect(skill.split(/\s+/).filter(Boolean).length).toBeLessThan(1_250);
+    // 5 Nov 2026). 1,250 until the user-facing ChatGPT setup tip.
+    expect(skill.split(/\s+/).filter(Boolean).length).toBeLessThan(1_350);
   });
 
   it("gives the final gate a findings card and saves an offered card only after the user says yes", async () => {

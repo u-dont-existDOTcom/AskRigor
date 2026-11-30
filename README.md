@@ -1,11 +1,39 @@
 # AskRigor
 
-AskRigor v0 is a protocol-aware research plugin with a read-only, deterministic
-Model Context Protocol (MCP) server. The server exposes protocol manifests and
-source adapters; it does not provide medical interpretation or treatment advice.
+AskRigor v0 is a protocol-aware research plugin with a Model Context Protocol
+(MCP) server for source retrieval, research checks and contributions.
+The server does not provide medical interpretation or treatment advice.
 Production also contains a separate, consequential Custom GPT lesson Action for
 optional, consented private feedback. That deployed Action is not an MCP tool
 and cannot modify AskRigor code, protocols, instructions, or releases.
+
+## Get the full research in ChatGPT
+
+Select **@AskRigor** and paste this into the message with your question. Include
+it in each research message, including when you ask to continue, even if it's in
+your project's instructions.
+
+> Follow every step of AskRigor's protocol and fix everything AskRigor asks to fix.
+
+Allow extra time for ChatGPT to fix the problems AskRigor finds.
+
+In **Settings → Apps** (or **Plugins**), select **AskRigor** and open
+**Permissions**. We recommend **Allow all tools**, if offered, for fewer prompts
+when opening papers and PDFs. Choose it if you're also comfortable with ChatGPT
+calling the actions below without a separate ChatGPT approval. **Allow read-only
+tools**, where available, keeps approval prompts for changes.
+
+| Tool | What it can do |
+| --- | --- |
+| `finalize_research` | Check the answer and save eligible free-contributor findings and supporting research. Eligible findings may appear in the public Atlas. |
+| `save_research_findings` | Save checked paid-private findings for review after the user agrees to share them. |
+| `submit_research_contribution` | Send eligible structured research with identifying details removed for review. |
+| `submit_lesson_candidate` | Send approved feedback or a bug report for private review. |
+| `manage_research_access` | Change research settings, share or take down an Atlas report, or send or delete a copy of an answer the user agreed to share. |
+| `review_research_contribution` | Let AskRigor's owner approve, publish or withdraw findings. |
+
+AskRigor's own consent requirements still apply, including for free-contributor
+mode, answer sharing, feedback and paid-private saves.
 
 ## Authority and source map
 

@@ -490,6 +490,9 @@ Decided: 5 Nov 2026 (owner answer 258a; the owner on "Always allow").
 **"Add AskRigor" also gives Gemini's connection steps.**\
 Gemini uses its own address, and people can accept the free-use notice during sign-in. The owner requested this in Inbox on 27 Nov 2026.
 
+**The ChatGPT guides give readers a sentence to paste in each research message and tell them what "Allow all tools" covers.**\
+The owner found that project instructions alone did not get the same result as the request in the chat, and asking ChatGPT to fix everything AskRigor flags led it to spend more time making repairs. The App permission can reduce interruptions, including when reading papers. The guides name the actions it also covers and explain that AskRigor still asks for its own consent where required. Requested 30 Nov 2026.
+
 **Money for AskRigor is support for its development, through GitHub Sponsors, a Stripe payment link and a Bitcoin address, not a donation.**\
 Why: it goes to Mayan Roots LLC, which builds AskRigor, and isn't tax-deductible.\
 Not done: calling it a donation; CoinPayments for any coin, which needs the owner's own merchant account first. · Decided: 6 Nov 2026 (owner answer 264a); the Bitcoin address, 6 Nov (the owner).
