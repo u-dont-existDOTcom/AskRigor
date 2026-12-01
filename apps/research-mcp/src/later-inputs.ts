@@ -15,6 +15,7 @@ import { sourceReadingInputSchema } from "./source-reading.js";
 import { keyNameSchema, nameFormsSchema, searchCoverageSchema } from "./absence-searches.js";
 import { studyMapSchema } from "./study-map.js";
 import { ATLAS_SHOWN_BY, keepItemsInputSchema } from "./atlas/kept-review.js";
+import { topicPrivacyReviewSchema } from "./atlas/publication-review.js";
 import { placementsInputSchema } from "./atlas/placement-review.js";
 import { reportVerdictSchema } from "./atlas/report-review.js";
 import { atlasReportShareSchema, reportNumberSchema } from "./atlas/report-door.js";
@@ -342,6 +343,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "characters of its scope_sha256, as that result gave them, so the core is not sent again."),
   },
   review_research_contribution: {
+    topicPrivacyReview: topicPrivacyReviewSchema.optional()
+      .describe("move_publication: the calling AI's privacy reading for the exact publication and topic preview."),
     integrityReviews: z.array(publicationIntegrityAssessmentSchema).max(10).optional()
       .describe("accept_finding/edit_finding: exact-source and final-wording publication-integrity audits. Status or owner confirmation alone cannot establish claim usability."),
     sharedAnswerId: sharedAnswerIdSchema.optional()

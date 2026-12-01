@@ -84,6 +84,8 @@ import {
   SET_ASIDE_CARDS_PER_CALL,
   type AtlasPublicationAction,
   type AtlasPublications,
+  type AtlasPublicationRequest,
+  type AtlasPublicationResult,
 } from "../atlas/publication-review.js";
 import { callerMadeAiReadings, canonicalResearchOf, reconcileCardPublications, researchKeeping } from "../atlas/publication.js";
 import {
@@ -448,6 +450,7 @@ export interface AtlasReviewRequest {
   version?: number;
   topicKey?: string;
   topicLabel?: string;
+  topicPrivacyReview?: AtlasPublicationRequest["topicPrivacyReview"];
   kind?: AtlasFindingKind;
   subject?: string;
   subjectType?: AtlasSubjectType;
@@ -1086,6 +1089,7 @@ export interface AtlasReviewResult {
   heldWithoutCard?: AtlasHeldWithoutCard;
   /** Decision 171: the publications listed or changed. */
   publications?: AtlasPublications;
+  topicPrivacyPreview?: AtlasPublicationResult["topicPrivacyPreview"];
   /** Decision 171: the comments listed or moderated, the commenter changed, the picks set. */
   participation?: AtlasParticipation;
   /** Owner answers 229a and 231a: the publications kept for research, or shown again. */
@@ -1362,6 +1366,7 @@ export class AtlasReview {
       ...(request.cardsTo === undefined ? {} : { cardsTo: request.cardsTo }),
       ...(request.topicKey === undefined ? {} : { topicKey: request.topicKey }),
       ...(request.topicLabel === undefined ? {} : { topicLabel: request.topicLabel }),
+      ...(request.topicPrivacyReview === undefined ? {} : { topicPrivacyReview: request.topicPrivacyReview }),
       // Codex's fifth review of 17 Nov 2026 (P1): publish_cards says who acts, as show_on_pages does.
       ...(request.shown_by === undefined ? {} : { shown_by: request.shown_by }),
     });
@@ -1371,6 +1376,7 @@ export class AtlasReview {
       ...(result.outcome === undefined ? {} : { outcome: result.outcome }),
       ...(result.error === undefined ? {} : { error: result.error }),
       ...(result.publications === undefined ? {} : { publications: result.publications }),
+      ...(result.topicPrivacyPreview === undefined ? {} : { topicPrivacyPreview: result.topicPrivacyPreview }),
     };
   }
 
