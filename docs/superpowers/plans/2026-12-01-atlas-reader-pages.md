@@ -69,5 +69,6 @@ three). The other 44 shown findings follow the same way.
 ## Not done
 
 - No database change, no new tool or action: the texts ship with the image.
-- Trackers are not yet read by AskRigor's research (the lookup's output is part of the fixed tool list); a research
-  rule for using such sites is drafted for the owner.
+- AskRigor's research sees the trackers in the Atlas lookup's words whenever a lookup touches a tracked topic
+  (`atlasTrackersLine`; the lookup's structured output keeps its fixed shape). No protocol rule was added: the owner
+  named these two sites, and a general rule to start from any tracker would go beyond what he asked.

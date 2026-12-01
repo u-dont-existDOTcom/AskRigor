@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { atlasTrackersLine } from "../apps/research-mcp/src/atlas/lookup-tool.js";
 import { atlasPageProblems } from "../apps/research-mcp/src/atlas/page-guard.js";
 import { withReaderTexts, type AtlasTopicModel, type ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
 import { renderAtlasFinding, renderAtlasTopic } from "../apps/research-mcp/src/atlas/pages.js";
@@ -227,5 +228,16 @@ describe("the sites that track a topic's research", () => {
     expect(renderAtlasTopic(topic)).not.toContain("Others who track this research");
     const findingPage = renderAtlasFinding({ finding: shown, siblings: [], participation: null, readerLayout: true });
     expect(findingPage).toContain("Live Culture Evidence Map (IPAK-EDU)");
+  });
+
+  it("names them once in the research lookup's words, for the asked topic and the returned findings' topics", () => {
+    const finding = (key: string | null) => ({ topic: key === null ? null : { key, label: key } }) as never;
+    const line = atlasTrackersLine({ topic_key: "irritable-bowel-syndrome",
+      findings: [finding("bile-acid-diarrhea"), finding("long-covid-persistent-fatigue"), finding(null)],
+      topic_leads: [{ topic_key: "irritable-bowel-syndrome", findings: [], has_more: false }] });
+    expect(line.match(/Live Culture Evidence Map/gu)).toHaveLength(1);
+    expect(line).toContain("c19early.org (https://c19early.org/)");
+    expect(line).toContain("read and judge each study you rely on yourself");
+    expect(atlasTrackersLine({ topic_key: "velmor-syndrome", findings: [], topic_leads: [] })).toBe("");
   });
 });
