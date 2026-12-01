@@ -34,6 +34,7 @@ import { shownCommunity } from "../forum-thread-links.js";
 import { opensYouTube, passesPageGuard, rowPassesPageGuard } from "./page-guard.js";
 import { claimStrength, type ClaimStrength } from "./strength.js";
 import {
+  atlasSearchFold,
   foldAtlasSearchTexts,
   matchFoldedAtlasSearch,
   prepareAtlasSearch,
@@ -44,7 +45,7 @@ import {
 } from "./search.js";
 
 import { ATLAS_TOPIC_FAMILIES, atlasSearchFamily, atlasTopicFamily, type AtlasTopicFamily } from "./topic-families.js";
-import { applyPersonClaims, personKeptOutOfSearch, personReadingState, personSentencesOf, relevantRemovalNumbers,
+import { applyPersonClaims, personKeptOutOfSearch, personReadingState, personSentencesOf, personTopicSentences, relevantRemovalNumbers,
   type PersonClaimContext, type PersonClaimView } from "./person-claims.js";
 
 /**
@@ -780,9 +781,18 @@ function shownFindingOf(
   const shown = publication.state === "unreviewed"
     ? publication.published === null ? undefined : fromPublished(publication, publication.published)
     : canonicalShows(finding) ? fromCanonical(publication, finding, related) : undefined;
+  if (shown !== undefined && publication.displayTopic !== undefined) {
+    shown.topic = publication.displayTopic;
+  }
   // Owner answer 307b: its named videos are watch links of one exact form (shownNamedVideos), which the page writes
   // as the one link the last check sets aside; every text of the row is read as before.
   return shown === undefined || !rowPassesPageGuard({ ...shown, namedVideos: [] }) ? undefined : shown;
+}
+
+function originalTopicOf(publication: AtlasPagePublication, findings: ReadonlyMap<string, AtlasPageFinding>):
+ShownFinding["topic"] {
+  if (publication.state === "unreviewed") return publication.published?.topic ?? null;
+  return publication.atlasNumber === null ? null : findings.get(publication.atlasNumber)?.topic ?? null;
 }
 
 async function shownFindings(reads: AtlasPageReads, publications: readonly AtlasPagePublication[], raw = false):
@@ -794,7 +804,22 @@ async function shownFindings(reads: AtlasPageReads, publications: readonly Atlas
   });
   // Atlas Release B, while the mark is on: a finding's public change notes are read with it, on every path alike.
   if (reads.personClaims !== undefined) await withChangeNotes(reads, shown);
-  return raw ? shown : await markedFindings(reads, shown);
+  if (raw) return shown;
+  return await markedFindings(reads, shown, displayTopicsOf(publications, findings));
+}
+
+function displayTopicsOf(publications: readonly AtlasPagePublication[], findings: ReadonlyMap<string, AtlasPageFinding>) {
+  const originalTopics = new Map<string, ShownFinding["topic"]>();
+  const callerTopics = new Map<string, NonNullable<ShownFinding["topic"]>>();
+  for (const publication of publications) {
+    if (publication.callerReviewedTopic !== undefined) {
+      callerTopics.set(publication.publicationNumber, publication.callerReviewedTopic);
+    }
+    if (publication.displayTopic !== undefined) {
+      originalTopics.set(publication.publicationNumber, originalTopicOf(publication, findings));
+    }
+  }
+  return { originalTopics, callerTopics };
 }
 
 /** Where one public change note sits among a finding's owner texts: stable as more notes come. */
@@ -861,9 +886,18 @@ export async function markedGlanceRows(reads: AtlasPageReads, rows: readonly Atl
  * mark was switched on and not yet read is left out (Fable's recheck, change 1).
  */
 export async function markedFindings(reads: AtlasPageReads, shown: readonly ShownFinding[],
-  options: Pick<PersonClaimContext, "leaveOutUnverified" | "hideUnread"> & { now?: Date } = {}): Promise<ShownFinding[]> {
+  options: Pick<PersonClaimContext, "leaveOutUnverified" | "hideUnread"> & {
+    now?: Date;
+    originalTopics?: ReadonlyMap<string, ShownFinding["topic"]>;
+    callerTopics?: ReadonlyMap<string, NonNullable<ShownFinding["topic"]>>;
+  } = {}): Promise<ShownFinding[]> {
   const person = reads.personClaims;
-  if (person === undefined || shown.length === 0) return [...shown];
+  const { now = new Date(), originalTopics, callerTopics, ...rest } = options;
+  if (person === undefined) return shown.map((finding) => {
+    const topic = callerTopics?.get(finding.publicationNumber);
+    return topic === undefined ? finding : { ...finding, topic };
+  });
+  if (shown.length === 0) return [];
   // The same complete raw view on every path (Codex's third review of B): the direct page's findings carry their change
   // notes too, as the worker's and the lists' do (the notes are attached once).
   await withChangeNotes(reads, shown as ShownFinding[]);
@@ -883,16 +917,43 @@ export async function markedFindings(reads: AtlasPageReads, shown: readonly Show
     removals.push(...(await person.readRemovalsByNumber(unique(repeats))).filter(({ removalNumber }) => !known.has(removalNumber)));
   }
   const memory = await person.listTakenOffMemory();
-  const keys = unique(shown.flatMap((finding) => personSentencesOf(finding).map(({ key }) => key)));
+  const topics = shown.map((finding) => {
+    const topic = originalTopics?.get(finding.publicationNumber);
+    const callerTopic = callerTopics?.get(finding.publicationNumber);
+    return { finding, original: topic === undefined ? undefined : { ...finding, topic },
+      callerTopic, callerSentences: callerTopic === undefined ? [] : personTopicSentences(callerTopic) };
+  });
+  const keys = unique(topics.flatMap(({ finding, original, callerSentences }) => [
+    ...personSentencesOf(finding), ...(original === undefined ? [] : personSentencesOf(original)), ...callerSentences,
+  ].map(({ key }) => key)));
   const globalRemovals = keys.length === 0 ? [] : await person.readRemovalsBySentenceKeys(keys);
+  const takenOff = new Set([...removals, ...globalRemovals].filter(({ state }) => state === "taken_off")
+    .map(({ sentenceKey }) => sentenceKey));
   const unread = shown.some((finding) => personReadingState(finding, readings.get(finding.publicationNumber),
     relevantRemovalNumbers(finding, memory)) === "unread");
-  const removedNames = unread ? await person.listRemovedNames() : [];
-  const { now = new Date(), ...rest } = options;
-  return shown.flatMap((finding) => {
-    const marked = applyPersonClaims(finding, { since: person.since, reading: readings.get(finding.publicationNumber),
-      removals, removedNames, now, memory, globalRemovals, ...rest });
-    return marked === undefined ? [] : [marked];
+  const removedNames = unread || topics.some(({ callerTopic }) => callerTopic !== undefined)
+    ? await person.listRemovedNames() : [];
+  return topics.flatMap(({ finding, original, callerTopic, callerSentences }) => {
+    const reading = readings.get(finding.publicationNumber);
+    const context = { since: person.since, reading, removals, removedNames, now, memory, globalRemovals, ...rest };
+    const marked = applyPersonClaims(finding, context);
+    // A display-topic change stays behind the privacy reading. Until that reading arrives, retain the
+    // original view only if the stored reading still attests to that exact view and its removal context.
+    const previous = original !== undefined && marked?.topic == null &&
+      personReadingState(original, reading, relevantRemovalNumbers(original, memory)) === "read"
+      ? applyPersonClaims(original, context) : undefined;
+    const displayed = previous ?? marked;
+    if (displayed === undefined) return [];
+    // An editorial topic has its own reading. Keep the original finding and its privacy verdicts intact.
+    const privacy = displayed.personClaims;
+    if (callerTopic !== undefined && privacy?.state === "read" &&
+      (finding.topic === null || displayed.topic !== null) &&
+      !callerSentences.some(({ key, text }) => takenOff.has(key) ||
+        privacy.sentences.some((sentence) => sentence.key === key && (sentence.verdict !== "plain" || sentence.disputed)) ||
+        removedNames.some((name) => name.length >= 4 && atlasSearchFold(text).includes(name)))) {
+      return [{ ...displayed, topic: callerTopic, personClaims: { ...privacy, callerTopicSentences: callerSentences } }];
+    }
+    return [displayed];
   });
 }
 
@@ -1022,10 +1083,12 @@ export async function loadAtlasTopic(source: AtlasPageSource, topicKey: string, 
   const family = atlasTopicFamily(topicKey);
   if (family !== undefined) return loadAtlasTopicFamily(source, family);
   return await source.read(async (reads) => {
-    const shown = oncePerFinding(await shownFindings(reads,
-      await reads.listPublications({ topicKey, limit: ATLAS_TOPIC_FINDINGS, includeKept: options.includeKept === true })))
-      // A finding shows on the page of the topic it shows with.
-      .filter((finding) => finding.topic?.key === topicKey);
+    const candidates = await shownFindings(reads, await reads.listPublications({
+      topicKey, limit: ATLAS_TOPIC_FINDINGS, includeKept: options.includeKept === true,
+      includeOriginalTopic: reads.personClaims !== undefined,
+    }));
+    // A finding shows on just the topic the privacy reading currently allows.
+    const shown = oncePerFinding(candidates.filter((finding) => finding.topic?.key === topicKey));
     if (shown.length === 0) return undefined;
     const label = shown.find((finding) => finding.status.kind !== "unreviewed")?.topic?.label ??
       shown[0]!.topic!.label;
@@ -1517,7 +1580,10 @@ export async function loadAtlasFinding(
     const related = await relatedFindings(reads, partners);
     const unmarked = shownFindingOf(publication, findings, related);
     if (unmarked === undefined) return undefined;
-    const [shown] = await markedFindings(reads, [unmarked], options.now === undefined ? {} : { now: options.now });
+    const [shown] = await markedFindings(reads, [unmarked], {
+      ...(options.now === undefined ? {} : { now: options.now }),
+      ...displayTopicsOf([publication], findings),
+    });
     if (shown === undefined) return undefined;
     const siblingNumbers = (await reads.listCardSiblings([publicationNumber])).map(({ siblingNumber }) => siblingNumber);
     const siblings = siblingNumbers.length === 0 ? []

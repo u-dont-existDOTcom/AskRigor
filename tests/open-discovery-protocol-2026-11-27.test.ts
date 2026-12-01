@@ -1,3 +1,4 @@
+import { undoOrdinaryLogicUniversal } from "./helpers/undo-ordinary-logic-universal.js";
 import { createHash } from "node:crypto";
 import { undoRetractionDisputeAudit } from "./helpers/undo-retraction-dispute.js";
 
@@ -141,8 +142,8 @@ describe("HRP 20.6.48: OpenDiscoveryBeforeShortlist (owner answer 424a, AskRigor
     expect(now.filter(({ core }) => core).reduce((sum, { bytes }) => sum + bytes, 0)).toBe(39_983);
     expect(now.find(({ name }) => name === "TreatmentLandscapeAndVideoSelectionGate"))
       .toMatchObject({ core: false, runtime: true, pages: 1 });
-    await expect(getProtocolManifest("universal")).resolves.toMatchObject({
-      version: "20.5.46", sha256: "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e",
-    });
+    const universal = await undoOrdinaryLogicUniversal(await loadProtocol("universal"));
+    expect(universal).toContain('version="20.5.46" revisionDate="2026-10-21"');
+    expect(hash(universal)).toBe("e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e");
   });
 });

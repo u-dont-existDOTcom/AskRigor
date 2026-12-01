@@ -15,7 +15,7 @@ import {
 } from "@askrigor/evidence-repository";
 
 import { CONTEXT_REASON, AtlasPublicationReview } from "../apps/research-mcp/src/atlas/publication-review.js";
-import { loadAtlasFinding } from "../apps/research-mcp/src/atlas/page-data.js";
+import { loadAtlasFinding, loadAtlasTopic } from "../apps/research-mcp/src/atlas/page-data.js";
 import { QUICK_ANSWER_MISSES_IT, renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
 import { AtlasCardPublisher, publishedFindingOf } from "../apps/research-mcp/src/atlas/publication.js";
 import { AtlasReview } from "../apps/research-mcp/src/findings/atlas-review.js";
@@ -35,6 +35,7 @@ import {
   researchContributionReviewOutputSchema,
   researchContributionReviewRuntimeOutputSchema,
 } from "../apps/research-mcp/src/research-contribution-review-tool.js";
+import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { LOW_DOSE_CARD, VELMOR_CARD } from "./helpers/atlas-scenario.js";
 import { FakeGitHub } from "./helpers/fake-github-findings.js";
@@ -144,9 +145,11 @@ function harness(options: {
     library,
     later: (minutes: number) => { instant += minutes * 60_000; },
     async call(input: Record<string, unknown>, auth: unknown = owner()): Promise<Reply> {
-      const result = await handler(input, auth as never);
+      const wrapped = withLaterInputs("review_research_contribution", researchContributionReviewInputSchema,
+        handler, undefined, { handler: "validates" });
+      const result = await wrapped.execute(input, auth as never);
       // The runtime-only actions (keep_for_research, show_on_pages) answer in the runtime's own fields.
-      const runtime = ["keep_for_research", "show_on_pages", "list_kept"].includes(String(input.action));
+      const runtime = ["keep_for_research", "show_on_pages", "list_kept", "move_publication"].includes(String(input.action));
       const structured = (runtime ? researchContributionReviewRuntimeOutputSchema : researchContributionReviewOutputSchema)
         .parse(result.structuredContent) as Record<string, any>;
       expect(structured.canonicalEvidenceChangedByThisCall).toBe(false);
@@ -200,6 +203,7 @@ describe("the publication actions' access and input", () => {
       { action: "unpublish_finding", publication: "P-1001", reason: "Wrong." },
       { action: "publish_cards", cards: ["ARF-0042"] },
       { action: "set_aside_cards", cards: ["ARF-0042"] },
+      { action: "move_publication", publication: "P-1001", topicKey: "new-topic", topicLabel: "New topic" },
     ]) {
       expect((await h.call(input, {})).structured.error.code, input.action).toBe("authorization_required");
       expect((await h.call(input, owner(OWNER, ["research:use"]))).structured.error.code).toBe("insufficient_scope");
@@ -233,6 +237,72 @@ describe("the publication actions' access and input", () => {
 });
 
 describe("the publications through the owner's review", () => {
+  it("moves existing P numbers without changing evidence, review history or visibility", async () => {
+    const h = harness();
+    await h.save(VELMOR_CARD);
+    await h.save(DOI_CARD);
+    const publications = ["P-1001", "P-1002", "P-1003"];
+    const source = new InMemoryAtlasPageSource({ publications: h.publications });
+    const shown = await h.call({ action: "show_on_pages", items: ["P-1001", "P-1002"], shown_by: "owner" });
+    expect(shown.structured.ok).toBe(true);
+    const previousRows = await h.publications.inspect({});
+    const before = await Promise.all(publications.map((number) => loadAtlasFinding(source, number)));
+    expect(before.every((page) => page?.finding.status.kind === "unreviewed")).toBe(true);
+    expect(before.map((page) => page?.finding.kept)).toEqual([false, false, true]);
+    const topic = { key: "synthetic-umbrella", label: "An umbrella topic" };
+    const moveInput = (publication: string) => ({
+      action: "move_publication", publication, topicKey: topic.key, topicLabel: topic.label,
+    });
+    const checkedMove = (publication: string, sha256: string, topicLabel = topic.label) => h.call({
+      ...moveInput(publication), topicLabel,
+      later_inputs: { topicPrivacyReview: { sha256, assessment: "no_identifiable_person_or_sensitive_claim" } },
+    });
+    const previews = [];
+    for (const [index, publication] of publications.entries()) {
+      const { structured } = await h.call(moveInput(publication));
+      expect(structured).toMatchObject({
+        ok: false, topicPrivacyPreview: { publication, topic, sha256: expect.stringMatching(/^[a-f0-9]{64}$/u) },
+      });
+      expect(await loadAtlasFinding(source, publication)).toEqual(before[index]);
+      previews.push(structured.topicPrivacyPreview.sha256 as string);
+    }
+    expect((await checkedMove("P-1002", previews[0]!)).structured.error.code).toBe("invalid_request");
+    expect((await checkedMove("P-1001", previews[0]!, "A changed topic")).structured.error.code).toBe("invalid_request");
+    expect(await loadAtlasFinding(source, "P-1001")).toEqual(before[0]);
+    for (const [index, publication] of publications.entries()) {
+      expect((await checkedMove(publication, previews[index]!)).structured).toMatchObject({
+        ok: true, outcome: "publication_topic_set", canonicalEvidenceChangedByThisCall: false,
+      });
+    }
+    expect((await checkedMove("P-1001", previews[0]!)).structured.ok).toBe(true);
+    expect(await h.publications.inspect({})).toEqual(previousRows);
+    expect(await h.review.inspectIntents()).toEqual([]);
+    for (const [index, publication] of publications.entries()) {
+      const page = await loadAtlasFinding(source, publication);
+      expect(page?.finding).toEqual({ ...before[index]!.finding, topic });
+      expect(renderAtlasFinding(page!)).toContain(`/atlas/topics/${topic.key}`);
+      expect(renderAtlasFinding(page!)).toContain("Not checked by supervisors yet");
+    }
+    const listed = (await loadAtlasTopic(source, topic.key))?.sections.flatMap(({ findings }) => findings);
+    expect(listed?.map(({ publicationNumber }) => publicationNumber).sort()).toEqual(["P-1001", "P-1002"]);
+    const kept = (await loadAtlasTopic(source, topic.key, { includeKept: true }))?.sections
+      .flatMap(({ findings }) => findings);
+    expect(kept?.map(({ publicationNumber }) => publicationNumber).sort()).toEqual(publications);
+
+    expect((await h.call({ action: "move_publication", publication: "P-1001", topicKey: "partial" })).structured.ok)
+      .toBe(false);
+    expect((await h.call({ action: "move_publication", publication: "P-1001",
+      topicKey: "bad-topic", topicLabel: "Please contact editor@example.test" })).structured.ok).toBe(false);
+    const reserved = await h.call({ action: "move_publication", publication: "P-1001",
+      topicKey: "inositol", topicLabel: "An unrelated editorial label" });
+    expect(reserved.structured.error.code).toBe("invalid_request");
+    expect(reserved.text).toContain("reserved for a curated Atlas collection");
+    expect((await loadAtlasFinding(source, "P-1001"))?.finding.topic).toEqual(topic);
+    expect((await h.call(moveInput("P-9999"))).structured.error.code).toBe("publication_not_found");
+    expect((await h.call({ action: "move_publication", publication: "P-1001" })).structured.ok).toBe(true);
+    expect((await loadAtlasFinding(source, "P-1001"))?.finding).toEqual(before[0]!.finding);
+  });
+
   it("lists a saved free card's publications, which accepting, editing and rejecting then move", async () => {
     await stubProviders();
     const h = harness();
