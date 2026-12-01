@@ -135,9 +135,11 @@ describe("AskRigor public site", () => {
     const benchmarks = html.match(/<section aria-labelledby="benchmarks">([\s\S]*?)<\/section>/u)?.[1];
     expect(benchmarks).toContain("the same six short cases in two fresh runs each");
     expect(benchmarks).toContain("flagged the chart sign as unverified");
-    expect(benchmarks).toContain("Both read +2");
+    expect(benchmarks).toContain("All three read +2");
     expect(benchmarks).toContain("with the workflow labels hidden");
-    expect(benchmarks).toContain("Claude's matched run, ChatGPT Work Mode and open-ended research still need their own measurements.");
+    expect(benchmarks).toContain("Claude Code");
+    expect(benchmarks).toContain("reserved the verdict for a human in both runs");
+    expect(benchmarks).toContain("ChatGPT Work Mode and open-ended research still need their own tests.");
     expect(benchmarks).toMatch(/https:\/\/github\.com\/u-dont-existDOTcom\/AskRigor\/tree\/[a-f\d]{40}\/evaluation\/model-task-fit/u);
   });
 
