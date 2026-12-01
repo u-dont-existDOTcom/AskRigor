@@ -12,7 +12,8 @@ import {
 import { COMMUNITY_LEADS_GUIDANCE } from "./community-leads.js";
 import { COMMUNITY_DISCOVERY_SEARCH_NOTE, DISCOVERY_SEARCH_NOTE, SEARCH_SORTS, sortNotAvailableNote, type SearchSort }
   from "./open-discovery.js";
-import { aiReadingsMarker, finalCheckAsked, findingsSaveOff, withLaterInputs } from "./later-inputs.js";
+import { aiReadingsMarker, finalCheckAsked, findingsSaveOff, laterInputShape, withLaterInputs } from "./later-inputs.js";
+import { ownAiAcceptedLane, ownAiPlanningInputs } from "./own-ai-planner.js";
 import { openToolOutputSchema } from "./connector-input-schema.js";
 import { atlasLookupInputSchema, atlasLookupOutputSchema, atlasLookupToolResult, atlasOrigin, configuredAtlasLookupSource } from "./atlas/lookup-tool.js";
 import { personMarkSinceFromEnv } from "./atlas/person-reading.js";
@@ -36,7 +37,7 @@ import { geminiResultEvidence } from "./gemini-result-evidence.js";
 import { GEMINI_RECEIPT_MAX_LENGTH, GEMINI_RUN_MAX_LENGTH, GEMINI_RUN_ROUTE, geminiResultReceiptPlaceholder,
   isGeminiRunTool, issueGeminiRun, openGeminiRun, signGeminiResult,
   type ByteRange, type GeminiRunTool, type ProtocolEvidence, type RunBinding, type RunReceipt } from "./gemini-run-receipts.js";
-import { researchTrialWindows, switchHolds, type ResearchSwitchModes, type ResearchTrialSwitch, type ResearchTrialWindows }
+import { ownAiPlannerTrial, researchTrialWindows, switchHolds, type ResearchSwitchModes, type ResearchTrialSwitch, type ResearchTrialWindows }
   from "./research-trial.js";
 import { HRP_CORE_CLAIM, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCoreDigest, hrpCoreReceiptUse, type HrpCore }
   from "./hrp-core.js";
@@ -152,6 +153,7 @@ import {
   ncbiConfigFromEnv,
   optionalLivingEvidenceReuseConfigFromEnv,
   planIndirectModeFromEnv,
+  ownAiPlannerModeFromEnv,
   askrigorBuildCommitFromEnv,
   SERVICE_VERSION
 } from "./config.js";
@@ -359,6 +361,7 @@ import {
   comparisonSentenceRequestsOf,
   settleFindingsLedger,
   shortLookupDeclared,
+  type FinalizeResearchInput,
   type FinalizeResearchOptions,
   type FinalizeResearchOutput
 } from "./research-finalization-gate.js";
@@ -2359,13 +2362,14 @@ function defineResearchOperations(
             if (secret === undefined) return undefined;
             const verified = verifyResearchReceipt(receipt, { secret });
             if (!verified.ok || verified.kind !== "plain_answer") return undefined;
-            const { acct, target, claims, first, hrp, core } = verified.claims;
+            const { acct, target, claims, first, hrp, core, own_plan } = verified.claims;
             return acct === plainAnswerAccountBinding(secret, accountKey) && typeof target === "string"
               // Owner answer 413a: the claims' digests too, in the order registered, when they were registered to be
               // accounted for on the menu (first: counted from 1, as the registration's result listed them). Owner answer
               // 412a: and what the registration said of HRP's core.
               ? { target, issuedAt: verified.issued_at,
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
+                ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
                 ...(typeof hrp === "string" && HRP_CORE_CLAIM.test(hrp) ? { hrpCore: "handed" as const }
                   : core === HRP_CORE_COMES_WITH_PLAN || core === HRP_CORE_HELD_ALREADY ? { hrpCore: core } : {}) }
               : undefined;
@@ -2906,13 +2910,13 @@ function defineResearchOperations(
       // review reads the research target alone.
       const asked = laneAsked ? finalCheckAsked(input) : undefined;
       // Owner answer 302: a light look-up's draft is not reviewed, and the review counts nothing for it. The lane is
-      // the one AskRigor's own plan gave this account's same words or research target (plannedLane), which can
-      // neither fail the check nor hold it up: no lane, a throw or a rejection, and the draft is reviewed as before.
+      // the one accepted in the caller's trial receipt or given by AskRigor's planner for this account and target.
+      // It can neither fail the check nor hold it up. With no lane, the draft is reviewed as before.
       const reviewed = (lane: ResearchLane | undefined) => lane === "light" ? LIGHT_LANE_NOT_REVIEWED
         : reviewer!.review({ asked, researchTarget: checkedInput!.research_target, answer: draft! },
           researcher!.accountKey);
       const lane = !laneAsked ? undefined
-        : plannedLane(options, asked, researcher!.accountKey, checkedInput!.research_target);
+        : plannedLane(options, asked, researcher!.accountKey, checkedInput!, secret);
       const reviewing = reviewer?.enabled !== true ? undefined
         : lane!.then(reviewed, () => reviewed(undefined)).catch(() => REVIEW_FAILED);
       const lightLookUp = coreChecked && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
@@ -3612,7 +3616,8 @@ function findingsLedgerFor(options: RegisterToolsOptions, devAccount: () => bool
 function researchSwitchModes(): ResearchSwitchModes {
   return { claimAccounting: claimAccountingModeFromEnv(), hrpCore: hrpCoreModeFromEnv(),
     indirectEvidence: planIndirectModeFromEnv(), fullProtocol: fullProtocolModeFromEnv(),
-    closingComparison: closingComparisonModeFromEnv(), geminiFinalCheck: geminiFinalCheckModeFromEnv() };
+    closingComparison: closingComparisonModeFromEnv(), geminiFinalCheck: geminiFinalCheckModeFromEnv(),
+    ownAiPlanner: ownAiPlannerModeFromEnv() };
 }
 
 /** Whether one of them holds for an account: its mode, and for a dev account its test window (research-trial.ts). */
@@ -3687,17 +3692,23 @@ const LIGHT_LANE_NOT_REVIEWED: ResearchReviewerCall = { reviewing: { status: "sk
 const LANE_WAIT_MS = 2_000;
 
 /**
- * The lane AskRigor's own plan gave this account's same words, or its same research target when the words differ
- * (owner answer 302), for a dev account's final check. A
+ * For a dev account's final check, the signed lane accepted in the own-AI trial or the lane AskRigor's own plan gave
+ * this account's same words, or its same research target when the words differ (owner answer 302). A
  * planner that has none, throws or takes longer than LANE_WAIT_MS gives no lane; one that rejects gives a rejection,
  * which the caller reads as no lane. Either way the draft is reviewed as before. It adds as few steps as it can before
  * the review starts, so the review still runs while the check's own lookups wait.
  */
 function plannedLane(options: RegisterToolsOptions, asked: string | undefined, accountKey: string,
-  researchTarget: string): Promise<ResearchLane | undefined> {
+  input: Pick<FinalizeResearchInput, "research_target" | "receipts">, secret: string | undefined):
+  Promise<ResearchLane | undefined> {
+  // An earlier paid test run for these same words may still have a cached lane.
+  if (ownAiPlannerFor(options, accountKey)) {
+    return Promise.resolve(secret === undefined ? undefined
+      : ownAiAcceptedLane(input.receipts, secret, accountKey, input.research_target));
+  }
   let timer: NodeJS.Timeout | undefined;
   try {
-    const lane = Promise.race([configuredPlanner(options).lane(asked, accountKey, researchTarget),
+    const lane = Promise.race([configuredPlanner(options).lane(asked, accountKey, input.research_target),
       new Promise<undefined>((resolve) => {
         timer = setTimeout(() => resolve(undefined), LANE_WAIT_MS);
         timer.unref();
@@ -3708,6 +3719,11 @@ function plannedLane(options: RegisterToolsOptions, asked: string | undefined, a
     clearTimeout(timer);
     return Promise.resolve(undefined);
   }
+}
+
+function ownAiPlannerFor(options: RegisterToolsOptions, accountKey: string): boolean {
+  return isDevAccount(accountKey, devAccountKeysFromEnv()) && ownAiPlannerTrial(researchSwitchModes(),
+    (options.researchTrialWindows ?? researchTrialWindows).window(accountKey)) === "own_ai";
 }
 
 /** The work's result, or `late` once the deadline passes; the work itself carries on. */
@@ -5357,6 +5373,18 @@ function collectResearchOperations(
         name === "finalize_research" ? { schema: finalizeResearchRuntimeInputSchema(), normalize: normalizeFinalizeResearchInput, handler: "merges" } :
         name === "validate_study_method_audit" ? { schema: studyMethodAuditActionInputSchema } :
         name === "submit_research_contribution" ? { schema: submitResearchContributionInputSchema, handler: "validates" } : {});
+      // Keep the caller plan out of both the published list and ordinary later-input error messages.
+      const ownAiInputs = name === "manage_research_access" && ownAiPlannerModeFromEnv() === "trial"
+        ? withLaterInputs(name, config.inputSchema, execute, {
+          ...laterInputShape("manage_research_access"), ...ownAiPlanningInputs,
+        })
+        : undefined;
+      const accountInputs: ResearchOperationHandler = ownAiInputs === undefined ? evolving.execute : (input, extra) => {
+        const accountKey = input.action === "register_plain_answer"
+          ? callAccountKey(extra, options.researchContributorAccessService) : undefined;
+        return accountKey !== undefined && ownAiPlannerFor(options, accountKey)
+          ? ownAiInputs.execute(input, extra) : evolving.execute(input, extra);
+      };
       const publishedOutputSchema = config.outputSchema instanceof z.ZodObject
         ? config.outputSchema : z.object(config.outputSchema as z.ZodRawShape);
       const sharedRuntimeOutputSchema = name === "finalize_research" ? finalizeResearchOutputSchema
@@ -5379,7 +5407,7 @@ function collectResearchOperations(
       // 12 Nov 2026: plan_research's menu is read in its own names before the inputs are checked, and a menu still not
       // readable is refused with an example built from the call's own (withResearchMenuReading).
       const evolvingExecute = name === "manage_research_access"
-        ? withResearchMenuReading(evolving.execute, { ...(options.toolListVersion === undefined ? {}
+        ? withResearchMenuReading(accountInputs, { ...(options.toolListVersion === undefined ? {}
           : { toolListVersion: options.toolListVersion }),
           // Owner answer 297c (13 Nov 2026): a dev account's refused menu comes back with steering_choice's place
           // marked, so the corrected call names the question it would ask, or none.
