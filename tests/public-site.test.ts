@@ -56,7 +56,47 @@ describe("AskRigor public site", () => {
     // 131 since release b's record: its roadmap lines link the privacy notice, the terms and the How to research page.
     // The homepage adds a Support AskRigor link in the introduction as well as the footer link.
     // The sign-in help page has 15 links, and Add AskRigor links to it once.
-    expect(result.internalLinks).toBe(148);
+    // How to research links directly to the ChatGPT permissions on Add AskRigor.
+    expect(result.internalLinks).toBe(149);
+  });
+
+  it.each(["README.md", "site/add/index.html", "site/how-to-research/index.html", "skills/askrigor/SKILL.md"])(
+    "gives the owner's exact instruction for every research message in %s", async (file) => {
+      const content = await pageHtml(file);
+      expect(content).toMatch(/each research message|each \*\*@AskRigor\*\* research message/u);
+      expect(content).toMatch(
+        /(?:^> |<code>)follow every askrigor step exactly and fix every problem it lists(?:$|<\/code>)/mu,
+      );
+    },
+  );
+
+  it.each(["README.md", "site/add/index.html"])(
+    "explains the data settings and the separate consent for retaining failed searches in %s", async (file) => {
+      const content = (await pageHtml(file)).replace(/\s+/gu, " ");
+      expect(content).toContain("detailed bug reports");
+      expect(content).toContain("failed search words for up to 30 days");
+      expect(content).toContain("requires a separate yes when you accept AskRigor's notice");
+    },
+  );
+
+  it.each(["README.md", "site/add/index.html"])(
+    "distinguishes the free-contributor agreement from action-specific consent in %s", async (file) => {
+      const content = (await pageHtml(file)).replace(/\s+/gu, " ");
+      expect(content).toContain("Eligible findings can then be saved under that agreement.");
+      expect(content).toContain(
+        "AskRigor asks for separate consent before sharing a copy of an answer, sending feedback or saving paid-private findings.",
+      );
+      expect(content).toContain("ChatGPT can still ask before actions it treats as changes.");
+    },
+  );
+
+  it("scopes the ChatGPT permission advice and keeps the Thinking tip with setup", async () => {
+    const addPage = await pageHtml("site/add/index.html");
+    const howTo = await pageHtml("site/how-to-research/index.html");
+    expect(addPage).toContain("may reduce prompts during research");
+    expect(addPage.indexOf("On free ChatGPT, choose Thinking")).toBeLessThan(addPage.indexOf('id="chatgpt-permissions"'));
+    expect(howTo).toContain("may reduce these prompts");
+    expect(howTo).toContain("save, send, publish, delete or change settings without a separate ChatGPT approval");
   });
 
   it("puts the approved cautions on the How to research page, linked from every page's menu (owner answer 365 1a)", async () => {
