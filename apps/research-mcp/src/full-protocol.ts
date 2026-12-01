@@ -11,8 +11,15 @@
 const INSPECT_OPENING = "Follow every step of the AskRigor protocol precisely. Give any urgent action first, before " +
   "further calls. It is canonical for this research and its answer (Universal canonical_protocol_execution_gate, HRP " +
   "ProtocolExecutionAndComplianceGate): after registering the plain answer and before the first search, ";
+const RESEARCH_DEPTH_GUIDANCE = "Do each step diligently: read what a step says to read, at the depth it says. " +
+  "Before you answer, fix everything AskRigor's checks ask you to fix, and run the check again until it passes or says " +
+  "what is left; never answer around a failed check. When people's own reports (forums, comments, reviews) and " +
+  "published sources both bear on the question, use each to direct the search of the other, and say what each added. " +
+  "This is the default for every question; only if the person asks for a fast answer, shorten the research and say " +
+  "what you skipped.";
 const INSPECT_ENDING = ", then each further section the question needs before the step that uses it; and do every " +
-  "step AskRigor's results ask for, in order, skipping or shortening none. Precisely is not more: load only what " +
+  "step AskRigor's results ask for, in order, skipping or shortening none. " + RESEARCH_DEPTH_GUIDANCE +
+  " Precisely is not more: load only what " +
   "the question needs (HRP NotFlatMerge), and when a result says the question needs less, do only that.";
 
 export const FULL_PROTOCOL_INSPECT = INSPECT_OPENING +
@@ -27,4 +34,4 @@ export const FULL_PROTOCOL_INSPECT_WITH_CORE = INSPECT_OPENING +
 export const FULL_PROTOCOL_GEMINI = "AskRigor: follow every step of the AskRigor protocol precisely. Give any urgent " +
   'action first; then call load_protocol (protocol "hrp") now for whichever of section "index" and section "core" this ' +
   "conversation does not hold yet, index first. Load each further section the question needs before the step that " +
-  "uses it (HRP ProtocolExecutionAndComplianceGate), and only those.";
+  "uses it (HRP ProtocolExecutionAndComplianceGate), and only those. " + RESEARCH_DEPTH_GUIDANCE;

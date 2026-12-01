@@ -296,12 +296,31 @@ describe("production living-evidence deployment", () => {
     // 0037's dossier erasure (AskRigor#477 stage 1), 0040's eleven dossier publication functions (stage 2), 0041's
     // showing that records how, 0042's sixteen person-claim functions (Atlas Release B) and 0043's three news functions
     // (Atlas news, stage 1).
-    expect(provision.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(68);
+    expect(provision.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(69);
     expect(migration).toContain("ADD COLUMN IF NOT EXISTS failure_code text");
     expect(migration).toContain("ADD COLUMN IF NOT EXISTS failed_at timestamptz");
     expect(migration).toContain("(status = 'FAILED' AND completed_at IS NULL");
     expect(migration).toContain("SECURITY DEFINER");
     expect(migration).toContain("REVOKE ALL ON FUNCTION inspect_research_contribution_context(uuid) FROM PUBLIC;");
+  });
+
+  it("ships review identity indexing and the separate owner-only publication topic update", async () => {
+    const repository = await read("packages/evidence-repository/src/postgres.ts");
+    const review = await read("infra/living-evidence-production/provision-research-review-role.sh");
+    const access = await read("infra/living-evidence-production/provision-research-access-role.sh");
+    const index = await read("packages/evidence-repository/migrations/0046_research_review_identity_index.sql");
+    const topics = await read("packages/evidence-repository/migrations/0047_atlas_publication_topics.sql");
+    expect(repository).toContain('"0045_research_error_log",\n      "0046_research_review_identity_index",\n' +
+      '      "0047_atlas_publication_topics",');
+    expect(index).toContain("USING gin ((review_identity_keys -> 'hashes'))");
+    expect(index).toContain("(other.review_identity_keys -> 'keys') ?| (SELECT keys FROM own)");
+    expect(index).toContain("REVOKE ALL ON FUNCTION research_contribution_identity_keys(jsonb) FROM PUBLIC;");
+    expect(access).toContain("GRANT EXECUTE ON FUNCTION living_evidence.research_contribution_identity_keys(jsonb)");
+    expect(review).not.toContain("research_contribution_identity_keys");
+    expect(review).toContain("GRANT EXECUTE ON FUNCTION living_evidence.set_atlas_publication_topic(text, text, text)");
+    expect(access).not.toContain("set_atlas_publication_topic");
+    expect(topics).toContain("REVOKE ALL ON FUNCTION set_atlas_publication_topic(text, text, text) FROM PUBLIC;");
+    expect(topics).not.toMatch(/SET (?:state|atlas_number|published_json|kept_for_research_at)\b/u);
   });
 
   it("provisions a proposal-only reciprocal research role without canonical writer authority", async () => {
@@ -591,7 +610,7 @@ describe("production living-evidence deployment", () => {
       '"0036_research_use_notice_v6",\n      "0037_research_dossiers",\n      ' +
       '"0038_research_proposal_idempotency_index",\n      "0039_gemini_oauth_store",\n      "0040_research_dossier_publications",\n      ' +
       '"0041_atlas_show_saved_findings",\n      "0042_atlas_person_readings",\n      "0043_atlas_news_items",\n      ' +
-      '"0044_research_notice_sign_in_page",\n      "0045_research_error_log",\n    ]');
+      '"0044_research_notice_sign_in_page",\n      "0045_research_error_log",');
     // append_only_guard on exactly the eight canonical tables; the two private review tables are not among them.
     const guarded = migration.slice(migration.indexOf("FOREACH table_name IN ARRAY ARRAY["));
     expect([...guarded.slice(0, guarded.indexOf("] LOOP")).matchAll(/'([a-z_]+)'/gu)].map(([, table]) => table))
@@ -651,13 +670,14 @@ describe("production living-evidence deployment", () => {
     }
     const granted = [...provision.matchAll(/GRANT EXECUTE ON FUNCTION living_evidence\.([a-z_]+)\(/gu)].map(([, name]) => name);
     expect(granted.filter((name) => name!.includes("atlas")))
-      .toEqual([...ATLAS_REVIEW_FUNCTIONS, ...ATLAS_PUBLICATION_FUNCTIONS, ...ATLAS_MODERATION_FUNCTIONS,
+      .toEqual([...ATLAS_REVIEW_FUNCTIONS, ...ATLAS_PUBLICATION_FUNCTIONS, "set_atlas_publication_topic",
+        ...ATLAS_MODERATION_FUNCTIONS,
         ...ATLAS_KEPT_FUNCTIONS, ...ATLAS_PLACEMENT_FUNCTIONS, ...ATLAS_REPORT_REVIEW_FUNCTIONS, ...ATLAS_GLANCE_FUNCTIONS,
         ...ATLAS_CHALLENGE_FUNCTIONS, ...ATLAS_SHOW_FUNCTIONS, ...ATLAS_NEWS_REVIEW_FUNCTIONS, ...ATLAS_PERSON_FUNCTIONS]);
     // With the three contribution functions, migration 0019's six (owner answer 173), 0037's dossier erasure, 0040's
     // eleven dossier publication functions (AskRigor#477 stage 2), 0041's showing, 0042's sixteen person-claim
     // functions (Atlas Release B) and 0043's three news functions.
-    expect(granted).toHaveLength(68);
+    expect(granted).toHaveLength(69);
     // Each grant names the function's exact signature, as the migration's REVOKE does.
     const signature = (text: string, prefix: string) => {
       const start = text.indexOf(prefix) + prefix.length;
@@ -940,7 +960,7 @@ describe("production living-evidence deployment", () => {
     // With the pending-withdrawal function, migration 0022's nine participation functions (decision 171, 4E),
     // migration 0037's three dossier functions (AskRigor#477 stage 1), 0040's two (stage 2) and migration 0043's news
     // staging.
-    expect(granted(access)).toHaveLength(21);
+    expect(granted(access)).toHaveLength(22);
     expect(access).not.toContain("purge");
     // Owner answer 173: nothing purges the held YouTube findings. The one purge the review role holds is Release B's
     // deletion of dispute texts after 90 days, which the privacy notice promises (migration 0042); it touches no held row.
@@ -972,7 +992,8 @@ describe("production living-evidence deployment", () => {
     // public Atlas (stage 2), 0041, how a publication reached the pages (Codex's review of 17 Nov 2026, finding 4), 0042,
     // the person-claim readings (Atlas Release B), 0043, Atlas news in shadow (owner answer 397a), and last 0044, a yes
     // given on the terms page at sign-in (owner answer 419a).
-    expect(order.slice(-25)).toEqual(["0021_atlas_publications", "0022_atlas_votes_comments",
+    expect(order.slice(order.indexOf("0021_atlas_publications"), order.indexOf("0045_research_error_log") + 1))
+      .toEqual(["0021_atlas_publications", "0022_atlas_votes_comments",
       "0023_research_findings_save_switch", "0024_atlas_kept_for_research", "0025_atlas_placements", "0026_atlas_reports",
       "0027_atlas_glance_rows", "0028_research_use_notice_v5", "0029_atlas_research_behind", "0030_atlas_challenges",
       "0031_research_notice_acceptance", "0032_research_call_record",
@@ -1070,7 +1091,7 @@ describe("production living-evidence deployment", () => {
     // With the pending-withdrawal function, migration 0019's hold of YouTube findings (owner answer 173), migration
     // 0037's three dossier functions (AskRigor#477 stage 1), 0040's two (stage 2) and migration 0043's news staging
     // (Atlas news, stage 1).
-    expect(access.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(21);
+    expect(access.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(22);
     expect(access).not.toMatch(/GRANT[^;]*atlas_(?:participants|votes|comments|comment_reports|home_picks|session_ends)/u);
     // Writes happen only inside the functions; nothing outside them touches a table or grants a role.
     const outsideFunctions = migration.replace(/AS \$function\$[\s\S]*?\$function\$;/gu, "");
@@ -1157,7 +1178,8 @@ describe("production living-evidence deployment", () => {
     // 0042, 0043 and 0044 follow it.
     const migrate = repository.slice(repository.indexOf("async migrate()"), repository.indexOf("].map(async (migrationId)"));
     const order = [...migrate.matchAll(/"(\d{4}_[a-z0-9_]+)"/gu)].map(([, id]) => id!);
-    expect(order.slice(-12)).toEqual(["0034_research_call_record_plan_next", "0035_research_menu_learning",
+    expect(order.slice(order.indexOf("0034_research_call_record_plan_next"), order.indexOf("0045_research_error_log") + 1))
+      .toEqual(["0034_research_call_record_plan_next", "0035_research_menu_learning",
       "0036_research_use_notice_v6", "0037_research_dossiers", "0038_research_proposal_idempotency_index",
       "0039_gemini_oauth_store", "0040_research_dossier_publications", "0041_atlas_show_saved_findings",
       "0042_atlas_person_readings", "0043_atlas_news_items", "0044_research_notice_sign_in_page", "0045_research_error_log"]);
@@ -1217,7 +1239,8 @@ describe("production living-evidence deployment", () => {
     const runbook = await read("infra/living-evidence-production/README.md");
     const migrate = repository.slice(repository.indexOf("async migrate()"), repository.indexOf("].map(async (migrationId)"));
     const order = [...migrate.matchAll(/"(\d{4}_[a-z0-9_]+)"/gu)].map(([, id]) => id!);
-    expect(order.slice(-9)).toEqual(["0037_research_dossiers", "0038_research_proposal_idempotency_index",
+    expect(order.slice(order.indexOf("0037_research_dossiers"), order.indexOf("0045_research_error_log") + 1))
+      .toEqual(["0037_research_dossiers", "0038_research_proposal_idempotency_index",
       "0039_gemini_oauth_store", "0040_research_dossier_publications", "0041_atlas_show_saved_findings",
       "0042_atlas_person_readings", "0043_atlas_news_items", "0044_research_notice_sign_in_page", "0045_research_error_log"]);
     // Additive: new objects only, each made once; nothing existing is dropped or altered but one trigger it owns.
@@ -1324,7 +1347,8 @@ describe("production living-evidence deployment", () => {
     const runbook = await read("infra/living-evidence-production/README.md");
     const migrate = repository.slice(repository.indexOf("async migrate()"), repository.indexOf("].map(async (migrationId)"));
     const order = [...migrate.matchAll(/"(\d{4}_[a-z0-9_]+)"/gu)].map(([, id]) => id!);
-    expect(order.slice(-8)).toEqual(["0038_research_proposal_idempotency_index", "0039_gemini_oauth_store",
+    expect(order.slice(order.indexOf("0038_research_proposal_idempotency_index"), order.indexOf("0045_research_error_log") + 1))
+      .toEqual(["0038_research_proposal_idempotency_index", "0039_gemini_oauth_store",
       "0040_research_dossier_publications", "0041_atlas_show_saved_findings", "0042_atlas_person_readings",
       "0043_atlas_news_items", "0044_research_notice_sign_in_page", "0045_research_error_log"]);
     // One index, made once; no table, row, constraint, trigger, function or grant, and not CONCURRENTLY, which migrate()'s
@@ -1361,7 +1385,8 @@ describe("production living-evidence deployment", () => {
     const order = [...migrate.matchAll(/"(\d{4}_[a-z0-9_]+)"/gu)].map(([, id]) => id!);
     // Right after 0038; 0043 (Atlas news, owner answer 397a) was released with it and comes after the next release's
     // 0040 to 0042, which are numbered before it; only 0044 (owner answer 419a) follows.
-    expect(order.slice(-8)).toEqual(["0038_research_proposal_idempotency_index", "0039_gemini_oauth_store",
+    expect(order.slice(order.indexOf("0038_research_proposal_idempotency_index"), order.indexOf("0045_research_error_log") + 1))
+      .toEqual(["0038_research_proposal_idempotency_index", "0039_gemini_oauth_store",
       "0040_research_dossier_publications", "0041_atlas_show_saved_findings", "0042_atlas_person_readings",
       "0043_atlas_news_items", "0044_research_notice_sign_in_page", "0045_research_error_log"]);
     // One new table and its indexes, each made once; nothing existing is dropped or altered.
@@ -1394,7 +1419,7 @@ describe("production living-evidence deployment", () => {
     const provision = await read("infra/living-evidence-production/provision-research-access-role.sh");
     const migrate = repository.slice(repository.indexOf("async migrate()"), repository.indexOf("].map(async (migrationId)"));
     const order = [...migrate.matchAll(/"(\d{4}_[a-z0-9_]+)"/gu)].map(([, id]) => id!);
-    expect(order.at(-2)).toBe("0044_research_notice_sign_in_page");
+    expect(order[order.indexOf("0045_research_error_log") - 1]).toBe("0044_research_notice_sign_in_page");
     expect(order.indexOf("0044_research_notice_sign_in_page")).toBeGreaterThan(order.indexOf("0031_research_notice_acceptance"));
     // 0031 is released: byte for byte as main has it, so an earlier image's migrate still passes this database, and its
     // check is added only when missing, so it never undoes this one.
@@ -1459,7 +1484,8 @@ describe("migration 0041", () => {
     const order = [...migrate.matchAll(/"(\d{4}_[a-z0-9_]+)"/gu)].map(([, id]) => id!);
     // After every released migration; only 0042, Atlas Release B, 0043, Atlas news, and 0044, a yes given on the terms
     // page at sign-in (neither of which reads an Atlas publication), follow it.
-    expect(order.slice(-5)).toEqual(["0041_atlas_show_saved_findings", "0042_atlas_person_readings",
+    expect(order.slice(order.indexOf("0041_atlas_show_saved_findings"), order.indexOf("0045_research_error_log") + 1))
+      .toEqual(["0041_atlas_show_saved_findings", "0042_atlas_person_readings",
       "0043_atlas_news_items", "0044_research_notice_sign_in_page", "0045_research_error_log"]);
     // 0021 is released: byte for byte as main has it, so an earlier image's migrate still passes this database.
     expect(createHash("sha256").update(original).digest("hex"))
