@@ -35,6 +35,7 @@ function request(overrides: Partial<GateRequest> = {}): GateRequest {
       claimedSurface: "CHATGPT_PROJECT_MANAGER",
       observedSurface: "CHATGPT_PROJECT_MANAGER",
       provenanceStatus: "OWNER_ATTESTED",
+      purpose: "AUTHORITY_DIRECTIVE",
     },
     modelApiSpendUsd: 0,
     boundedExecution: true,
@@ -48,10 +49,11 @@ describe("AskRigor Chat/Work authority policy", () => {
   it.each(["MUTATE_REPOSITORY_WITHIN_DIRECTIVE", "DEPLOY_WITHIN_DIRECTIVE"])(
     "requires an actual directive before Work can perform %s",
     (action) => {
-      const sourceReceipt = { ...request().sourceReceipt!, purpose: "MODEL_ADVICE" as const };
+      const directiveReceipt = { ...request().sourceReceipt!, claimedSurface: "OWNER", observedSurface: "OWNER" };
+      const sourceReceipt = { ...directiveReceipt, purpose: "MODEL_ADVICE" as const };
       expect(evaluateGateRequest(policy, request({ action, sourceReceipt })))
         .toContain("bounded execution requires a source-bound owner, Chat, or Claude directive");
-      expect(evaluateGateRequest(policy, request({ action }))).toEqual([]);
+      expect(evaluateGateRequest(policy, request({ action, sourceReceipt: directiveReceipt }))).toEqual([]);
     },
   );
 
@@ -220,6 +222,7 @@ describe("AskRigor Chat/Work authority policy", () => {
         claimedSurface: "CHATGPT_PROJECT_MANAGER",
         observedSurface: "CODEX_LOCAL",
         provenanceStatus: "UNVERIFIED",
+        purpose: "AUTHORITY_DIRECTIVE",
       },
     }));
     expect(errors).toContain("claimed reasoning surface does not match observed source surface");
@@ -353,6 +356,58 @@ describe("AskRigor Chat/Work authority policy", () => {
     scope: "SUGGEST_ADVISORY_QUESTIONS",
     bindsDecision: false,
   };
+
+  it.each(["WORK", "CODEX"])("requires a bounded directive before %s can request a consultation", (actor) => {
+    for (const scope of ["SUGGEST_ADVISORY_QUESTIONS", "RETRIEVE_IDENTIFIED_MATERIAL"]) {
+      const proposed = request({ actor, action: "CONSULT_MODEL", consultation: {
+        ...consultation, scope, inputReferences: ["Supplied material"],
+      } });
+      expect(evaluateGateRequest(policy, { ...proposed, sourceReceipt: null }))
+        .toContain("bounded execution requires a source-bound owner, Chat, or Claude directive");
+      expect(evaluateGateRequest(policy, { ...proposed, boundedExecution: false }))
+        .toContain("Codex/Work execution must be bounded");
+    }
+  });
+
+  it("rejects a receipt without an explicit directive purpose", () => {
+    const { purpose: _purpose, ...untagged } = request().sourceReceipt!;
+    const sourceReceipt = { ...untagged, claimedSurface: "CHATGPT_CHAT", observedSurface: "CHATGPT_CHAT" } as GateRequest["sourceReceipt"];
+    expect(evaluateGateRequest(policy, request({ sourceReceipt })))
+      .toContain("bounded execution requires a source-bound owner, Chat, or Claude directive");
+    expect(evaluateGateRequest(policy, request({ actor: "CHATGPT_CHAT", action: "COMPARE_ANSWERS", sourceReceipt })))
+      .toContain("source receipt must identify an authority directive");
+  });
+
+  it("keeps recorded consultation replies advisory even when relabeled as directives", () => {
+    const { messageId, exactBodySha256 } = request().sourceReceipt!;
+    for (const reply of [
+      { messageId, exactBodySha256: "c".repeat(64) },
+      { messageId: "consultation-reply", exactBodySha256 },
+    ]) {
+      expect(evaluateGateRequest(policy, request({ consultationReplies: [reply] })))
+        .toContain("a recorded consultation reply cannot supply action authority");
+    }
+    expect(evaluateGateRequest(policy, request({
+      consultationReplies: [{ messageId: "consultation-reply", exactBodySha256: "c".repeat(64) }],
+    }))).toEqual([]);
+  });
+
+  it("keeps deployment authority with a verified owner directive at dispatch and execution", () => {
+    const action = "DEPLOY_WITHIN_DIRECTIVE";
+    const deployDispatch = { ...workDispatch, task: action };
+    expect(evaluateGateRequest(policy, request({
+      actor: "CLAUDE_SESSION", action: "DISPATCH_BOUNDED_WORK", workDispatch: deployDispatch, sourceReceipt: null,
+    }))).toContain("deployment requires a verified owner directive");
+    for (const surface of ["CLAUDE_SESSION", "CHATGPT_CHAT"]) {
+      const sourceReceipt = { ...request().sourceReceipt!, claimedSurface: surface, observedSurface: surface };
+      expect(evaluateGateRequest(policy, request({ action, sourceReceipt })))
+        .toContain("deployment requires a verified owner directive");
+    }
+    const ownerReceipt = { ...request().sourceReceipt!, claimedSurface: "OWNER", observedSurface: "OWNER" };
+    expect(evaluateGateRequest(policy, request({
+      actor: "CLAUDE_SESSION", action: "DISPATCH_BOUNDED_WORK", workDispatch: deployDispatch, sourceReceipt: ownerReceipt,
+    }))).toEqual([]);
+  });
 
   it("allows an authorized unidentified consultation to retrieve named material or suggest questions only", () => {
     const proposed = request({ actor: "CLAUDE_SESSION", action: "CONSULT_MODEL", sourceReceipt: null });

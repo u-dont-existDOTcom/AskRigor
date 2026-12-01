@@ -136,19 +136,24 @@ interface Consultation {
   taskFitEvidence?: string;
 }
 
+interface MessageBinding {
+  messageId: string;
+  exactBodySha256: string;
+}
+
 export interface GateRequest {
   requestId: string;
   actor: string;
   action: string;
-  sourceReceipt: null | {
-    messageId: string;
-    exactBodySha256: string;
+  sourceReceipt: null | (MessageBinding & {
     claimedSurface: string;
     observedSurface: string;
     provenanceStatus: "VERIFIED" | "OWNER_ATTESTED" | "UNVERIFIED";
-    /** Optional model advice is never an instruction, even from a surface normally authorized to direct Work. */
-    purpose?: "AUTHORITY_DIRECTIVE" | "MODEL_ADVICE";
-  };
+    /** The trusted source record must distinguish directives from consultation replies. */
+    purpose: "AUTHORITY_DIRECTIVE" | "MODEL_ADVICE";
+  });
+  /** Consultation reply identities captured by the responsible session in this work's source record. */
+  consultationReplies?: MessageBinding[];
   modelApiSpendUsd: number;
   /** The path the spend is for, one a recorded owner decision names; without one the zero ceiling applies. */
   modelApiSpendScope?: string | null;
@@ -192,6 +197,17 @@ export function evaluateGateRequest(policy: ChatWorkPolicy, request: GateRequest
     errors.push("modelApiSpendUsd must be a finite nonnegative number");
   }
 
+  const { sourceReceipt, consultationReplies } = request;
+  if (consultationReplies !== undefined) {
+    if (!Array.isArray(consultationReplies) || !consultationReplies.every((reply) =>
+      reply && hasText(reply.messageId) && isSha256(reply.exactBodySha256))) {
+      errors.push("consultation replies require a message identity and exact body digest");
+    } else if (sourceReceipt && consultationReplies.some((reply) =>
+      reply.messageId === sourceReceipt.messageId || reply.exactBodySha256 === sourceReceipt.exactBodySha256)) {
+      errors.push("a recorded consultation reply cannot supply action authority");
+    }
+  }
+
   const reasoningActor = policy.reasoningAuthorities.includes(request.actor);
   const executionActor = policy.executionOnlyActors.includes(request.actor);
   const reasoningAction = policy.reasoningReservedActions.includes(request.action);
@@ -207,7 +223,14 @@ export function evaluateGateRequest(policy: ChatWorkPolicy, request: GateRequest
   const ownReasoning = request.actor === "CLAUDE_SESSION"
     && !policy.claudeSessions.chatSourceReceiptRequiredForOwnReasoning;
   if (reasoningAction && !ownReasoning) {
-    errors.push(...sourceReceiptErrors(policy, request.sourceReceipt));
+    errors.push(...sourceReceiptErrors(policy, sourceReceipt));
+  }
+
+  const deploy = "DEPLOY_WITHIN_DIRECTIVE";
+  if ((request.action === deploy
+      || (request.action === "DISPATCH_BOUNDED_WORK" && request.workDispatch?.task === deploy))
+      && (sourceReceipt?.observedSurface !== "OWNER" || sourceReceiptErrors(policy, sourceReceipt).length > 0)) {
+    errors.push("deployment requires a verified owner directive");
   }
 
   // A path a recorded owner decision names has that decision's ceiling; every other path keeps the zero ceiling.
@@ -245,13 +268,13 @@ export function evaluateGateRequest(policy: ChatWorkPolicy, request: GateRequest
 
   if (executionActor && [
     "EXECUTE_SOURCE_BOUND_BOUNDED_DIRECTIVE", "RETRIEVE_IDENTIFIED_MATERIAL", "EXTRACT_SPECIFIED_PASSAGES",
-    "MUTATE_REPOSITORY_WITHIN_DIRECTIVE", "DEPLOY_WITHIN_DIRECTIVE",
+    "MUTATE_REPOSITORY_WITHIN_DIRECTIVE", "DEPLOY_WITHIN_DIRECTIVE", "CONSULT_MODEL",
   ].includes(request.action)) {
     if (!request.boundedExecution) errors.push("Codex/Work execution must be bounded");
     if (!request.taskRequiresExecutionOutsideChat) {
       errors.push("Codex/Work cannot take over a task the reasoning chat can execute directly");
     }
-    if (sourceReceiptErrors(policy, request.sourceReceipt).length > 0) {
+    if (sourceReceiptErrors(policy, sourceReceipt).length > 0) {
       errors.push("bounded execution requires a source-bound owner, Chat, or Claude directive");
     }
   }
@@ -288,6 +311,7 @@ function sourceReceiptErrors(policy: ChatWorkPolicy, receipt: GateRequest["sourc
     errors.push("unverified or Codex-copied reasoning cannot authorize the action");
   }
   if (receipt.purpose === "MODEL_ADVICE") errors.push("model advice cannot supply action authority");
+  else if (receipt.purpose !== "AUTHORITY_DIRECTIVE") errors.push("source receipt must identify an authority directive");
   return errors;
 }
 

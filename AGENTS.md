@@ -92,11 +92,15 @@ npx tsx scripts/validate-chat-work-authority-policy.mts
 
 Pass a new action's machine-readable request with `--request`. Use
 `DISPATCH_BOUNDED_WORK` for an outbound Work assignment and `CONSULT_MODEL`
-for an optional model consultation. Exact source
-message identity and body SHA-256 are required for reasoning-reserved actions.
-Worker summaries or asserted Chat origin are not receipts. This local validator
-cannot substitute for an authenticated Mission Control runtime admission when
-the active workflow requires it.
+for an optional model consultation. Work or Codex needs a bounded directive
+for either retrieval or consultation. Deployment and a dispatch to deploy
+both require a verified owner directive. Record the exact source message
+identity, body SHA-256, and `AUTHORITY_DIRECTIVE` purpose from the verified
+source when generating a new receipt or revalidating an older action. Include
+any consultation reply identities and body digests recorded by the responsible
+session in `consultationReplies`. A consultation reply has no action authority.
+The local validator checks supplied records. When the workflow requires
+authenticated Mission Control admission, use that admission.
 
 The active AskRigor policy is `governance/chat-work-authority-policy.json`.
 Its zero-spend owner decision stays current on every path that a newer
