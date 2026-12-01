@@ -68,6 +68,39 @@ describe("AskRigor public site", () => {
     ]) expect(hero).toContain(takeaway);
   });
 
+  it("shows how the saved-answer review was checked", async () => {
+    const html = await pageHtml("site/compare/index.html");
+    const benchmarks = html.match(/<section aria-labelledby="benchmarks">([\s\S]*?)<\/section>/u)?.[1];
+    expect(html).toContain('href="#benchmarks"');
+    expect(benchmarks).toContain("Claude Opus 5.5");
+    expect(benchmarks).toContain("with the run labels hidden");
+    expect(benchmarks).toContain("original PDF");
+    expect(benchmarks).toContain("−0.04");
+    expect(benchmarks).toContain("one saved Claude answer without a matching answer");
+  });
+
+  it("reports writer timing with its sample size and model-identity limit", async () => {
+    const html = await pageHtml("site/compare/index.html");
+    const benchmarks = html.match(/<section aria-labelledby="benchmarks">([\s\S]*?)<\/section>/u)?.[1];
+    expect(benchmarks).toContain("16 matched pairs");
+    expect(benchmarks).toContain("Requested setting");
+    expect(benchmarks).toContain("57.9 seconds");
+    expect(benchmarks).toContain("36.5 seconds");
+    expect(benchmarks).toContain("which model served each request");
+    expect(benchmarks).toContain("Factual quality is still under review");
+  });
+
+  it("gives the synthetic pilot results and names the workflows the pilot still needs", async () => {
+    const html = await pageHtml("site/compare/index.html");
+    const benchmarks = html.match(/<section aria-labelledby="benchmarks">([\s\S]*?)<\/section>/u)?.[1];
+    expect(benchmarks).toContain("the same six short cases in two fresh runs each");
+    expect(benchmarks).toContain("flagged the chart sign as unverified");
+    expect(benchmarks).toContain("Both read +2");
+    expect(benchmarks).toContain("with the workflow labels hidden");
+    expect(benchmarks).toContain("Claude's matched run, ChatGPT Work Mode and open-ended research still need their own measurements.");
+    expect(benchmarks).toMatch(/https:\/\/github\.com\/u-dont-existDOTcom\/AskRigor\/tree\/[a-f\d]{40}\/evaluation\/model-task-fit/u);
+  });
+
   it("discloses the extra instruction in the saved runs and gives readers the words to use", async () => {
     const html = await pageHtml("site/compare/index.html");
     const note = html.match(/<section aria-labelledby="saved-runs">([\s\S]*?)<\/section>/u)?.[1];

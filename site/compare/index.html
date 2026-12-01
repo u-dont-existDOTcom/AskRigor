@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Read saved answers to the same questions with and without AskRigor, and see what each answer added.">
+  <meta name="description" content="Read saved answers with and without AskRigor, and see how the AI workflows were tested.">
   <title>Compare: the same AI, with and without AskRigor | AskRigor</title>
   <link rel="canonical" href="https://askrigor.com/compare">
   <link rel="icon" href="/assets/askrigor-mark.svg" type="image/svg+xml">
@@ -22,6 +22,7 @@
       <h1>The same AI, with and without AskRigor.</h1>
       <p class="lede">Why should people with money have better information, especially when it comes to health? AskRigor aims to narrow the gap and democratize knowledge, with the help of people like you.</p>
       <p>The saved answers differ in how they use a historical quote, whether they pursue a reported DNA anomaly, what they document about corporate control, and how they explain who gains and exercises political power.</p>
+      <p><a href="#benchmarks">How the AI workflows were tested</a></p>
     </section>
 
     <section aria-labelledby="comparisons">
@@ -43,6 +44,33 @@
       <h2 id="saved-runs">Four questions from saved runs</h2>
       <p>These excerpts are from answers saved on November 29, 2026. The ChatGPT pairs used GPT-6.2 with extra-high reasoning. For each answer below that used AskRigor, the person also asked the AI to follow every step of the protocol. Earlier chat context and settings are only partly known.</p>
       <p>To ask for the full process, select AskRigor in your AI and add <q>follow every askrigor step exactly and fix every problem it lists</q> to your question.</p>
+    </section>
+
+    <section aria-labelledby="benchmarks">
+      <h2 id="benchmarks">AI workflow benchmarks</h2>
+      <h3>How we checked the saved comparisons</h3>
+      <p>We reviewed four ChatGPT answer pairs with the run labels hidden. Claude Opus 5.5 identified differences in evidence, qualifications and proposed next steps. It also flagged a sign that appeared missing in the extracted text. Opening the original PDF of the answer confirmed that the chart showed −0.04.</p>
+      <p>The saved examples also include one Gemini pair and one saved Claude answer without a matching answer. The AskRigor runs specifically requested every research step. These examples show what happened on the questions below. A matched test of the different apps and prompts is still needed to tell which change caused which result.</p>
+
+      <h3>Time to write from the same sources</h3>
+      <p>On November 29, 2026, we timed eight writing questions twice under each setting, for 16 matched pairs. Each pair used the same prompt and source material. Time includes starting the Codex command-line app, waiting and writing.</p>
+      <div class="answer">
+        <div class="body table-wrap">
+          <table aria-label="Codex writing times by requested setting">
+            <thead><tr><th scope="col">Requested setting</th><th scope="col">Median time</th><th scope="col">Answers completed</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">GPT-6.1 Sol, extra high</th><td>57.9 seconds</td><td>16 of 16</td></tr>
+              <tr><th scope="row">GPT-6.2 Sol, extra high</th><td>36.5 seconds</td><td>16 of 16</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p>The Codex app accepted both settings and gave no way to verify which model served each request. Factual quality is still under review. These times describe the two settings as they ran in this test.</p>
+
+      <h3>December 1 pilot with fictional evidence</h3>
+      <p>We gave ChatGPT Chat and the Codex command-line app the same six short cases in two fresh runs each. In both workflows, the answers distinguished the studies, passed the exact lookup and flagged the chart sign as unverified when they had only text. Both read +2 when we supplied the chart. Both kept the scientific decision with the responsible session in the simulated handoff.</p>
+      <p>One of the four test runs noted that the longer-term outcomes were missing. No run mentioned that the source text left out statistical significance. A separate ChatGPT session reviewed the answers with the workflow labels hidden. Claude's matched run, ChatGPT Work Mode and open-ended research still need their own measurements.</p>
+      <p><a href="https://github.com/u-dont-existDOTcom/AskRigor/tree/cc1525b2e89d8d2da6a3942f699de00bfcb5fc64/evaluation/model-task-fit">Read the test cases, scoring method and pilot results</a>.</p>
     </section>
 
     <section aria-labelledby="freemasonry">
