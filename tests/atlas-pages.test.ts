@@ -49,6 +49,7 @@ import {
   type RenderedAtlasPage,
 } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { AtlasCardPublisher, planCardPublication, publishedFindingOf } from "../apps/research-mcp/src/atlas/publication.js";
+import type { AtlasAutomaticShowingReview } from "../apps/research-mcp/src/atlas/automatic-showing.js";
 import { AtlasKeptReview } from "../apps/research-mcp/src/atlas/kept-review.js";
 import { challengeMarker } from "../apps/research-mcp/src/atlas/challenge-review.js";
 import {
@@ -2381,7 +2382,8 @@ describe("findings that challenge the usual view", () => {
   it("reads how a finding reached the pages from its publication, so its page stays true when the setting is off", async () => {
     const { store, source, shown } = await fixture();
     const record = recordOf(oneFindingCard("SHOWNATONCE zentarine 20 mg cut relapse from 30 of 120 to 18 of 120 in one invented trial."));
-    await new AtlasCardPublisher({ store: store.publications, now: () => new Date(store.tick()), showOnPages: true })
+    await new AtlasCardPublisher({ store: store.publications, now: () => new Date(store.tick()), showOnPages: true,
+      automaticShowingReview: ({ version }) => ({ version, classification: "low_risk", requiredChecks: "passed" }) })
       .afterSave({ record, issueNumber: 4400, kind: "created", setAside: false, replacedCards: [], account: FREE });
     const [atOnce] = await store.publications.inspect({ cardNumbers: [4400] });
     expect(atOnce).toMatchObject({ state: "unreviewed" });
@@ -2405,6 +2407,70 @@ describe("findings that challenge the usual view", () => {
     const home = (await text(base, "/atlas")).body;
     expect(home).not.toContain("A finding reaches these pages once a separate AI finds that a quick AI answer misses it");
     expect(home).toContain(HOME_ROUTES_SENTENCE);
+  });
+
+  it.each([
+    ["safety claim", "VELMORPRENATAL Invented zentarine is safe in pregnancy based on one abstract.",
+      ({ version }) => ({ version, classification: "safety_claim", requiredChecks: "passed" })],
+    ["identifying detail", "VELMORIDENTIFIER El único paciente del centro ficticio usó zentarine.",
+      ({ version }) => ({ version, classification: "identifiable_person", requiredChecks: "passed" })],
+    ["uncertain review", "VELMORAMBIGUOUS The claim may refer to an individual patient.",
+      ({ version }) => ({ version, classification: "uncertain", requiredChecks: "passed" })],
+    ["failed check", "VELMORFAILED An invented report gives a difference across groups.",
+      ({ version }) => ({ version, classification: "low_risk", requiredChecks: "failed" })],
+    ["unverified check", "VELMORUNVERIFIED An invented study measured relapse.",
+      ({ version }) => ({ version, classification: "low_risk", requiredChecks: "unverified" })],
+    ["stale review", "VELMORSTALE An invented study compared two outcomes.",
+      () => ({ version: "older-version", classification: "low_risk", requiredChecks: "passed" })],
+    ["review unavailable", "VELMORUNAVAILABLE The study included placebo.", () => { throw new Error("unavailable"); }],
+    ["no configured review", "VELMORUNCONFIGURED An invented trial found no difference.", undefined],
+  ] satisfies [string, string, AtlasAutomaticShowingReview | undefined][])(
+    "does not expose a private trial finding with %s",
+    async (_reason, claim, automaticShowingReview) => {
+      const { publications, canonical, tick } = atlas();
+      const source = new InMemoryAtlasPageSource({ publications, canonical });
+      const record = recordOf(oneFindingCard(claim));
+      await new AtlasCardPublisher({ store: publications, now: () => new Date(tick()), showOnPages: true,
+        ...(automaticShowingReview === undefined ? {} : { automaticShowingReview }) })
+        .afterSave({ record, issueNumber: 4601, kind: "created", setAside: false, replacedCards: [], account: FREE });
+
+      expect(await publications.inspect({ cardNumbers: [4601] })).toEqual([]);
+      const base = await serve(pages(source));
+      const marker = claim.split(" ")[0]!;
+      const direct = await text(base, "/atlas/findings/P-1001");
+      expect(direct.response.status).toBe(404);
+      for (const path of ["/atlas", "/atlas/findings?status=unreviewed", "/atlas/topics", "/atlas/topics/velmor-syndrome",
+        "/atlas/map", "/atlas/health", "/atlas/sitemap.xml"]) {
+        expect((await text(base, path)).body).not.toContain(marker);
+      }
+      expect((await text(base, `/atlas/search?q=${marker}`)).body).not.toContain("/atlas/findings/P-1001");
+      expect((await loadAtlasSearch(source, { search: atlasSearchQuery(marker).query!, includeKept: true })).results)
+        .toEqual([]);
+    },
+  );
+
+  it("removes a previously visible trial finding and does not revive it on retry", async () => {
+    const { publications, canonical, tick } = atlas();
+    const source = new InMemoryAtlasPageSource({ publications, canonical });
+    const signal = new AtlasChangeSignal();
+    const write = announcingPublicationStore(publications, signal);
+    const record = recordOf(oneFindingCard("VELMORWITHDRAW In an invented trial one group had fewer relapses."));
+    const saved = { record, issueNumber: 4602, kind: "created" as const, setAside: false, replacedCards: [], account: FREE };
+    const publisher = new AtlasCardPublisher({ store: write, now: () => new Date(tick()), showOnPages: true,
+      automaticShowingReview: ({ version }) => ({ version, classification: "low_risk", requiredChecks: "passed" }) });
+    await publisher.afterSave(saved);
+    const [row] = await publications.inspect({ cardNumbers: [saved.issueNumber] });
+    const path = findingPath(row!.publicationNumber);
+    const base = await serve(pages(source, { signal }));
+    expect((await text(base, path)).body).toContain("VELMORWITHDRAW");
+    expect((await text(base, "/atlas/search?q=VELMORWITHDRAW")).body).toContain("VELMORWITHDRAW In an invented");
+
+    await write.withdraw({ reason: "owner_unpublished", publicationNumbers: [row!.publicationNumber],
+      ownerReason: "Synthetic evidence did not support the public claim.", withdrawnAt: tick() });
+    await publisher.afterSave(saved);
+    expect((await text(base, path)).response.status).toBe(404);
+    expect((await text(base, "/atlas/search?q=VELMORWITHDRAW")).body).not.toContain("VELMORWITHDRAW In an invented");
+    expect((await publications.inspect({ cardNumbers: [saved.issueNumber] }))[0]?.state).toBe("withdrawn");
   });
 
   // Codex's re-review of 17 Nov 2026, finding 4: the owner's publish_cards stored no route, and its page said the

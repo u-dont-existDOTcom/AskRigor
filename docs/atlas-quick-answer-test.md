@@ -6,8 +6,10 @@ judge its own card.
 
 While `ASKRIGOR_ATLAS_SHOW_SAVED_FINDINGS=enabled` (the owner, 17 November 2026: "show all the findings automatically
 when they pass quality checks like this one"), the save path keeps nothing: a saved finding that passed the final check
-and the publication checks shows on the pages at once, unreviewed and labelled "Not checked by supervisors yet", so step
-1 below finds nothing new waiting. The test then reads the shown findings instead: `list_publications`, the unreviewed
+and the publication checks can show on the pages at once, unreviewed and labelled "Not checked by supervisors yet", if
+an automatic-showing review confirms that exact finding is low risk and its required checks passed. The private trial
+supplies synthetic review decisions. The runtime supplies no reviewer, so this setting alone cannot show a new finding.
+When reviewed findings show on save, step 1 below finds nothing new waiting. The test then reads the shown findings instead: `list_publications`, the unreviewed
 ones not kept and not yet in the log (step 6). A pass changes nothing; a headline or a fail goes to `keep_for_research`
 as step 5 says, which takes it off the lists. A finding shown at once is stored as such (migration 0041), so its page
 says what the test found only from a challenge mark's stored verdict, whether the setting is still on or not, since

@@ -23,6 +23,7 @@ import {
   reconcileCardPublications,
   withCardContext,
 } from "../apps/research-mcp/src/atlas/publication.js";
+import type { AtlasAutomaticShowingReview } from "../apps/research-mcp/src/atlas/automatic-showing.js";
 import {
   findingsCardDigest,
   findingsCardSchema,
@@ -321,7 +322,7 @@ describe("publishing at the save", () => {
     ({ surface: "/mcp/claude", toolCatalogSha256: "c".repeat(64), ...(account === undefined ? {} : { account }) });
 
   function harness(store: AtlasPublicationStore = new InMemoryAtlasPublicationStore(), sourceTitles?: AtlasSourceTitleLookup,
-    publisher: { showOnPages?: boolean } = {}) {
+    publisher: { showOnPages?: boolean; automaticShowingReview?: AtlasAutomaticShowingReview } = {}) {
     const github = new FakeGitHub();
     const service = new FindingsSaveService({
       receiptSecret: () => SECRET,
@@ -441,7 +442,8 @@ describe("publishing at the save", () => {
   });
 
   it("shows a saved finding at once, unreviewed, while saved findings show on the pages (the owner, 17 Nov 2026)", async () => {
-    const h = harness(undefined, undefined, { showOnPages: true });
+    const h = harness(undefined, undefined, { showOnPages: true,
+      automaticShowingReview: ({ version }) => ({ version, classification: "low_risk", requiredChecks: "passed" }) });
     let kept = 0;
     const keep = h.store.keep.bind(h.store);
     h.store.keep = async (input) => { kept += 1; return await keep(input); };
@@ -463,7 +465,12 @@ describe("publishing at the save", () => {
 
   it("still holds what is held, and publishes nothing of a paid private card, while saved findings show", async () => {
     const reference = { ...VELMOR_CARD, findings: [{ ...VELMOR_CARD.findings[0]!, why_not_usual: "As ARF-0142 also found." }] };
-    const held = harness(undefined, undefined, { showOnPages: true });
+    let reviews = 0;
+    const automaticShowingReview: AtlasAutomaticShowingReview = ({ version }) => {
+      reviews += 1;
+      return { version, classification: "low_risk", requiredChecks: "passed" };
+    };
+    const held = harness(undefined, undefined, { showOnPages: true, automaticShowingReview });
     await held.save(reference, FREE);
     await held.service.publicationsSettled();
     expect((await held.store.inspect({})).map(({ state, heldBecause }) => [state, heldBecause]))
@@ -471,10 +478,16 @@ describe("publishing at the save", () => {
     // A held finding didn't reach the pages, so it is not stored as shown at once.
     expect((held.store as InMemoryAtlasPublicationStore).shownByOf("P-1001")).toBeNull();
     expect(await held.store.inspectKept()).toEqual([]);
-    const paid = harness(undefined, undefined, { showOnPages: true });
+    const paid = harness(undefined, undefined, { showOnPages: true, automaticShowingReview });
     await expect(paid.save(VELMOR_CARD, { mode: "PAID_PRIVATE", noticeVersion: null })).resolves.toMatchObject({ status: "saved" });
     await paid.service.publicationsSettled();
     expect(await paid.store.inspect({})).toEqual([]);
+
+    const older = harness(undefined, undefined, { showOnPages: true, automaticShowingReview });
+    await older.save(VELMOR_CARD, { ...FREE, noticeVersion: EARLIER_RESEARCH_USE_NOTICE_VERSIONS.at(-1)! });
+    await older.service.publicationsSettled();
+    expect(await older.store.inspect({})).toEqual([]);
+    expect(reviews).toBe(0);
   });
 
   it("keeps nothing that is held, and a failed keep changes nothing about the save", async () => {
