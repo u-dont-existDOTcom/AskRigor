@@ -1,4 +1,3 @@
-import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { chmod, lstat, mkdir, open, readFile, rename, unlink } from "node:fs/promises";
 import { homedir } from "node:os";
@@ -9,10 +8,14 @@ import {
   isAskRigorTool, restrictedFlagsFromMcpList, runStrictTurn,
 } from "./lib/askrigor-strict.mts";
 
-const USAGE = `Usage: npx tsx scripts/askrigor-strict.mts [options] "question"
-       npx tsx scripts/askrigor-strict.mts --continue [options] "follow-up"
+const USE_REASONING_SESSION = "Use an AskRigor-connected Claude session or ChatGPT Chat for research. " +
+  "This runner has no connected reasoning route and cannot hand the question to Codex.";
 
-Options:
+const USAGE = `AskRigor strict runner
+
+${USE_REASONING_SESSION}
+
+Options for the fixture runner:
   --rounds N        Fix rounds after the initial attempt (default: 3)
   --show-unchecked Also show an answer that did not pass, clearly labeled
   --keep-log       Keep the Codex JSON event log (contains private content)
@@ -118,31 +121,8 @@ export type CodexTransport = (
   consume: (chunk: string) => Promise<void>,
 ) => Promise<number>;
 
-/** No stdout/stderr is forwarded: only the gate may expose an answer. */
-const codexTransport: CodexTransport = async (args, input, cwd, consume) => {
-  const child = spawn("codex", [...args], { cwd, shell: false, stdio: ["pipe", "pipe", "ignore"] });
-  const closed = new Promise<number>((fulfill, reject) => {
-    child.once("error", () => reject(new Error("Codex could not be started")));
-    child.once("close", (code) => fulfill(code ?? 1));
-  });
-  // Attach rejection handling before reading the stream (e.g. a missing executable).
-  void closed.catch(() => {});
-  let stdinFailed = false;
-  child.stdin.on("error", () => { stdinFailed = true; });
-  child.stdin.end(input);
-  child.stdout.setEncoding("utf8");
-  try {
-    for await (const chunk of child.stdout) await consume(chunk as string);
-    const code = await closed;
-    return stdinFailed ? 1 : code;
-  } catch {
-    child.kill();
-    await closed.catch(() => {});
-    throw new Error("Codex execution failed");
-  }
-};
-
 export interface CliDependencies {
+  /** Fixture transport for exercising the existing Codex event format without a provider call. */
   transport?: CodexTransport;
   stdout?: (text: string) => void;
   stderr?: (text: string) => void;
@@ -151,12 +131,16 @@ export interface CliDependencies {
 export async function runCli(args: readonly string[], dependencies: CliDependencies = {}): Promise<number> {
   const stdout = dependencies.stdout ?? ((text: string) => { process.stdout.write(text); });
   const stderr = dependencies.stderr ?? ((text: string) => { process.stderr.write(text); });
-  const transport = dependencies.transport ?? codexTransport;
+  const transport = dependencies.transport;
   if (args.length === 1 && args[0] === "--help") { stdout(USAGE); return 0; }
   let options: CliOptions;
   try { options = parseOptions(args); } catch (error) {
     stderr(`${(error as Error).message}\n${USAGE}`);
     return 2;
+  }
+  if (!transport) {
+    stderr(`${USE_REASONING_SESSION}\n`);
+    return 1;
   }
   let log: Awaited<ReturnType<typeof open>> | undefined;
   try {
@@ -254,8 +238,8 @@ export async function runCli(args: readonly string[], dependencies: CliDependenc
       "No previous conversation; start without --continue",
       "Cannot read the local MCP server list",
       "Invalid local MCP server name or enabled flag",
-      "Codex could not be started", "Codex execution failed",
-    ].includes(error.message) ? error.message : "Strict runner could not complete; check local Codex installation and state-directory access";
+      "Codex execution failed",
+    ].includes(error.message) ? error.message : "Strict runner could not complete; check the transport and state-directory access";
     stdout(`Not checked: ${message}.\n`);
     return 1;
   } finally {

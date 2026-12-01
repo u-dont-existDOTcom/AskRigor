@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { mkdtemp, readFile, readdir, rm, stat, writeFile, chmod } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,6 +8,9 @@ import { AUTOMATED_MARK, NOT_FROM_USER,
   buildLocalReaderPrompt, buildPrompt, codexArguments, gate, latestCarryForward, localReaderArguments, normalizeAnswer,
   parseEventLog, restrictedFlagsFromMcpList, runStrictTurn,
 } from "../scripts/lib/askrigor-strict.mts";
+
+const launchProvider = vi.hoisted(() => vi.fn(() => { throw new Error("Unexpected provider process"); }));
+vi.mock("node:child_process", () => ({ spawn: launchProvider }));
 
 const answer = "A bounded research answer.";
 const footer = "— Checked by AskRigor's final check (ready). The answer above is the checked draft, word for word (strict runner).";
@@ -389,6 +392,25 @@ describe("CLI server overrides", () => {
 });
 
 describe("CLI IO with a fixture transport (never invokes Codex)", () => {
+  it.each([{ options: [] }, { options: ["--continue"] }, { options: ["--no-second-reading"] }])(
+    "blocks the live research command before touching state or starting Codex (%j)", async ({ options }) => {
+      const parent = await directory();
+      const stateDir = join(parent, "state");
+      launchProvider.mockClear();
+      let stdout = "";
+      let stderr = "";
+      const status = await runCli([...options, "--state-dir", stateDir, "PRIVATE FIXTURE QUESTION"], {
+        stdout: (text) => { stdout += text; },
+        stderr: (text) => { stderr += text; },
+      });
+      expect(status).toBe(1);
+      expect(stderr).toContain("Use an AskRigor-connected Claude session or ChatGPT Chat");
+      expect(stdout + stderr).not.toContain("PRIVATE FIXTURE QUESTION");
+      expect(launchProvider).not.toHaveBeenCalled();
+      expect(await readdir(parent)).toEqual([]);
+    },
+  );
+
   it("uses private directories/files and persists only the permitted state fields", async () => {
     const stateDir = join(await directory(), "state");
     const calls: { args: readonly string[]; input?: string; cwd: string }[] = [];
