@@ -15,6 +15,7 @@ const orderedParser = new XMLParser({
 });
 const sha256Schema = z.string().regex(/^[a-f0-9]{64}$/u);
 const MAX_BLOCK_TEXT_LENGTH = 200_000;
+const sectionPathSchema = z.array(z.string().min(1).max(500)).max(20);
 const AUTHOR_DISCLOSURE_FOOTNOTE_TYPES = new Set([
   "conflict", "coi-statement", "COI-statement", "financial-disclosure", "supported-by"
 ]);
@@ -28,7 +29,7 @@ const NON_DISCLOSURE_FOOTNOTE_TYPES = new Set([
 export const jatsStudyBlockSchema = z.object({
   block_id: z.string().regex(/^jats_[0-9]{6}_[a-f0-9]{12}$/u),
   kind: z.enum(["abstract", "paragraph", "table", "figure_caption", "list_item"]),
-  section_path: z.array(z.string().min(1).max(500)).max(20),
+  section_path: sectionPathSchema,
   text: z.string().min(1).max(MAX_BLOCK_TEXT_LENGTH),
   text_sha256: sha256Schema
 }).strict();
@@ -42,7 +43,7 @@ export const jatsStudyIndexSchema = z.object({
     content_sha256: sha256Schema,
     document_completeness: z.enum(["full_text_with_body", "front_matter_only"])
   }).strict(),
-  section_paths: z.array(z.array(z.string().min(1).max(500)).max(20)).max(10_000),
+  section_paths: z.array(sectionPathSchema).max(10_000),
   blocks: z.array(jatsStudyBlockSchema).max(100_000),
   oversized_auxiliary_block_omitted: z.literal(true).optional(),
   publisher_notes_omitted: z.literal(true).optional()
@@ -151,6 +152,11 @@ function visitContainer(
     if (sec !== undefined) {
       const title = directNamedText(sec, "title") ?? "Untitled section";
       const nextPath = [...sectionPath, title];
+      // An auxiliary section that cannot be indexed must not invalidate the article body.
+      if (auxiliaryCoverage !== undefined && !sectionPathSchema.safeParse(nextPath).success) {
+        auxiliaryCoverage.omittedOversizedBlock = true;
+        continue;
+      }
       sectionPaths.set(JSON.stringify(nextPath), nextPath);
       visitContainer(sec, nextPath, blocks, sectionPaths, auxiliaryCoverage);
       continue;

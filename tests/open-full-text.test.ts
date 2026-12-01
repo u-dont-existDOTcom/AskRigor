@@ -79,15 +79,24 @@ describe("automatic open-full-text routing", () => {
     expect(result.data.access_boundary).toBeUndefined();
   });
 
-  it("keeps readable Europe PMC content and reports both kinds of omitted material", async () => {
+  it.each([
+    { omitted: "an oversized appendix table",
+      markup: `<table-wrap><table><tbody><tr><td>${"Large table cell. ".repeat(12_000)}</td></tr></tbody></table></table-wrap>` },
+    { omitted: "an oversized appendix heading",
+      markup: `<sec><title>${"Supplementary participant outcomes. ".repeat(20)}</title>
+        <p>This paragraph belongs only to the section with the oversized heading.</p></sec>` },
+    { omitted: "appendix sections nested beyond the indexing limit",
+      markup: "<sec><title>Further analysis</title>".repeat(20) +
+        "<p>This paragraph belongs only to the deepest section.</p>" + "</sec>".repeat(20) },
+  ])("keeps readable Europe PMC content and reports omitted publisher notes and $omitted", async ({ markup }) => {
     const article = await fixtureArticle();
     const establishedBlocks = indexJatsStudyDocument(article).blocks;
     const xml = article.xml.replace("</article-meta>", `
       <author-notes><fn><p>A fictional publisher note.</p></fn></author-notes>
     </article-meta>`).replace("</article>", `
       <back><app-group><app><sec><title>Appendix</title>
-        <table-wrap><table><tbody><tr><td>${"Large table cell. ".repeat(12_000)}</td></tr></tbody></table></table-wrap>
-        <p>A short appendix note follows the table.</p>
+        ${markup}
+        <p>A short appendix note remains readable.</p>
       </sec></app></app-group></back>
     </article>`);
     const result = await acquireOpenFullText({ pmcid: article.pmcid }, undefined, {
@@ -113,7 +122,7 @@ describe("automatic open-full-text routing", () => {
     const blocks = result.data.document_index?.blocks;
     expect(blocks?.slice(0, establishedBlocks.length)).toEqual(establishedBlocks);
     expect(blocks?.slice(establishedBlocks.length)).toEqual([expect.objectContaining({
-      section_path: ["Back matter", "Appendix"], text: "A short appendix note follows the table."
+      section_path: ["Back matter", "Appendix"], text: "A short appendix note remains readable."
     })]);
 
     const reader = createOpenFullTextExecutor({ acquire: async () => result });
