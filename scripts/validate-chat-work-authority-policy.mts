@@ -98,17 +98,62 @@ export const PAID_MODEL_INFERENCE_SCOPES = [
   "ANSWER_REVIEW_ON_OWNER_DEV_ACCOUNTS",
 ] as const;
 
+const SEMANTIC_ACTIONS = [
+  "CONDUCT_OPEN_ENDED_RESEARCH",
+  "COMPARE_ANSWERS",
+  "ASSESS_EVIDENCE_STRENGTH",
+  "SYNTHESIZE_RESEARCH",
+  "ADJUDICATE_CONFLICTING_INTERPRETATIONS",
+  "SCIENTIFIC_INTERPRETATION",
+  "DISPATCH_BOUNDED_WORK",
+];
+const DIRECTIVE_SOURCE_SURFACES = [
+  "OWNER", "CHATGPT_CHAT", "CHATGPT_PROJECT_MANAGER", "SPECIALIST_SUPERVISOR_CHAT", "CLAUDE_SESSION",
+];
+const CONSULTATION_SURFACES = ["CHATGPT_CHAT", "CLAUDE_SESSION", "WORK", "CODEX", "API", "PLUGIN", "UNKNOWN"];
+
+interface WorkDispatch {
+  recipient: string;
+  task: string;
+  inputs: string[];
+  permittedOperations: string[];
+  settledDecisions: string[];
+  expectedOutputs: string[];
+  acceptanceChecks: string[];
+}
+
+interface Consultation {
+  observedSurface: string;
+  model: string | null;
+  version: string | null;
+  effort: string | null;
+  availableAndAuthorized: boolean;
+  scope: string;
+  bindsDecision: boolean;
+  /** Named inputs for bounded retrieval. The record need not include the material itself. */
+  inputReferences?: string[];
+  /** Reference to evidence the responsible session checked for this configuration and task. */
+  taskFitEvidence?: string;
+}
+
+interface MessageBinding {
+  messageId: string;
+  exactBodySha256: string;
+}
+
 export interface GateRequest {
   requestId: string;
   actor: string;
   action: string;
-  sourceReceipt: null | {
-    messageId: string;
-    exactBodySha256: string;
+  sourceReceipt: null | (MessageBinding & {
     claimedSurface: string;
     observedSurface: string;
     provenanceStatus: "VERIFIED" | "OWNER_ATTESTED" | "UNVERIFIED";
-  };
+    /** The trusted source record must distinguish directives from consultation replies. */
+    purpose: "AUTHORITY_DIRECTIVE" | "MODEL_ADVICE";
+  });
+  /** Consultation reply identities captured by the responsible session in this work's source record. */
+  consultationReplies?: MessageBinding[];
   modelApiSpendUsd: number;
   /** The path the spend is for, one a recorded owner decision names; without one the zero ceiling applies. */
   modelApiSpendScope?: string | null;
@@ -120,6 +165,8 @@ export interface GateRequest {
     saySendItRequested: boolean;
     actionTimeConfirmationRequested: boolean;
   };
+  workDispatch?: WorkDispatch;
+  consultation?: Consultation;
 }
 
 export interface CanonicalDirective {
@@ -150,28 +197,40 @@ export function evaluateGateRequest(policy: ChatWorkPolicy, request: GateRequest
     errors.push("modelApiSpendUsd must be a finite nonnegative number");
   }
 
-  if (policy.reasoningReservedActions.includes(request.action)
-    && !policy.reasoningAuthorities.includes(request.actor)) {
+  const { sourceReceipt, consultationReplies } = request;
+  if (consultationReplies !== undefined) {
+    if (!Array.isArray(consultationReplies) || !consultationReplies.every((reply) =>
+      reply && hasText(reply.messageId) && isSha256(reply.exactBodySha256))) {
+      errors.push("consultation replies require a message identity and exact body digest");
+    } else if (sourceReceipt && consultationReplies.some((reply) =>
+      reply.messageId === sourceReceipt.messageId || reply.exactBodySha256 === sourceReceipt.exactBodySha256)) {
+      errors.push("a recorded consultation reply cannot supply action authority");
+    }
+  }
+
+  const reasoningActor = policy.reasoningAuthorities.includes(request.actor);
+  const executionActor = policy.executionOnlyActors.includes(request.actor);
+  const reasoningAction = policy.reasoningReservedActions.includes(request.action);
+  if (!reasoningActor && !executionActor) errors.push("request must name an actor in the authority policy");
+  if (!reasoningAction && !policy.codexWorkAllowedActions.includes(request.action) && request.action !== "CONSULT_MODEL") {
+    errors.push("request must name an action in the authority policy");
+  }
+  if (reasoningAction && !reasoningActor) {
     errors.push(`${request.actor} cannot author reasoning-reserved action ${request.action}`);
   }
 
   // A Claude session does its own reasoning, so its reasoning needs no chat receipt; spending checks still apply.
   const ownReasoning = request.actor === "CLAUDE_SESSION"
     && !policy.claudeSessions.chatSourceReceiptRequiredForOwnReasoning;
-  if (policy.reasoningReservedActions.includes(request.action) && !ownReasoning) {
-    if (!request.sourceReceipt) {
-      errors.push("reasoning-reserved action requires a source message receipt");
-    } else {
-      if (!request.sourceReceipt.messageId?.trim()) errors.push("source message identity is missing");
-      if (!isSha256(request.sourceReceipt.exactBodySha256)) errors.push("source message digest is invalid");
-      if (policy.sourceReceiptRequired.claimedAndObservedSurfaceMustMatch
-        && request.sourceReceipt.claimedSurface !== request.sourceReceipt.observedSurface) {
-        errors.push("claimed reasoning surface does not match observed source surface");
-      }
-      if (request.sourceReceipt.provenanceStatus === "UNVERIFIED") {
-        errors.push("unverified or Codex-copied reasoning cannot authorize the action");
-      }
-    }
+  if (reasoningAction && !ownReasoning) {
+    errors.push(...sourceReceiptErrors(policy, sourceReceipt));
+  }
+
+  const deploy = "DEPLOY_WITHIN_DIRECTIVE";
+  if ((request.action === deploy
+      || (request.action === "DISPATCH_BOUNDED_WORK" && request.workDispatch?.task === deploy))
+      && (sourceReceipt?.observedSurface !== "OWNER" || sourceReceiptErrors(policy, sourceReceipt).length > 0)) {
+    errors.push("deployment requires a verified owner directive");
   }
 
   // A path a recorded owner decision names has that decision's ceiling; every other path keeps the zero ceiling.
@@ -207,17 +266,107 @@ export function evaluateGateRequest(policy: ChatWorkPolicy, request: GateRequest
     }
   }
 
-  if (policy.executionOnlyActors.includes(request.actor)
-    && request.action === "EXECUTE_SOURCE_BOUND_BOUNDED_DIRECTIVE") {
+  if (executionActor && [
+    "EXECUTE_SOURCE_BOUND_BOUNDED_DIRECTIVE", "RETRIEVE_IDENTIFIED_MATERIAL", "EXTRACT_SPECIFIED_PASSAGES",
+    "MUTATE_REPOSITORY_WITHIN_DIRECTIVE", "DEPLOY_WITHIN_DIRECTIVE", "CONSULT_MODEL",
+  ].includes(request.action)) {
     if (!request.boundedExecution) errors.push("Codex/Work execution must be bounded");
     if (!request.taskRequiresExecutionOutsideChat) {
       errors.push("Codex/Work cannot take over a task the reasoning chat can execute directly");
     }
-    if (!request.sourceReceipt || request.sourceReceipt.provenanceStatus === "UNVERIFIED") {
-      errors.push("bounded execution requires a source-bound owner or Chat directive");
+    if (sourceReceiptErrors(policy, sourceReceipt).length > 0) {
+      errors.push("bounded execution requires a source-bound owner, Chat, or Claude directive");
     }
   }
 
+  if (request.action === "DISPATCH_BOUNDED_WORK") {
+    errors.push(...workDispatchErrors(policy, request));
+  } else if (request.workDispatch !== undefined) {
+    errors.push("workDispatch requires the DISPATCH_BOUNDED_WORK action");
+  }
+  if (request.action === "CONSULT_MODEL") {
+    errors.push(...consultationErrors(policy, request, reasoningActor, ownReasoning));
+  } else if (request.consultation !== undefined) {
+    errors.push("consultation requires the CONSULT_MODEL action");
+  }
+
+  return errors;
+}
+
+function hasText(value: unknown): value is string {
+  return typeof value === "string" && value.trim() !== "";
+}
+
+function sourceReceiptErrors(policy: ChatWorkPolicy, receipt: GateRequest["sourceReceipt"]): string[] {
+  if (!receipt) return ["reasoning-reserved action requires a source message receipt"];
+  const errors: string[] = [];
+  if (!hasText(receipt.messageId)) errors.push("source message identity is missing");
+  if (!isSha256(receipt.exactBodySha256)) errors.push("source message digest is invalid");
+  if (policy.sourceReceiptRequired.claimedAndObservedSurfaceMustMatch
+      && receipt.claimedSurface !== receipt.observedSurface) {
+    errors.push("claimed reasoning surface does not match observed source surface");
+  }
+  if (!DIRECTIVE_SOURCE_SURFACES.includes(receipt.observedSurface)
+      || (receipt.provenanceStatus !== "VERIFIED" && receipt.provenanceStatus !== "OWNER_ATTESTED")) {
+    errors.push("unverified or Codex-copied reasoning cannot authorize the action");
+  }
+  if (receipt.purpose === "MODEL_ADVICE") errors.push("model advice cannot supply action authority");
+  else if (receipt.purpose !== "AUTHORITY_DIRECTIVE") errors.push("source receipt must identify an authority directive");
+  return errors;
+}
+
+function workDispatchErrors(policy: ChatWorkPolicy, request: GateRequest): string[] {
+  const dispatch = request.workDispatch;
+  if (!dispatch) return ["Work dispatch requires an execution recipient and a bounded task packet"];
+  const errors: string[] = [];
+  if (!policy.executionOnlyActors.includes(dispatch.recipient)) errors.push("Work dispatch recipient must be Work or Codex");
+  if (request.boundedExecution !== true || !policy.codexWorkAllowedActions.includes(dispatch.task)
+      || policy.reasoningReservedActions.includes(dispatch.task)) {
+    errors.push("Work dispatch may assign only a bounded execution action");
+  }
+  if (request.actor !== "CLAUDE_SESSION" && request.actor !== "OWNER"
+      && request.taskRequiresExecutionOutsideChat !== true) {
+    errors.push("a Chat reasoning session must handle work it can execute directly");
+  }
+  for (const field of ["inputs", "permittedOperations", "settledDecisions", "expectedOutputs", "acceptanceChecks"] as const) {
+    const entries = dispatch[field];
+    if (!Array.isArray(entries) || entries.length === 0 || !entries.every(hasText)) {
+      errors.push(`Work dispatch requires ${field}`);
+    }
+  }
+  return errors;
+}
+
+function consultationErrors(
+  policy: ChatWorkPolicy, request: GateRequest, reasoningActor: boolean, ownReasoning: boolean,
+): string[] {
+  const consultation = request.consultation;
+  if (!consultation) return ["CONSULT_MODEL requires a consultation record"];
+  const errors: string[] = [];
+  if (consultation.availableAndAuthorized !== true) errors.push("consultation requires an available route authorized for these inputs");
+  if (consultation.bindsDecision !== false) errors.push("a consulted model cannot decide or authorize an action");
+  if (!CONSULTATION_SURFACES.includes(consultation.observedSurface)) errors.push("record an observed consultation surface or UNKNOWN");
+  for (const value of [consultation.model, consultation.version, consultation.effort]) {
+    if (value !== null && !hasText(value)) {
+      errors.push("record the consultation model, version, and effort using null for unknown values");
+      break;
+    }
+  }
+  if (consultation.scope === "SEMANTIC_ADVICE") {
+    if (!reasoningActor) errors.push("only a reasoning authority can request semantic advice");
+    if (!ownReasoning) errors.push(...sourceReceiptErrors(policy, request.sourceReceipt));
+    if (!["CHATGPT_CHAT", "CLAUDE_SESSION"].includes(consultation.observedSurface)
+        || !hasText(consultation.model) || !hasText(consultation.taskFitEvidence)) {
+      errors.push("semantic consultation requires a known reasoning surface with evidence for this task");
+    }
+  } else if (consultation.scope === "RETRIEVE_IDENTIFIED_MATERIAL") {
+    if (!Array.isArray(consultation.inputReferences) || consultation.inputReferences.length === 0
+        || !consultation.inputReferences.every(hasText)) {
+      errors.push("bounded retrieval requires named material");
+    }
+  } else if (consultation.scope !== "SUGGEST_ADVISORY_QUESTIONS") {
+    errors.push("consultation must be limited to named retrieval, advisory questions, or task-fit semantic advice");
+  }
   return errors;
 }
 
@@ -242,7 +391,7 @@ export function validateCanonicalPolicy(policy: ChatWorkPolicy): string[] {
   }
   errors.push(...validatePaidModelInferenceDecisions(policy));
   if (!policy.ownerAuthority.internalSupervisorRoutingStandingAuthorization) errors.push("standing internal routing authorization is missing");
-  for (const actor of ["OWNER", "PROJECT_MANAGER_CHAT", "SPECIALIST_SUPERVISOR_CHAT"]) {
+  for (const actor of ["OWNER", "CHATGPT_CHAT", "PROJECT_MANAGER_CHAT", "SPECIALIST_SUPERVISOR_CHAT"]) {
     if (!policy.reasoningAuthorities.includes(actor)) errors.push(`missing reasoning authority ${actor}`);
   }
   for (const actor of ["CODEX", "WORK"]) {
@@ -255,6 +404,11 @@ export function validateCanonicalPolicy(policy: ChatWorkPolicy): string[] {
   if (policy.claudeSessions?.reasonsAndExecutes !== true) errors.push("a Claude session must both reason and execute");
   if (policy.claudeSessions?.routesReasoningToAnotherChat !== false) {
     errors.push("a Claude session must not route its reasoning to another chat");
+  }
+  for (const action of SEMANTIC_ACTIONS) {
+    if (!policy.reasoningReservedActions.includes(action) || policy.codexWorkAllowedActions.includes(action)) {
+      errors.push(`${action} must stay reserved for reasoning authorities`);
+    }
   }
   for (const decision of ["NONZERO_SPEND", "MERGE_OR_DEPLOY"]) {
     if (!policy.claudeSessions?.ownerOnlyDecisions.includes(decision)) {

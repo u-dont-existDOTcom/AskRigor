@@ -1,26 +1,24 @@
 # AskRigor strict runner
 
-The strict runner is a local command-line wrapper for the owner's personal use.
-It runs Codex on the owner's signed-in ChatGPT subscription and reads its JSON
-events. It displays a research answer only after AskRigor's `finalize_research`
-passed and the final message matches the draft supplied to that check.
+The strict runner's live question and follow-up commands are paused. Use an
+AskRigor-connected Claude session or ChatGPT Chat for research. The strict
+runner's only live route was Codex, and this runner needs a verified reasoning
+route before it can take a question again. It stops before starting a process or
+reading the state directory. The exact-draft gate and event reader still run
+with test fixtures.
 
-## Installation
+## Testing the exact-draft gate
 
-Use a checkout of AskRigor with Node 24.18.0. Install its dependencies with
-`npm ci`. Install the Codex CLI separately, ensure `codex` is on `PATH`, sign in
-with the owner's ChatGPT subscription, and enable the AskRigor app in Codex.
-Use subscription sign-in rather than API-key billing. This runner makes no
-model API calls of its own.
-
-Run commands from the AskRigor checkout:
+From an AskRigor checkout with Node 24.18.0 and dependencies installed, run:
 
 ```bash
-npx tsx scripts/askrigor-strict.mts "Your question"
-npx tsx scripts/askrigor-strict.mts --continue "Your follow-up"
+npm run test:run -- tests/askrigor-strict.test.ts
 ```
 
-## Options
+The rest of this document describes the saved event format and the fixture
+runner. It is useful when reviewing a prior run or testing the gate.
+
+## Fixture runner options
 
 | Option | Behavior |
 | --- | --- |

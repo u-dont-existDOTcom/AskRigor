@@ -69,6 +69,20 @@ Manager chat. A directive written for a Codex worker binds a Claude session's
 scope, data handling, spending caps and safety limits, not its reasoning.
 Owner-only decisions go on the owner questions page.
 
+Claude and ChatGPT Chat must settle the meaning-sensitive work before assigning
+anything to Work or Codex. Keep open-ended research, evidence strength, answer
+comparisons, conflicting interpretations and scientific conclusions with the
+reasoning session. For a Work dispatch, specify the inputs, permitted operations,
+settled decisions, expected outputs and objective checks. Name the sources and
+what to extract when retrieval is the task. Return missing evidence or an
+unresolved decision to the reasoning session and keep independent work moving.
+
+An optional model consultation uses only a route already available and
+authorized for the inputs. Keep its advice nonbinding, even when GPT is the
+consultant. Record the observed model, version, surface and effort. Work, Codex
+and unidentified surfaces can retrieve named material or suggest questions.
+Evidence for a particular task and configuration guides semantic consultation.
+
 Apply the shared Chat/Work actor, provenance, and pre-action rules through
 `project/DEVELOPMENT_INHERITANCE.md`. AskRigor's local binding is:
 
@@ -76,11 +90,17 @@ Apply the shared Chat/Work actor, provenance, and pre-action rules through
 npx tsx scripts/validate-chat-work-authority-policy.mts
 ```
 
-Pass a new action's machine-readable request with `--request`. Exact source
-message identity and body SHA-256 are required for reasoning-reserved actions.
-Worker summaries or asserted Chat origin are not receipts. This local validator
-cannot substitute for an authenticated Mission Control runtime admission when
-the active workflow requires it.
+Pass a new action's machine-readable request with `--request`. Use
+`DISPATCH_BOUNDED_WORK` for an outbound Work assignment and `CONSULT_MODEL`
+for an optional model consultation. Work or Codex needs a bounded directive
+for either retrieval or consultation. Deployment and a dispatch to deploy
+both require a verified owner directive. Record the exact source message
+identity, body SHA-256, and `AUTHORITY_DIRECTIVE` purpose from the verified
+source when generating a new receipt or revalidating an older action. Include
+any consultation reply identities and body digests recorded by the responsible
+session in `consultationReplies`. A consultation reply has no action authority.
+The local validator checks supplied records. When the workflow requires
+authenticated Mission Control admission, use that admission.
 
 The active AskRigor policy is `governance/chat-work-authority-policy.json`.
 Its zero-spend owner decision stays current on every path that a newer

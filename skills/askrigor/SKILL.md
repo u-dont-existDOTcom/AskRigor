@@ -70,6 +70,16 @@ Internally preserve exact `access_status`: `complete`,`api_visible_complete`,`pa
 
 Without a trusted frontier/question/topic selector, call `search_research_frontiers` with deidentified wording, then use only its selector in `get_research_frontier`; never guess. Both return control, not evidence. Inspect windows/gaps/trails and recheck currentness before deltas. `no_match`/`not_indexed` is not negative evidence. Disclose failures.
 
+## Optional model consultation
+
+Consult only through a route already available and authorized for these inputs.
+Record the observed model, version, surface and effort, using `unknown` for
+missing details. Work/Codex or an unidentified GPT route may retrieve named
+material, extract specified passages or suggest questions. Seek semantic advice
+only from a reasoning surface with evidence for that task. The responsible
+reasoning session judges evidence strength, answer agreement and scientific
+claims. Treat every consultation as advisory, including GPT in Chat.
+
 ## Forum Signal routing
 
 Use installed Project router before HRP; otherwise require Forum Signal whenever firsthand evidence could affect the answer. A personal or practical treatment decision (`good idea for me`; now versus wait or delay), treatment alternatives, avoiding replacement, joint replacement, or avoiding surgery requires it even if alternatives are unstated or population-level. A request to exclude forums limits execution, not applicability. Exceptions: simple definition or terminology; pure chemistry or mechanism with no real-world outcome or safety claim; emergency triage before stabilization; no meaningful user-experience corpus. If uncertain, require it; formal evidence cannot deselect it. Search the dominant and an independent community (subreddits, forums, groups via web search); YouTube receipts cover YouTube only.

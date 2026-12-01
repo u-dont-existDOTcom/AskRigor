@@ -8,6 +8,12 @@ How to use this:
 4. Owner answer numbers (such as "240a") point to the owner's private decisions page; the protocols, docs and release records here hold the detail.
 5. Add an entry whenever the owner decides something a later change could undo by accident.
 
+## Model task routing
+
+**Claude or ChatGPT Chat settles substantive judgments before dispatching bounded work to Work or Codex.**\
+Why the owner asked for this on 1 December 2026: a Work comparison flattened differences among saved answers. Keep open-ended research, judgments of evidence strength and answer comparisons with the responsible reasoning session. Send Work named inputs, permitted operations, settled decisions, expected outputs and checks. A consulted model supplies advice within the evidence for its observed configuration and task. Only the responsible reasoning session can adopt a substantive conclusion. The strict local runner's live command stops until it has a verified reasoning route. The existing exact-draft checker remains covered with fixtures.\
+Scope covers development dispatch, the strict runner, and optional plugin consultations. Current spending and data permissions govern each route. · Decided: 1 Dec 2026. Plan: `docs/superpowers/plans/2026-12-01-model-task-routing.md`.
+
 ## Atlas topic privacy
 
 **The AI calling an owner-authorized Atlas topic move can review the proposed topic itself.** It previews the exact publication number, label and key, then returns the preview's digest only when those words form a general topic, identify no person and make no sensitive claim. AskRigor validates the binding and stores the placement with its caller review. A preview saves nothing. The public pages still honor existing person-claim readings and removals. The paid reader sees the same underlying finding and topic, so the move creates no paid reading, including after a rollback. The ordinary person-claim form sends any dispute about a caller-reviewed topic to the operator. Clearing the placement restores its underlying topic. The finding keeps its P number, URL, content, supervisor review and listing setting. · Decided 30 Nov 2026.
