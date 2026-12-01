@@ -495,6 +495,17 @@ export function atlasPagesEnabledFromEnv(
 }
 
 /**
+ * Whether the Atlas pages lead with each finding said for a reader (the owner's direction 350a, 18 Nov 2026, and his
+ * note of 1 Dec 2026 that the finding pages "aren't readable or useful"): ASKRIGOR_ATLAS_READER_PAGES set to "enabled".
+ * Off, the pages are as before, so a release can carry the reader layout switched off until the owner says.
+ */
+export function atlasReaderPagesEnabledFromEnv(
+  value = process.env.ASKRIGOR_ATLAS_READER_PAGES
+): boolean {
+  return value?.trim() === "enabled";
+}
+
+/**
  * Atlas news (plan 2026-11-21-atlas-news-stage1.md): ASKRIGOR_ATLAS_NEWS. "shadow" lets the owner's news run stage its
  * checked cards in finalize_research and commit each day with the owner's news actions, storing everything privately:
  * no page, search, lookup or sitemap reads the news tables. "off", the default, and any other value turn both off:

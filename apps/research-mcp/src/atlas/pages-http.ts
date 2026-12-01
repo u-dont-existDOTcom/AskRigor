@@ -23,6 +23,7 @@ import {
 
 import {
   atlasPagesEnabledFromEnv,
+  atlasReaderPagesEnabledFromEnv,
   devAccountKeysFromEnv,
   livingEvidenceReuseConfigFromEnv,
   publicDossiersEnabledFromEnv,
@@ -94,6 +95,7 @@ import {
   loadAtlasHome,
   loadAtlasOwnComments,
   loadAtlasTopic,
+  withReaderTexts,
   type AtlasFindingModel,
   type AtlasFindingParticipationView,
 } from "./page-data.js";
@@ -563,6 +565,12 @@ export interface CreateAtlasPagesHandlerOptions {
   /** ASKRIGOR_ATLAS_PAGES=enabled. */
   enabled: boolean;
   /**
+   * ASKRIGOR_ATLAS_READER_PAGES=enabled (the owner's direction 350a, 18 Nov 2026; 1 Dec 2026): findings are listed by
+   * their reader texts' takeaways, a finding's page leads with it at a glance, and topic pages link the sites that track
+   * their research. Off, the pages are as before.
+   */
+  readerPages?: boolean;
+  /**
    * Where readers reach the pages (ASKRIGOR_ATLAS_PUBLIC_ORIGIN, https://askrigor.com by default): a request whose Host
    * is its host came through the apex site's proxy, whose X-AskRigor-Client-IP gives the reader's address. Null when it
    * is not usable: then no forwarded address is believed.
@@ -723,6 +731,10 @@ function hostOf(origin: string | null | undefined): string | null {
 }
 
 export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions): AtlasPagesHandler {
+  // ASKRIGOR_ATLAS_READER_PAGES: each listed or shown finding carries its reader text; off, every model is as loaded.
+  const readerModel = <T,>(model: T): T => options.readerPages === true ? withReaderTexts(model) : model;
+  const readerLayout = <T extends object>(model: T): T & { readerLayout?: boolean } =>
+    options.readerPages === true ? { ...withReaderTexts(model), readerLayout: true } : model;
   const rateLimiter = options.rateLimiter ?? createTokenBucketLimiter(ATLAS_PAGES_RATE_LIMIT);
   const publicHost = hostOf(options.publicOrigin);
   const proxySecret = options.proxySecret ?? null;
@@ -863,7 +875,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     if (reader !== undefined && view?.viewer) {
       reader.viewer = { displayName: view.viewer.displayName, ...(isOwner(session) ? { owner: true } : {}) };
     }
-    return checked({ status: extras.status ?? 200, html: renderAtlasFinding(model, view, reader) });
+    return checked({ status: extras.status ?? 200, html: renderAtlasFinding(readerLayout(model), view, reader) });
   };
 
   /** A published report's page (owner answer 229a): the answer form for a signed-in reader, the sign-in link otherwise. */
@@ -905,14 +917,14 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         // Fixed text: it reads nothing from the source.
         return checked({ status: 200, html: renderAtlasCommentMaps(reader) });
       case "home":
-        return checked({ status: 200, html: renderAtlasHome(await loadAtlasHome(source), reader) });
+        return checked({ status: 200, html: renderAtlasHome(readerModel(await loadAtlasHome(source)), reader) });
       case "changes":
         return checked({ status: 200, html: renderAtlasChanges(await loadAtlasChanges(source), reader) });
       case "findings":
-        return checked({ status: 200, html: renderAtlasFindings(await loadAtlasFindings(source, route), reader) });
+        return checked({ status: 200, html: renderAtlasFindings(readerModel(await loadAtlasFindings(source, route)), reader) });
       case "challenges":
-        return checked({ status: 200, html: renderAtlasChallenges(await loadAtlasChallenges(source,
-          route.before === undefined ? {} : { before: route.before }), reader) });
+        return checked({ status: 200, html: renderAtlasChallenges(readerModel(await loadAtlasChallenges(source,
+          route.before === undefined ? {} : { before: route.before })), reader) });
       case "topics": {
         const model = await loadAtlasTopics(source);
         // AskRigor#477 stage 2 (Codex's re-review): the topics that research dossiers show join the findings' own, as one
@@ -936,10 +948,10 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       case "subcategory": {
         const model = await loadAtlasSubcategory(source, route.subcategoryKey);
         return checked(model === undefined ? { status: 404, html: renderAtlasNotFound(reader) }
-          : { status: 200, html: renderAtlasSubcategory(model, reader) });
+          : { status: 200, html: renderAtlasSubcategory(readerModel(model), reader) });
       }
       case "map":
-        return checked({ status: 200, html: renderAtlasMap(await loadAtlasMap(source, clock()), reader) });
+        return checked({ status: 200, html: renderAtlasMap(readerModel(await loadAtlasMap(source, clock())), reader) });
       case "topic": {
         // AskRigor#477 stage 2: a later page of the topic's research dossiers is theirs alone (Codex's review, 8).
         if (route.page !== undefined && route.page > 1) {
@@ -948,7 +960,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           return checked(later === undefined ? { status: 404, html: renderAtlasNotFound(reader) }
             : { status: 200, html: fitDossierPage((size) => renderDossierTopicPage(later, reader, size)) });
         }
-        const model = await loadAtlasTopic(source, route.topicKey);
+        const loaded = await loadAtlasTopic(source, route.topicKey);
+        const model = loaded === undefined ? undefined : readerLayout(loaded);
         // AskRigor#477 stage 2: the topic's research dossiers lead it, or make its page when no finding has the topic.
         const dossiers = options.dossiers === undefined ? undefined
           : await loadDossierTopic(options.dossiers, route.topicKey, cardTopicLabel(source));
@@ -1614,7 +1627,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           if (parsed.query !== null && source === undefined) throw new Error("ATLAS_READER_UNAVAILABLE");
           const results = parsed.query === null ? null : searchAtlasIndex(
             await searchIndex.get(() => loadAtlasSearchIndex(source!)), { search: parsed.query, page: searchPage(query) });
-          const page = checked({ status: 200, html: renderAtlasSearch({ ...parsed, results },
+          const page = checked({ status: 200, html: renderAtlasSearch({ ...parsed, results: readerModel(results) },
             participation === undefined ? undefined : signedOutReader("/atlas/search")) });
           write(response, page.status, HTML, page.html, { "cache-control": PRIVATE, "referrer-policy": "no-referrer" });
         } catch {
@@ -1938,6 +1951,7 @@ export function createAtlasPagesHandlerFromEnv(env: NodeJS.ProcessEnv = process.
     : env.ASKRIGOR_ATLAS_PROXY_SECRET!.trim();
   return createAtlasPagesHandler({
     enabled: true,
+    readerPages: atlasReaderPagesEnabledFromEnv(env.ASKRIGOR_ATLAS_READER_PAGES),
     publicOrigin: publicOriginFrom(env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN) ?? null,
     proxySecret,
     source,

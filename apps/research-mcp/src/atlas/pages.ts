@@ -51,6 +51,7 @@ import { ATLAS_SEARCH_MAX_LENGTH, type AtlasSearchField } from "./search.js";
 import { atlasSearchFamily, atlasTopicFamily } from "./topic-families.js";
 import { INOSITOL_DOSSIER, type DossierForm, type DossierEvidence } from "./inositol-dossier.js";
 import { STRENGTH_RULE, STRONG_CLAIM } from "./strength.js";
+import { trackersForTopic } from "./trackers.js";
 
 /**
  * The public Atlas pages' HTML (decision 171, section 4C): plain, semantic, server-rendered pages with no script and no
@@ -510,10 +511,11 @@ function findingItem(finding: ShownFinding, extra: SafeHtml | "" = ""): SafeHtml
   } else {
     facts.push(html`${finding.status.kind === "lead" ? "Reviewed" : "Checked"} ${day(finding.status.checkedOn)}`);
   }
+  // ASKRIGOR_ATLAS_READER_PAGES: a finding with a reader text is listed by its takeaway (the owner's direction 350a).
   return html`<li class="finding">
 ${badge(finding)}
 ${questionLine(finding)}
-<p class="finding-claim"><a href="${findingPath(finding.publicationNumber)}">${finding.claim}</a></p>
+<p class="finding-claim"><a href="${findingPath(finding.publicationNumber)}">${finding.reader?.title ?? finding.claim}</a></p>
 ${finding.personClaims?.banner ? html`<p class="aside person-banner">${finding.personClaims.banner}</p>
 ` : ""}<p class="meta">${joined(facts, " · ")}</p>
 ${extra === "" ? "" : html`${extra}
@@ -526,6 +528,7 @@ ${extra === "" ? "" : html`${extra}
  * without it says so (its topic follows in the facts line).
  */
 function questionLine(finding: ShownFinding): SafeHtml {
+  if (finding.reader !== undefined) return html`<p class="finding-question">Question: ${finding.reader.question}</p>`;
   return finding.question === null
     ? html`<p class="finding-question">Published without its question${finding.topic === null ? " or a topic" : ""}</p>`
     : html`<p class="finding-question">Question: ${finding.question}</p>`;
@@ -857,7 +860,7 @@ ${model.sections.map((section) => html`<section aria-labelledby="part-${section.
 ${SECTION_NOTES[section.id] === undefined ? "" : html`<p>${SECTION_NOTES[section.id]!}</p>`}
 ${findingList(section.findings)}
 </section>
-`)}`;
+`)}${model.readerLayout === true ? trackersSection(model.topic.key) : ""}`;
   return page({
     path: topicPath(model.topic.key),
     noindex: unreviewedOnly(model.sections.flatMap(({ findings }) => findings)) && dossiers?.anyChecked !== true,
@@ -1299,8 +1302,8 @@ function cardFindings(finding: ShownFinding, siblings: readonly ShownFinding[]):
 <p>${all.length} findings from the same research are published here. Each has its own page.</p>
 <ol class="card-findings">
 ${all.map((entry) => html`<li${entry === finding ? html` aria-current="page"` : ""}>${badge(entry)}
-<p class="finding-claim">${entry === finding ? html`<strong>This finding:</strong> ${entry.claim}`
-    : html`<a href="${findingPath(entry.publicationNumber)}">${entry.claim}</a>`}</p>
+<p class="finding-claim">${entry === finding ? html`<strong>This finding:</strong> ${entry.reader?.title ?? entry.claim}`
+    : html`<a href="${findingPath(entry.publicationNumber)}">${entry.reader?.title ?? entry.claim}</a>`}</p>
 ${entry.certainty === null ? "" : html`<p class="meta">How sure: ${CERTAINTY_WORDS[entry.certainty]}</p>
 `}</li>
 `)}</ol>
@@ -1408,6 +1411,7 @@ function personDisputeLine(finding: ShownFinding): SafeHtml | "" {
 
 export function renderAtlasFinding(model: AtlasFindingModel, participationView?: AtlasFindingParticipationView,
   reader?: AtlasPageReader): string {
+  if (model.readerLayout === true) return renderReaderFinding(model, participationView, reader);
   const finding = model.finding;
   const status = finding.status;
   const facts: SafeHtml[] = [];
@@ -1492,6 +1496,207 @@ ${sources}</ul>
     // Atlas Release B: an unverified claim about a person is never a title or a description (design 4.4).
     title: `${finding.publicationNumber}: ${finding.personClaims?.neutralTitle ?? shortened(finding.claim, 70)} | AskRigor Atlas`,
     description: finding.personClaims?.neutralDescription ?? shortened(finding.claim, 160),
+    body,
+  });
+}
+
+// The reader layout -----------------------------------------------------------------------------------------------------
+
+/** How sure, as filled steps out of four: very low, low, moderate, high. */
+const SURE_STEPS = { very_low: 1, low: 2, moderate: 3, high: 4 } as const;
+
+function sureSteps(certainty: NonNullable<ShownFinding["certainty"]>): SafeHtml {
+  const filled = SURE_STEPS[certainty];
+  return html`<span class="sure-steps" aria-hidden="true">${[1, 2, 3, 4].map((step) =>
+    html`<span class="sure-step${step <= filled ? " sure-on" : ""}"></span>`)}</span>`;
+}
+
+/**
+ * Who has checked it, in one line under the title (owner answer 224a: every finding no person has reviewed is labelled).
+ * A contested, lead or superseded finding keeps the whole status block, whose links say what disagrees or replaces it.
+ */
+function labelLine(finding: ShownFinding): SafeHtml {
+  const status = finding.status;
+  if (status.kind === "unreviewed") {
+    return html`<p class="label-line"><span class="badge badge-unreviewed">${AI_LABEL}</span>${needsChecking(finding)
+      ? html` <span class="badge badge-needs-checking">${NEEDS_CHECKING_LABEL}</span>` : ""}${finding.savedOn === null ? ""
+      : html` <span class="aside">Saved ${day(finding.savedOn)}</span>`}</p>
+`;
+  }
+  if (status.kind === "checked") {
+    return html`<p class="label-line"><span class="badge badge-checked">${STATUS_WORDS.checked}</span> <span class="aside">AskRigor’s owner checked it on ${day(status.checkedOn)}</span></p>
+`;
+  }
+  return statusBlock(finding);
+}
+
+/**
+ * How much, when the finding has no reader text: each group out of 100 from its first figure's counts, worked out as
+ * "The numbers" works them out; otherwise a plain note that it gives no counts.
+ */
+function countsLine(finding: ShownFinding): SafeHtml {
+  const entry = finding.numbers[0];
+  if (entry === undefined) {
+    return html`This finding gives no counts for each group; what was measured is in the research below.`;
+  }
+  const [option, comparator] = binaryGroups({
+    option: entry.option, option_events: entry.optionEvents, option_total: entry.optionTotal,
+    comparator: entry.comparator, comparator_events: entry.comparatorEvents, comparator_total: entry.comparatorTotal,
+  });
+  return html`${withoutEndPunctuation(entry.outcome)}: ${outOf100(option.events / option.total)} in 100 with ${option.name}, ${outOf100(comparator.events / comparator.total)} in 100 with ${comparator.name}, over ${withoutEndPunctuation(entry.followUp)}.`;
+}
+
+/** The sources a reader text's numbers come from, as links built from their identifiers. */
+function numbersFromLine(identifiers: readonly string[]): SafeHtml | "" {
+  const links = identifiers.flatMap((identifier) => {
+    const at = identifier.indexOf(":");
+    const link = at < 0 ? undefined : sourceLink({ scheme: identifier.slice(0, at), value: identifier.slice(at + 1) });
+    return link === undefined ? [] : [html`<a href="${link.href}">${link.text}</a>`];
+  });
+  return links.length === 0 ? "" : html`<p class="meta">Numbers from: ${joined(links, " · ")}</p>
+`;
+}
+
+/**
+ * At a glance (the owner's 340c card, top to bottom, and HRP's CountsOutOf100WithEvidenceGrade): how much, in people
+ * out of 100; how sure, as a grade with its reason; whom it applies to; and what was studied.
+ */
+function glanceSection(finding: ShownFinding): SafeHtml {
+  const text = finding.reader;
+  const rows: SafeHtml[] = [html`<dt>How much</dt><dd>${text?.howMuch ?? countsLine(finding)}</dd>`];
+  if (finding.certainty !== null) {
+    rows.push(html`<dt>How sure</dt><dd>${sureSteps(finding.certainty)} <strong>${CERTAINTY_WORDS[finding.certainty]}</strong>${text === undefined ? ""
+      : html`: ${text.howSureWhy}`} <span class="aside">(AskRigor’s rating, not formal GRADE)</span></dd>`);
+  }
+  if (text !== undefined) rows.push(html`<dt>Who it applies to</dt><dd>${text.who}</dd>`);
+  else if (finding.appliesTo !== null) rows.push(html`<dt>Who it applies to</dt><dd>${personText(finding, "appliesTo")}</dd>`);
+  if (text !== undefined) rows.push(html`<dt>What was studied</dt><dd>${text.studied}</dd>`);
+  return html`<section class="glance" aria-labelledby="glance">
+<h2 id="glance">At a glance</h2>
+<dl class="glance-facts">
+${joined(rows, "\n")}
+</dl>
+${text === undefined ? "" : numbersFromLine(text.numbersFrom)}</section>
+`;
+}
+
+/** The sites that already track the research on a finding's or topic's subject (atlas/trackers.ts). */
+function trackersSection(topicKey: string | null | undefined): SafeHtml | "" {
+  const trackers = trackersForTopic(topicKey);
+  if (trackers.length === 0) return "";
+  return html`<section aria-labelledby="trackers">
+<h2 id="trackers">Others who track this research</h2>
+<p>These sites keep their own lists of the studies on this subject. Use them to find studies; their verdicts are their own, not AskRigor’s.</p>
+<ul class="tracker-list">
+${trackers.map((tracker) => html`<li><a href="${tracker.url}" rel="noopener noreferrer">${tracker.name}</a>. ${tracker.what} <span class="aside">${tracker.use}</span></li>
+`)}</ul>
+</section>
+`;
+}
+
+/**
+ * A finding's page in the reader layout (ASKRIGOR_ATLAS_READER_PAGES; the owner's direction 350a of 18 Nov 2026 and
+ * his note of 1 Dec 2026 that the pages "aren't readable or useful"): the question in everyday words; the takeaway as
+ * the title; who has checked it, in one line; at a glance, how much, how sure and why, whom it applies to and what was
+ * studied; what it shows and what it doesn't; then the usual view it goes against, the rest of its research's findings,
+ * the numbers, the finding as the research recorded it, the research behind it, what people report, what would change
+ * it, the sites that track the subject, and its sources; and last, how the page was made. A finding without a reader
+ * text keeps its own claim as the title and its counts, if any, as "how much".
+ */
+function renderReaderFinding(model: AtlasFindingModel, participationView?: AtlasFindingParticipationView,
+  reader?: AtlasPageReader): string {
+  const finding = model.finding;
+  const text = finding.reader;
+  const status = finding.status;
+  const recorded: SafeHtml[] = [];
+  // With a reader text, the research's own words for whom it holds and what would change it stay in the record.
+  if (text !== undefined && finding.appliesTo !== null) {
+    recorded.push(html`<dt>Whom it applies to</dt><dd>${personText(finding, "appliesTo")}</dd>`);
+  }
+  if (text !== undefined && finding.whatWouldChangeIt !== null) {
+    recorded.push(html`<dt>What would change it</dt><dd>${personText(finding, "whatWouldChangeIt")}</dd>`);
+  }
+  if (finding.kind !== null) recorded.push(html`<dt>Kind</dt><dd>${KIND_WORDS[finding.kind]}</dd>`);
+  if (finding.subject !== null) {
+    recorded.push(html`<dt>Subject</dt><dd>${personText(finding, "subject")}${finding.subjectType === null ? "" : html` (${finding.subjectType})`}</dd>`);
+  }
+  if (finding.direction !== null) recorded.push(html`<dt>Direction</dt><dd>${DIRECTION_WORDS[finding.direction]}</dd>`);
+  if (finding.verifiedBases.length > 0) {
+    recorded.push(html`<dt>What the research verified</dt><dd>${joined(finding.verifiedBases.map((basis) => html`${BASIS_WORDS[basis]}`), "; ")}</dd>`);
+  }
+  if (finding.aiReadings === "caller") recorded.push(html`<dt>Who checked it</dt><dd>${ATLAS_CALLER_READINGS_SENTENCE}</dd>`);
+  const dates: SafeHtml[] = [html`${finding.publicationNumber}`];
+  if (status.kind !== "unreviewed") dates.push(html`Atlas number ${status.atlasNumber}`);
+  if (finding.savedOn !== null) dates.push(html`Saved ${day(finding.savedOn)}`);
+  if (status.kind !== "unreviewed") {
+    dates.push(html`${status.kind === "lead" ? "Reviewed" : "Checked"} by supervisors ${day(status.checkedOn)}`);
+  }
+  if (finding.researchCheckedOn !== null) dates.push(html`Research last checked ${day(finding.researchCheckedOn)}`);
+  if (finding.askrigorVersion !== null) dates.push(html`AskRigor ${finding.askrigorVersion}`);
+  const sources = finding.sources.map(source).filter((item): item is SafeHtml => item !== "");
+  const question = text !== undefined ? html`<p class="question"><span class="eyebrow">The question</span> ${text.question}</p>`
+    : finding.question !== null ? html`<p class="question"><span class="eyebrow">The question</span> ${personText(finding, "question")}</p>`
+      : "";
+  const usual = finding.usualAnswer === null && finding.whyNotUsual === null ? "" : html`<dl class="facts">
+${finding.usualAnswer === null ? "" : html`<dt>What a quick answer would say</dt><dd>${personText(finding, "usualAnswer")}</dd>
+`}${finding.whyNotUsual === null ? "" : html`<dt>Why this finding isn’t it</dt><dd>${personText(finding, "whyNotUsual")}</dd>
+`}</dl>
+`;
+  const made = status.kind === "unreviewed"
+    ? html`An AI wrote this finding from the research below. ${quickAnswerWords(finding)}AskRigor’s owner has not reviewed it yet.${needsChecking(finding)
+      ? " Its claim is strong, so it needs checking before anyone relies on it." : ""}`
+    : html`${STATUS_WORDS[status.kind]}.`;
+
+  const body = html`<p class="breadcrumbs"><a href="/atlas">Atlas</a>${finding.topic === null ? ""
+    : html` › <a href="${topicPath(finding.topic.key)}">${finding.topic.label}</a>`}</p>
+${finding.kept ? html`<p class="notice-line" role="note">${KEPT_FOR_RESEARCH_LINE}</p>
+` : ""}${personBanner(finding)}${question}
+<h1 class="${text === undefined ? "claim" : "takeaway"}">${text?.title ?? personText(finding, "claim")}</h1>
+${labelLine(finding)}${glanceSection(finding)}${text === undefined ? "" : html`<section aria-labelledby="means">
+<h2 id="means">What it shows, and what it doesn’t</h2>
+<p>${text.means}</p>
+</section>
+`}${text === undefined && finding.whatWouldChangeIt === null ? "" : html`<section aria-labelledby="change">
+<h2 id="change">What would change it</h2>
+<p>${text?.wouldChange ?? personText(finding, "whatWouldChangeIt")}</p>
+</section>
+`}${challengeBox(finding)}${cardFindings(finding, model.siblings)}${finding.numbers.length === 0 ? "" : html`<section aria-labelledby="numbers">
+<h2 id="numbers">The numbers</h2>
+<p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference. AskRigor works all of them out from the counts.</p>
+${finding.numbers.map(figure)}</section>
+`}<section aria-labelledby="recorded">
+<h2 id="recorded">${text === undefined ? "More about this finding" : "The finding as the research recorded it"}</h2>
+${text === undefined ? "" : html`<p class="recorded-claim">${personText(finding, "claim")}</p>
+`}${recorded.length === 0 ? "" : html`<dl class="facts">
+${joined(recorded, "\n")}
+</dl>
+`}${usual}</section>
+${namedVideosSection(finding.namedVideos)}${researchSection(finding.research)}${peopleSection(finding.forumSignal)}${finding.searches.length === 0 ? "" : html`<section aria-labelledby="searches">
+<h2 id="searches">What was searched, and found nothing</h2>
+<ul class="search-list">
+${finding.searches.map(search)}</ul>
+</section>
+`}${trackersSection(finding.topic?.key)}${sources.length === 0 ? "" : html`<section aria-labelledby="sources">
+<h2 id="sources">Sources</h2>
+<ul class="source-list">
+${sources}</ul>
+</section>
+`}<section class="made" aria-labelledby="made">
+<h2 id="made">How this page was made</h2>
+<p>${made}</p>
+${text === undefined ? "" : html`<p>The plain-words summary at the top was written on ${day(text.written)} from the sources it names. ${text.checkedBy}</p>
+`}<p class="meta">${joined(dates, " · ")}</p>
+</section>
+${personDisputeLine(finding)}${participation(finding.publicationNumber, participationView)}`;
+  const title = text?.title ?? finding.personClaims?.neutralTitle ?? shortened(finding.claim, 70);
+  return page({
+    path: findingPath(finding.publicationNumber),
+    noindex: finding.status.kind === "unreviewed" || finding.kept || finding.personClaims?.noindex === true ||
+      model.siblings.some(({ personClaims }) => personClaims?.noindex === true),
+    reader,
+    title: `${shortened(title, 90)} | AskRigor Atlas`,
+    description: finding.personClaims?.neutralDescription ?? shortened(text === undefined ? finding.claim
+      : `${text.title}. ${text.howMuch}`, 160),
     body,
   });
 }
@@ -2127,6 +2332,37 @@ button:hover, button:focus-visible { background: var(--accent-hover); border-col
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto; transition: none; }
+}
+/* The reader layout (ASKRIGOR_ATLAS_READER_PAGES): the takeaway, who checked it, and the finding at a glance. */
+h1.takeaway { font-size: clamp(1.6rem, 5vw, 2.4rem); font-weight: 800; line-height: 1.2; margin: 0 0 0.6rem; }
+.label-line { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 0 0 1.25rem; }
+.label-line .badge { font-size: 0.85rem; }
+.glance {
+  margin: 1.25rem 0 1.75rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 0.35rem solid var(--accent);
+  border-radius: 0.5rem;
+}
+.glance h2 { margin: 0 0 0.6rem; font-size: 0.95rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.glance-facts { display: grid; grid-template-columns: minmax(8.5rem, max-content) 1fr; gap: 0.55rem 1.25rem; margin: 0; }
+.glance-facts dt { font-weight: 800; }
+.glance-facts dd { margin: 0; }
+.glance .meta { margin-top: 0.75rem; }
+.sure-steps { display: inline-flex; gap: 0.2rem; vertical-align: middle; margin-right: 0.25rem; }
+.sure-step { display: inline-block; width: 0.9rem; height: 0.55rem; border: 1px solid var(--muted); border-radius: 0.15rem; }
+.sure-step.sure-on { background: var(--text); border-color: var(--text); }
+.recorded-claim { padding: 0.6rem 1rem; border-left: 0.3rem solid var(--line); background: var(--surface); }
+.tracker-list { padding-left: 1.25rem; }
+.tracker-list li { margin: 0.6rem 0; }
+.tracker-list .aside { display: block; font-size: 0.95rem; }
+.made { margin-top: 2.5rem; padding-top: 0.5rem; border-top: 1px solid var(--line); color: var(--muted); }
+.made h2 { font-size: 1.1rem; }
+@media (max-width: 40rem) {
+  .glance-facts { grid-template-columns: 1fr; gap: 0.1rem; }
+  .glance-facts dd { margin-bottom: 0.6rem; }
+  .glance { padding: 0.85rem 1rem; }
 }
 .person-mark { display: inline; border-left: 3px solid #b45309; padding-left: 0.35em; font-weight: normal; }
 .person-mark strong { color: #92400e; }
