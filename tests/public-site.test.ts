@@ -56,8 +56,9 @@ describe("AskRigor public site", () => {
     // 131 since release b's record: its roadmap lines link the privacy notice, the terms and the How to research page.
     // The homepage adds a Support AskRigor link in the introduction as well as the footer link.
     // The sign-in help page has 15 links, and Add AskRigor links to it once.
+    // Support links to each app's setup steps and to the roadmap.
     // How to research links directly to the ChatGPT permissions on Add AskRigor.
-    expect(result.internalLinks).toBe(149);
+    expect(result.internalLinks).toBe(153);
   });
 
   it.each(["README.md", "site/add/index.html", "site/how-to-research/index.html", "skills/askrigor/SKILL.md"])(
@@ -498,6 +499,44 @@ describe("AskRigor public site", () => {
       "accessibility", "security", "Do not email API keys", "emergency", "local emergency services",
       "joel@askrigor.com"
     ]) expect(html).toContain(fragment);
+  });
+
+  it("explains how to report bugs from each app and dates the public backlog count", async () => {
+    const html = await pageHtml("site/support/index.html");
+    const help = html.match(/<section aria-labelledby="help-improve">([\s\S]*?)<\/section>/u)?.[1];
+    for (const app of ["chatgpt", "claude", "gemini"]) {
+      expect(help).toContain(`href="/add#${app}"`);
+    }
+    expect(help).toContain("Report this as a bug to AskRigor.");
+    expect(help).toContain("shows you the report first and sends it only if you say yes");
+    expect(help).toContain('href="mailto:joel@askrigor.com?subject=AskRigor%20bug%20report"');
+    expect(help).toMatch(/<time datetime="2026-11-30">November 30, 2026<\/time>, we counted <strong>43 open bug reports<\/strong> among 65 open public issues/u);
+    expect(help).toContain("includes problems in research answers");
+    expect(help).toContain("still need a fix or a check that the fix worked");
+    expect(help).toContain("excludes feature requests, questions, duplicates and issues already classified as fixed");
+    expect(help).toContain('href="https://github.com/u-dont-existDOTcom/AskRigor/issues?q=is%3Aissue+is%3Aopen"');
+    expect(help).toMatch(/<h3>Coming to AskRigor<\/h3>\s*<ul>[\s\S]*?<strong>A forum\.<\/strong>[\s\S]*?N=1 evidence/u);
+  });
+
+  it("adds pledge examples and preserves the approved support wording and payment methods", async () => {
+    const html = await pageHtml("site/support/index.html");
+    const pledge = html.match(/<section aria-labelledby="pledge">([\s\S]*?)<\/section>/u)?.[1];
+    for (const example of ["Fix a complex bug", "Put out a release", "Improve a research rule"]) {
+      expect(pledge).toContain(example);
+    }
+    expect(pledge).toContain("We estimate a bug fix costs about <strong>$10 on average</strong>, " +
+      "including the maintainer's time to review each fix. The cost varies with the complexity of the bug.");
+    expect(html).toContain("it isn't a donation to a charity, and it isn't tax-deductible.");
+    expect(html).toContain('href="https://buy.stripe.com/4gMfZg0Hk8MebbW9z17Vm00"');
+    expect(html).toContain('href="https://github.com/sponsors/u-dont-existDOTcom"');
+    expect(html).toContain('href="bitcoin:3MqdnSoHBAJbwo3DgZByHPjg3iFQaXyK9f"');
+  });
+
+  it("explains measured weekly costs in one sentence", async () => {
+    const html = await pageHtml("site/support/index.html");
+    const pledge = html.match(/<section aria-labelledby="pledge">([\s\S]*?)<\/section>/u)?.[1];
+    expect(pledge).toContain("<p>To estimate subscription costs for a job, we multiply each plan's weekly cost (monthly price × 12 ÷ 52) " +
+      "by the measured share of its weekly allowance used on that job, then add the two amounts.</p>");
   });
 
   it("shows both recovery paths without JavaScript and links back to the Gemini setup steps", async () => {
