@@ -484,6 +484,8 @@ describe("AskRigor public site", () => {
     for (const example of ["Fix a complex bug", "Put out a release", "Improve a research rule"]) {
       expect(pledge).toContain(example);
     }
+    expect(pledge).toContain("We estimate a bug fix costs about <strong>$10 on average</strong>, " +
+      "including the maintainer's time to review each fix. The cost varies with the complexity of the bug.");
     expect(html).toContain("it isn't a donation to a charity, and it isn't tax-deductible.");
     expect(html).toContain('href="https://buy.stripe.com/4gMfZg0Hk8MebbW9z17Vm00"');
     expect(html).toContain('href="https://github.com/sponsors/u-dont-existDOTcom"');
@@ -493,7 +495,7 @@ describe("AskRigor public site", () => {
   it("explains measured weekly costs in one sentence", async () => {
     const html = await pageHtml("site/support/index.html");
     const pledge = html.match(/<section aria-labelledby="pledge">([\s\S]*?)<\/section>/u)?.[1];
-    expect(pledge).toContain("<p>For each job, we multiply each plan's weekly cost (monthly price × 12 ÷ 52) " +
+    expect(pledge).toContain("<p>To estimate subscription costs for a job, we multiply each plan's weekly cost (monthly price × 12 ÷ 52) " +
       "by the measured share of its weekly allowance used on that job, then add the two amounts.</p>");
   });
 
