@@ -1,0 +1,29 @@
+{
+  "purpose": "Owner-approved use of exact wording in Universal core. Reversible for historical protocol tests.",
+  "universal": {
+    "from": {
+      "version": "20.5.46",
+      "revisionDate": "2026-10-21",
+      "sha256": "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e"
+    },
+    "to": {
+      "version": "20.5.48",
+      "revisionDate": "2026-12-01",
+      "sha256": "987e861ab30914fe18578204eeea60dfc0738903b6befc06fce3f529834000d7"
+    },
+    "edits": [
+      [
+        "version=\"20.5.46\" revisionDate=\"2026-10-21\"",
+        "version=\"20.5.48\" revisionDate=\"2026-12-01\""
+      ],
+      [
+        "<revision_history>",
+        "<revision_history>\n<revision version=\"20.5.48\" priority=\"Critical\">\nOwner-approved, 2026-12-01: compare confidentiality by jurisdiction, role and conversation setting in sources.\n</revision>"
+      ],
+      [
+        "</sources>",
+        "<rule name=\"ConfidentialSupportComparison\" priority=\"Critical\">\nBefore comparing confidentiality, identify the jurisdiction, the role, and the setting of the conversation. Verify rules on keeping the conversation private, compelled testimony, and mandatory reporting separately. Compare equivalent settings and say which conclusions depend on facts still missing.\n</rule>\n</sources>"
+      ]
+    ]
+  }
+}

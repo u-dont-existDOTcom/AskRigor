@@ -1,3 +1,4 @@
+import { undoLessonFollowThroughUniversal } from "./helpers/undo-lesson-follow-through-universal.js";
 import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
@@ -157,8 +158,8 @@ describe("HRP 20.6.47: lessons #81 and #83 (owner answer 422a)", () => {
     expect(now.filter(({ core }) => core).reduce((sum, { bytes }) => sum + bytes, 0)).toBe(39_983);
     for (const name of ["ComparisonEstimandAndDoseExposureIntegrityGate", "UniversalFullTextAcquisitionProtocol"])
       expect(now.find((section) => section.name === name)).toMatchObject({ core: false, runtime: true, pages: 1 });
-    await expect(getProtocolManifest("universal")).resolves.toMatchObject({
-      version: "20.5.46", sha256: "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e",
-    });
+    const universal = await undoLessonFollowThroughUniversal(await loadCurrentProtocol("universal"));
+    expect(universal).toContain('version="20.5.46" revisionDate="2026-10-21"');
+    expect(hash(universal)).toBe("e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e");
   });
 });

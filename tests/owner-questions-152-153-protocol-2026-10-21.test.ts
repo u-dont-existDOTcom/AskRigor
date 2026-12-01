@@ -9,6 +9,7 @@ import {
   protocolSections,
 } from "@askrigor/protocol";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
+import { undoLessonFollowThroughUniversal } from "./helpers/undo-lesson-follow-through-universal.js";
 import {
   undoBookReviewsUniversal, undoOwnerQuestion125Hrp, undoOwnerQuestion149Hrp, undoOwnerQuestion153Universal,
   undoOwnerQuestions152And153Hrp, undoReadDepth,
@@ -91,7 +92,7 @@ const REVISION_DATE = "2026-10-21";
 // 161a (HRP 20.6.31, 2026-10-22) a rule outside the core; 193a (HRP 20.6.32, 2026-10-29) adds later wording.
 const CURRENT = {
   hrp: { version: "20.6.49", revisionDate: "2026-11-30", sha256: "6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee" },
-  universal: { version: "20.5.46", revisionDate: REVISION_DATE, sha256: PINS.universal.to.sha256 },
+  universal: { version: "20.5.48", revisionDate: "2026-12-01", sha256: "987e861ab30914fe18578204eeea60dfc0738903b6befc06fce3f529834000d7" },
 } as const;
 const NAMES = { hrp: "HRP", universal: "AskRigor.com universal saved instructions" } as const;
 const FIXTURES = {
@@ -111,9 +112,9 @@ const plain = (body: string) => normalize(parser.parse(`<text>${body}</text>`).t
 const loadCurrent = (protocol: Protocol) => readFile(new URL(
   `protocols/${protocol === "hrp" ? "HRP_Full.xml" : "Universal_Instructions.xml"}`, ROOT,
 ), "utf8");
-// This layer's result: HRP 20.6.29, rebuilt from the current file, and Universal 20.5.46, the current file.
+// This layer's result: HRP 20.6.29 and Universal 20.5.46, each rebuilt from the current file.
 const load = async (protocol: Protocol) =>
-  protocol === "hrp" ? undoOwnerQuestion149Hrp(await loadCurrent("hrp")) : loadCurrent("universal");
+  protocol === "hrp" ? undoOwnerQuestion149Hrp(await loadCurrent("hrp")) : undoLessonFollowThroughUniversal(await loadCurrent("universal"));
 // The state before this layer, and before the previous one, from the current file.
 const undoLayer = async (protocol: Protocol) =>
   (protocol === "hrp" ? undoOwnerQuestions152And153Hrp : undoOwnerQuestion153Universal)(await loadCurrent(protocol));

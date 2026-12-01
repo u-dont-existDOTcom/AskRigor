@@ -98,9 +98,9 @@ describe("owner-approved contested intervention evidence, question 77: 77a (2026
     });
     const universal = await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8");
     expect(hash(await undoCorrectionReport(universal))).toBe("06e5ca6befb9dac648fd41996213394e793e17795087eee8fbc63cbcbbbd8174");
-    expect(hash(universal)).toBe("e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e");
+    expect(hash(universal)).toBe("987e861ab30914fe18578204eeea60dfc0738903b6befc06fce3f529834000d7");
     await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: "20.5.46", revisionDate: "2026-10-21", sha256: hash(universal),
+      name: "AskRigor.com universal saved instructions", version: "20.5.48", revisionDate: "2026-12-01", sha256: hash(universal),
     });
   });
 
