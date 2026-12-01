@@ -281,9 +281,9 @@ describe("the unchecked line and the previous check in finalize_research's resul
       "finalize_research call: cr2~");
     // A turn's first call without the conversation's state asks for an earlier check's state first (the 30 Oct rerun:
     // 10 of 13 later turns began without it, and their next calls passed back the fresh one).
-    expect(blocked.text).toContain("This call passed no carried_state. If an earlier final check in this conversation " +
-      "returned carry_forward, pass that value as carried_state in this turn's next finalize_research call, so what it " +
-      "carried still holds; otherwise pass this one, in this turn or a later one: cs2~");
+    expect(blocked.text).toContain("This call supplied no carried_state. Keep any earlier state the client verified " +
+      "for this conversation and pass it unchanged. For a fresh conversation, keep the new value once the client can " +
+      "establish which signed-in conversation it came from: cs2~");
     expect(blocked.text).not.toContain("End the answer with this line");
     expect(blocked.text).not.toContain("word for word");
 
@@ -292,9 +292,10 @@ describe("the unchecked line and the previous check in finalize_research's resul
     }));
     expect(sameTurn.output.status).toBe("ready_with_limits");
     expect(sameTurn.text).not.toContain("The previous final check in this conversation did not pass");
-    expect(sameTurn.text).toContain("Pass this as carried_state in this conversation's next finalize_research call, " +
-      "in this turn or a later one: cs2~");
-    expect(sameTurn.text).not.toContain("This call passed no carried_state");
+    expect(sameTurn.text).toContain("Conversation continuity could not be verified.");
+    expect(sameTurn.text).toContain("If the client can verify which signed-in conversation this value belongs to, " +
+      "pass it exactly as carried_state on the next check: cs2~");
+    expect(sameTurn.text).not.toContain("This call supplied no carried_state");
 
     const next = await call(base({ carried_state: blocked.output.carry_forward }));
     expect(next.output.status).toBe("ready_with_limits");

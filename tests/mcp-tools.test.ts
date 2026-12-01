@@ -1055,6 +1055,24 @@ describe("AskRigor MCP tools", () => {
         secret: "mcp-continuation-secret-value-32-bytes"
       })).toMatchObject({ ok: true, kind: "finalization", claims: { status: "ready_with_limits" } });
 
+      const state = (declined.structuredContent as { carry_forward?: string }).carry_forward;
+      expect(state).toEqual(expect.any(String));
+      const continuation = await client.callTool({
+        name: "finalize_research",
+        arguments: { ...dosing, answer_draft: "A synthetic checked answer.", carried_state: state }
+      });
+      expect(continuation.isError).not.toBe(true);
+      const continuity = "The supplied state has a valid AskRigor signature. Conversation continuity could not be " +
+        "verified. Keep the last verified state for this conversation.";
+      expect(continuation.structuredContent).toMatchObject({
+        status: "ready_with_limits",
+        carry_forward: expect.any(String),
+        carry_forward_note: continuity
+      });
+      const shown = continuation.content.flatMap((part) => part.type === "text" ? [part.text] : []).join("\n");
+      expect(shown).toContain(continuity);
+      expect(shown).toContain("If the client can verify which signed-in conversation this value belongs to");
+
       // The server knows the canonical protocols' rule names, so an answer
       // that shows one goes back, as the option A rerun's did.
       const leaky = await client.callTool({

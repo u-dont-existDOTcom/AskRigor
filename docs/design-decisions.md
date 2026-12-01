@@ -215,6 +215,9 @@ Not done: dismissing a tool or source because it's outside medicine. · Decided:
 
 ## The final check
 
+**A hosted final check reports continuity separately from the answer checks.**\
+A valid AskRigor signature establishes the submitted state's origin. Automatic forwarding requires the client to verify the signed-in account and the exact conversation. Preserve the last verified state when that link is unavailable. The hosted request paths treat the answer checks separately, and a failed state signature issues no replacement. · Decided: 1 Dec 2026.
+
 **The caller's AI checks the opening and conclusion against the latest corrected question before giving the answer.**\
 Keep the population, outcome or relationship, reach of the claim and purpose of the research in view, including when the user corrected them. The existing answer check keeps its six blocking checks. · Decided: 1 Dec 2026.
 

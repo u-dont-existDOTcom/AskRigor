@@ -5396,8 +5396,21 @@ export function finalizeResearch(
     caveats, turn: callRound.turn, firstTurn, notes: givenNotes,
     ...(previousOpen === undefined ? {} : { previousOpen })
   });
-  if (carry === "too_large") output.carry_forward_note = CARRIED_STATE_TOO_LARGE;
-  else if (carry !== undefined) Object.assign(output, carry);
+  // The hosted request proves an account when signed in. Its signed state does not prove a conversation match.
+  // Keep this advisory apart from the answer's status and preserve the last good state on an invalid retry.
+  const stateInputNote = input.carried_state !== undefined
+    ? carriedInvalid
+      ? "The supplied state did not verify."
+      : "The supplied state has a valid AskRigor signature."
+    : input.round_token === undefined ? undefined : "This retry supplied no conversation state.";
+  if (stateInputNote !== undefined) {
+    output.carry_forward_note = stateInputNote + " Conversation continuity could not be verified. " +
+      "Keep the last verified state for this conversation.";
+  }
+  if (carry === "too_large") {
+    output.carry_forward_note = output.carry_forward_note === undefined ? CARRIED_STATE_TOO_LARGE
+      : `${output.carry_forward_note} ${CARRIED_STATE_TOO_LARGE}`;
+  } else if (carry !== undefined) Object.assign(output, carry);
   // Codex's re-review of 17 Nov 2026, finding 7: the ledger's notes, given once every note of the call is, are given
   // once in a turn as the check's own are. settleFindingsLedger leaves out one an earlier check of this turn gave, and
   // gives the carried state again with the ledger's notes among those this turn has given.

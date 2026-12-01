@@ -3464,15 +3464,17 @@ function defineResearchOperations(
                 ? ""
                 : `; not saved: ${analyses.not_saved.map(({ reason, count }) => `${count} (${reason})`).join(", ")}`) +
               ".") +
+          (result.carry_forward_note === undefined ? "" : `\n${result.carry_forward_note}`) +
           (result.carry_forward === undefined
-            ? (result.carry_forward_note === undefined ? "" : `\n${result.carry_forward_note}`)
+            ? ""
             // A turn's first call without the conversation's state: in the 30 Oct rerun 10 of 13 later turns began
             // so, and their next calls passed back this call's fresh state, so the earlier turns' state was lost.
             : checkedInput !== undefined && checkedInput.carried_state === undefined && checkedInput.round_token === undefined
-              ? "\nThis call passed no carried_state. If an earlier final check in this conversation returned " +
-                "carry_forward, pass that value as carried_state in this turn's next finalize_research call, so what " +
-                `it carried still holds; otherwise pass this one, in this turn or a later one: ${result.carry_forward}`
-              : `\nPass this as carried_state in this conversation's next finalize_research call, in this turn or a later one: ${result.carry_forward}`) +
+              ? "\nThis call supplied no carried_state. Keep any earlier state the client verified for this conversation " +
+                "and pass it unchanged. For a fresh conversation, keep the new value once the client can establish which " +
+                `signed-in conversation it came from: ${result.carry_forward}`
+              : "\nIf the client can verify which signed-in conversation this value belongs to, pass it exactly " +
+                `as carried_state on the next check: ${result.carry_forward}`) +
           // Enforcing HRP, stage 1: the findings' ids and dispositions, and the ledger to pass back.
           findingsLedgerGuidance(result.check_findings, result.findings_ledger) +
           // Owner answer 172a: the round within this turn, carried by the model like the conversation's state. 13 Nov
