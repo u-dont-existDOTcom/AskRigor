@@ -14,11 +14,14 @@ const orderedParser = new XMLParser({
   trimValues: false
 });
 const sha256Schema = z.string().regex(/^[a-f0-9]{64}$/u);
+const blockIdSchema = z.string().regex(/^jats_[0-9]{6}_[a-f0-9]{12}$/u);
 const MAX_BLOCK_TEXT_LENGTH = 200_000;
 const sectionPathSchema = z.array(z.string().min(1).max(500)).max(20);
 const AUTHOR_DISCLOSURE_FOOTNOTE_TYPES = new Set([
   "conflict", "coi-statement", "COI-statement", "financial-disclosure", "supported-by"
 ]);
+const ARTICLE_METADATA_TYPES = new Set(["funding", "funding-information", ...AUTHOR_DISCLOSURE_FOOTNOTE_TYPES]);
+const ARTICLE_METADATA_ELEMENTS = ["funding-group", "funding-statement", "ack"];
 // Named JATS footnote types whose purpose is already clear from the markup.
 const NON_DISCLOSURE_FOOTNOTE_TYPES = new Set([
   "abbr", "com", "con", "corresp", "current-aff", "deceased", "edited-by", "equal", "on-leave",
@@ -27,7 +30,7 @@ const NON_DISCLOSURE_FOOTNOTE_TYPES = new Set([
 ]);
 
 export const jatsStudyBlockSchema = z.object({
-  block_id: z.string().regex(/^jats_[0-9]{6}_[a-f0-9]{12}$/u),
+  block_id: blockIdSchema,
   kind: z.enum(["abstract", "paragraph", "table", "figure_caption", "list_item"]),
   section_path: sectionPathSchema,
   text: z.string().min(1).max(MAX_BLOCK_TEXT_LENGTH),
@@ -45,6 +48,7 @@ export const jatsStudyIndexSchema = z.object({
   }).strict(),
   section_paths: z.array(sectionPathSchema).max(10_000),
   blocks: z.array(jatsStudyBlockSchema).max(100_000),
+  article_metadata_block_ids: z.array(blockIdSchema).max(100_000).optional(),
   oversized_auxiliary_block_omitted: z.literal(true).optional(),
   publisher_notes_omitted: z.literal(true).optional()
 }).strict();
@@ -86,7 +90,7 @@ export function indexJatsStudyDocument(
   if (body !== undefined) visitContainer(body, [], blocks, sectionPaths);
 
   // Append newly indexed sections so established abstract and body block IDs stay stable.
-  const auxiliaryCoverage = { omittedOversizedBlock: false };
+  const auxiliaryCoverage: AuxiliaryCoverage = { omittedOversizedBlock: false, articleMetadataBlockIds: new Set() };
   const articleMeta = front === undefined ? undefined : findNamedChildren(front, "article-meta")[0];
   let publisherNotesOmitted = [...(front ?? []), ...(articleMeta ?? [])].some((node) =>
     (namedChildren(node, "notes") ?? namedChildren(node, "fn-group"))?.some(hasPublisherNoteText)
@@ -96,6 +100,7 @@ export function indexJatsStudyDocument(
       const before = blocks.length;
       for (const children of nodes) addBlock(blocks, "paragraph", path, textContent(children), auxiliaryCoverage);
       if (blocks.length > before) sectionPaths.set(JSON.stringify(path), path);
+      recordArticleMetadata(auxiliaryCoverage, blocks, before);
     };
     addFrontMatter(["Funding"], findNamedChildren(articleMeta, "funding-group"));
     const disclosures: OrderedNode[][] = [];
@@ -131,13 +136,26 @@ export function indexJatsStudyDocument(
     },
     section_paths: [...sectionPaths.values()],
     blocks,
+    ...(auxiliaryCoverage.articleMetadataBlockIds.size > 0
+      ? { article_metadata_block_ids: [...auxiliaryCoverage.articleMetadataBlockIds] } : {}),
     ...(auxiliaryCoverage.omittedOversizedBlock ? { oversized_auxiliary_block_omitted: true } : {}),
     ...(publisherNotesOmitted ? { publisher_notes_omitted: true } : {})
   };
   return jatsStudyIndexSchema.parse(index);
 }
 
-type AuxiliaryCoverage = { omittedOversizedBlock: boolean };
+type AuxiliaryCoverage = { omittedOversizedBlock: boolean; articleMetadataBlockIds: Set<string> };
+
+function recordArticleMetadata(coverage: AuxiliaryCoverage, blocks: JatsStudyBlock[], from: number): void {
+  for (const block of blocks.slice(from)) coverage.articleMetadataBlockIds.add(block.block_id);
+}
+
+function isDeclaredArticleMetadata(node: OrderedNode): boolean {
+  if (ARTICLE_METADATA_ELEMENTS.some((name) => namedChildren(node, name) !== undefined)) return true;
+  const attributes = asAttributes(node);
+  const type = attributes?.["@_fn-type"] ?? attributes?.["@_notes-type"] ?? attributes?.["@_sec-type"];
+  return typeof type === "string" && ARTICLE_METADATA_TYPES.has(type);
+}
 
 function visitContainer(
   nodes: OrderedNode[],
@@ -147,48 +165,62 @@ function visitContainer(
   auxiliaryCoverage?: AuxiliaryCoverage
 ): void {
   for (const node of nodes) {
-    if (auxiliaryCoverage !== undefined && namedChildren(node, "ref-list") !== undefined) continue;
-    const sec = namedChildren(node, "sec");
-    if (sec !== undefined) {
-      const title = directNamedText(sec, "title") ?? "Untitled section";
-      const nextPath = [...sectionPath, title];
-      // An auxiliary section that cannot be indexed must not invalidate the article body.
-      if (auxiliaryCoverage !== undefined && !sectionPathSchema.safeParse(nextPath).success) {
-        auxiliaryCoverage.omittedOversizedBlock = true;
-        continue;
-      }
-      sectionPaths.set(JSON.stringify(nextPath), nextPath);
-      visitContainer(sec, nextPath, blocks, sectionPaths, auxiliaryCoverage);
-      continue;
+    const before = blocks.length;
+    visitNode(node, sectionPath, blocks, sectionPaths, auxiliaryCoverage);
+    if (auxiliaryCoverage !== undefined && blocks.length > before && isDeclaredArticleMetadata(node)) {
+      recordArticleMetadata(auxiliaryCoverage, blocks, before);
     }
-    const paragraph = namedChildren(node, "p");
-    if (paragraph !== undefined) {
-      addBlock(blocks, "paragraph", sectionPath, textContent(paragraph), auxiliaryCoverage);
-      continue;
+  }
+}
+
+function visitNode(
+  node: OrderedNode,
+  sectionPath: string[],
+  blocks: JatsStudyBlock[],
+  sectionPaths: Map<string, string[]>,
+  auxiliaryCoverage?: AuxiliaryCoverage
+): void {
+  if (auxiliaryCoverage !== undefined && namedChildren(node, "ref-list") !== undefined) return;
+  const sec = namedChildren(node, "sec");
+  if (sec !== undefined) {
+    const title = directNamedText(sec, "title") ?? "Untitled section";
+    const nextPath = [...sectionPath, title];
+    // An auxiliary section that cannot be indexed must not invalidate the article body.
+    if (auxiliaryCoverage !== undefined && !sectionPathSchema.safeParse(nextPath).success) {
+      auxiliaryCoverage.omittedOversizedBlock = true;
+      return;
     }
-    const table = namedChildren(node, "table-wrap");
-    if (table !== undefined) {
-      addBlock(blocks, "table", sectionPath, textContent(table), auxiliaryCoverage);
-      continue;
+    sectionPaths.set(JSON.stringify(nextPath), nextPath);
+    visitContainer(sec, nextPath, blocks, sectionPaths, auxiliaryCoverage);
+    return;
+  }
+  const paragraph = namedChildren(node, "p");
+  if (paragraph !== undefined) {
+    addBlock(blocks, "paragraph", sectionPath, textContent(paragraph), auxiliaryCoverage);
+    return;
+  }
+  const table = namedChildren(node, "table-wrap");
+  if (table !== undefined) {
+    addBlock(blocks, "table", sectionPath, textContent(table), auxiliaryCoverage);
+    return;
+  }
+  const figure = namedChildren(node, "fig");
+  if (figure !== undefined) {
+    const caption = findNamedDescendants(figure, "caption")[0];
+    if (caption !== undefined) {
+      addBlock(blocks, "figure_caption", sectionPath, textContent(caption), auxiliaryCoverage);
     }
-    const figure = namedChildren(node, "fig");
-    if (figure !== undefined) {
-      const caption = findNamedDescendants(figure, "caption")[0];
-      if (caption !== undefined) {
-        addBlock(blocks, "figure_caption", sectionPath, textContent(caption), auxiliaryCoverage);
-      }
-      continue;
+    return;
+  }
+  const list = namedChildren(node, "list");
+  if (list !== undefined) {
+    for (const item of findNamedDescendants(list, "list-item")) {
+      addBlock(blocks, "list_item", sectionPath, textContent(item), auxiliaryCoverage);
     }
-    const list = namedChildren(node, "list");
-    if (list !== undefined) {
-      for (const item of findNamedDescendants(list, "list-item")) {
-        addBlock(blocks, "list_item", sectionPath, textContent(item), auxiliaryCoverage);
-      }
-      continue;
-    }
-    for (const child of childArrays(node)) {
-      visitContainer(child, sectionPath, blocks, sectionPaths, auxiliaryCoverage);
-    }
+    return;
+  }
+  for (const child of childArrays(node)) {
+    visitContainer(child, sectionPath, blocks, sectionPaths, auxiliaryCoverage);
   }
 }
 

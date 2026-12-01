@@ -17,6 +17,7 @@ const SECRET = "full-text-reading-test-secret-0123456789ab";
 const DOI = "10.1234/reading";
 const EUROPE_PMC_FIXTURE = new URL("fixtures/europe-pmc/full-text.xml", import.meta.url);
 const PUBLISHER_NOTES_BOUNDARY = "Some publisher notes were left out of the index. They may contain disclosures.";
+const LONG_FUNDING_TEXT = "Fictional grant details. ".repeat(500);
 const hash = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 function documentIndex(text: string): AuditableDocumentIndex {
   return {
@@ -132,12 +133,18 @@ describe("Europe PMC coverage through the MCP endpoint", () => {
     expect(JSON.stringify(result)).not.toMatch(/contributed equally|New address/u);
   });
 
-  it("keeps an abstract with long funding metadata labelled abstract only", async () => {
+  it.each([
+    ["front-matter funding", "</article-meta>",
+      `<funding-group><funding-statement>${LONG_FUNDING_TEXT}</funding-statement></funding-group>`],
+    ["a financial-disclosure footnote", "</article>",
+      `<back><fn-group><fn fn-type="financial-disclosure"><p>${LONG_FUNDING_TEXT}</p></fn></fn-group></back>`],
+    ["declared funding notes", "</article>",
+      `<back><notes notes-type="funding-information"><p>${LONG_FUNDING_TEXT}</p></notes></back>`],
+    ["acknowledgments", "</article>", `<back><ack><p>${LONG_FUNDING_TEXT}</p></ack></back>`]
+  ])("keeps an abstract with %s labelled abstract only", async (_name, closingTag, funding) => {
     const xml = (await readFile(EUROPE_PMC_FIXTURE, "utf8"))
       .replace(/<body>[\s\S]*?<\/body>/u, "")
-      .replace("</article-meta>", `
-        <funding-group><funding-statement>${"Fictional grant details. ".repeat(500)}</funding-statement></funding-group>
-      </article-meta>`);
+      .replace(closingTag, funding + closingTag);
     const result = await readEuropePmcArticle(xml);
 
     expect(result.structuredContent).toMatchObject({
@@ -148,12 +155,16 @@ describe("Europe PMC coverage through the MCP endpoint", () => {
     expect(result.structuredContent).not.toHaveProperty("blocks");
   });
 
-  it("keeps readable supplemental results without an abstract as partial text", async () => {
-    const xml = (await readFile(EUROPE_PMC_FIXTURE, "utf8"))
-      .replace(/<abstract>[\s\S]*?<\/abstract>/u, "")
+  it.each([true, false])("keeps readable supplemental results as partial text (abstract present: %s)", async (hasAbstract) => {
+    const fixture = await readFile(EUROPE_PMC_FIXTURE, "utf8");
+    const front = hasAbstract ? fixture : fixture.replace(/<abstract>[\s\S]*?<\/abstract>/u, "");
+    const xml = front
       .replace(/<body>[\s\S]*?<\/body>/u, "")
       .replace("</article>", `
-        <back><app-group><app><sec><title>Results</title><p>Fictional supplemental results.</p></sec></app></app-group></back>
+        <back>
+          <ack><p>${LONG_FUNDING_TEXT}</p></ack>
+          <app-group><app><sec><title>Results</title><p>Fictional supplemental results.</p></sec></app></app-group>
+        </back>
       </article>`);
     const result = await readEuropePmcArticle(xml);
 

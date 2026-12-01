@@ -140,10 +140,12 @@ export async function acquireOpenFullText(
             return indexed(requested, attempts, toAuditableDocumentIndex(rawIndex), undefined,
               checkPublicCopySearch(identity, search), coverageNotes.join(" ") || undefined);
           }
-          // Funding and other front matter can be long without supplying article body text.
-          const abstractAndFrontMatterOnly = rawIndex.blocks.some(({ kind }) => kind === "abstract") &&
-            rawIndex.blocks.every(({ section_path }) => section_path[0] !== "Back matter");
-          const abstractOnly = abstractAndFrontMatterOnly || admitFullText(rawIndex.blocks).state === "ABSTRACT_ONLY";
+          // An abstract keeps its label when the publisher marks the other text as article metadata.
+          const metadataBlockIds = new Set(rawIndex.article_metadata_block_ids);
+          const blocksForAdmission = rawIndex.blocks.some(({ kind }) => kind === "abstract")
+            ? rawIndex.blocks.filter(({ block_id }) => !metadataBlockIds.has(block_id))
+            : rawIndex.blocks;
+          const abstractOnly = admitFullText(blocksForAdmission).state === "ABSTRACT_ONLY";
           attempts.push({ route: "europe_pmc", result: abstractOnly ? "abstract_only" : "partial_text", identifier: resolvedPmcid });
         }
       } else attempts.push({ route: "europe_pmc", result: routeResult(result.access_status), identifier: resolvedPmcid,
