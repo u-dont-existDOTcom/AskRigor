@@ -1,7 +1,7 @@
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure } from "./research-error-log-attempts.js";
 import { findingsCardReminder } from "./findings/card-reminder.js";
-import { resultSizeDeclarationsFromEnv, resultSizeMeta } from "./result-size-limits.js";
+import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS, resultSizeDeclarationsFromEnv, resultSizeMeta } from "./result-size-limits.js";
 import type { RedditReaderClient } from "./reddit-reader-client.js";
 import type { readForumPage } from "@askrigor/sources";
 import {
@@ -60,6 +60,7 @@ import {
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { FINAL_CHECK_PANEL_URI } from "./final-check-panel.js";
+import { evidenceExplorerPanel, evidenceExplorerPanelSchema } from "./evidence-explorer.js";
 import type {
   CallToolResult,
   ToolAnnotations
@@ -144,6 +145,7 @@ import {
   crossrefConfigFromEnv,
   devAccountKeysFromEnv,
   dossierPrivacyReadingFromEnv,
+  evidenceExplorerModeFromEnv,
   safetyLimitsFromEnv,
   findingsLibraryEnabledFromEnv,
   fullProtocolModeFromEnv,
@@ -351,6 +353,7 @@ import {
   finalizeResearchOutputSchema,
   finalizeResearchPublishedOutputSchema,
   findingsCardRequested,
+  resolvedEvidenceOf,
   meaningJudgeSourceOf,
   newsDoiVerifiedOf,
   newsPubmedFallbackRequestOf,
@@ -3349,8 +3352,7 @@ function defineResearchOperations(
       const analyses = result.analyses_saved;
       const passing = result.status === "ready" || result.status === "ready_with_limits";
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
-      const toolResult = successfulToolResult(
-        `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
+      const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
           // 11 Nov 2026: under a pass, a note asking for an input waits for a later answer and one saying the answer is
@@ -3485,10 +3487,20 @@ function defineResearchOperations(
               (result.turn_already_passed === true
                 ? ", the turn's last check. Only if finalize_research is called again in this turn despite that, " +
                   "pass this as round_token: "
-                : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token),
-        result as unknown as Record<string, unknown>
-      );
-      return toolResult;
+                : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token);
+      const structured = result as unknown as Record<string, unknown>;
+      if (options.mcpSurface !== "/mcp/gemini" && devResearcher && evidenceExplorerModeFromEnv() === "dev") {
+        const evidence = resolvedEvidenceOf(result);
+        if (evidence !== undefined) {
+          const withPanel = { ...structured, evidence_explorer: evidenceExplorerPanel(evidence) };
+          // The Claude text fallback also carries the structured result. Keep it inline when the panel would tip it over.
+          if (options.mcpSurface !== "/mcp/claude" ||
+              summary.length + JSON.stringify(withPanel).length <= CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS) {
+            return successfulToolResult(summary, withPanel);
+          }
+        }
+      }
+      return successfulToolResult(summary, structured);
     }
   );
 
@@ -5372,7 +5384,8 @@ function collectResearchOperations(
         name === "submit_research_contribution" ? { schema: submitResearchContributionInputSchema, handler: "validates" } : {});
       const publishedOutputSchema = config.outputSchema instanceof z.ZodObject
         ? config.outputSchema : z.object(config.outputSchema as z.ZodRawShape);
-      const sharedRuntimeOutputSchema = name === "finalize_research" ? finalizeResearchOutputSchema
+      const sharedRuntimeOutputSchema = name === "finalize_research"
+        ? finalizeResearchOutputSchema.extend({ evidence_explorer: evidenceExplorerPanelSchema.optional() })
         : name === "manage_research_access" ? manageResearchAccessRuntimeOutputSchema
         : name === "submit_research_contribution" ? submitResearchContributionRuntimeOutputSchema
         : name === "review_research_contribution" ? researchContributionReviewRuntimeOutputSchema

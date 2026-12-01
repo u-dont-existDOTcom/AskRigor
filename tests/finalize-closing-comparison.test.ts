@@ -232,9 +232,9 @@ describe("owner answer 416a, change 2: the note shows the sentence found, or say
     ]);
     expect(lookups.map(({ outcome }) => outcome)).toEqual(["found", "found"]);
     expect(result.plain_answer_note).toBe(`${LEAD} This research corrected that, from a full-text audit of 1 study and ` +
-      `the full text of 1 study, methods not audited: “${QUOTES.slower}” In the full text of "Full-text cohort" ` +
+      `the full text of 1 study, methods not audited: “${QUOTES.slower}” Claim 0 · In the full text of "Full-text cohort" ` +
       `(${FULL}), AskRigor found: “${FULL_SENTENCE}” ${SECOND} This research confirmed that, from the abstract of 1 ` +
-      `study: “${QUOTES.daily}” In the study's abstract, AskRigor found: “${ABSTRACT_SENTENCE}” ${SHOWN_SENTENCES_SAY}`);
+      `study: “${QUOTES.daily}” Claim 1 · In the study's abstract, AskRigor found: “${ABSTRACT_SENTENCE}” ${SHOWN_SENTENCES_SAY}`);
     expect(SHOWN_SENTENCES_SAY).toBe("AskRigor checked only that each sentence it quotes from a paper is in that paper, " +
       "not that it proves the point.");
     expect(notes(result).join("\n")).not.toContain("source_sentence");
@@ -257,7 +257,7 @@ describe("owner answer 416a, change 2: the note shows the sentence found, or say
     const { result } = await lookedUp(comparisonCall(["audited"],
       [point("confirmed", QUOTES.slower, [AUDITED], AUDITED_SENTENCE), NOT_CHECKED]), texts(supplied));
     expect(result.plain_answer_note).toBe(`${LEAD} The AI says this research confirmed that, from a full-text audit of ` +
-      `1 study: “${QUOTES.slower}” In the copy of the study that the AI supplied, AskRigor found: “${AUDITED_SENTENCE}”` +
+      `1 study: “${QUOTES.slower}” Claim 0 · In the copy of the study that the AI supplied, AskRigor found: “${AUDITED_SENTENCE}”` +
       `${UNCHECKED} ${SHOWN_SENTENCES_SAY}`);
     expect(notes(result)).toContain("plain_answer_comparison[0].source_sentence was found only in the copy of the paper " +
       "that the AI supplied, so the note shows it as that copy's and says the AI says this research confirmed that. Found " +
@@ -416,8 +416,8 @@ describe("owner answer 416a through the connector: manage_research_access and fi
     return { ...made, later_inputs: { ...made.later_inputs as object, plain_answer_comparison: comparison } };
   };
   const NOTE = `${LEAD} This research corrected that, from a full-text audit of 1 study and the full text of 1 study, ` +
-    `methods not audited: “${QUOTES.slower}” In the full text of "Full-text cohort" (${FULL}), AskRigor found: ` +
-    `“${FULL_SENTENCE}” ${SECOND} This research confirmed that, from the abstract of 1 study: “${QUOTES.daily}” In the ` +
+    `methods not audited: “${QUOTES.slower}” Claim 0 · In the full text of "Full-text cohort" (${FULL}), AskRigor found: ` +
+    `“${FULL_SENTENCE}” ${SECOND} This research confirmed that, from the abstract of 1 study: “${QUOTES.daily}” Claim 1 · In the ` +
     `study's abstract, AskRigor found: “${ABSTRACT_SENTENCE}” ${SHOWN_SENTENCES_SAY}`;
 
   it("says the later form at registration, looks the sentences up and shows them, where the switch holds", async () => {
