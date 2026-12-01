@@ -32,5 +32,9 @@ The recurring review failure came from using the display's paper grouping to dri
 as the check made it and test the result against main's executable code. Toggling the display alone cannot catch
 a regression that affects both settings.
 
+The quote lookup indexes the full-text handle or abstract it actually selected. If a full-text copy expires
+between two lookups, the second lookup searches the available abstract and reports a match only if that text
+contains the quote. The regression exercises both explorer settings through the final-check reply.
+
 Resume here to review the draft and replay the shared-page, DOI and PubMed, and fetched-abstract cases before
 deciding whether to change the comparison itself.
