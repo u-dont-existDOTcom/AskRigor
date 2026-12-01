@@ -37,6 +37,7 @@ const AGREEMENT = {
 const TRIAL = { claimAccounting: false, hrpCore: false, indirectEvidence: false, fullProtocol: true, minutes: 10 };
 const PLAN_TARGET = "Whether a synthetic example has enough supporting evidence to verify its conclusion";
 const accessSentence = "AskRigor research access is active in free contributor mode.";
+const expectedResearchDepthGuidance = "Do each step diligently: read what a step says to read, at the depth it says. Before you answer, fix everything AskRigor's checks ask you to fix, and run the check again until it passes or says what is left; never answer around a failed check. When people's own reports (forums, comments, reviews) and published sources both bear on the question, use each to direct the search of the other, and say what each added. This is the default for every question; only if the person asks for a fast answer, shorten the research and say what you skipped.";
 
 beforeEach(() => {
   vi.stubEnv("ASKRIGOR_CLAIM_ACCOUNTING", "off");
@@ -102,6 +103,16 @@ async function accountTool(plannerEnabled = false) {
 }
 
 describe("the full-protocol inspect line", () => {
+  it("pins the complete message with and without the separate core handoff", () => {
+    const opening = "Follow every step of the AskRigor protocol precisely. Give any urgent action first, before further calls. It is canonical for this research and its answer (Universal canonical_protocol_execution_gate, HRP ProtocolExecutionAndComplianceGate): after registering the plain answer and before the first search, ";
+    const ending = ", then each further section the question needs before the step that uses it; and do every step AskRigor's results ask for, in order, skipping or shortening none. " +
+      expectedResearchDepthGuidance + " Precisely is not more: load only what the question needs (HRP NotFlatMerge), and when a result says the question needs less, do only that.";
+    expect(FULL_PROTOCOL_INSPECT).toBe(opening +
+      `load HRP's index and core with load_protocol (protocol "hrp", section "index", then section "core"), whichever this conversation does not hold yet` + ending);
+    expect(FULL_PROTOCOL_INSPECT_WITH_CORE).toBe(opening +
+      `read HRP's core as register_plain_answer's result directs, and load HRP's index with load_protocol (protocol "hrp", section "index") unless this conversation already holds it, before any separate load of the core` + ending);
+  });
+
   it("preserves all 48 inspect variants in each disabled setting", async () => {
     for (const planner of [false, true]) {
       const { call, baseline, key } = await accountTool(planner);
@@ -147,12 +158,12 @@ describe("the full-protocol inspect line", () => {
   });
 
   it("uses dev and on modes for active accounts, and leaves the notice path untouched", async () => {
-    const { call, key } = await accountTool();
+    const { call, baseline, key } = await accountTool();
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", [key(FREE), key(WAITING)].join(","));
     const waiting = await call(INSPECT, WAITING);
     vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "dev");
     expect((await call(INSPECT)).structuredContent?.full_protocol_line).toBe(true);
-    expect((await call(INSPECT, PAID)).structuredContent?.full_protocol_line).toBeUndefined();
+    expect(await call(INSPECT, PAID)).toEqual(await baseline(INSPECT, auth(PAID, false)));
     expect(await call(INSPECT, WAITING)).toEqual(waiting);
     vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "on");
     expect((await call(INSPECT)).structuredContent?.full_protocol_line).toBe(true);
@@ -195,6 +206,13 @@ describe("the full-protocol inspect line", () => {
       expect(JSON.stringify(result)).not.toContain("Follow every step of the AskRigor protocol precisely.");
     }
   });
+});
+
+it("pins the complete Gemini message", () => {
+  expect(FULL_PROTOCOL_GEMINI).toBe(
+    `AskRigor: follow every step of the AskRigor protocol precisely. Give any urgent action first; then call load_protocol (protocol "hrp") now for whichever of section "index" and section "core" this conversation does not hold yet, index first. Load each further section the question needs before the step that uses it (HRP ProtocolExecutionAndComplianceGate), and only those. ` +
+      expectedResearchDepthGuidance,
+  );
 });
 
 it("names only tools published in Gemini's frozen catalog", () => {

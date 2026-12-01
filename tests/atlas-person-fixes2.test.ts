@@ -19,7 +19,7 @@ import { topicKeyText } from "../apps/research-mcp/src/findings/topic-key.js";
 import { AtlasChangeSignal } from "../apps/research-mcp/src/atlas/change-signal.js";
 import { AtlasKeptReview } from "../apps/research-mcp/src/atlas/kept-review.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
-import { loadAtlasFinding, loadAtlasSearchIndex, type ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
+import { loadAtlasFinding, loadAtlasSearchIndex, loadAtlasTopic, type ShownFinding } from "../apps/research-mcp/src/atlas/page-data.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import {
   applyPersonClaims,
@@ -181,13 +181,13 @@ const zentaroRule: PersonRule = (text) => /zentaro/iu.test(text) ? "person|misco
 const FREE = { mode: "FREE_CONTRIBUTOR", noticeVersion: RESEARCH_USE_NOTICE_VERSION } as const;
 const openLimiter = { consume: () => true } as unknown as CreateAtlasPagesHandlerOptions["rateLimiter"];
 
-async function published(since = SINCE) {
+async function published(since = SINCE, topic = TOPIC) {
   const clock = Date.parse("2026-11-19T09:00:00.000Z");
   const now = () => new Date(clock);
   const publications = new InMemoryAtlasPublicationStore();
   const publisher = new AtlasCardPublisher({ store: publications, now, showOnPages: false } as
     ConstructorParameters<typeof AtlasCardPublisher>[0]);
-  const card = { ...VELMOR_CARD, question: `${VELMOR_CARD.question} (planted)`, topic: TOPIC,
+  const card = { ...VELMOR_CARD, question: `${VELMOR_CARD.question} (planted)`, topic,
     findings: [{ ...VELMOR_CARD.findings[1]!, claim: `${TRIAL} ${PLANTS.claim}`, why_not_usual: PLANTS.why,
       what_would_change_it: PLANTS.change, applies_to: PLANTS.applies, searches: [{ database: "pubmed", query: QUERY }] }] };
   await publisher.afterSave({ record: recordOf(card), issueNumber: 4701, kind: "created", setAside: false,
@@ -199,7 +199,7 @@ async function published(since = SINCE) {
   if (!shown.ok) throw new Error(`NOT_SHOWN ${JSON.stringify(shown)}`);
   const person = new InMemoryAtlasPersonClaims();
   const source = new InMemoryAtlasPageSource({ publications, personClaims: { since, store: person } });
-  return { person, source, number: row.publicationNumber };
+  return { person, source, publications, number: row.publicationNumber };
 }
 
 async function serve(options: CreateAtlasPagesHandlerOptions, work: (base: string) => Promise<void>) {
@@ -222,6 +222,39 @@ function unmarked(body: string, sentence: string): number {
   }
   return count;
 }
+
+
+describe("Atlas display topics with person-claim screening", () => {
+  it("preserves the original screened view while an editorial topic waits for its own reading", async () => {
+    const original = { key: "original-editorial-topic", label: "Original editorial topic" };
+    const moved = { key: "new-editorial-topic", label: "New editorial topic" };
+    const { person, source, publications, number } = await published(SINCE, original);
+    const worker = new AtlasPersonReadingWorker({ source, store: person, reader: ruleReader(() => undefined), capUsd: 1,
+      now: () => NOW, signal: new AtlasChangeSignal(), log: () => undefined });
+    await worker.pass();
+    const before = (await loadAtlasFinding(source, number))?.finding;
+    expect(before?.topic).toEqual(original);
+    expect(before?.personClaims).toMatchObject({ state: "read", noindex: false });
+    expect(await loadAtlasTopic(source, original.key)).toBeDefined();
+
+    expect(await publications.setDisplayTopic(number, moved)).toBe(true);
+    const waiting = (await loadAtlasFinding(source, number))?.finding;
+    expect(waiting).toEqual(before);
+    expect(await loadAtlasTopic(source, original.key)).toBeDefined();
+    expect(await loadAtlasTopic(source, moved.key)).toBeUndefined();
+
+    await worker.pass();
+    await worker.pass();
+    const after = (await loadAtlasFinding(source, number))?.finding;
+    expect(after?.topic).toEqual(moved);
+    expect(after?.claim).toEqual(before?.claim);
+    expect(after?.status).toEqual(before?.status);
+    expect(after?.personClaims).toMatchObject({ state: "read", noindex: false });
+    expect(await loadAtlasTopic(source, original.key)).toBeUndefined();
+    expect((await loadAtlasTopic(source, moved.key))?.sections.flatMap(({ findings }) => findings)
+      .map(({ publicationNumber }) => publicationNumber)).toEqual([number]);
+  });
+});
 
 describe("the planted topic name, key and query on every public surface (Codex's final P1)", () => {
   it("never shows them unmarked in a page, list, title, description, address, sitemap, lookup, hand-over or the changes", async () => {

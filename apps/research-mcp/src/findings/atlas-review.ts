@@ -562,6 +562,7 @@ const FIELDS_BY_ACTION: Record<AtlasReviewAction | "edit_after", readonly AtlasF
   list_publications: ["publicationState", "cursor"],
   unpublish_finding: ["publication", "reason"],
   publish_cards: ["cards", "topicKey", "topicLabel"],
+  move_publication: ["publication", "topicKey", "topicLabel"],
   set_aside_cards: ["cards", "cardsFrom", "cardsTo"],
   // Decision 171: the comments and the home page's picks.
   list_comments: ["reported", "cursor"],
@@ -722,6 +723,12 @@ export function refineAtlasReviewInput(
     case "unpublish_finding":
       if (!has("publication")) issue("unpublish_finding needs publication, such as P-1003", "publication");
       if (!has("reason")) issue("unpublish_finding needs the owner's reason, which stays private", "reason");
+      return;
+    case "move_publication":
+      if (!has("publication")) issue("move_publication needs publication, such as P-1003", "publication");
+      if (has("topicKey") !== has("topicLabel")) {
+        issue("move_publication takes both topicKey and topicLabel, or neither to reset the topic", "topicLabel");
+      }
       return;
     case "publish_cards":
       if (has("topicLabel") && !has("topicKey")) issue("topicLabel goes with topicKey", "topicLabel");
@@ -1278,6 +1285,7 @@ export class AtlasReview {
         case "unpublish_finding":
         case "publish_cards":
         case "set_aside_cards":
+        case "move_publication":
           return await this.publicationAction(request.action, request, providers);
         case "list_comments":
         case "hide_comment":

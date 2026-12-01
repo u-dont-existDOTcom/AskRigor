@@ -63,6 +63,8 @@ GRANT SELECT ON TABLE living_evidence.research_private_entitlements
   TO askrigor_research_access;
 GRANT SELECT, INSERT ON TABLE living_evidence.research_contribution_proposals
   TO askrigor_research_access;
+GRANT EXECUTE ON FUNCTION living_evidence.research_contribution_identity_keys(jsonb)
+  TO askrigor_research_access;
 GRANT INSERT, SELECT, DELETE ON TABLE living_evidence.research_call_record
   TO askrigor_research_access;
 -- Owner answers 432 and 433a. The runtime has no select privilege on search words.
