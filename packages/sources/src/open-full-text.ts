@@ -140,8 +140,11 @@ export async function acquireOpenFullText(
             return indexed(requested, attempts, toAuditableDocumentIndex(rawIndex), undefined,
               checkPublicCopySearch(identity, search), coverageNotes.join(" ") || undefined);
           }
-          // Funding and other metadata can be long without supplying article body text.
-          attempts.push({ route: "europe_pmc", result: "abstract_only", identifier: resolvedPmcid });
+          // Funding and other front matter can be long without supplying article body text.
+          const abstractAndFrontMatterOnly = rawIndex.blocks.some(({ kind }) => kind === "abstract") &&
+            rawIndex.blocks.every(({ section_path }) => section_path[0] !== "Back matter");
+          const abstractOnly = abstractAndFrontMatterOnly || admitFullText(rawIndex.blocks).state === "ABSTRACT_ONLY";
+          attempts.push({ route: "europe_pmc", result: abstractOnly ? "abstract_only" : "partial_text", identifier: resolvedPmcid });
         }
       } else attempts.push({ route: "europe_pmc", result: routeResult(result.access_status), identifier: resolvedPmcid,
         ...responseFailureDetails(result.error),

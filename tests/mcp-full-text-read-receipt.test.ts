@@ -81,7 +81,7 @@ describe("Europe PMC coverage through the MCP endpoint", () => {
     ["an untyped author footnote", "</article-meta>", "<author-notes><fn><p>Omitted note text.</p></fn></author-notes>"],
     ["a publisher-defined author footnote", "</article-meta>", "<author-notes><fn fn-type=\"other\"><p>Omitted note text.</p></fn></author-notes>"],
     ["a publisher note group", "</front>", "<notes><p>Omitted note text.</p></notes>"],
-    ["a publisher footnote group", "</article-meta>", "<fn-group><fn><p>Omitted note text.</p></fn></fn-group>"]
+    ["a publisher footnote group", "</front>", "<fn-group><fn><p>Omitted note text.</p></fn></fn-group>"]
   ])("reports %s when it is omitted and still returns the readable body", async (_name, closingTag, note) => {
     const original = await readFile(EUROPE_PMC_FIXTURE, "utf8");
     const baseline = await readEuropePmcArticle(original);
@@ -105,13 +105,31 @@ describe("Europe PMC coverage through the MCP endpoint", () => {
         <corresp>Contact address in author notes.</corresp>
         <fn fn-type="corresp"><p>Contact details in a footnote.</p></fn>
       </author-notes>
+    </article-meta>`).replace("</front>", `
       <fn-group><title>Correspondence</title><fn fn-type="corresp"><p>Contact details in a group.</p></fn></fn-group>
-    </article-meta>`);
+    </front>`);
     const result = await readEuropePmcArticle(xml);
 
     expect(result.structuredContent).toMatchObject({ status: "full_text_available" });
     expect(result.structuredContent).not.toHaveProperty("access_boundary");
     expect(JSON.stringify(result)).not.toContain("Contact ");
+  });
+
+  it.each([
+    ["author notes", "</article-meta>", "author-notes"],
+    ["a front-matter footnote group", "</front>", "fn-group"]
+  ])("skips classified contribution and address footnotes in %s without a warning", async (_name, closingTag, group) => {
+    const xml = (await readFile(EUROPE_PMC_FIXTURE, "utf8")).replace(closingTag, `
+      <${group}>
+        <fn fn-type="equal"><p>These authors contributed equally.</p></fn>
+        <fn fn-type="present-address"><p>New address for the first author.</p></fn>
+      </${group}>
+    ${closingTag}`);
+    const result = await readEuropePmcArticle(xml);
+
+    expect(result.structuredContent).toMatchObject({ status: "full_text_available" });
+    expect(result.structuredContent).not.toHaveProperty("access_boundary");
+    expect(JSON.stringify(result)).not.toMatch(/contributed equally|New address/u);
   });
 
   it("keeps an abstract with long funding metadata labelled abstract only", async () => {
@@ -128,6 +146,22 @@ describe("Europe PMC coverage through the MCP endpoint", () => {
       unseen_content_used_as_evidence: false
     });
     expect(result.structuredContent).not.toHaveProperty("blocks");
+  });
+
+  it("keeps readable supplemental results without an abstract as partial text", async () => {
+    const xml = (await readFile(EUROPE_PMC_FIXTURE, "utf8"))
+      .replace(/<abstract>[\s\S]*?<\/abstract>/u, "")
+      .replace(/<body>[\s\S]*?<\/body>/u, "")
+      .replace("</article>", `
+        <back><app-group><app><sec><title>Results</title><p>Fictional supplemental results.</p></sec></app></app-group></back>
+      </article>`);
+    const result = await readEuropePmcArticle(xml);
+
+    expect(result.structuredContent).toMatchObject({
+      status: "possibly_useful_lead",
+      discovery_attempts: [{ route: "europe_pmc", result: "partial_text", identifier: "PMC1234567" }],
+      unseen_content_used_as_evidence: false
+    });
   });
 });
 

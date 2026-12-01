@@ -18,6 +18,12 @@ const MAX_BLOCK_TEXT_LENGTH = 200_000;
 const AUTHOR_DISCLOSURE_FOOTNOTE_TYPES = new Set([
   "conflict", "coi-statement", "COI-statement", "financial-disclosure", "supported-by"
 ]);
+// Named JATS footnote types whose purpose is already clear from the markup.
+const NON_DISCLOSURE_FOOTNOTE_TYPES = new Set([
+  "abbr", "com", "con", "corresp", "current-aff", "deceased", "edited-by", "equal", "on-leave",
+  "participating-researchers", "present-address", "presented-at", "presented-by", "previously-at",
+  "reprint", "study-group-members", "supplementary-material"
+]);
 
 export const jatsStudyBlockSchema = z.object({
   block_id: z.string().regex(/^jats_[0-9]{6}_[a-f0-9]{12}$/u),
@@ -214,8 +220,9 @@ function asAttributes(node: OrderedNode): OrderedNode | undefined {
 }
 
 function hasPublisherNoteText(node: OrderedNode): boolean {
+  const type = asAttributes(node)?.["@_fn-type"];
   if (namedChildren(node, "corresp") !== undefined ||
-      (namedChildren(node, "fn") !== undefined && asAttributes(node)?.["@_fn-type"] === "corresp") ||
+      (typeof type === "string" && NON_DISCLOSURE_FOOTNOTE_TYPES.has(type) && namedChildren(node, "fn") !== undefined) ||
       namedChildren(node, "title") !== undefined || namedChildren(node, "label") !== undefined) return false;
   const text = node["#text"];
   if ((typeof text === "string" || typeof text === "number") && String(text).trim() !== "") return true;
