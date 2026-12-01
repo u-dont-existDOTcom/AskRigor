@@ -244,6 +244,25 @@ describe("strict runner gate and bounded fixes", () => {
     expect(gate(parseEventLog(log(check("ready", { carriedState: "wrong" }), final())), "opaque-token").kind).toBe("fix");
   });
 
+  it("follows the latest matching receipt across checks and recovers from a changed token", async () => {
+    const { result, calls } = await fixtures([
+      log(check("not_ready", { carriedState: "seed", carryForward: "latest.opaque-2" })),
+      log(check("ready_with_limits", { carriedState: "latest.opaque-3" }), final()),
+      log(check("ready", { carriedState: "latest.opaque-2", carryForward: "verified-next" }), final()),
+    ], { carriedState: "seed", rounds: 2 });
+    expect(calls[2].prompt).toBe(CARRIED_STATE_PROMPT);
+    expect(result.kind).toBe("passed");
+    expect(latestCarryForward(result.turn, "seed")).toBe("verified-next");
+  });
+
+  it("requires a token to come from this conversation even if the last check passed", () => {
+    const turn = parseEventLog(log(check("ready", {
+      carriedState: "token-from-a-different-thread", carryForward: "different-thread-next",
+    }), final()));
+    expect(gate(turn).kind).toBe("fix");
+    expect(latestCarryForward(turn)).toBeUndefined();
+  });
+
   it("takes the latest finalization even if an earlier call passed", () => {
     const turn = parseEventLog(log(check(), check("not_ready", { nextSteps: ["Still open"] }), final()));
     expect(gate(turn)).toMatchObject({ kind: "fix", steps: ["Still open"] });
@@ -254,9 +273,11 @@ describe("strict runner gate and bounded fixes", () => {
     expect(gate(parseEventLog(log(event, final())))).toMatchObject({ kind: "fix", reason: expect.stringContaining("failed") });
   });
 
-  it("only selects carry_forward from passing calls, keeping the latest supplied token", () => {
+  it("keeps the latest passing token from a matching check", () => {
     const turn = parseEventLog(log(check("ready", { carryForward: "one" }),
-      check("ready_with_limits", { carryForward: "two" }), check("not_ready", { carryForward: "bad" }), check("ready"), final()));
+      check("ready_with_limits", { carriedState: "one", carryForward: "two" }),
+      check("not_ready", { carriedState: "two", carryForward: "three" }),
+      check("ready", { carryForward: "unrelated" }), final()));
     expect(latestCarryForward(turn)).toBe("two");
   });
 
@@ -428,6 +449,43 @@ describe("CLI IO with a fixture transport (never invokes Codex)", () => {
     expect(JSON.parse(await readFile(join(stateDir, "state.json"), "utf8"))).toMatchObject({ thread_id: "previous-thread", carry_forward: "previous-token" });
     expect((await stat(stateDir)).mode & 0o777).toBe(0o700);
     expect((await stat(join(stateDir, "state.json"))).mode & 0o777).toBe(0o600);
+  });
+
+  it("starts a new thread without sending or saving another thread's token", async () => {
+    const stateDir = await directory();
+    const statePath = join(stateDir, "state.json");
+    await writeFile(statePath, JSON.stringify({ thread_id: "previous-thread", carry_forward: "previous-token", updated_at: "earlier" }));
+    const calls: { args: readonly string[]; input?: string; cwd: string }[] = [];
+    expect(await runCli(["--no-second-reading", "--state-dir", stateDir, "New question"], {
+      transport: fakeTransport([log(check(), final())], calls), stdout: () => {}, stderr: () => {},
+    })).toBe(0);
+    expect(calls[2].input).not.toContain("previous-token");
+    expect(JSON.parse(await readFile(statePath, "utf8"))).toEqual({ thread_id: "thread-1", updated_at: expect.any(String) });
+  });
+
+  it("keeps the saved token when a passing retry left out its predecessor", async () => {
+    const stateDir = await directory();
+    const statePath = join(stateDir, "state.json");
+    await writeFile(statePath, JSON.stringify({ thread_id: "thread-1", carry_forward: "previous-token", updated_at: "earlier" }));
+    const calls: { args: readonly string[]; input?: string; cwd: string }[] = [];
+    expect(await runCli(["--no-second-reading", "--rounds", "0", "--continue", "--state-dir", stateDir, "Follow-up"], {
+      transport: fakeTransport([log(check("ready_with_limits", { carryForward: "fresh-state" }), final())], calls),
+      stdout: () => {}, stderr: () => {},
+    })).toBe(1);
+    expect(JSON.parse(await readFile(statePath, "utf8"))).toMatchObject({ thread_id: "thread-1", carry_forward: "previous-token" });
+  });
+
+  it("rejects a continuation reported under a different thread", async () => {
+    const stateDir = await directory();
+    const statePath = join(stateDir, "state.json");
+    const previous = { thread_id: "previous-thread", carry_forward: "previous-token", updated_at: "earlier" };
+    await writeFile(statePath, JSON.stringify(previous));
+    const calls: { args: readonly string[]; input?: string; cwd: string }[] = [];
+    expect(await runCli(["--no-second-reading", "--continue", "--state-dir", stateDir, "Follow-up"], {
+      transport: fakeTransport([log(check("ready", { carriedState: "previous-token", carryForward: "wrong-thread-state" }), final())], calls),
+      stdout: () => {}, stderr: () => {},
+    })).toBe(1);
+    expect(JSON.parse(await readFile(statePath, "utf8"))).toEqual(previous);
   });
 
   it("retains raw events only with --keep-log, never the MCP configuration", async () => {
