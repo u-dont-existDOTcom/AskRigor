@@ -441,6 +441,29 @@ describe("opt-in and final MCP response", () => {
     }
   });
 
+  it.each([true, false])("logs the real SDK output-schema rejection without its private content (structured=%s)", async (structured) => {
+    const record = vi.fn<(entry: ResearchErrorLogEntry) => Promise<void>>().mockResolvedValue();
+    const transport = new ResearchErrorLogTransport({ record, sweep: async () => 0 }, "/mcp/gemini");
+    const sent = vi.spyOn(StreamableHTTPServerTransport.prototype, "send").mockResolvedValue();
+    const server = new McpServer({ name: "fixture", version: "1.0.0" });
+    server.registerTool("validate_study_method_audit", { outputSchema: z.strictObject({ valid: z.boolean() }) },
+      async () => ({ content: [{ type: "text" as const, text: "synthetic-private-response" }],
+        ...(structured ? { structuredContent: { valid: true, "synthetic-private-field": "synthetic-private-value" } } : {}) }));
+    try {
+      await server.connect(transport);
+      transport.onmessage?.({ jsonrpc: "2.0", method: "tools/call", id: 1, params: {
+        name: "validate_study_method_audit", arguments: {},
+      } });
+      await vi.waitFor(() => expect(record).toHaveBeenCalledOnce());
+      expect(record).toHaveBeenCalledWith(expect.objectContaining({ kind: "internal_error", source: "server", app: "gemini",
+        shape: expect.objectContaining({ failure_reason: "output_schema_invalid" }), paper_identifiers: [] }));
+      expect(JSON.stringify(record.mock.calls)).not.toContain("synthetic-private");
+      expect(sent.mock.calls).toHaveLength(1);
+    } finally {
+      await server.close();
+    }
+  });
+
   it("keeps shape only for SDK validation, raw throws without a provider attempt, and unsigned calls", async () => {
     const { service, accountKey } = await account();
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", "");
