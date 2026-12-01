@@ -17,6 +17,7 @@ const PMCID_PATTERN = /^PMC[1-9]\d{0,15}$/u;
 const PMID_PATTERN = /^[1-9]\d{0,15}$/u;
 const JATS_AUXILIARY_MATERIAL_LIMIT = "The readable article body is available. Some funding, disclosure, or " +
   "back-matter text exceeded the indexing limit and was left out.";
+const JATS_PUBLISHER_NOTES_LIMIT = "Some publisher notes were left out of the index. They may contain disclosures.";
 
 export interface AcquireOpenFullTextInput {
   doi?: string;
@@ -130,14 +131,17 @@ export async function acquireOpenFullText(
           identity = { ...identity, title_variants: titleVariants(identity.title, ...(identity.title_variants ?? []), article.title), ...(identity.title === undefined && article.title !== undefined ? { title: article.title } : {}),
             ...(identity.pmid === undefined && article.pmid !== undefined ? { pmid: article.pmid } : {}) };
           const rawIndex = indexJatsStudyDocument(article);
-          const admission = admitFullText(rawIndex.blocks);
           if (article.document_completeness === "full_text_with_body") {
+            const coverageNotes = [
+              rawIndex.oversized_auxiliary_block_omitted ? JATS_AUXILIARY_MATERIAL_LIMIT : "",
+              rawIndex.publisher_notes_omitted ? JATS_PUBLISHER_NOTES_LIMIT : ""
+            ].filter(Boolean);
             attempts.push({ route: "europe_pmc", result: "indexed", identifier: resolvedPmcid });
             return indexed(requested, attempts, toAuditableDocumentIndex(rawIndex), undefined,
-              checkPublicCopySearch(identity, search),
-              rawIndex.oversized_auxiliary_block_omitted ? JATS_AUXILIARY_MATERIAL_LIMIT : undefined);
+              checkPublicCopySearch(identity, search), coverageNotes.join(" ") || undefined);
           }
-          attempts.push({ route: "europe_pmc", result: admission.state === "ABSTRACT_ONLY" ? "abstract_only" : "partial_text", identifier: resolvedPmcid });
+          // Funding and other metadata can be long without supplying article body text.
+          attempts.push({ route: "europe_pmc", result: "abstract_only", identifier: resolvedPmcid });
         }
       } else attempts.push({ route: "europe_pmc", result: routeResult(result.access_status), identifier: resolvedPmcid,
         ...responseFailureDetails(result.error),

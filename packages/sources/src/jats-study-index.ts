@@ -38,7 +38,8 @@ export const jatsStudyIndexSchema = z.object({
   }).strict(),
   section_paths: z.array(z.array(z.string().min(1).max(500)).max(20)).max(10_000),
   blocks: z.array(jatsStudyBlockSchema).max(100_000),
-  oversized_auxiliary_block_omitted: z.literal(true).optional()
+  oversized_auxiliary_block_omitted: z.literal(true).optional(),
+  publisher_notes_omitted: z.literal(true).optional()
 }).strict();
 
 export type JatsStudyBlock = z.output<typeof jatsStudyBlockSchema>;
@@ -80,6 +81,9 @@ export function indexJatsStudyDocument(
   // Append newly indexed sections so established abstract and body block IDs stay stable.
   const auxiliaryCoverage = { omittedOversizedBlock: false };
   const articleMeta = front === undefined ? undefined : findNamedChildren(front, "article-meta")[0];
+  let publisherNotesOmitted = [...(front ?? []), ...(articleMeta ?? [])].some((node) =>
+    (namedChildren(node, "notes") ?? namedChildren(node, "fn-group"))?.some(hasPublisherNoteText)
+  );
   if (articleMeta !== undefined) {
     const addFrontMatter = (path: string[], nodes: OrderedNode[][]): void => {
       const before = blocks.length;
@@ -90,10 +94,13 @@ export function indexJatsStudyDocument(
     const disclosures: OrderedNode[][] = [];
     for (const notes of findNamedChildren(articleMeta, "author-notes")) {
       for (const node of notes) {
-        const type = asAttributes(node)?.["@_fn-type"];
-        if (typeof type !== "string" || !AUTHOR_DISCLOSURE_FOOTNOTE_TYPES.has(type)) continue;
         const note = namedChildren(node, "fn");
-        if (note !== undefined) disclosures.push(note);
+        const type = asAttributes(node)?.["@_fn-type"];
+        if (note !== undefined && typeof type === "string" && AUTHOR_DISCLOSURE_FOOTNOTE_TYPES.has(type)) {
+          disclosures.push(note);
+        } else {
+          publisherNotesOmitted ||= hasPublisherNoteText(node);
+        }
       }
     }
     addFrontMatter(["Author disclosures"], disclosures);
@@ -117,7 +124,8 @@ export function indexJatsStudyDocument(
     },
     section_paths: [...sectionPaths.values()],
     blocks,
-    ...(auxiliaryCoverage.omittedOversizedBlock ? { oversized_auxiliary_block_omitted: true } : {})
+    ...(auxiliaryCoverage.omittedOversizedBlock ? { oversized_auxiliary_block_omitted: true } : {}),
+    ...(publisherNotesOmitted ? { publisher_notes_omitted: true } : {})
   };
   return jatsStudyIndexSchema.parse(index);
 }
@@ -203,6 +211,15 @@ type OrderedNode = Record<string, unknown>;
 function asAttributes(node: OrderedNode): OrderedNode | undefined {
   const attributes = node[":@"];
   return isRecord(attributes) ? attributes : undefined;
+}
+
+function hasPublisherNoteText(node: OrderedNode): boolean {
+  if (namedChildren(node, "corresp") !== undefined ||
+      (namedChildren(node, "fn") !== undefined && asAttributes(node)?.["@_fn-type"] === "corresp") ||
+      namedChildren(node, "title") !== undefined || namedChildren(node, "label") !== undefined) return false;
+  const text = node["#text"];
+  if ((typeof text === "string" || typeof text === "number") && String(text).trim() !== "") return true;
+  return childArrays(node).some((children) => children.some(hasPublisherNoteText));
 }
 
 function findNamedChildren(nodes: OrderedNode[], name: string): OrderedNode[][] {

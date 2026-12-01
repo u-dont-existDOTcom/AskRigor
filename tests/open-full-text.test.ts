@@ -79,10 +79,12 @@ describe("automatic open-full-text routing", () => {
     expect(result.data.access_boundary).toBeUndefined();
   });
 
-  it("keeps readable Europe PMC content and reports an oversized appendix table", async () => {
+  it("keeps readable Europe PMC content and reports both kinds of omitted material", async () => {
     const article = await fixtureArticle();
     const establishedBlocks = indexJatsStudyDocument(article).blocks;
-    const xml = article.xml.replace("</article>", `
+    const xml = article.xml.replace("</article-meta>", `
+      <author-notes><fn><p>A fictional publisher note.</p></fn></author-notes>
+    </article-meta>`).replace("</article>", `
       <back><app-group><app><sec><title>Appendix</title>
         <table-wrap><table><tbody><tr><td>${"Large table cell. ".repeat(12_000)}</td></tr></tbody></table></table-wrap>
         <p>A short appendix note follows the table.</p>
@@ -121,6 +123,7 @@ describe("automatic open-full-text routing", () => {
       coverage_receipt: { exhausted: true },
       access_boundary: expect.stringMatching(/back-matter text exceeded the indexing limit/u)
     });
+    expect(page.access_boundary).toContain("Some publisher notes were left out of the index.");
     expect(result.limitations).toContain(page.access_boundary);
   });
 

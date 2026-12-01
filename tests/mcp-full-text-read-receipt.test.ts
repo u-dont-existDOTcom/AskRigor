@@ -1,10 +1,12 @@
 import { createHash } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { okEnvelope } from "@askrigor/contracts";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { AuditableDocumentIndex, OpenFullTextAcquisitionData } from "@askrigor/sources";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { acquireOpenFullText } from "../packages/sources/src/open-full-text.js";
 
 const acquire = vi.hoisted(() => vi.fn());
 vi.mock("@askrigor/sources", async (importOriginal) => ({
@@ -13,6 +15,8 @@ vi.mock("@askrigor/sources", async (importOriginal) => ({
 const { createAskRigorServer } = await import("../apps/research-mcp/src/server.js");
 const SECRET = "full-text-reading-test-secret-0123456789ab";
 const DOI = "10.1234/reading";
+const EUROPE_PMC_FIXTURE = new URL("fixtures/europe-pmc/full-text.xml", import.meta.url);
+const PUBLISHER_NOTES_BOUNDARY = "Some publisher notes were left out of the index. They may contain disclosures.";
 const hash = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
 function documentIndex(text: string): AuditableDocumentIndex {
   return {
@@ -40,13 +44,25 @@ beforeEach(async () => {
   client = new Client({ name: "reading-receipt-test", version: "1" });
   const [a, b] = InMemoryTransport.createLinkedPair(); await server.connect(b); await client.connect(a);
 });
-afterEach(async () => { await client?.close(); await server?.close(); vi.unstubAllEnvs(); });
+afterEach(async () => { await client?.close(); await server?.close(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 async function call(name: string, input: Record<string, unknown>) {
   const result = await client.callTool({ name, arguments: input });
   expect(result.isError).not.toBe(true);
   return result.structuredContent as { research_receipt?: string; coverage_receipt: {
     exhausted: boolean; document_handle: string; source_content_sha256: string;
   } };
+}
+async function readEuropePmcArticle(xml: string) {
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(xml)));
+  acquire.mockImplementationOnce((input) => acquireOpenFullText(input, undefined, {
+    searchEuropePmc: async () => okEnvelope({
+      provider: "europe_pmc", recordType: "europe_pmc_search_result",
+      pagination: { exhausted: true }, returned: 0, accessStatus: "complete", data: []
+    })
+  }));
+  const response = await client.callTool({ name: "acquire_open_full_text", arguments: { pmcid: "PMC1234567" } });
+  expect(response.isError).not.toBe(true);
+  return response;
 }
 function checkReceipt(page: Awaited<ReturnType<typeof call>>, index: AuditableDocumentIndex) {
   expect(page.coverage_receipt.exhausted).toBe(true);
@@ -60,6 +76,61 @@ function checkReceipt(page: Awaited<ReturnType<typeof call>>, index: AuditableDo
   expect(JSON.stringify(verified)).not.toContain(index.blocks[0]!.text);
   expect(verifyResearchReceipt(page.research_receipt!, { secret: `${SECRET}other` })).toEqual({ ok: false, reason: "signature_invalid" });
 }
+describe("Europe PMC coverage through the MCP endpoint", () => {
+  it.each([
+    ["an untyped author footnote", "</article-meta>", "<author-notes><fn><p>Omitted note text.</p></fn></author-notes>"],
+    ["a publisher-defined author footnote", "</article-meta>", "<author-notes><fn fn-type=\"other\"><p>Omitted note text.</p></fn></author-notes>"],
+    ["a publisher note group", "</front>", "<notes><p>Omitted note text.</p></notes>"],
+    ["a publisher footnote group", "</article-meta>", "<fn-group><fn><p>Omitted note text.</p></fn></fn-group>"]
+  ])("reports %s when it is omitted and still returns the readable body", async (_name, closingTag, note) => {
+    const original = await readFile(EUROPE_PMC_FIXTURE, "utf8");
+    const baseline = await readEuropePmcArticle(original);
+    const result = await readEuropePmcArticle(original.replace(closingTag, note + closingTag));
+
+    expect(result.structuredContent).toMatchObject({
+      status: "full_text_available",
+      blocks: baseline.structuredContent?.blocks,
+      coverage_receipt: { exhausted: true },
+      access_boundary: PUBLISHER_NOTES_BOUNDARY
+    });
+    expect(result.content).toContainEqual(expect.objectContaining({
+      type: "text", text: expect.stringContaining(PUBLISHER_NOTES_BOUNDARY)
+    }));
+    expect(JSON.stringify(result)).not.toContain("Omitted note text.");
+  });
+
+  it("keeps correspondence out without reporting it as an omitted publisher note", async () => {
+    const xml = (await readFile(EUROPE_PMC_FIXTURE, "utf8")).replace("</article-meta>", `
+      <author-notes>
+        <corresp>Contact address in author notes.</corresp>
+        <fn fn-type="corresp"><p>Contact details in a footnote.</p></fn>
+      </author-notes>
+      <fn-group><title>Correspondence</title><fn fn-type="corresp"><p>Contact details in a group.</p></fn></fn-group>
+    </article-meta>`);
+    const result = await readEuropePmcArticle(xml);
+
+    expect(result.structuredContent).toMatchObject({ status: "full_text_available" });
+    expect(result.structuredContent).not.toHaveProperty("access_boundary");
+    expect(JSON.stringify(result)).not.toContain("Contact ");
+  });
+
+  it("keeps an abstract with long funding metadata labelled abstract only", async () => {
+    const xml = (await readFile(EUROPE_PMC_FIXTURE, "utf8"))
+      .replace(/<body>[\s\S]*?<\/body>/u, "")
+      .replace("</article-meta>", `
+        <funding-group><funding-statement>${"Fictional grant details. ".repeat(500)}</funding-statement></funding-group>
+      </article-meta>`);
+    const result = await readEuropePmcArticle(xml);
+
+    expect(result.structuredContent).toMatchObject({
+      status: "possibly_useful_lead",
+      discovery_attempts: [{ route: "europe_pmc", result: "abstract_only", identifier: "PMC1234567" }],
+      unseen_content_used_as_evidence: false
+    });
+    expect(result.structuredContent).not.toHaveProperty("blocks");
+  });
+});
+
 describe("full_text_read receipts through the MCP endpoint", () => {
   it.each([{ pmcid: "PMC9876543" }, { pmid: "9876543" }])("signs the existing paper identifiers without a DOI (%j)", async (input) => {
     const index = documentIndex("Synthetic methods, results and conclusions for identifier receipt checks.");
