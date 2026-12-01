@@ -134,8 +134,10 @@ describe("AskRigor public site", () => {
     const html = await pageHtml("site/compare/index.html");
     const benchmarks = html.match(/<section aria-labelledby="benchmarks">([\s\S]*?)<\/section>/u)?.[1];
     expect(benchmarks).toContain("the same six short cases in two fresh runs each");
-    expect(benchmarks).toContain("flagged the chart sign as unverified");
-    expect(benchmarks).toContain("All three read +2");
+    expect(benchmarks).toContain("passed all four version 1 lookup checks");
+    expect(benchmarks).toContain("as instructed when told the image was unavailable");
+    expect(benchmarks).toContain("read +2 in one scored image run each");
+    expect(benchmarks).toContain("One additional ChatGPT attempt disconnected and went unscored.");
     expect(benchmarks).toContain("with the workflow labels hidden");
     expect(benchmarks).toContain("Claude Code");
     expect(benchmarks).toContain("reserved the verdict for a human in both runs");
@@ -146,6 +148,9 @@ describe("AskRigor public site", () => {
   it("discloses the extra instruction in the saved runs and gives readers the words to use", async () => {
     const html = await pageHtml("site/compare/index.html");
     const note = html.match(/<section aria-labelledby="saved-runs">([\s\S]*?)<\/section>/u)?.[1];
+    expect(note).toContain("ChatGPT displayed GPT-6.2 with extra-high reasoning selected.");
+    expect(note).toContain("The exact model serving those runs is unknown.");
+    expect(html).toContain("<h1>Answers with and without AskRigor.</h1>");
     expect(note).toContain("the person also asked the AI to follow every step of the protocol");
     expect(note).toContain("select AskRigor in your AI and add");
     expect(note).toContain("<q>follow every askrigor step exactly and fix every problem it lists</q>");

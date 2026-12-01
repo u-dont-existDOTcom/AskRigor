@@ -131,7 +131,7 @@ const pageRequirements = [
   },
   {
     path: "compare/index.html",
-    title: "Compare: the same AI, with and without AskRigor | AskRigor",
+    title: "Compare answers with and without AskRigor | AskRigor",
     canonical: "https://askrigor.com/compare",
     fragments: [
       "doesn't diagnose, treat or prescribe",
