@@ -3417,6 +3417,40 @@ describe("AskRigor MCP tools", () => {
     }
   });
 
+  it("delivers the sign-and-diagnosis rule with the answer-formatting section", async () => {
+    const { client, server } = await createInMemoryClient();
+    const canonicalBytes = await readFile(new URL("../protocols/HRP_Full.xml", import.meta.url));
+    const canonicalText = canonicalBytes.toString("utf8");
+    const section = "OutputFormatting";
+
+    try {
+      const rule = protocolNamedElements(canonicalText, "SignIsNotADiagnosis");
+      expect(rule).toMatchObject([{ tag: "Rule", section }]);
+      const { byte_start, byte_end_exclusive } = rule[0]!;
+      const exactRule = canonicalBytes.subarray(byte_start, byte_end_exclusive).toString("utf8");
+
+      const formatting = protocolSections("hrp", canonicalText).find(({ name }) => name === section);
+      expect(formatting).toBeDefined();
+      const pages: string[] = [];
+      for (let page = 1; page <= formatting!.pages; page += 1) {
+        const result = await client.callTool({
+          name: "load_protocol",
+          arguments: { protocol: "hrp", section, page }
+        });
+        expect(result.isError).not.toBe(true);
+        expect(result.structuredContent).toMatchObject({
+          section, page, complete: page === formatting!.pages, text: expect.any(String)
+        });
+        pages.push(result.structuredContent?.text as string);
+        // This also checks that text-only clients receive the same protocol bytes.
+        builtContent(result, "load_protocol");
+      }
+      expect(pages.join("")).toContain(exactRule);
+    } finally {
+      await server.close();
+    }
+  });
+
   it("loads several named sections and rules in one call, without one already inside another", async () => {
     const { client, server } = await createInMemoryClient();
     const canonicalBytes = await readFile(new URL("../protocols/HRP_Full.xml", import.meta.url));
