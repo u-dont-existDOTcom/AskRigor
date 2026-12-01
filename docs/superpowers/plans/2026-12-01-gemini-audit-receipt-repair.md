@@ -19,3 +19,7 @@ The baseline reproduction exercised the actual MCP server response path on the s
 Targeted tests passed, including both actual MCP surfaces, Gemini final-check tests and open-full-text action tests. The source change does not establish that every missing receipt in a reported run was caused by this bug: the log does not retain the exact error or draft. Upstream source timeouts and missing protocol pages are separate issues.
 
 This branch is a draft source fix. Do not claim production completion until reviewed, merged, released and checked in the live Gemini connector. No paid model calls or real research were used.
+
+## Release review
+
+A fresh Codex review of the exact source diff (ChatGPT login, no paid API) identified two hardening points. The route's response metadata now admits only codes from the existing typed action-error enum; the review-audit source-link refusal is identified by a dedicated exception class and tested through both MCP surfaces with the same prior error text and no fabricated coverage. The signed Gemini result repair is unchanged. The owner explicitly authorized deployment.

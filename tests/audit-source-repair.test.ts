@@ -621,6 +621,16 @@ describe("method-audit diagnostic regression through the real MCP response path 
         source: "server", paper_identifiers: [], shape: expect.objectContaining({ failure_reason: reason }),
       });
       expect(records).toEqual(expect.arrayContaining([expected("audit_source_mismatch"), expected("audit_not_source_linked")]));
+      const review = reviewAudit(second);
+      review.claim_capabilities[0]!.evidence_block_ids = ["jats_000009_aaaaaaaaaaaa"];
+      const refusedReview = await call("validate_review_method_audit", { document_handle: b.handle, audit: review });
+      expect(refusedReview.isError).toBe(true);
+      expect(refusedReview.structuredContent).toBeUndefined();
+      expect(texts(refusedReview)).toEqual(["Review audit cited an unknown source block"]);
+      expect(records).toEqual(expect.arrayContaining([expect.objectContaining({
+        tool: "validate_review_method_audit", kind: "validation_error",
+        shape: expect.objectContaining({ failure_reason: "audit_not_source_linked" }),
+      })]));
       const long = pmcIndex("Synthetic unread source paragraph. ".repeat(3000));
       const partial = await acquired(long);
       expect(partial.exhausted).toBe(false);

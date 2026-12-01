@@ -187,6 +187,7 @@ import type {
 } from "./findings/service.js";
 import { findingsKeptLine, KEPT_FOR_REVIEW, unsavedCardNote, type UnsavedCardWhy } from "./findings/unsaved-card.js";
 import { AuditSourceMismatchError } from "./actions/audit-source.js";
+import { ReviewAuditSourceLinkError } from "./actions/review-method-audit.js";
 import {
   clientResultBytes,
   forTextClients,
@@ -322,6 +323,7 @@ import {
   createOpenFullTextActionRoutes,
   createOpenFullTextExecutor,
   openFullTextMcpOutputSchema,
+  openFullTextActionErrorSchema,
   reviewMethodAuditActionInputSchema,
   reviewMethodAuditActionOutputSchema,
   studyMethodAuditActionInputSchema,
@@ -4973,9 +4975,8 @@ async function invokeOpenFullTextMcp(
         message: `${notValidated} ${error.message}${error.message.endsWith(".") ? "" : "."} ${AUDIT_STAYS_OPEN}`
       });
     }
-    if (operationId === "validate_review_method_audit" && error instanceof Error &&
-        error.message === "Review audit cited an unknown source block") {
-      // This is the validator's exact fixed refusal, not provider or caller text.
+    if (operationId === "validate_review_method_audit" && error instanceof ReviewAuditSourceLinkError) {
+      // Keep the SDK's former error text; attach only the typed validator refusal's fixed code.
       return { content: [{ type: "text", text: error.message }], isError: true,
         _meta: { "askrigor/errorCode": "audit_not_source_linked" } };
     }
@@ -4986,6 +4987,7 @@ async function invokeOpenFullTextMcp(
     // has no document to name, so no structured content (refusedMethodAudit).
     const code = (result.body as { error?: { code?: unknown } } | null | undefined)?.error?.code;
     const guidance = typeof code === "string" ? AUDIT_ROUTE_REFUSAL_GUIDANCE[code] : undefined;
+    const diagnosticCode = openFullTextActionErrorSchema.shape.error.shape.code.safeParse(code);
     return {
       content: [{
         type: "text",
@@ -4994,7 +4996,7 @@ async function invokeOpenFullTextMcp(
             : `: ${code}.${guidance === undefined ? "" : ` ${guidance}`}`)
       }],
       isError: true,
-      ...(typeof code !== "string" ? {} : { _meta: { "askrigor/errorCode": code } })
+      ...(diagnosticCode.success ? { _meta: { "askrigor/errorCode": diagnosticCode.data } } : {})
     };
   }
   const failedLead = operationId === "acquire_open_full_text" &&
