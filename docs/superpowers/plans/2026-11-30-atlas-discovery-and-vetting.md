@@ -1,6 +1,6 @@
 # Make the Atlas easy to find and publish eligible findings without owner review
 
-The homepage change links to the existing public Atlas. Everything under **Proposed publishing rules** is for review. It requires a decision before implementation. This change uses no paid API calls.
+The homepage change links to the existing Atlas, which anyone can browse without signing in. The proposed publication and feedback workflows below are documented for a private trial. This draft uses no paid API calls.
 
 ## Why the Atlas is hard to find
 
@@ -71,7 +71,11 @@ State evidence confidence in words, with its reason. Look at study design, how c
 
 Run a private shadow trial first, using synthetic cases and deidentified eligible examples. Track missed holds, eligible findings held in error, how many need human attention, correction time and whether readers confuse checked process with strong evidence. Set the acceptance thresholds with the owner before any public trial. Exercise the pause and withdrawal path before showing a real card.
 
-## Decisions for the owner
+## Decisions and next steps
+
+On 1 December 2026 the owner confirmed that Atlas browsing should stay public, approved testing the proposed show-on-save workflow privately with Claude, and approved separate checking and evidence labels with usefulness votes and screened comments. Use synthetic fixtures for the first trial. No live publishing switch or public feedback launch is part of this draft.
+
+The open moderation question is who can clear sensitive findings, place urgent holds, and resolve takedown appeals. Keep the existing review permissions for the trial and treat sensitive examples as held. Rechecks and changes to save receipts are still open. Record the cases Claude actually exercised, the results, and any cases the current draft cannot exercise.
 
 | Question | Recommended option | What happens after the decision |
 | --- | --- | --- |
@@ -80,4 +84,4 @@ Run a private shadow trial first, using synthetic cases and deidentified eligibl
 | **How should readers weigh the checking score and provide feedback?** | Show evidence confidence and the checking record separately. Test the draft weights privately. Add usefulness votes and evidence-based, screened comments, with no popularity ranking. Start with reports only if moderation capacity is tight. | Check that readers understand the labels and that manipulated votes cannot change publication or evidence quality. |
 | **Let readers recheck findings and give clearer save receipts?** | Yes. Make rechecks voluntary, linked to a specific public version and initiated by the reader. Give the real public or private status in the save receipt, including when the current AskRigor account lacks review permission. | Review the new tool wording and result shape before changing either. Keep the paid API budget at zero for this work. |
 
-For the next reviewer: check the routing and account explanation against the cited code, try the cases in the red-team table, and verify that the draft changes only the homepage link, its site checks and this plan. The proposed publishing and review behavior needs the owner's decision before implementation.
+For the next reviewer, check the routing and account explanation against the cited code, try the cases in the table using synthetic data, and verify that the draft changes only the homepage link, its site checks and this plan. Report separately which checks exercise current behavior and which require changes to the private trial.
