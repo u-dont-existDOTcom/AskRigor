@@ -35,6 +35,7 @@ import {
   researchContributionReviewOutputSchema,
   researchContributionReviewRuntimeOutputSchema,
 } from "../apps/research-mcp/src/research-contribution-review-tool.js";
+import { withLaterInputs } from "../apps/research-mcp/src/later-inputs.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { LOW_DOSE_CARD, VELMOR_CARD } from "./helpers/atlas-scenario.js";
 import { FakeGitHub } from "./helpers/fake-github-findings.js";
@@ -144,9 +145,11 @@ function harness(options: {
     library,
     later: (minutes: number) => { instant += minutes * 60_000; },
     async call(input: Record<string, unknown>, auth: unknown = owner()): Promise<Reply> {
-      const result = await handler(input, auth as never);
+      const wrapped = withLaterInputs("review_research_contribution", researchContributionReviewInputSchema,
+        handler, undefined, { handler: "validates" });
+      const result = await wrapped.execute(input, auth as never);
       // The runtime-only actions (keep_for_research, show_on_pages) answer in the runtime's own fields.
-      const runtime = ["keep_for_research", "show_on_pages", "list_kept"].includes(String(input.action));
+      const runtime = ["keep_for_research", "show_on_pages", "list_kept", "move_publication"].includes(String(input.action));
       const structured = (runtime ? researchContributionReviewRuntimeOutputSchema : researchContributionReviewOutputSchema)
         .parse(result.structuredContent) as Record<string, any>;
       expect(structured.canonicalEvidenceChangedByThisCall).toBe(false);
@@ -247,15 +250,31 @@ describe("the publications through the owner's review", () => {
     expect(before.every((page) => page?.finding.status.kind === "unreviewed")).toBe(true);
     expect(before.map((page) => page?.finding.kept)).toEqual([false, false, true]);
     const topic = { key: "synthetic-umbrella", label: "An umbrella topic" };
-    const move = (publication: string) => h.call({
+    const moveInput = (publication: string) => ({
       action: "move_publication", publication, topicKey: topic.key, topicLabel: topic.label,
     });
-    for (const publication of publications) {
-      expect((await move(publication)).structured).toMatchObject({
+    const checkedMove = (publication: string, sha256: string, topicLabel = topic.label) => h.call({
+      ...moveInput(publication), topicLabel,
+      later_inputs: { topicPrivacyReview: { sha256, assessment: "no_identifiable_person_or_sensitive_claim" } },
+    });
+    const previews = [];
+    for (const [index, publication] of publications.entries()) {
+      const { structured } = await h.call(moveInput(publication));
+      expect(structured).toMatchObject({
+        ok: false, topicPrivacyPreview: { publication, topic, sha256: expect.stringMatching(/^[a-f0-9]{64}$/u) },
+      });
+      expect(await loadAtlasFinding(source, publication)).toEqual(before[index]);
+      previews.push(structured.topicPrivacyPreview.sha256 as string);
+    }
+    expect((await checkedMove("P-1002", previews[0]!)).structured.error.code).toBe("invalid_request");
+    expect((await checkedMove("P-1001", previews[0]!, "A changed topic")).structured.error.code).toBe("invalid_request");
+    expect(await loadAtlasFinding(source, "P-1001")).toEqual(before[0]);
+    for (const [index, publication] of publications.entries()) {
+      expect((await checkedMove(publication, previews[index]!)).structured).toMatchObject({
         ok: true, outcome: "publication_topic_set", canonicalEvidenceChangedByThisCall: false,
       });
     }
-    expect((await move("P-1001")).structured.ok).toBe(true);
+    expect((await checkedMove("P-1001", previews[0]!)).structured.ok).toBe(true);
     expect(await h.publications.inspect({})).toEqual(previousRows);
     expect(await h.review.inspectIntents()).toEqual([]);
     for (const [index, publication] of publications.entries()) {
@@ -279,7 +298,7 @@ describe("the publications through the owner's review", () => {
     expect(reserved.structured.error.code).toBe("invalid_request");
     expect(reserved.text).toContain("reserved for a curated Atlas collection");
     expect((await loadAtlasFinding(source, "P-1001"))?.finding.topic).toEqual(topic);
-    expect((await move("P-9999")).structured.error.code).toBe("publication_not_found");
+    expect((await h.call(moveInput("P-9999"))).structured.error.code).toBe("publication_not_found");
     expect((await h.call({ action: "move_publication", publication: "P-1001" })).structured.ok).toBe(true);
     expect((await loadAtlasFinding(source, "P-1001"))?.finding).toEqual(before[0]!.finding);
   });

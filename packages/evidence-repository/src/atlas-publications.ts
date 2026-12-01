@@ -1,4 +1,5 @@
 import type { Pool } from "pg";
+import { sha256 } from "./hash.js";
 import { z } from "zod";
 
 import {
@@ -160,6 +161,12 @@ export const atlasPublicationTopicSchema = z.object({
   label: publishedText(200),
 }).strict();
 export type AtlasPublicationTopic = z.infer<typeof atlasPublicationTopicSchema>;
+type CallerReviewedTopic = AtlasPublicationTopic & { sha256: string };
+
+/** Also checked in migration 0048. Publication numbers and topic keys cannot contain newlines. */
+export function atlasTopicReviewSha256(publication: string, topic: AtlasPublicationTopic): string {
+  return sha256(`askrigor.atlas.topic.v1\n${publication}\n${topic.key}\n${topic.label}`);
+}
 
 export const atlasPublishedFindingSchema = z.object({
   schema: z.enum([ATLAS_PUBLICATION_SCHEMA, ATLAS_PUBLICATION_SCHEMA_V2, ATLAS_PUBLICATION_SCHEMA_V3]),
@@ -372,6 +379,8 @@ export interface AtlasPublicationStore {
   inspect(query: AtlasPublicationQuery): Promise<AtlasPublicationView[]>;
   /** Sets or clears editorial placement. Returns false for a missing or unavailable publication. */
   setDisplayTopic(publicationNumber: string, topic: AtlasPublicationTopic | null): Promise<boolean>;
+  /** Sets or clears the caller's placement, leaving the underlying screened topic alone. */
+  setCallerReviewedTopic(publicationNumber: string, topic: CallerReviewedTopic | null): Promise<boolean>;
   /** The owner's decision on a card's finding: its publications not withdrawn become accepted, edited or rejected. */
   decide(decision: AtlasPublicationDecision): Promise<AtlasPublicationView[]>;
   /** An edit after acceptance: the publications naming the F number move from accepted to edited. */
@@ -634,6 +643,7 @@ const iso = (value: string) => new Date(value).toISOString();
 export class InMemoryAtlasPublicationStore implements AtlasPublicationStore {
   private readonly rows: AtlasPublicationView[] = [];
   private readonly displayTopics = new Map<string, AtlasPublicationTopic>();
+  private readonly callerTopics = new Map<string, CallerReviewedTopic>();
   private nextNumber = 1_001;
   // How each publication reached the pages, when its draft or the showing said (migration 0041's shown_by), and the
   // quick-answer test's verdict with its route (shown_test_verdict).
@@ -719,16 +729,39 @@ export class InMemoryAtlasPublicationStore implements AtlasPublicationStore {
 
   async setDisplayTopic(publicationNumber: string, topic: AtlasPublicationTopic | null): Promise<boolean> {
     const parsed = atlasPublicationTopicSchema.nullable().parse(topic);
-    const row = this.rows.find((entry) => entry.publicationNumber === publicationNumber);
-    if (row === undefined || (row.state !== "accepted" && row.state !== "edited" &&
-      !(row.state === "unreviewed" && row.published !== null))) return false;
+    if (!this.canMove(publicationNumber)) return false;
     if (parsed === null) this.displayTopics.delete(publicationNumber);
     else this.displayTopics.set(publicationNumber, parsed);
     return true;
   }
 
+  async setCallerReviewedTopic(publicationNumber: string, topic: CallerReviewedTopic | null): Promise<boolean> {
+    if (!this.canMove(publicationNumber)) return false;
+    if (topic === null) {
+      this.callerTopics.delete(publicationNumber);
+    } else {
+      const { sha256, ...fields } = topic;
+      const parsed = atlasPublicationTopicSchema.parse(fields);
+      if (atlasTopicReviewSha256(publicationNumber, parsed) !== sha256) {
+        throw new Error("The caller privacy reading does not match the publication and topic");
+      }
+      this.callerTopics.set(publicationNumber, { ...parsed, sha256 });
+    }
+    return true;
+  }
+
+  private canMove(publicationNumber: string): boolean {
+    const row = this.rows.find((entry) => entry.publicationNumber === publicationNumber);
+    return row !== undefined && (row.state === "accepted" || row.state === "edited" ||
+      (row.state === "unreviewed" && row.published !== null));
+  }
+
   displayTopicOf(publicationNumber: string): AtlasPublicationTopic | null {
     return structuredClone(this.displayTopics.get(publicationNumber) ?? null);
+  }
+
+  callerTopicOf(publicationNumber: string): CallerReviewedTopic | null {
+    return structuredClone(this.callerTopics.get(publicationNumber) ?? null);
   }
 
   async decide(decision: AtlasPublicationDecision): Promise<AtlasPublicationView[]> {
@@ -974,6 +1007,15 @@ export class PostgresAtlasPublicationStore implements AtlasPublicationStore {
     const result = await this.call<{ changed: boolean }>(
       `SELECT ${this.schema}.set_atlas_publication_topic($1::text, $2::text, $3::text) AS changed`,
       [publicationNumber, parsed?.key ?? null, parsed?.label ?? null],
+    );
+    return result.rows[0]?.changed === true;
+  }
+
+  async setCallerReviewedTopic(publicationNumber: string, topic: CallerReviewedTopic | null): Promise<boolean> {
+    const parsed = topic === null ? null : atlasPublicationTopicSchema.parse({ key: topic.key, label: topic.label });
+    const result = await this.call<{ changed: boolean }>(
+      `SELECT ${this.schema}.set_atlas_caller_reviewed_topic($1::text, $2::text, $3::text, $4::text) AS changed`,
+      [publicationNumber, parsed?.key ?? null, parsed?.label ?? null, topic?.sha256 ?? null],
     );
     return result.rows[0]?.changed === true;
   }
