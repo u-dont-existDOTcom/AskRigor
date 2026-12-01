@@ -215,6 +215,9 @@ Not done: dismissing a tool or source because it's outside medicine. · Decided:
 
 ## The final check
 
+**The caller's AI checks the opening and conclusion against the latest corrected question before giving the answer.**\
+Keep the population, outcome or relationship, reach of the claim and purpose of the research in view, including when the user corrected them. The existing answer check keeps its six blocking checks. · Decided: 1 Dec 2026.
+
 **Only six checks can stop an answer: real sources, studies described as they were read, numbers that add up, safety claims backed by a search for harms, nothing taken back coming back, and a claim-by-claim comparison with the quick answer.**\
 Why: the old check passed on the first try once in 124 runs, mostly over paperwork, because code can check exact things but not whether the research was good.\
 Not done: a seventh stopping check, asked for several times (a quote not found, a trial counted twice). · Decided: 29 Oct 2026 (owner answers 193a, 195a); the sixth, 2 Nov (217b).

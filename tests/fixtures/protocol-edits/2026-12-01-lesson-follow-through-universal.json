@@ -7,22 +7,26 @@
       "sha256": "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e"
     },
     "to": {
-      "version": "20.5.48",
+      "version": "20.5.49",
       "revisionDate": "2026-12-01",
-      "sha256": "987e861ab30914fe18578204eeea60dfc0738903b6befc06fce3f529834000d7"
+      "sha256": "392026722e475408b5e9b6e84562afad7116ed2dfccdb55125cd8e863d26224d"
     },
     "edits": [
       [
         "version=\"20.5.46\" revisionDate=\"2026-10-21\"",
-        "version=\"20.5.48\" revisionDate=\"2026-12-01\""
+        "version=\"20.5.49\" revisionDate=\"2026-12-01\""
       ],
       [
         "<revision_history>",
-        "<revision_history>\n<revision version=\"20.5.48\" priority=\"Critical\">\nOwner-approved, 2026-12-01: compare confidentiality by jurisdiction, role and conversation setting in sources.\n</revision>"
+        "<revision_history>\n<revision version=\"20.5.49\" priority=\"Critical\">\nOwner-approved, 2026-12-01: compare confidentiality by jurisdiction, role and conversation setting in sources. Before delivery, compare the answer with the latest corrected question in output_style.\n</revision>"
       ],
       [
         "</sources>",
         "<rule name=\"ConfidentialSupportComparison\" priority=\"Critical\">\nBefore comparing confidentiality, identify the jurisdiction, the role, and the setting of the conversation. Verify rules on keeping the conversation private, compelled testimony, and mandatory reporting separately. Compare equivalent settings and say which conclusions depend on facts still missing.\n</rule>\n</sources>"
+      ],
+      [
+        "</output_style>",
+        "<rule name=\"FinalAnswerTargetAlignment\" priority=\"Critical\">\nBefore delivery, compare the opening and conclusion with the latest corrected question. Preserve the people or cases asked about, the outcome or relationship, how broadly the claim applies, and what the research was meant to establish. Lead with the strongest evidence at that scope. Label evidence about a different question as context and revise any conclusion that answers it in place of the requested one.\n</rule>\n</output_style>"
       ]
     ]
   }

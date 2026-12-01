@@ -92,7 +92,7 @@ const REVISION_DATE = "2026-10-21";
 // 161a (HRP 20.6.31, 2026-10-22) a rule outside the core; 193a (HRP 20.6.32, 2026-10-29) adds later wording.
 const CURRENT = {
   hrp: { version: "20.6.49", revisionDate: "2026-11-30", sha256: "6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee" },
-  universal: { version: "20.5.48", revisionDate: "2026-12-01", sha256: "987e861ab30914fe18578204eeea60dfc0738903b6befc06fce3f529834000d7" },
+  universal: { version: "20.5.49", revisionDate: "2026-12-01", sha256: "392026722e475408b5e9b6e84562afad7116ed2dfccdb55125cd8e863d26224d" },
 } as const;
 const NAMES = { hrp: "HRP", universal: "AskRigor.com universal saved instructions" } as const;
 const FIXTURES = {

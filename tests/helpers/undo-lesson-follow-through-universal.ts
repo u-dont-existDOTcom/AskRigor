@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 
 /** Rebuild Universal 20.5.46 exactly before testing a historical protocol layer. */
 export async function undoLessonFollowThroughUniversal(text: string): Promise<string> {
-  if (!text.includes('version="20.5.48" revisionDate="2026-12-01"')) return text;
+  if (!text.includes('version="20.5.49" revisionDate="2026-12-01"')) return text;
   const recorded = JSON.parse(await readFile(new URL(
     "../fixtures/protocol-edits/2026-12-01-lesson-follow-through-universal.json", import.meta.url,
   ), "utf8")).universal as {

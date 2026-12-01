@@ -22,7 +22,7 @@ describe("Universal normality and base-rate integration", () => {
     const text = await readFile(UNIVERSAL_URL, "utf8");
 
     expect(text).toMatch(
-      /<Protocol name="AskRigor\.com universal saved instructions" version="20\.5\.48" revisionDate="2026-12-01"[^>]+Normality-Base-Rate/u,
+      /<Protocol name="AskRigor\.com universal saved instructions" version="20\.5\.49" revisionDate="2026-12-01"[^>]+Normality-Base-Rate/u,
     );
 
     for (const singleton of [

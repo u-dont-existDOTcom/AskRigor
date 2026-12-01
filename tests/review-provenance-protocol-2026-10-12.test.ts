@@ -59,7 +59,7 @@ describe("questions 82 and 83: review provenance versus product efficacy", () =>
     expect(hash(beforeCorrectionReport)).toBe(previous.from.sha256);
     await expect(undoCorrectionReport(await loadCurrent())).resolves.toBe(beforeCorrectionReport);
     await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: "20.5.48",
+      name: "AskRigor.com universal saved instructions", version: "20.5.49",
       revisionDate: "2026-12-01", sha256: hash(await loadCurrent()),
     });
     const hrp = await readFile(new URL("protocols/HRP_Full.xml", ROOT), "utf8");

@@ -96,8 +96,8 @@ describe("owner-approved full-text search triggers, question 65: A (2026-10-10)"
       name: "HRP", version: "20.6.49", revisionDate: "2026-11-30", sha256: sha256(current),
     });
     await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: "20.5.48", revisionDate: "2026-12-01",
-      sha256: "987e861ab30914fe18578204eeea60dfc0738903b6befc06fce3f529834000d7",
+      name: "AskRigor.com universal saved instructions", version: "20.5.49", revisionDate: "2026-12-01",
+      sha256: "392026722e475408b5e9b6e84562afad7116ed2dfccdb55125cd8e863d26224d",
     });
   });
 
