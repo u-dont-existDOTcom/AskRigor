@@ -76,10 +76,16 @@ genuinely new evidence can justify revising an obsolete plan without undoing an
 intentional user exclusion; comparison fields apply only where relevant. No
 remaining substantive conflict was found in the bounded diff.
 
-Typecheck passed. The 35 affected protocol/history test files passed all 404
-tests on final bytes. The complete gate is running; initial failures outside the
-edited areas require diagnosis. Do not label that complete gate passed until its
-result is known. A source/loader check does not test model behavior.
+Typecheck and build passed. The 35 affected protocol/history test files passed
+all 404 tests on final bytes. The complete local gate returned 8,078 passed,
+13 failed and 9 skipped: eleven failures were obsolete current-version/selector
+expectations, and two were environment limits (Docker unavailable and tsx IPC
+listen denied). The obsolete expectations were updated without weakening any
+assertion; the affected semantic delivery/control tests and new integrity test
+then passed 38 tests, with the seven current-header assertions checked separately.
+The complete local gate is not green. Exact hosted verification remains required;
+do not turn the two environment failures or nine skips into passes. A source/loader
+check does not test model behavior.
 
 The connected production manifest still reports baseline build
 `35457322235fc5f77eaa77ac56d624b7cd430533` and Universal 20.5.46. Source changes
