@@ -79,14 +79,25 @@ describe("AskRigor plugin package", () => {
     expect(skill).not.toMatch(/<\/?(?:Protocol|Purpose|Research)/);
     // 1,100 until the findings card and its paid-private save (owner decisions Q9 to Q11, 2026-09-30); 1,125 until
     // "check this video" (owner decision 2026-09-27, AskRigor#248); 1,200 until how each study was read (the owner,
-    // 5 Nov 2026).
-    // The 1 December consultation guidance adds a small explicit model boundary.
-    expect(skill.split(/\s+/).filter(Boolean).length).toBeLessThan(1_340);
+    // 5 Nov 2026). 1,250 until the user-facing ChatGPT setup tip and 1,350 until optional model consultation guidance.
+    expect(skill.split(/\s+/).filter(Boolean).length).toBeLessThan(1_420);
+  });
+
+  it("explains which actions can skip a ChatGPT prompt and preserves AskRigor's own consent in setup", async () => {
+    const skill = await readFile(rootFile("skills/askrigor/SKILL.md"), "utf8");
+    const setup = sectionBetween(skill, "## Setup tips for ChatGPT users", "## Research access and shared learning")
+      .replace(/\s+/gu, " ");
+    expectFragmentsInOrder(setup, [
+      "**Allow all tools**",
+      "save, send, publish, delete or change settings without a separate ChatGPT approval",
+      "AskRigor's own consent requirements still apply.",
+    ]);
   });
 
   it("ships optional model consultation guidance without granting a consulted model authority", async () => {
     const skill = await readFile(rootFile("skills/askrigor/SKILL.md"), "utf8");
-    const consultations = sectionBetween(skill, "## Optional model consultation", "## Forum Signal routing").replace(/\s+/gu, " ");
+    const consultations = sectionBetween(skill, "## Optional model consultation", "## Forum Signal routing")
+      .replace(/\s+/gu, " ");
     expectFragmentsInOrder(consultations, [
       "available and authorized for these inputs", "model, version, surface and effort", "`unknown`",
       "Work/Codex", "retrieve named material", "semantic advice", "responsible reasoning session", "advisory",
