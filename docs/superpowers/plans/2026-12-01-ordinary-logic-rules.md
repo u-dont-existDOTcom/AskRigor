@@ -1,6 +1,6 @@
 # Ordinary reasoning rules: coverage and narrow repairs
 
-Status: OPEN — implementation and validation in progress.
+Status: OPEN — source implementation complete; full verification and release pending.
 
 ## Task contract
 
@@ -62,10 +62,29 @@ hashes. Current runtime is Node 24.22.3 (repository pin: 24.18.0); the exact pin
 binary has not been located. `npm run lessons:status` hit a local tsx IPC permission
 error. Running the same script with `node --import tsx` returned `auth_unavailable`
 for lessons and suggested-fix lanes; this is not a zero queue. Connector readback
-is being checked. No live provider test or paid model evaluation is authorized by
-this plan.
+succeeded: 86 open candidates, 53 needing review, 1 accepted but not incorporated,
+47 incorporated or closed, 4 deletion eligible, and no unrecorded suggested-fix
+lane or lane-PR item. Categories overlap. No unrelated triage was performed.
+No live provider test or paid model evaluation is authorized by this plan.
 
 ## Resume checkpoint
 
-Next: write the narrow protocol edits, verify exact preservation, and review the
-source result before deciding the next eligible release action.
+Implemented Universal 20.5.47, SHA-256
+`771c9d8319650617ac62caeb1c2eb1e658f43736db6b6d261933458ebae55ad8`,
+215,841 bytes. Independent review found and resolved two overconstraints:
+genuinely new evidence can justify revising an obsolete plan without undoing an
+intentional user exclusion; comparison fields apply only where relevant. No
+remaining substantive conflict was found in the bounded diff.
+
+Typecheck passed. The 35 affected protocol/history test files passed all 404
+tests on final bytes. The complete gate is running; initial failures outside the
+edited areas require diagnosis. Do not label that complete gate passed until its
+result is known. A source/loader check does not test model behavior.
+
+The connected production manifest still reports baseline build
+`35457322235fc5f77eaa77ac56d624b7cd430533` and Universal 20.5.46. Source changes
+are not a live release. No behavioral model evaluation has been run.
+
+Next: resolve the verification result, publish the exact reviewed source PR,
+and continue through the applicable protected review/release path. Preserve the
+distinction between written guidance and demonstrated model reliability.
