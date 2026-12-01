@@ -2439,7 +2439,7 @@ describe("findings that challenge the usual view", () => {
       const marker = claim.split(" ")[0]!;
       const direct = await text(base, "/atlas/findings/P-1001");
       expect(direct.response.status).toBe(404);
-      for (const path of ["/atlas", "/atlas/findings?status=unreviewed", "/atlas/topics", "/atlas/topics/velmor-syndrome",
+      for (const path of ["/atlas", "/atlas/findings?filter=unreviewed", "/atlas/topics", "/atlas/topics/velmor-syndrome",
         "/atlas/map", "/atlas/health", "/atlas/sitemap.xml"]) {
         expect((await text(base, path)).body).not.toContain(marker);
       }

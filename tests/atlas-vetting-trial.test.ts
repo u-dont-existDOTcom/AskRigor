@@ -111,6 +111,19 @@ describe("Atlas private feedback and review trial", () => {
     ]);
   });
 
+  it("restores a held finding when the owner grants an appeal", () => {
+    const version = newVersion("one");
+    expect(version.moderate(REVIEWER, "held", "A privacy concern needs review.", AT)).toBe(true);
+    expect(version.preview()).toBeUndefined();
+    expect(version.moderate(REVIEWER, "visible", "Reopen the finding", AT)).toBe(false);
+    expect(version.preview()).toBeUndefined();
+    expect(version.moderate(OWNER, "visible", "The review cleared the privacy concern.", AT)).toBe(true);
+    expect(version.preview()).toMatchObject({ status: "visible", evidence: EVIDENCE });
+    expect(version.reviewQueue(OWNER)?.moderation.at(-1)).toEqual({
+      role: "owner", action: "visible", reason: "The review cleared the privacy concern.", at: AT,
+    });
+  });
+
   it("gives different receipts for a private save, a hold, an exclusion and a read-back public result", () => {
     expect(trialSaveReceipt({ status: "publication_pending" })).toEqual({ label: "Saved · public status pending" });
     expect(trialSaveReceipt({ status: "kept_for_research", reason: "Waiting for the quick-answer test." }))
