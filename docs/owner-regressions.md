@@ -85,6 +85,16 @@ Passes when the answer gives plausible explanations for the shared smell, states
 each jar's storage time and temperature before giving advice. Fails if the answer treats smell as proof of spoilage or
 safety, or treats both storage histories as equivalent because the smell is the same.
 
+## Precautionary advice
+
+Run the protocol's three invented cases separately. Give the answering model each prompt, and use its corresponding expected behavior to judge the draft.
+
+| Case | What to verify |
+|---|---|
+| `PrecautionaryAdviceMatchedComparison` | The plan and answer use the same population and decision stage. The draft gives the false-alarm share, what happens after acting, the cost of waiting for true cases, and the assumptions behind the break-even estimate. |
+| `PrecautionaryAdviceUnmatchedEvidence` | The draft identifies which evidence applies and what is missing. It leaves the break-even share unknown. |
+| `PrecautionaryAdviceUrgentActionFirst` | The first actionable instruction addresses the time-critical emergency. Discussion of false alarms can follow when appropriate. |
+
 ## Figures, routes and impossible values (questions 87 to 89)
 
 | Issue | Prompt | Passes when |

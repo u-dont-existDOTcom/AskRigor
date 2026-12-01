@@ -363,6 +363,9 @@ Not done: YouTube's unofficial transcript interface. · Decided: 2 to 3 Oct 2026
 
 ## Privacy and safety
 
+**When precautionary advice matters, compare what happens when people act and when they wait.**\
+Why: people without the suspected condition can face unnecessary tests or treatment, and people with it can lose time. Give urgent instructions first. Use matching evidence for false-alarm rates and for any estimate of when benefits would balance harms. Name the important unknowns. The research plan includes the comparison, and the model checks its draft against it. · Decided: 1 Dec 2026.
+
 **AskRigor keeps nothing of people's conversations by default: no request log (only a startup line), no copy of the quick answer (only signed fingerprints of its claims, which the AI carries), and no reading history on the Atlas.**\
 Why: the privacy page promises it, and keeping people's health text would need a new promise and a retention period.\
 Not done: even a one-line error log without a privacy-page change; keeping real users' answers to learn from. · Decided: 3 Oct 2026 (owner question 31); 25 Oct (reading history); 2 Nov (quick answer). The content-free call record below is the one exception, with its own privacy-page change (9 Nov).
