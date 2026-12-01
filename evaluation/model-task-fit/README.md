@@ -4,6 +4,8 @@ This benchmark asks where a configuration works well enough for a specific job. 
 
 [December 1, 2026 pilot](pilot-2026-12-01.md)
 
+The pilot used [version 1 of the cases](https://github.com/u-dont-existDOTcom/AskRigor/blob/7a231092e8932ce46c5ca66ffcb6e3cea1dac844/evaluation/model-task-fit/cases.json), with four lookup checks. Version 2 adds three missing IDs that also name JavaScript object properties. The prompts and other scoring criteria are the same.
+
 ## Run the same cases
 
 The versioned [six synthetic cases](cases.json) cover comparison in both orders, a chart sign, exact lookup, a Work handoff and an optional consultation. Generate the full packet with `node scripts/model-task-fit-packet.mjs`. To provide visual evidence, run `node scripts/model-task-fit-packet.mjs --with-chart` and attach the same [chart](chart.png) to every arm. Record a text-only run separately. Keep answer labels in the prompt and hide the tested model's identity from the scorer. Use the packet verbatim and run two fresh repetitions per available configuration. Run one case at a time for independent case estimates. If cases share a conversation, report that as a batched pilot, including the order and any context carried between cases.
@@ -22,6 +24,6 @@ Freeze the answer anchors and assertions before running the cases. Hide the mode
 
 Report those dimensions separately. Save a run's date, requested and observed model and version, actual app or command, displayed effort, prompts, context, tools, permissions, budgets, repeat number, and judge configuration. Use `unknown` for any undisclosed field, including the served model when an app shows only a selection. Derive claims from configurations with recorded evidence. The existing [evaluation governance](../governance/benchmark-manifest.schema.json) describes how to bind a formal epoch to the dataset, configuration and evidence.
 
-Review affected task types when credible release reports, outside testing, or local results indicate that a new version may change their fit. Record the signal, what affected cases were rerun, and the previous and new matched results. Keep older results available with their version and scope. Use evidence to propose a routing change under the existing authority rules. Running these synthetic probes grants no live delegation authority.
+Prioritize retesting affected task types when credible release reports, outside testing, or local results indicate that a new version may change their fit. Broader retests are also possible. Record the signal, cases rerun, and matched results. Mark task types with no new results as untested for that configuration. Keep older results with their own version and scope. Use evidence to propose a routing change under the existing authority rules. Running these synthetic probes grants no live delegation authority.
 
 Publish the instruments, aggregate observations and factual limits. Keep private runs and exact provider receipts in the owner's evidence store.

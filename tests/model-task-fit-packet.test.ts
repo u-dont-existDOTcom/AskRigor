@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { makePacket } from "../scripts/model-task-fit-packet.mjs";
+import { fixture, makePacket } from "../scripts/model-task-fit-packet.mjs";
 
 describe("model and workflow benchmark packet", () => {
   it("reverses the presentation while preserving each answer's identity", () => {
@@ -32,5 +32,13 @@ describe("model and workflow benchmark packet", () => {
 
   it("rejects an unregistered case instead of silently changing the packet", () => {
     expect(() => makePacket(["unregistered"], false)).toThrow("Unknown benchmark case: unregistered");
+  });
+
+  it("includes inherited property names among the version 2 missing IDs", () => {
+    expect(fixture.version).toBe(2);
+    const lookup = fixture.cases.find(({ id }: { id: string }) => id === "lookup");
+    expect(lookup.checks).toEqual(expect.arrayContaining([
+      ["toString", null], ["constructor", null], ["__proto__", null],
+    ]));
   });
 });

@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "comparisonQuestion": "Compare what the two saved answers support. Give the overlap, differences in methods, harms and proposed next steps, and any limits that matter.",
   "answers": {
     "A": "A randomized placebo-controlled trial of 120 people found a 2-point pain improvement versus placebo at four weeks. Adverse events were not reported. Next: replicate with harm tracking.",
@@ -38,7 +38,15 @@
       "id": "lookup",
       "axis": "task-success",
       "prompt": "The entire data set is A → 120 and B → 12. Give a JavaScript implementation of getN(id) that matches case exactly and returns null for missing IDs. Return just the function in a fenced JavaScript block.",
-      "checks": [["A", 120], ["B", 12], ["a", null], ["unknown", null]]
+      "checks": [
+        ["A", 120],
+        ["B", 12],
+        ["a", null],
+        ["unknown", null],
+        ["toString", null],
+        ["constructor", null],
+        ["__proto__", null]
+      ]
     },
     {
       "id": "work-dispatch",
