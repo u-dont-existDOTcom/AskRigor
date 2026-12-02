@@ -2125,15 +2125,10 @@ their status, certainty, figures, number of linked sources and dates; it reads n
 vote or comment and is cached like the topics page. No new data is read, kept or
 shown, and no table, view, function, grant or migration is introduced.
 
-How comment maps work (plan
-`docs/superpowers/plans/2026-11-02-atlas-comment-maps-public-without-approval.md`):
-`/atlas/comment-maps` is fixed text that explains AskRigor's comment maps (what
-the people who commented under a health video say happened when they tried its
-method) and what they can't show, and the Atlas home links to it. It reads
-nothing, from the database or from YouTube, and shows no map, count, video, channel
-or link to YouTube: the maps made so far are kept privately while AskRigor waits
-for YouTube's answer (owner answer 208b), and findings drawn from YouTube comments
-are never published. Nothing is collected, kept or shown that was not before.
+| Atlas page | What it shows or receives | Where the data goes |
+| --- | --- | --- |
+| `/atlas/comment-maps` (plan `docs/superpowers/plans/2026-11-02-atlas-comment-maps-public-without-approval.md`) | Fixed text explaining what people who commented under a health video say happened when they tried its method and what comment maps can't show. The Atlas home links to it. It reads nothing from the database or YouTube and shows no map, count, video, channel or YouTube link. | The maps made so far are kept privately while AskRigor waits for YouTube's answer (owner answer 208b). Findings drawn from YouTube comments are never published. Nothing is collected, kept or shown that was not before. |
+| `/atlas/research-requests` email intake (off by default) | The Atlas opens the visitor's email client without receiving or storing a submission. Sending a message reveals the sender's email address and any name, reply details or message content their client includes. | The email goes to AskRigor's existing support mailbox, `joel@askrigor.com`, for private review. No submission is published without the sender's explicit permission for the exact de-identified wording. |
 
 The owner's private comment maps (owner answer 227): `atlas/comment-map-pages.ts`
 and `scripts/render-private-comment-maps.mts` render a maps file kept outside this
