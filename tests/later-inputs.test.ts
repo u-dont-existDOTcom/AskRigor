@@ -59,6 +59,26 @@ describe("finalize_research keeps the usable later inputs beside a bad one", () 
   const check = (later: Record<string, unknown>, overrides: Record<string, unknown> = {}) =>
     finalizeResearch(call(later, overrides), { secret: SECRET });
 
+  it("names the later inputs and their exact fields in the finalization result text", async () => {
+    const result = await connected(frozenSurfaceServer("mcp"), (client) =>
+      client.callTool({ name: "finalize_research", arguments: call({
+        source_reading: [READING], ai_readings: "caller", findings_save: "off",
+      }, { key_sources: [], receipts: [], answer_draft: "A synthetic observation." }) }));
+    const lines = text(result).split("\n");
+
+    for (const [input, fields] of [
+      ["material_identity", ["quote", "species_or_product", "variety_or_isolate", "batch", "sample", "assay",
+        "below_detection", "detection_limit", "numerical_comparison"]],
+      ["textual_absences", ["quote", "corpus", "terms", "coverage_limits", "documents", "identifier", "edition", "receipt"]],
+      ["reported_execution", ["reported_model", "runner_used", "runner_version", "reasoning"]],
+    ] as const) {
+      const line = lines.find((entry) => entry.includes(`later_inputs.${input}`));
+      expect(line, input).toBeDefined();
+      for (const field of fields) expect(line, input).toMatch(new RegExp(`\\b${field}\\b`, "u"));
+      if (input === "reported_execution") expect(line).toMatch(/^Run provenance\./u);
+    }
+  });
+
   it("drops only a misspelt key, naming it, and uses the rest", () => {
     const result = check({ source_reading: [READING], name_form: [{ form: "Samplia", query: "Samplia toxicity" }] });
     expect(result.status).toBe("ready_with_limits");

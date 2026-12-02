@@ -3372,6 +3372,13 @@ function defineResearchOperations(
         `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
+          "\nFor a later answer, use later_inputs.material_identity for relevant results, with entries " +
+          "{quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, " +
+          "numerical_comparison}; use null for an inapplicable variety_or_isolate and matched, unmatched, or " +
+          "unverified for numerical_comparison." +
+          "\nFor a later answer, use later_inputs.textual_absences for exact wording, with entries " +
+          "{quote, corpus, terms, coverage_limits, documents}; each document has {identifier, edition, receipt} " +
+          "(edition when known), and its full-text receipt also goes in receipts." +
           // 11 Nov 2026: under a pass, a note asking for an input waits for a later answer and one saying the answer is
           // wrong is fixed now (the 10 Nov timing runs: 49 of 88 checks came after a pass in the same turn, most invited
           // by notes about later inputs).
@@ -3419,10 +3426,14 @@ function defineResearchOperations(
               `English: ${result.plain_answer_note}`) +
           (result.plain_answer?.reason === undefined ? "" : `\nPlain answer: ${result.plain_answer.reason}`) +
           (result.research_map?.note === undefined ? "" : `\nResearch map: ${result.research_map.note}`) +
-          (provenance === undefined ? "" : `\nRun provenance. ${provenance} ` +
+          "\nRun provenance. " +
+          (provenance === undefined ? "" : `${provenance} ` +
             "Show the protocol versions, server build, runner version when used, and model and reasoning setting when the surface reports them. " +
-            "Say which details the surface did not provide." +
-            (result.plain_answer_note === undefined ? "" : " Keep these details with the saved comparison too.")) +
+            "Say which details the surface did not provide. ") +
+          "For a later answer, send the published reported_model at the top level and use " +
+          "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details." +
+          (provenance === undefined || result.plain_answer_note === undefined
+            ? "" : " Keep these details with the saved comparison too.") +
           (result.findings_card.saved?.card_id === undefined ? "" :
             "\nThe findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed. " +
             "For each finding and dossier, report the saved state, visibility, and review status independently. A public finding awaiting review is already public. " +

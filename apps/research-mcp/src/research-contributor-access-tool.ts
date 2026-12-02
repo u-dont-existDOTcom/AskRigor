@@ -2631,7 +2631,9 @@ function rejectedProposal(error: ResearchContributionRejectedError): CallToolRes
       `${index + 1}. ${problem.path} (${problem.rule}): expected ${problem.expected}. Example: ${problem.example}`),
     ...(notShown > 0 ? [`And ${notShown} more.`] : []),
     ...(error.problems.some(({ path, rule }) => rule === "contact_pattern" && path.endsWith(".deidentifiedQuery"))
-      ? [EXACT_IDENTIFIER_SEARCH_GUIDANCE + " Give the proof in later_inputs.exact_identifier_searches."] : []),
+      ? [EXACT_IDENTIFIER_SEARCH_GUIDANCE + " Give the proof in later_inputs.exact_identifier_searches as entries " +
+        "{pass_id, identifier, lookup_receipt}, where lookup_receipt is the research_receipt returned by resolve_doi or " +
+        "fetch_pubmed_record."] : []),
     "This tool's description gives each record's whole shape; {…} and […] in an example stand for parts it shows.",
   ];
   return {
