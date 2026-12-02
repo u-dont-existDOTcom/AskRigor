@@ -873,6 +873,35 @@ describe("search engines and the AI label (owner answer 224a)", () => {
 });
 
 describe("the routes", () => {
+  it("lists proposed research separately from findings and accepts no web submissions", async () => {
+    const { source } = await fixture();
+    const base = await serve(pages(source));
+    const path = "/atlas/research-requests";
+    const home = await text(base, "/atlas");
+    expect(home.body).toContain('href="/atlas/research-requests"');
+    const { response, body } = await text(base, path + "?question=PRIVATE_REQUEST_SENTINEL");
+    expect(response.status).toBe(200);
+    expectPageHeaders(response);
+    expect(body).toContain("<h1>Research requests</h1>");
+    expect(body).toContain("RR-0001");
+    expect(body).toContain("Proposed");
+    expect(body).toContain("not established findings");
+    expect(body).toContain("mailto:joel@askrigor.com");
+    expect(body).toContain("researchidea.org/share");
+    expect(body).not.toContain("PRIVATE_REQUEST_SENTINEL");
+    expect(body).not.toContain("<form action=\"/atlas/research-requests");
+    expect(atlasPageProblems(body)).toEqual([]);
+    const head = await fetch(base + path, { method: "HEAD" });
+    expect(head.status).toBe(200);
+    expect(await head.text()).toBe("");
+    const post = await fetch(base + path, { method: "POST", body: "private question" });
+    expect(post.status).toBe(405);
+    expect(post.headers.get("allow")).toBe("GET, HEAD");
+    const off = await serve(createAtlasPagesHandler({ enabled: false, source, signal: new AtlasChangeSignal() }));
+    expect((await text(off, path)).response.status).toBe(404);
+    expect(atlasRouteOf(path)).toEqual({ kind: "research-requests" });
+  });
+
   it("answer each page and the stylesheet, and 404 every other path under /atlas", async () => {
     const { source, shown } = await fixture();
     const base = await serve(pages(source));

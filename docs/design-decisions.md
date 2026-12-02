@@ -8,6 +8,12 @@ How to use this:
 4. Owner answer numbers (such as "240a") point to the owner's private decisions page; the protocols, docs and release records here hold the detail.
 5. Add an entry whenever the owner decides something a later change could undo by accident.
 
+## Atlas research requests
+
+**Propose new investigations separately from findings; complement rather than replace existing research registries and funding platforms.**
+Why: the owner requested an Atlas research-request section on 2 December 2026, conditional on whether existing services would suffice. The Atlas can retain the evidence-gap context and the experimental question, while external services already provide registries, proposal calls and project funding. The first version lists a general question and proposed study design, with stable anchors and explicit unstarted status, and accepts suggestions and researcher interest through the existing public email address. Nothing is published automatically; new wording needs private review and explicit publication permission.
+Not done: a new database or public write API, automated contact, accounts, voting, crowdfunding, model calls or claims that proposed studies are evidence. These are later design choices after real use; no release is implied. Proposed 2 Dec 2026. Plan: `docs/superpowers/plans/2026-12-02-atlas-research-requests.md`.
+
 ## Atlas topic privacy
 
 **The AI calling an owner-authorized Atlas topic move can review the proposed topic itself.** It previews the exact publication number, label and key, then returns the preview's digest only when those words form a general topic, identify no person and make no sensitive claim. AskRigor validates the binding and stores the placement with its caller review. A preview saves nothing. The public pages still honor existing person-claim readings and removals. The paid reader sees the same underlying finding and topic, so the move creates no paid reading, including after a rollback. The ordinary person-claim form sends any dispute about a caller-reviewed topic to the operator. Clearing the placement restores its underlying topic. The finding keeps its P number, URL, content, supervisor review and listing setting. · Decided 30 Nov 2026.

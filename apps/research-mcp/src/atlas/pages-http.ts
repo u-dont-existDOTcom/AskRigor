@@ -99,10 +99,12 @@ import {
 } from "./page-data.js";
 import { escapeHtml, passesPageGuard } from "./page-guard.js";
 import { renderAtlasCommentMaps } from "./comment-maps-page.js";
+import { renderAtlasResearchRequests } from "./research-requests-page.js";
 import { ownerPageProblems, readPrivateCommentMaps, renderAtlasOwnerPages } from "./owner-pages.js";
 import {
   ATLAS_CSS,
   ACCOUNT_PATH,
+  RESEARCH_REQUESTS_PATH,
   CHALLENGES_PATH,
   COMMENT_MAPS_PATH,
   OWN_COMMENTS_PATH,
@@ -275,6 +277,7 @@ export type AtlasRoute =
   | { kind: "subcategory"; subcategoryKey: string }
   | { kind: "map" }
   | { kind: "comment-maps" }
+  | { kind: "research-requests" }
   | { kind: "search" }
   | { kind: "sitemap" }
   // The public user count (user-counts.ts): its text page, and the image the home page shows.
@@ -340,6 +343,7 @@ export function atlasRouteOf(pathname: string, participation = false): AtlasRout
   if (pathname === "/atlas/health") return { kind: "health" };
   if (pathname === "/atlas/map") return { kind: "map" };
   if (pathname === COMMENT_MAPS_PATH) return { kind: "comment-maps" };
+  if (pathname === RESEARCH_REQUESTS_PATH) return { kind: "research-requests" };
   if (pathname === "/atlas/search") return { kind: "search" };
   if (pathname === "/atlas/sitemap.xml") return { kind: "sitemap" };
   if (pathname === USER_COUNTS_PATH) return { kind: "users" };
@@ -898,9 +902,11 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     });
 
   const render = async (route: Extract<AtlasRoute, { kind: "home" | "changes" | "topic" | "finding" | "findings" | "challenges" |
-    "topics" | "health" | "subcategory" | "map" | "comment-maps" | "report" | "dossier" }>, source: AtlasPageSource,
+    "topics" | "health" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>, source: AtlasPageSource,
   reader?: AtlasPageReader): Promise<RenderedAtlasPage> => {
     switch (route.kind) {
+      case "research-requests":
+        return checked({ status: 200, html: renderAtlasResearchRequests(reader) });
       case "comment-maps":
         // Fixed text: it reads nothing from the source.
         return checked({ status: 200, html: renderAtlasCommentMaps(reader) });
@@ -1690,7 +1696,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           return true;
         }
         let pageRoute = route as Extract<AtlasRoute, { kind: "home" | "changes" | "topic" | "finding" | "findings" |
-          "challenges" | "topics" | "health" | "subcategory" | "map" | "comment-maps" | "report" | "dossier" }>;
+          "challenges" | "topics" | "health" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>;
         let cacheKey = pathname;
         if (pageRoute.kind === "findings") {
           const query = queryOf(request);

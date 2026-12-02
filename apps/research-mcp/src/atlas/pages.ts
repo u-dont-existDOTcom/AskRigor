@@ -274,6 +274,7 @@ function relatedLink(related: ShownRelated): SafeHtml {
 // The layout ----------------------------------------------------------------------------------------------------------
 
 export const ACCOUNT_PATH = "/atlas/account";
+export const RESEARCH_REQUESTS_PATH = "/atlas/research-requests";
 /** The owner's private page (owner-pages.ts): only the signed-in owner can open it, and only the owner is shown a link. */
 export const PRIVATE_PAGES_PATH = "/atlas/account/private";
 
@@ -298,7 +299,7 @@ export interface PageFrame {
   noindex?: boolean;
   title: string;
   description: string;
-  current?: "home" | "changes" | "account" | "private" | "findings" | "health" | "topics" | "map" | "search";
+  current?: "home" | "changes" | "account" | "private" | "findings" | "health" | "topics" | "map" | "search" | "research-requests";
   reader?: AtlasPageReader;
   noReferrer?: boolean;
   body: SafeHtml;
@@ -330,6 +331,7 @@ ${frame.path === null ? "" : html`<link rel="canonical" href="${CANONICAL_ORIGIN
 <li><a href="/atlas/topics"${current("topics")}>Topics</a></li>
 <li><a href="${MAP_PATH}"${current("map")}>Findings map</a></li>
 <li><a href="/atlas/changes"${current("changes")}>What changed</a></li>
+<li><a href="${RESEARCH_REQUESTS_PATH}"${current("research-requests")}>Research requests</a></li>
 ${reader === undefined ? "" : reader.viewer === null
     ? html`<li><a href="${reader.signInHref}">Sign in</a></li>
 ` : html`<li><a href="${ACCOUNT_PATH}"${current("account")}>Your account${reader.viewer.displayName
