@@ -618,7 +618,9 @@ describe("the note the final check adds (answerReviewNote)", () => {
       "names a study or a figure you have not read, read it first when a few minutes cover it, and otherwise say in " +
       "one line of the answer that it was not checked. Then check the revised draft with finalize_research once more, " +
       "unless this result says its check is the turn's last: then make these changes in the answer with no further " +
-      "check. This review is made once for a question.");
+      "check. The next final check checks the revised draft against its ordinary rules. The optional reviewer runs " +
+      "once per question. Carry its earlier findings forward and say which fixes were verified and which still need " +
+      "a separate review.");
   });
 
   it("says when the review found nothing, adds nothing when it is off or was given before, and says why it did not run", () => {
