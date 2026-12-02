@@ -7,6 +7,7 @@ import {
   scoutGeminiYoutubeCandidates,
   type GeminiYoutubeCandidatePacket
 } from "../packages/sources/src/index.js";
+import { decodeScoutContinuation, encodeScoutContinuation } from "../apps/research-mcp/src/scout-continuation.js";
 
 const CONFIG = {
   apiKey: "fixture-gemini-key",
@@ -1030,6 +1031,72 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
+  // Codex's second review of #617.
+  it("keeps a wrong-shape row's cells where they stand, adding only the missing trailing ones", async () => {
+    const rewritten = compactWith();
+    rewritten.candidate_rows[0]![CLAIM] = FULL_RELIEF;
+    expect((await scoutCorrecting(missingCell(), rewritten)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+
+    const extra = compactWith();
+    extra.candidate_rows[0]!.push("An extra cell.");
+    expect((await scoutCorrecting(extra, rewritten)).result.error?.code).toBe("gemini_youtube_scout_invalid_packet");
+    expect((await scoutCorrecting(extra, compactWith())).result.access_status).toBe("complete");
+
+    // A cell missing in the middle moved the cells after it, so which cell is which can't be known: moving them back
+    // is refused, and leaving the row out passes.
+    const shifted = compactWith(4);
+    shifted.candidate_rows[0]!.splice(8, 1);
+    expect((await scoutCorrecting(shifted, compactWith(4))).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+    const leftOut = compactWith(4);
+    leftOut.candidate_rows.splice(0, 1);
+    leftOut.suggested_seed_video_ids = [VIDEO_IDS[1]];
+    expect((await scoutCorrecting(shifted, leftOut)).result.access_status).toBe("complete");
+  });
+
+  /** The packet with one of its four fixed disclosures missing: a fault in no row. */
+  function withoutDisclosure(value: CompactPacket): CompactPacket {
+    const broken = copy(value);
+    (broken as { disclosures: string[] }).disclosures = broken.disclosures.slice(0, 3);
+    return broken;
+  }
+
+  it("keeps every valid title-only find, in its first-answer order", async () => {
+    const withFind = compactWith();
+    withFind.title_only_rows = [["Exercise diary", "Channel A", "A firsthand log."]];
+    const dropped = copy(withFind);
+    dropped.title_only_rows = [];
+    expect((await scoutCorrecting(withoutDisclosure(withFind), dropped)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+    expect((await scoutCorrecting(withoutDisclosure(withFind), withFind)).result.access_status).toBe("complete");
+
+    // Two finds with one title and channel: the title lookup keeps the first, so their order stays.
+    const twice = compactWith();
+    twice.title_only_rows = [["Exercise diary", "Channel A", NO_CHANGE], ["Exercise diary", "Channel A", FULL_RELIEF]];
+    const reversed = copy(twice);
+    reversed.title_only_rows!.reverse();
+    expect((await scoutCorrecting(withoutDisclosure(twice), reversed)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+    expect((await scoutCorrecting(withoutDisclosure(twice), twice)).result.access_status).toBe("complete");
+  });
+
+  it("completes a title-only find of the wrong shape, keeping its title and channel", async () => {
+    const completed = compactWith();
+    completed.title_only_rows = [["Exercise diary", "Channel A", "A firsthand log."]];
+    const short = compactWith();
+    short.title_only_rows = [["Exercise diary", "Channel A"]];
+    const long = compactWith();
+    long.title_only_rows = [["Exercise diary", "Channel A", "A firsthand log.", "An extra cell."]];
+    const otherChannel = compactWith();
+    otherChannel.title_only_rows = [["Exercise diary", "Channel B", "A firsthand log."]];
+
+    expect((await scoutCorrecting(short, completed)).result.access_status).toBe("complete");
+    expect((await scoutCorrecting(long, completed)).result.access_status).toBe("complete");
+    expect((await scoutCorrecting(short, otherChannel)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+  });
+
   function sevenSearches(): Record<string, unknown>[] {
     return [
       {
@@ -1096,8 +1163,17 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
         checkpoint: { poll_attempts: 1, repair_basis: checkpoint.repair_basis }
       });
       if (polled.kind !== "progress") throw new Error("expected progress");
-      // The correction finishes from the polled checkpoint, as stored and read back (Codex's review of #617).
-      const resumed = geminiYoutubeScoutBackgroundCheckpointSchema.parse(JSON.parse(JSON.stringify(polled.checkpoint)));
+      // The correction finishes from the polled checkpoint, as the MCP tool's signed token carries it (Codex's reviews
+      // of #617).
+      const secret = "scout-correction-test-secret-0123456789";
+      const token = encodeScoutContinuation({
+        research_target: INPUT.researchTarget,
+        diagnosis_status: INPUT.diagnosisStatus,
+        checkpoint: polled.checkpoint,
+        accounted_nano_usd: 1_000,
+        expires_at_ms: 2_000
+      }, secret);
+      const resumed = decodeScoutContinuation(token, secret, 1_000).checkpoint;
 
       const rewritten = compactWith();
       rewritten.candidate_rows[1]![CLAIM] = FULL_RELIEF;
@@ -1184,7 +1260,11 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
       body.usage = {
         total_input_tokens: 10,
         model_output: "fixture provider text",
-        grounding_tool_count: [{ type: "google_search", count: 8, note: "private provider note" }]
+        grounding_tool_count: [
+          { type: "google_search", count: 2, note: "private provider note" },
+          { type: "FIXTURE TEXT IN COUNTER TYPE", count: 1 },
+          ...Array.from({ length: 33 }, () => ({ type: "google_search", count: 1 }))
+        ]
       };
       vi.stubGlobal("fetch", vi.fn()
         .mockResolvedValueOnce(new Response(JSON.stringify(body), { status: 200 }))
@@ -1200,9 +1280,27 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
       if (started.kind !== "progress") throw new Error("expected a correction checkpoint");
       expect(started.checkpoint.initial_usage).toEqual({
         total_input_tokens: 10,
-        grounding_tool_count: [{ type: "google_search", count: 8 }]
+        grounding_tool_count: [{ type: "google_search", count: 35 }]
       });
-      expect(JSON.stringify(started.checkpoint)).not.toMatch(/fixture provider text|private provider note/u);
+      expect(JSON.stringify(started.checkpoint)).not.toMatch(/fixture provider text|private provider note|FIXTURE TEXT/u);
+    });
+
+    it("starts no correction whose checkpoint couldn't be written", async () => {
+      const queries = [...packet().discovery_queries.slice(0, 7).map(({ query }) => query), "q".repeat(501)];
+      const fetchMock = vi.fn()
+        .mockResolvedValueOnce(interactionResponse(JSON.stringify(missingCell()), [
+          { type: "google_search_call", arguments: { queries } },
+          { type: "google_search_result", results: [] },
+          { type: "model_output", content: [{ type: "text", text: JSON.stringify(missingCell()) }] }
+        ]))
+        .mockResolvedValueOnce(new Response("{}", { status: 200 }));
+      vi.stubGlobal("fetch", fetchMock);
+
+      expect(await advanceGeminiYoutubeScoutBackground(INPUT, CONFIG, INITIAL)).toMatchObject({
+        kind: "boundary",
+        frontier: { error: { code: "gemini_youtube_scout_invalid_packet" } }
+      });
+      expect(fetchMock.mock.calls.map(([, init]) => init?.method)).toEqual(["GET", "DELETE"]);
     });
   });
 });

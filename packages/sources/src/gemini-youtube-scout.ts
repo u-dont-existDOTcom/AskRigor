@@ -126,17 +126,16 @@ const compactProviderPacketSchema = z.object({
 
 type InteractionResponse = z.output<typeof interactionResponseSchema>;
 
-// Only these counters reach a checkpoint. Google may add fields to its usage object; unknown ones are dropped, so no
-// provider text rides along in a checkpoint or continuation token (Codex's review of #617). Older checkpoints that
-// carried more still parse.
+// Older checkpoints parse as before, less any unknown fields. A new correction checkpoint holds only the numbers
+// checkpointUsage keeps (Codex's review of #617: provider text rode along in usage fields).
 const backgroundUsageSchema = z.object({
   total_input_tokens: z.number().int().nonnegative().optional(),
   total_output_tokens: z.number().int().nonnegative().optional(),
   total_thought_tokens: z.number().int().nonnegative().optional(),
   grounding_tool_count: z.array(z.object({
-    type: z.string().max(200),
+    type: z.string(),
     count: z.number().int().nonnegative()
-  })).max(32).optional()
+  })).optional()
 });
 
 /** The compact row's 12 cells, in the order the prompt asks for and the decoder reads. */
@@ -158,6 +157,8 @@ const ALL_CANDIDATE_CELLS = COMPACT_CANDIDATE_FIELDS.map((_, cell) => cell);
 const CANONICAL_WATCH_PREFIX = "https://www.youtube.com/watch?v=";
 /** More candidate rows than the compact contract allows: a correction may leave some out. */
 const MAX_COMPACT_CANDIDATE_ROWS = 16;
+/** The cells whose rule is exact (the video, its URL, the fixed summary basis): fixable wherever a row went wrong. */
+const IDENTITY_AND_CONSTANT_CELLS: readonly number[] = [0, 1, 10];
 /** A packet must reconcile with at least this many executed searches, so with fewer no correction can pass. */
 const MIN_EXECUTED_SEARCH_QUERIES = 8;
 /** More rows than these in a first answer can't be checked, so it gets no correction. */
@@ -176,12 +177,15 @@ const repairBasisSchema = z.object({
   // One per invalid row with a video ID (several when the ID repeats and no row for it was valid): the ID's digest, a
   // 12-bit hexadecimal mask of the cells that may change (fff when the row's shape was wrong), the rest's digest.
   named: z.array(z.string().regex(/^[A-Za-z0-9_-]{16}[0-9a-f]{3}[A-Za-z0-9_-]{16}$/u)),
-  // Title-only finds a correction may return, each at most once: 4 when only why_surfaced may change, else 0, then
-  // the digest of the rest. From the first answer's title-only rows and its rows without a usable video ID.
-  title_only: z.array(z.string().regex(/^[04][A-Za-z0-9_-]{16}$/u))
+  // Title-only finds a correction may return, in this order, each at most once: k when it must come back (a fully
+  // valid title-only row), o when it may be left out; 4 when only why_surfaced may change, else 0; then the digest of
+  // the rest. The first answer's title-only rows, then its exact rows without a usable video ID. Order matters: the
+  // title lookup searches the first titles and keeps the first row per title and channel.
+  title_only: z.array(z.string().regex(/^[ko][04][A-Za-z0-9_-]{16}$/u))
     .max(MAX_REPAIR_BASIS_CANDIDATE_ROWS + MAX_REPAIR_BASIS_TITLE_ONLY_ROWS),
-  // The first answer had more candidate rows than the contract allows.
-  may_drop_rows: z.boolean()
+  // The first answer had more candidate rows, or more title-only rows, than the contract allows.
+  may_drop_rows: z.boolean(),
+  may_drop_title_only: z.boolean()
 }).strict().refine(
   (basis) => basis.kept.length + basis.named.length <= MAX_REPAIR_BASIS_CANDIDATE_ROWS,
   "A correction basis holds at most one record per first-answer row"
@@ -638,7 +642,23 @@ async function processGeminiBackgroundInteraction(
   const refusal = !attempt.success && phase === "INITIAL"
     ? correctionRefusal(attempt, basis, executedSearchQueries)
     : undefined;
-  if (!attempt.success && phase === "INITIAL" && refusal === undefined && basis !== undefined) {
+  const initialUsage = checkpointUsage(response.usage);
+  const correction = basis === undefined
+    ? undefined
+    : {
+        phase: "REPAIR" as const,
+        provider_interaction_count: 2 as const,
+        poll_attempts: 0,
+        executed_search_queries: executedSearchQueries,
+        executed_search_count: countExecutedSearchQueries(response.steps),
+        ...(initialUsage === undefined ? {} : { initial_usage: initialUsage }),
+        repair_basis: basis
+      };
+  // A correction whose checkpoint couldn't be written (a search receipt over its bound, say) is never started: it
+  // would run with nothing to resume it from (Codex's second review of #617).
+  const checkpointable = correction !== undefined &&
+    geminiYoutubeScoutBackgroundCheckpointSchema.safeParse({ interaction_id: interactionId, ...correction }).success;
+  if (!attempt.success && phase === "INITIAL" && refusal === undefined && correction !== undefined && checkpointable) {
     if (!await deleteGeminiBackgroundInteraction(config, interactionId)) {
       return { kind: "progress", checkpoint: current };
     }
@@ -667,13 +687,7 @@ async function processGeminiBackgroundInteraction(
     }
     return processGeminiBackgroundInteraction(input, config, repairRaw, {
       interaction_id: repairStart.data.id,
-      phase: "REPAIR",
-      provider_interaction_count: 2,
-      poll_attempts: 0,
-      executed_search_queries: executedSearchQueries,
-      executed_search_count: countExecutedSearchQueries(response.steps),
-      ...(response.usage === undefined ? {} : { initial_usage: response.usage }),
-      repair_basis: basis
+      ...correction
     }, false);
   }
   if (!attempt.success) {
@@ -731,6 +745,31 @@ async function processGeminiBackgroundInteraction(
       },
       data
     })
+  };
+}
+
+/**
+ * The usage a correction checkpoint keeps: the token totals and one Google Search count, nothing else Google reports
+ * (Codex's reviews of #617: provider text rode along in usage fields, and an unbounded counter list could not be
+ * checkpointed).
+ */
+function checkpointUsage(
+  usage: InteractionResponse["usage"]
+): z.output<typeof backgroundUsageSchema> | undefined {
+  if (usage === undefined) return undefined;
+  const counters = usage.grounding_tool_count;
+  return {
+    ...(usage.total_input_tokens === undefined ? {} : { total_input_tokens: usage.total_input_tokens }),
+    ...(usage.total_output_tokens === undefined ? {} : { total_output_tokens: usage.total_output_tokens }),
+    ...(usage.total_thought_tokens === undefined ? {} : { total_thought_tokens: usage.total_thought_tokens }),
+    ...(counters === undefined
+      ? {}
+      : {
+          grounding_tool_count: [{
+            type: "google_search",
+            count: counters.filter(({ type }) => type === "google_search").reduce((sum, { count }) => sum + count, 0)
+          }]
+        })
   };
 }
 
@@ -1200,8 +1239,10 @@ function correctionRefusal(
  * the version and stop at an object's first error. A row's video is its video_id cell when that is a valid ID, else
  * the ID of an exact canonical watch URL in its first two cells. Per video the first fully valid row is kept, and
  * other rows with that ID are dropped; without a valid row, each row with the ID may be corrected in the cells it got
- * wrong, or all of them if its shape was wrong. Undefined when the rows can't be read: not JSON, no candidate_rows
- * list, or more rows than a basis holds.
+ * wrong. A row of the wrong shape keeps every cell where it stands, and may only gain missing trailing cells and fix
+ * its video, URL or summary basis: which cell went missing in the middle can't be known, so such a row can't come
+ * back (Codex's second review). Undefined when the rows can't be read: not JSON, no candidate_rows list, or more rows
+ * than a basis holds.
  */
 function repairBasis(output: string): RepairBasis | undefined {
   let value: unknown;
@@ -1222,45 +1263,51 @@ function repairBasis(output: string): RepairBasis | undefined {
     return undefined;
   }
 
-  const byVideo = new Map<string, Array<{ cells: string[] | undefined; open: number[] }>>();
-  const titleOnlySources: string[] = [];
+  const byVideo = new Map<string, Array<{ cells: Array<string | undefined>; open: number[] }>>();
+  const relocated: string[] = [];
   for (const row of rows as unknown[]) {
     const videoId = rowVideoId(row);
-    const cells = compactCandidateCells(row);
+    const exact = compactCandidateCells(row);
     if (videoId === undefined) {
       // No video to correct in place: at most a title-only find, its title and channel as they were.
-      if (cells !== undefined) titleOnlySources.push(...titleOnlySource([cells[2], cells[3], cells[11]]));
+      if (exact !== undefined) relocated.push(...titleOnlySource([exact[2], exact[3], exact[11]], "o"));
       continue;
     }
-    const open = cells === undefined ? ALL_CANDIDATE_CELLS : openCandidateCells(cells, videoId);
-    byVideo.set(videoId, [...byVideo.get(videoId) ?? [], { cells, open }]);
+    const cells = Array.isArray(row) ? COMPACT_CANDIDATE_FIELDS.map((_, cell) => row[cell] as unknown) : [];
+    const open = openCandidateCells(cells, videoId, exact !== undefined);
+    if (open === undefined) continue;
+    byVideo.set(videoId, [
+      ...byVideo.get(videoId) ?? [],
+      { cells: cells.map((cell) => typeof cell === "string" ? cell : undefined), open }
+    ]);
   }
   const kept: string[] = [];
   const named: string[] = [];
   for (const [videoId, group] of byVideo) {
     const id = repairDigest("video_id", videoId);
     const valid = group.find(({ open }) => open.length === 0);
-    if (valid?.cells !== undefined) {
-      kept.push(id + repairDigest("candidate_row", valid.cells));
+    if (valid !== undefined) {
+      kept.push(id + repairDigest("candidate_row", maskedCells(valid.cells, [])));
       continue;
     }
     for (const { cells, open } of group) {
       named.push(id + cellMask(open) + repairDigest("candidate_rest", maskedCells(cells, open)));
     }
   }
-  for (const row of titleOnly) titleOnlySources.push(...titleOnlySource(row));
   return repairBasisSchema.parse({
     kept,
     named,
-    title_only: titleOnlySources,
-    may_drop_rows: rows.length > MAX_COMPACT_CANDIDATE_ROWS
+    title_only: [...titleOnly.flatMap((row) => titleOnlySource(row, "k")), ...relocated],
+    may_drop_rows: rows.length > MAX_COMPACT_CANDIDATE_ROWS,
+    may_drop_title_only: titleOnly.length > GEMINI_YOUTUBE_SCOUT_MAX_TITLE_ONLY_CANDIDATES
   });
 }
 
 /**
  * Whether a valid corrected packet keeps the basis: each video it returns is one the first answer gave, as its kept
- * row or as a named row changed only in the cells it got wrong; no kept row is left out unless may_drop_rows; and each
- * title-only find is a distinct first-answer one with its title and channel unchanged.
+ * row or as a named row changed only in the cells it got wrong; no kept row is left out unless may_drop_rows; and its
+ * title-only finds are first-answer ones in their first-answer order, title and channel unchanged, none twice, every
+ * fully valid one there unless may_drop_title_only.
  */
 function repairKeepsBasis(packet: GeminiYoutubeCandidatePacket, basis: RepairBasis): boolean {
   if (packet.packet_version !== "2.0") return false;
@@ -1288,8 +1335,12 @@ function repairKeepsBasis(packet: GeminiYoutubeCandidatePacket, basis: RepairBas
     }
   }
   if (!basis.may_drop_rows && keptReturned < kept.size) return false;
-  const sources = basis.title_only.map((record) => ({ whyOpen: record[0] === "4", rest: record.slice(1) }));
-  return matchesDistinct(packet.title_only_candidates ?? [], sources, ({ title, channel, why_surfaced }, source) =>
+  const sources = basis.title_only.map((record) => ({
+    required: record[0] === "k" && !basis.may_drop_title_only,
+    whyOpen: record[1] === "4",
+    rest: record.slice(2)
+  }));
+  return alignsInOrder(packet.title_only_candidates ?? [], sources, ({ title, channel, why_surfaced }, source) =>
     repairDigest("title_only_rest", [title, channel, source.whyOpen ? null : why_surfaced]) === source.rest
   );
 }
@@ -1315,30 +1366,52 @@ function rowVideoId(row: unknown): string | undefined {
   return undefined;
 }
 
-/** The cells of a row that break a rule, each checked on its own, with the video the row names. */
-function openCandidateCells(cells: readonly string[], videoId: string): number[] {
+/**
+ * The cells a correction may change in a row naming `videoId`, each checked on its own; undefined when the row can't
+ * come back at all. In a row of the compact shape every invalid cell may change. In a row of another shape only the
+ * missing trailing cells and an invalid video, URL or summary basis may: any other cell that doesn't hold its own
+ * field's valid value means the row's cells moved, so it can't come back.
+ */
+function openCandidateCells(
+  cells: readonly unknown[],
+  videoId: string,
+  exactShape: boolean
+): number[] | undefined {
   const candidate = Object.fromEntries(COMPACT_CANDIDATE_FIELDS.map((field, cell) => [field, cells[cell]]));
   const invalid = new Set(geminiYoutubeCandidateInvalidFields(candidate));
   if (cells[0] !== videoId) invalid.add("video_id");
   if (cells[1] !== `${CANONICAL_WATCH_PREFIX}${videoId}`) invalid.add("canonical_url");
   if (cells[10] !== GEMINI_YOUTUBE_SUMMARY_BASIS) invalid.add("summary_basis");
-  return COMPACT_CANDIDATE_FIELDS.flatMap((field, cell) => invalid.has(field) ? [cell] : []);
+  const open: number[] = [];
+  for (const [cell, field] of COMPACT_CANDIDATE_FIELDS.entries()) {
+    if (!invalid.has(field)) continue;
+    const missing = cells[cell] === undefined;
+    if (!exactShape && !missing && !IDENTITY_AND_CONSTANT_CELLS.includes(cell)) return undefined;
+    open.push(cell);
+  }
+  return open;
 }
 
-/** A title-only find a correction may return: title and channel valid and unchanged; only why_surfaced may change. */
-function titleOnlySource(row: unknown): string[] {
-  if (!Array.isArray(row) || row.length !== 3 || !row.every((cell) => typeof cell === "string")) return [];
-  const [title, channel, whySurfaced] = row as [string, string, string];
+/**
+ * A title-only find a correction may return, read where its cells stand: title and channel must be valid and stay as
+ * they are; a valid third cell stays too, and a missing or invalid one may change. Required (k) only for a fully valid
+ * row of the right shape.
+ */
+function titleOnlySource(row: unknown, kind: "k" | "o"): string[] {
+  if (!Array.isArray(row)) return [];
+  const [title, channel, whySurfaced] = row as unknown[];
   const shape = geminiTitleOnlyCandidateSchema.shape;
   if (!shape.title.safeParse(title).success || !shape.channel.safeParse(channel).success) return [];
   const whyOpen = !shape.why_surfaced.safeParse(whySurfaced).success;
-  return [(whyOpen ? "4" : "0") + repairDigest("title_only_rest", [title, channel, whyOpen ? null : whySurfaced])];
+  const required = kind === "k" && !whyOpen && row.length === 3 ? "k" : "o";
+  return [
+    required + (whyOpen ? "4" : "0") +
+      repairDigest("title_only_rest", [title as string, channel as string, whyOpen ? null : whySurfaced as string])
+  ];
 }
 
-function maskedCells(cells: readonly string[] | undefined, open: readonly number[]): (string | null)[] {
-  return COMPACT_CANDIDATE_FIELDS.map((_, cell) =>
-    cells === undefined || open.includes(cell) ? null : cells[cell]!
-  );
+function maskedCells(cells: ReadonlyArray<string | undefined>, open: readonly number[]): (string | null)[] {
+  return COMPACT_CANDIDATE_FIELDS.map((_, cell) => open.includes(cell) ? null : cells[cell] ?? null);
 }
 
 function cellMask(open: readonly number[]): string {
@@ -1350,26 +1423,27 @@ function openCellsOfMask(mask: string): number[] {
   return ALL_CANDIDATE_CELLS.filter((cell) => ((bits >> cell) & 1) === 1);
 }
 
-/** Whether every item can be paired with its own source that it fits (augmenting-path bipartite matching). */
-function matchesDistinct<Item, Source>(
+/**
+ * Whether the items are some of the sources, in the sources' order, none twice, with every required source among them.
+ */
+function alignsInOrder<Item, Source extends { required: boolean }>(
   items: readonly Item[],
   sources: readonly Source[],
   fits: (item: Item, source: Source) => boolean
 ): boolean {
-  const owner: Array<number | undefined> = sources.map(() => undefined);
-  const assign = (item: number, tried: Set<number>): boolean => {
-    for (let source = 0; source < sources.length; source += 1) {
-      if (tried.has(source) || !fits(items[item]!, sources[source]!)) continue;
-      tried.add(source);
-      const holder = owner[source];
-      if (holder === undefined || assign(holder, tried)) {
-        owner[source] = item;
-        return true;
+  // aligned[i][j]: items from i on align with sources from j on.
+  const aligned = Array.from({ length: items.length + 1 }, () => new Array<boolean>(sources.length + 1).fill(false));
+  for (let j = sources.length; j >= 0; j -= 1) {
+    for (let i = items.length; i >= 0; i -= 1) {
+      if (j === sources.length) {
+        aligned[i]![j] = i === items.length;
+        continue;
       }
+      aligned[i]![j] = (!sources[j]!.required && aligned[i]![j + 1]!) ||
+        (i < items.length && fits(items[i]!, sources[j]!) && aligned[i + 1]![j + 1]!);
     }
-    return false;
-  };
-  return items.every((_, item) => assign(item, new Set()));
+  }
+  return aligned[0]![0]!;
 }
 
 /** A domain-separated SHA-256 digest, cut to 96 bits (16 base64url characters), of one value or row. */

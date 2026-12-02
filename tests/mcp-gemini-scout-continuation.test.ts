@@ -7,7 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   decodeScoutContinuation,
   encodeScoutContinuation,
-  ScoutContinuationError
+  ScoutContinuationError,
+  ScoutContinuationTooLargeError
 } from "../apps/research-mcp/src/scout-continuation.js";
 import {
   discoveryQueryDigest,
@@ -130,8 +131,9 @@ describe("MCP Gemini scout continuation", () => {
       repair_basis: {
         kept: [],
         named: Array.from({ length: 24 }, (_, index) => `${digest(100 + index)}fff${digest(300 + index)}`),
-        title_only: Array.from({ length: 36 }, (_, index) => `4${digest(400 + index)}`),
-        may_drop_rows: true
+        title_only: Array.from({ length: 36 }, (_, index) => `o4${digest(400 + index)}`),
+        may_drop_rows: true,
+        may_drop_title_only: true
       }
     };
   }
@@ -147,25 +149,28 @@ describe("MCP Gemini scout continuation", () => {
     expect(decodeScoutContinuation(token, SECRET, 1_000).checkpoint).toEqual(checkpoint);
   });
 
-  it("deletes the stored search of a scout whose state no longer fits a token", async () => {
+  it("deletes the stored search of a scout whose state no longer fits a token, and says if it couldn't", async () => {
     const checkpoint = correctionCheckpoint(30);
     expect(() => encodeScoutContinuation({
       ...TARGET, checkpoint, accounted_nano_usd: 1_000, expires_at_ms: 2_000
-    }, SECRET)).toThrow("too large");
-    execute.mockResolvedValueOnce({ controller_progress: { checkpoint, accounted_nano_usd: 1_000_000_000 } });
-    deleteResumed.mockResolvedValueOnce(true);
-
+    }, SECRET)).toThrow(ScoutContinuationTooLargeError);
     const client = await connect();
-    const result = await client.callTool({ name: "scout_gemini_youtube_candidates", arguments: TARGET });
 
-    expect(result).toMatchObject({
-      isError: true,
-      content: [{
-        type: "text",
-        text: expect.stringContaining("could not complete: gemini_scout_continuation_too_large.")
-      }]
-    });
-    expect(deleteResumed).toHaveBeenCalledWith(checkpoint);
+    for (const [deleted, says] of [
+      [true, "so its stored search was deleted."],
+      [false, "AskRigor could not delete its stored search, which Google keeps until its own retention ends."]
+    ] as const) {
+      execute.mockResolvedValueOnce({ controller_progress: { checkpoint, accounted_nano_usd: 1_000_000_000 } });
+      deleteResumed.mockResolvedValueOnce(deleted);
+
+      const result = await client.callTool({ name: "scout_gemini_youtube_candidates", arguments: TARGET });
+
+      expect(result).toMatchObject({ isError: true, content: [{ type: "text" }] });
+      const text = (result.content as Array<{ text: string }>)[0]!.text;
+      expect(text).toContain("could not complete: gemini_scout_continuation_too_large.");
+      expect(text).toContain(says);
+      expect(deleteResumed).toHaveBeenLastCalledWith(checkpoint);
+    }
   });
 
   it("carries the scout's budget hold in the signed token to the call that completes it", async () => {

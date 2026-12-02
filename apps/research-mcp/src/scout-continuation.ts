@@ -71,13 +71,20 @@ export class ScoutContinuationError extends Error {
   }
 }
 
+/** The state is valid but too large for a token; the caller decides what happens to the stored search. */
+export class ScoutContinuationTooLargeError extends Error {
+  constructor() {
+    super("Gemini scout continuation token is too large");
+  }
+}
+
 export function encodeScoutContinuation(state: ScoutContinuationState, secret: string): string {
   const payload = deflateRawSync(
     Buffer.from(JSON.stringify(continuationStateSchema.parse(state)), "utf8"),
     { level: 9 }
   ).toString("base64url");
   const token = `${payload}.${sign(payload, secret)}`;
-  if (token.length > MAX_TOKEN_CHARACTERS) throw new Error("Gemini scout continuation token is too large");
+  if (token.length > MAX_TOKEN_CHARACTERS) throw new ScoutContinuationTooLargeError();
   return token;
 }
 
