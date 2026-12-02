@@ -21,7 +21,7 @@ const COPY = {
     provider: "direct_candidate",
     primary_identifier: ID,
     canonical_url: "https://publisher.example/invented",
-    version: "Edition 2",
+    edition: "Edition 2",
     content_sha256: SHA,
     format: "plain_text",
     document_completeness: "full_text_with_body",
@@ -47,12 +47,28 @@ describe("exact textual absence declarations", () => {
   });
 
   it.each([
+    ["Purple signal flashes.", "purple signal"],
+    ["The patient’s response changed.", "patient's response"],
+    ["The purple sig\u00adnal flashes.", "purple signal"],
+  ])("finds a normalized term in %s and recognizes the quoted draft text", (heldText, term) => {
+    const readDocument = () => ({ ...COPY, blocks: [{ ...COPY.blocks[0], text: heldText }] });
+    const quote = `“${CLAIM.quote}”`;
+    expect(check({ readDocument }, { ...CLAIM, quote, terms: [term] })[0]).toContain("A declared term occurs");
+  });
+
+  it("searches the held copy and states that the caller's edition was not checked", () => {
+    const readDocument = () => ({ ...COPY, source: { ...COPY.source, edition: undefined, version: "publishedVersion" } });
+    expect(check({ readDocument })[0]).toContain("The declared terms were not found in the 1 verified extracted copy.");
+    expect(check({ readDocument })[0]).toContain("The edition was supplied by the caller and was not checked.");
+  });
+
+  it.each([
     { receipts: [] },
     { receipts: [WRONG_KIND] },
     { secret: "wrong" },
     { readDocument: () => undefined },
     { readDocument: () => ({ ...COPY, source: { ...COPY.source, content_sha256: "b".repeat(64) } }) },
-    { readDocument: () => ({ ...COPY, source: { ...COPY.source, version: "Edition 3" } }) },
+    { readDocument: () => ({ ...COPY, source: { ...COPY.source, edition: "Edition 3" } }) },
   ])("leaves evidence unverified when the receipt or exact held copy is missing or does not match", (overrides) => {
     expect(check(overrides)[0]).toMatch(/could not verify/);
   });

@@ -1,7 +1,9 @@
 import type { AuditableDocumentIndex } from "@askrigor/sources";
 import { z } from "zod";
 
+import { figureText } from "./binary-results.js";
 import { verifyResearchReceipt } from "./research-receipts.js";
+import { quoteShown } from "./source-lines.js";
 
 const text = (maximum: number) => z.string().trim().min(1).max(maximum);
 
@@ -22,12 +24,11 @@ type Context = { answer: string; receipts: readonly string[]; secret?: string | 
   readDocument: (handle: string) => AuditableDocumentIndex | undefined };
 
 const TOTAL_CHARACTERS = 2_000_000;
-const searchable = (value: string): string => value.normalize("NFC").replace(/\s+/gu, " ");
 
 function verifiedCopy(
   { receipt, identifier, edition }: TextualAbsence["documents"][number],
   context: Context,
-): { identity: string; text: string } | undefined {
+): { identity: string; text: string; editionUnchecked: boolean } | undefined {
   if (context.secret === undefined || !context.receipts.includes(receipt)) return undefined;
   let document: AuditableDocumentIndex | undefined;
   let content: string;
@@ -43,7 +44,7 @@ function verifiedCopy(
   }
   if (document === undefined || document.source.primary_identifier !== identifier ||
       document.source.content_sha256.slice(0, 16) !== content ||
-      (edition !== undefined && document.source.version !== edition)) return undefined;
+      (edition !== undefined && document.source.edition !== undefined && document.source.edition !== edition)) return undefined;
 
   let length = 0;
   const paragraphs: string[] = [];
@@ -53,33 +54,40 @@ function verifiedCopy(
     paragraphs.push(paragraph);
   }
   if (paragraphs.length === 0) return undefined;
-  return { identity: document.source.content_sha256, text: searchable(paragraphs.join("\n")) };
+  return {
+    identity: document.source.content_sha256,
+    text: figureText(paragraphs.join("\n")),
+    editionUnchecked: edition !== undefined && document.source.edition === undefined,
+  };
 }
 
 export function textualAbsenceNotes(
   claims: readonly TextualAbsence[],
   context: Context,
 ): string[] {
-  const answer = searchable(context.answer);
   return claims.map((claim, index) => {
     const prefix = `Textual absence ${index + 1}: `;
-    if (!answer.includes(searchable(claim.quote))) {
+    if (!quoteShown(context.answer, claim.quote)) {
       return prefix + "the draft does not contain the stated quote.";
     }
 
     const verified = new Map<string, string>();
+    let editionUnchecked = false;
     for (const document of claim.documents) {
       const copy = verifiedCopy(document, context);
       if (copy === undefined) return prefix + "AskRigor could not verify all the declared extracted copies.";
       verified.set(copy.identity, copy.text);
+      editionUnchecked ||= copy.editionUnchecked;
     }
 
-    const terms = claim.terms.map(searchable);
+    const editionNote = editionUnchecked ? " The edition was supplied by the caller and was not checked." : "";
+    const terms = claim.terms.map(figureText);
     const copies = [...verified.values()];
-    if (copies.some((copy) => terms.some((term) => copy.includes(term)))) {
-      return prefix + "A declared term occurs in a verified extracted copy. Reconcile this with the draft.";
+    if (copies.some((copy) => terms.some((term) => term !== "" && copy.includes(term)))) {
+      return prefix + "A declared term occurs in a verified extracted copy. Reconcile this with the draft." + editionNote;
     }
+    if (terms.includes("")) return prefix + "A declared term has no searchable text after normalization." + editionNote;
     return prefix + `The declared terms were not found in the ${copies.length} verified extracted ` +
-      `cop${copies.length === 1 ? "y" : "ies"}. This says nothing beyond the declared corpus and coverage limits.`;
+      `cop${copies.length === 1 ? "y" : "ies"}. This says nothing beyond the declared corpus and coverage limits.` + editionNote;
   });
 }
