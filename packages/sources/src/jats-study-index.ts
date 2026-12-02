@@ -89,21 +89,25 @@ export function indexJatsStudyDocument(
     }
   }
   const body = findNamedChildren(articleNode, "body")[0];
-  const beforeBody = blocks.length;
   if (body !== undefined) visitContainer(body, [], blocks, sectionPaths);
-  const bodyIndexed = blocks.length > beforeBody;
+  const bodyHasText = body !== undefined && normalizeText(textContent(body)).length > 0;
 
   // Append newly indexed sections so established abstract and body block IDs stay stable.
   const auxiliaryCoverage: AuxiliaryCoverage = { omittedOversizedBlock: false, articleMetadataBlockIds: new Set() };
   // Material after the body never takes the index past its section-path limit (Codex's reviews of #616: an article at
   // the limit failed whole when one more path was added). What has no room is reported as left out, and only when it
   // holds something the index would have kept (a reference list alone is not).
-  const roomFor = (path: string[], nodes: OrderedNode[]): boolean => {
+  const roomFor = (path: string[], wouldKeep: () => boolean): boolean => {
     if (sectionPaths.has(JSON.stringify(path)) || sectionPaths.size < MAX_SECTION_PATHS) return true;
-    const probe: JatsStudyBlock[] = [];
-    visitContainer(nodes, path, probe, new Map(), { omittedOversizedBlock: false, articleMetadataBlockIds: new Set() });
-    if (probe.length > 0) auxiliaryCoverage.omittedOversizedBlock = true;
+    if (wouldKeep()) auxiliaryCoverage.omittedOversizedBlock = true;
     return false;
+  };
+  // Whether a region after the body holds anything the index would keep or report: a dry run on a copy.
+  const keepsSomething = (nodes: OrderedNode[]) => (): boolean => {
+    const probe: JatsStudyBlock[] = [];
+    const coverage: AuxiliaryCoverage = { omittedOversizedBlock: false, articleMetadataBlockIds: new Set() };
+    visitContainer(nodes, ["Probe"], probe, new Map(), coverage);
+    return probe.length > 0 || coverage.omittedOversizedBlock;
   };
   const articleMeta = front === undefined ? undefined : findNamedChildren(front, "article-meta")[0];
   let publisherNotesOmitted = [...(front ?? []), ...(articleMeta ?? [])].some((node) =>
@@ -111,7 +115,7 @@ export function indexJatsStudyDocument(
   );
   if (articleMeta !== undefined) {
     const addFrontMatter = (path: string[], nodes: OrderedNode[][]): void => {
-      if (nodes.length > 0 && !roomFor(path, nodes.flat())) return;
+      if (nodes.length > 0 && !roomFor(path, () => nodes.some((node) => normalizeText(textContent(node)).length > 0))) return;
       const before = blocks.length;
       for (const children of nodes) addBlock(blocks, "paragraph", path, textContent(children), auxiliaryCoverage);
       if (blocks.length > before) sectionPaths.set(JSON.stringify(path), path);
@@ -133,7 +137,7 @@ export function indexJatsStudyDocument(
     addFrontMatter(["Author disclosures"], disclosures);
   }
   const back = findNamedChildren(articleNode, "back")[0];
-  if (back !== undefined && roomFor(["Back matter"], back)) {
+  if (back !== undefined && roomFor(["Back matter"], keepsSomething(back))) {
     const path = ["Back matter"];
     const before = blocks.length;
     visitContainer(back, path, blocks, sectionPaths, auxiliaryCoverage);
@@ -141,9 +145,9 @@ export function indexJatsStudyDocument(
   }
   // Some articles keep their tables and figures in a floats-group after the back matter rather than where the body
   // cites them (AskRigor-lessons#91): without it the read ends without the table bodies the paper prints.
-  // They belong to a body: with none indexed, a caption alone must not make an article look readable.
+  // They belong to a body: with no body text, a caption alone must not make an article look readable.
   const floats = findNamedChildren(articleNode, "floats-group")[0];
-  if (floats !== undefined && bodyIndexed && roomFor(["Tables and figures"], floats)) {
+  if (floats !== undefined && bodyHasText && roomFor(["Tables and figures"], keepsSomething(floats))) {
     const path = ["Tables and figures"];
     const before = blocks.length;
     visitContainer(floats, path, blocks, sectionPaths, auxiliaryCoverage);
