@@ -79,6 +79,23 @@ describe("finalize_research keeps the usable later inputs beside a bad one", () 
     }
   });
 
+  it("distinguishes supplied but rejected provenance from missing values in a passing MCP result", async () => {
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    try {
+      const result = await connected(frozenSurfaceServer("mcp"), (client) =>
+        client.callTool({ name: "finalize_research", arguments: call({
+          source_reading: [READING], ai_readings: "caller", findings_save: "off",
+          reported_execution: { runner_used: true, runner_version: "1.2/invalid", reasoning: "high" },
+        }, { reported_model: "invalid@model" }) }));
+      expect(result.structuredContent?.status).toMatch(/^ready/u);
+      const provenance = text(result).split("\n").find((line) => line.startsWith("Run provenance."));
+      expect(provenance).toContain("The surface reported reasoning high.");
+      expect(provenance).toContain("The surface provided a model and a runner version, which AskRigor did not accept.");
+      expect(provenance).not.toContain("The surface did not provide");
+      expect(provenance).not.toContain("invalid");
+    } finally { vi.unstubAllEnvs(); }
+  });
+
   it("drops only a misspelt key, naming it, and uses the rest", () => {
     const result = check({ source_reading: [READING], name_form: [{ form: "Samplia", query: "Samplia toxicity" }] });
     expect(result.status).toBe("ready_with_limits");

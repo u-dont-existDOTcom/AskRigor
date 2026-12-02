@@ -66,14 +66,15 @@ export function runningVersionsOf(payload: VersionPayload): RunningVersions {
 
 export const reportedExecutionSchema = z.object({
   runner_used: z.boolean().optional(),
-  runner_version: z.string().regex(/^(?:[vV]?\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]{1,24})?|[A-Fa-f0-9]{7,40})$/u).optional(),
-  reasoning: z.enum(["minimal", "low", "medium", "high", "xhigh", "max", "ultra", "extended", "default"]).optional(),
+  runner_version: z.string().regex(/^(?:[vV]?[0-9]+(?:\.[0-9]+){1,3}(?:-[A-Za-z0-9.-]{1,24})?|[A-Fa-f0-9]{7,40})$/u).optional(),
+  reasoning: z.string().regex(/^[A-Za-z0-9 ._-]{1,40}$/u).optional(),
 }).strict();
 
 export function checkedAnswerProvenance(
   versions: RunningVersions | undefined,
   model?: string,
   execution?: z.output<typeof reportedExecutionSchema>,
+  supplied?: { model: unknown; execution: unknown },
 ): string {
   const server = versions === undefined ? "The server did not provide protocol versions or a build."
     : `HRP ${versions.hrp}, Universal ${versions.universal}, ${versions.build === "unknown"
@@ -83,15 +84,27 @@ export function checkedAnswerProvenance(
     execution?.reasoning === undefined ? undefined : `reasoning ${execution.reasoning}`,
     execution?.runner_version === undefined ? undefined : `runner ${execution.runner_version}`,
   ].filter((detail): detail is string => detail !== undefined);
-  const missing = [
-    ...(model === undefined ? ["a model"] : []),
-    ...(execution?.reasoning === undefined ? ["a reasoning setting"] : []),
-    ...(execution?.runner_version === undefined && execution?.runner_used === true ? ["a runner version"] : []),
+  const run = supplied?.execution;
+  const runFields = run !== null && typeof run === "object" && !Array.isArray(run)
+    ? run as Record<string, unknown> : undefined;
+  const malformedRun = run !== undefined && runFields === undefined;
+  const fields = [
+    { label: "a model", accepted: model, provided: supplied?.model, expected: true },
+    { label: "a reasoning setting", accepted: execution?.reasoning, provided: runFields?.reasoning, expected: !malformedRun },
+    { label: "a runner version", accepted: execution?.runner_version, provided: runFields?.runner_version,
+      expected: execution?.runner_used === true },
+    { label: "a runner-use setting", accepted: execution?.runner_used, provided: runFields?.runner_used, expected: false },
   ];
+  const missing = fields.filter(({ accepted, provided, expected }) => accepted === undefined && provided === undefined && expected)
+    .map(({ label }) => label);
+  const rejected = fields.filter(({ accepted, provided }) => accepted === undefined && provided !== undefined)
+    .map(({ label }) => label);
+  if (malformedRun) rejected.push("run details");
   const asList = (values: string[], conjunction = "and") => values.length <= 1 ? values.join("")
     : `${values.slice(0, -1).join(", ")} ${conjunction} ${values.at(-1)}`;
   return [server,
     ...(reported.length === 0 ? [] : [`The surface reported ${asList(reported)}.`]),
+    ...(rejected.length === 0 ? [] : [`The surface provided ${asList(rejected)}, which AskRigor did not accept.`]),
     ...(missing.length === 0 ? [] : [`The surface did not provide ${asList(missing, "or")}.`]),
   ].join(" ");
 }

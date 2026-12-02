@@ -1228,6 +1228,7 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   { findingsLedger = false, closingComparison = false }: { findingsLedger?: boolean; closingComparison?: boolean } = {}):
   z.ZodSafeParseResult<FinalizeResearchInput> & {
   notes: string[]; droppedFindingsCard: boolean; droppedCard?: unknown;
+  reportedProvenance?: { model: unknown; execution: unknown };
   /** The study map as checked (owner answer 249a): each item at its place as given. */
   studyMap?: CheckedStudyMap;
   /** Each accepted community_leads entry's place as given, in order (5 November 2026). */
@@ -1304,6 +1305,7 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   }
   const parsed = runtime.safeParse(salvaged);
   return { ...parsed, notes: [...new Set(notes)], droppedFindingsCard, ...(droppedFindingsCard ? { droppedCard } : {}),
+    reportedProvenance: { model: normalized.reported_model, execution: normalized.reported_execution },
     ...(studyMap === undefined || !parsed.success || parsed.data.study_map === undefined ? {} : { studyMap }),
     ...(leadPlaces === undefined ? {} : { leadPlaces }) };
 }

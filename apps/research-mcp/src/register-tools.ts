@@ -3366,6 +3366,7 @@ function defineResearchOperations(
         options.runningVersions ?? await versionPayload().then(runningVersionsOf, () => undefined),
         reportedModel !== undefined && isSafeReportedModel(reportedModel) ? reportedModel : undefined,
         checkedInput?.reported_execution,
+        parsed.reportedProvenance,
       ) : undefined;
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
       const toolResult = successfulToolResult(
@@ -3429,7 +3430,7 @@ function defineResearchOperations(
           "\nRun provenance. " +
           (provenance === undefined ? "" : `${provenance} ` +
             "Show the protocol versions, server build, runner version when used, and model and reasoning setting when the surface reports them. " +
-            "Say which details the surface did not provide. ") +
+            "Distinguish details the surface did not provide from those it provided and AskRigor did not accept. ") +
           "For a later answer, send the published reported_model at the top level and use " +
           "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details." +
           (provenance === undefined || result.plain_answer_note === undefined
