@@ -1128,7 +1128,7 @@ function figure(entry: ShownNumber): SafeHtml {
   if (contrast === undefined) {
     needed = html`The two groups’ rates are the same, so there is no number needed to treat or harm.`;
   } else if (!range.clear) {
-    needed = html`<strong>No clear difference</strong>: the range includes no difference, so there is no number needed to treat or harm.`;
+    needed = html`No number needed to treat or harm is shown because the range includes zero. That does not establish that there was no effect.`;
   } else {
     // The option did better when a larger share had an outcome more people should have, or a smaller share one fewer
     // should (atlasNumbersProblems reads it the same way).

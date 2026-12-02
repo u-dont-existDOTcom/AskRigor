@@ -140,9 +140,10 @@ export function atlasNumbersProblems(
       unclear = true;
       const range = differenceRange(entry);
       const points = (value: number) => Number((value * 100).toFixed(1));
-      add(at, "difference_not_clear", `${at} gives ${stated.join(" and ")}, but the difference between the groups is ` +
-        `not clear: its 95% range runs from ${points(range.lower)} to ${points(range.upper)} percentage points, which ` +
-        `includes no difference. Leave ${stated.join(" and ")} out and say there was no clear difference.`);
+      add(at, "difference_not_clear", `${at} gives ${stated.join(" and ")}. The observed difference was ` +
+        `${points(range.difference)} percentage points (option minus comparator); its 95% interval was ` +
+        `${points(range.lower)} to ${points(range.upper)} percentage points. Report the estimate and interval. ` +
+        `Leave ${stated.join(" and ")} out because the interval includes zero; that does not establish that there was no effect.`);
     } else if (contrast !== undefined && stated.length > 0) {
       // The option did better when a larger share had an outcome more people should have, or a smaller share one
       // fewer should.

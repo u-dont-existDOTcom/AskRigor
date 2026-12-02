@@ -795,8 +795,8 @@ describe("source links and figures", () => {
       "with zentarine than with placebo.");
     expect(body).toContain("No harms were found over the same follow-up.");
     expect(body).toContain("The two groups’ rates are the same, so there is no number needed to treat or harm.");
-    expect(body).toContain("(95% range: 20 fewer to 0.2 more).</p>\n<p><strong>No clear difference</strong>: the range " +
-      "includes no difference, so there is no number needed to treat or harm.</p>");
+    expect(body).toContain("(95% range: 20 fewer to 0.2 more).</p>\n<p>No number needed to treat or harm is shown " +
+      "because the range includes zero. That does not establish that there was no effect.</p>");
     expect(body).toContain("it treats the groups as independent, so it does not allow for a crossover or clustered design");
   });
 
