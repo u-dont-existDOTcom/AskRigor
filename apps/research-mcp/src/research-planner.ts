@@ -857,7 +857,7 @@ export const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 /** An organization's API workspace, as the setting names it. */
 export const WORKSPACE_ID = /^wrkspc_[A-Za-z0-9]{8,64}$/u;
 
-const replySchema = z.object({
+export const researchPlannerReplySchema = z.object({
   about: z.string(),
   steering_choice: z.string(),
   tasks: z.array(z.object({
@@ -907,7 +907,7 @@ export function plainLine(value: string, key: string, limit: number): string | u
  */
 export function researchPlanOf(reply: unknown, searches: number, key = "\u0000", followUp = false,
   personWords = true, accounted?: readonly string[]): ResearchPlan | undefined {
-  const parsed = replySchema.safeParse(reply);
+  const parsed = researchPlannerReplySchema.safeParse(reply);
   if (!parsed.success) return undefined;
   const about = plainLine(parsed.data.about, key, RESEARCH_PLANNER_LIMITS.about);
   const choice = plainLine(parsed.data.steering_choice, key, PLAN_LIMITS.choice);
