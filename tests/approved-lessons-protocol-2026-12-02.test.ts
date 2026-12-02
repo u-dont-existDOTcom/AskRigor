@@ -31,4 +31,8 @@ describe("owner-approved December lesson guidance", () => {
   it("Set conflicting table figures aside pending reconciliation", () => {
     expect(rule("ConflictingSourceTableCheck")).toEqual(["<Rule name=\"ConflictingSourceTableCheck\" priority=\"High\">\n   If a table's population, intervention or outcome conflicts with the surrounding article, set its figures aside and check the original page or an independent copy. Use the figures when the source and comparison are reconciled. Explain the uncertainty if they remain unresolved.\n  </Rule>"]);
   });
+
+  it("Match the extractor to the question and report the reading route", () => {
+    expect(rule("ExtractorScopeAndReadingProvenance")).toEqual(["<Rule name=\"ExtractorScopeAndReadingProvenance\" priority=\"High\">\n   Check the extractor’s subject, language and what it can read before choosing it. State which route supplied the text, how much you read, and which route verified the reading. Use a route that covers the non-health question before giving a conclusion about it.\n  </Rule>"]);
+  });
 });

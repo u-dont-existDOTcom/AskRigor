@@ -2234,6 +2234,10 @@
    Research cannot solve by itself and what user action may be needed.
   </Rule>
 
+  <Rule name="ExtractorScopeAndReadingProvenance" priority="High">
+   Check the extractor’s subject, language and what it can read before choosing it. State which route supplied the text, how much you read, and which route verified the reading. Use a route that covers the non-health question before giving a conclusion about it.
+  </Rule>
+
   <Rule name="SourceBudget" priority="Critical">
    Give topic-adjusted planning ranges for candidate sources screened, sources substantively inspected, and sources retained
    or cited, each labeled a heuristic, not a quota, guarantee, platform limit, or measure of quality, and say when a niche

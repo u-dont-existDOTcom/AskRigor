@@ -6,9 +6,10 @@
   "rules": {
     "PopulationPolicyCoverage": "\n  <Rule name=\"PopulationPolicyCoverage\" priority=\"High\">\n   Classify the decision first. For a population policy or schedule comparison, check the relevant policy alternatives, implementation evidence, human outcomes, harms and remaining gaps. Run treatment-landscape checks when the person is also choosing among clinical treatment options.\n  </Rule>\n",
     "ExtractedAndUninspectedPaperComponents": "\n  <Rule name=\"ExtractedAndUninspectedPaperComponents\" priority=\"High\">\n   Say which parts of this copy you can read. List image-only figures, omitted table bodies and other material components the text route did not return. Report reading to the end of the extracted text and inspection of those components as separate facts.\n  </Rule>\n",
-    "ConflictingSourceTableCheck": "\n  <Rule name=\"ConflictingSourceTableCheck\" priority=\"High\">\n   If a table's population, intervention or outcome conflicts with the surrounding article, set its figures aside and check the original page or an independent copy. Use the figures when the source and comparison are reconciled. Explain the uncertainty if they remain unresolved.\n  </Rule>\n"
+    "ConflictingSourceTableCheck": "\n  <Rule name=\"ConflictingSourceTableCheck\" priority=\"High\">\n   If a table's population, intervention or outcome conflicts with the surrounding article, set its figures aside and check the original page or an independent copy. Use the figures when the source and comparison are reconciled. Explain the uncertainty if they remain unresolved.\n  </Rule>\n",
+    "ExtractorScopeAndReadingProvenance": "\n  <Rule name=\"ExtractorScopeAndReadingProvenance\" priority=\"High\">\n   Check the extractor’s subject, language and what it can read before choosing it. State which route supplied the text, how much you read, and which route verified the reading. Use a route that covers the non-health question before giving a conclusion about it.\n  </Rule>\n"
   },
   "to": {
-    "sha256": "127fc3ef9226947d58fca9dc74de47db4d8a63a6fd683be485acac7ad9bb1932"
+    "sha256": "7a34104ec12c1cfb48726e51d4c6a43a2777e34df1e8e7676427260dbed4463e"
   }
 }
