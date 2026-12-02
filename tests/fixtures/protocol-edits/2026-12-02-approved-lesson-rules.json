@@ -4,9 +4,10 @@
   },
   "revision": "  <Revision version=\"20.6.54\" priority=\"High\">\n   Owner-approved guidance from the 2 December lesson review. The new rules clarify evidence, reading and\n   presentation. The final check's blocking scope is unchanged.\n  </Revision>\n",
   "rules": {
-    "PopulationPolicyCoverage": "\n  <Rule name=\"PopulationPolicyCoverage\" priority=\"High\">\n   Classify the decision first. For a population policy or schedule comparison, check the relevant policy alternatives, implementation evidence, human outcomes, harms and remaining gaps. Run treatment-landscape checks when the person is also choosing among clinical treatment options.\n  </Rule>\n"
+    "PopulationPolicyCoverage": "\n  <Rule name=\"PopulationPolicyCoverage\" priority=\"High\">\n   Classify the decision first. For a population policy or schedule comparison, check the relevant policy alternatives, implementation evidence, human outcomes, harms and remaining gaps. Run treatment-landscape checks when the person is also choosing among clinical treatment options.\n  </Rule>\n",
+    "ExtractedAndUninspectedPaperComponents": "\n  <Rule name=\"ExtractedAndUninspectedPaperComponents\" priority=\"High\">\n   Say which parts of this copy you can read. List image-only figures, omitted table bodies and other material components the text route did not return. Report reading to the end of the extracted text and inspection of those components as separate facts.\n  </Rule>\n"
   },
   "to": {
-    "sha256": "595c80a9a7f5a042db2311e98311b9018ce9215490cc8e63f7053b69b7ae2846"
+    "sha256": "ccd2ad4dbdf6f653385a4ff2c17fde5f43389c821dd99e93cfe99b3c18d98444"
   }
 }

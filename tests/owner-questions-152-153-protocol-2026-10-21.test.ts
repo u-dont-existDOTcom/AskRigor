@@ -90,7 +90,7 @@ const REVISION_DATE = "2026-10-21";
 // The current files: owner answer 149a (HRP 20.6.30, 2026-10-22) has since added a core rule to HRP, and owner answer
 // 161a (HRP 20.6.31, 2026-10-22) a rule outside the core; 193a (HRP 20.6.32, 2026-10-29) adds later wording.
 const CURRENT = {
-  hrp: { version: "20.6.54", revisionDate: "2026-12-02", sha256: "595c80a9a7f5a042db2311e98311b9018ce9215490cc8e63f7053b69b7ae2846" },
+  hrp: { version: "20.6.54", revisionDate: "2026-12-02", sha256: "ccd2ad4dbdf6f653385a4ff2c17fde5f43389c821dd99e93cfe99b3c18d98444" },
   universal: { version: "20.5.46", revisionDate: REVISION_DATE, sha256: PINS.universal.to.sha256 },
 } as const;
 const NAMES = { hrp: "HRP", universal: "AskRigor.com universal saved instructions" } as const;

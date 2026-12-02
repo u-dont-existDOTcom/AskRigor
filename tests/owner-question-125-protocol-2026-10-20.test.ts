@@ -96,7 +96,7 @@ const loadCurrent = () => readFile(new URL("protocols/HRP_Full.xml", ROOT), "utf
 const load = async () => undoOwnerQuestions152And153Hrp(await loadCurrent());
 // The state before this layer, from the current file.
 const undo125 = async () => undoOwnerQuestion125Hrp(await loadCurrent());
-const CURRENT = { version: "20.6.54", revisionDate: "2026-12-02", sha256: "595c80a9a7f5a042db2311e98311b9018ce9215490cc8e63f7053b69b7ae2846" } as const;
+const CURRENT = { version: "20.6.54", revisionDate: "2026-12-02", sha256: "ccd2ad4dbdf6f653385a4ff2c17fde5f43389c821dd99e93cfe99b3c18d98444" } as const;
 interface Edits {
   from: { version: string; sha256: string }; to: { version: string; sha256: string };
   edits: Array<[string, string]>;

@@ -3662,6 +3662,10 @@
    sound: never let that label, or a general phrase that would fit any study, stand in for what the reading found.
   </Rule>
 
+  <Rule name="ExtractedAndUninspectedPaperComponents" priority="High">
+   Say which parts of this copy you can read. List image-only figures, omitted table bodies and other material components the text route did not return. Report reading to the end of the extracted text and inspection of those components as separate facts.
+  </Rule>
+
   <Rule name="MandatoryProviderNeutralFullTextEscalation" priority="Critical">
    When a decision-critical source lacks full text or an auditable full-text extraction, first automatically try
    supported lawful repository routes and DOI-based open-access resolution. A failed, rate-limited, or unavailable

@@ -136,6 +136,40 @@ describe("automatic open-full-text routing", () => {
     expect(result.limitations).toContain(page.access_boundary);
   });
 
+  it("retains a verified short JATS body and names image-only figures and unavailable table bodies separately", async () => {
+    using unexpectedFetch = vi.spyOn(globalThis, "fetch").mockImplementation(() => {
+      throw new Error("Unexpected network request in the short JATS fixture");
+    });
+    const article = await fixtureArticle();
+    const xml = article.xml.replace(/<body>[\s\S]*?<\/body>/u, `<body><sec><title>Results</title>
+      <p>The synthetic record describes an invented comparison.</p>
+      <fig id="fig-short"><caption><p>The figure caption is available.</p></caption><graphic href="figure.png"/></fig>
+      <table-wrap id="tab-extract"><table><tbody><tr><td>The extracted table data remain visible.</td></tr></tbody></table></table-wrap>
+      <table-wrap id="tab-image"><caption><p>The table caption is available.</p></caption><graphic href="table.png"/></table-wrap>
+      </sec></body>`);
+    const result = await acquireOpenFullText({ pmcid: article.pmcid }, undefined, {
+      searchEuropePmc: async () => okEnvelope({
+        provider: "europe_pmc", recordType: "europe_pmc_search_result",
+        pagination: { exhausted: true }, returned: 0, accessStatus: "complete", data: []
+      }),
+      fetchEuropePmcFullText: async () => okEnvelope({
+        provider: "europe_pmc", recordType: "europe_pmc_full_text",
+        pagination: { exhausted: true }, returned: 1, accessStatus: "complete",
+        data: { ...article, xml, content_bytes: Buffer.byteLength(xml),
+          content_sha256: createHash("sha256").update(xml).digest("hex") },
+      }),
+    });
+
+    expect(result).toMatchObject({ access_status: "complete", data: { outcome: "full_text_indexed" } });
+    const reader = createOpenFullTextExecutor({ acquire: async () => result });
+    const page = await reader.acquire({ pmcid: article.pmcid });
+    expect(page).toMatchObject({ coverage_receipt: { exhausted: true } });
+    expect(page.access_boundary).toContain("Figure images outside the extracted text: fig-short.");
+    expect(page.access_boundary).toContain("Table bodies unavailable in the extracted text: tab-image.");
+    expect(page.access_boundary).not.toContain("tab-extract");
+    expect(unexpectedFetch).not.toHaveBeenCalled();
+  });
+
   it("falls through to an Unpaywall-discovered PDF when Europe PMC has no match", async () => {
     const index = pdfIndex();
     const result = await acquireOpenFullText(

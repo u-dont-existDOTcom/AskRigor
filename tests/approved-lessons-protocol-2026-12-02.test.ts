@@ -23,4 +23,8 @@ describe("owner-approved December lesson guidance", () => {
   it("Describe the evidence required for population policy reviews", () => {
     expect(rule("PopulationPolicyCoverage")).toEqual(["<Rule name=\"PopulationPolicyCoverage\" priority=\"High\">\n   Classify the decision first. For a population policy or schedule comparison, check the relevant policy alternatives, implementation evidence, human outcomes, harms and remaining gaps. Run treatment-landscape checks when the person is also choosing among clinical treatment options.\n  </Rule>"]);
   });
+
+  it("Distinguish extracted text from unread paper components", () => {
+    expect(rule("ExtractedAndUninspectedPaperComponents")).toEqual(["<Rule name=\"ExtractedAndUninspectedPaperComponents\" priority=\"High\">\n   Say which parts of this copy you can read. List image-only figures, omitted table bodies and other material components the text route did not return. Report reading to the end of the extracted text and inspection of those components as separate facts.\n  </Rule>"]);
+  });
 });
