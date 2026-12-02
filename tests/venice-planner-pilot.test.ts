@@ -208,6 +208,16 @@ describe("offline Venice planner pilot", () => {
     expect(run.events).toEqual(["reserved", "unexpected_billing", "credit_unavailable"]);
   });
 
+  it("stops when a billed charge exceeds the entire available credit", async () => {
+    const run = fixture({ credit: 80_000 });
+    run.chat.mockResolvedValue(response({ charge: 90_000 }));
+    await expect(run.plan(ambiguous)).resolves.toMatchObject({ planning: { status: "skipped" } });
+    await expect(run.plan(lookup)).resolves.toMatchObject({ planning: { status: "skipped" } });
+    expect(run.balance()).toBe(0);
+    expect(run.chat).toHaveBeenCalledTimes(1);
+    expect(run.events).toEqual(["reserved", "unexpected_billing", "credit_unavailable"]);
+  });
+
   it("runs the direct independent reviewer and no unrelated operation through Venice", async () => {
     const run = fixture();
     const directReview = directFixture({ gaps: [] });
