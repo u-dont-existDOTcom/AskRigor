@@ -20,3 +20,24 @@ The paper lookup can separately verify DOI, PMID, PMCID and registry identities.
 4. Exercise identity mismatch, version mismatch, locator mismatch, quote mismatch, missing passage and privacy rejection on invented records. Verify that a preview never saves and that only an approved, unchanged, checked finding reaches public rendering.
 
 Current findings code has no authority source for ISBN editions or archive accessions, and no scoped record receipt. The first implementable slice needs an authorized trusted metadata source and a reader that retains its exact passage locations. This draft records the available verified-text seam and its limit. It does not admit citations with unverified issuer or edition details.
+
+## First official-report slice
+
+The existing repository-authorized routes establish different parts of the evidence:
+
+| Route | What the current output can establish | Missing for this slice |
+| --- | --- | --- |
+| Agency or publisher page through the official-news reader | A signed extracted-text digest for a public page and a sentence found when the digest matches on reread. | The reader does not establish which organization is authoritative for the record. Its extracted text does not carry a precise document locator. |
+| Crossref DOI lookup and Atlas source review | A registered DOI, title and publication year, with a metadata-only lookup and a recorded update-marker check. The resolver can also expose a landing URL. | The current Atlas result does not carry the report's issuer, edition or version. The resolver supplies no passage evidence. |
+| Article full-text route | An admitted article identity and a content-bound text index, optionally with a section or page locator. | The route verifies the admitted article identity. It has no report catalog contract binding the issuing body's record, exact edition and locator to that index. |
+| Research frontier identifiers and saved source versions | A stored identifier or version from a contribution. | The stored record is not the independent publisher or agency check required here. |
+
+The official-news release records that a journal page without an identifier can enter the official-page lookup because the server lacks an issuer check. Its reread remains useful as passage evidence. A synthetic DOI-registered report now provides a positive control for bibliographic identification and confirms that the current Crossref adapter and Atlas check do not preserve an edition even when the stub includes one. Paired with the signed-page test, this rules out treating the two existing results as complete provenance for a located passage. [Official-page release](../../audits/2026-11-25-server-fixes-gemini-allow-page-production-release.md) · [Crossref and Atlas test](../../../tests/atlas-source-checks.test.ts)
+
+### GovInfo proof experiment
+
+The U.S. Government Publishing Office publishes in-scope Congressionally Mandated Reports submitted by federal agencies. Its public documentation gives a package ID per report and deterministic paths for the package-level MODS record and PDF. The Library of Congress defines the MODS `originInfo.edition` field. The GovInfo collection help does not promise this field for every report. Publication date and package identity cannot substitute for a stated edition. [GovInfo collection help](https://www.govinfo.gov/help/cmr) · [GovInfo URL structure](https://www.govinfo.gov/help/url-structure) · [Library of Congress MODS guide](https://www.loc.gov/standards/mods/userguide/origininfo.html)
+
+A test-only proof adapter accepts a CMR package ID and resolves exactly those two fixture paths. It reads the edition and publisher from the invented MODS, then uses PDF.js on invented PDF bytes to locate the exact quotation on the requested one-based PDF page. The proof digest binds the package, metadata and document digests, edition, page and text offsets, passage digest and exact proposed-claim digest. The evidence label reports a passage match in a test fixture. The date alone, a different edition, a different PDF, and a quote found only on another page each leave the result unresolved. [Offline acceptance test](../../../tests/govinfo-cmr-proof.test.ts)
+
+The experiment uses a deliberately narrow synthetic MODS shape and no production transport. The documentation establishes a public candidate route, while the synthetic test establishes how the evidence can be bound when the source supplies the required fields. Actual CMR metadata structure and edition availability have not been checked in a live report. The next direct-gate implementation needs authorization and evidence for the selected collection's metadata and acquisition route, plus the existing Atlas privacy and reviewer approvals. The experiment issues no production receipt and leaves Atlas record admission unchanged.
