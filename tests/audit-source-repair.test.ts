@@ -3,6 +3,11 @@ import { createHash } from "node:crypto";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import type { MessageExtraInfo } from "@modelcontextprotocol/sdk/types.js";
+import type { ResearchErrorLogEntry } from "@askrigor/evidence-repository";
+import { ResearchErrorLogTransport } from "../apps/research-mcp/src/research-error-log-transport.js";
+import { RESEARCH_USE_SCOPE } from "../apps/research-mcp/src/oauth-resource-server.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { AjvJsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/ajv";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -537,5 +542,133 @@ describe("a refused study audit through the MCP surface (Greptile, 12 Nov 2026)"
       });
       expect(texts(refused)[0]).toBe(MISMATCH_TEXT);
     });
+  });
+});
+
+describe("method-audit diagnostic regression through the real MCP response path (synthetic only)", () => {
+  it.each(["/mcp", "/mcp/gemini"] as const)("distinguishes known audit refusals from unexpected errors on %s", async (surface) => {
+    const secret = "synthetic-audit-diagnostic-signing-secret";
+    const subject = "synthetic-audit-account";
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
+    const gemini = surface === "/mcp/gemini";
+    let run: string | undefined;
+    const protocolReceipts: string[] = [];
+    const records: ResearchErrorLogEntry[] = [];
+    const transport = new ResearchErrorLogTransport({ record: async (entry) => { records.push(entry); }, sweep: async () => 0 }, surface);
+    const sent = vi.spyOn(StreamableHTTPServerTransport.prototype, "send").mockResolvedValue();
+    const server = createAskRigorServer(gemini ? "gemini" : "standard", {
+      mcpSurface: surface, geminiFinalCheckMode: "on", researchAccessRequired: false, findingsLibrary: false,
+    });
+    let nextId = 0;
+    const extra: MessageExtraInfo = {
+      authInfo: { token: "synthetic-private-token", clientId: "synthetic-private-client", scopes: [RESEARCH_USE_SCOPE],
+        expiresAt: Date.now() / 1000 + 600, extra: { subject } },
+      ...(gemini ? {} : { requestInfo: { headers: { "user-agent": "openai-mcp/fixture" } } }),
+    };
+    async function call(name: string, args: Record<string, unknown>, overrideRun = run): Promise<CallToolResult> {
+      const id = ++nextId;
+      transport.onmessage?.({ jsonrpc: "2.0", id, method: "tools/call", params: { name,
+        arguments: { ...args, ...(overrideRun === undefined ? {} : { run: overrideRun }) } } }, extra);
+      await vi.waitFor(() => expect(sent.mock.calls.some(([message]) => "id" in message && message.id === id)).toBe(true));
+      const reply = sent.mock.calls.find(([message]) => "id" in message && message.id === id)![0];
+      if (!("result" in reply)) throw new Error("Expected a tool result");
+      return reply.result as unknown as CallToolResult;
+    }
+    async function acquired(index: AuditableDocumentIndex) {
+      acquire.mockResolvedValueOnce({ access_status: "complete",
+        data: { requested_pmcid: PMCID, discovery_attempts: [], document_index: index } });
+      const result = await call("acquire_open_full_text", { pmcid: PMCID });
+      expect(result.isError).not.toBe(true);
+      const coverage = result.structuredContent!.coverage_receipt as { document_handle: string; exhausted: boolean };
+      return { handle: coverage.document_handle, result, exhausted: coverage.exhausted };
+    }
+    try {
+      await server.connect(transport);
+      if (gemini) {
+        const index = await call("load_protocol", { protocol: "hrp", section: "index" });
+        expect(index.isError, JSON.stringify(index.content)).not.toBe(true);
+        expect(index.structuredContent).toMatchObject({ run: expect.any(String), gemini_receipt: expect.any(String) });
+        run = index.structuredContent!.run as string;
+        protocolReceipts.push(index.structuredContent!.gemini_receipt as string);
+        const section = "StudyMethodReliabilityGate";
+        let page = 1;
+        while (true) {
+          const loaded = await call("load_protocol", { protocol: "hrp", section, page });
+          expect(loaded.isError, JSON.stringify(loaded.content)).not.toBe(true);
+          expect(loaded.structuredContent).toMatchObject({ gemini_receipt: expect.any(String) });
+          protocolReceipts.push(loaded.structuredContent!.gemini_receipt as string);
+          if (loaded.structuredContent!.complete === true) break;
+          expect(loaded.structuredContent!.next_page).toBe(page + 1);
+          page++;
+          expect(page).toBeLessThan(20);
+        }
+      }
+      const first = pmcIndex("Synthetic private source A: methods and results.");
+      const second = pmcIndex("Synthetic private source B: methods and results.");
+      const a = await acquired(first), b = await acquired(second);
+      expect(a.exhausted && b.exhausted).toBe(true);
+      const badBlock = studyAudit(second);
+      badBlock.claim_capabilities[0]!.evidence_block_ids = ["jats_000009_aaaaaaaaaaaa"];
+      const [mismatch, citation] = await Promise.all([
+        call("validate_study_method_audit", { document_handle: a.handle, audit: studyAudit(first, { source_primary_identifier: DOI }) }),
+        call("validate_study_method_audit", { document_handle: b.handle, audit: badBlock }),
+      ]);
+      expect(mismatch.structuredContent).toMatchObject({ error: { code: "audit_source_mismatch" } });
+      expect(citation.structuredContent).toMatchObject({ error: { code: "audit_not_source_linked" } });
+      expect(mismatch.isError && citation.isError).toBe(true);
+      const expected = (reason: string) => expect.objectContaining({
+        app: gemini ? "gemini" : "chatgpt", tool: "validate_study_method_audit", outcome: "error", kind: "validation_error",
+        source: "server", paper_identifiers: [], shape: expect.objectContaining({ failure_reason: reason }),
+      });
+      expect(records).toEqual(expect.arrayContaining([expected("audit_source_mismatch"), expected("audit_not_source_linked")]));
+      const review = reviewAudit(second);
+      review.claim_capabilities[0]!.evidence_block_ids = ["jats_000009_aaaaaaaaaaaa"];
+      const refusedReview = await call("validate_review_method_audit", { document_handle: b.handle, audit: review });
+      expect(refusedReview.isError).toBe(true);
+      expect(refusedReview.structuredContent).toBeUndefined();
+      expect(texts(refusedReview)).toEqual(["Review audit cited an unknown source block"]);
+      expect(records).toEqual(expect.arrayContaining([expect.objectContaining({
+        tool: "validate_review_method_audit", kind: "validation_error",
+        shape: expect.objectContaining({ failure_reason: "audit_not_source_linked" }),
+      })]));
+      const long = pmcIndex("Synthetic unread source paragraph. ".repeat(3000));
+      const partial = await acquired(long);
+      expect(partial.exhausted).toBe(false);
+      expect((await call("validate_study_method_audit", { document_handle: partial.handle, audit: studyAudit(long) })).isError).toBe(true);
+      expect((await call("validate_study_method_audit", { document_handle: UNKNOWN_HANDLE, audit: studyAudit(first) })).isError).toBe(true);
+      expect((await call("validate_study_method_audit", { document_handle: a.handle, audit: { ...studyAudit(first), design_label: 7 } })).isError).toBe(true);
+      expect(records).toEqual(expect.arrayContaining([expected("open_full_text_not_fully_read"),
+        expected("open_full_text_handle_invalid_or_expired"), expected("invalid_input")]));
+      if (gemini) {
+        expect((await call("validate_study_method_audit", { document_handle: a.handle, audit: studyAudit(first) }, "invalid-synthetic-run")).isError).toBe(true);
+        expect(records).toEqual(expect.arrayContaining([expected("invalid_run")]));
+        const draft = "I read and audited the full text. [Synthetic paper](https://europepmc.org/article/PMC/" + PMCID + ")";
+        const check = (audit: CallToolResult) => call("finalize_research", {
+          answer_draft: draft, receipts: [...protocolReceipts, a.result.structuredContent!.gemini_receipt, audit.structuredContent!.gemini_receipt],
+          key_sources: [{ id: PMCID, url: first.source.canonical_url, depth: "audited", quote: "I read and audited the full text." }],
+          sections: ["StudyMethodReliabilityGate"],
+        });
+        expect((await check(mismatch)).structuredContent).toMatchObject({ status: "blocked" });
+        const corrected = await call("validate_study_method_audit", { document_handle: a.handle, audit: studyAudit(first) });
+        expect(corrected.isError, JSON.stringify(corrected.content)).not.toBe(true);
+        expect(corrected.structuredContent).toMatchObject({ coverage_receipt: { audit_validated: true } });
+        expect((await check(corrected)).structuredContent).toMatchObject({ status: "passed",
+          notes: { module_steps: expect.arrayContaining([{ step: "method_audit", status: "completed" }]),
+            sections: expect.arrayContaining([{ protocol: "hrp", section: "StudyMethodReliabilityGate", status: "served" }]) } });
+        const correctedSecond = await call("validate_study_method_audit", { document_handle: b.handle, audit: studyAudit(second) });
+        expect(correctedSecond.isError, JSON.stringify(correctedSecond.content)).not.toBe(true);
+      } else {
+        expect((await call("validate_study_method_audit", { document_handle: a.handle, audit: studyAudit(first) })).isError).not.toBe(true);
+      }
+      const serialized = JSON.stringify(records);
+      for (const privateValue of [subject, "synthetic-private-token", "synthetic-private-client", a.handle, b.handle,
+        DOI, PMCID, first.source.content_sha256, first.blocks[0]!.text, second.blocks[0]!.text, run]) {
+        if (privateValue !== undefined) expect(serialized).not.toContain(privateValue);
+      }
+    } finally {
+      await server.close();
+      sent.mockRestore();
+      vi.unstubAllEnvs();
+    }
   });
 });

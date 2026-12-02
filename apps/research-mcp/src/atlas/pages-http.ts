@@ -101,15 +101,18 @@ import {
 } from "./page-data.js";
 import { escapeHtml, passesPageGuard } from "./page-guard.js";
 import { renderAtlasCommentMaps } from "./comment-maps-page.js";
+import { renderAtlasResearchRequests } from "./research-requests-page.js";
 import { ownerPageProblems, readPrivateCommentMaps, renderAtlasOwnerPages } from "./owner-pages.js";
 import {
   ATLAS_CSS,
   ACCOUNT_PATH,
+  RESEARCH_REQUESTS_PATH,
   CHALLENGES_PATH,
   COMMENT_MAPS_PATH,
   OWN_COMMENTS_PATH,
   PRIVATE_PAGES_PATH,
   atlasPageProblems,
+  atlasResearchRequests,
   findingPath,
   renderAtlasAccount,
   renderAtlasChanges,
@@ -277,6 +280,7 @@ export type AtlasRoute =
   | { kind: "subcategory"; subcategoryKey: string }
   | { kind: "map" }
   | { kind: "comment-maps" }
+  | { kind: "research-requests" }
   | { kind: "search" }
   | { kind: "sitemap" }
   // The public user count (user-counts.ts): its text page, and the image the home page shows.
@@ -330,9 +334,9 @@ export function isAtlasTarget(target: string | undefined): boolean {
 
 /**
  * The route an /atlas path names, or undefined for any other path (which answers 404). The sign-in and form routes
- * exist only while votes and comments are switched on.
+ * exist only while votes and comments are switched on. Research requests have their own switch.
  */
-export function atlasRouteOf(pathname: string, participation = false): AtlasRoute | undefined {
+export function atlasRouteOf(pathname: string, participation = false, researchRequests = false): AtlasRoute | undefined {
   if (pathname === "/atlas") return { kind: "home" };
   if (pathname === "/atlas/atlas.css") return { kind: "stylesheet" };
   if (pathname === "/atlas/changes") return { kind: "changes" };
@@ -342,6 +346,7 @@ export function atlasRouteOf(pathname: string, participation = false): AtlasRout
   if (pathname === "/atlas/health") return { kind: "health" };
   if (pathname === "/atlas/map") return { kind: "map" };
   if (pathname === COMMENT_MAPS_PATH) return { kind: "comment-maps" };
+  if (researchRequests && pathname === RESEARCH_REQUESTS_PATH) return { kind: "research-requests" };
   if (pathname === "/atlas/search") return { kind: "search" };
   if (pathname === "/atlas/sitemap.xml") return { kind: "sitemap" };
   if (pathname === USER_COUNTS_PATH) return { kind: "users" };
@@ -564,6 +569,8 @@ export interface CreateAtlasPagesHandlerOptions {
   personClaims?: { store?: AtlasPersonClaimStore };
   /** ASKRIGOR_ATLAS_PAGES=enabled. */
   enabled: boolean;
+  /** ASKRIGOR_ATLAS_RESEARCH_REQUESTS=enabled. */
+  researchRequests?: boolean;
   /**
    * ASKRIGOR_ATLAS_READER_PAGES=enabled (the owner's direction 350a, 18 Nov 2026; 1 Dec 2026): findings are listed by
    * their reader texts' takeaways, a finding's page leads with it at a glance, and topic pages link the sites that track
@@ -735,6 +742,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
   const readerModel = <T,>(model: T): T => options.readerPages === true ? withReaderTexts(model) : model;
   const readerLayout = <T extends object>(model: T): T & { readerLayout?: boolean } =>
     options.readerPages === true ? { ...withReaderTexts(model), readerLayout: true } : model;
+  const researchRequests = options.researchRequests === true;
   const rateLimiter = options.rateLimiter ?? createTokenBucketLimiter(ATLAS_PAGES_RATE_LIMIT);
   const publicHost = hostOf(options.publicOrigin);
   const proxySecret = options.proxySecret ?? null;
@@ -910,9 +918,11 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     });
 
   const render = async (route: Extract<AtlasRoute, { kind: "home" | "changes" | "topic" | "finding" | "findings" | "challenges" |
-    "topics" | "health" | "subcategory" | "map" | "comment-maps" | "report" | "dossier" }>, source: AtlasPageSource,
+    "topics" | "health" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>, source: AtlasPageSource,
   reader?: AtlasPageReader): Promise<RenderedAtlasPage> => {
     switch (route.kind) {
+      case "research-requests":
+        return checked({ status: 200, html: renderAtlasResearchRequests(reader) });
       case "comment-maps":
         // Fixed text: it reads nothing from the source.
         return checked({ status: 200, html: renderAtlasCommentMaps(reader) });
@@ -1558,7 +1568,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     }
   };
 
-  return Object.freeze({
+  const handler: AtlasPagesHandler = {
     refuseTarget(request: IncomingMessage, response: ServerResponse): boolean {
       if (!isAtlasTarget(request.url)) return false;
       write(response, 404, TEXT, "Not found\n");
@@ -1587,7 +1597,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         write(response, 404, TEXT, "Not found\n");
         return true;
       }
-      const route = atlasRouteOf(pathname, participation !== undefined);
+      const route = atlasRouteOf(pathname, participation !== undefined, researchRequests);
       if (route?.kind === "stylesheet") {
         if (method !== "GET" && method !== "HEAD") {
           write(response, 405, TEXT, "Method not allowed\n", { allow: "GET, HEAD", connection: "close" });
@@ -1703,7 +1713,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           return true;
         }
         let pageRoute = route as Extract<AtlasRoute, { kind: "home" | "changes" | "topic" | "finding" | "findings" |
-          "challenges" | "topics" | "health" | "subcategory" | "map" | "comment-maps" | "report" | "dossier" }>;
+          "challenges" | "topics" | "health" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>;
         let cacheKey = pathname;
         if (pageRoute.kind === "findings") {
           const query = queryOf(request);
@@ -1781,6 +1791,11 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       }
       return true;
     },
+  };
+  return Object.freeze({
+    refuseTarget: handler.refuseTarget,
+    dispatch: (request: IncomingMessage, response: ServerResponse, dispatchOptions: AtlasPagesDispatchOptions) =>
+      atlasResearchRequests.run(researchRequests, handler.dispatch, request, response, dispatchOptions),
   });
 }
 
@@ -1952,6 +1967,7 @@ export function createAtlasPagesHandlerFromEnv(env: NodeJS.ProcessEnv = process.
   return createAtlasPagesHandler({
     enabled: true,
     readerPages: atlasReaderPagesEnabledFromEnv(env.ASKRIGOR_ATLAS_READER_PAGES),
+    researchRequests: env.ASKRIGOR_ATLAS_RESEARCH_REQUESTS === "enabled",
     publicOrigin: publicOriginFrom(env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN) ?? null,
     proxySecret,
     source,
