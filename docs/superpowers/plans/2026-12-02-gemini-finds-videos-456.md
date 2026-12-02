@@ -28,9 +28,13 @@ the owner's yes in chat.
 9. [x] The owner answered 459 1a 2a (2 Dec 2026): `geminiYoutubeInterventionFamilySchema` has the 13 kinds
    (`behavioral_environmental` still read, not offered) and Spark's SKILL.md (carried by the server's scout prompt) has
    the rule, the definitions and the tie-breaks (f3b883d6); the Gemini commit 5505e8ce ships.
-10. [ ] Before release: a free agy (Neon) run sorting the 2 Dec test videos with today's kinds and the new ones, two runs
-    each, against two blind reference readings (Claude's and Fable's), shown to the owner (owner-pages
-    `askrigor/runs/20261202-459-treatment-kinds/`); Codex's review of f3b883d6; full gate.
+10. [x] Before release: a free agy (Neon) run sorting the owner's 109 test videos with today's kinds and the new ones,
+    two runs each, against two blind readings (Claude's and Fable's): owner-pages
+    `askrigor/runs/20261202-459-treatment-kinds/` (new kinds match Fable's reading on 103 and 106 of 109; one video is
+    one program of different kinds; manipulation under anaesthesia is the one unstable case). Codex reviewed the kinds
+    four times: the scout now accepts what main accepts plus the four new kinds, and the retired kind counts as wrong
+    in Spark's new output. Follow-up, its own PR: Spark's structural repair can rewrite rows it should keep (as on
+    main since August).
 11. [ ] Release only on the owner's yes in chat. The release record says: one refresh of AskRigor in Gemini's settings
     (the catalog gains `candidate_list` on `search_youtube`); the plain and Claude tool lists are unchanged.
 
