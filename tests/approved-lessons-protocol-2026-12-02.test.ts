@@ -27,4 +27,8 @@ describe("owner-approved December lesson guidance", () => {
   it("Distinguish extracted text from unread paper components", () => {
     expect(rule("ExtractedAndUninspectedPaperComponents")).toEqual(["<Rule name=\"ExtractedAndUninspectedPaperComponents\" priority=\"High\">\n   Say which parts of this copy you can read. List image-only figures, omitted table bodies and other material components the text route did not return. Report reading to the end of the extracted text and inspection of those components as separate facts.\n  </Rule>"]);
   });
+
+  it("Set conflicting table figures aside pending reconciliation", () => {
+    expect(rule("ConflictingSourceTableCheck")).toEqual(["<Rule name=\"ConflictingSourceTableCheck\" priority=\"High\">\n   If a table's population, intervention or outcome conflicts with the surrounding article, set its figures aside and check the original page or an independent copy. Use the figures when the source and comparison are reconciled. Explain the uncertainty if they remain unresolved.\n  </Rule>"]);
+  });
 });

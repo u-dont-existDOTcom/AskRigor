@@ -5517,6 +5517,10 @@
    around each quote first, and when the claim says more than the quotes do, change the claim.
   </Rule>
 
+  <Rule name="ConflictingSourceTableCheck" priority="High">
+   If a table's population, intervention or outcome conflicts with the surrounding article, set its figures aside and check the original page or an independent copy. Use the figures when the source and comparison are reconciled. Explain the uncertainty if they remain unresolved.
+  </Rule>
+
   <Rule name="CountsOutOf100WithEvidenceGrade" priority="Critical">
    When a yes-or-no result supports a key claim, show it as people out of 100 in each group, over the study's follow-up,
    in whole people, in a small table when there are two or more rows, with the harms measured in the same table. For an
