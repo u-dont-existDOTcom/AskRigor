@@ -1,4 +1,6 @@
+import assert from "node:assert/strict";
 import {
+  PostgresBugIndexStore,
   PostgresPublicGapIntakeStore,
   PostgresEvidenceRepository,
   PUBLIC_PROLACTINOMA_GAP_SLUG,
@@ -8,6 +10,7 @@ import {
   renderResearchFrontierViews,
   sha256,
   stableJson,
+  type BugIndexSourceIssue,
   type LivingEvidenceContribution,
   type ResearchFrontierContribution,
 } from "../packages/evidence-repository/src/index.js";
@@ -587,6 +590,105 @@ async function expectReject(action: () => Promise<unknown>, expected: string): P
   throw new Error(`EXPECTED_REJECTION_MISSING expected=${expected}`);
 }
 
+async function checkBugIndexStorage(store: PostgresBugIndexStore, pool: Pool, schema: string): Promise<void> {
+  const updatedAt = "2026-11-30T00:00:00Z";
+  const report: BugIndexSourceIssue = {
+    number: 34101, declaredBug: true, titleDigest: sha256("Bug: keep bookmarks"), updatedAt,
+  };
+  const candidate: BugIndexSourceIssue = { number: 34102, declaredBug: false, titleDigest: null, updatedAt };
+  const fix = sha256("Save the last selection");
+  const voterKey = sha256("synthetic voter");
+  const vote = { kind: "vote" as const, number: report.number, choice: "report", voterKey, selected: true };
+  const expire = () => pool.query(`UPDATE ${schema}.bug_index_source
+    SET checked_at = clock_timestamp() - interval '6 minutes', attempted_at = NULL`);
+  const claim = async () => {
+    const lease = await store.claimRefresh();
+    assert(lease, "A stale bug list can claim a new refresh");
+    return lease;
+  };
+  // A retry of an acceptance run may reuse its synthetic schema.
+  await pool.query(`TRUNCATE ${schema}.bug_index_issues, ${schema}.bug_index_fixes,
+    ${schema}.bug_index_votes, ${schema}.bug_index_withdrawals`);
+  await expire();
+  const earlier = await claim();
+  assert.equal(await store.claimRefresh(), null);
+  await expire();
+  const current = await claim();
+  await store.replaceSnapshot(earlier, [candidate], []);
+  assert.equal(await store.read(null, false), null);
+  await store.replaceSnapshot(current, [report, candidate], []);
+  assert.deepEqual((await store.read(null, false))?.issues.map(({ number }) => number), [report.number]);
+  assert.deepEqual((await store.read(null, true))?.review.map(({ number }) => number), [report.number, candidate.number]);
+  assert.equal(await store.change({ kind: "classify", number: candidate.number, disposition: "bug" }), "saved");
+  assert.equal(await store.change({ ...vote, number: candidate.number, reviewedOnly: true }), "missing");
+  const assessment = { comparison: sha256("synthetic approved comparison"), wording: "Check which behavior is harder to work around." };
+  assert.equal(await store.change({ kind: "approveAssessment", assessment }), "saved");
+  assert.deepEqual((await store.read(null, false))?.assessment, assessment);
+  assert.equal(await store.change({ kind: "removeAssessment" }), "saved");
+  assert.equal((await store.read(null, false))?.assessment, null);
+
+  assert.equal(await store.change({ kind: "pin", number: candidate.number, position: 1 }), "saved");
+  assert.equal(await store.change({ kind: "pin", number: report.number, position: 1 }), "position_taken");
+  assert.equal(await store.change({ kind: "title", number: report.number, digest: sha256("unreviewed"),
+    wording: "unreviewed" }), "mismatch");
+  assert.equal(await store.change({ kind: "title", number: report.number, digest: report.titleDigest!,
+    wording: "Bug: keep bookmarks" }), "saved");
+  assert.equal(await store.change({ ...vote, choice: fix }), "missing");
+  assert.equal(await store.change({ kind: "fix", number: report.number, digest: fix, wording: "Save the last selection", source: { updatedAt, digests: [fix] } }), "saved");
+  await Promise.all([store.change(vote), store.change(vote), store.change({ ...vote, choice: fix })]);
+  const counted = (await store.read(voterKey, false))?.issues[0];
+  assert.equal(counted?.votes, 1);
+  assert.equal(counted?.voted, true);
+  assert.equal(counted?.fixes[0]?.votes, 1);
+  assert.equal((await store.read(null, false))?.issues[0]?.voted, false);
+  await expire();
+  assert.equal(await store.read(voterKey, false), null);
+  const expiredSignal = await store.readPrioritySignal();
+  assert.equal(expiredSignal.current, false);
+  assert(expiredSignal.issues.some((issue) => issue.number === report.number && issue.votes === 1));
+  assert.equal(await store.change(vote), "stale");
+  await store.replaceSnapshot(await claim(), [candidate], []);
+  assert.equal((await store.read(voterKey, false))?.issues.find(({ number }) => number === report.number)?.votes, 1);
+  assert.equal((await store.read(voterKey, false))?.issues.find(({ number }) => number === candidate.number)?.ownerPosition, 1);
+  await expire();
+  const changedAt = "2026-11-30T00:05:00Z";
+  const changedReport = { ...report, titleDigest: sha256("Bug: keep bookmarks on reload"), updatedAt: changedAt };
+  await store.replaceSnapshot(await claim(), [changedReport, candidate], []);
+  const updated = (await store.read(voterKey, false))?.issues[0];
+  assert.equal(updated?.title, null);
+  assert.equal(updated?.votes, 1);
+  assert.deepEqual(updated?.fixes, []);
+  assert.equal(await store.change({ ...vote, choice: fix }), "missing");
+  assert.equal(await store.change({ kind: "recheckFixes", number: report.number, source: { updatedAt, digests: [fix] } }), "stale");
+  assert.equal(await store.change({ kind: "recheckFixes", number: report.number,
+    source: { updatedAt: changedAt, digests: [fix] } }), "saved");
+  assert.equal((await store.read(voterKey, false))?.issues[0]?.fixes[0]?.votes, 1);
+  assert.equal(await store.change({ kind: "recheckFixes", number: report.number,
+    source: { updatedAt: changedAt, digests: [] } }), "saved");
+  assert.equal((await store.read(voterKey, false))?.issues[0]?.fixes.length, 0);
+  assert.equal((await pool.query(`SELECT count(*)::int AS count FROM ${schema}.bug_index_votes WHERE choice = $1`, [fix]))
+    .rows[0]?.count, 0);
+
+  const otherVoter = sha256("synthetic other voter");
+  await store.change({ ...vote, voterKey: otherVoter });
+  const oldSession = { participantKey: sha256("synthetic participant"), signedInAt: new Date(Date.now() - 1_000).toISOString() };
+  await Promise.all([
+    store.change(vote, oldSession),
+    pool.query(`SELECT * FROM ${schema}.forget_atlas_participant_with_bug_votes($1::text, clock_timestamp(), $2::text)`,
+      [oldSession.participantKey, voterKey]),
+  ]);
+  assert.equal(await store.change(vote, oldSession), "session_ended");
+  assert.equal((await store.read(voterKey, false))?.issues[0]?.voted, false);
+  assert.equal((await store.read(voterKey, false))?.issues[0]?.votes, 1);
+  assert.equal(await store.change({ kind: "clearVotes", voterKey: otherVoter }), "saved");
+  assert.equal((await store.read(null, false))?.issues[0]?.votes, 0);
+  await expire();
+  const startedBeforeWithdrawal = await claim();
+  assert.equal(await store.change({ kind: "hide", number: report.number }), "saved");
+  await store.replaceSnapshot(startedBeforeWithdrawal, [changedReport], [candidate.number]);
+  assert.deepEqual((await store.read(null, true))?.review, []);
+}
+
 async function main(): Promise<void> {
   const connectionString = process.env.DATABASE_URL;
   if (!connectionString) throw new Error("DATABASE_URL is required");
@@ -623,7 +725,7 @@ async function main(): Promise<void> {
       );
       if (
         migrations.rows.map(({ migration_id: id }) => id).join(",") !==
-        "0001_living_evidence,0002_research_frontier,0003_community_forum_synthetic_lab,0004_community_forum_composer_frontier_queues,0005_community_forum_hostile_lifecycle_research,0006_community_forum_closed_loop_hostile,0007_community_forum_privacy_provenance_matrix,0008_public_evidence_gap_intake,0009_research_contributor_access,0010_research_contribution_review,0011_research_use_notice_v2,0012_research_contribution_merging,0013_research_plain_answer_note,0014_research_map_consent,0015_research_detailed_lesson_reports,0016_research_use_notice_v3,0017_atlas_findings,0018_atlas_card_fields,0019_held_youtube_findings,0020_research_use_notice_v4,0021_atlas_publications,0022_atlas_votes_comments,0023_research_findings_save_switch,0024_atlas_kept_for_research,0025_atlas_placements,0026_atlas_reports,0027_atlas_glance_rows,0028_research_use_notice_v5,0029_atlas_research_behind,0030_atlas_challenges,0031_research_notice_acceptance,0032_research_call_record,0033_research_steering,0034_research_call_record_plan_next,0035_research_menu_learning,0036_research_use_notice_v6,0037_research_dossiers,0038_research_proposal_idempotency_index,0039_gemini_oauth_store,0040_research_dossier_publications,0041_atlas_show_saved_findings,0042_atlas_person_readings,0043_atlas_news_items,0044_research_notice_sign_in_page,0045_research_error_log,0046_research_review_identity_index,0047_atlas_publication_topics,0048_atlas_caller_topic_review"
+        "0001_living_evidence,0002_research_frontier,0003_community_forum_synthetic_lab,0004_community_forum_composer_frontier_queues,0005_community_forum_hostile_lifecycle_research,0006_community_forum_closed_loop_hostile,0007_community_forum_privacy_provenance_matrix,0008_public_evidence_gap_intake,0009_research_contributor_access,0010_research_contribution_review,0011_research_use_notice_v2,0012_research_contribution_merging,0013_research_plain_answer_note,0014_research_map_consent,0015_research_detailed_lesson_reports,0016_research_use_notice_v3,0017_atlas_findings,0018_atlas_card_fields,0019_held_youtube_findings,0020_research_use_notice_v4,0021_atlas_publications,0022_atlas_votes_comments,0023_research_findings_save_switch,0024_atlas_kept_for_research,0025_atlas_placements,0026_atlas_reports,0027_atlas_glance_rows,0028_research_use_notice_v5,0029_atlas_research_behind,0030_atlas_challenges,0031_research_notice_acceptance,0032_research_call_record,0033_research_steering,0034_research_call_record_plan_next,0035_research_menu_learning,0036_research_use_notice_v6,0037_research_dossiers,0038_research_proposal_idempotency_index,0039_gemini_oauth_store,0040_research_dossier_publications,0041_atlas_show_saved_findings,0042_atlas_person_readings,0043_atlas_news_items,0044_research_notice_sign_in_page,0045_research_error_log,0046_research_review_identity_index,0047_atlas_publication_topics,0048_atlas_caller_topic_review,0049_bug_index,0050_bug_index_review_fixes_and_erase_votes,0051_bug_index_assessment"
       ) {
         throw new Error("FRONTIER_MIGRATION_CHAIN_MISMATCH");
       }
@@ -631,6 +733,14 @@ async function main(): Promise<void> {
       migrationClient.release();
     }
     checks.push("immutable_migration_chain_applied");
+    const bugIndexStore = new PostgresBugIndexStore({ connectionString, schema,
+      ssl: process.env.PGSSLMODE === "require" ? { rejectUnauthorized: false } : undefined });
+    try {
+      await checkBugIndexStorage(bugIndexStore, acceptancePool, schema);
+      checks.push("bug_index_votes_review_and_withdrawal");
+    } finally {
+      await bugIndexStore.close();
+    }
 
     const publicGapSubmission = await publicGapService.start({
       gapSlug: PUBLIC_PROLACTINOMA_GAP_SLUG,

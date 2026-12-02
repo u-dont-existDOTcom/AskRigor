@@ -1601,6 +1601,7 @@ export interface AtlasAccountView {
   /** The signed-in reader's AskRigor features, or why they are not shown; null or absent shows no section. */
   features?: AtlasAccountFeatures | null;
   failedSearches?: { enabled: boolean; csrf: string };
+  bugIndexLink?: { href: string; label: string };
 }
 
 /**
@@ -1655,6 +1656,7 @@ ${hiddenFields(tokens.name, ACCOUNT_PATH)}
 <p><a href="/atlas/account/reports">Your reports</a>, to see where each stands and take any of them down · <a href="/atlas/share">Share what worked for you</a></p>
 ${viewer.owner === true ? html`<p><a href="${PRIVATE_PAGES_PATH}">Your private pages</a>: your comment maps, and your pages on GitHub. Only you see this link.</p>
 ` : ""}
+${view.bugIndexLink === undefined ? "" : html`<p><a href="${view.bugIndexLink.href}">${view.bugIndexLink.label}</a></p>`}
 <h2>What the Atlas keeps</h2>
 <p>The Atlas keeps your votes, your comments with the display name you choose, and your reports, under a key derived
 from your account, never your email address. Votes are shown only as totals; comments are public. It keeps no record

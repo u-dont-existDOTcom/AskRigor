@@ -487,6 +487,9 @@ Not done: calling a case fixed after one good run (it needs two passing runs in 
 
 ## The site and support
 
+**Bug reports and proposed fixes share a priority list in a development preview.**\
+The owner requested it on 30 Nov 2026. GitHub supplies the open reports. AskRigor's database holds the reviewed wording, votes and priority pins. Each account can vote once per bug or fix, and voting never decides whether a fix can go ahead. Owner pins take priority and the owner's private pages point out disagreements with the vote order. Public visibility, the privacy notice and AI assessment each await the owner's decision. [Design and preview plan](superpowers/plans/2026-11-30-public-bug-index.md).
+
 **The site leads with fairness, not price: better health information shouldn't depend on what you pay.**\
 Why: the owner, 5 Nov: "Why should people with money have better information, especially about health? AskRigor narrows the gap, with the help of people like you."\
 Not done: leading with "free". · Decided: 5 Nov 2026 (the owner).
@@ -518,6 +521,10 @@ Decided: 5 Nov 2026 (the owner); comments open with the Atlas, email until then.
 **Site and Atlas pages run no scripts and no inline styles, under a strict content security policy.**\
 Why: not recorded.\
 Decided: by 25 Oct 2026 (the Atlas pages' security headers); topic maps drawn without scripts, 26 Oct (183b).
+
+**Open the searchable bug index after the owner's backlog review. Publish the privacy notice before accepting public votes.**
+
+The public page shows checked wording, GitHub links, vote totals and both the voted and pinned orders. Readers can browse signed out and sign in to vote. Both views use the same store. The triage comparison uses a packet of checked report titles and aggregate votes on the existing subscription. Only wording the owner approves against the current comparison may appear. · Decided: 30 Nov 2026. [Rollout and review](superpowers/plans/2026-11-30-public-bug-index.md)
 
 ## Research tool error log
 

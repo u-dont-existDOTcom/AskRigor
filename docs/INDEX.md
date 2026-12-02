@@ -720,6 +720,7 @@ records decisions and their sources; it adds no authority to the list above.
   brainstorm and its freshness, provenance, privacy, retention, and
   source-licensing gates
 - `superpowers/plans/`: implementation plans
+- [Bug reports and priorities](superpowers/plans/2026-11-30-public-bug-index.md): GitHub source, vote privacy, owner pins, and the approved rollout and AI review.
 - `superpowers/plans/2026-08-29-cumulative-living-evidence-pilot.md`: proposed
   single-topic PostgreSQL evidence-graph pilot with policy gates, fixture-only
   correction/freshness tests, generated Obsidian/Mermaid/RO-Crate views,

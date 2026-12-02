@@ -2150,6 +2150,12 @@ other YouTube text, script or card reference still stops a page, and a page of
 the owner's that would hold one is shown without the maps. No other route reads
 the file.
 
+## Bug index votes and priority explanations
+
+The bug index stores reviewed public issue wording, issue numbers and title fingerprints. The importer discards routine issue bodies and reads proposal text only when the owner reviews a selected issue. A vote holds a bug-index-specific code derived from the Atlas account and the report or proposal choice. It remains until withdrawn, erased through the Atlas account action, or removed with the report or changed proposal. Public output shows totals. Visitors can see only their own vote state. Query words are used to render the current request and the index routes are omitted from site access logs.
+
+The owner-only comparison packet contains approved public report titles and numbers, aggregate report votes and both orders. The existing subscription session sees only that packet for the comparison. AskRigor stores the currently approved explanation and the comparison fingerprint. The public page shows approved wording only when it matches the current comparison. A replacement or withdrawal removes the previous approved wording. · Draft for the approved rollout of 30 November 2026.
+
 ## Atlas votes and comments
 
 Decision 171, sections 4D and 4E (owner answers 168a and "171 approved", 24
