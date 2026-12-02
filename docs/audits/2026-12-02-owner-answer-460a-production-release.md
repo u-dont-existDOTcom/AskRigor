@@ -1,7 +1,7 @@
 # Production release, 2026-12-02 (owner answer 460a: twelve reviewed drafts in one release; HRP 20.6.51, Universal 20.5.48)
 
-Status: the release branch is built and checked. The merge, the server, the connector probe, the site and the plugin
-are **pending**; whoever releases fills in every line marked pending below.
+Status: **released** 2026-12-02 at 23:21 UTC (`RELEASE_OK 25f67252575f36b12d454731a7439f5aea25e0c4`); the public site at
+23:22 UTC; the first look switched on for the owner's development account at 23:23 UTC (owner answer 461a).
 
 - **Owner decision:** the owner typed "460a: one release" in the coordinator's chat at 2026-12-02 20:35 UTC: one
   release with the 12 finished drafts of question 460. For everyone: #580 and #616 (reading papers), #588 (the
@@ -92,14 +92,15 @@ are **pending**; whoever releases fills in every line marked pending below.
     the correction while #617 let a correction choose a kind only where the first answer's was invalid and read the
     retired kind as valid, so no correction could pass: in the correction check the retired kind is now a wrong kind.
     One of #614's fixtures gets a fourth video, as #617 needs three finds a correction could keep. One new test.
-- **Checks before the merge:** pending (the release pull request lists the local runs and the hosted checks by name).
-- **Merge:** pending.
-- **Server:** pending (image, stages, switches unchanged except the three new ones left unset, promotion timer).
-- **Connector probe:** pending. Expect HRP 20.6.51 and Universal 20.5.48 with the SHA-256s below, and no stale-tool
-  notice on ChatGPT or Claude.
-- **Plugin:** pending (35-tool catalog, live manifests, one read-only probe, installed-package receipt).
-- **Site:** pending (the homepage's Atlas link, the roadmap's 2 December entry).
-- **Rollback:** pending. One step takes all twelve back; the three new switches need no change, being unset.
+- **Checks before the merge:** on PR #621's head `b24be57f` all seven hosted checks passed by name: Deterministic verification (430 test files and 8,330 tests passed, 9 skipped; the PostgreSQL acceptance and pilot; the Community Forum acceptance), workflow-policy, CodeQL and the four Analyze jobs. Locally, 217 test files that the release changes or that reference conflict-touched code, then the 21 Atlas page files after main moved, one worker.
+- **Merge:** PR #621 merged at 21:50 UTC as merge commit `25f67252575f36b12d454731a7439f5aea25e0c4` (its tree equals the checked head's); main was `efecca0f` (#618).
+- **Server:** production was not on `bc194af2` but on `efecca0f` (image `sha256:939a81592cf8902c093c753f27762255c503d83fe051b72c884c7abb04618e29`): #618 was merged at 21:26 UTC and deployed at 21:36 UTC outside this release, with `ASKRIGOR_ATLAS_RESEARCH_REQUESTS=enabled` in `runtime.env`. The kit's preflight stopped on that setting, then on a busy server, then on the promotion selector's drift, each time changing nothing; the kit was rebound to `efecca0f` as its old build. The owner, chat, about 22:55 UTC: "yes publish research requests page", so the release accepts exactly that value. Preflight passed at 23:20 UTC after a quiet-window wait; apply: `ROLLBACK_READY /opt/askrigor/rollbacks/pre-25f67252575f36b12d454731a7439f5aea25e0c4`, `HTTP_OK` (loopback and public Caddy), `PROMOTION_ONESHOT_OK` (no pending promotion), `PROMOTION_TIMER_OK` (next 23:25:08 UTC), `HTTP_OK`, `RELEASE_OK`. Settings after: `ASKRIGOR_EVIDENCE_EXPLORER` and `ASKRIGOR_OWN_AI_PLANNER` unset (off); `ASKRIGOR_ATLAS_RESEARCH_REQUESTS=enabled` (the owner's word); `ASKRIGOR_FIRST_LOOK=enabled` added at 23:23 UTC after `RELEASE_OK` (owner answer 461a in the same chat; it holds only for development accounts), research-mcp recreated on the same image and healthy, the prior `runtime.env` kept in `/opt/askrigor/rollbacks/first-look-461a-20261202T232336Z`. The kit's offline in-image probe: 18/18 `IN_IMAGE_PROBE_OK`.
+- **Connector probe:** `get_protocol_manifest` from the Claude connector with its tool list `ad0494d60fd2376b`: running HRP
+  20.6.51 (`bf035851…`), Universal 20.5.48, build `25f67252`, sign-in accepted, research ready, no stale-tool notice. A
+  read-only `inspect` on the owner's account now opens with the first look's urgent-care line.
+- **Plugin:** public catalog receipt `PUBLIC_CATALOG_RECEIPT_OK`: `/mcp` 35 tools, `0d6016087ee4bc5a`, unchanged; `/mcp/claude` 35 tools, `ad0494d60fd2376b`, unchanged; `/mcp/gemini` 24 tools, `7e990710e274f073` (was `7c8e18b7f550030a`: #614's caller list), so the owner refreshes AskRigor once in Gemini; the Action schema checked. The plugin package is unchanged (`856dd2f9…`) and the installed source and Codex cache read back current.
+- **Site:** public-site release `25f67252` installed at 23:22 UTC, `SITE_ACCEPTANCE_OK`: the homepage links to the Atlas and the roadmap has its 2 December entry. Also published, because the site goes out whole: #576's ChatGPT guidance on `/add` and `/how-to-research` and the roadmap entries of 29 November to 1 December, merged earlier and never published. `/atlas/research-requests` answers 200, as the owner chose.
+- **Rollback:** `python3 run-release-mode.py rollback` in the kit (`/home/joel/askrigor-releases/20261202-460a`) returns the server to `efecca0f`; `site-install-host.sh rollback` returns the site to `b5695c3f`; the first look goes off with `ASKRIGOR_FIRST_LOOK=off` (or the kept `runtime.env`) and a recreate of research-mcp.
 
 ## Artifact identity
 
@@ -111,5 +112,5 @@ are **pending**; whoever releases fills in every line marked pending below.
 | Universal | 20.5.48; revision 2026-12-02; 218,402 bytes |
 | Universal SHA-256 | `0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654` |
 | HRP core (always loaded) | 39,983 bytes on one page of 40,000 |
-| Merge commit | pending |
-| Deployed image | pending |
+| Merge commit | `25f67252575f36b12d454731a7439f5aea25e0c4` |
+| Deployed image | `sha256:9599bea45b595dee9eeb2bcfe6d7d55e28dce81dba2228382b9ab38e4c179afb` |
