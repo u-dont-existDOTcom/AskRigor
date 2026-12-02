@@ -24,6 +24,11 @@ background scout's REPAIR phase. On `main` since August.
 The class: licensing changes by "what the first answer got wrong" lets a no-search correction write text. So the rule
 is now about what a correction may write, not about what was wrong.
 
+4. Codex round 4 on that rule: a fixable duplicate (needing a URL, basis or trim) counted as "right" and beat a row
+   valid as written; a row of 10 cells had no summary anchor; fixable finds could be dropped; trims were refused when
+   the padded text already passed; the URL cell's bare ID outranked a link; search_gaps, research_target and
+   diagnosis_status carried new text. All narrowed below.
+
 ## The contract now
 
 A no-search correction writes no text of its own. It may:
@@ -34,14 +39,18 @@ A no-search correction writes no text of its own. It may:
 - trim outer spaces from a text cell;
 - write exactly "not described" in an empty or missing program, population/stage, outcome or why_surfaced cell;
 - move a row that names no video to title_only_rows as [title, channel, why_surfaced];
-- leave out what it can't fix this way, and nothing else: first-answer order stays, and every row the first answer
-  had right comes back, except only as many as a list over the contract's limit (16 candidates, 6 title-only) must
-  lose.
+- leave out only what it can't fix this way: first-answer order stays, and every find it can fix comes back, except
+  only as many as a list over the contract's limit (16 candidates, 6 title-only, 8 search gaps) must lose;
+- keep the search gaps and research target as they are (trimmed), and the request's diagnosis status.
 
-A row of another shape is read where its cells stand, and only when its ID, both kinds and summary basis stand where
-they belong and the summary basis stands nowhere else, so no cell can have moved. Per video, the row the first answer
-had right is the one that may come back, at the place of any of that video's rows. Per title and channel, a right
-title-only find hides incomplete ones with that title and channel. The correction prompt says the same.
+A row of another shape is read where its cells stand, and only when it has at least 11 cells and its ID, both kinds
+and summary basis stand where they belong, the summary basis nowhere else, so no cell can have moved. Per video, the
+row valid as written comes back, else the first that can be fixed, at the place of any of that video's rows. Per
+title-lookup key (the lookup's own `youtubeTitleLookupKey`, now shared), the find valid as written, else the first
+that can be fixed, must come back; other finds valid as written may stay. Comparisons ignore outer spaces. A row's
+video comes from its video_id cell, else a link (not a bare ID) in its URL cell, else a link in its first cell. A
+first answer with more than 24 candidate rows, 12 title-only rows or 16 search gaps gets no correction. The
+correction prompt says all of this.
 
 Also:
 - No correction is asked for when the rows can't be read (not JSON, no `candidate_rows` list, more than 24 rows) or
@@ -50,8 +59,8 @@ Also:
 - The background checkpoint gains an optional `repair_basis`: ordered fixed-length records of 96-bit SHA-256 digests,
   never Gemini's rows. A REPAIR checkpoint saved before it still parses; its correction is refused. The largest basis
   fits the MCP continuation token beside 18 long distinct searches (tested).
-- Usage in a correction checkpoint is only token totals and one Google Search count, also when an older checkpoint is
-  read (Codex: free text rode along; pre-existing).
+- Usage in a correction checkpoint is only token totals and one Google Search count, applied whenever a checkpoint
+  is parsed, so a held or resumed older checkpoint carries no text into its next token (Codex: pre-existing).
 - The MCP tool's too-large token is a typed error; the tool deletes the stored interaction and says whether that
   worked. No retry handle is kept when deletion fails (rare on rare); Google's own retention applies.
 - A failed check fails the scout as `gemini_youtube_scout_invalid_packet`, as before.
@@ -70,8 +79,8 @@ Also:
 ## Checks
 
 - `tests/gemini-youtube-scout.test.ts`: both paths, Codex's reproduction and each finding of its three rounds; the
-  background test resumes from a signed, decoded token. Switching the check off fails 20 tests; switching off the
-  coverage count fails its own.
+  background test resumes from a signed, decoded token. Switching the check off fails 20 tests (before round 4's
+  additions); switching off the coverage count fails its own.
 - `tests/mcp-gemini-scout-continuation.test.ts`: the largest basis fits the token; an oversized state is deleted, and
   the result says whether deletion worked.
 - `tests/gemini-scout-settlement.test.ts`: the refused-correction billing case has a first answer that gets one.

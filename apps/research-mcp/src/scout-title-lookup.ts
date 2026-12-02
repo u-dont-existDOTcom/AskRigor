@@ -2,6 +2,7 @@ import {
   searchYoutube,
   YOUTUBE_SEARCH_QUOTA_EXHAUSTED_CODE,
   youtubeChannelsEqual,
+  youtubeTitleLookupKey,
   youtubeTitlesEqual,
   type YoutubeConfig
 } from "@askrigor/sources";
@@ -74,7 +75,8 @@ export async function lookUpScoutTitles(
   // a search. Each lead is still matched with its own channel, and a lead
   // whose title is past the search limit comes back unresolved.
   const compact = (value: string) => value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
-  const identity = (lead: ScoutTitleLead) => `${compact(lead.title)}\n${compact(lead.channel)}`;
+  // The scout's correction check reads repeated finds under the same key.
+  const identity = (lead: ScoutTitleLead) => youtubeTitleLookupKey(lead.title, lead.channel);
   const unique = leads.filter((lead, index) =>
     leads.findIndex((other) => identity(other) === identity(lead)) === index
   );

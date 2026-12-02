@@ -780,6 +780,15 @@ function compactTitle(value: string): string {
   return value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
 }
 
+/**
+ * The key under which the scout's title lookup treats two title-only finds as one: title and channel, ignoring case,
+ * spacing and punctuation. The lookup searches once per key and keeps the first find with it, so the scout's
+ * correction check reads repeated finds the same way.
+ */
+export function youtubeTitleLookupKey(title: string, channel: string): string {
+  return `${compactTitle(title)}\n${compactTitle(channel)}`;
+}
+
 // What YouTube titles often add after the title itself: a " | Channel" or
 // " - subtitle" part, and trailing hashtags. A hashtag has a letter in it, so
 // an episode number such as "#12" is part of the title.

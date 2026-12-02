@@ -1217,6 +1217,108 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
     expect((await scoutCorrecting(sevenFinds, six)).result.access_status).toBe("complete");
   });
 
+  // Codex's fourth review of #617.
+  it("lets a row valid as written take precedence over a fixable one for the same video", async () => {
+    for (const breakIt of [
+      (row: string[]) => { row[1] = `https://www.youtube.com/watch?v=${VIDEO_IDS[1]}`; },
+      (row: string[]) => { row[10] = "spark_public_video_context_not_transcript_verified_by_askrigor"; },
+      (row: string[]) => { row[CLAIM] = FULL_RELIEF.padEnd(601); }
+    ]) {
+      const first = compactWith();
+      const fixable = [...first.candidate_rows[0]!];
+      fixable[CLAIM] = FULL_RELIEF;
+      breakIt(fixable);
+      first.candidate_rows.unshift(fixable);
+      const fixableKept = compactWith();
+      fixableKept.candidate_rows[0]![CLAIM] = FULL_RELIEF;
+      expect((await scoutCorrecting(first, fixableKept)).result.error?.code)
+        .toBe("gemini_youtube_scout_invalid_packet");
+      expect((await scoutCorrecting(first, compactWith())).result.access_status).toBe("complete");
+    }
+  });
+
+  it("counts a row of another shape only with its summary basis in place", async () => {
+    const first = compactWith(4);
+    first.candidate_rows[1]![7] = "Full relief program";
+    first.candidate_rows[1]!.splice(10, 1);
+    first.candidate_rows[1]!.splice(CLAIM, 1);
+    const appended = compactWith(4);
+    appended.candidate_rows[1] = [...first.candidate_rows[1]!, appended.candidate_rows[1]![10]!, "not described"];
+    expect((await scoutCorrecting(first, appended)).result.error?.code).toBe("gemini_youtube_scout_invalid_packet");
+    const leftOut = compactWith(4);
+    leftOut.candidate_rows.splice(1, 1);
+    leftOut.suggested_seed_video_ids = [VIDEO_IDS[0]];
+    expect((await scoutCorrecting(first, leftOut)).result.access_status).toBe("complete");
+  });
+
+  it("reads repeated title-only finds under the title lookup's own key", async () => {
+    const first = compactWith();
+    first.title_only_rows = [["Exercise-diary", "CHANNEL A"], ["Exercise diary", "Channel A", NO_CHANGE]];
+    const both = compactWith();
+    both.title_only_rows = [["Exercise-diary", "CHANNEL A", "not described"], ["Exercise diary", "Channel A", NO_CHANGE]];
+    expect((await scoutCorrecting(first, both)).result.error?.code).toBe("gemini_youtube_scout_invalid_packet");
+    const rightOne = compactWith();
+    rightOne.title_only_rows = [["Exercise diary", "Channel A", NO_CHANGE]];
+    expect((await scoutCorrecting(first, rightOne)).result.access_status).toBe("complete");
+  });
+
+  it("returns every find it can fix, not only the ones the first answer had right", async () => {
+    const first = compactWith(4);
+    first.candidate_rows[3]![11] = "";
+    const three = compactWith(4);
+    three.candidate_rows.splice(3, 1);
+    expect((await scoutCorrecting(first, three)).result.error?.code).toBe("gemini_youtube_scout_invalid_packet");
+    const fixed = compactWith(4);
+    fixed.candidate_rows[3]![11] = "not described";
+    expect((await scoutCorrecting(first, fixed)).result.access_status).toBe("complete");
+
+    const shortFind = compactWith();
+    shortFind.title_only_rows = [["Exercise diary", "Channel A"]];
+    expect((await scoutCorrecting(shortFind, compactWith())).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+  });
+
+  it("lets a correction trim outer spaces, and reads a video from a link, not a bare ID in the URL cell", async () => {
+    const padded = compactWith();
+    padded.candidate_rows[1]![CLAIM] = `  ${NO_CHANGE} `;
+    padded.title_only_rows = [["  Exercise diary ", "Channel A", "A firsthand log."]];
+    const trimmedBack = compactWith();
+    trimmedBack.title_only_rows = [["Exercise diary", "Channel A", "A firsthand log."]];
+    expect((await scoutCorrecting(withoutDisclosure(padded), trimmedBack)).result.access_status).toBe("complete");
+
+    const spacedLink = compactWith();
+    spacedLink.candidate_rows[0]![0] = "";
+    spacedLink.candidate_rows[0]![1] = ` https://youtu.be/${VIDEO_IDS[0]} `;
+    expect((await scoutCorrecting(spacedLink, compactWith())).result.access_status).toBe("complete");
+
+    const otherVideo = "fixtureVidD";
+    const linkFirst = compactWith();
+    linkFirst.candidate_rows[0]![0] = `https://youtu.be/${VIDEO_IDS[0]}`;
+    linkFirst.candidate_rows[0]![1] = otherVideo;
+    expect((await scoutCorrecting(linkFirst, compactWith())).result.access_status).toBe("complete");
+    const asOther = compactWith();
+    asOther.candidate_rows[0]![0] = otherVideo;
+    asOther.candidate_rows[0]![1] = `https://www.youtube.com/watch?v=${otherVideo}`;
+    asOther.suggested_seed_video_ids = [otherVideo, VIDEO_IDS[1]];
+    expect((await scoutCorrecting(linkFirst, asOther)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+  });
+
+  it("keeps the search gaps, research target and diagnosis status", async () => {
+    const first = withoutDisclosure(compactWith());
+    const gaps = compactWith();
+    gaps.search_gaps = ["Every source reported full relief."];
+    const target = compactWith();
+    target.research_target = "Which programs gave full relief for a painful hip?";
+    const diagnosis = compactWith();
+    (diagnosis as { diagnosis_status: string }).diagnosis_status = "user_supplied_diagnosis";
+    for (const rewritten of [gaps, target, diagnosis]) {
+      expect((await scoutCorrecting(first, rewritten)).result.error?.code)
+        .toBe("gemini_youtube_scout_invalid_packet");
+    }
+    expect((await scoutCorrecting(first, compactWith())).result.access_status).toBe("complete");
+  });
+
   function sevenSearches(): Record<string, unknown>[] {
     return [
       {
@@ -1402,6 +1504,18 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
         grounding_tool_count: [{ type: "google_search", count: 35 }]
       });
       expect(JSON.stringify(started.checkpoint)).not.toMatch(/fixture provider text|private provider note|FIXTURE TEXT/u);
+    });
+
+    it("trims an older checkpoint's usage to numbers whenever it is parsed, as a held scout's is", () => {
+      const parsed = geminiYoutubeScoutBackgroundCheckpointSchema.parse({
+        interaction_id: "interaction-background-repair-1",
+        phase: "REPAIR",
+        provider_interaction_count: 2,
+        poll_attempts: 0,
+        executed_search_queries: packet().discovery_queries.map(({ query }) => query),
+        initial_usage: { grounding_tool_count: [{ type: "FIXTURE TEXT IN COUNTER TYPE", count: 1 }] }
+      });
+      expect(parsed.initial_usage).toEqual({ grounding_tool_count: [{ type: "google_search", count: 0 }] });
     });
 
     it("trims an older correction checkpoint's usage to numbers when it is read", async () => {

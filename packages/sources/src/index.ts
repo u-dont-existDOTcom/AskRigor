@@ -227,6 +227,7 @@ export {
   deriveGeminiYoutubeCandidateFrontier,
   validateGeminiYoutubeCandidateHandoff,
   youtubeChannelsEqual,
+  youtubeTitleLookupKey,
   youtubeTitlesEqual,
   type GeminiYoutubeCandidateHandoffErrorCode,
   type GeminiYoutubeCandidateHandoffIssue,
