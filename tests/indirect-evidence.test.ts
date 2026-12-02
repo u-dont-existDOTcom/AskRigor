@@ -70,7 +70,9 @@ describe("the planner's rubric with evidence one step away (promise P90)", () =>
       expect(unwrapped(RESEARCH_PLANNER_RUBRIC)).not.toContain(said);
     }
     // Each in its place: the end of step 1, step 2's paragraph on writing none, step 3 after the study's several doses.
-    expect(unwrapped(text)).toContain(`${STEP_1} 2. The one question`);
+    const step1 = unwrapped(text).split("2. The one question")[0]!;
+    expect(step1).toContain(`${STEP_1} When plausible readings or explanations`);
+    expect(step1).toContain("Keep simple lookups simple and respect the person's explicit limits.");
     expect(unwrapped(text)).toContain(`plan for the likeliest meaning, with the others in proportion to how much they matter, ${STEP_2} ` +
       "Carry what a safe answer needs into the tasks:");
     expect(unwrapped(text)).toContain(`a task reads its results across all of them. ${STEP_3} When menu_history shows`);
