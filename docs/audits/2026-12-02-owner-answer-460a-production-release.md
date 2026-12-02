@@ -10,6 +10,13 @@ are **pending**; whoever releases fills in every line marked pending below.
   itself, answers 456 1a and 459 1a 2a) and #617 (the scout's correction, promise P196). Built and switched off, for
   his development accounts only: #574 (the evidence explorer), #584 (his own AI plans the research) and #613 (the
   first look, answer 457). Not in it: #602 and every other open draft.
+- **Also carried, switched off, and not part of the owner's 460a:** #618, the Atlas research requests page. It was
+  merged into main at 2026-12-02 21:26:52 UTC (`efecca0f860da656e0ce97808b70333d29d18d44`), outside this release,
+  while the release branch was being built; a release is built from main, so it rides along. The page
+  `/atlas/research-requests` and its link in the Atlas menu exist only while `ASKRIGOR_ATLAS_RESEARCH_REQUESTS` is
+  exactly `enabled`; unset or with any other value the page answers 404 and the menu is as before. Its design note
+  says to leave it off until the owner approves the page's wording. For this release its whole diff was read and its
+  tests run; its wording was not reviewed here.
 - **What changed for people:**
   - **Research rules, HRP 20.6.50 (#588):** `PrecautionaryAdviceTradeoff` in the quantitative risk audit, the
     paragraph the owner approved in answer 448, word for word. Advice that materially recommends a precaution is
@@ -59,12 +66,15 @@ are **pending**; whoever releases fills in every line marked pending below.
 - **Tool lists:** ChatGPT (`/mcp`) and Claude (`/mcp/claude`) keep their 35 tools byte for byte: no refresh.
   Gemini's list changes as #614 changed it and in no other way (`candidate_list` published on `search_youtube`; the
   catalog is 24,484 bytes of 24,500): **the owner removes AskRigor in Gemini's settings and adds it again once.**
-- **Settings and data:** three new switches, all off when unset (above). No migration. The privacy data map carries
-  #614's and #617's changes, and its planning-call row names the first-look lane. The public privacy page is unchanged.
+- **Settings and data:** three new switches from the twelve, all off when unset (above), and #618's
+  `ASKRIGOR_ATLAS_RESEARCH_REQUESTS`, off unless `enabled`. No migration. The privacy data map carries
+  #614's and #617's changes, its planning-call row names the first-look lane, and #618 adds a row for its page's
+  email link. The public privacy page is unchanged.
 - **How the branch was built:** `claude/release-460-20261202` from main `bc194af210336687f06785a5141e4d410aec22cc`.
   Merged in this order, each at its pull request's head (for the seven GPT drafts, the head its review names): #580 `2e956381`, #616 `926f5bd2`, #588 `ed4baf81`, #605
   `d5d8cc38`, #609 `3bed438e`, #574 `16bf6a54`, #596 `11699f84`, #607 `7046dc06`, #584 `1b8fa0ee` (squashed, as its
   review asked: two early commits name private folders), #613 `6bc62b31`, #614 `a7172d25`, #617 `a75c04a4`.
+  Then main, which had moved to `efecca0f` (#618), was merged in without conflict.
   - **#588:** 8 files of version pins conflicted, main having moved to Universal 20.5.47; main's Universal values and
     the draft's HRP values kept.
   - **#605:** 41 files, 37 of them version pins on lines both protocol drafts had changed; `HRP_Full.xml` keeps both
