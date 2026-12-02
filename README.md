@@ -55,8 +55,8 @@ AskRigor uses this order when sources disagree:
 6. current release/reviewer evidence indexed by `docs/INDEX.md`; and
 7. the recovery checkpoint at `project/CODEX-CURRENT-STATE.md`.
 
-The current canonical files identify HRP `20.6.49` (2026-11-30), SHA-256
-`6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee`,
+The current canonical files identify HRP `20.6.52` (2026-12-01), SHA-256
+`4105078b5c75ee1c84208bb547de56c0a65dbae2bc5a5072c5a92c3787b3107f`,
 and Universal Instructions `20.5.47` (2026-12-01), SHA-256
 `771c9d8319650617ac62caeb1c2eb1e658f43736db6b6d261933458ebae55ad8`.
 Those values are descriptive receipts derived from the exact XML bytes, not

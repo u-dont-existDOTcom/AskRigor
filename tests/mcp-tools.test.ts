@@ -3228,15 +3228,15 @@ describe("AskRigor MCP tools", () => {
         protocol: "hrp",
         manifest: {
           name: "HRP",
-          version: "20.6.49",
-          revisionDate: "2026-11-30",
-          sha256: "6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee"
+          version: "20.6.52",
+          revisionDate: "2026-12-01",
+          sha256: "4105078b5c75ee1c84208bb547de56c0a65dbae2bc5a5072c5a92c3787b3107f"
         },
         scope: "full",
         page: 1,
         next_page: 2,
         complete: false,
-        scope_sha256: "6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee"
+        scope_sha256: "4105078b5c75ee1c84208bb547de56c0a65dbae2bc5a5072c5a92c3787b3107f"
       });
       const pageCount = (first.structuredContent as { page_count: number }).page_count;
       expect(builtContent(first, "load_protocol")).toEqual([
@@ -3412,6 +3412,40 @@ describe("AskRigor MCP tools", () => {
         `Loaded ${manifest.name} ${sections.map(({ name }) => name).join(", ")}, page 1 of 1 ` +
           "(exact canonical bytes of each, in this order, a blank line between two)."
       );
+    } finally {
+      await server.close();
+    }
+  });
+
+  it("delivers the sign-and-diagnosis rule with the answer-formatting section", async () => {
+    const { client, server } = await createInMemoryClient();
+    const canonicalBytes = await readFile(new URL("../protocols/HRP_Full.xml", import.meta.url));
+    const canonicalText = canonicalBytes.toString("utf8");
+    const section = "OutputFormatting";
+
+    try {
+      const rule = protocolNamedElements(canonicalText, "SignIsNotADiagnosis");
+      expect(rule).toMatchObject([{ tag: "Rule", section }]);
+      const { byte_start, byte_end_exclusive } = rule[0]!;
+      const exactRule = canonicalBytes.subarray(byte_start, byte_end_exclusive).toString("utf8");
+
+      const formatting = protocolSections("hrp", canonicalText).find(({ name }) => name === section);
+      expect(formatting).toBeDefined();
+      const pages: string[] = [];
+      for (let page = 1; page <= formatting!.pages; page += 1) {
+        const result = await client.callTool({
+          name: "load_protocol",
+          arguments: { protocol: "hrp", section, page }
+        });
+        expect(result.isError).not.toBe(true);
+        expect(result.structuredContent).toMatchObject({
+          section, page, complete: page === formatting!.pages, text: expect.any(String)
+        });
+        pages.push(result.structuredContent?.text as string);
+        // This also checks that text-only clients receive the same protocol bytes.
+        builtContent(result, "load_protocol");
+      }
+      expect(pages.join("")).toContain(exactRule);
     } finally {
       await server.close();
     }
