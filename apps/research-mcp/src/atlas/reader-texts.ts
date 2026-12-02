@@ -551,6 +551,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the review's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
+    howMuchLine: "Not about people: the review's printed numbers contradict each other, so its correct figures are " +
+      "unknown",
   },
   "P-1244": {
     title: "Lab tests: MDMA slightly raised concern for others but lowered fear recognition",
@@ -579,6 +581,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from both papers' full texts, and checked sentence by sentence against " +
       "them by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
+    howMuchLine: "Higher dose: fearful faces identified 55% of the time, against 63% on a dummy; concern for " +
+      "others 4.70 against 4.45 of 9",
   },
   "P-1242": {
     title: "Stool-test and colonoscopy invitations had similar risk of bowel cancer death",
@@ -606,6 +610,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's abstract, and checked sentence by sentence against it " +
       "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
+    howMuchLine: "Bowel cancer deaths at 10 years: 2.4 in 1,000 invited to a stool test, against 2.2 in 1,000 " +
+      "invited to one colonoscopy",
   },
   "P-1238": {
     title: "Offering colonoscopy prevented about 3 bowel cancers per 1,000; cancer deaths unclear",
@@ -635,6 +641,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against it " +
       "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
+    howMuchLine: "Bowel cancer over 13 years: 1.46 in 100 if invited to colonoscopy, against 1.80 in 100 if not; " +
+      "deaths: no clear difference",
   },
   "P-1227": {
     title: "Scyllo-inositol went with more serious medical problems in one Alzheimer's trial",
@@ -958,6 +966,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text and two retailer listings, and checked " +
       "sentence by sentence by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
+    howMuchLine: "Fatigue eased enough to help daily life in 63 in 100 on SIM01, against 43 in 100 on dummy " +
+      "sachets: 20 more in 100",
   },
   "P-1177": {
     title: "Maker-funded trial: 24% on Urox cut night trips to one or none",
@@ -987,6 +997,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against it " +
       "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
+    howMuchLine: "24 in 100 on Urox got down to once a night or less, against under 2 in 100 on dummy capsules",
   },
   "P-1176": {
     title: "Half had fewer epileptic spikes while smelling; a third had more afterwards",
@@ -1015,6 +1026,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the study's full text, and checked sentence by sentence against it " +
       "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
+    howMuchLine: "28 of 55 had fewer epileptic spikes while smelling ylang-ylang and 7 had more; afterwards 18 had " +
+      "more and 9 fewer",
   },
   "P-1169": {
     title: "Small trial: diabetes drug liraglutide beat usual capsules for bile acid diarrhea",
@@ -1132,6 +1145,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against it " +
       "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
+    howMuchLine: "Diarrhea count fell from 4.67 to 1.39 on berberine, against 4.19 to 3.55 on vitamin C; it was " +
+      "back to 3.58 after stopping",
   },
   "P-1152": {
     title: "One trial: guar fiber slightly eased IBS bloating and gas, nothing else",
