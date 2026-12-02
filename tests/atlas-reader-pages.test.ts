@@ -174,7 +174,7 @@ describe("a finding's page in the reader layout", () => {
     }));
     expect(atlasPageProblems(html)).toEqual([]);
     expect(html).toContain('<h1 class="claim">In the zentarine cohort');
-    expect(html).toContain("How much</dt><dd>Velmor flare: 3 in 100 with zentarine, 2 in 100 with no zentarine, over one year.");
+    expect(html).toContain('How much</dt><dd><p class="big-line"><span class="cue cue-low">Possibly</span> Velmor flare: 3 in 100 with zentarine, 2 in 100 with no zentarine, over one year.</p>');
     expect(html).not.toContain("Numbers from:");
     expect(html).not.toContain("The finding as the research recorded it");
     expect(html).toContain("More about this finding");
@@ -239,5 +239,172 @@ describe("the sites that track a topic's research", () => {
     expect(line).toContain("c19early.org (https://c19early.org/)");
     expect(line).toContain("read and judge each study you rely on yourself");
     expect(atlasTrackersLine({ topic_key: "velmor-syndrome", findings: [], topic_leads: [] })).toBe("");
+  });
+});
+
+// The Atlas's next design (1 Dec 2026), the parts that don't wait for the owner's question 453: one big how-much line with
+// the fixed word for how sure, links to each part, the day of the research at the top, the research record folded, the
+// studies side by side (route A, every number checked against the text's sentences) and the numbers drawn from counts.
+
+const STUDIES: NonNullable<AtlasReaderText["studies"]> = {
+  scale: "the change in the flare rate",
+  rows: [
+    { name: "Registry study", source: "doi:10.5555/zentarine.2025.1", design: "observational", people: 12000,
+      results: [{ group: "Adults with Velmor syndrome", finding: "higher", percent: 50, low: 10, high: 104 }] },
+    { name: "Small trial", source: "doi:10.5555/zentarine.2025.2", design: "randomized", people: 300,
+      results: [{ group: "Adults given zentarine at random", finding: "no_difference", percent: 8, low: -20, high: 45 }] },
+  ],
+};
+
+const READER_WITH_STUDIES: AtlasReaderText = {
+  ...READER,
+  howMuchLine: "1 more person with a flare in 100, if zentarine were the cause",
+  means: "It shows a link, not that zentarine causes flares: flares were 50% higher (range 10% to 104%) in the " +
+    "registry of 12,000, and 8% higher in a trial of 300 (range 20% lower to 45% higher).",
+  numbersFrom: ["doi:10.5555/zentarine.2025.1", "doi:10.5555/zentarine.2025.2"],
+  studies: STUDIES,
+};
+
+describe("a reader text's big line and study rows", () => {
+  it("takes a big line and study rows whose numbers are all in the text's sentences", () => {
+    expect(readerTextProblems(READER_WITH_STUDIES)).toEqual([]);
+    expect(readerTextProblems(ATLAS_READER_TEXTS["P-1284"]!)).toEqual([]);
+  });
+
+  const withRow = (change: Partial<AtlasReaderText["studies"] extends infer S ? S extends { rows: Array<infer R> } ? R : never : never>,
+    result?: Partial<NonNullable<AtlasReaderText["studies"]>["rows"][number]["results"][number]>): AtlasReaderText => ({
+    ...READER_WITH_STUDIES,
+    studies: { ...STUDIES, rows: [{ ...STUDIES.rows[0]!, ...change,
+      results: [{ ...STUDIES.rows[0]!.results[0]!, ...result }] }, STUDIES.rows[1]!] },
+  });
+
+  it.each([
+    ["a big line with a number the how-much line doesn't give", { ...READER_WITH_STUDIES, howMuchLine: "7 more in 100" }],
+    ["a big line over its limit", { ...READER_WITH_STUDIES, howMuchLine: "x".repeat(ATLAS_READER_TEXT_LIMITS.howMuchLine + 1) }],
+    ["a study size the sentences don't give", withRow({ people: 12500 })],
+    ["a middle value the sentences don't give", withRow({}, { percent: 51 })],
+    ["a range end the sentences don't give", withRow({}, { low: 11 })],
+    ["a number in a group's words the sentences don't give", withRow({}, { group: "Adults over 65" })],
+    ["a study that isn't one of the text's sources", withRow({ source: "doi:10.5555/other.1" })],
+    ["a range without its middle value", withRow({}, { percent: undefined, finding: "no_difference" })],
+    ["a range with one end", withRow({}, { high: undefined })],
+    ["a middle value outside its range", withRow({}, { percent: 10, low: 50, high: 104 })],
+    ["a range that includes no difference, called higher", withRow({}, { low: -20, high: 45, percent: 8 })],
+    ["a range above no difference, called no difference", withRow({}, { finding: "no_difference" })],
+    ["higher with no number", withRow({}, { percent: undefined, low: undefined, high: undefined })],
+    ["a lower result with a higher number", withRow({}, { finding: "lower", low: undefined, high: undefined })],
+    ["a value off the scale", withRow({}, { percent: 1000, high: 1004 })],
+    ["an unknown design", withRow({ design: "case report" as never })],
+    ["no rows", { ...READER_WITH_STUDIES, studies: { ...STUDIES, rows: [] } }],
+  ])("refuses %s", (_name, text) => {
+    expect(readerTextProblems(text as AtlasReaderText)).not.toEqual([]);
+  });
+});
+
+describe("a finding's page in the reader layout, next version", () => {
+  const page = (shown: ShownFinding) => renderAtlasFinding({ finding: shown, siblings: [], participation: null, readerLayout: true });
+
+  it("leads with one big how-much line, the fixed word for how sure, links to each part and the day of the research", () => {
+    const html = page(finding({ reader: READER_WITH_STUDIES }));
+    expect(atlasPageProblems(html)).toEqual([]);
+    expect(html).toContain('<p class="big-line"><span class="cue cue-low">Possibly</span> 1 more person with a flare in 100, if zentarine were the cause</p>');
+    expect(html).toContain('<nav class="jump-links" aria-label="On this page">');
+    for (const [id, label] of [["glance", "At a glance"], ["studies", "The studies"], ["means", "What it shows"],
+      ["change", "What would change it"], ["sources", "Sources"]]) {
+      expect(html).toContain(`<li><a href="#${id}">${label}</a></li>`);
+      expect(html).toMatch(new RegExp(`id="${id}"`, "u"));
+    }
+    expect(html).not.toContain('href="#numbers"');
+    expect(html.indexOf("Research done <time")).toBeGreaterThan(html.indexOf('<h2 id="glance">'));
+    expect(html.indexOf("Research done <time")).toBeLessThan(html.indexOf("How much</dt>"));
+  });
+
+  it("gives each grade its fixed word, and none when high", () => {
+    const cue = (certainty: ShownFinding["certainty"]) => page(finding({ reader: READER_WITH_STUDIES, certainty }))
+      .match(/<p class="big-line">(?:<span class="cue [^"]+">([^<]+)<\/span> )?/u)?.[1];
+    expect(cue("high")).toBeUndefined();
+    expect(cue("moderate")).toBe("Probably");
+    expect(cue("low")).toBe("Possibly");
+    expect(cue("very_low")).toBe("Unclear");
+  });
+
+  it("says when a checked finding's research was last checked", () => {
+    const html = page(finding({ reader: READER, status: { kind: "checked", atlasNumber: "F-1001", checkedOn: "2026-11-20" },
+      researchCheckedOn: "2026-11-18" }));
+    expect(html).toContain('<p class="research-day">Research last checked <time datetime="2026-11-18">18 Nov 2026</time></p>');
+  });
+
+  it("folds the research record, the sources and how the page was made, keeping their words", () => {
+    const html = page(finding({ reader: READER_WITH_STUDIES }));
+    expect(html).toContain('<details class="fold" id="recorded">\n<summary><h2>The finding as the research recorded it</h2></summary>');
+    expect(html).toContain('<details class="fold" id="sources">\n<summary><h2>Sources (1)</h2></summary>');
+    expect(html).toContain('<details class="fold made" id="made">\n<summary><h2>How this page was made</h2></summary>');
+    expect(html).toContain("In the zentarine cohort the association attenuated");
+    expect(html).not.toMatch(/<details[^>]* open/u);
+  });
+
+  it("draws every study's result on one scale when each has a number", () => {
+    const html = page(finding({ reader: READER_WITH_STUDIES }));
+    expect(html).toContain("The studies, side by side");
+    expect(html.match(/<svg class="study-mark"/gu)).toHaveLength(2);
+    expect(html).toContain('<circle class="mark mark-randomized"');
+    expect(html).toContain('<rect class="mark mark-observational"');
+    expect(html).toContain('<svg class="study-axis"');
+    expect(html).toContain("Adults with Velmor syndrome: 50% higher, range 10% to 104% higher");
+    expect(html).toContain("Adults given zentarine at random: 8% higher, range 20% lower to 45% higher: no clear difference");
+    expect(html.match(/<svg class="size-bar"/gu)).toHaveLength(2);
+    expect(html).toContain("12,000 people");
+  });
+
+  it("draws no study when one has no number, so none looks absent, and keeps every result in words", () => {
+    const studies = { ...STUDIES, rows: [STUDIES.rows[0]!, { ...STUDIES.rows[1]!,
+      results: [{ group: "Adults given zentarine at random", finding: "no_difference" as const }] }] };
+    const html = page(finding({ reader: { ...READER_WITH_STUDIES, studies } }));
+    expect(html).not.toContain('<svg class="study-mark"');
+    expect(html).not.toContain('<svg class="study-axis"');
+    expect(html).toContain("They aren’t drawn on a scale");
+    expect(html).toContain("Adults with Velmor syndrome: 50% higher, range 10% to 104% higher");
+    expect(html).toContain("Adults given zentarine at random: no clear difference; its number isn’t on this page");
+  });
+
+  it("shows P-1284's two studies side by side in words: the Danish study's asthma number isn't on the page", () => {
+    const html = page(finding({ publicationNumber: "P-1284", reader: ATLAS_READER_TEXTS["P-1284"] }));
+    expect(atlasPageProblems(html)).toEqual([]);
+    expect(html).not.toContain('<svg class="study-mark"');
+    expect(html).toContain("about 327,000 people");
+    expect(html).toContain("1,224,176 people");
+    expect(html).toContain("Children without eczema, vaccinated on time (188,593): 12% higher, range 1% to 24% higher");
+    expect(html).toContain("All children: no clear difference; its number isn’t on this page");
+    expect(html.match(/<svg class="size-bar"/gu)).toHaveLength(2);
+  });
+
+  it("draws a finding's counts: each group as a bar out of 100 and the difference with its range", () => {
+    const html = page(finding({
+      numbers: [{ outcome: "Velmor flare", better: "fewer", option: "zentarine", optionEvents: 6, optionTotal: 200,
+        comparator: "no zentarine", comparatorEvents: 4, comparatorTotal: 200, followUp: "one year", harmsNoneFound: false,
+        source: null }],
+    }));
+    expect(atlasPageProblems(html)).toEqual([]);
+    expect(html).toContain('<li><a href="#numbers">The numbers</a></li>');
+    expect(html).toContain('<figure class="counts-chart">');
+    expect(html).toContain('<rect class="bar-fill" x="0" y="0" width="3" height="8"/>');
+    expect(html).toContain('<rect class="bar-fill" x="0" y="0" width="2" height="8"/>');
+    expect(html).toContain("1 more in 100 with zentarine (range");
+    expect(html).toContain("its range includes no difference");
+    expect(html).toContain('<details class="fold" id="numbers-detail">\n<summary><h3>The counts, and how the range is worked out</h3></summary>');
+  });
+
+  it("renders every shipped reader text with nothing the last check refuses", () => {
+    for (const [number, text] of Object.entries(ATLAS_READER_TEXTS)) {
+      expect(atlasPageProblems(page(finding({ publicationNumber: number, reader: text }))), number).toEqual([]);
+    }
+  });
+
+  it("lists a finding by its takeaway with its how-much line and fixed word", () => {
+    const topic = { topic: { key: "velmor-syndrome", label: "Velmor syndrome" },
+      sections: [{ id: "effects", heading: "Effects", findings: [finding({ reader: READER_WITH_STUDIES })] }],
+      connections: [] } as unknown as AtlasTopicModel;
+    const html = renderAtlasTopic({ ...topic, readerLayout: true });
+    expect(html).toContain('<p class="finding-howmuch"><span class="cue cue-low">Possibly</span> 1 more person with a flare in 100, if zentarine were the cause</p>');
   });
 });

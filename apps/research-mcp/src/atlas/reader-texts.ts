@@ -48,6 +48,57 @@ export interface AtlasReaderText {
   written: string;
   /** Who wrote and who checked it, by model, in plain words. */
   checkedBy: string;
+  /**
+   * How much in one line, shown large at the top of the page (the Atlas's next design, 1 Dec 2026, section 4: "one big
+   * line for how much, then the detail"): the "how much" line's key figure, with no number the "how much" line doesn't
+   * give. The page puts the fixed word for how sure beside it.
+   */
+  howMuchLine?: string;
+  /**
+   * The studies, one per row (route A of the same design): each study the text names, with its result as the text gives
+   * it, so the page can set them side by side. Every number in a row is also in the text's own sentences.
+   */
+  studies?: AtlasReaderStudies;
+}
+
+/** The studies a reader text sets side by side, on one shared scale. */
+export interface AtlasReaderStudies {
+  /** What the scale measures, in everyday words: "change in the asthma rate per extra milligram of vaccine aluminum". */
+  scale: string;
+  rows: AtlasReaderStudy[];
+}
+
+/** One study in a reader text's study chart. */
+export interface AtlasReaderStudy {
+  /** The study as a reader would name it: "US study". */
+  name: string;
+  /** Which of the text's numbersFrom it is. */
+  source: string;
+  /** How it was done: people assigned to groups by chance, people observed as they were, or another way. */
+  design: "randomized" | "observational" | "other";
+  /** How many people it studied, as the text gives it. */
+  people?: number;
+  /** Whether the text gives that number as "about": the page says "about" too. */
+  peopleApprox?: boolean;
+  /** How and where, in a few words: "medical records at seven US health systems". */
+  where?: string;
+  results: AtlasReaderStudyResult[];
+}
+
+/** One result of a study in a reader text's study chart. */
+export interface AtlasReaderStudyResult {
+  /** Whom the result is for, in everyday words. */
+  group: string;
+  /**
+   * Which way it went: higher or lower on the scale, no clear difference, or a conclusion the text gives without its
+   * number. A range that includes no difference is "no_difference" whatever the middle value.
+   */
+  finding: "higher" | "lower" | "no_difference" | "not_given";
+  /** The middle value on the scale, as a percentage change: 12 for 12% higher, -5 for 5% lower. */
+  percent?: number;
+  /** The range the true value probably lies in, its low and high ends, given together. */
+  low?: number;
+  high?: number;
 }
 
 export const ATLAS_READER_TEXT_LIMITS = {
@@ -62,7 +113,20 @@ export const ATLAS_READER_TEXT_LIMITS = {
   wouldChange: 300,
   numbersFrom: 6,
   checkedBy: 200,
+  howMuchLine: 130,
+  studyScale: 120,
+  studyRows: 6,
+  studyName: 40,
+  studyWhere: 100,
+  studyResults: 4,
+  studyGroup: 120,
+  /** The scale's ends, as percentage changes: from 99% lower to ten times higher. */
+  studyPercentLowest: -99,
+  studyPercentHighest: 900,
 } as const;
+
+const STUDY_DESIGNS = new Set(["randomized", "observational", "other"]);
+const STUDY_FINDINGS = new Set(["higher", "lower", "no_difference", "not_given"]);
 
 /** An identifier a reader text cites for its numbers, in the form the pages link (sourceLink in pages.ts). */
 export const READER_SOURCE_IDENTIFIER = /^(?:doi:10\.\d{4,9}\/[^\s]{1,200}|pmid:[1-9][0-9]{0,8}|pmcid:PMC[1-9][0-9]{0,9})$/u;
@@ -73,6 +137,97 @@ const NUMBER = /\d+(?:[.,]\d+)*/gu;
 
 const words = (text: string) => text.trim().split(/\s+/u).filter((word) => word !== "").length;
 const numbersIn = (text: string) => [...text.matchAll(NUMBER)].map((match) => match[0].replace(/,/gu, ""));
+
+/** What is wrong with one text a page shows, by the rules every reader text's words pass. */
+function shownTextProblems(field: string, value: unknown, limit: number): string[] {
+  const problems: string[] = [];
+  if (typeof value !== "string" || value.trim() !== value || value.length === 0) problems.push(`${field}: empty or untrimmed`);
+  else if (value.length > limit) problems.push(`${field}: longer than ${limit} characters`);
+  if (typeof value === "string" && FORMAT_OR_CONTROL.test(value)) problems.push(`${field}: a control or format character`);
+  if (typeof value === "string" && pageGuardProblems(value).length > 0) problems.push(`${field}: the page guard refuses it`);
+  // Contact details, as every published text is screened (publication.ts, textHoldReasons), read as a reader sees it.
+  if (typeof value === "string" && contactDetailKinds(withoutFormatCharacters(value)).length > 0) {
+    problems.push(`${field}: contact details`);
+  }
+  return problems;
+}
+
+/** A number as the text check reads it: its absolute value, with no sign or thousands separator. */
+const numberWords = (value: number) => String(Math.abs(value));
+
+/**
+ * What is wrong with a reader text's study chart, by exact rules: each row names one of the text's sources, every number
+ * in a row is in the text's own sentences (so a chart can show nothing the words don't say), a range has both ends with
+ * the middle value between them, and the direction matches the numbers: a range that includes no difference is "no
+ * difference", and one that leaves it out is higher or lower by which side it is on.
+ */
+function studiesProblems(text: AtlasReaderText, sentenceNumbers: ReadonlySet<string>): string[] {
+  const studies = text.studies;
+  if (studies === undefined) return [];
+  const limits = ATLAS_READER_TEXT_LIMITS;
+  const problems = shownTextProblems("studies.scale", studies.scale, limits.studyScale);
+  const inSentences = (field: string, value: number | string | undefined) => {
+    if (value === undefined) return;
+    const numbers = typeof value === "number" ? [numberWords(value)] : numbersIn(value);
+    for (const number of numbers) {
+      if (!sentenceNumbers.has(number)) problems.push(`${field}: the number ${number} is not in the text's sentences`);
+    }
+  };
+  if (typeof studies.scale === "string") inSentences("studies.scale", studies.scale);
+  if (!Array.isArray(studies.rows) || studies.rows.length === 0 || studies.rows.length > limits.studyRows) {
+    problems.push(`studies.rows: 1 to ${limits.studyRows} studies`);
+    return problems;
+  }
+  studies.rows.forEach((row, index) => {
+    const at = `studies.rows[${index}]`;
+    problems.push(...shownTextProblems(`${at}.name`, row.name, limits.studyName));
+    if (typeof row.name === "string") inSentences(`${at}.name`, row.name);
+    if (row.where !== undefined) {
+      problems.push(...shownTextProblems(`${at}.where`, row.where, limits.studyWhere));
+      if (typeof row.where === "string") inSentences(`${at}.where`, row.where);
+    }
+    if (!text.numbersFrom.includes(row.source)) problems.push(`${at}.source: not one of numbersFrom`);
+    if (!STUDY_DESIGNS.has(row.design)) problems.push(`${at}.design: randomized, observational or other`);
+    if (row.people !== undefined) {
+      if (!Number.isSafeInteger(row.people) || row.people < 1) problems.push(`${at}.people: a whole number of people`);
+      else inSentences(`${at}.people`, row.people);
+    }
+    if (!Array.isArray(row.results) || row.results.length === 0 || row.results.length > limits.studyResults) {
+      problems.push(`${at}.results: 1 to ${limits.studyResults} results`);
+      return;
+    }
+    row.results.forEach((result, resultIndex) => {
+      const where = `${at}.results[${resultIndex}]`;
+      problems.push(...shownTextProblems(`${where}.group`, result.group, limits.studyGroup));
+      if (typeof result.group === "string") inSentences(`${where}.group`, result.group);
+      if (!STUDY_FINDINGS.has(result.finding)) problems.push(`${where}.finding: higher, lower, no_difference or not_given`);
+      const values = [result.percent, result.low, result.high];
+      if (values.some((value) => value !== undefined && (typeof value !== "number" || !Number.isFinite(value) ||
+        value < limits.studyPercentLowest || value > limits.studyPercentHighest))) {
+        problems.push(`${where}: a value off the scale (${limits.studyPercentLowest}% to ${limits.studyPercentHighest}%)`);
+        return;
+      }
+      for (const [name, value] of [["percent", result.percent], ["low", result.low], ["high", result.high]] as const) {
+        inSentences(`${where}.${name}`, value);
+      }
+      if ((result.low === undefined) !== (result.high === undefined)) problems.push(`${where}: a range needs both ends`);
+      if (result.percent === undefined) {
+        if (result.low !== undefined || result.high !== undefined) problems.push(`${where}: a range needs its middle value`);
+        if (result.finding === "higher" || result.finding === "lower") problems.push(`${where}: higher or lower needs its number`);
+        return;
+      }
+      if (result.finding === "not_given") problems.push(`${where}: a result with its number is not "not_given"`);
+      if (result.low !== undefined && result.high !== undefined) {
+        if (!(result.low <= result.percent && result.percent <= result.high)) problems.push(`${where}: the middle value is outside its range`);
+        const side = result.low > 0 ? "higher" : result.high < 0 ? "lower" : "no_difference";
+        if (result.finding !== side) problems.push(`${where}: its range says ${side}`);
+      } else if ((result.finding === "higher" && result.percent <= 0) || (result.finding === "lower" && result.percent >= 0)) {
+        problems.push(`${where}: its number goes the other way`);
+      }
+    });
+  });
+  return problems;
+}
 
 /** What is wrong with a reader text, by the exact rules above; empty when nothing is. */
 export function readerTextProblems(text: AtlasReaderText): string[] {
@@ -89,27 +244,29 @@ export function readerTextProblems(text: AtlasReaderText): string[] {
     ["wouldChange", text.wouldChange, limits.wouldChange],
     ["checkedBy", text.checkedBy, limits.checkedBy],
   ];
-  for (const [field, value, limit] of texts) {
-    if (typeof value !== "string" || value.trim() !== value || value.length === 0) problems.push(`${field}: empty or untrimmed`);
-    else if (value.length > limit) problems.push(`${field}: longer than ${limit} characters`);
-    if (typeof value === "string" && FORMAT_OR_CONTROL.test(value)) problems.push(`${field}: a control or format character`);
-    if (typeof value === "string" && pageGuardProblems(value).length > 0) problems.push(`${field}: the page guard refuses it`);
-    // Contact details, as every published text is screened (publication.ts, textHoldReasons), read as a reader sees it.
-    if (typeof value === "string" && contactDetailKinds(withoutFormatCharacters(value)).length > 0) {
-      problems.push(`${field}: contact details`);
-    }
-  }
+  for (const [field, value, limit] of texts) problems.push(...shownTextProblems(field, value, limit));
   if (words(text.title) > limits.titleWords) problems.push(`title: more than ${limits.titleWords} words`);
   const howMuchNumbers = new Set(numbersIn(text.howMuch));
   for (const number of numbersIn(text.title)) {
     if (!howMuchNumbers.has(number)) problems.push(`title: the number ${number} is not in the "how much" line`);
   }
+  if (text.howMuchLine !== undefined) {
+    problems.push(...shownTextProblems("howMuchLine", text.howMuchLine, limits.howMuchLine));
+    if (typeof text.howMuchLine === "string") {
+      for (const number of numbersIn(text.howMuchLine)) {
+        if (!howMuchNumbers.has(number)) problems.push(`howMuchLine: the number ${number} is not in the "how much" line`);
+      }
+    }
+  }
+  const sentenceNumbers = new Set([text.title, text.howMuch, text.howSureWhy, text.who, text.studied, text.means,
+    text.wouldChange].flatMap((value) => typeof value === "string" ? numbersIn(value) : []));
   if (!Array.isArray(text.numbersFrom) || text.numbersFrom.length === 0 || text.numbersFrom.length > limits.numbersFrom) {
     problems.push(`numbersFrom: 1 to ${limits.numbersFrom} identifiers`);
   } else {
     for (const identifier of text.numbersFrom) {
       if (!READER_SOURCE_IDENTIFIER.test(identifier)) problems.push(`numbersFrom: ${identifier} is not doi:, pmid: or pmcid:`);
     }
+    problems.push(...studiesProblems(text, sentenceNumbers));
   }
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(text.written)) problems.push("written: not YYYY-MM-DD");
   return problems;
@@ -146,6 +303,34 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from both papers' abstracts and the US study's full text, and checked " +
       "sentence by sentence against them by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "US study: if aluminum were the cause, roughly 1 more child in 400 per extra milligram; Denmark's " +
+      "larger study found no link",
+    studies: {
+      scale: "the change in the rate of lasting asthma per extra milligram of vaccine aluminum",
+      rows: [
+        {
+          name: "US study",
+          source: "doi:10.1016/j.acap.2022.08.006",
+          design: "observational",
+          people: 327000,
+          peopleApprox: true,
+          where: "medical records at seven US health systems",
+          results: [
+            { group: "Children without eczema, vaccinated on time (188,593)", finding: "higher", percent: 12, low: 1, high: 24 },
+            { group: "All children without eczema", finding: "higher", percent: 19 },
+            { group: "All children with eczema", finding: "higher", percent: 26 },
+          ],
+        },
+        {
+          name: "Danish study",
+          source: "doi:10.7326/ANNALS-25-00997",
+          design: "observational",
+          people: 1224176,
+          where: "national registers",
+          results: [{ group: "All children", finding: "no_difference" }],
+        },
+      ],
+    },
   },
   "P-1283": {
     title: "In 89 coastal hunter-gatherer groups, inequality went with fishing, not population size",

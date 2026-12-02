@@ -72,3 +72,24 @@ three). The other 44 shown findings follow the same way.
 - AskRigor's research sees the trackers in the Atlas lookup's words whenever a lookup touches a tracked topic
   (`atlasTrackersLine`; the lookup's structured output keeps its fixed shape). No protocol rule was added: the owner
   named these two sites, and a general rule to start from any tracker would go beyond what he asked.
+
+## The next version, the parts that don't wait for question 453 (2 Dec 2026)
+
+The owner chose 451c on 1 Dec 2026: a Vaccines category, evidence maps like c19early's, the best of the example sites.
+The design and mockup are in the owner's private pages (`askrigor/atlas-design/next-version-2026-12-01/`); its four
+decisions are his question 453. Built here, behind the same setting:
+
+1. One big how-much line (`howMuchLine`, optional; every number in it is in the how-much text) with the fixed word for
+   how sure beside it; lists show it under the takeaway.
+2. Links to each part under the title; the day of the research at the top of "At a glance".
+3. The research record, the research behind it, what was searched, the sources and how the page was made, folded
+   (`details`, no script).
+4. The studies side by side (`studies`, optional): one row per study, how it was done, its size as a bar, each result in
+   words, and marks on one shared log scale only when every study has a number. P-1284's rows are in words: the Danish
+   paper's asthma figure isn't free to read (InfoAccess's free route: not found; the publisher's page asks for a bot
+   check, which AskRigor never passes), and its summary gives only all allergic conditions together.
+5. A finding's own counts drawn: each group as a bar out of 100, the difference as a dot with its range.
+
+Checked: `tests/atlas-reader-pages.test.ts` and every test importing the Atlas page modules; the pages rendered in a
+headless browser at desktop and phone widths.
+
