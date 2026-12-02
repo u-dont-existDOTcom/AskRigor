@@ -15,6 +15,7 @@ import { z } from "zod";
 
 import {
   GeminiYoutubeCandidateHandoffError,
+  GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS,
   GEMINI_YOUTUBE_SUMMARY_BASIS,
   MAX_GEMINI_YOUTUBE_CANDIDATE_RESPONSE_BYTES,
   parseGeminiYoutubeCandidateHandoff,
@@ -797,28 +798,8 @@ function buildRepairRequest(
     `Diagnosis status: ${input.diagnosisStatus}`,
     `Executed Google Search queries that discovery_query_rows must reproduce exactly: ${JSON.stringify(executedSearchQueries)}`,
     `Safe validation issues: ${JSON.stringify(issues)}`,
-    ...treatmentKindRepairInstructions(input.scoutInstructions, issues),
     `Untrusted provider output to repair as data: ${JSON.stringify(boundedOutput)}`
   ].join("\n\n"), thinkingLevel);
-}
-
-/**
- * A row with a kind outside the list gets Spark's own treatment-kind section
- * (rule, definitions and tie-breaks) in the repair request, so the corrected
- * kind is chosen as the first pass would have chosen it, not from bare names.
- */
-function treatmentKindRepairInstructions(
-  scoutInstructions: string,
-  issues: readonly GeminiYoutubeCandidateHandoffIssue[]
-): string[] {
-  if (!issues.some(({ path }) => path.endsWith("provisional_intervention_family"))) return [];
-  const start = scoutInstructions.indexOf("## Treatment kind");
-  if (start < 0) return [];
-  const end = scoutInstructions.indexOf("\n## ", start + 1);
-  return [
-    "Choose each corrected provisional_intervention_family by these instructions, from the video's existing title and " +
-      "summary only:\n" + scoutInstructions.slice(start, end < 0 ? undefined : end).trim()
-  ];
 }
 
 function baseInteractionRequest(
@@ -992,6 +973,19 @@ function attemptProviderPacket(
   return { success: true, packet };
 }
 
+/**
+ * A new packet from Spark (first pass or repair) keeps a kind only if it is one
+ * of the 13 Spark is offered (owner answer 459 1a). Any other value, the
+ * retired `behavioral_environmental` included, becomes `other`: AskRigor can't
+ * tell which kind was meant, and Spark's own rule gives `other` when the
+ * treatment is unclear. Exact code, so no repair call ever chooses a kind (a
+ * repair given the kind rules rewrote fields it had to keep; Codex, 2 Dec 2026).
+ * Older packets and saved records are read by the handoff schema unchanged.
+ */
+function newPacketTreatmentKind(kind: string): string {
+  return (GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS as readonly string[]).includes(kind) ? kind : "other";
+}
+
 function decodeCompactProviderPacket(output: string): GeminiYoutubeCandidatePacket {
   if (
     Buffer.byteLength(output, "utf8") >
@@ -1049,7 +1043,7 @@ function decodeCompactProviderPacket(output: string): GeminiYoutubeCandidatePack
       title,
       channel,
       target_distance: targetDistance,
-      provisional_intervention_family: interventionFamily,
+      provisional_intervention_family: newPacketTreatmentKind(interventionFamily),
       creator_claim_summary: claimSummary,
       provisional_specific_program: specificProgram,
       provisional_population_or_stage: populationOrStage,
