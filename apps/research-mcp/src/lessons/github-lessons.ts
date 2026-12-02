@@ -110,7 +110,7 @@ const MAX_ISSUE_TITLE_CHARACTERS = 256;
 
 const REPORT_READBACK_PREFIX = "<!-- askrigor-report-readback:";
 const MAX_REMEMBERED_REPORTS = 256;
-type StoredBodyId = "number" | "id";
+type StoredBodyId = keyof { number: number; id: number };
 interface ReportAttempt {
   bodyDigest: string;
   issueNumber?: number;

@@ -11,4 +11,5 @@ Base: AskRigor main at `bc194af210336687f06785a5141e4d410aec22cc`.
 | Community or source interpretation (#438, #359, #331, #330, #329, #328) | The remaining question is which evidence the app reads and how it applies that evidence. Existing declarations and reading fixtures cannot show what a native answer would do. |
 | Native continuation and report diagnosis (#475, #434, #390, #366, #326) | These need the app's saved-card path, conversation, or reasoning before the connector receives a call. A connector fixture does not establish those outcomes. |
 
-The six blocking final-check rules and frozen tool lists are outside this change. Tests use invented model-event and GitHub responses. Both fixed cases failed on main and passed with the changes. All 328 tests across the six affected suites passed on Node 24.18.0. Full verification runs in GitHub Actions on the draft.
+The six blocking final-check rules and frozen tool lists are outside this change.
+The stored-body identity type uses GitHub response keys so the generated debug-report allowlist keeps its existing entries. Tests use invented model-event and GitHub responses. Both fixed cases failed on main and passed with the changes. All 328 tests across the six affected suites passed on Node 24.18.0. Full verification runs in GitHub Actions on the draft.
