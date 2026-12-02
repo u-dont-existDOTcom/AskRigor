@@ -992,8 +992,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "night with Urox, and from 3.4 to 3.1 with dummy capsules.",
     howSureWhy: "One 8-week trial paid for by the maker, which employs the formula's inventor, an author; " +
       "registered only after its data were collected; the groups differed at the start; results were self-reported.",
-    who: "Adults with bladder symptoms for at least 6 months, up at least twice a night, on no bladder treatment; " +
-      "enlarged prostate, heart, kidney or nerve disease excluded. Untested after failed treatment.",
+    who: "Adults with bladder symptoms for at least 6 months, up at least twice a night, untreated; pregnancy, " +
+      "enlarged prostate, heart, kidney and other conditions excluded. Untested after failed treatment.",
     studied: "A trial at two clinics in Brisbane, Australia, assigned 150 adults (average age 63.5, 59 in 100 " +
       "women; 130 got up at least twice a night) at random to Urox or dummy capsules for 8 weeks. Urox: two 420 mg " +
       "capsules a day of three plant extracts.",
@@ -1004,9 +1004,9 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "collecting or analyzing data. Short-lived complaints were few (5 with Urox, 8 with dummy capsules), and " +
       "none made anyone quit. Effects beyond 8 weeks, long-term safety, comparison with bladder medicines and use " +
       "after failed treatment are untested. Urox contains extracts of Crataeva bark, horsetail and Lindera root.",
-    wouldChange: "A larger trial by researchers independent of the maker, registered before it starts, comparing " +
-      "Urox with dummy capsules for at least six months with objective measures, and showing who should " +
-      "avoid it and who benefits most.",
+    wouldChange: "A trial by researchers independent of the maker, registered before it starts, comparing Urox " +
+      "with dummy capsules for at least six months with objective measures, and showing who should avoid it and " +
+      "who benefits most.",
     numbersFrom: ["doi:10.1186/s12906-018-2101-4"],
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against it " +
@@ -1016,10 +1016,11 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   "P-1176": {
     title: "Half had fewer epileptic spikes while smelling; a third had more afterwards",
     question: "Does smelling a scent calm or trigger epileptic brain activity in temporal lobe epilepsy?",
-    howMuch: "Of 55 people with temporal lobe epilepsy, 28 (about half) had clearly fewer epileptic spikes during " +
-      "a first 3-minute smell of ylang-ylang oil than in the 30 minutes before, and 7 had more. In the 15 minutes " +
-      "after, 18 (about a third) had more and 9 fewer. During a second smell, 26 had fewer and 14 more, and one " +
-      "had a seizure, possibly set off by it. Spikes are brief abnormal brain-wave bursts between seizures.",
+    howMuch: "Of 55 people with temporal lobe epilepsy, 28 (about half) had clearly fewer spikes per minute during " +
+      "a first 3-minute smell of ylang-ylang oil than in the 30 minutes before, and 7 had more. In the next 15 " +
+      "minutes, 18 (about a third) had more than before and 9 fewer. During a second smell, 26 had fewer and 14 " +
+      "more; one had a seizure, possibly set off by it. Spikes are brief abnormal brain-wave bursts between " +
+      "seizures.",
     howSureWhy: "Brain recordings in 55 patients at seven centers, each judged against their own range in a " +
       "30-minute resting recording; but there was no fake-smell comparison, and all were on seizure medicines.",
     who: "Non-smoking adults with temporal lobe epilepsy and scarring deep in the brain (hippocampus), on seizure " +
@@ -1041,7 +1042,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     checkedBy: "Written by Claude Opus 5.5 from the study's full text, and checked sentence by sentence against it " +
       "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
     howMuchLine: "28 of 55 had fewer epileptic spikes while smelling ylang-ylang and 7 had more; afterwards 18 had " +
-      "more and 9 fewer",
+      "more than before and 9 fewer",
   },
   "P-1169": {
     title: "Small trial: diabetes drug liraglutide beat usual capsules for bile acid diarrhea",
@@ -1149,18 +1150,19 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "weeks off treatment; the 132 who finished were analyzed.",
     means: "In this trial, while people took it, berberine eased diarrhea, urgency (from week 4) and belly pain " +
       "(from week 6) more than vitamin C did, and gave better overall symptom, mood and quality-of-life scores at " +
-      "week 8. Four weeks after stopping, its diarrhea benefit over vitamin C had gone. 32 of the 164 people (12 " +
-      "on berberine, 20 on vitamin C) were left out of the results because they withdrew, took banned medicines " +
-      "such as antibiotics, or fell ill or were hurt; uneven exclusions can tilt a comparison. Eight people on " +
-      "berberine had a mildly upset stomach that passed within one or two weeks; no other side effects were seen.",
+      "week 8. Four weeks after stopping, its diarrhea benefit over vitamin C had gone; the paper doesn't say " +
+      "whether its other benefits lasted. 32 of the 164 people (12 on berberine, 20 on vitamin C) were left out of " +
+      "the results because they withdrew, took banned medicines such as antibiotics, or fell ill or were hurt; " +
+      "uneven exclusions can tilt a comparison. Eight people on berberine had a mildly upset stomach and recovered " +
+      "after about one or two weeks of follow-up; no other side effects were seen.",
     wouldChange: "Another independent trial that counts everyone who started, follows people for longer after " +
       "stopping, and checks for interactions with other medicines.",
     numbersFrom: ["doi:10.1002/ptr.5475"],
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against it " +
       "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
-    howMuchLine: "Diarrhea count fell from 4.67 to 1.39 on berberine, against 4.19 to 3.55 on vitamin C; it was " +
-      "back to 3.58 after stopping",
+    howMuchLine: "Diarrhea count fell from 4.67 to 1.39 on berberine (4.19 to 3.55 on vitamin C); on berberine it " +
+      "was back to 3.58 after stopping",
   },
   "P-1152": {
     title: "One trial: guar fiber slightly eased IBS bloating and gas, nothing else",
