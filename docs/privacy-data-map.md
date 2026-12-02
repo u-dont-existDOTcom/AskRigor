@@ -354,6 +354,23 @@ AskRigor has deliberately separate processing paths:
   older operator-supplied validator remains only for backward-compatible
   technical inspection of historical packets; ordinary research does not
   require a person to transfer a packet.
+- **A caller's own YouTube candidate list (owner answer 456 1a, 2 Dec 2026; built,
+  not yet released):** `search_youtube`'s later input `candidate_list` (and,
+  where Gemini's catalog publishes it, a published input of the same name: a
+  separate step that ships only on the owner's yes) takes a list the caller
+  built with its own YouTube searches, in Spark's
+  packet form. What leaves AskRigor: each listed video ID, to YouTube's
+  videos.list, and the declared public title of at most four finds a call
+  (those without an ID, or with one YouTube doesn't have), to YouTube's search.
+  The list's research target, declared searches, notes and other fields go to
+  no provider and are not stored. The result returns YouTube's public metadata
+  for the videos found and the declared titles that were not matched, never the
+  caller's notes; its `youtube_candidate_check` receipt signs the found and
+  judged video IDs, the target's digest, a digest of the declared searches and
+  a count of unsettled candidates. A list AskRigor cannot read, or one sent with
+  a search's cursor or channel, is refused with field paths and fixed messages,
+  sends nothing to YouTube and earns no receipt; a list YouTube answered none of
+  the checks for earns none either.
 - **Server-owned research-session controller:** the controller binds one
   research target to exact protocol identities, public
   candidate metadata, bounded semantic screening decisions, and per-video

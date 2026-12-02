@@ -2494,8 +2494,10 @@ export function finalizeResearch(
         "threads with read_forum_thread, passing their research_receipts, or leave it out of community_searches and ",
         "don't present it as searched."));
   }
-  const youtubeCommunityReceipts = verified.filter(({ kind }) => kind === "youtube_scout" ||
-    kind === "youtube_survey" || kind === "youtube_community_audit" || kind === "youtube_video_audit");
+  // A checked caller's list counts as community research only for its own research target (Codex's second review).
+  const youtubeCommunityReceipts = verified.filter(({ kind, claims }) => kind === "youtube_scout" ||
+    kind === "youtube_survey" || kind === "youtube_community_audit" || kind === "youtube_video_audit" ||
+    (kind === "youtube_candidate_check" && text(claims.target) === researchTargetDigest(input.research_target)));
   if (youtubeCommunityReceipts.length > 0) {
     const earliestCommunity = Math.min(...youtubeCommunityReceipts.map(receiptOrder));
     if (!verified.some((receipt) => receipt.kind === "literature_search" &&
@@ -2534,6 +2536,9 @@ export function finalizeResearch(
   // video must come from one passed in the same call, which binds the audits to
   // this research's discovery rather than to any valid receipt.
   let surveys = 0;
+  // Checked caller's lists for this research target (owner answer 456 1a): their videos count as found, not as rounds.
+  let candidateChecks = 0;
+  const candidateVideos = new Set<string>();
   let partialSurveys = 0;
   const discovered = new Set<string>();
   // Videos the person gave that extract_youtube_video_claims read, and those it identified but did not read
@@ -2558,7 +2563,7 @@ export function finalizeResearch(
   const directlyReadVideos = new Set<string>();
   for (const receipt of verified) {
     const { kind, claims } = receipt;
-    if (DISCOVERY_KINDS.has(kind) && text(claims.target) !== targetDigest) {
+    if (VIDEO_FINDING_KINDS.has(kind) && text(claims.target) !== targetDigest) {
       offTarget.push({
         index: receipt.index,
         reason: text(claims.target) === "" ? "no_research_target" : "other_research_target"
@@ -2577,6 +2582,15 @@ export function finalizeResearch(
       // closest results for a title it could not find. Auditing one is that
       // judgment, so they count as found by the round.
       for (const video of [...list(claims.videos), ...list(claims.alt), ...(kind === "youtube_scout" ? list(claims.unres) : [])]) discovered.add(video);
+    }
+    // Owner answer 456 1a: a caller's own candidate list, checked. Its videos YouTube confirmed, and those left to the
+    // model's judgment, count as found; it is no discovery round, since AskRigor never saw its searches.
+    if (kind === "youtube_candidate_check") {
+      candidateChecks += 1;
+      for (const video of [...list(claims.videos), ...list(claims.alt)]) {
+        discovered.add(video);
+        candidateVideos.add(video);
+      }
     }
     if (kind === "youtube_video_claims") {
       // A video the person gave, which Gemini read, counts as found: auditing
@@ -2686,7 +2700,10 @@ export function finalizeResearch(
     // its checks run when it is the dominant community, when it was researched
     // anyway, when the user named it, or when there is no map yet. Otherwise it is optional, like any
     // other community beyond the dominant one and an independent one.
-    if (communities === undefined || youtubeResearched || communities[0]!.platform === "youtube" ||
+    // A video from a checked caller's list declared material also opens the YouTube checks, so its audit is asked for,
+    // without counting YouTube as a community searched (Codex's second review); a list alone doesn't (its third).
+    const candidateMaterial = (input.material_video_ids ?? []).some((video) => candidateVideos.has(video));
+    if (communities === undefined || youtubeResearched || candidateMaterial || communities[0]!.platform === "youtube" ||
         communities.some(({ platform, named_by_user }) => platform === "youtube" && named_by_user === true)) {
       // Any discovery round counts: the Gemini scout is the primary route, and
       // YouTube's own search is capped at 100 calls a day per project.
@@ -2756,7 +2773,10 @@ export function finalizeResearch(
           );
         } else if (commentVideos.size === 0) {
           requireLimit(
-            joinRules(rule`None of the ${discovered.size} video(s) found in ${rounds.length} discovery rounds was worth auditing; `, "say that YouTube evidence on this is thin."),
+            joinRules(candidateChecks === 0
+              ? rule`None of the ${discovered.size} video(s) found in ${rounds.length} discovery rounds was worth auditing; `
+              : rule`None of the ${discovered.size} video(s) found in ${rounds.length} discovery rounds and ${candidateChecks} checked candidate list(s) was worth auditing; `,
+            "say that YouTube evidence on this is thin."),
             discovered.size === 1
               ? "The only video found was not worth a close look, so YouTube evidence on this is thin."
               : `None of the ${discovered.size} videos found was worth a close look, so YouTube evidence on this is thin.`
@@ -8252,6 +8272,8 @@ const DISCOVERY_KINDS: ReadonlySet<ResearchReceiptKind> = new Set([
   "youtube_scout",
   "youtube_community_audit"
 ]);
+/** Receipts whose videos count as found for one research target: the discovery rounds, and a checked caller's list. */
+const VIDEO_FINDING_KINDS: ReadonlySet<ResearchReceiptKind> = new Set([...DISCOVERY_KINDS, "youtube_candidate_check"]);
 
 /** A first pass stops at saturation or at this many audited material videos or discovery rounds. */
 const FIRST_PASS_AUDITED_VIDEOS = 3;
@@ -8339,7 +8361,8 @@ function discoverySaturation(
       const videos = kind === "youtube_video_audit" && TERMINAL_VIDEO_STATES.has(text(claims.state))
         ? [text(claims.video)]
         : kind === "youtube_video_metadata" && ["complete", "api_visible_complete"].includes(text(claims.access)) ? [text(claims.video)]
-          : kind === "youtube_search" && text(claims.target) === target ? list(claims.videos)
+          : (kind === "youtube_search" || kind === "youtube_candidate_check") && text(claims.target) === target
+            ? list(claims.videos)
             : kind === "treatment_coverage" && text(claims.target) === target ? list(claims.screened) : [];
       for (const video of videos) settled.add(video);
     }
