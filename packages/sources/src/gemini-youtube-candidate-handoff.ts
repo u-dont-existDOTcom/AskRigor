@@ -853,6 +853,15 @@ function compactTitle(value: string): string {
   return value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
 }
 
+/**
+ * The key under which the scout's title lookup treats two title-only finds as one: title and channel, ignoring case,
+ * spacing and punctuation. The lookup searches once per key and keeps the first find with it, so the scout's
+ * correction check reads repeated finds the same way.
+ */
+export function youtubeTitleLookupKey(title: string, channel: string): string {
+  return `${compactTitle(title)}\n${compactTitle(channel)}`;
+}
+
 // What YouTube titles often add after the title itself: a " | Channel" or
 // " - subtitle" part, and trailing hashtags. A hashtag has a letter in it, so
 // an episode number such as "#12" is part of the title.
@@ -894,4 +903,14 @@ export function youtubeChannelsEqual(provider: string, declared: string): boolea
 
 function comparableQuery(value: string): string {
   return comparableLabel(value).toLowerCase();
+}
+
+/**
+ * Whether one field of a version 2.0 candidate holds a valid value for that field, checked on its own; relationships
+ * between fields, such as the canonical URL derived from the video ID, are the caller's to check. The scout's
+ * correction check reads each cell of a first answer with it.
+ */
+export function geminiYoutubeCandidateFieldValid(field: string, value: unknown): boolean {
+  const schema = (geminiCandidateV2Schema.shape as Record<string, z.ZodType | undefined>)[field];
+  return schema !== undefined && schema.safeParse(value).success;
 }

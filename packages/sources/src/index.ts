@@ -230,6 +230,7 @@ export {
   validateGeminiYoutubeCandidateHandoff,
   checkYoutubeCandidateIdentities,
   youtubeChannelsEqual,
+  youtubeTitleLookupKey,
   youtubeTitlesEqual,
   type DeclaredYoutubeCandidate,
   type YoutubeCandidateIdentityCheck,

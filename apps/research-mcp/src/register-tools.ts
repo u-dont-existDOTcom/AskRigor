@@ -214,6 +214,7 @@ import {
 import {
   decodeScoutContinuation,
   encodeScoutContinuation,
+  ScoutContinuationTooLargeError,
   SCOUT_CONTINUATION_TTL_MS,
   ScoutContinuationError
 } from "./scout-continuation.js";
@@ -2833,15 +2834,29 @@ function defineResearchOperations(
       }
       if ("controller_progress" in execution) {
         const budgetHold = execution.controller_progress.budget_hold;
-        const continuation = encodeScoutContinuation({
-          ...target,
-          ...(leads.length === 0 ? {} : { rediscovery_leads: leads }),
-          checkpoint: execution.controller_progress.checkpoint,
-          accounted_nano_usd: execution.controller_progress.accounted_nano_usd,
-          ...(budgetHold === undefined ? {} : { budget_hold: budgetHold }),
-          ...(arm === undefined ? {} : { model_trial: arm }),
-          expires_at_ms: Date.now() + SCOUT_CONTINUATION_TTL_MS
-        }, secret);
+        let continuation: string;
+        try {
+          continuation = encodeScoutContinuation({
+            ...target,
+            ...(leads.length === 0 ? {} : { rediscovery_leads: leads }),
+            checkpoint: execution.controller_progress.checkpoint,
+            accounted_nano_usd: execution.controller_progress.accounted_nano_usd,
+            ...(budgetHold === undefined ? {} : { budget_hold: budgetHold }),
+            ...(arm === undefined ? {} : { model_trial: arm }),
+            expires_at_ms: Date.now() + SCOUT_CONTINUATION_TTL_MS
+          }, secret);
+        } catch (error) {
+          if (!(error instanceof ScoutContinuationTooLargeError)) throw error;
+          // A scout whose state no longer fits a token (very long searches, say) can't be resumed: delete its
+          // stored search rather than leave it with Google (Codex's reviews of #617). Its charge stays whole.
+          const deleted = await deleteResumedGeminiScoutInteraction(execution.controller_progress.checkpoint);
+          return scoutError("gemini_scout_continuation_too_large", false,
+            (deleted
+              ? "The scout's state was too large to hand back, so its stored search was deleted. "
+              : "The scout's state was too large to hand back, and AskRigor could not delete its stored search, " +
+                "which Google keeps until its own retention ends. ") +
+              "Start a new scout, or continue discovery with survey_youtube_community.");
+        }
         const heldBy = execution.controller_progress.held_by;
         return successfulToolResult(
           heldBy === undefined
