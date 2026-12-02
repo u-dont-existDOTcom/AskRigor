@@ -19,9 +19,15 @@ the owner's yes in chat.
    AskRigor needs, and product names' length hint moves to the runtime check.
 6. [x] Second-model red team of the Gemini guidance and of 2a's kind list (Codex: accept with changes, all taken).
    [x] Codex code review, round 1: fix first (the list was signed as a search round); fixed by its own receipt kind
-   `youtube_candidate_check` and the other findings. [ ] Round 2 on the fixes.
-7. [ ] Full gate (`npm run verify`, vitest `--maxWorkers=2`, under `flock /tmp/askrigor-verify.lock`).
-8. [ ] 2a: the exact list goes to the owner (owner page and Inbox); the enum changes only after his approval.
+   `youtube_candidate_check` and the other findings. [x] Rounds 2 and 3: the same class in Gemini's slim check and the
+   order check, then narrower points; fixed (one declined by design: a Gemini list that found videos is Gemini's
+   discovery).
+7. [x] Full gate (typecheck, vitest `--maxWorkers=2`, build, under `flock /tmp/askrigor-verify.lock`): passes at
+   db918e0f, 8,134 tests; CI green there.
+8. [x] 2a: the exact list went to the owner as question 459 (owner page and Inbox), with whether the Gemini part ships.
+9. [ ] On the owner's 459 answer: 1a changes `geminiYoutubeInterventionFamilySchema` (`behavioral_environmental` still
+   accepted, not offered) and Spark's SKILL.md and prompt, then a free agy run of the 2 Dec test videos through the new
+   kinds, shown to him before release; 2b reverts 5505e8ce. Release only on his yes in chat.
 
 ## Recovery
 
