@@ -131,7 +131,7 @@ export function indexJatsStudyDocument(
     if (blocks.length > before) sectionPaths.set(JSON.stringify(path), path);
   }
 
-  const unread = unreadVisualComponents(articleNode);
+  const unread = unreadVisualComponents(articleNode, blocks);
   const index = {
     source: {
       pmcid: article.pmcid,
@@ -153,7 +153,10 @@ export function indexJatsStudyDocument(
 }
 
 /** The structural markup can identify material outside the extraction, even when the captions were returned. */
-function unreadVisualComponents(nodes: OrderedNode[]): JatsStudyIndex["unread_visual_components"] {
+function unreadVisualComponents(
+  nodes: OrderedNode[],
+  blocks: readonly JatsStudyBlock[],
+): JatsStudyIndex["unread_visual_components"] {
   const sampleLimit = 8;
   const figures: string[] = [];
   const tables: string[] = [];
@@ -181,7 +184,11 @@ function unreadVisualComponents(nodes: OrderedNode[]): JatsStudyIndex["unread_vi
         const body = findNamedDescendants(tab, "tbody");
         const cells = (body.length === 0 ? [tab] : body).flatMap((section) =>
           findNamedDescendants(section, "td"));
-        if (cells.every((cell) => textContent(cell).trim() === "")) {
+        // Indexed tables are extracted as a unit, including any label or caption. They can also sit inside indexed prose.
+        const tableText = normalizeText(textContent(tab));
+        const indexed = cells.some((cell) => textContent(cell).trim() !== "") &&
+          blocks.some(({ text }) => text.includes(tableText));
+        if (!indexed) {
           if (tables.length < sampleLimit) tables.push(reference(node, `table ${table}`));
           else moreTables += 1;
         }
