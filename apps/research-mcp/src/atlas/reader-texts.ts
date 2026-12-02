@@ -333,114 +333,128 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     },
   },
   "P-1283": {
-    title: "In 89 coastal hunter-gatherer groups, inequality went with fishing, not population size",
+    title: "In 89 coastal hunter-gatherer groups, inequality tracked fish reliance, not population size",
     question: "Why did some hunter-gatherer peoples develop ranks and slavery while others stayed fairly equal?",
-    howMuch: "Not about health; the study doesn't say how many groups had each score. Inequality was scored 0 " +
-      "to 3 (unequal food sharing, ranked families, slavery) in 89 groups from California to Alaska. A " +
-      "model using reliance on aquatic food (mainly fish) and owning fishing sites explained 71% of the " +
-      "differences (place and language included); models using population density or group size did no " +
-      "better than place and language.",
-    howSureWhy: "A careful comparison of many societies that allows for shared place and languages, but it is one " +
-      "study of one region from historical records, and it shows links, not causes.",
-    who: "Hunter-gatherer peoples of North America's Pacific coast as recorded around first contact with " +
-      "Europeans. It may not hold for farming societies or other regions.",
-    studied: "A statistical comparison of 89 Indigenous groups (34 on the Northwest Coast, 55 in California) " +
-      "from a database of historical records, testing 10 suggested causes of inequality while allowing " +
-      "for location and related languages.",
-    means: "Where people lived mainly on rich, concentrated fish runs that families could own, societies " +
-      "were more unequal; crowding, group size and raiding mattered little. It doesn't prove fishing " +
-      "caused inequality: the records are a single snapshot, not change over time, and groups with " +
-      "related languages resembled each other more than the model explains. The authors call their " +
-      "results on population and conflict preliminary and say records over time are needed.",
-    wouldChange: "Studies of other regions and peoples finding the same, or analyses that better rule out hidden " +
-      "shared causes, ideally tracking how inequality arose over time.",
+    howMuch: "Not about health. Inequality was scored 0 to 3 (unequal food sharing, ranks within kin groups, " +
+      "slavery) in 89 groups from California to southeast Alaska; every score occurred (counts per score aren't in " +
+      "the text read). Reliance on aquatic food (mainly fish), owned fishing sites, place and language together " +
+      "explained 71% of the differences; population density and political-unit size didn't improve on that.",
+    howSureWhy: "A careful comparison of many societies that allows for place, but not fully for related " +
+      "languages; it is one study of one region, from records at one point in time, and it shows links, not causes.",
+    who: "Hunter-gatherer peoples of the Pacific coast from California to southeast Alaska, around the time of " +
+      "European contact. It may not hold for farmers, inland foragers or other regions.",
+    studied: "A comparison of 89 Indigenous groups (34 on the Northwest Coast, 55 in California; most with several " +
+      "political units), using historical records, population and environmental data to test 10 measures of 4 " +
+      "theories, allowing for place and related languages.",
+    means: "Societies that relied more on fish, and where fishing sites were owned, were more unequal. The authors " +
+      "argue that dense, predictable salmon and other fish runs let a few people, usually a leading kin group, " +
+      "control them, while southern foods like acorns were too spread out. Crowding, political-unit size, scarce " +
+      "food per person and raiding mattered little. It doesn't prove fish reliance caused inequality: the records " +
+      "are one snapshot in time; in one model, how far north a group lived mattered almost as much as fish; and " +
+      "groups with related languages resembled each other more than the models explain. The authors call their " +
+      "results on population and conflict preliminary and say evidence over time is needed.",
+    wouldChange: "Independent tests in other regions and peoples, models that better account for related languages " +
+      "and other hidden shared causes, and studies tracking how inequality arose over time, such as archaeology.",
     numbersFrom: ["doi:10.1073/pnas.2016134118"],
     written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the paper's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
+    checkedBy: "Written by Claude Opus 5.5 from the paper's full text, and checked sentence by sentence against it " +
+      "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
+    howMuchLine: "Fish reliance, owned fishing sites, place and language explained 71% of the differences; density " +
+      "and unit size added nothing",
   },
   "P-1279": {
-    title: "In 1,173 ancient sites, house sizes were more unequal in top-ranked towns",
-    question: "Were ancient towns at the top of a region's settlements more unequal than villages?",
-    howMuch: "Not counted in people. Inequality was measured by how unequal house sizes were at each of 1,173 " +
-      "sites, on a scale from 0 (all the same) to 1. Sites without farming averaged 0.22. In the " +
-      "thousands of years between farming becoming common and the rise of large empires, the largest " +
-      "settlements, at the top of their region's size ranking, scored about 0.10 higher than the small " +
-      "ones at the bottom.",
-    howSureWhy: "Many sites across the world and thousands of years show the same pattern, but house size only " +
-      "stands in for wealth, the sites are those researchers could get data for, and it shows links, " +
-      "not causes.",
-    who: "Past societies worldwide with measurable house remains, from before farming to cities like " +
-      "Babylon and Pompeii. Highly mobile and tropical societies are under-represented.",
-    studied: "A comparison of 47,019 house remains at 1,173 archaeological sites in Asia, Europe, the " +
-      "Americas, Africa and Oceania, spanning over 10,000 years, with each site ranked by its place in " +
-      "its region's settlement system.",
-    means: "Houses were most unequal in the biggest, top-ranked towns, and the gap grew over time; small " +
-      "settlements outside such hierarchies stayed fairly equal long after farming began. Rank " +
-      "predicted inequality in all 4 periods after farming became common, so the link isn't only about " +
-      "when farming arrived. It doesn't show that hierarchy caused inequality or the reverse: the " +
-      "authors ask which came first. House size is a rough guide to wealth and probably understates it.",
-    wouldChange: "Direct measures of wealth, more sites from the mobile and tropical societies now missing, and " +
-      "studies designed to test whether settlement rank causes inequality.",
+    title: "In 1,173 archaeological sites, house sizes were more unequal in top-ranked settlements",
+    question: "Were house sizes more unequal in past settlements at the top of their local size ranking than in " +
+      "small ones at the bottom?",
+    howMuch: "Not counted in people. It measured how unequal house sizes were at each of 1,173 sites, on a scale " +
+      "from 0 (all the same) to 1. The 121 sites before or without common farming averaged 0.22. In the thousands " +
+      "of years between farming becoming common and the rise of large empires, settlements at the top of their " +
+      "local size ranking averaged about 0.10 higher than those at the bottom, and the gap tended to grow.",
+    howSureWhy: "Sites worldwide over thousands of years show a fairly consistent pattern, but house size only " +
+      "stands in for wealth, the sites are those researchers could get data for, and it shows links, not causes.",
+    who: "Preindustrial societies with measurable house remains, from before farming to about AD 1 in Eurasia and " +
+      "AD 1500 in the Americas. Highly mobile and tropical societies are under-represented.",
+    studied: "A comparison of 47,019 house remains at 1,173 archaeological sites spanning over 10,000 years, " +
+      "mostly in Asia, Europe and the Americas (14 in Africa, 24 in Oceania), each scored by its rank and the " +
+      "number of tiers in its local settlement hierarchy.",
+    means: "On average, house sizes were most unequal in the largest, top-ranked settlements, and the gap tended " +
+      "to grow; small settlements outside such hierarchies stayed fairly equal long after farming began. A site's " +
+      "rank and the number of tiers in its hierarchy predicted inequality in all 4 periods after farming became " +
+      "common, but not before, so the link isn't only about when farming arrived. Where land rather than labor " +
+      "limited farming, inequality was also higher, and much of the variation stays unexplained. It doesn't show " +
+      "that hierarchy caused inequality or the reverse: the authors ask which came first. House size is a rough " +
+      "guide to wealth and probably understates it.",
+    wouldChange: "Independent, more representative samples with direct measures of wealth, more sites from " +
+      "under-represented mobile and tropical societies, Africa and Oceania, and studies designed to test whether " +
+      "settlement hierarchy causes inequality or the reverse.",
     numbersFrom: ["doi:10.1073/pnas.2400691122"],
     written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the paper's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
+    checkedBy: "Written by Claude Opus 5.5 from the paper's full text, and checked sentence by sentence against it " +
+      "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
+    howMuchLine: "Settlements at the top of their local ranking averaged about 0.10 higher in house-size " +
+      "inequality, on a 0-to-1 scale",
   },
   "P-1276": {
     title: "Saying visitors were donors made senior congressional meetings far more common",
-    question: "Does being known as a campaign donor get you a meeting with your member of Congress?",
-    howMuch: "Offices were picked at random to hear that the visitors were campaign donors (64 offices) or " +
-      "local constituents (127). Of the 64, 8 (12.5 in 100) offered a meeting with the member of " +
-      "Congress or chief of staff; of the 127, 3 (2.4 in 100) did: about 10 more in 100 (likely range 3 " +
-      "to 21). About half of all offices offered some meeting either way, mostly with less senior " +
-      "staff.",
-    howSureWhy: "A real experiment that assigned offices at random, but small: the result rests on 11 senior " +
-      "meetings, from one group's requests to one party's members about one bill in 2013.",
-    who: "Offices of 191 US House members of one party in 2013, asked by a liberal advocacy group. It " +
-      "measured who got a meeting, not whether votes or laws changed.",
-    studied: "A randomized field experiment: in June to August 2013 a political group asked 191 House offices " +
-      "for meetings at their district offices with its members who had given to campaigns; at random, a " +
-      "third of the requests said they were donors.",
-    means: "Revealing that the visitors were donors made the most senior officials far more likely to meet " +
-      "them, while offices offered some meeting about as often either way. It shows access, not that " +
-      "donations bought votes or laws, and the requests said only that the visitors had given to " +
-      "campaigns, not to that member. With so few top-level meetings, the true gap could be smaller or " +
-      "larger.",
-    wouldChange: "Repeat experiments with other groups, issues, parties and election years, and studies of whether " +
-      "such access changes how officials vote or which laws pass.",
+    question: "Does being known as a campaign donor make a meeting with your member of Congress or their chief of " +
+      "staff more likely?",
+    howMuch: "Offices were assigned at random to hear that the visitors were local campaign donors (64 offices) or " +
+      "only local constituents (127). Of the 64, 8 (12.5 in 100) offered a meeting with the member of Congress or " +
+      "chief of staff; of the 127, 3 (2.4 in 100) did: 10.1 more in 100 (range worked out from these counts: 2.7 " +
+      "to 20.5 more). About half of all offices offered some meeting either way, mostly with less senior staff.",
+    howSureWhy: "A real experiment that assigned offices at random, but small: the result rests on 11 meetings " +
+      "with a member or chief of staff, from one group's requests to one party's members about one bill in 2013.",
+    who: "Offices of 191 US House members of one party in 2013 who hadn't cosponsored the bill a liberal advocacy " +
+      "group was backing. It measured who met the visitors, not whether votes or laws changed.",
+    studied: "A randomized field experiment: in June to August 2013 a political group emailed 191 House offices " +
+      "asking for meetings with its local members who had given to campaigns; at random, a third of the offices " +
+      "were told the visitors were donors.",
+    means: "Revealing that the visitors were donors made the most senior officials, the member of Congress or " +
+      "chief of staff, far more likely to meet them, though such meetings stayed uncommon; offices offered some " +
+      "meeting about as often either way. It shows access, not that donations bought votes or laws, and the " +
+      "requests said only that the visitors were campaign donors, not that they had given to that member. It can't " +
+      "tell why offices responded: they may have hoped for donations, or expected donors to know more, care more " +
+      "or be a better guide to party activists' views. With so few top-level meetings, the true gap could be " +
+      "smaller or larger.",
+    wouldChange: "Repeat experiments with other groups, issues, parties and election cycles, and studies of why " +
+      "offices give donors more access and whether that access changes how officials vote or which laws pass.",
     numbersFrom: ["doi:10.1111/ajps.12180"],
     written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the paper's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
+    checkedBy: "Written by Claude Opus 5.5 from the paper's full text, and checked sentence by sentence against it " +
+      "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
+    howMuchLine: "Meetings with the member or chief of staff: 12.5 in 100 offices told donors, against 2.4 in 100 " +
+      "told constituents",
   },
   "P-1251": {
-    title: "Emotion-focused therapy eased older veterans' pain more than CBT in two trials",
+    title: "Emotional awareness and expression therapy eased older veterans' pain more than CBT",
     question: "Does emotional awareness and expression therapy ease chronic pain more than CBT?",
-    howMuch: "In the larger trial, right after treatment 63 in 100 veterans given emotional awareness and " +
-      "expression therapy (EAET) had their pain cut by at least 30%, against 17 in 100 given cognitive " +
-      "behavioral therapy (CBT, the usual talk therapy for pain); 6 months later, 41 against 14. In the " +
-      "smaller trial, right after treatment: 10 of 24 against 1 of 23, among those who finished. In " +
-      "fibromyalgia, average pain didn't differ.",
-    howSureWhy: "Two randomized trials agree, but both are small and mostly older men, and in fibromyalgia the " +
-      "advantage showed on only some measures.",
-    who: "Older veterans (average age 72 to 74, mostly men) with lasting back, neck, leg or pelvic pain, " +
-      "not hip or knee arthritis; and adults with fibromyalgia. The veteran results may not apply to " +
-      "others.",
-    studied: "Two trials at a Los Angeles veterans' hospital, 53 veterans (2017 to 2019) and 126 (2019 to " +
-      "2023), assigned at random to 9 sessions of either therapy; and a trial of 230 adults with " +
-      "fibromyalgia in Michigan comparing EAET, CBT and education.",
-    means: "In older veterans, EAET, which helps people face and express emotions they avoid, cut pain more " +
-      "than CBT, and more people improved a lot. In fibromyalgia it matched CBT on average pain, but " +
-      "more people had their pain at least halved at 6 months (22.5 against 8.3 in 100). The veteran " +
-      "trials were small, mostly men, and many had PTSD, which may have helped EAET; the therapists' " +
-      "backgrounds differed between the two therapies.",
+    howMuch: "In the larger veteran trial, right after treatment 63 in 100 given emotional awareness and " +
+      "expression therapy (EAET) got at least 30% pain relief, against 17 in 100 with cognitive behavioral therapy " +
+      "(CBT, the usual talk therapy for pain); at 6 months, 41 against 14. In the smaller one, after treatment: 10 " +
+      "of 24 against 1 of 23 who finished. In fibromyalgia, EAET didn't clearly beat CBT on average pain or 30% " +
+      "relief.",
+    howSureWhy: "Two randomized veteran trials agree, but both are small, 92% men and from one team, and a " +
+      "developer of EAET worked on all three trials. In fibromyalgia it beat CBT on only some measures.",
+    who: "Older veterans (average age 72-74, 92% men) with lasting muscle or joint pain, and adults with " +
+      "fibromyalgia. One veteran trial excluded people whose main pain was hip or knee arthritis or nerve pain.",
+    studied: "Two trials at a Los Angeles veterans' hospital assigned 53 veterans (2017 to 2019) and 126 (2019 to " +
+      "2023) at random to 9 sessions of EAET or CBT; a Michigan trial assigned 230 adults with fibromyalgia at " +
+      "random to 8 sessions of EAET, CBT or education.",
+    means: "In older veterans, EAET, which helps people face and express emotions they avoid, cut pain more than " +
+      "CBT, and more had their pain at least halved right after treatment. In fibromyalgia it didn't differ from " +
+      "CBT on average pain or most other measures, nor from education classes on average pain, but more people had " +
+      "their pain at least halved at 6 months (22.5 against 8.3 in 100 with CBT). The veteran trials were small " +
+      "and mostly men; in the larger one, 37 in 100 had PTSD, which may have helped EAET, and the therapists' " +
+      "backgrounds differed between the two therapies. A developer of EAET who worked on all three trials reported " +
+      "in 2024 being paid to train health professionals in it.",
     wouldChange: "Larger trials by other teams, in younger people, women and people who aren't veterans, with " +
       "different kinds of chronic pain.",
     numbersFrom: ["doi:10.1001/jamanetworkopen.2024.15842","doi:10.1093/pm/pnaa145","doi:10.1097/j.pain.0000000000001036"],
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the three trials' full texts, and checked sentence by sentence " +
-      "against them by Gemini 4 (Google); its corrections are in.",
+      "against them by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
+    howMuchLine: "At least 30% pain relief right after treatment: 63 in 100 with EAET, against 17 in 100 with CBT, " +
+      "in the larger veteran trial",
   },
   "P-1248": {
     title: "MDMA results can differ with the product taken and how it's given",
