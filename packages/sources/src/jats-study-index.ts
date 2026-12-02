@@ -68,9 +68,28 @@ export function indexJatsStudyDocument(
       addBlock(blocks, "abstract", ["Abstract"], textContent(abstract));
       sectionPaths.set(JSON.stringify(["Abstract"]), ["Abstract"]);
     }
+    // Funding and competing-interest statements are part of what a reader checks; JATS keeps them in article-meta.
+    for (const [name, label] of FRONT_NOTES) {
+      for (const note of findNamedDescendants(front, name)) {
+        addBlock(blocks, "paragraph", [label], textContent(note));
+        sectionPaths.set(JSON.stringify([label]), [label]);
+      }
+    }
   }
   const body = findNamedChildren(articleNode, "body")[0];
   if (body !== undefined) visitContainer(body, [], blocks, sectionPaths);
+  // Back matter (acknowledgements, notes, declarations, appendices) and floating tables and figures, but not the
+  // reference list, which is citations rather than the article's own content.
+  const back = findNamedChildren(articleNode, "back")[0];
+  for (const node of back ?? []) {
+    const [name] = Object.keys(node).filter((key) => key !== ":@");
+    if (name === undefined || name === "ref-list" || name === "#text") continue;
+    const label = BACK_LABELS[name];
+    if (label !== undefined) sectionPaths.set(JSON.stringify([label]), [label]);
+    visitContainer([node], label === undefined ? [] : [label], blocks, sectionPaths);
+  }
+  const floats = findNamedChildren(articleNode, "floats-group")[0];
+  if (floats !== undefined) visitContainer(floats, [], blocks, sectionPaths);
 
   const index = {
     source: {
@@ -86,6 +105,9 @@ export function indexJatsStudyDocument(
   };
   return jatsStudyIndexSchema.parse(index);
 }
+
+const FRONT_NOTES = [["funding-group", "Funding"], ["author-notes", "Author notes"]] as const;
+const BACK_LABELS: Record<string, string> = { ack: "Acknowledgements", "fn-group": "Notes", notes: "Notes", "app-group": "Appendix", app: "Appendix", glossary: "Glossary" };
 
 function visitContainer(
   nodes: OrderedNode[],

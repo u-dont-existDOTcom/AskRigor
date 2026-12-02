@@ -97,3 +97,40 @@ describe("JATS study document index", () => {
     })).toThrow("JATS study source hash mismatch");
   });
 });
+
+// Funding and competing-interest statements sit in front/article-meta and back matter, and some articles keep their
+// tables in floats-group: the index read only the abstract and the body, so these parts were never offered to read.
+describe("JATS front notes, back matter and floating tables", () => {
+  const xml = "<article><front><article-meta>" +
+    "<abstract><p>Synthetic abstract.</p></abstract>" +
+    "<funding-group><funding-statement>Synthetic funder grant statement.</funding-statement></funding-group>" +
+    "<author-notes><fn fn-type=\"conflict\"><p>Synthetic author consultancy disclosure.</p></fn></author-notes>" +
+    "</article-meta></front>" +
+    "<body><sec><title>Methods</title><p>Synthetic methods text.</p></sec></body>" +
+    "<back><ack><p>Synthetic acknowledgement.</p></ack>" +
+    "<fn-group><fn fn-type=\"COI-statement\"><p>Synthetic competing interests statement.</p></fn></fn-group>" +
+    "<ref-list><ref><mixed-citation>Synthetic reference.</mixed-citation></ref><p>Synthetic reference note.</p></ref-list></back>" +
+    "<floats-group><table-wrap><label>Table 2</label><caption><p>Synthetic outcomes.</p></caption></table-wrap></floats-group>" +
+    "</article>";
+  const source: EuropePmcFullTextArticle = {
+    pmcid: "PMC7654321",
+    license: "Creative Commons Attribution 4.0",
+    format: "jats_xml",
+    document_completeness: "full_text_with_body",
+    content_sha256: createHash("sha256").update(xml, "utf8").digest("hex"),
+    content_bytes: Buffer.byteLength(xml, "utf8"),
+    xml
+  };
+  it("indexes funding, author notes, back matter and floating tables, but not the reference list", () => {
+    const blocks = indexJatsStudyDocument(source).blocks.map(({ kind, section_path, text }) => ({ kind, section_path, text }));
+    expect(blocks).toEqual([
+      { kind: "abstract", section_path: ["Abstract"], text: "Synthetic abstract." },
+      { kind: "paragraph", section_path: ["Funding"], text: "Synthetic funder grant statement." },
+      { kind: "paragraph", section_path: ["Author notes"], text: "Synthetic author consultancy disclosure." },
+      { kind: "paragraph", section_path: ["Methods"], text: "Synthetic methods text." },
+      { kind: "paragraph", section_path: ["Acknowledgements"], text: "Synthetic acknowledgement." },
+      { kind: "paragraph", section_path: ["Notes"], text: "Synthetic competing interests statement." },
+      { kind: "table", section_path: [], text: "Table 2 Synthetic outcomes." }
+    ]);
+  });
+});
