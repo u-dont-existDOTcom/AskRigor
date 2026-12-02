@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   CALLER_LIST_LIMITS,
+  callerListAtLevel,
   checkCallerCandidateList,
   parseCallerCandidateList,
   type CallerCandidateList
@@ -13,6 +14,8 @@ import { GEMINI_OWN_YOUTUBE_SEARCH, GEMINI_OWN_YOUTUBE_SEARCH_ONE_BY_ONE } from 
 import { discoveryQueryDigest, researchTargetDigest, verifyResearchReceipt }
   from "../apps/research-mcp/src/research-receipts.js";
 import { SCOUT_TITLE_LOOKUP_LIMIT } from "../apps/research-mcp/src/scout-title-lookup.js";
+import { geminiResultEvidence } from "../apps/research-mcp/src/gemini-result-evidence.js";
+import { clientResultBytes } from "../apps/research-mcp/src/tool-result.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 
 // Invented IDs, titles and channels: they match no real video.
@@ -161,7 +164,7 @@ describe("a caller's own candidate list (owner answer 456 1a)", () => {
     // Past the call's limits is not malformed: the rest comes back unchecked (left_out); past 100 entries is.
     const eleven = parseCallerCandidateList({ title_only_candidates: Array.from({ length: 11 },
       (_, index) => ({ title: `Title ${index}` })) });
-    expect(eleven.ok && eleven.list.left_out.title_only).toEqual([{ title: "Title 10" }]);
+    expect(eleven.ok && eleven.list.left_out.title_only).toEqual([10]);
     expect(issues({ title_only_candidates: Array.from({ length: CALLER_LIST_LIMITS.entries + 1 },
       (_, index) => ({ title: `Title ${index}` })) }).join(" ")).toContain("candidate_list.title_only_candidates");
     expect(issues({ candidate_rows: [[REAL, "", "A title"]] }).join(" ")).toContain("candidate_list.candidate_rows.0");
@@ -303,8 +306,8 @@ describe("a caller's own candidate list (owner answer 456 1a)", () => {
       title: `Invented title ${index}` }));
     const parsed = parseCallerCandidateList({ candidates: many });
     expect(parsed.ok && parsed.list.candidates).toHaveLength(16);
-    expect(parsed.ok && parsed.list.left_out.candidates.map(({ video_id }) => video_id))
-      .toEqual(["XXXXXXXXX16", "XXXXXXXXX17"]);
+    // Their places in the list as given, so the caller sends those rows again whole (channel included).
+    expect(parsed.ok && parsed.list.left_out.candidates).toEqual([16, 17]);
     const twice = parseCallerCandidateList({ candidates: [{ video_id: REAL, title: "A wrong title" },
       { video_id: REAL, title: videos[REAL]!.title }, { video_id: REAL, title: "a wrong title!" }] });
     expect(twice.ok && twice.list.candidates.map(({ title }) => title)).toEqual(["A wrong title", videos[REAL]!.title]);
@@ -341,6 +344,76 @@ describe("a caller's own candidate list (owner answer 456 1a)", () => {
     expect(down.result.isError).toBe(true);
     expect(down.structured).toMatchObject({ access_status: "error", error: { code: "candidate_list_unchecked", retryable: true } });
     expect(down.structured).not.toHaveProperty("research_receipt");
+  });
+
+  it("looks up each title an ID YouTube doesn't have was given under", async () => {
+    const { searched } = stubYoutube();
+    const parsed = parseCallerCandidateList({ candidates: [{ video_id: FAKE, title: "First wording" },
+      { video_id: FAKE, title: "Second wording" }] });
+    if (!parsed.ok) throw new Error("not parsed");
+    await checkCallerCandidateList(parsed.list, CONFIG);
+    expect(searched).toEqual(["First wording", "Second wording"]);
+  });
+
+  it("cuts a long result to fit, and signs only the IDs it still shows", async () => {
+    // 16 IDs YouTube doesn't have and 10 title-only finds, every title and channel 500 characters: their echoes, and
+    // YouTube's closest results for each, would outgrow a result.
+    const closest = Array.from({ length: 3 }, (_, index) => `EEEEEEEEEE${index}`);
+    for (const id of closest) videos[id] = { title: `Closest ${id} ${"t".repeat(90)}`, channel: "Elsewhere" };
+    const fetch = vi.fn(async (input: string | URL | Request) => {
+      const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
+      if (url.pathname.endsWith("/videos")) {
+        return Response.json({ kind: "youtube#videoListResponse", pageInfo: { totalResults: 0, resultsPerPage: 0 }, items: [] });
+      }
+      return Response.json({ kind: "youtube#searchListResponse", pageInfo: { totalResults: 3, resultsPerPage: 3 },
+        items: closest.map(searchItem) });
+    });
+    vi.stubGlobal("fetch", fetch);
+    const long = (tag: string) => `${tag} ${"w".repeat(495)}`.slice(0, 500);
+    const { result, structured } = await callSearch("/mcp", { query: "candidate list", research_target: TARGET,
+      later_inputs: { candidate_list: {
+        candidates: Array.from({ length: 16 }, (_, index) => ({ video_id: `fakeFAKE0${String(index).padStart(2, "0")}`,
+          title: long(`Missing ${index}`), channel: long(`Channel ${index}`) })),
+        title_only_candidates: Array.from({ length: 10 }, (_, index) => ({ title: long(`Title ${index}`),
+          channel: long(`Channel ${index}`) })) } } });
+    expect(result.isError).not.toBe(true);
+    expect(clientResultBytes(result as Parameters<typeof clientResultBytes>[0])).toBeLessThanOrEqual(38_000);
+    expect(JSON.stringify(structured!.candidate_list)).not.toContain("closest");
+    expect((structured!.limitations as string[]).join(" ")).toContain("left out for size");
+    const receipt = verifyResearchReceipt(structured!.research_receipt as string, { secret: SECRET });
+    // The closest results it left out are not signed for judgment.
+    expect(receipt.ok && receipt.claims).not.toHaveProperty("alt");
+    for (const id of closest) delete videos[id];
+  });
+
+  it("recomputes what is left to judgment when it cuts the closest results", () => {
+    const check = {
+      output: { searches: { run_by: "caller" as const, declared: 0, spark_purposes_covered: [], spark_purposes_missing: [] },
+        ids_checked: 1, confirmed: [], not_found: [], unchecked: [],
+        retitled: [{ video_id: RETITLED, declared_title: "Joint recovery with drills" }],
+        title_lookup: { found: [], unresolved: [{ title: "A title", channel: "not described", reason: "no_matching_video" as const,
+          closest: [{ video_id: TITLE_ROW_VIDEO, title: "Invented title number 1" }] }] } },
+      records: [], judged: [RETITLED, TITLE_ROW_VIDEO], open: 0, incomplete: 0, checkedAny: true, purposesDeclared: false,
+    };
+    expect(callerListAtLevel(check, 0).judged).toEqual([RETITLED, TITLE_ROW_VIDEO]);
+    const cut = callerListAtLevel(check, 1);
+    expect(cut.judged).toEqual([RETITLED]);
+    expect(cut.output.title_lookup.unresolved[0]).not.toHaveProperty("closest");
+  });
+
+  it("marks a checked list in Gemini's run evidence, so the slim check gives its searches no discovery credit", () => {
+    const listed = geminiResultEvidence("search_youtube", {}, { access_status: "complete", data: [{ video_id: REAL }],
+      candidate_list: {} }, false);
+    expect(listed).toMatchObject({ callerList: true });
+    expect(geminiResultEvidence("search_youtube", {}, { access_status: "complete", data: [{ video_id: REAL }] }, false))
+      .not.toHaveProperty("callerList");
+  });
+
+  it("says which research target the receipt is bound to when the call's and the list's differ", async () => {
+    stubYoutube();
+    const { text } = await callSearch("/mcp", { query: "candidate list", research_target: "adults asking another thing",
+      later_inputs: { candidate_list: compactPacket(0) } });
+    expect(text).toContain("The receipt is bound to this call's research_target, not the list's own research_target.");
   });
 
   it("takes the research target from the list when the call gives none", async () => {

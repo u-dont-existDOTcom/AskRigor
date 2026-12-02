@@ -99,14 +99,18 @@ const listSchema = z.object({
 
 type Candidate = { video_id: string; title: string; channel?: string; why_surfaced?: string };
 type TitleOnly = { title: string; channel?: string; why_surfaced?: string };
+type Numbered<T> = T & { position: number };
 
 export interface CallerCandidateList {
   research_target?: string;
   queries: Array<{ purpose?: string; query: string }>;
   candidates: Candidate[];
   title_only: TitleOnly[];
-  /** Entries past a call's limits, returned unchecked so the caller can send them in another call. */
-  left_out: { candidates: Array<{ video_id: string; title: string }>; title_only: Array<{ title: string }> };
+  /**
+   * Entries past a call's limits, by their 0-based place in the list as given, so the caller sends those rows again
+   * whole, channel included (Codex's second review: an echoed title without its channel matched another channel).
+   */
+  left_out: { candidates: number[]; title_only: number[] };
 }
 
 export interface CallerListIssue { path: string; message: string }
@@ -163,16 +167,16 @@ export function parseCallerCandidateList(value: unknown): CallerListParse {
       : [{ path: `candidate_list.candidate_rows.${index}`, message: "needs the video's 11-character ID first and its " +
         "title third, as in Spark's rows" }]);
   if (badRows.length > 0) return { ok: false, issues: badRows.slice(0, 20) };
-  const given: Candidate[] = (data.candidates?.map(({ video_id, title, channel, why_surfaced }) => ({
+  const given: Array<Numbered<Candidate>> = (data.candidates?.map(({ video_id, title, channel, why_surfaced }) => ({
     video_id, title, channel: blank(channel), why_surfaced: blank(why_surfaced),
   })) ?? rows.map(({ row }) => ({
     video_id: row[0]!, title: row[2]!.trim(), channel: blank(row[3]), why_surfaced: blank(row[11]),
-  }))).map(withoutUndefined);
-  const titleOnly: TitleOnly[] = (data.title_only_candidates?.map(({ title, channel, why_surfaced }) => ({
+  }))).map((entry, position) => ({ ...withoutUndefined(entry), position }));
+  const titleOnly: Array<Numbered<TitleOnly>> = (data.title_only_candidates?.map(({ title, channel, why_surfaced }) => ({
     title, channel: blank(channel), why_surfaced: blank(why_surfaced),
   })) ?? (data.title_only_rows ?? []).map(([title, channel, why]) => ({
     title, channel: blank(channel), why_surfaced: blank(why),
-  }))).map(withoutUndefined);
+  }))).map((entry, position) => ({ ...withoutUndefined(entry), position }));
   if (given.length + titleOnly.length === 0) {
     return { ok: false, issues: [{ path: "candidate_list", message: "names no video: give candidates or " +
       "title_only_candidates" }] };
@@ -184,11 +188,11 @@ export function parseCallerCandidateList(value: unknown): CallerListParse {
   return { ok: true, list: {
     ...(data.research_target === undefined ? {} : { research_target: data.research_target }),
     queries: queries.map(({ purpose, query }) => ({ ...(purpose === undefined ? {} : { purpose }), query })),
-    candidates: candidates.slice(0, CALLER_LIST_LIMITS.candidates),
-    title_only: titleOnly.slice(0, CALLER_LIST_LIMITS.titleOnly),
+    candidates: candidates.slice(0, CALLER_LIST_LIMITS.candidates).map(({ position: _position, ...entry }) => entry),
+    title_only: titleOnly.slice(0, CALLER_LIST_LIMITS.titleOnly).map(({ position: _position, ...entry }) => entry),
     left_out: {
-      candidates: candidates.slice(CALLER_LIST_LIMITS.candidates).map(({ video_id, title }) => ({ video_id, title })),
-      title_only: titleOnly.slice(CALLER_LIST_LIMITS.titleOnly).map(({ title }) => ({ title })),
+      candidates: candidates.slice(CALLER_LIST_LIMITS.candidates).map(({ position }) => position),
+      title_only: titleOnly.slice(CALLER_LIST_LIMITS.titleOnly).map(({ position }) => position),
     },
   } };
 }
@@ -225,10 +229,11 @@ export const callerListOutputSchema = z.object({
       reason: z.enum(["no_matching_video", "search_quota_exhausted", "search_failed", "not_searched"]),
       closest: closestSchema.optional() }).strict()),
   }).strict(),
-  // Past a call's limits (16 IDs, 10 titles): not checked; send them in another call.
+  // Past a call's limits (16 IDs, 10 titles): not checked. Their places in the list as given (0-based): send those
+  // rows again, whole, in another call.
   left_out: z.object({
-    candidates: z.array(z.object({ video_id: z.string(), title: z.string() }).strict()),
-    title_only: z.array(z.object({ title: z.string() }).strict()),
+    candidates: z.array(z.number().int().nonnegative()),
+    title_only: z.array(z.number().int().nonnegative()),
   }).strict().optional(),
 }).strict();
 export type CallerListOutput = z.output<typeof callerListOutputSchema>;
@@ -259,19 +264,21 @@ export async function checkCallerCandidateList(
 ): Promise<CallerListCheck> {
   const checks = await checkYoutubeCandidateIdentities(list.candidates, config, dependencies);
   // One outcome per ID: an ID given under several titles is confirmed when any of them is YouTube's.
-  const outcomes = new Map<string, { check: (typeof checks)[number]; declared: Candidate }>();
+  const outcomes = new Map<string, { check: (typeof checks)[number]; declared: Candidate; titles: Candidate[] }>();
   checks.forEach((check, index) => {
     const declared = list.candidates[index]!;
     const previous = outcomes.get(declared.video_id);
     const rank = (entry: (typeof checks)[number]) => OUTCOME_RANK[entry.kind];
-    if (previous === undefined || rank(check) < rank(previous.check)) outcomes.set(declared.video_id, { check, declared });
+    const titles = [...(previous?.titles ?? []), declared];
+    if (previous === undefined || rank(check) < rank(previous.check)) outcomes.set(declared.video_id, { check, declared, titles });
+    else outcomes.set(declared.video_id, { ...previous, titles });
   });
   const confirmed: CallerListOutput["confirmed"] = [];
   const records: CallerListCheck["records"] = [];
   const retitled: CallerListOutput["retitled"] = [];
-  const notFound: Array<{ video_id: string; declared_title: string; declared: Candidate }> = [];
+  const notFound: Array<{ video_id: string; declared_title: string; titles: Candidate[] }> = [];
   const unchecked: CallerListOutput["unchecked"] = [];
-  for (const { check, declared } of outcomes.values()) {
+  for (const { check, declared, titles } of outcomes.values()) {
     if (check.kind === "confirmed") {
       const { provider_metadata: metadata } = check.candidate;
       confirmed.push({ video_id: declared.video_id, title: metadata.title, channel: metadata.channel_title });
@@ -281,7 +288,8 @@ export async function checkCallerCandidateList(
       unchecked.push({ video_id: declared.video_id, retryable: check.candidate.retryable,
         ...(check.candidate.provider_error_code === undefined ? {} : { provider_error_code: check.candidate.provider_error_code }) });
     } else if (check.candidate.rejection_reasons.includes("metadata_not_api_visible_complete")) {
-      notFound.push({ video_id: declared.video_id, declared_title: declared.title, declared });
+      // YouTube has no such ID: each title it was given under is looked up (Codex's second review).
+      notFound.push({ video_id: declared.video_id, declared_title: declared.title, titles });
     } else {
       retitled.push({ video_id: declared.video_id, declared_title: declared.title,
         ...(check.candidate.provider_title === undefined ? {} : { provider_title: check.candidate.provider_title }),
@@ -291,7 +299,7 @@ export async function checkCallerCandidateList(
   // A find without an ID, or with one YouTube doesn't have (a garbled ID), is looked up by its exact title, as the
   // scout's are. A retitled ID is not: it may well be the video, worded differently, which the model judges. A lead
   // with a declared channel matches only on that channel (strictChannel).
-  const leads = [...list.title_only, ...notFound.map(({ declared }) => declared)]
+  const leads = [...list.title_only, ...notFound.flatMap(({ titles }) => titles)]
     .map(({ title, channel }) => ({ title, channel: channel ?? "not described" }));
   const lookup: ScoutTitleLookupResult = leads.length === 0 ? { found: [], unresolved: [] }
     : await lookUpScoutTitles(leads, {
@@ -318,8 +326,9 @@ export async function checkCallerCandidateList(
   // An ID the check couldn't reach but a title search found is settled.
   const stillUnchecked = unchecked.filter(({ video_id }) => !videos.has(video_id));
   const unsettledTitles = titleLookup.unresolved.filter(({ reason }) => reason !== "no_matching_video");
-  const failedSearches = titleLookup.unresolved.filter(({ reason }) =>
-    reason === "search_failed" || reason === "search_quota_exhausted").length;
+  // One search per distinct title, whatever its channels (lookUpScoutTitles).
+  const failedSearches = new Set(titleLookup.unresolved.filter(({ reason }) =>
+    reason === "search_failed" || reason === "search_quota_exhausted").map(({ title }) => compact(title))).size;
   const searchesAnswered = titleLookup.found.length +
     titleLookup.unresolved.filter(({ reason }) => reason === "no_matching_video").length;
   const purposes = new Set(list.queries.flatMap(({ purpose }) => purpose === undefined ? [] : [purpose]));
@@ -368,16 +377,43 @@ export function callerListSummary(check: CallerListCheck): string {
       "(candidate_list.retitled gives both): audit one if YouTube's title shows it is the video meant or relevant " +
       "anyway.") +
     (unresolved.length - notSearched === 0 ? "" : ` ${unresolved.length - notSearched} title(s) matched no video ` +
-      "exactly on the channel given (candidate_list.title_lookup.unresolved, with YouTube's closest results): audit " +
-      "one of those if it is the video.") +
+      "exactly, on the channel given, among YouTube's first 10 results for it (candidate_list.title_lookup.unresolved, " +
+      "with YouTube's closest results where shown): audit one of those if it is the video.") +
     (notSearched === 0 ? "" : ` ${notSearched} title(s) were not looked up (a limit of ${SCOUT_TITLE_LOOKUP_LIMIT} ` +
       "searches a call, or YouTube's quota or an error): search a promising one with search_youtube by its exact " +
       "title.") +
     (output.unchecked.length === 0 ? "" : ` ${output.unchecked.length} ID(s) could not be checked ` +
       "(candidate_list.unchecked): try them again with get_youtube_video.") +
     (leftOut === 0 ? "" : ` ${leftOut} more were past this call's limits (${CALLER_LIST_LIMITS.candidates} IDs, ` +
-      `${CALLER_LIST_LIMITS.titleOnly} titles) and were not checked (candidate_list.left_out): send them in another ` +
-      "call.") +
+      `${CALLER_LIST_LIMITS.titleOnly} titles) and were not checked: candidate_list.left_out gives their places in ` +
+      "your list (from 0); send those rows again, whole, in another call.") +
     (missing.length > 0 ? ` None of your declared searches is for Spark's ` +
       `${missing.join(", ")}: a search for each finds videos the others miss.` : "");
+}
+
+/**
+ * The check with its echoes cut to fit a result (Codex's reviews of 2 Dec 2026): level 1 leaves out YouTube's closest
+ * results, level 2 and up cut each title and channel the caller gave to fewer characters. The IDs left to judgment are
+ * recomputed from what is returned, so the receipt signs no ID the result doesn't show.
+ */
+export function callerListAtLevel(check: CallerListCheck, level: number): CallerListCheck {
+  if (level === 0) return check;
+  const cut = (value: string) => level < 2 || value.length <= (level === 2 ? 120 : 60) ? value
+    : `${value.slice(0, level === 2 ? 119 : 59)}…`;
+  const { output } = check;
+  const trimmed: CallerListOutput = {
+    ...output,
+    retitled: output.retitled.map((entry) => ({ ...entry, declared_title: cut(entry.declared_title),
+      ...(entry.provider_title === undefined ? {} : { provider_title: cut(entry.provider_title) }),
+      ...(entry.provider_channel === undefined ? {} : { provider_channel: cut(entry.provider_channel) }) })),
+    not_found: output.not_found.map((entry) => ({ ...entry, declared_title: cut(entry.declared_title) })),
+    title_lookup: {
+      found: output.title_lookup.found.map((entry) => ({ ...entry, declared_title: cut(entry.declared_title) })),
+      unresolved: output.title_lookup.unresolved.map(({ closest: _closest, title, channel, reason }) =>
+        ({ title: cut(title), channel: cut(channel), reason })),
+    },
+  };
+  const videos = new Set(check.records.map(({ video_id }) => video_id));
+  return { ...check, output: trimmed, judged: trimmed.retitled.map(({ video_id }) => video_id)
+    .filter((video, index, all) => !videos.has(video) && all.indexOf(video) === index) };
 }

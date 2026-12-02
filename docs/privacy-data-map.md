@@ -355,9 +355,10 @@ AskRigor has deliberately separate processing paths:
   technical inspection of historical packets; ordinary research does not
   require a person to transfer a packet.
 - **A caller's own YouTube candidate list (owner answer 456 1a, 2 Dec 2026; built,
-  not yet released):** `search_youtube`'s later input `candidate_list` (on
-  Gemini's catalog, which has no later inputs, a published input of the same
-  name) takes a list the caller built with its own YouTube searches, in Spark's
+  not yet released):** `search_youtube`'s later input `candidate_list` (and,
+  where Gemini's catalog publishes it, a published input of the same name: a
+  separate step that ships only on the owner's yes) takes a list the caller
+  built with its own YouTube searches, in Spark's
   packet form. What leaves AskRigor: each listed video ID, to YouTube's
   videos.list, and the declared public title of at most four finds a call
   (those without an ID, or with one YouTube doesn't have), to YouTube's search.

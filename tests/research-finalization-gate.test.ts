@@ -418,6 +418,16 @@ describe("finalize_research gate", () => {
       }
     );
 
+    it("counts a checked caller's list as community research only for its own research target (owner answer 456 1a)", () => {
+      const forTarget = { target: researchTargetDigest(TARGET), videos: [] as string[], open: 0 };
+      // A list for this research, with no study search after it, asks for one.
+      expect(check({ receipts: [timed("youtube_candidate_check", 100, forTarget)] }).notes).toContain(loopNote);
+      // Codex's second review: a list for another research, before the study search, cannot stand in for this one's.
+      const elsewhere = timed("youtube_candidate_check", 100, { ...forTarget, target: researchTargetDigest("another question") });
+      expect(check({ receipts: [elsewhere, timed("literature_search", 101, { src: "pubmed" }),
+        timed("youtube_candidate_check", 102, forTarget)] }).notes).toContain(loopNote);
+    });
+
     it.each(["pubmed", "europepmc", "ctgov"])("accepts a later %s search by signed time, in either input order", (src) => {
       const receipts = [timed("youtube_survey", 100), timed("literature_search", 101, { src })];
       for (const ordered of [receipts, [...receipts].reverse()]) {

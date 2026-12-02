@@ -2478,9 +2478,10 @@ export function finalizeResearch(
         "threads with read_forum_thread, passing their research_receipts, or leave it out of community_searches and ",
         "don't present it as searched."));
   }
-  const youtubeCommunityReceipts = verified.filter(({ kind }) => kind === "youtube_scout" ||
+  // A checked caller's list counts as community research only for its own research target (Codex's second review).
+  const youtubeCommunityReceipts = verified.filter(({ kind, claims }) => kind === "youtube_scout" ||
     kind === "youtube_survey" || kind === "youtube_community_audit" || kind === "youtube_video_audit" ||
-    kind === "youtube_candidate_check");
+    (kind === "youtube_candidate_check" && text(claims.target) === researchTargetDigest(input.research_target)));
   if (youtubeCommunityReceipts.length > 0) {
     const earliestCommunity = Math.min(...youtubeCommunityReceipts.map(receiptOrder));
     if (!verified.some((receipt) => receipt.kind === "literature_search" &&
@@ -2519,6 +2520,8 @@ export function finalizeResearch(
   // video must come from one passed in the same call, which binds the audits to
   // this research's discovery rather than to any valid receipt.
   let surveys = 0;
+  // Checked caller's lists for this research target (owner answer 456 1a): their videos count as found, not as rounds.
+  let candidateChecks = 0;
   let partialSurveys = 0;
   const discovered = new Set<string>();
   // Videos the person gave that extract_youtube_video_claims read, and those it identified but did not read
@@ -2566,6 +2569,7 @@ export function finalizeResearch(
     // Owner answer 456 1a: a caller's own candidate list, checked. Its videos YouTube confirmed, and those left to the
     // model's judgment, count as found; it is no discovery round, since AskRigor never saw its searches.
     if (kind === "youtube_candidate_check") {
+      candidateChecks += 1;
       for (const video of [...list(claims.videos), ...list(claims.alt)]) discovered.add(video);
     }
     if (kind === "youtube_video_claims") {
@@ -2676,7 +2680,9 @@ export function finalizeResearch(
     // its checks run when it is the dominant community, when it was researched
     // anyway, when the user named it, or when there is no map yet. Otherwise it is optional, like any
     // other community beyond the dominant one and an independent one.
-    if (communities === undefined || youtubeResearched || communities[0]!.platform === "youtube" ||
+    // A checked caller's list also opens the YouTube checks (its videos may be declared material), without counting as
+    // a community searched (Codex's second review of 2 Dec 2026).
+    if (communities === undefined || youtubeResearched || candidateChecks > 0 || communities[0]!.platform === "youtube" ||
         communities.some(({ platform, named_by_user }) => platform === "youtube" && named_by_user === true)) {
       // Any discovery round counts: the Gemini scout is the primary route, and
       // YouTube's own search is capped at 100 calls a day per project.
@@ -2746,7 +2752,10 @@ export function finalizeResearch(
           );
         } else if (commentVideos.size === 0) {
           requireLimit(
-            joinRules(rule`None of the ${discovered.size} video(s) found in ${rounds.length} discovery rounds was worth auditing; `, "say that YouTube evidence on this is thin."),
+            joinRules(candidateChecks === 0
+              ? rule`None of the ${discovered.size} video(s) found in ${rounds.length} discovery rounds was worth auditing; `
+              : rule`None of the ${discovered.size} video(s) found in ${rounds.length} discovery rounds and ${candidateChecks} checked candidate list(s) was worth auditing; `,
+            "say that YouTube evidence on this is thin."),
             discovered.size === 1
               ? "The only video found was not worth a close look, so YouTube evidence on this is thin."
               : `None of the ${discovered.size} videos found was worth a close look, so YouTube evidence on this is thin.`

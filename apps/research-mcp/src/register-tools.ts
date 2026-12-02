@@ -214,8 +214,8 @@ import {
 } from "./scout-continuation.js";
 import { lookUpScoutTitles } from "./scout-title-lookup.js";
 import { geminiPublishes } from "./gemini-published-inputs.js";
-import { callerListOutputSchema, callerListSummary, checkCallerCandidateList, parseCallerCandidateList }
-  from "./caller-candidate-list.js";
+import { callerListAtLevel, callerListOutputSchema, callerListSummary, checkCallerCandidateList,
+  parseCallerCandidateList } from "./caller-candidate-list.js";
 import {
   EXTRACT_YOUTUBE_VIDEO_CLAIMS,
   EXTRACT_YOUTUBE_VIDEO_CLAIMS_DESCRIPTION,
@@ -1950,6 +1950,7 @@ function defineResearchOperations(
   // Codex's review of 2 Dec 2026: the caller's searches are not AskRigor's, so a list is never the open discovery search.
   const LIST_NOT_DISCOVERY_SEARCH = "later_inputs.discovery was not recorded for this list: its searches are yours, " +
     "not AskRigor's; mark one of AskRigor's own searches (search_youtube with a query) as the open discovery search.";
+  const TARGET_FROM_CALL = "The receipt is bound to this call's research_target, not the list's own research_target.";
 
   function candidateListRefusal(query: string, issues: Array<{ path: string; message: string }>): CallToolResult {
     const problems = issues.map(({ path, message }) => `${path} ${message}`);
@@ -2004,8 +2005,15 @@ function defineResearchOperations(
     }
     // Nothing YouTube answered (no API key, an outage, the quota): a failure, with no receipt (Codex's review).
     if (check === undefined || !check.checkedAny) {
+      // What stopped each check, by YouTube's code or the lookup's reason (Codex's second review): the quota and an outage
+      // call for different waits.
+      const reasons = check === undefined ? [] : [...new Set([
+        ...check.output.unchecked.map(({ provider_error_code: code }) => code ?? "youtube_check_failed"),
+        ...check.output.title_lookup.unresolved.map(({ reason }) => reason).filter((reason) => reason !== "not_searched")
+      ])];
       return youtubeToolResult(
-        "Your candidate list could not be checked: YouTube answered none of its checks. Try again later.",
+        "Your candidate list could not be checked: YouTube answered none of its checks" +
+          (reasons.length === 0 ? "" : ` (${reasons.join(", ")})`) + ". Try again later.",
         errorEnvelope({
           provider: "youtube",
           recordType: "youtube_search_result",
@@ -2016,53 +2024,60 @@ function defineResearchOperations(
           code: "candidate_list_unchecked",
           message: "YouTube answered none of the candidate list's checks",
           retryable: true,
+          limitations: reasons.map((reason) => `A check stopped with ${reason}.`),
           data: []
         })
       );
     }
     // The call's research_target names the research the final check finishes; a scout's packet target is often its
-    // de-identified population form, so it is used only when the call gives none.
+    // de-identified population form, so it is used only when the call gives none, and the result says which bound.
     const target = input.research_target ?? list.research_target;
     const notes = [
       ...(productFilterGiven ? [PRODUCT_FILTER_NOT_APPLIED] : []),
-      ...(discovery ? [LIST_NOT_DISCOVERY_SEARCH] : [])
+      ...(discovery ? [LIST_NOT_DISCOVERY_SEARCH] : []),
+      ...(input.research_target !== undefined && list.research_target !== undefined &&
+        researchTargetDigest(input.research_target) !== researchTargetDigest(list.research_target)
+        ? [TARGET_FROM_CALL] : [])
     ];
-    const result = {
-      ...okEnvelope({
-        provider: "youtube",
-        recordType: "youtube_search_result",
-        query: { query },
-        pagination: { exhausted: true },
-        accessStatus: check.incomplete === 0 ? "complete" : "partial",
-        limitations: [
-          "The searches behind this list are the caller's own, as it declared them: AskRigor did not run or check them.",
-          "What the caller wrote about each video is a lead, not evidence; YouTube's metadata says what each video is.",
-          ...notes
-        ],
-        data: check.records
-      }),
-      candidate_list: check.output
-    };
-    // Codex's review: a long list's echoes can outgrow a result; YouTube's closest results go first.
-    if (Buffer.byteLength(JSON.stringify(result), "utf8") > CANDIDATE_LIST_RESULT_MAX_BYTES) {
-      result.candidate_list = { ...result.candidate_list, title_lookup: { ...result.candidate_list.title_lookup,
-        unresolved: result.candidate_list.title_lookup.unresolved.map(({ closest: _closest, ...rest }) => rest) } };
-      result.limitations.push("YouTube's closest results for unmatched titles were left out for size.");
-    }
     const declared = list.queries.map(({ query: declaredQuery }) => declaredQuery);
-    return withResearchReceipt(youtubeToolResult(
-      [callerListSummary(check), ...notes].join(" "),
-      result
-    ), researchReceipt("youtube_candidate_check", {
-      videos: check.records.map(({ video_id }) => video_id),
-      ...(check.judged.length === 0 ? {} : { alt: check.judged }),
-      access: result.access_status,
-      target: target === undefined ? undefined : researchTargetDigest(target),
-      // The searches the caller declared, as a record only: a digest, never an angle.
-      ...(declared.length === 0 ? {} : { dq: discoveryQueryDigest(declared) }),
-      // Candidates the check left unsettled.
-      open: check.open
-    }));
+    // Codex's reviews: a long list's echoes can outgrow a result. The whole result as the most demanding client reads it
+    // is measured, and cut a step at a time (callerListAtLevel); what the receipt signs is what the result shows.
+    const build = (level: number) => {
+      const shown = callerListAtLevel(check!, level);
+      const envelope = {
+        ...okEnvelope({
+          provider: "youtube",
+          recordType: "youtube_search_result",
+          query: { query },
+          pagination: { exhausted: true },
+          accessStatus: shown.incomplete === 0 ? "complete" : "partial",
+          limitations: [
+            "The searches behind this list are the caller's own, as it declared them: AskRigor did not run or check them.",
+            "What the caller wrote about each video is a lead, not evidence; YouTube's metadata says what each video is.",
+            ...notes,
+            ...(level === 0 ? [] : ["YouTube's closest results for unmatched titles were left out for size" +
+              (level === 1 ? "." : ", and the titles and channels you gave were shortened.")])
+          ],
+          data: shown.records
+        }),
+        candidate_list: shown.output
+      };
+      return withResearchReceipt(youtubeToolResult([callerListSummary(shown), ...notes].join(" "), envelope),
+        researchReceipt("youtube_candidate_check", {
+          videos: shown.records.map(({ video_id }) => video_id),
+          ...(shown.judged.length === 0 ? {} : { alt: shown.judged }),
+          access: envelope.access_status,
+          target: target === undefined ? undefined : researchTargetDigest(target),
+          // The searches the caller declared, as a record only: a digest, never an angle.
+          ...(declared.length === 0 ? {} : { dq: discoveryQueryDigest(declared) }),
+          // Candidates the check left unsettled.
+          open: shown.open
+        }));
+    };
+    let level = 0;
+    let result = build(level);
+    while (clientResultBytes(result) > CANDIDATE_LIST_RESULT_MAX_BYTES && level < 3) result = build(++level);
+    return result;
   }
 
   registrar.registerTool(
@@ -4425,8 +4440,9 @@ const MCP_SCOUT_TITLE_LOOKUP_MS = 20_000;
 const MCP_SCOUT_CALL_LIMIT_MS = 55_000;
 const MCP_SCOUT_RETRY_AFTER_SECONDS = 10;
 const MCP_SCOUT_MAX_BYTES = 45_000;
-// A checked candidate list's result, below the 40,000 bytes some apps take in a result (tool-result.ts).
-const CANDIDATE_LIST_RESULT_MAX_BYTES = 30_000;
+// A checked candidate list's result as the most demanding client reads it (clientResultBytes: its text and the JSON copy
+// a text-only client gets), below the 40,000 bytes some apps take in a result.
+const CANDIDATE_LIST_RESULT_MAX_BYTES = 38_000;
 
 const MCP_SCOUT_INPUT_SCHEMA = z.object({
   research_target: automatedScoutInputSchema.shape.research_target.optional()
