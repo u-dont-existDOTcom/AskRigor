@@ -1,7 +1,11 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
+import { undoCollectionRules455Hrp } from "./undo-collection-rules-455.js";
+
+/** HRP 20.6.50 (owner answer 448) back to 20.6.49, byte for byte, after rewinding any newer version first. */
 export function undoPrecautionaryAdviceTradeoff(text: string): string {
+  text = undoCollectionRules455Hrp(text);
   if (!text.includes('<Protocol name="HRP" version="20.6.50" revisionDate="2026-12-02"')) return text;
 
   const path = new URL("../fixtures/protocol-edits/2026-12-01-precautionary-advice.json", import.meta.url);

@@ -94,13 +94,13 @@ describe("owner-approved contested intervention evidence, question 77: 77a (2026
     expect(hash(beforeReadDepth)).toBe(readDepth.from.sha256);
     await expect(undoReadDepth(await loadCurrent(), "hrp")).resolves.toBe(beforeReadDepth);
     await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: "20.6.50", revisionDate: "2026-12-02", sha256: hash(await loadCurrent()),
+      name: "HRP", version: "20.6.51", revisionDate: "2026-12-02", sha256: hash(await loadCurrent()),
     });
     const universal = await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8");
     expect(hash(await undoCorrectionReport(universal))).toBe("06e5ca6befb9dac648fd41996213394e793e17795087eee8fbc63cbcbbbd8174");
-    expect(hash(universal)).toBe("771c9d8319650617ac62caeb1c2eb1e658f43736db6b6d261933458ebae55ad8");
+    expect(hash(universal)).toBe("0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654");
     await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: "20.5.47", revisionDate: "2026-12-01", sha256: hash(universal),
+      name: "AskRigor.com universal saved instructions", version: "20.5.48", revisionDate: "2026-12-02", sha256: hash(universal),
     });
   });
 

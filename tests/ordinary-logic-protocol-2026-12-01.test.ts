@@ -6,6 +6,8 @@ import {
   loadProtocolSectionSnapshot, protocolSections, protocolTextPage,
 } from "@askrigor/protocol";
 import { undoOrdinaryLogicUniversal } from "./helpers/undo-ordinary-logic-universal.js";
+import { undoCollectionRules455Universal } from "./helpers/undo-collection-rules-455.js";
+import { undoPrecautionaryAdviceTradeoff } from "./helpers/undo-precautionary-advice.js";
 
 // Source, preservation and delivery tests. These do not evaluate a model's judgment.
 const ROOT = new URL("../", import.meta.url);
@@ -23,13 +25,13 @@ describe("ordinary logic clarification source and delivery contract", () => {
     expect(snapshot.text).toBe(await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8"));
     expect(XMLValidator.validate(snapshot.text)).toBe(true);
     expect(snapshot.manifest).toMatchObject({
-      version: "20.5.47", revisionDate: "2026-12-01", sha256: AFTER,
+      version: "20.5.48", revisionDate: "2026-12-02", sha256: hash(snapshot.text),
     });
-    expect(hash(snapshot.text)).toBe(AFTER);
+    expect(hash(undoCollectionRules455Universal(snapshot.text))).toBe(AFTER);
   });
 
   it("reconstructs the exact prior canonical bytes, with no unrelated changes", async () => {
-    const { text } = await loadProtocolSectionSnapshot("universal");
+    const text = undoCollectionRules455Universal((await loadProtocolSectionSnapshot("universal")).text);
     const prior = await undoOrdinaryLogicUniversal(text);
     expect(hash(prior)).toBe(BEFORE);
     expect(XMLValidator.validate(prior)).toBe(true);
@@ -45,7 +47,8 @@ describe("ordinary logic clarification source and delivery contract", () => {
   });
 
   it("changes only five existing rule owners and their revision note", async () => {
-    const { text, sections } = await loadProtocolSectionSnapshot("universal");
+    const text = undoCollectionRules455Universal((await loadProtocolSectionSnapshot("universal")).text);
+    const sections = protocolSections("universal", text);
     const before = protocolSections("universal", await undoOrdinaryLogicUniversal(text));
     expect(sections.map(({ name, core, runtime }) => ({ name, core, runtime })))
       .toEqual(before.map(({ name, core, runtime }) => ({ name, core, runtime })));
@@ -63,6 +66,6 @@ describe("ordinary logic clarification source and delivery contract", () => {
 
   it("keeps the full health research protocol byte-for-byte unchanged", async () => {
     const hrp = await readFile(new URL("protocols/HRP_Full.xml", ROOT), "utf8");
-    expect(hash(hrp)).toBe("6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee");
+    expect(hash(undoPrecautionaryAdviceTradeoff(hrp))).toBe("6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee");
   });
 });

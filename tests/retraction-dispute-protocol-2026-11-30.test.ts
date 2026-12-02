@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
-import { loadProtocol, protocolNamedElements } from "@askrigor/protocol";
+import { getProtocolManifest, loadProtocol, protocolNamedElements } from "@askrigor/protocol";
 import { undoPrecautionaryAdviceTradeoff } from "./helpers/undo-precautionary-advice.js";
 import { undoRetractionDisputeAudit } from "./helpers/undo-retraction-dispute.js";
 
@@ -15,6 +15,8 @@ describe("claim-specific retraction and author-dispute protocol (ARL-0107)", () 
     const previous = undoRetractionDisputeAudit(current);
     expect(createHash("sha256").update(previous).digest("hex")).toBe("c599319a6eee7df85363724da2b1cdf09979600124591f0e36d0c1e592f6b525");
     expect(recorded.edits.reduce((text: string, [before, after]: [string, string]) => text.replace(before, after), previous)).toBe(current);
+    expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", version: "20.6.51", revisionDate: "2026-12-02",
+      sha256: createHash("sha256").update(await loadProtocol("hrp")).digest("hex") });
     expect(createHash("sha256").update(current).digest("hex")).toBe(recorded.to.sha256);
     const universal = await undoOrdinaryLogicUniversal(await loadProtocol("universal"));
     expect(createHash("sha256").update(universal).digest("hex")).toBe("e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e");

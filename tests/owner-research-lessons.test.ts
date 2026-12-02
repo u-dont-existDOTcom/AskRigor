@@ -7,7 +7,7 @@ import { loadProtocolSectionSnapshot } from "@askrigor/protocol";
 describe("owner research-thread lessons", () => {
   it("puts NoFavoredExplanationPrivilege in a core HRP section beside NoFavoredRemedyPrivilege", async () => {
     const { text, manifest, sections } = await loadProtocolSectionSnapshot("hrp");
-    expect(manifest).toMatchObject({ version: "20.6.50", revisionDate: "2026-12-02" });
+    expect(manifest).toMatchObject({ version: "20.6.51", revisionDate: "2026-12-02" });
     const bytes = Buffer.from(text, "utf8");
     const holding = (rule: string) =>
       sections.filter((section) =>

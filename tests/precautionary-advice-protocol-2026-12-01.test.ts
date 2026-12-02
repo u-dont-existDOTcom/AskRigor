@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { loadProtocolSectionSnapshot, protocolNamedElements, protocolSections } from "@askrigor/protocol";
 import { describe, expect, it } from "vitest";
 
+import { undoCollectionRules455Hrp } from "./helpers/undo-collection-rules-455.js";
 import { undoPrecautionaryAdviceTradeoff } from "./helpers/undo-precautionary-advice.js";
 
 // The approved paragraph, before line wrapping in the XML.
@@ -45,10 +46,15 @@ describe("precautionary advice in the health research protocol", () => {
   });
 
   it("keeps the review cases with the versioned edit and restores the previous protocol exactly", async () => {
-    const { text, manifest, sections } = await loadProtocolSectionSnapshot("hrp");
+    const { text: running, manifest } = await loadProtocolSectionSnapshot("hrp");
+    // Since HRP 20.6.51 the running file is newer; its own test checks its manifest. This layer is HRP 20.6.50.
     expect(manifest).toEqual({
-      name: "HRP", version: "20.6.50", revisionDate: "2026-12-02", sha256: sha256(text)
+      name: "HRP", version: "20.6.51", revisionDate: "2026-12-02", sha256: sha256(running)
     });
+    const text = undoCollectionRules455Hrp(running);
+    expect(text.split('<Protocol name="HRP" version="20.6.50" revisionDate="2026-12-02"')).toHaveLength(2);
+    expect(sha256(text)).toBe("b46f7a81ffa52bdabac44fdc050a0eea32f50c4851d2d2075648b47b7a802bf3");
+    const sections = protocolSections("hrp", text);
     for (const id of ["PrecautionaryAdviceMatchedComparison", "PrecautionaryAdviceUnmatchedEvidence",
       "PrecautionaryAdviceUrgentActionFirst"]) {
       expect(namedElement(text, id)).toMatchObject({ tag: "Case", section: "StressTestExpectations" });
