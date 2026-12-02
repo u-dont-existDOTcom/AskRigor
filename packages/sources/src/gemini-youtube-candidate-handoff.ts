@@ -375,12 +375,34 @@ interface ValidatedCandidateResult {
   candidate: z.output<typeof validatedCandidateSchema>;
 }
 
-interface RejectedCandidateResult {
+/**
+ * A video someone named by ID: the scout, or a caller handing AskRigor its own candidate list (owner answer 456 1a,
+ * 2 Dec 2026). The title is what they saw; the channel may be unknown.
+ */
+export interface DeclaredYoutubeCandidate {
+  video_id: string;
+  title: string;
+  channel?: string;
+  canonical_url?: string;
+}
+
+/** A declared video YouTube's metadata confirms: the validated candidate without the scout's annotations. */
+export interface ConfirmedCandidateResult {
+  kind: "confirmed";
+  candidate: Omit<z.output<typeof validatedCandidateSchema>, "gemini_provisional_annotations">;
+}
+
+export type YoutubeCandidateIdentityCheck =
+  | ConfirmedCandidateResult
+  | RejectedCandidateResult
+  | UnresolvedCandidateResult;
+
+export interface RejectedCandidateResult {
   kind: "rejected";
   candidate: z.output<typeof rejectedCandidateSchema>;
 }
 
-interface UnresolvedCandidateResult {
+export interface UnresolvedCandidateResult {
   kind: "unresolved";
   candidate: z.output<typeof unresolvedCandidateSchema>;
 }
@@ -472,15 +494,9 @@ export async function validateGeminiYoutubeCandidateHandoff(
   dependencies: GeminiYoutubeCandidateValidationDependencies = {}
 ): Promise<GeminiYoutubeCandidateValidationReceipt> {
   const packet = parseGeminiYoutubeCandidateHandoff(response);
-  const getVideo = dependencies.get_video ?? getYoutubeVideo;
-  const results = await Promise.all(packet.candidates.map(async (candidate) => {
-    try {
-      const metadata = await getVideo(candidate.video_id, config);
-      return validateCandidateIdentity(candidate, metadata);
-    } catch {
-      return rejectedRuntimeCandidate(candidate.video_id);
-    }
-  }));
+  const checks = await checkYoutubeCandidateIdentities(packet.candidates, config, dependencies);
+  const results = checks.map((check, index): CandidateValidationResult =>
+    check.kind === "confirmed" ? withAnnotations(check, packet.candidates[index]!) : check);
   const validatedCandidates = results
     .filter((result): result is ValidatedCandidateResult => result.kind === "validated")
     .map(({ candidate }) => candidate);
@@ -597,10 +613,61 @@ function addDuplicateIssues(
   });
 }
 
-function validateCandidateIdentity(
-  candidate: GeminiYoutubeCandidatePacket["candidates"][number],
+/**
+ * Checks each declared video against YouTube's metadata, in parallel, one videos.list call each: confirmed when YouTube
+ * has the ID and its title is the declared one (youtubeTitlesEqual), rejected when YouTube has no such video or its
+ * title is another, unresolved when the check could not finish. Shared by the scout's packet and a caller's own list.
+ */
+export async function checkYoutubeCandidateIdentities(
+  candidates: readonly DeclaredYoutubeCandidate[],
+  config: YoutubeConfig,
+  dependencies: GeminiYoutubeCandidateValidationDependencies = {}
+): Promise<YoutubeCandidateIdentityCheck[]> {
+  const getVideo = dependencies.get_video ?? getYoutubeVideo;
+  return Promise.all(candidates.map(async (candidate) => {
+    try {
+      return youtubeCandidateIdentity(candidate, await getVideo(candidate.video_id, config));
+    } catch {
+      return rejectedRuntimeCandidate(candidate.video_id);
+    }
+  }));
+}
+
+function withAnnotations(
+  check: ConfirmedCandidateResult,
+  candidate: GeminiYoutubeCandidatePacket["candidates"][number]
+): ValidatedCandidateResult {
+  return {
+    kind: "validated",
+    candidate: {
+      ...check.candidate,
+      gemini_provisional_annotations: {
+        target_distance: candidate.target_distance,
+        intervention_family: candidate.provisional_intervention_family,
+        creator_claim_summary: candidate.creator_claim_summary,
+        specific_program: "provisional_specific_program" in candidate
+          ? candidate.provisional_specific_program
+          : "not described",
+        population_or_stage: "provisional_population_or_stage" in candidate
+          ? candidate.provisional_population_or_stage
+          : "not described",
+        outcome_and_horizon: "provisional_outcome_and_horizon" in candidate
+          ? candidate.provisional_outcome_and_horizon
+          : "not described",
+        summary_basis: "summary_basis" in candidate
+          ? candidate.summary_basis
+          : "legacy_spark_annotation_not_transcript_verified_by_askrigor",
+        why_surfaced: candidate.why_surfaced
+      }
+    }
+  };
+}
+
+function youtubeCandidateIdentity(
+  candidate: DeclaredYoutubeCandidate,
   metadata: ProvenanceEnvelope<YoutubeVideo>
-): CandidateValidationResult {
+): YoutubeCandidateIdentityCheck {
+  const canonicalUrl = candidate.canonical_url ?? canonicalYoutubeUrl(candidate.video_id);
   if (metadata.access_status !== "api_visible_complete") {
     const providerErrorCode = metadata.error?.code;
     if (
@@ -633,7 +700,7 @@ function validateCandidateIdentity(
   const reasons: Array<z.output<typeof identityRejectionReasonSchema>> = [];
   const providerVideo = metadata.data;
   if (providerVideo.video_id !== candidate.video_id) reasons.push("provider_video_id_mismatch");
-  if (metadata.source_identity.canonical_url !== candidate.canonical_url) {
+  if (metadata.source_identity.canonical_url !== canonicalUrl) {
     reasons.push("provider_canonical_url_mismatch");
   }
   // YouTube's metadata says what the video is. A declared title equal to
@@ -642,7 +709,7 @@ function validateCandidateIdentity(
   // confirmed: telling those apart takes reading both titles, in whatever
   // language they are in, which the research model does from the rejection.
   const titleMatches = providerVideo.title === undefined || youtubeTitlesEqual(providerVideo.title, candidate.title);
-  const channelMatches = providerVideo.channel_title === undefined ||
+  const channelMatches = providerVideo.channel_title === undefined || candidate.channel === undefined ||
     youtubeChannelsEqual(providerVideo.channel_title, candidate.channel);
   if (!titleMatches) {
     reasons.push("declared_title_mismatch");
@@ -689,10 +756,10 @@ function validateCandidateIdentity(
   }
 
   return {
-    kind: "validated",
+    kind: "confirmed",
     candidate: {
       video_id: candidate.video_id,
-      canonical_url: candidate.canonical_url,
+      canonical_url: canonicalUrl,
       metadata_access_status: "api_visible_complete",
       provider_metadata: {
         retrieved_at: metadata.retrieved_at,
@@ -705,24 +772,6 @@ function validateCandidateIdentity(
         ...(providerVideo.statistics === undefined
           ? {}
           : { statistics: providerVideo.statistics })
-      },
-      gemini_provisional_annotations: {
-        target_distance: candidate.target_distance,
-        intervention_family: candidate.provisional_intervention_family,
-        creator_claim_summary: candidate.creator_claim_summary,
-        specific_program: "provisional_specific_program" in candidate
-          ? candidate.provisional_specific_program
-          : "not described",
-        population_or_stage: "provisional_population_or_stage" in candidate
-          ? candidate.provisional_population_or_stage
-          : "not described",
-        outcome_and_horizon: "provisional_outcome_and_horizon" in candidate
-          ? candidate.provisional_outcome_and_horizon
-          : "not described",
-        summary_basis: "summary_basis" in candidate
-          ? candidate.summary_basis
-          : "legacy_spark_annotation_not_transcript_verified_by_askrigor",
-        why_surfaced: candidate.why_surfaced
       },
       limitations: [...metadata.limitations, ...declarationLimitations]
     }

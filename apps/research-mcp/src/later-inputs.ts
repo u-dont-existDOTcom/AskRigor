@@ -26,6 +26,7 @@ import { newsDateInputSchema, newsNumberInputSchema } from "./news/inputs.js";
 import { dossierFindingInputSchema, dossierImportanceInputSchema, dossierLivingPersonInputSchema, dossierNumberInputSchema,
   dossierOverrideConflictsInputSchema, dossierStateInputSchema, dossierVersionInputSchema } from "./atlas/dossier-review.js";
 import { claimCoverageSchema } from "./claim-coverage.js";
+import { CANDIDATE_LIST_DESCRIPTION } from "./caller-candidate-list.js";
 import { COMMUNITY_DISCOVERY_SEARCH_DESCRIPTION, DISCOVERY_SEARCH_DESCRIPTION, OPEN_DISCOVERY_DESCRIPTION, SEARCH_SORTS,
   SEARCH_SORT_DESCRIPTION } from "./open-discovery.js";
 import { ASKED_LIMIT, PLANNER_PAUSE_MAX_MINUTES, claimsResearchMenuSchema, framingSchema, researchSteeringInputSchema }
@@ -264,6 +265,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
     channel_id: z.string().regex(/^UC[A-Za-z0-9_-]{22}$/u).optional()
       .describe("The caller's exact YouTube channel id; only matching results are returned, even when the query names a channel."),
     ...COMMUNITY_DISCOVERY_INPUT,
+    // Owner answer 456 1a (2 Dec 2026): read by parseCallerCandidateList, which words its own problems.
+    candidate_list: z.unknown().optional().describe(CANDIDATE_LIST_DESCRIPTION),
   },
   survey_youtube_community: { ...COMMUNITY_DISCOVERY_INPUT },
   search_reddit_threads: { ...COMMUNITY_DISCOVERY_INPUT },

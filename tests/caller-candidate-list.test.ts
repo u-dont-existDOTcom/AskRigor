@@ -1,0 +1,310 @@
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import {
+  CALLER_LIST_LIMITS,
+  checkCallerCandidateList,
+  parseCallerCandidateList,
+  type CallerCandidateList
+} from "../apps/research-mcp/src/caller-candidate-list.js";
+import { laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
+import { GEMINI_OWN_YOUTUBE_SEARCH } from "../apps/research-mcp/src/register-tools.js";
+import { discoveryQueryDigest, researchTargetDigest, verifyResearchReceipt }
+  from "../apps/research-mcp/src/research-receipts.js";
+import { SCOUT_TITLE_LOOKUP_LIMIT } from "../apps/research-mcp/src/scout-title-lookup.js";
+import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
+
+// Invented IDs, titles and channels: they match no real video.
+const SECRET = "caller-candidate-list-test-secret-0123456789";
+const CONFIG = { apiKey: "caller-list-youtube-key" };
+const REAL = "AAAAAAAAAA1";
+const RETITLED = "BBBBBBBBBB2";
+const FAKE = "fakeFAKE000";
+const FOUND_BY_TITLE = "CCCCCCCCCC3";
+const TITLE_ROW_VIDEO = "DDDDDDDDDD4";
+const TARGET = "adults with a stiff joint who want to avoid surgery";
+const QUERIES = [
+  { purpose: "firsthand_outcome", query: "stiff joint my recovery story" },
+  { purpose: "radical_outcome", query: "stiff joint fully healed without surgery" },
+];
+
+const videos: Record<string, { title: string; channel: string }> = {
+  [REAL]: { title: "My stiff joint recovery after a year", channel: "Joint Diary" },
+  [RETITLED]: { title: "Another video entirely", channel: "Other Channel" },
+  [FOUND_BY_TITLE]: { title: "Ninety days of mobility drills", channel: "Mover" },
+  [TITLE_ROW_VIDEO]: { title: "Invented title number 1", channel: "Mover" },
+};
+
+function videoItem(id: string) {
+  const { title, channel } = videos[id]!;
+  return {
+    kind: "youtube#video", id,
+    snippet: { publishedAt: "2025-01-02T03:04:05Z", channelId: "UC0123456789abcdefghijkl", channelTitle: channel, title,
+      description: "Invented description", liveBroadcastContent: "none" },
+    contentDetails: { duration: "PT9M" },
+    statistics: { viewCount: "100", likeCount: "5", commentCount: "12" },
+    status: { embeddable: true, privacyStatus: "public" },
+  };
+}
+
+function searchItem(id: string) {
+  const { title, channel } = videos[id]!;
+  return { kind: "youtube#searchResult", id: { kind: "youtube#video", videoId: id },
+    snippet: { publishedAt: "2025-01-02T03:04:05Z", channelId: "UC0123456789abcdefghijkl", channelTitle: channel, title,
+      description: "Invented description" } };
+}
+
+/** YouTube's API as these tests need it: videos.list by ID, search.list by exact title. */
+function stubYoutube(options: { quota?: boolean; searchable?: Record<string, string> } = {}) {
+  const searched: string[] = [];
+  const fetch = vi.fn(async (input: string | URL | Request) => {
+    const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
+    if (url.pathname.endsWith("/videos")) {
+      const ids = (url.searchParams.get("id") ?? "").split(",").filter((id) => Object.hasOwn(videos, id));
+      return Response.json({ kind: "youtube#videoListResponse", pageInfo: { totalResults: ids.length, resultsPerPage: ids.length },
+        items: ids.map(videoItem) });
+    }
+    if (url.pathname.endsWith("/search")) {
+      const query = url.searchParams.get("q") ?? "";
+      searched.push(query);
+      if (options.quota === true) {
+        return Response.json({ error: { code: 403, message: "quota", errors: [{ reason: "quotaExceeded",
+          domain: "youtube.quota" }] } }, { status: 403 });
+      }
+      const id = options.searchable?.[query];
+      const items = id === undefined ? [] : [searchItem(id)];
+      return Response.json({ kind: "youtube#searchListResponse", pageInfo: { totalResults: items.length,
+        resultsPerPage: items.length }, items });
+    }
+    throw new Error(`unexpected fetch ${url.href}`);
+  });
+  vi.stubGlobal("fetch", fetch);
+  return { fetch, searched };
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+});
+
+/** Spark's compact packet as agy returns it, kept rows only (the runner's 454a hand-over). */
+function compactPacket(titleRows: number) {
+  return {
+    packet_name: "gemini_youtube_candidate_handoff",
+    packet_version: "2.0",
+    research_target: TARGET,
+    diagnosis_status: "diagnosis_not_specified",
+    discovery_query_rows: QUERIES.map(({ purpose, query }) => [purpose, query]),
+    candidate_rows: [[REAL, `https://www.youtube.com/watch?v=${REAL}`, videos[REAL]!.title, "Joint Diary", "exact",
+      "local_mechanical", "Says the drills helped", "Daily drills", "Adults", "Better at a year",
+      "gemini_public_search_or_video_context_not_transcript_verified_by_askrigor", "First-person account"]],
+    title_only_rows: Array.from({ length: titleRows }, (_, index) => [`Invented title number ${index + 1}`,
+      "not described", "Named in a search result"]),
+    suggested_seed_video_ids: [REAL],
+    search_gaps: [],
+    disclosures: ["comments_not_retrieved", "provider_metadata_not_validated_by_gemini", "creator_claims_not_validated",
+      "not_medical_advice"],
+  };
+}
+
+describe("a caller's own candidate list (owner answer 456 1a)", () => {
+  it("is a later input of search_youtube", () => {
+    expect(laterInputNames("search_youtube")).toEqual(["channel_id", "discovery", "candidate_list"]);
+  });
+
+  it("reads Spark's object form with only the fields AskRigor uses, and Spark's compact rows with 10 title-only finds", () => {
+    const objects = parseCallerCandidateList({
+      discovery_queries: QUERIES,
+      candidates: [{ video_id: REAL, title: videos[REAL]!.title, channel: "Joint Diary" },
+        // The same ID twice is checked once.
+        { video_id: REAL, title: "A second title for it" }],
+      title_only_candidates: [{ title: "Ninety days of mobility drills" }],
+    });
+    expect(objects).toEqual({ ok: true, list: {
+      queries: QUERIES,
+      candidates: [{ video_id: REAL, title: videos[REAL]!.title, channel: "Joint Diary" }],
+      title_only: [{ title: "Ninety days of mobility drills" }],
+    } });
+
+    const rows = parseCallerCandidateList(compactPacket(CALLER_LIST_LIMITS.titleOnly));
+    expect(rows.ok).toBe(true);
+    if (!rows.ok) return;
+    expect(rows.list.research_target).toBe(TARGET);
+    expect(rows.list.queries).toEqual(QUERIES);
+    expect(rows.list.candidates).toEqual([{ video_id: REAL, title: videos[REAL]!.title, channel: "Joint Diary",
+      why_surfaced: "First-person account" }]);
+    // Spark's "not described" channel is no channel.
+    expect(rows.list.title_only).toHaveLength(10);
+    expect(rows.list.title_only[0]).toEqual({ title: "Invented title number 1", why_surfaced: "Named in a search result" });
+
+    // The same list as JSON text reads the same.
+    expect(parseCallerCandidateList(JSON.stringify(compactPacket(2)))).toEqual(parseCallerCandidateList(compactPacket(2)));
+  });
+
+  it("refuses a malformed list, naming each problem", () => {
+    const issues = (value: unknown) => {
+      const parsed = parseCallerCandidateList(value);
+      expect(parsed.ok).toBe(false);
+      return parsed.ok ? [] : parsed.issues.map(({ path, message }) => `${path} ${message}`);
+    };
+    // Gemini's JSON written as text had unescaped quotes inside a search (2 Dec 2026).
+    expect(issues('{"discovery_queries": [{"query": "the "best" stretch"}]}').join(" "))
+      .toContain("isn't valid JSON; send the list as an object");
+    expect(issues([REAL]).join(" ")).toContain("must be an object");
+    expect(issues({ candidates: [{ video_id: "short", title: "A title" }] }).join(" ")).toContain("candidate_list.candidates.0.video_id");
+    expect(issues({ candidates: [{ video_id: REAL }] }).join(" ")).toContain("candidate_list.candidates.0.title");
+    expect(issues({ discovery_queries: QUERIES })).toEqual(["candidate_list names no video: give candidates or title_only_candidates"]);
+    expect(issues({ candidates: [], candidate_rows: [] }).join(" ")).toContain("give candidates or candidate_rows, not both");
+    expect(issues({ title_only_candidates: Array.from({ length: 11 }, (_, index) => ({ title: `Title ${index}` })) })
+      .join(" ")).toContain("candidate_list.title_only_candidates");
+    expect(issues({ candidate_rows: [[REAL, "", "A title"]] }).join(" ")).toContain("candidate_list.candidate_rows.0");
+    expect(issues({ candidate_rows: [["not an id", ...Array(11).fill("x")]] }))
+      .toEqual(["candidate_list.candidate_rows.0 needs the video's 11-character ID first and its title third, as in Spark's rows"]);
+    expect(issues({ title_only_candidates: [{ title: "x".repeat(CALLER_LIST_LIMITS.bytes) }] }).join(" "))
+      .toContain(`must be at most ${CALLER_LIST_LIMITS.bytes} bytes`);
+  });
+
+  it("checks every ID, looks a fake ID's title up, leaves a retitled ID to the model, and searches at most four titles", async () => {
+    const { searched } = stubYoutube({ searchable: { "Ninety days of mobility drills": FOUND_BY_TITLE } });
+    const list: CallerCandidateList = {
+      queries: QUERIES,
+      candidates: [
+        { video_id: REAL, title: videos[REAL]!.title, channel: "Joint Diary" },
+        { video_id: RETITLED, title: "Joint recovery with drills", channel: "Joint Diary" },
+        // An ID YouTube doesn't have: its title is the find.
+        { video_id: FAKE, title: "Ninety days of mobility drills", channel: "Mover" },
+      ],
+      title_only: Array.from({ length: 5 }, (_, index) => ({ title: `Invented title number ${index + 1}` })),
+    };
+    const check = await checkCallerCandidateList(list, CONFIG);
+
+    expect(check.output.confirmed).toEqual([{ video_id: REAL, title: videos[REAL]!.title, channel: "Joint Diary" }]);
+    expect(check.output.retitled).toEqual([{ video_id: RETITLED, declared_title: "Joint recovery with drills",
+      provider_title: "Another video entirely", provider_channel: "Other Channel" }]);
+    expect(check.output.not_found).toEqual([{ video_id: FAKE, declared_title: "Ninety days of mobility drills" }]);
+    // Five title-only finds and the fake ID's title: the first four are searched, in order.
+    expect(searched).toEqual(["Invented title number 1", "Invented title number 2", "Invented title number 3",
+      "Invented title number 4"]);
+    expect(searched).toHaveLength(SCOUT_TITLE_LOOKUP_LIMIT);
+    const reasons = check.output.title_lookup.unresolved.map(({ title, reason }) => `${title}: ${reason}`);
+    expect(reasons).toEqual([
+      "Invented title number 1: no_matching_video", "Invented title number 2: no_matching_video",
+      "Invented title number 3: no_matching_video", "Invented title number 4: no_matching_video",
+      "Invented title number 5: not_searched", "Ninety days of mobility drills: not_searched",
+    ]);
+    expect(check.records.map(({ video_id }) => video_id)).toEqual([REAL]);
+    expect(check.judged).toEqual([RETITLED]);
+    // Two titles not searched keep the round open; a title searched without a match is settled.
+    expect(check.open).toBe(2);
+    expect(check.output.searches).toEqual({ run_by: "caller", declared: 2,
+      spark_purposes_covered: ["firsthand_outcome", "radical_outcome"],
+      spark_purposes_missing: ["overlooked_intervention", "conventional_benefit", "conventional_negative"] });
+  });
+
+  it("finds a fake ID's video by its title when the search limit leaves room", async () => {
+    stubYoutube({ searchable: { "Ninety days of mobility drills": FOUND_BY_TITLE } });
+    const check = await checkCallerCandidateList({ queries: [], candidates: [
+      { video_id: FAKE, title: "Ninety days of mobility drills", channel: "Mover" }], title_only: [] }, CONFIG);
+    expect(check.output.title_lookup.found).toEqual([{ video_id: FOUND_BY_TITLE, title: "Ninety days of mobility drills",
+      channel: "Mover", declared_title: "Ninety days of mobility drills" }]);
+    expect(check.records.map(({ video_id }) => video_id)).toEqual([FOUND_BY_TITLE]);
+    expect(check.open).toBe(0);
+  });
+
+  it("counts titles YouTube's quota stopped as open and rate limited", async () => {
+    stubYoutube({ quota: true });
+    const check = await checkCallerCandidateList({ queries: [], candidates: [],
+      title_only: [{ title: "Invented title number 1" }, { title: "Invented title number 2" }] }, CONFIG);
+    expect(check.output.title_lookup.unresolved.map(({ reason }) => reason))
+      .toEqual(["search_quota_exhausted", "search_quota_exhausted"]);
+    expect({ open: check.open, rl: check.rl, inc: check.inc }).toEqual({ open: 2, rl: 2, inc: 2 });
+  });
+
+  async function callSearch(surface: "/mcp" | "/mcp/gemini", args: Record<string, unknown>) {
+    vi.stubEnv("YOUTUBE_API_KEY", CONFIG.apiKey);
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    const server = createAskRigorServer(surface === "/mcp/gemini" ? "gemini" : "standard", { mcpSurface: surface });
+    const client = new Client({ name: "caller-candidate-list", version: "0.1.0" });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await server.connect(serverTransport);
+    await client.connect(clientTransport);
+    try {
+      const result = await client.callTool({ name: "search_youtube", arguments: args });
+      const text = (result.content as Array<{ text?: string }>).map(({ text: line }) => line ?? "").join("\n");
+      return { result, text, structured: result.structuredContent as Record<string, unknown> | undefined };
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  }
+
+  it("signs a discovery round that marks the searches as the caller's own, and lists the found videos in data", async () => {
+    const { searched } = stubYoutube({ searchable: { "Invented title number 1": TITLE_ROW_VIDEO } });
+    const packet = compactPacket(1);
+    packet.candidate_rows.push([RETITLED, `https://www.youtube.com/watch?v=${RETITLED}`, "Joint recovery with drills",
+      "Joint Diary", "exact", "local_mechanical", "-", "-", "-", "-", "-", "-"]);
+    const { result, text, structured } = await callSearch("/mcp", { query: "candidate list", research_target: TARGET,
+      later_inputs: { candidate_list: packet, discovery: true } });
+
+    expect(result.isError, text).not.toBe(true);
+    expect(searched).toEqual(["Invented title number 1"]);
+    expect((structured!.data as Array<{ video_id: string }>).map(({ video_id }) => video_id)).toEqual([REAL, TITLE_ROW_VIDEO]);
+    expect(structured!.candidate_list).toMatchObject({ ids_checked: 2, searches: { run_by: "caller", declared: 2 } });
+    expect(text).toContain("The searches are recorded as yours (2 declared), not run or checked by AskRigor");
+    expect(text).toContain("1 ID(s) have a YouTube title other than yours");
+    const receipt = verifyResearchReceipt(structured!.research_receipt as string, { secret: SECRET });
+    expect(receipt).toMatchObject({ ok: true, kind: "youtube_search", claims: {
+      cs: "1", dv: "1", videos: [REAL, TITLE_ROW_VIDEO], alt: [RETITLED], access: "complete", open: "0",
+      q: discoveryQueryDigest(QUERIES.map(({ query }) => query)), target: researchTargetDigest(TARGET),
+    } });
+  });
+
+  it("takes the research target from the list when the call gives none", async () => {
+    stubYoutube();
+    const { structured } = await callSearch("/mcp", { query: "candidate list",
+      later_inputs: { candidate_list: compactPacket(0) } });
+    const receipt = verifyResearchReceipt(structured!.research_receipt as string, { secret: SECRET });
+    expect(receipt).toMatchObject({ ok: true, claims: { target: researchTargetDigest(TARGET), cs: "1" } });
+    expect(receipt.ok && receipt.claims).not.toHaveProperty("dv");
+  });
+
+  it("refuses a malformed list with its problems and signs nothing", async () => {
+    const { fetch } = stubYoutube();
+    const { result, text, structured } = await callSearch("/mcp", { query: "candidate list",
+      later_inputs: { candidate_list: { candidates: [{ video_id: "short", title: "A title" }] } } });
+    expect(result.isError).toBe(true);
+    expect(text).toContain("Your candidate list was not checked: candidate_list.candidates.0.video_id");
+    expect(structured).toMatchObject({ access_status: "error", error: { code: "candidate_list_invalid" } });
+    expect(structured!.candidate_list_issues).toEqual([expect.objectContaining({ path: "candidate_list.candidates.0.video_id" })]);
+    expect(structured).not.toHaveProperty("research_receipt");
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("Gemini finds the videos itself (owner answer 456 1a)", () => {
+  it("tells Gemini, and only Gemini, to search with its own YouTube tool first", async () => {
+    const page = { kind: "youtube#searchListResponse", pageInfo: { totalResults: 1, resultsPerPage: 1 },
+      items: [searchItem(REAL)] };
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json(page)));
+    vi.stubEnv("YOUTUBE_API_KEY", CONFIG.apiKey);
+    for (const surface of ["/mcp/gemini", "/mcp"] as const) {
+      const server = createAskRigorServer(surface === "/mcp/gemini" ? "gemini" : "standard", { mcpSurface: surface });
+      const client = new Client({ name: "gemini-own-search", version: "0.1.0" });
+      const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+      await server.connect(serverTransport);
+      await client.connect(clientTransport);
+      try {
+        const result = await client.callTool({ name: "search_youtube", arguments: { query: "stiff joint recovery" } });
+        const text = (result.content as Array<{ text?: string }>).map(({ text: line }) => line ?? "").join("\n");
+        if (surface === "/mcp/gemini") expect(text).toContain(GEMINI_OWN_YOUTUBE_SEARCH);
+        else expect(text).not.toContain(GEMINI_OWN_YOUTUBE_SEARCH);
+      } finally {
+        await client.close();
+        await server.close();
+      }
+    }
+    expect(GEMINI_OWN_YOUTUBE_SEARCH).toContain("copy each video ID exactly from a search result, never from memory");
+    expect(GEMINI_OWN_YOUTUBE_SEARCH).toContain("Use search_youtube when you have no YouTube tool.");
+  });
+});

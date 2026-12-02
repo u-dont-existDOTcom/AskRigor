@@ -64,7 +64,7 @@ import type {
   CallToolResult,
   ToolAnnotations
 } from "@modelcontextprotocol/sdk/types.js";
-import { ACCESS_STATUSES, errorEnvelope } from "@askrigor/contracts";
+import { ACCESS_STATUSES, errorEnvelope, okEnvelope } from "@askrigor/contracts";
 import {
   PostgresEvidenceRepository,
   PUBLIC_PROLACTINOMA_GAP_SLUG,
@@ -213,6 +213,8 @@ import {
   ScoutContinuationError
 } from "./scout-continuation.js";
 import { lookUpScoutTitles } from "./scout-title-lookup.js";
+import { callerListOutputSchema, callerListSummary, checkCallerCandidateList, parseCallerCandidateList }
+  from "./caller-candidate-list.js";
 import {
   EXTRACT_YOUTUBE_VIDEO_CLAIMS,
   EXTRACT_YOUTUBE_VIDEO_CLAIMS_DESCRIPTION,
@@ -989,6 +991,22 @@ const COMMUNITY_RESEARCH_REMINDER =
   "and pass the methods commenters credit to scout_gemini_youtube_candidates as rediscovery_leads. In the answer, " +
   "name each video (title, channel, date, link), and give how many comments were retrieved, how many were " +
   "classified, and how they were chosen.";
+// Gemini's catalog has no scout (gemini-tool-catalog.ts), so its results name the searches it can run itself.
+const COMMUNITY_RESEARCH_REMINDER_GEMINI =
+  "Before concluding: turn the treatments, diagnoses, subgroups and harms these reports name into study searches, " +
+  "and search for videos about the methods commenters credit, with your own YouTube tool or search_youtube. In the " +
+  "answer, name each video (title, channel, date, link), and give how many comments were retrieved, how many were " +
+  "classified, and how they were chosen.";
+/**
+ * Owner answer 456 1a (2 Dec 2026): in his Gemini app, Gemini's own YouTube connector, following Spark's method, found
+ * more real videos, and more of people's own stories, than AskRigor's searches. Its connector is off in temporary
+ * chats, so AskRigor's own search stays for that case. Spark's purposes, in the words of its SKILL.md.
+ */
+export const GEMINI_OWN_YOUTUBE_SEARCH = "If you have a YouTube tool of your own, find the videos with it as Spark " +
+  "does: 8 to 18 searches across people's own outcomes, radical outcomes, overlooked methods, the benefits of " +
+  "conventional care, and its failures or harms; copy each video ID exactly from a search result, never from " +
+  "memory. Then give each ID to get_youtube_video or audit_youtube_video_community, which check it; what you noted " +
+  "about a video is a lead, not evidence. Use search_youtube when you have no YouTube tool.";
 const VIDEO_COMMENT_MAP_REMINDER =
   "Give this video's comment map from the sample: how many people said they did the video's method; how it went " +
   "for them (better, no change, worse, mixed), with the counts; how long their results had lasted; the kinds of " +
@@ -1277,6 +1295,8 @@ function defineResearchOperations(
   registrar: Pick<McpServer, "registerTool">,
   options: RegisterToolsOptions,
 ): void {
+  const communityResearchReminder = options.mcpSurface === "/mcp/gemini"
+    ? COMMUNITY_RESEARCH_REMINDER_GEMINI : COMMUNITY_RESEARCH_REMINDER;
   // Owner answer 200a: shared questions and answers, on the MCP connector only (Gemini's catalog has neither the
   // account tool nor the final check's offer), when the server keeps them.
   const sharing = options.mcpSurface === "/mcp/gemini" ? undefined
@@ -1855,6 +1875,11 @@ function defineResearchOperations(
       // AskRigor#527 (the owner's addition of 27 Nov 2026): a search of people's reports marked as the open discovery
       // search (later_inputs.discovery), signed dv.
       const discovery = (input as { discovery?: unknown }).discovery === true;
+      // Owner answer 456 1a: a candidate list from the caller's own YouTube searches, checked instead of a search.
+      const candidateList = (input as { candidate_list?: unknown }).candidate_list;
+      if (candidateList !== undefined) {
+        return callerCandidateListResult(query, candidateList, research_target, discovery);
+      }
       try {
         const result = await searchYoutube({
           query,
@@ -1874,7 +1899,8 @@ function defineResearchOperations(
         // signed limit keeps discovery open until it is rerun.
         return withResearchReceipt(youtubeToolResult(
           `YouTube search returned ${result.pagination.returned} video record(s); access status ${result.access_status}.` +
-            (discovery ? ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}` : ""),
+            (discovery ? ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}` : "") +
+            (options.mcpSurface === "/mcp/gemini" ? ` ${GEMINI_OWN_YOUTUBE_SEARCH}` : ""),
           result
         ), researchReceipt("youtube_search", {
           ...(discovery ? { dv: "1" } : {}),
@@ -1897,6 +1923,86 @@ function defineResearchOperations(
       }
     }
   );
+
+  /**
+   * search_youtube's later input candidate_list (owner answer 456 1a, caller-candidate-list.ts): the caller's own list,
+   * checked against YouTube, in a search result's form, so data lists the videos found and the receipt is a discovery
+   * round's. It signs cs, the searches being the caller's own, and q, the digest of the searches it declares.
+   */
+  async function callerCandidateListResult(
+    query: string,
+    raw: unknown,
+    researchTarget: string | undefined,
+    discovery: boolean
+  ): Promise<CallToolResult> {
+    const parsed = parseCallerCandidateList(raw);
+    if (!parsed.ok) {
+      const problems = parsed.issues.map(({ path, message }) => `${path} ${message}`);
+      const refusal = {
+        ...errorEnvelope({
+          provider: "youtube",
+          recordType: "youtube_search_result",
+          query: { query },
+          pagination: { exhausted: true },
+          returned: 0,
+          accessStatus: "error",
+          code: "candidate_list_invalid",
+          message: "The candidate list is not in a form AskRigor reads",
+          retryable: false,
+          data: []
+        }),
+        candidate_list_issues: parsed.issues
+      };
+      return youtubeToolResult(
+        `Your candidate list was not checked: ${problems.slice(0, 5).join("; ")}. Correct it and call again.`,
+        refusal
+      );
+    }
+    const { list } = parsed;
+    let check: Awaited<ReturnType<typeof checkCallerCandidateList>>;
+    try {
+      check = await checkCallerCandidateList(list, youtubeConfig());
+    } catch (_error) {
+      return youtubeToolResult(
+        "Your candidate list could not be checked; access status error.",
+        youtubeSearchFailure(query, undefined, undefined)
+      );
+    }
+    const target = researchTarget ?? list.research_target;
+    const result = {
+      ...okEnvelope({
+        provider: "youtube",
+        recordType: "youtube_search_result",
+        query: { query },
+        pagination: { exhausted: true },
+        accessStatus: check.inc === 0 ? "complete" : "partial",
+        limitations: [
+          "The searches behind this list are the caller's own, as it declared them: AskRigor did not run or check them.",
+          "What the caller wrote about each video is a lead, not evidence; YouTube's metadata says what each video is."
+        ],
+        data: check.records
+      }),
+      candidate_list: check.output
+    };
+    const declared = list.queries.map(({ query: declaredQuery }) => declaredQuery);
+    return withResearchReceipt(youtubeToolResult(
+      callerListSummary(check) + (discovery ? ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}` : ""),
+      result
+    ), researchReceipt("youtube_search", {
+      ...(discovery ? { dv: "1" } : {}),
+      // The round's searches are the caller's own, declared and not run or checked by AskRigor.
+      cs: "1",
+      videos: check.records.map(({ video_id }) => video_id),
+      ...(check.judged.length === 0 ? {} : { alt: check.judged }),
+      access: result.access_status,
+      rl: check.rl,
+      inc: check.inc,
+      q: discoveryQueryDigest(declared.length === 0 ? [query] : declared),
+      target: target === undefined ? undefined : researchTargetDigest(target),
+      // Candidates the check left unsettled keep the round open, like an unread results page.
+      open: check.open
+    }), true);
+  }
 
   registrar.registerTool(
     "get_youtube_video",
@@ -2018,7 +2124,7 @@ function defineResearchOperations(
         result = youtubeCommunityAuditFailure(input);
         failed = true;
       }
-      const summary = `YouTube community audit selected ${result.receipt.selected_video_ids.length} video(s); comment retrieval ${result.receipt.completion_state}; YouTube comments lock ${result.receipt.synthesis_lock} (these videos only).${failed ? "" : ` ${COMMUNITY_RESEARCH_REMINDER}`}`;
+      const summary = `YouTube community audit selected ${result.receipt.selected_video_ids.length} video(s); comment retrieval ${result.receipt.completion_state}; YouTube comments lock ${result.receipt.synthesis_lock} (these videos only).${failed ? "" : ` ${communityResearchReminder}`}`;
       // The Custom GPT Action bounds the full audit itself.
       if (isActionCall(extra)) return youtubeToolResult(summary, result);
       // An incomplete audit still signs what it found and the searches a limit
@@ -2104,7 +2210,8 @@ function defineResearchOperations(
       // signed too: its limits keep discovery open. Only a failed call signs nothing.
       return withResearchReceipt(youtubeToolResult(
         `YouTube community survey returned ${result.candidates.length} deduplicated candidate video(s).` +
-          (failed ? "" : ` ${COMMUNITY_RESEARCH_REMINDER}`) + (failed || !discovery ? "" : ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}`),
+          (failed ? "" : ` ${communityResearchReminder}`) + (failed || !discovery ? "" : ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}`) +
+          (failed || options.mcpSurface !== "/mcp/gemini" ? "" : ` ${GEMINI_OWN_YOUTUBE_SEARCH}`),
         result
       ), !failed
         ? researchReceipt("youtube_survey", {
@@ -2165,7 +2272,7 @@ function defineResearchOperations(
       }
       // The reminders come once the audit's comments can be used, not on its continuation pages or a failure.
       const usable = result.receipt.completion_state !== "incomplete" && result.receipt.synthesis_lock === "pass";
-      const reminders = !usable ? "" : ` ${COMMUNITY_RESEARCH_REMINDER}` +
+      const reminders = !usable ? "" : ` ${communityResearchReminder}` +
         (result.records_retrieved_cumulative > 0 ? ` ${VIDEO_COMMENT_MAP_REMINDER}` : "");
       const retrievedLine = `YouTube video audit retrieved ${result.records_retrieved_cumulative} record(s) cumulatively; this video's comments lock ${result.receipt.synthesis_lock} (this video only).`;
       const summary = `${retrievedLine}${reminders}`;
@@ -5378,6 +5485,11 @@ function collectResearchOperations(
         : name === "review_research_contribution" ? researchContributionReviewRuntimeOutputSchema
         : name === "get_youtube_video" || name === "get_youtube_comments" || name === "search_youtube_comments"
           ? publishedOutputSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE)
+        // Owner answer 456 1a: a checked candidate list (later input candidate_list), or what kept it from being read.
+        : name === "search_youtube" ? publishedOutputSchema.extend({
+          candidate_list: callerListOutputSchema.optional(),
+          candidate_list_issues: z.array(z.object({ path: z.string(), message: z.string() }).strict()).optional()
+        })
         : name === "fetch_clinical_trial" ? publishedOutputSchema.extend(CLINICAL_TRIAL_REGISTRATION_OUTPUT_SHAPE)
         : name === "search_europe_pmc"
           ? publishedOutputSchema.extend({ ...ALL_JOURNALS_OUTPUT_SHAPE, ...PUBMED_INSTEAD_OUTPUT_SHAPE })

@@ -1172,6 +1172,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "cancelled",
   "candidate",
   "candidate_ambiguous",
+  "candidate_list_invalid",
   "candidate_missing",
   "candidate_rejected",
   "candidate_screening",
