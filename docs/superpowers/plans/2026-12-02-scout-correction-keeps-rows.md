@@ -36,6 +36,11 @@ is now about what a correction may write, not about what was wrong.
    from the check; a blank search gap made a faithful correction impossible; the size estimate could misjudge; a
    padded search passed the ledger check; a first answer longer than the prompt sends could be "kept" unseen; a
    correction was asked for when fewer than three finds could stay.
+7. Codex round 7 again found no claim rewrite. Closed: the size check now measures UTF-8 bytes, the smallest gaps a
+   list may keep, and every required search purpose; a correction's added outer spaces no longer go on (the scout
+   returns the checked, trimmed text). Declined: the executed-search receipts are trimmed by design and the prompt
+   sends exactly that text, so a correction returning the receipt is right; when the search receipts don't match and
+   the first answer also can't be corrected, the receipt mismatch is reported, which is also true.
 
 ## The contract now
 

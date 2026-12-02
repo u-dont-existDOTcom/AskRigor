@@ -1255,7 +1255,37 @@ function attemptRepairedProviderPacket(
       }]
     };
   }
-  return attempt;
+  // What was checked is the text without its outer spaces, so that is what goes on (Codex's seventh review).
+  return { success: true, packet: trimmedPacket(attempt.packet) };
+}
+
+/** The packet with the outer spaces of its free text removed; its exact values are already exact. */
+function trimmedPacket(packet: GeminiYoutubeCandidatePacket): GeminiYoutubeCandidatePacket {
+  if (packet.packet_version !== "2.0") return packet;
+  return {
+    ...packet,
+    research_target: packet.research_target.trim(),
+    candidates: packet.candidates.map((candidate) => ({
+      ...candidate,
+      title: candidate.title.trim(),
+      channel: candidate.channel.trim(),
+      creator_claim_summary: candidate.creator_claim_summary.trim(),
+      provisional_specific_program: candidate.provisional_specific_program.trim(),
+      provisional_population_or_stage: candidate.provisional_population_or_stage.trim(),
+      provisional_outcome_and_horizon: candidate.provisional_outcome_and_horizon.trim(),
+      why_surfaced: candidate.why_surfaced.trim()
+    })),
+    ...(packet.title_only_candidates === undefined
+      ? {}
+      : {
+          title_only_candidates: packet.title_only_candidates.map(({ title, channel, why_surfaced }) => ({
+            title: title.trim(),
+            channel: channel.trim(),
+            why_surfaced: why_surfaced.trim()
+          }))
+        }),
+    search_gaps: packet.search_gaps.map((gap) => gap.trim())
+  };
 }
 
 /**
@@ -1372,7 +1402,7 @@ function repairBasis(
   if (smallestFaithfulPacketBytes(
     [...chosenRow.values()],
     keptFinds,
-    keptGaps.slice(0, MAX_COMPACT_SEARCH_GAPS),
+    keptGaps,
     researchTarget,
     executedSearchQueries
   ) > MAX_GEMINI_YOUTUBE_CANDIDATE_RESPONSE_BYTES) {
@@ -1401,26 +1431,29 @@ function smallestFaithfulPacketBytes(
 ): number {
   const shortest = (values: readonly string[]) =>
     values.reduce((low, value) => value.length < low.length ? value : low, values[0] ?? "");
-  const purpose = shortest(geminiYoutubeDiscoveryPurposeSchema.options);
+  const purposes = geminiYoutubeDiscoveryPurposeSchema.options;
+  const purpose = shortest(purposes);
   const kind = shortest(geminiYoutubeInterventionFamilySchema.options);
   const rowObject = ({ expected }: CandidateSource) => Object.fromEntries(COMPACT_CANDIDATE_FIELDS.map((field, cell) =>
     [field, expected[cell] ?? (cell === 4 ? "exact" : kind)]));
   const findObject = ({ expected: [title, channel, why] }: TitleOnlySource) => ({ title, channel, why_surfaced: why });
+  const bytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value), "utf8");
   const smallest = <T>(items: readonly T[], keep: number, size: (item: T) => number): T[] =>
     [...items].sort((left, right) => size(left) - size(right)).slice(0, keep);
-  const keptRows = smallest(rows, MAX_COMPACT_CANDIDATE_ROWS, (row) => JSON.stringify(rowObject(row)).length);
-  const keptFinds = smallest(finds, GEMINI_YOUTUBE_SCOUT_MAX_TITLE_ONLY_CANDIDATES,
-    (find) => JSON.stringify(findObject(find)).length);
+  const keptRows = smallest(rows, MAX_COMPACT_CANDIDATE_ROWS, (row) => bytes(rowObject(row)));
+  const keptFinds = smallest(finds, GEMINI_YOUTUBE_SCOUT_MAX_TITLE_ONLY_CANDIDATES, (find) => bytes(findObject(find)));
+  const keptGaps = smallest(gaps, MAX_COMPACT_SEARCH_GAPS, bytes);
   const packet = {
     packet_name: "gemini_youtube_candidate_handoff",
     packet_version: "2.0",
     research_target: researchTarget,
     diagnosis_status: "diagnosis_not_specified",
-    discovery_queries: executedSearchQueries.map((query) => ({ purpose, query })),
+    // Every purpose must appear once; the other searches take the shortest.
+    discovery_queries: executedSearchQueries.map((query, index) => ({ purpose: purposes[index] ?? purpose, query })),
     candidates: keptRows.map(rowObject),
     suggested_seed_video_ids: keptRows.slice(0, 1).map(({ expected }) => expected[0]),
     ...(keptFinds.length === 0 ? {} : { title_only_candidates: keptFinds.map(findObject) }),
-    search_gaps: gaps,
+    search_gaps: keptGaps,
     disclosures: [
       "comments_not_retrieved",
       "provider_metadata_not_validated_by_gemini",
@@ -1428,7 +1461,7 @@ function smallestFaithfulPacketBytes(
       "not_medical_advice"
     ]
   };
-  return Buffer.byteLength(JSON.stringify(packet), "utf8");
+  return bytes(packet);
 }
 
 /** Whether a JSON object's text names one of its own top-level keys twice. The text must be valid JSON. */

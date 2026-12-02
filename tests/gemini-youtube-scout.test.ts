@@ -1452,6 +1452,19 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
       .toBe("gemini_youtube_scout_invalid_packet");
   });
 
+  // Codex's seventh review of #617: what was checked is what goes on.
+  it("returns the checked text without the spaces a correction added", async () => {
+    const padded = filled();
+    padded.candidate_rows[0]![11] = " not described ";
+    padded.candidate_rows[1]![CLAIM] = `\n${NO_CHANGE}\n`;
+    const { result } = await scoutCorrecting(blankWhy(), padded);
+
+    expect(result.access_status).toBe("complete");
+    if (!("packet" in result.data)) throw new Error("expected a packet");
+    expect(result.data.packet.candidates[0]).toMatchObject({ why_surfaced: "not described" });
+    expect(result.data.packet.candidates[1]).toMatchObject({ creator_claim_summary: NO_CHANGE });
+  });
+
   function sevenSearches(): Record<string, unknown>[] {
     return [
       {
