@@ -1,0 +1,26 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { loadProtocol, protocolNamedElements } from "@askrigor/protocol";
+
+import { undoApprovedLessonRules } from "./helpers/undo-retraction-dispute.js";
+
+describe("owner-approved December lesson guidance", () => {
+  let protocol: string;
+
+  beforeAll(async () => { protocol = await loadProtocol("hrp"); });
+
+  const rule = (name: string) => {
+    const bytes = Buffer.from(protocol);
+    return protocolNamedElements(protocol, name)
+      .map(({ byte_start: start, byte_end_exclusive: end }) => bytes.subarray(start, end).toString());
+  };
+
+  afterAll(() => {
+    const initial = undoApprovedLessonRules(protocol);
+    const selfCheck = (text: string) => text.match(/<FinalSelfCheck[\s\S]*?<\/FinalSelfCheck>/u)?.[0];
+    expect(selfCheck(protocol)).toBe(selfCheck(initial));
+  });
+
+  it("Describe the evidence required for population policy reviews", () => {
+    expect(rule("PopulationPolicyCoverage")).toEqual(["<Rule name=\"PopulationPolicyCoverage\" priority=\"High\">\n   Classify the decision first. For a population policy or schedule comparison, check the relevant policy alternatives, implementation evidence, human outcomes, harms and remaining gaps. Run treatment-landscape checks when the person is also choosing among clinical treatment options.\n  </Rule>"]);
+  });
+});
