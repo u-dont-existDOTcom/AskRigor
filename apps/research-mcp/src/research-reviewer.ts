@@ -167,7 +167,7 @@ export interface AnswerReview {
 // light_lane (owner answer 302, 14 November 2026): finalize_research makes no review of a light look-up's draft, whose
 // plan gave it one task and one final check; the review is never called, so it counts nothing.
 export type ResearchReviewerSkipReason = "off" | "daily_budget" | "account_limit" | "timeout" | "refusal" | "error" |
-  "unreadable" | "given_before" | "light_lane";
+  "unreadable" | "given_before" | "light_lane" | "draft_over_limit";
 export type ResearchReviewing =
   | { status: "reviewed"; review: AnswerReview }
   | { status: "skipped"; reason: ResearchReviewerSkipReason };
@@ -256,7 +256,7 @@ export function answerReviewOf(reply: unknown, searches: number, key = "\u0000")
 }
 
 /** Why a review did not run, in plain words, for the note the final check adds. */
-const NOT_RUN_WORDS: Readonly<Record<Exclude<ResearchReviewerSkipReason, "off" | "given_before" | "light_lane">,
+const NOT_RUN_WORDS: Readonly<Record<Exclude<ResearchReviewerSkipReason, "off" | "given_before" | "light_lane" | "draft_over_limit">,
   string>> = {
   daily_budget: "its budget for today is used up",
   account_limit: "this account's reviews for today are used up",
@@ -294,6 +294,9 @@ export function answerReviewNote(call: Pick<ResearchReviewerCall, "reviewing">):
   }
   if (reviewing.reason === "off" || reviewing.reason === "given_before" || reviewing.reason === "light_lane") {
     return undefined;
+  }
+  if (reviewing.reason === "draft_over_limit") {
+    return "The optional whole-answer review was skipped because the full draft exceeds its input limit. The ordinary final check still applies.";
   }
   return `AskRigor's own review of this draft did not run (${NOT_RUN_WORDS[reviewing.reason]}); the check's result stands.`;
 }
@@ -504,7 +507,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
         const previous = given.get(hash);
         if (previous !== undefined && previous.until > current) return skipped("given_before");
         log("draft_over_limit");
-        return skipped("error");
+        return skipped("draft_over_limit");
       }
       turnDay();
       for (const [entry, kept] of given) if (kept.until <= current) given.delete(entry);

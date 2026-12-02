@@ -244,8 +244,9 @@ describe("AskRigor's own review of a draft: the call", () => {
     const skipped = await made.reviewer.review({ researchTarget: SOURCE.researchTarget, answer: draft }, "account-a");
     expect(made.bodies).toEqual([]);
     expect(made.files.writes).toEqual([]);
-    expect(skipped).toEqual({ reviewing: { status: "skipped", reason: "error" }, costUsd: 0, milliseconds: 0 });
-    expect(answerReviewNote(skipped)).toContain("did not run");
+    expect(skipped).toEqual({ reviewing: { status: "skipped", reason: "draft_over_limit" }, costUsd: 0, milliseconds: 0 });
+    expect(answerReviewNote(skipped)).toBe(
+      "The optional whole-answer review was skipped because the full draft exceeds its input limit. The ordinary final check still applies.");
     expect(made.logs).toEqual(["draft_over_limit"]);
 
     const exact = "a".repeat(RESEARCH_REVIEWER_LIMITS.answer - 2) + "😀";
