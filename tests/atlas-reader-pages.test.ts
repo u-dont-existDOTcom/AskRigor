@@ -408,3 +408,25 @@ describe("a finding's page in the reader layout, next version", () => {
     expect(html).toContain('<p class="finding-howmuch"><span class="cue cue-low">Possibly</span> 1 more person with a flare in 100, if zentarine were the cause</p>');
   });
 });
+
+describe("a finding's recorded counts beside its reader text", () => {
+  const page = (shown: ShownFinding) => renderAtlasFinding({ finding: shown, siblings: [], participation: null, readerLayout: true });
+  const counts = (optionEvents: number, comparatorEvents: number) => [{ outcome: "Velmor flare", better: "fewer" as const,
+    option: "zentarine", optionEvents, optionTotal: 200, comparator: "no zentarine", comparatorEvents, comparatorTotal: 200,
+    followUp: "one year", harmsNoneFound: false, source: null }];
+
+  it("draws them up front when the text gives the same people out of 100", () => {
+    const html = page(finding({ reader: READER, numbers: counts(6, 4) }));
+    expect(html).toContain('<section aria-labelledby="numbers">\n<h2 id="numbers">The numbers</h2>');
+    expect(html).toContain('<figure class="counts-chart">');
+  });
+
+  it("folds them as the record's, and says so, when the text's figures differ", () => {
+    const html = page(finding({ reader: READER, numbers: counts(9, 4) }));
+    expect(atlasPageProblems(html)).toEqual([]);
+    expect(html).not.toContain('<h2 id="numbers">The numbers</h2>');
+    expect(html).toContain('<details class="fold" id="numbers">\n<summary><h2>The counts the research recorded</h2></summary>');
+    expect(html).toContain("which the summary at the top doesn’t give");
+    expect(html).toContain('<li><a href="#numbers">The numbers</a></li>');
+  });
+});

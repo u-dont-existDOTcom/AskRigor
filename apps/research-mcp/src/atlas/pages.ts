@@ -52,7 +52,7 @@ import { atlasSearchFamily, atlasTopicFamily } from "./topic-families.js";
 import { INOSITOL_DOSSIER, type DossierForm, type DossierEvidence } from "./inositol-dossier.js";
 import { STRENGTH_RULE, STRONG_CLAIM } from "./strength.js";
 import { trackersForTopic } from "./trackers.js";
-import type { AtlasReaderStudy, AtlasReaderStudyResult, AtlasReaderText } from "./reader-texts.js";
+import { readerTextNumbers, type AtlasReaderStudy, type AtlasReaderStudyResult, type AtlasReaderText } from "./reader-texts.js";
 
 /**
  * The public Atlas pages' HTML (decision 171, section 4C): plain, semantic, server-rendered pages with no script and no
@@ -1835,6 +1835,23 @@ ${[option, comparator].map(({ name, events, total }) => html`<div class="bar-row
 }
 
 /**
+ * Whether a finding's recorded counts are ones its reader text also gives: for each figure, both groups' counts, or both
+ * groups' people out of 100 (as "The numbers" works them out, or rounded to whole people). A reader text is written from
+ * the papers and checked; the recorded counts can be a different reading of them (raw counts where the paper gives risks
+ * over a set time), so they are drawn up front only when the words agree, and otherwise shown folded, said to be the
+ * record's.
+ */
+function countsAgreeWithText(numbers: readonly ShownNumber[], text: AtlasReaderText): boolean {
+  const given = readerTextNumbers(text);
+  const has = (value: number) => given.has(String(value));
+  const share = (events: number, total: number) =>
+    given.has(outOf100(events / total)) || has(Math.round((100 * events) / total));
+  return numbers.every((entry) =>
+    (has(entry.optionEvents) && has(entry.optionTotal) && has(entry.comparatorEvents) && has(entry.comparatorTotal)) ||
+    (share(entry.optionEvents, entry.optionTotal) && share(entry.comparatorEvents, entry.comparatorTotal)));
+}
+
+/**
  * A finding's page in the reader layout (ASKRIGOR_ATLAS_READER_PAGES; the owner's direction 350a of 18 Nov 2026, his note
  * of 1 Dec 2026 that the pages "aren't readable or useful", and the Atlas's next design of 1 Dec 2026, section 4): the
  * question in everyday words; the takeaway as the title; who has checked it, in one line; links to each part; at a glance,
@@ -1895,6 +1912,15 @@ ${finding.usualAnswer === null ? "" : html`<dt>What a quick answer would say</dt
   if (changes) parts.push(["change", "What would change it"]);
   if (finding.numbers.length > 0) parts.push(["numbers", "The numbers"]);
   if (sources.length > 0) parts.push(["sources", "Sources"]);
+  const method = html`<p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference. AskRigor works all of them out from the counts.</p>
+${finding.numbers.map(figure)}`;
+  const numbersPart = finding.numbers.length === 0 ? ""
+    : text === undefined || countsAgreeWithText(finding.numbers, text) ? html`<section aria-labelledby="numbers">
+<h2 id="numbers">The numbers</h2>
+${countsCharts(finding.numbers)}${folded("numbers-detail", "The counts, and how the range is worked out", method, 3)}</section>
+`
+      : folded("numbers", "The counts the research recorded", html`<p>These are worked out from the counts the research recorded, which the summary at the top doesn’t give. Where they differ, the summary’s figures are the paper’s own (for example, risks over a set time), checked against it.</p>
+${countsCharts(finding.numbers)}${method}`);
   const research = finding.research.length === 0 ? "" : folded("research", "The research behind it", html`<p>Each source this finding rests on, with how AskRigor read it. Words in quotation blocks are the paper’s own, which AskRigor found word for word in a text it fetched itself; the strongest thing against the finding is in AskRigor’s words.</p>
 ${finding.research.map(researchSource)}`);
 
@@ -1911,11 +1937,7 @@ ${labelLine(finding)}${jumpLinks(parts)}${glanceSection(finding)}${text === unde
 <h2 id="change">What would change it</h2>
 <p>${text?.wouldChange ?? personText(finding, "whatWouldChangeIt")}</p>
 </section>
-`}${challengeBox(finding)}${cardFindings(finding, model.siblings)}${finding.numbers.length === 0 ? "" : html`<section aria-labelledby="numbers">
-<h2 id="numbers">The numbers</h2>
-${countsCharts(finding.numbers)}${folded("numbers-detail", "The counts, and how the range is worked out", html`<p>Each group is shown as how many out of 100 had the outcome. The 95% range of the difference is worked out from the two groups’ counts by Newcombe’s method; it treats the groups as independent, so it does not allow for a crossover or clustered design. A number needed to treat or harm, 1 divided by the difference rounded up, is shown only when that range leaves out no difference. AskRigor works all of them out from the counts.</p>
-${finding.numbers.map(figure)}`, 3)}</section>
-`}${folded("recorded", text === undefined ? "More about this finding" : "The finding as the research recorded it", html`${text === undefined ? ""
+`}${challengeBox(finding)}${cardFindings(finding, model.siblings)}${numbersPart}${folded("recorded", text === undefined ? "More about this finding" : "The finding as the research recorded it", html`${text === undefined ? ""
     : html`<p class="recorded-claim">${personText(finding, "claim")}</p>
 `}${recorded.length === 0 ? "" : html`<dl class="facts">
 ${joined(recorded, "\n")}

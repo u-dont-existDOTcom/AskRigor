@@ -1451,6 +1451,12 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   },
 };
 
+/** Every number a reader text's sentences give, as the exact checks read numbers: digits only, no separators. */
+export function readerTextNumbers(text: AtlasReaderText): ReadonlySet<string> {
+  return new Set([text.title, text.howMuch, text.howMuchLine, text.howSureWhy, text.who, text.studied, text.means,
+    text.wouldChange].flatMap((value) => typeof value === "string" ? numbersIn(value) : []));
+}
+
 /** A shown finding's reader text, when it has one that passes the exact checks; undefined otherwise. */
 export function atlasReaderText(publicationNumber: string): AtlasReaderText | undefined {
   const text = Object.hasOwn(ATLAS_READER_TEXTS, publicationNumber) ? ATLAS_READER_TEXTS[publicationNumber] : undefined;
