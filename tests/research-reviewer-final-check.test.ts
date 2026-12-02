@@ -30,6 +30,7 @@ import {
 } from "../apps/research-mcp/src/research-reviewer.js";
 import { ANSWER_REVIEW_ASKED, ASKED_LIMIT, type ResearchLane } from "../apps/research-mcp/src/research-steering.js";
 import { withCommunitySkip } from "./helpers/community-skip.js";
+import scopeCases from "./fixtures/question-scope-cross-domain.json";
 import { withSourceReading } from "./helpers/source-reading.js";
 
 // Owner answer 301a (13 Nov 2026): AskRigor's own review of a dev account's draft at the final check, advice only. The
@@ -206,6 +207,27 @@ describe("AskRigor's own review at the final check (owner answer 301a)", () => {
     expect(finalCheckAsked({ later_inputs: "{\"asked\":\"as text\"}" })).toBeUndefined();
     expect(finalCheckAsked(null)).toBeUndefined();
     expect(laterInputNames("finalize_research")).toContain("asked");
+  });
+
+  it.each(scopeCases)("passes original words and the separate draft forward for $name", async (example) => {
+    const service = await accounts();
+    const memory = memoryReviewer(() => ({ status: "reviewed", review: { gaps: [], searches: 1 } }));
+    const options = { researchContributorAccessService: service };
+    const finalize = tool("finalize_research", { ...options, researchReviewer: memory.reviewer });
+    const withoutReview = tool("finalize_research", { ...options, researchReviewer: OFF });
+    const words = example.latest === undefined ? example.asked : [example.asked, example.latest];
+    const input = withAsked(request({
+      research_target: example.target,
+      answer_draft: `[Trial](https://doi.org/${DOI}) was read in full.\n\n${example.draft}`,
+    }), words);
+
+    const result = await finalize(input);
+    expect(memory.seen.map(({ source }) => source)).toEqual([{
+      asked: typeof words === "string" ? words : words.join("\n\n"),
+      researchTarget: example.target,
+      answer: input.answer_draft,
+    }]);
+    expect(unchanged(result)).toEqual(unchanged(await withoutReview(input)));
   });
 
   it("makes no call without a draft", async () => {

@@ -504,7 +504,7 @@ The target is copied only through
 300 characters; longer targets use the existing placeholder. `heldVariants` still selects a result within the
 client byte limit. A handed-over research or light plan, or an aside, gets no outline.
 
-The dev planner rubric is `2026-11-27.3`: consider both sold and self-prepared forms, give the likely form its own
+The dev planner rubric `2026-11-27.3` asks the planner to consider both sold and self-prepared forms, give the likely form its own
 task when strength, content or use differs much, and name the nearest form or reading left out. Owner answer 402a
 also includes the tradition's own sources and material differences for traditional, regional or folk concepts,
 claims, remedies, diagnoses or practices, including safety questions with no system named; safety and benefit
@@ -531,6 +531,9 @@ puts it first, and never adds one. The menu carries the mark and the searches, p
 task, and its go-ahead names the searches. Every account's screen and structured framing next step carry the same
 instruction after the 410b sentence. Requests confined to named options, standard care, a diagnosis or a lookup, and
 emergencies, are not widened.
+Draft rubric `2026-12-02.1` adds a planning check for materially different readings and the evidence that would
+distinguish them. It preserves the boundaries on simple lookups and explicit scope.
+
 Ask-first stops remain before the screen guidance. Part B is not built:
 ordinary accounts' steering judgment and form questions, guided approval and existing time checkpoints retain their
 decisions. No live steering acceptance is claimed; nothing here says steering has been proven to work.

@@ -179,7 +179,7 @@ import { ASKED_LIMIT, COULD_CHANGE, PLAN_LIMITS, PLAN_TASK_KINDS, PLANNER_PAUSE_
  * the counts go on in memory. Without the setting nothing is read or written.
  */
 
-export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-11-27.3";
+export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-12-02.1";
 
 // Stable instructions first, so the API's prompt cache can serve them across calls; the bundle follows them.
 export const RESEARCH_PLANNER_RUBRIC = `You plan research for AskRigor, a health and science research service. A person asked their AI assistant a
@@ -214,6 +214,9 @@ already showed it. Then say what the question refers to, as the searches show it
 words, with nothing about how you worked or what a search returned. When the assistant's research target or quick
 answer rests on a different reading than the one you found, say so in those sentences.
 In about, say which meaning the research takes and the nearest one it leaves out.
+When plausible readings or explanations would change what you look for or conclude, keep the smallest set that
+fits the whole request. Plan what evidence would distinguish them, even if one reading looks more likely. Combine
+work that can distinguish them in one task. Keep simple lookups simple and respect the person's explicit limits.
 
 2. The one question to put to the person before the research, or the word none. Write none unless the research needs
 the person's answer: a question costs them a turn, and the research waits for it. Use their words, any later message
