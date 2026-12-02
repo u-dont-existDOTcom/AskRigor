@@ -664,7 +664,7 @@ describe("Gemini YouTube scout adapter", () => {
 
   it("deletes an invalid initial interaction before starting a bound background repair", async () => {
     const invalid = compactPacketValue();
-    invalid.candidate_rows[0]!.pop();
+    invalid.candidate_rows[0]![11] = "";
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(interactionResponse(JSON.stringify(invalid)))
       .mockResolvedValueOnce(new Response("{}", { status: 200 }))
@@ -1416,6 +1416,42 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
     expect(tooMany.fetchMock).toHaveBeenCalledOnce();
   });
 
+  // Codex's sixth review of #617.
+  it("asks for no correction when a key repeats, the answer is cut, or fewer than three finds could stay", async () => {
+    const four = withoutDisclosure(compactWith(4));
+    const three = withoutDisclosure(compactWith());
+    const repeated = JSON.stringify(four).replace(/\}$/u, `,"candidate_rows":${JSON.stringify(three.candidate_rows)}}`);
+    const hidden = await scoutCorrecting(repeated, compactWith());
+    expect(hidden.result.error?.message).toBe("Gemini scout output could not be read well enough to correct it safely");
+    expect(hidden.fetchMock).toHaveBeenCalledOnce();
+
+    const padded = compactWith();
+    padded.candidate_rows[0]![4] = `${" ".repeat(66_000)}exact`;
+    const cut = await scoutCorrecting(padded, compactWith());
+    expect(cut.result.error?.message).toBe("Gemini scout output was too large to correct without leaving out finds");
+    expect(cut.fetchMock).toHaveBeenCalledOnce();
+
+    // Three candidates, one of the wrong shape: leaving it out leaves two, rebuilding it is refused.
+    const twoLeft = compactWith();
+    twoLeft.candidate_rows[2]!.pop();
+    const fewer = await scoutCorrecting(twoLeft, compactWith());
+    expect(fewer.result.error?.message).toBe("Gemini scout output had fewer than three finds a correction could keep");
+    expect(fewer.fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it("keeps the readable search gaps, leaving out a blank one, and the ledger word for word", async () => {
+    const first = withoutDisclosure(compactWith());
+    first.search_gaps = [" \t ", "No searches named a follow-up."];
+    const kept = compactWith();
+    kept.search_gaps = ["No searches named a follow-up."];
+    expect((await scoutCorrecting(first, kept)).result.access_status).toBe("complete");
+
+    const paddedQuery = compactWith();
+    paddedQuery.discovery_query_rows[0]![1] = ` ${paddedQuery.discovery_query_rows[0]![1]} \t`;
+    expect((await scoutCorrecting(withoutDisclosure(compactWith()), paddedQuery)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+  });
+
   function sevenSearches(): Record<string, unknown>[] {
     return [
       {
@@ -1534,7 +1570,7 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
       expect(fetchMock.mock.calls.map(([, init]) => init?.method)).toEqual(["GET", "DELETE"]);
 
       // A first-answer checkpoint can't carry a basis.
-      const basis = (await correctionCheckpoint(missingCell())).repair_basis;
+      const basis = (await correctionCheckpoint(blankWhy())).repair_basis;
       expect(geminiYoutubeScoutBackgroundCheckpointSchema.safeParse({ ...INITIAL, repair_basis: basis }).success)
         .toBe(false);
     });
@@ -1573,7 +1609,7 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
     });
 
     it("keeps only the usage counters, never other provider fields, in the correction checkpoint", async () => {
-      const response = interactionResponse(JSON.stringify(missingCell()));
+      const response = interactionResponse(JSON.stringify(blankWhy()));
       const body = await response.json() as Record<string, unknown>;
       body.usage = {
         total_input_tokens: 10,

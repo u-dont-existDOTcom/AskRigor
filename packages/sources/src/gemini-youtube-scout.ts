@@ -375,7 +375,7 @@ export async function scoutGeminiYoutubeCandidates(
     const responses: InteractionResponse[] = [initialResponse];
     let attempt = attemptProviderPacket(initialOutput, executedSearchQueries);
     if (!attempt.success) {
-      const read = repairBasis(initialOutput, executedSearchQueries);
+      const read = repairBasis(initialOutput, executedSearchQueries, parsedInput.data.researchTarget);
       const refusal = correctionRefusal(attempt, read, executedSearchQueries);
       const basis = "refused" in read ? undefined : read;
       if (refusal !== undefined || basis === undefined) {
@@ -645,7 +645,9 @@ async function processGeminiBackgroundInteraction(
   const attempt = phase === "REPAIR"
     ? attemptRepairedProviderPacket(output, executedSearchQueries, current.repair_basis, input)
     : attemptProviderPacket(output, executedSearchQueries);
-  const read = !attempt.success && phase === "INITIAL" ? repairBasis(output, executedSearchQueries) : undefined;
+  const read = !attempt.success && phase === "INITIAL"
+    ? repairBasis(output, executedSearchQueries, input.researchTarget)
+    : undefined;
   const basis = read === undefined || "refused" in read ? undefined : read;
   const refusal = !attempt.success && read !== undefined
     ? correctionRefusal(attempt, read, executedSearchQueries)
@@ -1193,12 +1195,13 @@ function decodeCompactProviderPacket(output: string): GeminiYoutubeCandidatePack
 }
 
 /** Why a first answer got no correction. */
-type NoCorrectionReason = "unreadable" | "too_many_rows" | "too_large" | "unwritable_checkpoint";
+type NoCorrectionReason = "unreadable" | "too_many_rows" | "too_large" | "too_few_finds" | "unwritable_checkpoint";
 
 const NO_CORRECTION_MESSAGES: Record<NoCorrectionReason, string> = {
   unreadable: "Gemini scout output could not be read well enough to correct it safely",
   too_many_rows: "Gemini scout output had more rows than a correction can be checked against",
   too_large: "Gemini scout output was too large to correct without leaving out finds",
+  too_few_finds: "Gemini scout output had fewer than three finds a correction could keep",
   unwritable_checkpoint: "Gemini scout output could not be corrected within its checkpoint's bounds"
 };
 
@@ -1239,7 +1242,7 @@ function attemptRepairedProviderPacket(
   if (!attempt.success) return attempt;
   // The ledger a correction returns is the executed searches, word for word (Codex's fifth review of #617: the usual
   // reconciliation lets a near-copy of a search through as an extra row).
-  const ledger = attempt.packet.discovery_queries.map(({ query }) => query.trim()).sort();
+  const ledger = attempt.packet.discovery_queries.map(({ query }) => query).sort();
   const executed = [...executedSearchQueries].sort();
   const ledgerExact = ledger.length === executed.length && ledger.every((query, index) => query === executed[index]);
   if (basis === undefined || !ledgerExact || !repairKeepsBasis(attempt.packet, basis, input)) {
@@ -1287,8 +1290,11 @@ function correctionRefusal(
  */
 function repairBasis(
   output: string,
-  executedSearchQueries: readonly string[]
+  executedSearchQueries: readonly string[],
+  researchTarget: string
 ): RepairBasis | { refused: NoCorrectionReason } {
+  // The correction is sent only this much of the first answer; it can't keep rows it never sees.
+  if (output.length > MAX_GEMINI_YOUTUBE_CANDIDATE_RESPONSE_BYTES * 2) return { refused: "too_large" };
   let value: unknown;
   try {
     value = JSON.parse(output.trim());
@@ -1296,6 +1302,8 @@ function repairBasis(
     return { refused: "unreadable" };
   }
   if (typeof value !== "object" || value === null || Array.isArray(value)) return { refused: "unreadable" };
+  // JSON.parse keeps the last of two equal keys, which would hide the first list's finds (Codex's sixth review).
+  if (hasRepeatedTopLevelKey(output.trim())) return { refused: "unreadable" };
   const record = value as Record<string, unknown>;
   const rows = record.candidate_rows;
   if (!Array.isArray(rows)) return { refused: "unreadable" };
@@ -1353,15 +1361,19 @@ function repairBasis(
   const target = typeof record.research_target === "string" && record.research_target.trim().length > 0
     ? record.research_target.trim()
     : undefined;
+  // A gap a packet accepts: not blank, at most 500 characters.
   const keptGaps = gaps.flatMap((gap) => {
-    const text = keptText((candidate) => candidate.length <= 500, gap);
+    const text = keptText((candidate) => candidate.length > 0 && candidate.length <= 500, gap);
     return text === undefined ? [] : [text];
   });
-  if (faithfulPacketBytes(
-    [...chosenRow.values()].slice(0, MAX_COMPACT_CANDIDATE_ROWS),
-    keptFinds.slice(0, GEMINI_YOUTUBE_SCOUT_MAX_TITLE_ONLY_CANDIDATES),
+  const rowsKept = Math.min(chosenRow.size, MAX_COMPACT_CANDIDATE_ROWS);
+  const findsKept = Math.min(keptFinds.length, GEMINI_YOUTUBE_SCOUT_MAX_TITLE_ONLY_CANDIDATES);
+  if (rowsKept + findsKept < 3) return { refused: "too_few_finds" };
+  if (smallestFaithfulPacketBytes(
+    [...chosenRow.values()],
+    keptFinds,
     keptGaps.slice(0, MAX_COMPACT_SEARCH_GAPS),
-    target,
+    researchTarget,
     executedSearchQueries
   ) > MAX_GEMINI_YOUTUBE_CANDIDATE_RESPONSE_BYTES) {
     return { refused: "too_large" };
@@ -1375,30 +1387,39 @@ function repairBasis(
 }
 
 /**
- * About the size, in bytes, of the packet a faithful correction would return, erring large: each value a correction
- * chooses is counted at the longest it could be. The parser refuses a packet over its byte limit, so a first answer
- * whose faithful return would pass it can't be corrected without losing finds (Codex's fifth review of #617).
+ * The size, in bytes, of the smallest packet a faithful correction could return: the request's research target (the
+ * prompt asks for it), the smallest rows and finds a list over its limit may keep, each chosen value at its shortest.
+ * Over the parser's byte limit, no correction can pass without losing finds it must keep, so none is asked for
+ * (Codex's fifth and sixth reviews of #617). Under it, a correction may still turn out too large, and fails as before.
  */
-function faithfulPacketBytes(
+function smallestFaithfulPacketBytes(
   rows: readonly CandidateSource[],
   finds: readonly TitleOnlySource[],
   gaps: readonly string[],
-  target: string | undefined,
+  researchTarget: string,
   executedSearchQueries: readonly string[]
 ): number {
-  const longest = (values: readonly string[]) => values.reduce((top, value) => value.length > top.length ? value : top, "");
-  const purpose = longest(geminiYoutubeDiscoveryPurposeSchema.options);
-  const kind = longest(geminiYoutubeInterventionFamilySchema.options);
+  const shortest = (values: readonly string[]) =>
+    values.reduce((low, value) => value.length < low.length ? value : low, values[0] ?? "");
+  const purpose = shortest(geminiYoutubeDiscoveryPurposeSchema.options);
+  const kind = shortest(geminiYoutubeInterventionFamilySchema.options);
+  const rowObject = ({ expected }: CandidateSource) => Object.fromEntries(COMPACT_CANDIDATE_FIELDS.map((field, cell) =>
+    [field, expected[cell] ?? (cell === 4 ? "exact" : kind)]));
+  const findObject = ({ expected: [title, channel, why] }: TitleOnlySource) => ({ title, channel, why_surfaced: why });
+  const smallest = <T>(items: readonly T[], keep: number, size: (item: T) => number): T[] =>
+    [...items].sort((left, right) => size(left) - size(right)).slice(0, keep);
+  const keptRows = smallest(rows, MAX_COMPACT_CANDIDATE_ROWS, (row) => JSON.stringify(rowObject(row)).length);
+  const keptFinds = smallest(finds, GEMINI_YOUTUBE_SCOUT_MAX_TITLE_ONLY_CANDIDATES,
+    (find) => JSON.stringify(findObject(find)).length);
   const packet = {
     packet_name: "gemini_youtube_candidate_handoff",
     packet_version: "2.0",
-    research_target: target ?? "",
-    diagnosis_status: "user_supplied_diagnosis",
+    research_target: researchTarget,
+    diagnosis_status: "diagnosis_not_specified",
     discovery_queries: executedSearchQueries.map((query) => ({ purpose, query })),
-    candidates: rows.map(({ expected }) => Object.fromEntries(COMPACT_CANDIDATE_FIELDS.map((field, cell) =>
-      [field, expected[cell] ?? (cell === 4 ? "adjacent" : kind)]))),
-    suggested_seed_video_ids: rows.slice(0, 8).map(({ expected }) => expected[0]),
-    title_only_candidates: finds.map(({ expected: [title, channel, why] }) => ({ title, channel, why_surfaced: why })),
+    candidates: keptRows.map(rowObject),
+    suggested_seed_video_ids: keptRows.slice(0, 1).map(({ expected }) => expected[0]),
+    ...(keptFinds.length === 0 ? {} : { title_only_candidates: keptFinds.map(findObject) }),
     search_gaps: gaps,
     disclosures: [
       "comments_not_retrieved",
@@ -1408,6 +1429,35 @@ function faithfulPacketBytes(
     ]
   };
   return Buffer.byteLength(JSON.stringify(packet), "utf8");
+}
+
+/** Whether a JSON object's text names one of its own top-level keys twice. The text must be valid JSON. */
+function hasRepeatedTopLevelKey(text: string): boolean {
+  const keys = new Set<string>();
+  let depth = 0;
+  let expectingKey = false;
+  for (let index = 0; index < text.length; index += 1) {
+    const char = text[index]!;
+    if (char === "\"") {
+      let end = index + 1;
+      while (text[end] !== "\"") end += text[end] === "\\" ? 2 : 1;
+      if (depth === 1 && expectingKey) {
+        const key = JSON.parse(text.slice(index, end + 1)) as string;
+        if (keys.has(key)) return true;
+        keys.add(key);
+        expectingKey = false;
+      }
+      index = end;
+    } else if (char === "{" || char === "[") {
+      depth += 1;
+      expectingKey = depth === 1;
+    } else if (char === "}" || char === "]") {
+      depth -= 1;
+    } else if (char === "," && depth === 1) {
+      expectingKey = true;
+    }
+  }
+  return false;
 }
 
 interface CandidateSource {

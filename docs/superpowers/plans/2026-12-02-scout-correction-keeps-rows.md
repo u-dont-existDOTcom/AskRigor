@@ -32,6 +32,10 @@ is now about what a correction may write, not about what was wrong.
    basis back in place). So a row of the wrong shape is no longer recovered at all: it must be left out. Also: a
    padded kind could be re-chosen, an ID-less row could be dropped or counted three times, a near-copy search could
    join the ledger, and a first answer too large to return whole could never be corrected.
+6. Codex round 6 found no claim rewrite. It found edges, now closed: repeated top-level JSON keys could hide a list
+   from the check; a blank search gap made a faithful correction impossible; the size estimate could misjudge; a
+   padded search passed the ledger check; a first answer longer than the prompt sends could be "kept" unseen; a
+   correction was asked for when fewer than three finds could stay.
 
 ## The contract now
 
@@ -55,8 +59,10 @@ that can be fixed, at the place of any of that video's rows. Per title-lookup ke
 `youtubeTitleLookupKey`, now shared), one find: valid as written, else the first that can be fixed. Comparisons
 ignore outer spaces, kinds included (a padded kind is kept, not re-chosen). A row's video comes from its video_id
 cell, else a link (not a bare ID) in its URL cell, else a link in its first cell. The corrected search ledger is the
-executed searches word for word. A first answer with more than 24 candidate rows, 12 title-only rows or 16 search
-gaps, or whose faithful return would pass the packet's byte limit, gets no correction, and the error says which. The
+executed searches word for word, spaces included. No correction is asked for, and the error says why, when the first
+answer repeats a top-level key, is longer than the prompt sends, has more than 24 candidate rows, 12 title-only rows
+or 16 search gaps, has fewer than three finds a correction could keep, or when even its smallest faithful return
+(the request's target, the smallest rows a list over its limit may keep) would pass the packet's byte limit. The
 correction prompt says all of this.
 
 Also:
@@ -79,6 +85,9 @@ Also:
 
 ## Not done
 
+- The MCP tool's error shows `gemini_youtube_scout_invalid_packet` without the no-correction reason: the controller
+  carries only the code (Codex's sixth review, P3). The reason is in the scout's own envelope message; surfacing it
+  through the controller is a follow-up.
 - How often a first answer is unreadable, or a correction now refused, isn't measured: no live Gemini call was made
   (the scout runs on the owner's prepaid credit).
 - search_gaps, research_target and seed suggestions aren't compared; the claims live in the rows.
