@@ -430,3 +430,44 @@ describe("a finding's recorded counts beside its reader text", () => {
     expect(html).toContain('<li><a href="#numbers">The numbers</a></li>');
   });
 });
+
+// The owner's answer 453 (2 Dec 2026): pictures of people only at moderate or high certainty (2a); and TheNNT's "1 in N"
+// beside a figure whose range leaves out no difference.
+describe("pictures of people and the 1-in-N line", () => {
+  const page = (shown: ShownFinding) => renderAtlasFinding({ finding: shown, siblings: [], participation: null, readerLayout: true });
+  const figureOf = (optionEvents: number, comparatorEvents: number, better: "more" | "fewer" = "fewer") => [{
+    outcome: "Velmor flare", better, option: "zentarine", optionEvents, optionTotal: 200, comparator: "no zentarine",
+    comparatorEvents, comparatorTotal: 200, followUp: "one year", harmsNoneFound: false, source: null }];
+
+  it("draws 100 people per group at moderate or high certainty, filled for those who had the outcome", () => {
+    for (const certainty of ["moderate", "high"] as const) {
+      const html = page(finding({ certainty, numbers: figureOf(60, 20) }));
+      expect(atlasPageProblems(html)).toEqual([]);
+      expect(html.match(/<svg class="people-grid"/gu)).toHaveLength(2);
+      expect(html.match(/class="person person-had"/gu)).toHaveLength(30 + 10);
+      expect(html.match(/class="person"/gu)).toHaveLength(70 + 90);
+      expect(html).toContain("<strong>30 in 100</strong> with zentarine");
+      expect(html).toContain("Each square is one person out of 100; filled squares had Velmor flare, over one year.");
+    }
+  });
+
+  it("draws no people at low or very low certainty, or when the checked text gives other numbers", () => {
+    for (const certainty of ["low", "very_low"] as const) {
+      expect(page(finding({ certainty, numbers: figureOf(60, 20) }))).not.toContain("people-grid");
+    }
+    expect(page(finding({ certainty: "moderate", reader: READER, numbers: figureOf(60, 20) }))).not.toContain("people-grid");
+    expect(page(finding({ certainty: "moderate", reader: READER, numbers: figureOf(6, 4) }))).toContain("people-grid");
+  });
+
+  it("says when the squares are rounded to whole people", () => {
+    expect(page(finding({ certainty: "high", numbers: figureOf(7, 3) }))).toContain("over one year, rounded to whole people.");
+  });
+
+  it("gives 1 in N, as a benefit or a harm, only when the range leaves out no difference", () => {
+    const harm = page(finding({ numbers: figureOf(60, 20) }));
+    expect(harm).toContain('<span class="nnt-kind nnt-harm">Harm</span> <strong>1 in 5</strong> more people had Velmor flare with zentarine than with no zentarine.');
+    const benefit = page(finding({ numbers: figureOf(60, 20, "more") }));
+    expect(benefit).toContain('<span class="nnt-kind nnt-benefit">Benefit</span> <strong>1 in 5</strong>');
+    expect(page(finding({ numbers: figureOf(6, 4) }))).not.toContain("nnt-line");
+  });
+});

@@ -1588,6 +1588,32 @@ function numbersFromLine(identifiers: readonly string[]): SafeHtml | "" {
 }
 
 /**
+ * Pictures of people (the owner's answer 453, part 2a, 2 Dec 2026): each group of a finding's first figure as 100
+ * squares, one per person, filled for those who had the outcome, rounded to whole people. Only when how sure is moderate
+ * or high, since a picture is remembered longer than its caption; only when the figure's counts are ones the reader text
+ * also gives (countsAgreeWithText); and not when both groups round to nobody.
+ */
+function peoplePicture(finding: ShownFinding): SafeHtml | "" {
+  const entry = finding.numbers[0];
+  if (entry === undefined || (finding.certainty !== "moderate" && finding.certainty !== "high")) return "";
+  if (finding.reader !== undefined && !countsAgreeWithText([entry], finding.reader)) return "";
+  const [option, comparator] = binaryGroups({
+    option: entry.option, option_events: entry.optionEvents, option_total: entry.optionTotal,
+    comparator: entry.comparator, comparator_events: entry.comparatorEvents, comparator_total: entry.comparatorTotal,
+  });
+  const groups = [option, comparator].map(({ name, events, total }) => ({ name, filled: Math.round((100 * events) / total),
+    exact: outOf100(events / total) }));
+  if (groups.every(({ filled }) => filled === 0)) return "";
+  const rounded = groups.some(({ filled, exact }) => String(filled) !== exact);
+  const grid = (filled: number) => html`<svg class="people-grid" viewBox="0 0 109 109" aria-hidden="true" focusable="false">${Array.from({ length: 100 }, (_, index) =>
+    html`<rect class="${index < filled ? "person person-had" : "person"}" x="${(index % 10) * 11}" y="${Math.floor(index / 10) * 11}" width="9" height="9" rx="1.5"/>`)}</svg>`;
+  return html`<figure class="people-picture">
+<div class="people-groups">${groups.map(({ name, filled }) => html`<div class="people-group">${grid(filled)}<p><strong>${filled} in 100</strong> with ${name}</p></div>`)}</div>
+<figcaption>Each square is one person out of 100; filled squares had ${withoutEndPunctuation(entry.outcome)}, over ${withoutEndPunctuation(entry.followUp)}${rounded ? ", rounded to whole people" : ""}.</figcaption>
+</figure>`;
+}
+
+/**
  * At a glance (the owner's 340c card, top to bottom, and HRP's CountsOutOf100WithEvidenceGrade): when the research was
  * done; how much, as one big line with the fixed word for how sure beside it, then the detail; how sure, as a grade with
  * its reason; whom it applies to; and what was studied.
@@ -1605,7 +1631,7 @@ function glanceSection(finding: ShownFinding): SafeHtml {
   } else {
     howMuch = countsLine(finding);
   }
-  const rows: SafeHtml[] = [html`<dt>How much</dt><dd>${howMuch}</dd>`];
+  const rows: SafeHtml[] = [html`<dt>How much</dt><dd>${howMuch}${peoplePicture(finding)}</dd>`];
   if (finding.certainty !== null) {
     rows.push(html`<dt>How sure</dt><dd>${sureSteps(finding.certainty)} <strong>${CERTAINTY_WORDS[finding.certainty]}</strong>${text === undefined ? ""
       : html`: ${text.howSureWhy}`} <span class="aside">(AskRigor’s rating, not formal GRADE)</span></dd>`);
@@ -1791,6 +1817,22 @@ ${row.results.map((result) => html`<li><span class="result-words">${result.group
 
 // The numbers, drawn ------------------------------------------------------------------------------------------------------
 
+/**
+ * TheNNT's line, under a figure's chart: "1 in N" more or fewer people had the outcome with the option, as "The numbers"
+ * works it out, and only when the range leaves out no difference (owner answer 225a); whether that is a benefit or a
+ * harm follows from which way is better.
+ */
+function nntLine(entry: ShownNumber, option: string, comparator: string, clear: boolean): SafeHtml | "" {
+  const contrast = binaryContrast({
+    option: entry.option, option_events: entry.optionEvents, option_total: entry.optionTotal,
+    comparator: entry.comparator, comparator_events: entry.comparatorEvents, comparator_total: entry.comparatorTotal,
+  });
+  if (!clear || contrast === undefined) return "";
+  const better = contrast.optionHigher === (entry.better === "more");
+  return html`<p class="nnt-line"><span class="nnt-kind nnt-${better ? "benefit" : "harm"}">${better ? "Benefit" : "Harm"}</span> <strong>1 in ${contrast.roundedUp}</strong> ${contrast.optionHigher ? "more" : "fewer"} people had ${withoutEndPunctuation(entry.outcome)} with ${option} than with ${comparator}.</p>
+`;
+}
+
 /** A round end for a shared scale of differences out of 100. */
 function differenceReach(largest: number): number {
   return [1, 2, 5, 10, 20, 25, 50, 100].find((step) => step >= largest) ?? 100;
@@ -1829,7 +1871,7 @@ function countsCharts(numbers: readonly ShownNumber[]): SafeHtml | "" {
 <figcaption><strong>${withoutEndPunctuation(entry.outcome)}</strong>, over ${withoutEndPunctuation(entry.followUp)}: people out of 100 in each group</figcaption>
 ${[option, comparator].map(({ name, events, total }) => html`<div class="bar-row"><span class="bar-name">${name}</span>${shareBar(events / total)}<span class="bar-value">${outOf100(events / total)} in 100</span></div>
 `)}<div class="bar-row diff-row"><span class="bar-name">Difference</span><svg class="diff-mark" viewBox="0 0 320 16" aria-hidden="true" focusable="false"><line class="mark-zero" x1="160" y1="0" x2="160" y2="16"/><line class="mark-range" x1="${coordinate(at(range.lower))}" y1="8" x2="${coordinate(at(range.upper))}" y2="8"/><circle class="mark mark-randomized" cx="${coordinate(at(range.difference))}" cy="8" r="4.5"/></svg><span class="bar-value">${differenceInWords(range.difference, option.name)} (range ${differenceWords(range.lower)} to ${differenceWords(range.upper)})</span></div>
-<p class="meta">The difference’s scale runs from ${reach} fewer to ${reach} more out of 100${range.clear ? "" : "; its range includes no difference"}.</p>
+${nntLine(entry, option.name, comparator.name, range.clear)}<p class="meta">The difference’s scale runs from ${reach} fewer to ${reach} more out of 100${range.clear ? "" : "; its range includes no difference"}.</p>
 </figure>
 `)}`;
 }
@@ -2671,6 +2713,17 @@ svg.size-bar { display: block; width: 100%; max-width: 20rem; height: 0.4rem; ma
 .diff-row .bar-value { grid-column: 2 / 4; }
 .bar-name { font-weight: 700; overflow-wrap: anywhere; }
 svg.share-bar { display: block; width: 100%; height: 0.75rem; }
+.people-picture { margin: 0.75rem 0 0; }
+.people-groups { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; }
+.people-group p { margin: 0.3rem 0 0; }
+svg.people-grid { display: block; width: 7.5rem; height: 7.5rem; }
+.person { fill: var(--quiet-surface); stroke: var(--line); stroke-width: 0.5; }
+.person-had { fill: var(--accent); stroke: var(--accent); }
+.people-picture figcaption { margin-top: 0.4rem; font-size: 0.9rem; color: var(--muted); }
+.nnt-line { margin: 0.5rem 0 0.2rem; }
+.nnt-kind { display: inline-block; margin-right: 0.3rem; padding: 0 0.4rem; border: 1px solid currentColor; border-radius: 0.3rem; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; }
+.nnt-benefit { color: var(--checked); }
+.nnt-harm { color: var(--contested); }
 .bar-value { font-variant-numeric: tabular-nums; }
 @media (max-width: 40rem) {
   .bar-row { grid-template-columns: 1fr; gap: 0.15rem; }
