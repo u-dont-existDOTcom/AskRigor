@@ -182,8 +182,6 @@ export type GeminiYoutubeScoutBackgroundCheckpoint = z.output<
 interface PacketAttemptSuccess {
   success: true;
   packet: GeminiYoutubeCandidatePacket;
-  /** Videos whose kind Spark gave outside the 13 and AskRigor filed as `other`. */
-  kindsFiledAsOther: string[];
 }
 
 interface PacketAttemptFailure {
@@ -217,11 +215,6 @@ export interface GeminiYoutubeScoutData {
   provider_storage_disabled: boolean;
   provider_interaction_delete_requested: boolean;
   correction_attempted: boolean;
-  /**
-   * Present only when Spark gave a kind outside the 13 for these videos, so
-   * AskRigor, not Spark, filed them as `other` (owner answer 459 1a).
-   */
-  kinds_filed_as_other?: string[];
   provider_interaction_count: 1 | 2;
   executed_search_queries: string[];
   usage: {
@@ -378,7 +371,6 @@ export async function scoutGeminiYoutubeCandidates(
         provider_storage_disabled: true,
         provider_interaction_delete_requested: false,
         correction_attempted: responses.length > 1,
-        ...kindsFiledAsOther(attempt.kindsFiledAsOther),
         usage
       },
       data: {
@@ -388,7 +380,6 @@ export async function scoutGeminiYoutubeCandidates(
         provider_storage_disabled: true,
         provider_interaction_delete_requested: false,
         correction_attempted: responses.length > 1,
-        ...kindsFiledAsOther(attempt.kindsFiledAsOther),
         provider_interaction_count: responses.length as 1 | 2,
         executed_search_queries: executedSearchQueries,
         usage,
@@ -636,7 +627,6 @@ async function processGeminiBackgroundInteraction(
     provider_storage_disabled: false,
     provider_interaction_delete_requested: true,
     correction_attempted: phase === "REPAIR",
-    ...kindsFiledAsOther(attempt.kindsFiledAsOther),
     provider_interaction_count: current.provider_interaction_count,
     executed_search_queries: executedSearchQueries,
     usage,
@@ -659,7 +649,6 @@ async function processGeminiBackgroundInteraction(
         provider_storage_disabled: false,
         provider_interaction_delete_requested: true,
         correction_attempted: phase === "REPAIR",
-        ...kindsFiledAsOther(attempt.kindsFiledAsOther),
         usage
       },
       data
@@ -946,9 +935,8 @@ function attemptProviderPacket(
   executedSearchQueries: readonly string[]
 ): PacketAttempt {
   let packet: GeminiYoutubeCandidatePacket;
-  let kindsFiledAsOther: string[];
   try {
-    ({ packet, kindsFiledAsOther } = decodeCompactProviderPacket(output));
+    packet = decodeCompactProviderPacket(output);
   } catch (error) {
     if (!(error instanceof GeminiYoutubeCandidateHandoffError)) throw error;
     return {
@@ -982,7 +970,7 @@ function attemptProviderPacket(
       }]
     };
   }
-  return { success: true, packet, kindsFiledAsOther };
+  return { success: true, packet };
 }
 
 /**
@@ -994,17 +982,11 @@ function attemptProviderPacket(
  * repair given the kind rules rewrote fields it had to keep; Codex, 2 Dec 2026).
  * Older packets and saved records are read by the handoff schema unchanged.
  */
-function kindsFiledAsOther(videoIds: readonly string[]): { kinds_filed_as_other?: string[] } {
-  return videoIds.length === 0 ? {} : { kinds_filed_as_other: [...videoIds] };
-}
-
 function newPacketTreatmentKind(kind: string): string {
   return (GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS as readonly string[]).includes(kind) ? kind : "other";
 }
 
-function decodeCompactProviderPacket(
-  output: string
-): { packet: GeminiYoutubeCandidatePacket; kindsFiledAsOther: string[] } {
+function decodeCompactProviderPacket(output: string): GeminiYoutubeCandidatePacket {
   if (
     Buffer.byteLength(output, "utf8") >
       MAX_GEMINI_YOUTUBE_CANDIDATE_RESPONSE_BYTES * 2
@@ -1082,10 +1064,7 @@ function decodeCompactProviderPacket(
     search_gaps: compact.data.search_gaps,
     disclosures: compact.data.disclosures
   };
-  const kindsFiledAsOther = compact.data.candidate_rows
-    .filter((row) => newPacketTreatmentKind(row[5]) !== row[5])
-    .map((row) => row[0]);
-  return { packet: parseGeminiYoutubeCandidateHandoff(JSON.stringify(canonical)), kindsFiledAsOther };
+  return parseGeminiYoutubeCandidateHandoff(JSON.stringify(canonical));
 }
 
 function packetFailureEnvelope(
