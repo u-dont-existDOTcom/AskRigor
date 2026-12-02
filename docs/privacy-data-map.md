@@ -363,12 +363,13 @@ AskRigor has deliberately separate processing paths:
   (those without an ID, or with one YouTube doesn't have), to YouTube's search.
   The list's research target, declared searches, notes and other fields go to
   no provider and are not stored. The result returns YouTube's public metadata
-  for the videos found and the declared titles that were not matched; its
-  `youtube_search` receipt signs the found and judged video IDs, the target's
-  digest, a digest of the declared searches and the mark `cs` (the searches are
-  the caller's own, not run or checked by AskRigor). A list AskRigor cannot read
-  is refused with field paths and fixed messages, sends nothing to YouTube and
-  earns no receipt.
+  for the videos found and the declared titles that were not matched, never the
+  caller's notes; its `youtube_candidate_check` receipt signs the found and
+  judged video IDs, the target's digest, a digest of the declared searches and
+  a count of unsettled candidates. A list AskRigor cannot read, or one sent with
+  a search's cursor or channel, is refused with field paths and fixed messages,
+  sends nothing to YouTube and earns no receipt; a list YouTube answered none of
+  the checks for earns none either.
 - **Server-owned research-session controller:** the controller binds one
   research target to exact protocol identities, public
   candidate metadata, bounded semantic screening decisions, and per-video
