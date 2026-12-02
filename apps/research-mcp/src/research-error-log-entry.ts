@@ -1,7 +1,8 @@
 import { canonicalDoiSchema } from "@askrigor/contracts";
 import {
-  RESEARCH_ERROR_LOG_SOURCES,
-  type ResearchErrorLogApp, type ResearchErrorLogEntry, type ResearchErrorLogKind, type ResearchErrorLogShape,
+  RESEARCH_ERROR_LOG_FAILURE_REASONS, RESEARCH_ERROR_LOG_SOURCES,
+  type ResearchErrorLogApp, type ResearchErrorLogEntry, type ResearchErrorLogFailureReason,
+  type ResearchErrorLogKind, type ResearchErrorLogShape,
   type ResearchErrorLogSource, type ResearchPaperIdentifier,
 } from "@askrigor/evidence-repository";
 import { ErrorCode } from "@modelcontextprotocol/sdk/types.js";
@@ -47,6 +48,19 @@ const validationCodes: ReadonlySet<unknown> = new Set([
   "invalid_input", "invalid_arguments", "validation_error", "invalid_request", "invalid_protocol", "invalid_page",
   "bad_request", "invalid_later_inputs", "crossref_input_invalid", "crossref_identifier_invalid",
 ]);
+const auditDiagnosticTools = new Set(["validate_study_method_audit", "validate_review_method_audit",
+  "acquire_open_full_text", "continue_open_full_text"]);
+const diagnosticReasons: ReadonlySet<unknown> = new Set(RESEARCH_ERROR_LOG_FAILURE_REASONS);
+
+// Only known server-generated codes on the tools that emit them. Do not inspect free-form error text.
+function fixedFailureReason(tool: string, app: ResearchErrorLogApp, code: unknown): ResearchErrorLogFailureReason | undefined {
+  if (!diagnosticReasons.has(code) || code === "output_schema_invalid") return undefined;
+  if (code === "invalid_run" || code === "check_unavailable") {
+    return app === "gemini" ? code : undefined;
+  }
+  return auditDiagnosticTools.has(tool) ? code as ResearchErrorLogFailureReason : undefined;
+}
+
 const transientClientHttpStatuses = new Set([408, 425, 429]);
 const opaqueField = /(?:^|_)(?:ids?|identifiers?|keys?|urls?|links?|cursor|token|after|handle|receipt|sha256|hash|date|pmid|pmcid|doi|credentials?|headers?|password|secret|auth|bearer)(?:_|$)/iu;
 const email = /[\p{L}\p{N}.!#$%&'*+/=?^_\x60{|}~-]+@[\p{L}\p{N}_.-]+/gu;
@@ -262,6 +276,7 @@ function isPermanentClientRefusal(status: number | undefined): boolean {
 function failureFor(
   tool: string,
   result: Record<string, unknown>,
+  app: ResearchErrorLogApp,
   kindHint?: ResearchErrorLogKind,
   attempt?: ReturnType<typeof failedPrimaryRoutes>[number],
   observedStatus?: number,
@@ -271,6 +286,7 @@ function failureFor(
   const provider = content.provider ?? attempt?.route;
   const source = sourceFor(tool, { provider });
   const code = error.code ?? content.code ?? content.error_code ?? object(result._meta)["askrigor/errorCode"];
+  const fixedReason = provider === undefined && kindHint === undefined ? fixedFailureReason(tool, app, code) : undefined;
   const httpStatus = error.http_status ?? observedStatus;
   const status = typeof httpStatus === "number" && Number.isInteger(httpStatus) ? httpStatus : 0;
   const http_status_class: "4xx" | "5xx" | undefined = status >= 400 && status < 500 ? "4xx" : status >= 500 && status < 600 ? "5xx" : undefined;
@@ -278,10 +294,20 @@ function failureFor(
   const sdkValidationPrefix = "MCP error " + ErrorCode.InvalidParams + ": Input validation error: Invalid arguments for tool ";
   const sdkValidation = Object.keys(content).length === 0 && typeof sdkText === "string" &&
     sdkText.startsWith(sdkValidationPrefix + tool + ":");
+  // The SDK returns these server-side validation errors as text without a structured code.
+  // Recognize only its fixed, tool-specific envelope; never store the error text or rejected fields.
+  const sdkOutputPrefix = "MCP error " + ErrorCode.InvalidParams + ": Output validation error: ";
+  const sdkOutputValidation = Object.keys(content).length === 0 && typeof sdkText === "string" &&
+    (sdkText.startsWith(sdkOutputPrefix + "Invalid structured content for tool " + tool + ":") ||
+      sdkText === sdkOutputPrefix + "Tool " + tool + " has an output schema but no structured content was provided");
+  const reason = sdkOutputValidation && kindHint === undefined ? "output_schema_invalid" as const : fixedReason;
   let kind: ResearchErrorLogKind;
   if (kindHint !== undefined) kind = kindHint;
+  else if (sdkOutputValidation) kind = "internal_error";
   else if (authorizationCodes.has(code)) kind = "auth_refused";
-  else if (validationCodes.has(code) || sdkValidation) kind = "validation_error";
+  else if (validationCodes.has(code) || sdkValidation || (reason !== undefined && reason !== "check_unavailable")) {
+    kind = "validation_error";
+  }
   else if (status === 429 || content.access_status === "rate_limited" || code === "rate_limited") kind = "rate_limited";
   else if (error.failure_kind === "timeout") kind = "source_timeout";
   else if (http_status_class !== undefined) kind = "source_http_error";
@@ -291,6 +317,7 @@ function failureFor(
     (kind === "auth_refused" || kind === "validation_error" || kind === "internal_error") ? "server" : source;
   return {
     failure: { kind, source: where, ...(http_status_class === undefined ? {} : { http_status_class }) } as const,
+    reason,
     refusal: kind === "auth_refused" || kind === "validation_error" || isPermanentClientRefusal(status),
   };
 }
@@ -338,7 +365,7 @@ export function buildResearchErrorLogEntry(call: {
   if (!failed) return { ...base, outcome: "slow",
     paper_identifiers: confirmedPaperIdentifiers(tool, input, content, call.fullTextDeclaredDoi) };
 
-  const classified = failureFor(tool, result, failureKind, attempt, call.crossrefStatus);
+  const classified = failureFor(tool, result, call.app, failureKind, attempt, call.crossrefStatus);
   const { failure } = classified;
   // The reader can confirm an attempt independently of the public access state.
   const redditSearchMayNotHaveRun = tool === "search_reddit_threads" &&
@@ -348,7 +375,8 @@ export function buildResearchErrorLogEntry(call: {
   const refusal = classified.refusal || forumState === "blocked" || forumState === "robots_disallowed" ||
     redditSearchMayNotHaveRun || fallbackRefusedOrUnknown;
   const { source } = failure;
-  const shape: ResearchErrorLogShape = { fields: [], word_counts: {}, options: {} };
+  const shape: ResearchErrorLogShape = { fields: [], word_counts: {}, options: {},
+    ...(classified.reason === undefined ? {} : { failure_reason: classified.reason }) };
   argumentMetadata(tool, schema, input, shape);
   const entry: ResearchErrorLogEntry = { ...base, outcome: "error", ...failure, shape, paper_identifiers: [] };
   const compatibleProvider = source === providerForSearch[tool] || (tool === "search_europe_pmc" && source === "openalex");

@@ -1,5 +1,6 @@
 import { Pool, type PoolConfig } from "pg";
 import { z } from "zod";
+import { publicationIntegrityAssessmentSchema, integrityCapability, assertIntegrityAssessmentBinding, type PublicationIntegrityAssessment } from "@askrigor/contracts";
 
 import { ATLAS_AI_READINGS_CALLER, ATLAS_PUBLISHED_BACKING_PER_FINDING, atlasNamedVideosSchema, atlasResearchSchemas } from "./atlas-research.js";
 import { withoutFormatCharacters } from "./atlas-shown-text.js";
@@ -201,7 +202,13 @@ export const atlasSourceSchema = z.object({
   kind: z.enum(ATLAS_SOURCE_KINDS),
   identifiers: z.array(atlasSourceIdentifierSchema).min(1).max(4),
   check: atlasSourceCheckSchema,
+  integrityAssessment: publicationIntegrityAssessmentSchema.optional(),
 }).strict().superRefine((source, context) => {
+  if (source.integrityAssessment !== undefined && !source.identifiers.some(({ scheme, value }) =>
+      source.integrityAssessment!.source_identifier === value ||
+      source.integrityAssessment!.source_identifier === `${scheme}:${value}`)) {
+    context.addIssue({ code: "custom", path: ["integrityAssessment"], message: "The integrity assessment must name this exact source." });
+  }
   const schemes = source.identifiers.map(({ scheme }) => scheme);
   if (new Set(schemes).size !== schemes.length) {
     context.addIssue({ code: "custom", path: ["identifiers"], message: "one identifier per scheme" });
@@ -1139,6 +1146,7 @@ export function atlasErasedIntentPayload(
 ): AtlasFindingIntent | undefined {
   const payload = intent.payload;
   const subject = intent.publicNumber === erasure.publicNumber;
+  const withoutIntegrityText = (sources: AtlasSource[]) => sources.map(({ integrityAssessment: _review, ...source }) => source);
   let erased: AtlasFindingIntent;
   switch (payload.kind) {
     case "accept":
@@ -1147,6 +1155,7 @@ export function atlasErasedIntentPayload(
         ...payload,
         question: erasure.questionErased ? ATLAS_ERASED_TEXT : payload.question,
         content: atlasErasedContent(payload.content),
+        sources: withoutIntegrityText(payload.sources),
         wordingKeys: { card: ATLAS_ERASED_KEY, accepted: ATLAS_ERASED_KEY },
       };
       break;
@@ -1160,12 +1169,13 @@ export function atlasErasedIntentPayload(
         ...payload,
         note: erasedOrNull(payload.note),
         content: atlasErasedContent(payload.content),
+        sources: withoutIntegrityText(payload.sources),
         acceptedWordingKey: ATLAS_ERASED_KEY,
       };
       break;
     case "recheck":
       if (!subject) return undefined;
-      erased = { ...payload, cardWordingKey: ATLAS_ERASED_KEY };
+      erased = { ...payload, cardWordingKey: ATLAS_ERASED_KEY, sources: withoutIntegrityText(payload.sources) };
       break;
     case "withdraw":
       if (!subject) return undefined;
@@ -1198,6 +1208,7 @@ interface ResolvedSource {
   retrievedAt: string;
   sourceVersionId: string;
   createSourceVersion: boolean;
+  integrityAssessment?: PublicationIntegrityAssessment;
 }
 
 function limitationsFor(retractionStatus: string): string[] {
@@ -1315,6 +1326,7 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
       familyId,
       locator: `${identifiers[0]!.scheme}:${identifiers[0]!.value}`,
       retractionStatus: source.check.retractionStatus,
+      ...(source.integrityAssessment === undefined ? {} : { integrityAssessment: source.integrityAssessment }),
       retrievedAt,
       sourceVersionId: stored?.versionId ??
         deterministicUuid(`askrigor:atlas-source-version:${familyId}:${retrievedAt}`),
@@ -1322,7 +1334,7 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
     };
   });
 
-  const bindResolved = (claimVersionId: string, resolved: ResolvedSource, hasBases: boolean) => {
+  const bindResolved = (claimVersionId: string, resolved: ResolvedSource, hasBases: boolean, wording: string) => {
     if (resolved.createSourceVersion && !plan.sourceVersions.some(({ versionId: id }) => id === resolved.sourceVersionId)) {
       plan.sourceVersions.push({
         versionId: resolved.sourceVersionId,
@@ -1330,16 +1342,31 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
         retrievedAt: resolved.retrievedAt,
       });
     }
-    // A retracted source is bound as context only, never as support (design section 2).
-    const contextOnly = resolved.retractionStatus === "retracted";
+    // A publication label is not a validity verdict. Unassessed material concerns stay uncertain, not disproved.
+    const review = resolved.integrityAssessment;
+    if (review !== undefined) assertIntegrityAssessmentBinding(review, {
+      claim: wording, publicationStatus: resolved.retractionStatus,
+    });
+    const capability = review === undefined
+      ? (["retracted", "expression_of_concern", "unknown"].includes(resolved.retractionStatus) || !hasBases
+        ? "uncertain" : "can_support")
+      : !hasBases && integrityCapability(review) === "can_support" ? "uncertain" : integrityCapability(review);
+    const contextOnly = review === undefined
+      ? ["retracted", "expression_of_concern", "unknown"].includes(resolved.retractionStatus)
+      : review.claim_use !== "usable_with_limits";
     plan.bindings.push({
       bindingId: deterministicUuid(`askrigor:atlas-binding:${claimVersionId}:${resolved.sourceVersionId}`),
       claimVersionId,
       sourceVersionId: resolved.sourceVersionId,
       locator: resolved.locator,
       polarity: contextOnly ? "context_only" : "supports",
-      capabilityCeiling: contextOnly ? "cannot_support" : hasBases ? "can_support" : "uncertain",
-      limitations: limitationsFor(resolved.retractionStatus),
+      capabilityCeiling: capability,
+      limitations: [
+        ...limitationsFor(resolved.retractionStatus),
+        ...(review === undefined ? (contextOnly ? ["publication_integrity_unresolved"] : [])
+          : [`publication_integrity_assessment:${sha256(stableJson(review))}`,
+            `publication_integrity_use:${review.claim_use}`]),
+      ],
     });
   };
   const copyBinding = (claimVersionId: string, binding: AtlasStateBinding, hasBases: boolean) => {
@@ -1350,7 +1377,7 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
       sourceVersionId: binding.sourceVersionId,
       locator: binding.locator,
       polarity: contextOnly ? "context_only" : "supports",
-      capabilityCeiling: contextOnly ? "cannot_support" : hasBases ? "can_support" : "uncertain",
+      capabilityCeiling: contextOnly || hasBases ? z.enum(["can_support", "cannot_support", "uncertain"]).parse(binding.capabilityCeiling) : "uncertain",
       limitations: [...binding.limitations],
     });
   };
@@ -1438,7 +1465,7 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
         editedAtAcceptance: payload.editedAtAcceptance,
       });
       const hasBases = payload.content.verifiedBases.length > 0;
-      for (const source of resolved) bindResolved(version.claimVersionId, source, hasBases);
+      for (const source of resolved) bindResolved(version.claimVersionId, source, hasBases, version.content.wording);
       after.findings.push({ findingId, latestStatus: "current", verifiedBases: [...payload.content.verifiedBases] });
       primary = {
         findingId,
@@ -1488,7 +1515,7 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
         for (const binding of latest.bindings) {
           if (!rechecked.has(binding.familyId)) copyBinding(version.claimVersionId, binding, hasBases);
         }
-        for (const source of resolved) bindResolved(version.claimVersionId, source, hasBases);
+        for (const source of resolved) bindResolved(version.claimVersionId, source, hasBases, version.content.wording);
         afterFinding(finding.findingId).verifiedBases = [...verifiedBases];
       }
       primary = {
@@ -1525,7 +1552,7 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
         editedAtAcceptance: false,
       });
       const hasBases = payload.content.verifiedBases.length > 0;
-      for (const source of resolved) bindResolved(version.claimVersionId, source, hasBases);
+      for (const source of resolved) bindResolved(version.claimVersionId, source, hasBases, version.content.wording);
       afterFinding(finding.findingId).verifiedBases = [...payload.content.verifiedBases];
       primary = {
         findingId: finding.findingId,

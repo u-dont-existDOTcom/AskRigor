@@ -312,8 +312,10 @@ export const studyMethodAuditRouteOutputSchema = z.object({
     context.addIssue({ code: "custom", message: "a fresh-audit boundary requires its reason and next capability" });
   }
 });
+const { publication_integrity_assessments: _runtimeIntegrityAssessments, ...publishedAuditReceiptShape } =
+  studyMethodAuditReceiptSchema.shape;
 export const studyMethodAuditPublishedRouteOutputSchema = studyMethodAuditRouteOutputSchema.safeExtend({
-  audit_receipt: studyMethodAuditReceiptSchema.safeExtend({
+  audit_receipt: z.object(publishedAuditReceiptShape).strict().extend({
     reported_figures: studyMethodAuditPublishedSubmissionSchema.shape.reported_figures
   }).optional()
 });

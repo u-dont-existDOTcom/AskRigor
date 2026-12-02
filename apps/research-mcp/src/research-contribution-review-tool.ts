@@ -38,7 +38,7 @@ import { atlasPersonNoticesSchema } from "./atlas/person-notice-review.js";
 import { atlasPlacementsSchema } from "./atlas/placement-review.js";
 import { atlasReportsSchema } from "./atlas/report-review.js";
 import { atlasGlanceSchema } from "./atlas/glance-review.js";
-import { atlasPublicationsSchema } from "./atlas/publication-review.js";
+import { atlasPublicationsSchema, topicPrivacyPreviewSchema } from "./atlas/publication-review.js";
 import type { AtlasNewsReviewStore } from "@askrigor/evidence-repository";
 import type { AtlasNewsMode } from "./config.js";
 import type { PaperStatusLookup } from "./news/day.js";
@@ -78,6 +78,10 @@ export const researchContributionReviewInputSchema = z.object({
       "unpublish one."),
   ...atlasReviewInputShape,
 }).strict().superRefine((value, context) => {
+  if ((value as { integrityReviews?: unknown }).integrityReviews !== undefined &&
+      !["accept_finding", "edit_finding"].includes(value.action)) {
+    context.addIssue({ code: "custom", path: ["integrityReviews"], message: `${value.action} does not take integrityReviews` });
+  }
   // Atlas news, stage 1: each news input only with the action that takes it, and nothing else with a news action.
   const news = value as { news_day?: unknown; news_number?: unknown; news_date?: unknown };
   const newsTakes = { news_day: ["publish_news_day"], news_number: ["withdraw_news_item", "list_news_items"],
@@ -118,6 +122,11 @@ export const researchContributionReviewInputSchema = z.object({
         ? "list_shared_answers takes no sharedAnswerId" : `${value.action} needs later_inputs.sharedAnswerId` });
     }
     return;
+  }
+  if ((value as { topicPrivacyReview?: unknown }).topicPrivacyReview !== undefined &&
+    (value.action !== "move_publication" || value.topicKey === undefined || value.topicLabel === undefined)) {
+    context.addIssue({ code: "custom", path: ["topicPrivacyReview"],
+      message: "topicPrivacyReview goes only with a move_publication request that sets a topic" });
   }
   if (isAtlasReviewAction(value.action)) {
     // Owner answers 229a and 231a: later_inputs.items goes only with keep_for_research and show_on_pages, and, since
@@ -359,6 +368,7 @@ export const researchContributionReviewRuntimeOutputSchema = researchContributio
   dossiers: atlasDossiersSchema.optional(),
   // Atlas Release B: list_person_notices and ack_person_notice, runtime-only.
   personNotices: atlasPersonNoticesSchema.optional(),
+  topicPrivacyPreview: topicPrivacyPreviewSchema.optional(),
   sharedAnswers: z.object({
     kept: z.array(sharedAnswerSummarySchema).optional(),
     answer: sharedAnswerSummarySchema.extend({
@@ -709,6 +719,7 @@ function atlasToolResult(result: AtlasReviewResult): CallToolResult {
     ...(result.youtubeFindings === undefined ? {} : { youtubeFindings: result.youtubeFindings }),
     ...(result.heldWithoutCard === undefined ? {} : { heldWithoutCard: result.heldWithoutCard }),
     ...(result.publications === undefined ? {} : { publications: result.publications }),
+    ...(result.topicPrivacyPreview === undefined ? {} : { topicPrivacyPreview: result.topicPrivacyPreview }),
     ...(result.participation === undefined ? {} : { participation: result.participation }),
     ...(result.kept === undefined ? {} : { kept: result.kept }),
     ...(result.placements === undefined ? {} : { placements: result.placements }),

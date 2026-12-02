@@ -3228,15 +3228,15 @@ describe("AskRigor MCP tools", () => {
         protocol: "hrp",
         manifest: {
           name: "HRP",
-          version: "20.6.48",
-          revisionDate: "2026-11-27",
-          sha256: "c599319a6eee7df85363724da2b1cdf09979600124591f0e36d0c1e592f6b525"
+          version: "20.6.49",
+          revisionDate: "2026-11-30",
+          sha256: "6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee"
         },
         scope: "full",
         page: 1,
         next_page: 2,
         complete: false,
-        scope_sha256: "c599319a6eee7df85363724da2b1cdf09979600124591f0e36d0c1e592f6b525"
+        scope_sha256: "6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee"
       });
       const pageCount = (first.structuredContent as { page_count: number }).page_count;
       expect(builtContent(first, "load_protocol")).toEqual([
@@ -3283,8 +3283,8 @@ describe("AskRigor MCP tools", () => {
         core_sections: string[];
       };
       expect(indexContent.manifest).toMatchObject({
-        version: "20.5.46",
-        sha256: "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e"
+        version: "20.5.47",
+        sha256: "771c9d8319650617ac62caeb1c2eb1e658f43736db6b6d261933458ebae55ad8"
       });
       expect(indexContent.index).toHaveLength(40);
       expect(indexContent.core_sections).toContain("epistemics");
@@ -3662,9 +3662,9 @@ describe("AskRigor Streamable HTTP server", () => {
           protocol: "universal",
           manifest: {
             name: "AskRigor.com universal saved instructions",
-            version: "20.5.46",
-            revisionDate: "2026-10-21",
-            sha256: "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e"
+            version: "20.5.47",
+            revisionDate: "2026-12-01",
+            sha256: "771c9d8319650617ac62caeb1c2eb1e658f43736db6b6d261933458ebae55ad8"
           }
         });
       } finally {
@@ -3724,8 +3724,8 @@ describe("AskRigor Streamable HTTP server", () => {
           ok: true,
           protocol: "universal",
           manifest: {
-            version: "20.5.46",
-            sha256: "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e"
+            version: "20.5.47",
+            sha256: "771c9d8319650617ac62caeb1c2eb1e658f43736db6b6d261933458ebae55ad8"
           }
         });
       } finally {

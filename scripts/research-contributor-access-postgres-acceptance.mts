@@ -16,6 +16,7 @@ import {
   AtlasPublicationError,
   AtlasReviewError,
   AtlasWriteConflict,
+  atlasTopicReviewSha256,
   PostgresAtlasModerationStore,
   PostgresAtlasNewsStore,
   PostgresAtlasPageSource,
@@ -720,9 +721,12 @@ async function verify(
     await verifyExactContinuation({ adminUrl, readerUrl, service, reviewService, writer, checks });
     await verifyTwoAuditsOfOneStudy({ adminUrl, readerUrl, admin, service, reviewService, writer, checks });
     await verifySupersession({ admin, reviewRestricted, service, reviewService, checks });
+    // The 0038 rollback rehearsal replays an earlier image's functions. Restore the current migrations
+    // before exercising the current review query.
+    await verifyAtlasMigrations({ adminUrl, schema: SCHEMA, checks });
     await verifyRelatedAndPreflight({ adminUrl, readerUrl, reviewRestricted, service, reviewService, writer, checks });
     await verifyTopicLinks({ adminUrl, readerUrl, admin, service, reviewService, writer, checks });
-    await verifyAtlasMigrations({ adminUrl, schema: SCHEMA, checks });
+    await verifyReviewBacklog(admin, checks);
     await verifyAtlasStorage({ adminUrl, reviewUrl, readerUrl, schema: SCHEMA, checks });
     await verifyAtlasScenario({ adminUrl, schema: SCHEMA, checks });
     await verifyAtlasCardFields({ adminUrl, schema: SCHEMA, checks });
@@ -2514,6 +2518,53 @@ async function verifySupersession(context: {
   checks.push("finished_version_supersedes_only_the_accounts_own_pending_draft_in_the_same_decision");
 }
 
+async function verifyReviewBacklog(admin: Pool, checks: string[]): Promise<void> {
+  const client = await admin.connect();
+  try {
+    await client.query("BEGIN");
+    // Use an active free contributor already established by the acceptance setup. These rows exercise the
+    // database's review context, so their payloads need just the source and topic identity structure it reads.
+    await client.query(`
+      INSERT INTO ${SCHEMA}.research_contribution_proposals
+        (proposal_id, account_key, proposal_kind, payload_sha256, payload_json, privacy_boundary_json,
+         partial, status, created_at)
+      SELECT md5('synthetic-review-backlog-' || n)::uuid, account.account_key, 'RESEARCH_FRONTIER',
+             encode(sha256(convert_to('synthetic-review-backlog-' || n, 'UTF8')), 'hex'),
+             jsonb_build_object('topic', jsonb_build_object('canonicalKey', 'synthetic-review-backlog-' || n),
+               'frontier', jsonb_build_object('candidateVersions', (
+                 SELECT jsonb_agg(jsonb_build_object('identifiers', jsonb_build_array(jsonb_build_object(
+                    'scheme', CASE WHEN k = 64 AND n <= 2 THEN 'url' ELSE 'doi' END,
+                    'value', CASE
+                      WHEN k = 64 AND n <= 2 THEN 'https://example.test/' || (
+                        SELECT string_agg(chr(20480 + i), '' ORDER BY i) FROM generate_series(1, 1800) i
+                      )
+                      WHEN k = 1 THEN '10.0000/synthetic-review-backlog-shared'
+                      ELSE '10.0000/synthetic-review-backlog-' || n || '-' || k END))))
+                   FROM generate_series(1, 64) k
+               ))),
+             '{}'::jsonb, true, 'PENDING_REVIEW', '2026-11-06T00:00:00Z'::timestamptz
+        FROM (SELECT account_key FROM ${SCHEMA}.research_use_accounts
+               WHERE mode = 'FREE_CONTRIBUTOR' AND status = 'ACTIVE' LIMIT 1) account
+        CROSS JOIN generate_series(1, 6000) n
+    `);
+    await client.query("SET LOCAL ROLE askrigor_research_review");
+    await client.query("SET LOCAL statement_timeout = '5s'");
+    const { rows } = await client.query<{ context: {
+      related_proposal_count: number;
+      related_proposals: Array<{ proposal_id: string; shared: string[] }>;
+    } }>(`SELECT ${SCHEMA}.inspect_research_contribution_context(
+      md5('synthetic-review-backlog-1')::uuid) AS context`);
+    const context = rows[0]?.context;
+    assert(context?.related_proposal_count === 5999 && context.related_proposals.length === 25 &&
+      context.related_proposals.every(({ shared }) => shared.join() === "identifier"),
+      "REVIEW_BACKLOG_LOST_EXACT_MATCHES_OR_MISSED_STATEMENT_BUDGET");
+    checks.push("proposal_review_context_answers_under_the_review_role_timeout_with_a_large_backlog");
+  } finally {
+    await client.query("ROLLBACK");
+    client.release();
+  }
+}
+
 /**
  * Owner answer 138b: the review role sees another account's related pending proposal by proposal ID only, and the
  * promotion preflight names, for each conflicting proposal, the code its promotion then ends FAILED with.
@@ -2804,7 +2855,7 @@ const ATLAS_REVIEW_FUNCTIONS = [
 // Decision 171, section 4B: migration 0021's six functions for the Atlas publications.
 const ATLAS_PUBLICATION_FUNCTIONS = [
   "decide_atlas_publications", "edit_atlas_publications", "erase_atlas_publication_texts", "inspect_atlas_publications",
-  "publish_atlas_findings", "withdraw_atlas_publications",
+  "publish_atlas_findings", "set_atlas_publication_topic", "set_atlas_caller_reviewed_topic", "withdraw_atlas_publications",
 ] as const;
 // Decision 171, section 4E: migration 0022's tables, and the functions each role is granted.
 const ATLAS_PARTICIPATION_TABLES = [
@@ -4397,6 +4448,55 @@ export async function verifyAtlasPages(context: {
     await store.decide({ cardNumber: card, findingNumber: 5, state: "accepted", atlasNumber: withdrawn.public_number,
       decidedAt: tick() });
 
+    const editable = [unreviewed!, accepted!];
+    const beforeTopicMove = await store.inspect({ publicationNumbers: editable });
+    const displayTopic = { key: "synthetic-display-topic", label: "Synthetic display topic — reviewed" };
+    const validReceipt = atlasTopicReviewSha256(unreviewed!, displayTopic);
+    let staleReceiptRefused = false;
+    try {
+      await store.setCallerReviewedTopic(unreviewed!, { ...displayTopic, label: "Different topic", sha256: validReceipt });
+    } catch (error) {
+      staleReceiptRefused = (error as { code?: string }).code === "23514";
+    }
+    assert(staleReceiptRefused, "ATLAS_TOPIC_STALE_PRIVACY_RECEIPT_ACCEPTED");
+    for (const number of editable) {
+      assert(await store.setCallerReviewedTopic(number, { ...displayTopic, sha256: atlasTopicReviewSha256(number, displayTopic) }),
+        "ATLAS_DISPLAY_TOPIC_WRITE_FAILED");
+    }
+    for (const number of [held!, rejected!]) {
+      assert(!await store.setDisplayTopic(number, displayTopic), "ATLAS_UNAVAILABLE_PUBLICATION_MOVED");
+    }
+    await source.read(async (reads) => {
+      const moved = await reads.listPublications({ topicKey: displayTopic.key, limit: 10 });
+      const oldTopic = await reads.listPublications({ topicKey: "pages-topic", limit: 10 });
+      const canonicalTopic = await reads.listPublications({ topicKey: checked.topic_key, limit: 500 });
+      assert(
+        moved.map(({ publicationNumber, state }) => [publicationNumber, state]).sort().toString() ===
+          [[unreviewed, "unreviewed"], [accepted, "accepted"]].sort().toString() &&
+          moved.every((publication) => isDeepStrictEqual(publication.callerReviewedTopic, displayTopic)) &&
+          !oldTopic.some(({ publicationNumber }) => publicationNumber === unreviewed) &&
+          !canonicalTopic.some(({ publicationNumber }) => publicationNumber === accepted),
+        "ATLAS_DISPLAY_TOPIC_READER_DID_NOT_MOVE_BOTH_STATES",
+      );
+    });
+    const rollbackView = await admin.query<{ legacy_empty: boolean }>(
+      `SELECT display_topic_key IS NULL AND display_topic_label IS NULL AS legacy_empty
+       FROM ${schema}.atlas_publications WHERE publication_number = ANY($1::text[])`, [editable]);
+    assert(rollbackView.rows.length === 2 && rollbackView.rows.every(({ legacy_empty }) => legacy_empty),
+      "ATLAS_CALLER_TOPIC_WOULD_REACH_THE_LEGACY_READER");
+    const privileges = await admin.query<{ allowed: boolean }>(
+      `SELECT has_function_privilege('askrigor_research_review', $1, 'EXECUTE')
+         AND NOT has_function_privilege('askrigor_research_access', $1, 'EXECUTE')
+         AND NOT has_function_privilege('askrigor_reader', $1, 'EXECUTE') AS allowed`,
+      [`${schema}.set_atlas_caller_reviewed_topic(text, text, text, text)`]);
+    assert(privileges.rows[0]?.allowed === true, "ATLAS_CALLER_TOPIC_REVIEW_ROLE_GRANT_WRONG");
+    assert(isDeepStrictEqual(await store.inspect({ publicationNumbers: editable }), beforeTopicMove),
+      "ATLAS_DISPLAY_TOPIC_CHANGED_PUBLICATION_CONTENT_OR_REVIEW_STATE");
+    for (const number of editable) {
+      assert(await store.setCallerReviewedTopic(number, null), "ATLAS_DISPLAY_TOPIC_RESET_FAILED");
+    }
+    checks.push("atlas_display_topic_moves_existing_publications_without_changing_review_or_content");
+
     const columns = (row: object) => Object.keys(row).sort().join();
     const read = await source.read(async (reads) => ({
       listed: await reads.listPublications({ publicationNumbers: rows.map(({ publicationNumber }) => publicationNumber),
@@ -5075,6 +5175,7 @@ export async function verifyAtlasParticipation(context: {
     assert(
       accessFunctions.join() === [...ATLAS_PARTICIPATION_FUNCTIONS, ...HELD_ACCESS_FUNCTIONS,
         ...ATLAS_REPORT_ACCESS_FUNCTIONS, "withdraw_pending_research_contribution_proposals",
+        "research_contribution_identity_keys",
         ...DOSSIER_ACCESS_FUNCTIONS, ...ATLAS_NEWS_ACCESS_FUNCTIONS, ...DOSSIER_PUBLICATION_ACCESS_FUNCTIONS].sort().join(),
       `ATLAS_ACCESS_ROLE_FUNCTIONS_MISMATCH ${accessFunctions.join()}`,
     );

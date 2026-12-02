@@ -15,7 +15,16 @@ export type ResearchErrorLogApp = typeof RESEARCH_ERROR_LOG_APPS[number];
 export type ResearchErrorLogKind = typeof RESEARCH_ERROR_LOG_KINDS[number];
 export type ResearchErrorLogSource = typeof RESEARCH_ERROR_LOG_SOURCES[number];
 export type ResearchPaperIdentifier = { type: "pmid" | "pmcid" | "doi"; value: string };
+/** Fixed server-generated categories only; never a raw error, input, or source identifier. */
+export const RESEARCH_ERROR_LOG_FAILURE_REASONS = [
+  "invalid_input", "action_input_invalid", "audit_source_mismatch", "audit_not_source_linked",
+  "open_full_text_handle_invalid_or_expired", "open_full_text_not_fully_read",
+  "invalid_run", "check_unavailable", "output_schema_invalid",
+] as const;
+export type ResearchErrorLogFailureReason = typeof RESEARCH_ERROR_LOG_FAILURE_REASONS[number];
+
 export interface ResearchErrorLogShape {
+  failure_reason?: ResearchErrorLogFailureReason;
   fields: string[];
   word_counts: Record<string, number>;
   options: Record<string, string | number | boolean>;

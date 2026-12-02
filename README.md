@@ -1,11 +1,43 @@
 # AskRigor
 
-AskRigor v0 is a protocol-aware research plugin with a read-only, deterministic
-Model Context Protocol (MCP) server. The server exposes protocol manifests and
-source adapters; it does not provide medical interpretation or treatment advice.
+AskRigor v0 is a protocol-aware research plugin with a Model Context Protocol
+(MCP) server for source retrieval, research checks and contributions.
+The server does not provide medical interpretation or treatment advice.
 Production also contains a separate, consequential Custom GPT lesson Action for
 optional, consented private feedback. That deployed Action is not an MCP tool
 and cannot modify AskRigor code, protocols, instructions, or releases.
+
+## Get the full research in ChatGPT
+
+Select **@AskRigor** and paste this into the message with your question. Include
+it in each research message, including when you ask to continue, even if it's in
+your project's instructions.
+
+> follow every askrigor step exactly and fix every problem it lists
+
+Allow extra time for ChatGPT to fix the problems AskRigor finds.
+
+In **Settings → Apps** (or **Plugins**), select **AskRigor** and open
+**Permissions**. **Allow all tools**, if offered, may reduce prompts during
+research, including when opening papers and PDFs. Choose it only if you're
+comfortable letting ChatGPT call the actions below without a separate ChatGPT
+approval. With **Allow read-only tools**, where available, ChatGPT can still ask
+before actions it treats as changes.
+
+| Tool | What it can do |
+| --- | --- |
+| `finalize_research` | Check the answer and save eligible free-contributor findings and validated study or review audits. Eligible findings may appear in the public Atlas. |
+| `save_research_findings` | Save checked paid-private findings for review after the user agrees to share them. |
+| `submit_research_contribution` | Send eligible structured research progress for review under the free-contributor agreement. |
+| `submit_lesson_candidate` | Send approved feedback or a bug report for private review. |
+| `manage_research_access` | Change research settings, including whether to enable detailed bug reports and keep failed search words for up to 30 days. It can also share or take down an Atlas report or send or delete a copy of an answer you agreed to share. |
+| `review_research_contribution` | Let AskRigor's owner approve, publish or withdraw findings. |
+
+If you choose free-contributor mode, you agree to it when accepting AskRigor's
+notice. Eligible findings can then be saved under that agreement. AskRigor
+asks for separate consent before sharing a copy of an answer, sending feedback
+or saving paid-private findings. Keeping failed search words requires a
+separate yes when you accept AskRigor's notice.
 
 ## Authority and source map
 
@@ -23,10 +55,10 @@ AskRigor uses this order when sources disagree:
 6. current release/reviewer evidence indexed by `docs/INDEX.md`; and
 7. the recovery checkpoint at `project/CODEX-CURRENT-STATE.md`.
 
-The current canonical files identify HRP `20.6.48` (2026-11-27), SHA-256
-`c599319a6eee7df85363724da2b1cdf09979600124591f0e36d0c1e592f6b525`,
-and Universal Instructions `20.5.46` (2026-10-21), SHA-256
-`e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e`.
+The current canonical files identify HRP `20.6.49` (2026-11-30), SHA-256
+`6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee`,
+and Universal Instructions `20.5.47` (2026-12-01), SHA-256
+`771c9d8319650617ac62caeb1c2eb1e658f43736db6b6d261933458ebae55ad8`.
 Those values are descriptive receipts derived from the exact XML bytes, not
 substitutes for the files. A README, manifest, router, lesson, checkpoint,
 release record, generated excerpt, or remembered summary never silently

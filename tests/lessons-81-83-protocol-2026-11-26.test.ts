@@ -1,3 +1,4 @@
+import { undoOrdinaryLogicUniversal } from "./helpers/undo-ordinary-logic-universal.js";
 import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
@@ -70,7 +71,7 @@ describe("HRP 20.6.47: lessons #81 and #83 (owner answer 422a)", () => {
     const text = await loadProtocol("hrp");
     expect(text.split('<Protocol name="HRP" version="20.6.47" revisionDate="2026-11-26"')).toHaveLength(2);
     // Since HRP 20.6.48 the running file is newer; its own test checks its manifest.
-    await expect(getProtocolManifest("hrp")).resolves.toMatchObject({ name: "HRP", version: "20.6.48" });
+    await expect(getProtocolManifest("hrp")).resolves.toMatchObject({ name: "HRP", version: "20.6.49" });
     expect(text).toContain(' <RevisionHistory>\n  <Revision version="20.6.47" priority="Critical">\n' +
       "   Owner-approved question 422 (2026-11-26, answer a): ");
     const revision = /  <Revision version="20\.6\.47" priority="Critical">[\s\S]*?<\/Revision>/u.exec(text)![0];
@@ -157,8 +158,8 @@ describe("HRP 20.6.47: lessons #81 and #83 (owner answer 422a)", () => {
     expect(now.filter(({ core }) => core).reduce((sum, { bytes }) => sum + bytes, 0)).toBe(39_983);
     for (const name of ["ComparisonEstimandAndDoseExposureIntegrityGate", "UniversalFullTextAcquisitionProtocol"])
       expect(now.find((section) => section.name === name)).toMatchObject({ core: false, runtime: true, pages: 1 });
-    await expect(getProtocolManifest("universal")).resolves.toMatchObject({
-      version: "20.5.46", sha256: "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e",
-    });
+    const universal = await undoOrdinaryLogicUniversal(await loadCurrentProtocol("universal"));
+    expect(universal).toContain('version="20.5.46" revisionDate="2026-10-21"');
+    expect(hash(universal)).toBe("e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e");
   });
 });

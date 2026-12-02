@@ -1,3 +1,4 @@
+import { undoOrdinaryLogicUniversal } from "./helpers/undo-ordinary-logic-universal.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -30,7 +31,7 @@ const PINS = {
 const REVISION_DATE = "2026-10-22";
 // The current file also includes owner answer 193a (HRP 20.6.32, 2026-10-29); the undo chain removes later layers.
 const CURRENT = {
-  version: "20.6.48", revisionDate: "2026-11-27", sha256: "c599319a6eee7df85363724da2b1cdf09979600124591f0e36d0c1e592f6b525",
+  version: "20.6.49", revisionDate: "2026-11-30", sha256: "6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee",
 } as const;
 // Universal does not change.
 const UNIVERSAL = {
@@ -256,9 +257,9 @@ describe('owner-approved question 149: "149a" (2026-10-22)', () => {
     for (const { pages } of core(now)) expect(pages).toBe(1);
   });
 
-  it("leaves Universal at 20.5.46", async () => {
-    const universal = await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8");
+  it("preserves this layer's exact Universal 20.5.46 bytes", async () => {
+    const universal = await undoOrdinaryLogicUniversal(await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8"));
     expect(hash(universal)).toBe(UNIVERSAL.sha256);
-    await expect(getProtocolManifest("universal")).resolves.toEqual(UNIVERSAL);
+    expect(universal).toContain(`<Protocol name="${UNIVERSAL.name}" version="${UNIVERSAL.version}" revisionDate="${UNIVERSAL.revisionDate}"`);
   });
 });

@@ -1063,9 +1063,9 @@ describe("controller-owned formal evidence frontier", () => {
       protocolTuple()
     );
     const parent = formal.sources.find(({ source_id }) => source_id === selected.source_id)!;
-    expect(parent.external_evidence.effect_claims_excluded).toBe(true);
+    expect(parent.external_evidence.effect_claims_excluded).toBe(false);
     expect(parent.claim_capability).toMatchObject({
-      status: "EFFECT_CLAIMS_EXCLUDED",
+      status: "LINKED_WORK_REQUIRED",
       unrestricted_decision_use: false
     });
     expect(parent.external_evidence.linked_work).toHaveLength(2);

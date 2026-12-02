@@ -93,11 +93,11 @@ describe("owner-approved full-text search triggers, question 65: A (2026-10-10)"
     expect(prior).toContain('<Protocol name="HRP" version="20.6.14" revisionDate="2026-10-09"');
     expect(fixture.edits.reduce((text, [before, after]) => replaceOnce(text, before, after), prior)).toBe(onDisk);
     await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: "20.6.48", revisionDate: "2026-11-27", sha256: sha256(current),
+      name: "HRP", version: "20.6.49", revisionDate: "2026-11-30", sha256: sha256(current),
     });
     await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: "20.5.46", revisionDate: "2026-10-21",
-      sha256: "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e",
+      name: "AskRigor.com universal saved instructions", version: "20.5.47", revisionDate: "2026-12-01",
+      sha256: "771c9d8319650617ac62caeb1c2eb1e658f43736db6b6d261933458ebae55ad8",
     });
   });
 
