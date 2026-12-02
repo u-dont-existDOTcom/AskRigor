@@ -5541,6 +5541,10 @@
    these counts, never alone; a number needed to treat is an extra, never the only figure.
   </Rule>
 
+  <Rule name="ComparableAbsoluteOutcomesFirst" priority="High">
+   Put the main absolute benefit and serious harm estimates together at the top, with the population, denominator, time horizon and uncertainty visible beside each. Label whether an estimate came from a comparison that can support a causal conclusion.
+  </Rule>
+
   <Rule name="BottomLineEvenWhenUncertain" priority="Critical">
    Keep a bottom line when the evidence is uncertain: what you would lean towards, how sure you are, and what would
    change it. Weak evidence changes how firmly you say it, not whether you say it. When the evidence favours neither

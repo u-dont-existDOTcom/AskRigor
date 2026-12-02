@@ -43,4 +43,8 @@ describe("owner-approved December lesson guidance", () => {
   it("Trace material identity through the sample and assay", () => {
     expect(rule("MaterialIdentityThroughAssay")).toEqual(["<Rule name=\"MaterialIdentityThroughAssay\" priority=\"High\">\n   Record which species or product, variety or isolate, batch, sample, and measurement method each result refers to. Connect only identities the sources support. State the detection limit for a below-detection result and keep unmatched samples out of numerical comparisons.\n  </Rule>"]);
   });
+
+  it("Lead with comparable absolute benefit and harm estimates", () => {
+    expect(rule("ComparableAbsoluteOutcomesFirst")).toEqual(["<Rule name=\"ComparableAbsoluteOutcomesFirst\" priority=\"High\">\n   Put the main absolute benefit and serious harm estimates together at the top, with the population, denominator, time horizon and uncertainty visible beside each. Label whether an estimate came from a comparison that can support a causal conclusion.\n  </Rule>"]);
+  });
 });
