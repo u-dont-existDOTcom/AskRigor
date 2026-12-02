@@ -64,7 +64,7 @@ describe("question 71: all four wordings and the read-depth check", () => {
       expect(fixture.edits.reduce((text, [before, after]) => replaceOnce(text, before, after), prior)).toBe(current);
       await expect(getProtocolManifest(protocol)).resolves.toEqual({
         name: protocol === "hrp" ? "HRP" : "AskRigor.com universal saved instructions",
-        version: protocol === "hrp" ? "20.6.50" : "20.5.47",
+        version: protocol === "hrp" ? "20.6.51" : "20.5.47",
         revisionDate: protocol === "hrp" ? "2026-11-30" : "2026-12-01",
         sha256: hash(await loadCurrent(protocol)),
       });

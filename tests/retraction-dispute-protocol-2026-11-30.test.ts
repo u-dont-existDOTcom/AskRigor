@@ -17,7 +17,7 @@ describe("claim-specific retraction and author-dispute protocol (ARL-0107)", () 
     expect(createHash("sha256").update(previous).digest("hex")).toBe("c599319a6eee7df85363724da2b1cdf09979600124591f0e36d0c1e592f6b525");
     const replayed = recorded.edits.reduce((text: string, [before, after]: [string, string]) => text.replace(before, after), previous);
     expect(replayed).toBe(retractionVersion);
-    expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", version: "20.6.50", revisionDate: "2026-11-30",
+    expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", version: "20.6.51", revisionDate: "2026-11-30",
       sha256: createHash("sha256").update(current).digest("hex") });
     const universal = await undoOrdinaryLogicUniversal(await loadProtocol("universal"));
     expect(createHash("sha256").update(universal).digest("hex")).toBe("e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e");
