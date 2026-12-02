@@ -89,8 +89,12 @@ export function indexJatsStudyDocument(
     }
   }
   const body = findNamedChildren(articleNode, "body")[0];
+  const beforeBody = blocks.length;
   if (body !== undefined) visitContainer(body, [], blocks, sectionPaths);
-  const bodyHasText = body !== undefined && normalizeText(textContent(body)).length > 0;
+  // Only a body that gave the index a block counts: a scanned article whose body is a heading and a page image must not
+  // become readable through a floating caption (Codex's fifth review of #616). Text the index has no block kind for,
+  // such as preformatted text, isn't indexed in a body either.
+  const bodyIndexed = blocks.length > beforeBody;
 
   // Append newly indexed sections so established abstract and body block IDs stay stable.
   const auxiliaryCoverage: AuxiliaryCoverage = { omittedOversizedBlock: false, articleMetadataBlockIds: new Set() };
@@ -145,9 +149,9 @@ export function indexJatsStudyDocument(
   }
   // Some articles keep their tables and figures in a floats-group after the back matter rather than where the body
   // cites them (AskRigor-lessons#91): without it the read ends without the table bodies the paper prints.
-  // They belong to a body: with no body text, a caption alone must not make an article look readable.
+  // They belong to a body: without one, a caption alone must not make an article look readable.
   const floats = findNamedChildren(articleNode, "floats-group")[0];
-  if (floats !== undefined && bodyHasText && roomFor(["Tables and figures"], keepsSomething(floats))) {
+  if (floats !== undefined && bodyIndexed && roomFor(["Tables and figures"], keepsSomething(floats))) {
     const path = ["Tables and figures"];
     const before = blocks.length;
     visitContainer(floats, path, blocks, sectionPaths, auxiliaryCoverage);

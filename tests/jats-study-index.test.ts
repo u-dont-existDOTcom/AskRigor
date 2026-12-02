@@ -230,13 +230,14 @@ describe("JATS study document index", () => {
       .replace("</article>", "<floats-group><fig><caption><p>Participant flow.</p></caption></fig></floats-group></article>"));
     expect(index.blocks.some((block) => block.text === "Participant flow.")).toBe(false);
   });
-  // Codex's fourth review of #616: a body of text the index has no block kind for still counts as a body, and at the
-  // path limit a funding statement, or a paragraph too long to index, is still reported as left out.
-  it("indexes floats for a body whose text the index doesn't block", async () => {
-    const index = await withXml((xml) => xml.replace(/<body>[\s\S]*<\/body>/u, "<body><sec><preformat>Raw output.</preformat></sec></body>")
-      .replace("</article>", "<floats-group><table-wrap><label>Table 1</label><table><tbody><tr><td>Responders 14 of 40</td></tr></tbody></table></table-wrap></floats-group></article>"));
-    expect(index.blocks.at(-1)).toMatchObject({ kind: "table", section_path: ["Tables and figures"] });
+  // Codex's fifth review of #616: a scanned article whose body is a heading and a page image gets no floats either.
+  it("indexes no floats for a body that is a heading and an image", async () => {
+    const index = await withXml((xml) => xml.replace(/<body>[\s\S]*<\/body>/u, "<body><sec><title>Page 1</title><graphic/></sec></body>")
+      .replace("</article>", "<floats-group><fig><caption><p>Participant flow.</p></caption></fig></floats-group></article>"));
+    expect(index.blocks.some((block) => block.text === "Participant flow.")).toBe(false);
   });
+  // Codex's fourth review of #616: at the path limit, a funding statement, or a paragraph too long to index, is still
+  // reported as left out.
   it.each([
     ["a funding statement", (xml: string) => xml.replace("</article-meta>", "<funding-group><funding-statement>Funded by the sponsor.</funding-statement></funding-group></article-meta>")],
     ["a paragraph too long to index", (xml: string) => xml.replace("</article>", `<back><p>${"S".repeat(200_001)}</p></back></article>`)]
