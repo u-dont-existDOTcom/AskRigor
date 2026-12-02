@@ -496,6 +496,21 @@ describe("looking a source line's quotes up", () => {
     expect(abstract).toHaveBeenCalledOnce();
   });
 
+  it("uses the abstract's quote finder after the full text expires in the same check", async () => {
+    const fullText = vi.fn<SourceLineTexts["fullText"]>().mockReturnValueOnce(PAPER).mockReturnValue(undefined);
+    const abstract = vi.fn<SourceLineTexts["abstract"]>()
+      .mockResolvedValue({ kind: "abstract", blocks: [{ text: "The paper reports a comparison." }] });
+    const wanted = [request({ pmids: ["12345"] }), request({ line: 1, pmids: ["12345"] })];
+
+    const results = await lookUpSourceLines([line(), line()], wanted, { fullText, abstract });
+
+    expect(results[0]).toMatchObject({ sentence: "found", sentence_section: "Results", text: "full_text" });
+    expect(results[1]).toMatchObject({ sentence: "not_checked", conclusion: "not_checked",
+      reason: "text_expired", text: "abstract" });
+    expect(results[1]).not.toHaveProperty("sentence_section");
+    expect(abstract).toHaveBeenCalledOnce();
+  });
+
   // Only an abstract is left of a paper read in full, so a quote from its body can't be called missing.
   it("leaves a quote unchecked once a full text has expired and only the abstract is left", async () => {
     const abstract: SourceLineTexts["abstract"] = async () => ({ kind: "abstract", blocks: [{ text: SENTENCE }] });

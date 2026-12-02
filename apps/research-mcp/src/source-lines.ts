@@ -554,33 +554,37 @@ export async function lookUpQuotes(
   matching: QuoteMatching = "standard"
 ): Promise<QuotesLookup> {
   const { handles, pmids } = source;
-  let document: SourceLineDocument | undefined;
+  let selected: { document: SourceLineDocument; key: string } | undefined;
   for (const handle of handles) {
-    document = texts.fullText(handle);
-    if (document !== undefined) break;
+    const document = texts.fullText(handle);
+    if (document !== undefined) {
+      selected = { document, key: `handle|${handle}` };
+      break;
+    }
   }
-  const expired = handles.length > 0 && document === undefined;
+  const expired = handles.length > 0 && selected === undefined;
   let unreadable = false;
-  if (document === undefined) {
+  if (selected === undefined) {
     for (const pmid of pmids) {
       const read = cache.abstracts.get(pmid) ?? texts.abstract(pmid).catch(() => null);
       cache.abstracts.set(pmid, read);
       const abstract = await read;
       if (abstract === null) unreadable = true;
       if (abstract !== undefined && abstract !== null) {
-        document = abstract;
+        selected = { document: abstract, key: `pmid|${pmid}` };
         break;
       }
     }
   }
-  if (document === undefined) {
+  if (selected === undefined) {
     return {
       reason: expired ? "text_expired" : unreadable ? "text_unavailable" : "no_text",
       quotes: quotes.map(() => ({ outcome: "not_checked" }))
     };
   }
-  // A text's finder for each matching, as the two read its sentences apart.
-  const key = (matching === "standard" ? "" : `${matching}|`) + handles.join(" ") + "|" + pmids.join(" ");
+  // A text handle can expire between quotes while the list of candidates stays the same.
+  const { document } = selected;
+  const key = `${matching}|${selected.key}`;
   const find = cache.finders.get(key) ?? finder(document, matching);
   cache.finders.set(key, find);
   return {
