@@ -20,6 +20,7 @@ import {
 } from "./contracts.js";
 import { GitHubApiError, isRecord } from "./github-app.js";
 import {
+  approvedReportKey,
   publicCandidateId,
   type GitHubLessonQueue,
   type GitHubLessonQueueResult,
@@ -212,6 +213,16 @@ export class LessonSubmissionService {
         return privacyRejected();
       }
 
+      const correctionRule = preventingRule === undefined ? undefined :
+        { name: preventingRule, ...(missingRule === undefined ? {} : { missing: missingRule }) };
+      const reportFields = {
+        ...(relatedIssue === undefined ? {} : { relatedIssue }),
+        ...(detailedReport === undefined ? {} : { detailedReport }),
+        ...(diagnostics === undefined ? {} : { diagnostics }),
+        ...(checkReport === undefined ? {} : { checkReport }),
+        ...(correctionRule === undefined ? {} : { correctionRule }),
+      };
+      const reportKey = approvedReportKey(preScreen.candidate, reportFields);
       // Opaque incident provenance is server-owned linkage metadata, not content
       // for model generalization. Keep it out of the anonymizer and reattach the
       // exact validated tuple afterward so a model cannot drop or rewrite it.
@@ -261,11 +272,8 @@ export class LessonSubmissionService {
           candidate: postScreen.candidate,
           fingerprint,
           source,
-          ...(relatedIssue === undefined ? {} : { relatedIssue }),
-          ...(detailedReport === undefined ? {} : { detailedReport }),
-          ...(diagnostics === undefined ? {} : { diagnostics }),
-          ...(checkReport === undefined ? {} : { checkReport }),
-          ...(preventingRule === undefined ? {} : { correctionRule: { name: preventingRule, ...(missingRule === undefined ? {} : { missing: missingRule }) } }),
+          ...reportFields,
+          ...(reportKey === undefined ? {} : { reportKey }),
         });
       } catch (error) {
         return githubUnavailable(error);

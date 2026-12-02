@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { lessonDiagnostics } from "./fixtures/lesson-diagnostics.js";
 import { buildCheckReport, issueCheckReportToken, checkReportSection, CHECK_REPORT_SECTION_TITLE, CHECK_REPORT_TOKEN_MAX_CHARACTERS } from "../apps/research-mcp/src/check-report.js";
 import { rule } from "../apps/research-mcp/src/check-rules.js";
@@ -10,8 +11,10 @@ import {
 } from "../apps/research-mcp/src/lessons/github-lessons.js";
 import { createLocalLessonGeneralizer } from "../apps/research-mcp/src/lessons/local-generalizer.js";
 import { canonicalizeLesson, lessonFingerprint } from "../apps/research-mcp/src/lessons/privacy-screen.js";
+import { connectorLessonToolResult } from "../apps/research-mcp/src/lessons/connector-tool.js";
 import { LessonSubmissionService } from "../apps/research-mcp/src/lessons/service.js";
 
+const issueApi = "https://api.github.com/repos/u-dont-existDOTcom/AskRigor-lessons/issues";
 const fingerprint = "f".repeat(64);
 const observedAt = "2026-08-13T12:00:00.000Z";
 const candidate: GeneralizedLesson = {
@@ -54,6 +57,8 @@ class FakeGitHub {
   readonly issues: StoredIssue[] = [];
   readonly comments = new Map<number, StoredComment[]>();
   readonly versions = new Map<number, number>();
+  readonly overrideReadback = new Map<string, () => Response>();
+  readonly overrideWrite = new Map<string, () => Response>();
   nextNumber = 1;
   nextCommentId = 1_000;
   loseNextCreateResponse = false;
@@ -69,6 +74,9 @@ class FakeGitHub {
     const body = init?.body === undefined ? undefined : JSON.parse(String(init.body));
     const headers = new Headers(init?.headers);
     this.calls.push({ url, method, body, headers, signal: init?.signal });
+    const override = method === "GET" ? this.overrideReadback.get(url) :
+      method === "POST" ? this.overrideWrite.get(url) : undefined;
+    if (override !== undefined) return override();
 
     if (this.hangingRequest?.method === method && url === this.hangingRequest.url) {
       return await new Promise<Response>((_resolve, reject) => {
@@ -100,6 +108,15 @@ class FakeGitHub {
         throw new Error("private network path and request body");
       }
       return json(issue, 201);
+    }
+
+    if (method === "GET" && url.startsWith(issueApi + "/comments/")) {
+      const commentId = Number(url.slice((issueApi + "/comments/").length));
+      for (const [issueNumber, comments] of this.comments) {
+        const comment = comments.find(({ id }) => id === commentId);
+        if (comment !== undefined) return json({ ...comment, issue_url: issueApi + "/" + issueNumber });
+      }
+      return json({ message: "missing" }, 404);
     }
 
     const commentMatch = /^https:\/\/api\.github\.com\/repos\/u-dont-existDOTcom\/AskRigor-lessons\/issues\/(\d+)\/comments(?:\?.*)?$/u.exec(url);
@@ -158,6 +175,10 @@ class FakeGitHub {
   private etag(issue: StoredIssue): string {
     return `"issue-${issue.number}-v${this.versions.get(issue.number) ?? 1}"`;
   }
+}
+
+function reportBodyText(body: string): string {
+  return body.startsWith("<!-- askrigor-report-readback:") ? body.slice(body.indexOf("\n") + 1) : body;
 }
 
 function json(value: unknown, status = 200, headers: Record<string, string> = {}): Response {
@@ -551,6 +572,189 @@ describe("private GitHub lesson queue", () => {
       "Whether the model would still rate the evidence once the rule names the full\\-text read\\.",
     ].join("\n");
 
+    it.each([
+      { caseName: "changed raw text", status: 200, response: { number: 1, body: "untrusted GitHub body" }, retryable: false },
+      { caseName: "missing raw text", status: 200, response: { number: 1 }, retryable: false },
+      { caseName: "permission denied", status: 403, response: { message: "untrusted GitHub error" }, retryable: false },
+      { caseName: "missing issue", status: 404, response: { message: "untrusted GitHub error" }, retryable: false },
+      { caseName: "temporary failure", status: 503, response: { message: "untrusted GitHub error" }, retryable: true },
+    ])("leaves filing unconfirmed after $caseName", async ({ status, response, retryable }) => {
+      const github = new FakeGitHub();
+      github.overrideReadback.set(issueApi + "/1", () => json(response, status));
+      const service = new LessonSubmissionService({
+        limiter: { consume: () => ({ allowed: true }), lastBlockingReason: () => "hourly_limit" },
+        anonymizer: createLocalLessonGeneralizer(), queue: queue(github),
+      });
+      const result = connectorLessonToolResult(await service.submit(
+        { ...connectorCandidate, detailed_report: report }, "connector", { detailedReports: true },
+      ));
+      expect(github.issues).toHaveLength(1);
+      expect(result.structuredContent).toEqual({ status: "github_unavailable", retryable, reason_code: "github_service_unavailable" });
+      expect(result.isError).toBe(true);
+      expect(result.content[0]).toMatchObject({ text: expect.stringContaining("Not saved") });
+      expect(JSON.stringify(result)).not.toContain("untrusted GitHub");
+      expect(JSON.stringify(result)).not.toContain(report.observed);
+    });
+
+    it.each(["issue", "occurrence"] as const)("recovers the same approved %s without another write", async (kind) => {
+      const github = new FakeGitHub();
+      if (kind === "occurrence") addIssue(github, { number: 8, count: 2 });
+      const path = issueApi + (kind === "issue" ? "/1" : "/comments/1000");
+      github.overrideReadback.set(path, () => json({ message: "temporarily unavailable" }, 503));
+      const submission = { candidate, fingerprint, source: "connector", detailedReport: report } as const;
+      await expect(queue(github).submit(submission)).rejects.toMatchObject({ name: "GitHubReportUnverifiedError", retryable: true });
+      github.overrideReadback.delete(path);
+      const retry = queue(github, () => new Date("2026-08-13T13:00:00.000Z"));
+      await expect(retry.submit(submission)).resolves.toMatchObject({
+        kind: "existing", issueNumber: kind === "issue" ? 1 : 8, occurrenceCount: kind === "issue" ? 1 : 3,
+      });
+      expect(requestCalls(github, "POST")).toHaveLength(1);
+      expect(github.calls.at(-1)).toMatchObject({ method: "GET", url: path });
+    });
+
+    it.each(["issue", "occurrence"] as const)("recovers a stored %s after its POST reply was lost", async (kind) => {
+      const github = new FakeGitHub();
+      if (kind === "issue") github.loseNextCreateResponse = true;
+      else {
+        addIssue(github, { number: 8, count: 2 });
+        github.loseNextCommentResponse = true;
+      }
+      const submission = { candidate, fingerprint, source: "connector", detailedReport: report } as const;
+      await expect(queue(github).submit(submission)).rejects.toMatchObject({ name: "GitHubReportUnverifiedError", retryable: true });
+      await expect(queue(github).submit(submission)).resolves.toMatchObject({ kind: "existing" });
+      expect(requestCalls(github, "POST")).toHaveLength(1);
+    });
+
+    it.each(["issue", "occurrence"] as const)("recovers an approved %s when its generalized wording changes", async (kind) => {
+      const github = new FakeGitHub();
+      const firstFingerprint = lessonFingerprint(canonicalizeLesson(candidate));
+      if (kind === "issue") github.loseNextCreateResponse = true;
+      else {
+        addIssue(github, { number: 8, count: 2, issueFingerprint: firstFingerprint });
+        github.loseNextCommentResponse = true;
+      }
+      const variants = [candidate, { ...candidate,
+        general_lesson: "When an answer uses evidence, AskRigor should show where each decisive claim came from.",
+      }];
+      expect(lessonFingerprint(canonicalizeLesson(variants[1]!))).not.toBe(firstFingerprint);
+      const generalize = vi.fn(async () => ({ status: "generalized" as const, candidate: variants.shift()! }));
+      const sharedQueue = queue(github);
+      const submit = (target: GitHubLessonQueue) => new LessonSubmissionService({
+        limiter: { consume: () => ({ allowed: true }), lastBlockingReason: () => "hourly_limit" },
+        anonymizer: { generalize }, queue: target,
+      }).submit({ ...connectorCandidate, detailed_report: report }, "connector", { detailedReports: true });
+      await expect(submit(sharedQueue)).resolves.toMatchObject({ reason_code: "github_service_unavailable", retryable: true });
+      // An issue's marker is discoverable even after reconstructing the queue. A comment retry uses its known parent.
+      await expect(submit(kind === "issue" ? queue(github) : sharedQueue)).resolves.toMatchObject({
+        status: "existing_candidate",
+        candidate_id: kind === "issue" ? "ARL-0001" : "ARL-0008",
+        occurrence_count: kind === "issue" ? 1 : 3,
+      });
+      expect(generalize).toHaveBeenCalledTimes(2);
+      expect(requestCalls(github, "POST")).toHaveLength(1);
+    });
+
+    it("refuses to confirm an approved report from a plain lesson for the same incident", async () => {
+      const github = new FakeGitHub();
+      const prior = { ...candidate, incident_provenance: { incident_id: "synthetic-incident-a",
+        incident_sha256: "b".repeat(64), preservation_status: "LESSON_ONLY_NO_TRANSCRIPT" as const } };
+      const submit = queue(github);
+      await expect(submit.submit({ candidate: prior, fingerprint })).resolves.toMatchObject({ kind: "created" });
+      await expect(submit.submit({ candidate: prior, fingerprint, source: "connector", detailedReport: report }))
+        .rejects.toMatchObject({ name: "GitHubReportUnverifiedError", retryable: false });
+      expect(requestCalls(github, "POST")).toHaveLength(1);
+    });
+
+    it("keeps a known report unconfirmed when the readback marker disappeared", async () => {
+      const github = new FakeGitHub();
+      const submit = queue(github);
+      const submission = { candidate, fingerprint, source: "connector", detailedReport: report } as const;
+      github.overrideReadback.set(issueApi + "/1", () => {
+        const issue = github.issues[0]!;
+        issue.body = reportBodyText(issue.body);
+        return json(issue);
+      });
+      await expect(submit.submit(submission)).rejects.toMatchObject({ name: "GitHubReportUnverifiedError" });
+      github.overrideReadback.clear();
+      await expect(submit.submit(submission)).rejects.toMatchObject({ name: "GitHubReportUnverifiedError" });
+      expect(requestCalls(github, "POST")).toHaveLength(1);
+    });
+
+    it.each([401, 403, 404])("reports HTTP %s on the POST as an authorization failure before writing", async (status) => {
+      const github = new FakeGitHub();
+      github.overrideWrite.set(issueApi, () => json({ message: "upstream details" }, status));
+      const service = new LessonSubmissionService({
+        limiter: { consume: () => ({ allowed: true }), lastBlockingReason: () => "hourly_limit" },
+        anonymizer: createLocalLessonGeneralizer(), queue: queue(github),
+      });
+      const result = await service.submit(
+        { ...connectorCandidate, detailed_report: report }, "connector", { detailedReports: true },
+      );
+      expect(result).toEqual({ status: "github_unavailable", reason_code: "github_auth_unavailable", retryable: false });
+      expect(connectorLessonToolResult(result).content[0]).toMatchObject({
+        text: expect.stringContaining("Not saved"),
+      });
+      expect(github.issues).toEqual([]);
+      expect(github.calls.some(({ url }) => url === issueApi + "/1")).toBe(false);
+    });
+
+    it("rejects a previously sealed body that no longer contains the approved report", async () => {
+      const github = new FakeGitHub();
+      const submission = { candidate, fingerprint, source: "connector", detailedReport: report } as const;
+      await expect(queue(github).submit(submission)).resolves.toMatchObject({ kind: "created" });
+      const issue = github.issues[0]!;
+      const markerEnd = issue.body.indexOf("\n");
+      const body = reportBodyText(issue.body).replace(section, "## Detailed report\n\nA different report.");
+      const digest = createHash("sha256").update(body, "utf8").digest("hex");
+      const marker = issue.body.slice(0, markerEnd).replace(/:[a-f0-9]{64} -->$/u, ":" + digest + " -->");
+      issue.body = marker + "\n" + body;
+      await expect(queue(github).submit(submission)).rejects.toMatchObject({ name: "GitHubReportUnverifiedError" });
+      expect(requestCalls(github, "POST")).toHaveLength(1);
+    });
+
+    it("reads back an approved correction with no detailed-report attachment", async () => {
+      const github = new FakeGitHub();
+      github.overrideReadback.set(issueApi + "/1", () => json({ number: 1, body: "Changed before readback" }));
+      const service = new LessonSubmissionService({
+        limiter: { consume: () => ({ allowed: true }), lastBlockingReason: () => "hourly_limit" },
+        anonymizer: createLocalLessonGeneralizer(), queue: queue(github),
+      });
+      const correction = {
+        ...connectorCandidate, preventing_rule: "no_rule", missing_rule: "Verify the exact wording of an approved report.",
+      };
+      await expect(service.submit(correction, "connector"))
+        .resolves.toMatchObject({ reason_code: "github_service_unavailable", retryable: false });
+      expect(github.issues[0]?.body).toContain("Verify the exact wording of an approved report");
+      github.overrideReadback.clear();
+      await expect(service.submit(correction, "connector")).resolves.toMatchObject({ status: "existing_candidate" });
+      expect(requestCalls(github, "POST")).toHaveLength(1);
+    });
+
+    it("refuses a comment readback from the wrong issue", async () => {
+      const github = new FakeGitHub();
+      addIssue(github, { number: 8, count: 2 });
+      github.overrideReadback.set(issueApi + "/comments/1000", () => json({
+        ...github.comments.get(8)![0], issue_url: issueApi + "/9",
+      }));
+      await expect(queue(github).submit({ candidate, fingerprint, source: "connector", detailedReport: report }))
+        .rejects.toMatchObject({ name: "GitHubReportUnverifiedError", retryable: false });
+      expect(requestCalls(github, "POST")).toHaveLength(1);
+    });
+
+    it("does not confirm or refile a known report if its body was truncated", async () => {
+      const github = new FakeGitHub();
+      github.overrideReadback.set(issueApi + "/1", () => {
+        const issue = github.issues[0]!;
+        issue.body = issue.body.split("\n").slice(0, 2).join("\n");
+        return json(issue);
+      });
+      const submission = { candidate, fingerprint, source: "connector", detailedReport: report } as const;
+      await expect(queue(github).submit(submission)).rejects.toMatchObject({ name: "GitHubReportUnverifiedError", retryable: false });
+      github.overrideReadback.clear();
+      await expect(queue(github).submit(submission)).rejects.toMatchObject({ name: "GitHubReportUnverifiedError", retryable: false });
+      expect(requestCalls(github, "POST")).toHaveLength(1);
+    });
+
     it("adds one Detailed report section to a new issue and changes nothing else", async () => {
       const plain = new FakeGitHub();
       const detailed = new FakeGitHub();
@@ -569,9 +773,14 @@ describe("private GitHub lesson queue", () => {
       expect(detailedCreate.body).toContain(
         `## Related AskRigor issue\n\nu-dont-existDOTcom/AskRigor#357\n\n${section}\n\n## Anonymous occurrence count`,
       );
-      expect(detailedCreate.body.replace(`${section}\n\n`, "")).toBe(plainCreate.body);
+      expect(reportBodyText(detailedCreate.body).replace(`${section}\n\n`, "")).toBe(plainCreate.body);
       expect(detailedCreate.title).toBe(plainCreate.title);
       expect(detailedCreate.labels).toEqual(plainCreate.labels);
+      expect(requestCalls(plain, "GET").some(({ url }) => url === issueApi + "/1")).toBe(false);
+      expect(detailed.calls.slice(-2).map(({ method, url }) => ({ method, url }))).toEqual([
+        { method: "POST", url: issueApi }, { method: "GET", url: issueApi + "/1" },
+      ]);
+      expect(detailed.calls.at(-1)?.headers.get("authorization")).toBe("Bearer queue-token-fixture");
       expect(parseFinalMetadata(detailedCreate.body)).toEqual({
         fingerprint,
         occurrence_count: 1,
@@ -591,7 +800,7 @@ describe("private GitHub lesson queue", () => {
 
       expect(issue.body).toBe(body);
       expect(requestCalls(github, "PATCH")).toHaveLength(0);
-      expect(github.comments.get(8)?.map((comment) => comment.body)).toEqual([[
+      expect(github.comments.get(8)?.map((comment) => reportBodyText(comment.body))).toEqual([[
         "## Anonymous lesson occurrence",
         "",
         "Occurrence count: 3",
@@ -601,6 +810,10 @@ describe("private GitHub lesson queue", () => {
         "",
         occurrenceMarker({ fingerprint, occurrence_count: 3, observed_at: now.toISOString() }),
       ].join("\n")]);
+      expect(github.calls.slice(-2).map(({ method, url }) => ({ method, url }))).toEqual([
+        { method: "POST", url: issueApi + "/8/comments" }, { method: "GET", url: issueApi + "/comments/1000" },
+      ]);
+      expect(github.calls.at(-1)?.headers.get("authorization")).toBe("Bearer queue-token-fixture");
       expect(parseOccurrenceMetadata(github.comments.get(8)![0]!.body)).toEqual({
         fingerprint,
         occurrence_count: 3,
@@ -628,8 +841,9 @@ describe("private GitHub lesson queue", () => {
       expect(created).toContain("&lt;b&gt;bold&lt;/b&gt; &amp; \\~\\~struck\\~\\~ \\[link\\]\\(x\\)");
       expect(created).toContain("- \\- not a list item");
       expect(created).not.toContain(fakeMarker);
-      // The repeat's comment holds one queue marker, its own, so the count still reads.
-      await queue(github).submit({ candidate, fingerprint, source: "connector", detailedReport: adversarial });
+      // A different report on the same lesson can still become an occurrence.
+      await queue(github).submit({ candidate, fingerprint, source: "connector",
+        detailedReport: { ...adversarial, uncertain: "Whether the other invented sample shows the same problem" } });
       await expect(queue(github).submit({ candidate, fingerprint })).resolves.toMatchObject({ occurrenceCount: 3 });
     });
 
@@ -667,7 +881,7 @@ describe("private GitHub lesson queue", () => {
       await expect(service.submit({ ...connectorCandidate, detailed_report: report }, "connector", { detailedReports: true }))
         .resolves.toEqual({ status: "submitted", candidate_id: "ARL-0001", occurrence_count: 1, retryable: false });
       now = new Date(repeatAt);
-      const repeat = await service.submit({ ...connectorCandidate, detailed_report: report }, "connector", { detailedReports: true });
+      const repeat = await service.submit(connectorCandidate, "connector");
       expect(repeat).toEqual({ status: "existing_candidate", candidate_id: "ARL-0001", occurrence_count: 2, retryable: false });
       // Refused while the setting is off: no comment, and the count stays.
       await expect(service.submit({ ...connectorCandidate, detailed_report: report }, "connector"))
@@ -687,8 +901,6 @@ describe("private GitHub lesson queue", () => {
         "",
         "Occurrence count: 2",
         `Observed at: ${repeatAt}`,
-        "",
-        section,
         "",
         occurrenceMarker({ fingerprint: lessonFingerprintValue, occurrence_count: 2, observed_at: repeatAt }),
       ].join("\n"))]);
@@ -1010,7 +1222,7 @@ describe("the signed final-check report in a filed lesson", () => {
     const raw = { ...connectorCandidate, check_report_token: token };
     await expect(service.submit(raw, "connector")).resolves.toMatchObject({ status: "submitted" });
     const body = github.issues[0]!.body;
-    expect(body.startsWith("## Existing rules\n\n")).toBe(true);
+    expect(reportBodyText(body).startsWith("## Existing rules\n\n")).toBe(true);
     expect(body).toContain("claim\\_scope\\_predicate\\_alignment\\_gate: unknown");
     expect(body).toContain("## Observed behavior\n\nThe answer ranked two invented interventions");
     expect(body).toContain("## Expected behavior\n\nCite each material claim");
@@ -1026,7 +1238,7 @@ describe("the signed final-check report in a filed lesson", () => {
       synthetic_regression_example: "A repeat-only fixture checks that a failed source comparison remains visible" };
     await expect(service.submit(repeated, "connector")).resolves.toMatchObject({ status: "existing_candidate" });
     const comment = github.comments.get(1)?.[0]!.body;
-    expect(comment?.startsWith("## Existing rules\n\n")).toBe(true);
+    expect(reportBodyText(comment!).startsWith("## Existing rules\n\n")).toBe(true);
     expect(comment).toContain("## Observed behavior\n\n" + repeated.observed_behavior);
     expect(comment).toContain("repeat\\-only fixture");
     expect(comment).toContain(checkReportSection(report));
