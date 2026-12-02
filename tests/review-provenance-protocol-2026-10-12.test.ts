@@ -65,8 +65,8 @@ describe("questions 82 and 83: review provenance versus product efficacy", () =>
     const hrp = await readFile(new URL("protocols/HRP_Full.xml", ROOT), "utf8");
     expect(hash(await undoContestedEvidence(hrp))).toBe("48e0e80ab412a3bce84ed834159664975933c3446b28bfcb5fea2964075f268e");
     await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: "20.6.52", revisionDate: "2026-12-01",
-      sha256: "4105078b5c75ee1c84208bb547de56c0a65dbae2bc5a5072c5a92c3787b3107f",
+      name: "HRP", version: "20.6.50", revisionDate: "2026-12-02",
+      sha256: "b46f7a81ffa52bdabac44fdc050a0eea32f50c4851d2d2075648b47b7a802bf3",
     });
   });
 

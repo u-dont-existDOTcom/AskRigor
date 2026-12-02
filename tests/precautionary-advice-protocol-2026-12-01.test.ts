@@ -47,7 +47,7 @@ describe("precautionary advice in the health research protocol", () => {
   it("keeps the review cases with the versioned edit and restores the previous protocol exactly", async () => {
     const { text, manifest, sections } = await loadProtocolSectionSnapshot("hrp");
     expect(manifest).toEqual({
-      name: "HRP", version: "20.6.52", revisionDate: "2026-12-01", sha256: sha256(text)
+      name: "HRP", version: "20.6.50", revisionDate: "2026-12-02", sha256: sha256(text)
     });
     for (const id of ["PrecautionaryAdviceMatchedComparison", "PrecautionaryAdviceUnmatchedEvidence",
       "PrecautionaryAdviceUrgentActionFirst"]) {

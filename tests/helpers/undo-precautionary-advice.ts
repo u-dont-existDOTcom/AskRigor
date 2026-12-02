@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 export function undoPrecautionaryAdviceTradeoff(text: string): string {
-  if (!text.includes('<Protocol name="HRP" version="20.6.52" revisionDate="2026-12-01"')) return text;
+  if (!text.includes('<Protocol name="HRP" version="20.6.50" revisionDate="2026-12-02"')) return text;
 
   const path = new URL("../fixtures/protocol-edits/2026-12-01-precautionary-advice.json", import.meta.url);
   const { hrp } = JSON.parse(readFileSync(path, "utf8")) as {

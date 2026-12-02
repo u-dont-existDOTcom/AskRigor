@@ -6,18 +6,18 @@
       "sha256": "6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee"
     },
     "to": {
-      "version": "20.6.52",
-      "revisionDate": "2026-12-01",
-      "sha256": "4105078b5c75ee1c84208bb547de56c0a65dbae2bc5a5072c5a92c3787b3107f"
+      "version": "20.6.50",
+      "revisionDate": "2026-12-02",
+      "sha256": "b46f7a81ffa52bdabac44fdc050a0eea32f50c4851d2d2075648b47b7a802bf3"
     },
     "edits": [
       [
         "<Protocol name=\"HRP\" version=\"20.6.49\" revisionDate=\"2026-11-30\"",
-        "<Protocol name=\"HRP\" version=\"20.6.52\" revisionDate=\"2026-12-01\""
+        "<Protocol name=\"HRP\" version=\"20.6.50\" revisionDate=\"2026-12-02\""
       ],
       [
         " <RevisionHistory>",
-        " <RevisionHistory>\n  <Revision version=\"20.6.52\" priority=\"Critical\">\n   Owner-approved on 2026-12-01: adds PrecautionaryAdviceTradeoff to the quantitative risk audit.\n   The plan and the model's answer review compare acting and waiting when advice materially recommends a precaution.\n   Time-critical instructions come first. The rule qualifies false-alarm and break-even figures by the evidence available.\n  </Revision>"
+        " <RevisionHistory>\n  <Revision version=\"20.6.50\" priority=\"Critical\">\n   Owner-approved on 2026-12-01: adds PrecautionaryAdviceTradeoff to the quantitative risk audit.\n   The plan and the model's answer review compare acting and waiting when advice materially recommends a precaution.\n   Time-critical instructions come first. The rule qualifies false-alarm and break-even figures by the evidence available.\n  </Revision>"
       ],
       [
         "    - exact comparator or nonaction alternative;",
