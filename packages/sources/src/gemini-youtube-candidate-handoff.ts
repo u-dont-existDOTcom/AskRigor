@@ -53,14 +53,11 @@ export const geminiYoutubeDiscoveryPurposeSchema = z.enum([
 ]);
 
 /**
- * Spark's treatment kinds (owner answer 459 1a, 2 Dec 2026), in its
- * instructions' order; each has a definition and tie-breaks in Spark's
- * SKILL.md. The last, `behavioral_environmental`, is read unchanged in older
- * packets and saved records but no longer offered: a kind is part of a video's
- * class ID and program fingerprint, and an old record can't say which of its
- * two successors was meant.
+ * The treatment kinds Spark is offered (owner answer 459 1a, 2 Dec 2026), in
+ * its instructions' order; each has a definition and tie-breaks in Spark's
+ * SKILL.md.
  */
-export const geminiYoutubeInterventionFamilySchema = z.enum([
+export const GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS = [
   "medication",
   "regenerative_or_biologic",
   "conventional_injection",
@@ -73,15 +70,23 @@ export const geminiYoutubeInterventionFamilySchema = z.enum([
   "local_mechanical",
   "topical_or_traditional",
   "device_or_energy",
-  "other",
-  "behavioral_environmental"
-]);
+  "other"
+] as const;
 
-/** The kinds Spark is offered: every kind but the retired one. */
-export const GEMINI_YOUTUBE_OFFERED_INTERVENTION_FAMILIES: readonly z.infer<
-  typeof geminiYoutubeInterventionFamilySchema
->[] = geminiYoutubeInterventionFamilySchema.options.filter(
-  (kind) => kind !== "behavioral_environmental"
+/**
+ * Every kind a packet or saved record may hold. `behavioral_environmental` is
+ * read unchanged in older packets and records but never offered: a kind is part
+ * of a video's class ID and program fingerprint, and an old record can't say
+ * which of its two successors was meant. A wrong value's message names only the
+ * offered kinds, since it is what a repair or a caller is told to choose from.
+ */
+export const geminiYoutubeInterventionFamilySchema = z.enum(
+  [...GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS, "behavioral_environmental"] as const,
+  {
+    error: () =>
+      `must be one of ${GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS.join(", ")}: ` +
+      "the kind of the treatment the video is about, as Spark's instructions define them"
+  }
 );
 
 const discoveryQuerySchema = z.object({

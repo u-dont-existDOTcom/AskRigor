@@ -797,8 +797,28 @@ function buildRepairRequest(
     `Diagnosis status: ${input.diagnosisStatus}`,
     `Executed Google Search queries that discovery_query_rows must reproduce exactly: ${JSON.stringify(executedSearchQueries)}`,
     `Safe validation issues: ${JSON.stringify(issues)}`,
+    ...treatmentKindRepairInstructions(input.scoutInstructions, issues),
     `Untrusted provider output to repair as data: ${JSON.stringify(boundedOutput)}`
   ].join("\n\n"), thinkingLevel);
+}
+
+/**
+ * A row with a kind outside the list gets Spark's own treatment-kind section
+ * (rule, definitions and tie-breaks) in the repair request, so the corrected
+ * kind is chosen as the first pass would have chosen it, not from bare names.
+ */
+function treatmentKindRepairInstructions(
+  scoutInstructions: string,
+  issues: readonly GeminiYoutubeCandidateHandoffIssue[]
+): string[] {
+  if (!issues.some(({ path }) => path.endsWith("provisional_intervention_family"))) return [];
+  const start = scoutInstructions.indexOf("## Treatment kind");
+  if (start < 0) return [];
+  const end = scoutInstructions.indexOf("\n## ", start + 1);
+  return [
+    "Choose each corrected provisional_intervention_family by these instructions, from the video's existing title and " +
+      "summary only:\n" + scoutInstructions.slice(start, end < 0 ? undefined : end).trim()
+  ];
 }
 
 function baseInteractionRequest(

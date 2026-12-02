@@ -42,7 +42,7 @@ function packet(): GeminiYoutubeCandidatePacket {
         ? "nutrition_or_elimination"
         : index === 1
           ? "regenerative_or_biologic"
-          : "local_mechanical",
+          : "exercise_or_training",
       creator_claim_summary: `The creator reports candidate ${index + 1} as a personal or clinical approach.`,
       provisional_specific_program: index === 2
         ? "progressive tendon loading with relative rest"

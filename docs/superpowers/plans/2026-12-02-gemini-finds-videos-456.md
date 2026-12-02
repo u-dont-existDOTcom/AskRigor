@@ -25,9 +25,14 @@ the owner's yes in chat.
 7. [x] Full gate (typecheck, vitest `--maxWorkers=2`, build, under `flock /tmp/askrigor-verify.lock`): passes at
    db918e0f, 8,134 tests; CI green there.
 8. [x] 2a: the exact list went to the owner as question 459 (owner page and Inbox), with whether the Gemini part ships.
-9. [ ] On the owner's 459 answer: 1a changes `geminiYoutubeInterventionFamilySchema` (`behavioral_environmental` still
-   accepted, not offered) and Spark's SKILL.md and prompt, then a free agy run of the 2 Dec test videos through the new
-   kinds, shown to him before release; 2b reverts 5505e8ce. Release only on his yes in chat.
+9. [x] The owner answered 459 1a 2a (2 Dec 2026): `geminiYoutubeInterventionFamilySchema` has the 13 kinds
+   (`behavioral_environmental` still read, not offered) and Spark's SKILL.md (carried by the server's scout prompt) has
+   the rule, the definitions and the tie-breaks (f3b883d6); the Gemini commit 5505e8ce ships.
+10. [ ] Before release: a free agy (Neon) run sorting the 2 Dec test videos with today's kinds and the new ones, two runs
+    each, against two blind reference readings (Claude's and Fable's), shown to the owner (owner-pages
+    `askrigor/runs/20261202-459-treatment-kinds/`); Codex's review of f3b883d6; full gate.
+11. [ ] Release only on the owner's yes in chat. The release record says: one refresh of AskRigor in Gemini's settings
+    (the catalog gains `candidate_list` on `search_youtube`); the plain and Claude tool lists are unchanged.
 
 ## Recovery
 

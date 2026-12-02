@@ -4,9 +4,12 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 
 import {
-  GEMINI_YOUTUBE_OFFERED_INTERVENTION_FAMILIES,
-  geminiYoutubeInterventionFamilySchema
+  GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS,
+  geminiYoutubeCandidateValidationReceiptSchema,
+  geminiYoutubeInterventionFamilySchema,
+  parseGeminiYoutubeCandidateHandoff
 } from "../packages/sources/src/index.js";
+import { researchPacket, researchReceipt } from "./helpers/research-session-fixtures.js";
 
 const skillUrl = new URL(
   "../integrations/gemini-spark/scout-youtube-for-askrigor-staged/SKILL.md",
@@ -119,9 +122,9 @@ describe("automated Gemini AskRigor candidate scout", () => {
     const contract = /Every `provisional_intervention_family` is one of([^.]*)\./u.exec(skill)?.[1] ?? "";
     const offered = [...contract.matchAll(/`([a-z_]+)`/gu)].map((match) => match[1]);
 
-    expect(offered).toEqual([...GEMINI_YOUTUBE_OFFERED_INTERVENTION_FAMILIES]);
+    expect(offered).toEqual([...GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS]);
     expect(offered).toHaveLength(13);
-    for (const kind of GEMINI_YOUTUBE_OFFERED_INTERVENTION_FAMILIES) {
+    for (const kind of GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS) {
       expect(skill).toContain(`- \`${kind}\`: `);
     }
     expect(skill).not.toContain("behavioral_environmental");
@@ -130,11 +133,25 @@ describe("automated Gemini AskRigor candidate scout", () => {
     expect(skill).not.toContain("combined_program");
   });
 
-  it("still reads the retired kind in older packets and records", () => {
-    expect(geminiYoutubeInterventionFamilySchema.parse("behavioral_environmental")).toBe("behavioral_environmental");
-    expect(geminiYoutubeInterventionFamilySchema.safeParse("combined_program").success).toBe(false);
-    for (const kind of GEMINI_YOUTUBE_OFFERED_INTERVENTION_FAMILIES) {
+  it("still reads the retired kind in older packets and saved receipts, and names only the offered kinds when one is wrong", () => {
+    for (const kind of GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS) {
       expect(geminiYoutubeInterventionFamilySchema.parse(kind)).toBe(kind);
     }
+    const legacyPacket = researchPacket();
+    legacyPacket.candidates[0]!.provisional_intervention_family = "behavioral_environmental";
+    expect(parseGeminiYoutubeCandidateHandoff(JSON.stringify(legacyPacket)).candidates[0]!
+      .provisional_intervention_family).toBe("behavioral_environmental");
+
+    const legacyReceipt = researchReceipt();
+    const validated = legacyReceipt.validated_candidates[0]!;
+    validated.gemini_provisional_annotations.intervention_family = "behavioral_environmental";
+    expect(geminiYoutubeCandidateValidationReceiptSchema.parse(legacyReceipt).validated_candidates[0]!
+      .gemini_provisional_annotations.intervention_family).toBe("behavioral_environmental");
+
+    const wrong = geminiYoutubeInterventionFamilySchema.safeParse("combined_program");
+    expect(wrong.success).toBe(false);
+    const message = wrong.error?.issues[0]?.message ?? "";
+    expect(message).toContain(GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS.join(", "));
+    expect(message).not.toContain("behavioral_environmental");
   });
 });
