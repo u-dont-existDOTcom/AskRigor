@@ -326,6 +326,20 @@ describe("Phase 1 full-text route recovery", () => {
       { kind: "paragraph", section_path: ["Discussion and conclusion"], text: "S".repeat(2_000) }]))
       .toMatchObject({ state: "FULL_TEXT_READABLE", body_characters: 6_000 });
   });
+  // AskRigor-lessons#86: a complete short report under one "Methods and findings" section was read as partial.
+  it.each(["Methods and findings", "2. Methods and Findings", "M E T H O D S  A N D  F I N D I N G S"])("credits methods and results for %s", (heading) => {
+    expect(admitFullText([{ kind: "paragraph", section_path: [heading], text: "S".repeat(4_000) },
+      { kind: "paragraph", section_path: ["Discussion"], text: "S".repeat(2_000) }]))
+      .toMatchObject({ state: "FULL_TEXT_READABLE", body_characters: 6_000, sections_observed: ["methods", "results", "discussion"] });
+  });
+  // A structured abstract can use the same label, so inside an abstract it opens no body section: a copy with the
+  // abstract and the introduction only must not pass as the whole paper.
+  it("keeps a structured abstract's methods-and-findings part in the abstract", () => {
+    const page = ["Abstract", "Background", "S".repeat(400), "Methods and findings", "S".repeat(3_000),
+      "Conclusions", "S".repeat(1_200), "Introduction", "S".repeat(3_000)].join("\n");
+    expect(admitFullText([{ kind: "paragraph", section_path: ["Page 1"], text: page }]))
+      .toMatchObject({ state: "PARTIAL_TEXT_READABLE", sections_observed: ["discussion"] });
+  });
   it.each(["methods and materials", "experimental", "experimental section"])("credits methods for %s with the per-section minimum", (heading) => {
     const blocks = [heading, "Results", "Discussion"].map((label, n) => ({ kind: "paragraph", section_path: [label], text: "S".repeat(n === 0 ? 999 : 3_000) }));
     expect(admitFullText(blocks).state).toBe("PARTIAL_TEXT_READABLE");

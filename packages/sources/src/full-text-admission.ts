@@ -78,13 +78,16 @@ const FORMS = {
   discussion: ["discussion", "discussions", "conclusion", "conclusions", "discussion and conclusions", "discussion and conclusion", "discussion et conclusion", "discussion et conclusions", "discusión", "discusión y conclusiones", "conclusiones", "discussão", "conclusão", "conclusões", "diskussion", "schlussfolgerung", "schlussfolgerungen", "fazit", "discussione", "conclusioni"]
 } as const;
 const COMBINED_RESULTS_DISCUSSION = ["results and discussion", "results & discussion", "résultats et discussion", "resultados y discusión", "resultados e discussão", "ergebnisse und diskussion", "risultati e discussione"];
+// One section for both (AskRigor-lessons#86). Structured abstracts use the same label, so admitFullText keeps it in an
+// abstract it opens inside of.
+const COMBINED_METHODS_RESULTS = ["methods and findings"];
 const CASE_REPORTS = ["case report", "case presentation", "case description", "case history", "présentation du cas", "observation", "cas clinique", "caso clínico", "presentación del caso", "relato de caso", "fallbericht", "kasuistik", "caso clinico", "presentazione del caso"];
 const ABSTRACT = ["abstract", "summary", "résumé", "resumen", "resumo", "zusammenfassung", "riassunto"];
 const IDENTITY_BODY_BOUNDARIES = ["introduction", "background", "introducción", "introdução", "einleitung", "introduzione", "contexte"];
 const REFERENCES = ["references", "bibliography", "références", "referencias", "referências", "literatur", "literaturverzeichnis", "bibliografia", "reference list"];
 // The same exact labels drive line admission and the inline structural split.
 export const INLINE_SECTION_HEADINGS: readonly string[] = [...new Set([
-  ...Object.values(FORMS).flat(), ...COMBINED_RESULTS_DISCUSSION, ...CASE_REPORTS,
+  ...Object.values(FORMS).flat(), ...COMBINED_RESULTS_DISCUSSION, ...COMBINED_METHODS_RESULTS, ...CASE_REPORTS,
   ...ABSTRACT, ...REFERENCES
 ])].sort((a, b) => b.length - a.length);
 const SPACED_HEADINGS = new Map([...INLINE_SECTION_HEADINGS, ...IDENTITY_BODY_BOUNDARIES]
@@ -115,7 +118,7 @@ type SectionKind = "methods" | "results" | "discussion" | "abstract" | "referenc
 export function sectionKinds(value: string): SectionKind[] {
   const heading = normalizedHeading(value);
   if (COMBINED_RESULTS_DISCUSSION.includes(heading)) return ["results", "discussion"];
-  if (CASE_REPORTS.includes(heading)) return ["methods", "results"];
+  if (CASE_REPORTS.includes(heading) || COMBINED_METHODS_RESULTS.includes(heading)) return ["methods", "results"];
   const kinds: SectionKind[] = (["methods", "results", "discussion"] as const)
     .filter((key) => (FORMS[key] as readonly string[]).includes(heading));
   if (ABSTRACT.includes(heading)) kinds.push("abstract");
@@ -145,7 +148,11 @@ export function admitFullText(blocks: readonly Pick<AuditableDocumentBlock, "tex
     if (pathKind !== undefined) current = pathKind;
     for (const line of block.text.split(/\r?\n/u)) {
       const heading = sectionKinds(line);
-      if (heading.length > 0) { current = heading; continue; }
+      if (heading.length > 0) {
+        // A structured abstract's "Methods and findings" part is still the abstract, not the paper's body.
+        if (!(current.includes("abstract") && COMBINED_METHODS_RESULTS.includes(normalizedHeading(line)))) current = heading;
+        continue;
+      }
       if (current.includes("abstract") || current.includes("references")) continue;
       const length = line.trim().length;
       // Front matter, navigation and metadata don't inflate the body floor.
