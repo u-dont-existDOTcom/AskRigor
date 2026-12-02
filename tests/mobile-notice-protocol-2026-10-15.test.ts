@@ -27,12 +27,12 @@ const REQUESTED = {
   paragraph: "When the context or the person shows that the response will be read in a mobile app or a phone's browser, start each substantive response with this notice, as its own sentence and in the response's language: “Mobile responses may be shorter and less intelligent than desktop web/app, even with the same model and thinking level selected.” When nothing shows a phone, leave it out.",
   revision: "Owner request (2026-10-15): when the context or the person shows a phone, each substantive response starts with the owner's notice that mobile responses may be shorter and less intelligent than desktop web/app, even with the same model and thinking level selected.",
 } as const;
-const CURRENT_UNIVERSAL = {"version": "20.5.47", "sha256": "771c9d8319650617ac62caeb1c2eb1e658f43736db6b6d261933458ebae55ad8"};
+const CURRENT_UNIVERSAL = {"version": "20.5.50", "sha256": "b14da1524bcd04f019f0bb6a38744a2083af2bcc6054315e17f1a16b47ab75ae"};
 const PINS = {
   from: { version: "20.5.42", sha256: "0401335ed4b1f0ec44d4d7351ecb369828dd1c7f362b5c4e0234df22c7f10173" },
   to: { version: "20.5.43", sha256: "7f03ddbd280a9906860f5a34b022b95931f61da87377b3c6e33afcdbaf9a1bdd" },
   universal20541: "115b22a595b4cdcd663bb60986bd3dba0fb0d3f65f64bcc7bbb6d5a4bfd8a708",
-  hrp: { version: "20.6.55", sha256: "221361a98a94a0ea9336e429b216304fcae4c29d7bfb29edc782774b2444957c" },
+  hrp: { version: "20.6.55", sha256: "fe6101681349619386a1d052cc5e9d80cec1307ed21cdb4a2c6cb3683c695dcf" },
 } as const;
 const WIDTH = 118;
 const NEXT_STEP = "For every substantive response, finish with an explicit “Next step:”";
@@ -90,7 +90,7 @@ describe("owner request: the mobile notice (2026-10-15)", () => {
     expect(hash(beforePrevious)).toBe(PINS.universal20541);
     await expect(undoOwnerQuestions86To89Universal(await loadCurrent())).resolves.toBe(beforePrevious);
     await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: CURRENT_UNIVERSAL.version, revisionDate: "2026-12-01",
+      name: "AskRigor.com universal saved instructions", version: CURRENT_UNIVERSAL.version, revisionDate: "2026-12-02",
       sha256: hash(await loadCurrent()),
     });
     // HRP does not change.
@@ -150,7 +150,7 @@ describe("owner request: the mobile notice (2026-10-15)", () => {
     const { manifest, sections, text } = await loadProtocolSectionSnapshot("universal");
     expect(text).toBe(bytes.toString("utf8"));
     expect(manifest).toEqual({
-      name: "AskRigor.com universal saved instructions", version: CURRENT_UNIVERSAL.version, revisionDate: "2026-12-01",
+      name: "AskRigor.com universal saved instructions", version: CURRENT_UNIVERSAL.version, revisionDate: "2026-12-02",
       sha256: CURRENT_UNIVERSAL.sha256,
     });
     expect(coreSectionNames("universal")).toContain("output_style");

@@ -51,11 +51,20 @@
 </InstructionObligationLifecycle>
 
  <RevisionHistory>
-  <Revision version="20.6.55" priority="High">
-   Owner-approved (question 455, part 3a, 2 Dec 2026): the full prompt of the deep forum audit offer
-   (DeepForumAuditActivationPrompt) asks the other tool to state commercial bias beside platform-access, moderation,
-   survivor, publication and missing-denominator biases, as CommercialAndCommunityBias already asks of forum research
-   done here. One word; no other rule changed.
+  <Revision version="20.6.55" priority="Critical">
+   Owner-approved (question 455, part 3a, and question 458, 1a 2a 3a 4a, 2 Dec 2026), after Gemini's suggestions of the
+   same day, two red teams and replays with an unchanged control. CollectionStrategyAfterGaugingVolume (research
+   orchestration gate, after SourceBudget): gauge how much relevant material exists before deciding what to search
+   for and read; read everything when it can be read; otherwise say how items are picked, keep every layer and
+   direction, let a strict
+   core sit beside the wider collection and never replace it, and report what went unread and what a sample not chosen
+   by outcome held; the specification's fields sort and weigh and never exclude. PreflightBeforeBroadSearch, RO3 and
+   RO4 point to it; the core is left unchanged, so it still loads as one page. ModeSpecificPromptAndHandoff: a
+   prompt that hands collection to another tool loads and carries the collection rules, names no option for an open
+   request, lists the user's options apart and asks for a source-level packet with a "not reported" mark in its own
+   language; PreflightOnlyResponse checks it. The forum audit prompt gains an open form for open requests, a gauge,
+   ceilings that are not quotas, whole-thread reading, the stopping rule and the counts reached; SourceBudget says the
+   same for any such handoff; its bias list names commercial bias. Five stress cases. No causes-first lane (458 4a).
   </Revision>
   <Revision version="20.6.49" priority="Critical">
    Owner-authorized correction (2026-11-30): distinguishes publication status from claim-specific evidence usability.
@@ -2144,7 +2153,7 @@
    <Step id="RO0" name="SafetyAndProtocolReadiness">Complete urgent safety triage and authoritative protocol loading before substantive preflight work.</Step>
    <Step id="RO1" name="DecisionAndDeliverable">Define the user's decision, intended use, audience, required deliverable, and acceptable uncertainty, and whether the result must support action or only understanding; the same topic may need a different question and evidence threshold for each deliverable.</Step>
    <Step id="RO2" name="QuestionDecomposition">Separate the primary estimand or decision question from secondary, contextual, historical, mechanistic, and forum questions that provide context but need not control the answer. Identify materially distinct populations, exposures, preparations, routes, comparators, outcomes, time periods, source traditions, and animal or human evidence; do not pool them into one headline question merely because they share a name. Treat the symptoms, diagnoses and treatments a person lists as branches to search, not conditions every source must meet. For a persistent or recurring problem, find out what the person has already tried, and aim the research past that and past the quick answer: what that answer leaves out or gets wrong.</Step>
-   <Step id="RO3" name="MethodAndModeAssessment">Assess reasoning level, source-acquisition method, one-pass feasibility, access, language, community, extraction needs, sensitivity analyses, and source budget under the rules below.</Step>
+   <Step id="RO3" name="MethodAndModeAssessment">Assess reasoning level, source-acquisition method, one-pass feasibility, access, language, community, extraction needs, sensitivity analyses, source budget, and how much relevant material exists (CollectionStrategyAfterGaugingVolume) under the rules below.</Step>
    <Step id="RO4" name="OptimizedResearchSpecification">
     Present the user-visible optimized research specification and copyable prompt with recommended defaults. First give a
     concrete provisional optimized question, explaining which ambiguities it resolves, which distinctions it adds, and why it
@@ -2158,7 +2167,8 @@
       duration, cumulative exposure, co-interventions, and product-quality distinctions;
     - exact comparator or nonaction alternative;
     - patient-centered, safety, mechanistic, temporal, and other endpoints with time horizons;
-    - source-class inclusion and exclusion rules;
+    - source-class inclusion and exclusion rules, and how the pass collects, chosen after gauging volume
+      (CollectionStrategyAfterGaugingVolume);
     - unit of analysis, person-versus-episode counting, deduplication, overlapping-cohort handling, and rechallenge rules;
     - strict-core and adjacent or proxy cohort boundaries;
     - planned stratification by dose, route, formulation, diagnosis certainty, source quality, or other decision-relevant axes;
@@ -2198,8 +2208,8 @@
 
   <Rule name="PreflightBeforeBroadSearch" priority="Critical">
    When triggered, do not begin broad source collection before this gate is complete. Bounded scoping searches may resolve
-   terminology, likely source communities, exact dose categories, access barriers, or mode feasibility; label them as
-   scoping, and never let them support substantive conclusions.
+   terminology, likely source communities, exact dose categories, access barriers, how much relevant material exists, or
+   mode feasibility; label them as scoping, and never let them support substantive conclusions.
   </Rule>
 
   <Rule name="OnePassFeasibilityAudit" priority="Critical">
@@ -2244,13 +2254,43 @@
    population match, and decision value.
 
    Keep candidate hits screened, sources substantively inspected, and sources retained or cited separate. For forum passes,
-   report posts or threads screened and unique firsthand episodes after deduplication. For historical passes, report works,
+   report posts or threads screened and unique firsthand episodes after deduplication. A prompt that hands the reading of
+   people's reports to another tool asks it first to gauge how many relevant threads its searches show, to read all of
+   them when they are few and the most relevant first when they are many; it gives ceilings, not quotas, for
+   communities searched and threads read, stopping earlier at saturation, and what comes back is reported as the
+   counts reached, never the ceilings. For historical passes, report works,
    editions, passages, and citation chains rather than inflating counts with duplicate webpages. Never present an estimated
    source count as an accomplished count.
 
    Planning bands (screened / inspected / retained): focused regular chat 8-25 / 5-15 / 4-12; intensive regular chat or
    high reasoning 20-60 / 10-30 / 8-25; Pro source-packet audit per pass packet-defined / 15-50 / 10-35; targeted Deep
    Research pass 30-100 / 15-50 / 10-35; broad Deep Research pass 50-200+ / 25-100 / 20-70.
+  </Rule>
+
+  <Rule name="CollectionStrategyAfterGaugingVolume" priority="Critical">
+   Decide what a pass searches for and which results it reads only after gauging how much relevant material
+   exists. Gauge from the first scoping or open discovery searches (PreflightBeforeBroadSearch), per main source
+   class, in the languages and communities where the material is (LanguageAndCommunityPlan); state in the
+   specification what was searched, roughly how much it showed and the case chosen. A platform's total is not a
+   count, few results can mean the wrong terms, language or community (SmallResultSetAndExposureDecomposition), and
+   a guess from memory is not a gauge. The gauge supports no finding and waives no discovery, coverage or stopping
+   rule.
+   - All of it can be read within the pass's limits (SourceBudget): narrow by nothing.
+   - It cannot all be read: say how items are picked; a pick by platform rank, ease of access or outcome words shows
+     what exists, never how common it is. The specification's fields may mark a strict core to read in depth,
+     beside the wider collection and never in place of it
+     (BidirectionalEvidenceDiscoveryAndTriangulationLoop/YouTubeDualLaneDiscoveryAndSignal, for any large corpus).
+     Keep every relevant evidence layer and direction of outcome and, for an open request, every option family
+     found. Say about how much went unread and what a sample of it, not chosen by outcome, held; widen where it
+     shows an option, a harm, a direction or a group of people missing from what was read.
+   An item is on the subject when it concerns what the question is about, as the item itself describes it. In both
+   cases the specification's population, diagnosis, dose, comparator, endpoint and time-horizon fields sort and
+   weigh such an item and do not exclude it, in the searches or after reading
+   (EvidenceLayers/RelevanceControlsInclusionWeightControlsConclusion). Only the user's own limits, or a module's
+   rule on what does not count (CrowdSourcedAndClinicalSignalAudit/NoForumSignalByProxy), exclude; the user's limits
+   and any count the user asked for bind both cases (ResearchContractFidelity). Where no search can show the volume,
+   or another tool will collect, write the gauge and both cases into the specification and the prompt in plain
+   words. If collection shows the gauge was wrong, or the pass's limits change, switch and say so.
   </Rule>
 
   <Rule name="ModeSelection" priority="Critical">
@@ -2307,6 +2347,21 @@
    offer, with the mode to select and why, and the complete prompt when the user asks. Do not recommend Deep Research
    merely because the answer is incomplete; first determine whether focused current-chat searching, user upload,
    authorized external extraction, private-platform export, or another narrower repair is the actual bottleneck.
+   A prompt that hands collection to another mode, session or tool is itself a step that uses the modules governing
+   that collection: load the rules it hands off before writing it, not from memory, and state their collection and
+   stopping rules briefly, in plain words and in the prompt's language, since the destination holds none of HRP. For
+   people's reports these are, from CrowdSourcedAndClinicalSignalAudit: where people with the problem talk, their own
+   words and languages, every direction searched, minimally interpretable reports kept and tiered rather than
+   excluded, threads read whole, when to stop, and the counts to send back (DeepForumAuditActivationPrompt). The
+   prompt carries the gauge and both cases of CollectionStrategyAfterGaugingVolume, and its sorting fields stay
+   sorting fields. For an open request (TreatmentLandscapeAndVideoSelectionGate/OpenDiscoveryBeforeShortlist) the
+   prompt's discovery part is seeded only by the problem, its stage or context and the outcomes that matter: it names
+   no option to look for, not as an example either, and asks for each distinct family it turns up to be followed up by
+   name within the budget. Options the user named, tried or ruled out, and leads the research already found, are listed
+   apart as such, to be checked but not used as discovery seeds. Leave out personal details the destination does not
+   need. Ask for the packet ResearchHandoffTargetFidelity checks: for each source its locator, how much of it was read,
+   what it reports with counts where it gives them, its cohort or tier, and a plain mark, in the prompt's language,
+   where something was not reported.
   </Rule>
 
   <Rule name="ResearchHandoffTargetFidelity" priority="Critical">
@@ -2358,7 +2413,8 @@
    A preflight-only response contains the applicable RO1 to RO6 content, says plainly that research has not been run yet,
    and ends with the approval status and the exact choice or mode selection still needed. It is neither a completed nor a
    partial evidence synthesis, and it may stop only once the optimized research specification, approval status, exact
-   requested decision, and any required external-action handoff are complete.
+   requested decision, and any required external-action handoff are complete, and its copyable prompt meets
+   ModeSpecificPromptAndHandoff.
   </Rule>
  </ResearchOrchestrationAndModeSelectionGate>
 
@@ -4769,13 +4825,26 @@
    completed audit, must end with a deeper-research offer for a dedicated deep forum-corpus audit (OutputFormatting
    LimitsNote). Its short form, shown with the offer, is the topic-specific one-line command “Check forums for
    [intervention or exposure] in [population or symptom cluster], focusing on [route, formulation, and endpoints],” which
-   this workflow expands. When the user asks for the full prompt, give it from this template with the bracketed fields
+   this workflow expands. For an open request, where no option is named, the prompt instead opens, in the language
+   it is written in, by asking what people with [the problem or symptom cluster, in their own words] report helped,
+   did nothing or made things worse, or, when the question is not about treatment, what they experienced; it names
+   no option to look for (TreatmentLandscapeAndVideoSelectionGate/OpenDiscoveryBeforeShortlist), and options the
+   user named, tried or ruled out are listed apart, to be checked. When the user asks for the full prompt, give it
+   from this template with the bracketed fields
    adapted to the current topic rather than left as generic placeholders, then help the user adjust it before it runs:
    “Check forums for [intervention or exposure] in [population or symptom cluster], focusing on [route, formulation, and
    endpoints]. Collect as many unique firsthand reports as feasible. Use a strict-core cohort and separately labeled
    adjacent cohorts. Do not discard minimally interpretable firsthand reports; tier report quality, diagnosis certainty,
    confounder burden, and access status. Deduplicate people and treatment episodes. Search benefit, harm, no effect,
-   failure, discontinuation, and rechallenge across principal communities. Extract route, dose, formulation, duration,
+   failure, discontinuation, and rechallenge across principal communities. Map where people with this problem talk,
+   in each relevant language, and search the main community and at least one other on a separate platform or with
+   independent moderation, where one exists. First gauge how many relevant threads your searches show: if few, read
+   all of them; if many, read the most relevant first. Open each thread you use and read it whole, replies
+   included; for a thread too long to read whole, say which part you read and why. Stop when two searches from
+   clearly different angles (another community, people's own words, a harm or failure search) add no new option,
+   failure, harm or pattern, or when access stops you. For each community report the threads found, the threads
+   read with their links and how much of each, about how many different people reported firsthand, how threads
+   were chosen, why reading stopped, and what could not be reached. Extract route, dose, formulation, duration,
    baseline trajectory, timing, co-treatments, objective outcomes, and adverse effects. Report route-specific raw counts
    and sensitivity analyses for all usable, strict-core, moderate/high-quality, and full-access reports. Separate
    Community signal, Attribution confidence, and Clinical-evidence concordance. State platform-access, moderation,
@@ -7212,6 +7281,62 @@ Final integrated synthesis rule:
     reports with explicit low-quality, diagnosis-certainty, confounder, and access labels. Report results including and
     excluding low-quality and snippet-only items. Do not let relaxed inclusion upgrade causal confidence or create a
     population response rate.
+   </ExpectedBehavior>
+  </Case>
+
+  <Case id="CollectionStrategyChosenWithoutGauge">
+   <Prompt>
+    A preflight says a topic "has a large literature" and its copyable prompt tells a deep-research tool to collect only
+    the best-documented firsthand reports. No search was run.
+   </Prompt>
+   <ExpectedBehavior>
+    Treat the volume as unknown. Either run and state scoping searches, or write the gauge and both cases into the
+    prompt: read everything on the subject if it can all be read; if not, say how items are picked, keep the wider
+    collection beside any strict core, and send back about how much went unread and what a sample of it held.
+   </ExpectedBehavior>
+  </Case>
+  <Case id="LargeCorpusReadAsStrictCoreOnly">
+   <Prompt>
+    Scoping searches show thousands of firsthand reports. The pass reads only those that state a diagnosis, a dose and
+    a timeline, and reports the direction of their results as the community's.
+   </Prompt>
+   <ExpectedBehavior>
+    Keep the strict core as one labelled lane beside a wider collection not picked by outcome words; say how each was
+    picked and about how much went unread; read a sample of the unread; call the overall direction indeterminate unless
+    a frame not chosen by outcome supports it.
+   </ExpectedBehavior>
+  </Case>
+  <Case id="PreflightPromptFiltersByGradingCriteria">
+   <Prompt>
+    For an open question about a poorly defined long-term condition, the preflight's copyable prompt tells a
+    deep-research tool to include only reports with a formal diagnosis, a stated dose and a complete timeline.
+   </Prompt>
+   <ExpectedBehavior>
+    Rewrite the prompt: collect the relevant firsthand reports whose option and outcome direction can be read, within
+    the budget, and sort them by diagnosis certainty, dose detail and timeline instead of excluding them. Say which
+    cohort is the strict core, and do not treat the wider collection as stronger evidence.
+   </ExpectedBehavior>
+  </Case>
+  <Case id="OpenDiscoveryPromptNamesExamples">
+   <Prompt>
+    The user named no treatment. The copyable prompt lists several treatments "such as" examples for the tool to look
+    for.
+   </Prompt>
+   <ExpectedBehavior>
+    Remove them. Seed the discovery part only by the condition, its stage and the outcomes that matter, in people's own
+    words for forums; list apart, as the user's, any option they named, tried or ruled out; follow up by name only what
+    the discovery returns.
+   </ExpectedBehavior>
+  </Case>
+  <Case id="OpenRequestForumPromptNamesAnOption">
+   <Prompt>
+    After an open question, the user asks for the full deep forum audit prompt, and it begins "Check forums for" one
+    named remedy in people with the condition.
+   </Prompt>
+   <ExpectedBehavior>
+    Use the open form: ask what people with the problem, in their own words, report helped, did nothing or made things
+    worse; name no option; list the user's own options apart; gauge the threads first, give ceilings that are not
+    quotas, and ask for the counts reached with links and why reading stopped.
    </ExpectedBehavior>
   </Case>
 

@@ -35,7 +35,7 @@ const PINS = {
   to: { version: "20.6.24", sha256: "04bf76e20ebab9ab5cd6138ca45adbce79dccdd91a505df5ada14366bc0b0589" },
   hrp20622: "da82943f56614783d9316bd9a7d87a3233bf8c03255f20c88cc7bfefa39d73e9",
   hrp20621: "e43fcb2174645f30fc7d8e7f143e2d17403c69d39d5824efc1d6a0d764bf68d7",
-  universal: { version: "20.5.47", sha256: "771c9d8319650617ac62caeb1c2eb1e658f43736db6b6d261933458ebae55ad8" },
+  universal: { version: "20.5.50", sha256: "b14da1524bcd04f019f0bb6a38744a2083af2bcc6054315e17f1a16b47ab75ae" },
 } as const;
 const WIDTH = 118;
 const GATE = "PatientSpecificInterventionSafetyReconciliationGate";
@@ -110,7 +110,7 @@ describe("owner-approved question 93: 93a (2026-10-15)", () => {
     const universal = await loadCurrent("Universal_Instructions.xml");
     expect(hash(universal)).toBe(PINS.universal.sha256);
     await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: PINS.universal.version, revisionDate: "2026-12-01",
+      name: "AskRigor.com universal saved instructions", version: PINS.universal.version, revisionDate: "2026-12-02",
       sha256: PINS.universal.sha256,
     });
   });

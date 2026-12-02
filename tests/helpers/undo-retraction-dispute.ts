@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
-import { undoForumCommercialBias } from "./undo-forum-commercial-bias.js";
+import { undoCollectionRules455Hrp } from "./undo-collection-rules-455.js";
 
 export function undoRetractionDisputeAudit(text: string): string {
-  text = undoForumCommercialBias(text);
+  text = undoCollectionRules455Hrp(text);
   if (!text.includes('<Protocol name="HRP" version="20.6.49" revisionDate="2026-11-30"')) return text;
   const record = JSON.parse(readFileSync(new URL("../fixtures/protocol-edits/2026-11-30-retraction-dispute.json",
     import.meta.url), "utf8")).hrp as { from: { sha256: string }; to: { sha256: string }; edits: Array<[string, string]> };

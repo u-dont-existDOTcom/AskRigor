@@ -56,9 +56,9 @@ AskRigor uses this order when sources disagree:
 7. the recovery checkpoint at `project/CODEX-CURRENT-STATE.md`.
 
 The current canonical files identify HRP `20.6.55` (2026-12-02), SHA-256
-`221361a98a94a0ea9336e429b216304fcae4c29d7bfb29edc782774b2444957c`,
-and Universal Instructions `20.5.47` (2026-12-01), SHA-256
-`771c9d8319650617ac62caeb1c2eb1e658f43736db6b6d261933458ebae55ad8`.
+`fe6101681349619386a1d052cc5e9d80cec1307ed21cdb4a2c6cb3683c695dcf`,
+and Universal Instructions `20.5.50` (2026-12-02), SHA-256
+`b14da1524bcd04f019f0bb6a38744a2083af2bcc6054315e17f1a16b47ab75ae`.
 Those values are descriptive receipts derived from the exact XML bytes, not
 substitutes for the files. A README, manifest, router, lesson, checkpoint,
 release record, generated excerpt, or remembered summary never silently
