@@ -699,7 +699,8 @@ export function withLaterInputs(
       if (runtime.handler === "validates") return execute(merged, extra);
       const later = raw.later_inputs;
       const additions = new Set(later !== null && typeof later === "object" ? Object.keys(later) : []);
-      const parsed = runtimeSchema.safeParse(runtime.normalize === undefined ? merged : runtime.normalize(merged));
+      const parsed = runtimeSchema.safeParse(runtime.normalize === undefined ? merged : runtime.normalize(merged),
+        { reportInput: true });
       if (!parsed.success) return inputError(issueProblems(parsed.error.issues, [], additions));
       return execute(parsed.data, extra);
     },
@@ -717,7 +718,8 @@ function correctionForIssue(issue: z.core.$ZodIssue): string {
     return `Invalid option: expected one of ${values.join(", ")}. Choose an accepted value.`;
   }
   if (issue.code === "invalid_type") {
-    return `Expected type ${issue.expected}. Supply a value of the expected type.`;
+    return issue.input === undefined ? `This field is required. Supply a ${issue.expected}.`
+      : `Expected type ${issue.expected}. Supply a value of the expected type.`;
   }
   if (issue.code !== "too_big" && issue.code !== "too_small") return issue.message;
 

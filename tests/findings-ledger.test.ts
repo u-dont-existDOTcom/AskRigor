@@ -1175,6 +1175,23 @@ const mcp = async (run: (call: (input: Record<string, unknown>) => Promise<Final
     });
   } finally { await client.close(); await server.close(); }
 };
+it("settles the material-identity and textual-absence notes in the findings ledger", async () => {
+  const input = fixture();
+  const quote = "Synthetic finding for a material and a named text.";
+  await mcp(async (call) => {
+    const result = await call(withLedger({ ...input, answer_draft: `${input.answer_draft}\n\n${quote}` }, {
+      ai_readings: "caller",
+      material_identity: [{ quote }],
+      textual_absences: [{ quote, corpus: "A fixture manual", terms: ["green light"], coverage_limits: "Extract only",
+        documents: [{ identifier: "10.1000/fixture", receipt: "no held copy" }] }],
+    }));
+    expect(result.check_findings?.findings).toEqual(expect.arrayContaining([
+      expect.objectContaining({ text: expect.stringMatching(/^Material identity 1\. The declared chain has gaps/u) }),
+      expect.objectContaining({ text: expect.stringMatching(/^Textual absence 1: AskRigor could not verify/u) }),
+    ]));
+  });
+});
+
 // The same chat's next call: the turn's round token and the carried state of the call before.
 const continuing = (previous: FinalizeResearchOutput, input = fixture()) =>
   ({ ...input, carried_state: previous.carry_forward, round_token: previous.round_token });

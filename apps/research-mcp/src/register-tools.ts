@@ -3323,6 +3323,20 @@ function defineResearchOperations(
       // value that was not read as that.
       if (callerReads) addLateNote(CALLER_READINGS_NOTE, { checker: "call", call: true });
       if (aiReadings.note !== undefined) addLateNote(aiReadings.note, { checker: "call", call: true });
+      // These notes describe what the declarations in this call establish.
+      if (checkedInput?.material_identity !== undefined) {
+        const identityNotes = materialIdentityNotes(checkedInput.material_identity, checkedInput.answer_draft ?? "");
+        for (const note of identityNotes) addLateNote(note, { checker: "call", call: true });
+      }
+      if (checkedInput?.textual_absences !== undefined) {
+        const textualNotes = textualAbsenceNotes(checkedInput.textual_absences, {
+          answer: checkedInput.answer_draft ?? "",
+          receipts: checkedInput.receipts,
+          secret,
+          readDocument: (handle) => OPEN_FULL_TEXT_READER.readAuditMaterial?.(handle),
+        });
+        for (const note of textualNotes) addLateNote(note, { checker: "call", call: true });
+      }
       // Enforcing HRP, stage 1: the findings ledger, built once, now that every note of the call is given, from the
       // latest ledger this process remembers, and remembered in the same step, with no await between (Codex's review of
       // 17 Nov 2026, finding 3): a call that ran long can't overwrite a newer one's ledger.
@@ -3347,19 +3361,6 @@ function defineResearchOperations(
       }
       const card = result.findings_card;
       const analyses = result.analyses_saved;
-      if (checkedInput?.material_identity !== undefined) {
-        const identityNotes = materialIdentityNotes(checkedInput.material_identity, checkedInput.answer_draft ?? "");
-        if (identityNotes.length > 0) result.notes = [...(result.notes ?? []), ...identityNotes];
-      }
-      if (checkedInput?.textual_absences !== undefined) {
-        const textualNotes = textualAbsenceNotes(checkedInput.textual_absences, {
-          answer: checkedInput.answer_draft ?? "",
-          receipts: checkedInput.receipts,
-          secret,
-          readDocument: (handle) => OPEN_FULL_TEXT_READER.readAuditMaterial?.(handle),
-        });
-        if (textualNotes.length > 0) result.notes = [...(result.notes ?? []), ...textualNotes];
-      }
       const passing = result.status === "ready" || result.status === "ready_with_limits";
       const reportedModel = checkedInput?.reported_model;
       const provenance = passing ? checkedAnswerProvenance(

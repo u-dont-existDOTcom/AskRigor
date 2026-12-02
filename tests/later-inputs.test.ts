@@ -384,6 +384,18 @@ describe("later_inputs (owner answer 189a)", () => {
     expect(execute).toHaveBeenCalledTimes(2);
   });
 
+  it("says a missing required field is required and keeps the wrong-type correction for supplied values", async () => {
+    const execute = vi.fn(async () => ({ content: [] }));
+    const tool = withLaterInputs("synthetic_tool", { label: z.string() }, execute, {
+      record: z.object({ name: z.string() }),
+    });
+    expect(body(await tool.execute({ label: "fixture", later_inputs: { record: {} } })).problems)
+      .toEqual(["later_inputs.record.name: This field is required. Supply a string."]);
+    expect(body(await tool.execute({ label: "fixture", later_inputs: { record: { name: 42 } } })).problems)
+      .toEqual(["later_inputs.record.name: Expected type string. Supply a value of the expected type."]);
+    expect(execute).not.toHaveBeenCalled();
+  });
+
   it("gives safe runtime bounds and a correction without replaying the submitted value", async () => {
     const execute = vi.fn(async () => ({ content: [] }));
     const tool = withLaterInputs("synthetic_tool", { label: z.string().max(2) }, execute, {
