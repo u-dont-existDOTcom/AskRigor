@@ -956,8 +956,10 @@ describe("evidence explorer switch and text fallback", () => {
       expect(fold(render(result.structuredContent), "What AskRigor checked").all("button")).toHaveLength(4);
     }
   });
+  // `sinceBase` puts aside one wording a later change gave the wire result, in this run and in the base's, so that
+  // everything else is still compared with the base.
   async function compareSwitch(call: Record<string, unknown>, runtime: Awaited<ReturnType<typeof connector>>,
-    baseline?: Awaited<ReturnType<typeof connector>>) {
+    baseline?: Awaited<ReturnType<typeof connector>>, sinceBase?: (wire: string) => string) {
     const { finish, judge, fullText, abstract } = runtime;
     const runs = [];
     for (const setting of ["off", "dev"]) {
@@ -976,8 +978,10 @@ describe("evidence explorer switch and text fallback", () => {
       baseline.fullText.mockClear();
       baseline.abstract.mockClear();
       const result = await baseline.finish(call, "dev");
-      expect(off).toEqual({ result, judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
-        abstract: baseline.abstract.mock.calls });
+      const base = { result, judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
+        abstract: baseline.abstract.mock.calls };
+      if (sinceBase === undefined) expect(off).toEqual(base);
+      else expect(JSON.parse(sinceBase(JSON.stringify(off)))).toEqual(JSON.parse(sinceBase(JSON.stringify(base))));
     }
     return on!;
   }
@@ -1061,8 +1065,13 @@ describe("evidence explorer switch and text fallback", () => {
         { claim: CLAIMS[1], outcome: "not_checked" },
       ] },
     }, runtime.account);
-    const run = await compareSwitch(call, runtime, baseline);
-    expect(run.result.structuredContent?.plain_answer_note).not.toContain("the abstract of 1 study");
+    // The note counts each paper once (#596), so these two are counted apart although they share a landing page, as
+    // the explorer's rows are. Code from before that count joins them into one audited study: that clause is put aside
+    // when this run is compared with the base, and every other byte and provider call must still match.
+    const counted = "from a full-text audit of 1 study and the abstract of 1 study";
+    const run = await compareSwitch(call, runtime, baseline,
+      (wire) => wire.replaceAll(counted, "from a full-text audit of 1 study"));
+    expect(run.result.structuredContent?.plain_answer_note).toContain(`This research confirmed that, ${counted}: `);
     const panel = run.result.structuredContent?.evidence_explorer;
     expect(panel).toMatchObject({ rows: [
       { name: ABSTRACT_PMID, depth: "abstract_only", ambiguous: true, quotes: [] },
