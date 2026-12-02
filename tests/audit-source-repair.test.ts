@@ -433,7 +433,7 @@ describe("a refused study audit through the MCP surface (Greptile, 12 Nov 2026)"
     await onSurface("/mcp", async ({ call, fits, acquired }) => {
       const index = pmcIndex();
       const handle = await acquired(index);
-      const problem = "audit.design_label: Invalid input: expected string, received number";
+      const problem = "audit.design_label: Expected type string. Supply a value of the expected type.";
       const wrapperText = JSON.stringify({ ok: false, error: { code: "invalid_input", message: problem }, problems: [problem] });
       const refused = await call("validate_study_method_audit",
         { document_handle: handle, audit: { ...studyAudit(index), design_label: 7 } }, CHATGPT_META);

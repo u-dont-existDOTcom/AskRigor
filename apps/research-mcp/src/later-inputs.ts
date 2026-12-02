@@ -693,6 +693,28 @@ function issuePath(parts: readonly PropertyKey[]): string {
     ? `${text}[${part}]` : `${text}${text ? "." : ""}${String(part)}`, "") || "(input)";
 }
 
+function correctionForIssue(issue: z.core.$ZodIssue): string {
+  if (issue.code === "invalid_value") {
+    const values = issue.values.map((value) => typeof value === "string" ? JSON.stringify(value) : String(value));
+    return `Invalid option: expected one of ${values.join(", ")}. Choose an accepted value.`;
+  }
+  if (issue.code === "invalid_type") {
+    return `Expected type ${issue.expected}. Supply a value of the expected type.`;
+  }
+  if (issue.code !== "too_big" && issue.code !== "too_small") return issue.message;
+
+  const lower = issue.code === "too_small";
+  const measure = issue.origin === "string" ? " characters" : issue.origin === "array" || issue.origin === "set" ? " items" : "";
+  const bound = lower ? issue.minimum : issue.maximum;
+  const relation = issue.exact ? "exactly" : lower
+    ? issue.inclusive === false ? "more than" : "at least"
+    : issue.inclusive === false ? "fewer than" : "at most";
+  const correction = issue.origin === "string" ? lower ? "Lengthen this text." : "Shorten this text."
+    : measure === " items" ? lower ? "Add items to this collection." : "Remove items from this collection."
+    : "Use a value within the indicated limit.";
+  return `Expected ${relation} ${bound}${measure}. ${correction}`;
+}
+
 function issueProblems(issues: readonly z.core.$ZodIssue[], prefix: PropertyKey[] = [], later = new Set<string>()): string[] {
   return issues.flatMap((issue) => {
     const path = [...prefix, ...issue.path];
@@ -700,7 +722,7 @@ function issueProblems(issues: readonly z.core.$ZodIssue[], prefix: PropertyKey[
     const paths = issue.code === "unrecognized_keys" ? issue.keys.map((key) => [...path, key]) : [path];
     return paths.map((parts) => {
       if (later.has(String(parts[0]))) parts = ["later_inputs", ...parts];
-      return `${issuePath(parts)}: ${issue.message}`;
+      return `${issuePath(parts)}: ${correctionForIssue(issue)}`;
     });
   });
 }

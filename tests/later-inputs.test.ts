@@ -345,6 +345,22 @@ describe("later_inputs (owner answer 189a)", () => {
     expect(execute).toHaveBeenCalledTimes(2);
   });
 
+  it("gives safe runtime bounds and a correction without replaying the submitted value", async () => {
+    const execute = vi.fn(async () => ({ content: [] }));
+    const tool = withLaterInputs("synthetic_tool", { label: z.string().max(2) }, execute, {
+      label: z.string().max(8, { error: (issue) => `The rejected label was ${String(issue.input)}.` }),
+    });
+    const secret = "invented-sensitive-label";
+    const response = await tool.execute({ later_inputs: { label: secret } });
+
+    expect(body(response)).toMatchObject({ problems: [
+      "later_inputs.label: Expected at most 8 characters. Shorten this text.",
+    ] });
+    expect(text(response)).not.toContain(secret);
+    expect(execute).not.toHaveBeenCalled();
+    expect(z.toJSONSchema(tool.inputSchema).properties?.label).toMatchObject({ maxLength: 2 });
+  });
+
   it.each(["mcp", "claude"] as const)("refuses unknown open actions and categories on %s with every valid value", async (surface) => {
     await connected(frozenSurfaceServer(surface), async (client) => {
       const tools = (await client.listTools()).tools;
