@@ -143,4 +143,30 @@ describe("JATS study document index", () => {
         text: "Table S1 Missed later visit Seven" })
     ]);
   });
+
+  // AskRigor-lessons#91: some articles keep their tables and figures in a floats-group after the body and back
+  // matter, so the read reached the end of the blocks without the table bodies the paper prints.
+  it("includes tables and figure captions kept in a floats-group", async () => {
+    const source = await article();
+    const bodyBlocks = indexJatsStudyDocument(source).blocks;
+    const xml = source.xml.replace("</article>", `
+        <floats-group>
+          <table-wrap id="t1"><label>Table 1</label><caption><p>Outcomes at week 12</p></caption>
+            <table><tbody><tr><td>Responders</td><td>14 of 40</td><td>6 of 41</td></tr></tbody></table>
+          </table-wrap>
+          <fig id="f1"><label>Figure 1</label><caption><p>Participant flow.</p></caption><graphic/></fig>
+        </floats-group>
+      </article>`);
+    const content_sha256 = createHash("sha256").update(xml).digest("hex");
+    const index = indexJatsStudyDocument({ ...source, xml, content_sha256, content_bytes: Buffer.byteLength(xml) });
+
+    expect(index.blocks.slice(0, bodyBlocks.length)).toEqual(bodyBlocks);
+    expect(index.blocks.slice(bodyBlocks.length)).toEqual([
+      expect.objectContaining({ kind: "table", section_path: ["Tables and figures"],
+        text: "Table 1 Outcomes at week 12 Responders 14 of 40 6 of 41" }),
+      expect.objectContaining({ kind: "figure_caption", section_path: ["Tables and figures"],
+        text: "Participant flow." })
+    ]);
+    expect(index.section_paths).toContainEqual(["Tables and figures"]);
+  });
 });

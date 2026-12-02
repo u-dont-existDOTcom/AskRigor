@@ -124,6 +124,15 @@ export function indexJatsStudyDocument(
     visitContainer(back, path, blocks, sectionPaths, auxiliaryCoverage);
     if (blocks.length > before) sectionPaths.set(JSON.stringify(path), path);
   }
+  // Some articles keep their tables and figures in a floats-group after the back matter rather than where the body
+  // cites them (AskRigor-lessons#91): without it the read ends without the table bodies the paper prints.
+  const floats = findNamedChildren(articleNode, "floats-group")[0];
+  if (floats !== undefined) {
+    const path = ["Tables and figures"];
+    const before = blocks.length;
+    visitContainer(floats, path, blocks, sectionPaths, auxiliaryCoverage);
+    if (blocks.length > before) sectionPaths.set(JSON.stringify(path), path);
+  }
 
   const index = {
     source: {
