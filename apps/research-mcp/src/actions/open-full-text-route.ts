@@ -433,7 +433,7 @@ export function createOpenFullTextExecutor(
         ? "The verified PDF uses an unconventional section layout. Read the pages in order, then locate the authors’ " +
           "own methods, findings, and interpretation in the Article body blocks. Cite those blocks for supported claims. " +
           "Report missing details in the audit and distinguish cited earlier work from this paper’s findings."
-        : undefined;
+        : data.access_boundary;
       const extraMetadataCharacters = JSON.stringify({
         source: data.document_index.source,
         discovery_attempts: data.discovery_attempts,

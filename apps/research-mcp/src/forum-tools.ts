@@ -270,6 +270,7 @@ export function registerForumTools(
         v: reddit ? "reddit" : "page",
         ...(subreddit === undefined ? {} : { c: subreddit }),
         ...(reddit && more !== undefined ? { m: digest(more) } : {}),
+        ...(reddit && data.more !== undefined ? { nm: digest(data.more) } : {}),
         ...(reddit ? {} : { w: forumPageDigest(data.url) }),
         // The digest of a forum page's text as returned, so a news card's quote from it is looked up only in that text
         // when AskRigor's server reads the page again (the 24 Nov 2026 news audit).

@@ -2371,21 +2371,33 @@ export function finalizeResearch(
     const thread = readThreadOf(url);
     return thread === undefined ? undefined : forumReads.get(thread);
   };
-  // Whether AskRigor's reader read each thread to its end, by its digest: one read with nothing after it and nothing cut
-  // (e 1; the third check of 5 Nov 2026), and, for a forum page, nothing before it either (pv 0): a whole thread on one
-  // page. Separate page reads are never stitched together, so a thread of several pages is part read, however many of
-  // its pages were read (the owner regressions on #412's build and the review of #421: each way of joining pages let a
-  // part pass as the whole). A receipt from before the reader said either counts as part-way, the under-claim, for the
-  // day such receipts live (its fourth check).
-  const threadReadToEnd = new Map<string, boolean>();
+  // A forum page is a whole thread only when nothing is before or after it. Reddit continuations, unlike forum page
+  // links, carry an exact cursor and can prove a whole thread if the receipts connect the first read to an uncut end.
+  const threadReadToEnd = new Set<string>();
   // Threads with a forum page read that had a page before or after it (pv or pa 1), by digest: threads of several pages.
   const threadOfPages = new Set<string>();
+  const redditPredecessors = new Map<string, Set<string>>();
+  const redditCompletedParts = new Set<string>();
   for (const { kind, claims } of verified) {
     if (kind !== "forum_thread_read" || typeof claims.u !== "string") continue;
-    const page = text(claims.v) === "page";
-    if (page && (claims.pv === "1" || claims.pa === "1")) threadOfPages.add(claims.u);
-    const whole = claims.e === "1" && (!page || claims.pv === "0");
-    threadReadToEnd.set(claims.u, threadReadToEnd.get(claims.u) === true || whole);
+    if (claims.v === "page") {
+      if (claims.pv === "1" || claims.pa === "1") threadOfPages.add(claims.u);
+      else if (claims.e === "1" && claims.pv === "0") threadReadToEnd.add(claims.u);
+    } else if (claims.v === "reddit") {
+      const part = `${claims.u}:${text(claims.m)}`;
+      if (claims.e === "1") redditCompletedParts.add(part);
+      else if (claims.e === "0" && typeof claims.nm === "string" && claims.nm !== "") {
+        const next = `${claims.u}:${claims.nm}`;
+        const predecessors = redditPredecessors.get(next) ?? new Set<string>();
+        predecessors.add(part);
+        redditPredecessors.set(next, predecessors);
+      }
+    }
+  }
+  // Walk back from each exhausted read through the exact preceding parts present in this check.
+  for (const part of redditCompletedParts) {
+    for (const preceding of redditPredecessors.get(part) ?? []) redditCompletedParts.add(preceding);
+    if (part.endsWith(":")) threadReadToEnd.add(part.slice(0, -1));
   }
   // A search the host answered WEBSITE_FORMAT_CHANGED (h) listed no thread in a form the reader knows: it counts only as
   // a search AskRigor couldn't make there, below.
@@ -3284,7 +3296,7 @@ export function finalizeResearch(
     // A forum thread AskRigor's reader read is read as its receipt signs: to its end, the plain full reading, and
     // otherwise part of it; a thread is never method-audited nor read as an abstract (the third check of 5 Nov 2026).
     const threadReading: AnswerReading | undefined = !threadRead ? undefined
-      : threadReadToEnd.get(readThreadOf(source.id) ?? forumThreadDigest(source.id)) === true ? "full_text_read"
+      : threadReadToEnd.has(readThreadOf(source.id) ?? forumThreadDigest(source.id)) ? "full_text_read"
         : "partial_text";
     const read = audited || fullReads.length > 0 || threadReading === "full_text_read";
     // The review of 5 Nov 2026: every full reading was of a copy the AI found, which reads so, as an audit's does.

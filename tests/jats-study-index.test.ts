@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   indexJatsStudyDocument,
+  toAuditableDocumentIndex,
   type EuropePmcFullTextArticle
 } from "../packages/sources/src/index.js";
 
@@ -95,5 +96,51 @@ describe("JATS study document index", () => {
       ...source,
       xml: source.xml.replace("exact intervention", "altered intervention")
     })).toThrow("JATS study source hash mismatch");
+  });
+
+  it("includes funding, author disclosures and back matter in the auditable index", async () => {
+    const source = await article();
+    const bodyBlocks = indexJatsStudyDocument(source).blocks;
+    const xml = source.xml
+      .replace("</article-meta>", `
+        <funding-group><funding-statement>A synthetic foundation funded the trial.</funding-statement></funding-group>
+        <author-notes>
+          <corresp>Correspondence to fixture@example.org.</corresp>
+          <fn fn-type="corresp"><p>Another correspondence note.</p></fn>
+          <fn fn-type="conflict"><p>An author advised the sponsor.</p></fn>
+          <fn fn-type="coi-statement"><p>An author consulted for the sponsor.</p></fn>
+          <fn fn-type="COI-statement"><p>An author received a grant.</p></fn>
+        </author-notes>
+      </article-meta>`)
+      .replace("</article>", `
+        <back>
+          <sec><title>Disclosures</title><p>The sponsor did not analyze the data.</p></sec>
+          <sec><title>Additional outcomes</title><table-wrap>
+            <label>Table S1</label><table><tbody><tr><td>Missed later visit</td><td>Seven</td></tr></tbody></table>
+          </table-wrap></sec>
+          <ref-list><ref><p>Unrelated reference prose.</p></ref></ref-list>
+        </back>
+      </article>`);
+    const content_sha256 = createHash("sha256").update(xml).digest("hex");
+    const index = toAuditableDocumentIndex(indexJatsStudyDocument({
+      ...source, xml, content_sha256, content_bytes: Buffer.byteLength(xml)
+    }));
+
+    expect(index.source.content_sha256).toBe(content_sha256);
+    expect(index.blocks.slice(0, bodyBlocks.length)).toEqual(bodyBlocks);
+    expect(index.blocks.slice(bodyBlocks.length)).toEqual([
+      expect.objectContaining({ kind: "paragraph", section_path: ["Funding"],
+        text: "A synthetic foundation funded the trial." }),
+      expect.objectContaining({ kind: "paragraph", section_path: ["Author disclosures"],
+        text: "An author advised the sponsor." }),
+      expect.objectContaining({ kind: "paragraph", section_path: ["Author disclosures"],
+        text: "An author consulted for the sponsor." }),
+      expect.objectContaining({ kind: "paragraph", section_path: ["Author disclosures"],
+        text: "An author received a grant." }),
+      expect.objectContaining({ kind: "paragraph", section_path: ["Back matter", "Disclosures"],
+        text: "The sponsor did not analyze the data." }),
+      expect.objectContaining({ kind: "table", section_path: ["Back matter", "Additional outcomes"],
+        text: "Table S1 Missed later visit Seven" })
+    ]);
   });
 });
