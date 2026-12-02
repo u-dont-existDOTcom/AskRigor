@@ -5,6 +5,7 @@ import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 import { getProtocolManifest, loadProtocol, protocolNamedElements } from "@askrigor/protocol";
 import { undoRetractionDisputeAudit } from "./helpers/undo-retraction-dispute.js";
+import { undoForumCommercialBias } from "./helpers/undo-forum-commercial-bias.js";
 
 describe("claim-specific retraction and author-dispute protocol (ARL-0107)", () => {
   it("preserves every unrelated byte and the canonical manifest is derived from the exact new XML", async () => {
@@ -13,9 +14,10 @@ describe("claim-specific retraction and author-dispute protocol (ARL-0107)", () 
     expect(XMLValidator.validate(current)).toBe(true);
     const previous = undoRetractionDisputeAudit(current);
     expect(createHash("sha256").update(previous).digest("hex")).toBe("c599319a6eee7df85363724da2b1cdf09979600124591f0e36d0c1e592f6b525");
-    expect(recorded.edits.reduce((text: string, [before, after]: [string, string]) => text.replace(before, after), previous)).toBe(current);
-    expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", version: "20.6.49", revisionDate: "2026-11-30",
-      sha256: recorded.to.sha256 });
+    expect(recorded.edits.reduce((text: string, [before, after]: [string, string]) => text.replace(before, after), previous)).toBe(undoForumCommercialBias(current));
+    expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", version: "20.6.55", revisionDate: "2026-12-02",
+      sha256: createHash("sha256").update(current).digest("hex") });
+    expect(createHash("sha256").update(undoForumCommercialBias(current)).digest("hex")).toBe(recorded.to.sha256);
     const universal = await undoOrdinaryLogicUniversal(await loadProtocol("universal"));
     expect(createHash("sha256").update(universal).digest("hex")).toBe("e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e");
   });

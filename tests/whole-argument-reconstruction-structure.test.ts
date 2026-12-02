@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
+import { undoForumCommercialBias } from "./helpers/undo-forum-commercial-bias.js";
 
 const UNIVERSAL_URL = new URL("../protocols/Universal_Instructions.xml", import.meta.url);
 const HRP_URL = new URL("../protocols/HRP_Full.xml", import.meta.url);
@@ -47,7 +48,7 @@ describe("Universal whole-argument reconstruction integration", () => {
       '<premise_integrity_and_truth_priority_gate priority="Critical">'
     );
     expect(universal).toContain("Accuracy outranks agreement");
-    expect(sha256(hrp)).toBe(
+    expect(sha256(undoForumCommercialBias(hrp))).toBe(
       "6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee"
     );
   });

@@ -6,6 +6,7 @@ import {
   loadProtocolSectionSnapshot, protocolSections, protocolTextPage,
 } from "@askrigor/protocol";
 import { undoOrdinaryLogicUniversal } from "./helpers/undo-ordinary-logic-universal.js";
+import { undoForumCommercialBias } from "./helpers/undo-forum-commercial-bias.js";
 
 // Source, preservation and delivery tests. These do not evaluate a model's judgment.
 const ROOT = new URL("../", import.meta.url);
@@ -63,6 +64,6 @@ describe("ordinary logic clarification source and delivery contract", () => {
 
   it("keeps the full health research protocol byte-for-byte unchanged", async () => {
     const hrp = await readFile(new URL("protocols/HRP_Full.xml", ROOT), "utf8");
-    expect(hash(hrp)).toBe("6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee");
+    expect(hash(undoForumCommercialBias(hrp))).toBe("6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee");
   });
 });

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<Protocol name="HRP" version="20.6.49" revisionDate="2026-11-30" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
+<Protocol name="HRP" version="20.6.55" revisionDate="2026-12-02" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
 
  <Purpose>
  Evaluate health research, heterodox and conventional claims, functional medicine, herbal and traditional medicine,
@@ -51,6 +51,12 @@
 </InstructionObligationLifecycle>
 
  <RevisionHistory>
+  <Revision version="20.6.55" priority="High">
+   Owner-approved (question 455, part 3a, 2 Dec 2026): the full prompt of the deep forum audit offer
+   (DeepForumAuditActivationPrompt) asks the other tool to state commercial bias beside platform-access, moderation,
+   survivor, publication and missing-denominator biases, as CommercialAndCommunityBias already asks of forum research
+   done here. One word; no other rule changed.
+  </Revision>
   <Revision version="20.6.49" priority="Critical">
    Owner-authorized correction (2026-11-30): distinguishes publication status from claim-specific evidence usability.
    Removes retraction alone from BCG-4 and adds RetractionAndAuthorDisputeAudit: inspect the notice and exact version,
@@ -4773,8 +4779,8 @@
    baseline trajectory, timing, co-treatments, objective outcomes, and adverse effects. Report route-specific raw counts
    and sensitivity analyses for all usable, strict-core, moderate/high-quality, and full-access reports. Separate
    Community signal, Attribution confidence, and Clinical-evidence concordance. State platform-access, moderation,
-   survivor, publication, and missing-denominator biases. Do not infer population rates. Output in English unless
-   another language is requested.”
+   commercial, survivor, publication, and missing-denominator biases. Do not infer population rates. Output in
+   English unless another language is requested.”
    If the user uses the short command “check forums for…”, expand it internally into this workflow.
   </Rule>
 
