@@ -18,7 +18,8 @@ import {
   GEMINI_YOUTUBE_SUMMARY_BASIS,
   geminiTitleOnlyCandidateSchema,
   geminiYoutubeCandidateFieldValid,
-  LEGACY_SPARK_YOUTUBE_SUMMARY_BASIS,
+  geminiYoutubeDiscoveryPurposeSchema,
+  geminiYoutubeInterventionFamilySchema,
   youtubeTitleLookupKey,
   MAX_GEMINI_YOUTUBE_CANDIDATE_RESPONSE_BYTES,
   parseGeminiYoutubeCandidateHandoff,
@@ -170,7 +171,8 @@ const NOT_DESCRIBED = "not described";
 const PLACEHOLDER_CELLS: readonly number[] = [7, 8, 9, 11];
 /** The cells a correction may choose a value for, when the first answer's is invalid: target distance and kind. */
 const CHOSEN_CELLS: readonly number[] = [4, 5];
-const SUMMARY_BASES: readonly string[] = [GEMINI_YOUTUBE_SUMMARY_BASIS, LEGACY_SPARK_YOUTUBE_SUMMARY_BASIS];
+/** Cells compared without their outer spaces: all but the video, its URL and the summary basis. */
+const TRIMMED_CELLS: readonly number[] = [2, 3, 4, 5, 6, 7, 8, 9, 11];
 
 /**
  * What a correction may return (owner promise P196, 2 Dec 2026), as fixed-length records of 96-bit SHA-256 digests
@@ -373,10 +375,11 @@ export async function scoutGeminiYoutubeCandidates(
     const responses: InteractionResponse[] = [initialResponse];
     let attempt = attemptProviderPacket(initialOutput, executedSearchQueries);
     if (!attempt.success) {
-      const basis = repairBasis(initialOutput);
-      const refusal = correctionRefusal(attempt, basis, executedSearchQueries);
+      const read = repairBasis(initialOutput, executedSearchQueries);
+      const refusal = correctionRefusal(attempt, read, executedSearchQueries);
+      const basis = "refused" in read ? undefined : read;
       if (refusal !== undefined || basis === undefined) {
-        return packetFailureEnvelope(parsedInput.data, refusal ?? attempt.code, false);
+        return packetFailureEnvelope(parsedInput.data, refusal?.code ?? attempt.code, refusal?.reason ?? "unreadable");
       }
       const repairRaw = await requestGeminiInteraction(
         parsedConfig.data,
@@ -642,9 +645,10 @@ async function processGeminiBackgroundInteraction(
   const attempt = phase === "REPAIR"
     ? attemptRepairedProviderPacket(output, executedSearchQueries, current.repair_basis, input)
     : attemptProviderPacket(output, executedSearchQueries);
-  const basis = !attempt.success && phase === "INITIAL" ? repairBasis(output) : undefined;
-  const refusal = !attempt.success && phase === "INITIAL"
-    ? correctionRefusal(attempt, basis, executedSearchQueries)
+  const read = !attempt.success && phase === "INITIAL" ? repairBasis(output, executedSearchQueries) : undefined;
+  const basis = read === undefined || "refused" in read ? undefined : read;
+  const refusal = !attempt.success && read !== undefined
+    ? correctionRefusal(attempt, read, executedSearchQueries)
     : undefined;
   const initialUsage = checkpointUsage(response.usage);
   const correction = basis === undefined
@@ -700,7 +704,13 @@ async function processGeminiBackgroundInteraction(
     }
     return {
       kind: "boundary",
-      frontier: packetFailureEnvelope(input, refusal ?? attempt.code, phase === "REPAIR")
+      frontier: phase === "REPAIR"
+        ? packetFailureEnvelope(input, attempt.code)
+        : packetFailureEnvelope(
+            input,
+            refusal?.code ?? attempt.code,
+            refusal === undefined ? "unwritable_checkpoint" : refusal.reason
+          )
     };
   }
   if (!await deleteGeminiBackgroundInteraction(config, interactionId)) {
@@ -920,7 +930,7 @@ function buildRepairRequest(
   return baseInteractionRequest(model, [
     "Repair one invalid AskRigor compact candidate packet.",
     "This correction request has no search tool. Do not add, replace, or infer a search query, video, title, channel, claim, program, population, outcome, or horizon.",
-    "Write no new text: keep the text of every candidate row, title-only row, search gap and the research target exactly as it is (outer spaces may be trimmed), keep diagnosis_status, and keep the rows in their order. Fix only the packet's structure and exact constants; a row's video_id and canonical_url, to the one video the row already names; an invalid target_distance or provisional_intervention_family, to a valid value; a missing or empty provisional_specific_program, provisional_population_or_stage, provisional_outcome_and_horizon or why_surfaced, which becomes exactly not described. A row that names no video may move to title_only_rows as [title, channel, why_surfaced]. Return every row you can fix this way, leaving out only a row you can't, or what a list over its limit must lose. AskRigor refuses a correction that changes anything else.",
+    "Write no new text: keep the text of every candidate row, title-only row and search gap exactly as it is (outer spaces may be trimmed), copy the research target and diagnosis status given below, and keep the rows in their order. Fix only the packet's structure and exact constants; a row's video_id and canonical_url, to the one video the row already names; an invalid target_distance or provisional_intervention_family, to a valid value; an empty provisional_specific_program, provisional_population_or_stage, provisional_outcome_and_horizon or why_surfaced, which becomes exactly not described. Move a candidate row that names no video to title_only_rows as [title, channel, why_surfaced]. Keep one title-only row per title and channel. Leave out a candidate row that doesn't have exactly 12 cells and a title-only row that doesn't have exactly 3: their cells may have moved. Return every other row, leaving out only one you can't fix this way, or what a list over its limit must lose. AskRigor refuses a correction that changes anything else.",
     compactTransportInstructions(),
     `AskRigor research target: ${input.researchTarget}`,
     `Diagnosis status: ${input.diagnosisStatus}`,
@@ -1182,10 +1192,20 @@ function decodeCompactProviderPacket(output: string): GeminiYoutubeCandidatePack
   return parseGeminiYoutubeCandidateHandoff(JSON.stringify(canonical));
 }
 
+/** Why a first answer got no correction. */
+type NoCorrectionReason = "unreadable" | "too_many_rows" | "too_large" | "unwritable_checkpoint";
+
+const NO_CORRECTION_MESSAGES: Record<NoCorrectionReason, string> = {
+  unreadable: "Gemini scout output could not be read well enough to correct it safely",
+  too_many_rows: "Gemini scout output had more rows than a correction can be checked against",
+  too_large: "Gemini scout output was too large to correct without leaving out finds",
+  unwritable_checkpoint: "Gemini scout output could not be corrected within its checkpoint's bounds"
+};
+
 function packetFailureEnvelope(
   input: z.output<typeof scoutInputSchema>,
   code: PacketAttemptFailure["code"],
-  corrected = true
+  noCorrection?: NoCorrectionReason
 ): ProvenanceEnvelope<Record<string, never>> {
   return scoutErrorEnvelope(input, code === "query_receipt_mismatch"
     ? {
@@ -1197,9 +1217,9 @@ function packetFailureEnvelope(
     : {
         accessStatus: "error",
         code: "gemini_youtube_scout_invalid_packet",
-        message: corrected
+        message: noCorrection === undefined
           ? "Gemini scout output did not satisfy the candidate contract after one bounded correction"
-          : "Gemini scout output could not be read well enough to correct it safely",
+          : NO_CORRECTION_MESSAGES[noCorrection],
         retryable: false
       });
 }
@@ -1217,7 +1237,12 @@ function attemptRepairedProviderPacket(
 ): PacketAttempt {
   const attempt = attemptProviderPacket(output, executedSearchQueries);
   if (!attempt.success) return attempt;
-  if (basis === undefined || !repairKeepsBasis(attempt.packet, basis, input)) {
+  // The ledger a correction returns is the executed searches, word for word (Codex's fifth review of #617: the usual
+  // reconciliation lets a near-copy of a search through as an extra row).
+  const ledger = attempt.packet.discovery_queries.map(({ query }) => query.trim()).sort();
+  const executed = [...executedSearchQueries].sort();
+  const ledgerExact = ledger.length === executed.length && ledger.every((query, index) => query === executed[index]);
+  if (basis === undefined || !ledgerExact || !repairKeepsBasis(attempt.packet, basis, input)) {
     return {
       success: false,
       code: "invalid_packet",
@@ -1237,61 +1262,64 @@ function attemptRepairedProviderPacket(
  */
 function correctionRefusal(
   failure: PacketAttemptFailure,
-  basis: RepairBasis | undefined,
+  read: RepairBasis | { refused: NoCorrectionReason },
   executedSearchQueries: readonly string[]
-): PacketAttemptFailure["code"] | undefined {
-  if (executedSearchQueries.length < MIN_EXECUTED_SEARCH_QUERIES) return "query_receipt_mismatch";
-  return basis === undefined ? failure.code : undefined;
+): { code: PacketAttemptFailure["code"]; reason?: NoCorrectionReason } | undefined {
+  if (executedSearchQueries.length < MIN_EXECUTED_SEARCH_QUERIES) return { code: "query_receipt_mismatch" };
+  return "refused" in read ? { code: failure.code, reason: read.refused } : undefined;
 }
 
 /**
  * Reads what a correction of the first answer may return, from the first answer alone (owner promise P196). A
  * no-search correction writes no text of its own: it may put back a row's video ID, URL and summary basis, choose a
  * valid target distance or kind where the first answer's is invalid, trim outer spaces, write "not described" in an
- * empty program, population, outcome or why_surfaced cell, and leave out only what it can't fix that way or what a
- * list over its limit must lose, keeping the order. Codex's four reviews of #617 found that letting it change
- * whatever the first answer got wrong let it rewrite claims: an over-long claim, a row missing a cell, a shifted row.
+ * empty program, population, outcome or why_surfaced cell, move a row that names no video to the title-only finds,
+ * and leave out only what it can't fix that way or what a list over its limit must lose, keeping the order. Codex's
+ * five reviews of #617 found that letting it change what the first answer got wrong let it rewrite claims, and that
+ * every way of reading a row of the wrong shape back into place could be defeated, so such a row can't come back.
  *
  * A row's video is its video_id cell when that is a valid ID, else the video of a YouTube link in its URL cell (or,
  * failing that, its first cell). Per video, the row valid as written comes back, else the first row that can be
- * fixed, at the place of any of the video's rows. A row of another shape counts only when it has at least 11 cells
- * and its ID, both kinds and summary basis stand where they belong, the summary basis nowhere else, so no cell can
- * have moved. Title-only finds are read the same way, per the title lookup's key. Undefined when the rows can't be
- * read: not JSON, no candidate_rows list, or more rows than a basis holds.
+ * fixed, at the place of any of the video's rows. Title-only finds, and rows that name no video, are read per the
+ * title lookup's key: one find per key, the one valid as written, else the first that can be fixed. Refused when the
+ * rows can't be read (not JSON, no candidate_rows list), there are more than a basis holds, or the packet, returned
+ * as it must be, would pass the packet's byte limit.
  */
-function repairBasis(output: string): RepairBasis | undefined {
+function repairBasis(
+  output: string,
+  executedSearchQueries: readonly string[]
+): RepairBasis | { refused: NoCorrectionReason } {
   let value: unknown;
   try {
     value = JSON.parse(output.trim());
   } catch {
-    return undefined;
+    return { refused: "unreadable" };
   }
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return { refused: "unreadable" };
   const record = value as Record<string, unknown>;
   const rows = record.candidate_rows;
+  if (!Array.isArray(rows)) return { refused: "unreadable" };
   // A title_only_rows or search_gaps value of another shape gives nothing to keep.
   const titleOnly: unknown[] = Array.isArray(record.title_only_rows) ? record.title_only_rows : [];
   const gaps: unknown[] = Array.isArray(record.search_gaps) ? record.search_gaps : [];
   if (
-    !Array.isArray(rows) || rows.length > MAX_REPAIR_BASIS_CANDIDATE_ROWS ||
-    titleOnly.length > MAX_REPAIR_BASIS_TITLE_ONLY_ROWS || gaps.length > MAX_REPAIR_BASIS_SEARCH_GAPS
+    rows.length > MAX_REPAIR_BASIS_CANDIDATE_ROWS || titleOnly.length > MAX_REPAIR_BASIS_TITLE_ONLY_ROWS ||
+    gaps.length > MAX_REPAIR_BASIS_SEARCH_GAPS
   ) {
-    return undefined;
+    return { refused: "too_many_rows" };
   }
 
   const rowsInOrder: Array<{ videoId: string; source: CandidateSource | undefined }> = [];
-  const relocated: TitleOnlySource[] = [];
+  const moved: TitleOnlySource[] = [];
   for (const row of rows as unknown[]) {
-    if (!Array.isArray(row)) continue;
-    const videoId = rowVideoId(row);
-    if (videoId === undefined) {
-      // No video to correct in place: at most a title-only find, read from a row of the compact shape.
-      const exact = compactCandidateCells(row);
-      const source = exact === undefined ? undefined : titleOnlySource([exact[2], exact[3], exact[11]]);
-      if (source !== undefined) relocated.push(source);
-      continue;
+    const cells = compactCandidateCells(row);
+    const videoId = cells === undefined ? undefined : rowVideoId(cells);
+    if (cells !== undefined && videoId === undefined) {
+      const source = titleOnlySource([cells[2], cells[3], cells[11]]);
+      if (source !== undefined) moved.push(source);
+    } else if (cells !== undefined && videoId !== undefined) {
+      rowsInOrder.push({ videoId, source: candidateSource(cells, videoId) });
     }
-    rowsInOrder.push({ videoId, source: candidateSource(row, videoId) });
   }
   // Per video: the row valid as written, else the first that can be fixed.
   const chosenRow = new Map<string, CandidateSource>();
@@ -1310,37 +1338,76 @@ function repairBasis(output: string): RepairBasis | undefined {
     ];
   });
 
-  // Per lookup key: the find valid as written, else the first that can be fixed, must come back; other finds valid as
-  // written may stay where they are; the rest go. Rows moved from the candidate list are optional.
-  const fromTitleOnly = titleOnly.map((row) => titleOnlySource(row));
+  // Per lookup key, one find: valid as written, else the first that can be fixed. The title-only rows come first,
+  // then the rows that name no video, which move there.
+  const finds = [...titleOnly.map((row) => titleOnlySource(row)), ...moved];
   const chosenFind = new Map<string, TitleOnlySource>();
-  for (const source of fromTitleOnly) {
+  for (const source of finds) {
     if (source === undefined) continue;
     const held = chosenFind.get(source.key);
     if (held === undefined || (!held.asWritten && source.asWritten)) chosenFind.set(source.key, source);
   }
-  const titleOnlyRecords = [
-    ...fromTitleOnly.flatMap((source) => {
-      if (source === undefined) return [];
-      const required = chosenFind.get(source.key) === source;
-      return required || source.asWritten ? [(required ? "k" : "o") + repairDigest("title_only_row", source.expected)] : [];
-    }),
-    ...relocated.filter(({ key }) => !chosenFind.has(key))
-      .map(({ expected }) => "o" + repairDigest("title_only_row", expected))
-  ];
+  const keptFinds = finds.filter((source): source is TitleOnlySource =>
+    source !== undefined && chosenFind.get(source.key) === source);
 
   const target = typeof record.research_target === "string" && record.research_target.trim().length > 0
-    ? repairDigest("text", record.research_target.trim())
+    ? record.research_target.trim()
     : undefined;
+  const keptGaps = gaps.flatMap((gap) => {
+    const text = keptText((candidate) => candidate.length <= 500, gap);
+    return text === undefined ? [] : [text];
+  });
+  if (faithfulPacketBytes(
+    [...chosenRow.values()].slice(0, MAX_COMPACT_CANDIDATE_ROWS),
+    keptFinds.slice(0, GEMINI_YOUTUBE_SCOUT_MAX_TITLE_ONLY_CANDIDATES),
+    keptGaps.slice(0, MAX_COMPACT_SEARCH_GAPS),
+    target,
+    executedSearchQueries
+  ) > MAX_GEMINI_YOUTUBE_CANDIDATE_RESPONSE_BYTES) {
+    return { refused: "too_large" };
+  }
   return repairBasisSchema.parse({
     candidates,
-    title_only: titleOnlyRecords,
-    search_gaps: gaps.flatMap((gap) => {
-      const text = keptText((candidate) => candidate.length <= 500, gap);
-      return text === undefined ? [] : [repairDigest("text", text)];
-    }),
-    ...(target === undefined ? {} : { research_target: target })
+    title_only: keptFinds.map(({ expected }) => "k" + repairDigest("title_only_row", expected)),
+    search_gaps: keptGaps.map((gap) => repairDigest("text", gap)),
+    ...(target === undefined ? {} : { research_target: repairDigest("text", target) })
   });
+}
+
+/**
+ * About the size, in bytes, of the packet a faithful correction would return, erring large: each value a correction
+ * chooses is counted at the longest it could be. The parser refuses a packet over its byte limit, so a first answer
+ * whose faithful return would pass it can't be corrected without losing finds (Codex's fifth review of #617).
+ */
+function faithfulPacketBytes(
+  rows: readonly CandidateSource[],
+  finds: readonly TitleOnlySource[],
+  gaps: readonly string[],
+  target: string | undefined,
+  executedSearchQueries: readonly string[]
+): number {
+  const longest = (values: readonly string[]) => values.reduce((top, value) => value.length > top.length ? value : top, "");
+  const purpose = longest(geminiYoutubeDiscoveryPurposeSchema.options);
+  const kind = longest(geminiYoutubeInterventionFamilySchema.options);
+  const packet = {
+    packet_name: "gemini_youtube_candidate_handoff",
+    packet_version: "2.0",
+    research_target: target ?? "",
+    diagnosis_status: "user_supplied_diagnosis",
+    discovery_queries: executedSearchQueries.map((query) => ({ purpose, query })),
+    candidates: rows.map(({ expected }) => Object.fromEntries(COMPACT_CANDIDATE_FIELDS.map((field, cell) =>
+      [field, expected[cell] ?? (cell === 4 ? "adjacent" : kind)]))),
+    suggested_seed_video_ids: rows.slice(0, 8).map(({ expected }) => expected[0]),
+    title_only_candidates: finds.map(({ expected: [title, channel, why] }) => ({ title, channel, why_surfaced: why })),
+    search_gaps: gaps,
+    disclosures: [
+      "comments_not_retrieved",
+      "provider_metadata_not_validated_by_gemini",
+      "creator_claims_not_validated",
+      "not_medical_advice"
+    ]
+  };
+  return Buffer.byteLength(JSON.stringify(packet), "utf8");
 }
 
 interface CandidateSource {
@@ -1358,43 +1425,31 @@ interface TitleOnlySource {
   expected: [string, string, string];
 }
 
-const FREE_TEXT_CELLS: readonly number[] = [2, 3, 6, 7, 8, 9, 11];
-
 /**
- * The row a correction may return for `videoId`, or undefined when it can't return one. Of the compact shape, the
- * row may get its exact cells put back and choose an invalid target distance or kind. Of another shape, it counts
- * only with at least 11 cells and its ID, both kinds and summary basis where they belong, the summary basis nowhere
- * else, so no cell can have moved; then only missing cells are added.
+ * The row a correction may return for `videoId`, from a row of the compact shape, or undefined when it can't return
+ * one: its exact cells are put back, an invalid target distance or kind is chosen, outer spaces are trimmed, and an
+ * empty program, population, outcome or why_surfaced becomes "not described".
  */
-function candidateSource(row: readonly unknown[], videoId: string): CandidateSource | undefined {
-  const exactShape = compactCandidateCells(row) !== undefined;
-  if (!exactShape) {
-    const first = trimmed(row[0]);
-    const idInPlace = first === videoId || (linkedVideo(row[1]) === videoId && !youtubeIdCell(first));
-    const kindsInPlace = CHOSEN_CELLS.every((cell) =>
-      geminiYoutubeCandidateFieldValid(COMPACT_CANDIDATE_FIELDS[cell]!, row[cell]));
-    const basisInPlace = row.every((cell, index) => SUMMARY_BASES.includes(cell as string) === (index === 10));
-    if (row.length < 11 || !idInPlace || !kindsInPlace || !basisInPlace) return undefined;
-  }
-  let asWritten = exactShape && row[0] === videoId && row[1] === `${CANONICAL_WATCH_PREFIX}${videoId}` &&
+function candidateSource(row: readonly string[], videoId: string): CandidateSource | undefined {
+  let asWritten = row[0] === videoId && row[1] === `${CANONICAL_WATCH_PREFIX}${videoId}` &&
     row[10] === GEMINI_YOUTUBE_SUMMARY_BASIS;
   const chosen: number[] = [];
   const expected: (string | null)[] = [];
   for (const [cell, field] of COMPACT_CANDIDATE_FIELDS.entries()) {
-    const value = row[cell];
+    const value = row[cell]!;
+    const valid = (candidate: string) => geminiYoutubeCandidateFieldValid(field, candidate);
     if (cell === 0) expected.push(videoId);
     else if (cell === 1) expected.push(`${CANONICAL_WATCH_PREFIX}${videoId}`);
     else if (cell === 10) expected.push(GEMINI_YOUTUBE_SUMMARY_BASIS);
-    else if (CHOSEN_CELLS.includes(cell) && !geminiYoutubeCandidateFieldValid(field, value)) {
-      chosen.push(cell);
-      expected.push(null);
-      asWritten = false;
-    } else {
-      const valid = (candidate: string) => geminiYoutubeCandidateFieldValid(field, candidate);
+    else {
       const text = keptText(valid, value);
       if (text !== undefined) {
         expected.push(text);
-        if (!(typeof value === "string" && valid(value))) asWritten = false;
+        if (!valid(value)) asWritten = false;
+      } else if (CHOSEN_CELLS.includes(cell)) {
+        chosen.push(cell);
+        expected.push(null);
+        asWritten = false;
       } else if (PLACEHOLDER_CELLS.includes(cell) && isBlank(value)) {
         expected.push(NOT_DESCRIBED);
         asWritten = false;
@@ -1407,21 +1462,21 @@ function candidateSource(row: readonly unknown[], videoId: string): CandidateSou
 }
 
 /**
- * A title-only find a correction may return, read where its cells stand, or undefined when it can't return one:
- * title and channel are kept, and an empty or missing why_surfaced becomes "not described".
+ * A title-only find a correction may return, from a row of three cells, or undefined: title and channel are kept, and
+ * an empty why_surfaced becomes "not described".
  */
 function titleOnlySource(row: unknown): TitleOnlySource | undefined {
-  if (!Array.isArray(row)) return undefined;
+  if (!Array.isArray(row) || row.length !== 3 || !row.every((cell) => typeof cell === "string")) return undefined;
+  const cells = row as [string, string, string];
   const shape = geminiTitleOnlyCandidateSchema.shape;
   const checks = [shape.title, shape.channel, shape.why_surfaced]
     .map((schema) => (candidate: string) => schema.safeParse(candidate).success);
-  const title = keptText(checks[0]!, row[0]);
-  const channel = keptText(checks[1]!, row[1]);
-  const kept = keptText(checks[2]!, row[2]);
-  const whySurfaced = kept ?? (isBlank(row[2]) ? NOT_DESCRIBED : undefined);
+  const title = keptText(checks[0]!, cells[0]);
+  const channel = keptText(checks[1]!, cells[1]);
+  const whySurfaced = keptText(checks[2]!, cells[2]) ?? (isBlank(cells[2]) ? NOT_DESCRIBED : undefined);
   if (title === undefined || channel === undefined || whySurfaced === undefined) return undefined;
   return {
-    asWritten: row.length === 3 && checks.every((valid, cell) => typeof row[cell] === "string" && valid(row[cell])),
+    asWritten: checks.every((valid, cell) => valid(cells[cell]!)),
     key: youtubeTitleLookupKey(title, channel),
     expected: [title, channel, whySurfaced]
   };
@@ -1438,7 +1493,7 @@ function trimmed(value: unknown): string | undefined {
 }
 
 function isBlank(value: unknown): boolean {
-  return value === undefined || (typeof value === "string" && value.trim().length === 0);
+  return typeof value === "string" && value.trim().length === 0;
 }
 
 /**
@@ -1471,7 +1526,7 @@ function repairKeepsBasis(
   const candidatesKept = alignsInOrder(packet.candidates, candidates, (candidate, source) => {
     const cells = COMPACT_CANDIDATE_FIELDS.map((field, cell) => {
       const value = candidate[field];
-      return source.chosen.includes(cell) ? null : FREE_TEXT_CELLS.includes(cell) ? value.trim() : value;
+      return source.chosen.includes(cell) ? null : TRIMMED_CELLS.includes(cell) ? value.trim() : value;
     });
     return repairDigest("video_id", candidate.video_id) === source.id &&
       repairDigest("candidate_row", cells) === source.rest;

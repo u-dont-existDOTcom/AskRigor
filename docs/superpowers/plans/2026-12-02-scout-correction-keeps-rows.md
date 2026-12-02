@@ -28,6 +28,10 @@ is now about what a correction may write, not about what was wrong.
    valid as written; a row of 10 cells had no summary anchor; fixable finds could be dropped; trims were refused when
    the padded text already passed; the URL cell's bare ID outranked a link; search_gaps, research_target and
    diagnosis_status carried new text. All narrowed below.
+5. Codex round 5 defeated positional recovery of a wrong-shape row a fourth time (a cell inserted to put the summary
+   basis back in place). So a row of the wrong shape is no longer recovered at all: it must be left out. Also: a
+   padded kind could be re-chosen, an ID-less row could be dropped or counted three times, a near-copy search could
+   join the ledger, and a first answer too large to return whole could never be corrected.
 
 ## The contract now
 
@@ -38,18 +42,21 @@ A no-search correction writes no text of its own. It may:
   to the correction step);
 - trim outer spaces from a text cell;
 - write exactly "not described" in an empty or missing program, population/stage, outcome or why_surfaced cell;
-- move a row that names no video to title_only_rows as [title, channel, why_surfaced];
+- move a row that names no video to title_only_rows as [title, channel, why_surfaced] (it must, once per
+  title-lookup key);
 - leave out only what it can't fix this way: first-answer order stays, and every find it can fix comes back, except
   only as many as a list over the contract's limit (16 candidates, 6 title-only, 8 search gaps) must lose;
 - keep the search gaps and research target as they are (trimmed), and the request's diagnosis status.
 
-A row of another shape is read where its cells stand, and only when it has at least 11 cells and its ID, both kinds
-and summary basis stand where they belong, the summary basis nowhere else, so no cell can have moved. Per video, the
-row valid as written comes back, else the first that can be fixed, at the place of any of that video's rows. Per
-title-lookup key (the lookup's own `youtubeTitleLookupKey`, now shared), the find valid as written, else the first
-that can be fixed, must come back; other finds valid as written may stay. Comparisons ignore outer spaces. A row's
-video comes from its video_id cell, else a link (not a bare ID) in its URL cell, else a link in its first cell. A
-first answer with more than 24 candidate rows, 12 title-only rows or 16 search gaps gets no correction. The
+A candidate row without exactly 12 cells, or a title-only row without exactly 3, can't come back: which cell went
+missing or was added can't be known (the brief let such a row "change whole"; Codex's rounds 2 to 5 showed every way
+of reading it back could put a program in the claim). Per video, the row valid as written comes back, else the first
+that can be fixed, at the place of any of that video's rows. Per title-lookup key (the lookup's own
+`youtubeTitleLookupKey`, now shared), one find: valid as written, else the first that can be fixed. Comparisons
+ignore outer spaces, kinds included (a padded kind is kept, not re-chosen). A row's video comes from its video_id
+cell, else a link (not a bare ID) in its URL cell, else a link in its first cell. The corrected search ledger is the
+executed searches word for word. A first answer with more than 24 candidate rows, 12 title-only rows or 16 search
+gaps, or whose faithful return would pass the packet's byte limit, gets no correction, and the error says which. The
 correction prompt says all of this.
 
 Also:
@@ -84,6 +91,7 @@ Also:
 - `tests/mcp-gemini-scout-continuation.test.ts`: the largest basis fits the token; an oversized state is deleted, and
   the result says whether deletion worked.
 - `tests/gemini-scout-settlement.test.ts`: the refused-correction billing case has a first answer that gets one.
-- Two older scout tests now correct a missing why_surfaced with "not described" instead of new text.
+- Two older scout tests now break a row with an empty why_surfaced, which the correction fills with "not described",
+  instead of removing a cell (a row of the wrong shape can now only be left out).
 - Full gate under `flock /tmp/askrigor-verify.lock` with vitest `--maxWorkers=2`; Codex review rounds.
 - Release only on the owner's yes in chat.
