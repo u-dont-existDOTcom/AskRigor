@@ -192,6 +192,28 @@ describe("strict runner gate and bounded fixes", () => {
     expect(result.kind).toBe("passed");
   });
 
+  it("does not treat an approved research plan with no final check as a non-research answer", async () => {
+    const plan = mcp("codex_apps", "askrigor.manage_research_access", { action: "plan_research" }, {
+      structured_content: { ok: true, researchMenu: { next: "go_on", target_matches_plain_answer: true } },
+    });
+    const { result, calls } = await fixtures([log(plan, final()), log(final("NOT RESEARCH"))], { rounds: 0 });
+    expect(calls[1]?.prompt).toBe(CLASSIFY_PROMPT);
+    expect(result.kind).toBe("failed");
+    expect(result.output).toContain("finalize_research was not called");
+    expect(result.output).not.toContain(answer);
+  });
+
+  it.each([
+    { next: "ask", target_matches_plain_answer: true },
+    { next: "go_on", target_matches_plain_answer: false },
+  ])("preserves a non-research reply when a menu did not authorize work (%j)", async (researchMenu) => {
+    const plan = mcp("codex_apps", "askrigor.manage_research_access", { action: "plan_research" }, {
+      structured_content: { ok: true, researchMenu },
+    });
+    const { result } = await fixtures([log(plan, final("Waiting.")), log(final("NOT RESEARCH"))], { rounds: 0 });
+    expect(result.kind).toBe("not_research");
+  });
+
   it("recognizes only exactly NOT RESEARCH, with no semantic/length classifier", async () => {
     const { result, calls } = await fixtures([
       log(final("A long answer ".repeat(100))), log(final("NOT RESEARCH\n")), log(check(), final()),
@@ -247,6 +269,28 @@ describe("strict runner gate and bounded fixes", () => {
   it("takes the latest finalization even if an earlier call passed", () => {
     const turn = parseEventLog(log(check(), check("not_ready", { nextSteps: ["Still open"] }), final()));
     expect(gate(turn)).toMatchObject({ kind: "fix", steps: ["Still open"] });
+  });
+
+  it("withholds the earlier answer when classification calls a rejected final check", async () => {
+    const { result, calls } = await fixtures([
+      log(final()),
+      log(check("not_ready", { nextSteps: ["Inspect the remaining source."] }), final("NOT RESEARCH")),
+    ], { rounds: 0 });
+    expect(calls[1]?.prompt).toBe(CLASSIFY_PROMPT);
+    expect(result.kind).toBe("failed");
+    expect(result.output).toContain("Inspect the remaining source.");
+    expect(result.output).not.toContain(answer);
+  });
+
+  it("requires the checked draft when classification calls a passing final check", async () => {
+    const { result, calls } = await fixtures([
+      log(final()),
+      log(check(), final("NOT RESEARCH")),
+      log(final()),
+    ]);
+    expect(calls[2]?.prompt).toBe(DRAFT_PROMPT);
+    expect(result.kind).toBe("passed");
+    expect(result.output).toBe(`${answer}\n\n${footer}`);
   });
 
   it.each([null, { message: "tool failed" }])("retries missing/failed finalizer results (%j)", (error) => {
