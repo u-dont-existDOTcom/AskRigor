@@ -3,6 +3,11 @@ import { readFile } from "node:fs/promises";
 
 import { describe, expect, it } from "vitest";
 
+import {
+  GEMINI_YOUTUBE_OFFERED_INTERVENTION_FAMILIES,
+  geminiYoutubeInterventionFamilySchema
+} from "../packages/sources/src/index.js";
+
 const skillUrl = new URL(
   "../integrations/gemini-spark/scout-youtube-for-askrigor-staged/SKILL.md",
   import.meta.url
@@ -17,9 +22,11 @@ describe("automated Gemini AskRigor candidate scout", () => {
 
     // 9,000 bytes since 2026-09-27: the patient-phrasing probes found collagen in
     // three of three hip bench runs where the shorter skill found it in none.
-    expect(Buffer.byteLength(skill, "utf8")).toBeLessThanOrEqual(9_000);
+    // 13,000 since 2026-12-02: the treatment kinds' rule, definitions and
+    // tie-breaks the owner approved word for word (owner answer 459 1a).
+    expect(Buffer.byteLength(skill, "utf8")).toBeLessThanOrEqual(13_000);
     expect(longestLine).toBeLessThanOrEqual(500);
-    expect(sha256).toBe("61fda03a6ec3a952b5a55e8167a49b6c75efdf1eeebd534baf8895fe8f7b65ad");
+    expect(sha256).toBe("95d06858a44aba9598a4c8cd7d572a1047e594a9b9ce44c5b15c03cc62d87545");
     expect(skill).toContain("Probe the way patients talk");
   });
 
@@ -105,5 +112,29 @@ describe("automated Gemini AskRigor candidate scout", () => {
     expect(setup).toContain("MCP remains unchanged");
     expect(setup).toContain("$1.00");
     expect(setup).toContain("$50.00");
+  });
+
+  it("offers the owner's 13 treatment kinds, each defined, and never the retired one (owner answer 459 1a)", async () => {
+    const skill = await readFile(skillUrl, "utf8");
+    const contract = /Every `provisional_intervention_family` is one of([^.]*)\./u.exec(skill)?.[1] ?? "";
+    const offered = [...contract.matchAll(/`([a-z_]+)`/gu)].map((match) => match[1]);
+
+    expect(offered).toEqual([...GEMINI_YOUTUBE_OFFERED_INTERVENTION_FAMILIES]);
+    expect(offered).toHaveLength(13);
+    for (const kind of GEMINI_YOUTUBE_OFFERED_INTERVENTION_FAMILIES) {
+      expect(skill).toContain(`- \`${kind}\`: `);
+    }
+    expect(skill).not.toContain("behavioral_environmental");
+    expect(skill).toContain("whatever it reports of it: benefit, no change, harm or stopping");
+    expect(skill).toContain("Where two kinds fit:");
+    expect(skill).not.toContain("combined_program");
+  });
+
+  it("still reads the retired kind in older packets and records", () => {
+    expect(geminiYoutubeInterventionFamilySchema.parse("behavioral_environmental")).toBe("behavioral_environmental");
+    expect(geminiYoutubeInterventionFamilySchema.safeParse("combined_program").success).toBe(false);
+    for (const kind of GEMINI_YOUTUBE_OFFERED_INTERVENTION_FAMILIES) {
+      expect(geminiYoutubeInterventionFamilySchema.parse(kind)).toBe(kind);
+    }
   });
 });

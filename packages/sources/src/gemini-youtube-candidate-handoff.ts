@@ -52,18 +52,37 @@ export const geminiYoutubeDiscoveryPurposeSchema = z.enum([
   "conventional_negative"
 ]);
 
+/**
+ * Spark's treatment kinds (owner answer 459 1a, 2 Dec 2026), in its
+ * instructions' order; each has a definition and tie-breaks in Spark's
+ * SKILL.md. The last, `behavioral_environmental`, is read unchanged in older
+ * packets and saved records but no longer offered: a kind is part of a video's
+ * class ID and program fingerprint, and an old record can't say which of its
+ * two successors was meant.
+ */
 export const geminiYoutubeInterventionFamilySchema = z.enum([
-  "nutrition_or_elimination",
-  "oral_supplement",
-  "local_mechanical",
-  "behavioral_environmental",
-  "topical_or_traditional",
-  "device_or_energy",
+  "medication",
   "regenerative_or_biologic",
   "conventional_injection",
   "conventional_surgery",
-  "other"
+  "exercise_or_training",
+  "behavioral_or_psychological",
+  "exposure_control",
+  "nutrition_or_elimination",
+  "oral_supplement",
+  "local_mechanical",
+  "topical_or_traditional",
+  "device_or_energy",
+  "other",
+  "behavioral_environmental"
 ]);
+
+/** The kinds Spark is offered: every kind but the retired one. */
+export const GEMINI_YOUTUBE_OFFERED_INTERVENTION_FAMILIES: readonly z.infer<
+  typeof geminiYoutubeInterventionFamilySchema
+>[] = geminiYoutubeInterventionFamilySchema.options.filter(
+  (kind) => kind !== "behavioral_environmental"
+);
 
 const discoveryQuerySchema = z.object({
   purpose: geminiYoutubeDiscoveryPurposeSchema,

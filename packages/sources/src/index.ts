@@ -222,6 +222,7 @@ export {
   geminiYoutubeCandidateValidationReceiptSchema,
   geminiYoutubeDiscoveryPurposeSchema,
   geminiYoutubeInterventionFamilySchema,
+  GEMINI_YOUTUBE_OFFERED_INTERVENTION_FAMILIES,
   geminiYoutubeSummaryBasisSchema,
   parseGeminiYoutubeCandidateHandoff,
   deriveGeminiYoutubeCandidateFrontier,
