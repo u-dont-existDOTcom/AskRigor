@@ -109,6 +109,20 @@ function structuredResult(value: unknown): ObjectValue | undefined {
   return undefined;
 }
 
+/** An actual go-ahead for a registered question cannot be canceled by the model's classification alone. */
+function hasApprovedResearchPlan(turn: ParsedTurn): boolean {
+  for (const call of turn.tools.toReversed()) {
+    if (!isAskRigorTool(call.server, call.tool) || call.tool.slice(call.tool.indexOf(".") + 1) !== "manage_research_access" ||
+      call.error != null || !object(call.arguments) || call.arguments.action !== "plan_research" ||
+      (object(call.result) && call.result.isError === true)) continue;
+    const result = structuredResult(call.result);
+    if (result?.ok !== true || !object(result.researchMenu)) continue;
+    const menu = result.researchMenu;
+    return menu.next === "go_on" && menu.target_matches_plain_answer === true;
+  }
+  return false;
+}
+
 function finalizeCall(call: ToolCall, item: ObjectValue): FinalizeCall {
   const receipt = structuredResult(call.result);
   const args = object(call.arguments) ? call.arguments : {};
@@ -470,7 +484,8 @@ export async function runStrictTurn(
       const earlierAnswer = turn.answer;
       classified = true;
       turn = mergeTurns(turn, await execute(decision.prompt, turn.threadId));
-      if (turn.answer === "NOT RESEARCH" && !turn.failure && turn.completed && otherTools(turn).length === 0) {
+      if (turn.finalizations.length === 0 && !hasApprovedResearchPlan(turn) && turn.answer === "NOT RESEARCH"
+        && !turn.failure && turn.completed && otherTools(turn).length === 0) {
         return { kind: "not_research", turn, fixes, output: `Not a research answer (no final check).\n\n${earlierAnswer}` };
       }
     } else {

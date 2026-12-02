@@ -921,8 +921,16 @@ deduplication fingerprint marker. Later duplicates leave that body unchanged
 and append private generated comments containing the anonymous count,
 observation timestamp, the related issue reference when that repeat names one,
 the repeat's detailed report when it carries one, and canonical fingerprint
-marker. A detailed report is part of neither the fingerprint nor the hidden
-metadata, and it is stored only there, in the private lessons repository.
+marker. Detailed report text is stored only in the private lessons repository.
+
+An issue or comment for an approved report starts with a hidden readback marker.
+The marker contains two SHA-256 digests, one for the screened report fields and
+one for the body sent, excluding the marker itself. The marker contains no
+report text. The server reads the stored body back before reporting success.
+The server keeps up to 256 recent attempts in memory, keyed by the screened
+report fields' digest. Each entry holds only the sent body's digest and the
+parent issue number when known. The list is cleared when the process restarts.
+
 For a connector repeat, the comment starts with that occurrence's inventory,
 then its general lesson, observed and expected behavior, part to change, failure
 reason and synthetic regression. This preserves occurrence-specific detail
