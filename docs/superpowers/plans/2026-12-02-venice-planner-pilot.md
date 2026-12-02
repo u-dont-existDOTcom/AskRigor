@@ -1,8 +1,8 @@
 # Venice research planner and independent draft review
 
-2 December 2026 · Design for an approved offline planner pilot
+2 December 2026 · Design for a capability probe and an offline planner pilot
 
-The pilot uses invented questions, context, credentials, account states, and billing replies. The planner's direct Anthropic route is the comparison. Independent draft review stays on direct Anthropic. The design draft contains only this document. The simulation has its own draft and runs without live inference, search, or billing calls.
+The proposed pilot uses invented questions, context, credentials, account states, and billing replies. The planner's direct Anthropic route is the comparison. Independent draft review stays on direct Anthropic. The fake-server simulation runs separately from the capability probe and uses no live inference, search, or billing calls.
 
 ## What the current calls need
 
@@ -22,7 +22,9 @@ Venice's documented Claude Code integration translates Anthropic Messages into O
 
 A live route would involve Venice, the upstream model provider, and potentially a search provider. Removing account metadata leaves personal detail written in a question or generated query. Venice lists Claude Opus 5.5 as Anonymized and states that third-party providers for that class may retain or use prompts or outputs under their own policies. Any later live decision needs the terms of the exact route, the prompt and query fields sent to each party, and the handling of a fallback that might resend the question. Keep trial logs to outcome, model, search count, and cost fields. [Venice model catalog](https://docs.venice.ai/models/text) · [Venice privacy policy](https://venice.ai/legal/privacy-policy)
 
-The illustrative rates are $4 per million input tokens, $20 per million output tokens, and an assumed $0.01 per separately metered search. Each estimate below includes two searches per model call. The search figure is a scenario input, and the table uses no measured production usage. [Venice pricing](https://docs.venice.ai/pricing)
+The table uses Anthropic's list prices for Claude Opus 5.5, $4 per million input tokens and $20 per million output tokens. The exact Venice price still needs confirmation. Each estimate assumes two separately metered searches per model call at $0.01 each. [Planner rate table](../../../apps/research-mcp/src/research-planner.ts)
+
+The planner's 4,000 input tokens are a placeholder. The rubric alone is about 5,000 tokens, and hosted search adds its results to the model's input. Use the planner's call records (`ResearchPlannerCall.usage`) for measured input, output, cache reads and writes, and search counts, including retries.
 
 | Operation | Input and output tokens | Per call | Ten per day | Twenty per day |
 | --- | --- | ---: | ---: | ---: |
@@ -30,7 +32,27 @@ The illustrative rates are $4 per million input tokens, $20 per million output t
 | Draft review, if assessed later | 13,000 input, 1,500 output | $0.102 | $1.02 | $2.04 |
 | One of each, if assessed later | Both assumptions above | $0.158 | $1.58 | $3.16 |
 
-Cache use, search text, longer prompts, and retries can change the result. The existing Venice route has a shared credit ceiling. Any later accounting must include all uses of that credit, verify the funding source, and stop sends on unexpected billing. The offline simulation costs $0.
+At ten or twenty calls per day, the planner estimates are $0.56 or $1.12. The combined estimates for ten or twenty calls of each kind are $1.58 or $3.16. Each estimate is below the owner's $5/day Venice credit on its own. The meaning judge and dossier comparisons already draw from that same credit, so compare their daily usage plus any proposed new calls with the $5 total. Any later accounting should verify the funding source and stop sends on unexpected billing. The offline simulation costs $0.
+
+## Capability probe before the fake-server pilot
+
+With the owner's approval for the probe, a Claude session uses the owner's Venice credit and sends two invented questions through the proposed planner route. Use the exact configured planner model and record the route, the requested model ID, and the model ID Venice reports. Use the same planner rubric and request settings for both questions, with invented context if needed.
+
+- Ambiguous question — “Is a small telescope better?”
+- Lookup — “On what date was Python 3.0 released? Check the release page, the announcement, and the documentation history for independent confirmation.”
+
+Record whether Venice honors each setting and what in the reply or usage shows it. Keep only the fields needed to substantiate each observation. Mark a setting unverified if the probe cannot exercise it or the reply provides no evidence. A successful request alone only shows that Venice accepted it.
+
+| Observation to record | Open question it answers |
+| --- | --- |
+| Whether Venice applies the planner's JSON schema and the reply validates against it. | Can the planner use Venice's structured output for the existing plan validator? |
+| Whether Venice honors the requested reasoning effort, using any explicit setting or usage evidence for the exact model. | Can the planner carry over its effort setting on this route? |
+| Whether Venice honors the rubric's ephemeral cache marking. Check for a cache write and a cache read across the two requests with the same rubric. | Can the planner reuse its rubric through the provider cache and measure that reuse? |
+| Whether Venice reports a refusal separately from a normal reply or a transport error, with a category or fallback model if exposed. If neither question produces a refusal, record this as unverified. | Can the planner preserve a refusal and handle it through the existing refusal path? |
+| Whether the hosted search limit is enforced when the lookup calls for more checks than the planner's limit of two. Look for a limit signal or search trace. A short result list alone leaves enforcement unverified. | Can Venice cap hosted searches per request, or does AskRigor need to count and cap searches itself? |
+| Whether Venice reports a search count in usage that tracks executed queries. Check whether an explicit zero can be distinguished from a missing count. | Can the planner use Venice's count to decide when to retry and to account for search usage? |
+
+Run the fake-server pilot after Claude records these results. Use them to model supported behaviors and exercise the planner's fallback when a capability is unsupported or unverified.
 
 ## Fake-server acceptance
 
@@ -44,6 +66,8 @@ Use the existing planner and reviewer fixtures as the direct reference. Inject f
 | Different account, disabled switch, depleted balance, and unexpected charge | No Venice request when ineligible. Verify reserve before send, settle once, and stop further sends after unexpected billing. |
 | Independent review and unrelated calls | Direct reviewer fixture still works, and the fake Venice transport receives neither review nor any unrelated operation. |
 
-## Decision recorded
+## Question for the owner
 
-“Would you approve a fake-server pilot for the planner first, with draft review staying on direct Anthropic while we assess search and privacy parity?” The owner accepted this recommendation on 2 December 2026. Run the approved simulation first. Any later comparison would need a blind reading of identical questions for correct interpretation, decisive source coverage, unnecessary clarification, and plan usefulness. A separate review comparison would measure missed material findings, false flags, and long-draft behavior. Compare against criteria set before seeing candidate outputs.
+Would you approve the two-question Venice capability probe by Claude, followed by a fake-server planner pilot, with draft review staying on direct Anthropic?
+
+I recommend that sequence. Use the probe to find out which controls Venice supports, then use the simulation to test how AskRigor handles them. Sending real research to Venice would be a separate decision. Any later planner comparison would need a blind reading of identical questions for correct interpretation, decisive source coverage, unnecessary clarification, and plan usefulness. A separate review comparison would measure missed material findings, false flags, and long-draft behavior. Set the comparison criteria before seeing candidate outputs.
