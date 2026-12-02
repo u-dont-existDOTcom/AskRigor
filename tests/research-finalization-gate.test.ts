@@ -3309,6 +3309,35 @@ describe("finalize_research gate", () => {
     }, options).notes!.filter((step) => step !== TOOL_LIST_REFRESH_HINT).join(" ")).toMatch(/Video ggggggggggg is not among the videos found/u);
   });
 
+  it("counts the videos of a caller's checked candidate list as found, but not as a discovery round (owner answer 456 1a)", () => {
+    // Codex's review of 2 Dec 2026: the caller's searches are not AskRigor's, so the list earns no round, angle or
+    // saturation; only the videos YouTube confirmed, and those left to judgment, count as found.
+    const base = {
+      community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET,
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }]
+    };
+    const list = sign("youtube_candidate_check", { videos: ["ggggggggggg"], alt: ["hhhhhhhhhhh"], open: 0,
+      target: researchTargetDigest(TARGET) }, options);
+    const videoG = sign("youtube_video_audit", {
+      video: "ggggggggggg", state: "api_visible_complete", lock: "pass", records: 60
+    }, options);
+    const audited = finalizeResearch({
+      ...base, receipts: [survey, emptySearch, list, videoG, study], material_video_ids: ["ggggggggggg"]
+    }, options);
+    expect(advisoryNotes(audited).filter((step) => step !== TOOL_LIST_REFRESH_HINT).join(" ")).not.toMatch(/is not among the videos found/u);
+    expect(audited.community.material_videos).toEqual(["ggggggggggg"]);
+    // The list alone is no community discovery: AskRigor's own rounds are still asked for.
+    expect(finalizeResearch({
+      ...base, receipts: [list, videoG, study], material_video_ids: ["ggggggggggg"]
+    }, options).notes!.filter((step) => step !== TOOL_LIST_REFRESH_HINT).join(" ")).toMatch(/Find community videos with scout_gemini_youtube_candidates/u);
+    // A list checked for another research target finds nothing for this one.
+    const elsewhere = sign("youtube_candidate_check", { videos: ["ggggggggggg"], open: 0,
+      target: researchTargetDigest("another question") }, options);
+    expect(finalizeResearch({
+      ...base, receipts: [survey, emptySearch, elsewhere, videoG, study], material_video_ids: ["ggggggggggg"]
+    }, options).notes!.filter((step) => step !== TOOL_LIST_REFRESH_HINT).join(" ")).toMatch(/Video ggggggggggg was found only by discovery for another research target/u);
+  });
+
   it("counts a video the person gave, which Gemini read, as found, but not as a discovery round", () => {
     // "Check this video" (AskRigor#248): the person's own video is audited for comments like any material video.
     const base = {

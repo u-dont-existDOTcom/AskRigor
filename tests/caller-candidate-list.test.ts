@@ -9,7 +9,7 @@ import {
   type CallerCandidateList
 } from "../apps/research-mcp/src/caller-candidate-list.js";
 import { laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
-import { GEMINI_OWN_YOUTUBE_SEARCH } from "../apps/research-mcp/src/register-tools.js";
+import { GEMINI_OWN_YOUTUBE_SEARCH, GEMINI_OWN_YOUTUBE_SEARCH_ONE_BY_ONE } from "../apps/research-mcp/src/register-tools.js";
 import { discoveryQueryDigest, researchTargetDigest, verifyResearchReceipt }
   from "../apps/research-mcp/src/research-receipts.js";
 import { SCOUT_TITLE_LOOKUP_LIMIT } from "../apps/research-mcp/src/scout-title-lookup.js";
@@ -117,14 +117,16 @@ describe("a caller's own candidate list (owner answer 456 1a)", () => {
     const objects = parseCallerCandidateList({
       discovery_queries: QUERIES,
       candidates: [{ video_id: REAL, title: videos[REAL]!.title, channel: "Joint Diary" },
-        // The same ID twice is checked once.
-        { video_id: REAL, title: "A second title for it" }],
+        // The same ID under another title is checked with each title; the same title twice, once.
+        { video_id: REAL, title: "A second title for it" }, { video_id: REAL, title: videos[REAL]!.title }],
       title_only_candidates: [{ title: "Ninety days of mobility drills" }],
     });
     expect(objects).toEqual({ ok: true, list: {
       queries: QUERIES,
-      candidates: [{ video_id: REAL, title: videos[REAL]!.title, channel: "Joint Diary" }],
+      candidates: [{ video_id: REAL, title: videos[REAL]!.title, channel: "Joint Diary" },
+        { video_id: REAL, title: "A second title for it" }],
       title_only: [{ title: "Ninety days of mobility drills" }],
+      left_out: { candidates: [], title_only: [] },
     } });
 
     const rows = parseCallerCandidateList(compactPacket(CALLER_LIST_LIMITS.titleOnly));
@@ -156,8 +158,12 @@ describe("a caller's own candidate list (owner answer 456 1a)", () => {
     expect(issues({ candidates: [{ video_id: REAL }] }).join(" ")).toContain("candidate_list.candidates.0.title");
     expect(issues({ discovery_queries: QUERIES })).toEqual(["candidate_list names no video: give candidates or title_only_candidates"]);
     expect(issues({ candidates: [], candidate_rows: [] }).join(" ")).toContain("give candidates or candidate_rows, not both");
-    expect(issues({ title_only_candidates: Array.from({ length: 11 }, (_, index) => ({ title: `Title ${index}` })) })
-      .join(" ")).toContain("candidate_list.title_only_candidates");
+    // Past the call's limits is not malformed: the rest comes back unchecked (left_out); past 100 entries is.
+    const eleven = parseCallerCandidateList({ title_only_candidates: Array.from({ length: 11 },
+      (_, index) => ({ title: `Title ${index}` })) });
+    expect(eleven.ok && eleven.list.left_out.title_only).toEqual([{ title: "Title 10" }]);
+    expect(issues({ title_only_candidates: Array.from({ length: CALLER_LIST_LIMITS.entries + 1 },
+      (_, index) => ({ title: `Title ${index}` })) }).join(" ")).toContain("candidate_list.title_only_candidates");
     expect(issues({ candidate_rows: [[REAL, "", "A title"]] }).join(" ")).toContain("candidate_list.candidate_rows.0");
     expect(issues({ candidate_rows: [["not an id", ...Array(11).fill("x")]] }))
       .toEqual(["candidate_list.candidate_rows.0 needs the video's 11-character ID first and its title third, as in Spark's rows"]);
@@ -168,6 +174,7 @@ describe("a caller's own candidate list (owner answer 456 1a)", () => {
   it("checks every ID, looks a fake ID's title up, leaves a retitled ID to the model, and searches at most four titles", async () => {
     const { searched } = stubYoutube({ searchable: { "Ninety days of mobility drills": FOUND_BY_TITLE } });
     const list: CallerCandidateList = {
+      left_out: { candidates: [], title_only: [] },
       queries: QUERIES,
       candidates: [
         { video_id: REAL, title: videos[REAL]!.title, channel: "Joint Diary" },
@@ -204,7 +211,7 @@ describe("a caller's own candidate list (owner answer 456 1a)", () => {
 
   it("finds a fake ID's video by its title when the search limit leaves room", async () => {
     stubYoutube({ searchable: { "Ninety days of mobility drills": FOUND_BY_TITLE } });
-    const check = await checkCallerCandidateList({ queries: [], candidates: [
+    const check = await checkCallerCandidateList({ queries: [], left_out: { candidates: [], title_only: [] }, candidates: [
       { video_id: FAKE, title: "Ninety days of mobility drills", channel: "Mover" }], title_only: [] }, CONFIG);
     expect(check.output.title_lookup.found).toEqual([{ video_id: FOUND_BY_TITLE, title: "Ninety days of mobility drills",
       channel: "Mover", declared_title: "Ninety days of mobility drills" }]);
@@ -212,13 +219,14 @@ describe("a caller's own candidate list (owner answer 456 1a)", () => {
     expect(check.open).toBe(0);
   });
 
-  it("counts titles YouTube's quota stopped as open and rate limited", async () => {
+  it("counts titles YouTube's quota stopped as open, and a list YouTube answered nothing for as unchecked", async () => {
     stubYoutube({ quota: true });
-    const check = await checkCallerCandidateList({ queries: [], candidates: [],
+    const check = await checkCallerCandidateList({ queries: [], candidates: [], left_out: { candidates: [], title_only: [] },
       title_only: [{ title: "Invented title number 1" }, { title: "Invented title number 2" }] }, CONFIG);
     expect(check.output.title_lookup.unresolved.map(({ reason }) => reason))
       .toEqual(["search_quota_exhausted", "search_quota_exhausted"]);
-    expect({ open: check.open, rl: check.rl, inc: check.inc }).toEqual({ open: 2, rl: 2, inc: 2 });
+    expect({ open: check.open, incomplete: check.incomplete, checkedAny: check.checkedAny })
+      .toEqual({ open: 2, incomplete: 2, checkedAny: false });
   });
 
   async function callSearch(surface: "/mcp" | "/mcp/gemini", args: Record<string, unknown>) {
@@ -239,7 +247,7 @@ describe("a caller's own candidate list (owner answer 456 1a)", () => {
     }
   }
 
-  it("signs a discovery round that marks the searches as the caller's own, and lists the found videos in data", async () => {
+  it("signs a check of the caller's own list, no discovery round, and lists the found videos in data", async () => {
     const { searched } = stubYoutube({ searchable: { "Invented title number 1": TITLE_ROW_VIDEO } });
     const packet = compactPacket(1);
     packet.candidate_rows.push([RETITLED, `https://www.youtube.com/watch?v=${RETITLED}`, "Joint recovery with drills",
@@ -251,13 +259,18 @@ describe("a caller's own candidate list (owner answer 456 1a)", () => {
     expect(searched).toEqual(["Invented title number 1"]);
     expect((structured!.data as Array<{ video_id: string }>).map(({ video_id }) => video_id)).toEqual([REAL, TITLE_ROW_VIDEO]);
     expect(structured!.candidate_list).toMatchObject({ ids_checked: 2, searches: { run_by: "caller", declared: 2 } });
-    expect(text).toContain("The searches are recorded as yours (2 declared), not run or checked by AskRigor");
+    expect(text).toContain("Your searches are recorded as yours (2 declared), not run or checked by AskRigor, so this " +
+      "check is no discovery round of AskRigor's");
+    // Codex's review: the caller's searches are never the open discovery search.
+    expect(text).toContain("later_inputs.discovery was not recorded for this list");
     expect(text).toContain("1 ID(s) have a YouTube title other than yours");
     const receipt = verifyResearchReceipt(structured!.research_receipt as string, { secret: SECRET });
-    expect(receipt).toMatchObject({ ok: true, kind: "youtube_search", claims: {
-      cs: "1", dv: "1", videos: [REAL, TITLE_ROW_VIDEO], alt: [RETITLED], access: "complete", open: "0",
-      q: discoveryQueryDigest(QUERIES.map(({ query }) => query)), target: researchTargetDigest(TARGET),
+    expect(receipt).toMatchObject({ ok: true, kind: "youtube_candidate_check", claims: {
+      videos: [REAL, TITLE_ROW_VIDEO], alt: [RETITLED], access: "complete", open: "0",
+      dq: discoveryQueryDigest(QUERIES.map(({ query }) => query)), target: researchTargetDigest(TARGET),
     } });
+    // No search round's claims: no angle (q), open-discovery mark (dv), pages or limits.
+    for (const claim of ["q", "dv", "pg", "nx", "rl", "inc"]) expect(receipt.ok && receipt.claims).not.toHaveProperty(claim);
   });
 
   it("says a missing purpose only when the searches name purposes, and that a product filter wasn't applied", async () => {
@@ -274,13 +287,68 @@ describe("a caller's own candidate list (owner answer 456 1a)", () => {
     expect(bare.text).not.toContain("product_identity");
   });
 
+  it("leaves a title on another channel to judgment, and takes YouTube's channel only", async () => {
+    stubYoutube({ searchable: { "Ninety days of mobility drills": FOUND_BY_TITLE } });
+    const check = await checkCallerCandidateList({ queries: [], candidates: [], left_out: { candidates: [], title_only: [] },
+      title_only: [{ title: "Ninety days of mobility drills", channel: "Joint Diary" }] }, CONFIG);
+    expect(check.records).toEqual([]);
+    expect(check.output.title_lookup.unresolved).toEqual([{ title: "Ninety days of mobility drills", channel: "Joint Diary",
+      reason: "no_matching_video", closest: [{ video_id: FOUND_BY_TITLE, title: "Ninety days of mobility drills",
+        channel: "Mover" }] }]);
+    expect(check.judged).toEqual([FOUND_BY_TITLE]);
+  });
+
+  it("checks 16 IDs a call and returns the rest unchecked; an ID given twice is confirmed by its right title", () => {
+    const many = Array.from({ length: 18 }, (_, index) => ({ video_id: `XXXXXXXXX${String(index).padStart(2, "0")}`,
+      title: `Invented title ${index}` }));
+    const parsed = parseCallerCandidateList({ candidates: many });
+    expect(parsed.ok && parsed.list.candidates).toHaveLength(16);
+    expect(parsed.ok && parsed.list.left_out.candidates.map(({ video_id }) => video_id))
+      .toEqual(["XXXXXXXXX16", "XXXXXXXXX17"]);
+    const twice = parseCallerCandidateList({ candidates: [{ video_id: REAL, title: "A wrong title" },
+      { video_id: REAL, title: videos[REAL]!.title }, { video_id: REAL, title: "a wrong title!" }] });
+    expect(twice.ok && twice.list.candidates.map(({ title }) => title)).toEqual(["A wrong title", videos[REAL]!.title]);
+    expect(parseCallerCandidateList({ candidates: [{ video_id: REAL, title: "not described" }] }))
+      .toEqual({ ok: false, issues: [{ path: "candidate_list.candidates.0.title", message: "needs the video's title" }] });
+    // Gemini's catalog sends searches as strings.
+    const strings = parseCallerCandidateList({ candidates: [{ video_id: REAL, title: "A title" }],
+      discovery_queries: ["stiff joint story"] });
+    expect(strings.ok && strings.list.queries).toEqual([{ query: "stiff joint story" }]);
+  });
+
+  it("confirms an ID given under a wrong title and then its right one", async () => {
+    stubYoutube();
+    const parsed = parseCallerCandidateList({ candidates: [{ video_id: REAL, title: "A wrong title" },
+      { video_id: REAL, title: videos[REAL]!.title }] });
+    if (!parsed.ok) throw new Error("not parsed");
+    const check = await checkCallerCandidateList(parsed.list, CONFIG);
+    expect(check.output.confirmed.map(({ video_id }) => video_id)).toEqual([REAL]);
+    expect(check.output.retitled).toEqual([]);
+    expect(check.output.ids_checked).toBe(1);
+  });
+
+  it("refuses a search's cursor or channel with a list, and fails without a receipt when YouTube answers nothing", async () => {
+    const { fetch } = stubYoutube();
+    const scoped = await callSearch("/mcp", { query: "candidate list", cursor: "next-page-token",
+      later_inputs: { candidate_list: compactPacket(0) } });
+    expect(scoped.result.isError).toBe(true);
+    expect(scoped.structured!.candidate_list_issues).toEqual([{ path: "cursor",
+      message: "applies to a search, not to a candidate list; send it in a call without candidate_list" }]);
+    expect(fetch).not.toHaveBeenCalled();
+
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: { code: 500, message: "down" } }, { status: 500 })));
+    const down = await callSearch("/mcp", { query: "candidate list", later_inputs: { candidate_list: compactPacket(1) } });
+    expect(down.result.isError).toBe(true);
+    expect(down.structured).toMatchObject({ access_status: "error", error: { code: "candidate_list_unchecked", retryable: true } });
+    expect(down.structured).not.toHaveProperty("research_receipt");
+  });
+
   it("takes the research target from the list when the call gives none", async () => {
     stubYoutube();
     const { structured } = await callSearch("/mcp", { query: "candidate list",
       later_inputs: { candidate_list: compactPacket(0) } });
     const receipt = verifyResearchReceipt(structured!.research_receipt as string, { secret: SECRET });
-    expect(receipt).toMatchObject({ ok: true, claims: { target: researchTargetDigest(TARGET), cs: "1" } });
-    expect(receipt.ok && receipt.claims).not.toHaveProperty("dv");
+    expect(receipt).toMatchObject({ ok: true, kind: "youtube_candidate_check", claims: { target: researchTargetDigest(TARGET) } });
   });
 
   it("refuses a malformed list with its problems and signs nothing", async () => {
@@ -311,8 +379,9 @@ describe("Gemini finds the videos itself (owner answer 456 1a)", () => {
       try {
         const result = await client.callTool({ name: "search_youtube", arguments: { query: "stiff joint recovery" } });
         const text = (result.content as Array<{ text?: string }>).map(({ text: line }) => line ?? "").join("\n");
-        if (surface === "/mcp/gemini") expect(text).toContain(GEMINI_OWN_YOUTUBE_SEARCH);
-        else expect(text).not.toContain(GEMINI_OWN_YOUTUBE_SEARCH);
+        // Without the slim final check, Gemini's catalog has no candidate_list, so the text doesn't name it.
+        if (surface === "/mcp/gemini") expect(text).toContain(GEMINI_OWN_YOUTUBE_SEARCH_ONE_BY_ONE);
+        else expect(text).not.toContain(GEMINI_OWN_YOUTUBE_SEARCH_ONE_BY_ONE);
       } finally {
         await client.close();
         await server.close();
@@ -320,7 +389,10 @@ describe("Gemini finds the videos itself (owner answer 456 1a)", () => {
     }
     // Codex's red team: only when the question calls for more discovery, and no scout Gemini doesn't have.
     expect(GEMINI_OWN_YOUTUBE_SEARCH).toMatch(/^If this question calls for more YouTube discovery/u);
-    expect(GEMINI_OWN_YOUTUBE_SEARCH).toContain("Copy video IDs exactly from its results, never from memory.");
+    expect(GEMINI_OWN_YOUTUBE_SEARCH_ONE_BY_ONE).not.toContain("candidate_list");
+    expect(GEMINI_OWN_YOUTUBE_SEARCH).toContain("copied exactly from the results, never from memory");
+    // Gemini's catalog publishes the list input (the Gemini part), so the guidance names it.
+    expect(GEMINI_OWN_YOUTUBE_SEARCH).toContain("send your finds together to search_youtube as candidate_list");
     expect(GEMINI_OWN_YOUTUBE_SEARCH).not.toMatch(/Spark|scout/u);
   });
 
@@ -338,7 +410,8 @@ describe("Gemini finds the videos itself (owner answer 456 1a)", () => {
       const result = await client.callTool({ name: "search_youtube", arguments: { query: "stiff joint recovery",
         cursor: "next-page-token" } });
       const text = (result.content as Array<{ text?: string }>).map(({ text: line }) => line ?? "").join("\n");
-      expect(text).not.toContain(GEMINI_OWN_YOUTUBE_SEARCH);
+      expect(result.isError, text).not.toBe(true);
+      expect(text).not.toContain(GEMINI_OWN_YOUTUBE_SEARCH_ONE_BY_ONE);
     } finally {
       await client.close();
       await server.close();

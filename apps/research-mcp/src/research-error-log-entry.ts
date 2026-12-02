@@ -47,6 +47,8 @@ const authorizationCodes: ReadonlySet<unknown> = new Set([
 const validationCodes: ReadonlySet<unknown> = new Set([
   "invalid_input", "invalid_arguments", "validation_error", "invalid_request", "invalid_protocol", "invalid_page",
   "bad_request", "invalid_later_inputs", "crossref_input_invalid", "crossref_identifier_invalid",
+  // search_youtube's candidate_list (owner answer 456 1a) in a form AskRigor doesn't read, or with search-only inputs.
+  "candidate_list_invalid",
 ]);
 const auditDiagnosticTools = new Set(["validate_study_method_audit", "validate_review_method_audit",
   "acquire_open_full_text", "continue_open_full_text"]);

@@ -65,6 +65,12 @@ export async function lookUpScoutTitles(
     knownVideoIds: ReadonlySet<string>;
     search?: typeof searchYoutube;
     limit?: number;
+    /**
+     * A caller's own list (owner answer 456 1a; Codex's review of 2 Dec 2026): a lead with a declared channel matches
+     * only a video on that channel, and a found video's channel is YouTube's alone, never the declared one. The scout
+     * keeps its own rule.
+     */
+    strictChannel?: boolean;
   }
 ): Promise<ScoutTitleLookupResult> {
   const search = options.search ?? searchYoutube;
@@ -115,7 +121,10 @@ export async function lookUpScoutTitles(
     const titled = response.filter((record) => youtubeTitlesEqual(record.title, lead.title));
     const onChannel = titled.filter((record) =>
       record.channel_title !== undefined && youtubeChannelsEqual(record.channel_title, lead.channel));
-    const match = onChannel.length === 1 ? onChannel[0] : titled.length === 1 ? titled[0] : undefined;
+    const channelDeclared = lead.channel.trim().length > 0 && lead.channel.trim().toLowerCase() !== "not described";
+    const match = onChannel.length === 1 ? onChannel[0]
+      : options.strictChannel === true && channelDeclared ? undefined
+        : titled.length === 1 ? titled[0] : undefined;
     if (match === undefined) {
       const closest = response.slice(0, CLOSEST_RESULTS).map(({ video_id, title, channel_title }) => ({
         video_id,
@@ -130,7 +139,7 @@ export async function lookUpScoutTitles(
     found.push({
       video_id: match.video_id,
       title: match.title,
-      channel: match.channel_title ?? lead.channel,
+      channel: match.channel_title ?? (options.strictChannel === true ? "" : lead.channel),
       declared_title: lead.title,
       ...(lead.why_surfaced === undefined ? {} : { why_surfaced: lead.why_surfaced })
     });

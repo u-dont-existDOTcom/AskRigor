@@ -5,6 +5,7 @@ import { z } from "zod";
 import { LATER_INPUTS_DESCRIPTION } from "./later-inputs.js";
 import { GEMINI_FINAL_CHECK_TOOL } from "./gemini-final-check.js";
 import { isGeminiRunTool } from "./gemini-run-receipts.js";
+import { GEMINI_PUBLISHED_LATER_INPUTS } from "./gemini-published-inputs.js";
 
 import { RESEARCH_OPERATIONS } from "./register-tools.js";
 
@@ -99,6 +100,9 @@ export function installGeminiCompatibleToolCatalog(server: McpServer, finalCheck
     ]);
     if (finalCheck && isGeminiRunTool(name)) {
       inputSchema.properties = { ...(inputSchema.properties as Record<string, unknown>), run: { type: "string" } };
+    }
+    if (finalCheck && Object.hasOwn(GEMINI_PUBLISHED_LATER_INPUTS, name)) {
+      inputSchema.properties = { ...(inputSchema.properties as Record<string, unknown>), ...GEMINI_PUBLISHED_LATER_INPUTS[name] };
     }
     return { name, description, inputSchema, annotations };
   });

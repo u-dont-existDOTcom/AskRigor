@@ -2479,7 +2479,8 @@ export function finalizeResearch(
         "don't present it as searched."));
   }
   const youtubeCommunityReceipts = verified.filter(({ kind }) => kind === "youtube_scout" ||
-    kind === "youtube_survey" || kind === "youtube_community_audit" || kind === "youtube_video_audit");
+    kind === "youtube_survey" || kind === "youtube_community_audit" || kind === "youtube_video_audit" ||
+    kind === "youtube_candidate_check");
   if (youtubeCommunityReceipts.length > 0) {
     const earliestCommunity = Math.min(...youtubeCommunityReceipts.map(receiptOrder));
     if (!verified.some((receipt) => receipt.kind === "literature_search" &&
@@ -2542,7 +2543,7 @@ export function finalizeResearch(
   const directlyReadVideos = new Set<string>();
   for (const receipt of verified) {
     const { kind, claims } = receipt;
-    if (DISCOVERY_KINDS.has(kind) && text(claims.target) !== targetDigest) {
+    if (VIDEO_FINDING_KINDS.has(kind) && text(claims.target) !== targetDigest) {
       offTarget.push({
         index: receipt.index,
         reason: text(claims.target) === "" ? "no_research_target" : "other_research_target"
@@ -2561,6 +2562,11 @@ export function finalizeResearch(
       // closest results for a title it could not find. Auditing one is that
       // judgment, so they count as found by the round.
       for (const video of [...list(claims.videos), ...list(claims.alt), ...(kind === "youtube_scout" ? list(claims.unres) : [])]) discovered.add(video);
+    }
+    // Owner answer 456 1a: a caller's own candidate list, checked. Its videos YouTube confirmed, and those left to the
+    // model's judgment, count as found; it is no discovery round, since AskRigor never saw its searches.
+    if (kind === "youtube_candidate_check") {
+      for (const video of [...list(claims.videos), ...list(claims.alt)]) discovered.add(video);
     }
     if (kind === "youtube_video_claims") {
       // A video the person gave, which Gemini read, counts as found: auditing
@@ -7998,6 +8004,8 @@ const DISCOVERY_KINDS: ReadonlySet<ResearchReceiptKind> = new Set([
   "youtube_scout",
   "youtube_community_audit"
 ]);
+/** Receipts whose videos count as found for one research target: the discovery rounds, and a checked caller's list. */
+const VIDEO_FINDING_KINDS: ReadonlySet<ResearchReceiptKind> = new Set([...DISCOVERY_KINDS, "youtube_candidate_check"]);
 
 /** A first pass stops at saturation or at this many audited material videos or discovery rounds. */
 const FIRST_PASS_AUDITED_VIDEOS = 3;
@@ -8085,7 +8093,8 @@ function discoverySaturation(
       const videos = kind === "youtube_video_audit" && TERMINAL_VIDEO_STATES.has(text(claims.state))
         ? [text(claims.video)]
         : kind === "youtube_video_metadata" && ["complete", "api_visible_complete"].includes(text(claims.access)) ? [text(claims.video)]
-          : kind === "youtube_search" && text(claims.target) === target ? list(claims.videos)
+          : (kind === "youtube_search" || kind === "youtube_candidate_check") && text(claims.target) === target
+            ? list(claims.videos)
             : kind === "treatment_coverage" && text(claims.target) === target ? list(claims.screened) : [];
       for (const video of videos) settled.add(video);
     }
