@@ -200,4 +200,34 @@ describe("JATS study document index", () => {
     expect(index.blocks.some((block) => block.text === "Participant flow.")).toBe(indexed);
     expect(index.oversized_auxiliary_block_omitted ?? false).toBe(!indexed);
   }, 60_000);
+
+  // Codex's third review of #616: the limit's checks dropped back matter that fit, reported a reference list as left out,
+  // and let a floats caption make an article with an empty body look readable.
+  const withXml = async (edit: (xml: string, used: number) => string) => {
+    const source = await article();
+    const used = indexJatsStudyDocument(source).section_paths.length;
+    const xml = edit(source.xml, used);
+    return indexJatsStudyDocument({ ...source, xml, content_sha256: createHash("sha256").update(xml).digest("hex"),
+      content_bytes: Buffer.byteLength(xml) });
+  };
+  const parts = (count: number, first = 0) => Array.from({ length: count }, (_, n) =>
+    `<sec><title>${n === 0 && first === 1 ? "Back matter" : `Part ${n}`}</title><p>x</p></sec>`).join("");
+  it("indexes back matter that fits when its region's path is already there", async () => {
+    const index = await withXml((xml, used) => xml.replace("</body>", `${parts(9_999 - used, 1)}</body>`)
+      .replace("</article>", "<back><sec><title>Disclosures</title><p>The sponsor analyzed the data.</p></sec></back></article>"));
+    expect(index.section_paths).toHaveLength(10_000);
+    expect(index.blocks.at(-1)).toMatchObject({ section_path: ["Back matter", "Disclosures"], text: "The sponsor analyzed the data." });
+    expect(index.oversized_auxiliary_block_omitted).toBeUndefined();
+  }, 60_000);
+  it("reports nothing left out when the region without room holds only references", async () => {
+    const index = await withXml((xml, used) => xml.replace("</body>", `${parts(10_000 - used)}</body>`)
+      .replace("</article>", "<back><ref-list><ref><p>A reference.</p></ref></ref-list></back></article>"));
+    expect(index.section_paths).toHaveLength(10_000);
+    expect(index.oversized_auxiliary_block_omitted).toBeUndefined();
+  }, 60_000);
+  it("indexes no floats for an article whose body gave no text", async () => {
+    const index = await withXml((xml) => xml.replace(/<body>[\s\S]*<\/body>/u, "<body/>")
+      .replace("</article>", "<floats-group><fig><caption><p>Participant flow.</p></caption></fig></floats-group></article>"));
+    expect(index.blocks.some((block) => block.text === "Participant flow.")).toBe(false);
+  });
 });
