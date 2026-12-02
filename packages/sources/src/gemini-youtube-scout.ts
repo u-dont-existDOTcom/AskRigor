@@ -941,10 +941,10 @@ function attemptProviderPacket(
   // 459 1a). It is reported with every failure, so the one repair sees it
   // whatever else is wrong, and a repair that keeps it fails.
   const retired = retiredKindIssues(output);
-  const failed = (
-    code: PacketAttemptFailure["code"],
-    issues: GeminiYoutubeCandidateHandoffIssue[]
-  ): PacketAttemptFailure => ({
+  const failed = ({ code, issues }: {
+    code: PacketAttemptFailure["code"];
+    issues: GeminiYoutubeCandidateHandoffIssue[];
+  }): PacketAttemptFailure => ({
     success: false,
     code,
     // First, so the repair's 32-issue window always holds them.
@@ -955,13 +955,16 @@ function attemptProviderPacket(
     packet = decodeCompactProviderPacket(output);
   } catch (error) {
     if (!(error instanceof GeminiYoutubeCandidateHandoffError)) throw error;
-    return failed("invalid_packet", error.issues);
+    return failed({ code: "invalid_packet", issues: error.issues });
   }
   if (!searchQueriesReconcile(packet, executedSearchQueries)) {
-    return failed("query_receipt_mismatch", [{
-      path: "discovery_query_rows",
-      message: "must reproduce exactly the executed Google Search query set"
-    }]);
+    return failed({
+      code: "query_receipt_mismatch",
+      issues: [{
+        path: "discovery_query_rows",
+        message: "must reproduce exactly the executed Google Search query set"
+      }]
+    });
   }
   if (
     packet.packet_version !== "2.0" ||
@@ -969,12 +972,15 @@ function attemptProviderPacket(
       summary_basis !== GEMINI_YOUTUBE_SUMMARY_BASIS
     )
   ) {
-    return failed("invalid_packet", [{
-      path: "candidate_rows.summary_basis",
-      message: `must be ${GEMINI_YOUTUBE_SUMMARY_BASIS}`
-    }]);
+    return failed({
+      code: "invalid_packet",
+      issues: [{
+        path: "candidate_rows.summary_basis",
+        message: `must be ${GEMINI_YOUTUBE_SUMMARY_BASIS}`
+      }]
+    });
   }
-  if (retired.length > 0) return failed("invalid_packet", []);
+  if (retired.length > 0) return failed({ code: "invalid_packet", issues: [] });
   return { success: true, packet };
 }
 
