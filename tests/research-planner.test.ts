@@ -681,7 +681,9 @@ describe("AskRigor's own planning call: the three lanes (owner answer 302)", () 
     expect(RESEARCH_PLANNER_OUTPUT_SCHEMA.properties.lane).toEqual({ type: "string", enum: ["research", "light", "aside"],
       description: "research, light (one fact one named source states, to be opened and quoted) or aside (a plain " +
         "look-up AskRigor adds nothing to)." });
-    expect(RESEARCH_PLANNER_OUTPUT_SCHEMA.properties.lane.enum).toEqual([...RESEARCH_LANES]);
+    // Owner answer 457: the fourth lane, first_look, is offered only with the first-look rule (tests/first-look.test.ts).
+    expect(RESEARCH_PLANNER_OUTPUT_SCHEMA.properties.lane.enum).toEqual([...RESEARCH_LANES].filter((lane) =>
+      lane !== "first_look"));
   });
 
   it("keeps aside only with the word none, and an aside plan has no tasks, whatever the reply listed", () => {

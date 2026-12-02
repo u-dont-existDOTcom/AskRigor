@@ -140,6 +140,7 @@ import {
   PUBLIC_TOOL_LIMITS,
   atlasReviewEnabledFromEnv,
   claimAccountingModeFromEnv,
+  firstLookEnabledFromEnv,
   closingComparisonModeFromEnv,
   crossrefConfigFromEnv,
   devAccountKeysFromEnv,
@@ -2341,6 +2342,8 @@ function defineResearchOperations(
       closingComparison: (accountKey, devAccount) => switchHoldsFor(options, "closingComparison", accountKey, devAccount),
       // A dev account can set a test window for the research switches.
       researchTrial: () => ({ modes: researchSwitchModes(), windows: options.researchTrialWindows ?? researchTrialWindows }),
+      // Owner answer 457: the first look's trial, for dev accounts only, while ASKRIGOR_FIRST_LOOK is enabled.
+      firstLook: (_accountKey, devAccount) => devAccount && firstLookEnabledFromEnv(),
       ...(atlasReports === undefined ? {} : { atlasReports }),
       // Owner answer 200a: sharing is the MCP connector's, like the plain answer.
       ...(sharing === undefined ? {} : { sharedAnswers: { ...sharing, versions: async () =>

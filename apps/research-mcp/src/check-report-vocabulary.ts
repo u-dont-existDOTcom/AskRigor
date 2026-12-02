@@ -1537,6 +1537,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "finding_write_failed",
   "finding_written",
   "findings_listed",
+  "first_look",
   "first_pass",
   "first_pass_with_open_leads",
   "firsthand_outcome",

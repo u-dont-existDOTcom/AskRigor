@@ -132,9 +132,17 @@ export type PlanTaskKind = (typeof PLAN_TASK_KINDS)[number];
  * The lanes AskRigor's own plan puts a question in (owner answer 302, 14 November 2026; research-planner.ts): research,
  * the research as before; light, one fact that one named source states, opened and quoted, then one final check; and
  * aside, a plain look-up AskRigor's research would add nothing to, which the AI answers as it would without AskRigor.
+ * Since owner answer 457 (2 December 2026; first-look.ts), on an account ASKRIGOR_FIRST_LOOK holds for, also first_look:
+ * a person who must be asked before research can help, whom the AI gives a first look and asks, with no research this
+ * turn. Runtime only: the published tool lists are as they were.
  */
-export const RESEARCH_LANES = ["research", "light", "aside"] as const;
+export const RESEARCH_LANES = ["research", "light", "aside", "first_look"] as const;
 export type ResearchLane = (typeof RESEARCH_LANES)[number];
+/**
+ * The lanes a plan made without the first-look rule may name: the planning call's reply schema, and research_plan in a
+ * register_plain_answer result, are as they were before it.
+ */
+export const LANES_WITHOUT_FIRST_LOOK = ["research", "light", "aside"] as const satisfies readonly ResearchLane[];
 /**
  * Whether a plan or a menu is a light look-up: it says lane light, it has one or two tasks, and none is a method audit.
  * The planner's reply (which must also name no question) and plan_research's menu are read by this one rule. It checks
