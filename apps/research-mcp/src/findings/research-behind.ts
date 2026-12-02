@@ -463,6 +463,7 @@ export function researchBehindProblems(
       backing?: readonly FindingBacking[] | undefined;
       numbers?: ReadonlyArray<{ source?: string | undefined }> | undefined;
       forum_signal?: ForumSignal | undefined;
+      record_citations?: readonly unknown[] | undefined;
     }>;
   },
   context: ResearchBehindContext,
@@ -490,7 +491,7 @@ export function researchBehindProblems(
     });
     const signal = finding.forum_signal;
     if (signal === undefined) {
-      if (finding.sources.length === 0) {
+      if (finding.sources.length === 0 && finding.record_citations === undefined) {
         problems.push(`${at}.sources is empty: cite a key source, or, for a finding that rests on what people ` +
           "report, give its forum_signal.");
       }

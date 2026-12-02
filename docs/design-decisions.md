@@ -10,6 +10,12 @@ How to use this:
 
 ## Research and sources
 
+**Atlas findings can cite a report, book or archival record with a passage and an evidence label.**\
+The finding gives the source’s identifier, edition or version, locator, passage and the claim it is cited for. AskRigor can match the passage against the unchanged text of a public page its reader signed. An issuer, edition or locator that cannot be checked can still be supplied with its limits visible. These checks govern the card only. The privacy screen runs before storage, and a finding with a record citation goes public after the owner accepts it. · Decided: 2 Dec 2026. See [the plan](superpowers/plans/2026-12-02-atlas-verified-record-citations.md).
+
+**Compare confidentiality by jurisdiction, role and setting.**\
+For each equivalent setting, check confidentiality, compelled testimony and mandatory reporting separately. Give conclusions conditionally when a material fact is missing. · Decided: 1 Dec 2026.
+
 **A retraction, withdrawal, expression of concern or correction triggers a claim-specific integrity audit; its label neither disproves the paper nor vindicates an author's rebuttal.**\
 Why: the owner's 30 November 2026 correction, tracked as ARL-0107. HRP 20.6.49 removes bare retraction from BCG-4 and requires the current version/history, the notice's reason and scope, the substantive author response and an assessment against original methods/data and independent evidence. A reviewer records usable with limits, unresolved, or unusable for each claim. Status alone, denial alone and inadequate evidence remain unresolved; confirmed fabricated or otherwise unusable evidence cannot support the affected effect estimate. A duplicate withdrawal and republished valid results are distinguished from an active data-invalidating retraction, and a corrigendum does not imply misconduct. Existing safeguards against publication-status reliability shortcuts remain. The controller schedules the notice/dispute work instead of excluding the whole source automatically; study audits bind judgments to exact source bytes and claims; Atlas retains the status and records a separate claim-use judgment through existing later inputs. An owner confirmation acknowledges the label and never supplies the scientific judgment.\
 Supersedes: the blanket retracted-source context-only/cannot-support rule in the historical Atlas phase 2 design and the active-retraction exclusion shortcut in the external-evidence controller. Historical documents remain as history. Unresolved claims stay qualified and cannot be sole decisive causal support. The separate final-check gate for statements the assistant withdrew is unchanged, as are the six blocking checks and published tool catalog. Schema/provenance validation does not establish that the scientific assessment is true; Atlas's bibliographic check does not independently verify a reviewer-declared full-text hash. Existing public-text privacy rules still apply to review input. · Decided: 30 Nov 2026; implementation pending root review and release. Plan: docs/superpowers/plans/2026-11-30-retraction-dispute-audit.md.
@@ -211,6 +217,12 @@ Why: the owner, 3 Nov: "AskRigor isn't only for health, that's just what i focus
 Not done: dismissing a tool or source because it's outside medicine. · Decided: 3 Nov 2026 (the owner).
 
 ## The final check
+
+**A hosted final check reports continuity separately from the answer checks.**\
+A valid AskRigor signature establishes the submitted state's origin. Automatic forwarding requires the client to verify the signed-in account and the exact conversation. Preserve the last verified state when that link is unavailable. The hosted request paths treat the answer checks separately, and a failed state signature issues no replacement. · Decided: 1 Dec 2026.
+
+**The caller's AI checks the opening and conclusion against the latest corrected question before giving the answer.**\
+Keep the population, outcome or relationship, reach of the claim and purpose of the research in view, including when the user corrected them. The existing answer check keeps its six blocking checks. · Decided: 1 Dec 2026.
 
 **Only six checks can stop an answer: real sources, studies described as they were read, numbers that add up, safety claims backed by a search for harms, nothing taken back coming back, and a claim-by-claim comparison with the quick answer.**\
 Why: the old check passed on the first try once in 124 runs, mostly over paperwork, because code can check exact things but not whether the research was good.\

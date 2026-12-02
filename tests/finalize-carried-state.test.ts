@@ -35,6 +35,50 @@ it.each([
 });
 
 describe("conversation state carried between final checks", () => {
+  it("reports a valid signature separately from an unverified conversation", () => {
+    const previous = check();
+    expect(previous.carry_forward).toBeDefined();
+    const result = check({ carried_state: previous.carry_forward });
+    expect(result.carry_forward_note).toBe(
+      "The supplied state has a valid AskRigor signature. On a retry or follow-up, attach the exact state returned by the " +
+      "latest matching check in this signed-in conversation. If the client cannot establish that match, say that " +
+      "continuity could not be verified and keep the last verified state. An answer check and a continuation " +
+      "check each report their own result.",
+    );
+    expect(result.status).toBe(previous.status);
+    expect(result.next_steps).toEqual(previous.next_steps);
+    expect(result.carry_forward).toBeDefined();
+  });
+
+  it("reports a corrupt state without issuing a replacement or holding back the answer", () => {
+    const previous = check();
+    expect(previous.carry_forward).toBeDefined();
+    const result = check({ carried_state: previous.carry_forward!.replace(/^cs2~/u, "cs9~") });
+    expect(result.status).toMatch(/^ready/u);
+    expect(result.next_steps).toEqual([]);
+    expect(result.carry_forward_note).toBe(
+      "The supplied state did not verify. On a retry or follow-up, attach the exact state returned by the " +
+      "latest matching check in this signed-in conversation. If the client cannot establish that match, say that " +
+      "continuity could not be verified and keep the last verified state. An answer check and a continuation " +
+      "check each report their own result.",
+    );
+    expect(result.carry_forward).toBeUndefined();
+  });
+
+  it("reports a retry without state without inferring that it is the first check", () => {
+    const previous = check();
+    expect(previous.carry_forward_note).toBeUndefined();
+    expect(previous.round_token).toBeDefined();
+    const result = check({ round_token: previous.round_token });
+    expect(result.status).toBe(previous.status);
+    expect(result.carry_forward_note).toBe(
+      "This retry supplied no conversation state. On a retry or follow-up, attach the exact state returned by the " +
+      "latest matching check in this signed-in conversation. If the client cannot establish that match, say that " +
+      "continuity could not be verified and keep the last verified state. An answer check and a continuation " +
+      "check each report their own result.",
+    );
+  });
+
   it("returns signed, readable declarations, including on not_ready calls, and accepts the same observations next turn", () => {
     const first = check({ user_observations: [observation], primary_outcome: "Explain the effect", rejected_options: ["Option A"], principal_communities: [{ name: "r/Example", platform: "reddit", named_by_user: true }] });
     expect(first.carry_forward).toBeDefined(); expect(verifyCarriedState(first.carry_forward!, { secret: SECRET })).toEqual({ ok: true, state: first.carried });

@@ -14,7 +14,7 @@ describe("Universal whole-argument reconstruction integration", () => {
     const text = await readFile(UNIVERSAL_URL, "utf8");
 
     expect(text).toMatch(
-      /<Protocol name="AskRigor\.com universal saved instructions" version="20\.5\.46" revisionDate="2026-10-21"/
+      /<Protocol name="AskRigor\.com universal saved instructions" version="20\.5\.49" revisionDate="2026-12-01"/
     );
 
     for (const required of [

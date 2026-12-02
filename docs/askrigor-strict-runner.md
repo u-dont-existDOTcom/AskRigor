@@ -31,9 +31,9 @@ npx tsx scripts/askrigor-strict.mts --continue "Your follow-up"
 | `--state-dir DIR` | Use a different directory; default `~/.askrigor-strict`. |
 | `--help` | Print usage without running Codex. |
 
-`--continue` resumes the last saved thread in the chosen state directory. Without
-it, the runner starts a new thread. A stored carry-forward token is included in
-either case. Use separate state directories for separate conversation histories.
+`--continue` resumes the last saved thread in the chosen state directory and
+passes that thread's stored carry-forward token. A new thread starts with no
+token. Use separate state directories to retain multiple conversation histories.
 Exit status is 0 for a checked or model-declared non-research answer, 1 for an
 unchecked answer or runtime failure, and 2 for invalid arguments.
 
@@ -88,7 +88,9 @@ draft: its plain-answer note and saved line when it gives them, then its check l
 Each must stand on a line of its own, exactly as the check wrote it, in that order.
 A closing line reworded or translated into the answer's language is not compared by
 meaning: the runner sends the AI back for the lines as written. A stored
-`carried_state` must be supplied unchanged to the passing call.
+`carried_state` must match the latest token returned by a check that used the
+expected token in this thread. A retry that omits or changes it cannot replace
+that token.
 
 Readiness, draft and carried-state fixes share the `--rounds` budget. The single
 research-classification question is separate. A passing receipt can cover a
@@ -139,8 +141,9 @@ performed.
 
 The runner's state and optional logs stay on the laptop. Its state directory and
 `work` directory have mode 0700; runner-created files have mode 0600.
-`state.json` holds only `thread_id`, the latest supplied `carry_forward` token
-from a passing finalizer, and `updated_at`. Tokens are opaque continuation state.
+`state.json` holds only `thread_id`, the latest `carry_forward` token from a
+passing check with matching state, and `updated_at`. Tokens are opaque
+continuation state.
 It stores no question, answer or tool result in that file. Without `--keep-log`,
 the runner does not save events. With it, `events-<random-id>.jsonl` contains raw
 events, potentially including questions, drafts and private tool results. Keep

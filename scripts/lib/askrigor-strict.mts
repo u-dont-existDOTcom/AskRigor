@@ -355,6 +355,22 @@ export function toolWarnings(turn: ParsedTurn): string[] {
   ];
 }
 
+function inspectCarriedState(finalizations: readonly FinalizeCall[], expected?: string): {
+  lastMatches: boolean; latestPassing: string | undefined;
+} {
+  let lastMatches = true;
+  let latestPassing: string | undefined;
+  for (const call of finalizations) {
+    lastMatches = call.carriedState === expected;
+    if (!lastMatches || call.failed || call.carryForward === undefined) continue;
+    const passed = call.status === "ready" || call.status === "ready_with_limits";
+    if (passed) latestPassing = call.carryForward;
+    // An unfinished check can carry state into the next attempt, but only a passing one replaces the saved token.
+    if (passed || call.status === "not_ready" || call.status === "stopped") expected = call.carryForward;
+  }
+  return { lastMatches, latestPassing };
+}
+
 export function gate(turn: ParsedTurn, carriedState?: string, classified = false): GateDecision {
   const last = turn.finalizations.at(-1);
   const steps = last?.nextSteps ?? [];
@@ -380,17 +396,15 @@ export function gate(turn: ParsedTurn, carriedState?: string, classified = false
     kind: "fix", prompt: DRAFT_PROMPT,
     reason: "the final message is not the checked answer_draft", steps: [DRAFT_PROMPT],
   };
-  if (carriedState !== undefined && last.carriedState !== carriedState) return {
+  if (!inspectCarriedState(turn.finalizations, carriedState).lastMatches) return {
     kind: "fix", prompt: CARRIED_STATE_PROMPT,
     reason: "the final check did not include the required carried_state", steps: [CARRIED_STATE_PROMPT],
   };
   return { kind: "passed", status: last.status, answer: turn.answer, closingLines };
 }
 
-export function latestCarryForward(turn: ParsedTurn): string | undefined {
-  return turn.finalizations.findLast((call) => !call.failed
-    && (call.status === "ready" || call.status === "ready_with_limits")
-    && call.carryForward !== undefined)?.carryForward;
+export function latestCarryForward(turn: ParsedTurn, carriedState?: string): string | undefined {
+  return inspectCarriedState(turn.finalizations, carriedState).latestPassing;
 }
 
 export interface StrictOutcome {

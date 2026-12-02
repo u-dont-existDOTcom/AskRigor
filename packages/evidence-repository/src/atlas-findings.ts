@@ -2,6 +2,7 @@ import { Pool, type PoolConfig } from "pg";
 import { z } from "zod";
 import { publicationIntegrityAssessmentSchema, integrityCapability, assertIntegrityAssessmentBinding, type PublicationIntegrityAssessment } from "@askrigor/contracts";
 
+import { ATLAS_RECORD_CITATIONS_PER_FINDING, checkedAtlasRecordCitationsSchema, hasReadAtlasRecord } from "./atlas-record-citations.js";
 import { ATLAS_AI_READINGS_CALLER, ATLAS_PUBLISHED_BACKING_PER_FINDING, atlasNamedVideosSchema, atlasResearchSchemas } from "./atlas-research.js";
 import { withoutFormatCharacters } from "./atlas-shown-text.js";
 import { assertNoProhibitedPersistentKeys } from "./contracts.js";
@@ -308,6 +309,7 @@ export const atlasResearchSchema = z.object({
   source_reading: z.array(canonicalResearch.reading).min(1).max(10).optional(),
   figure_sources: z.array(atlasText(300).nullable()).min(1).max(20).optional(),
   forum_signal: canonicalResearch.forumSignal.optional(),
+  record_citations: checkedAtlasRecordCitationsSchema.optional(),
   // Owner answer 307b: the videos the person named that the finding is about, each as its watch page.
   named_videos: atlasNamedVideosSchema.optional(),
   // Owner answer 311a: the app that sent the checking call made the final check's AI readings.
@@ -420,11 +422,11 @@ export const atlasAcceptIntentSchema = z.object({
   if ((intent.entryKind === "lead") !== (intent.leadOrigin !== null)) {
     issue(["leadOrigin"], "a lead names its origin; a finding has none");
   }
-  const bases = intent.content.verifiedBases.length;
-  if (intent.entryKind === "finding" && bases === 0) {
+  const hasBases = hasAtlasBasis(intent.content);
+  if (intent.entryKind === "finding" && !hasBases) {
     issue(["content", "verifiedBases"], "a finding without a verified basis is accepted as a lead (3b)");
   }
-  if (intent.entryKind === "lead" && bases > 0) {
+  if (intent.entryKind === "lead" && hasBases) {
     issue(["content", "verifiedBases"], "a lead has no verified basis");
   }
   if (intent.leadOrigin === "open_lead") {
@@ -439,9 +441,8 @@ export const atlasAcceptIntentSchema = z.object({
     // Owner answers 252a and 254a: a finding may rest on its forum signal alone, the threads AskRigor's reader read.
     const forumOnly = intent.content.research?.forum_signal !== undefined &&
       intent.content.verifiedBases.includes("forum_read");
-    if (intent.sources.length === 0 && !forumOnly) {
-      issue(["sources"], "a card finding rests on a DOI, PMID, PMCID or NCT source, or on its forum signal (community_only " +
-        "is refused)");
+    if (intent.sources.length === 0 && !forumOnly && intent.content.research?.record_citations === undefined) {
+      issue(["sources"], "a card finding rests on a study or record citation, or on its forum signal");
     }
     if (intent.content.appliesTo === null || intent.content.certainty === null ||
       intent.content.whyNotUsual === null || intent.content.whatWouldChangeIt === null) {
@@ -462,6 +463,7 @@ export const atlasRecheckIntentSchema = z.object({
   kind: z.literal("recheck"),
   publicNumber: publicNumberSchema,
   cardWordingKey: sha256Hex,
+  recordCitations: checkedAtlasRecordCitationsSchema.optional(),
   verifiedBases: z.array(z.enum(ATLAS_VERIFIED_BASES)).max(ATLAS_VERIFIED_BASES.length),
   sources: sourcesSchema,
   researchCheckedOn: isoDateSchema,
@@ -679,9 +681,13 @@ export function atlasPromotionFailureCode(error: unknown): AtlasFindingPromotion
 
 // Labels ------------------------------------------------------------------------------------------------------------
 
+function hasAtlasBasis(content: AtlasVersionContent): boolean {
+  return content.verifiedBases.length > 0 || hasReadAtlasRecord(content.research?.record_citations);
+}
+
 export interface AtlasLabelContext {
   /** latestStatus is the status of the finding's latest claim version; verifiedBases are that version's. */
-  findings: ReadonlyArray<{ findingId: string; latestStatus: string; verifiedBases: readonly string[] }>;
+  findings: ReadonlyArray<{ findingId: string; latestStatus: string; verifiedBases: readonly string[]; recordRead?: boolean }>;
   links: ReadonlyArray<{ fromFindingId: string; toFindingId: string; relation: string; withdrawn: boolean }>;
 }
 
@@ -705,7 +711,7 @@ export function atlasLabelOf(findingId: string, context: AtlasLabelContext): Atl
     if (context.links.some((link) => !link.withdrawn && link.relation === "replaces" && link.toFindingId === id)) {
       return "superseded";
     }
-    if (!finding.verifiedBases.some((basis) => VERIFIED_BASIS_SET.has(basis))) return "lead";
+    if (!finding.recordRead && !finding.verifiedBases.some((basis) => VERIFIED_BASIS_SET.has(basis))) return "lead";
     return undefined;
   };
   const own = ruled(findingId);
@@ -890,13 +896,14 @@ export function atlasQuestionUse(state: AtlasState, findingId: string): AtlasQue
 }
 
 function labelContextOf(findings: readonly AtlasStateFinding[], links: readonly AtlasStateLink[]): {
-  findings: Array<{ findingId: string; latestStatus: string; verifiedBases: string[] }>;
+  findings: Array<{ findingId: string; latestStatus: string; verifiedBases: string[]; recordRead: boolean }>;
   links: Array<{ fromFindingId: string; toFindingId: string; relation: string; withdrawn: boolean; linkId: string }>;
 } {
   return {
     findings: findings.map((finding) => {
       const latest = finding.versions.at(-1)!;
-      return { findingId: finding.findingId, latestStatus: latest.status, verifiedBases: [...latest.content.verifiedBases] };
+      return { findingId: finding.findingId, latestStatus: latest.status, verifiedBases: [...latest.content.verifiedBases],
+        recordRead: hasReadAtlasRecord(latest.content.research?.record_citations) };
     }),
     links: links.map(({ linkId, fromFindingId, toFindingId, relation, withdrawn }) =>
       ({ linkId, fromFindingId, toFindingId, relation, withdrawn })),
@@ -1464,9 +1471,10 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
         acceptedWordingKey: payload.wordingKeys.accepted,
         editedAtAcceptance: payload.editedAtAcceptance,
       });
-      const hasBases = payload.content.verifiedBases.length > 0;
+      const hasBases = hasAtlasBasis(payload.content);
       for (const source of resolved) bindResolved(version.claimVersionId, source, hasBases, version.content.wording);
-      after.findings.push({ findingId, latestStatus: "current", verifiedBases: [...payload.content.verifiedBases] });
+      after.findings.push({ findingId, latestStatus: "current", verifiedBases: [...payload.content.verifiedBases],
+        recordRead: hasReadAtlasRecord(payload.content.research?.record_citations) });
       primary = {
         findingId,
         version,
@@ -1497,13 +1505,19 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
       const bound = new Set(latest.bindings.map(({ familyId }) => familyId));
       const newBases = payload.verifiedBases.filter((basis) => !latest.content.verifiedBases.includes(basis));
       let version: AtlasPlannedFindingVersion | null = null;
-      // A re-check makes a new version only if it brings sources or a basis (design section 3).
-      if (resolved.some(({ familyId }) => !bound.has(familyId)) || newBases.length > 0) {
+      const oldRecords = latest.content.research?.record_citations ?? [];
+      const newRecords = (payload.recordCitations ?? []).filter((record) => !oldRecords.some((old) =>
+        stableJson(old) === stableJson(record)));
+      const recordCitations = [...newRecords, ...oldRecords].slice(0, ATLAS_RECORD_CITATIONS_PER_FINDING);
+      const research = newRecords.length === 0 ? latest.content.research
+        : { ...latest.content.research, record_citations: recordCitations };
+      // A re-check versions new sources, evidence or record citations.
+      if (resolved.some(({ familyId }) => !bound.has(familyId)) || newBases.length > 0 || newRecords.length > 0) {
         const verifiedBases = ATLAS_VERIFIED_BASES.filter((basis) =>
           latest.content.verifiedBases.includes(basis) || payload.verifiedBases.includes(basis));
         version = nextVersion(finding, latest, {
           status: "current",
-          content: { ...latest.content, verifiedBases },
+          content: { ...latest.content, verifiedBases, ...(research === undefined ? {} : { research }) },
           researchCheckedOn: payload.researchCheckedOn,
           madeWith: payload.madeWith,
           cardWordingKey: payload.cardWordingKey,
@@ -1517,6 +1531,7 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
         }
         for (const source of resolved) bindResolved(version.claimVersionId, source, hasBases, version.content.wording);
         afterFinding(finding.findingId).verifiedBases = [...verifiedBases];
+        afterFinding(finding.findingId).recordRead = hasReadAtlasRecord(research?.record_citations);
       }
       primary = {
         findingId: finding.findingId,
@@ -1551,9 +1566,10 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
         acceptedWordingKey: payload.acceptedWordingKey,
         editedAtAcceptance: false,
       });
-      const hasBases = payload.content.verifiedBases.length > 0;
+      const hasBases = hasAtlasBasis(payload.content);
       for (const source of resolved) bindResolved(version.claimVersionId, source, hasBases, version.content.wording);
       afterFinding(finding.findingId).verifiedBases = [...payload.content.verifiedBases];
+      afterFinding(finding.findingId).recordRead = hasReadAtlasRecord(payload.content.research?.record_citations);
       primary = {
         findingId: finding.findingId,
         version,
@@ -1602,7 +1618,7 @@ export function planAtlasWrite(intent: PreparedAtlasStoredIntent, state: AtlasSt
       assertWritable(from, "ATLAS_FINDING_WITHDRAWN");
       assertWritable(to, "ATLAS_LINK_TARGET_WITHDRAWN");
       // A lead takes no part in same_as, narrows or contradicts, and may only be the older side of replaces.
-      const isLead = (finding: AtlasStateFinding) => latestOf(finding).content.verifiedBases.length === 0;
+      const isLead = (finding: AtlasStateFinding) => !hasAtlasBasis(latestOf(finding).content);
       if (isLead(from) || (payload.relation !== "replaces" && isLead(to))) {
         throw new AtlasWriteConflict("ATLAS_LINK_LEAD");
       }

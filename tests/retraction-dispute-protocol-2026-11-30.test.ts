@@ -1,3 +1,4 @@
+import { undoLessonFollowThroughUniversal } from "./helpers/undo-lesson-follow-through-universal.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLValidator } from "fast-xml-parser";
@@ -15,7 +16,7 @@ describe("claim-specific retraction and author-dispute protocol (ARL-0107)", () 
     expect(recorded.edits.reduce((text: string, [before, after]: [string, string]) => text.replace(before, after), previous)).toBe(current);
     expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", version: "20.6.49", revisionDate: "2026-11-30",
       sha256: recorded.to.sha256 });
-    const universal = await loadProtocol("universal");
+    const universal = await undoLessonFollowThroughUniversal(await loadProtocol("universal"));
     expect(createHash("sha256").update(universal).digest("hex")).toBe("e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e");
   });
   it("keeps the grade, dispute audit and explicit countercases together without adding a final-check blocking rule", async () => {

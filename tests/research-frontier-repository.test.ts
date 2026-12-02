@@ -427,9 +427,9 @@ describe("research-frontier persistence contracts", () => {
     contribution.run.protocolManifests = [
       {
         name: "AskRigor.com universal saved instructions",
-        version: "20.5.46",
-        revisionDate: "2026-10-21",
-        sha256: "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e",
+        version: "20.5.49",
+        revisionDate: "2026-12-01",
+        sha256: "392026722e475408b5e9b6e84562afad7116ed2dfccdb55125cd8e863d26224d",
       },
       {
         name: "HRP",

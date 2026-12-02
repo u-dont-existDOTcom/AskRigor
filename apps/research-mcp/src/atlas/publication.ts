@@ -12,6 +12,7 @@ import {
   ATLAS_THREAD_LINK,
   ATLAS_VERIFIED_BASES,
   atlasPublishedFindingSchema,
+  atlasRecordCitationTexts,
   atlasResearchSchema,
   researchUseNoticeCovered,
   withoutFormatCharacters,
@@ -183,6 +184,7 @@ function publishedFieldsOf(record: FindingsRecord, findingNumber: number,
       ...(search.date_range === undefined ? {} : { date_range: { start: search.date_range.start, end: search.date_range.end } }),
     })),
     sources: finding.sources.filter((source) => !isYouTubeVideoId(source)),
+    ...(finding.record_citations === undefined ? {} : { record_citations: finding.record_citations }),
     why_not_usual: plain(finding.why_not_usual),
     what_would_change_it: plain(finding.what_would_change_it),
     verified_bases: ATLAS_VERIFIED_BASES.filter((basis) => (finding.verified_bases ?? []).includes(basis)),
@@ -235,6 +237,7 @@ export function publishedTexts(published: AtlasPublishedFinding): Array<[string,
     ...(published.question === undefined ? [] : [["question", published.question] as [string, string]]),
     ...(published.usual_answer === undefined ? [] : [["usual_answer", published.usual_answer] as [string, string]]),
     ...(published.source_details ?? []).map(({ title }, at): [string, string] => [`source_details[${at}].title`, title]),
+    ...(published.record_citations ?? []).flatMap((record, at) => atlasRecordCitationTexts(record, `record_citations[${at}]`)),
     // Version 3 (owner answer 252a): the quotes and where they were found, the strongest thing against each, and the
     // forum signal's communities, links and words.
     ...(published.backing ?? []).flatMap((line, at): Array<[string, string]> => [
@@ -363,6 +366,7 @@ export function canonicalResearchOf(finding: StoredFinding, numbers: readonly At
     ...(research?.forum_signal === undefined ? {} : { forum_signal: research.forum_signal }),
     // Owner answer 307b: the videos the person named, as the save stored their watch pages.
     ...(named.length === 0 ? {} : { named_videos: named }),
+    ...(finding.record_citations === undefined ? {} : { record_citations: finding.record_citations }),
     ...readings,
   });
   return parsed.success ? parsed.data : readings;
@@ -385,6 +389,7 @@ export function researchKeeping(research: AtlasResearch, keeps: (source: string)
     // Owner answer 307b: a named video is no source, so no dropped source takes it with it.
     ...(research.named_videos === undefined ? {} : { named_videos: research.named_videos }),
     ...(research.ai_readings === undefined ? {} : { ai_readings: research.ai_readings }),
+    ...(research.record_citations === undefined ? {} : { record_citations: research.record_citations }),
   };
   return Object.keys(kept).length === 0 ? undefined : kept;
 }
@@ -546,6 +551,11 @@ export function planCardPublication(input: {
     const decided = input.decided?.get(findingNumber);
     if (decided?.state === "rejected") {
       leftOut.push({ findingNumber, reason: "rejected" });
+      return;
+    }
+    // Record citations wait for the owner's decision, including when automatic showing is enabled.
+    if (finding.record_citations !== undefined && decided === undefined) {
+      leftOut.push({ findingNumber, reason: "not_publishable" });
       return;
     }
     // Owner answer 252a: a finding resting on its forum signal alone has no source, so it makes no version 1 and is

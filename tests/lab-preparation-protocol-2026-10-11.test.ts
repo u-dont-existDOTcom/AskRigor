@@ -94,8 +94,8 @@ describe("owner-approved lab preparation, question 70: 70a (2026-10-11)", () => 
       name: "HRP", version: "20.6.49", revisionDate: "2026-11-30", sha256: sha256(current),
     });
     await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: "20.5.46", revisionDate: "2026-10-21",
-      sha256: "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e",
+      name: "AskRigor.com universal saved instructions", version: "20.5.49", revisionDate: "2026-12-01",
+      sha256: "392026722e475408b5e9b6e84562afad7116ed2dfccdb55125cd8e863d26224d",
     });
   });
 

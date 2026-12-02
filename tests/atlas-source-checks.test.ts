@@ -11,6 +11,7 @@ import {
   type AtlasSourceCheckOptions
 } from "../apps/research-mcp/src/findings/source-checks.js";
 import { resetClinicalTrialsFreshnessCacheForTests } from "../packages/sources/src/clinical-trials.js";
+import { resolveDoi } from "../packages/sources/src/crossref.js";
 
 // The Atlas phase 2 design's public-record and retraction checks (section 2), hermetic: every provider request goes to
 // a stubbed fetch that answers from the recorded fixtures, and none reaches the network. Identifiers under 10.0000/ are
@@ -125,6 +126,41 @@ describe("a DOI: its Crossref work and its update markers", () => {
     });
     // resolveDoi for the work, then checkRetractionStatus for its markers.
     expect(requests).toEqual(["crossref 10.5555/no.marker", "crossref 10.5555/no.marker"]);
+  });
+
+  it("checks an official report's registered DOI without establishing its edition or passage locator", async () => {
+    const doi = "10.0000/cedar-office-open-hours";
+    const title = "Cedar Office annual reading-room report";
+    const landing = "https://records.example/reports/cedar-office/open-hours/second-edition";
+    const requests = stubProviders({ [`crossref ${doi}`]: body(JSON.stringify({
+      status: "ok",
+      "message-type": "work",
+      message: {
+        DOI: doi,
+        title: [title],
+        publisher: "Cedar Office",
+        type: "report",
+        "edition-number": "2",
+        version: "Second edition",
+        resource: { primary: { URL: landing } },
+        issued: { "date-parts": [[2026]] },
+      }
+    })) });
+
+    const resolved = await resolveDoi(doi, options().crossref);
+    expect(resolved.access_status).toBe("metadata_only");
+    expect(resolved.data).toEqual({
+      resolved_doi: doi,
+      candidates: [{ doi, title, year: "2026", landing_url: landing }],
+    });
+
+    const checked = await checkAtlasSources([doi], options());
+    expect(checked.status).toBe("passed");
+    expect(checked.sources[0]).toMatchObject({ outcome: "checked", provider: "crossref" });
+    const [source] = checked.sources;
+    if (source?.outcome !== "checked") throw new Error("The invented DOI did not pass the existing identity check");
+    expect(source.record).toEqual({ doi, title, year: "2026" });
+    expect(requests).toEqual(Array<string>(3).fill(`crossref ${doi}`));
   });
 
   it("asks the owner to confirm a retracted work, which can then be context only", async () => {

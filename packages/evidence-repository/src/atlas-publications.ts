@@ -15,6 +15,7 @@ import {
   atlasPool,
   type PostgresAtlasStoreOptions,
 } from "./atlas-findings.js";
+import { checkedAtlasRecordCitationsSchema } from "./atlas-record-citations.js";
 import { ATLAS_AI_READINGS_CALLER, ATLAS_PUBLISHED_BACKING_PER_FINDING, atlasNamedVideosSchema, atlasResearchSchemas } from "./atlas-research.js";
 import { assertNoProhibitedPersistentKeys } from "./contracts.js";
 
@@ -192,6 +193,7 @@ export const atlasPublishedFindingSchema = z.object({
   backing: z.array(atlasPublishedBackingSchema).min(1).max(ATLAS_PUBLISHED_BACKING_PER_FINDING).optional(),
   source_reading: z.array(publishedResearch.reading).min(1).max(10).optional(),
   forum_signal: atlasPublishedForumSignalSchema.optional(),
+  record_citations: checkedAtlasRecordCitationsSchema.optional(),
   // Owner answer 307b: the videos the person named that this finding is about, in any version.
   named_videos: atlasNamedVideosSchema.optional(),
   // Owner answer 311a: the app that sent the checking call made the final check's AI readings, from the saved card's
@@ -220,7 +222,7 @@ export const atlasPublishedFindingSchema = z.object({
   if (!v3 && versionThree.length > 0) {
     for (const key of versionThree) context.addIssue({ code: "custom", path: [key], message: "only version 3 has it" });
   }
-  if (published.sources.length === 0 && !(v3 && published.forum_signal !== undefined)) {
+  if (published.sources.length === 0 && published.record_citations === undefined && !(v3 && published.forum_signal !== undefined)) {
     context.addIssue({ code: "custom", path: ["sources"], message: "a source, unless it rests on its forum signal alone" });
   }
   const named = (published.source_details ?? []).map(({ source }) => source);

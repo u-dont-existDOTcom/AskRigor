@@ -123,6 +123,12 @@ class CopyWalk {
       }
       // Owner answer 307b: a named video's link is kept only as a passing final check signed it for a saved card, never
       // in this copy, which no receipt covers.
+      if (name === "record_citations") {
+        if (Array.isArray(field) && field.length > 0) {
+          this.leftOut.push(`${at}: record citations are kept only with a saved card`);
+        }
+        continue;
+      }
       if (name === "named_videos") {
         if (Array.isArray(field) && field.length > 0) {
           this.leftOut.push(`${at}: a named video's link, which is kept only with a saved card`);
