@@ -938,6 +938,109 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 
+  // Codex's review of #617 found four ways the first build still let a correction rewrite a find.
+  it("checks each cell on its own, so a wrong packet version opens no row", async () => {
+    const first = compactWith();
+    (first as { packet_version: string }).packet_version = "1.0";
+    const rewritten = compactWith();
+    for (const row of rewritten.candidate_rows) row[CLAIM] = FULL_RELIEF;
+
+    expect((await scoutCorrecting(first, rewritten)).result.error?.code).toBe("gemini_youtube_scout_invalid_packet");
+    expect((await scoutCorrecting(first, compactWith())).result.access_status).toBe("complete");
+  });
+
+  it("keeps a repeated video's first valid row, wherever it stands", async () => {
+    // The first row for the video is invalid and a later one valid: the later one is kept.
+    const invalidFirst = compactWith(4);
+    invalidFirst.candidate_rows[3] = [...invalidFirst.candidate_rows[1]!];
+    invalidFirst.candidate_rows[1]![FAMILY] = "unsupported_family";
+    const rewritten = compactWith();
+    rewritten.candidate_rows[1]![CLAIM] = FULL_RELIEF;
+    expect((await scoutCorrecting(invalidFirst, rewritten)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+    expect((await scoutCorrecting(invalidFirst, compactWith())).result.access_status).toBe("complete");
+
+    // With too many rows, a later repeat of a valid row still can't take its place.
+    const tooMany = compactWith(17);
+    tooMany.candidate_rows[16] = [...tooMany.candidate_rows[1]!];
+    tooMany.candidate_rows[16]![CLAIM] = FULL_RELIEF;
+    const laterKept = copy(tooMany);
+    laterKept.candidate_rows.splice(16, 1);
+    laterKept.candidate_rows[1]![CLAIM] = FULL_RELIEF;
+    expect((await scoutCorrecting(tooMany, laterKept)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+  });
+
+  it("lets a malformed row come back as one video, the one its video_id cell names", async () => {
+    const otherVideo = "otherVideoB";
+    const first = compactWith();
+    first.candidate_rows[0] = [VIDEO_IDS[0], `https://www.youtube.com/watch?v=${otherVideo}`, "Candidate 1"];
+
+    const both = compactWith();
+    const second = [...both.candidate_rows[0]!];
+    second[0] = otherVideo;
+    second[1] = `https://www.youtube.com/watch?v=${otherVideo}`;
+    both.candidate_rows.push(second);
+    expect((await scoutCorrecting(first, both)).result.error?.code).toBe("gemini_youtube_scout_invalid_packet");
+    expect((await scoutCorrecting(first, compactWith())).result.access_status).toBe("complete");
+  });
+
+  it("keeps a title-only find's title and channel, and returns each find once", async () => {
+    const first = compactWith();
+    first.title_only_rows = [["Exercise diary", "Channel A", ""]];
+
+    const explained = compactWith();
+    explained.title_only_rows = [["Exercise diary", "Channel A", "A firsthand log of a home program."]];
+    expect((await scoutCorrecting(first, explained)).result.access_status).toBe("complete");
+
+    const otherChannel = compactWith();
+    otherChannel.title_only_rows = [["Exercise diary", "Channel B", "A firsthand log of a home program."]];
+    expect((await scoutCorrecting(first, otherChannel)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+
+    // Three copies of one find would meet the three-video floor.
+    const onlyTitle = compactWith();
+    onlyTitle.candidate_rows = [];
+    onlyTitle.suggested_seed_video_ids = [];
+    onlyTitle.title_only_rows = [["Exercise diary", "Channel A", ""]];
+    const tripled = copy(onlyTitle);
+    tripled.title_only_rows = Array.from({ length: 3 }, () =>
+      ["Exercise diary", "Channel A", "A firsthand log of a home program."]);
+    vi.stubGlobal("fetch", vi.fn(async () => interactionResponse(JSON.stringify(tripled))));
+    expect((await scoutGeminiYoutubeCandidates(INPUT, CONFIG)).access_status).toBe("complete");
+    expect((await scoutCorrecting(onlyTitle, tripled)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+  });
+
+  it("checks a row's URL apart from its other cells", async () => {
+    const first = compactWith();
+    first.candidate_rows[1]![FAMILY] = "unsupported_family";
+    first.candidate_rows[1]![1] = `https://youtu.be/${VIDEO_IDS[1]}`;
+
+    expect((await scoutCorrecting(first, compactWith())).result.access_status).toBe("complete");
+  });
+
+  it("asks for no correction when fewer searches ran than any packet must list", async () => {
+    const fetchMock = vi.fn(async () => interactionResponse(JSON.stringify(missingCell()), sevenSearches()));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await scoutGeminiYoutubeCandidates(INPUT, CONFIG);
+
+    expect(result.error?.code).toBe("gemini_youtube_scout_query_receipt_mismatch");
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  function sevenSearches(): Record<string, unknown>[] {
+    return [
+      {
+        type: "google_search_call",
+        arguments: { queries: packet().discovery_queries.slice(0, 7).map(({ query }) => query) }
+      },
+      { type: "google_search_result", results: [] },
+      { type: "model_output", content: [{ type: "text", text: JSON.stringify(missingCell()) }] }
+    ];
+  }
+
   describe("on the background path", () => {
     const INITIAL = {
       interaction_id: "interaction-background-1",
@@ -976,8 +1079,8 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
       const checkpoint = await correctionCheckpoint(missingCell());
 
       expect(checkpoint).toMatchObject({ phase: "REPAIR", repair_basis: { may_drop_rows: false } });
-      expect(checkpoint.repair_basis?.kept_rows).toHaveLength(2);
-      expect(checkpoint.repair_basis?.named_rows).toHaveLength(1);
+      expect(checkpoint.repair_basis?.kept).toHaveLength(2);
+      expect(checkpoint.repair_basis?.named).toHaveLength(1);
       const stored = JSON.stringify(checkpoint);
       for (const text of [NO_CHANGE, "Candidate 2", "Independent channel", ...VIDEO_IDS]) {
         expect(stored).not.toContain(text);
@@ -992,10 +1095,13 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
         kind: "progress",
         checkpoint: { poll_attempts: 1, repair_basis: checkpoint.repair_basis }
       });
+      if (polled.kind !== "progress") throw new Error("expected progress");
+      // The correction finishes from the polled checkpoint, as stored and read back (Codex's review of #617).
+      const resumed = geminiYoutubeScoutBackgroundCheckpointSchema.parse(JSON.parse(JSON.stringify(polled.checkpoint)));
 
       const rewritten = compactWith();
       rewritten.candidate_rows[1]![CLAIM] = FULL_RELIEF;
-      const refused = await finishCorrection(checkpoint, rewritten);
+      const refused = await finishCorrection(resumed, rewritten);
       expect(refused.advance).toMatchObject({
         kind: "boundary",
         frontier: { access_status: "error", error: { code: "gemini_youtube_scout_invalid_packet" } }
@@ -1003,7 +1109,7 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
       expect(JSON.stringify(refused.advance)).not.toContain("Full relief");
       expect(refused.fetchMock.mock.calls.map(([, init]) => init?.method)).toEqual(["GET", "DELETE"]);
 
-      const kept = await finishCorrection(checkpoint, compactWith());
+      const kept = await finishCorrection(resumed, compactWith());
       expect(kept.advance).toMatchObject({
         kind: "complete",
         frontier: { data: { correction_attempted: true } }
@@ -1057,6 +1163,46 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
         }
       });
       expect(fetchMock.mock.calls.map(([, init]) => init?.method)).toEqual(["GET", "DELETE"]);
+    });
+
+    it("starts no correction it could not checkpoint when fewer than eight searches ran", async () => {
+      const fetchMock = vi.fn()
+        .mockResolvedValueOnce(interactionResponse(JSON.stringify(missingCell()), sevenSearches()))
+        .mockResolvedValueOnce(new Response("{}", { status: 200 }));
+      vi.stubGlobal("fetch", fetchMock);
+
+      expect(await advanceGeminiYoutubeScoutBackground(INPUT, CONFIG, INITIAL)).toMatchObject({
+        kind: "boundary",
+        frontier: { error: { code: "gemini_youtube_scout_query_receipt_mismatch" } }
+      });
+      expect(fetchMock.mock.calls.map(([, init]) => init?.method)).toEqual(["GET", "DELETE"]);
+    });
+
+    it("keeps only the usage counters, never other provider fields, in the correction checkpoint", async () => {
+      const response = interactionResponse(JSON.stringify(missingCell()));
+      const body = await response.json() as Record<string, unknown>;
+      body.usage = {
+        total_input_tokens: 10,
+        model_output: "fixture provider text",
+        grounding_tool_count: [{ type: "google_search", count: 8, note: "private provider note" }]
+      };
+      vi.stubGlobal("fetch", vi.fn()
+        .mockResolvedValueOnce(new Response(JSON.stringify(body), { status: 200 }))
+        .mockResolvedValueOnce(new Response("{}", { status: 200 }))
+        .mockResolvedValueOnce(new Response(JSON.stringify({
+          id: "interaction-background-repair-1",
+          status: "in_progress",
+          steps: []
+        }), { status: 200 })));
+
+      const started = await advanceGeminiYoutubeScoutBackground(INPUT, CONFIG, INITIAL);
+
+      if (started.kind !== "progress") throw new Error("expected a correction checkpoint");
+      expect(started.checkpoint.initial_usage).toEqual({
+        total_input_tokens: 10,
+        grounding_tool_count: [{ type: "google_search", count: 8 }]
+      });
+      expect(JSON.stringify(started.checkpoint)).not.toMatch(/fixture provider text|private provider note/u);
     });
   });
 });

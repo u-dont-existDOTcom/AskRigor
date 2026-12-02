@@ -409,14 +409,17 @@ describe("a scout Google refuses to start", () => {
       controller_boundary: { code: "gemini_youtube_scout_request_failed", retryable: false }
     });
     // Google answers the start with a finished interaction whose packet needs a repair, then refuses the repair:
-    // no checkpoint exists yet, but the first interaction ran. The packet has a row to keep: a first answer with none
-    // gets no repair (owner promise P196).
+    // no checkpoint exists yet, but the first interaction ran. The packet has a row to keep and eight searches ran: a
+    // first answer with no rows, or fewer searches than a packet must list, gets no repair (owner promise P196).
     expect(await run(vi.fn()
       .mockResolvedValueOnce(answer(200, {
         id: "interaction-repaired-1",
         status: "completed",
         steps: [
-          { type: "google_search_call", arguments: { queries: ["hip pain what worked"] } },
+          {
+            type: "google_search_call",
+            arguments: { queries: Array.from({ length: 8 }, (_, index) => `hip pain what worked ${index + 1}`) }
+          },
           { type: "google_search_result", results: [] },
           { type: "model_output", text: JSON.stringify({ candidate_rows: [["XpZHKGGCK-o"]] }) }
         ]

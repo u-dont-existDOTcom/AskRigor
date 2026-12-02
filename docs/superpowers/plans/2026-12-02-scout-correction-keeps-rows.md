@@ -1,6 +1,6 @@
 # The scout's correction keeps the rows it was given (owner promise P196)
 
-Date: 2 Dec 2026. Branch `claude/scout-repair-preserves-rows-p196`, off `main` (not #614's branch).
+Date: 2 Dec 2026. Branch `claude/scout-repair-preserves-rows-p196`, off `main` (not #614's branch). Draft #617.
 
 ## The problem
 
@@ -10,37 +10,56 @@ accepted any corrected packet that validated. Nothing compared it with the first
 "no change" into "full relief", and the scout returned `complete`. Both paths had it: the one-call scout and the
 background scout's REPAIR phase. On `main` since August.
 
-## What changes
+## First build, and why it changed
+
+The first build read what a correction may change from the validation issues' paths (`candidates.N.<field>` opens a
+cell, `candidate_rows.N…` the row) and accepted a corrected row when some first-answer row fitted it. Codex's first
+review found four ways through, all one class: the paths depend on which schema version validated and stop at an
+object's first error (a `1.0` header opened every row), "some row fits" let one malformed row license two videos or
+one title-only find count three times, and a repeated video ID made a valid row changeable. So the mechanism changed
+rather than gaining exceptions.
+
+## What it does now
 
 - One choke point, `attemptRepairedProviderPacket`, used by both paths: the corrected packet must pass the contract
   and `repairKeepsBasis`.
-- `repairBasis` reads the first answer's compact rows and the validation issues:
-  - a candidate row validation did not name comes back cell for cell (matched by digest, so in any order);
-  - a row named in some cells (`candidates.N.<field>`, or a field its own schema refuses, or an old summary basis)
-    may change only those cells; it may also be left out, or moved to title-only exactly as it was;
-  - a row named whole (`candidate_rows.N…`, `candidates.N`, a repeated video ID) may change whole, but only under a
-    video ID that row gave (its video_id cell, or the ID of an exact canonical watch URL in it);
-  - no video ID the first answer didn't give; no valid row left out, unless an issue names the whole list (too
-    many rows), and then kept rows still don't change;
-  - title-only finds: an exact first-answer title-only row, a named candidate row moved there, or the title of a
-    malformed title-only row. Added beyond the brief, because the correction prompt already forbids adding a video
-    or title and a title-only find is looked up on YouTube like any other.
-- A first answer that isn't JSON, has no `candidate_rows` list, or has more than 24 rows gets no correction: nothing
-  could show what a correction kept, so the scout fails as an invalid packet right away and spends no second call.
-- The background checkpoint gains an optional `repair_basis` holding only truncated SHA-256 digests (never Gemini's
-  rows), so the REPAIR phase can check the correction. A REPAIR checkpoint saved before it still parses; its
-  correction is refused. The largest basis fits the MCP continuation token (tested).
+- `repairBasis` reads the first answer alone. Each cell is checked on its own against the version 2.0 candidate
+  rules (`geminiYoutubeCandidateInvalidFields`), plus the canonical URL against the row's video and the current
+  summary basis. A row's video is its `video_id` cell when that is a valid ID, else the ID of an exact canonical
+  watch URL in its first two cells: one video per row.
+  - Per video, the first fully valid row is kept: a correction that returns the video returns that row exactly, and
+    leaves it out only when the first answer had more rows than the contract allows.
+  - Without a valid row, each row with the video may change only the cells it got wrong; a row of the wrong shape
+    may change whole, under its own video.
+  - No video the first answer didn't give.
+  - Title-only finds: each a distinct first-answer find (a title-only row, or a row without a usable video ID) with
+    its title and channel unchanged; only an invalid why_surfaced may change.
+- No correction is asked for when the rows can't be read (not JSON, no `candidate_rows` list, more than 24 rows) or
+  fewer than eight searches ran (no packet could reconcile, and the background correction then could not be
+  checkpointed: Codex, pre-existing).
+- The background checkpoint gains an optional `repair_basis`: fixed-length records of 96-bit SHA-256 digests with
+  cell masks, never Gemini's rows. A REPAIR checkpoint saved before it still parses; its correction is refused.
+  The largest basis fits the MCP continuation token beside 18 long distinct searches (tested); a scout whose state
+  no longer fits a token has its stored interaction deleted and ends `gemini_scout_continuation_too_large`.
+- The checkpoint keeps only Google's known usage counters (Codex: unknown usage fields rode along, pre-existing).
 - A failed check fails the scout as `gemini_youtube_scout_invalid_packet`, as before.
+
+## Declined from Codex's review
+
+- Candidate rows written as objects, or a packet missing `candidate_rows`: Gemini's response schema requires the key
+  and arrays of strings, so constrained decoding doesn't produce them; such a first answer gets no correction.
 
 ## Not done
 
-- How often a first answer is unreadable JSON (where the scout now fails instead of correcting) isn't measured; no
-  live Gemini call was made (the scout runs on the owner's prepaid credit).
-- search_gaps, research_target and seed suggestions aren't compared; the claims that matter live in the rows.
+- How often a first answer is unreadable, or a correction now refused, isn't measured: no live Gemini call was made
+  (the scout runs on the owner's prepaid credit).
+- search_gaps, research_target and seed suggestions aren't compared; the claims live in the rows.
 
 ## Checks
 
-- `tests/gemini-youtube-scout.test.ts`: ten new tests over both paths; eight of them fail with the check switched off.
-- `tests/mcp-gemini-scout-continuation.test.ts`: the largest basis fits the token.
-- Full gate under `flock /tmp/askrigor-verify.lock` with vitest `--maxWorkers=2`; Codex review.
+- `tests/gemini-youtube-scout.test.ts`: both paths, Codex's reproduction and each of its findings; 12 tests fail with
+  the check switched off, the others cover the no-correction and usage branches.
+- `tests/mcp-gemini-scout-continuation.test.ts`: the largest basis fits the token; an oversized state is deleted.
+- `tests/gemini-scout-settlement.test.ts`: the refused-correction billing case now has a first answer that gets one.
+- Full gate under `flock /tmp/askrigor-verify.lock` with vitest `--maxWorkers=2`; Codex review rounds.
 - Release only on the owner's yes in chat.

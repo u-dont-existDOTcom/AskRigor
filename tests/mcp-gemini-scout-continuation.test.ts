@@ -107,35 +107,65 @@ describe("MCP Gemini scout continuation", () => {
     }, SECRET)).toThrow();
   });
 
-  // P196: a correction's checkpoint carries digests of the first answer's rows; the largest one still fits the token.
-  it("carries the largest correction basis within the token's size limit", () => {
-    const digest = (index: number) => createHash("sha256").update(String(index)).digest().subarray(0, 16)
+  /** Distinct text that compresses about as badly as real searches can: hexadecimal digests, `length` characters. */
+  function distinctText(seed: string, length: number): string {
+    let text = "";
+    for (let part = 0; text.length < length; part += 1) {
+      text += createHash("sha256").update(`${seed}:${part}`).digest("hex");
+    }
+    return text.slice(0, length);
+  }
+
+  /** A correction checkpoint with the largest basis a first answer can give, after `queries` long distinct searches. */
+  function correctionCheckpoint(queries: number) {
+    const digest = (index: number) => createHash("sha256").update(String(index)).digest().subarray(0, 12)
       .toString("base64url");
-    const checkpoint = {
+    return {
       interaction_id: "interaction-repair-1",
       phase: "REPAIR" as const,
       provider_interaction_count: 2 as const,
       poll_attempts: 0,
-      executed_search_queries: Array.from({ length: 18 }, (_, index) =>
-        `"hip replacement" avoided first-person account of a program that worked or failed, search ${index + 1}`),
-      executed_search_count: 18,
+      executed_search_queries: Array.from({ length: queries }, (_, index) => distinctText(`query-${index}`, 500)),
+      executed_search_count: queries,
       repair_basis: {
-        kept_rows: Array.from({ length: 24 }, (_, index) => digest(index)),
-        named_rows: Array.from({ length: 24 }, (_, index) => ({
-          video_ids: [digest(100 + index), digest(200 + index)],
-          open_cells: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
-          rest: digest(300 + index)
-        })),
-        may_drop_rows: true,
-        title_only_rows: Array.from({ length: 36 }, (_, index) => digest(400 + index)),
-        title_only_titles: Array.from({ length: 12 }, (_, index) => digest(500 + index))
+        kept: [],
+        named: Array.from({ length: 24 }, (_, index) => `${digest(100 + index)}fff${digest(300 + index)}`),
+        title_only: Array.from({ length: 36 }, (_, index) => `4${digest(400 + index)}`),
+        may_drop_rows: true
       }
     };
+  }
+
+  // P196 and Codex's review of #617: a correction's checkpoint carries digests of the first answer's rows. The largest
+  // basis still fits the token beside 18 long distinct searches, the most the scout asks for.
+  it("carries the largest correction basis within the token's size limit", () => {
+    const checkpoint = correctionCheckpoint(18);
     const token = encodeScoutContinuation({
       ...TARGET, checkpoint, accounted_nano_usd: 1_000, budget_hold: BUDGET_HOLD, expires_at_ms: 2_000
     }, SECRET);
     expect(token.length).toBeLessThan(12_000);
     expect(decodeScoutContinuation(token, SECRET, 1_000).checkpoint).toEqual(checkpoint);
+  });
+
+  it("deletes the stored search of a scout whose state no longer fits a token", async () => {
+    const checkpoint = correctionCheckpoint(30);
+    expect(() => encodeScoutContinuation({
+      ...TARGET, checkpoint, accounted_nano_usd: 1_000, expires_at_ms: 2_000
+    }, SECRET)).toThrow("too large");
+    execute.mockResolvedValueOnce({ controller_progress: { checkpoint, accounted_nano_usd: 1_000_000_000 } });
+    deleteResumed.mockResolvedValueOnce(true);
+
+    const client = await connect();
+    const result = await client.callTool({ name: "scout_gemini_youtube_candidates", arguments: TARGET });
+
+    expect(result).toMatchObject({
+      isError: true,
+      content: [{
+        type: "text",
+        text: expect.stringContaining("could not complete: gemini_scout_continuation_too_large.")
+      }]
+    });
+    expect(deleteResumed).toHaveBeenCalledWith(checkpoint);
   });
 
   it("carries the scout's budget hold in the signed token to the call that completes it", async () => {

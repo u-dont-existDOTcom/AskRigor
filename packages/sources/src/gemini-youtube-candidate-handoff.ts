@@ -824,15 +824,12 @@ function comparableQuery(value: string): string {
 }
 
 /**
- * The fields of one version 2.0 candidate that its own schema refuses, by name; none for a valid candidate. An issue
- * that names no field (a malformed object) comes back as "". The scout's correction check uses it to tell the rows
- * the first answer got right from the ones validation names.
+ * The fields of a version 2.0 candidate that break their own rule, each checked on its own so one bad field hides no
+ * other; none when every field passes. Relationships between fields, such as the canonical URL derived from the video
+ * ID, are the caller's to check. The scout's correction check uses it to find the cells a correction may change.
  */
-export function geminiYoutubeCandidateFieldIssues(candidate: unknown): string[] {
-  const parsed = geminiCandidateV2Schema.safeParse(candidate);
-  if (parsed.success) return [];
-  return [...new Set(parsed.error.issues.map((issue) => {
-    const field = issue.path[0];
-    return typeof field === "string" ? field : "";
-  }))];
+export function geminiYoutubeCandidateInvalidFields(candidate: Readonly<Record<string, unknown>>): string[] {
+  return Object.entries(geminiCandidateV2Schema.shape).flatMap(([field, schema]) =>
+    schema.safeParse(candidate[field]).success ? [] : [field]
+  );
 }
