@@ -3127,6 +3127,7 @@ export function finalizeResearch(
   // resolve_doi names the page a DOI is registered to. A link to any of them links the paper (#336's publisher and
   // Europe PMC pages). A lead receipt's PMCID is left out: no copy confirmed it.
   const papers = new PaperLinks();
+  const comparisonPapersById = new PaperLinks({ includePages: false });
   // The studies the answer links that aren't key sources (linked_reading) are tied apart, so that rule 1 is fed exactly
   // what it was fed before 6 November 2026 (the review of #422, third round): the same receipts tie them, a Europe PMC
   // search's receipt ties each record's identifiers too, as the database lists them (its record groups), and a page
@@ -3142,6 +3143,7 @@ export function finalizeResearch(
   for (const { kind, claims, issuedAt } of verified) {
     if (PAPER_TIE_KINDS.has(kind)) {
       papers.tie(claims);
+      comparisonPapersById.tie(claims);
       linkedPapers.tie(claims);
     }
     if (kind === "literature_search") {
@@ -3263,13 +3265,15 @@ export function finalizeResearch(
     return { id, pubmedDoi, ids, linkIds, linkPages: papers.pages(linkIds) };
   };
   // The search-result, record, full-text, audit, lead and route-failure receipts naming a source's identifiers or pages.
-  const paperReceipts = ({ linkIds, linkPages }: Pick<ReturnType<typeof sourceLinks>, "linkIds" | "linkPages">): VerifiedReceipt[] => {
-    const receiptIds = [...new Set([...linkIds, ...linkPages.values()].map(normalizeIdentifier))];
+  const paperReceipts = ({ linkIds, linkPages }: { linkIds: readonly string[];
+    linkPages?: ReadonlyMap<string, string> }): VerifiedReceipt[] => {
+    const receiptIds = new Set([...linkIds, ...(linkPages?.values() ?? [])].map(normalizeIdentifier));
+    const fields = linkPages === undefined ? PAPER_ID_FIELDS : PAPER_LINK_FIELDS;
     return verified.filter(({ kind, claims }) =>
       (PAPER_TIE_KINDS.has(kind) || kind === "literature_search" || kind === "full_text_lead" ||
         kind === "full_text_route_failure") &&
-      [...["id", "doi", "pmid", "pmcid", "url"].map((key) => text(claims[key])), ...list(claims.ids)]
-        .some((value) => value !== "" && receiptIds.includes(normalizeIdentifier(value))));
+      [...fields.map((key) => text(claims[key])), ...list(claims.ids)]
+        .some((value) => value !== "" && receiptIds.has(normalizeIdentifier(value))));
   };
   // A forum thread read_forum_thread read: its verified forum_thread_read receipt signs the thread's comparable link,
   // so any link to the same thread matches it (#394's run, 3 Nov: r376-forum-500 and r376-later-phase lost a round each
@@ -4629,13 +4633,29 @@ export function finalizeResearch(
           for (const thread of search.threads_read) threadsRead.set(comparableUrl(thread.url), { ...thread,
             readHere: forumReadUrls.has(forumThreadDigest(thread.url)) });
         }
-        // Owner answer 416a, where its switch holds: the entry's studies read here, each paper once, at the deepest
-        // reading its verified receipts show (an audit; a full text read to its end; an abstract, by a PubMed record that
-        // had one), in the order the entry gives them, with the texts those receipts name to look its sentence up in.
-        // Only a DOI, PMID or PMCID names a paper: a report or a web page counts for nothing, as before.
         const closing = options.closingComparison === true;
-        const comparisonPapers = (sources: readonly string[]) => {
-          const deepest = new Map<string, "audit" | "full" | "abstract">();
+        const comparisonIds = (source: string) => comparisonPapersById.identifiers(normalizeIdentifier(source)).sort();
+        // Count each paper at the deepest reading signed for its identifiers. A shared page can link to several papers.
+        const comparisonReadingCounts = (sources: readonly string[]) => {
+          const seen = new Set<string>();
+          const counts = { studies: 0, fullTexts: 0, abstracts: 0 };
+          for (const source of sources) {
+            const id = normalizeIdentifier(source);
+            if (!isDoi(id) && !isPmid(id) && !isPmcid(id) && !auditedStudy(source)) continue;
+            const linkIds = comparisonIds(source);
+            const key = linkIds[0]!;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            const shown = receiptReadings(paperReceipts({ linkIds }), false);
+            if (shown.has("full_text_audited") || shown.has("search_copy_audited")) counts.studies += 1;
+            else if (shown.has("full_text_read") || shown.has("search_copy_read")) counts.fullTexts += 1;
+            else if (shown.has("abstract_only")) counts.abstracts += 1;
+          }
+          return counts;
+        };
+        // Use the same source order and receipt links as before when looking up a comparison's sentence.
+        const comparisonQuotePapers = (sources: readonly string[]) => {
+          const seen = new Set<string>();
           const counted = new Set<string>();
           const paperList: ComparisonSentenceRequest["papers"][number][] = [];
           for (const source of sources) {
@@ -4643,27 +4663,19 @@ export function finalizeResearch(
             if (!isDoi(id) && !isPmid(id) && !isPmcid(id)) continue;
             const receipts = paperReceipts(sourceLinks(source));
             const shown = receiptReadings(receipts, false);
-            const depth = auditedStudy(source) ? "audit" as const
-              : shown.has("full_text_read") || shown.has("search_copy_read") ? "full" as const
-              : shown.has("abstract_only") ? "abstract" as const : undefined;
-            if (depth === undefined) continue;
+            if (!auditedStudy(source) && !shown.has("full_text_read") && !shown.has("search_copy_read") &&
+              !shown.has("abstract_only")) continue;
             counted.add(source);
             const key = paperKey(source);
-            const before = deepest.get(key);
-            if (before === undefined || before === "abstract" || (before === "full" && depth === "audit")) {
-              deepest.set(key, depth);
-            }
-            if (before !== undefined) continue;
+            if (seen.has(key)) continue;
+            seen.add(key);
             paperList.push({ source,
               handles: [...new Set(receipts.flatMap(({ kind, claims }) =>
                 SOURCE_TEXT_KINDS.has(kind) && text(claims.handle) !== "" ? [text(claims.handle)] : []))],
               pmids: [...new Set([...(isPmid(id) ? [id] : []),
                 ...receipts.flatMap(({ claims }) => text(claims.pmid) === "" ? [] : [text(claims.pmid)])])] });
           }
-          const depths = [...deepest.values()];
-          const read: ComparisonReadings = { fullTexts: depths.filter((depth) => depth === "full").length,
-            abstracts: depths.filter((depth) => depth === "abstract").length };
-          return { counted, read, papers: paperList };
+          return { counted, papers: paperList };
         };
         // How the note names one of a point's papers: by the answer's label and its identifier, as a limit does.
         const paperName = (source: string): string => {
@@ -4698,7 +4710,7 @@ export function finalizeResearch(
             return thread === undefined ? [] : [[key, thread] as const];
           })).values()];
           // Owner answer 416a: where its switch holds, a study read here without an audit backs a point too.
-          const studies = closing ? comparisonPapers(sources) : undefined;
+          const studies = closing ? comparisonQuotePapers(sources) : undefined;
           const unbacked = sources.filter((source) => !auditedStudy(source) && studies?.counted.has(source) !== true &&
             !commentVideos.has(source) && !threadsRead.has(comparableUrl(source)));
           if (unbacked.length > 0) {
@@ -4710,8 +4722,8 @@ export function finalizeResearch(
               : joinRules(joinRules(rule`${at}.sources lists ${unbacked.join(", ")}, which no full-text method audit or comment `, "audit passed here covers and no community_searches threads_read declares: list studies audited in full text here (DOI, PMID or PMCID), videos whose "), "comments were read here (video ID) and forum threads read here (the link threads_read gives), or leave sources out."));
           }
           const work = verifiedWork(sources, entry.answer_quote);
-          const backed = basesOf(work).length > 0 || threads.length > 0 ||
-            (studies !== undefined && studies.read.fullTexts + studies.read.abstracts > 0);
+          const workBacked = basesOf(work).length > 0;
+          const backed = workBacked || threads.length > 0 || (studies?.counted.size ?? 0) > 0;
           // Owner answer 210b: a claim that cannot be shown as declared goes in the note as not checked, with the step
           // that would show it, and the note stays. Only a claim left out holds the note back, as no text of it is kept.
           let shown = true;
@@ -4772,12 +4784,14 @@ export function finalizeResearch(
                 joinNames(studies.papers.map(({ source }) => paperName(source))))), true);
             }
           }
+          const read = closing && shown ? comparisonReadingCounts(sources) : undefined;
+          const auditCount = read?.studies ?? new Set(sources.filter(auditedStudy).map((source) => comparisonIds(source)[0]!)).size;
           found.set(number, !shown ? { claim: entry.claim, outcome: "not_checked", saidChecked: true } : {
             claim: entry.claim, outcome: entry.outcome,
             ...(entry.answer_quote === undefined ? {} : { quote: entry.answer_quote }),
-            ...(basesOf(work).length > 0 ? { work: countWork([work]) } : {}),
+            ...(workBacked || auditCount > 0 ? { work: { ...countWork([work]), studies: auditCount } } : {}),
             ...(threads.length > 0 ? { threads } : {}),
-            ...(studies === undefined ? {} : { read: studies.read, papers: studies.papers.length,
+            ...(studies === undefined || read === undefined ? {} : { read, papers: studies.papers.length,
               ...(sentence === undefined ? {} : { sentence }) })
           });
           // A point resting on a study whose sentence can be looked up once this check passes (owner answer 416a).
@@ -7003,6 +7017,8 @@ function linkedStudyName(label: string, id: string): string {
 const PAPER_TIE_KINDS: ReadonlySet<string> = new Set([
   "pubmed_record", "doi_resolution", "full_text_read", "study_audit", "review_audit"
 ]);
+const PAPER_ID_FIELDS = ["id", "doi", "pmid", "pmcid"] as const;
+const PAPER_LINK_FIELDS = [...PAPER_ID_FIELDS, "url"] as const;
 // The receipts that name the handle of a text AskRigor holds (owner answer 237a).
 const SOURCE_TEXT_KINDS: ReadonlySet<string> = new Set(["full_text_read", "study_audit", "review_audit"]);
 
@@ -7018,16 +7034,23 @@ class PaperLinks {
   private readonly parent = new Map<string, string>();
   // Identifier -> the pages a receipt naming it signed, by their comparable form.
   private readonly signedPages = new Map<string, Map<string, string>>();
+  private readonly includePages: boolean;
+
+  constructor({ includePages = true } = {}) {
+    this.includePages = includePages;
+  }
 
   tie(claims: Readonly<Record<string, string | string[]>>): void {
-    const ids = ["id", "doi", "pmid", "pmcid", "url"].flatMap((key) => {
+    const fields = this.includePages ? PAPER_LINK_FIELDS : PAPER_ID_FIELDS;
+    const ids = fields.flatMap((key) => {
       const value = claims[key];
       if (typeof value !== "string" || value === "") return [];
       const id = normalizeIdentifier(value);
-      return isDoi(id) || isPmid(id) || isPmcid(id) || /^https?:\/\//iu.test(id) ? [id] : [];
+      return isDoi(id) || isPmid(id) || isPmcid(id) || (this.includePages && /^https?:\/\//iu.test(id)) ? [id] : [];
     });
     if (ids.length === 0) return;
     for (const id of ids.slice(1)) this.parent.set(this.root(id), this.root(ids[0]!));
+    if (!this.includePages) return;
     for (const url of [claims.url, ...ids]) {
       if (typeof url !== "string" || !/^https?:\/\//iu.test(url)) continue;
       const pages = this.signedPages.get(ids[0]!) ?? new Map<string, string>();
