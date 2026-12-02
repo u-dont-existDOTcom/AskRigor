@@ -1343,6 +1343,14 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
         .toBe("gemini_youtube_scout_invalid_packet");
     }
     expect((await scoutCorrecting(first, compactWith())).result.access_status).toBe("complete");
+
+    // One target throughout: the request's, which the prompt asks for and the size check counts.
+    const ownTarget = withoutDisclosure(compactWith());
+    ownTarget.research_target = "Exercise diaries.";
+    const keptOwn = compactWith();
+    keptOwn.research_target = "Exercise diaries.";
+    expect((await scoutCorrecting(ownTarget, keptOwn)).result.error?.code).toBe("gemini_youtube_scout_invalid_packet");
+    expect((await scoutCorrecting(ownTarget, compactWith())).result.access_status).toBe("complete");
   });
 
   // Codex's fifth review of #617.

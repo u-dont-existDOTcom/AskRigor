@@ -190,9 +190,8 @@ const repairBasisSchema = z.object({
   // must read. The first answer's title-only rows, then its rows without a video ID.
   title_only: z.array(z.string().regex(/^[ko][A-Za-z0-9_-]{16}$/u))
     .max(MAX_REPAIR_BASIS_CANDIDATE_ROWS + MAX_REPAIR_BASIS_TITLE_ONLY_ROWS),
-  // The first answer's readable search gaps, in order, and its research target: free text a correction keeps.
-  search_gaps: z.array(z.string().regex(/^[A-Za-z0-9_-]{16}$/u)).max(MAX_REPAIR_BASIS_SEARCH_GAPS),
-  research_target: z.string().regex(/^[A-Za-z0-9_-]{16}$/u).optional()
+  // The first answer's readable search gaps, in order: free text a correction keeps.
+  search_gaps: z.array(z.string().regex(/^[A-Za-z0-9_-]{16}$/u)).max(MAX_REPAIR_BASIS_SEARCH_GAPS)
 }).strict();
 
 type RepairBasis = z.output<typeof repairBasisSchema>;
@@ -1388,9 +1387,6 @@ function repairBasis(
   const keptFinds = finds.filter((source): source is TitleOnlySource =>
     source !== undefined && chosenFind.get(source.key) === source);
 
-  const target = typeof record.research_target === "string" && record.research_target.trim().length > 0
-    ? record.research_target.trim()
-    : undefined;
   // A gap a packet accepts: not blank, at most 500 characters.
   const keptGaps = gaps.flatMap((gap) => {
     const text = keptText((candidate) => candidate.length > 0 && candidate.length <= 500, gap);
@@ -1411,8 +1407,7 @@ function repairBasis(
   return repairBasisSchema.parse({
     candidates,
     title_only: keptFinds.map(({ expected }) => "k" + repairDigest("title_only_row", expected)),
-    search_gaps: keptGaps.map((gap) => repairDigest("text", gap)),
-    ...(target === undefined ? {} : { research_target: repairDigest("text", target) })
+    search_gaps: keptGaps.map((gap) => repairDigest("text", gap))
   });
 }
 
@@ -1583,7 +1578,7 @@ function isBlank(value: unknown): boolean {
  * Whether a valid corrected packet keeps the basis: its candidate rows, title-only finds and search gaps are
  * first-answer ones in first-answer order, each as it must read (outer spaces aside), none twice, and every one that
  * must come back is there, except only as many as a list over the contract's limit must lose; and its research target
- * and diagnosis status are the first answer's or the request's.
+ * and diagnosis status are the request's.
  */
 function repairKeepsBasis(
   packet: GeminiYoutubeCandidatePacket,
@@ -1591,9 +1586,10 @@ function repairKeepsBasis(
   input: z.output<typeof scoutInputSchema>
 ): boolean {
   if (packet.packet_version !== "2.0") return false;
+  // The prompt asks for the request's target and status, and the size check counts that target: one target throughout
+  // (Codex's eighth review of #617).
   if (packet.diagnosis_status !== input.diagnosisStatus) return false;
-  const target = packet.research_target.trim();
-  if (target !== input.researchTarget.trim() && repairDigest("text", target) !== basis.research_target) return false;
+  if (packet.research_target.trim() !== input.researchTarget.trim()) return false;
 
   const candidates = basis.candidates.map((record) => {
     const choice = Number(record[17]);

@@ -55,7 +55,9 @@ A no-search correction writes no text of its own. It may:
   title-lookup key);
 - leave out only what it can't fix this way: first-answer order stays, and every find it can fix comes back, except
   only as many as a list over the contract's limit (16 candidates, 6 title-only, 8 search gaps) must lose;
-- keep the search gaps and research target as they are (trimmed), and the request's diagnosis status.
+- keep the search gaps as they are (trimmed), and copy the request's research target and diagnosis status (one
+  target throughout: the prompt, the size check and the acceptance check use the request's, after Codex's eighth
+  review).
 
 A candidate row without exactly 12 cells, or a title-only row without exactly 3, can't come back: which cell went
 missing or was added can't be known (the brief let such a row "change whole"; Codex's rounds 2 to 5 showed every way
