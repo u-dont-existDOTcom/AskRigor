@@ -403,12 +403,15 @@ export function callerListAtLevel(check: CallerListCheck, level: number): Caller
   const { output } = check;
   const trimmed: CallerListOutput = {
     ...output,
+    // YouTube's own titles and channels are cut too from level 2: data still carries them whole (Codex's third review).
+    confirmed: output.confirmed.map((entry) => ({ ...entry, title: cut(entry.title), channel: cut(entry.channel) })),
     retitled: output.retitled.map((entry) => ({ ...entry, declared_title: cut(entry.declared_title),
       ...(entry.provider_title === undefined ? {} : { provider_title: cut(entry.provider_title) }),
       ...(entry.provider_channel === undefined ? {} : { provider_channel: cut(entry.provider_channel) }) })),
     not_found: output.not_found.map((entry) => ({ ...entry, declared_title: cut(entry.declared_title) })),
     title_lookup: {
-      found: output.title_lookup.found.map((entry) => ({ ...entry, declared_title: cut(entry.declared_title) })),
+      found: output.title_lookup.found.map((entry) => ({ ...entry, title: cut(entry.title), channel: cut(entry.channel),
+        declared_title: cut(entry.declared_title) })),
       unresolved: output.title_lookup.unresolved.map(({ closest: _closest, title, channel, reason }) =>
         ({ title: cut(title), channel: cut(channel), reason })),
     },

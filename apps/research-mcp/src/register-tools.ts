@@ -2044,11 +2044,13 @@ function defineResearchOperations(
     // is measured, and cut a step at a time (callerListAtLevel); what the receipt signs is what the result shows.
     const build = (level: number) => {
       const shown = callerListAtLevel(check!, level);
+      // The label is echoed whole until the echoes are cut (Codex's third review: a 5,000-character label).
+      const label = level < 2 || query.length <= 200 ? query : `${query.slice(0, 199)}…`;
       const envelope = {
         ...okEnvelope({
           provider: "youtube",
           recordType: "youtube_search_result",
-          query: { query },
+          query: { query: label },
           pagination: { exhausted: true },
           accessStatus: shown.incomplete === 0 ? "complete" : "partial",
           limitations: [

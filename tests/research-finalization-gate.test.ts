@@ -388,6 +388,22 @@ describe("finalize_research gate", () => {
       expect(partial.limits.join(" ")).toContain("Community: first");
     });
 
+    it("leaves optional YouTube checks off for a checked caller's list with nothing material (owner answer 456 1a)", () => {
+      // Codex's third review: with forums the principal communities, an empty list must not start YouTube discovery
+      // steps or drop the first-pass caveat; only a list video declared material opens the YouTube checks.
+      const withForum = (receipts: string[]) => finalizeResearch({ ...base, community_evidence: "researched",
+        community_searches: [search("first", 2)], receipts,
+        principal_communities: [{ name: "first", platform: "forum", reason: "Public reports" }] }, options);
+      // A study search after it, so only the YouTube checks could differ (the list is community research for the
+      // study-search order check, like an empty survey).
+      const list = sign("youtube_candidate_check", { videos: [], open: 0, target: researchTargetDigest(TARGET) });
+      const later = sign("literature_search", { src: "pubmed", q: "k1k1k1k1k1k1" });
+      const without = withForum([later]);
+      const withList = withForum([list, later]);
+      expect(allAdvisoryNotes(withList)).toEqual(allAdvisoryNotes(without));
+      expect(withList.limits).toEqual(without.limits);
+    });
+
     it("asks for the reason when no forum thread was read, and leaves reports the user pasted alone", () => {
       const none = check({ community_searches: [search("first", 0)] });
       expect(none.notes).toContain("No forum thread was read. If the searches found none, say so in the answer, with " +

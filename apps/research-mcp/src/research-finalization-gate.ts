@@ -2522,6 +2522,7 @@ export function finalizeResearch(
   let surveys = 0;
   // Checked caller's lists for this research target (owner answer 456 1a): their videos count as found, not as rounds.
   let candidateChecks = 0;
+  const candidateVideos = new Set<string>();
   let partialSurveys = 0;
   const discovered = new Set<string>();
   // Videos the person gave that extract_youtube_video_claims read, and those it identified but did not read
@@ -2570,7 +2571,10 @@ export function finalizeResearch(
     // model's judgment, count as found; it is no discovery round, since AskRigor never saw its searches.
     if (kind === "youtube_candidate_check") {
       candidateChecks += 1;
-      for (const video of [...list(claims.videos), ...list(claims.alt)]) discovered.add(video);
+      for (const video of [...list(claims.videos), ...list(claims.alt)]) {
+        discovered.add(video);
+        candidateVideos.add(video);
+      }
     }
     if (kind === "youtube_video_claims") {
       // A video the person gave, which Gemini read, counts as found: auditing
@@ -2680,9 +2684,10 @@ export function finalizeResearch(
     // its checks run when it is the dominant community, when it was researched
     // anyway, when the user named it, or when there is no map yet. Otherwise it is optional, like any
     // other community beyond the dominant one and an independent one.
-    // A checked caller's list also opens the YouTube checks (its videos may be declared material), without counting as
-    // a community searched (Codex's second review of 2 Dec 2026).
-    if (communities === undefined || youtubeResearched || candidateChecks > 0 || communities[0]!.platform === "youtube" ||
+    // A video from a checked caller's list declared material also opens the YouTube checks, so its audit is asked for,
+    // without counting YouTube as a community searched (Codex's second review); a list alone doesn't (its third).
+    const candidateMaterial = (input.material_video_ids ?? []).some((video) => candidateVideos.has(video));
+    if (communities === undefined || youtubeResearched || candidateMaterial || communities[0]!.platform === "youtube" ||
         communities.some(({ platform, named_by_user }) => platform === "youtube" && named_by_user === true)) {
       // Any discovery round counts: the Gemini scout is the primary route, and
       // YouTube's own search is capped at 100 calls a day per project.

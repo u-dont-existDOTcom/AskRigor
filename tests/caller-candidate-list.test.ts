@@ -399,6 +399,10 @@ describe("a caller's own candidate list (owner answer 456 1a)", () => {
     const cut = callerListAtLevel(check, 1);
     expect(cut.judged).toEqual([RETITLED]);
     expect(cut.output.title_lookup.unresolved[0]).not.toHaveProperty("closest");
+    // From level 2, YouTube's own titles and channels in the echoes are cut too (data keeps them whole).
+    const confirmedLong = { ...check, output: { ...check.output, confirmed: [{ video_id: REAL, title: "長".repeat(100),
+      channel: "道".repeat(100) }] } };
+    expect(callerListAtLevel(confirmedLong, 3).output.confirmed[0]!.title).toHaveLength(60);
   });
 
   it("marks a checked list in Gemini's run evidence, so the slim check gives its searches no discovery credit", () => {
