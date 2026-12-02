@@ -303,8 +303,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from both papers' abstracts and the US study's full text, and checked " +
       "sentence by sentence against them by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "Lasting asthma in US children without eczema: about 1 more in 400 per extra mg, if aluminum were " +
-      "the cause; Denmark: no link",
+    howMuchLine: "Lasting asthma, US children (no eczema, vaccinated on time): about 1 more in 400 per extra mg if " +
+      "due to aluminum; Denmark: no rise",
     studies: {
       scale: "how much higher or lower the asthma rate was per extra milligram of vaccine aluminum by age 2",
       rows: [
@@ -598,7 +598,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     checkedBy: "Written by Claude Opus 5.5 from both papers' full texts, and checked sentence by sentence against " +
       "them by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
     howMuchLine: "Fearful faces: 55% correct on higher-dose MDMA, 63% on a dummy; concern for people in photos (1 " +
-      "to 9): 4.70 against 4.45",
+      "to 9): 4.70 on MDMA against 4.45",
   },
   "P-1242": {
     title: "Stool-test and colonoscopy invitations had similar risk of bowel cancer death",
@@ -1134,7 +1134,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the study's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "The itch score fell from 4.25 out of 10 to 0 by day 6 in 22 adults, with no comparison group",
+    howMuchLine: "The typical itch score fell from 4.25 out of 10 to 0 by day 6 (22 adults, 21 by day 6), with no " +
+      "comparison group",
   },
   "P-1153": {
     title: "In one trial, berberine eased IBS diarrhea; it mostly returned after stopping",
@@ -1292,7 +1293,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "Days with cold symptoms: 4.8 a month with the diet advice, against 7.7 without it",
+    howMuchLine: "Days with two or more cold symptoms: a typical 4.8 a month with the diet advice, against 7.7 " +
+      "without it",
   },
   "P-1041": {
     title: "No cream for sale is confirmed as the 1995 shingles trial's cream",
