@@ -393,6 +393,16 @@ describe("Gemini YouTube scout adapter", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("records no refiled kinds when every kind is one of the 13", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => interactionResponse()));
+
+    const result = await scoutGeminiYoutubeCandidates(INPUT, CONFIG);
+
+    expect(result.access_status).toBe("complete");
+    expect(result.data).not.toHaveProperty("kinds_filed_as_other");
+    expect(result.raw_metadata).not.toHaveProperty("kinds_filed_as_other");
+  });
+
   it("performs one no-search correction and combines provider usage", async () => {
     const invalid = compactPacketValue();
     invalid.candidate_rows[0]!.pop();
@@ -441,6 +451,8 @@ describe("Gemini YouTube scout adapter", () => {
     const kinds = (result.data as { packet: GeminiYoutubeCandidatePacket }).packet.candidates
       .map((candidate) => candidate.provisional_intervention_family);
     expect(kinds).toEqual(["nutrition_or_elimination", "other", "other"]);
+    expect(result.data).toMatchObject({ kinds_filed_as_other: [VIDEO_IDS[1], VIDEO_IDS[2]] });
+    expect(result.raw_metadata).toMatchObject({ kinds_filed_as_other: [VIDEO_IDS[1], VIDEO_IDS[2]] });
     for (const call of fetchMock.mock.calls as unknown as Array<[unknown, { body?: unknown } | undefined]>) {
       expect(String(call[1]?.body ?? "")).not.toContain("Repair one invalid");
     }
@@ -465,6 +477,7 @@ describe("Gemini YouTube scout adapter", () => {
     expect(result.access_status).toBe("complete");
     expect((result.data as { packet: GeminiYoutubeCandidatePacket }).packet.candidates[2]!
       .provisional_intervention_family).toBe("other");
+    expect(result.data).toMatchObject({ kinds_filed_as_other: [VIDEO_IDS[2]] });
     const repairInput = String(
       (JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body)) as Record<string, unknown>).input
     );
