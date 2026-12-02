@@ -222,7 +222,7 @@ describe("AskRigor's own review of a draft: the call", () => {
     expect(RESEARCH_REVIEWER_RUBRIC_VERSION).toBe("2026-12-02.1");
     // AskRigor-lessons#116: a review relabelled claims found eligible as claims paid and offered an older cut-off as
     // current; a figure it gives keeps its source's status, group, denominator and date.
-    expect(RESEARCH_REVIEWER_RUBRIC).toContain("When what or add gives a figure, keep what its source says it counts: the same " +
+    expect(RESEARCH_REVIEWER_RUBRIC).toContain("When a gap gives a figure, in any of its fields, keep what its source says it counts: the same " +
       "outcome or status (for example, claims found eligible are not claims paid)");
     expect(RESEARCH_REVIEWER_RUBRIC).toContain("call it current only when the source supports that");
     // AskRigor#458: an answer that calls itself preliminary must say what is left and what happens next.
