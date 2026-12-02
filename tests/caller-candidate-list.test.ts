@@ -418,3 +418,44 @@ describe("Gemini finds the videos itself (owner answer 456 1a)", () => {
     }
   });
 });
+
+describe("Gemini sends its own finds as one list (owner answer 456 1a, the Gemini part)", () => {
+  it("publishes candidate_list on Gemini's search_youtube, which has no later_inputs, and reads it at the top level", async () => {
+    const { searched } = stubYoutube({ searchable: { "Invented title number 1": TITLE_ROW_VIDEO } });
+    vi.stubEnv("YOUTUBE_API_KEY", CONFIG.apiKey);
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    const server = createAskRigorServer("gemini", { mcpSurface: "/mcp/gemini", geminiFinalCheckMode: "on" });
+    const client = new Client({ name: "gemini-candidate-list", version: "0.1.0" });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await server.connect(serverTransport);
+    await client.connect(clientTransport);
+    try {
+      const { tools } = await client.listTools();
+      const search = tools.find(({ name }) => name === "search_youtube")!;
+      expect(search.inputSchema.properties).not.toHaveProperty("later_inputs");
+      expect(Object.keys((search.inputSchema.properties as Record<string, { properties?: object }>).candidate_list!
+        .properties!)).toEqual(["candidates", "title_only_candidates", "discovery_queries"]);
+      // Only search_youtube gains an input.
+      expect(tools.filter(({ inputSchema }) => Object.hasOwn(inputSchema.properties ?? {}, "candidate_list"))
+        .map(({ name }) => name)).toEqual(["search_youtube"]);
+
+      const result = await client.callTool({ name: "search_youtube", arguments: { query: "my finds",
+        candidate_list: { candidates: [{ video_id: REAL, title: videos[REAL]!.title }],
+          title_only_candidates: [{ title: "Invented title number 1", channel: "Mover" }],
+          discovery_queries: [{ query: "stiff joint my recovery story" }] } } });
+      const text = (result.content as Array<{ text?: string }>).map(({ text: line }) => line ?? "").join("\n");
+      expect(result.isError, text).not.toBe(true);
+      expect(searched).toEqual(["Invented title number 1"]);
+      expect(((result.structuredContent as { data: Array<{ video_id: string }> }).data).map(({ video_id }) => video_id))
+        .toEqual([REAL, TITLE_ROW_VIDEO]);
+      expect(text).not.toContain(GEMINI_OWN_YOUTUBE_SEARCH);
+      // An ordinary search's result there names the list input the catalog shows.
+      const plain = await client.callTool({ name: "search_youtube", arguments: { query: "stiff joint recovery" } });
+      expect((plain.content as Array<{ text?: string }>).map(({ text: line }) => line ?? "").join("\n"))
+        .toContain(GEMINI_OWN_YOUTUBE_SEARCH);
+    } finally {
+      await client.close();
+      await server.close();
+    }
+  });
+});

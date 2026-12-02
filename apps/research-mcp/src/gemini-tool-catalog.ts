@@ -209,7 +209,9 @@ function geminiCompatibleInputSchema(tool: string, inputSchema: unknown, finalCh
       sanitized[key] = sanitizeSchemaValue(value, keepFullHints);
     }
 
-    const hints = constraintHints(schema, compactFieldHints && !keepFullHints);
+    // Product names keep their count bounds beside the fields. With the slim final check on, their length bound
+    // (1–500 characters) is left to the runtime check, for room in the catalog (owner answer 456 1a).
+    const hints = constraintHints(schema, compactFieldHints && !keepFullHints, keepFullHints && finalCheck);
     if (hints.length > 0) {
       const description = typeof sanitized.description === "string" ? sanitized.description.trim() : "";
       sanitized.description = [description, ...hints].filter(Boolean).join(" ");
@@ -259,7 +261,7 @@ function isZodSchema(value: unknown): value is z.ZodType {
     "safeParse" in value && typeof value.safeParse === "function";
 }
 
-function constraintHints(schema: Record<string, unknown>, compact: boolean): string[] {
+function constraintHints(schema: Record<string, unknown>, compact: boolean, withoutLength = false): string[] {
   const hints: string[] = [];
   if ("default" in schema) {
     hints.push(`Default: ${JSON.stringify(schema.default)}.`);
@@ -267,7 +269,7 @@ function constraintHints(schema: Record<string, unknown>, compact: boolean): str
   if (typeof schema.minimum === "number" || typeof schema.maximum === "number") {
     hints.push(rangeHint("Range", schema.minimum, schema.maximum));
   }
-  if (!compact && (typeof schema.minLength === "number" || typeof schema.maxLength === "number")) {
+  if (!compact && !withoutLength && (typeof schema.minLength === "number" || typeof schema.maxLength === "number")) {
     hints.push(rangeHint("Length", schema.minLength, schema.maxLength));
   }
   if ((!compact || schema.minItems === schema.maxItems) &&
