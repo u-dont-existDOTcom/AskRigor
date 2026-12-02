@@ -260,6 +260,20 @@ describe("a caller's own candidate list (owner answer 456 1a)", () => {
     } });
   });
 
+  it("says a missing purpose only when the searches name purposes, and that a product filter wasn't applied", async () => {
+    stubYoutube();
+    const named = await callSearch("/mcp", { query: "candidate list", product_identity: { names: ["Invented brand"] },
+      later_inputs: { candidate_list: compactPacket(0) } });
+    expect(named.text).toContain("None of your declared searches is for Spark's overlooked_intervention, " +
+      "conventional_benefit, conventional_negative");
+    expect(named.text).toContain("product_identity was not applied to this list");
+    const bare = await callSearch("/mcp", { query: "candidate list", later_inputs: { candidate_list: {
+      candidates: [{ video_id: REAL, title: videos[REAL]!.title }], discovery_queries: [{ query: "stiff joint story" }] } } });
+    expect(bare.result.isError, bare.text).not.toBe(true);
+    expect(bare.text).not.toContain("None of your declared searches");
+    expect(bare.text).not.toContain("product_identity");
+  });
+
   it("takes the research target from the list when the call gives none", async () => {
     stubYoutube();
     const { structured } = await callSearch("/mcp", { query: "candidate list",
@@ -304,7 +318,30 @@ describe("Gemini finds the videos itself (owner answer 456 1a)", () => {
         await server.close();
       }
     }
-    expect(GEMINI_OWN_YOUTUBE_SEARCH).toContain("copy each video ID exactly from a search result, never from memory");
-    expect(GEMINI_OWN_YOUTUBE_SEARCH).toContain("Use search_youtube when you have no YouTube tool.");
+    // Codex's red team: only when the question calls for more discovery, and no scout Gemini doesn't have.
+    expect(GEMINI_OWN_YOUTUBE_SEARCH).toMatch(/^If this question calls for more YouTube discovery/u);
+    expect(GEMINI_OWN_YOUTUBE_SEARCH).toContain("Copy video IDs exactly from its results, never from memory.");
+    expect(GEMINI_OWN_YOUTUBE_SEARCH).not.toMatch(/Spark|scout/u);
+  });
+
+  it("leaves the guidance off a next page", async () => {
+    const page = { kind: "youtube#searchListResponse", pageInfo: { totalResults: 1, resultsPerPage: 1 },
+      items: [searchItem(REAL)] };
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json(page)));
+    vi.stubEnv("YOUTUBE_API_KEY", CONFIG.apiKey);
+    const server = createAskRigorServer("gemini", { mcpSurface: "/mcp/gemini" });
+    const client = new Client({ name: "gemini-next-page", version: "0.1.0" });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    await server.connect(serverTransport);
+    await client.connect(clientTransport);
+    try {
+      const result = await client.callTool({ name: "search_youtube", arguments: { query: "stiff joint recovery",
+        cursor: "next-page-token" } });
+      const text = (result.content as Array<{ text?: string }>).map(({ text: line }) => line ?? "").join("\n");
+      expect(text).not.toContain(GEMINI_OWN_YOUTUBE_SEARCH);
+    } finally {
+      await client.close();
+      await server.close();
+    }
   });
 });

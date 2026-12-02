@@ -205,6 +205,8 @@ export interface CallerListCheck {
   /** Title searches YouTube's quota stopped (rl), and all that did not complete with it (inc). */
   rl: number;
   inc: number;
+  /** Whether any declared search named its purpose. */
+  purposesDeclared: boolean;
 }
 
 /** Checks a parsed list against YouTube: one videos.list call per ID, then at most SCOUT_TITLE_LOOKUP_LIMIT searches. */
@@ -286,6 +288,7 @@ export async function checkCallerCandidateList(
     open: unchecked.length + unsettledTitles.length,
     rl,
     inc: rl + titleLookup.unresolved.filter(({ reason }) => reason === "search_failed").length + unchecked.length,
+    purposesDeclared: purposes.size > 0,
   };
 }
 
@@ -295,7 +298,8 @@ export function callerListSummary(check: CallerListCheck): string {
   const found = output.title_lookup.found.length;
   const unresolved = output.title_lookup.unresolved;
   const notSearched = unresolved.filter(({ reason }) => reason !== "no_matching_video").length;
-  const missing = output.searches.spark_purposes_missing;
+  // Only a list whose searches name their purposes can miss one (Gemini's catalog sends the searches alone).
+  const missing = check.purposesDeclared ? output.searches.spark_purposes_missing : [];
   return `Checked your candidate list: ${output.confirmed.length} of ${output.ids_checked} ID(s) are the videos you ` +
     "named" + (found === 0 ? "" : `, and ${found} more were found by exact title (candidate_list.title_lookup.found)`) +
     "; data lists them. The searches are recorded as yours (" +
@@ -311,6 +315,6 @@ export function callerListSummary(check: CallerListCheck): string {
       "searches a call, or YouTube's quota): search a promising one with search_youtube by its exact title.") +
     (output.unchecked.length === 0 ? "" : ` ${output.unchecked.length} ID(s) could not be checked ` +
       "(candidate_list.unchecked): try them again with get_youtube_video.") +
-    (output.searches.declared > 0 && missing.length > 0 ? ` None of your declared searches is for Spark's ` +
+    (missing.length > 0 ? ` None of your declared searches is for Spark's ` +
       `${missing.join(", ")}: a search for each finds videos the others miss.` : "");
 }

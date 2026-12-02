@@ -998,15 +998,19 @@ const COMMUNITY_RESEARCH_REMINDER_GEMINI =
   "answer, name each video (title, channel, date, link), and give how many comments were retrieved, how many were " +
   "classified, and how they were chosen.";
 /**
- * Owner answer 456 1a (2 Dec 2026): in his Gemini app, Gemini's own YouTube connector, following Spark's method, found
- * more real videos, and more of people's own stories, than AskRigor's searches. Its connector is off in temporary
- * chats, so AskRigor's own search stays for that case. Spark's purposes, in the words of its SKILL.md.
+ * Owner answer 456 1a (2 Dec 2026): in his Gemini app, Gemini's own YouTube connector, searching as AskRigor's Spark
+ * scout does, found more real videos, and more of people's own stories, than AskRigor's searches. Its connector is off
+ * in temporary chats, so AskRigor's own search stays for that case. Shown on Gemini's first page of a search or survey,
+ * never on a next page or a checked list. Codex's red team (2 Dec 2026) made it conditional on the question needing
+ * more discovery, so a quick question doesn't become a sweep, and named no scout Gemini doesn't have.
  */
-export const GEMINI_OWN_YOUTUBE_SEARCH = "If you have a YouTube tool of your own, find the videos with it as Spark " +
-  "does: 8 to 18 searches across people's own outcomes, radical outcomes, overlooked methods, the benefits of " +
-  "conventional care, and its failures or harms; copy each video ID exactly from a search result, never from " +
-  "memory. Then give each ID to get_youtube_video or audit_youtube_video_community, which check it; what you noted " +
-  "about a video is a lead, not evidence. Use search_youtube when you have no YouTube tool.";
+export const GEMINI_OWN_YOUTUBE_SEARCH = "If this question calls for more YouTube discovery and your own YouTube " +
+  "search works in this chat, prefer it: start with the condition and the outcomes in people's own words, and look " +
+  "for benefit, no change and harm, unusually strong claims, overlooked methods and experiences with standard care, " +
+  "while new searches still add useful finds. Copy video IDs exactly from its results, never from memory. Give a " +
+  "video that matters to get_youtube_video for its details or audit_youtube_video_community for its comments; what a " +
+  "search showed is a lead, not evidence. Use search_youtube when your own search is unavailable or you need its " +
+  "product filter.";
 const VIDEO_COMMENT_MAP_REMINDER =
   "Give this video's comment map from the sample: how many people said they did the video's method; how it went " +
   "for them (better, no change, worse, mixed), with the counts; how long their results had lasted; the kinds of " +
@@ -1878,7 +1882,7 @@ function defineResearchOperations(
       // Owner answer 456 1a: a candidate list from the caller's own YouTube searches, checked instead of a search.
       const candidateList = (input as { candidate_list?: unknown }).candidate_list;
       if (candidateList !== undefined) {
-        return callerCandidateListResult(query, candidateList, research_target, discovery);
+        return callerCandidateListResult(query, candidateList, research_target, discovery, product_identity !== undefined);
       }
       try {
         const result = await searchYoutube({
@@ -1900,7 +1904,7 @@ function defineResearchOperations(
         return withResearchReceipt(youtubeToolResult(
           `YouTube search returned ${result.pagination.returned} video record(s); access status ${result.access_status}.` +
             (discovery ? ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}` : "") +
-            (options.mcpSurface === "/mcp/gemini" ? ` ${GEMINI_OWN_YOUTUBE_SEARCH}` : ""),
+            (options.mcpSurface === "/mcp/gemini" && cursor === undefined ? ` ${GEMINI_OWN_YOUTUBE_SEARCH}` : ""),
           result
         ), researchReceipt("youtube_search", {
           ...(discovery ? { dv: "1" } : {}),
@@ -1924,6 +1928,10 @@ function defineResearchOperations(
     }
   );
 
+  // Codex's red team of 2 Dec 2026: the list's videos come from the caller's searches, not YouTube's snippets, so the
+  // product filter (product_identity) is not applied to them.
+  const PRODUCT_FILTER_NOT_APPLIED = "product_identity was not applied to this list: search with it for videos " +
+    "filtered by product.";
   /**
    * search_youtube's later input candidate_list (owner answer 456 1a, caller-candidate-list.ts): the caller's own list,
    * checked against YouTube, in a search result's form, so data lists the videos found and the receipt is a discovery
@@ -1933,7 +1941,8 @@ function defineResearchOperations(
     query: string,
     raw: unknown,
     researchTarget: string | undefined,
-    discovery: boolean
+    discovery: boolean,
+    productFilterGiven: boolean
   ): Promise<CallToolResult> {
     const parsed = parseCallerCandidateList(raw);
     if (!parsed.ok) {
@@ -1978,7 +1987,8 @@ function defineResearchOperations(
         accessStatus: check.inc === 0 ? "complete" : "partial",
         limitations: [
           "The searches behind this list are the caller's own, as it declared them: AskRigor did not run or check them.",
-          "What the caller wrote about each video is a lead, not evidence; YouTube's metadata says what each video is."
+          "What the caller wrote about each video is a lead, not evidence; YouTube's metadata says what each video is.",
+          ...(productFilterGiven ? [PRODUCT_FILTER_NOT_APPLIED] : [])
         ],
         data: check.records
       }),
@@ -1986,7 +1996,8 @@ function defineResearchOperations(
     };
     const declared = list.queries.map(({ query: declaredQuery }) => declaredQuery);
     return withResearchReceipt(youtubeToolResult(
-      callerListSummary(check) + (discovery ? ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}` : ""),
+      callerListSummary(check) + (productFilterGiven ? ` ${PRODUCT_FILTER_NOT_APPLIED}` : "") +
+        (discovery ? ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}` : ""),
       result
     ), researchReceipt("youtube_search", {
       ...(discovery ? { dv: "1" } : {}),
