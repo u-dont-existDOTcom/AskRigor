@@ -23,6 +23,11 @@ import {
   ATLAS_SUBJECT_MAX_CHARACTERS,
   ATLAS_SUBJECT_TYPES,
   ATLAS_VERIFIED_BASES,
+  atlasRecordCitationTexts,
+  atlasRecordEvidenceLabel,
+  atlasRecordLocatorLabel,
+  hasReadAtlasRecord,
+  type CheckedAtlasRecordCitation,
   AtlasPublicationError,
   AtlasReviewError,
   HELD_YOUTUBE_FINDING_BASES,
@@ -1765,9 +1770,10 @@ export class AtlasReview {
 
     // A dry run of every exact check on an undecided item; the card alone needs no provider.
     const kept = focus?.sources ?? [];
-    const sourceChecks = focus === undefined || decision !== undefined || kept.length === 0
+    const records = focus?.finding?.record_citations;
+    const sourceChecks = focus === undefined || decision !== undefined || (kept.length === 0 && records === undefined)
       ? undefined
-      : await this.checkSources(kept, providers);
+      : await this.checkSources(kept, providers, records);
     const [state, held] = await Promise.all([
       this.deps.reader.readAtlasState({
         wordingKeys: findingItems.map(({ cardWordingKey }) => cardWordingKey),
@@ -1850,7 +1856,8 @@ export class AtlasReview {
             `${declared.searchScope === undefined ? "" : `; searches: ${declared.searchScope.map(({ database, query,
               dateRange }) => `${database} "${query}"${dateRange === undefined ? ""
               : ` (${dateRange.start} to ${dateRange.end})`}`).join(", ")}`}.`) +
-        `\n${sourcesSentence(plan)}` +
+        (plan.views.length === 0 && sourceChecks?.recordCitations?.length ? "" : `\n${sourcesSentence(plan)}`) +
+        recordCitationReview(sourceChecks?.recordCitations) +
         // Owner answer 311a: who made the final check's AI readings, before the owner decides.
         (focus.finding !== null && callerMadeAiReadings(focus.record)
           ? "\nAI readings: the app that ran this research made the final check's AI readings; AskRigor's server " +
@@ -2003,9 +2010,10 @@ export class AtlasReview {
     const topicKey = request.topicKey ?? cardTopic?.key;
     const community = item.finding === null ? undefined : communityState({ ...item.finding, sources: kept });
     if (community?.refused === true) problems.push(communityOnlyProblem(item.name));
-    const sourceChecks = item.leadOrigin === "open_lead" || kept.length === 0
+    const records = item.finding?.record_citations;
+    const sourceChecks = item.leadOrigin === "open_lead" || (kept.length === 0 && records === undefined)
       ? undefined
-      : await this.checkSources(kept, providers);
+      : await this.checkSources(kept, providers, records);
     const [state, intents] = await Promise.all([
       this.deps.reader.readAtlasState({
         wordingKeys: [item.cardWordingKey],
@@ -2095,6 +2103,7 @@ export class AtlasReview {
           kind: "recheck",
           publicNumber: recheckOf,
           cardWordingKey: item.cardWordingKey,
+          ...(records === undefined ? {} : { recordCitations: records }),
           verifiedBases: item.bases,
           sources: plan.sources,
           researchCheckedOn: researchDayOf(item.record.stamp),
@@ -3230,17 +3239,26 @@ export class AtlasReview {
     };
   }
 
-  private checkSources(sources: readonly string[], providers: AtlasProviderConfig): Promise<AtlasSourceChecks> {
+  private checkSources(sources: readonly string[], providers: AtlasProviderConfig,
+    recordCitations?: readonly CheckedAtlasRecordCitation[]): Promise<AtlasSourceChecks> {
     return checkAtlasSources(sources, {
       crossref: providers.crossref,
       pubmed: providers.pubmed,
       now: this.now,
+      ...(recordCitations === undefined ? {} : { recordCitations }),
       ...(this.deps.sourceCheckCache === undefined ? {} : { cache: this.deps.sourceCheckCache }),
     });
   }
 }
 
 // Card items ------------------------------------------------------------------------------------------------------------
+
+function recordCitationReview(records: readonly CheckedAtlasRecordCitation[] | undefined): string {
+  return (records ?? []).map((record) =>
+    `\nRecord ${record.identifier}, ${record.edition_or_version}, ${record.locator}. ${atlasRecordEvidenceLabel(record)} ` +
+    `${atlasRecordLocatorLabel(record)} Issuer and record identity unverified.\nPassage: ${record.passage}\n` +
+    `Claim it is cited for: ${record.claim}`).join("");
+}
 
 function itemRefOf(request: AtlasReviewRequest): ItemRef | undefined {
   if (request.finding !== undefined) return { itemKind: "finding", itemNumber: request.finding };
@@ -3412,6 +3430,9 @@ function contentTexts(content: AtlasVersionContent, extra: Record<string, string
     texts[`numbers[${index}].follow_up`] = entry.follow_up;
   });
   // Atlas phase 3: the subject and each search's query are stored texts too, screened like the rest.
+  content.research?.record_citations?.forEach((record, index) => {
+    Object.assign(texts, Object.fromEntries(atlasRecordCitationTexts(record, `record_citations[${index}]`)));
+  });
   texts.subject = content.subject;
   content.searchScope?.forEach((search, index) => {
     texts[`searchScope[${index}].query`] = search.query;
@@ -3568,6 +3589,9 @@ function intentTexts(payload: unknown): Record<string, string | undefined> {
     case "link":
       return { rationale: intent.rationale };
     case "recheck":
+      intent.recordCitations?.forEach((record, index) => {
+        Object.assign(integrityTexts, Object.fromEntries(atlasRecordCitationTexts(record, `record_citations[${index}]`)));
+      });
       return integrityTexts;
     case "erase":
       return {};
@@ -3948,6 +3972,7 @@ function labelsWith(
       findingId: finding.findingId,
       latestStatus: change.invalidate === finding.findingId ? "invalidated" : finding.versions.at(-1)!.status,
       verifiedBases: [...(change.bases?.[finding.findingId] ?? finding.versions.at(-1)!.content.verifiedBases)],
+      recordRead: hasReadAtlasRecord(finding.versions.at(-1)!.content.research?.record_citations),
     })),
     links: [
       ...state.links.map((link) => ({

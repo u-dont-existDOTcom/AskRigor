@@ -1,6 +1,8 @@
 import { atlasBasisFromReceipt,
   normalizedFindingsText
 } from "./card.js";
+import { checkRecordCitations } from "./record-citations.js";
+import type { ForumPage } from "@askrigor/sources";
 import { createHash, createHmac } from "node:crypto";
 
 import { researchUseNoticeCovered, type HeldYouTubeFindingsStore } from "@askrigor/evidence-repository";
@@ -168,6 +170,8 @@ export interface FindingsSaveServiceOptions {
   now?: () => Date;
   /** The Atlas publisher (decision 171); without it nothing is published at the save. */
   publisher?: FindingsCardPublisher;
+  /** An override for the bounded public-page reread used with a signed record. */
+  readRecordPage?: (url: string) => Promise<ForumPage>;
   /**
    * Where the findings a saved card leaves out are held for the owner's review (owner answer 173): the database,
    * through the research-access role. Without it they are not kept.
@@ -346,6 +350,8 @@ export class FindingsSaveService {
         (value) => screenFindingsText(value) ?? (holdsYouTubeReference(value) ? "youtube_reference" : undefined),
         withoutYouTubeLinks);
       const readings = findingReadingFromReceipt(receipt.claims.rd, input.findings_card);
+      const recordCitations = await checkRecordCitations(stored.kept.map((index) => input.findings_card.findings[index]!),
+        secret, now, this.options.readRecordPage);
       const card: StoredFindingsCard = {
         ...stored.card,
         findings: stored.card.findings.map((finding, index) => {
@@ -353,11 +359,13 @@ export class FindingsSaveService {
           const signed = bases?.[original] ?? [];
           const lines = backing.get(original) ?? [];
           const reading = readings.get(original) ?? [];
+          const records = recordCitations[index]!;
           return {
             ...finding,
             ...(signed.length === 0 ? {} : { verified_bases: signed }),
             ...(lines.length === 0 ? {} : { backing: lines }),
             ...(reading.length === 0 ? {} : { source_reading: reading }),
+            ...(records.length === 0 ? {} : { record_citations: records }),
           };
         }),
       };
@@ -382,6 +390,8 @@ export class FindingsSaveService {
           // An empty list given and none stored differ too (Codex's review of 15 November 2026, finding 3).
           JSON.stringify(finding.named_videos) !== JSON.stringify(card.findings[index]!.named_videos))
           ? ["named_video_links_as_given" as const] : []),
+        ...(card.findings.some(({ record_citations }) => record_citations !== undefined)
+          ? ["record_citations_as_given" as const] : []),
       ];
       const atlasBasis = atlasBasisFromReceipt(receipt.claims.atlas);
       if (atlasBasis.length > 0) card.atlas_basis = atlasBasis;

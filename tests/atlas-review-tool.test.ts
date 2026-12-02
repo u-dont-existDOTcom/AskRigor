@@ -10,12 +10,20 @@ import {
   InMemoryAtlasCanonicalStore,
   InMemoryAtlasPromotionStore,
   InMemoryAtlasReviewStore,
+  InMemoryAtlasPublicationStore,
+  InMemoryAtlasPageSource,
+  RESEARCH_USE_NOTICE_VERSION,
   deterministicUuid,
   prepareAtlasFindingIntent,
   sha256,
   type AtlasResearch,
 } from "@askrigor/evidence-repository";
 
+import type { ForumPage } from "@askrigor/sources";
+import { loadAtlasFinding, loadAtlasFindings } from "../apps/research-mcp/src/atlas/page-data.js";
+import { renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
+import { AtlasCardPublisher } from "../apps/research-mcp/src/atlas/publication.js";
+import { exactForumReadUrlDigest, forumPageDigest, forumTextDigest } from "../apps/research-mcp/src/forum-thread-links.js";
 import { AtlasReview, ATLAS_FAILURE_EXPLANATIONS } from "../apps/research-mcp/src/findings/atlas-review.js";
 import { findingsCardDigest, laterFindingsCardSchema } from "../apps/research-mcp/src/findings/card.js";
 import { GitHubFindingsReview } from "../apps/research-mcp/src/findings/github-findings-review.js";
@@ -127,12 +135,15 @@ interface Reply {
 }
 
 /** The library, GitHub, the stores, the runner and the owner's tool, with one clock. */
-function harness(options: { enabled?: boolean; configured?: boolean } = {}) {
+function harness(options: { enabled?: boolean; configured?: boolean; readRecordPage?: (url: string) => Promise<ForumPage> } = {}) {
   let instant = Date.parse("2026-11-04T09:00:00.000Z");
   const clock = () => new Date(instant);
   const github = new FakeGitHub();
   const tokenProvider = { getToken: async () => "synthetic-findings-token" };
+  const publications = options.readRecordPage === undefined ? undefined : new InMemoryAtlasPublicationStore();
   const library = new FindingsSaveService({
+    ...(publications === undefined ? {} : { publisher: new AtlasCardPublisher({ store: publications, showOnPages: true, now: clock }) }),
+    ...(options.readRecordPage === undefined ? {} : { readRecordPage: options.readRecordPage }),
     receiptSecret: () => SECRET,
     limiter: { consume: () => ({ allowed: true }), lastBlockingReason: () => "hourly_limit" },
     queue: new GitHubFindingsQueue({ tokenProvider, fetch: github.fetch, repository: DEFAULT_FINDINGS_REPOSITORY }),
@@ -147,6 +158,7 @@ function harness(options: { enabled?: boolean; configured?: boolean } = {}) {
     { now: () => clock().toISOString() });
   let sequence = 0;
   const atlas = new AtlasReview({
+    ...(publications === undefined ? {} : { publications }),
     store: review,
     reader: canonical,
     inbox: new GitHubFindingsReview({ tokenProvider, fetch: github.fetch, repository: DEFAULT_FINDINGS_REPOSITORY }),
@@ -170,6 +182,9 @@ function harness(options: { enabled?: boolean; configured?: boolean } = {}) {
   return {
     github,
     review,
+    publications,
+    clock,
+    publicationsSettled: () => library.publicationsSettled(),
     canonical,
     later: (minutes: number) => { instant += minutes * 60_000; },
     async call(input: Record<string, unknown>, auth: unknown = owner()): Promise<Reply> {
@@ -196,7 +211,11 @@ function harness(options: { enabled?: boolean; configured?: boolean } = {}) {
           status: "ready", depth: "standard", target: key.slice(0, 12), findings: findingsCardDigest(parsed), bases, ...(atlas.length === 0 ? {} : { atlas }),
           ...claims,
         }, { secret: SECRET, now: clock }),
-      }, { surface: "/mcp/claude", toolCatalogSha256: "c".repeat(64) });
+      }, { surface: "/mcp/claude", toolCatalogSha256: "c".repeat(64),
+        ...(publications === undefined ? {} : { account: {
+          mode: "FREE_CONTRIBUTOR", noticeVersion: RESEARCH_USE_NOTICE_VERSION,
+        } }),
+      });
     },
     async promote() {
       const run = await runner.promoteAccepted();
@@ -206,6 +225,129 @@ function harness(options: { enabled?: boolean; configured?: boolean } = {}) {
 }
 
 type Harness = ReturnType<typeof harness>;
+
+const RECORD_PAGE = "https://cedar-registry.example/reading-room";
+const RECORD_PASSAGE = "The western reading room opened on the first Monday of spring.";
+const RECORD_TEXT = ["Cedar Register Archive.", "Second edition.", RECORD_PASSAGE].join("\n");
+const RECORD = {
+  kind: "archival_record", identifier: "Cedar Register Archive", edition_or_version: "Second edition",
+  issuer: "Invented Cedar Archive", locator: "Appendix C, entry Cedar", passage: RECORD_PASSAGE,
+  claim: "The western reading room opened in spring.",
+};
+
+function recordFixture(changes: { readText?: string; rereadText?: string } = {}) {
+  const reader = vi.fn(async (url: string): Promise<ForumPage> => ({
+    url, access_state: "read", page_text: changes.rereadText ?? changes.readText ?? RECORD_TEXT, truncated: false,
+  }));
+  const h = harness({ readRecordPage: reader });
+  const readReceipt = issueResearchReceipt("forum_thread_read", {
+    v: "page", w: forumPageDigest(RECORD_PAGE), wu: exactForumReadUrlDigest(RECORD_PAGE),
+    tx: forumTextDigest(changes.readText ?? RECORD_TEXT),
+  }, { secret: SECRET, now: h.clock });
+  const save = (citation: Record<string, unknown> = {}) => h.save({
+    ...DOI_CARD,
+    question: "When did the Cedar reading room open?",
+    findings: [{ ...DOI_CARD.findings[0]!, claim: RECORD.claim, answer_quote: RECORD.claim, sources: [],
+      tags: [], kind: "correction", direction: "descriptive", numbers: [],
+      record_citations: [{ ...RECORD, url: RECORD_PAGE, read_receipt: readReceipt, ...citation }],
+    }],
+  }, ["none"]);
+  const inspect = () => h.call({ action: "inspect_finding", card: "ARF-0042", finding: 1 });
+  const accept = (cardSha256: string) => h.call({ action: "accept_finding", card: "ARF-0042", finding: 1, cardSha256 });
+  return { h, reader, readReceipt, save, inspect, accept };
+}
+
+describe("Atlas record citations through private save, owner review and promotion", () => {
+  it("accepts a record-only finding after matching its passage and preserves the evidence of the read", async () => {
+    const { h, reader, readReceipt, save, inspect, accept } = recordFixture();
+    await expect(save()).resolves.toMatchObject({ status: "saved" });
+    const preview = await inspect();
+    expect(preview.structured.checks, preview.text).toMatchObject({ sourceStatus: "passed", wouldBecome: "checked" });
+    expect(preview.text).toContain("Passage found on the page AskRigor read. Edition or version as that page states it.");
+    expect(preview.text).toContain("Locator supplied by the researcher. Issuer and record identity unverified.");
+    expect((await accept(preview.structured.card.cardSha256)).structured).toMatchObject({ outcome: "finding_queued" });
+    expect((await h.promote()).result.status).toBe("promoted");
+    const [version] = h.canonical.snapshot().versions;
+    expect(version!.content.research?.record_citations).toMatchObject([{ ...RECORD, evidence: {
+      passage: "found", edition_as_stated_on_page: true, receipt: { receipt_sha256: sha256(readReceipt),
+        text_digest: forumTextDigest(RECORD_TEXT), page_digest: forumPageDigest(RECORD_PAGE) },
+    } }]);
+    expect(JSON.stringify(h.canonical.snapshot())).not.toContain(readReceipt);
+    expect(reader).toHaveBeenCalledExactlyOnceWith(RECORD_PAGE);
+  });
+
+  it("accepts and labels the researcher’s edition and issuer when the page cannot verify them", async () => {
+    const { h, save, inspect, accept } = recordFixture({ readText: `Cedar Register Archive.\n${RECORD_PASSAGE}` });
+    await expect(save({ kind: "book" })).resolves.toMatchObject({ status: "saved" });
+    const preview = await inspect();
+    expect(preview.text).toContain("Passage found on the page AskRigor read. Edition or version unverified.");
+    expect(preview.text).toContain("Issuer and record identity unverified.");
+    expect((await accept(preview.structured.card.cardSha256)).structured).toMatchObject({ outcome: "finding_queued" });
+    expect((await h.promote()).result.status).toBe("promoted");
+    expect(h.canonical.snapshot().versions[0]!.content.research?.record_citations).toMatchObject([
+      { kind: "book", edition_or_version: "Second edition", evidence: { passage: "found", edition_as_stated_on_page: false } },
+    ]);
+  });
+
+  it.each([
+    { name: "missing", readText: "Cedar Register Archive.\nThe reading room opens later than the eastern wing.",
+      label: "AskRigor did not find the passage on the page it read.", status: "not_found" },
+    { name: "changed", rereadText: RECORD_TEXT.replace("Second edition", "Third edition"),
+      label: "The page changed since AskRigor read it.", status: "page_changed" },
+  ])("labels a $name passage without turning it into verified support", async ({ label, status, ...text }) => {
+    const { h, save, inspect, accept } = recordFixture(text);
+    await expect(save({ kind: "official_report" })).resolves.toMatchObject({ status: "saved" });
+    const preview = await inspect();
+    expect(preview.text).toContain(label);
+    expect(preview.structured.checks).toMatchObject({ sourceStatus: "passed", wouldBecome: "lead" });
+    expect((await accept(preview.structured.card.cardSha256)).structured).toMatchObject({ outcome: "finding_queued" });
+    expect((await h.promote()).result.status).toBe("promoted");
+    expect(h.canonical.snapshot().versions[0]!.content.research?.record_citations).toMatchObject([
+      { evidence: { passage: status } },
+    ]);
+  });
+
+  it("keeps a researcher quotation with an unread label and does not fetch a URL the receipt did not sign", async () => {
+    const { save, inspect, reader } = recordFixture();
+    await expect(save({ url: RECORD_PAGE + "?utm_source=invented" })).resolves.toMatchObject({ status: "saved" });
+    expect((await inspect()).text).toContain("Quoted by the researcher. AskRigor could not read this source.");
+    expect(reader).not.toHaveBeenCalled();
+  });
+
+  it("refuses a record with contact details before any reread or storage", async () => {
+    const { h, reader, save } = recordFixture();
+    await expect(save({ passage: "Contact the invented archivist at private@example.test to obtain the register." }))
+      .resolves.toMatchObject({ status: "privacy_rejected" });
+    expect(reader).not.toHaveBeenCalled();
+    expect(await h.publications!.inspect({})).toEqual([]);
+    expect(await h.review.inspectIntents(null)).toEqual([]);
+  });
+
+  it("waits for owner approval even with automatic showing enabled", async () => {
+    const { h, save, inspect, accept } = recordFixture();
+    await expect(save()).resolves.toMatchObject({ status: "saved" });
+    await h.publicationsSettled();
+    const preview = await inspect();
+    expect(preview.text).toContain(RECORD_PASSAGE);
+    expect(await h.publications!.inspect({})).toEqual([]);
+    expect(h.canonical.snapshot().versions).toEqual([]);
+    const pages = new InMemoryAtlasPageSource({ publications: h.publications!, canonical: h.canonical });
+    expect((await loadAtlasFindings(pages)).findings).toEqual([]);
+    await accept(preview.structured.card.cardSha256);
+    expect((await loadAtlasFindings(pages)).findings).toEqual([]);
+    expect((await h.promote()).result.status).toBe("promoted");
+    const rows = await h.publications!.inspect({});
+    expect(rows).toMatchObject([
+      { state: "accepted", published: { record_citations: [{ identifier: RECORD.identifier }] } },
+    ]);
+    const model = await loadAtlasFinding(pages, rows[0]!.publicationNumber);
+    expect(model?.finding.status.kind).toBe("checked");
+    const html = renderAtlasFinding(model!);
+    expect(html).toContain(RECORD_PASSAGE);
+    expect(html).toContain("Passage found on the page AskRigor read.");
+    expect(html).toContain("Receipt SHA-256");
+  });
+});
 
 async function inspected(h: Harness, card: string, finding: number): Promise<string> {
   const reply = await h.call({ action: "inspect_finding", card, finding });

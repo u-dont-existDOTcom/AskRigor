@@ -140,6 +140,11 @@ export function comparableUrl(url: string): string {
 
 const digestOf = (value: string): string => createHash("sha256").update(value, "utf8").digest("hex").slice(0, 16);
 
+/** The exact requested URL as the page-read receipt signs it, including its case and parameters. */
+export function exactForumReadUrlDigest(url: string): string {
+  return createHash("sha256").update(new URL(url).href).digest("hex");
+}
+
 /** A thread's digest, as a forum_thread_read receipt signs it: of its comparable link. */
 export function forumThreadDigest(url: string): string {
   return digestOf(comparableUrl(url));

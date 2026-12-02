@@ -5,6 +5,10 @@ import {
   ATLAS_FINDING_KINDS,
   ATLAS_NAMED_VIDEO_LINK,
   ATLAS_NAMED_VIDEOS_PER_FINDING,
+  ATLAS_RECORD_CITATIONS_PER_FINDING,
+  atlasRecordCitationTexts,
+  atlasRecordCitationSchema,
+  type CheckedAtlasRecordCitation,
   ATLAS_SEARCH_DATABASES,
   ATLAS_SEARCH_QUERY_MAX_CHARACTERS,
   ATLAS_SEARCHES_PER_FINDING,
@@ -334,6 +338,12 @@ export type LaterFindingNumberEntry = z.output<typeof laterFindingNumberEntrySch
  * fields of the later shape too, so the published tool list stays as it is (owner answer 189a); research-behind.ts
  * holds their shapes and exact checks.
  */
+const submittedRecordCitationSchema = atlasRecordCitationSchema.extend({
+  url: z.string().url().max(2048).optional(),
+  read_receipt: z.string().min(1).max(8192).optional(),
+}).strict();
+export type SubmittedRecordCitation = z.infer<typeof submittedRecordCitationSchema>;
+
 export const laterFindingSchema = findingsCardSchema.shape.findings.element.extend({
   sources: z.array(cardText(300)).max(10)
     .describe("DOI, PMID or PMCID of a key source verified in this call or cited from a checked Atlas finding used " +
@@ -344,6 +354,7 @@ export const laterFindingSchema = findingsCardSchema.shape.findings.element.exte
   draws_on_youtube_comments: z.boolean().optional().describe(DRAWS_ON_YOUTUBE_COMMENTS_DESCRIPTION),
   backing: z.array(findingBackingSchema).max(BACKING_LIMITS.lines).optional().describe(BACKING_DESCRIPTION),
   forum_signal: forumSignalSchema.optional().describe(FORUM_SIGNAL_DESCRIPTION),
+  record_citations: z.array(submittedRecordCitationSchema).min(1).max(ATLAS_RECORD_CITATIONS_PER_FINDING).optional(),
   named_videos: z.array(cardText(300)).max(NAMED_VIDEOS_PER_FINDING).optional().describe(NAMED_VIDEOS_DESCRIPTION)
 }).strict();
 
@@ -642,7 +653,8 @@ export function isSafeReportedModel(value: string): boolean {
  * answer 219b) decided only whether it was held apart, which the finalization receipt signed, so it is not stored.
  */
 export type StoredFinding = Omit<FindingsCard["findings"][number],
-  "sources" | "draws_on_youtube_comments" | "backing" | "forum_signal" | "named_videos"> & {
+  "sources" | "draws_on_youtube_comments" | "backing" | "forum_signal" | "named_videos" | "record_citations"> & {
+  record_citations?: CheckedAtlasRecordCitation[];
   sources: string[];
   /**
    * Owner answer 307b: the YouTube videos the person named that this finding is about, each as its watch page
@@ -751,7 +763,7 @@ export function withoutYouTubeData(card: FindingsCard, drawnFromComments: Readon
   const findings = kept.map((index): StoredFinding => {
     // The backing lines are stored as the receipt signed their lookups, which the save adds (owner answer 252a).
     const { sources, draws_on_youtube_comments: _declared, backing: _backing, forum_signal: signal,
-      named_videos: links, ...finding } = card.findings[index]!;
+      named_videos: links, record_citations: _records, ...finding } = card.findings[index]!;
     const videos = sources.filter(isYouTubeVideoId).length;
     if (videos > 0) omitted = true;
     // Owner answer 307b: a named video is kept as its watch page, and only when the receipt signed it for this finding.
@@ -976,6 +988,8 @@ function cardTexts(card: FindingsCard): Array<[string, string]> {
       // Owner answer 252a: the AI's own words about the research behind a finding are screened as every card text. A
       // paper's quotes are not: one that fails the screen is left out at the save, never refusing the card.
       ...(finding.backing ?? []).map((line, at): [string, string] => [`findings[${index}].backing[${at}].against`, line.against]),
+      ...(finding.record_citations ?? []).flatMap((record, at) =>
+        atlasRecordCitationTexts(record, `findings[${index}].record_citations[${at}]`)),
       ...(finding.forum_signal?.mechanism === undefined ? []
         : [[`findings[${index}].forum_signal.mechanism`, finding.forum_signal.mechanism] as [string, string]]),
       ...(finding.forum_signal?.studies_measured === undefined ? []

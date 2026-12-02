@@ -1,5 +1,6 @@
 import type {
   AtlasForumSignalStudies,
+  CheckedAtlasRecordCitation,
   AtlasPublishedRetraction,
   AtlasQuoteText,
   AtlasSourceFigures,
@@ -200,6 +201,7 @@ export interface ShownFinding {
    * publication. The Atlas holds nothing else of a video.
    */
   namedVideos: string[];
+  recordCitations?: CheckedAtlasRecordCitation[];
   /**
    * Owner answer 311a: "caller" when the app that sent the checking call made the final check's AI readings, as the
    * finalization receipt signed it and the card's stamp kept it: the page then says who did what. Null when AskRigor's
@@ -720,6 +722,7 @@ function fromCanonical(
     shownBy: publication.shownBy,
     shownTestVerdict: publication.shownTestVerdict,
     namedVideos: shownNamedVideos(content.research?.named_videos ?? publication.published?.named_videos),
+    ...(content.research?.record_citations === undefined ? {} : { recordCitations: content.research.record_citations }),
     // Owner answers 252a and 255a: an accepted or edited finding shows the research behind it from its own version, or
     // from its publication's fields; both are erased with its F number's wording.
     ...canonicalResearch(content, publication, sources, finding.sources),

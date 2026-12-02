@@ -986,6 +986,17 @@ retention and provider-side deletion remain governed by the provider.
 
 ## Findings library
 
+A saved finding’s optional record citations (2 December 2026) keep the report,
+book or archival record’s identifier, edition or version, optional issuer, exact
+locator, quoted passage and the claim it is cited for. The card’s privacy screen
+covers all those text fields before any save. For a public page the existing
+reader signed, the save may reread it and keep the read receipt’s SHA-256 with
+the page and extracted-text digests and the result of the passage match. The
+submitted URL, raw read receipt and complete page text stay out of storage.
+Record citations stay out of unsaved-card copies. Only accepted findings expose
+these fields in the public Atlas, including when automatic showing is enabled.
+Erasing the research behind a finding removes its record citations.
+
 Owner decisions Q9 to Q11 (2026-09-30): free AskRigor use is reciprocal, so what
 AskRigor learns from free research is saved. When `finalize_research` checks a
 free contributor account's answer, the server saves that answer's checked

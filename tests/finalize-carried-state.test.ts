@@ -40,8 +40,10 @@ describe("conversation state carried between final checks", () => {
     expect(previous.carry_forward).toBeDefined();
     const result = check({ carried_state: previous.carry_forward });
     expect(result.carry_forward_note).toBe(
-      "The supplied state has a valid AskRigor signature. Conversation continuity could not be verified. " +
-      "Keep the last verified state for this conversation.",
+      "The supplied state has a valid AskRigor signature. On a retry or follow-up, attach the exact state returned by the " +
+      "latest matching check in this signed-in conversation. If the client cannot establish that match, say that " +
+      "continuity could not be verified and keep the last verified state. An answer check and a continuation " +
+      "check each report their own result.",
     );
     expect(result.status).toBe(previous.status);
     expect(result.next_steps).toEqual(previous.next_steps);
@@ -55,8 +57,10 @@ describe("conversation state carried between final checks", () => {
     expect(result.status).toMatch(/^ready/u);
     expect(result.next_steps).toEqual([]);
     expect(result.carry_forward_note).toBe(
-      "The supplied state did not verify. Conversation continuity could not be verified. " +
-      "Keep the last verified state for this conversation.",
+      "The supplied state did not verify. On a retry or follow-up, attach the exact state returned by the " +
+      "latest matching check in this signed-in conversation. If the client cannot establish that match, say that " +
+      "continuity could not be verified and keep the last verified state. An answer check and a continuation " +
+      "check each report their own result.",
     );
     expect(result.carry_forward).toBeUndefined();
   });
@@ -68,8 +72,10 @@ describe("conversation state carried between final checks", () => {
     const result = check({ round_token: previous.round_token });
     expect(result.status).toBe(previous.status);
     expect(result.carry_forward_note).toBe(
-      "This retry supplied no conversation state. Conversation continuity could not be verified. " +
-      "Keep the last verified state for this conversation.",
+      "This retry supplied no conversation state. On a retry or follow-up, attach the exact state returned by the " +
+      "latest matching check in this signed-in conversation. If the client cannot establish that match, say that " +
+      "continuity could not be verified and keep the last verified state. An answer check and a continuation " +
+      "check each report their own result.",
     );
   });
 

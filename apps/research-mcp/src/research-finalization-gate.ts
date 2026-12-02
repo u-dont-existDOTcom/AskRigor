@@ -5404,8 +5404,10 @@ export function finalizeResearch(
       : "The supplied state has a valid AskRigor signature."
     : input.round_token === undefined ? undefined : "This retry supplied no conversation state.";
   if (stateInputNote !== undefined) {
-    output.carry_forward_note = stateInputNote + " Conversation continuity could not be verified. " +
-      "Keep the last verified state for this conversation.";
+    output.carry_forward_note = stateInputNote +
+      " On a retry or follow-up, attach the exact state returned by the latest matching check in this signed-in " +
+      "conversation. If the client cannot establish that match, say that continuity could not be verified and " +
+      "keep the last verified state. An answer check and a continuation check each report their own result.";
   }
   if (carry === "too_large") {
     output.carry_forward_note = output.carry_forward_note === undefined ? CARRIED_STATE_TOO_LARGE
