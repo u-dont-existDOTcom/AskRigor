@@ -52,18 +52,42 @@ export const geminiYoutubeDiscoveryPurposeSchema = z.enum([
   "conventional_negative"
 ]);
 
-export const geminiYoutubeInterventionFamilySchema = z.enum([
-  "nutrition_or_elimination",
-  "oral_supplement",
-  "local_mechanical",
-  "behavioral_environmental",
-  "topical_or_traditional",
-  "device_or_energy",
+/**
+ * The treatment kinds Spark is offered (owner answer 459 1a, 2 Dec 2026), in
+ * its instructions' order; each has a definition and tie-breaks in Spark's
+ * SKILL.md.
+ */
+export const GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS = [
+  "medication",
   "regenerative_or_biologic",
   "conventional_injection",
   "conventional_surgery",
+  "exercise_or_training",
+  "behavioral_or_psychological",
+  "exposure_control",
+  "nutrition_or_elimination",
+  "oral_supplement",
+  "local_mechanical",
+  "topical_or_traditional",
+  "device_or_energy",
   "other"
-]);
+] as const;
+
+/**
+ * Every kind a packet or saved record may hold. `behavioral_environmental` is
+ * read unchanged in older packets and records but never offered: a kind is part
+ * of a video's class ID and program fingerprint, and an old record can't say
+ * which of its two successors was meant. A wrong value's message names only the
+ * offered kinds, since it is what a repair or a caller is told to choose from.
+ */
+export const GEMINI_YOUTUBE_TREATMENT_KIND_MESSAGE =
+  `must be one of ${GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS.join(", ")}: ` +
+  "the kind of the treatment the video is about, as Spark's instructions define them";
+
+export const geminiYoutubeInterventionFamilySchema = z.enum(
+  [...GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS, "behavioral_environmental"] as const,
+  { error: () => GEMINI_YOUTUBE_TREATMENT_KIND_MESSAGE }
+);
 
 const discoveryQuerySchema = z.object({
   purpose: geminiYoutubeDiscoveryPurposeSchema,
@@ -375,12 +399,34 @@ interface ValidatedCandidateResult {
   candidate: z.output<typeof validatedCandidateSchema>;
 }
 
-interface RejectedCandidateResult {
+/**
+ * A video someone named by ID: the scout, or a caller handing AskRigor its own candidate list (owner answer 456 1a,
+ * 2 Dec 2026). The title is what they saw; the channel may be unknown.
+ */
+export interface DeclaredYoutubeCandidate {
+  video_id: string;
+  title: string;
+  channel?: string;
+  canonical_url?: string;
+}
+
+/** A declared video YouTube's metadata confirms: the validated candidate without the scout's annotations. */
+export interface ConfirmedCandidateResult {
+  kind: "confirmed";
+  candidate: Omit<z.output<typeof validatedCandidateSchema>, "gemini_provisional_annotations">;
+}
+
+export type YoutubeCandidateIdentityCheck =
+  | ConfirmedCandidateResult
+  | RejectedCandidateResult
+  | UnresolvedCandidateResult;
+
+export interface RejectedCandidateResult {
   kind: "rejected";
   candidate: z.output<typeof rejectedCandidateSchema>;
 }
 
-interface UnresolvedCandidateResult {
+export interface UnresolvedCandidateResult {
   kind: "unresolved";
   candidate: z.output<typeof unresolvedCandidateSchema>;
 }
@@ -472,15 +518,9 @@ export async function validateGeminiYoutubeCandidateHandoff(
   dependencies: GeminiYoutubeCandidateValidationDependencies = {}
 ): Promise<GeminiYoutubeCandidateValidationReceipt> {
   const packet = parseGeminiYoutubeCandidateHandoff(response);
-  const getVideo = dependencies.get_video ?? getYoutubeVideo;
-  const results = await Promise.all(packet.candidates.map(async (candidate) => {
-    try {
-      const metadata = await getVideo(candidate.video_id, config);
-      return validateCandidateIdentity(candidate, metadata);
-    } catch {
-      return rejectedRuntimeCandidate(candidate.video_id);
-    }
-  }));
+  const checks = await checkYoutubeCandidateIdentities(packet.candidates, config, dependencies);
+  const results = checks.map((check, index): CandidateValidationResult =>
+    check.kind === "confirmed" ? withAnnotations(check, packet.candidates[index]!) : check);
   const validatedCandidates = results
     .filter((result): result is ValidatedCandidateResult => result.kind === "validated")
     .map(({ candidate }) => candidate);
@@ -597,10 +637,61 @@ function addDuplicateIssues(
   });
 }
 
-function validateCandidateIdentity(
-  candidate: GeminiYoutubeCandidatePacket["candidates"][number],
+/**
+ * Checks each declared video against YouTube's metadata, in parallel, one videos.list call each: confirmed when YouTube
+ * has the ID and its title is the declared one (youtubeTitlesEqual), rejected when YouTube has no such video or its
+ * title is another, unresolved when the check could not finish. Shared by the scout's packet and a caller's own list.
+ */
+export async function checkYoutubeCandidateIdentities(
+  candidates: readonly DeclaredYoutubeCandidate[],
+  config: YoutubeConfig,
+  dependencies: GeminiYoutubeCandidateValidationDependencies = {}
+): Promise<YoutubeCandidateIdentityCheck[]> {
+  const getVideo = dependencies.get_video ?? getYoutubeVideo;
+  return Promise.all(candidates.map(async (candidate) => {
+    try {
+      return youtubeCandidateIdentity(candidate, await getVideo(candidate.video_id, config));
+    } catch {
+      return rejectedRuntimeCandidate(candidate.video_id);
+    }
+  }));
+}
+
+function withAnnotations(
+  check: ConfirmedCandidateResult,
+  candidate: GeminiYoutubeCandidatePacket["candidates"][number]
+): ValidatedCandidateResult {
+  return {
+    kind: "validated",
+    candidate: {
+      ...check.candidate,
+      gemini_provisional_annotations: {
+        target_distance: candidate.target_distance,
+        intervention_family: candidate.provisional_intervention_family,
+        creator_claim_summary: candidate.creator_claim_summary,
+        specific_program: "provisional_specific_program" in candidate
+          ? candidate.provisional_specific_program
+          : "not described",
+        population_or_stage: "provisional_population_or_stage" in candidate
+          ? candidate.provisional_population_or_stage
+          : "not described",
+        outcome_and_horizon: "provisional_outcome_and_horizon" in candidate
+          ? candidate.provisional_outcome_and_horizon
+          : "not described",
+        summary_basis: "summary_basis" in candidate
+          ? candidate.summary_basis
+          : "legacy_spark_annotation_not_transcript_verified_by_askrigor",
+        why_surfaced: candidate.why_surfaced
+      }
+    }
+  };
+}
+
+function youtubeCandidateIdentity(
+  candidate: DeclaredYoutubeCandidate,
   metadata: ProvenanceEnvelope<YoutubeVideo>
-): CandidateValidationResult {
+): YoutubeCandidateIdentityCheck {
+  const canonicalUrl = candidate.canonical_url ?? canonicalYoutubeUrl(candidate.video_id);
   if (metadata.access_status !== "api_visible_complete") {
     const providerErrorCode = metadata.error?.code;
     if (
@@ -633,7 +724,7 @@ function validateCandidateIdentity(
   const reasons: Array<z.output<typeof identityRejectionReasonSchema>> = [];
   const providerVideo = metadata.data;
   if (providerVideo.video_id !== candidate.video_id) reasons.push("provider_video_id_mismatch");
-  if (metadata.source_identity.canonical_url !== candidate.canonical_url) {
+  if (metadata.source_identity.canonical_url !== canonicalUrl) {
     reasons.push("provider_canonical_url_mismatch");
   }
   // YouTube's metadata says what the video is. A declared title equal to
@@ -642,7 +733,7 @@ function validateCandidateIdentity(
   // confirmed: telling those apart takes reading both titles, in whatever
   // language they are in, which the research model does from the rejection.
   const titleMatches = providerVideo.title === undefined || youtubeTitlesEqual(providerVideo.title, candidate.title);
-  const channelMatches = providerVideo.channel_title === undefined ||
+  const channelMatches = providerVideo.channel_title === undefined || candidate.channel === undefined ||
     youtubeChannelsEqual(providerVideo.channel_title, candidate.channel);
   if (!titleMatches) {
     reasons.push("declared_title_mismatch");
@@ -689,10 +780,10 @@ function validateCandidateIdentity(
   }
 
   return {
-    kind: "validated",
+    kind: "confirmed",
     candidate: {
       video_id: candidate.video_id,
-      canonical_url: candidate.canonical_url,
+      canonical_url: canonicalUrl,
       metadata_access_status: "api_visible_complete",
       provider_metadata: {
         retrieved_at: metadata.retrieved_at,
@@ -705,24 +796,6 @@ function validateCandidateIdentity(
         ...(providerVideo.statistics === undefined
           ? {}
           : { statistics: providerVideo.statistics })
-      },
-      gemini_provisional_annotations: {
-        target_distance: candidate.target_distance,
-        intervention_family: candidate.provisional_intervention_family,
-        creator_claim_summary: candidate.creator_claim_summary,
-        specific_program: "provisional_specific_program" in candidate
-          ? candidate.provisional_specific_program
-          : "not described",
-        population_or_stage: "provisional_population_or_stage" in candidate
-          ? candidate.provisional_population_or_stage
-          : "not described",
-        outcome_and_horizon: "provisional_outcome_and_horizon" in candidate
-          ? candidate.provisional_outcome_and_horizon
-          : "not described",
-        summary_basis: "summary_basis" in candidate
-          ? candidate.summary_basis
-          : "legacy_spark_annotation_not_transcript_verified_by_askrigor",
-        why_surfaced: candidate.why_surfaced
       },
       limitations: [...metadata.limitations, ...declarationLimitations]
     }
@@ -780,6 +853,15 @@ function compactTitle(value: string): string {
   return value.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, "");
 }
 
+/**
+ * The key under which the scout's title lookup treats two title-only finds as one: title and channel, ignoring case,
+ * spacing and punctuation. The lookup searches once per key and keeps the first find with it, so the scout's
+ * correction check reads repeated finds the same way.
+ */
+export function youtubeTitleLookupKey(title: string, channel: string): string {
+  return `${compactTitle(title)}\n${compactTitle(channel)}`;
+}
+
 // What YouTube titles often add after the title itself: a " | Channel" or
 // " - subtitle" part, and trailing hashtags. A hashtag has a letter in it, so
 // an episode number such as "#12" is part of the title.
@@ -821,4 +903,14 @@ export function youtubeChannelsEqual(provider: string, declared: string): boolea
 
 function comparableQuery(value: string): string {
   return comparableLabel(value).toLowerCase();
+}
+
+/**
+ * Whether one field of a version 2.0 candidate holds a valid value for that field, checked on its own; relationships
+ * between fields, such as the canonical URL derived from the video ID, are the caller's to check. The scout's
+ * correction check reads each cell of a first answer with it.
+ */
+export function geminiYoutubeCandidateFieldValid(field: string, value: unknown): boolean {
+  const schema = (geminiCandidateV2Schema.shape as Record<string, z.ZodType | undefined>)[field];
+  return schema !== undefined && schema.safeParse(value).success;
 }

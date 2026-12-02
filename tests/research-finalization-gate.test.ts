@@ -388,6 +388,22 @@ describe("finalize_research gate", () => {
       expect(partial.limits.join(" ")).toContain("Community: first");
     });
 
+    it("leaves optional YouTube checks off for a checked caller's list with nothing material (owner answer 456 1a)", () => {
+      // Codex's third review: with forums the principal communities, an empty list must not start YouTube discovery
+      // steps or drop the first-pass caveat; only a list video declared material opens the YouTube checks.
+      const withForum = (receipts: string[]) => finalizeResearch({ ...base, community_evidence: "researched",
+        community_searches: [search("first", 2)], receipts,
+        principal_communities: [{ name: "first", platform: "forum", reason: "Public reports" }] }, options);
+      // A study search after it, so only the YouTube checks could differ (the list is community research for the
+      // study-search order check, like an empty survey).
+      const list = sign("youtube_candidate_check", { videos: [], open: 0, target: researchTargetDigest(TARGET) });
+      const later = sign("literature_search", { src: "pubmed", q: "k1k1k1k1k1k1" });
+      const without = withForum([later]);
+      const withList = withForum([list, later]);
+      expect(allAdvisoryNotes(withList)).toEqual(allAdvisoryNotes(without));
+      expect(withList.limits).toEqual(without.limits);
+    });
+
     it("asks for the reason when no forum thread was read, and leaves reports the user pasted alone", () => {
       const none = check({ community_searches: [search("first", 0)] });
       expect(none.notes).toContain("No forum thread was read. If the searches found none, say so in the answer, with " +
@@ -417,6 +433,16 @@ describe("finalize_research gate", () => {
         passing(result);
       }
     );
+
+    it("counts a checked caller's list as community research only for its own research target (owner answer 456 1a)", () => {
+      const forTarget = { target: researchTargetDigest(TARGET), videos: [] as string[], open: 0 };
+      // A list for this research, with no study search after it, asks for one.
+      expect(check({ receipts: [timed("youtube_candidate_check", 100, forTarget)] }).notes).toContain(loopNote);
+      // Codex's second review: a list for another research, before the study search, cannot stand in for this one's.
+      const elsewhere = timed("youtube_candidate_check", 100, { ...forTarget, target: researchTargetDigest("another question") });
+      expect(check({ receipts: [elsewhere, timed("literature_search", 101, { src: "pubmed" }),
+        timed("youtube_candidate_check", 102, forTarget)] }).notes).toContain(loopNote);
+    });
 
     it.each(["pubmed", "europepmc", "ctgov"])("accepts a later %s search by signed time, in either input order", (src) => {
       const receipts = [timed("youtube_survey", 100), timed("literature_search", 101, { src })];
@@ -3307,6 +3333,35 @@ describe("finalize_research gate", () => {
     expect(finalizeResearch({
       ...base, receipts: [survey, emptySearch, judgedScout, videoG, study], material_video_ids: ["ggggggggggg"]
     }, options).notes!.filter((step) => step !== TOOL_LIST_REFRESH_HINT).join(" ")).toMatch(/Video ggggggggggg is not among the videos found/u);
+  });
+
+  it("counts the videos of a caller's checked candidate list as found, but not as a discovery round (owner answer 456 1a)", () => {
+    // Codex's review of 2 Dec 2026: the caller's searches are not AskRigor's, so the list earns no round, angle or
+    // saturation; only the videos YouTube confirmed, and those left to judgment, count as found.
+    const base = {
+      community_evidence: "researched" as const, treatment_choice: "not_compared" as const, research_target: TARGET,
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1002/art.41142", status: "validated" as const }]
+    };
+    const list = sign("youtube_candidate_check", { videos: ["ggggggggggg"], alt: ["hhhhhhhhhhh"], open: 0,
+      target: researchTargetDigest(TARGET) }, options);
+    const videoG = sign("youtube_video_audit", {
+      video: "ggggggggggg", state: "api_visible_complete", lock: "pass", records: 60
+    }, options);
+    const audited = finalizeResearch({
+      ...base, receipts: [survey, emptySearch, list, videoG, study], material_video_ids: ["ggggggggggg"]
+    }, options);
+    expect(advisoryNotes(audited).filter((step) => step !== TOOL_LIST_REFRESH_HINT).join(" ")).not.toMatch(/is not among the videos found/u);
+    expect(audited.community.material_videos).toEqual(["ggggggggggg"]);
+    // The list alone is no community discovery: AskRigor's own rounds are still asked for.
+    expect(finalizeResearch({
+      ...base, receipts: [list, videoG, study], material_video_ids: ["ggggggggggg"]
+    }, options).notes!.filter((step) => step !== TOOL_LIST_REFRESH_HINT).join(" ")).toMatch(/Find community videos with scout_gemini_youtube_candidates/u);
+    // A list checked for another research target finds nothing for this one.
+    const elsewhere = sign("youtube_candidate_check", { videos: ["ggggggggggg"], open: 0,
+      target: researchTargetDigest("another question") }, options);
+    expect(finalizeResearch({
+      ...base, receipts: [survey, emptySearch, elsewhere, videoG, study], material_video_ids: ["ggggggggggg"]
+    }, options).notes!.filter((step) => step !== TOOL_LIST_REFRESH_HINT).join(" ")).toMatch(/Video ggggggggggg was found only by discovery for another research target/u);
   });
 
   it("counts a video the person gave, which Gemini read, as found, but not as a discovery round", () => {

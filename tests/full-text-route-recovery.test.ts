@@ -99,6 +99,19 @@ describe("Phase 1 full-text route recovery", () => {
     const output = await acquire(syntheticPdf(syntheticArticleText(`${title}\n${identity.first_author}`)), { type: "application/pdf", identity });
     expect(output).toMatchObject({ status: "full_text_available", candidates: [{ identity_verification: "title_match" }] });
   });
+  it.each(["Results & Discussion", "R E S U L T S & D I S C U S S I O N"])(
+    "admits a PDF with the exact combined heading %s", async (heading) => {
+      const text = `${FRONT}\nAbstract\nSynthetic summary.\n1. Materials  and  Methods\n` +
+        `${syntheticBody("methods")}\n2. ${heading}\n${syntheticBody("results").repeat(2)}`;
+      const output = await acquire(syntheticPdf(text), { type: "application/pdf" });
+      expect(output).toMatchObject({ status: "full_text_available", acquisition_state: "FULL_TEXT_READABLE",
+        candidates: [{ identity_verification: "doi_exact", sections_observed: ["methods", "results", "discussion"] }] });
+
+      const teaser = `${FRONT}\nAbstract\nThe ${heading} can be found in the full article.`;
+      const partial = await acquire(syntheticPdf(teaser), { type: "application/pdf" });
+      expect(partial.acquisition_state).not.toBe("FULL_TEXT_READABLE");
+      expect(partial).not.toHaveProperty("coverage_receipt");
+    });
   it.each(["footer", "second page"])("verifies a PDF DOI in the %s after the abstract", async (area) => {
     const prefix = area === "second page" ? Array(65).fill("Synthetic cover page line").join("\n") + "\n" : "";
     const text = `${prefix}Synthetic front matter\nAbstract\nSynthetic abstract.\nDOI ${IDENTITY.doi}\nMethods\n${syntheticBody("methods")}\nResults\n${syntheticBody("results")}\nDiscussion\n${syntheticBody("discussion")}`;

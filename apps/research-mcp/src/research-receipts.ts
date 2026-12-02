@@ -34,6 +34,10 @@ export const RESEARCH_RECEIPT_KINDS = [
   "youtube_survey",
   "youtube_search",
   "youtube_scout",
+  // Owner answer 456 1a: a caller's own YouTube candidate list, checked by search_youtube's candidate_list. Its searches
+  // are the caller's, not run or checked by AskRigor, so it is no discovery round (no angle, no saturation, no open
+  // discovery search; Codex's review of 2 Dec 2026): only the videos YouTube confirmed count as found.
+  "youtube_candidate_check",
   "youtube_video_metadata",
   "youtube_video_audit",
   "youtube_community_audit",

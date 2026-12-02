@@ -147,8 +147,8 @@ describe("a community declared searched or read needs this call's receipt for it
   // never a method audit or an abstract.
   it("reads a forum thread key source as its read receipt signs, and holds its reading to that", () => {
     const words = { full_text_read: "full text read", partial_text: "part of the text read", full_text_audited: AUDITED };
-    const thread = (reading: keyof typeof words, receipt: string, depth?: string) => assertNextStepsContract(finalizeResearch({
-      ...input([], [receipt]),
+    const thread = (reading: keyof typeof words, receipts: string | string[], depth?: string) => assertNextStepsContract(finalizeResearch({
+      ...input([], typeof receipts === "string" ? [receipts] : receipts),
       key_sources: [...input([]).key_sources, { id: THREAD, status: "lead_only", answer_marker: "Thread",
         ...(depth === undefined ? {} : { read_depth: depth }) }],
       answer_draft: `${input([]).answer_draft}\n\n[Thread](${THREAD}) (${words[reading]}) describes the tea.`,
@@ -179,6 +179,21 @@ describe("a community declared searched or read needs this call's receipt for it
     // Read part-way, it is part read: a full reading claims more, and read_depth full_text_read is refused.
     expect(thread("full_text_read", partWay).next_steps).toEqual([step("full_text_read", "partial_text", "part of the text read")]);
     expect(thread("partial_text", partWay).next_steps).toEqual([]);
+    const redditPart = (claims: Record<string, string>) =>
+      sign("forum_thread_read", { u: forumThreadDigest(THREAD), n: 4, v: "reddit", ...claims });
+    const firstCursor = "a".repeat(16);
+    const lastCursor = "b".repeat(16);
+    const start = redditPart({ e: "0", nm: firstCursor });
+    const middle = redditPart({ e: "0", m: firstCursor, nm: lastCursor });
+    const last = redditPart({ e: "1", m: lastCursor });
+    // A last page establishes an endpoint, but cannot vouch for preceding pages supplied to this check.
+    for (const incomplete of [[last], [start, last], [middle, last]]) {
+      expect(thread("full_text_read", incomplete).next_steps).toEqual([
+        step("full_text_read", "partial_text", "part of the text read")
+      ]);
+      expect(thread("partial_text", incomplete).next_steps).toEqual([]);
+    }
+    expect(thread("full_text_read", [last, middle, start]).next_steps).toEqual([]);
     expect(thread("partial_text", partWay, "full_text_read").next_steps).toEqual([`Key source ${THREAD} cannot support ` +
       "read_depth full_text_read with these receipts; give read_depth partial_text or another lower value reflecting what " +
       "was read, or pass its matching research_receipt."]);

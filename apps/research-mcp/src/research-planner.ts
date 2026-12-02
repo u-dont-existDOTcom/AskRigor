@@ -28,9 +28,11 @@ import { CLAIMS_RUBRIC, CLAIM_ACCOUNTING_LIMITS, claimNumbers, claimReading, one
 import { keyFromSecretFile } from "./meaning-judge.js";
 import { DISCOVERY_SEARCH_SOURCES, DISCOVERY_SORTS, type DiscoverySearch } from "./open-discovery.js";
 import { researchTargetDigest } from "./research-receipts.js";
-import { ASKED_LIMIT, COULD_CHANGE, PLAN_LIMITS, PLAN_TASK_KINDS, PLANNER_PAUSE_MAX_MINUTES, RESEARCH_LANES, isLightLane,
-  steeringChoiceUnclear, type Framing, type PlanTask, type PlannerNotUsedReason, type ResearchLane }
-  from "./research-steering.js";
+import { ASKED_LIMIT, COULD_CHANGE, LANES_WITHOUT_FIRST_LOOK, PLAN_LIMITS, PLAN_TASK_KINDS, PLANNER_PAUSE_MAX_MINUTES,
+  RESEARCH_LANES, isLightLane, steeringChoiceUnclear, type Framing, type PlanTask, type PlannerNotUsedReason,
+  type ResearchLane } from "./research-steering.js";
+import { FIRST_LOOK_LANE_DESCRIPTION, FIRST_LOOK_LIMITS, FIRST_LOOK_OUTPUT_PROPERTY, FIRST_LOOK_RUBRIC_CHANGES,
+  FIRST_LOOK_RUBRIC_VERSION, type FirstLookDraft } from "./first-look.js";
 
 /**
  * AskRigor's own planning call (owner answer 298b, 13 November 2026): one Claude API call made when a dev account
@@ -169,6 +171,18 @@ import { ASKED_LIMIT, COULD_CHANGE, PLAN_LIMITS, PLAN_TASK_KINDS, PLANNER_PAUSE_
  * memory, for the same account's same words, and the day's spend and counts are numbers in process memory. With learn
  * mode (owner answer 303a) the call also reads the account's own earlier menu choices; the hour's plan stays the plan
  * for the same words whatever is chosen meanwhile, so a research under way keeps its menu.
+ *
+ * The first look (owner answer 457, 2 December 2026; first-look.ts). On an account ASKRIGOR_FIRST_LOOK holds for, the
+ * rubric's step 4 gains a fourth lane, first_look, for a person who must be asked before research can help, and the reply
+ * a first_look object: whether their words describe a sign that needs care now or today, one to ten danger signs, one to
+ * three questions and the pages its searches returned. Whether a question is one is the model's judgment, in any
+ * language. Code reads only the reply's shape (researchPlanOf): first_look is kept with the word none, the person's own
+ * words, one to ten danger signs and one to three questions (none needed when the sign needs care now), and only the
+ * pages the call's own searches returned; register_plain_answer uses it only from a call that searched the web, as for
+ * lane aside; any other reply is read as research. It is a rule of its own beside the claims' rule and evidence one step
+ * away, with its own rubric version and cache key (whose words are the person's, so a registration that adds their
+ * answers is planned anew), and the reply's schema with it is the schema with first_look added; without it every text and
+ * schema is as before.
  *
  * Those numbers survive a restart when ASKRIGOR_RESEARCH_PLANNER_STATE_FILE names a file. Without it every release or
  * restart set them back to zero, so the cap could be passed on such a day (the known limit in the release record of
@@ -438,22 +452,29 @@ the person's words confine the research.
 export interface PlannerRules {
   accounting: boolean;
   indirect: boolean;
+  /** Owner answer 457 (first-look.ts): lane first_look in step 4. Left out, it is off. */
+  firstLook?: boolean;
 }
 const PLANNER_RULES: readonly PlannerRules[] = [false, true].flatMap((accounting) =>
-  [false, true].map((indirect) => ({ accounting, indirect })));
+  [false, true].flatMap((indirect) => [false, true].map((firstLook) => ({ accounting, indirect, firstLook }))));
 
-function rubricWith({ accounting, indirect }: PlannerRules): { text: string; version: string } {
+function rubricWith({ accounting, indirect, firstLook }: PlannerRules): { text: string; version: string } {
   // Owner answer 413a (24 November 2026): one paragraph at the end of step 3.
   let text = accounting
     ? RESEARCH_PLANNER_RUBRIC.replace(CLAIMS_RUBRIC_AFTER, () => `${CLAIMS_RUBRIC_AFTER}\n${CLAIMS_RUBRIC}`)
     : RESEARCH_PLANNER_RUBRIC;
   if (indirect) for (const { from, to } of INDIRECT_RUBRIC_CHANGES) text = text.replace(from, () => to);
-  return { text, version: `${RESEARCH_PLANNER_RUBRIC_VERSION}${accounting ? "+claims.2" : ""}${indirect ? "+indirect.1" : ""}` };
+  // Owner answer 457 (2 December 2026): step 4's sentence on lane research, and text A after the paragraph on lane light.
+  if (firstLook === true) for (const { from, to } of FIRST_LOOK_RUBRIC_CHANGES) text = text.replace(from, () => to);
+  return { text, version: `${RESEARCH_PLANNER_RUBRIC_VERSION}${accounting ? "+claims.2" : ""}${indirect ? "+indirect.1" : ""}` +
+    (firstLook === true ? FIRST_LOOK_RUBRIC_VERSION : "") };
 }
 const RUBRICS = new Map(PLANNER_RULES.map((rules) => [rulesName(rules), Object.freeze(rubricWith(rules))]));
-function rulesName({ accounting, indirect }: PlannerRules): string { return `${accounting}:${indirect}`; }
+function rulesName({ accounting, indirect, firstLook }: PlannerRules): string {
+  return `${accounting}:${indirect}${firstLook === true ? ":first_look" : ""}`;
+}
 
-/** The rubric a plan with these rules is made with, and its version; with neither, the rubric and version as they are. */
+/** The rubric a plan with these rules is made with, and its version; with none, the rubric and version as they are. */
 export function researchPlannerRubric(rules: PlannerRules): { text: string; version: string } {
   return RUBRICS.get(rulesName(rules))!;
 }
@@ -505,11 +526,13 @@ export interface ResearchPlannerSource {
   accounting?: boolean | undefined;
   /** Evidence one step away: INDIRECT_RUBRIC_CHANGES, where its switch holds for the account. */
   indirect?: boolean | undefined;
+  /** Owner answer 457: lane first_look (first-look.ts), where ASKRIGOR_FIRST_LOOK holds for the account. */
+  firstLook?: boolean | undefined;
 }
 
 /** The rules a registration's plan is made with. */
-const rulesOf = ({ accounting, indirect }: ResearchPlannerSource): PlannerRules =>
-  ({ accounting: accounting === true, indirect: indirect === true });
+const rulesOf = ({ accounting, indirect, firstLook }: ResearchPlannerSource): PlannerRules =>
+  ({ accounting: accounting === true, indirect: indirect === true, firstLook: firstLook === true });
 
 /** The JSON the planner reads. */
 export interface ResearchPlannerBundle {
@@ -560,8 +583,8 @@ export const RESEARCH_PLANNER_OUTPUT_SCHEMA = {
       description: "The one question for the person, as one sentence in their language; or the word none." },
     // Owner answer 302 (14 November 2026): the lane, a judgment of the model's, checked only for not contradicting the
     // rest of the reply (researchPlanOf). It comes before the tasks, whose number it decides.
-    lane: { type: "string", enum: [...RESEARCH_LANES], description: "research, light (one fact one named source " +
-      "states, to be opened and quoted) or aside (a plain look-up AskRigor adds nothing to)." },
+    lane: { type: "string", enum: [...LANES_WITHOUT_FIRST_LOOK], description: "research, light (one fact one named " +
+      "source states, to be opened and quoted) or aside (a plain look-up AskRigor adds nothing to)." },
     tasks: { type: "array", items: { type: "object", properties: {
       task: { type: "string", description: "What the task does, as a line of the person's menu." },
       kind: { type: "string", enum: [...PLAN_TASK_KINDS] },
@@ -619,6 +642,33 @@ export const RESEARCH_PLANNER_CLAIMS_OUTPUT_SCHEMA = {
   required: [...RESEARCH_PLANNER_OUTPUT_SCHEMA.required, "left_out"],
 } as const;
 
+/**
+ * A schema with the first-look rule (owner answer 457): every lane, first_look among them, and the first_look object,
+ * required and null in every other lane. Everything else is the schema it is made from.
+ */
+function withFirstLook<Schema extends typeof RESEARCH_PLANNER_OUTPUT_SCHEMA | typeof RESEARCH_PLANNER_CLAIMS_OUTPUT_SCHEMA>(
+  schema: Schema) {
+  return {
+    ...schema,
+    properties: {
+      ...schema.properties,
+      lane: { ...schema.properties.lane, enum: [...RESEARCH_LANES], description: FIRST_LOOK_LANE_DESCRIPTION },
+      first_look: FIRST_LOOK_OUTPUT_PROPERTY,
+    },
+    required: [...schema.required, "first_look"],
+  } as const;
+}
+/** The reply's schema with the first-look rule, without and with the claims' accounting. */
+export const RESEARCH_PLANNER_FIRST_LOOK_OUTPUT_SCHEMA = withFirstLook(RESEARCH_PLANNER_OUTPUT_SCHEMA);
+export const RESEARCH_PLANNER_CLAIMS_FIRST_LOOK_OUTPUT_SCHEMA = withFirstLook(RESEARCH_PLANNER_CLAIMS_OUTPUT_SCHEMA);
+
+/** The schema a plan with these rules is answered in; without the first-look rule, the schema as it was. */
+export function researchPlannerOutputSchema({ accounting, firstLook }: PlannerRules): Record<string, unknown> {
+  return (firstLook === true
+    ? accounting ? RESEARCH_PLANNER_CLAIMS_FIRST_LOOK_OUTPUT_SCHEMA : RESEARCH_PLANNER_FIRST_LOOK_OUTPUT_SCHEMA
+    : accounting ? RESEARCH_PLANNER_CLAIMS_OUTPUT_SCHEMA : RESEARCH_PLANNER_OUTPUT_SCHEMA) as unknown as Record<string, unknown>;
+}
+
 // Five tasks in a plan, up to eight only for the tasks the person asked for and those a serious risk needs (the
 // rubric's step 3, Codex's review of 21 Nov 2026): the parser keeps eight, so none of them is cut away unseen.
 export const RESEARCH_PLANNER_LIMITS = Object.freeze({ about: 600, tasks: 8, asked: ASKED_LIMIT, searches: 2,
@@ -634,7 +684,10 @@ export interface ResearchPlan {
   steering_choice: string;
   /** None for an aside plan; one or two, none a method audit, for a light one; at least one for research. */
   tasks: PlanTask[];
-  /** The lane (owner answer 302): research unless the reply's light or aside fits the rest of it (researchPlanOf). */
+  /**
+   * The lane (owner answer 302): research unless the reply's light or aside fits the rest of it (researchPlanOf); with the
+   * first-look rule (owner answer 457), first_look when its guard holds.
+   */
   lane: ResearchLane;
   /** The web searches the call ran. */
   searches: number;
@@ -654,6 +707,8 @@ export interface ResearchPlan {
    * from 1 in this order), and each one no task covers, with why. Undefined without the accounting.
    */
   claims?: { of: string[]; leftOut: Array<{ claim: number; why?: string }> };
+  /** Owner answer 457: in lane first_look, the call's draft for the first look; absent in every other lane. */
+  firstLook?: FirstLookDraft;
 }
 
 /** A claim as a plan names it: never its text. */
@@ -857,7 +912,7 @@ export const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 /** An organization's API workspace, as the setting names it. */
 export const WORKSPACE_ID = /^wrkspc_[A-Za-z0-9]{8,64}$/u;
 
-const replySchema = z.object({
+export const researchPlannerReplySchema = z.object({
   about: z.string(),
   steering_choice: z.string(),
   tasks: z.array(z.object({
@@ -874,8 +929,10 @@ const replySchema = z.object({
   // A search that isn't one is left out; a reply without them has none.
   discovery_searches: z.array(z.unknown()).optional(),
   left_out: z.unknown().optional(),
-  // A reply without it is research.
+  // A reply without it is research. Lane first_look is read only with the first-look rule (researchPlanOf).
   lane: z.enum(RESEARCH_LANES).optional(),
+  // Owner answer 457: read only in lane first_look, with the first-look rule.
+  first_look: z.unknown().optional(),
   // A reply without it did not say so (owner answer 304a).
   person_said_go_on: z.boolean().optional(),
 });
@@ -904,19 +961,38 @@ export function plainLine(value: string, key: string, limit: number): string | u
  * search and put first, and the plan is then research; any other mark is dropped. Its searches are kept as given, each
  * with a source and an order the plan lists (a source that can't sort by citations sorts by date), at most six, and
  * only beside such a task. Nothing here adds a discovery search or decides that a request is open.
+ *
+ * The first look (owner answer 457): searched is given only for a call made with the first-look rule, and holds the
+ * addresses the call's own web searches returned (searchedAddresses). Lane first_look is kept only with the word none,
+ * the person's own words, and a first_look object with one to ten danger signs and one to three questions (with
+ * urgent_now, none needed, and any given left out), each text a plain line; its sources are only addresses its searches
+ * returned, at most six. The guard's last part, at least one web search, is register_plain_answer's, as for lane aside,
+ * so a first look made without a search gets the call's second request. Any other first_look reply is read as research,
+ * which a reply with no task is not, as without the rule. Without the rule a reply naming lane first_look is no plan, as
+ * before the lane.
  */
 export function researchPlanOf(reply: unknown, searches: number, key = "\u0000", followUp = false,
-  personWords = true, accounted?: readonly string[]): ResearchPlan | undefined {
-  const parsed = replySchema.safeParse(reply);
+  personWords = true, accounted?: readonly string[], searched?: ReadonlySet<string>): ResearchPlan | undefined {
+  const parsed = researchPlannerReplySchema.safeParse(reply);
   if (!parsed.success) return undefined;
   const about = plainLine(parsed.data.about, key, RESEARCH_PLANNER_LIMITS.about);
   const choice = plainLine(parsed.data.steering_choice, key, PLAN_LIMITS.choice);
   if (about === undefined || choice === undefined) return undefined;
   // The word none, however the model cased it, is given as the menu reads it.
   const none = choice.replace(/[.!\s]+$/u, "").toLowerCase() === "none";
-  const searched = Number.isFinite(searches) ? Math.max(0, Math.trunc(searches)) : 0;
+  const webSearches = Number.isFinite(searches) ? Math.max(0, Math.trunc(searches)) : 0;
   if (parsed.data.lane === "aside" && none) {
-    return { about, steering_choice: "none", tasks: [], lane: "aside", searches: searched, goOn: false };
+    return { about, steering_choice: "none", tasks: [], lane: "aside", searches: webSearches, goOn: false };
+  }
+  if (parsed.data.lane === "first_look") {
+    // A lane the call was not offered is no plan, as before it.
+    if (searched === undefined) return undefined;
+    // The search the guard needs too is checked where the plan is used (register_plain_answer), as for lane aside: a
+    // first look made without one is still a plan here, so the call asks once more for one (RESEARCH_PLANNER_SEARCH_RETRY).
+    const firstLook = none && personWords ? firstLookOf(parsed.data.first_look, key, searched) : undefined;
+    if (firstLook !== undefined) {
+      return { about, steering_choice: "none", tasks: [], lane: "first_look", searches: webSearches, goOn: false, firstLook };
+    }
   }
   const tasks: PlanTask[] = [];
   // AskRigor#527: the first task marked as the open discovery search, when it is a study or registry search, and the
@@ -963,10 +1039,81 @@ export function researchPlanOf(reply: unknown, searches: number, key = "\u0000",
   // Owner answer 304a: the judgment counts only where it can mean something, which is checked here by shape alone: the
   // call carried more than one of the person's messages (followUp), the plan names no question, and it is research.
   const goOn = followUp && none && lane === "research" && parsed.data.person_said_go_on === true;
-  return { about, steering_choice: none ? "none" : choice, tasks, lane, searches: searched, goOn,
+  return { about, steering_choice: none ? "none" : choice, tasks, lane, searches: webSearches, goOn,
     ...(discoverySearches.length === 0 ? {} : { discoverySearches }),
     ...(accounted === undefined || claims === undefined ? {} : { claims: { of: accounted.map(plannedClaimKey),
       leftOut: plannedLeftOut(parsed.data.left_out, tasks, accounted.length, key, claims) } }) };
+}
+
+/**
+ * The first look's draft in a reply (owner answer 457), or undefined when it breaks the guard: one to ten danger signs and
+ * one to three questions (with urgent_now none, and any given left out), each of its texts a plain line within its limit;
+ * the sources are only addresses the call's own searches returned (searched), each once and at most six, and none is
+ * required. Shape only: whether the question is one to think through first is the model's judgment.
+ */
+function firstLookOf(value: unknown, key: string, searched: ReadonlySet<string>): FirstLookDraft | undefined {
+  const parsed = firstLookReplySchema.safeParse(value);
+  if (!parsed.success) return undefined;
+  const { urgent_now: urgentNow, danger_signs, questions, sources } = parsed.data;
+  if (danger_signs.length < 1 || danger_signs.length > FIRST_LOOK_LIMITS.dangerSigns) return undefined;
+  if (questions.length > FIRST_LOOK_LIMITS.questions || (!urgentNow && questions.length < 1)) return undefined;
+  const dangerSigns: FirstLookDraft["dangerSigns"] = [];
+  for (const entry of danger_signs) {
+    const sign = plainLine(entry.sign, key, FIRST_LOOK_LIMITS.sign);
+    const howSoon = plainLine(entry.how_soon, key, FIRST_LOOK_LIMITS.howSoon);
+    const where = plainLine(entry.where, key, FIRST_LOOK_LIMITS.where);
+    if (sign === undefined || howSoon === undefined || where === undefined) return undefined;
+    dangerSigns.push({ sign, how_soon: howSoon, where });
+  }
+  const asked: FirstLookDraft["questions"] = [];
+  for (const entry of urgentNow ? [] : questions) {
+    const question = plainLine(entry.question, key, FIRST_LOOK_LIMITS.question);
+    const wouldChange = plainLine(entry.would_change, key, FIRST_LOOK_LIMITS.wouldChange);
+    if (question === undefined || wouldChange === undefined) return undefined;
+    asked.push({ question, would_change: wouldChange });
+  }
+  const pages: string[] = [];
+  for (const source of sources) {
+    if (pages.length >= FIRST_LOOK_LIMITS.sources) break;
+    const address = source.trim();
+    if (searched.has(address) && webAddress(address) && address.length <= FIRST_LOOK_LIMITS.source &&
+      !address.includes(key) && !pages.includes(address)) pages.push(address);
+  }
+  return { urgentNow, dangerSigns, questions: asked, sources: pages };
+}
+
+const firstLookReplySchema = z.object({
+  urgent_now: z.boolean(),
+  danger_signs: z.array(z.object({ sign: z.string(), how_soon: z.string(), where: z.string() })),
+  questions: z.array(z.object({ question: z.string(), would_change: z.string() })),
+  sources: z.array(z.string()),
+});
+
+/** Whether a text is an http or https address with no space or control character in it. */
+function webAddress(text: string): boolean {
+  if (/[\s\p{Cc}\p{Cf}]/u.test(text)) return false;
+  try {
+    const { protocol } = new URL(text);
+    return protocol === "https:" || protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The addresses a reply's own web searches returned (owner answer 457): every web_search_result of its
+ * web_search_tool_result blocks. A first look's pages are kept only when they are among them, so a page the model wrote
+ * from memory is never handed on.
+ */
+export function searchedAddresses(message: Anthropic.Beta.BetaMessage): Set<string> {
+  const addresses = new Set<string>();
+  for (const block of message.content) {
+    if (block.type !== "web_search_tool_result" || !Array.isArray(block.content)) continue;
+    for (const result of block.content) {
+      if (result.type === "web_search_result" && typeof result.url === "string") addresses.add(result.url.trim());
+    }
+  }
+  return addresses;
 }
 
 /** The kinds of task that can be the open discovery search: a literature search, or a registry search. */
@@ -1281,8 +1428,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
         // The model's thinking is always on; effort is the only control (no thinking or temperature setting).
         output_config: {
           effort: effort as "low" | "medium" | "high",
-          format: { type: "json_schema", schema: (source.accounting === true ? RESEARCH_PLANNER_CLAIMS_OUTPUT_SCHEMA
-            : RESEARCH_PLANNER_OUTPUT_SCHEMA) as unknown as Record<string, unknown> },
+          format: { type: "json_schema", schema: researchPlannerOutputSchema(rulesOf(source)) },
         },
         tools: [{ type: "web_search_20260209", name: "web_search", max_uses: RESEARCH_PLANNER_LIMITS.searches }],
         system: [{ type: "text", text: researchPlannerRubric(rulesOf(source)).text, cache_control: { type: "ephemeral" } }],
@@ -1316,7 +1462,9 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       let reply: unknown;
       try { reply = JSON.parse(text); } catch { return { kind: "skipped", reason: "unreadable", ...measured }; }
       const plan = researchPlanOf(reply, searches, apiKey, source.latestMessage !== undefined,
-        source.asked !== undefined, source.accounting === true ? source.claims : undefined);
+        source.asked !== undefined, source.accounting === true ? source.claims : undefined,
+        // Owner answer 457: with the first-look rule, the pages its searches returned, which a first look may name.
+        source.firstLook === true ? searchedAddresses(message) : undefined);
       if (plan === undefined) return { kind: "skipped", reason: "unreadable", ...measured };
       return { kind: "planned", plan, ...measured };
     } catch (error) {

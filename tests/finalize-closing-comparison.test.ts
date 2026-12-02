@@ -35,6 +35,10 @@ const sign = (kind: Parameters<typeof issueResearchReceipt>[0], claims: Paramete
   issueResearchReceipt(kind, claims, { secret: SECRET, now: () => NOW });
 const notes = (result: { notes?: string[] }) => result.notes ?? [];
 
+function sharedLandingPage(dois: readonly string[], url = "https://journal.example.org/shared-landing") {
+  return dois.map((doi) => sign("doi_resolution", { doi, url, t: 2_300 }));
+}
+
 const LEAD = "Without AskRigor, a quick answer would have said: “Acute kidney injury slows magnesium clearance.”";
 const SECOND = "It would also have said: “Magnesium levels should be checked daily in acute kidney injury.”";
 const UNCHECKED = " It did not check one other point of the quick answer: “Magnesium levels should be checked daily in " +
@@ -93,6 +97,33 @@ describe("owner answer 416a, change 1: what was read counts, and the note says h
     expect(once.plain_answer_note).toContain("this research corrected that, from a full-text audit of 1 study and the " +
       `abstract of 1 study: “${QUOTES.slower}”`);
   });
+
+  it.each([false, true])("counts both audited papers that share a landing page (closing comparison: %s)", (closing) => {
+    const secondAudit = sign("study_audit", { id: FULL, doi: FULL, handle: HANDLE_FULL,
+      status: "complete_no_unresolved_fields", t: 2_300 });
+    const call = comparisonCall(["audited", "full"], [
+      point("confirmed", QUOTES.slower, [AUDITED, FULL]), NOT_CHECKED
+    ], { receipts: [RECEIPTS.plain, RECEIPTS.audited, RECEIPTS.full, secondAudit, ...sharedLandingPage([AUDITED, FULL])] });
+
+    const result = finalizeResearch(call, { ...OPTIONS, closingComparison: closing });
+    expect(result).toMatchObject({ status: "ready_with_limits", next_steps: [] });
+    expect(result.plain_answer_note).toContain("from full-text audits of 2 studies");
+  });
+
+  it.each(["https://journal.example.org/shared-landing", `https://doi.org/${AUDITED}`])(
+    "counts each paper at its own reading depth and preserves the quote lookup for %s", async (landingPage) => {
+      const call = comparisonCall(["audited", "full", "abstract"], [
+        point("confirmed", QUOTES.slower, [AUDITED, FULL, ABSTRACT_PMID, ABSTRACT_DOI], AUDITED_SENTENCE), NOT_CHECKED
+      ], { receipts: [RECEIPTS.plain, RECEIPTS.audited, RECEIPTS.full, RECEIPTS.abstract,
+        ...sharedLandingPage([AUDITED, FULL, ABSTRACT_DOI], landingPage)] });
+
+      const { requests, lookups, result } = await lookedUp(call);
+      expect(requests).toEqual([{ entry: 0, sentence: AUDITED_SENTENCE,
+        papers: [{ source: AUDITED, handles: [HANDLE_AUDITED, HANDLE_FULL], pmids: [ABSTRACT_PMID] }] }]);
+      expect(lookups).toEqual([{ entry: 0, outcome: "found", source: AUDITED, text: "full_text", section: "Results" }]);
+      expect(result.plain_answer_note).toContain("from a full-text audit of 1 study; the full text of 1 study, " +
+        "methods not audited; and the abstract of 1 study");
+    });
 
   it("names every reading behind a point, the abstract of a study cited by its DOI too", () => {
     const result = check(comparisonCall(["audited", "full", "abstract"], [
