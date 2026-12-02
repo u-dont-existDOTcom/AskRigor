@@ -110,6 +110,7 @@ import {
   OWN_COMMENTS_PATH,
   PRIVATE_PAGES_PATH,
   atlasPageProblems,
+  atlasResearchRequests,
   findingPath,
   renderAtlasAccount,
   renderAtlasChanges,
@@ -331,9 +332,9 @@ export function isAtlasTarget(target: string | undefined): boolean {
 
 /**
  * The route an /atlas path names, or undefined for any other path (which answers 404). The sign-in and form routes
- * exist only while votes and comments are switched on.
+ * exist only while votes and comments are switched on. Research requests have their own switch.
  */
-export function atlasRouteOf(pathname: string, participation = false): AtlasRoute | undefined {
+export function atlasRouteOf(pathname: string, participation = false, researchRequests = false): AtlasRoute | undefined {
   if (pathname === "/atlas") return { kind: "home" };
   if (pathname === "/atlas/atlas.css") return { kind: "stylesheet" };
   if (pathname === "/atlas/changes") return { kind: "changes" };
@@ -343,7 +344,7 @@ export function atlasRouteOf(pathname: string, participation = false): AtlasRout
   if (pathname === "/atlas/health") return { kind: "health" };
   if (pathname === "/atlas/map") return { kind: "map" };
   if (pathname === COMMENT_MAPS_PATH) return { kind: "comment-maps" };
-  if (pathname === RESEARCH_REQUESTS_PATH) return { kind: "research-requests" };
+  if (researchRequests && pathname === RESEARCH_REQUESTS_PATH) return { kind: "research-requests" };
   if (pathname === "/atlas/search") return { kind: "search" };
   if (pathname === "/atlas/sitemap.xml") return { kind: "sitemap" };
   if (pathname === USER_COUNTS_PATH) return { kind: "users" };
@@ -566,6 +567,8 @@ export interface CreateAtlasPagesHandlerOptions {
   personClaims?: { store?: AtlasPersonClaimStore };
   /** ASKRIGOR_ATLAS_PAGES=enabled. */
   enabled: boolean;
+  /** ASKRIGOR_ATLAS_RESEARCH_REQUESTS=enabled. */
+  researchRequests?: boolean;
   /**
    * Where readers reach the pages (ASKRIGOR_ATLAS_PUBLIC_ORIGIN, https://askrigor.com by default): a request whose Host
    * is its host came through the apex site's proxy, whose X-AskRigor-Client-IP gives the reader's address. Null when it
@@ -727,6 +730,7 @@ function hostOf(origin: string | null | undefined): string | null {
 }
 
 export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions): AtlasPagesHandler {
+  const researchRequests = options.researchRequests === true;
   const rateLimiter = options.rateLimiter ?? createTokenBucketLimiter(ATLAS_PAGES_RATE_LIMIT);
   const publicHost = hostOf(options.publicOrigin);
   const proxySecret = options.proxySecret ?? null;
@@ -1551,7 +1555,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     }
   };
 
-  return Object.freeze({
+  const handler: AtlasPagesHandler = {
     refuseTarget(request: IncomingMessage, response: ServerResponse): boolean {
       if (!isAtlasTarget(request.url)) return false;
       write(response, 404, TEXT, "Not found\n");
@@ -1580,7 +1584,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         write(response, 404, TEXT, "Not found\n");
         return true;
       }
-      const route = atlasRouteOf(pathname, participation !== undefined);
+      const route = atlasRouteOf(pathname, participation !== undefined, researchRequests);
       if (route?.kind === "stylesheet") {
         if (method !== "GET" && method !== "HEAD") {
           write(response, 405, TEXT, "Method not allowed\n", { allow: "GET, HEAD", connection: "close" });
@@ -1774,6 +1778,11 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       }
       return true;
     },
+  };
+  return Object.freeze({
+    refuseTarget: handler.refuseTarget,
+    dispatch: (request: IncomingMessage, response: ServerResponse, dispatchOptions: AtlasPagesDispatchOptions) =>
+      atlasResearchRequests.run(researchRequests, handler.dispatch, request, response, dispatchOptions),
   });
 }
 
@@ -1944,6 +1953,7 @@ export function createAtlasPagesHandlerFromEnv(env: NodeJS.ProcessEnv = process.
     : env.ASKRIGOR_ATLAS_PROXY_SECRET!.trim();
   return createAtlasPagesHandler({
     enabled: true,
+    researchRequests: env.ASKRIGOR_ATLAS_RESEARCH_REQUESTS === "enabled",
     publicOrigin: publicOriginFrom(env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN) ?? null,
     proxySecret,
     source,

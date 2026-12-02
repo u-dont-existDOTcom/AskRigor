@@ -873,12 +873,52 @@ describe("search engines and the AI label (owner answer 224a)", () => {
 });
 
 describe("the routes", () => {
+  it.each([undefined, "disabled", "true", "ENABLED", " enabled "])(
+    "keeps research requests off when the environment switch is %s", async (setting) => {
+      const base = await serve(createAtlasPagesHandlerFromEnv({
+        ASKRIGOR_ATLAS_PAGES: "enabled",
+        ASKRIGOR_ATLAS_RESEARCH_REQUESTS: setting,
+      }));
+      const path = "/atlas/research-requests";
+      const missing = await text(base, "/atlas/unknown-page");
+      expect(missing.response.status).toBe(404);
+      for (const method of ["GET", "HEAD", "POST"]) {
+        const hidden = await text(base, path, { method });
+        expect(hidden.response.status).toBe(404);
+        expect(hidden.body).toBe(method === "HEAD" ? "" : missing.body);
+      }
+      const search = await text(base, "/atlas/search");
+      expect(search.response.status).toBe(200);
+      expect(search.body).not.toContain(path);
+      expect(missing.body).not.toContain(path);
+      expect(atlasRouteOf(path)).toBeUndefined();
+    });
+
+  it("enables the route and shared navigation from the environment", async () => {
+    const base = await serve(createAtlasPagesHandlerFromEnv({
+      ASKRIGOR_ATLAS_PAGES: "enabled",
+      ASKRIGOR_ATLAS_RESEARCH_REQUESTS: "enabled",
+      // A configured reader is required. Neither this fixed page nor the empty search reads it.
+      ASKRIGOR_LIVING_EVIDENCE_REUSE_ENABLED: "true",
+      ASKRIGOR_LIVING_EVIDENCE_READER_DATABASE_URL: "postgres://reader@127.0.0.1:1/askrigor",
+    }));
+    const path = "/atlas/research-requests";
+    const [request, search] = await Promise.all([text(base, path), text(base, "/atlas/search")]);
+    expect(request.response.status).toBe(200);
+    expect(request.body).toContain(`href="${path}" aria-current="page"`);
+    expect(search.response.status).toBe(200);
+    expect(search.body).toContain(`href="${path}">Research requests`);
+  });
+
   it("lists proposed research separately from findings and accepts no web submissions", async () => {
     const { source } = await fixture();
-    const base = await serve(pages(source));
+    const base = await serve(pages(source, { researchRequests: true }));
+    const off = await serve(pages(source));
     const path = "/atlas/research-requests";
-    const home = await text(base, "/atlas");
-    expect(home.body).toContain('href="/atlas/research-requests"');
+    const [home, homeOff] = await Promise.all([text(base, "/atlas"), text(off, "/atlas")]);
+    const nav = `<li><a href="${path}">Research requests</a></li>\n`;
+    expect(home.body).toContain(nav);
+    expect(homeOff.body).toBe(home.body.replace(nav, ""));
     const { response, body } = await text(base, path + "?question=PRIVATE_REQUEST_SENTINEL");
     expect(response.status).toBe(200);
     expectPageHeaders(response);
@@ -897,9 +937,9 @@ describe("the routes", () => {
     const post = await fetch(base + path, { method: "POST", body: "private question" });
     expect(post.status).toBe(405);
     expect(post.headers.get("allow")).toBe("GET, HEAD");
-    const off = await serve(createAtlasPagesHandler({ enabled: false, source, signal: new AtlasChangeSignal() }));
-    expect((await text(off, path)).response.status).toBe(404);
-    expect(atlasRouteOf(path)).toEqual({ kind: "research-requests" });
+    const atlasOff = await serve(pages(source, { enabled: false, researchRequests: true }));
+    expect((await text(atlasOff, path)).response.status).toBe(404);
+    expect(atlasRouteOf(path, false, true)).toEqual({ kind: "research-requests" });
   });
 
   it("answer each page and the stylesheet, and 404 every other path under /atlas", async () => {

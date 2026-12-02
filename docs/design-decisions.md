@@ -12,6 +12,7 @@ How to use this:
 
 **Propose new investigations separately from findings; complement rather than replace existing research registries and funding platforms.**
 Why: the owner requested an Atlas research-request section on 2 December 2026, conditional on whether existing services would suffice. The Atlas can retain the evidence-gap context and the experimental question, while external services already provide registries, proposal calls and project funding. The first version lists a general question and proposed study design, with stable anchors and explicit unstarted status, and accepts suggestions and researcher interest through the existing public email address. Nothing is published automatically; new wording needs private review and explicit publication permission.
+The route and navigation link are off unless `ASKRIGOR_ATLAS_RESEARCH_REQUESTS=enabled`. Leave the setting off until the owner approves the exact page wording.
 Not done: a new database or public write API, automated contact, accounts, voting, crowdfunding, model calls or claims that proposed studies are evidence. These are later design choices after real use; no release is implied. Proposed 2 Dec 2026. Plan: `docs/superpowers/plans/2026-12-02-atlas-research-requests.md`.
 
 ## Atlas topic privacy

@@ -32,7 +32,6 @@ const submitHref = proposalMail("Atlas research request", [
   "Why does it matter?",
   "What existing research is relevant? (public citations only)",
   "What would a study need to compare or measure?",
-  "May AskRigor publish a de-identified version after review? (yes/no)",
 ].join("\n\n"));
 
 export function renderAtlasResearchRequests(reader?: AtlasPageReader): string {
@@ -62,7 +61,7 @@ ${requests.map((request) => html`<article id="${request.id.toLowerCase()}" class
 </section>
 <section aria-labelledby="submit-request">
 <h2 id="submit-request">Propose a question</h2>
-<p>Describe the unanswered question, why it matters, existing research, and the comparison or outcome that could resolve it. We review requests before listing them and seek explicit permission to publish a de-identified version. Please do not send health records, identifying stories, private research data or credentials.</p>
+<p>Describe the unanswered question, why it matters, existing research, and the comparison or outcome that could resolve it. We review requests privately and publish them only with your explicit permission for the exact de-identified wording. Please do not send health records, identifying stories, private research data or credentials.</p>
 <p><a href="${submitHref}">Email a research request</a> to ${mailbox}. This opens your own email program; nothing is submitted or stored by this page. Sending email reveals your sender address to AskRigor. No request is automatically published.</p>
 <p>Already have a researcher or a public proposal? Send its public link so the listing can point to the original instead of duplicating it. If evidence answers a question, send the public study citation so its status can be reviewed.</p>
 </section>
