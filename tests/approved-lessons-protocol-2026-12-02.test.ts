@@ -35,4 +35,8 @@ describe("owner-approved December lesson guidance", () => {
   it("Match the extractor to the question and report the reading route", () => {
     expect(rule("ExtractorScopeAndReadingProvenance")).toEqual(["<Rule name=\"ExtractorScopeAndReadingProvenance\" priority=\"High\">\n   Check the extractor’s subject, language and what it can read before choosing it. State which route supplied the text, how much you read, and which route verified the reading. Use a route that covers the non-health question before giving a conclusion about it.\n  </Rule>"]);
   });
+
+  it("Keep tested regimens separate from individual optimization", () => {
+    expect(rule("TestedVersusIndividuallyOptimizedRegimens")).toEqual(["<Rule name=\"TestedVersusIndividuallyOptimizedRegimens\" priority=\"High\">\n   Name how each regimen was selected, such as fixed, weight-adjusted, self-selected, adjusted for tolerability, or individually optimized. Limit a null result to the regimen tested. When individual optimization is the question, distinguish existing dose-response evidence from what a blinded optimization followed by independent validation would test.\n  </Rule>"]);
+  });
 });
