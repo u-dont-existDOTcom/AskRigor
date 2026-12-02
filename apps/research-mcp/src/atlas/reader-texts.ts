@@ -580,32 +580,31 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "against them by Gemini 4 (Google); its corrections are in.",
   },
   "P-1242": {
-    title: "Stool-test invitations did about as well as colonoscopy invitations on cancer deaths",
+    title: "Stool-test and colonoscopy invitations had similar risk of bowel cancer death",
     question: "Does inviting people to stool tests prevent as many bowel cancer deaths as inviting them to " +
       "colonoscopy?",
-    howMuch: "Over 10 years, 2.4 in 1,000 people invited to a stool test every 2 years (FIT, which checks for " +
-      "hidden blood) died of bowel cancer, against 2.2 in 1,000 invited to one colonoscopy (60 and 55 " +
-      "deaths), counting everyone invited, whether they went or not: 0.2 more in 1,000 with the stool " +
-      "test (range 0.6 fewer to 1.0 more), under the 1.6 in 1,000 the researchers had set as still " +
-      "'about as good'.",
-    howSureWhy: "A large trial that assigned people at random, but bowel cancer deaths were rare and fewer than " +
-      "half the people invited took part in either screening.",
-    who: "People aged 50 to 69 at average risk and without symptoms, invited to screening in Spain. Not " +
-      "about people with symptoms, a strong family history of bowel cancer or past polyps.",
-    studied: "A trial in 15 Spanish hospitals that assigned 57,404 people aged 50 to 69 at random to an " +
-      "invitation to one colonoscopy or to a stool test every 2 years, from 2009; deaths counted over " +
-      "10 years in 53,051.",
-    means: "Inviting people to a stool test every 2 years led to about as few bowel cancer deaths as " +
-      "inviting them to one colonoscopy. More people took part when offered the stool test (40 against " +
-      "32 in 100), and the authors say the result holds for take-up like this. The trial didn't compare " +
-      "either with no screening, and this finding doesn't weigh harms of screening such as pain or " +
-      "injuries.",
-    wouldChange: "Longer follow-up comparing the two, with better tracking of harms and counts that keep the same " +
-      "groups throughout.",
+    howMuch: "At 10 years, the risk of dying of bowel cancer was 2.4 in 1,000 among people invited to a stool test " +
+      "(FIT) every 2 years (60 deaths in 26,719 analyzed) against 2.2 in 1,000 among those invited to one " +
+      "colonoscopy (55 in 26,332), whether they went or not: 0.2 more in 1,000 with the stool test (95% range 0.6 " +
+      "fewer to 1.0 more), under the 1.6 more in 1,000 the trial allowed for counting it as no worse.",
+    howSureWhy: "A large randomized trial, but bowel cancer deaths were rare, fewer than half of each analyzed " +
+      "group took part in any screening, and 4,353 of the 57,404 assigned weren't in the main analysis.",
+    who: "Healthy people aged 50 to 69 at average risk, invited to screening in Spain. Not about people with " +
+      "symptoms, a strong family history, past bowel cancer or polyps, or inflammatory bowel disease.",
+    studied: "A trial in 15 Spanish hospitals that assigned 57,404 people aged 50 to 69 at random, from 2009 to " +
+      "2021, to an invitation to one colonoscopy or to a stool test every 2 years; the 10-year risk was worked out " +
+      "for the 53,051 in the main analysis.",
+    means: "Inviting people to a stool test every 2 years did not lead to meaningfully more bowel cancer deaths " +
+      "than inviting them to one colonoscopy. In the analyzed groups, more people took part in some form of " +
+      "screening when offered the stool test (about 40 against 32 in 100), and the authors say the result rests on " +
+      "take-up like this: it compares screening programs as offered, not the tests done equally often. The trial " +
+      "didn't compare either with no screening, and this finding doesn't weigh the harms of screening.",
+    wouldChange: "Longer follow-up comparing the two, with better tracking of harms and rates worked out on the " +
+      "same groups throughout.",
     numbersFrom: ["doi:10.1016/s0140-6736(25)00145-x"],
     written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the trial's abstract, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
+    checkedBy: "Written by Claude Opus 5.5 from the trial's abstract, and checked sentence by sentence against it " +
+      "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
   },
   "P-1238": {
     title: "Offering colonoscopy prevented about 3 bowel cancers per 1,000; deaths unclear",
@@ -662,6 +661,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "Serious medical problems: about 22 in 100 on each dose of scyllo-inositol, against 13 in 100 on " +
+      "dummy pills",
   },
   "P-1224": {
     title: "Resveratrol-copper didn't cut severe chemotherapy side effects overall in one small study",
@@ -692,6 +693,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the study's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "77 in 100 still had a severe side effect; severe white-cell falls hit 60 in 100, against 19 in " +
+      "100 of earlier patients",
   },
   "P-1223": {
     title: "One small study found less chemotherapy drug in the blood with resveratrol-copper",
@@ -722,6 +725,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the study's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "Blood levels of the chemotherapy drug averaged 58% of those on chemotherapy alone in the first " +
+      "cycle, 65% in the second",
   },
   "P-1221": {
     title: "Tiny trial: IP6 with inositol beat vitamin C on wellbeing during chemotherapy",
@@ -750,6 +755,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "Quality-of-life score 78 out of 100 with IP6 plus inositol, against 48 with vitamin C, in 7 " +
+      "women per group",
   },
   "P-1220": {
     title: "In one small diabetes trial, IP6 capsules lowered two blood sugar markers",
@@ -775,6 +782,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "HbA1c went from 7.8% to 7.5% over 12 weeks on IP6; it didn't clearly change without it",
   },
   "P-1219": {
     title: "Phytate-rich foods cut iron or zinc absorption in most short feeding studies",
@@ -802,6 +810,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the review's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "13 of 17 feeding studies found less of some mineral absorbed; how much less isn't given",
   },
   "P-1218": {
     title: "One two-week trial: IP6 kept uric acid slightly lower than dummy drinks",
@@ -828,6 +837,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "Uric acid stayed level on IP6 (7.59 to 7.58 mg/dL) and rose a little on dummy drinks (7.61 to " +
+      "7.72)",
   },
   "P-1216": {
     title: "Testosterone rose about a fifth on D-chiro-inositol in two tiny uncontrolled studies",
@@ -853,6 +864,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from both studies' full texts, and checked sentence by sentence " +
       "against them by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "Testosterone rose 23% in a month in one study of 10 men and 18% in another, with no comparison " +
+      "group",
   },
   "P-1185": {
     title: "One survey, no comparison: most patients' dental pain eased after leaf rinse",
@@ -881,6 +894,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     checkedBy: "Written by Claude Opus 5.5 from the study's PubMed summary (its French full text isn't freely " +
       "available), and checked sentence by sentence against it by Gemini 4 (Google); its corrections " +
       "are in.",
+    howMuchLine: "Pain eased in 97 in 100 after a tooth was pulled and in 78 in 100 with pain around a tooth, with " +
+      "no comparison group",
   },
   "P-1183": {
     title: "In epileptic rats, injected THC doubled seizure activity; injected CBD cut it",
@@ -909,6 +924,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the study's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "In rats, injected THC more than doubled seizure-marking brain activity; injected CBD cut it by a " +
+      "quarter to a half",
   },
   "P-1181": {
     title: "One trial: probiotic eased long COVID fatigue; doses on sale weren't tested",
@@ -1026,6 +1043,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "77 in 100 on liraglutide had a quarter fewer bowel movements, against 50 in 100 on colesevelam: " +
+      "about 27 more in 100",
   },
   "P-1168": {
     title: "Yoga done lying down modestly eased ME/CFS in one small trial",
@@ -1056,6 +1075,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "Daily functioning improved 1.1 points on a 0-to-9 scale with yoga, against 0.3 with usual care " +
+      "alone",
   },
   "P-1157": {
     title: "Facial eczema improved fast with tea compresses and cream; tea's role untested",
@@ -1083,6 +1104,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the study's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "The itch score fell from 4.25 out of 10 to 0 by day 6 in 22 adults, with no comparison group",
   },
   "P-1153": {
     title: "Berberine eased IBS diarrhea for 8 weeks; it mostly returned after stopping",
@@ -1140,6 +1162,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "The bloating score improved 4.1 points on the fiber, against 1.2 on a dummy powder, on a 0-to-70 " +
+      "scale",
   },
   "P-1145": {
     title: "In one trial, biofeedback eased constipation much more than ankle nerve stimulation",
@@ -1172,6 +1196,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "The constipation score fell from about 17 to about 6 with biofeedback, but only to about 16 with " +
+      "ankle stimulation",
   },
   "P-1093": {
     title: "Far fewer healed ulcers came back on DMSO in one old trial",
@@ -1203,6 +1229,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "The ulcer came back in about 6 in 100 on DMSO, against about 47 in 100 on a dummy treatment, " +
+      "over one year",
   },
   "P-1081": {
     title: "One trial: diet advice cut young children's cold days by a third",
@@ -1232,6 +1260,7 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "Days with cold symptoms: 4.8 a month with the diet advice, against 7.7 without it",
   },
   "P-1041": {
     title: "No cream for sale is confirmed as the 1995 shingles trial's cream",
@@ -1289,6 +1318,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     checkedBy: "Written by Claude Opus 5.5 from the 1995 trial's summary, the 1996 trial and a re-run of the " +
       "searches, and checked sentence by sentence against them by Gemini 4 (Google); its corrections " +
       "are in.",
+    howMuchLine: "Pain still there 2 months later: about 8 in 100 on the cream, against 21 in 100 on a dummy " +
+      "cream, a gap that could be chance",
   },
   "P-1039": {
     title: "Herb cream may heal shingles days sooner, two small old trials suggest",
@@ -1320,6 +1351,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the 1995 trial's summary, the 1996 trial and a 2011 review, and " +
       "checked sentence by sentence against them by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "Blisters crusted within 3 days in 89 in 100 on the cream against none in one trial; 28 against 9 " +
+      "in 100 in a larger one",
   },
   "P-1032": {
     title: "Galphimia may cause fewer, milder side effects than alprazolam, one trial suggests",
@@ -1351,6 +1384,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "Some side effect: 68 in 100 on Galphimia, against 95 in 100 on alprazolam: about 27 fewer in 100 " +
+      "with the herb",
   },
   "P-1031": {
     title: "Anxiety faded for many on Galphimia or alprazolam; one trial, no placebo",
@@ -1379,6 +1414,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "Free of anxiety symptoms: 68 in 100 on Galphimia, against 58 in 100 on alprazolam, a gap the " +
+      "trial can't tell from chance",
   },
   "P-1014": {
     title: "A mineral powder cut swallowed lead's absorption by 86-90% in healthy adults",
@@ -1409,6 +1446,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
+    howMuchLine: "86% less of the swallowed lead reached the blood with 2 grams of the powder, and 90% less with 4 " +
+      "grams",
   },
 };
 
