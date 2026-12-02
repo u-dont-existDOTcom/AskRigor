@@ -461,6 +461,25 @@ describe("Gemini YouTube scout adapter", () => {
     expect(result.error?.code).toBe("gemini_youtube_scout_invalid_packet");
   });
 
+  it("reports the retired kind together with another row's error, so the one repair can fix both", async () => {
+    const value = compactPacketValue();
+    value.candidate_rows[1]![5] = "behavioral_environmental";
+    value.candidate_rows[2]![4] = "unsupported_distance";
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(interactionResponse(JSON.stringify(value)))
+      .mockResolvedValueOnce(repairInteractionResponse());
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await scoutGeminiYoutubeCandidates(INPUT, CONFIG);
+
+    expect(result.access_status).toBe("complete");
+    const repairInput = String(
+      (JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body)) as Record<string, unknown>).input
+    );
+    expect(repairInput).toContain("candidates.2.target_distance");
+    expect(repairInput).toContain("candidates.1.provisional_intervention_family");
+  });
+
   it("accepts each of the four new kinds in Spark's output without a repair", async () => {
     const value = packet();
     value.candidates[0]!.provisional_intervention_family = "exercise_or_training";

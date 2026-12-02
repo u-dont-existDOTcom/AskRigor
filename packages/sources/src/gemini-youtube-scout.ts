@@ -17,6 +17,7 @@ import {
   GeminiYoutubeCandidateHandoffError,
   GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS,
   GEMINI_YOUTUBE_TREATMENT_KIND_MESSAGE,
+  geminiYoutubeInterventionFamilySchema,
   GEMINI_YOUTUBE_SUMMARY_BASIS,
   MAX_GEMINI_YOUTUBE_CANDIDATE_RESPONSE_BYTES,
   parseGeminiYoutubeCandidateHandoff,
@@ -935,26 +936,31 @@ function attemptProviderPacket(
   output: string,
   executedSearchQueries: readonly string[]
 ): PacketAttempt {
+  // Older packets and saved records keep the retired kind, but Spark's new
+  // output (first pass or repair) must use the 13 it is offered (owner answer
+  // 459 1a). It is reported with every failure, so the one repair sees it
+  // whatever else is wrong, and a repair that keeps it fails.
+  const retired = retiredKindIssues(output);
+  const failed = (
+    code: PacketAttemptFailure["code"],
+    issues: GeminiYoutubeCandidateHandoffIssue[]
+  ): PacketAttemptFailure => ({
+    success: false,
+    code,
+    issues: [...issues, ...retired.filter(({ path }) => !issues.some((issue) => issue.path === path))]
+  });
   let packet: GeminiYoutubeCandidatePacket;
   try {
     packet = decodeCompactProviderPacket(output);
   } catch (error) {
     if (!(error instanceof GeminiYoutubeCandidateHandoffError)) throw error;
-    return {
-      success: false,
-      code: "invalid_packet",
-      issues: error.issues
-    };
+    return failed("invalid_packet", error.issues);
   }
   if (!searchQueriesReconcile(packet, executedSearchQueries)) {
-    return {
-      success: false,
-      code: "query_receipt_mismatch",
-      issues: [{
-        path: "discovery_query_rows",
-        message: "must reproduce exactly the executed Google Search query set"
-      }]
-    };
+    return failed("query_receipt_mismatch", [{
+      path: "discovery_query_rows",
+      message: "must reproduce exactly the executed Google Search query set"
+    }]);
   }
   if (
     packet.packet_version !== "2.0" ||
@@ -962,30 +968,36 @@ function attemptProviderPacket(
       summary_basis !== GEMINI_YOUTUBE_SUMMARY_BASIS
     )
   ) {
-    return {
-      success: false,
-      code: "invalid_packet",
-      issues: [{
-        path: "candidate_rows.summary_basis",
-        message: `must be ${GEMINI_YOUTUBE_SUMMARY_BASIS}`
-      }]
-    };
+    return failed("invalid_packet", [{
+      path: "candidate_rows.summary_basis",
+      message: `must be ${GEMINI_YOUTUBE_SUMMARY_BASIS}`
+    }]);
   }
-  // Older packets and saved records keep the retired kind, but Spark's new
-  // output (first pass or repair) must use the 13 it is offered (owner answer
-  // 459 1a): the retired one is a wrong kind, sent to the structural repair
-  // like any other, and a repair that keeps it fails.
-  const retired = packet.candidates.flatMap(({ provisional_intervention_family }, index) =>
-    (GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS as readonly string[]).includes(provisional_intervention_family)
-      ? []
-      : [{
+  if (retired.length > 0) return failed("invalid_packet", []);
+  return { success: true, packet };
+}
+
+/** Spark's rows that name the retired kind, read from the raw output (exact, before any other check). */
+function retiredKindIssues(output: string): GeminiYoutubeCandidateHandoffIssue[] {
+  let value: unknown;
+  try {
+    value = JSON.parse(output.trim());
+  } catch {
+    return [];
+  }
+  const rows = typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>).candidate_rows
+    : undefined;
+  if (!Array.isArray(rows)) return [];
+  return rows.flatMap((row, index) =>
+    Array.isArray(row) && typeof row[5] === "string" &&
+      !(GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS as readonly string[]).includes(row[5]) &&
+      geminiYoutubeInterventionFamilySchema.safeParse(row[5]).success
+      ? [{
           path: `candidates.${index}.provisional_intervention_family`,
           message: GEMINI_YOUTUBE_TREATMENT_KIND_MESSAGE
-        }]);
-  if (retired.length > 0) {
-    return { success: false, code: "invalid_packet", issues: retired };
-  }
-  return { success: true, packet };
+        }]
+      : []);
 }
 
 function decodeCompactProviderPacket(output: string): GeminiYoutubeCandidatePacket {
