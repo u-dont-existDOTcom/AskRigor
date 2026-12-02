@@ -16,6 +16,8 @@ const orderedParser = new XMLParser({
 const sha256Schema = z.string().regex(/^[a-f0-9]{64}$/u);
 const blockIdSchema = z.string().regex(/^jats_[0-9]{6}_[a-f0-9]{12}$/u);
 const MAX_BLOCK_TEXT_LENGTH = 200_000;
+const MAX_BLOCKS = 100_000;
+const MAX_SECTION_PATHS = 10_000;
 const sectionPathSchema = z.array(z.string().min(1).max(500)).max(20);
 const AUTHOR_DISCLOSURE_FOOTNOTE_TYPES = new Set([
   "conflict", "coi-statement", "COI-statement", "financial-disclosure", "supported-by"
@@ -46,8 +48,8 @@ export const jatsStudyIndexSchema = z.object({
     content_sha256: sha256Schema,
     document_completeness: z.enum(["full_text_with_body", "front_matter_only"])
   }).strict(),
-  section_paths: z.array(sectionPathSchema).max(10_000),
-  blocks: z.array(jatsStudyBlockSchema).max(100_000),
+  section_paths: z.array(sectionPathSchema).max(MAX_SECTION_PATHS),
+  blocks: z.array(jatsStudyBlockSchema).max(MAX_BLOCKS),
   article_metadata_block_ids: z.array(blockIdSchema).max(100_000).optional(),
   oversized_auxiliary_block_omitted: z.literal(true).optional(),
   publisher_notes_omitted: z.literal(true).optional()
@@ -87,16 +89,37 @@ export function indexJatsStudyDocument(
     }
   }
   const body = findNamedChildren(articleNode, "body")[0];
+  const beforeBody = blocks.length;
   if (body !== undefined) visitContainer(body, [], blocks, sectionPaths);
+  // Only a body that gave the index a block counts: a scanned article whose body is a heading and a page image must not
+  // become readable through a floating caption (Codex's fifth review of #616). Text the index has no block kind for,
+  // such as preformatted text, isn't indexed in a body either.
+  const bodyIndexed = blocks.length > beforeBody;
 
   // Append newly indexed sections so established abstract and body block IDs stay stable.
   const auxiliaryCoverage: AuxiliaryCoverage = { omittedOversizedBlock: false, articleMetadataBlockIds: new Set() };
+  // Material after the body never takes the index past its section-path limit (Codex's reviews of #616: an article at
+  // the limit failed whole when one more path was added). What has no room is reported as left out, and only when it
+  // holds something the index would have kept (a reference list alone is not).
+  const roomFor = (path: string[], wouldKeep: () => boolean): boolean => {
+    if (sectionPaths.has(JSON.stringify(path)) || sectionPaths.size < MAX_SECTION_PATHS) return true;
+    if (wouldKeep()) auxiliaryCoverage.omittedOversizedBlock = true;
+    return false;
+  };
+  // Whether a region after the body holds anything the index would keep or report: a dry run on a copy.
+  const keepsSomething = (nodes: OrderedNode[]) => (): boolean => {
+    const probe: JatsStudyBlock[] = [];
+    const coverage: AuxiliaryCoverage = { omittedOversizedBlock: false, articleMetadataBlockIds: new Set() };
+    visitContainer(nodes, ["Probe"], probe, new Map(), coverage);
+    return probe.length > 0 || coverage.omittedOversizedBlock;
+  };
   const articleMeta = front === undefined ? undefined : findNamedChildren(front, "article-meta")[0];
   let publisherNotesOmitted = [...(front ?? []), ...(articleMeta ?? [])].some((node) =>
     (namedChildren(node, "notes") ?? namedChildren(node, "fn-group"))?.some(hasPublisherNoteText)
   );
   if (articleMeta !== undefined) {
     const addFrontMatter = (path: string[], nodes: OrderedNode[][]): void => {
+      if (nodes.length > 0 && !roomFor(path, () => nodes.some((node) => normalizeText(textContent(node)).length > 0))) return;
       const before = blocks.length;
       for (const children of nodes) addBlock(blocks, "paragraph", path, textContent(children), auxiliaryCoverage);
       if (blocks.length > before) sectionPaths.set(JSON.stringify(path), path);
@@ -118,10 +141,20 @@ export function indexJatsStudyDocument(
     addFrontMatter(["Author disclosures"], disclosures);
   }
   const back = findNamedChildren(articleNode, "back")[0];
-  if (back !== undefined) {
+  if (back !== undefined && roomFor(["Back matter"], keepsSomething(back))) {
     const path = ["Back matter"];
     const before = blocks.length;
     visitContainer(back, path, blocks, sectionPaths, auxiliaryCoverage);
+    if (blocks.length > before) sectionPaths.set(JSON.stringify(path), path);
+  }
+  // Some articles keep their tables and figures in a floats-group after the back matter rather than where the body
+  // cites them (AskRigor-lessons#91): without it the read ends without the table bodies the paper prints.
+  // They belong to a body: without one, a caption alone must not make an article look readable.
+  const floats = findNamedChildren(articleNode, "floats-group")[0];
+  if (floats !== undefined && bodyIndexed && roomFor(["Tables and figures"], keepsSomething(floats))) {
+    const path = ["Tables and figures"];
+    const before = blocks.length;
+    visitContainer(floats, path, blocks, sectionPaths, auxiliaryCoverage);
     if (blocks.length > before) sectionPaths.set(JSON.stringify(path), path);
   }
 
@@ -186,7 +219,11 @@ function visitNode(
     const title = directNamedText(sec, "title") ?? "Untitled section";
     const nextPath = [...sectionPath, title];
     // An auxiliary section that cannot be indexed must not invalidate the article body.
-    if (auxiliaryCoverage !== undefined && !sectionPathSchema.safeParse(nextPath).success) {
+    // An auxiliary section that would pass the section-path limit is left out too, keeping one path free for its
+    // region's own path (recorded after its sections) unless that path is already there.
+    const reserve = sectionPath.length > 0 && !sectionPaths.has(JSON.stringify(sectionPath.slice(0, 1))) ? 1 : 0;
+    if (auxiliaryCoverage !== undefined && (!sectionPathSchema.safeParse(nextPath).success ||
+        !sectionPaths.has(JSON.stringify(nextPath)) && sectionPaths.size >= MAX_SECTION_PATHS - reserve)) {
       auxiliaryCoverage.omittedOversizedBlock = true;
       return;
     }
@@ -233,6 +270,12 @@ function addBlock(
 ): void {
   const text = normalizeText(rawText);
   if (text.length === 0) return;
+  // Material after the body stops at the index's limit rather than failing the whole index (Codex's review of #616:
+  // 100,000 figures in a floats-group failed the article body with them).
+  if (auxiliaryCoverage !== undefined && blocks.length >= MAX_BLOCKS) {
+    auxiliaryCoverage.omittedOversizedBlock = true;
+    return;
+  }
   if (text.length > MAX_BLOCK_TEXT_LENGTH) {
     if (auxiliaryCoverage !== undefined) {
       auxiliaryCoverage.omittedOversizedBlock = true;
