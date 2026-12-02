@@ -1193,7 +1193,7 @@ export function researchDossierLine(disposition: ResearchDossierDisposition): st
     case "duplicate": {
       const published = dossierPublicationSentence(disposition.publication);
       return `Research dossier ${disposition.dossier_id} was already saved privately for AskRigor's owner to review ` +
-        `(version ${disposition.version}).${published === undefined ? "" : ` ${published}`}`;
+        `(version ${disposition.version}). ${published ?? "Public visibility of this version was not confirmed."}`;
     }
     case "insufficient":
       return disposition.reason === "final_check_not_passed"
