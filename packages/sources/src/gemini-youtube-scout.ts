@@ -16,12 +16,15 @@ import { z } from "zod";
 import {
   GeminiYoutubeCandidateHandoffError,
   GEMINI_YOUTUBE_SUMMARY_BASIS,
+  geminiTitleOnlyCandidateSchema,
+  geminiYoutubeCandidateFieldIssues,
   MAX_GEMINI_YOUTUBE_CANDIDATE_RESPONSE_BYTES,
   parseGeminiYoutubeCandidateHandoff,
   type GeminiYoutubeCandidateHandoffIssue,
   type GeminiYoutubeCandidatePacket
 } from "./gemini-youtube-candidate-handoff.js";
 import { fetchJson, fetchText, UpstreamHttpError } from "./http.js";
+import { youtubeVideoIdSchema } from "./youtube.js";
 
 const GEMINI_INTERACTIONS_ENDPOINT =
   "https://generativelanguage.googleapis.com/v1beta/interactions";
@@ -133,6 +136,55 @@ const backgroundUsageSchema = z.object({
   }).passthrough()).optional()
 }).passthrough();
 
+/** The compact row's 12 cells, in the order the prompt asks for and the decoder reads. */
+const COMPACT_CANDIDATE_FIELDS = [
+  "video_id",
+  "canonical_url",
+  "title",
+  "channel",
+  "target_distance",
+  "provisional_intervention_family",
+  "creator_claim_summary",
+  "provisional_specific_program",
+  "provisional_population_or_stage",
+  "provisional_outcome_and_horizon",
+  "summary_basis",
+  "why_surfaced"
+] as const;
+/** More rows than this in a first answer cannot be checked, so the scout fails instead of correcting it. */
+const MAX_REPAIR_BASIS_CANDIDATE_ROWS = 24;
+const MAX_REPAIR_BASIS_TITLE_ONLY_ROWS = 12;
+const repairDigestSchema = z.string().regex(/^[A-Za-z0-9_-]{22}$/u);
+
+/**
+ * What a correction must keep (owner promise P196, 2 Dec 2026): digests of the first answer's rows, never the rows,
+ * so the background checkpoint holds no Gemini output. The correction may change only what validation named.
+ */
+const repairBasisSchema = z.object({
+  // Rows validation did not name: each comes back cell for cell, unless may_drop_rows.
+  kept_rows: z.array(repairDigestSchema).max(MAX_REPAIR_BASIS_CANDIDATE_ROWS),
+  // Rows validation named: the video IDs the row gave, and, when it named only some cells, those cells and a digest
+  // of the rest. A row named whole (its shape, or a duplicate) has no rest and may change whole.
+  named_rows: z.array(z.object({
+    video_ids: z.array(repairDigestSchema).max(2),
+    open_cells: z.array(z.number().int().min(0).max(COMPACT_CANDIDATE_FIELDS.length - 1))
+      .min(1).max(COMPACT_CANDIDATE_FIELDS.length).optional(),
+    rest: repairDigestSchema.optional()
+  }).strict().refine(
+    (row) => (row.open_cells === undefined) === (row.rest === undefined),
+    "A partly named row has both its open cells and the digest of the rest"
+  )).max(MAX_REPAIR_BASIS_CANDIDATE_ROWS),
+  // Too many rows: the correction may leave rows out, but still changes none it keeps.
+  may_drop_rows: z.boolean(),
+  // Title-only finds the correction may return: an exact first-answer row (a title-only row, or a named candidate
+  // row moved there), or any row with the title of a malformed title-only row.
+  title_only_rows: z.array(repairDigestSchema)
+    .max(MAX_REPAIR_BASIS_CANDIDATE_ROWS + MAX_REPAIR_BASIS_TITLE_ONLY_ROWS),
+  title_only_titles: z.array(repairDigestSchema).max(MAX_REPAIR_BASIS_TITLE_ONLY_ROWS)
+}).strict();
+
+type RepairBasis = z.output<typeof repairBasisSchema>;
+
 export const geminiYoutubeScoutBackgroundCheckpointSchema = z.object({
   interaction_id: z.string().regex(/^[A-Za-z0-9._-]{1,500}$/u),
   phase: z.enum(["INITIAL", "REPAIR"]),
@@ -142,7 +194,9 @@ export const geminiYoutubeScoutBackgroundCheckpointSchema = z.object({
   // Every distinct search the initial interaction ran, for cost; the ledger
   // above keeps only the first ones. Checkpoints from before it have none.
   executed_search_count: z.number().int().nonnegative().max(10_000).optional(),
-  initial_usage: backgroundUsageSchema.optional()
+  initial_usage: backgroundUsageSchema.optional(),
+  // What the correction must keep. A correction checkpoint from before it has none, and its correction is refused.
+  repair_basis: repairBasisSchema.optional()
 }).strict().superRefine((checkpoint, context) => {
   if (
     checkpoint.phase === "INITIAL" &&
@@ -150,7 +204,8 @@ export const geminiYoutubeScoutBackgroundCheckpointSchema = z.object({
       checkpoint.provider_interaction_count !== 1 ||
       checkpoint.executed_search_queries.length !== 0 ||
       checkpoint.executed_search_count !== undefined ||
-      checkpoint.initial_usage !== undefined
+      checkpoint.initial_usage !== undefined ||
+      checkpoint.repair_basis !== undefined
     )
   ) {
     context.addIssue({
@@ -307,6 +362,9 @@ export async function scoutGeminiYoutubeCandidates(
     const responses: InteractionResponse[] = [initialResponse];
     let attempt = attemptProviderPacket(initialOutput, executedSearchQueries);
     if (!attempt.success) {
+      const basis = repairBasis(initialOutput, attempt);
+      // A first answer too broken to read can't be corrected safely: nothing would show what the correction kept.
+      if (basis === undefined) return packetFailureEnvelope(parsedInput.data, attempt.code, false);
       const repairRaw = await requestGeminiInteraction(
         parsedConfig.data,
         buildRepairRequest(
@@ -338,7 +396,7 @@ export async function scoutGeminiYoutubeCandidates(
       }
       rawResponses.push(repairRaw);
       responses.push(repairResponse);
-      attempt = attemptProviderPacket(repairOutput, executedSearchQueries);
+      attempt = attemptRepairedProviderPacket(repairOutput, executedSearchQueries, basis);
       if (!attempt.success) {
         return packetFailureEnvelope(parsedInput.data, attempt.code);
       }
@@ -393,8 +451,10 @@ export async function scoutGeminiYoutubeCandidates(
 /**
  * Starts or advances one provider-stored background Interaction. The returned
  * checkpoint contains only opaque provider identity, bounded public search
- * receipts, usage counters, and progress counters. Provider output is parsed
- * in memory and never returned in a progress checkpoint.
+ * receipts, usage counters, progress counters and, during the one correction,
+ * truncated SHA-256 digests of the first answer's rows that the correction
+ * must keep. Provider output is parsed in memory and never returned in a
+ * progress checkpoint.
  */
 export async function advanceGeminiYoutubeScoutBackground(
   input: GeminiYoutubeScoutInput,
@@ -491,7 +551,10 @@ async function processGeminiBackgroundInteraction(
       : { executed_search_count: prior.executed_search_count }),
     ...(prior?.initial_usage === undefined
       ? {}
-      : { initial_usage: prior.initial_usage })
+      : { initial_usage: prior.initial_usage }),
+    ...(prior?.repair_basis === undefined
+      ? {}
+      : { repair_basis: prior.repair_basis })
   });
 
   if (response.status === "in_progress") {
@@ -562,8 +625,14 @@ async function processGeminiBackgroundInteraction(
       })
     };
   }
-  const attempt = attemptProviderPacket(output, executedSearchQueries);
-  if (!attempt.success && phase === "INITIAL") {
+  const attempt = phase === "REPAIR"
+    ? attemptRepairedProviderPacket(output, executedSearchQueries, current.repair_basis)
+    : attemptProviderPacket(output, executedSearchQueries);
+  // A first answer too broken to read gets no correction: nothing would show what the correction kept.
+  const basis = !attempt.success && phase === "INITIAL"
+    ? repairBasis(output, attempt)
+    : undefined;
+  if (!attempt.success && basis !== undefined) {
     if (!await deleteGeminiBackgroundInteraction(config, interactionId)) {
       return { kind: "progress", checkpoint: current };
     }
@@ -597,14 +666,15 @@ async function processGeminiBackgroundInteraction(
       poll_attempts: 0,
       executed_search_queries: executedSearchQueries,
       executed_search_count: countExecutedSearchQueries(response.steps),
-      ...(response.usage === undefined ? {} : { initial_usage: response.usage })
+      ...(response.usage === undefined ? {} : { initial_usage: response.usage }),
+      repair_basis: basis
     }, false);
   }
   if (!attempt.success) {
     if (!await deleteGeminiBackgroundInteraction(config, interactionId)) {
       return { kind: "progress", checkpoint: current };
     }
-    return { kind: "boundary", frontier: packetFailureEnvelope(input, attempt.code) };
+    return { kind: "boundary", frontier: packetFailureEnvelope(input, attempt.code, phase === "REPAIR") };
   }
   if (!await deleteGeminiBackgroundInteraction(config, interactionId)) {
     return { kind: "progress", checkpoint: current };
@@ -1055,7 +1125,8 @@ function decodeCompactProviderPacket(output: string): GeminiYoutubeCandidatePack
 
 function packetFailureEnvelope(
   input: z.output<typeof scoutInputSchema>,
-  code: PacketAttemptFailure["code"]
+  code: PacketAttemptFailure["code"],
+  corrected = true
 ): ProvenanceEnvelope<Record<string, never>> {
   return scoutErrorEnvelope(input, code === "query_receipt_mismatch"
     ? {
@@ -1067,9 +1138,204 @@ function packetFailureEnvelope(
     : {
         accessStatus: "error",
         code: "gemini_youtube_scout_invalid_packet",
-        message: "Gemini scout output did not satisfy the candidate contract after one bounded correction",
+        message: corrected
+          ? "Gemini scout output did not satisfy the candidate contract after one bounded correction"
+          : "Gemini scout output could not be read well enough to correct it safely",
         retryable: false
       });
+}
+
+/**
+ * The one way a correction is accepted, on both paths: it passes the packet contract, and it changes only what the
+ * first answer's validation named (owner promise P196). Without a basis (a correction checkpoint saved before bases
+ * existed) nothing shows what it kept, so it is refused.
+ */
+function attemptRepairedProviderPacket(
+  output: string,
+  executedSearchQueries: readonly string[],
+  basis: RepairBasis | undefined
+): PacketAttempt {
+  const attempt = attemptProviderPacket(output, executedSearchQueries);
+  if (!attempt.success) return attempt;
+  if (basis === undefined || !repairKeepsBasis(attempt.packet, basis)) {
+    return {
+      success: false,
+      code: "invalid_packet",
+      issues: [{
+        path: "candidate_rows",
+        message: "the correction changed, added or left out a row that no validation issue named"
+      }]
+    };
+  }
+  return attempt;
+}
+
+/**
+ * Reads the first answer's rows and what its validation issues let a correction change. A row is named when an issue
+ * names it (candidate_rows.N, or candidates.N with or without a field), when its own schema refuses a field, or when it
+ * repeats an earlier row's video ID; a row whose shape is wrong may change whole. Undefined when the rows can't be
+ * read: not JSON, no candidate_rows list, or more rows than a basis holds.
+ */
+function repairBasis(output: string, failure: PacketAttemptFailure): RepairBasis | undefined {
+  let value: unknown;
+  try {
+    value = JSON.parse(output.trim());
+  } catch {
+    return undefined;
+  }
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return undefined;
+  const record = value as Record<string, unknown>;
+  const rows = record.candidate_rows;
+  // A title_only_rows value of another shape gives no title-only find a correction could keep.
+  const titleOnly: unknown[] = Array.isArray(record.title_only_rows) ? record.title_only_rows : [];
+  if (
+    !Array.isArray(rows) || rows.length > MAX_REPAIR_BASIS_CANDIDATE_ROWS ||
+    titleOnly.length > MAX_REPAIR_BASIS_TITLE_ONLY_ROWS
+  ) {
+    return undefined;
+  }
+
+  const wholeRows = new Set<number>();
+  const openCells = new Map<number, Set<number>>();
+  let mayDropRows = false;
+  for (const { path } of failure.issues) {
+    const parts = path.split(".");
+    if (parts[0] !== "candidate_rows" && parts[0] !== "candidates") continue;
+    if (parts.length === 1) {
+      mayDropRows ||= parts[0] === "candidate_rows";
+      continue;
+    }
+    if (!/^\d+$/u.test(parts[1]!)) continue;
+    const index = Number(parts[1]);
+    const cell = parts[0] === "candidates" && parts.length > 2
+      ? COMPACT_CANDIDATE_FIELDS.indexOf(parts[2] as typeof COMPACT_CANDIDATE_FIELDS[number])
+      : -1;
+    if (cell === -1) wholeRows.add(index);
+    else openCells.set(index, (openCells.get(index) ?? new Set()).add(cell));
+  }
+
+  const keptRows: string[] = [];
+  const namedRows: RepairBasis["named_rows"] = [];
+  const titleOnlyRows: string[] = [];
+  const titleOnlyTitles: string[] = [];
+  const seenVideoIds = new Set<string>();
+  rows.forEach((row, index) => {
+    const cells = compactCandidateCells(row);
+    const videoIds = Array.isArray(row) ? rowVideoIdDigests(row) : [];
+    if (cells === undefined || wholeRows.has(index) || seenVideoIds.has(cells[0])) {
+      if (cells !== undefined) seenVideoIds.add(cells[0]);
+      namedRows.push({ video_ids: videoIds });
+      return;
+    }
+    seenVideoIds.add(cells[0]);
+    const open = new Set(openCells.get(index));
+    const candidate = Object.fromEntries(COMPACT_CANDIDATE_FIELDS.map((field, cell) => [field, cells[cell]]));
+    for (const field of geminiYoutubeCandidateFieldIssues(candidate)) {
+      const cell = COMPACT_CANDIDATE_FIELDS.indexOf(field as typeof COMPACT_CANDIDATE_FIELDS[number]);
+      if (cell === -1) {
+        namedRows.push({ video_ids: videoIds });
+        return;
+      }
+      open.add(cell);
+    }
+    if (cells[10] !== GEMINI_YOUTUBE_SUMMARY_BASIS) open.add(10);
+    if (open.size === 0) {
+      keptRows.push(repairDigest("candidate_row", cells));
+      return;
+    }
+    const openList = [...open].sort((left, right) => left - right);
+    namedRows.push({
+      video_ids: videoIds,
+      open_cells: openList,
+      rest: repairDigest("candidate_rest", maskedCells(cells, openList))
+    });
+    // A named row may move to title_only_rows, exactly as it was.
+    titleOnlyRows.push(repairDigest("title_only_row", [cells[2], cells[3], cells[11]]));
+  });
+  for (const row of titleOnly) {
+    if (geminiTitleOnlyCandidateSchema.safeParse(titleOnlyObject(row)).success) {
+      titleOnlyRows.push(repairDigest("title_only_row", row as string[]));
+    } else if (Array.isArray(row) && typeof row[0] === "string") {
+      titleOnlyTitles.push(repairDigest("title_only_title", row[0]));
+    }
+  }
+  return repairBasisSchema.parse({
+    kept_rows: keptRows,
+    named_rows: namedRows,
+    may_drop_rows: mayDropRows,
+    title_only_rows: titleOnlyRows,
+    title_only_titles: titleOnlyTitles
+  });
+}
+
+/** Whether a valid corrected packet keeps every row the basis holds, and adds no video the first answer lacked. */
+function repairKeepsBasis(packet: GeminiYoutubeCandidatePacket, basis: RepairBasis): boolean {
+  if (packet.packet_version !== "2.0") return false;
+  const unmatchedKept = new Map<string, number>();
+  for (const digest of basis.kept_rows) unmatchedKept.set(digest, (unmatchedKept.get(digest) ?? 0) + 1);
+  for (const candidate of packet.candidates) {
+    const cells = COMPACT_CANDIDATE_FIELDS.map((field) => candidate[field]);
+    const digest = repairDigest("candidate_row", cells);
+    const left = unmatchedKept.get(digest) ?? 0;
+    if (left > 0) {
+      unmatchedKept.set(digest, left - 1);
+      continue;
+    }
+    const videoId = repairDigest("video_id", candidate.video_id);
+    const fits = basis.named_rows.some((row) =>
+      row.video_ids.includes(videoId) &&
+      (row.open_cells === undefined ||
+        repairDigest("candidate_rest", maskedCells(cells, row.open_cells)) === row.rest)
+    );
+    if (!fits) return false;
+  }
+  if (!basis.may_drop_rows && [...unmatchedKept.values()].some((left) => left > 0)) return false;
+  return (packet.title_only_candidates ?? []).every(({ title, channel, why_surfaced }) =>
+    basis.title_only_rows.includes(repairDigest("title_only_row", [title, channel, why_surfaced])) ||
+    basis.title_only_titles.includes(repairDigest("title_only_title", title))
+  );
+}
+
+/** The row's 12 cells when it has the compact shape; undefined for any other shape. */
+function compactCandidateCells(row: unknown): string[] | undefined {
+  return compactCandidateRowSchema.safeParse(row).success ? row as string[] : undefined;
+}
+
+/** Digests of the video IDs a row gives: its video_id cell, and the ID in an exact canonical watch URL. */
+function rowVideoIdDigests(row: readonly unknown[]): string[] {
+  const ids = new Set<string>();
+  const [videoId, url] = row;
+  if (typeof videoId === "string" && youtubeVideoIdSchema.safeParse(videoId).success) ids.add(videoId);
+  if (typeof url === "string" && url.startsWith(CANONICAL_WATCH_PREFIX)) {
+    const fromUrl = url.slice(CANONICAL_WATCH_PREFIX.length);
+    if (youtubeVideoIdSchema.safeParse(fromUrl).success) ids.add(fromUrl);
+  }
+  return [...ids].map((id) => repairDigest("video_id", id));
+}
+
+const CANONICAL_WATCH_PREFIX = "https://www.youtube.com/watch?v=";
+
+function maskedCells(cells: readonly string[], open: readonly number[]): (string | null)[] {
+  return cells.map((cell, index) => open.includes(index) ? null : cell);
+}
+
+function titleOnlyObject(row: unknown): unknown {
+  return Array.isArray(row) && row.length === 3
+    ? { title: row[0], channel: row[1], why_surfaced: row[2] }
+    : undefined;
+}
+
+/** A domain-separated SHA-256 digest, cut to 128 bits, of one row, part of a row, or one value. */
+function repairDigest(
+  kind: "candidate_row" | "candidate_rest" | "video_id" | "title_only_row" | "title_only_title",
+  value: string | readonly (string | null)[]
+): string {
+  return createHash("sha256")
+    .update(`askrigor:gemini-scout-correction:v1:${kind}\n`)
+    .update(JSON.stringify(value))
+    .digest()
+    .subarray(0, 16)
+    .toString("base64url");
 }
 
 function findModelOutput(steps: z.output<typeof interactionStepSchema>[]): string | undefined {

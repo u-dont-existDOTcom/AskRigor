@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -103,6 +105,37 @@ describe("MCP Gemini scout continuation", () => {
       ...TARGET, checkpoint: CHECKPOINT, accounted_nano_usd: 1_000,
       budget_hold: { ...BUDGET_HOLD, hold_id: "not-a-hold" }, expires_at_ms: 2_000
     }, SECRET)).toThrow();
+  });
+
+  // P196: a correction's checkpoint carries digests of the first answer's rows; the largest one still fits the token.
+  it("carries the largest correction basis within the token's size limit", () => {
+    const digest = (index: number) => createHash("sha256").update(String(index)).digest().subarray(0, 16)
+      .toString("base64url");
+    const checkpoint = {
+      interaction_id: "interaction-repair-1",
+      phase: "REPAIR" as const,
+      provider_interaction_count: 2 as const,
+      poll_attempts: 0,
+      executed_search_queries: Array.from({ length: 18 }, (_, index) =>
+        `"hip replacement" avoided first-person account of a program that worked or failed, search ${index + 1}`),
+      executed_search_count: 18,
+      repair_basis: {
+        kept_rows: Array.from({ length: 24 }, (_, index) => digest(index)),
+        named_rows: Array.from({ length: 24 }, (_, index) => ({
+          video_ids: [digest(100 + index), digest(200 + index)],
+          open_cells: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+          rest: digest(300 + index)
+        })),
+        may_drop_rows: true,
+        title_only_rows: Array.from({ length: 36 }, (_, index) => digest(400 + index)),
+        title_only_titles: Array.from({ length: 12 }, (_, index) => digest(500 + index))
+      }
+    };
+    const token = encodeScoutContinuation({
+      ...TARGET, checkpoint, accounted_nano_usd: 1_000, budget_hold: BUDGET_HOLD, expires_at_ms: 2_000
+    }, SECRET);
+    expect(token.length).toBeLessThan(12_000);
+    expect(decodeScoutContinuation(token, SECRET, 1_000).checkpoint).toEqual(checkpoint);
   });
 
   it("carries the scout's budget hold in the signed token to the call that completes it", async () => {

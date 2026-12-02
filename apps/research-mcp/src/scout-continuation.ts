@@ -21,7 +21,8 @@ import { budgetHoldSchema, type BudgetHold } from "./lessons/ai-budget.js";
  * (Claude clients stop at 60 seconds), so the MCP tool runs the scout as a
  * background Interaction and hands the model a token to call again. The token
  * carries the de-identified target, any language tag and rediscovery leads, the provider
- * checkpoint (opaque identity, public search receipts and counters), the
+ * checkpoint (opaque identity, public search receipts and counters, and
+ * during a correction the digests it is checked against), the
  * budget already charged and its hold (a random identity, the amount and its
  * UTC month), so a later call resumes without reserving again and the call
  * that completes the scout settles its real cost. It is signed under a

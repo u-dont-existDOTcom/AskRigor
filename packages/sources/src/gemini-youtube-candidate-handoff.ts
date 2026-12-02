@@ -822,3 +822,17 @@ export function youtubeChannelsEqual(provider: string, declared: string): boolea
 function comparableQuery(value: string): string {
   return comparableLabel(value).toLowerCase();
 }
+
+/**
+ * The fields of one version 2.0 candidate that its own schema refuses, by name; none for a valid candidate. An issue
+ * that names no field (a malformed object) comes back as "". The scout's correction check uses it to tell the rows
+ * the first answer got right from the ones validation names.
+ */
+export function geminiYoutubeCandidateFieldIssues(candidate: unknown): string[] {
+  const parsed = geminiCandidateV2Schema.safeParse(candidate);
+  if (parsed.success) return [];
+  return [...new Set(parsed.error.issues.map((issue) => {
+    const field = issue.path[0];
+    return typeof field === "string" ? field : "";
+  }))];
+}

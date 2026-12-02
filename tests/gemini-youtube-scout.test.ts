@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   advanceGeminiYoutubeScoutBackground,
   deleteGeminiYoutubeScoutInteraction,
+  geminiYoutubeScoutBackgroundCheckpointSchema,
   scoutGeminiYoutubeCandidates,
   type GeminiYoutubeCandidatePacket
 } from "../packages/sources/src/index.js";
@@ -750,6 +751,312 @@ describe("Gemini YouTube scout adapter", () => {
     expect(finished).toMatchObject({
       kind: "complete",
       frontier: { data: { correction_attempted: true, usage: { google_search_queries: 72 } } }
+    });
+  });
+});
+
+// Owner promise P196 (2 Dec 2026): the one correction may change only what the first answer's validation named.
+// Codex reproduced the hole while reviewing AskRigor#614: a correction that fixed row 1's missing cell also turned
+// row 2's "no change" into "full relief", and the scout returned it as complete.
+describe("Gemini scout correction keeps the rows validation did not name", () => {
+  const CLAIM = 6;
+  const FAMILY = 5;
+  const NO_CHANGE = "No change in hip pain after six months of the program.";
+  const FULL_RELIEF = "Full relief of hip pain within six months of the program.";
+
+  type CompactPacket = ReturnType<typeof compactPacketValue> & { title_only_rows?: string[][] };
+
+  /** A valid compact first answer with `count` candidate videos; row 2's creator reported no change. */
+  function compactWith(count = 3): CompactPacket {
+    const base = packet();
+    if (base.packet_version !== "2.0") throw new Error("fixture requires packet v2");
+    const template = base.candidates[2]!;
+    const candidates = Array.from({ length: count }, (_, index) => {
+      const existing = base.candidates[index];
+      if (existing !== undefined) return existing;
+      const videoId = `extraVid${String(index).padStart(3, "0")}`;
+      return {
+        ...template,
+        video_id: videoId,
+        canonical_url: `https://www.youtube.com/watch?v=${videoId}`,
+        title: `Candidate ${index + 1}`,
+        creator_claim_summary: `Provisional public-video-context summary ${index + 1}.`
+      };
+    });
+    const value = compactPacketValue({ ...base, candidates });
+    value.candidate_rows[1]![CLAIM] = NO_CHANGE;
+    return value;
+  }
+
+  function copy(value: CompactPacket): CompactPacket {
+    return structuredClone(value);
+  }
+
+  /** The first answer with row 1 one cell short, the shape Codex's reproduction fixed. */
+  function missingCell(value = compactWith()): CompactPacket {
+    const broken = copy(value);
+    broken.candidate_rows[0]!.pop();
+    return broken;
+  }
+
+  async function scoutCorrecting(first: CompactPacket | string, corrected: CompactPacket) {
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(interactionResponse(typeof first === "string" ? first : JSON.stringify(first)))
+      .mockResolvedValueOnce(repairInteractionResponse(JSON.stringify(corrected)));
+    vi.stubGlobal("fetch", fetchMock);
+    return { result: await scoutGeminiYoutubeCandidates(INPUT, CONFIG), fetchMock };
+  }
+
+  it("refuses a correction that fixes the named row and rewrites another, and keeps a faithful one", async () => {
+    const rewritten = compactWith();
+    rewritten.candidate_rows[1]![CLAIM] = FULL_RELIEF;
+    rewritten.candidate_rows[1]![FAMILY] = "nutrition_or_elimination";
+
+    const refused = await scoutCorrecting(missingCell(), rewritten);
+    expect(refused.result.access_status).toBe("error");
+    expect(refused.result.error?.code).toBe("gemini_youtube_scout_invalid_packet");
+    expect(refused.result.data).toEqual({});
+    expect(JSON.stringify(refused.result)).not.toContain("Full relief");
+    expect(refused.fetchMock).toHaveBeenCalledTimes(2);
+
+    const kept = await scoutCorrecting(missingCell(), compactWith());
+    expect(kept.result.access_status).toBe("complete");
+    expect(kept.result.data).toMatchObject({ correction_attempted: true });
+    if (!("packet" in kept.result.data)) throw new Error("expected a packet");
+    expect(kept.result.data.packet.candidates[1]).toMatchObject({
+      creator_claim_summary: NO_CHANGE,
+      provisional_intervention_family: "regenerative_or_biologic"
+    });
+  });
+
+  it("refuses a correction that adds a video, swaps a video ID, or leaves out a row validation did not name", async () => {
+    const added = compactWith();
+    const newRow = [...added.candidate_rows[2]!];
+    newRow[0] = "newVideo123";
+    newRow[1] = "https://www.youtube.com/watch?v=newVideo123";
+    added.candidate_rows.push(newRow);
+
+    const swapped = compactWith();
+    swapped.candidate_rows[0]![0] = "newVideo123";
+    swapped.candidate_rows[0]![1] = "https://www.youtube.com/watch?v=newVideo123";
+    swapped.suggested_seed_video_ids = ["newVideo123", VIDEO_IDS[1]];
+
+    const fourRows = compactWith(4);
+    const leftOut = copy(fourRows);
+    leftOut.candidate_rows.splice(3, 1);
+
+    for (const [first, corrected] of [
+      [missingCell(), added],
+      [missingCell(), swapped],
+      [missingCell(fourRows), leftOut]
+    ] as const) {
+      const { result } = await scoutCorrecting(first, corrected);
+      expect(result.access_status).toBe("error");
+      expect(result.error?.code).toBe("gemini_youtube_scout_invalid_packet");
+    }
+
+    // Each corrected packet passes the contract alone, so the refusal is the correction check's.
+    for (const valid of [added, swapped, leftOut]) {
+      vi.stubGlobal("fetch", vi.fn(async () => interactionResponse(JSON.stringify(valid))));
+      expect((await scoutGeminiYoutubeCandidates(INPUT, CONFIG)).access_status).toBe("complete");
+    }
+  });
+
+  it("lets a correction change the cells an issue names, in any row order, and nothing else", async () => {
+    const first = compactWith();
+    first.candidate_rows[1]![FAMILY] = "unsupported_family";
+
+    const fixed = compactWith();
+    fixed.candidate_rows.reverse();
+    const accepted = await scoutCorrecting(first, fixed);
+    expect(accepted.result.access_status).toBe("complete");
+
+    const fixedAndRewritten = compactWith();
+    fixedAndRewritten.candidate_rows[1]![CLAIM] = FULL_RELIEF;
+    const refused = await scoutCorrecting(first, fixedAndRewritten);
+    expect(refused.result.error?.code).toBe("gemini_youtube_scout_invalid_packet");
+  });
+
+  it("lets a row with a malformed video ID move to the title-only finds as it was, and adds no other", async () => {
+    const first = compactWith();
+    first.candidate_rows[0]![0] = "not-a-video-id";
+    first.candidate_rows[0]![1] = "https://www.youtube.com/watch?v=not-a-video-id";
+    const [, , title, channel, , , , , , , , whySurfaced] = first.candidate_rows[0]!;
+
+    const moved = compactWith();
+    moved.candidate_rows.splice(0, 1);
+    moved.suggested_seed_video_ids = [VIDEO_IDS[1]];
+    moved.title_only_rows = [[title!, channel!, whySurfaced!]];
+    const accepted = await scoutCorrecting(first, moved);
+    expect(accepted.result.access_status).toBe("complete");
+    expect(accepted.result.data).toMatchObject({
+      packet: { title_only_candidates: [{ title, channel, why_surfaced: whySurfaced }] }
+    });
+
+    const invented = copy(moved);
+    invented.title_only_rows = [[title!, channel!, whySurfaced!], ["A video nobody searched for", "Someone", "Invented"]];
+    const refused = await scoutCorrecting(first, invented);
+    expect(refused.result.error?.code).toBe("gemini_youtube_scout_invalid_packet");
+  });
+
+  it("lets a correction leave out rows of a first answer with too many, but change none it keeps", async () => {
+    const first = compactWith(17);
+    const sixteen = copy(first);
+    sixteen.candidate_rows.splice(16, 1);
+    expect((await scoutCorrecting(first, sixteen)).result.access_status).toBe("complete");
+
+    const rewritten = copy(sixteen);
+    rewritten.candidate_rows[1]![CLAIM] = FULL_RELIEF;
+    expect((await scoutCorrecting(first, rewritten)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+  });
+
+  it("lets a correction drop a repeated video ID's later row, but not keep it in place of the first", async () => {
+    const first = compactWith(4);
+    first.candidate_rows[3] = [...first.candidate_rows[0]!];
+    first.candidate_rows[3]![CLAIM] = FULL_RELIEF;
+
+    const dropped = compactWith(4);
+    dropped.candidate_rows.splice(3, 1);
+    expect((await scoutCorrecting(first, dropped)).result.access_status).toBe("complete");
+
+    const swappedIn = copy(dropped);
+    swappedIn.candidate_rows[0]![CLAIM] = FULL_RELIEF;
+    expect((await scoutCorrecting(first, swappedIn)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+  });
+
+  it("fails a first answer it can't read without asking Gemini for a correction", async () => {
+    const truncated = JSON.stringify(compactWith()).slice(0, 900);
+    const { result, fetchMock } = await scoutCorrecting(truncated, compactWith());
+
+    expect(result.access_status).toBe("error");
+    expect(result.error).toMatchObject({
+      code: "gemini_youtube_scout_invalid_packet",
+      message: "Gemini scout output could not be read well enough to correct it safely"
+    });
+    expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  describe("on the background path", () => {
+    const INITIAL = {
+      interaction_id: "interaction-background-1",
+      phase: "INITIAL" as const,
+      provider_interaction_count: 1 as const,
+      poll_attempts: 0,
+      executed_search_queries: []
+    };
+
+    async function correctionCheckpoint(first: CompactPacket) {
+      vi.stubGlobal("fetch", vi.fn()
+        .mockResolvedValueOnce(interactionResponse(JSON.stringify(first)))
+        .mockResolvedValueOnce(new Response("{}", { status: 200 }))
+        .mockResolvedValueOnce(new Response(JSON.stringify({
+          id: "interaction-background-repair-1",
+          status: "in_progress",
+          steps: []
+        }), { status: 200 })));
+      const started = await advanceGeminiYoutubeScoutBackground(INPUT, CONFIG, INITIAL);
+      if (started.kind !== "progress") throw new Error("expected a correction checkpoint");
+      return started.checkpoint;
+    }
+
+    async function finishCorrection(
+      checkpoint: Parameters<typeof advanceGeminiYoutubeScoutBackground>[2],
+      corrected: CompactPacket
+    ) {
+      const fetchMock = vi.fn()
+        .mockResolvedValueOnce(repairInteractionResponse(JSON.stringify(corrected)))
+        .mockResolvedValueOnce(new Response("{}", { status: 200 }));
+      vi.stubGlobal("fetch", fetchMock);
+      return { advance: await advanceGeminiYoutubeScoutBackground(INPUT, CONFIG, checkpoint), fetchMock };
+    }
+
+    it("carries only digests of the first answer into the checkpoint and refuses a rewritten row", async () => {
+      const checkpoint = await correctionCheckpoint(missingCell());
+
+      expect(checkpoint).toMatchObject({ phase: "REPAIR", repair_basis: { may_drop_rows: false } });
+      expect(checkpoint.repair_basis?.kept_rows).toHaveLength(2);
+      expect(checkpoint.repair_basis?.named_rows).toHaveLength(1);
+      const stored = JSON.stringify(checkpoint);
+      for (const text of [NO_CHANGE, "Candidate 2", "Independent channel", ...VIDEO_IDS]) {
+        expect(stored).not.toContain(text);
+      }
+      // The progress checkpoint the polls hand back keeps the basis too.
+      vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+        id: "interaction-background-repair-1",
+        status: "in_progress"
+      }), { status: 200 })));
+      const polled = await advanceGeminiYoutubeScoutBackground(INPUT, CONFIG, checkpoint);
+      expect(polled).toMatchObject({
+        kind: "progress",
+        checkpoint: { poll_attempts: 1, repair_basis: checkpoint.repair_basis }
+      });
+
+      const rewritten = compactWith();
+      rewritten.candidate_rows[1]![CLAIM] = FULL_RELIEF;
+      const refused = await finishCorrection(checkpoint, rewritten);
+      expect(refused.advance).toMatchObject({
+        kind: "boundary",
+        frontier: { access_status: "error", error: { code: "gemini_youtube_scout_invalid_packet" } }
+      });
+      expect(JSON.stringify(refused.advance)).not.toContain("Full relief");
+      expect(refused.fetchMock.mock.calls.map(([, init]) => init?.method)).toEqual(["GET", "DELETE"]);
+
+      const kept = await finishCorrection(checkpoint, compactWith());
+      expect(kept.advance).toMatchObject({
+        kind: "complete",
+        frontier: { data: { correction_attempted: true } }
+      });
+    });
+
+    it("parses a correction checkpoint saved before bases existed, and refuses its correction", async () => {
+      const legacy = {
+        interaction_id: "interaction-background-repair-1",
+        phase: "REPAIR" as const,
+        provider_interaction_count: 2 as const,
+        poll_attempts: 3,
+        executed_search_queries: packet().discovery_queries.map(({ query }) => query),
+        executed_search_count: 8
+      };
+      expect(geminiYoutubeScoutBackgroundCheckpointSchema.parse(legacy)).toEqual(legacy);
+
+      const { advance, fetchMock } = await finishCorrection(legacy, compactWith());
+      expect(advance).toMatchObject({
+        kind: "boundary",
+        frontier: {
+          error: {
+            code: "gemini_youtube_scout_invalid_packet",
+            message: "Gemini scout output did not satisfy the candidate contract after one bounded correction"
+          }
+        }
+      });
+      expect(fetchMock.mock.calls.map(([, init]) => init?.method)).toEqual(["GET", "DELETE"]);
+
+      // A first-answer checkpoint can't carry a basis.
+      const basis = (await correctionCheckpoint(missingCell())).repair_basis;
+      expect(geminiYoutubeScoutBackgroundCheckpointSchema.safeParse({ ...INITIAL, repair_basis: basis }).success)
+        .toBe(false);
+    });
+
+    it("deletes a first answer it can't read and asks for no correction", async () => {
+      const fetchMock = vi.fn()
+        .mockResolvedValueOnce(interactionResponse(JSON.stringify(compactWith()).slice(0, 900)))
+        .mockResolvedValueOnce(new Response("{}", { status: 200 }));
+      vi.stubGlobal("fetch", fetchMock);
+
+      const advance = await advanceGeminiYoutubeScoutBackground(INPUT, CONFIG, INITIAL);
+
+      expect(advance).toMatchObject({
+        kind: "boundary",
+        frontier: {
+          error: {
+            code: "gemini_youtube_scout_invalid_packet",
+            message: "Gemini scout output could not be read well enough to correct it safely"
+          }
+        }
+      });
+      expect(fetchMock.mock.calls.map(([, init]) => init?.method)).toEqual(["GET", "DELETE"]);
     });
   });
 });
