@@ -525,59 +525,60 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "checked sentence by sentence against them by Gemini 4 (Google); its corrections are in.",
   },
   "P-1245": {
-    title: "A review of MDMA and empathy prints self-contradicting numbers in two places",
-    question: "Can the numbers in the 2025 review of MDMA's effects on empathy be trusted?",
-    howMuch: "About the paper's printed numbers, not people; the clashes can be seen in the published text. " +
-      "One empathy result is printed as 0.228, then as 0.288. For recognizing angry faces it gives " +
-      "-0.227 with a range of -1.189 to +0.141, which includes no effect, yet calls the result highly " +
-      "significant (p<.001), and later gives 0.523 as the same estimate. Which figures are right is " +
-      "unknown.",
-    howSureWhy: "The contradictions can be read in the published paper itself; what isn't known is which figures " +
-      "are right and whether its conclusions change.",
-    who: "Readers of this one 2025 review in Scientific Reports. No corrected results are claimed, and it " +
-      "says nothing about whether the studies it pooled are wrong.",
-    studied: "A check of the printed numbers in a 2025 review pooling lab studies of MDMA against a dummy " +
-      "pill: 3 or 4 studies (82 to 102 people) for empathy tests, 9 (294 people) for recognizing " +
-      "emotions in faces.",
-    means: "The review's main messages, that MDMA raised felt empathy but made sad, fearful and angry faces " +
-      "harder to recognize, may still hold, but two of its exact results can't be taken as printed. " +
-      "These look like reporting errors, not proof that the pooled studies are wrong. Until the authors " +
-      "correct them or someone reanalyses the data, the right sizes of the effects remain unknown. (On " +
-      "the review's scale, 0.2 is called a small effect and 0.5 a medium one.)",
-    wouldChange: "A correction from the authors, or an independent reanalysis of the same data, giving the right " +
-      "figures and showing whether the pooled results change.",
+    title: "A review of MDMA, empathy and emotion recognition prints self-contradicting numbers",
+    question: "Can the numbers in the 2025 review of MDMA's effects on empathy and emotion recognition be trusted?",
+    howMuch: "About the paper's printed numbers, not people; the clashes can be seen in the published text. One " +
+      "empathy result (how much photos stirred people) is printed as 0.228, then as 0.288. For recognizing angry " +
+      "faces it gives -0.227 with a 95% range of -1.189 to +0.141. That range includes no effect, yet the paper " +
+      "reports a clear decrease (p<.001), then gives the same estimate as 0.523. The correct figures are unknown.",
+    howSureWhy: "The contradictions can be read in the published paper itself; the correct figures, and whether " +
+      "its conclusions change, remain unknown.",
+    who: "Readers of this one 2025 review in Scientific Reports. This check covers only the clashes described " +
+      "here; it claims no corrected results and doesn't show that the pooled studies are wrong.",
+    studied: "A check of the printed numbers in a 2025 review pooling studies of MDMA's same-day effects against a " +
+      "placebo: 3 or 4 studies (82 to 102 people) for empathy and 9 (294 people) for recognizing emotions in " +
+      "faces, though its table lists fewer studies and people.",
+    means: "The review reported that MDMA raised felt empathy but not accuracy at judging emotions in photos, and " +
+      "made fearful and angry faces, but not happy ones, harder to recognize. For sad faces, it found a drop only " +
+      "after leaving out one outlying result. At least two of its results contradict themselves as printed, so " +
+      "their true sizes, and whether the conclusions change, are unknown until the authors correct them or someone " +
+      "reanalyzes the data. These look like reporting errors, not proof that the pooled studies are wrong. (On the " +
+      "review's scale, 0 means no effect, a minus sign means lower on MDMA, and 0.2 is called small, 0.5 medium " +
+      "and 0.8 large.)",
+    wouldChange: "A published correction, or a reproducible reanalysis, that resolves the conflicting figures and " +
+      "shows whether the pooled results change.",
     numbersFrom: ["doi:10.1038/s41598-025-25610-3"],
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the review's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
+      "it by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
   },
   "P-1244": {
-    title: "On MDMA, people felt slightly more concern but recognized fearful faces less",
+    title: "Lab tests: MDMA slightly raised concern for others but lowered fear recognition",
     question: "Does MDMA really make people better at understanding others' feelings?",
-    howMuch: "In controlled lab trials, on the higher of two MDMA doses, 21 volunteers named fearful faces " +
-      "correctly 55% of the time against 63% on a dummy pill, and in separate trials concern for people " +
-      "in photos averaged 4.70 on MDMA against 4.45 in 118 volunteers (1 to 9 scale): small but clear " +
-      "differences, measured on the day only, so they can't say how many people are helped or harmed in " +
-      "daily life.",
-    howSureWhy: "The lab results come from controlled trials, but they are small and measure effects only on the " +
-      "day of each dose, and the report of lasting distress is one unverified online account.",
-    who: "Healthy volunteers tested on the day of single MDMA doses, plus one person's online report. It " +
-      "doesn't show how often lasting distress happens, that MDMA caused it, or effects on " +
-      "relationships.",
-    studied: "A 2010 Chicago trial in which 21 ecstasy users took two MDMA doses, methamphetamine and a dummy " +
-      "pill in random order; a 2017 pooled analysis of 6 Swiss and Dutch trials (118 people); and one " +
-      "Reddit post.",
-    means: "On MDMA people said they felt more concern for others, yet they were worse at recognizing fear " +
-      "in faces, so feeling caring is not the same as reading others accurately. Same-day lab tasks say " +
-      "nothing about lasting effects on relationships. One unverified Reddit post described distress " +
-      "lasting months after MDMA; a single chosen account can't show how often that happens or that " +
-      "MDMA caused it.",
-    wouldChange: "Checked corrections to the studies' printed figures, studies that follow real relationships over " +
-      "time, or tests comparing lab empathy scores with how people actually get on with others.",
+    howMuch: "In a controlled lab trial, on the higher of two MDMA doses, 21 volunteers identified fearful faces " +
+      "correctly 55% of the time against 63% on a dummy pill. In 6 other trials (118 volunteers), concern for " +
+      "people in photos averaged 4.70 on MDMA against 4.45 on a dummy pill (1 to 9 scale). Both differences were " +
+      "clear but measured on the day only, so they can't show how many people are helped or harmed in daily life.",
+    howSureWhy: "The lab results come from double-blind controlled trials (21 and 118 people) that measured " +
+      "effects only on the day of each dose; the report of months-long distress is one unverified online account.",
+    who: "Healthy young adults tested on the day of single MDMA doses, plus one unverified Reddit post. It doesn't " +
+      "show how often months-long distress happens, that MDMA caused it, or effects on relationships.",
+    studied: "A 2010 double-blind Chicago trial in which 21 healthy ecstasy users took two MDMA doses, " +
+      "methamphetamine and a dummy pill in random order; a 2017 pooled analysis of 6 double-blind Swiss and Dutch " +
+      "trials (118 people); and one unverified Reddit post.",
+    means: "In the 2010 trial, on the higher dose people said they felt more loving and friendly, yet they were " +
+      "worse at recognizing fear in faces. Their recognition of other emotions in faces, eyes and voices didn't " +
+      "clearly change. In the 2017 analysis, MDMA raised concern for people in photos, especially those showing " +
+      "positive emotions, but didn't change how accurately people picked the emotion shown. So feeling caring is " +
+      "not the same as reading others accurately. Same-day lab tasks can't show lasting effects on relationships. " +
+      "One unverified Reddit post described psychological distress lasting months after MDMA; a single chosen " +
+      "account can't show how often that happens or that MDMA caused it.",
+    wouldChange: "Verified corrections to the studies or the Reddit post, studies that follow real relationships " +
+      "over time, or tests comparing lab task scores with how people actually get on with others.",
     numbersFrom: ["doi:10.1016/j.biopsych.2010.08.003","doi:10.1177/0269881117699617"],
     written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from both papers' full texts, and checked sentence by sentence " +
-      "against them by Gemini 4 (Google); its corrections are in.",
+    checkedBy: "Written by Claude Opus 5.5 from both papers' full texts, and checked sentence by sentence against " +
+      "them by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
   },
   "P-1242": {
     title: "Stool-test and colonoscopy invitations had similar risk of bowel cancer death",
@@ -607,32 +608,33 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
   },
   "P-1238": {
-    title: "Offering colonoscopy prevented about 3 bowel cancers per 1,000; deaths unclear",
-    question: "How much does a screening colonoscopy lower the chance of getting or dying of bowel cancer?",
-    howMuch: "Over 13 years, 1.46 in 100 people invited to one colonoscopy got bowel cancer, against 1.80 in " +
-      "100 not invited: about 3 fewer in 1,000. Bowel cancer deaths: 0.41 against 0.47 in 100, about " +
-      "0.6 fewer in 1,000, but the range runs from 1.6 fewer to 0.4 more, so there may be no " +
-      "difference. Only 42 in 100 invited went.",
+    title: "Offering colonoscopy prevented about 3 bowel cancers per 1,000; cancer deaths unclear",
+    question: "Does offering or having a screening colonoscopy lower the chance of getting or dying of bowel " +
+      "cancer, and by how much?",
+    howMuch: "Over 13 years, the estimated chance of getting bowel cancer was 1.46 in 100 for people invited to " +
+      "one colonoscopy, against 1.80 in 100 for those not invited: about 3 fewer in 1,000 (range 1.7 to 5.4 " +
+      "fewer). Bowel cancer deaths: 0.41 against 0.47 in 100, about 0.6 fewer in 1,000, but the range runs from " +
+      "1.6 fewer to 0.4 more, so there may be no difference. Only 42 in 100 invited went.",
     howSureWhy: "A large trial that assigned people at random, but fewer than half of those invited had the " +
       "colonoscopy, and cancer deaths were too few to show a clear difference.",
-    who: "People aged 55 to 64 at average risk in Norway, Poland and Sweden, invited to one screening " +
-      "colonoscopy. Not about colonoscopy for symptoms or for people at high risk.",
+    who: "People aged 55 to 64 drawn from population registries in Norway, Poland and Sweden, so at average risk " +
+      "as a group. Not about colonoscopy for symptoms or for people at high risk.",
     studied: "A trial that assigned 84,583 people aged 55 to 64 in Norway, Poland and Sweden at random, 1 to " +
       "2, to an invitation to one colonoscopy or to no screening, followed for 13 years " +
       "in national registries.",
-    means: "One invitation to colonoscopy modestly cut new bowel cancers, mostly in the lower bowel and more " +
-      "clearly in men than women. If everyone invited had gone, the authors estimate cancers would fall " +
-      "from about 1.8 to 1.0 in 100. Bowel cancer deaths were lower but not clearly, maybe partly " +
-      "because, with better treatment, they were rarer than planned for (0.47 in 100 without screening, " +
-      "against 0.82). Deaths from any cause were the same (16.30 against 16.34 in 100). US guidance " +
-      "says colonoscopy substantially lowers cancer deaths; this trial didn't clearly show that. " +
-      "(Dividing raw counts gives 1.3 and 1.6 in 100 for cancers.)",
-    wouldChange: "Longer follow-up of this and similar trials, better tracking of harms from colonoscopy, and " +
-      "counts that keep the same groups throughout.",
+    means: "One invitation to colonoscopy modestly cut new bowel cancers, mostly in the lower colon and rectum, " +
+      "and more clearly in men than women. Bowel cancer deaths did not clearly drop, maybe partly because, with " +
+      "better treatment, they were rarer than planned for (0.47 in 100 without screening, against 0.82 in 100 " +
+      "expected). If everyone invited had gone, the authors estimate bowel cancers would fall from about 1.8 to " +
+      "1.0 in 100, and bowel cancer deaths from 0.47 to 0.33 in 100, but the drop in deaths is still unclear. " +
+      "Deaths from any cause were about the same (16.30 against 16.34 in 100). Harms of colonoscopy were reported " +
+      "in an earlier paper, not this one. (Dividing raw counts gives 1.3 and 1.6 in 100 for cancers.)",
+    wouldChange: "Longer follow-up of this and similar trials, better tracking of harms from colonoscopy, and the " +
+      "same people counted in each group in every report.",
     numbersFrom: ["doi:10.1016/s0140-6736(26)00508-8"],
     written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
+    checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against it " +
+      "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
   },
   "P-1227": {
     title: "Scyllo-inositol went with more serious medical problems in one Alzheimer's trial",
@@ -928,94 +930,91 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "quarter to a half",
   },
   "P-1181": {
-    title: "One trial: probiotic eased long COVID fatigue; doses on sale weren't tested",
-    question: "Does the SIM01 probiotic ease long COVID tiredness, and do the versions on sale match the dose " +
-      "that was tested?",
-    howMuch: "Of people tired at the start, 63 in 100 on SIM01 (123 of 196) said after 6 months their " +
-      "tiredness had eased enough to help daily life, against 43 in 100 on dummy sachets (86 of 202): " +
-      "20 more in 100. The trial gave 10 billion live bacteria twice a day (20 billion daily). SIM01 is " +
-      "sold as G-NiiB: Immunity+ lists 2 billion and Elite 6 billion per sachet; Immunity Pro lists 10 " +
-      "billion, one sachet a day.",
-    howSureWhy: "One trial that assigned people at random; tiredness was self-reported, two authors co-founded " +
-      "the company selling it, and the doses on sale weren't tested.",
-    who: "Hong Kong adults, all Chinese, with symptoms for at least 4 weeks after COVID-19, most after " +
-      "mild COVID. Not tested specifically in severe chronic fatigue syndrome (ME/CFS), or with the " +
-      "versions sold.",
-    studied: "A trial at a Hong Kong hospital, June 2021 to August 2022, that assigned 463 adults with long " +
-      "COVID at random to SIM01 or a dummy sachet for 6 months; 398 were tired at the start. SIM01 " +
-      "mixes three gut bacteria with three fibres that feed them.",
-    means: "It shows the tested dose eased tiredness for more people than a dummy over 6 months; it doesn't " +
-      "show that the versions on sale, at their own doses, do the same. Memory, concentration, stomach " +
-      "upset and general unwellness also improved more, but quality of life and physical activity did " +
-      "not differ. Health problems during treatment were about as common as with the dummy (10 in 100 " +
-      "against 11 in 100). Two authors co-founded and own shares in GenieBiome, which sells G-NiiB, and " +
-      "get royalties from a SIM01 patent licensed to it; the government and charity funders had no role " +
-      "in the trial.",
-    wouldChange: "An independent trial of the versions actually sold, checking they contain the same bacteria in " +
-      "the same live amounts, with crashes after exertion tracked and daily function measured " +
-      "objectively.",
+    title: "One trial: probiotic with fiber eased long COVID fatigue; sold doses untested",
+    question: "Does SIM01, a probiotic with added fiber, ease long COVID fatigue, and do the versions on sale " +
+      "match the dose that was tested?",
+    howMuch: "Of people with fatigue at the start, 63 in 100 on SIM01 (123 of 196) had their fatigue ease enough " +
+      "to help daily life by 6 months, against 43 in 100 on dummy sachets (86 of 202): 20 more in 100. The trial " +
+      "gave 10 billion live bacteria twice a day (20 billion daily). SIM01 is sold as G-NiiB: Immunity+ lists 2 " +
+      "billion and Immunity Pro 10 billion per sachet, each one sachet a day; Elite lists 6 billion per sachet.",
+    howSureWhy: "One trial at one hospital that assigned people at random; fatigue was self-reported on a " +
+      "questionnaire validated only locally, two authors co-founded the seller, and doses on sale weren't tested.",
+    who: "Hong Kong Chinese adults whose symptoms limited daily life at least 4 weeks after mostly mild or " +
+      "symptom-free COVID. Not tested in pregnancy, breastfeeding, weak immunity or chronic fatigue syndrome.",
+    studied: "A Hong Kong hospital trial enrolled 463 adults with long COVID from June 2021 to August 2022 and " +
+      "gave them SIM01 or a look-alike dummy at random for 6 months (403 finished); 398 had fatigue at the start. " +
+      "SIM01 mixes 3 gut bacteria with 3 fibers that feed them.",
+    means: "In this trial, the tested dose eased fatigue in more people than a dummy; it doesn't show the versions " +
+      "on sale, at their own doses, do the same. Memory, concentration, gut upset and general unwellness also " +
+      "eased in more people. Nine other symptoms, like exercise, breathing and sleep problems, leaned the same way " +
+      "but not clearly; quality of life and physical activity didn't differ. Health problems were about as common " +
+      "as on the dummy (10 against 11 in 100), all judged unlikely to be due to the sachets. Two authors " +
+      "co-founded and own shares in GenieBiome, G-NiiB's seller, get patent royalties from it and are named on a " +
+      "SIM01 patent application licensed to it. They designed the study; GenieBiome did not fund it.",
+    wouldChange: "An independent trial of the versions actually sold, checking they hold the exact strains tested " +
+      "and measuring how many live bacteria they deliver, with delayed crashes after exertion tracked and daily " +
+      "function measured objectively.",
     numbersFrom: ["doi:10.1016/s1473-3099(23)00685-0"],
     written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the trial's full text and two retailer listings of the products " +
-      "on sale, and checked sentence by sentence against it by Gemini 4 (Google); its corrections are " +
-      "in.",
+    checkedBy: "Written by Claude Opus 5.5 from the trial's full text and two retailer listings, and checked " +
+      "sentence by sentence by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
   },
   "P-1177": {
-    title: "Maker's trial: 24% on herbal capsules urinated once a night or less",
+    title: "Maker-funded trial: 24% on Urox cut night trips to one or none",
     question: "Does the Urox herbal blend cut how often people get up at night to urinate?",
-    howMuch: "After 8 weeks, 24 in 100 people taking Urox (17 of 70 who had woken at least twice a night) were " +
-      "down to once a night or less, against 2 in 100 on dummy capsules (1 of 60): about 23 more in " +
-      "100. Night trips fell from an average of 4.0 to 2.2 a night with Urox, and from 3.4 to 3.1 with " +
-      "dummy capsules.",
-    howSureWhy: "One trial paid for by the maker, which employs the formula's inventor, an author; it lasted 8 " +
-      "weeks and was registered only after its data were collected.",
-    who: "Adults with overactive bladder symptoms for at least 6 months who got up at least twice a night, " +
-      "not using bladder medicines. Not shown to work after other bladder treatments failed.",
-    studied: "A trial that assigned 150 adults (average age 63.5, 59 in 100 women) at random to Urox or dummy " +
-      "capsules for 8 weeks at two clinics in Brisbane, Australia. Urox: two 420 mg " +
-      "capsules a day of three plant extracts. People kept a bladder diary.",
-    means: "It shows more people on Urox got down to one night trip or none, but the Urox group started with " +
-      "more night trips (4.0 against 3.4), so the groups weren't fully alike. The maker, Seipel Group, " +
-      "paid for the trial and employs the author who invented the formula; the authors say the company " +
-      "had no role in collecting or analysing data. Short-lived complaints were few in both groups (5 " +
-      "with Urox, 8 with dummy capsules). Effects beyond 8 weeks, long-term safety and results after " +
-      "failed bladder treatment are untested. Urox contains Crataeva bark, horsetail and Lindera root.",
+    howMuch: "Among people who had been getting up at least twice a night, 24 in 100 on Urox (17 of 70) were down " +
+      "to once a night or less after 8 weeks, against under 2 in 100 on dummy capsules (1 of 60): about 23 more in " +
+      "100 (range worked out from these counts: 11.5 to 33.9). Night trips fell from an average of 4.0 to 2.2 a " +
+      "night with Urox, and from 3.4 to 3.1 with dummy capsules.",
+    howSureWhy: "One 8-week trial paid for by the maker, which employs the formula's inventor, an author; " +
+      "registered only after its data were collected; the groups differed at the start; results were self-reported.",
+    who: "Adults with bladder symptoms for at least 6 months, up at least twice a night, on no bladder treatment; " +
+      "enlarged prostate, heart, kidney or nerve disease excluded. Untested after failed treatment.",
+    studied: "A trial at two clinics in Brisbane, Australia, assigned 150 adults (average age 63.5, 59 in 100 " +
+      "women; 130 got up at least twice a night) at random to Urox or dummy capsules for 8 weeks. Urox: two 420 mg " +
+      "capsules a day of three plant extracts.",
+    means: "More people on Urox got down to one night trip or none, but the Urox group started with more night " +
+      "trips (4.0 against 3.4), so the groups weren't fully alike. All results were self-reported, mainly in " +
+      "bladder diaries, with no objective tests. The maker, Seipel Group, paid for the trial and employs the " +
+      "formula's inventor, an author who advised on its methods; the authors say the company had no role in " +
+      "collecting or analyzing data. Short-lived complaints were few (5 with Urox, 8 with dummy capsules), and " +
+      "none made anyone quit. Effects beyond 8 weeks, long-term safety, comparison with bladder medicines and use " +
+      "after failed treatment are untested. Urox contains extracts of Crataeva bark, horsetail and Lindera root.",
     wouldChange: "A larger trial by researchers independent of the maker, registered before it starts, comparing " +
       "Urox with dummy capsules for at least six months with objective measures, and showing who should " +
       "avoid it and who benefits most.",
     numbersFrom: ["doi:10.1186/s12906-018-2101-4"],
     written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
+    checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against it " +
+      "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
   },
   "P-1176": {
-    title: "Scent calmed epileptic activity in half, then raised it in a third",
-    question: "Can smelling a scent calm or stop seizures in temporal lobe epilepsy?",
-    howMuch: "In one study of 55 people with temporal lobe epilepsy, with no fake-smell comparison, 28 (about " +
-      "half) had fewer epileptic spikes than their usual range during a first 3-minute smell of " +
-      "ylang-ylang oil, and 7 had more. In the 15 minutes after, 18 (about a third) had more and 9 " +
-      "fewer. One had a seizure during a second smell, possibly set off by it. Spikes are brief bursts " +
-      "between seizures.",
-    howSureWhy: "Brain recordings in 55 patients at seven centres, each judged against their own usual range; but " +
-      "there was no fake-smell comparison, and all were on seizure medicines.",
-    who: "Adults with temporal lobe epilepsy from scarring in a deep brain area (hippocampus), on seizure " +
-      "medicines; people whose seizures begin with a smell were excluded. Not tested during actual " +
-      "seizures.",
-    studied: "A study at seven centres in Brazil, Lithuania, Denmark, Uruguay and Turkey, 2009 to 2015, " +
-      "recorded brain waves in 55 people with this epilepsy, 53 with generalized epilepsy and 26 " +
-      "healthy people while they smelled ylang-ylang oil twice for 3 minutes.",
-    means: "It shows a scent can change epileptic activity both ways in the same group: spikes often fell " +
-      "while smelling but rose afterwards in some, so scents are not a reliable way to calm epilepsy. " +
-      "The authors say the fall while smelling could simply come from being alerted by the test, and " +
-      "that a fake-smell comparison was missing. The study did not test whether a scent stops a seizure " +
-      "once it has started. In the generalized epilepsy group, spikes also fell while smelling in about " +
-      "half, and afterwards fell more often than rose.",
+    title: "Half had fewer epileptic spikes while smelling; a third had more afterwards",
+    question: "Does smelling a scent calm or trigger epileptic brain activity in temporal lobe epilepsy?",
+    howMuch: "Of 55 people with temporal lobe epilepsy, 28 (about half) had clearly fewer epileptic spikes during " +
+      "a first 3-minute smell of ylang-ylang oil than in the 30 minutes before, and 7 had more. In the 15 minutes " +
+      "after, 18 (about a third) had more and 9 fewer. During a second smell, 26 had fewer and 14 more, and one " +
+      "had a seizure, possibly set off by it. Spikes are brief abnormal brain-wave bursts between seizures.",
+    howSureWhy: "Brain recordings in 55 patients at seven centers, each judged against their own range in a " +
+      "30-minute resting recording; but there was no fake-smell comparison, and all were on seizure medicines.",
+    who: "Non-smoking adults with temporal lobe epilepsy and scarring deep in the brain (hippocampus), on seizure " +
+      "drugs, without smell problems or seizures that begin with a smell. Not tested during seizures.",
+    studied: "A study at seven centers in Brazil, Lithuania, Denmark, Uruguay and Turkey, 2009 to 2015, recorded " +
+      "brain waves in 55 people with this epilepsy, 53 with generalized epilepsy and 26 healthy people before, " +
+      "during and after two 3-minute smells of ylang-ylang oil.",
+    means: "In the temporal epilepsy group, spike counts moved both ways: they often fell while people smelled the " +
+      "oil but rose afterwards in some, so the study does not show that a scent can reliably calm epilepsy; only " +
+      "ylang-ylang was tested. The authors say the fall while smelling could simply come from being alerted by the " +
+      "test, and that a fake-smell comparison was missing. Averaged over the whole group, counts after smelling " +
+      "were not clearly different from before. The study did not test whether a scent stops a seizure once it has " +
+      "started, and the authors found seizures set off by smells rare. In the generalized epilepsy group, spikes " +
+      "also fell while smelling in about half, and afterwards fell more often than rose.",
     wouldChange: "A study comparing a real scent with a fake one, given during actual seizures, that measures " +
       "whether it stops them.",
     numbersFrom: ["doi:10.1016/j.yebeh.2016.05.022"],
     written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the study's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
+    checkedBy: "Written by Claude Opus 5.5 from the study's full text, and checked sentence by sentence against it " +
+      "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
   },
   "P-1169": {
     title: "Small trial: diabetes drug liraglutide beat usual capsules for bile acid diarrhea",
@@ -1107,33 +1106,32 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     howMuchLine: "The itch score fell from 4.25 out of 10 to 0 by day 6 in 22 adults, with no comparison group",
   },
   "P-1153": {
-    title: "Berberine eased IBS diarrhea for 8 weeks; it mostly returned after stopping",
+    title: "In one trial, berberine eased IBS diarrhea; it mostly returned after stopping",
     question: "Does berberine ease diarrhea-type irritable bowel syndrome (IBS), and does the benefit last " +
       "after stopping?",
-    howMuch: "In a trial that assigned people at random, the average diarrhea count of the 132 who finished " +
-      "(the paper doesn't say per day or week) fell from 4.67 to 1.39 after 8 weeks of berberine, " +
-      "against 4.19 to 3.55 on look-alike vitamin C tablets. Four weeks after stopping, the berberine " +
-      "group was back up to 3.58, no different from the other group's 3.81. Only averages were given, " +
-      "not how many improved.",
+    howMuch: "In a trial that assigned people at random, the average diarrhea count (the paper doesn't say per day " +
+      "or week) of the 70 who finished on berberine fell from 4.67 to 1.39 after 8 weeks, against 4.19 to 3.55 for " +
+      "the 62 on look-alike vitamin C tablets. Four weeks after stopping, the berberine group was back up to 3.58, " +
+      "with no clear difference from the other group's 3.81. Only averages were given, not how many improved.",
     howSureWhy: "A trial that assigned people at random to berberine or look-alike tablets, but at one hospital, " +
-      "counting only the 132 of 164 who finished; the look-alikes were vitamin C.",
-    who: "Adults aged 18 to 65 in Shanghai with diarrhea-type IBS, taking 400 mg of berberine a day for 8 " +
-      "weeks. Longer use and interactions with other medicines weren't studied.",
-    studied: "A trial at one Shanghai hospital, 2011 to 2015, that assigned 164 adults at random to berberine " +
-      "(200 mg twice a day) or look-alike vitamin C tablets for 8 weeks, then followed them for 4 weeks " +
-      "off treatment; the 132 who finished were analysed.",
-    means: "It shows berberine reduced diarrhea, urgency and belly pain more than the comparison while " +
-      "people took it, and that the diarrhea benefit had gone, compared with the other group, 4 weeks " +
-      "after stopping. The comparison tablets held 400 mg of vitamin C a day rather than an inactive " +
-      "dummy. 32 of the 164 people (12 on berberine, 20 on comparison) were left out of the results " +
-      "because they withdrew, took banned medicines such as antibiotics, or fell ill. Eight people on " +
-      "berberine had a mildly upset stomach that passed within one or two weeks.",
+      "counting only the 132 of 164 who finished; the look-alikes were vitamin C, not inactive dummies.",
+    who: "Adults 18 to 65 in Shanghai with diarrhea-type IBS, not pregnant or breastfeeding, on 400 mg of " +
+      "berberine hydrochloride a day for 8 weeks. Longer use and drug interactions weren't studied.",
+    studied: "A trial at one Shanghai hospital, 2011 to 2015, that assigned 164 adults at random to look-alike " +
+      "tablets of berberine hydrochloride or vitamin C (200 mg twice a day) for 8 weeks, then followed them for 4 " +
+      "weeks off treatment; the 132 who finished were analyzed.",
+    means: "In this trial, while people took it, berberine eased diarrhea, urgency (from week 4) and belly pain " +
+      "(from week 6) more than vitamin C did, and gave better overall symptom, mood and quality-of-life scores at " +
+      "week 8. Four weeks after stopping, its diarrhea benefit over vitamin C had gone. 32 of the 164 people (12 " +
+      "on berberine, 20 on vitamin C) were left out of the results because they withdrew, took banned medicines " +
+      "such as antibiotics, or fell ill or were hurt; uneven exclusions can tilt a comparison. Eight people on " +
+      "berberine had a mildly upset stomach that passed within one or two weeks; no other side effects were seen.",
     wouldChange: "Another independent trial that counts everyone who started, follows people for longer after " +
       "stopping, and checks for interactions with other medicines.",
     numbersFrom: ["doi:10.1002/ptr.5475"],
     written: "2026-12-01",
-    checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
-      "it by Gemini 4 (Google); its corrections are in.",
+    checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against it " +
+      "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
   },
   "P-1152": {
     title: "One trial: guar fiber slightly eased IBS bloating and gas, nothing else",
