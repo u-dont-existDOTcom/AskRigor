@@ -17,6 +17,7 @@ const sha256Schema = z.string().regex(/^[a-f0-9]{64}$/u);
 const blockIdSchema = z.string().regex(/^jats_[0-9]{6}_[a-f0-9]{12}$/u);
 const MAX_BLOCK_TEXT_LENGTH = 200_000;
 const MAX_BLOCKS = 100_000;
+const MAX_SECTION_PATHS = 10_000;
 const sectionPathSchema = z.array(z.string().min(1).max(500)).max(20);
 const AUTHOR_DISCLOSURE_FOOTNOTE_TYPES = new Set([
   "conflict", "coi-statement", "COI-statement", "financial-disclosure", "supported-by"
@@ -47,7 +48,7 @@ export const jatsStudyIndexSchema = z.object({
     content_sha256: sha256Schema,
     document_completeness: z.enum(["full_text_with_body", "front_matter_only"])
   }).strict(),
-  section_paths: z.array(sectionPathSchema).max(10_000),
+  section_paths: z.array(sectionPathSchema).max(MAX_SECTION_PATHS),
   blocks: z.array(jatsStudyBlockSchema).max(MAX_BLOCKS),
   article_metadata_block_ids: z.array(blockIdSchema).max(100_000).optional(),
   oversized_auxiliary_block_omitted: z.literal(true).optional(),
@@ -92,12 +93,20 @@ export function indexJatsStudyDocument(
 
   // Append newly indexed sections so established abstract and body block IDs stay stable.
   const auxiliaryCoverage: AuxiliaryCoverage = { omittedOversizedBlock: false, articleMetadataBlockIds: new Set() };
+  // Material after the body never takes the index past its section-path limit (Codex's review of #616: an article at the
+  // limit failed whole when one more path was added); what has no room is reported as left out.
+  const roomFor = (path: string[]): boolean => {
+    if (sectionPaths.has(JSON.stringify(path)) || sectionPaths.size < MAX_SECTION_PATHS) return true;
+    auxiliaryCoverage.omittedOversizedBlock = true;
+    return false;
+  };
   const articleMeta = front === undefined ? undefined : findNamedChildren(front, "article-meta")[0];
   let publisherNotesOmitted = [...(front ?? []), ...(articleMeta ?? [])].some((node) =>
     (namedChildren(node, "notes") ?? namedChildren(node, "fn-group"))?.some(hasPublisherNoteText)
   );
   if (articleMeta !== undefined) {
     const addFrontMatter = (path: string[], nodes: OrderedNode[][]): void => {
+      if (nodes.length > 0 && !roomFor(path)) return;
       const before = blocks.length;
       for (const children of nodes) addBlock(blocks, "paragraph", path, textContent(children), auxiliaryCoverage);
       if (blocks.length > before) sectionPaths.set(JSON.stringify(path), path);
@@ -119,7 +128,7 @@ export function indexJatsStudyDocument(
     addFrontMatter(["Author disclosures"], disclosures);
   }
   const back = findNamedChildren(articleNode, "back")[0];
-  if (back !== undefined) {
+  if (back !== undefined && roomFor(["Back matter"])) {
     const path = ["Back matter"];
     const before = blocks.length;
     visitContainer(back, path, blocks, sectionPaths, auxiliaryCoverage);
@@ -128,7 +137,7 @@ export function indexJatsStudyDocument(
   // Some articles keep their tables and figures in a floats-group after the back matter rather than where the body
   // cites them (AskRigor-lessons#91): without it the read ends without the table bodies the paper prints.
   const floats = findNamedChildren(articleNode, "floats-group")[0];
-  if (floats !== undefined) {
+  if (floats !== undefined && roomFor(["Tables and figures"])) {
     const path = ["Tables and figures"];
     const before = blocks.length;
     visitContainer(floats, path, blocks, sectionPaths, auxiliaryCoverage);
@@ -196,7 +205,10 @@ function visitNode(
     const title = directNamedText(sec, "title") ?? "Untitled section";
     const nextPath = [...sectionPath, title];
     // An auxiliary section that cannot be indexed must not invalidate the article body.
-    if (auxiliaryCoverage !== undefined && !sectionPathSchema.safeParse(nextPath).success) {
+    // An auxiliary section that would pass the section-path limit is left out too, keeping one path free for the
+    // region's own path, which is recorded after its sections.
+    if (auxiliaryCoverage !== undefined && (!sectionPathSchema.safeParse(nextPath).success ||
+        !sectionPaths.has(JSON.stringify(nextPath)) && sectionPaths.size >= MAX_SECTION_PATHS - 1)) {
       auxiliaryCoverage.omittedOversizedBlock = true;
       return;
     }

@@ -184,4 +184,20 @@ describe("JATS study document index", () => {
     expect(index.blocks.slice(0, bodyBlocks.length)).toEqual(bodyBlocks);
     expect(index.oversized_auxiliary_block_omitted).toBe(true);
   }, 60_000);
+
+  // Codex's second review of #616: an article whose body already used every section path failed whole when the
+  // floats-group added one more. It is left out and reported; with one path free it is indexed.
+  it.each([[0, false], [1, true]])("keeps an article at the section-path limit (%i free)", async (free, indexed) => {
+    const source = await article();
+    const used = indexJatsStudyDocument(source).section_paths.length;
+    const sections = Array.from({ length: 10_000 - used - free }, (_, n) => `<sec><title>Part ${n}</title><p>x</p></sec>`);
+    const xml = source.xml.replace("</body>", `${sections.join("")}</body>`)
+      .replace("</article>", "<floats-group><fig><caption><p>Participant flow.</p></caption></fig></floats-group></article>");
+    const content_sha256 = createHash("sha256").update(xml).digest("hex");
+    const index = indexJatsStudyDocument({ ...source, xml, content_sha256, content_bytes: Buffer.byteLength(xml) });
+
+    expect(index.section_paths).toHaveLength(10_000 - (indexed ? 0 : free));
+    expect(index.blocks.some((block) => block.text === "Participant flow.")).toBe(indexed);
+    expect(index.oversized_auxiliary_block_omitted ?? false).toBe(!indexed);
+  }, 60_000);
 });

@@ -15,8 +15,10 @@ import type { UnpaywallConfig } from "./unpaywall.js";
 
 const PMCID_PATTERN = /^PMC[1-9]\d{0,15}$/u;
 const PMID_PATTERN = /^[1-9]\d{0,15}$/u;
-const JATS_AUXILIARY_MATERIAL_LIMIT = "The readable article body is available. Some funding, disclosure, " +
-  "back-matter, table or figure text exceeded the indexing limit and was left out.";
+// Codex's review of #616: it named the material outside the body (boxed text was left out unnamed) and said the body was
+// readable when only material outside it was indexed.
+const JATS_AUXILIARY_MATERIAL_LIMIT = "Some text outside the article body (funding, disclosures, back matter, tables, " +
+  "figures or boxed text) exceeded the indexing limit and was left out.";
 const JATS_PUBLISHER_NOTES_LIMIT = "Some publisher notes were left out of the index. They may contain disclosures.";
 
 export interface AcquireOpenFullTextInput {
