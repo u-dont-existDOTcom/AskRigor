@@ -563,38 +563,39 @@ export async function lookUpQuotes(
   onText?: (origin: QuoteTextOrigin) => void
 ): Promise<QuotesLookup> {
   const { handles, pmids } = source;
-  let selected: { document: SourceLineDocument; origin: QuoteTextOrigin } | undefined;
+  let document: SourceLineDocument | undefined;
+  let origin: QuoteTextOrigin | undefined;
   for (const handle of handles) {
-    const document = texts.fullText(handle);
+    document = texts.fullText(handle);
     if (document !== undefined) {
-      selected = { document, origin: { handle } };
+      if (onText !== undefined) origin = { handle };
       break;
     }
   }
-  const expired = handles.length > 0 && selected === undefined;
+  const expired = handles.length > 0 && document === undefined;
   let unreadable = false;
-  if (selected === undefined) {
+  if (document === undefined) {
     for (const pmid of pmids) {
       const read = cache.abstracts.get(pmid) ?? texts.abstract(pmid).catch(() => null);
       cache.abstracts.set(pmid, read);
       const abstract = await read;
       if (abstract === null) unreadable = true;
       if (abstract !== undefined && abstract !== null) {
-        selected = { document: abstract, origin: { pmid } };
+        document = abstract;
+        if (onText !== undefined) origin = { pmid };
         break;
       }
     }
   }
-  if (selected === undefined) {
+  if (document === undefined) {
     return {
       reason: expired ? "text_expired" : unreadable ? "text_unavailable" : "no_text",
       quotes: quotes.map(() => ({ outcome: "not_checked" }))
     };
   }
-  const { document, origin } = selected;
-  onText?.(origin);
-  // The candidate list can stay the same when a handle expires. Cache by the text actually selected.
-  const key = "handle" in origin ? `${matching}|handle|${origin.handle}` : `${matching}|pmid|${origin.pmid}`;
+  if (origin !== undefined) onText?.(origin);
+  // A text's finder for each matching, as the two read its sentences apart.
+  const key = (matching === "standard" ? "" : `${matching}|`) + handles.join(" ") + "|" + pmids.join(" ");
   const find = cache.finders.get(key) ?? finder(document, matching);
   cache.finders.set(key, find);
   return {

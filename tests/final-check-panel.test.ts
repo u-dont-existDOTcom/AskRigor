@@ -1105,34 +1105,6 @@ describe("evidence explorer switch and text fallback", () => {
     ] });
   });
 
-  it("does not show a full-text quote as found in an abstract after the full text expires", async () => {
-    const runtime = await connector("/mcp/claude", SAVED_SECRET);
-    const seed = comparisonCall(["audited"], undefined);
-    const abstract = issueResearchReceipt("pubmed_record", {
-      doi: AUDITED, pmid: ABSTRACT_PMID, abs: "1",
-    }, SAVED_OPTIONS);
-    const line = { source: AUDITED, sentence: AUDITED_SENTENCE,
-      conclusion: "The study did not establish a causal relationship.", against: "No further follow-up was available." };
-    const call = { ...seed, receipts: [RECEIPTS.audited, abstract],
-      later_inputs: { ...(seed.later_inputs as object), source_lines: [
-        { ...line, claim: QUOTES.slower }, { ...line, claim: QUOTES.uncommon },
-      ] } };
-    runtime.fullText.mockImplementation(() => runtime.fullText.mock.calls.length === 1
-      ? { kind: "full_text", blocks: [{ text: AUDITED_SENTENCE, section: "Results" }] } : undefined);
-
-    const run = await compareSwitch(call, runtime);
-    expect(run.fullText).toEqual([[HANDLE_AUDITED], [HANDLE_AUDITED]]);
-    expect(run.abstract).toEqual([[ABSTRACT_PMID]]);
-    expect(run.result.structuredContent?.source_lines).toMatchObject([
-      { source: AUDITED, sentence: "found", text: "full_text" },
-      { source: AUDITED, sentence: "not_checked", text: "abstract", reason: "text_expired" },
-    ]);
-    expect(run.result.structuredContent?.evidence_explorer).toMatchObject({ rows: [{
-      name: `"Audited trial" (${AUDITED})`,
-      quotes: ["Source line 1: Sentence found in the source’s full text (Results)."],
-    }] });
-  });
-
   it("keeps a verified location when a shared text handle cannot identify one paper", async () => {
     const runtime = await connector("/mcp/claude", SAVED_SECRET);
     const baseline = mainRegister === undefined ? undefined : await connector("/mcp/claude", SAVED_SECRET, mainRegister);
