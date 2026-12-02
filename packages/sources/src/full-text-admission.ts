@@ -74,23 +74,28 @@ export interface FrozenArticleIdentity {
 // about whether prose actually describes methods or scientific findings.
 const FORMS = {
   methods: ["methods", "method", "materials", "materials and methods", "materials & methods", "method and materials", "methods and materials", "experimental", "experimental section", "subjects", "patients", "patients and methods", "subjects and methods", "case report", "experimental procedures", "experimental methods", "methodology", "méthodologie", "méthodes", "matériel et méthodes", "matériels et méthodes", "patients et méthodes", "métodos", "materiales y métodos", "material y métodos", "pacientes y métodos", "materiais e métodos", "material e métodos", "methoden", "material und methoden", "patienten und methoden", "metodi", "materiali e metodi", "pazienti e metodi"],
-  results: ["results", "result", "résultats", "resultados", "ergebnisse", "risultati"],
+  results: ["results", "result", "findings", "résultats", "resultados", "ergebnisse", "risultati"],
   discussion: ["discussion", "discussions", "conclusion", "conclusions", "discussion and conclusions", "discussion and conclusion", "discussion et conclusion", "discussion et conclusions", "discusión", "discusión y conclusiones", "conclusiones", "discussão", "conclusão", "conclusões", "diskussion", "schlussfolgerung", "schlussfolgerungen", "fazit", "discussione", "conclusioni"]
 } as const;
 const COMBINED_RESULTS_DISCUSSION = ["results and discussion", "résultats et discussion", "resultados y discusión", "resultados e discussão", "ergebnisse und diskussion", "risultati e discussione"];
+// A combined methods-and-findings section (some journals' research articles) credits methods and results, as a case
+// report's section does.
+const COMBINED_METHODS_RESULTS = ["methods and findings"];
 const CASE_REPORTS = ["case report", "case presentation", "case description", "case history", "présentation du cas", "observation", "cas clinique", "caso clínico", "presentación del caso", "relato de caso", "fallbericht", "kasuistik", "caso clinico", "presentazione del caso"];
 const ABSTRACT = ["abstract", "summary", "résumé", "resumen", "resumo", "zusammenfassung", "riassunto"];
 const IDENTITY_BODY_BOUNDARIES = ["introduction", "background", "introducción", "introdução", "einleitung", "introduzione", "contexte"];
 const REFERENCES = ["references", "bibliography", "références", "referencias", "referências", "literatur", "literaturverzeichnis", "bibliografia", "reference list"];
 // The same exact labels drive line admission and the inline structural split.
 export const INLINE_SECTION_HEADINGS: readonly string[] = [...new Set([
-  ...Object.values(FORMS).flat(), ...COMBINED_RESULTS_DISCUSSION, ...CASE_REPORTS,
+  ...Object.values(FORMS).flat(), ...COMBINED_RESULTS_DISCUSSION, ...COMBINED_METHODS_RESULTS, ...CASE_REPORTS,
   ...ABSTRACT, ...REFERENCES
 ])].sort((a, b) => b.length - a.length);
 export const FULL_TEXT_BODY_MIN_CHARACTERS = 6_000;
 export function normalizedHeading(value: string): string {
-  return withoutClosingMarks(value.normalize("NFKC").toLowerCase().trim()
+  const heading = withoutClosingMarks(value.normalize("NFKC").toLowerCase().trim()
     .replace(/^(?:\d+(?:\.\d+)*[.)]?|[ivx]+[.)])\s+/u, ""));
+  // A heading set in spaced letters ("M E T H O D S") reads as the word its letters spell.
+  return /^\p{L}(?: \p{L})+$/u.test(heading) ? heading.replaceAll(" ", "") : heading;
 }
 /**
  * A heading without the colons, full stops and white space at its end: what replacing /[:.\s]+$/u with nothing gives,
@@ -107,7 +112,7 @@ type SectionKind = "methods" | "results" | "discussion" | "abstract" | "referenc
 export function sectionKinds(value: string): SectionKind[] {
   const heading = normalizedHeading(value);
   if (COMBINED_RESULTS_DISCUSSION.includes(heading)) return ["results", "discussion"];
-  if (CASE_REPORTS.includes(heading)) return ["methods", "results"];
+  if (CASE_REPORTS.includes(heading) || COMBINED_METHODS_RESULTS.includes(heading)) return ["methods", "results"];
   const kinds: SectionKind[] = (["methods", "results", "discussion"] as const)
     .filter((key) => (FORMS[key] as readonly string[]).includes(heading));
   if (ABSTRACT.includes(heading)) kinds.push("abstract");

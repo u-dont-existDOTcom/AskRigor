@@ -319,6 +319,17 @@ describe("Phase 1 full-text route recovery", () => {
     blocks[0]!.text += "S";
     expect(admitFullText(blocks).state).toBe("FULL_TEXT_READABLE");
   });
+  // A combined "Methods and findings" section, a "Findings" results section and headings set in spaced capitals
+  // ("M E T H O D S") are section labels too: a complete paper headed so was admitted as partial.
+  it("credits methods and findings, findings, and headings in spaced letters", () => {
+    expect(admitFullText([{ kind: "paragraph", section_path: ["Methods and findings"], text: "S".repeat(4_000) },
+      { kind: "paragraph", section_path: ["Discussion"], text: "S".repeat(2_000) }]))
+      .toMatchObject({ state: "FULL_TEXT_READABLE", body_characters: 6_000 });
+    const spaced = ["M E T H O D S", "F i n d i n g s", "D I S C U S S I O N"].map((label) => ({ kind: "paragraph", section_path: [label], text: "S".repeat(2_000) }));
+    expect(admitFullText(spaced)).toMatchObject({ state: "FULL_TEXT_READABLE", sections_observed: ["methods", "results", "discussion"] });
+    // A line of single letters that spells no section heading stays body text.
+    expect(admitFullText([{ kind: "paragraph", section_path: ["A B C"], text: "S".repeat(6_000) }]).state).toBe("PARTIAL_TEXT_READABLE");
+  });
   it.each(["DNS", "connection", "TLS", "timeout"])("preserves %s failure as provider unavailable using the transport code", async (kind) => {
     const rt = closedRuntime();
     rt.candidateRuntime!.documentFetchRuntime!.resolveAddresses = async () => { throw new Error(`Synthetic ${kind}`); };
