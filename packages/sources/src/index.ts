@@ -223,6 +223,7 @@ export {
   geminiYoutubeDiscoveryPurposeSchema,
   geminiYoutubeInterventionFamilySchema,
   GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS,
+  GEMINI_YOUTUBE_TREATMENT_KIND_MESSAGE,
   geminiYoutubeSummaryBasisSchema,
   parseGeminiYoutubeCandidateHandoff,
   deriveGeminiYoutubeCandidateFrontier,

@@ -16,6 +16,7 @@ import { z } from "zod";
 import {
   GeminiYoutubeCandidateHandoffError,
   GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS,
+  GEMINI_YOUTUBE_TREATMENT_KIND_MESSAGE,
   GEMINI_YOUTUBE_SUMMARY_BASIS,
   MAX_GEMINI_YOUTUBE_CANDIDATE_RESPONSE_BYTES,
   parseGeminiYoutubeCandidateHandoff,
@@ -970,20 +971,21 @@ function attemptProviderPacket(
       }]
     };
   }
+  // Older packets and saved records keep the retired kind, but Spark's new
+  // output (first pass or repair) must use the 13 it is offered (owner answer
+  // 459 1a): the retired one is a wrong kind, sent to the structural repair
+  // like any other, and a repair that keeps it fails.
+  const retired = packet.candidates.flatMap(({ provisional_intervention_family }, index) =>
+    (GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS as readonly string[]).includes(provisional_intervention_family)
+      ? []
+      : [{
+          path: `candidates.${index}.provisional_intervention_family`,
+          message: GEMINI_YOUTUBE_TREATMENT_KIND_MESSAGE
+        }]);
+  if (retired.length > 0) {
+    return { success: false, code: "invalid_packet", issues: retired };
+  }
   return { success: true, packet };
-}
-
-/**
- * A new packet from Spark (first pass or repair) keeps a kind only if it is one
- * of the 13 Spark is offered (owner answer 459 1a). Any other value, the
- * retired `behavioral_environmental` included, becomes `other`: AskRigor can't
- * tell which kind was meant, and Spark's own rule gives `other` when the
- * treatment is unclear. Exact code, so no repair call ever chooses a kind (a
- * repair given the kind rules rewrote fields it had to keep; Codex, 2 Dec 2026).
- * Older packets and saved records are read by the handoff schema unchanged.
- */
-function newPacketTreatmentKind(kind: string): string {
-  return (GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS as readonly string[]).includes(kind) ? kind : "other";
 }
 
 function decodeCompactProviderPacket(output: string): GeminiYoutubeCandidatePacket {
@@ -1043,7 +1045,7 @@ function decodeCompactProviderPacket(output: string): GeminiYoutubeCandidatePack
       title,
       channel,
       target_distance: targetDistance,
-      provisional_intervention_family: newPacketTreatmentKind(interventionFamily),
+      provisional_intervention_family: interventionFamily,
       creator_claim_summary: claimSummary,
       provisional_specific_program: specificProgram,
       provisional_population_or_stage: populationOrStage,

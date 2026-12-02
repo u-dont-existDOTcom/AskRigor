@@ -427,48 +427,51 @@ describe("Gemini YouTube scout adapter", () => {
     expect(String(repairRequest.input)).toContain("Executed Google Search queries");
   });
 
-  it("files a kind outside the 13 as other in code, with no repair call (owner answer 459 1a)", async () => {
-    const value = compactPacketValue();
-    value.candidate_rows[1]![5] = "environmental_change";
-    value.candidate_rows[2]![5] = "behavioral_environmental";
-    const fetchMock = vi.fn(async () => interactionResponse(JSON.stringify(value)));
+  it("sends the retired kind in Spark's new output to the repair, naming only the 13 (owner answer 459 1a)", async () => {
+    const legacy = packet();
+    legacy.candidates[2]!.provisional_intervention_family = "behavioral_environmental";
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(interactionResponse(compactPacket(legacy)))
+      .mockResolvedValueOnce(repairInteractionResponse());
     vi.stubGlobal("fetch", fetchMock);
 
     const result = await scoutGeminiYoutubeCandidates(INPUT, CONFIG);
 
     expect(result.access_status).toBe("complete");
-    expect(result.data).toMatchObject({ correction_attempted: false });
-    const kinds = (result.data as { packet: GeminiYoutubeCandidatePacket }).packet.candidates
-      .map((candidate) => candidate.provisional_intervention_family);
-    expect(kinds).toEqual(["nutrition_or_elimination", "other", "other"]);
-    for (const call of fetchMock.mock.calls as unknown as Array<[unknown, { body?: unknown } | undefined]>) {
-      expect(String(call[1]?.body ?? "")).not.toContain("Repair one invalid");
-    }
-  });
-
-  it("checks a repair's kinds the same way, and gives the repair no kind rules", async () => {
-    const skill = await readFile(
-      new URL("../integrations/gemini-spark/scout-youtube-for-askrigor-staged/SKILL.md", import.meta.url),
-      "utf8"
-    );
-    const invalid = compactPacketValue();
-    invalid.candidate_rows[0]!.pop();
-    const repaired = packet();
-    repaired.candidates[2]!.provisional_intervention_family = "behavioral_environmental";
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(interactionResponse(JSON.stringify(invalid)))
-      .mockResolvedValueOnce(repairInteractionResponse(compactPacket(repaired)));
-    vi.stubGlobal("fetch", fetchMock);
-
-    const result = await scoutGeminiYoutubeCandidates({ ...INPUT, scoutInstructions: skill }, CONFIG);
-
-    expect(result.access_status).toBe("complete");
-    expect((result.data as { packet: GeminiYoutubeCandidatePacket }).packet.candidates[2]!
-      .provisional_intervention_family).toBe("other");
+    expect(result.data).toMatchObject({ correction_attempted: true });
     const repairInput = String(
       (JSON.parse(String(fetchMock.mock.calls[1]?.[1]?.body)) as Record<string, unknown>).input
     );
+    expect(repairInput).toContain("candidates.2.provisional_intervention_family");
+    expect(repairInput).toContain("must be one of medication, regenerative_or_biologic");
     expect(repairInput).not.toContain("## Treatment kind");
+  });
+
+  it("fails a repair that keeps the retired kind, as one that keeps any wrong kind", async () => {
+    const legacy = packet();
+    legacy.candidates[2]!.provisional_intervention_family = "behavioral_environmental";
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce(interactionResponse(compactPacket(legacy)))
+      .mockResolvedValueOnce(repairInteractionResponse(compactPacket(legacy)));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await scoutGeminiYoutubeCandidates(INPUT, CONFIG);
+
+    expect(result.access_status).toBe("error");
+    expect(result.error?.code).toBe("gemini_youtube_scout_invalid_packet");
+  });
+
+  it("accepts each of the four new kinds in Spark's output without a repair", async () => {
+    const value = packet();
+    value.candidates[0]!.provisional_intervention_family = "exercise_or_training";
+    value.candidates[1]!.provisional_intervention_family = "medication";
+    value.candidates[2]!.provisional_intervention_family = "exposure_control";
+    vi.stubGlobal("fetch", vi.fn(async () => interactionResponse(compactPacket(value))));
+
+    const result = await scoutGeminiYoutubeCandidates(INPUT, CONFIG);
+
+    expect(result.access_status).toBe("complete");
+    expect(result.data).toMatchObject({ correction_attempted: false });
   });
 
   it("requires the current generic summary basis on new automated packets", async () => {
@@ -507,10 +510,8 @@ describe("Gemini YouTube scout adapter", () => {
   });
 
   it("keeps the strict packet parser authoritative over the compact provider schema", async () => {
-    // A kind outside the list is filed as other on purpose (owner answer 459 1a), so an
-    // unsupported target distance shows the strict parser still deciding.
     const incompletePacket = compactPacketValue();
-    incompletePacket.candidate_rows[0]![4] = "unsupported_distance";
+    incompletePacket.candidate_rows[0]![5] = "unsupported_family";
     const invalidOutput = JSON.stringify(incompletePacket);
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(interactionResponse(invalidOutput))

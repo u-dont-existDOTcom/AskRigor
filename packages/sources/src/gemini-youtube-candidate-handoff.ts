@@ -80,13 +80,13 @@ export const GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS = [
  * which of its two successors was meant. A wrong value's message names only the
  * offered kinds, since it is what a repair or a caller is told to choose from.
  */
+export const GEMINI_YOUTUBE_TREATMENT_KIND_MESSAGE =
+  `must be one of ${GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS.join(", ")}: ` +
+  "the kind of the treatment the video is about, as Spark's instructions define them";
+
 export const geminiYoutubeInterventionFamilySchema = z.enum(
   [...GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS, "behavioral_environmental"] as const,
-  {
-    error: () =>
-      `must be one of ${GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS.join(", ")}: ` +
-      "the kind of the treatment the video is about, as Spark's instructions define them"
-  }
+  { error: () => GEMINI_YOUTUBE_TREATMENT_KIND_MESSAGE }
 );
 
 const discoveryQuerySchema = z.object({
