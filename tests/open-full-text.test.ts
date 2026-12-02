@@ -130,7 +130,7 @@ describe("automatic open-full-text routing", () => {
     expect(page).toMatchObject({
       status: "full_text_available",
       coverage_receipt: { exhausted: true },
-      access_boundary: expect.stringMatching(/back-matter text exceeded the indexing limit/u)
+      access_boundary: expect.stringMatching(/back-matter, table or figure text exceeded the indexing limit/u)
     });
     expect(page.access_boundary).toContain("Some publisher notes were left out of the index.");
     expect(result.limitations).toContain(page.access_boundary);

@@ -16,6 +16,7 @@ const orderedParser = new XMLParser({
 const sha256Schema = z.string().regex(/^[a-f0-9]{64}$/u);
 const blockIdSchema = z.string().regex(/^jats_[0-9]{6}_[a-f0-9]{12}$/u);
 const MAX_BLOCK_TEXT_LENGTH = 200_000;
+const MAX_BLOCKS = 100_000;
 const sectionPathSchema = z.array(z.string().min(1).max(500)).max(20);
 const AUTHOR_DISCLOSURE_FOOTNOTE_TYPES = new Set([
   "conflict", "coi-statement", "COI-statement", "financial-disclosure", "supported-by"
@@ -47,7 +48,7 @@ export const jatsStudyIndexSchema = z.object({
     document_completeness: z.enum(["full_text_with_body", "front_matter_only"])
   }).strict(),
   section_paths: z.array(sectionPathSchema).max(10_000),
-  blocks: z.array(jatsStudyBlockSchema).max(100_000),
+  blocks: z.array(jatsStudyBlockSchema).max(MAX_BLOCKS),
   article_metadata_block_ids: z.array(blockIdSchema).max(100_000).optional(),
   oversized_auxiliary_block_omitted: z.literal(true).optional(),
   publisher_notes_omitted: z.literal(true).optional()
@@ -242,6 +243,12 @@ function addBlock(
 ): void {
   const text = normalizeText(rawText);
   if (text.length === 0) return;
+  // Material after the body stops at the index's limit rather than failing the whole index (Codex's review of #616:
+  // 100,000 figures in a floats-group failed the article body with them).
+  if (auxiliaryCoverage !== undefined && blocks.length >= MAX_BLOCKS) {
+    auxiliaryCoverage.omittedOversizedBlock = true;
+    return;
+  }
   if (text.length > MAX_BLOCK_TEXT_LENGTH) {
     if (auxiliaryCoverage !== undefined) {
       auxiliaryCoverage.omittedOversizedBlock = true;

@@ -169,4 +169,19 @@ describe("JATS study document index", () => {
     ]);
     expect(index.section_paths).toContainEqual(["Tables and figures"]);
   });
+
+  // Codex's review of #616: more figures than the index holds made the whole index fail, body included. Material after
+  // the body stops at the index's limit and is reported as left out.
+  it("keeps the body when the floats-group holds more blocks than the index can", async () => {
+    const source = await article();
+    const bodyBlocks = indexJatsStudyDocument(source).blocks;
+    const figure = "<fig><caption><p>A.</p></caption><graphic/></fig>";
+    const xml = source.xml.replace("</article>", `<floats-group>${figure.repeat(100_000)}</floats-group></article>`);
+    const content_sha256 = createHash("sha256").update(xml).digest("hex");
+    const index = indexJatsStudyDocument({ ...source, xml, content_sha256, content_bytes: Buffer.byteLength(xml) });
+
+    expect(index.blocks).toHaveLength(100_000);
+    expect(index.blocks.slice(0, bodyBlocks.length)).toEqual(bodyBlocks);
+    expect(index.oversized_auxiliary_block_omitted).toBe(true);
+  }, 60_000);
 });
