@@ -343,10 +343,12 @@ describe("numbers against the wording (owner answers 149a and 153b)", () => {
     const wording = "Over 12 weeks, the tremor score halved in 30 of 120 adults on zentarine and 18 of 120 on placebo, " +
       "a number needed to treat of 10.";
     expect(codes([unclear], wording)).toEqual(["numbers[0] difference_not_clear"]);
-    expect(atlasNumbersProblems([unclear], wording)[0]!.message).toBe("numbers[0] gives nnt. The estimated difference was 10 percentage points " +
-      "(option minus comparator); its 95% interval was -0.2 to 20 percentage points. " +
-      "Report the estimate and interval. The interval is compatible with a decrease, no change, and an increase. " +
-      "Leave nnt out because the interval includes zero.");
+    expect(atlasNumbersProblems([unclear], wording)[0]!.message).toBe("numbers[0] gives nnt. AskRigor estimated a " +
+      "difference of 10 more out of 100 (option compared with comparator). AskRigor worked out the 95% interval " +
+      "from the two groups' counts using Newcombe's score method, treating the groups as independent. Report the " +
+      "estimate and identify this interval as AskRigor's calculation from the counts. If the study reports its own " +
+      "interval for this comparison, give that interval too and label which is which. Leave nnt out because the " +
+      "range runs from 0.2 fewer to 20 more out of 100 and so includes no difference.");
     // Left out, the figure stands, and no harms are asked for beside it.
     expect(codes([{ ...unclear, nnt: undefined }], wording.replace(", a number needed to treat of 10", ""))).toEqual([]);
     // Newcombe's published examples (Statistics in Medicine 1998, method 10).
