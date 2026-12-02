@@ -530,6 +530,14 @@ export interface QuoteSource {
 }
 
 /** What looking quotes up in one source's text found. */
+export type QuoteTextOrigin = { pmid: string } | { handle: string };
+
+/** Observations for the panel, keyed by the exact lookup returned to the check. */
+export type QuoteEvidence = WeakMap<object, {
+  abstractPmids: readonly string[];
+  matchOrigin: QuoteTextOrigin | undefined;
+}>;
+
 export interface QuotesLookup {
   /** The text the quotes were looked up in; undefined when there was none to read. */
   document?: SourceLineDocument;
@@ -551,14 +559,15 @@ export async function lookUpQuotes(
   quotes: readonly string[],
   texts: SourceLineTexts,
   cache: QuoteCache = quoteCache(),
-  matching: QuoteMatching = "standard"
+  matching: QuoteMatching = "standard",
+  onText?: (origin: QuoteTextOrigin) => void
 ): Promise<QuotesLookup> {
   const { handles, pmids } = source;
-  let selected: { document: SourceLineDocument; key: string } | undefined;
+  let selected: { document: SourceLineDocument; key: string; origin: QuoteTextOrigin } | undefined;
   for (const handle of handles) {
     const document = texts.fullText(handle);
     if (document !== undefined) {
-      selected = { document, key: `handle|${handle}` };
+      selected = { document, key: `handle|${handle}`, origin: { handle } };
       break;
     }
   }
@@ -571,7 +580,7 @@ export async function lookUpQuotes(
       const abstract = await read;
       if (abstract === null) unreadable = true;
       if (abstract !== undefined && abstract !== null) {
-        selected = { document: abstract, key: `pmid|${pmid}` };
+        selected = { document: abstract, key: `pmid|${pmid}`, origin: { pmid } };
         break;
       }
     }
@@ -582,6 +591,8 @@ export async function lookUpQuotes(
       quotes: quotes.map(() => ({ outcome: "not_checked" }))
     };
   }
+  // The explorer's observation: the text these quotes are looked up in (the handle or the PMID selected above).
+  onText?.(selected.origin);
   // A text handle can expire between quotes while the list of candidates stays the same.
   const { document } = selected;
   const key = `${matching}|${selected.key}`;
@@ -611,7 +622,8 @@ export async function lookUpSourceLines(
   requests: readonly SourceLineRequest[],
   texts: SourceLineTexts,
   cache: QuoteCache = quoteCache(),
-  matching: QuoteMatching = "standard"
+  matching: QuoteMatching = "standard",
+  evidence?: QuoteEvidence
 ): Promise<SourceLineLookup[]> {
   const lookups: SourceLineLookup[] = [];
   for (const { line, keySource, handles, pmids } of requests) {
@@ -630,8 +642,10 @@ export async function lookUpSourceLines(
     // the answers still showed that both were found).
     const same = conclusion !== undefined && quoteForm(sentence) === quoteForm(conclusion);
     // A backing line may give no conclusion, which is then simply not looked up.
+    let origin: QuoteTextOrigin | undefined;
+    const recordText = evidence === undefined ? undefined : (used: QuoteTextOrigin) => { origin = used; };
     const { document, reason, quotes } = await lookUpQuotes({ handles, pmids },
-      same || conclusion === undefined ? [sentence] : [sentence, conclusion], texts, cache, matching);
+      same || conclusion === undefined ? [sentence] : [sentence, conclusion], texts, cache, matching, recordText);
     if (document === undefined) {
       lookups.push(unchecked(reason ?? "no_text"));
       continue;
@@ -639,7 +653,7 @@ export async function lookUpSourceLines(
     const expired = reason === "text_expired";
     const [first, second] = [quotes[0]!, quotes[1] ?? { outcome: "not_checked" as const, section: undefined }];
     const unfound = first.outcome === "not_checked" || (conclusion !== undefined && second.outcome === "not_checked");
-    lookups.push({
+    const lookup: SourceLineLookup = {
       source,
       sentence: first.outcome,
       ...(first.section === undefined ? {} : { sentence_section: first.section }),
@@ -648,7 +662,9 @@ export async function lookUpSourceLines(
       text: document.kind,
       ...(same ? { reason: "same_quote" as const }
         : unfound ? { reason: expired ? "text_expired" as const : "too_short" as const } : {})
-    });
+    };
+    evidence?.set(lookup, { matchOrigin: origin, abstractPmids: origin !== undefined && "pmid" in origin ? [origin.pmid] : [] });
+    lookups.push(lookup);
   }
   return lookups;
 }

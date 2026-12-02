@@ -30,8 +30,10 @@ import { readingSummarySchema, researchReadingSummary, searchRecords } from "./r
 import {
   comparisonSentenceNote, comparisonSentenceSchema, comparisonVerb, comparisonWorkParts, joinedParts, ownTextSentence,
   sentenceInSuppliedCopyNote, sentenceMissingNote, sentenceWithoutStudyNote, SHOWN_SENTENCES_SAY, shownSentenceLine,
-  type ComparisonReadings, type ComparisonSentenceLookup, type ComparisonSentenceRequest, type ShownSentence
+  type ComparisonReadings, type ComparisonSentenceLookup, type ComparisonSentenceRequest, type ComparisonSentenceText, type ShownSentence
 } from "./closing-comparison.js";
+
+import type { QuoteEvidence, QuoteTextOrigin } from "./source-lines.js";
 
 import { z } from "zod";
 import { droppedInputNotes, inputPath, salvageFinalizeInput } from "./salvage-finalize-input.js";
@@ -1973,6 +1975,8 @@ export interface FinalizeResearchOptions {
   closingComparison?: boolean;
   /** Each comparison sentence as looked up after this check's earlier pass (owner answer 416a), by its entry. */
   comparisonSentenceLookups?: readonly ComparisonSentenceLookup[];
+  /** Request-local observations for the preview. The final check never reads them to make a decision. */
+  evidenceExplorer?: QuoteEvidence;
   /**
    * Owner answer 412a, option c (24 Nov 2026), while its switch holds for the account: one note when no receipt shows
    * HRP's core was given in this research (hrpCoreShown). `account` is the binding its plain-answer receipts sign. It
@@ -3128,6 +3132,13 @@ export function finalizeResearch(
   // search's receipt ties each record's identifiers too, as the database lists them (its record groups), and a page
   // receipts of two papers sign names neither.
   const linkedPapers = new LinkedPapers();
+  const explorer = options.evidenceExplorer === undefined ? undefined : {
+    declarations: new Map<string, AnswerReading[]>(),
+    comparisonPapers: new Map<string, string>(),
+    sourceQuotes: [] as EvidenceQuote[],
+    comparisonQuotes: [] as EvidenceQuote[],
+  };
+  const threadReadings = new Map<string, AnswerReading>();
   for (const { kind, claims, issuedAt } of verified) {
     if (PAPER_TIE_KINDS.has(kind)) {
       papers.tie(claims);
@@ -3329,7 +3340,10 @@ export function finalizeResearch(
     readings[index] = threadReading ?? verifiedAnswerReading(source.read_depth,
       { audited, searchCopy, read, readSearchCopy, atlasChecked: checkedInAtlas(source.id) });
     const receiptsShow = receiptReadings(sourceReceipts, checkedInAtlas(source.id));
-    if (threadReading !== undefined) receiptsShow.add(threadReading);
+    if (threadReading !== undefined) {
+      receiptsShow.add(threadReading);
+      if (explorer !== undefined) threadReadings.set(source.id, threadReading);
+    }
     shownReadings[index] = receiptsShow;
     if (input.answer_draft !== undefined) {
       if (studyLinks.some(linked) || identifierShown(shownProse, id)) citedSources.add(index);
@@ -3498,6 +3512,7 @@ export function finalizeResearch(
         entry,
         verdict: bar === undefined ? "same" as const : judgeSourceReading(entry.reading, bar, shownSet, { otherRoute })
       }));
+      explorer?.declarations.set(source.id, shownEntries.map(({ entry }) => entry.reading));
       if (placed.length > 0) {
         for (const entry of given.filter((one) => !placed.some(({ entry: shown }) => shown === one))) {
           addStep("declaration", rule`source_reading's entry claiming ${entry.reading} for ${source.id} quotes words the answer doesn't show, so it is set aside: copy them exactly from answer_draft, or leave the entry out.`);
@@ -4734,6 +4749,17 @@ export function finalizeResearch(
           };
           if (studies !== undefined && shown) {
             const lookup = options.comparisonSentenceLookups?.find((looked) => looked.entry === index);
+            if (explorer !== undefined && noteOn) {
+              for (const source of studies.counted) explorer.comparisonPapers.set(source, paperName(source));
+              if (lookup !== undefined) {
+                const source = lookup.source ?? studies.papers[0]?.source;
+                if (source !== undefined) explorer.comparisonQuotes.push({ source, lookup,
+                  match: given !== undefined && lookup.outcome === "found" && lookup.text !== undefined
+                    ? { kind: "comparison", number: number + plainAnswer.first, text: lookup.text, section: lookup.section }
+                    : undefined,
+                });
+              }
+            }
             if (studies.papers.length === 0) {
               if (given !== undefined) tell(sentenceWithoutStudyNote(at), false);
             } else if (given === undefined) {
@@ -4993,6 +5019,13 @@ export function finalizeResearch(
     const line = sourceLines[index];
     if (line === undefined) return [];
     const key = input.key_sources.find(({ id }) => normalizeIdentifier(id) === normalizeIdentifier(lookup.source));
+    if (explorer !== undefined && lookup.text !== undefined) {
+      const locations: SourceLineQuoteMatch["locations"] = [];
+      if (lookup.sentence === "found") locations.push({ kind: "sentence", section: lookup.sentence_section });
+      if (lookup.conclusion === "found") locations.push({ kind: "conclusion", section: lookup.conclusion_section });
+      explorer.sourceQuotes.push({ source: line.source, lookup,
+        match: locations.length === 0 ? undefined : { kind: "source_line", number: index + 1, text: lookup.text, locations } });
+    }
     return [{ ...lookup, label: key?.answer_marker ?? lookup.source,
       shown: quoteShown(draft, line.sentence) && quoteShown(draft, line.conclusion) }];
   }) : [];
@@ -5414,6 +5447,19 @@ export function finalizeResearch(
     output.round_token = checkRound.token;
   }
   const parsedOutput = finalizeResearchOutputSchema.parse(output);
+  if (passed && draft !== undefined && explorer !== undefined && options.evidenceExplorer !== undefined) {
+    const showComparison = output.plain_answer_note !== undefined;
+    const sources = [
+      ...input.key_sources.map((source) => ({ source: source.id, name: keySourceName(source).text })),
+      ...linkedReadings,
+      ...(showComparison ? [...explorer.comparisonPapers].map(([source, name]) => ({ source, name })) : []),
+    ];
+    RESOLVED_EVIDENCE.set(parsedOutput, resolveEvidencePapers(sources, linkedPapers, verified, {
+      declarations: explorer.declarations,
+      quotes: [...explorer.sourceQuotes, ...(showComparison ? explorer.comparisonQuotes : [])],
+      threadReadings, checkedInAtlas, quoteEvidence: options.evidenceExplorer,
+    }));
+  }
   if (cardRequested) FINDINGS_CARD_REQUESTED.add(parsedOutput);
   if (passed && draft !== undefined && sourceLines.length > 0 && options.sourceLineLookups === undefined) {
     SOURCE_LINE_REQUESTS.set(parsedOutput, sourceLineRequests);
@@ -5581,6 +5627,130 @@ export function settleFindingsLedger(result: FinalizeResearchOutput, settle: {
   for (const note of fresh) if (!notes.includes(note)) notes.push(note);
   if (notes.length > 0) result.notes = notes;
   return ledger;
+}
+
+interface ComparisonQuoteMatch {
+  kind: "comparison";
+  number: number;
+  text: ComparisonSentenceText;
+  section: string | undefined;
+}
+
+interface SourceLineQuoteMatch {
+  kind: "source_line";
+  number: number;
+  text: ComparisonSentenceText;
+  locations: Array<{ kind: "sentence" | "conclusion"; section: string | undefined }>;
+}
+
+export type VerifiedQuoteMatch = (ComparisonQuoteMatch | SourceLineQuoteMatch) & { unidentifiedOrigin?: true };
+
+/** One source the completed check used, grouped for display by its signed paper identity. */
+export interface ResolvedEvidencePaper {
+  id: string;
+  name: string;
+  reading: ShownReading | "not_looked_up" | undefined;
+  ambiguous: boolean;
+  declarations: readonly AnswerReading[];
+  matches: readonly VerifiedQuoteMatch[];
+}
+
+interface EvidenceQuote {
+  source: string;
+  lookup: SourceLineLookup | ComparisonSentenceLookup;
+  match: VerifiedQuoteMatch | undefined;
+}
+
+function resolveEvidencePapers(
+  sources: readonly { source: string; name: string; reading?: LinkedReadingCheck["reading"] }[],
+  linkedPapers: LinkedPapers,
+  receipts: readonly VerifiedReceipt[],
+  observations: {
+    declarations: ReadonlyMap<string, readonly AnswerReading[]>;
+    threadReadings: ReadonlyMap<string, AnswerReading>;
+    checkedInAtlas: (source: string) => boolean;
+    quotes: readonly EvidenceQuote[];
+    quoteEvidence: QuoteEvidence;
+  }
+): ResolvedEvidencePaper[] {
+  // Start with the completed check's sources. Group rows and attribute receipts by paper, since the check's
+  // older comparison graph also joins identifiers through shared pages.
+  const ambiguous = linkedPapers.ambiguousIdentities();
+  const receiptsByPaper = linkedPapers.attributedReceipts(receipts);
+  const rows = new Map<string, {
+    name: string;
+    shown: Set<ShownReading>;
+    declarations: Set<AnswerReading>;
+    matches: VerifiedQuoteMatch[];
+    linked: boolean;
+    atlasChecked: boolean;
+  }>();
+  const rowFor = (id: string, name = id, linked = false) => {
+    let row = rows.get(id);
+    if (row === undefined) {
+      row = { name, shown: receiptReadings(receiptsByPaper.get(id) ?? [], false),
+        declarations: new Set(), matches: [], linked, atlasChecked: false };
+      rows.set(id, row);
+    }
+    return row;
+  };
+  for (const { source, name, reading } of sources) {
+    const id = linkedPapers.identity(source);
+    const row = rowFor(id, name, reading !== undefined);
+    if (observations.checkedInAtlas(source) || linkedPapers.identifiers(id).some(observations.checkedInAtlas)) {
+      row.atlasChecked = true;
+    }
+    const thread = observations.threadReadings.get(source);
+    if (thread !== undefined) row.shown.add(thread);
+    for (const reading of observations.declarations.get(source) ?? []) row.declarations.add(reading);
+  }
+
+  const handlePapers = new Map<string, Set<string>>();
+  for (const [id, records] of receiptsByPaper) {
+    for (const { kind, claims } of records) {
+      const handle = text(claims.handle);
+      if (!SOURCE_TEXT_KINDS.has(kind) || handle === "") continue;
+      const ids = handlePapers.get(handle) ?? new Set<string>();
+      ids.add(id);
+      handlePapers.set(handle, ids);
+    }
+  }
+  const originPaper = (origin: QuoteTextOrigin): string | undefined => {
+    if ("pmid" in origin) return linkedPapers.identity(origin.pmid);
+    const ids = handlePapers.get(origin.handle);
+    return ids?.size === 1 ? ids.values().next().value : undefined;
+  };
+  for (const { source, lookup, match } of observations.quotes) {
+    const observed = observations.quoteEvidence.get(lookup);
+    const claimed = linkedPapers.identity(source);
+    for (const pmid of observed?.abstractPmids ?? []) {
+      rowFor(linkedPapers.identity(pmid)).shown.add("abstract_only");
+    }
+    // The check can look in a different paper through a shared page. Add the paper whose text it actually used.
+    // For a new row, show only a bibliographic identifier. A replay may only carry the saved lookup's source.
+    const id = observed === undefined ? claimed
+      : observed.matchOrigin === undefined ? undefined : originPaper(observed.matchOrigin);
+    const row = id === undefined ? undefined : rows.get(id) ??
+      (observed !== undefined && (isDoi(id) || isPmid(id) || isPmcid(id)) ? rowFor(id) : undefined);
+    if (row === undefined) {
+      if (match !== undefined) rows.get(claimed)?.matches.push({ ...match, unidentifiedOrigin: true });
+      continue;
+    }
+    if (lookup.text === "abstract") row.shown.add("abstract_only");
+    if (match !== undefined) row.matches.push(match);
+  }
+  return [...rows].map(([id, row]) => ({
+    id, name: row.name, ambiguous: ambiguous.has(id), declarations: [...row.declarations], matches: row.matches,
+    reading: deepestRead(row.shown) ?? (row.shown.has("partial_text") ? "partial_text" : undefined) ??
+      (row.atlasChecked ? "atlas_checked" : row.linked ? linkedReading(row.shown) : deepestShown(row.shown)),
+  }));
+}
+
+const RESOLVED_EVIDENCE = new WeakMap<FinalizeResearchOutput, readonly ResolvedEvidencePaper[]>();
+
+/** Request-local evidence from a passing check. Receipts and quote lookup inputs stay server-side. */
+export function resolvedEvidenceOf(result: FinalizeResearchOutput): readonly ResolvedEvidencePaper[] | undefined {
+  return RESOLVED_EVIDENCE.get(result);
 }
 
 // What a passing check gives the meaning judge, by the result it returned; nothing else reads it, and it goes with the
@@ -6836,6 +7006,13 @@ const PAPER_TIE_KINDS: ReadonlySet<string> = new Set([
 // The receipts that name the handle of a text AskRigor holds (owner answer 237a).
 const SOURCE_TEXT_KINDS: ReadonlySet<string> = new Set(["full_text_read", "study_audit", "review_audit"]);
 
+function paperReceiptNames({ kind, claims }: VerifiedReceipt): string[] {
+  if (!PAPER_TIE_KINDS.has(kind) && kind !== "literature_search" && kind !== "full_text_lead" &&
+      kind !== "full_text_route_failure") return [];
+  return [...["id", "doi", "pmid", "pmcid", "url"].map((key) => text(claims[key])), ...list(claims.ids)]
+    .filter(Boolean).map(normalizeIdentifier);
+}
+
 /** One paper's identifiers and pages across receipts: each receipt joins the identifiers it names. */
 class PaperLinks {
   private readonly parent = new Map<string, string>();
@@ -6920,6 +7097,44 @@ class LinkedPapers {
     this.groups = undefined;
   }
 
+  /** A key for grouping a citation or quote. A shared page has its own key, independent of its signers. */
+  identity(source: string): string {
+    const id = normalizeIdentifier(source);
+    if (!/^https?:\/\//iu.test(id)) return this.root(id);
+    const page = paperPageKey(id);
+    if (this.pageRoots(page).size > 1) return page;
+    const paper = exactLinkPaper(id, (link) => this.paperOfPage(link));
+    return paper === undefined ? page : this.root(paper);
+  }
+
+  /** The shared pages and every distinct paper whose receipts signed them. */
+  ambiguousIdentities(): Set<string> {
+    const ambiguous = new Set<string>();
+    for (const page of this.signers.keys()) {
+      const roots = this.pageRoots(page);
+      if (roots.size <= 1) continue;
+      ambiguous.add(page);
+      for (const root of roots) ambiguous.add(root);
+    }
+    return ambiguous;
+  }
+
+  /** Each receipt follows the papers it names. A shared page alone cannot attribute a receipt. */
+  attributedReceipts(receipts: readonly VerifiedReceipt[]): Map<string, VerifiedReceipt[]> {
+    const byPaper = new Map<string, VerifiedReceipt[]>();
+    for (const receipt of receipts) {
+      const identities = new Set(paperReceiptNames(receipt)
+        .filter((id) => !/^https?:\/\//iu.test(id) || this.pageRoots(paperPageKey(id)).size <= 1)
+        .map((id) => this.identity(id)));
+      for (const id of identities) {
+        const existing = byPaper.get(id) ?? [];
+        existing.push(receipt);
+        byPaper.set(id, existing);
+      }
+    }
+    return byPaper;
+  }
+
   /** Every identifier tied to this one, itself included: its paper's identifiers and the pages that are its alone. */
   identifiers(id: string): string[] {
     const root = /^https?:\/\//iu.test(id) ? this.pageRoot(paperPageKey(id)) : this.root(id);
@@ -6947,6 +7162,10 @@ class LinkedPapers {
   paperOfPage(link: string): string | undefined {
     const key = paperPageKey(link);
     return this.pageRoot(key) === undefined ? undefined : this.signers.get(key)!.papers[0];
+  }
+
+  private pageRoots(key: string): Set<string> {
+    return new Set(this.signers.get(key)?.papers.map((paper) => this.root(paper)));
   }
 
   /** The paper a page belongs to: undefined when no receipt naming a paper signed it, or receipts of two papers did. */
