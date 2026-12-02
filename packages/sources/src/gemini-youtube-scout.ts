@@ -947,7 +947,8 @@ function attemptProviderPacket(
   ): PacketAttemptFailure => ({
     success: false,
     code,
-    issues: [...issues, ...retired.filter(({ path }) => !issues.some((issue) => issue.path === path))]
+    // First, so the repair's 32-issue window always holds them.
+    issues: [...retired, ...issues.filter(({ path }) => !retired.some((issue) => issue.path === path))]
   });
   let packet: GeminiYoutubeCandidatePacket;
   try {
@@ -990,7 +991,8 @@ function retiredKindIssues(output: string): GeminiYoutubeCandidateHandoffIssue[]
     : undefined;
   if (!Array.isArray(rows)) return [];
   return rows.flatMap((row, index) =>
-    Array.isArray(row) && typeof row[5] === "string" &&
+    // Only a whole 12-cell row: in a short row the cells have shifted.
+    Array.isArray(row) && row.length === 12 && typeof row[5] === "string" &&
       !(GEMINI_YOUTUBE_OFFERED_TREATMENT_KINDS as readonly string[]).includes(row[5]) &&
       geminiYoutubeInterventionFamilySchema.safeParse(row[5]).success
       ? [{
