@@ -12,6 +12,7 @@ import type { ResearchOperationHandler } from "./research-operation.js";
 import { shareCodeSchema, sharedAnswerIdSchema, sharedAnswerInputSchema } from "./shared-answers.js";
 import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
 import { sourceReadingInputSchema } from "./source-reading.js";
+import { materialIdentitySchema } from "./material-identities.js";
 import { keyNameSchema, nameFormsSchema, searchCoverageSchema } from "./absence-searches.js";
 import { studyMapSchema } from "./study-map.js";
 import { ATLAS_SHOWN_BY, keepItemsInputSchema } from "./atlas/kept-review.js";
@@ -113,6 +114,11 @@ const findingsSaveMarkerSchema = z.unknown().optional();
 
 const LATER_INPUT_SHAPES = Object.freeze({
   finalize_research: {
+    material_identity: materialIdentitySchema.optional().describe(
+      "For results where exact material identity could change the comparison, declare the links from species or product " +
+      "through variety or isolate, batch, sample and assay. Use null for an inapplicable variety or isolate. Copy the " +
+      "result's draft quote, give its detection limit when below detection, and declare whether the numerical comparison " +
+      "matches the samples. The notes check these declarations and do not judge comparative evidence."),
     community_evidence: z.enum(["researched", "not_relevant"]).optional()
       .describe("Community research declaration. Missing declarations, coverage and lane-report gaps are notes; material access boundaries remain limits to state in your own words."),
     treatment_choice: z.enum(["compared", "not_compared"]).optional()

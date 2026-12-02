@@ -39,4 +39,8 @@ describe("owner-approved December lesson guidance", () => {
   it("Keep tested regimens separate from individual optimization", () => {
     expect(rule("TestedVersusIndividuallyOptimizedRegimens")).toEqual(["<Rule name=\"TestedVersusIndividuallyOptimizedRegimens\" priority=\"High\">\n   Name how each regimen was selected, such as fixed, weight-adjusted, self-selected, adjusted for tolerability, or individually optimized. Limit a null result to the regimen tested. When individual optimization is the question, distinguish existing dose-response evidence from what a blinded optimization followed by independent validation would test.\n  </Rule>"]);
   });
+
+  it("Trace material identity through the sample and assay", () => {
+    expect(rule("MaterialIdentityThroughAssay")).toEqual(["<Rule name=\"MaterialIdentityThroughAssay\" priority=\"High\">\n   Record which species or product, variety or isolate, batch, sample, and measurement method each result refers to. Connect only identities the sources support. State the detection limit for a below-detection result and keep unmatched samples out of numerical comparisons.\n  </Rule>"]);
+  });
 });

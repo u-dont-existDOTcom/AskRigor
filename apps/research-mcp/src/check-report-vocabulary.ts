@@ -2686,6 +2686,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "unknown_protocol_element",
   "unlink",
   "unlisted",
+  "unmatched",
   "unparsable",
   "unpaywall",
   "unpaywall_configuration_invalid",

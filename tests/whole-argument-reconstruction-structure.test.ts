@@ -48,7 +48,7 @@ describe("Universal whole-argument reconstruction integration", () => {
     );
     expect(universal).toContain("Accuracy outranks agreement");
     expect(sha256(hrp)).toBe(
-      "424d70e7cce807d2f61951832c4f24f3ed0c7e44e14a5bcc58425d6f2bf4b5c6"
+      "47a2d5293c5a0d47054db8aab985db139306cf21fa9310cd0710f77f2a940dcb"
     );
   });
 });

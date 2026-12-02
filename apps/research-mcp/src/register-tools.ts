@@ -51,6 +51,7 @@ import {
   linkedReadingGuidance, READING_RESULT_WHEN, readingResultNote, receiptReadingNote, sourceReadingGuidance,
   STUDY_LINK_GUIDANCE, STUDY_READING_DISCLOSURE
 } from "./source-reading.js";
+import { materialIdentityNotes } from "./material-identities.js";
 import { europePmcRecordGroups } from "./reading-summary.js";
 import { SMALL_LITERATURE_SEARCH_NOTE, SPARSE_SEARCH_NOTE } from "./absence-searches.js";
 import {
@@ -3345,6 +3346,10 @@ function defineResearchOperations(
       }
       const card = result.findings_card;
       const analyses = result.analyses_saved;
+      if (checkedInput?.material_identity !== undefined) {
+        const identityNotes = materialIdentityNotes(checkedInput.material_identity, checkedInput.answer_draft ?? "");
+        if (identityNotes.length > 0) result.notes = [...(result.notes ?? []), ...identityNotes];
+      }
       const passing = result.status === "ready" || result.status === "ready_with_limits";
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
       const toolResult = successfulToolResult(

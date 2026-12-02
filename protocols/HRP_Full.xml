@@ -2474,6 +2474,10 @@
   measured, estimated, recalled, inferred, or uncertain).
  </Rule>
 
+  <Rule name="MaterialIdentityThroughAssay" priority="High">
+   Record which species or product, variety or isolate, batch, sample, and measurement method each result refers to. Connect only identities the sources support. State the detection limit for a below-detection result and keep unmatched samples out of numerical comparisons.
+  </Rule>
+
   <Rule name="TestedVersusIndividuallyOptimizedRegimens" priority="High">
    Name how each regimen was selected, such as fixed, weight-adjusted, self-selected, adjusted for tolerability, or individually optimized. Limit a null result to the regimen tested. When individual optimization is the question, distinguish existing dose-response evidence from what a blinded optimization followed by independent validation would test.
   </Rule>
