@@ -13,6 +13,7 @@ import {
 } from "@askrigor/evidence-repository";
 import { sectionKind, type ForumPage } from "@askrigor/sources";
 
+import { checkAtlasSources } from "../apps/research-mcp/src/findings/source-checks.js";
 import { forumTextDigest, forumThreadDigest } from "../apps/research-mcp/src/forum-thread-links.js";
 import { checkNewsCard, newsCardDigest, newsCardSchema, type NewsCard } from "../apps/research-mcp/src/news/card.js";
 import { publishNewsDay, type NewsDayPayload, type NewsReading } from "../apps/research-mcp/src/news/day.js";
@@ -363,6 +364,50 @@ describe("finalize_research looks an official notice's quotes up in the page its
     expect(item!.receiptClaims.nl).toEqual(["1:f:web_page", "2:f:web_page", "3:f:web_page", "4:f:full_text"]);
     // Nothing of the page is kept: the record holds what it held before.
     expect(JSON.stringify(item)).not.toContain("Skip to main content");
+  });
+
+  it("separates an authenticated passage match from verification of an Atlas record citation", async () => {
+    const record = {
+      url: "https://records.example/archive/cedar-register/second-edition",
+      identifier: "Cedar Register Archive",
+      edition: "Second edition",
+      locator: "Appendix C, entry Cedar",
+      passage: "The Cedar entry records the opening of the western reading room on the first Monday of spring.",
+    };
+    const original = [record.identifier + ".", record.edition + ".", record.locator + ".",
+      record.passage, filler(40)].join("\n");
+    let visibleText = original;
+    const { call, reader } = await setUp(async (url) => page(visibleText, { url }));
+    const result = await call("read_forum_thread", { url: record.url });
+    const receipt = verifyResearchReceipt(result.research_receipt as string, { secret: SECRET });
+    if (!receipt.ok) throw new Error("The invented record's page-read receipt did not verify");
+    expect(receipt).toMatchObject({ kind: "forum_thread_read",
+      claims: { u: forumThreadDigest(record.url), v: "page", tx: forumTextDigest(original) } });
+    expect(receipt.claims).not.toHaveProperty("edition");
+    expect(receipt.claims).not.toHaveProperty("locator");
+
+    const textDigest = receipt.claims.tx;
+    if (typeof textDigest !== "string") throw new Error("The page-read receipt lacks a text digest");
+    const lines = [line(record.passage, "finding", record.url)];
+    const sources = [request(0, record.url, [textDigest])];
+    await expect(lookUpNewsPages(lines, sources, reader)).resolves.toMatchObject([
+      { sentence: "found", text: "web_page" },
+    ]);
+    visibleText = original.replace(record.edition, "Third edition");
+    await expect(lookUpNewsPages(lines, sources, reader)).resolves.toMatchObject([
+      { sentence: "not_checked", reason: "text_changed" },
+    ]);
+
+    await expect(checkAtlasSources([record.identifier, record.url], {
+      crossref: { mailto: "synthetic@example.org" },
+      pubmed: { tool: "askrigor-test", email: "synthetic@example.org" },
+    })).resolves.toEqual({
+      status: "refused",
+      sources: [
+        { source: record.identifier, outcome: "invalid_identifier" },
+        { source: record.url, outcome: "invalid_identifier" },
+      ],
+    });
   });
 
   it("finds the paper's closing-comparison sentence in the same call that rereads the official notice", async () => {
