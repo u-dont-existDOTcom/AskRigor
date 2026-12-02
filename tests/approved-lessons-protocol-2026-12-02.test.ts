@@ -47,4 +47,8 @@ describe("owner-approved December lesson guidance", () => {
   it("Lead with comparable absolute benefit and harm estimates", () => {
     expect(rule("ComparableAbsoluteOutcomesFirst")).toEqual(["<Rule name=\"ComparableAbsoluteOutcomesFirst\" priority=\"High\">\n   Put the main absolute benefit and serious harm estimates together at the top, with the population, denominator, time horizon and uncertainty visible beside each. Label whether an estimate came from a comparison that can support a causal conclusion.\n  </Rule>"]);
   });
+
+  it("Distinguish textual absence from empirical and clinical absence", () => {
+    expect(rule("KindsOfAbsenceAndEvidence")).toEqual(["<Rule name=\"KindsOfAbsenceAndEvidence\" priority=\"High\">\n   Say whether the claim concerns exact wording in a named text, evidence found in an empirical search, or an effect a comparison can rule out. For a text search, give the edition or corpus, terms, and coverage limits. Use clinical study and precision checks for claims about clinical effects.\n  </Rule>"]);
+  });
 });

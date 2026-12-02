@@ -3596,6 +3596,10 @@
    classes and full texts not adequately assessed and narrow only the claims they could affect.
   </Rule>
 
+  <Rule name="KindsOfAbsenceAndEvidence" priority="High">
+   Say whether the claim concerns exact wording in a named text, evidence found in an empirical search, or an effect a comparison can rule out. For a text search, give the edition or corpus, terms, and coverage limits. Use clinical study and precision checks for claims about clinical effects.
+  </Rule>
+
   <Rule name="UserNamedInterventionSweep" priority="Critical">
    When the user names an intervention, especially a contested one they have used, search before judging its evidence:
    its exact identity and synonyms, the indication, and the exact route, in human studies, case series and cohorts.

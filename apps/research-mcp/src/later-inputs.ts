@@ -12,6 +12,7 @@ import type { ResearchOperationHandler } from "./research-operation.js";
 import { shareCodeSchema, sharedAnswerIdSchema, sharedAnswerInputSchema } from "./shared-answers.js";
 import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
 import { sourceReadingInputSchema } from "./source-reading.js";
+import { textualAbsencesSchema } from "./textual-absence.js";
 import { materialIdentitySchema } from "./material-identities.js";
 import { keyNameSchema, nameFormsSchema, searchCoverageSchema } from "./absence-searches.js";
 import { studyMapSchema } from "./study-map.js";
@@ -119,6 +120,10 @@ const LATER_INPUT_SHAPES = Object.freeze({
       "through variety or isolate, batch, sample and assay. Use null for an inapplicable variety or isolate. Copy the " +
       "result's draft quote, give its detection limit when below detection, and declare whether the numerical comparison " +
       "matches the samples. The notes check these declarations and do not judge comparative evidence."),
+    textual_absences: textualAbsencesSchema.optional().describe(
+      "Use for exact wording in a named text, separately from empirical and clinical absence_claims. Give its exact draft " +
+      "quote, corpus, terms and coverage_limits, and each document's identifier, edition where known and full-text " +
+      "receipt also passed in receipts. AskRigor checks authenticated extracts while held. The result is advisory."),
     community_evidence: z.enum(["researched", "not_relevant"]).optional()
       .describe("Community research declaration. Missing declarations, coverage and lane-report gaps are notes; material access boundaries remain limits to state in your own words."),
     treatment_choice: z.enum(["compared", "not_compared"]).optional()

@@ -179,7 +179,7 @@ const load = async (protocol: "hrp" | "universal") =>
 const undo109 = async (protocol: "hrp" | "universal") =>
   (protocol === "hrp" ? undoOwnerQuestion109Hrp : undoOwnerQuestion109Universal)(await loadCurrent(protocol));
 const CURRENT = {
-  hrp: { version: "20.6.54", revisionDate: "2026-12-02", sha256: "ec154b45c49d60bc4b310db520f1d12665f673bf952da30f3f20ac1949cad66c" },
+  hrp: { version: "20.6.54", revisionDate: "2026-12-02", sha256: "004d8892028b0453a3a02f7330c90b6a435e7f659658d9a3375a212de4b9e31f" },
   universal: { version: "20.5.46", revisionDate: "2026-10-21", sha256: "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e" },
 } as const;
 interface Edits {

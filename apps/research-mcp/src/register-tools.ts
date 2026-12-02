@@ -51,6 +51,7 @@ import {
   linkedReadingGuidance, READING_RESULT_WHEN, readingResultNote, receiptReadingNote, sourceReadingGuidance,
   STUDY_LINK_GUIDANCE, STUDY_READING_DISCLOSURE
 } from "./source-reading.js";
+import { textualAbsenceNotes } from "./textual-absence.js";
 import { materialIdentityNotes } from "./material-identities.js";
 import { europePmcRecordGroups } from "./reading-summary.js";
 import { SMALL_LITERATURE_SEARCH_NOTE, SPARSE_SEARCH_NOTE } from "./absence-searches.js";
@@ -3349,6 +3350,15 @@ function defineResearchOperations(
       if (checkedInput?.material_identity !== undefined) {
         const identityNotes = materialIdentityNotes(checkedInput.material_identity, checkedInput.answer_draft ?? "");
         if (identityNotes.length > 0) result.notes = [...(result.notes ?? []), ...identityNotes];
+      }
+      if (checkedInput?.textual_absences !== undefined) {
+        const textualNotes = textualAbsenceNotes(checkedInput.textual_absences, {
+          answer: checkedInput.answer_draft ?? "",
+          receipts: checkedInput.receipts,
+          secret,
+          readDocument: (handle) => OPEN_FULL_TEXT_READER.readAuditMaterial?.(handle),
+        });
+        if (textualNotes.length > 0) result.notes = [...(result.notes ?? []), ...textualNotes];
       }
       const passing = result.status === "ready" || result.status === "ready_with_limits";
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
