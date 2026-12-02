@@ -241,16 +241,25 @@ export function firstLookUrgentGuidance(draft: FirstLookDraft): string {
 // When the planning call was not used (text C) -------------------------------------------------------------------------
 
 /** Text C: the first text of the usual result, and the start of its next_step, while the switch holds for the account. */
-export const FIRST_LOOK_UNPLANNED = "Before anything else in this result: AskRigor's planning call did not run for this " +
-  "question, so you decide. If the person's words describe a sign that needs care now or today, reply only with the " +
-  "urgent action and what to tell whoever sees them, and end your turn. Give a first look, with no research this turn, " +
-  "only when all of these hold: their words are about one particular case (their own, someone they care for, a thing " +
-  "of theirs); they ask what is going on, what it could be, how serious it is, or what to do about a problem whose " +
-  "cause they don't know; a fact only they can give would change how urgent it is or what is most likely; one answer " +
-  "can't be right for every plausible value of it; and they have not said to research now or not to ask, and have not " +
-  "already answered such questions. Then follow the FIRST LOOK STEPS below, ask no other question from this result, " +
-  "make no other call and no web search, and end your turn; the rest of this result is for when they answer or ask for " +
-  "research. In doubt, and in every other case, go on as below.";
+export const FIRST_LOOK_UNPLANNED =
+  "Before anything else in this result: AskRigor's planning call did not run for this question, so you decide. If " +
+  "their words are about one particular case (their own, someone they care for, a thing of theirs) and already " +
+  "describe a sign that, on what they have said alone, needs care now or today, and that care has not already " +
+  "started, reply only with the urgent action and what to tell whoever sees them or it, and end your turn; when it " +
+  "would need that only if something they have not said were true, this sentence does not apply. Otherwise give a " +
+  "first look, with no research this turn, only when all of these hold: (1) their words are about one particular " +
+  "case, as above, not about people or things in general; (2) they ask what is going on, what it could be or mean, " +
+  "how serious it is, or what to do about a problem whose cause they don't know, not which of named options to " +
+  "choose or how to carry out something they have decided on, and no part of what they ask is what studies show or " +
+  "what other people with the same problem have found or tried; (3) a fact only they can give or observe has at " +
+  "least two plausible answers that lead to a different urgency, a different leading explanation or a different " +
+  "next step; and (4) no one short answer is right for every plausible value of that fact. It is research when they " +
+  "have already told you so much about it that what to do and how soon would be the same whatever else they " +
+  "answered, even though what it is stays open; when they have said, in whatever words, to research it now or not " +
+  "to ask; and when this conversation already holds a first look on it. In doubt between a first look and research, " +
+  "it is research. If you give a first look, follow the FIRST LOOK STEPS below, ask no other question from this " +
+  "result, make no other call and no web search, and end your turn; the rest of this result is for when they answer " +
+  "or ask for research. In every other case, go on as below.";
 
 /** The heading text C names. */
 export const FIRST_LOOK_STEPS_HEADING = "FIRST LOOK STEPS";
