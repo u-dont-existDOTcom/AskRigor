@@ -396,9 +396,12 @@ describe("Gemini YouTube scout adapter", () => {
   it("performs one no-search correction and combines provider usage", async () => {
     const invalid = compactPacketValue();
     invalid.candidate_rows[0]!.pop();
+    // The correction writes no text of its own: the missing why_surfaced becomes "not described" (P196).
+    const corrected = compactPacketValue();
+    corrected.candidate_rows[0]![11] = "not described";
     const fetchMock = vi.fn()
       .mockResolvedValueOnce(interactionResponse(JSON.stringify(invalid)))
-      .mockResolvedValueOnce(repairInteractionResponse());
+      .mockResolvedValueOnce(repairInteractionResponse(JSON.stringify(corrected)));
     vi.stubGlobal("fetch", fetchMock);
 
     const result = await scoutGeminiYoutubeCandidates(INPUT, CONFIG);
@@ -425,6 +428,8 @@ describe("Gemini YouTube scout adapter", () => {
     expect(JSON.stringify(repairRequest)).not.toContain(CONFIG.apiKey);
     expect(String(repairRequest.input)).toContain("Safe validation issues");
     expect(String(repairRequest.input)).toContain("Executed Google Search queries");
+    expect(String(repairRequest.input)).toContain("Write no new text");
+    expect(String(repairRequest.input)).toContain("which becomes exactly not described");
   });
 
   it("requires the current generic summary basis on new automated packets", async () => {
@@ -731,7 +736,11 @@ describe("Gemini YouTube scout adapter", () => {
         status: "in_progress",
         steps: []
       }), { status: 200 }))
-      .mockResolvedValueOnce(repairInteractionResponse(compactPacket(repaired)))
+      .mockResolvedValueOnce(repairInteractionResponse(JSON.stringify({
+        ...compactPacketValue(repaired),
+        candidate_rows: compactPacketValue(repaired).candidate_rows.map((row, index) =>
+          index === 0 ? [...row.slice(0, 11), "not described"] : row)
+      })))
       .mockResolvedValueOnce(new Response("{}", { status: 200 }));
     vi.stubGlobal("fetch", fetchMock);
 
@@ -793,6 +802,13 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
     return structuredClone(value);
   }
 
+  /** The faithful correction of missingCell: the lost why_surfaced becomes "not described", nothing else changes. */
+  function filled(value = compactWith()): CompactPacket {
+    const corrected = copy(value);
+    corrected.candidate_rows[0]![11] = "not described";
+    return corrected;
+  }
+
   /** The first answer with row 1 one cell short, the shape Codex's reproduction fixed. */
   function missingCell(value = compactWith()): CompactPacket {
     const broken = copy(value);
@@ -809,7 +825,7 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
   }
 
   it("refuses a correction that fixes the named row and rewrites another, and keeps a faithful one", async () => {
-    const rewritten = compactWith();
+    const rewritten = filled();
     rewritten.candidate_rows[1]![CLAIM] = FULL_RELIEF;
     rewritten.candidate_rows[1]![FAMILY] = "nutrition_or_elimination";
 
@@ -820,7 +836,11 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
     expect(JSON.stringify(refused.result)).not.toContain("Full relief");
     expect(refused.fetchMock).toHaveBeenCalledTimes(2);
 
-    const kept = await scoutCorrecting(missingCell(), compactWith());
+    // Filling the lost cell with text of the correction's own is refused too: it may only write "not described".
+    expect((await scoutCorrecting(missingCell(), compactWith())).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+
+    const kept = await scoutCorrecting(missingCell(), filled());
     expect(kept.result.access_status).toBe("complete");
     expect(kept.result.data).toMatchObject({ correction_attempted: true });
     if (!("packet" in kept.result.data)) throw new Error("expected a packet");
@@ -863,14 +883,15 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
     }
   });
 
-  it("lets a correction change the cells an issue names, in any row order, and nothing else", async () => {
+  it("lets a correction choose a valid kind for an invalid one, rows in place, and nothing else", async () => {
     const first = compactWith();
     first.candidate_rows[1]![FAMILY] = "unsupported_family";
 
-    const fixed = compactWith();
-    fixed.candidate_rows.reverse();
-    const accepted = await scoutCorrecting(first, fixed);
-    expect(accepted.result.access_status).toBe("complete");
+    expect((await scoutCorrecting(first, compactWith())).result.access_status).toBe("complete");
+    // The order stays: the title lookup searches the first titles (Codex's third review of #617).
+    const reversed = compactWith();
+    reversed.candidate_rows.reverse();
+    expect((await scoutCorrecting(first, reversed)).result.error?.code).toBe("gemini_youtube_scout_invalid_packet");
 
     const fixedAndRewritten = compactWith();
     fixedAndRewritten.candidate_rows[1]![CLAIM] = FULL_RELIEF;
@@ -972,17 +993,30 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
       .toBe("gemini_youtube_scout_invalid_packet");
   });
 
-  it("lets a malformed row come back as one video, the one its video_id cell names", async () => {
+  it("brings back no row whose cells it can't read in place, as any video", async () => {
     const otherVideo = "otherVideoB";
-    const first = compactWith();
+    const first = compactWith(4);
     first.candidate_rows[0] = [VIDEO_IDS[0], `https://www.youtube.com/watch?v=${otherVideo}`, "Candidate 1"];
 
-    const both = compactWith();
+    const both = compactWith(4);
     const second = [...both.candidate_rows[0]!];
     second[0] = otherVideo;
     second[1] = `https://www.youtube.com/watch?v=${otherVideo}`;
     both.candidate_rows.push(second);
     expect((await scoutCorrecting(first, both)).result.error?.code).toBe("gemini_youtube_scout_invalid_packet");
+    expect((await scoutCorrecting(first, compactWith(4))).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+    const leftOut = compactWith(4);
+    leftOut.candidate_rows.splice(0, 1);
+    leftOut.suggested_seed_video_ids = [VIDEO_IDS[1]];
+    expect((await scoutCorrecting(first, leftOut)).result.access_status).toBe("complete");
+  });
+
+  it("puts back a row's canonical URL and ID from a YouTube link it already gives", async () => {
+    const first = compactWith();
+    first.candidate_rows[0]![0] = "";
+    first.candidate_rows[0]![1] = `https://youtu.be/${VIDEO_IDS[0]}`;
+
     expect((await scoutCorrecting(first, compactWith())).result.access_status).toBe("complete");
   });
 
@@ -990,12 +1024,15 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
     const first = compactWith();
     first.title_only_rows = [["Exercise diary", "Channel A", ""]];
 
+    const placeheld = compactWith();
+    placeheld.title_only_rows = [["Exercise diary", "Channel A", "not described"]];
+    expect((await scoutCorrecting(first, placeheld)).result.access_status).toBe("complete");
     const explained = compactWith();
     explained.title_only_rows = [["Exercise diary", "Channel A", "A firsthand log of a home program."]];
-    expect((await scoutCorrecting(first, explained)).result.access_status).toBe("complete");
+    expect((await scoutCorrecting(first, explained)).result.error?.code).toBe("gemini_youtube_scout_invalid_packet");
 
     const otherChannel = compactWith();
-    otherChannel.title_only_rows = [["Exercise diary", "Channel B", "A firsthand log of a home program."]];
+    otherChannel.title_only_rows = [["Exercise diary", "Channel B", "not described"]];
     expect((await scoutCorrecting(first, otherChannel)).result.error?.code)
       .toBe("gemini_youtube_scout_invalid_packet");
 
@@ -1005,8 +1042,7 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
     onlyTitle.suggested_seed_video_ids = [];
     onlyTitle.title_only_rows = [["Exercise diary", "Channel A", ""]];
     const tripled = copy(onlyTitle);
-    tripled.title_only_rows = Array.from({ length: 3 }, () =>
-      ["Exercise diary", "Channel A", "A firsthand log of a home program."]);
+    tripled.title_only_rows = Array.from({ length: 3 }, () => ["Exercise diary", "Channel A", "not described"]);
     vi.stubGlobal("fetch", vi.fn(async () => interactionResponse(JSON.stringify(tripled))));
     expect((await scoutGeminiYoutubeCandidates(INPUT, CONFIG)).access_status).toBe("complete");
     expect((await scoutCorrecting(onlyTitle, tripled)).result.error?.code)
@@ -1083,18 +1119,102 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
 
   it("completes a title-only find of the wrong shape, keeping its title and channel", async () => {
     const completed = compactWith();
-    completed.title_only_rows = [["Exercise diary", "Channel A", "A firsthand log."]];
+    completed.title_only_rows = [["Exercise diary", "Channel A", "not described"]];
+    const trimmed = compactWith();
+    trimmed.title_only_rows = [["Exercise diary", "Channel A", "A firsthand log."]];
     const short = compactWith();
     short.title_only_rows = [["Exercise diary", "Channel A"]];
     const long = compactWith();
     long.title_only_rows = [["Exercise diary", "Channel A", "A firsthand log.", "An extra cell."]];
     const otherChannel = compactWith();
-    otherChannel.title_only_rows = [["Exercise diary", "Channel B", "A firsthand log."]];
+    otherChannel.title_only_rows = [["Exercise diary", "Channel B", "not described"]];
 
     expect((await scoutCorrecting(short, completed)).result.access_status).toBe("complete");
-    expect((await scoutCorrecting(long, completed)).result.access_status).toBe("complete");
+    expect((await scoutCorrecting(long, trimmed)).result.access_status).toBe("complete");
     expect((await scoutCorrecting(short, otherChannel)).result.error?.code)
       .toBe("gemini_youtube_scout_invalid_packet");
+  });
+
+  // Codex's third review of #617: no text of the correction's own, no reordering, coverage up to the limits.
+  it("refuses a row whose cells moved, even when each cell would pass where it landed", async () => {
+    const first = compactWith(4);
+    first.candidate_rows[1]!.splice(CLAIM, 0, FULL_RELIEF);
+    const shiftedBack = compactWith(4);
+    shiftedBack.candidate_rows[1] = [...first.candidate_rows[1]!.slice(0, 10), shiftedBack.candidate_rows[1]![10]!,
+      first.candidate_rows[1]![11]!];
+    expect((await scoutCorrecting(first, shiftedBack)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+    const leftOut = compactWith(4);
+    leftOut.candidate_rows.splice(1, 1);
+    leftOut.suggested_seed_video_ids = [VIDEO_IDS[0]];
+    expect((await scoutCorrecting(first, leftOut)).result.access_status).toBe("complete");
+  });
+
+  it("keeps the right row of a video over a malformed one that came first", async () => {
+    const first = compactWith();
+    first.candidate_rows.unshift([...first.candidate_rows[1]!, "An extra cell."]);
+    first.candidate_rows[0]![CLAIM] = FULL_RELIEF;
+    expect((await scoutCorrecting(first, compactWith())).result.access_status).toBe("complete");
+
+    const malformedKept = compactWith();
+    malformedKept.candidate_rows[1]![CLAIM] = FULL_RELIEF;
+    expect((await scoutCorrecting(first, malformedKept)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+  });
+
+  it("trims a claim's spaces but never rewrites it", async () => {
+    const padded = compactWith();
+    padded.candidate_rows[1]![CLAIM] = NO_CHANGE.padEnd(601);
+    expect((await scoutCorrecting(padded, compactWith())).result.access_status).toBe("complete");
+    const rewritten = compactWith();
+    rewritten.candidate_rows[1]![CLAIM] = FULL_RELIEF;
+    expect((await scoutCorrecting(padded, rewritten)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+
+    // A claim too long to keep: the row can only be left out.
+    const tooLong = compactWith(4);
+    tooLong.candidate_rows[1]![CLAIM] = "x".repeat(601);
+    const shortened = compactWith(4);
+    shortened.candidate_rows[1]![CLAIM] = "x".repeat(600);
+    expect((await scoutCorrecting(tooLong, shortened)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+  });
+
+  it("lets no incomplete title-only find stand before a right one with its title and channel", async () => {
+    const first = compactWith();
+    first.title_only_rows = [["Exercise diary", "Channel A"], ["Exercise diary", "Channel A", NO_CHANGE]];
+    for (const why of [FULL_RELIEF, "not described"]) {
+      const both = compactWith();
+      both.title_only_rows = [["Exercise diary", "Channel A", why], ["Exercise diary", "Channel A", NO_CHANGE]];
+      expect((await scoutCorrecting(first, both)).result.error?.code).toBe("gemini_youtube_scout_invalid_packet");
+    }
+    const rightOne = compactWith();
+    rightOne.title_only_rows = [["Exercise diary", "Channel A", NO_CHANGE]];
+    expect((await scoutCorrecting(first, rightOne)).result.access_status).toBe("complete");
+  });
+
+  it("keeps the first answer's order and its right finds, losing only what a list over its limit must", async () => {
+    const reordered = compactWith(5);
+    reordered.candidate_rows.unshift(reordered.candidate_rows.pop()!);
+    expect((await scoutCorrecting(withoutDisclosure(compactWith(5)), reordered)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+
+    const seventeen = compactWith(17);
+    const firstThree = copy(seventeen);
+    firstThree.candidate_rows.splice(3);
+    expect((await scoutCorrecting(seventeen, firstThree)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+
+    const sevenFinds = compactWith();
+    sevenFinds.title_only_rows = Array.from({ length: 7 }, (_, index) =>
+      [`Exercise diary ${index + 1}`, "Channel A", "A firsthand log."]);
+    const none = copy(sevenFinds);
+    none.title_only_rows = [];
+    expect((await scoutCorrecting(sevenFinds, none)).result.error?.code)
+      .toBe("gemini_youtube_scout_invalid_packet");
+    const six = copy(sevenFinds);
+    six.title_only_rows!.splice(6);
+    expect((await scoutCorrecting(sevenFinds, six)).result.access_status).toBe("complete");
   });
 
   function sevenSearches(): Record<string, unknown>[] {
@@ -1145,9 +1265,8 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
     it("carries only digests of the first answer into the checkpoint and refuses a rewritten row", async () => {
       const checkpoint = await correctionCheckpoint(missingCell());
 
-      expect(checkpoint).toMatchObject({ phase: "REPAIR", repair_basis: { may_drop_rows: false } });
-      expect(checkpoint.repair_basis?.kept).toHaveLength(2);
-      expect(checkpoint.repair_basis?.named).toHaveLength(1);
+      expect(checkpoint).toMatchObject({ phase: "REPAIR" });
+      expect(checkpoint.repair_basis?.candidates).toHaveLength(3);
       const stored = JSON.stringify(checkpoint);
       for (const text of [NO_CHANGE, "Candidate 2", "Independent channel", ...VIDEO_IDS]) {
         expect(stored).not.toContain(text);
@@ -1175,7 +1294,7 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
       }, secret);
       const resumed = decodeScoutContinuation(token, secret, 1_000).checkpoint;
 
-      const rewritten = compactWith();
+      const rewritten = filled();
       rewritten.candidate_rows[1]![CLAIM] = FULL_RELIEF;
       const refused = await finishCorrection(resumed, rewritten);
       expect(refused.advance).toMatchObject({
@@ -1185,7 +1304,7 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
       expect(JSON.stringify(refused.advance)).not.toContain("Full relief");
       expect(refused.fetchMock.mock.calls.map(([, init]) => init?.method)).toEqual(["GET", "DELETE"]);
 
-      const kept = await finishCorrection(resumed, compactWith());
+      const kept = await finishCorrection(resumed, filled());
       expect(kept.advance).toMatchObject({
         kind: "complete",
         frontier: { data: { correction_attempted: true } }
@@ -1283,6 +1402,32 @@ describe("Gemini scout correction keeps the rows validation did not name", () =>
         grounding_tool_count: [{ type: "google_search", count: 35 }]
       });
       expect(JSON.stringify(started.checkpoint)).not.toMatch(/fixture provider text|private provider note|FIXTURE TEXT/u);
+    });
+
+    it("trims an older correction checkpoint's usage to numbers when it is read", async () => {
+      const legacy = {
+        interaction_id: "interaction-background-repair-1",
+        phase: "REPAIR" as const,
+        provider_interaction_count: 2 as const,
+        poll_attempts: 0,
+        executed_search_queries: packet().discovery_queries.map(({ query }) => query),
+        initial_usage: {
+          total_input_tokens: 10,
+          grounding_tool_count: [{ type: "FIXTURE TEXT IN COUNTER TYPE", count: 1 }, { type: "google_search", count: 8 }]
+        }
+      };
+      vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({
+        id: "interaction-background-repair-1",
+        status: "in_progress"
+      }), { status: 200 })));
+
+      const polled = await advanceGeminiYoutubeScoutBackground(INPUT, CONFIG, legacy);
+
+      if (polled.kind !== "progress") throw new Error("expected progress");
+      expect(polled.checkpoint.initial_usage).toEqual({
+        total_input_tokens: 10,
+        grounding_tool_count: [{ type: "google_search", count: 8 }]
+      });
     });
 
     it("starts no correction whose checkpoint couldn't be written", async () => {

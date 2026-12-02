@@ -824,12 +824,11 @@ function comparableQuery(value: string): string {
 }
 
 /**
- * The fields of a version 2.0 candidate that break their own rule, each checked on its own so one bad field hides no
- * other; none when every field passes. Relationships between fields, such as the canonical URL derived from the video
- * ID, are the caller's to check. The scout's correction check uses it to find the cells a correction may change.
+ * Whether one field of a version 2.0 candidate holds a valid value for that field, checked on its own; relationships
+ * between fields, such as the canonical URL derived from the video ID, are the caller's to check. The scout's
+ * correction check reads each cell of a first answer with it.
  */
-export function geminiYoutubeCandidateInvalidFields(candidate: Readonly<Record<string, unknown>>): string[] {
-  return Object.entries(geminiCandidateV2Schema.shape).flatMap(([field, schema]) =>
-    schema.safeParse(candidate[field]).success ? [] : [field]
-  );
+export function geminiYoutubeCandidateFieldValid(field: string, value: unknown): boolean {
+  const schema = (geminiCandidateV2Schema.shape as Record<string, z.ZodType | undefined>)[field];
+  return schema !== undefined && schema.safeParse(value).success;
 }

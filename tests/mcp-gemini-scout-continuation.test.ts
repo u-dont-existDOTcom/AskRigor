@@ -129,11 +129,8 @@ describe("MCP Gemini scout continuation", () => {
       executed_search_queries: Array.from({ length: queries }, (_, index) => distinctText(`query-${index}`, 500)),
       executed_search_count: queries,
       repair_basis: {
-        kept: [],
-        named: Array.from({ length: 24 }, (_, index) => `${digest(100 + index)}fff${digest(300 + index)}`),
-        title_only: Array.from({ length: 36 }, (_, index) => `o4${digest(400 + index)}`),
-        may_drop_rows: true,
-        may_drop_title_only: true
+        candidates: Array.from({ length: 24 }, (_, index) => `o${digest(100 + index)}3${digest(300 + index)}`),
+        title_only: Array.from({ length: 36 }, (_, index) => `o${digest(400 + index)}`)
       }
     };
   }
