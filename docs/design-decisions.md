@@ -8,7 +8,15 @@ How to use this:
 4. Owner answer numbers (such as "240a") point to the owner's private decisions page; the protocols, docs and release records here hold the detail.
 5. Add an entry whenever the owner decides something a later change could undo by accident.
 
+## Atlas topic privacy
+
+**The AI calling an owner-authorized Atlas topic move can review the proposed topic itself.** It previews the exact publication number, label and key, then returns the preview's digest only when those words form a general topic, identify no person and make no sensitive claim. AskRigor validates the binding and stores the placement with its caller review. A preview saves nothing. The public pages still honor existing person-claim readings and removals. The paid reader sees the same underlying finding and topic, so the move creates no paid reading, including after a rollback. The ordinary person-claim form sends any dispute about a caller-reviewed topic to the operator. Clearing the placement restores its underlying topic. The finding keeps its P number, URL, content, supervisor review and listing setting. · Decided 30 Nov 2026.
+
 ## Research and sources
+
+**Add missing ordinary-reasoning protections at their existing owner, preserving legitimate exceptions.**\
+Why: the owner's 1 December 2026 request was to add the previously collected fourteen rules where absent and look for further everyday logic errors. Ten were substantively covered. Universal 20.5.47 clarifies current authoritative task/artifact state, prerequisite timing and downstream feasibility, unchanged acceptance meaning, and factual/ranking stability under irrelevant framing changes. A further comparison report sharpens the existing comparison rule: its basis and direction must agree with the values, table, prose and recommendation; a different overall criterion must be explicit. Correcting a mistaken criterion or conclusion remains allowed, with the change explained.\
+Not done: a new parallel policy module, an HRP change, a seventh blocking final check, additional paid inference, or a claim that written rules establish reliable model behavior. Deterministic checks cover source preservation and delivery; the paired behavior cases are synthetic and unexecuted. · Decided: 1 Dec 2026 (owner request); implementation and release evidence: `docs/superpowers/plans/2026-12-01-ordinary-logic-rules.md` and `docs/audits/2026-12-01-ordinary-logic-coverage.md`.
 
 **A retraction, withdrawal, expression of concern or correction triggers a claim-specific integrity audit; its label neither disproves the paper nor vindicates an author's rebuttal.**\
 Why: the owner's 30 November 2026 correction, tracked as ARL-0107. HRP 20.6.49 removes bare retraction from BCG-4 and requires the current version/history, the notice's reason and scope, the substantive author response and an assessment against original methods/data and independent evidence. A reviewer records usable with limits, unresolved, or unusable for each claim. Status alone, denial alone and inadequate evidence remain unresolved; confirmed fabricated or otherwise unusable evidence cannot support the affected effect estimate. A duplicate withdrawal and republished valid results are distinguished from an active data-invalidating retraction, and a corrigendum does not imply misconduct. Existing safeguards against publication-status reliability shortcuts remain. The controller schedules the notice/dispute work instead of excluding the whole source automatically; study audits bind judgments to exact source bytes and claims; Atlas retains the status and records a separate claim-use judgment through existing later inputs. An owner confirmation acknowledges the label and never supplies the scientific judgment.\
@@ -492,6 +500,9 @@ Decided: 5 Nov 2026 (owner answer 258a; the owner on "Always allow").
 
 **"Add AskRigor" also gives Gemini's connection steps.**\
 Gemini uses its own address, and people can accept the free-use notice during sign-in. The owner requested this in Inbox on 27 Nov 2026.
+
+**The ChatGPT guides give readers a sentence to paste in each research message and tell them what "Allow all tools" covers.**\
+In four checks on 30 Nov 2026, ChatGPT left required fixes undone in every answer when relying on AskRigor's own full-protocol line. The guides tell users to type “follow every askrigor step exactly and fix every problem it lists” in each research message, including requests to continue. The app permission can reduce interruptions when reading papers and can allow actions without a separate ChatGPT approval. The guides name those actions and explain that retaining failed search words for up to 30 days requires a separate yes when accepting AskRigor's notice. Requested 30 Nov 2026.
 
 **Money for AskRigor is support for its development, through GitHub Sponsors, a Stripe payment link and a Bitcoin address, not a donation.**\
 Why: it goes to Mayan Roots LLC, which builds AskRigor, and isn't tax-deductible.\

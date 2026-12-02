@@ -60,6 +60,8 @@ export function announcingPublicationStore(
   return {
     publish: (input) => announcing(signal, () => store.publish(input)),
     inspect: (query) => store.inspect(query),
+    setDisplayTopic: (number, topic) => announcing(signal, () => store.setDisplayTopic(number, topic)),
+    setCallerReviewedTopic: (number, topic) => announcing(signal, () => store.setCallerReviewedTopic(number, topic)),
     decide: (decision) => announcing(signal, () => store.decide(decision)),
     markEdited: (atlasNumber, editedAt) => announcing(signal, () => store.markEdited(atlasNumber, editedAt)),
     withdraw: (withdrawal) => announcing(signal, () => store.withdraw(withdrawal)),

@@ -95,9 +95,9 @@ describe("owner-approved research handoff target fidelity, question 79: 79a (202
     });
     const universal = await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8");
     expect(hash(await undoCorrectionReport(universal))).toBe("06e5ca6befb9dac648fd41996213394e793e17795087eee8fbc63cbcbbbd8174");
-    expect(hash(universal)).toBe("e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e");
+    expect(hash(universal)).toBe("771c9d8319650617ac62caeb1c2eb1e658f43736db6b6d261933458ebae55ad8");
     await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: "20.5.46", revisionDate: "2026-10-21", sha256: hash(universal),
+      name: "AskRigor.com universal saved instructions", version: "20.5.47", revisionDate: "2026-12-01", sha256: hash(universal),
     });
   });
 

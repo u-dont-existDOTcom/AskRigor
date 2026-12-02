@@ -189,6 +189,7 @@ import type {
 } from "./findings/service.js";
 import { findingsKeptLine, KEPT_FOR_REVIEW, unsavedCardNote, type UnsavedCardWhy } from "./findings/unsaved-card.js";
 import { AuditSourceMismatchError } from "./actions/audit-source.js";
+import { ReviewAuditSourceLinkError } from "./actions/review-method-audit.js";
 import {
   clientResultBytes,
   forTextClients,
@@ -324,6 +325,7 @@ import {
   createOpenFullTextActionRoutes,
   createOpenFullTextExecutor,
   openFullTextMcpOutputSchema,
+  openFullTextActionErrorSchema,
   reviewMethodAuditActionInputSchema,
   reviewMethodAuditActionOutputSchema,
   studyMethodAuditActionInputSchema,
@@ -4691,8 +4693,10 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
     .describe("With error.code audit_source_mismatch, when resubmitting repairs it: the audit's fields to change, " +
       "with the acquired document's values. Resubmit the same audit with them on the same document_handle.")
 }).strict().superRefine((value, context) => {
+  // Gemini's signed run receipt is added by the connector after the route succeeds.
+  // safeExtend preserves this refinement; validate only the underlying route, not that connector envelope.
   const { ok, error, problems, mismatches, corrected_audit_fields: corrected, research_receipt: receipt,
-    ...route } = value;
+    gemini_receipt: _geminiReceipt, ...route } = value as typeof value & { gemini_receipt?: string };
   if (value.status !== AUDIT_NOT_VALIDATED) {
     // A result that completed is the route's own, checked as the route checks it, and carries nothing of a refusal.
     const checked = studyMethodAuditRouteOutputSchema.safeParse(route);
@@ -4742,6 +4746,8 @@ function refusedMethodAudit(
   details: Pick<StudyAuditRefusal, "problems" | "mismatches" | "corrected_audit_fields"> = {},
   result: CallToolResult = { content: [{ type: "text", text: error.message }], isError: true }
 ): CallToolResult {
+  // Preserve the fixed cause even when no honest coverage receipt can be returned.
+  result = { ...result, _meta: { ...result._meta, "askrigor/errorCode": error.code } };
   const coverage = operationId === STUDY_AUDIT_TOOL ? refusedAuditCoverage(documentHandle) : undefined;
   if (coverage === undefined) return result;
   const refusal = { status: AUDIT_NOT_VALIDATED, ok: false, error, ...details, coverage_receipt: coverage };
@@ -4984,6 +4990,11 @@ async function invokeOpenFullTextMcp(
         message: `${notValidated} ${error.message}${error.message.endsWith(".") ? "" : "."} ${AUDIT_STAYS_OPEN}`
       });
     }
+    if (operationId === "validate_review_method_audit" && error instanceof ReviewAuditSourceLinkError) {
+      // Keep the SDK's former error text; attach only the typed validator refusal's fixed code.
+      return { content: [{ type: "text", text: error.message }], isError: true,
+        _meta: { "askrigor/errorCode": "audit_not_source_linked" } };
+    }
     throw error;
   }
   if (result.status !== 200) {
@@ -4991,6 +5002,7 @@ async function invokeOpenFullTextMcp(
     // has no document to name, so no structured content (refusedMethodAudit).
     const code = (result.body as { error?: { code?: unknown } } | null | undefined)?.error?.code;
     const guidance = typeof code === "string" ? AUDIT_ROUTE_REFUSAL_GUIDANCE[code] : undefined;
+    const diagnosticCode = openFullTextActionErrorSchema.shape.error.shape.code.safeParse(code);
     return {
       content: [{
         type: "text",
@@ -4998,7 +5010,8 @@ async function invokeOpenFullTextMcp(
           (operationId !== STUDY_AUDIT_TOOL || typeof code !== "string" ? "."
             : `: ${code}.${guidance === undefined ? "" : ` ${guidance}`}`)
       }],
-      isError: true
+      isError: true,
+      ...(diagnosticCode.success ? { _meta: { "askrigor/errorCode": diagnosticCode.data } } : {})
     };
   }
   const failedLead = operationId === "acquire_open_full_text" &&

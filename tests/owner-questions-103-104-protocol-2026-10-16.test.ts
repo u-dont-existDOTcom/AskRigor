@@ -39,7 +39,7 @@ const PINS = {
   hrp20623: "6623056eab84a60a0a82ac33a5aa0145cb84725d1be60aedfa77faf3d69899bd",
   hrp20622: "da82943f56614783d9316bd9a7d87a3233bf8c03255f20c88cc7bfefa39d73e9",
   hrp20621: "e43fcb2174645f30fc7d8e7f143e2d17403c69d39d5824efc1d6a0d764bf68d7",
-  universal: { version: "20.5.46", sha256: "e313306b09da7e359ea326a44c3850af020acbb2550c30bb2cddf46dc6074d9e" },
+  universal: { version: "20.5.47", sha256: "771c9d8319650617ac62caeb1c2eb1e658f43736db6b6d261933458ebae55ad8" },
 } as const;
 const CASE_ID = "FormSpecificForumReports";
 const CASE_XML = `  <Case id="FormSpecificForumReports">
@@ -126,7 +126,7 @@ describe("owner-approved questions 103 and 104: 103 a, 104a (2026-10-16)", () =>
     const universal = await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8");
     expect(hash(universal)).toBe(PINS.universal.sha256);
     await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: PINS.universal.version, revisionDate: "2026-10-21",
+      name: "AskRigor.com universal saved instructions", version: PINS.universal.version, revisionDate: "2026-12-01",
       sha256: PINS.universal.sha256,
     });
   });

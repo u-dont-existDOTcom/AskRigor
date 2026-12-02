@@ -84,6 +84,8 @@ import {
   SET_ASIDE_CARDS_PER_CALL,
   type AtlasPublicationAction,
   type AtlasPublications,
+  type AtlasPublicationRequest,
+  type AtlasPublicationResult,
 } from "../atlas/publication-review.js";
 import { callerMadeAiReadings, canonicalResearchOf, reconcileCardPublications, researchKeeping } from "../atlas/publication.js";
 import {
@@ -448,6 +450,7 @@ export interface AtlasReviewRequest {
   version?: number;
   topicKey?: string;
   topicLabel?: string;
+  topicPrivacyReview?: AtlasPublicationRequest["topicPrivacyReview"];
   kind?: AtlasFindingKind;
   subject?: string;
   subjectType?: AtlasSubjectType;
@@ -562,6 +565,7 @@ const FIELDS_BY_ACTION: Record<AtlasReviewAction | "edit_after", readonly AtlasF
   list_publications: ["publicationState", "cursor"],
   unpublish_finding: ["publication", "reason"],
   publish_cards: ["cards", "topicKey", "topicLabel"],
+  move_publication: ["publication", "topicKey", "topicLabel"],
   set_aside_cards: ["cards", "cardsFrom", "cardsTo"],
   // Decision 171: the comments and the home page's picks.
   list_comments: ["reported", "cursor"],
@@ -722,6 +726,12 @@ export function refineAtlasReviewInput(
     case "unpublish_finding":
       if (!has("publication")) issue("unpublish_finding needs publication, such as P-1003", "publication");
       if (!has("reason")) issue("unpublish_finding needs the owner's reason, which stays private", "reason");
+      return;
+    case "move_publication":
+      if (!has("publication")) issue("move_publication needs publication, such as P-1003", "publication");
+      if (has("topicKey") !== has("topicLabel")) {
+        issue("move_publication takes both topicKey and topicLabel, or neither to reset the topic", "topicLabel");
+      }
       return;
     case "publish_cards":
       if (has("topicLabel") && !has("topicKey")) issue("topicLabel goes with topicKey", "topicLabel");
@@ -1079,6 +1089,7 @@ export interface AtlasReviewResult {
   heldWithoutCard?: AtlasHeldWithoutCard;
   /** Decision 171: the publications listed or changed. */
   publications?: AtlasPublications;
+  topicPrivacyPreview?: AtlasPublicationResult["topicPrivacyPreview"];
   /** Decision 171: the comments listed or moderated, the commenter changed, the picks set. */
   participation?: AtlasParticipation;
   /** Owner answers 229a and 231a: the publications kept for research, or shown again. */
@@ -1278,6 +1289,7 @@ export class AtlasReview {
         case "unpublish_finding":
         case "publish_cards":
         case "set_aside_cards":
+        case "move_publication":
           return await this.publicationAction(request.action, request, providers);
         case "list_comments":
         case "hide_comment":
@@ -1354,6 +1366,7 @@ export class AtlasReview {
       ...(request.cardsTo === undefined ? {} : { cardsTo: request.cardsTo }),
       ...(request.topicKey === undefined ? {} : { topicKey: request.topicKey }),
       ...(request.topicLabel === undefined ? {} : { topicLabel: request.topicLabel }),
+      ...(request.topicPrivacyReview === undefined ? {} : { topicPrivacyReview: request.topicPrivacyReview }),
       // Codex's fifth review of 17 Nov 2026 (P1): publish_cards says who acts, as show_on_pages does.
       ...(request.shown_by === undefined ? {} : { shown_by: request.shown_by }),
     });
@@ -1363,6 +1376,7 @@ export class AtlasReview {
       ...(result.outcome === undefined ? {} : { outcome: result.outcome }),
       ...(result.error === undefined ? {} : { error: result.error }),
       ...(result.publications === undefined ? {} : { publications: result.publications }),
+      ...(result.topicPrivacyPreview === undefined ? {} : { topicPrivacyPreview: result.topicPrivacyPreview }),
     };
   }
 

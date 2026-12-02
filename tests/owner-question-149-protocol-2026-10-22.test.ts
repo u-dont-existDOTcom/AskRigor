@@ -1,3 +1,4 @@
+import { undoOrdinaryLogicUniversal } from "./helpers/undo-ordinary-logic-universal.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -256,9 +257,9 @@ describe('owner-approved question 149: "149a" (2026-10-22)', () => {
     for (const { pages } of core(now)) expect(pages).toBe(1);
   });
 
-  it("leaves Universal at 20.5.46", async () => {
-    const universal = await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8");
+  it("preserves this layer's exact Universal 20.5.46 bytes", async () => {
+    const universal = await undoOrdinaryLogicUniversal(await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8"));
     expect(hash(universal)).toBe(UNIVERSAL.sha256);
-    await expect(getProtocolManifest("universal")).resolves.toEqual(UNIVERSAL);
+    expect(universal).toContain(`<Protocol name="${UNIVERSAL.name}" version="${UNIVERSAL.version}" revisionDate="${UNIVERSAL.revisionDate}"`);
   });
 });
