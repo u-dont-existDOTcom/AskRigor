@@ -348,17 +348,18 @@ describe("a finding's page in the reader layout, next version", () => {
     expect(html).toContain('<circle class="mark mark-randomized"');
     expect(html).toContain('<rect class="mark mark-observational"');
     expect(html).toContain('<svg class="study-axis"');
-    expect(html).toContain("Adults with Velmor syndrome: 50% higher, range 10% to 104% higher");
-    expect(html).toContain("Adults given zentarine at random: 8% higher, range 20% lower to 45% higher</span>");
+    expect(html).toContain("Adults with Velmor syndrome: estimated 50% higher, reported range 10% to 104% higher");
+    expect(html).toContain("Adults given zentarine at random: estimated 8% higher, reported range 20% lower to 45% higher. The range includes a decrease, no change, and an increase.</span>");
     expect(html.match(/<svg class="size-bar"/gu)).toHaveLength(2);
     expect(html).toContain("12,000 people");
   });
 
   it.each([
-    [-0.1, 20, "0.1% lower to 20% higher"],
-    [0.1, 20, "0.1% to 20% higher"],
-    [-0.1, 0.2, "0.1% lower to 0.2% higher"],
-  ])("leads with the estimate and range at %s to %s, without a zero-based verdict", (low, high, words) => {
+    [-0.1, 20, "0.1% lower to 20% higher", "The range includes a decrease, no change, and an increase."],
+    [0.1, 20, "0.1% to 20% higher", "The range spans increases only; their size is uncertain."],
+    [-0.1, 0.2, "0.1% lower to 0.2% higher", "The range includes a decrease, no change, and an increase."],
+    [0, 20, "no difference to 20% higher", "The range includes no change and an increase."],
+  ])("leads with the estimate and range at %s to %s, without a zero-based verdict", (low, high, words, interpretation) => {
     const percent = high === 20 ? 8 : 0.1;
     const studies = { ...STUDIES, rows: [STUDIES.rows[0]!, { ...STUDIES.rows[1]!,
       results: [{ group: "Trial participants", finding: "higher" as const, percent, low, high }] }] };
@@ -366,7 +367,7 @@ describe("a finding's page in the reader layout, next version", () => {
       means: READER_WITH_STUDIES.means + " The trial reports " + percent + "%, " + low + "% to " + high + "%." };
     expect(readerTextProblems(reader)).toEqual([]);
     const html = page(finding({ reader }));
-    expect(html).toContain(`Trial participants: ${percent}% higher, range ${words}</span>`);
+    expect(html).toContain(`Trial participants: estimated ${percent}% higher, reported range ${words}. ${interpretation}</span>`);
     expect(html).toContain("values compatible with the study data and its assumptions");
     expect(html).not.toContain("true value probably lies");
   });
@@ -378,7 +379,7 @@ describe("a finding's page in the reader layout, next version", () => {
     expect(html).not.toContain('<svg class="study-mark"');
     expect(html).not.toContain('<svg class="study-axis"');
     expect(html).toContain("They aren’t drawn on a scale");
-    expect(html).toContain("Adults with Velmor syndrome: 50% higher, range 10% to 104% higher");
+    expect(html).toContain("Adults with Velmor syndrome: estimated 50% higher, reported range 10% to 104% higher");
     expect(html).toContain("Adults given zentarine at random: the study reported no clear difference; its estimate isn’t on this page");
   });
 
@@ -388,8 +389,8 @@ describe("a finding's page in the reader layout, next version", () => {
     expect(html).not.toContain('<svg class="study-mark"');
     expect(html).toContain("about 327,000 people");
     expect(html).toContain("1,224,176 people");
-    expect(html).toContain("Children without eczema, vaccinated on time (188,593): 12% higher, range 1% to 24% higher");
-    expect(html).toContain("All children with eczema: 26% higher, range 7% to 49% higher");
+    expect(html).toContain("Children without eczema, vaccinated on time (188,593): estimated 12% higher, reported range 1% to 24% higher");
+    expect(html).toContain("All children with eczema: estimated 26% higher, reported range 7% to 49% higher");
     expect(html).toContain("Children with eczema, vaccinated on time: the study reported no clear difference; its estimate isn’t on this page");
     expect(html).toContain("All children: the study reported no clear difference; its estimate isn’t on this page");
     expect(html.match(/<svg class="size-bar"/gu)).toHaveLength(2);
