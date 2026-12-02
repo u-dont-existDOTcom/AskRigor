@@ -280,10 +280,10 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
   "P-1284": {
     title: "One US study linked vaccine aluminum to slightly more asthma; Denmark's didn't",
     question: "Is the aluminum in baby vaccines linked to asthma?",
-    howMuch: "About 2 in 100 US children without eczema had lasting asthma between ages 2 and 5 (children with eczema, " +
-      "who get it more, were counted apart). Each extra milligram of vaccine aluminum went with a 19% higher rate, and " +
-      "12% (range 1% to 24%) in children vaccinated on time. If aluminum were the cause, that 12% is roughly 1 more " +
-      "child in 400 per extra milligram.",
+    howMuch: "About 2 in 100 US children without eczema had lasting asthma between ages 2 and 5 (children with " +
+      "eczema, who get it more, were counted apart). Each extra milligram of vaccine aluminum went with a 19% " +
+      "higher rate (range 14% to 25%), and 12% (range 1% to 24%) in children vaccinated on time. If aluminum were " +
+      "the cause, that 12% is roughly 1 more child in 400 per extra milligram.",
     howSureWhy: "One observational study: children who got more aluminum may differ in ways the records miss, and a " +
       "nearly four times larger Danish study found no link.",
     who: "US children aged 2 to 5, by how much vaccine aluminum they got before age 2. The US study says nothing about " +
@@ -291,22 +291,22 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     studied: "Medical records of about 327,000 children at seven US health systems; asthma counted between ages 2 " +
       "and 5, up to the end of 2017. The 12% is from the 188,593 without eczema vaccinated on time. Most got about 4 " +
       "milligrams by age 2.",
-    means: "It shows a link, not that aluminum causes asthma: the authors call the effect small and note that other " +
-      "differences between children may explain it. The link was weaker, but still there, in children vaccinated on " +
-      "time. In children with eczema (6 in 100 had asthma) the rate was 26% higher per milligram overall, but not " +
-      "clearly higher in those vaccinated on time. A check on injuries, which aluminum can't cause, found no link; the " +
-      "authors say such checks are hard to read. A Danish study of 1,224,176 children found no rise in asthma, or in " +
-      "49 other chronic conditions, with more vaccine aluminum.",
+    means: "It shows a link, not that aluminum causes asthma: the authors call the effect small and note that " +
+      "other differences between children may explain it. The link was weaker, but still there, in children " +
+      "vaccinated on time. In children with eczema (6 in 100 had asthma) the rate was 26% higher per milligram " +
+      "overall (range 7% to 49%), but not clearly higher in those vaccinated on time. A check on injuries, which " +
+      "aluminum can't cause, found no link; the authors say such checks are hard to read. A Danish study of " +
+      "1,224,176 children found no rise in asthma, or in 49 other chronic conditions, with more vaccine aluminum.",
     wouldChange: "Another study with independent records that measures each child's aluminum dose, diagnoses asthma " +
       "the same way everywhere and accounts for differences between families and homes.",
     numbersFrom: ["doi:10.1016/j.acap.2022.08.006", "doi:10.7326/ANNALS-25-00997"],
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from both papers' abstracts and the US study's full text, and checked " +
       "sentence by sentence against them by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "US study: if aluminum were the cause, roughly 1 more child in 400 per extra milligram; Denmark's " +
-      "larger study found no link",
+    howMuchLine: "Lasting asthma in US children without eczema: about 1 more in 400 per extra mg, if aluminum were " +
+      "the cause; Denmark: no link",
     studies: {
-      scale: "the change in the rate of lasting asthma per extra milligram of vaccine aluminum",
+      scale: "how much higher or lower the asthma rate was per extra milligram of vaccine aluminum by age 2",
       rows: [
         {
           name: "US study",
@@ -314,11 +314,12 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
           design: "observational",
           people: 327000,
           peopleApprox: true,
-          where: "medical records at seven US health systems",
+          where: "medical records at seven US health systems; lasting asthma at ages 2 to 5",
           results: [
             { group: "Children without eczema, vaccinated on time (188,593)", finding: "higher", percent: 12, low: 1, high: 24 },
-            { group: "All children without eczema", finding: "higher", percent: 19 },
-            { group: "All children with eczema", finding: "higher", percent: 26 },
+            { group: "All children without eczema", finding: "higher", percent: 19, low: 14, high: 25 },
+            { group: "All children with eczema", finding: "higher", percent: 26, low: 7, high: 49 },
+            { group: "Children with eczema, vaccinated on time", finding: "no_difference" },
           ],
         },
         {
@@ -333,12 +334,13 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     },
   },
   "P-1283": {
-    title: "In 89 coastal hunter-gatherer groups, inequality tracked fish reliance, not population size",
+    title: "In 89 coastal hunter-gatherer groups, inequality tracked aquatic diets, not population density",
     question: "Why did some hunter-gatherer peoples develop ranks and slavery while others stayed fairly equal?",
     howMuch: "Not about health. Inequality was scored 0 to 3 (unequal food sharing, ranks within kin groups, " +
-      "slavery) in 89 groups from California to southeast Alaska; every score occurred (counts per score aren't in " +
-      "the text read). Reliance on aquatic food (mainly fish), owned fishing sites, place and language together " +
-      "explained 71% of the differences; population density and political-unit size didn't improve on that.",
+      "slavery) in 89 groups from California to southeast Alaska; the full range occurred (counts per score aren't " +
+      "in the text read). Reliance on aquatic food (mainly fish), owned fishing sites, place and language " +
+      "explained 71% of the differences; in another model, population density and political-unit size showed no " +
+      "clear link.",
     howSureWhy: "A careful comparison of many societies that allows for place, but not fully for related " +
       "languages; it is one study of one region, from records at one point in time, and it shows links, not causes.",
     who: "Hunter-gatherer peoples of the Pacific coast from California to southeast Alaska, around the time of " +
@@ -346,21 +348,21 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     studied: "A comparison of 89 Indigenous groups (34 on the Northwest Coast, 55 in California; most with several " +
       "political units), using historical records, population and environmental data to test 10 measures of 4 " +
       "theories, allowing for place and related languages.",
-    means: "Societies that relied more on fish, and where fishing sites were owned, were more unequal. The authors " +
-      "argue that dense, predictable salmon and other fish runs let a few people, usually a leading kin group, " +
+    means: "Societies relying more on aquatic food (mainly fish), with owned fishing sites, were more unequal. The " +
+      "authors argue dense, predictable salmon and other fish runs let a few people, usually a leading kin group, " +
       "control them, while southern foods like acorns were too spread out. Crowding, political-unit size, scarce " +
-      "food per person and raiding mattered little. It doesn't prove fish reliance caused inequality: the records " +
-      "are one snapshot in time; in one model, how far north a group lived mattered almost as much as fish; and " +
-      "groups with related languages resembled each other more than the models explain. The authors call their " +
-      "results on population and conflict preliminary and say evidence over time is needed.",
+      "food per person and raiding mattered little. It doesn't prove aquatic food caused inequality: the records " +
+      "are one snapshot in time; in one model, living farther north mattered almost as much as aquatic food; and " +
+      "groups with related languages resembled each other more than the models explain. The authors call the " +
+      "population and conflict results preliminary and say evidence over time is needed.",
     wouldChange: "Independent tests in other regions and peoples, models that better account for related languages " +
       "and other hidden shared causes, and studies tracking how inequality arose over time, such as archaeology.",
     numbersFrom: ["doi:10.1073/pnas.2016134118"],
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the paper's full text, and checked sentence by sentence against it " +
       "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
-    howMuchLine: "Fish reliance, owned fishing sites, place and language explained 71% of the differences; density " +
-      "and unit size added nothing",
+    howMuchLine: "Aquatic food, owned fishing sites, place and language explained 71% of differences; density and " +
+      "political-unit size: no clear link",
   },
   "P-1279": {
     title: "In 1,173 archaeological sites, house sizes were more unequal in top-ranked settlements",
@@ -378,12 +380,12 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "mostly in Asia, Europe and the Americas (14 in Africa, 24 in Oceania), each scored by its rank and the " +
       "number of tiers in its local settlement hierarchy.",
     means: "On average, house sizes were most unequal in the largest, top-ranked settlements, and the gap tended " +
-      "to grow; small settlements outside such hierarchies stayed fairly equal long after farming began. A site's " +
-      "rank and the number of tiers in its hierarchy predicted inequality in all 4 periods after farming became " +
-      "common, but not before, so the link isn't only about when farming arrived. Where land rather than labor " +
-      "limited farming, inequality was also higher, and much of the variation stays unexplained. It doesn't show " +
-      "that hierarchy caused inequality or the reverse: the authors ask which came first. House size is a rough " +
-      "guide to wealth and probably understates it.",
+      "to grow; small settlements outside such hierarchies stayed fairly equal long after farming began. A " +
+      "combined score of a site's rank and hierarchy tiers predicted inequality in all 4 periods after farming " +
+      "became common, but not before or without farming, so the link isn't only about when farming arrived. Where " +
+      "land rather than labor limited farming, inequality was also higher, and much of the variation stays " +
+      "unexplained. It doesn't show that hierarchy caused inequality or the reverse: the authors ask which came " +
+      "first. House-size inequality is a rough guide to wealth inequality and probably understates it.",
     wouldChange: "Independent, more representative samples with direct measures of wealth, more sites from " +
       "under-represented mobile and tropical societies, Africa and Oceania, and studies designed to test whether " +
       "settlement hierarchy causes inequality or the reverse.",
@@ -391,8 +393,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the paper's full text, and checked sentence by sentence against it " +
       "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
-    howMuchLine: "Settlements at the top of their local ranking averaged about 0.10 higher in house-size " +
-      "inequality, on a 0-to-1 scale",
+    howMuchLine: "From common farming to large empires, top-ranked sites averaged about 0.10 more house-size " +
+      "inequality than bottom ones (0 to 1)",
   },
   "P-1276": {
     title: "Saying visitors were donors made senior congressional meetings far more common",
@@ -422,8 +424,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the paper's full text, and checked sentence by sentence against it " +
       "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
-    howMuchLine: "Meetings with the member or chief of staff: 12.5 in 100 offices told donors, against 2.4 in 100 " +
-      "told constituents",
+    howMuchLine: "Offered a meeting with the member or chief of staff: 12.5 in 100 offices told visitors were " +
+      "donors, against 2.4 in 100 when not",
   },
   "P-1251": {
     title: "Emotional awareness and expression therapy eased older veterans' pain more than CBT",
@@ -453,8 +455,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the three trials' full texts, and checked sentence by sentence " +
       "against them by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
-    howMuchLine: "At least 30% pain relief right after treatment: 63 in 100 with EAET, against 17 in 100 with CBT, " +
-      "in the larger veteran trial",
+    howMuchLine: "Larger veteran trial, 30%+ relief: 63 in 100 on EAET against 17 on CBT, 41 against 14 at 6 " +
+      "months; fibromyalgia: no clear edge",
   },
   "P-1248": {
     title: "MDMA results can differ with the product taken and how it's given",
@@ -584,19 +586,19 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
       "trials (118 people); and one unverified Reddit post.",
     means: "In the 2010 trial, on the higher dose people said they felt more loving and friendly, yet they were " +
       "worse at recognizing fear in faces. Their recognition of other emotions in faces, eyes and voices didn't " +
-      "clearly change. In the 2017 analysis, MDMA raised concern for people in photos, especially those showing " +
-      "positive emotions, but didn't change how accurately people picked the emotion shown. So feeling caring is " +
-      "not the same as reading others accurately. Same-day lab tasks can't show lasting effects on relationships. " +
-      "One unverified Reddit post described psychological distress lasting months after MDMA; a single chosen " +
-      "account can't show how often that happens or that MDMA caused it.",
+      "clearly change. In the 2017 analysis, MDMA raised concern for people in photos showing positive emotions, " +
+      "not clearly for those showing negative ones, and didn't change how accurately people picked the emotion " +
+      "shown. So feeling caring is not the same as reading others accurately. Same-day lab tasks can't show " +
+      "lasting effects on relationships. One unverified Reddit post described psychological distress lasting " +
+      "months after MDMA; a single chosen account can't show how often that happens or that MDMA caused it.",
     wouldChange: "Verified corrections to the studies or the Reddit post, studies that follow real relationships " +
       "over time, or tests comparing lab task scores with how people actually get on with others.",
     numbersFrom: ["doi:10.1016/j.biopsych.2010.08.003","doi:10.1177/0269881117699617"],
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from both papers' full texts, and checked sentence by sentence against " +
       "them by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
-    howMuchLine: "Higher dose: fearful faces identified 55% of the time, against 63% on a dummy; concern for " +
-      "others 4.70 against 4.45 of 9",
+    howMuchLine: "Fearful faces: 55% correct on higher-dose MDMA, 63% on a dummy; concern for people in photos (1 " +
+      "to 9): 4.70 against 4.45",
   },
   "P-1242": {
     title: "Stool-test and colonoscopy invitations had similar risk of bowel cancer death",
@@ -613,19 +615,20 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     studied: "A trial in 15 Spanish hospitals that assigned 57,404 people aged 50 to 69 at random, from 2009 to " +
       "2021, to an invitation to one colonoscopy or to a stool test every 2 years; the 10-year risk was worked out " +
       "for the 53,051 in the main analysis.",
-    means: "Inviting people to a stool test every 2 years did not lead to meaningfully more bowel cancer deaths " +
-      "than inviting them to one colonoscopy. In the analyzed groups, more people took part in some form of " +
-      "screening when offered the stool test (about 40 against 32 in 100), and the authors say the result rests on " +
-      "take-up like this: it compares screening programs as offered, not the tests done equally often. The trial " +
-      "didn't compare either with no screening, and this finding doesn't weigh the harms of screening.",
+    means: "Over 10 years, inviting people to a stool test every 2 years did not lead to meaningfully more bowel " +
+      "cancer deaths than inviting them to one colonoscopy. In the analyzed groups, more people took part in some " +
+      "form of screening when offered the stool test (about 40 against 32 in 100), and the authors say the result " +
+      "rests on take-up like this: it compares screening programs as offered, not what happens if equal shares of " +
+      "people take up each one. The trial didn't compare either with no screening, and this finding doesn't weigh " +
+      "the harms of screening.",
     wouldChange: "Longer follow-up comparing the two, with better tracking of harms and rates worked out on the " +
       "same groups throughout.",
     numbersFrom: ["doi:10.1016/s0140-6736(25)00145-x"],
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's abstract, and checked sentence by sentence against it " +
       "by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
-    howMuchLine: "Bowel cancer deaths at 10 years: 2.4 in 1,000 invited to a stool test, against 2.2 in 1,000 " +
-      "invited to one colonoscopy",
+    howMuchLine: "10-year risk of bowel cancer death: 2.4 in 1,000 invited to a stool test every 2 years; 2.2 in " +
+      "1,000 invited to one colonoscopy",
   },
   "P-1238": {
     title: "Offering colonoscopy prevented about 3 bowel cancers per 1,000; cancer deaths unclear",
@@ -685,8 +688,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "Serious medical problems: about 22 in 100 on each dose of scyllo-inositol, against 13 in 100 on " +
-      "dummy pills",
+    howMuchLine: "Serious problems: about 22 in 100 on each dose against 13 on dummy pills; deaths: 4 of 91, 5 of " +
+      "89 and 1 of 88, against none of 83",
   },
   "P-1224": {
     title: "Resveratrol-copper didn't cut severe chemotherapy side effects overall in one small study",
@@ -861,8 +864,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "Uric acid stayed level on IP6 (7.59 to 7.58 mg/dL) and rose a little on dummy drinks (7.61 to " +
-      "7.72)",
+    howMuchLine: "In the 25 kept, uric acid stayed level on IP6 (7.59 to 7.58 mg/dL), rose on dummy (7.61 to " +
+      "7.72); with all 28, could be chance",
   },
   "P-1216": {
     title: "Testosterone rose about a fifth on D-chiro-inositol in two tiny uncontrolled studies",
@@ -948,8 +951,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the study's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "In rats, injected THC more than doubled seizure-marking brain activity; injected CBD cut it by a " +
-      "quarter to a half",
+    howMuchLine: "In rats, higher injected THC doses more than doubled time in seizure-marking brain bursts; " +
+      "injected CBD cut it a quarter to a half",
   },
   "P-1181": {
     title: "One trial: probiotic with fiber eased long COVID fatigue; sold doses untested",
@@ -966,11 +969,11 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     studied: "A Hong Kong hospital trial enrolled 463 adults with long COVID from June 2021 to August 2022 and " +
       "gave them SIM01 or a look-alike dummy at random for 6 months (403 finished); 398 had fatigue at the start. " +
       "SIM01 mixes 3 gut bacteria with 3 fibers that feed them.",
-    means: "In this trial, the tested dose eased fatigue in more people than a dummy; it doesn't show the versions " +
-      "on sale, at their own doses, do the same. Memory, concentration, gut upset and general unwellness also " +
-      "eased in more people. Nine other symptoms, like exercise, breathing and sleep problems, leaned the same way " +
-      "but not clearly; quality of life and physical activity didn't differ. Health problems were about as common " +
-      "as on the dummy (10 against 11 in 100), all judged unlikely to be due to the sachets. Two authors " +
+    means: "In this trial, the tested dose eased fatigue in more people than a dummy; it doesn't show sold " +
+      "versions, at their own doses, do the same. Memory loss, trouble focusing, gut upset and feeling unwell also " +
+      "eased in more people. Nine other symptoms, like exercise, breathing and sleep problems, leaned the same " +
+      "way, not clearly; quality of life and physical activity didn't clearly differ. Health problems were about " +
+      "as common as on the dummy (10 against 11 in 100), all judged unlikely to be from the sachets. Two authors " +
       "co-founded and own shares in GenieBiome, G-NiiB's seller, get patent royalties from it and are named on a " +
       "SIM01 patent application licensed to it. They designed the study; GenieBiome did not fund it.",
     wouldChange: "An independent trial of the versions actually sold, checking they hold the exact strains tested " +
@@ -980,8 +983,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text and two retailer listings, and checked " +
       "sentence by sentence by Gemini 4 (Google), twice, before and after rewording; its corrections are in.",
-    howMuchLine: "Fatigue eased enough to help daily life in 63 in 100 on SIM01, against 43 in 100 on dummy " +
-      "sachets: 20 more in 100",
+    howMuchLine: "Of those with fatigue at the start, 63 in 100 on SIM01 had it ease enough to help daily life, " +
+      "against 43 in 100 on dummy: 20 more",
   },
   "P-1177": {
     title: "Maker-funded trial: 24% on Urox cut night trips to one or none",
@@ -1191,8 +1194,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "The bloating score improved 4.1 points on the fiber, against 1.2 on a dummy powder, on a 0-to-70 " +
-      "scale",
+    howMuchLine: "Bloating score improved 4.1 points on the fiber against 1.2 on a dummy powder (0 to 70 scale); " +
+      "22 against 49 in 100 dropped out",
   },
   "P-1145": {
     title: "In one trial, biofeedback eased constipation much more than ankle nerve stimulation",
@@ -1225,8 +1228,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "The constipation score fell from about 17 to about 6 with biofeedback, but only to about 16 with " +
-      "ankle stimulation",
+    howMuchLine: "Women's constipation score fell from about 17 to about 6 with biofeedback, but only to about 16 " +
+      "with ankle stimulation alone",
   },
   "P-1093": {
     title: "Far fewer healed ulcers came back on DMSO in one old trial",
@@ -1380,8 +1383,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the 1995 trial's summary, the 1996 trial and a 2011 review, and " +
       "checked sentence by sentence against them by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "Blisters crusted within 3 days in 89 in 100 on the cream against none in one trial; 28 against 9 " +
-      "in 100 in a larger one",
+    howMuchLine: "Crusted in 3 days: 89 in 100 on the cream, none on dummy; larger trial: 28 against 9, though " +
+      "crusting time didn't clearly differ",
   },
   "P-1032": {
     title: "Galphimia may cause fewer, milder side effects than alprazolam, one trial suggests",
@@ -1475,8 +1478,8 @@ export const ATLAS_READER_TEXTS: Readonly<Record<string, AtlasReaderText>> = {
     written: "2026-12-01",
     checkedBy: "Written by Claude Opus 5.5 from the trial's full text, and checked sentence by sentence against " +
       "it by Gemini 4 (Google); its corrections are in.",
-    howMuchLine: "86% less of the swallowed lead reached the blood with 2 grams of the powder, and 90% less with 4 " +
-      "grams",
+    howMuchLine: "Taken with a tiny swallowed lead dose, 2 grams of the powder let 86% less reach the blood than a " +
+      "dummy drink; 4 grams, 90% less",
   },
 };
 

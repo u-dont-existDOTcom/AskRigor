@@ -374,6 +374,8 @@ describe("a finding's page in the reader layout, next version", () => {
     expect(html).toContain("about 327,000 people");
     expect(html).toContain("1,224,176 people");
     expect(html).toContain("Children without eczema, vaccinated on time (188,593): 12% higher, range 1% to 24% higher");
+    expect(html).toContain("All children with eczema: 26% higher, range 7% to 49% higher");
+    expect(html).toContain("Children with eczema, vaccinated on time: no clear difference; its number isn’t on this page");
     expect(html).toContain("All children: no clear difference; its number isn’t on this page");
     expect(html.match(/<svg class="size-bar"/gu)).toHaveLength(2);
   });
