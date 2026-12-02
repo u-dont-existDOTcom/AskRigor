@@ -459,6 +459,17 @@ export function ownAiPlannerModeFromEnv(value = process.env.ASKRIGOR_OWN_AI_PLAN
   return value?.trim() === "trial" ? "trial" : "off";
 }
 
+/**
+ * Owner answer 457 (2 December 2026; first-look.ts): ASKRIGOR_FIRST_LOOK, off unless it is "enabled", and then only for
+ * the dev accounts (ASKRIGOR_DEV_ACCOUNT_KEYS). Where it holds, AskRigor's own planning call may put a question in lane
+ * first_look, the registration hands over a first look in a result of its own, a registration the call did not plan for
+ * starts with the AI's own decision on a first look, and inspect starts with the urgent-action sentence. Nothing is
+ * stored; with it off every text, rubric and result is as before.
+ */
+export function firstLookEnabledFromEnv(value = process.env.ASKRIGOR_FIRST_LOOK): boolean {
+  return value?.trim() === "enabled";
+}
+
 export type GeminiFinalCheckMode = ResearchSwitchMode;
 
 export function geminiFinalCheckModeFromEnv(value = process.env.ASKRIGOR_GEMINI_FINAL_CHECK): GeminiFinalCheckMode {

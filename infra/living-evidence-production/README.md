@@ -508,6 +508,13 @@ instruction to active accounts' `inspect` results and to successful signed-in ca
 Recreate `research-mcp` after changing the setting. For rollback, set it to `off` or remove it and recreate the service.
 The instruction adds no stored data. Each rollout stage requires the owner's approval because answers may take longer.
 
+Owner answer 457 (2 December 2026; built, not released): `ASKRIGOR_FIRST_LOOK=enabled` in `runtime.env`, then recreate
+`research-mcp`, turns on the first look's trial for the dev accounts (`ASKRIGOR_DEV_ACCOUNT_KEYS`) only: AskRigor's own
+planning call may put a question in lane `first_look` and `register_plain_answer` hands over a first look instead of
+research (`docs/research-contributor-access.md`), so it does most while `ASKRIGOR_RESEARCH_PLANNER` is on. Any other
+value, or none, is off. Nothing is stored and no tool list changes; setting it to `off` (or removing it) and recreating
+the service is the rollback.
+
 Optional, off by default, the owner's decision (Codex's final check): `ASKRIGOR_DOSSIER_PRIVACY_READING=on` in
 `runtime.env` has every dossier read for personal details before it is stored
 (`apps/research-mcp/src/findings/dossier-privacy-reading.ts`), on the research planner's own Claude API path: its key

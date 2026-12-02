@@ -77,6 +77,8 @@ import { HRP_CORE_ALREADY_HELD, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY,
   holdsHrpCore, hrpCoreDigest, hrpCoreStructured, hrpCoreText, type HrpCore, type HrpCoreStatus } from "./hrp-core.js";
 import { askedText, callsPageSchema, findingsSaveOff, laterInputShape, latestMessage } from "./later-inputs.js";
 import { SAFETY_LIMITS_INSPECT_SENTENCE } from "./safety-limits.js";
+import { FIRST_LOOK_INSPECT, FIRST_LOOK_NEXT_STEP, FIRST_LOOK_STEPS_ALONE, FIRST_LOOK_UNPLANNED,
+  FIRST_LOOK_URGENT_NEXT_STEP, firstLookGuidance, firstLookUrgentGuidance, type FirstLookDraft } from "./first-look.js";
 import { ownerPointerById } from "./owner-pointers.js";
 import { MCP_RESULT_MAX_BYTES } from "./config.js";
 import { clientResultBytes, isChatGptCall, resultForClient } from "./tool-result.js";
@@ -95,7 +97,7 @@ import {
   PLANNER_NOT_USED_REASONS,
   PLANNER_PAUSE_MAX_MINUTES,
   PLAN_TASK_KINDS,
-  RESEARCH_LANES,
+  LANES_WITHOUT_FIRST_LOOK,
   RESEARCH_LOOPS,
   FORM_PEOPLE_USE,
   STEERING_CHOICE,
@@ -451,17 +453,29 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
   // Owner answer 298b (13 Nov 2026; runtime only): with register_plain_answer on a dev account, the plan AskRigor's
   // own model call made, the plan_research call that carries it, or why that call was not used.
   // Owner answer 302 (14 Nov 2026; runtime only, as the rest of this field): every plan has a lane.
-  research_plan: z.object({
+  research_plan: z.union([z.object({
     source: z.enum(["askrigor_planning_call", "caller"]),
     about: z.string(),
     steering_choice: z.string(),
     searches: z.number().int().min(0),
     from_asked: z.boolean(),
-    lane: z.enum(RESEARCH_LANES),
+    lane: z.enum(LANES_WITHOUT_FIRST_LOOK),
     // Owner answer 304a (14 Nov 2026; runtime only): the planning call read the person's newest message as telling
     // the AI to go on, and the menu handed over carries AskRigor's mark for it.
     person_said_go_on: z.literal(true).optional(),
-  }).strict().optional()
+  }).strict(),
+  // Owner answer 457 (2 Dec 2026; runtime only): lane first_look, on an account ASKRIGOR_FIRST_LOOK holds for: the call's
+  // draft for the first look, which a result of its own hands over (first-look.ts).
+  z.object({
+    source: z.literal("askrigor_planning_call"),
+    about: z.string(),
+    lane: z.literal("first_look"),
+    urgent_now: z.boolean(),
+    danger_signs: z.array(z.object({ sign: z.string(), how_soon: z.string(), where: z.string() }).strict()),
+    questions: z.array(z.object({ question: z.string(), would_change: z.string() }).strict()),
+    sources: z.array(z.string()),
+    searches: z.number().int().min(0),
+  }).strict()]).optional()
     .describe("With register_plain_answer on a dev account: what AskRigor's own planning call found the question to " +
       "be about, the one question it would put to the person or the word none, how many web searches it ran, " +
       "whether it had the person's own words, and its lane: research; light, one fact that one named source states, " +
@@ -750,6 +764,11 @@ export interface ResearchContributorToolOptions {
   closingComparison?: (accountKey: string, devAccount: boolean) => boolean;
   /** The switches' modes and the test windows (research-trial.ts), for set_research_trial; undefined: none offered. */
   researchTrial?: () => { modes: ResearchSwitchModes; windows: ResearchTrialWindows };
+  /**
+   * Owner answer 457 (first-look.ts): whether the first look's trial holds for this account (ASKRIGOR_FIRST_LOOK enabled,
+   * dev accounts only). Undefined or false: every text, rubric and result is as before it.
+   */
+  firstLook?: (accountKey: string, devAccount: boolean) => boolean;
 }
 
 export interface ResearchMapOptions {
@@ -1405,10 +1424,13 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         // Owner answer 304a: the newest of the person's messages, when the AI passed on more than one, for the
         // planning call to say whether it tells the AI to go on; and the secret that signs the menu's mark for it.
         const latest = parsed.asked === undefined ? undefined : latestMessage(parsed.asked);
+        // Owner answer 457: the first look's trial, on a dev account while ASKRIGOR_FIRST_LOOK is enabled.
+        const firstLook = options.firstLook?.(accountKey, devAccount) === true;
         return await registerPlainAnswer(options.service, auth.subject, parsed.plainAnswer!, options.plainAnswer,
           parsed.framing, planner?.enabled === true
             ? { planner, asked, reviewed, latest, markSecret: options.menuDigestSecret?.(),
-              indirect: options.indirectEvidence?.(accountKey, devAccount) === true } : undefined,
+              indirect: options.indirectEvidence?.(accountKey, devAccount) === true,
+              ...(firstLook ? { firstLook: true } : {}) } : undefined,
           options.askrigorHolds, asked, isChatGptCall(extra), devAccount,
           options.claimAccounting?.(accountKey, devAccount) === true,
           // Owner answer 412a: HRP's core, what the call says of holding it, and the result with a notice it may get.
@@ -1421,7 +1443,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           trialArm === undefined ? undefined : {
             arm: trialArm, submission: parsed.own_ai_plan, latest,
             indirect: options.indirectEvidence?.(accountKey, devAccount) === true,
-          });
+          },
+          // Owner answer 457: with the planning call not used, the AI decides whether to give a first look (text C).
+          firstLook);
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on. A test round's
@@ -1593,8 +1617,11 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         : undefined;
       const correctionReportStep = parsed.action === "inspect" && settings?.detailedLessonReports === true
         ? DETAILED_CORRECTION_REPORT_GUIDANCE : undefined;
-      const inspectStep = [fullProtocolLine, nextStep ?? askedRequest, firstLine, correctionReportStep]
-        .filter(Boolean).join(" ");
+      // Owner answer 457: inspect's first sentence, while the first look's trial holds for the account (text D).
+      const firstLookLine = parsed.action === "inspect" && options.firstLook?.(accountKey, devAccount) === true
+        ? FIRST_LOOK_INSPECT : undefined;
+      const inspectStep = [firstLookLine, fullProtocolLine, nextStep ?? askedRequest, firstLine,
+        correctionReportStep].filter(Boolean).join(" ");
       const accessMessage = access.status === "ACTIVE"
         ? `AskRigor research access is active in ${access.mode === "FREE_CONTRIBUTOR" ? "free contributor" : "paid private"} mode.` +
           noticeAcceptanceSentence(access.acceptance)
@@ -1607,7 +1634,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       return {
         content: [{
           type: "text",
-          text: [fullProtocolLine, accessMessage, noticeMessage].filter(Boolean).join(" ") +
+          text: [firstLookLine, fullProtocolLine, accessMessage, noticeMessage].filter(Boolean).join(" ") +
             (plain === undefined ? "" : ` ${plainAnswerRequest(plain.note,
               options.claimAccounting?.(accountKey, devAccount) === true, planned)}`) +
             (askedRequest === undefined ? "" : ` ${askedRequest}`) +
@@ -1802,8 +1829,9 @@ async function registerPlainAnswer(
   // Owner answer 304a: latest is the newest of the person's messages when the call passed on more than one, and
   // markSecret signs the mark a menu carries when the planning call read that message as telling the AI to go on.
   // Promise P90: indirect, whether the plan reaches for evidence one step away on this account.
+  // Owner answer 457: firstLook, whether the plan may put the question in lane first_look on this account.
   planning?: { planner: ResearchPlanner; asked: string | undefined; reviewed?: boolean; latest?: string | undefined;
-    markSecret?: string | undefined; indirect?: boolean },
+    markSecret?: string | undefined; indirect?: boolean; firstLook?: boolean },
   // The owner, 14 Nov 2026: what AskRigor already holds for the question, read while the plan is made.
   holds?: AskRigorHoldsOptions,
   // Owner answer 307b: the person's own words, on any account, when the call passed them on (later_inputs.asked). The
@@ -1820,6 +1848,9 @@ async function registerPlainAnswer(
   // Owner answer 416a, on an account that has it: the result says what can back a point and how to give its sentence.
   closingComparison = false,
   trial?: { arm: "own_ai" | "paid"; submission: unknown; latest?: string | undefined; indirect: boolean },
+  // Owner answer 457, on an account the first look's trial holds for: when AskRigor's own plan is not used, the result
+  // starts with text C and the first look's steps, so the AI decides whether to give a first look.
+  firstLook = false,
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -1942,10 +1973,19 @@ async function registerPlainAnswer(
   const heldAll = await holding;
   const plan = planned !== undefined && "menuFor" in planned ? planned : undefined;
   const notPlanned = planned !== undefined && "reason" in planned ? planned : undefined;
+  // Owner answer 457: where the first look's trial holds, "first look" names the first look itself, so the line on a
+  // plan that will take longer says it in other words there.
   const fallbackLine = notPlanned !== undefined && !chatGpt
-    ? "Tell the person in one line that the plan will take a few minutes more: you are taking a first look yourself."
+    ? firstLook ? "Tell the person in one line that the plan will take a few minutes more: you are looking at the " +
+      "question yourself first."
+      : "Tell the person in one line that the plan will take a few minutes more: you are taking a first look yourself."
     : undefined;
   const outlined = plan === undefined;
+  // Owner answer 457: text C goes with the usual result whenever AskRigor's own plan was not used on an account the first
+  // look's trial holds for: the call off for this registration or paused, failed, timed out, refused, unreadable, or at
+  // the account's or the day's limit. Never with a plan AskRigor made, nor with a step aside or a first look.
+  const unplannedFirstLook = firstLook && plan === undefined &&
+    !(planned !== undefined && ("aside" in planned || "firstLook" in planned));
   const notUsed = notPlanned === undefined ? undefined
     : plannerNotUsedSentence(notPlanned.reason, planning?.planner.accountDailyCalls);
   // A day's limit is the person's to know, so it goes to an app that hands its model only next_step too.
@@ -1953,7 +1993,8 @@ async function registerPlainAnswer(
   // Owner answer 412a: what becomes of HRP's core here when the result does not carry it. Nothing for a plain look-up (lane
   // aside or light), as without it; a word when the AI says this conversation holds it, or that it comes with the next
   // call's result, plan_research's, when AskRigor planned the research; otherwise the sentence to load it first.
-  const lookUp = (planned !== undefined && "aside" in planned) || plan?.lane === "light";
+  // Owner answer 457: nor for a first look, which does no research this turn.
+  const lookUp = (planned !== undefined && ("aside" in planned || "firstLook" in planned)) || plan?.lane === "light";
   const coreElsewhere: HrpCoreStatus | undefined = hrp === undefined ? undefined : lookUp ? "not_for_this"
     : coreHeld ? "already_held" : plan !== undefined && withPlanReceipt !== undefined ? "with_plan_research" : "load_it";
   // The result with what AskRigor holds for the question, or with less of it, or with none (heldVariants), and with what
@@ -1977,6 +2018,12 @@ async function registerPlainAnswer(
     : framingGuidance(account.steering, framing, accounting);
   const heldTexts = held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }];
   const heldStep = holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "";
+  // Owner answer 457: a first look, in a result of its own (first-look.ts), small, as ChatGPT cuts long tool output: text B,
+  // or B-urgent when the person's words describe a sign that needs care now or today. The plain answer is still signed,
+  // and its receipt kept for a later research. Nothing of the research is said: no reminder of the final check, no menu,
+  // no HRP core and no request for the person's words at the final check. What AskRigor holds for the question waits for
+  // the research after the answers.
+  if (planned !== undefined && "firstLook" in planned) return firstLookResult(planned, given, account.note, count, coreStatus);
   // Owner answer 302: AskRigor steps aside for a plain look-up. The plain answer is still signed and its receipt given,
   // in case the person asks for the research after all; nothing else is said, since every other text of this result
   // asks for research or for the final check.
@@ -2008,6 +2055,10 @@ async function registerPlainAnswer(
     // first, before the registration's details, so an ask is the first thing the model reads, and next_step carries it
     // to an app that hands its model only the structured content.
     content: [
+      // Owner answer 457: on an account the first look's trial holds for, when AskRigor's own plan was not used, the AI
+      // decides first whether the question is one to give a first look for (text C), with the steps it would follow.
+      ...(unplannedFirstLook ? [{ type: "text" as const, text: FIRST_LOOK_UNPLANNED },
+        { type: "text" as const, text: FIRST_LOOK_STEPS_ALONE }] : []),
       { type: "text", text: firstStep },
       ...(isFallback ? [{ type: "text" as const, text: OWN_AI_FALLBACK }] : []),
       ...(notUsed === undefined ? [] : [{ type: "text" as const, text: notUsed }]),
@@ -2031,7 +2082,8 @@ async function registerPlainAnswer(
       ok: true,
       plainAnswer: { requested: true, note: account.note, claims: count },
       research_receipt: given,
-      next_step: `${(request !== undefined ? OWN_AI_REGISTER : made !== undefined ? plannedNextStep(framing, made)
+      next_step: (unplannedFirstLook ? `${FIRST_LOOK_UNPLANNED}\n${FIRST_LOOK_STEPS_ALONE}\n` : "") +
+        `${(request !== undefined ? OWN_AI_REGISTER : made !== undefined ? plannedNextStep(framing, made)
         : `${framingNextStep(account.steering, framing, accounting)}${limitReached ? ` ${notUsed}` : ""}`)}${heldStep}` +
         (isFallback ? ` ${OWN_AI_FALLBACK}` : "") +
         (fallbackLine === undefined ? "" : ` ${fallbackLine}`) +
@@ -2127,6 +2179,36 @@ interface PlannedAside {
   asked: boolean;
 }
 
+/** AskRigor's own plan put the question in lane first_look (owner answer 457): the call's draft for the first look. */
+interface PlannedFirstLook {
+  firstLook: FirstLookDraft;
+  about: string;
+  searches: number;
+}
+
+/**
+ * register_plain_answer's result in lane first_look (owner answer 457, first-look.ts): text B with the call's draft, or
+ * B-urgent; next_step for an app that hands its model only the structured content; the call's draft in research_plan; and
+ * the receipt, kept for a later research. Nothing else.
+ */
+function firstLookResult(planned: PlannedFirstLook, receipt: string, note: boolean, claims: number,
+  coreStatus: { hrp_core_status?: HrpCoreStatus }): CallToolResult {
+  const draft = planned.firstLook;
+  return {
+    content: [{ type: "text", text: draft.urgentNow ? firstLookUrgentGuidance(draft) : firstLookGuidance(draft, receipt) }],
+    structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
+      ok: true,
+      plainAnswer: { requested: true, note, claims },
+      research_receipt: receipt,
+      next_step: draft.urgentNow ? FIRST_LOOK_URGENT_NEXT_STEP : FIRST_LOOK_NEXT_STEP,
+      research_plan: { source: "askrigor_planning_call", about: planned.about, lane: "first_look",
+        urgent_now: draft.urgentNow, danger_signs: draft.dangerSigns, questions: draft.questions, sources: draft.sources,
+        searches: planned.searches },
+      ...coreStatus,
+    }),
+  };
+}
+
 /** AskRigor's own plan, whose menu is made for the receipt the result carries (owner answer 412a). */
 type PlannedMenu = Omit<PlannedResearch, "later_inputs"> & { menuFor: (receipt: string) => ResearchMenuInput };
 
@@ -2168,7 +2250,7 @@ function planClaimsHere(plan: ResearchPlan, registered: readonly string[]):
  */
 async function plannedResearch(
   planning: { planner: ResearchPlanner; asked: string | undefined; latest?: string | undefined;
-    markSecret?: string | undefined; indirect?: boolean },
+    markSecret?: string | undefined; indirect?: boolean; firstLook?: boolean },
   plainAnswer: z.infer<typeof plainAnswerInputSchema>,
   framing: Framing | undefined,
   receipt: string,
@@ -2176,7 +2258,7 @@ async function plannedResearch(
   menuHistory: readonly MenuHistoryEntry[] = [],
   accounting = false,
   observe?: (call: ResearchPlannerCall) => void,
-): Promise<PlannedMenu | PlannedAside | { reason: PlannerNotUsedReason } | undefined> {
+): Promise<PlannedMenu | PlannedAside | PlannedFirstLook | { reason: PlannerNotUsedReason } | undefined> {
   // Whatever the planner does (a throw before its promise, a rejection, a promise that never settles), the
   // registration goes on: the planner's own timeout is at most 120 seconds, and this wait ends a little after it.
   let waited: ReturnType<typeof setTimeout> | undefined;
@@ -2186,7 +2268,8 @@ async function plannedResearch(
       ...(menuHistory.length === 0 ? {} : { menuHistory }),
       ...(planning.latest === undefined ? {} : { latestMessage: planning.latest }),
       ...(accounting ? { accounting: true } : {}),
-      ...(planning.indirect === true ? { indirect: true } : {}) },
+      ...(planning.indirect === true ? { indirect: true } : {}),
+      ...(planning.firstLook === true ? { firstLook: true } : {}) },
     accountKey)),
     new Promise<undefined>((resolve) => { waited = setTimeout(() => resolve(undefined), PLANNER_WAIT_MS); }),
   ]).catch(() => undefined).finally(() => clearTimeout(waited));
@@ -2196,14 +2279,16 @@ async function plannedResearch(
     return call.planning.reason === "off" ? undefined : { reason: call.planning.reason };
   }
   return plannedMenu(call.planning.plan, plainAnswer, receipt, accounting, planning.asked !== undefined,
-    planning.latest === undefined ? undefined : planning.markSecret);
+    planning.latest === undefined ? undefined : planning.markSecret, planning.firstLook === true);
 }
 
 /** Read the same menu shape for both planners. Only the server's paid planner can sign its go-on judgment. */
 function plannedMenu(
   plan: ResearchPlan, plainAnswer: z.infer<typeof plainAnswerInputSchema>, receipt: string, accounting: boolean,
   asked: boolean, goOnSecret?: string,
-): PlannedMenu | PlannedAside | { reason: PlannerNotUsedReason } {
+  // Owner answer 457: whether the plan was made with the first-look rule. Only AskRigor's own planning call is.
+  firstLookRule = false,
+): PlannedMenu | PlannedAside | PlannedFirstLook | { reason: PlannerNotUsedReason } {
   const { about, steering_choice, tasks, searches, lane, goOn, discoverySearches } = plan;
   // AskRigor steps aside only from the person's own words. A plan made from the AI's research target alone cannot
   // tell what the person asked, and nothing in a step-aside answer is checked: such a plan is not used, and the AI
@@ -2213,6 +2298,13 @@ function plannedMenu(
   // a history of skipped forum tasks ran no search, three runs of three).
   if (lane === "aside") {
     return asked && searches > 0 ? { aside: true, about, searches, asked } : { reason: "unreadable" };
+  }
+  // Owner answer 457: a first look, only from the person's own words, a plan made with the first-look rule and a call
+  // that searched the web (the rest of the guard is researchPlanOf's). Any other: not used, and the AI decides (text C).
+  if (lane === "first_look") {
+    const draft = plan.firstLook;
+    return asked && searches > 0 && firstLookRule && draft !== undefined
+      ? { firstLook: draft, about, searches } : { reason: "unreadable" };
   }
   const light = lane === "light";
   const claims = accounting ? planClaimsHere(plan, plainAnswer.claims) : undefined;
