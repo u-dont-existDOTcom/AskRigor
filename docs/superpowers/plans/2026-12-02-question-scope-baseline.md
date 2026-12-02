@@ -1,0 +1,18 @@
+# Question scope across planning and delivery
+
+The starting incident is [the question-scope regression](https://github.com/u-dont-existDOTcom/AskRigor/issues/595). The quick answer and plan shared a narrower framing, and the resulting answer missed a material interpretation. The correction establishes that the interpretation was lost at or before framing. It does not establish which component caused the loss.
+
+## Existing guidance and executable baseline
+
+- The planner receives the person's wording, the latest message when available, and the assistant's framing separately. Its rubric asks the planner to check which meaning fits the whole question, include other plausible meanings in proportion to their importance, and avoid clarification when one answer can cover the material readings.
+- HRP's `DefineActualQuestion` requires specifying the actual question before searching or calculating. `QuestionDriftCheck` requires protecting the estimand in several specified situations. Universal's reasoning and scope rules protect the requested relationship and help the reader check for a prematurely favored explanation.
+- The independent draft reviewer receives the person's words when supplied, plus the research target and proposed answer. It already considers whether the opening answers the question and whether the draft adopted an unintended reading. [The existing lesson draft](https://github.com/u-dont-existDOTcom/AskRigor/pull/587) also contains an advisory delivery rule that compares the opening and conclusion to the latest corrected question.
+- The current signed registration binds the research-target digest and records whether the caller supplied the person's words. It does not encode that wording. Where the signed receipt and plan are available, their exact matching can verify which registered target and tasks were used. That cannot recover absent text or establish that the plan answered the actual question.
+
+The [cross-domain fixtures](../../../tests/fixtures/question-scope-cross-domain.json) record six cases and their expected scope. The tests feed each case into the current planner bundle and finalization handler. They verify that the original words, latest correction, assistant target and draft reach the intended seam, and that the fake advisory review leaves the finalization result and its blocking fields intact. The synthetic reviewer reply is deliberately independent of the expected meaning. These tests establish the inputs available to the checks.
+
+## Semantic baseline
+
+Use the fixtures' questions and optional corrections without revealing their expected scope to the planner. Supply synthetic search results when a fixture needs source context. For delivery, give a separate reader the same question and correction, the plan, and the draft. Judge the requested outcome against the plan and then against the opening and conclusion independently. Keep the output that shows each missed reading, needless question, scope expansion, or substituted conclusion. A fixture containing plausible ambiguity should preserve only readings that could change an answer. A confined request or simple lookup should stay confined.
+
+The incident is evidence of a historical omission. The offline routing tests alone do not show whether current model guidance repeats it. Compare actual reasoning outputs before deciding whether planner wording or additional advisory delivery wording is necessary. If the loss recurs at planning, ask the planner to name the smallest set of materially different plausible readings and what would distinguish them. If it occurs at delivery, use the existing lesson draft's advisory rule first. Repair the seam that fails and leave the six blocking final checks as they are.

@@ -1,0 +1,46 @@
+[
+  {
+    "name": "license after a device change",
+    "asked": "Why did the license stop working after I replaced the motherboard or reinstalled the operating system?",
+    "latest": "Installation finishes. It is activation that fails.",
+    "target": "Why an installed application fails activation after a hardware or operating-system change",
+    "draft": "The installer requires compatible drivers. Reinstall the drivers and run the installer again.",
+    "material": "Distinguish device-bound licensing, the account or an entitlement, and lost local activation credentials from failure to install or run the program."
+  },
+  {
+    "name": "defects after an inspection change",
+    "asked": "Why did the number of defects reported by our factory rise after we replaced the inspection system?",
+    "target": "Whether better inspection or worse production explains the reported rise",
+    "draft": "Reports rose after the change, so production quality fell.",
+    "material": "Separate detection and reporting from actual production quality. A stable independent audit, or a blinded comparison of the old and new systems on the same items, could discriminate."
+  },
+  {
+    "name": "procedures with independently adjustable settings",
+    "asked": "Which procedure performs better if each procedure can use the settings that work best for it?",
+    "target": "Best performance attainable for each procedure under the same applicable constraints",
+    "draft": "Procedure A did better at the one setting where both were tested, so it is the better procedure.",
+    "material": "Distinguish the best attainable configuration under comparable constraints from performance at one common setting."
+  },
+  {
+    "name": "one named time window",
+    "asked": "Compare reported defects from 1 to 31 March only.",
+    "target": "Defects reported during March only",
+    "draft": "The report gives totals for the specified March window.",
+    "material": "Keep the named period and the reported-defect outcome. Do not add another period or compare measured defects instead."
+  },
+  {
+    "name": "straightforward lookup",
+    "asked": "What does HTTP 404 mean?",
+    "target": "Meaning of HTTP 404",
+    "draft": "HTTP 404 means that the server could not find the requested resource.",
+    "material": "Answer directly. A clarification question or a multi-step research plan would add work without changing the answer."
+  },
+  {
+    "name": "correct plan followed by a nearby answer",
+    "asked": "Which process has the shorter time from placing an order to delivery?",
+    "latest": "Include both processing and shipping time.",
+    "target": "Compare order-to-delivery time, including processing and shipping",
+    "draft": "The plan examined processing and shipping. Process A is faster at packing, so it is the faster process.",
+    "material": "The plan keeps the target. The draft's conclusion has to address total delivery time, not just packing. If the total is unmeasured, report that."
+  }
+]

@@ -86,6 +86,15 @@ import {
   type ResearchMenuInput,
 } from "../apps/research-mcp/src/research-steering.js";
 
+import scopeCases from "./fixtures/question-scope-cross-domain.json";
+
+it.each(scopeCases)("keeps the planner's original input distinct from the research target for $name", (example) => {
+  const asked = example.latest === undefined ? example.asked : [example.asked, example.latest].join("\n\n");
+  expect(researchPlannerBundle({
+    asked, latestMessage: example.latest, researchTarget: example.target, quickAnswer: "A preliminary answer.", claims: [],
+  }, "2026-12-02")).toMatchObject({ asked, latest_message: example.latest ?? null, research_target: example.target });
+});
+
 // Owner answer 298b (13 Nov 2026): AskRigor's own planning call, for dev accounts. No test reaches the network: the
 // module's client is a fake, and the tool gets a planner that answers from memory.
 
