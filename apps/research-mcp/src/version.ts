@@ -1,4 +1,5 @@
 import { getProtocolManifest, type ProtocolManifest } from "@askrigor/protocol";
+import { z } from "zod";
 
 import { SERVICE_NAME, SERVICE_VERSION, askrigorBuildCommitFromEnv } from "./config.js";
 
@@ -61,6 +62,38 @@ export interface RunningVersions {
 
 export function runningVersionsOf(payload: VersionPayload): RunningVersions {
   return { hrp: payload.protocols.hrp.version, universal: payload.protocols.universal.version, build: payload.build };
+}
+
+export const reportedExecutionSchema = z.object({
+  runner_used: z.boolean().optional(),
+  runner_version: z.string().regex(/^(?:[vV]?\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]{1,24})?|[A-Fa-f0-9]{7,40})$/u).optional(),
+  reasoning: z.enum(["minimal", "low", "medium", "high", "xhigh", "max", "ultra", "extended", "default"]).optional(),
+}).strict();
+
+export function checkedAnswerProvenance(
+  versions: RunningVersions | undefined,
+  model?: string,
+  execution?: z.output<typeof reportedExecutionSchema>,
+): string {
+  const server = versions === undefined ? "The server did not provide protocol versions or a build."
+    : `HRP ${versions.hrp}, Universal ${versions.universal}, ${versions.build === "unknown"
+      ? "server build unavailable" : `server build ${versions.build}`}.`;
+  const reported = [
+    model === undefined ? undefined : `model ${model}`,
+    execution?.reasoning === undefined ? undefined : `reasoning ${execution.reasoning}`,
+    execution?.runner_version === undefined ? undefined : `runner ${execution.runner_version}`,
+  ].filter((detail): detail is string => detail !== undefined);
+  const missing = [
+    ...(model === undefined ? ["a model"] : []),
+    ...(execution?.reasoning === undefined ? ["a reasoning setting"] : []),
+    ...(execution?.runner_version === undefined && execution?.runner_used === true ? ["a runner version"] : []),
+  ];
+  const asList = (values: string[], conjunction = "and") => values.length <= 1 ? values.join("")
+    : `${values.slice(0, -1).join(", ")} ${conjunction} ${values.at(-1)}`;
+  return [server,
+    ...(reported.length === 0 ? [] : [`The surface reported ${asList(reported)}.`]),
+    ...(missing.length === 0 ? [] : [`The surface did not provide ${asList(missing, "or")}.`]),
+  ].join(" ");
 }
 
 function identity(manifest: ProtocolManifest): ProtocolIdentity {

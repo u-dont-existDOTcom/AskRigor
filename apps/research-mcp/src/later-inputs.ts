@@ -12,6 +12,7 @@ import type { ResearchOperationHandler } from "./research-operation.js";
 import { shareCodeSchema, sharedAnswerIdSchema, sharedAnswerInputSchema } from "./shared-answers.js";
 import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
 import { sourceReadingInputSchema } from "./source-reading.js";
+import { reportedExecutionSchema } from "./version.js";
 import { textualAbsencesSchema } from "./textual-absence.js";
 import { materialIdentitySchema } from "./material-identities.js";
 import { EXACT_IDENTIFIER_SEARCH_GUIDANCE, exactIdentifierSearchesSchema } from "./exact-identifier-search.js";
@@ -124,6 +125,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
       "through variety or isolate, batch, sample and assay. Use null for an inapplicable variety or isolate. Copy the " +
       "result's draft quote, give its detection limit when below detection, and declare whether the numerical comparison " +
       "matches the samples. The notes check these declarations and do not judge comparative evidence."),
+    reported_execution: reportedExecutionSchema.optional()
+      .describe("The runner version when used and the reasoning setting when the surface reports it."),
     textual_absences: textualAbsencesSchema.optional().describe(
       "Use for exact wording in a named text, separately from empirical and clinical absence_claims. Give its exact draft " +
       "quote, corpus, terms and coverage_limits, and each document's identifier, edition where known and full-text " +

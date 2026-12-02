@@ -170,7 +170,7 @@ import {
 import type { ConnectorLessonSubmissionResult } from "./lessons/contracts.js";
 import { submitConnectorLessonCandidate } from "./lessons/runtime.js";
 import type { LessonSubmissionContext } from "./lessons/service.js";
-import { FINDINGS_ATLAS_SENTENCE, findingsSavedLine, researchMapSavedLine } from "./findings/card.js";
+import { FINDINGS_ATLAS_SENTENCE, findingsSavedLine, isSafeReportedModel, researchMapSavedLine } from "./findings/card.js";
 import {
   findingsSaveToolResult,
   SAVE_RESEARCH_FINDINGS_DESCRIPTION,
@@ -261,7 +261,7 @@ import {
 } from "./evidence-gap-review-tool.js";
 import type { SignInState } from "./oauth-resource-server.js";
 import { toolListNotice, toolListVersionField } from "./tool-list-currency.js";
-import { type RunningVersions, runningVersionsOf, versionPayload } from "./version.js";
+import { checkedAnswerProvenance, type RunningVersions, runningVersionsOf, versionPayload } from "./version.js";
 import {
   createManageResearchAccessHandler,
   withResearchMenuReading,
@@ -3361,6 +3361,12 @@ function defineResearchOperations(
         if (textualNotes.length > 0) result.notes = [...(result.notes ?? []), ...textualNotes];
       }
       const passing = result.status === "ready" || result.status === "ready_with_limits";
+      const reportedModel = checkedInput?.reported_model;
+      const provenance = passing ? checkedAnswerProvenance(
+        options.runningVersions ?? await versionPayload().then(runningVersionsOf, () => undefined),
+        reportedModel !== undefined && isSafeReportedModel(reportedModel) ? reportedModel : undefined,
+        checkedInput?.reported_execution,
+      ) : undefined;
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
       const toolResult = successfulToolResult(
         `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
@@ -3413,6 +3419,10 @@ function defineResearchOperations(
               `English: ${result.plain_answer_note}`) +
           (result.plain_answer?.reason === undefined ? "" : `\nPlain answer: ${result.plain_answer.reason}`) +
           (result.research_map?.note === undefined ? "" : `\nResearch map: ${result.research_map.note}`) +
+          (provenance === undefined ? "" : `\nRun provenance. ${provenance} ` +
+            "Show the protocol versions, server build, runner version when used, and model and reasoning setting when the surface reports them. " +
+            "Say which details the surface did not provide." +
+            (result.plain_answer_note === undefined ? "" : " Keep these details with the saved comparison too.")) +
           (result.findings_card.saved?.card_id === undefined ? "" :
             "\nThe findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed. " +
             "For each finding and dossier, report the saved state, visibility, and review status independently. A public finding awaiting review is already public. " +
