@@ -74,9 +74,17 @@ const CONTACT_PATTERNS: ReadonlyArray<readonly [string, RegExp]> = [
   ["a street address", /\b\d{1,6}\s+[A-Za-z0-9.'-]+(?:\s+[A-Za-z0-9.'-]+){0,4}\s+(?:street|st|avenue|ave|road|rd|boulevard|blvd|lane|ln|drive|dr)\b/iu],
 ];
 
-/** Which obvious contact, address or credential pattern a text holds, if any: an exact pattern match, not a judgment. */
+// A DOI: "10.", a registrant code, "/" and a suffix up to the next white space. A suffix may hold a bracketed issue
+// number, as 10.9999/S0000-0000(05)80000-0 does, which the phone pattern matched.
+const DOI_TOKEN = /\b10\.\d{4,9}\/\S+/gu;
+
+/**
+ * Which obvious contact, address or credential pattern a text holds, if any: an exact pattern match, not a judgment.
+ * The phone pattern is read with the text's DOIs left out, so a DOI is not taken for a phone number.
+ */
 export function contactPatternKind(text: string): string | undefined {
-  return CONTACT_PATTERNS.find(([, pattern]) => pattern.test(text))?.[0];
+  return CONTACT_PATTERNS.find(([kind, pattern]) =>
+    pattern.test(kind === "a phone number" ? text.replace(DOI_TOKEN, " ") : text))?.[0];
 }
 
 /** Whether a string at this path is an identifier value (identifiers[n].value), which the contact screen skips. */

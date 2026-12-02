@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import {
   checkResearchContributionProposal,
+  contactPatternKind,
   CONTRIBUTION_EXAMPLES,
   CONTRIBUTION_PATTERN_DESCRIPTIONS,
   CONTRIBUTION_PRIVACY_BOUNDARY_EXAMPLE,
@@ -523,5 +524,17 @@ describe("the example records the problems draw on", () => {
     walk(json("RESEARCH_FRONTIER"));
     expect([...patterns].filter((pattern) => !CONTRIBUTION_PATTERN_DESCRIPTIONS.has(pattern))).toEqual([]);
     expect(patterns.size).toBeGreaterThan(0);
+  });
+});
+
+// A DOI whose suffix holds a bracketed issue number, such as 10.9999/S0000-0000(05)80000-0, matched the phone pattern,
+// so a research map whose exact query was that DOI was refused while the same DOI in identifiers was kept.
+describe("the contact screen and DOIs", () => {
+  const doi = "10.9999/S0000-0000(05)80000-0";
+  it.each([doi, `doi:${doi}`, `https://doi.org/${doi}`, `Synthetic query on ${doi} and its replies`])("does not read %s as a phone number", (text) => {
+    expect(contactPatternKind(text)).toBeUndefined();
+  });
+  it.each([`${doi} (555) 010-0000`, "Call (555) 010-0000", "+44 20 0000 0000"])("still finds the phone number in %s", (text) => {
+    expect(contactPatternKind(text)).toBe("a phone number");
   });
 });
