@@ -84,6 +84,20 @@ export function isIdentifierValuePath(path: readonly (string | number)[]): boole
   return path.at(-1) === "value" && /^\d+$/u.test(String(path.at(-2) ?? "")) && path.at(-3) === "identifiers";
 }
 
+/** Only the exact query of the pass whose public identifier was proven upstream. */
+export function isProvenPublicIdentifierQuery(
+  payload: unknown, path: readonly (string | number)[], value: string,
+  proofs: ReadonlyMap<string, string> | undefined,
+): boolean {
+  const [frontier, passes, index, query] = path;
+  if (proofs === undefined || path.length !== 4 || frontier !== "frontier" || passes !== "passes" ||
+      query !== "deidentifiedQuery") return false;
+  const position = typeof index === "number" ? index : /^\d+$/u.test(index ?? "") ? Number(index) : NaN;
+  if (!Number.isSafeInteger(position) || position < 0) return false;
+  const pass = rawAt(payload, ["frontier", "passes", position, "passId"]).value;
+  return typeof pass === "string" && proofs.get(pass) === value;
+}
+
 /** The rules a problem can name. Contract rules first, then the privacy rules. */
 export const CONTRIBUTION_PROBLEM_RULES = [
   "missing",
@@ -523,7 +537,7 @@ export function researchContributionContractKeys(): ReadonlySet<string> {
  * Checks a submit_research_contribution input with intake's rules and returns every problem found, bounded and in a
  * fixed order. Problems carry no text, number, identifier or key from the input.
  */
-export function checkResearchContributionProposal(input: unknown): ResearchContributionCheck {
+export function checkResearchContributionProposal(input: unknown, proofs?: ReadonlyMap<string, string>): ResearchContributionCheck {
   const found: Found[] = [];
   const declared = isPlainObject(input)
     ? researchContributionProposalInputSchema.shape.proposalKind.safeParse(input.proposalKind)
@@ -534,7 +548,7 @@ export function checkResearchContributionProposal(input: unknown): ResearchContr
     for (const issue of envelope.error.issues) found.push(...fromIssue(issue, [], input, kind));
   }
   const payload = isPlainObject(input) ? input.payload : undefined;
-  found.push(...privacyFindings(payload));
+  found.push(...privacyFindings(payload, kind === "RESEARCH_FRONTIER" ? proofs : undefined));
   let crossFieldRulesPending = false;
   let payloadCheck: ResearchContributionCheck["payloadCheck"] = kind === undefined ? "kind_invalid" : "checked";
   if (kind !== undefined) {
@@ -639,12 +653,12 @@ function sharedAnalysisExpectation(kind: ProposalKind | undefined, segments: rea
   return kind === "SOURCE_ANALYSIS" ? SHARED_ANALYSIS_EXPECTATIONS[renderPath(segments)] : undefined;
 }
 
-function privacyFindings(payload: unknown): Found[] {
+function privacyFindings(payload: unknown, proofs: ReadonlyMap<string, string> | undefined): Found[] {
   const found: Found[] = [];
   const seen = new Set<object>();
   const walk = (value: unknown, path: (string | number)[]): void => {
     if (typeof value === "string") {
-      if (isIdentifierValuePath(path)) return;
+      if (isIdentifierValuePath(path) || isProvenPublicIdentifierQuery(payload, path, value, proofs)) return;
       const pattern = contactPatternKind(value);
       if (pattern !== undefined) {
         found.push({

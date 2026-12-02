@@ -14,6 +14,7 @@ import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
 import { sourceReadingInputSchema } from "./source-reading.js";
 import { textualAbsencesSchema } from "./textual-absence.js";
 import { materialIdentitySchema } from "./material-identities.js";
+import { EXACT_IDENTIFIER_SEARCH_GUIDANCE, exactIdentifierSearchesSchema } from "./exact-identifier-search.js";
 import { keyNameSchema, nameFormsSchema, searchCoverageSchema } from "./absence-searches.js";
 import { studyMapSchema } from "./study-map.js";
 import { ATLAS_SHOWN_BY, keepItemsInputSchema } from "./atlas/kept-review.js";
@@ -114,6 +115,9 @@ export function finalCheckAsked(raw: unknown): string | undefined {
 const findingsSaveMarkerSchema = z.unknown().optional();
 
 const LATER_INPUT_SHAPES = Object.freeze({
+  submit_research_contribution: {
+    exact_identifier_searches: exactIdentifierSearchesSchema.optional().describe(EXACT_IDENTIFIER_SEARCH_GUIDANCE),
+  },
   finalize_research: {
     material_identity: materialIdentitySchema.optional().describe(
       "For results where exact material identity could change the comparison, declare the links from species or product " +
