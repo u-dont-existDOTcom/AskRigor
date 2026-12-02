@@ -205,8 +205,11 @@ export function createClaudeProvider({ env = process.env, fetcher = globalThis.f
 
   async function venice(chat: NonNullable<ReturnType<typeof completionBody>>,
     options: CallOptions | SenseCheckCallOptions, privateReading = false): Promise<VeniceResult> {
-    if (cashChargeDetected) return { bypass: "credit" };
-    const signal = AbortSignal.any([options.signal, AbortSignal.timeout(Math.max(1, Math.floor(options.timeoutMs * 0.6)))]);
+    const blockedFunding = privateReading ? "unavailable" : "credit";
+    if (cashChargeDetected) return { bypass: blockedFunding };
+    // A Venice-only read has no direct call to leave time for.
+    const signal = privateReading ? options.signal
+      : AbortSignal.any([options.signal, AbortSignal.timeout(Math.max(1, Math.floor(options.timeoutMs * 0.6)))]);
     let hold = 0;
     let limitEpoch = "";
     let costDiem = 0;
@@ -225,9 +228,10 @@ export function createClaudeProvider({ env = process.env, fetcher = globalThis.f
       const credit = dollars(balance.DIEM);
       // Use only expiring credit. An account with other funding could pay for a request after DIEM runs out.
       const otherCredits = [balance.BUNDLED_CREDITS, balance.EARNED_CREDITS];
-      if (access.accessPermitted !== true || credit === undefined || credit <= 0 || balance.USD !== 0 ||
+      if (credit === 0) return { bypass: "credit" };
+      if (access.accessPermitted !== true || credit === undefined || balance.USD !== 0 ||
         otherCredits.some((value) => value !== undefined && value !== 0 && value !== null)) {
-        return { bypass: "credit" };
+        return { bypass: blockedFunding };
       }
       const nextEpoch = typeof access.nextEpochBegins === "string" ? Date.parse(access.nextEpochBegins) : NaN;
       if (!Number.isFinite(nextEpoch) || nextEpoch <= now()) return { bypass: "unavailable" };
@@ -237,7 +241,8 @@ export function createClaudeProvider({ env = process.env, fetcher = globalThis.f
       // Include full (uncached) input and the output limit. Count input conservatively in bytes, plus framing.
       const estimate = ((Buffer.byteLength(JSON.stringify(chat)) + 128) * price.input +
         chat.max_completion_tokens * price.output) / 1e6;
-      if (cashChargeDetected || pending + estimate > credit) return { bypass: "credit" };
+      if (cashChargeDetected) return { bypass: blockedFunding };
+      if (pending + estimate > credit) return { bypass: "credit" };
       if (chargedDiem + pending + estimate > cap) return { bypass: "budget" };
       if (signal.aborted) return { bypass: "unavailable" };
       hold = estimate;

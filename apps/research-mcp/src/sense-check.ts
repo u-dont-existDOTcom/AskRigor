@@ -7,6 +7,7 @@ const kind = z.enum(["does_not_follow", "contradiction", "circular_reasoning", "
 const coverage = z.enum(["complete", "partial"]);
 const shortText = z.string().min(1).max(600);
 const id = z.string().min(1).max(64);
+const MAX_FINDINGS = 3;
 const MAX_QUOTE_BYTES = 6_000;
 const quote = z.strictObject({ role: z.string().min(1).max(64), text: z.string().min(1).max(1_600) });
 const finding = z.strictObject({
@@ -17,13 +18,15 @@ const verdict = z.strictObject({
 });
 const readingCoverage = { coverage, coverageReason: z.string().max(600) };
 
-export const senseCheckFirstReply = z.strictObject({ ...readingCoverage, findings: z.array(finding).max(3) });
-export const senseCheckSecondReply = z.strictObject({ ...readingCoverage, verdicts: z.array(verdict).max(3) });
+// Validate each entry separately so one faulty entry does not discard the rest of the reply.
+const senseCheckFirstReply = z.strictObject({ ...readingCoverage, findings: z.array(z.unknown()) });
+const senseCheckSecondReply = z.strictObject({ ...readingCoverage, verdicts: z.array(z.unknown()) });
 const company = z.enum(["anthropic", "openai", "google", "other"]);
 type Company = z.infer<typeof company>;
 
+const serverRequestSchema = z.strictObject({ mode: z.literal("server") });
 const requestSchema = z.discriminatedUnion("mode", [
-  z.strictObject({ mode: z.literal("server") }),
+  serverRequestSchema,
   z.strictObject({
     mode: z.literal("caller"),
     first: senseCheckFirstReply.extend({ company }),
@@ -89,7 +92,9 @@ const CALLER_LINE = "Before finalize_research, use a fresh subagent in Claude Co
   'Send the unchanged answer_draft and later_inputs.sense_check with mode "caller", first and optional second ' +
   "(each JSON reply plus company: anthropic, openai, google or other). Leave unusable first-reader quotations in " +
   "the declaration so the final check can report those flags as open. Leave second out when no independent verdict " +
-  "was available. Use any first-reader result if you cannot use Venice.";
+  "was available.";
+
+export const isServerSenseCheck = (raw: unknown) => serverRequestSchema.safeParse(raw).success;
 
 export function senseCheckGuidance(venice: boolean) {
   return {
@@ -97,7 +102,8 @@ export function senseCheckGuidance(venice: boolean) {
     second_reader: SENSE_CHECK_SECOND_PROMPT,
     instruction: CALLER_LINE + (venice
       ? ' If your app lacks either reader, use later_inputs.sense_check {"mode":"server"} for this draft. ' +
-        "Give the question in later_inputs.asked. This sends the draft and question for the owner's Venice credit trial."
+        "Give the question in later_inputs.asked. This sends the draft and question for the owner's Venice credit trial. " +
+        "Use any first-reader result if you cannot use Venice."
       : "") + " " + SENSE_CHECK_FIX_LINE,
   };
 }
@@ -111,7 +117,7 @@ const flag = z.strictObject({
   repair: z.string().optional(),
   review: z.string().optional(),
 });
-const note = flag.extend({ status: z.enum(["open", "rejected"]) });
+const note = flag.extend({ kind: kind.optional(), status: z.enum(["open", "rejected"]) });
 export const senseCheckGuidanceSchema = z.strictObject({
   first_reader: z.string(),
   second_reader: z.string(),
@@ -130,11 +136,11 @@ export const senseCheckResultSchema = z.strictObject({
 
 export type SenseCheckResult = z.infer<typeof senseCheckResultSchema>;
 export type SenseCheckReader = (input: {
-  stage: "first" | "second"; system: string; input: string;
+  stage: "first" | "second"; system: string; input: string; ownerDev: boolean;
 }) => Promise<{ text: string } | { stop: "daily_credit" | "unavailable" }>;
 
 const UNAVAILABLE = "AskRigor's Venice sense check was unavailable.";
-const CREDIT = "AskRigor stopped the sense check because today's Venice credit could not cover the next read.";
+const CREDIT = "AskRigor stopped the sense check because today's Venice credit or its daily limit could not cover the next read.";
 const MISSING_QUOTE = "A quotation was missing from the draft or occurred more than once.";
 const NO_SECOND = "No verdict from a reader at a different company was available.";
 
@@ -180,9 +186,22 @@ function locate(answer: string, excerpt: z.infer<typeof quote>) {
 }
 
 function ground(first: First, answer: string) {
-  const ids = countIds(first.findings);
+  const entries = first.findings.map((raw, index) => {
+    const position = index + 1;
+    if (position > MAX_FINDINGS) return { position, problem: "The first reader exceeded the three-finding limit." };
+    const parsed = finding.safeParse(raw);
+    if (parsed.success) return { position, item: parsed.data };
+    const issue = parsed.error.issues[0];
+    const field = finding.keyof().safeParse(issue?.path[0]);
+    const problem = issue?.code === "too_big" && field.success
+      ? "The first reader's " + field.data + " exceeded its length limit."
+      : "The first reader did not supply usable fields for this finding.";
+    return { position, problem };
+  });
+  const ids = countIds(entries.flatMap(({ item }) => item === undefined ? [] : [item]));
   let usedQuoteBytes = 0;
-  return first.findings.map((item, index) => {
+  return entries.map(({ item, position, problem: invalid }) => {
+    if (item === undefined) return { position, problem: invalid };
     const quotes = item.quotes.flatMap((excerpt) => locate(answer, excerpt) ?? []);
     const termMatches = item.kind === "unexplained_term"
       ? item.term !== null && item.term.trim() !== "" && quotes.some(({ text }) => text.includes(item.term!))
@@ -193,7 +212,7 @@ function ground(first: First, answer: string) {
       : !termMatches ? "The term was not identified as written in the quotation."
       : usedQuoteBytes + quoteBytes > MAX_QUOTE_BYTES ? "The quotations exceeded the total length limit." : undefined;
     if (problem === undefined) usedQuoteBytes += quoteBytes;
-    return { item, position: index + 1, quotes, problem };
+    return { item, position, quotes, problem };
   });
 }
 
@@ -202,18 +221,23 @@ function independent(first: Company, second: Company) {
   return first !== "other" && second !== "other" && first !== second;
 }
 
-function assess(result: SenseCheckResult, answer: string, first: First, second?: Second) {
-  const grounded = ground(first, answer);
-  const verdicts = second?.verdicts ?? [];
+function assess(result: SenseCheckResult, first: First, grounded: ReturnType<typeof ground>, second?: Second) {
+  const parsedVerdicts = second?.verdicts.map((raw) => verdict.safeParse(raw)) ?? [];
+  const verdicts = parsedVerdicts.flatMap((parsed) => parsed.success ? [parsed.data] : []);
   const counts = countIds(verdicts);
-  const validIds = new Set(grounded.filter(({ problem }) => problem === undefined).map(({ item }) => item.id));
+  const validIds = new Set(grounded.flatMap(({ item, problem }) => item !== undefined && problem === undefined ? [item.id] : []));
   if (first.coverage === "partial") result.limits.push("The first reader reported partial coverage." +
     (first.coverageReason ? ` ${first.coverageReason}` : ""));
   if (second?.coverage === "partial") result.limits.push("The second reader reported partial coverage." +
     (second.coverageReason ? ` ${second.coverageReason}` : ""));
+  if (parsedVerdicts.some((parsed) => !parsed.success)) result.limits.push("The second reader supplied an unusable verdict.");
   if (verdicts.some(({ id }) => !validIds.has(id))) result.limits.push("The second reader referred to an unknown or unusable flag.");
 
   for (const { item, position, quotes, problem } of grounded) {
+    if (item === undefined) {
+      result.notes.push({ position, quotes: [], status: "open", reason: problem });
+      continue;
+    }
     const entry = { position, kind: item.kind, quotes };
     if (problem !== undefined) {
       result.notes.push({ ...entry, quotes: [], status: "open", reason: problem });
@@ -234,10 +258,10 @@ function assess(result: SenseCheckResult, answer: string, first: First, second?:
 }
 
 async function readReply<T>(reader: SenseCheckReader, stage: "first" | "second",
-  schema: z.ZodType<T>, request: { question: string | null; answer: string; candidates?: Candidate[] }) {
+  schema: z.ZodType<T>, ownerDev: boolean, request: { question: string | null; answer: string; candidates?: Candidate[] }) {
   try {
     const read = await reader({
-      stage, system: stage === "first" ? SENSE_CHECK_FIRST_PROMPT : SENSE_CHECK_SECOND_PROMPT,
+      stage, ownerDev, system: stage === "first" ? SENSE_CHECK_FIRST_PROMPT : SENSE_CHECK_SECOND_PROMPT,
       input: JSON.stringify({ ...request, ...(request.candidates === undefined ? {} : {
         candidates: request.candidates.map(({ id, quotes }) => ({ id, quotes: quotes.map(({ text }) => text) })),
       }) }),
@@ -249,7 +273,8 @@ async function readReply<T>(reader: SenseCheckReader, stage: "first" | "second",
   return { limit: "The sense-check reader did not return a usable reply." };
 }
 
-export async function checkSense(raw: unknown, answer: string, question: string | null, reader?: SenseCheckReader):
+export async function checkSense(raw: unknown, answer: string, question: string | null,
+  { reader, ownerDev }: { reader?: SenseCheckReader | undefined; ownerDev: boolean } = { ownerDev: false }):
   Promise<SenseCheckResult> {
   const request = requestSchema.safeParse(raw);
   if (!request.success) {
@@ -260,10 +285,11 @@ export async function checkSense(raw: unknown, answer: string, question: string 
   if (request.data.mode === "caller") {
     const { first, second } = request.data;
     const result = baseResult("caller", answer);
-    if (second !== undefined && !independent(first.company, second.company)) {
+    const independentSecond = second !== undefined && independent(first.company, second.company) ? second : undefined;
+    if (second !== undefined && independentSecond === undefined) {
       result.limits.push("The declaration did not identify two different reader companies.");
     }
-    return assess(result, answer, first, second !== undefined && independent(first.company, second.company) ? second : undefined);
+    return assess(result, first, ground(first, answer), independentSecond);
   }
 
   const result = baseResult("venice", answer);
@@ -271,17 +297,18 @@ export async function checkSense(raw: unknown, answer: string, question: string 
     result.limits.push(UNAVAILABLE);
     return result;
   }
-  const first = await readReply(reader, "first", senseCheckFirstReply, { question, answer });
+  const first = await readReply(reader, "first", senseCheckFirstReply, ownerDev, { question, answer });
   if (first.data === undefined) {
     result.limits.push(first.limit);
     return result;
   }
-  const candidates = ground(first.data, answer).filter(({ problem }) => problem === undefined).map(({ item }) => item);
+  const grounded = ground(first.data, answer);
+  const candidates = grounded.flatMap(({ item, problem }) => item !== undefined && problem === undefined ? [item] : []);
   if (question === null) result.limits.push("The Gemini connector supplied only the draft, so the readers had no separate question.");
-  if (candidates.length === 0) return assess(result, answer, first.data);
-  const second = await readReply(reader, "second", senseCheckSecondReply, { question, answer, candidates });
+  if (candidates.length === 0) return assess(result, first.data, grounded);
+  const second = await readReply(reader, "second", senseCheckSecondReply, ownerDev, { question, answer, candidates });
   if (second.data === undefined) result.limits.push(second.limit);
-  return assess(result, answer, first.data, second.data);
+  return assess(result, first.data, grounded, second.data);
 }
 
 export function senseCheckText(result: SenseCheckResult): string {

@@ -7,6 +7,7 @@ import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION, Re
 
 import { GEMINI_RUN_ROUTE, issueGeminiRun } from "../apps/research-mcp/src/gemini-run-receipts.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
+import * as senseCheck from "../apps/research-mcp/src/sense-check.js";
 import type { SenseCheckReader } from "../apps/research-mcp/src/sense-check.js";
 
 const SECRET = "synthetic-finalization-sense-check-test-secret";
@@ -25,6 +26,8 @@ const devVenice = vi.fn<SenseCheckReader>(async ({ stage }) => ({ text: JSON.str
 
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.clearAllMocks();
 });
 
@@ -64,6 +67,7 @@ const fullInput = {
   answer_draft: SENTENCE, research_target: "What are the office's hours?", receipts: [], key_sources: [],
   later_inputs: { findings_save: "off", asked: "When is the office open on weekends?" },
 };
+const serverInput = { ...fullInput, later_inputs: { ...fullInput.later_inputs, sense_check: { mode: "server" } } };
 const rendered = (result: CallToolResult) => result.content.map((block) => block.type === "text" ? block.text : "").join("\n");
 
 describe("sense check at the ordinary final-check entry points", () => {
@@ -78,9 +82,12 @@ describe("sense check at the ordinary final-check entry points", () => {
       instruction: expect.stringContaining("Fix every confirmed sense-check item"),
     });
     expect(rendered(active)).not.toContain('{"mode":"server"}');
+    expect(rendered(active)).not.toContain("Use any first-reader result if you cannot use Venice");
     expect((await inspect(OTHER)).structuredContent?.sense_check).toBeUndefined();
     vi.stubEnv("ASKRIGOR_SENSE_CHECK_VENICE", "on");
-    expect(rendered(await inspect())).toContain('{"mode":"server"}');
+    const withVenice = rendered(await inspect());
+    expect(withVenice).toContain('{"mode":"server"}');
+    expect(withVenice).toContain("Use any first-reader result if you cannot use Venice");
   });
 
   it("returns confirmed items without altering the ordinary check's status, required fixes or limits", async () => {
@@ -100,7 +107,7 @@ describe("sense check at the ordinary final-check entry points", () => {
 
   it("ignores the same request outside the pilot and requires the second switch for a Venice read", async () => {
     const call = server({ researchContributorAccessService: await accountService() });
-    const request = { ...fullInput, later_inputs: { ...fullInput.later_inputs, sense_check: { mode: "server" } } };
+    const request = serverInput;
     const defaultOff = await call("finalize_research", request);
     expect(defaultOff.structuredContent?.sense_check).toBeUndefined();
     expect(rendered(defaultOff)).not.toContain("sense_check");
@@ -115,9 +122,78 @@ describe("sense check at the ordinary final-check entry points", () => {
       route: "venice", status: "complete", fix: [{ kind: "does_not_follow" }],
     });
     expect(devVenice).toHaveBeenCalledTimes(2);
+    expect(devVenice.mock.calls.every(([read]) => read.ownerDev)).toBe(true);
     expect(JSON.parse(devVenice.mock.calls[0]![0].input)).toEqual({
       answer: SENTENCE, question: fullInput.later_inputs.asked,
     });
+  });
+
+  it("skips a blocked draft and reserves one passing read across concurrent and repeated calls for an hour", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK", "on");
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK_VENICE", "on");
+    const service = await accountService();
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", [DEV, OTHER]
+      .map((subject) => researchAccountReference(service.accountKeyForSubject(subject))).join(","));
+    const options = { researchContributorAccessService: service };
+    const input = { ...serverInput, answer_draft: "The office opens at six." };
+    const blocked = await server(options)("finalize_research", { ...input, key_sources: [{
+      id: "10.5555/synthetic-office-hours", status: "validated", read_depth: "partial_text", answer_marker: "office",
+    }] });
+    expect(blocked.structuredContent?.status).toBe("not_ready");
+    expect(blocked.structuredContent?.sense_check).toBeUndefined();
+    expect(devVenice).not.toHaveBeenCalled();
+
+    const passing = await Promise.all([
+      server(options)("finalize_research", input),
+      server(options)("finalize_research", input),
+    ]);
+    for (const result of passing) expect(["ready", "ready_with_limits"]).toContain(result.structuredContent?.status);
+    expect(passing.filter((result) => result.structuredContent?.sense_check !== undefined)).toHaveLength(1);
+    expect(devVenice).toHaveBeenCalledTimes(1);
+    await server(options)("finalize_research", input);
+    expect(devVenice).toHaveBeenCalledTimes(1);
+
+    await server(options)("finalize_research", input, OTHER);
+    await server(options)("finalize_research", { ...input, answer_draft: "The office opens at nine." });
+    expect(devVenice).toHaveBeenCalledTimes(3);
+    vi.setSystemTime(Date.now() + 60 * 60 * 1_000);
+    await server(options)("finalize_research", input);
+    expect(devVenice).toHaveBeenCalledTimes(4);
+  });
+
+  it.each(["ordinary", "Gemini"] as const)("preserves the %s final-check response when the sense check throws", async (surface) => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK", "off");
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK_VENICE", "on");
+    const options: RegisterToolsOptions = { researchContributorAccessService: await accountService() };
+    const answer_draft = "The west entrance has a ramp.";
+    const input = surface === "ordinary" ? { ...serverInput, answer_draft } : {
+      run: issueGeminiRun({ secret: SECRET, route: GEMINI_RUN_ROUTE, account: DEV }, Date.now()),
+      answer_draft, receipts: [], key_sources: [], sections: [],
+    };
+    if (surface === "Gemini") {
+      options.mcpSurface = GEMINI_RUN_ROUTE;
+      options.geminiFinalCheckEnabled = true;
+    }
+    const call = server(options);
+    const baseline = await call("finalize_research", input);
+    expect(baseline.isError).not.toBe(true);
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK", "on");
+    const checked = vi.spyOn(senseCheck, "checkSense").mockRejectedValueOnce(new Error("Synthetic sense-check failure"));
+    const after = await call("finalize_research", input);
+    if (surface === "Gemini") {
+      expect(after).toEqual(baseline);
+    } else {
+      // Two independent turns have different signed state tokens even with the clock frozen.
+      const { round_token, carry_forward, carried, ...ordinary } = baseline.structuredContent!;
+      expect(after.structuredContent).toMatchObject({
+        ...ordinary, round_token: expect.any(String), carry_forward: expect.any(String),
+      });
+      expect(after.structuredContent?.sense_check).toBeUndefined();
+      expect(rendered(after)).not.toContain("Sense check:");
+    }
+    expect(checked).toHaveBeenCalledOnce();
   });
 
   it("checks one passing Gemini draft per signed owner run across request-local server instances", async () => {

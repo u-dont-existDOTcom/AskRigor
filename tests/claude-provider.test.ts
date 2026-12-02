@@ -206,6 +206,12 @@ describe("Venice-first Claude calls", () => {
     expect(map).toContain("the same prompt can be sent directly to Anthropic");
     expect(map).toContain("missing model capabilities");
     expect(map).toContain("daily credit limit");
+    expect(map).toContain("the separately enabled sense-check pilot");
+    const senseCheck = dataMap.split("## Sense-check development pilot")[1]!;
+    expect(senseCheck).toContain("OpenAI's GPT-6.2 Sol");
+    expect(senseCheck).toContain("Venice accepts `store: false` for compatibility and ignores it.");
+    expect(senseCheck).toContain("retention and data controls for this Venice relay are unverified");
+    expect(senseCheck).toContain("https://developers.openai.com/api/docs/guides/your-data");
     const dossier = dataMap.split("\n").find((line) => line.startsWith("| Research dossier on the public Atlas"));
     expect(dossier).toContain("the Venice route described above");
     expect(dossier).toContain("Later comparisons and other accounts use direct Anthropic");

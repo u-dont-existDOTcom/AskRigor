@@ -3,11 +3,13 @@ import { senseCheckVeniceEnabled, type SenseCheckReader } from "./sense-check.js
 
 const FIRST_MODEL = "claude-opus-5-5";
 const SECOND_MODEL = "openai-gpt-62-sol";
-const TIMEOUT_MS = 45_000;
+const FIRST_TIMEOUT_MS = 60_000;
+const SECOND_TIMEOUT_MS = 60_000;
 
 export function senseCheckVeniceReader(provider: ClaudeProvider): SenseCheckReader {
-  return async ({ stage, system, input }) => {
+  return async ({ stage, system, input, ownerDev }) => {
     const first = stage === "first";
+    const timeoutMs = first ? FIRST_TIMEOUT_MS : SECOND_TIMEOUT_MS;
     const reply = await provider.readOnVeniceCredit({
       model: first ? FIRST_MODEL : SECOND_MODEL,
       max_tokens: 8_192,
@@ -16,9 +18,9 @@ export function senseCheckVeniceReader(provider: ClaudeProvider): SenseCheckRead
       output_config: { effort: "high" },
     }, {
       operation: first ? "sense_check_first" : "sense_check_second",
-      ownerDev: true,
-      timeoutMs: TIMEOUT_MS,
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      ownerDev,
+      timeoutMs,
+      signal: AbortSignal.timeout(timeoutMs),
     });
     if ("bypass" in reply) {
       return { stop: reply.bypass === "budget" || reply.bypass === "credit" ? "daily_credit" : "unavailable" };

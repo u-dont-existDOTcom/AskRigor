@@ -49,9 +49,9 @@ then.
 
 ## Venice for development accounts
 
-The Venice route is off by default. It requires the owner's approval for the following data flow and a verified inference key. It is limited to the meaning judge and dossier comparisons on allowlisted development accounts. The meaning judge can send the checked draft, selected findings and source lines described below. A dossier comparison can send candidate claims and the material used to compare them. Venice receives the feature's system instructions and these inputs to relay them to Claude. The request includes no separate AskRigor account identifier, and the prompt text itself can still contain identifying or health information. The planner, independent draft review, dossier privacy reading, Atlas person reading and separately configured second reader keep their existing routes.
+The Venice route is off by default. It requires the owner's approval for the following data flow and a verified inference key. On allowlisted development accounts it is available to the meaning judge, dossier comparisons and the separately enabled sense-check pilot described below. The meaning judge can send the checked draft, selected findings and source lines described below. A dossier comparison can send candidate claims and the material used to compare them. For the meaning judge and dossier comparisons, Venice receives the feature's system instructions and these inputs to relay them to Claude. The request includes no separate AskRigor account identifier, and the prompt text itself can still contain identifying or health information. The planner, independent draft review, dossier privacy reading, Atlas person reading and separately configured second reader keep their existing routes.
 
-Venice says its proxy relays text prompts and responses without retaining their content. Its privacy policy describes retaining service activity and payment information. Claude models use Venice's Anonymous mode. Venice obscures its customer's identity, and the prompt reaches Anthropic along with anything identifying in its text. Venice's terms prohibit training on that content by Venice and its model providers. Venice accepts `store: false` for OpenAI compatibility and ignores it. [Venice privacy policy](https://venice.ai/legal/privacy-policy), [Venice privacy modes](https://venice.ai/privacy), [Venice terms, section 10](https://venice.ai/legal/tos), [Venice request fields](https://docs.venice.ai/api-reference/endpoint/chat/completions).
+Venice says its proxy relays text prompts and responses without retaining their content. Its privacy policy describes retaining service activity and payment information. Claude and GPT use Venice's Anonymous mode. Venice obscures its customer's identity, and the prompt reaches Anthropic or OpenAI along with anything identifying in its text. Venice's terms prohibit training on that content by Venice and its model providers. Venice accepts `store: false` for OpenAI compatibility and ignores it. [Venice privacy policy](https://venice.ai/legal/privacy-policy), [Venice privacy modes](https://venice.ai/privacy), [Venice terms, section 10](https://venice.ai/legal/tos), [Venice request fields](https://docs.venice.ai/api-reference/endpoint/chat/completions).
 
 Anthropic's published commercial API policy normally deletes inputs and outputs within 30 days, with exceptions for different agreements, longer-retention features, Usage Policy enforcement and legal requirements. It says flagged inputs and outputs can be held for up to two years. The commercial terms prohibit training on customer content. The terms of Venice’s agreement with Anthropic are unverified, so there is no confirmed retention period or zero-retention arrangement for the relay. Exhausted credit, the daily credit limit, missing model capabilities, rate limits, timeouts and eligible provider access or service failures can send the request directly to Anthropic. A model refusal or request rejection that could reflect a content or privacy decision ends the attempt. After a timeout or eligible service failure, the same prompt can be sent directly to Anthropic even if the relay already delivered it. The direct call uses AskRigor's existing Anthropic account and its terms. [Anthropic commercial retention policy](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data), [Anthropic commercial terms](https://www.anthropic.com/legal/commercial-terms).
 
@@ -3007,8 +3007,18 @@ draft digest are returned to that app. This feature adds no draft, quotation or 
 findings ledger, dossiers or server logs.
 
 On the owner's active development accounts, the separately enabled Venice route sends the draft and question to
-the configured reader by way of Venice. The second reader receives the same draft and question plus grounded
-quotations with candidate IDs. In the compact Gemini route only the draft is available. For that route an
-in-memory digest of the signed run expires with the run. The cost log keeps model names, stage, outcome and
-reported costs. It carries no draft, question, quotations, raw reply, credentials or account identifier.
-The request disables provider storage and hosted search.
+Anthropic's Claude Opus 5.5 through Venice. If there are grounded findings, OpenAI's GPT-6.2 Sol receives the
+same draft and question, plus grounded quotations and candidate IDs, through Venice. The standard route keeps
+a digest of the account and exact draft in server memory for one hour to avoid repeat reads. In the compact Gemini
+route only the draft is available, and an in-memory digest of the signed run expires with the run. The cost log
+keeps model names, stage, outcome and reported costs. It carries no draft, question, quotations, raw reply,
+credentials or account identifier. The request disables hosted search.
+
+Venice says its proxy relays content without storing it. Its privacy policy describes collecting service activity
+and transaction data. Venice accepts `store: false` for compatibility and ignores it. In Anonymous mode Venice
+says the upstream provider can retain prompt content. The Anthropic terms for the first read are discussed
+above. OpenAI's published API defaults allow abuse-monitoring logs that can include prompts and replies, normally
+for up to 30 days with exceptions. OpenAI's actual retention and data controls for this Venice relay are unverified.
+[Venice privacy modes](https://venice.ai/privacy), [Venice privacy policy](https://venice.ai/legal/privacy-policy),
+[Venice request fields](https://docs.venice.ai/api-reference/endpoint/chat/completions),
+[OpenAI data controls](https://developers.openai.com/api/docs/guides/your-data#data-retention-controls-for-abuse-monitoring).

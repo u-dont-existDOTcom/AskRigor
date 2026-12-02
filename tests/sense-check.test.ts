@@ -1,9 +1,14 @@
 import { createHash, scryptSync } from "node:crypto";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { checkSense, senseCheckText, stripSenseCheck, type SenseCheckReader } from "../apps/research-mcp/src/sense-check.js";
 import { createClaudeProvider } from "../apps/research-mcp/src/claude-provider.js";
 import { senseCheckVeniceReader } from "../apps/research-mcp/src/sense-check-venice.js";
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 const wholeRead = { coverage: "complete", coverageReason: "" };
 const question = "Explain the building's weekend access to a new tenant.";
@@ -32,7 +37,8 @@ describe("the person's AI as the sense-check reader", () => {
   it.each(planted)("reports a confirmed %s for this exact draft without a server read", async (kind, quotes, term) => {
     const answer = quotes.join("\n\n");
     const reader = vi.fn<SenseCheckReader>();
-    const result = await checkSense(declared([flag(kind, quotes, term)], [review(kind)]), answer, question, reader);
+    const result = await checkSense(declared([flag(kind, quotes, term)], [review(kind)]), answer, question,
+      { reader, ownerDev: true });
     expect(reader).not.toHaveBeenCalled();
     expect(result).toMatchObject({ status: "complete", draft_sha256: createHash("sha256").update(answer).digest("hex"),
       fix: [{ kind }], notes: [] });
@@ -105,8 +111,8 @@ const options = {
   now: () => Date.parse("2026-11-30T12:00:00Z"),
 };
 
-function veniceFake({ first, second, credit = () => 5, cash = 0 }: {
-  first: unknown; second?: unknown; credit?: () => number; cash?: number;
+function veniceFake({ first, second, credit = () => 5, cash = 0, delayMs = 0 }: {
+  first: unknown; second?: unknown; credit?: () => number; cash?: number; delayMs?: number;
 }) {
   const bodies: Record<string, unknown>[] = [];
   const log = vi.fn();
@@ -119,6 +125,14 @@ function veniceFake({ first, second, credit = () => 5, cash = 0 }: {
       case "/api/v1/chat/completions": {
         const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
         bodies.push(body);
+        if (delayMs > 0) await new Promise<void>((resolve, reject) => {
+          const signal = init?.signal;
+          const timer = setTimeout(resolve, delayMs);
+          signal?.addEventListener("abort", () => {
+            clearTimeout(timer);
+            reject(signal.reason);
+          }, { once: true });
+        });
         const response = body.model === FIRST ? first : second;
         if (response instanceof Response) return response;
         return Response.json({ model: body.model, choices: [{ finish_reason: "stop",
@@ -130,12 +144,82 @@ function veniceFake({ first, second, credit = () => 5, cash = 0 }: {
   return { bodies, log, fetcher, reader: senseCheckVeniceReader(createClaudeProvider({ ...options, fetcher, log })) };
 }
 
+function fakeDeadlineClock() {
+  vi.useFakeTimers();
+  // Node's native AbortSignal.timeout uses internal timers. Drive the same signal with the fake clock.
+  vi.spyOn(AbortSignal, "timeout").mockImplementation((milliseconds) => {
+    const controller = new AbortController();
+    setTimeout(() => controller.abort(new DOMException("Timed out", "TimeoutError")), milliseconds);
+    return controller.signal;
+  });
+}
+
 describe("the owner's Venice-only sense-check fallback", () => {
+  it("reads two 40-second answers through Venice", async () => {
+    fakeDeadlineClock();
+    const [kind, quotes, term] = planted[0];
+    const fake = veniceFake({ first: { ...wholeRead, findings: [flag(kind, quotes, term)] },
+      second: { ...wholeRead, verdicts: [review(kind)] }, delayMs: 40_000 });
+    const result = checkSense({ mode: "server" }, quotes.join(" "), question, { reader: fake.reader, ownerDev: true });
+
+    await vi.advanceTimersByTimeAsync(40_000);
+    expect(fake.bodies.map(({ model }) => model)).toEqual([FIRST, SECOND]);
+    expect(fake.log).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(40_000);
+    expect(await result).toMatchObject({ status: "complete", fix: [{ kind }] });
+    expect(fake.log).toHaveBeenCalledTimes(2);
+  });
+
+  it("logs a submitted Venice request that times out with unknown cost and no credit warning", async () => {
+    fakeDeadlineClock();
+    const fake = veniceFake({ first: { ...wholeRead, findings: [] }, delayMs: 61_000 });
+    const result = checkSense({ mode: "server" }, "A finished draft.", question, { reader: fake.reader, ownerDev: true });
+
+    await vi.advanceTimersByTimeAsync(59_999);
+    expect(fake.bodies).toHaveLength(1);
+    expect(fake.log).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await result).toMatchObject({ status: "unavailable", limits: ["AskRigor's Venice sense check was unavailable."] });
+    expect(fake.log).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+      operation: "sense_check_first", outcome: "failed", cost_diem: null, cost_usd: null,
+    }));
+  });
+
+  it.each(["over the count limit", "with a 601-character reason"])(
+    "retains the usable findings when one finding is %s", async (problem) => {
+      const findings = planted.map(([kind, quotes, term], index) => flag(kind, quotes, term, String(index)));
+      const answer = planted.flatMap(([, quotes]) => [...quotes]).join(" ");
+      const overCount = problem === "over the count limit";
+      const rawFindings = overCount ? findings : [findings[0], { ...findings[1], reason: "x".repeat(601) }, findings[2]];
+      const usable = overCount ? findings.slice(0, 3) : [findings[0]!, findings[2]!];
+      const verdicts = usable.map(({ kind, id }) => review(kind, "confirm", id));
+      const fake = veniceFake({ first: { ...wholeRead, findings: rawFindings }, second: { ...wholeRead, verdicts } });
+      const callerResult = await checkSense(declared(rawFindings, verdicts), answer, question);
+      const serverResult = await checkSense({ mode: "server" }, answer, question, { reader: fake.reader, ownerDev: true });
+      for (const result of [callerResult, serverResult]) {
+        expect(result).toMatchObject({ status: "partial", notes: [{
+          position: overCount ? 4 : 2, status: "open", quotes: [],
+          reason: expect.stringContaining(overCount ? "three-finding limit" : "reason exceeded its length limit"),
+        }] });
+        expect(result.fix.map(({ kind }) => kind)).toEqual(usable.map(({ kind }) => kind));
+      }
+      const messages = fake.bodies[1]!.messages as { role: string; content: string }[];
+      expect(JSON.parse(messages[1]!.content).candidates.map(({ id }: { id: string }) => id))
+        .toEqual(usable.map(({ id }) => id));
+    });
+
+  it("passes the account's development status to the provider before any Venice request", async () => {
+    const fake = veniceFake({ first: { ...wholeRead, findings: [] } });
+    const result = await checkSense({ mode: "server" }, "A finished draft.", question, { reader: fake.reader, ownerDev: false });
+    expect(result.status).toBe("unavailable");
+    expect(fake.fetcher).not.toHaveBeenCalled();
+  });
+
   it("uses the two specified companies, sends only grounded clues and records both credit costs", async () => {
     const [kind, quotes, term] = planted[1];
     const first = { ...wholeRead, findings: [flag(kind, quotes, term)] };
     const fake = veniceFake({ first, second: { ...wholeRead, verdicts: [review(kind)] } });
-    expect(await checkSense({ mode: "server" }, quotes.join(" "), question, fake.reader))
+    expect(await checkSense({ mode: "server" }, quotes.join(" "), question, { reader: fake.reader, ownerDev: true }))
       .toMatchObject({ route: "venice", status: "complete", fix: [{ kind }] });
     expect(fake.bodies.map(({ model }) => model)).toEqual([FIRST, SECOND]);
     const second = fake.bodies[1]!;
@@ -158,7 +242,7 @@ describe("the owner's Venice-only sense-check fallback", () => {
   it.each([[], [flag("does_not_follow", ["This quotation is not in the draft."], null)]])(
     "does not call a second model when no flag has a usable quotation (%j)", async (...findings) => {
       const fake = veniceFake({ first: { ...wholeRead, findings } });
-      expect((await checkSense({ mode: "server" }, "The gate closes at six.", question, fake.reader)).fix).toEqual([]);
+      expect((await checkSense({ mode: "server" }, "The gate closes at six.", question, { reader: fake.reader, ownerDev: true })).fix).toEqual([]);
       expect(fake.bodies).toHaveLength(1);
     },
   );
@@ -168,7 +252,7 @@ describe("the owner's Venice-only sense-check fallback", () => {
     let snapshots = 0;
     const fake = veniceFake({ first: { ...wholeRead, findings: [flag(kind, quotes, term)] },
       credit: () => snapshots++ === 0 ? 5 : 0 });
-    const result = await checkSense({ mode: "server" }, quotes.join(" "), question, fake.reader);
+    const result = await checkSense({ mode: "server" }, quotes.join(" "), question, { reader: fake.reader, ownerDev: true });
     expect(result).toMatchObject({ status: "partial", fix: [], notes: [{ status: "open" }] });
     expect(senseCheckText(result)).toContain("today's Venice credit");
     expect(fake.bodies).toHaveLength(1);
@@ -178,14 +262,15 @@ describe("the owner's Venice-only sense-check fallback", () => {
 
   it("sends no inference if the provider reports cash funding", async () => {
     const fake = veniceFake({ first: { ...wholeRead, findings: [] }, cash: 1 });
-    expect((await checkSense({ mode: "server" }, "A finished draft.", question, fake.reader)).status).toBe("unavailable");
+    const result = await checkSense({ mode: "server" }, "A finished draft.", question, { reader: fake.reader, ownerDev: true });
+    expect(result).toMatchObject({ status: "unavailable", limits: ["AskRigor's Venice sense check was unavailable."] });
     expect(fake.bodies).toHaveLength(0);
   });
 
   it("records an attempted read with unknown cost and stops if the provider gives no cost receipt", async () => {
     const fake = veniceFake({ first: Response.json({ model: FIRST, choices: [{ finish_reason: "stop",
       message: { content: JSON.stringify({ ...wholeRead, findings: [] }) } }] }) });
-    expect((await checkSense({ mode: "server" }, "A finished draft.", question, fake.reader)).status).toBe("unavailable");
+    expect((await checkSense({ mode: "server" }, "A finished draft.", question, { reader: fake.reader, ownerDev: true })).status).toBe("unavailable");
     expect(fake.bodies).toHaveLength(1);
     expect(fake.log).toHaveBeenCalledWith(expect.objectContaining({ cost_diem: null, cost_usd: null, outcome: "unreadable" }));
   });

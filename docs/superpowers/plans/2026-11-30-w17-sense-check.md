@@ -27,4 +27,15 @@ The offline replay checks that the implementation preserves the prior readers' d
 installed clients is needed to measure how consistently each selects a genuinely independent reader and applies
 the fixes. The existing private trial inputs and replies stay private.
 
-Resume with the draft and review the credit path and client behavior before asking about release.
+## December review fixes
+
+- Use a 60-second deadline for each Venice-only read and verify delayed and timed-out reads with fake timers.
+- Reserve a standard server read only for a passing draft, once per account and exact draft per hour in each process. Verify blocked, repeated and concurrent calls.
+- Keep usable findings when a reply exceeds the finding count or one finding exceeds a field limit. Keep the ordinary result available if the sense check throws.
+- Correct the provider and retention disclosures, restore the skill's server-verification sentence, and reinstall the exact reviewed plugin package at release.
+
+On Node 24.18.0, type checking and all 239 focused tests passed. The run covered the two sense-check suites,
+the shared provider, the ordinary and Gemini final checks, debug vocabulary, plugin packaging and the published
+tool lists. The review fixes use synthetic inputs and fake provider responses.
+
+The draft remains open for Claude review and waits for the Venice-first provider's release decision.

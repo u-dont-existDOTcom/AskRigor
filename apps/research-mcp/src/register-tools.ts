@@ -30,7 +30,7 @@ import { meaningJudgeBundle, meaningJudgeFromEnv, type MeaningJudge } from "./me
 import { researchPlannerFromEnv, type ResearchPlanner } from "./research-planner.js";
 import type { ResearchLane } from "./research-steering.js";
 import { FULL_PROTOCOL_GEMINI, SENSE_CHECK_FIX_LINE } from "./full-protocol.js";
-import { checkSense, senseCheckFromCall, senseCheckPilotEnabled, senseCheckText, senseCheckVeniceEnabled,
+import { checkSense, isServerSenseCheck, senseCheckFromCall, senseCheckPilotEnabled, senseCheckText, senseCheckVeniceEnabled,
   stripSenseCheck, type SenseCheckReader } from "./sense-check.js";
 import { configuredSenseCheckReader } from "./sense-check-venice.js";
 import { GEMINI_FINAL_CHECK_TOOL, finalizeGeminiResearch, geminiCheckUnavailable }
@@ -2910,10 +2910,6 @@ function defineResearchOperations(
       const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       const senseDeclaration = senseCheckPilotEnabled() && devResearcher && (extra as ResearchOperationExtra | undefined)?.surface !== "action"
         ? senseCheckFromCall(rawInput) : undefined;
-      const checkingSense = senseDeclaration !== undefined && checkedInput !== undefined && draft !== undefined
-        ? checkSense(senseDeclaration, draft, finalCheckAsked(input) ?? checkedInput.research_target,
-          senseCheckFallback(options))
-        : undefined;
       const coreChecked = researcher !== undefined && secret !== undefined &&
         switchHoldsFor(options, "hrpCore", researcher.accountKey, devResearcher);
       const laneAsked = reviewer?.enabled === true || (coreChecked && devResearcher && checkedInput !== undefined);
@@ -3359,17 +3355,30 @@ function defineResearchOperations(
           "exactly as shown to submit_lesson_candidate. " + CORRECTION_REPORT_RECEIPT_GUIDANCE + " " +
           "It is this correction's one report: send no separate lesson about it."];
       }
-      const sense = await checkingSense;
-      if (sense !== undefined) result.sense_check = sense;
+      const passing = result.status === "ready" || result.status === "ready_with_limits";
+      let senseText = "";
+      if (senseDeclaration !== undefined && checkedInput !== undefined && draft !== undefined && researcher !== undefined) {
+        try {
+          const serverRead = isServerSenseCheck(senseDeclaration);
+          if (!serverRead || passing) {
+            const reader = serverRead ? senseCheckFallback(options) : undefined;
+            if (reader === undefined || reserveStandardSenseRead(researcher.accountKey, draft)) {
+              const sense = await checkSense(senseDeclaration, draft, finalCheckAsked(input) ?? checkedInput.research_target,
+                { reader, ownerDev: devResearcher });
+              senseText = "\n" + senseCheckText(sense);
+              result.sense_check = sense;
+            }
+          }
+        } catch { /* The optional sense check must leave the ordinary result available. */ }
+      }
       const card = result.findings_card;
       const analyses = result.analyses_saved;
-      const passing = result.status === "ready" || result.status === "ready_with_limits";
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
       const toolResult = successfulToolResult(
         `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
-          (sense === undefined ? "" : `\n${senseCheckText(sense)}`) +
+          senseText +
           // 11 Nov 2026: under a pass, a note asking for an input waits for a later answer and one saying the answer is
           // wrong is fixed now (the 10 Nov timing runs: 49 of 88 checks came after a pass in the same turn, most invited
           // by notes about later inputs).
@@ -5256,20 +5265,24 @@ export function registerTools(
           return result;
         }
         const account = await researchUseAccount(extra, options.researchContributorAccessService);
-        if (account === undefined || !isDevAccount(account.accountKey, devAccountKeysFromEnv())) return result;
+        const ownerDev = account !== undefined && isDevAccount(account.accountKey, devAccountKeysFromEnv());
+        if (!ownerDev) return result;
         const now = Date.now();
         const run = openGeminiRun(binding, input.run, now);
         if (run === undefined) return result;
-        for (const [key, expiry] of geminiSenseRuns) if (expiry <= now) geminiSenseRuns.delete(key);
         const key = createHash("sha256").update(input.run).digest("hex");
-        if (geminiSenseRuns.has(key)) return result;
-        geminiSenseRuns.set(key, run.expires);
-        const sense = await checkSense({ mode: "server" }, input.answer_draft, null, senseCheckFallback(options));
-        return successfulToolResult(
-          String(result.structuredContent.relay) + "\n" + senseCheckText(sense),
-          { ...result.structuredContent, sense_check: sense,
-            ...(sense.instruction === undefined ? {} : { instruction: sense.instruction }) }
-        );
+        if (!reserveSenseRead(geminiSenseRuns, key, now, run.expires)) return result;
+        try {
+          const sense = await checkSense({ mode: "server" }, input.answer_draft, null,
+            { reader: senseCheckFallback(options), ownerDev });
+          return successfulToolResult(
+            String(result.structuredContent.relay) + "\n" + senseCheckText(sense),
+            { ...result.structuredContent, sense_check: sense,
+              ...(sense.instruction === undefined ? {} : { instruction: sense.instruction }) }
+          );
+        } catch {
+          return result;
+        }
       }));
       continue;
     }
@@ -5288,6 +5301,22 @@ export function registerTools(
 // Gemini uses a fresh server per HTTP request. Store only the signed run's digest and expiry
 // in this process so the ordinary check can be retried after edits without making more model calls.
 const geminiSenseRuns = new Map<string, number>();
+// The standard path keeps only a digest of the account and exact draft for an hour, in this process.
+const standardSenseDrafts = new Map<string, number>();
+const STANDARD_SENSE_READ_TTL_MS = 60 * 60 * 1_000;
+
+function reserveSenseRead(attempts: Map<string, number>, key: string, now: number, until: number): boolean {
+  for (const [digest, expiry] of attempts) if (expiry <= now) attempts.delete(digest);
+  if (attempts.has(key)) return false;
+  attempts.set(key, until);
+  return true;
+}
+
+function reserveStandardSenseRead(accountKey: string, draft: string): boolean {
+  const key = createHash("sha256").update(JSON.stringify([accountKey, draft])).digest("hex");
+  const now = Date.now();
+  return reserveSenseRead(standardSenseDrafts, key, now, now + STANDARD_SENSE_READ_TTL_MS);
+}
 
 function senseCheckFallback(options: RegisterToolsOptions): SenseCheckReader | undefined {
   return senseCheckVeniceEnabled() ? options.senseCheckReader ?? configuredSenseCheckReader() : undefined;

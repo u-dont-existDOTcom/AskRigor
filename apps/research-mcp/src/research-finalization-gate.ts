@@ -1809,7 +1809,10 @@ export const finalizeResearchOutputSchema = finalizeResearchRetainedOutputSchema
         "their sources, community_checked, audited comments behind them, their draws_on_youtube_comments declaration " +
         "or, after this research read YouTube comments, the lack of one.")
   }).strict().describe(finalizeResearchRetainedOutputSchema.shape.findings_card.description ?? ""),
-  sense_check: senseCheckResultSchema.optional(),
+  // Runtime only (owner answer 189a): the advisory sense check for a development account.
+  sense_check: senseCheckResultSchema.optional()
+    .describe("For a development account with the sense-check pilot on: confirmed fixes, open or rejected flags, " +
+      "and limits for the exact draft. It never blocks."),
   // Owner answer 221, runtime only (owner answer 189a): whether the meaning judge read this check, for a dev account.
   meaning_judge: z.object({
     status: z.enum(["ran", "skipped"]),
