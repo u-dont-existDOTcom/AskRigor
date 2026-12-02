@@ -289,8 +289,6 @@ describe("a reader text's big line and study rows", () => {
     ["a range without its middle value", withRow({}, { percent: undefined, finding: "no_difference" })],
     ["a range with one end", withRow({}, { high: undefined })],
     ["a middle value outside its range", withRow({}, { percent: 10, low: 50, high: 104 })],
-    ["a range that includes no difference, called higher", withRow({}, { low: -20, high: 45, percent: 8 })],
-    ["a range above no difference, called no difference", withRow({}, { finding: "no_difference" })],
     ["higher with no number", withRow({}, { percent: undefined, low: undefined, high: undefined })],
     ["a lower result with a higher number", withRow({}, { finding: "lower", low: undefined, high: undefined })],
     ["a value off the scale", withRow({}, { percent: 1000, high: 1004 })],
@@ -351,9 +349,26 @@ describe("a finding's page in the reader layout, next version", () => {
     expect(html).toContain('<rect class="mark mark-observational"');
     expect(html).toContain('<svg class="study-axis"');
     expect(html).toContain("Adults with Velmor syndrome: 50% higher, range 10% to 104% higher");
-    expect(html).toContain("Adults given zentarine at random: 8% higher, range 20% lower to 45% higher: no clear difference");
+    expect(html).toContain("Adults given zentarine at random: 8% higher, range 20% lower to 45% higher</span>");
     expect(html.match(/<svg class="size-bar"/gu)).toHaveLength(2);
     expect(html).toContain("12,000 people");
+  });
+
+  it.each([
+    [-0.1, 20, "0.1% lower to 20% higher"],
+    [0.1, 20, "0.1% to 20% higher"],
+    [-0.1, 0.2, "0.1% lower to 0.2% higher"],
+  ])("leads with the estimate and range at %s to %s, without a zero-based verdict", (low, high, words) => {
+    const percent = high === 20 ? 8 : 0.1;
+    const studies = { ...STUDIES, rows: [STUDIES.rows[0]!, { ...STUDIES.rows[1]!,
+      results: [{ group: "Trial participants", finding: "higher" as const, percent, low, high }] }] };
+    const reader = { ...READER_WITH_STUDIES, studies,
+      means: READER_WITH_STUDIES.means + " The trial reports " + percent + "%, " + low + "% to " + high + "%." };
+    expect(readerTextProblems(reader)).toEqual([]);
+    const html = page(finding({ reader }));
+    expect(html).toContain(`Trial participants: ${percent}% higher, range ${words}</span>`);
+    expect(html).toContain("values compatible with the study data and its assumptions");
+    expect(html).not.toContain("true value probably lies");
   });
 
   it("draws no study when one has no number, so none looks absent, and keeps every result in words", () => {
@@ -364,7 +379,7 @@ describe("a finding's page in the reader layout, next version", () => {
     expect(html).not.toContain('<svg class="study-axis"');
     expect(html).toContain("They aren’t drawn on a scale");
     expect(html).toContain("Adults with Velmor syndrome: 50% higher, range 10% to 104% higher");
-    expect(html).toContain("Adults given zentarine at random: no clear difference; its number isn’t on this page");
+    expect(html).toContain("Adults given zentarine at random: the study reported no clear difference; its estimate isn’t on this page");
   });
 
   it("shows P-1284's two studies side by side in words: the Danish study's asthma number isn't on the page", () => {
@@ -375,8 +390,8 @@ describe("a finding's page in the reader layout, next version", () => {
     expect(html).toContain("1,224,176 people");
     expect(html).toContain("Children without eczema, vaccinated on time (188,593): 12% higher, range 1% to 24% higher");
     expect(html).toContain("All children with eczema: 26% higher, range 7% to 49% higher");
-    expect(html).toContain("Children with eczema, vaccinated on time: no clear difference; its number isn’t on this page");
-    expect(html).toContain("All children: no clear difference; its number isn’t on this page");
+    expect(html).toContain("Children with eczema, vaccinated on time: the study reported no clear difference; its estimate isn’t on this page");
+    expect(html).toContain("All children: the study reported no clear difference; its estimate isn’t on this page");
     expect(html.match(/<svg class="size-bar"/gu)).toHaveLength(2);
   });
 

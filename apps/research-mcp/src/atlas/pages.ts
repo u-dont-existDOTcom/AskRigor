@@ -1709,12 +1709,13 @@ function rangeWords(low: number, high: number): string {
 /** A study's result in words, as the row gives it; a row without its number says so. */
 function resultWords(result: AtlasReaderStudyResult): string {
   if (result.percent === undefined) {
-    return result.finding === "no_difference" ? "no clear difference; its number isn’t on this page"
+    return result.finding === "no_difference"
+      ? "the study reported no clear difference; its estimate isn’t on this page"
       : "its result isn’t given as a number on this page";
   }
   const range = result.low !== undefined && result.high !== undefined
     ? `, ${rangeWords(result.low, result.high)}` : " (its range isn’t on this page)";
-  return `${percentWords(result.percent)}${range}${result.finding === "no_difference" ? ": no clear difference" : ""}`;
+  return `${percentWords(result.percent)}${range}`;
 }
 
 /** The study chart's drawing area, in its pictures' own units. */
@@ -1798,7 +1799,7 @@ function studiesSection(text: AtlasReaderText): SafeHtml | "" {
   const largest = Math.max(...studies.rows.map((row) => row.people ?? 0));
   const scale = drawn ? studyScale(studies.rows) : undefined;
   const intro = drawn
-    ? html`Each study the summary names, with its results drawn on one scale. The results are ${studies.scale}. The mark is a study’s result; the line through it is the range the true value probably lies in. Right of the dashed line means higher. A filled circle is a randomized trial, a square an observational study.`
+    ? html`Each study the summary names, with its results drawn on one scale. The results are ${studies.scale}. The mark is a study’s result; the line shows values compatible with the study data and its assumptions. A wider range leaves more uncertainty about the size of the effect. Right of the dashed line means higher. A filled circle is a randomized trial, a square an observational study.`
     : html`Each study the summary names, with its results in words. The results are ${studies.scale}. They aren’t drawn on a scale, because this page doesn’t hold a number for every one of them, and marks for only some would make the others look absent.`;
   return html`<section class="studies" aria-labelledby="studies">
 <h2 id="studies">The studies, side by side</h2>

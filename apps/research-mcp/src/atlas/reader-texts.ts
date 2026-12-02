@@ -90,13 +90,13 @@ export interface AtlasReaderStudyResult {
   /** Whom the result is for, in everyday words. */
   group: string;
   /**
-   * Which way it went: higher or lower on the scale, no clear difference, or a conclusion the text gives without its
-   * number. A range that includes no difference is "no_difference" whatever the middle value.
+   * A stored description of the study's result. For numerical rows, "higher" and "lower" describe the point
+   * estimate's direction; legacy "no_difference" rows remain readable. The rendered words use the actual numbers.
    */
   finding: "higher" | "lower" | "no_difference" | "not_given";
   /** The middle value on the scale, as a percentage change: 12 for 12% higher, -5 for 5% lower. */
   percent?: number;
-  /** The range the true value probably lies in, its low and high ends, given together. */
+  /** The study’s reported interval endpoints, given together. */
   low?: number;
   high?: number;
 }
@@ -219,9 +219,8 @@ function studiesProblems(text: AtlasReaderText, sentenceNumbers: ReadonlySet<str
       if (result.finding === "not_given") problems.push(`${where}: a result with its number is not "not_given"`);
       if (result.low !== undefined && result.high !== undefined) {
         if (!(result.low <= result.percent && result.percent <= result.high)) problems.push(`${where}: the middle value is outside its range`);
-        const side = result.low > 0 ? "higher" : result.high < 0 ? "lower" : "no_difference";
-        if (result.finding !== side) problems.push(`${where}: its range says ${side}`);
-      } else if ((result.finding === "higher" && result.percent <= 0) || (result.finding === "lower" && result.percent >= 0)) {
+      }
+      if ((result.finding === "higher" && result.percent <= 0) || (result.finding === "lower" && result.percent >= 0)) {
         problems.push(`${where}: its number goes the other way`);
       }
     });
