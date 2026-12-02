@@ -789,14 +789,14 @@ describe("source links and figures", () => {
     const { body } = await text(base, `/atlas/findings/${rows[0]!.publicationNumber}`);
     expect(body).toContain("<td>36 of 240</td><td>15</td>");
     expect(body).toContain("<th scope=\"col\">Out of 100</th>");
-    expect(body).toContain("<p>Difference: 10 fewer out of 100 with zentarine than with placebo (95% range: 17.1 fewer to " +
+    expect(body).toContain("<p>Estimated difference: 10 fewer out of 100 with zentarine than with placebo (95% range: 17.1 fewer to " +
       "2.8 fewer).</p>");
     expect(body).toContain("<strong>Number needed to treat: 10</strong>. About 1 in 10 fewer people had this outcome " +
       "with zentarine than with placebo.");
     expect(body).toContain("No harms were found over the same follow-up.");
     expect(body).toContain("The two groups’ rates are the same, so there is no number needed to treat or harm.");
     expect(body).toContain("(95% range: 20 fewer to 0.2 more).</p>\n<p>No number needed to treat or harm is shown " +
-      "because the range includes zero. That does not establish that there was no effect.</p>");
+      "because the range includes zero. The range includes a decrease, no change, and an increase.</p>");
     expect(body).toContain("it treats the groups as independent, so it does not allow for a crossover or clustered design");
   });
 

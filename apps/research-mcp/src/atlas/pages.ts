@@ -8,7 +8,7 @@ import {
   type AtlasSourceReading,
 } from "@askrigor/evidence-repository";
 
-import { binaryContrast, binaryGroups, differenceRange, withoutEndPunctuation } from "../binary-results.js";
+import { binaryContrast, binaryGroups, differenceRange, withoutEndPunctuation, zeroInclusiveDirections } from "../binary-results.js";
 import { shownCommunity } from "../forum-thread-links.js";
 import type { AtlasAccountFeatures } from "./account-features.js";
 import { escapeHtml, namedVideoAnchor } from "./page-guard.js";
@@ -1122,13 +1122,13 @@ function figure(entry: ShownNumber): SafeHtml {
   // Owner answer 225a: the difference out of 100 with its 95% range, and a number needed only when the range leaves
   // out no difference.
   const range = differenceRange(counts);
-  const difference = html`<p>Difference: ${differenceWords(range.difference)} out of 100 with ${option.name} than with ${comparator.name} (95% range: ${differenceWords(range.lower)} to ${differenceWords(range.upper)}).</p>
+  const difference = html`<p>Estimated difference: ${differenceWords(range.difference)} out of 100 with ${option.name} than with ${comparator.name} (95% range: ${differenceWords(range.lower)} to ${differenceWords(range.upper)}).</p>
 `;
   let needed: SafeHtml;
   if (contrast === undefined) {
     needed = html`The two groups’ rates are the same, so there is no number needed to treat or harm.`;
   } else if (!range.clear) {
-    needed = html`No number needed to treat or harm is shown because the range includes zero. That does not establish that there was no effect.`;
+    needed = html`No number needed to treat or harm is shown because the range includes zero. The range includes ${zeroInclusiveDirections(range.lower, range.upper)}.`;
   } else {
     // The option did better when a larger share had an outcome more people should have, or a smaller share one fewer
     // should (atlasNumbersProblems reads it the same way).

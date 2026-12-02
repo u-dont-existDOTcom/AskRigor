@@ -100,6 +100,14 @@ export interface AtlasNumbersReading {
   text?: string;
 }
 
+/** Describe compatible directions only; zero inclusion is not a practical-effect threshold. */
+export function zeroInclusiveDirections(lower: number, upper: number): string {
+  if (lower < 0 && upper > 0) return "a decrease, no change, and an increase";
+  if (lower < 0) return "a decrease and no change";
+  if (upper > 0) return "no change and an increase";
+  return "no change";
+}
+
 /**
  * The exact checks on an Atlas finding's numbers against its wording (owner answers 149a and 153b), as
  * finalize_research checks binary_results against an answer: events never exceed the group's total; a number needed to
@@ -140,10 +148,11 @@ export function atlasNumbersProblems(
       unclear = true;
       const range = differenceRange(entry);
       const points = (value: number) => Number((value * 100).toFixed(1));
-      add(at, "difference_not_clear", `${at} gives ${stated.join(" and ")}. The observed difference was ` +
+      add(at, "difference_not_clear", `${at} gives ${stated.join(" and ")}. The estimated difference was ` +
         `${points(range.difference)} percentage points (option minus comparator); its 95% interval was ` +
         `${points(range.lower)} to ${points(range.upper)} percentage points. Report the estimate and interval. ` +
-        `Leave ${stated.join(" and ")} out because the interval includes zero; that does not establish that there was no effect.`);
+        `The interval is compatible with ${zeroInclusiveDirections(range.lower, range.upper)}. ` +
+        `Leave ${stated.join(" and ")} out because the interval includes zero.`);
     } else if (contrast !== undefined && stated.length > 0) {
       // The option did better when a larger share had an outcome more people should have, or a smaller share one
       // fewer should.

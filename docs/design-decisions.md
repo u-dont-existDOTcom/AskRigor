@@ -220,7 +220,7 @@ Not done: dismissing a tool or source because it's outside medicine. · Decided:
 
 ## The final check
 
-**When a binary result’s interval includes zero, AskRigor retains the observed difference and range.**\
+**When a binary result’s interval includes zero, AskRigor labels the difference as an estimate, shows its range and explains which directions the range allows.**\
 The existing number-needed-to-treat or harm display rule is unchanged. The correction asks for the estimate and interval, not a verdict of “no clear difference.” Including zero does not establish no effect or rule out a meaningful effect. · Owner approved the wording fix 2 Dec 2026.
 
 **Only six checks can stop an answer: real sources, studies described as they were read, numbers that add up, safety claims backed by a search for harms, nothing taken back coming back, and a claim-by-claim comparison with the quick answer.**\

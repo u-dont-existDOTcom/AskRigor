@@ -343,10 +343,10 @@ describe("numbers against the wording (owner answers 149a and 153b)", () => {
     const wording = "Over 12 weeks, the tremor score halved in 30 of 120 adults on zentarine and 18 of 120 on placebo, " +
       "a number needed to treat of 10.";
     expect(codes([unclear], wording)).toEqual(["numbers[0] difference_not_clear"]);
-    expect(atlasNumbersProblems([unclear], wording)[0]!.message).toBe("numbers[0] gives nnt. The observed difference was 10 percentage points " +
+    expect(atlasNumbersProblems([unclear], wording)[0]!.message).toBe("numbers[0] gives nnt. The estimated difference was 10 percentage points " +
       "(option minus comparator); its 95% interval was -0.2 to 20 percentage points. " +
-      "Report the estimate and interval. Leave nnt out because the interval includes zero; " +
-      "that does not establish that there was no effect.");
+      "Report the estimate and interval. The interval is compatible with a decrease, no change, and an increase. " +
+      "Leave nnt out because the interval includes zero.");
     // Left out, the figure stands, and no harms are asked for beside it.
     expect(codes([{ ...unclear, nnt: undefined }], wording.replace(", a number needed to treat of 10", ""))).toEqual([]);
     // Newcombe's published examples (Statistics in Medicine 1998, method 10).
