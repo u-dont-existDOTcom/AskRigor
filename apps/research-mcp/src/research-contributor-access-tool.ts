@@ -1886,8 +1886,12 @@ async function registerPlainAnswer(
   const heldAll = await holding;
   const plan = planned !== undefined && "menuFor" in planned ? planned : undefined;
   const notPlanned = planned !== undefined && "reason" in planned ? planned : undefined;
+  // Owner answer 457: where the first look's trial holds, "first look" names the first look itself, so the line on a
+  // plan that will take longer says it in other words there.
   const fallbackLine = notPlanned !== undefined && !chatGpt
-    ? "Tell the person in one line that the plan will take a few minutes more: you are taking a first look yourself."
+    ? firstLook ? "Tell the person in one line that the plan will take a few minutes more: you are looking at the " +
+      "question yourself first."
+      : "Tell the person in one line that the plan will take a few minutes more: you are taking a first look yourself."
     : undefined;
   const outlined = plan === undefined;
   // Owner answer 457: text C goes with the usual result whenever AskRigor's own plan was not used on an account the first

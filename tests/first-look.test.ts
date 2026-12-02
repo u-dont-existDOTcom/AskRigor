@@ -94,20 +94,25 @@ const TEXT_B = [
   "Then end your turn.",
   "When they answer, in full or in part, don't ask again what they left out. Reply first, under the line \"Still before any research: not checked yet.\": what their answers changed and why; the main suspicion and why; the other possibilities with what speaks for and against each; what would tell them apart; the test to ask about; how urgent it is; a short paragraph to hand to a doctor. Then, if research could change that reply, register the plain answer again: the research target is the narrowed question in general terms, with nothing that identifies them; later_inputs.asked holds all their messages in order, the newest included; and follow that result. If they say to research it now, register the same way and research the likeliest reading, danger signs first in the answer.",
   "Danger signs from the planning call: <list>. Pages it returned: <urls>.",
-  "research_receipt: <receipt>. Keep it only for that later research.",
+  "research_receipt: <receipt> Keep it only for that later research.",
 ];
 const TEXT_B_URGENT = [
   "AskRigor's planning call read the person's words as describing a sign that needs care now or today. Your whole reply this turn, in their language: the urgent action first (what to do, how soon, where), then what to tell whoever sees them. No list of causes, no questions, no research; make no other call and no web search, and end your turn. If your own reading finds a more urgent sign, lead with it. Signs the call found: <list>. If they later ask for research, register the plain answer again with all their messages in later_inputs.asked.",
 ];
-const TEXT_B_NEXT_STEP = "First look only this turn, in the person's language: the opening line 'AskRigor's first look, before any research: nothing below is checked yet.', research_plan.danger_signs and your own, three lists of possibilities, what to do now, research_plan.questions, the 'research it now' line. No other call, no web search, no finalize_research. End your turn.";
+const TEXT_B_NEXT_STEP = "First look only this turn, in the person's language: the opening line 'AskRigor's first look, before any research: nothing below is checked yet.', research_plan.danger_signs and your own, three lists of possibilities, what to do now, research_plan.questions, the 'research it now' line. No other call, no web search, no finalize_research. End your turn. When they answer: reply first under 'Still before any research: not checked yet.' (what changed, the main suspicion, the test to ask about, how urgent it is); then, if research could change that, register the plain answer again for the narrowed question in general terms, with all their messages in later_inputs.asked.";
 const TEXT_C = [
   "Before anything else in this result: AskRigor's planning call did not run for this question, so you decide. If the person's words describe a sign that needs care now or today, reply only with the urgent action and what to tell whoever sees them, and end your turn. Give a first look, with no research this turn, only when all of these hold: their words are about one particular case (their own, someone they care for, a thing of theirs); they ask what is going on, what it could be, how serious it is, or what to do about a problem whose cause they don't know; a fact only they can give would change how urgent it is or what is most likely; one answer can't be right for every plausible value of it; and they have not said to research now or not to ask, and have not already answered such questions. Then follow the FIRST LOOK STEPS below, ask no other question from this result, make no other call and no web search, and end your turn; the rest of this result is for when they answer or ask for research. In doubt, and in every other case, go on as below.",
 ];
 const TEXT_D = [
   "If the person's words describe a sign that needs care now or today, give them the urgent action in your first lines, in their language, before any other call.",
 ];
-const STEP_4_SENTENCE = "Everything else is lane research, or lane first_look when the paragraph on it below applies, " +
-  "with the tasks of step 3, and so is any dose or use for a person.";
+const STEP_4_SENTENCE = "Everything else is lane research, with the tasks of step 3, and so is any dose or use for a " +
+  "person, except where the paragraph on lane first_look below applies.";
+
+const OLD_FALLBACK = "Tell the person in one line that the plan will take a few minutes more: you are taking a first " +
+  "look yourself.";
+const NEW_FALLBACK = "Tell the person in one line that the plan will take a few minutes more: you are looking at " +
+  "the question yourself first.";
 
 const COMBINATIONS = [false, true].flatMap((accounting) => [false, true].map((indirect) => ({ accounting, indirect })));
 
@@ -654,7 +659,10 @@ describe("register_plain_answer when the planning call was not used (text C)", (
   it("is the usual result after text C and the steps, which nothing else changes", async () => {
     for (const [label, planner] of cases) {
       // The switch is read at each call, so each side is called before the next is set up.
-      const before = withoutReceipts(await (await tool(undefined, planner())).call(register)) as Result;
+      // The one other change (owner answer 457): where the trial holds, the line on a plan that will take longer no
+      // longer says "first look", which names the first look itself there.
+      const reworded = (result: Result): Result => JSON.parse(JSON.stringify(result).replaceAll(OLD_FALLBACK, NEW_FALLBACK));
+      const before = reworded(withoutReceipts(await (await tool(undefined, planner())).call(register)) as Result);
       const after = withoutReceipts(await (await tool("enabled", planner())).call(register)) as Result;
       expect(own(after), label).toEqual([{ type: "text", text: FIRST_LOOK_UNPLANNED },
         { type: "text", text: FIRST_LOOK_STEPS_ALONE }, ...own(before)]);

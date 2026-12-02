@@ -69,8 +69,8 @@ is covered in the plan, never asked.`;
 export const FIRST_LOOK_RUBRIC_CHANGES: readonly { from: string; to: string }[] = Object.freeze([
   {
     from: "noticed it. Everything else is lane research,\nwith the tasks of step 3, and so is any dose or use for a person.",
-    to: "noticed it. Everything else\nis lane research, or lane first_look when the paragraph on it below applies, with the " +
-      "tasks of step 3, and so\nis any dose or use for a person.",
+    to: "noticed it. Everything else is lane research,\nwith the tasks of step 3, and so is any dose or use for a person, " +
+      "except where the paragraph on lane\nfirst_look below applies.",
   },
   {
     from: "and no method audit.\n\n5. Whether the person told the assistant to go on.",
@@ -184,7 +184,9 @@ export const FIRST_LOOK_AFTER_ANSWERS = "When they answer, in full or in part, d
 export const FIRST_LOOK_NEXT_STEP = "First look only this turn, in the person's language: the opening line " +
   `'${FIRST_LOOK_LINE}', research_plan.danger_signs and your own, three lists of possibilities, what to do now, ` +
   "research_plan.questions, the 'research it now' line. No other call, no web search, no finalize_research. End your " +
-  "turn.";
+  "turn. When they answer: reply first under 'Still before any research: not checked yet.' (what changed, the main " +
+  "suspicion, the test to ask about, how urgent it is); then, if research could change that, register the plain answer " +
+  "again for the narrowed question in general terms, with all their messages in later_inputs.asked.";
 
 /** Text B-urgent's first two sentences, which its next_step carries too. */
 const URGENT_FIRST_SENTENCES = "AskRigor's planning call read the person's words as describing a sign that needs care " +
@@ -227,7 +229,7 @@ export function firstLookGuidance(draft: FirstLookDraft, receipt: string): strin
     FIRST_LOOK_AFTER_ANSWERS,
     `Danger signs from the planning call: ${dangerSignsList(draft.dangerSigns)}. Pages it returned: ` +
       `${draft.sources.length === 0 ? "none" : draft.sources.join(" ")}.`,
-    `research_receipt: ${receipt}. Keep it only for that later research.`,
+    `research_receipt: ${receipt} Keep it only for that later research.`,
   ].join("\n");
 }
 
