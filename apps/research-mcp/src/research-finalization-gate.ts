@@ -8067,7 +8067,10 @@ function communityCoverage(
     }
     if (search.platform === "review_site" && search.threads_read.length > 0 && corpora.length === 0) {
       out.requireDeclaration(
-        joinRules(rule`community_searches for ${name} lists reviews read on a review site: give review_corpora, with each `, "product, how many reviews the site shows, how many you read and how you chose them.")
+        joinRules(rule`community_searches for ${name} lists reviews read on a review site: give review_corpora, with each `, "product, how many reviews the site shows, how many you read and how you chose them. " +
+          "When rare experiences matter, give later_inputs.review_reading_targets as a list of " +
+          "{community, product, target, shortfall}: name the review site and exact product, give the number of written " +
+          "reviews you aimed to read, and explain any shortfall.")
       );
       continue;
     }

@@ -1510,9 +1510,9 @@ describe("finalize_research gate", () => {
     expect(mentions.limits.filter((sentence) => sentence.includes("how common each one is"))).toEqual([]);
 
     // Missing, misplaced or impossible counts go back to the model.
-    expect(advisoryNotes(finalizeResearchBare({ ...request(), answer_draft: lanes }, options)).filter((step) => step !== TOOL_LIST_REFRESH_HINT)).toContain(
-      "community_searches for Amazon lists reviews read on a review site: give review_corpora, with each product, how " +
-        "many reviews the site shows, how many you read and how you chose them."
+    expect(advisoryNotes(finalizeResearchBare({ ...request(), answer_draft: lanes }, options)).filter((step) => step !== TOOL_LIST_REFRESH_HINT)).toContainEqual(
+      expect.stringContaining("community_searches for Amazon lists reviews read on a review site: give review_corpora, " +
+        "with each product, how many reviews the site shows, how many you read and how you chose them.")
     );
     const miscounted = "community_searches for Amazon gives review counts that do not fit (Humic Drops 2 oz): " +
       "reviews_read cannot exceed reviews_shown, and selection all means every review shown was read.";

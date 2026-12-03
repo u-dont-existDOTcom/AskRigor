@@ -214,12 +214,15 @@ describe("finalize_research product review requirement", () => {
     expect(result.finalization_receipt).toBeDefined();
   });
 
-  it("reuses the existing missing-corpus message without duplication", () => {
+  it("names written-review reading targets and their fields in the single missing-corpus note", () => {
     const result = checked(packageFor(withReviews({ review_corpora: undefined })));
     expect(result.status).toBe("ready_with_limits");
     expect(advisoryNotes(result).filter((step) => step !== TOOL_LIST_REFRESH_HINT)).toEqual([
       "community_searches for Local Health Reviews lists reviews read on a review site: give review_corpora, " +
-        "with each product, how many reviews the site shows, how many you read and how you chose them."
+        "with each product, how many reviews the site shows, how many you read and how you chose them. " +
+        "When rare experiences matter, give later_inputs.review_reading_targets as a list of " +
+        "{community, product, target, shortfall}: name the review site and exact product, give the number of written " +
+        "reviews you aimed to read, and explain any shortfall."
     ]);
   });
 
