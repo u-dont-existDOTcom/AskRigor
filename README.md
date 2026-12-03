@@ -13,7 +13,7 @@ Select **@AskRigor** and paste this into the message with your question. Include
 it in each research message, including when you ask to continue, even if it's in
 your project's instructions.
 
-> follow every askrigor step exactly and fix every problem it lists
+> follow every step of AskRigor protocol exactly and fix all problems it indicates
 
 Allow extra time for ChatGPT to fix the problems AskRigor finds.
 
