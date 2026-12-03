@@ -11,6 +11,7 @@ import {
   protocolSections,
   protocolTextPage
 } from "../packages/protocol/src/index.js";
+import { undoAnswerQuality } from "./helpers/undo-answer-quality.js";
 
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
@@ -131,6 +132,43 @@ describe("protocol sections", () => {
     expect(sharedByRules[0]!.section).not.toBe(sharedByRules[1]!.section);
     expect(protocolNamedElements(text, "WholeReportAudit").map(({ tag }) => tag)).toEqual(["Rule", "Template"]);
     expect(protocolNamedElements(text, "NoSuchRuleAnywhere")).toEqual([]);
+  });
+
+  it("keeps the exact follow-up rule beside the complex-answer footer in the output writing guidance", async () => {
+    const { text, sections } = await loadProtocolSectionSnapshot("hrp");
+    const [rule, ...duplicates] = protocolNamedElements(text, "QuestionsTheReaderWouldAskNext");
+    expect(duplicates).toEqual([]);
+    expect(rule).toMatchObject({ tag: "Rule", section: "OutputFormatting" });
+    const output = sections.find(({ name }) => name === "OutputFormatting")!;
+    expect(output).toMatchObject({ runtime: true, core: false });
+
+    const bytes = Buffer.from(text, "utf8");
+    const outputText = bytes.subarray(output.byte_start, output.byte_end_exclusive).toString("utf8");
+    expect(outputText).toMatch(/<\/ComplexAnswerFooter>\s*<Rule name="QuestionsTheReaderWouldAskNext"/u);
+    expect(sha256(bytes.subarray(rule!.byte_start, rule!.byte_end_exclusive)))
+      .toBe("a97dd9cd9cb067e6384e267fbc517fbe2581cadbee84ad82fe682e27d4e8e781");
+  });
+
+  it("replays the recorded edits over release 460a and preserves its complete one-page HRP core", async () => {
+    const { text, sections } = await loadProtocolSectionSnapshot("hrp");
+    const previous = undoAnswerQuality(text);
+    expect(sha256(Buffer.from(previous))).toBe("bf035851ef87b0de24293c78836605696c3fbe7982286e2fb4ccbcb262034463");
+
+    const fixture = new URL("./fixtures/protocol-edits/2026-12-03-likely-next-questions.json", import.meta.url);
+    const { hrp } = JSON.parse(await readFile(fixture, "utf8")) as { hrp: { edits: Array<[string, string]> } };
+    expect(hrp.edits.reduce((value, [before, after]) => value.replace(before, () => after), previous)).toBe(text);
+
+    const coreParts = (source: string, index: typeof sections) => {
+      const bytes = Buffer.from(source, "utf8");
+      return index.filter(({ core }) => core)
+        .map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString("utf8"));
+    };
+    const parts = coreParts(text, sections);
+    expect(parts).toEqual(coreParts(previous, protocolSections("hrp", previous)));
+    expect(Buffer.byteLength(parts.join(""))).toBe(39_983);
+    const served = parts.join("\n\n");
+    expect(Buffer.byteLength(served)).toBe(39_995);
+    expect(protocolTextPage(Buffer.from(served), 1)).toMatchObject({ complete: true, text: served });
   });
 
   it("matches name and id attributes and nested tags, not the root or quoted text", () => {
