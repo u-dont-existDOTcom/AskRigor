@@ -13,6 +13,8 @@ How to use this:
 **Atlas findings can cite a report, book or archival record with a passage and an evidence label.**\
 The finding gives the source’s identifier, edition or version, locator, passage and the claim it is cited for. AskRigor can match the passage against the unchanged text of a public page its reader signed. An issuer, edition or locator that cannot be checked can still be supplied with its limits visible. These checks govern the card only. The privacy screen runs before storage, and a finding with a record citation goes public after the owner accepts it. · Decided: 2 Dec 2026. See [the plan](superpowers/plans/2026-12-02-atlas-verified-record-citations.md).
 
+Owner decision 464a, 3 Dec 2026. Keep the existing record-citation behavior. A found passage can support a finding labelled “Edition or version unverified” and “Issuer and record identity unverified”. The finding stays private until the owner accepts it.
+
 **Compare confidentiality by jurisdiction, role and setting.**\
 For each equivalent setting, check confidentiality, compelled testimony and mandatory reporting separately. Give conclusions conditionally when a material fact is missing. · Decided: 1 Dec 2026.
 

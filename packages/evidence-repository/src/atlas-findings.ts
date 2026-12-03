@@ -442,7 +442,7 @@ export const atlasAcceptIntentSchema = z.object({
     const forumOnly = intent.content.research?.forum_signal !== undefined &&
       intent.content.verifiedBases.includes("forum_read");
     if (intent.sources.length === 0 && !forumOnly && intent.content.research?.record_citations === undefined) {
-      issue(["sources"], "a card finding rests on a study or record citation, or on its forum signal");
+      issue(["sources"], "a card finding rests on a DOI, PMID, PMCID or NCT source, a record citation, or its forum signal (community_only is refused)");
     }
     if (intent.content.appliesTo === null || intent.content.certainty === null ||
       intent.content.whyNotUsual === null || intent.content.whatWouldChangeIt === null) {
