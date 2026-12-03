@@ -4,7 +4,7 @@ The [published ChatGPT guide](../../design-decisions.md#the-site-and-support) al
 
 ## Where the instruction goes
 
-Use the active ChatGPT access check and the existing full-protocol switch. ChatGPT makes the decision from the current research message, including a continuation. Treat a direction with the same meaning as the full phrase as sufficient. A quotation or example by itself is not a direction. The server does not see the current message at this point, so it does not match words, request a separate declaration, or store the message.
+Use the active ChatGPT access check and the existing full-protocol switch. ChatGPT makes the decision from the current research message, including a continuation. A direction with the same meaning as the full phrase is sufficient, even in quotation marks. A mention or example is not a direction. The server does not see the current message at this point, so it does not match words, request a separate declaration, or store the message.
 
 Put the reminder in the answer draft before the final check. The instruction asks for it once at the start of the visible answer, after any urgent action or required opening safety or research-status disclosure. Leave prompts that require the person's reply to their existing flow. The reminder applies to future messages and does not change the work or check due on this turn.
 

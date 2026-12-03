@@ -200,6 +200,7 @@ describe("the full-protocol inspect line", () => {
       'For better adherence to AskRigor protocol, next time, say, "follow every step of AskRigor protocol exactly and fix all problems it indicates".',
     );
     expect(FULL_PROTOCOL_CHATGPT).toContain("Leave it out if they already asked.");
+    expect(FULL_PROTOCOL_CHATGPT).toContain("Count a direction with the same meaning, even if they put it in quotes.");
     expect(FULL_PROTOCOL_CHATGPT).toContain("beginning of the visible research answer");
     expect(FULL_PROTOCOL_CHATGPT).toContain("before the final check, after any urgent action or required opening disclosure");
     expect(await call(INSPECT, PAID, true)).toEqual(await baseline(INSPECT, auth(PAID, true)));
