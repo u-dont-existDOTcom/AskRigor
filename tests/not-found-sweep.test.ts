@@ -173,6 +173,22 @@ describe("covering the source plan in the final check", () => {
     expect(changed.limits).toContain("The search coverage plan could not be matched to this research.");
   });
 
+  it("matches a principal community under the gate's spelling rules and names it in a mismatch note", () => {
+    const coverage = { kind: "principal_community", target: "Longevity Forum", why: "Specialist forum",
+      exposure: "Rinse at the planned strength", route: "rinse", duration: "two weeks", outcome: "continued use" } as const;
+    const plan = planResearchCoverage([{ coverage }], TARGET, "", SECRET)!;
+    const query = "rinse two weeks";
+    const sentence = "One report described the rinse for two weeks.";
+    const report = (community: string) => check({ answer_draft: `${input().answer_draft}\n\n${sentence}`,
+      community_searches: [{ community, platform: "forum", queries: [query],
+        threads_read: [{ url: "https://forum.example/thread" }] }] }, { research_coverage: {
+      plan, results: [{ task: 1, source: "community", state: "searched", query, answer_quote: sentence, matching_reports: 1 }],
+    } });
+    expect(report("longevity forum").limits).not.toContain("The plan still leaves the principal community open for Longevity Forum.");
+    expect(advisoryNotes(report("General Forum"))).toContain(
+      "For the principal community (Longevity Forum) in task 1, give the matching search and the answer's own words on what it found.");
+  });
+
   it("checks declared study scope and an untreated baseline in the draft without inferring meaning", () => {
     const claim = "Le délai a diminué de huit jours.";
     const scope = "L'essai comparait les deux groupes en milieu hospitalier.";

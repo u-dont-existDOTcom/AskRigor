@@ -57,7 +57,8 @@ export const researchCoverageSchema = z.object({
 type CoverageDeclaration = z.output<typeof researchCoverageSchema>;
 type CoverageResult = z.output<typeof coverageResultSchema>;
 type SearchReceipt = { kind: string; claims: Readonly<Record<string, string | readonly string[] | undefined>> };
-type ForumSearch = { community: string; queries: readonly string[]; read: number; empty: boolean };
+type CommunityKey = (name: string, platform: string) => string;
+type ForumSearch = { community: string; platform: string; queries: readonly string[]; read: number; empty: boolean };
 
 // Bind the declared scope to the account and target without storing the plan or conferring any evidence status.
 function coverageProof(rows: readonly CoverageRow[], target: string, account: string, secret: string): string {
@@ -107,12 +108,12 @@ export const RESEARCH_COVERAGE_RESULT_GUIDE =
   "Say what the sources establish and bound missing reports to the searches and material reached.";
 
 function searchRecorded(row: CoverageResult, scope: ResearchCoverageTask,
-  receipts: readonly SearchReceipt[], forums: readonly ForumSearch[]): boolean {
+  receipts: readonly SearchReceipt[], forums: readonly ForumSearch[], communityKey: CommunityKey): boolean {
   const { query } = row;
   if (query === undefined) return false;
   if (scope.kind === "principal_community") {
     if (row.matching_reports === undefined) return false;
-    return forums.some((search) => search.community.normalize("NFKC") === scope.target.normalize("NFKC") &&
+    return forums.some((search) => communityKey(search.community, search.platform) === communityKey(scope.target, search.platform) &&
       search.queries.includes(query) && (search.read > 0 || (search.empty && row.matching_reports === 0)));
   }
   return row.link !== undefined || receipts.some(({ kind, claims }) => kind === "literature_search" &&
@@ -121,7 +122,7 @@ function searchRecorded(row: CoverageResult, scope: ResearchCoverageTask,
 
 export function reviewResearchCoverage(input: CoverageDeclaration, context: {
   target: string; account: string; secret: string; receipts: readonly SearchReceipt[];
-  forums: readonly ForumSearch[]; quoteShown: (quote: string) => boolean;
+  forums: readonly ForumSearch[]; communityKey: CommunityKey; quoteShown: (quote: string) => boolean;
 }): { notes: string[]; limits: string[] } {
   const { plan, results } = input;
   const expected = coverageProof(plan.rows, context.target, context.account, context.secret);
@@ -155,9 +156,9 @@ export function reviewResearchCoverage(input: CoverageDeclaration, context: {
       const entries = bySource.get(`${task}/${source}`) ?? [];
       const [entry] = entries;
       if (entries.length === 1 && entry?.state === "searched" &&
-          searchRecorded(entry, coverage, context.receipts, context.forums) &&
+          searchRecorded(entry, coverage, context.receipts, context.forums, context.communityKey) &&
           entry.answer_quote !== undefined && context.quoteShown(entry.answer_quote)) continue;
-      const name = sourceNames[source];
+      const name = source === "community" ? `the principal community (${coverage.target})` : sourceNames[source];
       if (entries.length > 1) notes.push(`Give one search entry for ${name} in task ${task}.`);
       if (entry?.state === "searched") {
         notes.push(`For ${name} in task ${task}, give the matching search and the answer's own words on what it found.`);
@@ -165,7 +166,7 @@ export function reviewResearchCoverage(input: CoverageDeclaration, context: {
       if (entry !== undefined && entry.state !== "searched" && entry.reason === undefined) {
         notes.push(`Give the reason the ${name} search is still open in task ${task}.`);
       }
-      limits.push(`The plan still leaves ${name} open for ${coverage.target}.` +
+      limits.push(`The plan still leaves ${sourceNames[source]} open for ${coverage.target}.` +
         (entries.length === 1 && entry?.state !== "searched" && entry?.reason !== undefined ? ` ${entry.reason}` : ""));
     }
   }

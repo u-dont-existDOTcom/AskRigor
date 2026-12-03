@@ -3134,9 +3134,10 @@ export function finalizeResearch(
       target: input.research_target, account: options.researchCoverageAccount ?? "", secret: options.secret,
       receipts: verified,
       forums: (input.community_searches ?? []).map((search) => ({
-        community: search.community, queries: search.queries, read: search.threads_read.length,
+        community: search.community, platform: search.platform, queries: search.queries, read: search.threads_read.length,
         empty: search.access_boundary === "no_relevant_results",
       })),
+      communityKey,
       quoteShown: (quote) => draftQuotes(quote).length > 0,
     });
     for (const note of coverage.notes) addStep("declaration", rule`${note}`);
