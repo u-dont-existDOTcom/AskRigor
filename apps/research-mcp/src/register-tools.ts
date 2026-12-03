@@ -44,6 +44,8 @@ import { HRP_CORE_CLAIM, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, hrpCor
 import {
   answerReviewNote, researchReviewerFromEnv, type ResearchReviewer, type ResearchReviewerCall,
 } from "./research-reviewer.js";
+import { answerQualityTrialActive, CALLER_DRAFT_REVIEW_NOTE, readDraftReview, takeDraftReviewInput }
+  from "./answer-quality-trial.js";
 import {
   abstractDocument, lookUpSourceLines, quoteCache, SOURCE_LINE_CONFIRMED, sourceLineConfirmed, sourceLineDocument,
   type QuoteCache, type QuoteEvidence, type SourceLineDocument, type SourceLineTexts
@@ -2508,6 +2510,7 @@ function defineResearchOperations(
       // The review of 12 Nov 2026: plan_research's menu digest, keyed like the research receipts.
       menuDigestSecret: () => researchReceiptSecretFromEnv(),
       devAccountKeys: () => devAccountKeysFromEnv(),
+      answerQualityFor: options.mcpSurface === GEMINI_RUN_ROUTE ? undefined : answerQualityTrialActive,
       // Owner answer 298b: AskRigor's own planning call, for dev accounts. Its daily cap and the meaning judge's
       // together stay within the owner's USD 3 a day, or it stays off.
       researchPlanner: () => configuredPlanner(options),
@@ -3063,7 +3066,12 @@ function defineResearchOperations(
       // It writes: a free contributor's checked findings card is saved.
       annotations: MUTATING_ANNOTATIONS
     },
-    async (input, extra) => {
+    async (rawInput, extra) => {
+      const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
+      const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
+      const answerQuality = options.mcpSurface !== GEMINI_RUN_ROUTE && researcher !== undefined &&
+        answerQualityTrialActive(researcher.accountKey, devResearcher);
+      const { input, argument } = answerQuality ? takeDraftReviewInput(rawInput) : { input: rawInput };
       // Reddit's public embed endpoint confirms each cited Reddit thread's
       // subreddit and title; only the links are sent.
       const parsed = parseFinalizeResearchInput(input);
@@ -3075,7 +3083,6 @@ function defineResearchOperations(
       // the agreement its user accepted; a paid-private answer offers the save,
       // which waits for the user's yes (save_research_findings).
       const library = options.findingsLibrary ?? findingsLibraryEnabledFromEnv();
-      const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
       const account = library ? researcher : undefined;
       // Enforcing HRP, stage 1: this process's memory of the last ledger issued of each lineage (chat) of this account
       // and research target, read and replaced in one step once the call's notes are all given (Codex's review of 17
@@ -3104,10 +3111,11 @@ function defineResearchOperations(
       // own, as findings_save is.
       const aiReadings = aiReadingsMarker(input);
       const callerReads = aiReadings.caller;
-      const reviewer = !callerReads && researcher !== undefined && checkedInput !== undefined && draft !== undefined &&
-        draft.trim() !== "" && isDevAccount(researcher.accountKey, devAccountKeysFromEnv())
+      const usableDraft = checkedInput !== undefined && draft !== undefined && draft.trim() !== "";
+      const draftReview = answerQuality ? readDraftReview(usableDraft && !callerReads ? draft : undefined, argument, extra._meta) : undefined;
+      const callerReviewedDraft = draftReview?.accepted === true;
+      const reviewer = !callerReads && !callerReviewedDraft && devResearcher && usableDraft
         ? configuredReviewer(options) : undefined;
-      const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       const explorerEnabled = options.mcpSurface !== "/mcp/gemini" && devResearcher && evidenceExplorerModeFromEnv() === "dev";
       const quoteEvidence: QuoteEvidence | undefined = explorerEnabled ? new WeakMap() : undefined;
       // Owner answer 412a, option c: one note when no receipt shows HRP's core, while its switch holds for the account;
@@ -3115,7 +3123,7 @@ function defineResearchOperations(
       // account's research, the only kind AskRigor plans, can be one.
       const coreChecked = researcher !== undefined && secret !== undefined &&
         switchHoldsFor(options, "hrpCore", researcher.accountKey, devResearcher);
-      const laneAsked = reviewer?.enabled === true || (coreChecked && devResearcher && checkedInput !== undefined);
+      const laneAsked = callerReviewedDraft || reviewer?.enabled === true || (coreChecked && devResearcher && checkedInput !== undefined);
       // The person's words, read from the raw call as register_plain_answer reads its own; absent or unusable, the
       // review reads the research target alone.
       const asked = laneAsked ? finalCheckAsked(input) : undefined;
@@ -3129,7 +3137,7 @@ function defineResearchOperations(
         : plannedLane(options, asked, researcher!.accountKey, checkedInput!, secret);
       const reviewing = reviewer?.enabled !== true ? undefined
         : lane!.then(reviewed, () => reviewed(undefined)).catch(() => REVIEW_FAILED);
-      const lightLookUp = coreChecked && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
+      const lightLookUp = coreChecked || callerReviewedDraft ? lane?.then((found) => found === "light", () => false) : undefined;
       const finalizeOptions = {
         secret,
         ...(quoteEvidence === undefined ? {} : { evidenceExplorer: quoteEvidence }),
@@ -3531,6 +3539,12 @@ function defineResearchOperations(
             ? { checker: "review" } : { checker: "review", call: true,
               ...(review.reviewing.status === "reviewed" ? {} : { notRun: true as const }) });
         }
+      }
+      // A caller declaration does not re-evaluate any earlier advisory finding from the independent reviewer.
+      if (draftReview?.rejectionNote !== undefined) {
+        addLateNote(draftReview.rejectionNote, { checker: "call", call: true });
+      } else if (callerReviewedDraft && await lightLookUp !== true) {
+        addLateNote(CALLER_DRAFT_REVIEW_NOTE, { checker: "call", call: true });
       }
       // Owner answer 310a: what a call that leaves the AI readings to its caller did not get from the server, and a
       // value that was not read as that.

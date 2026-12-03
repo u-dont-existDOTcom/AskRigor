@@ -26,6 +26,7 @@ import {
 } from "./findings/dossier-conflict-reading.js";
 import { CLAIMS_RUBRIC, CLAIM_ACCOUNTING_LIMITS, claimNumbers, claimReading, oneLine } from "./claim-accounting.js";
 import { keyFromSecretFile } from "./meaning-judge.js";
+import { ANSWER_QUALITY_PLANNING } from "./answer-quality-trial.js";
 import { DISCOVERY_SEARCH_SOURCES, DISCOVERY_SORTS, type DiscoverySearch } from "./open-discovery.js";
 import { researchTargetDigest } from "./research-receipts.js";
 import { ASKED_LIMIT, COULD_CHANGE, LANES_WITHOUT_FIRST_LOOK, PLAN_LIMITS, PLAN_TASK_KINDS, PLANNER_PAUSE_MAX_MINUTES,
@@ -445,20 +446,22 @@ the person's words confine the research.
 ]);
 
 /**
- * Which of the two rules being tried a plan is made with, beside the rubric every other plan is made with: the claims'
- * accounting (owner answer 413a) and evidence one step away. Each is a change of its own to the same rubric, and they
- * combine; a plan of one combination is never a plan of another, so each has a version of its own.
+ * Each optional rule changes the same rubric. Each combination has its own version so the planner never reuses a
+ * plan made with different rules.
  */
 export interface PlannerRules {
   accounting: boolean;
   indirect: boolean;
   /** Owner answer 457 (first-look.ts): lane first_look in step 4. Left out, it is off. */
   firstLook?: boolean;
+  answerQuality?: boolean;
 }
 const PLANNER_RULES: readonly PlannerRules[] = [false, true].flatMap((accounting) =>
-  [false, true].flatMap((indirect) => [false, true].map((firstLook) => ({ accounting, indirect, firstLook }))));
+  [false, true].flatMap((indirect) =>
+    [false, true].flatMap((firstLook) =>
+      [false, true].map((answerQuality) => ({ accounting, indirect, firstLook, answerQuality })))));
 
-function rubricWith({ accounting, indirect, firstLook }: PlannerRules): { text: string; version: string } {
+function rubricWith({ accounting, indirect, firstLook, answerQuality }: PlannerRules): { text: string; version: string } {
   // Owner answer 413a (24 November 2026): one paragraph at the end of step 3.
   let text = accounting
     ? RESEARCH_PLANNER_RUBRIC.replace(CLAIMS_RUBRIC_AFTER, () => `${CLAIMS_RUBRIC_AFTER}\n${CLAIMS_RUBRIC}`)
@@ -466,12 +469,13 @@ function rubricWith({ accounting, indirect, firstLook }: PlannerRules): { text: 
   if (indirect) for (const { from, to } of INDIRECT_RUBRIC_CHANGES) text = text.replace(from, () => to);
   // Owner answer 457 (2 December 2026): step 4's sentence on lane research, and text A after the paragraph on lane light.
   if (firstLook === true) for (const { from, to } of FIRST_LOOK_RUBRIC_CHANGES) text = text.replace(from, () => to);
+  if (answerQuality) text = text.replace("\nWhen menu_history shows", () => `\n${ANSWER_QUALITY_PLANNING}\nWhen menu_history shows`);
   return { text, version: `${RESEARCH_PLANNER_RUBRIC_VERSION}${accounting ? "+claims.2" : ""}${indirect ? "+indirect.1" : ""}` +
-    (firstLook === true ? FIRST_LOOK_RUBRIC_VERSION : "") };
+    (firstLook === true ? FIRST_LOOK_RUBRIC_VERSION : "") + (answerQuality ? "+answer-quality.1" : "") };
 }
 const RUBRICS = new Map(PLANNER_RULES.map((rules) => [rulesName(rules), Object.freeze(rubricWith(rules))]));
-function rulesName({ accounting, indirect, firstLook }: PlannerRules): string {
-  return `${accounting}:${indirect}${firstLook === true ? ":first_look" : ""}`;
+function rulesName({ accounting, indirect, firstLook, answerQuality }: PlannerRules): string {
+  return `${accounting}:${indirect}${firstLook === true ? ":first_look" : ""}${answerQuality === true ? ":answer_quality" : ""}`;
 }
 
 /** The rubric a plan with these rules is made with, and its version; with none, the rubric and version as they are. */
@@ -528,11 +532,17 @@ export interface ResearchPlannerSource {
   indirect?: boolean | undefined;
   /** Owner answer 457: lane first_look (first-look.ts), where ASKRIGOR_FIRST_LOOK holds for the account. */
   firstLook?: boolean | undefined;
+  /** Give contested questions a recommended task that tests rival explanations. */
+  answerQuality?: boolean;
 }
 
 /** The rules a registration's plan is made with. */
-const rulesOf = ({ accounting, indirect, firstLook }: ResearchPlannerSource): PlannerRules =>
-  ({ accounting: accounting === true, indirect: indirect === true, firstLook: firstLook === true });
+const rulesOf = ({ accounting, indirect, firstLook, answerQuality }: ResearchPlannerSource): PlannerRules => ({
+  accounting: accounting === true,
+  indirect: indirect === true,
+  firstLook: firstLook === true,
+  answerQuality: answerQuality === true,
+});
 
 /** The JSON the planner reads. */
 export interface ResearchPlannerBundle {

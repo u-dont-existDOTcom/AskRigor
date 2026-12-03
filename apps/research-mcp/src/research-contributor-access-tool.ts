@@ -150,6 +150,7 @@ import {
   ownAiPlanningDigest, ownAiPlanningInputs, ownAiShapeProblems,
 } from "./own-ai-planner.js";
 import type { ResearchReviewer } from "./research-reviewer.js";
+import { ANSWER_QUALITY_BEFORE_DRAFTING, ANSWER_QUALITY_PLANNING } from "./answer-quality-trial.js";
 import { FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_WITH_CORE } from "./full-protocol.js";
 import { TRIAL_OFF_NOTHING_CHANGED, ownAiPlannerTrial, researchTrialState, researchTrialText, trialOffered, type ResearchSwitchModes,
   type ResearchTrialWindows } from "./research-trial.js";
@@ -704,6 +705,8 @@ export interface ResearchContributorToolOptions {
   toolListVersion?: string;
   /** The dev accounts permitted to change findings-card saving (owner answer 171). */
   devAccountKeys?: () => ReadonlySet<string>;
+  /** The selected owner trial on surfaces that support the standard final check. */
+  answerQualityFor?: (accountKey: string, devAccount: boolean) => boolean;
   /** Shared questions and answers (owner answer 200a), with the versions they are given under; undefined when off. */
   sharedAnswers?: SharedAnswers & { versions: () => Promise<SharedAnswerVersions> };
   /** People's reports to the Atlas (owner answer 229a); undefined while the Atlas takes none. */
@@ -1409,6 +1412,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           return accessError("invalid_request", "This account has no active own-AI planning trial. This submission " +
             "made no paid call. For a comparison run, restore its test window before continuing.");
         }
+        const answerQuality = options.answerQualityFor?.(accountKey, devAccount) === true;
         // Owner answer 395b: a dev account whose planning call a test round paused registers as with the call off.
         const planner = trialArm === "own_ai" ? undefined : activePlanner(options, accountKey, devAccount);
         // The person's words as one text: a list's messages in order, a blank line between them (askedText, which the
@@ -1445,7 +1449,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             indirect: options.indirectEvidence?.(accountKey, devAccount) === true,
           },
           // Owner answer 457: with the planning call not used, the AI decides whether to give a first look (text C).
-          firstLook);
+          firstLook, answerQuality);
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on. A test round's
@@ -1479,7 +1483,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           options.hrpCoreFor?.(accountKey, devAccount) !== true ? undefined : {
             read: options.hrpCore ?? (async () => undefined), receipt: (core) => options.hrpCoreReceipt?.(core),
             shown: (result) => withToolListNotice(result, input, options.toolListVersion),
-          });
+          }, options.answerQualityFor?.(accountKey, devAccount) === true);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -1851,6 +1855,7 @@ async function registerPlainAnswer(
   // Owner answer 457, on an account the first look's trial holds for: when AskRigor's own plan is not used, the result
   // starts with text C and the first look's steps, so the AI decides whether to give a first look.
   firstLook = false,
+  answerQuality = false,
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -1958,7 +1963,7 @@ async function registerPlainAnswer(
     ? plannedMenu(callerPlan, plainAnswer, receipt, accounting, personWords !== undefined)
     : planning === undefined ? undefined
       : await plannedResearch(planning, plainAnswer, framing, receipt, account.accountKey, menuHistory, accounting,
-        trial?.arm === "paid" ? (call) => { controlMeasurement = call; } : undefined);
+        trial?.arm === "paid" ? (call) => { controlMeasurement = call; } : undefined, answerQuality);
   if (callerPlan !== undefined && (planned === undefined || "reason" in planned)) {
     return ownAiRepair(["The plan did not fit the research menu. Shorten its task lines and check its discovery queries."]);
   }
@@ -1995,6 +2000,7 @@ async function registerPlainAnswer(
   // call's result, plan_research's, when AskRigor planned the research; otherwise the sentence to load it first.
   // Owner answer 457: nor for a first look, which does no research this turn.
   const lookUp = (planned !== undefined && ("aside" in planned || "firstLook" in planned)) || plan?.lane === "light";
+  const planningGuidance = answerQuality && !lookUp && plan === undefined ? ` ${ANSWER_QUALITY_PLANNING}` : "";
   const coreElsewhere: HrpCoreStatus | undefined = hrp === undefined ? undefined : lookUp ? "not_for_this"
     : coreHeld ? "already_held" : plan !== undefined && withPlanReceipt !== undefined ? "with_plan_research" : "load_it";
   // The result with what AskRigor holds for the question, or with less of it, or with none (heldVariants), and with what
@@ -2059,7 +2065,7 @@ async function registerPlainAnswer(
       // decides first whether the question is one to give a first look for (text C), with the steps it would follow.
       ...(unplannedFirstLook ? [{ type: "text" as const, text: FIRST_LOOK_UNPLANNED },
         { type: "text" as const, text: FIRST_LOOK_STEPS_ALONE }] : []),
-      { type: "text", text: firstStep },
+      { type: "text", text: firstStep + planningGuidance },
       ...(isFallback ? [{ type: "text" as const, text: OWN_AI_FALLBACK }] : []),
       ...(notUsed === undefined ? [] : [{ type: "text" as const, text: notUsed }]),
       ...(fallbackLine === undefined ? [] : [{ type: "text" as const, text: fallbackLine }]),
@@ -2088,7 +2094,7 @@ async function registerPlainAnswer(
         (isFallback ? ` ${OWN_AI_FALLBACK}` : "") +
         (fallbackLine === undefined ? "" : ` ${fallbackLine}`) +
         (outline === undefined ? "" : " Fill in menu_outline for your plan_research call.") +
-        (coreStep === undefined ? "" : ` ${coreStep}`),
+        (coreStep === undefined ? "" : ` ${coreStep}`) + planningGuidance,
       ...(outline === undefined ? {} : { menu_outline: outline }),
       ...(made === undefined ? {} : {
         research_plan: { source: made.ownAi === true ? "caller" : "askrigor_planning_call", about: made.about,
@@ -2258,6 +2264,7 @@ async function plannedResearch(
   menuHistory: readonly MenuHistoryEntry[] = [],
   accounting = false,
   observe?: (call: ResearchPlannerCall) => void,
+  answerQuality = false,
 ): Promise<PlannedMenu | PlannedAside | PlannedFirstLook | { reason: PlannerNotUsedReason } | undefined> {
   // Whatever the planner does (a throw before its promise, a rejection, a promise that never settles), the
   // registration goes on: the planner's own timeout is at most 120 seconds, and this wait ends a little after it.
@@ -2269,7 +2276,8 @@ async function plannedResearch(
       ...(planning.latest === undefined ? {} : { latestMessage: planning.latest }),
       ...(accounting ? { accounting: true } : {}),
       ...(planning.indirect === true ? { indirect: true } : {}),
-      ...(planning.firstLook === true ? { firstLook: true } : {}) },
+      ...(planning.firstLook === true ? { firstLook: true } : {}),
+      ...(answerQuality ? { answerQuality: true } : {}) },
     accountKey)),
     new Promise<undefined>((resolve) => { waited = setTimeout(() => resolve(undefined), PLANNER_WAIT_MS); }),
   ]).catch(() => undefined).finally(() => clearTimeout(waited));
@@ -2527,6 +2535,7 @@ async function planResearchAction(
   // app gets it (with a notice about its copy of the tools), whose size the core's room is measured by.
   hrp?: { read: () => Promise<HrpCore | undefined>; receipt: (core: HrpCore) => string | undefined;
     shown: (result: CallToolResult) => CallToolResult },
+  answerQuality = false,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -2630,6 +2639,8 @@ async function planResearchAction(
   // after everything else the result says and never in next_step, which an ask of the person's keeps.
   const dossierRequest = researchDossierAllowed(dossiers, account, callSavingOff) && result.next === "go_on" &&
     result.lane !== "light";
+  const draftGuidance = answerQuality && result.next === "go_on" && result.lane !== "light"
+    ? ANSWER_QUALITY_BEFORE_DRAFTING : undefined;
   // The result as it is, or with what becomes of HRP's core (owner answer 412a): the core itself with its receipt, or the
   // sentence to load it.
   const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string): CallToolResult => {
@@ -2640,6 +2651,7 @@ async function planResearchAction(
         ...(core === undefined ? [] : [{ type: "text" as const, text: hrpCoreText(core, chatGpt) }]),
         ...(slip === undefined ? [] : [{ type: "text" as const, text: `research_receipt: ${slip} ${HRP_CORE_RECEIPT_USE}` }]),
         ...(said === undefined ? [] : [{ type: "text" as const, text: said }]),
+        ...(draftGuidance === undefined ? [] : [{ type: "text" as const, text: draftGuidance }]),
         ...(dossierRequest
           ? [{ type: "text" as const, text: `${RESEARCH_DOSSIER_REQUEST} ${researchDossierShape(publicDossiers)} ` +
             RESEARCH_DOSSIER_GUARDS }]
@@ -2650,7 +2662,8 @@ async function planResearchAction(
         ok: true,
         researchMenu: result,
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
-        next_step: `${planNextStep(result, learnMode, chatGpt)}${step === undefined ? "" : ` ${step}`}`,
+        next_step: `${planNextStep(result, learnMode, chatGpt)}${step === undefined ? "" : ` ${step}`}` +
+          (draftGuidance === undefined ? "" : `\n\n${draftGuidance}`),
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(dossierRequest ? { research_dossier_request: { instruction: RESEARCH_DOSSIER_REQUEST,
           shape: researchDossierShape(publicDossiers), guards: RESEARCH_DOSSIER_GUARDS } } : {}),

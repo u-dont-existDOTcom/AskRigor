@@ -14,6 +14,7 @@ import {
 } from "@askrigor/evidence-repository";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ANSWER_QUALITY_PLANNING } from "../apps/research-mcp/src/answer-quality-trial.js";
 import { CLAIMS_RUBRIC } from "../apps/research-mcp/src/claim-accounting.js";
 import { MCP_RESULT_MAX_BYTES, firstLookEnabledFromEnv } from "../apps/research-mcp/src/config.js";
 import {
@@ -154,6 +155,18 @@ describe("the planning call's rubric and schema with the first-look rule (owner 
     });
     // The same strings on every call, so the API's prompt cache can serve them.
     COMBINATIONS.forEach((rules, index) => expect(researchPlannerRubric({ ...rules, firstLook: true })).toBe(withIt[index]));
+  });
+
+  it("includes both the first-look and answer-quality guidance and gives each of the 16 combinations its own rubric", () => {
+    const { text } = researchPlannerRubric({ accounting: false, indirect: false, firstLook: true, answerQuality: true });
+    expect(text).toContain(FIRST_LOOK_RUBRIC);
+    expect(text).toContain(ANSWER_QUALITY_PLANNING);
+
+    const rubrics = COMBINATIONS.flatMap((rules) =>
+      [false, true].flatMap((firstLook) =>
+        [false, true].map((answerQuality) => researchPlannerRubric({ ...rules, firstLook, answerQuality }))));
+    expect(new Set(rubrics.map(({ version }) => version)).size).toBe(16);
+    expect(new Set(rubrics.map(({ text: rubric }) => rubric)).size).toBe(16);
   });
 
   it("is off when left out or false: the rubric, its version and the schema are exactly today's", () => {
