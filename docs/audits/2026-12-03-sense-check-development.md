@@ -77,6 +77,22 @@ refused and thrown outcomes on both client forms: stored metadata excludes all s
 The separate HTTP error-log projection was source-reviewed, not exercised by this wrapper test.
 No full release/deployment validation or installed-client end-to-end pilot was claimed.
 
+### Hosted verification follow-up
+
+The first full [hosted verification](https://github.com/u-dont-existDOTcom/AskRigor/actions/runs/47191123787)
+found fourteen failures in one historical-base comparison, after its type check passed. The current meaning
+judge receives the authenticated development-account flag as a second argument, introduced by the included
+Venice integration (`d232fa21`); the base called it with only the evidence bundle. Result payloads, evidence
+bundles and explorer off/on behavior matched.
+
+The test-only correction requires every current call to contain exactly the bundle and `true` for this authenticated
+development fixture. Only a legacy one-argument baseline call is adapted; existing and extra arguments remain
+strictly compared. No runtime behavior or permission check changed. With `ASKRIGOR_EXPLORER_BASE` set to the exact
+CI base `e158cbb6b430ed963e3fa1d926d4f2e5d5175183`, all **94 tests** in the explorer replay file passed locally
+in 11.31 seconds on Node 24.22.3. The hosted runner uses Node 24.18.0. The subsequent full hosted result is
+reported by [PR #591](https://github.com/u-dont-existDOTcom/AskRigor/pull/591); this targeted result is not a
+substitute for the service acceptance and later CI stages.
+
 ## Remaining evaluation boundary
 
 The fixture cases can continue to inform development. A later evaluation should compare a strong initial answer,
