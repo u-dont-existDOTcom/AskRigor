@@ -13,9 +13,10 @@ import {
 } from "jose";
 import {
   InMemoryResearchContributorAccessStore,
+  RESEARCH_USE_NOTICE_VERSION,
   ResearchContributorAccessService,
 } from "@askrigor/evidence-repository";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   CASE_REVIEW_SCOPE,
@@ -38,6 +39,7 @@ const servers: HttpServer[] = [];
 afterEach(async () => {
   await Promise.all(clients.splice(0).map((client) => client.close().catch(() => undefined)));
   await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => server.close(() => resolve()))));
+  vi.unstubAllEnvs();
 });
 
 async function keys() {
@@ -64,6 +66,10 @@ function token(sign: (claims: Record<string, unknown>) => Promise<string>, overr
 
 async function start(options: { claude: boolean }) {
   const { jwks, sign } = await keys();
+  const access = new ResearchContributorAccessService({
+    store: new InMemoryResearchContributorAccessStore(),
+    identitySecret: Buffer.alloc(32, 7),
+  });
   const server = createAskRigorHttpServer({
     publicServerEnabled: true,
     oauthResourceServer: createJwtOAuthResourceServer({
@@ -77,15 +83,12 @@ async function start(options: { claude: boolean }) {
         scopesSupported: [RESEARCH_USE_SCOPE, CASE_REVIEW_SCOPE],
       })
       : null,
-    researchContributorAccessService: new ResearchContributorAccessService({
-      store: new InMemoryResearchContributorAccessStore(),
-      identitySecret: Buffer.alloc(32, 7),
-    }),
+    researchContributorAccessService: access,
   });
   servers.push(server);
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = new URL(`http://127.0.0.1:${(server.address() as AddressInfo).port}`);
-  return { base, sign };
+  return { access, base, sign };
 }
 
 const initialize = {
@@ -173,6 +176,38 @@ describe("Claude custom-connector surface", () => {
     }));
     expect(other.contents).toEqual(primary.contents);
     expect(other.contents[0]?.text).toContain("What did AskRigor read?");
+  });
+
+  it("keeps the original round-token instruction after a failed check on /mcp/claude", async () => {
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "synthetic-claude-final-check-secret");
+    const { access, base, sign } = await start({ claude: true });
+    const subject = "auth0|claude-check-fixture";
+    await access.acceptFreeContributor(subject, {
+      noticeVersion: RESEARCH_USE_NOTICE_VERSION,
+      eligibleDeidentifiedResearchContributionRequired: true,
+      prohibitedPrivateAndRawContentExcluded: true,
+      proposalReviewAndNoAuthorityAcknowledged: true,
+      paidPrivateAlternativeAcknowledged: true,
+    });
+    const client = await connect(base, "/mcp/claude", await token(sign, { sub: subject }));
+    const doi = "10.1000/claude-check-fixture";
+    const result = await client.callTool({ name: "finalize_research", arguments: {
+      research_target: "Synthetic Claude check fixture", answer_draft: `[Study](https://doi.org/${doi}) reported a change.`,
+      research_depth: "deep", receipts: [],
+      key_sources: [{ id: doi, status: "validated", read_depth: "full_text_audited", answer_marker: "Study" }],
+    } });
+    expect(result.isError).not.toBe(true);
+    expect(result.structuredContent).toMatchObject({
+      status: "not_ready", round_token: expect.stringMatching(/^cr2~/u),
+      next_steps: expect.arrayContaining([expect.stringContaining(`Key source ${doi} has no receipt`)]),
+    });
+    const text = (result.content as Array<{ text?: string }>).map(({ text }) => text ?? "").join("\n");
+    expect(text).toContain("This was round 1 of 10 in this turn. Pass this as round_token in this turn's next " +
+      `finalize_research call: ${result.structuredContent?.round_token}`);
+    expect(text).not.toContain("Do your best to fix each listed problem");
+    expect(text).not.toContain("Recheck after a correction or new evidence");
+    expect(text).not.toContain("give the best supported partial answer now");
+    expect(text).not.toContain("If a correction or new evidence warrants another check");
   });
 
   it("allows owner case review for the owner subject only", async () => {

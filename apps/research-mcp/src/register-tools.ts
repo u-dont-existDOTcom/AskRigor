@@ -3561,9 +3561,16 @@ function defineResearchOperations(
       const card = result.findings_card;
       const analyses = result.analyses_saved;
       const passing = result.status === "ready" || result.status === "ready_with_limits";
+      const adviseMainAddressRepair = options.mcpSurface === "/mcp" &&
+        result.status === "not_ready" && result.stopped === undefined;
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
+          (adviseMainAddressRepair && result.next_steps.length > 0
+            ? "\nDo your best to fix each listed problem with the evidence and tools available. " +
+              "Recheck after a correction or new evidence that could resolve an open problem. " +
+              "If you cannot make further progress, give the best supported partial answer now and say what you could not verify."
+            : "") +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
           // 11 Nov 2026: under a pass, a note asking for an input waits for a later answer and one saying the answer is
           // wrong is fixed now (the 10 Nov timing runs: 49 of 88 checks came after a pass in the same turn, most invited
@@ -3697,7 +3704,9 @@ function defineResearchOperations(
               (result.turn_already_passed === true
                 ? ", the turn's last check. Only if finalize_research is called again in this turn despite that, " +
                   "pass this as round_token: "
-                : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token);
+                : adviseMainAddressRepair
+                  ? ". If a correction or new evidence warrants another check this turn, pass this as round_token: "
+                  : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token);
       const structured = result as unknown as Record<string, unknown>;
       if (explorerEnabled) {
         const evidence = resolvedEvidenceOf(result);
