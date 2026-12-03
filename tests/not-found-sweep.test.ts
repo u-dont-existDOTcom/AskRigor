@@ -317,6 +317,7 @@ describe("the searches before a not-found claim: the final check", () => {
 
   // Owner answer 283a (9 Nov 2026): a verified OpenAlex search is the source beyond PubMed and Europe PMC, with no
   // declaration needed, and the limit names it among the searches made.
+  // Pins existing behavior that predates this change.
   it("ties a declared historical route to its own search and keeps unsearched source families visible", () => {
     const name = "Blue sleeve tracer";
     const historicalName = "青鈴投与";

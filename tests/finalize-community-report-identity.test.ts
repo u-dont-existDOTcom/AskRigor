@@ -230,6 +230,7 @@ describe("comparisons with declared doses", () => {
 });
 
 describe("communities named by the user and the visible check line", () => {
+  // Pins existing behavior that predates this change.
   it("keeps two general forums from standing in for a declared principal specialist forum", () => {
     const specialist = { name: "経路研究会", platform: "forum" as const };
     const address = "https://specialist.example/";
