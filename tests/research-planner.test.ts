@@ -3034,6 +3034,27 @@ describe("the development trial for planning in the caller", () => {
     expect(seen).toHaveLength(0);
   });
 
+  it("adds one context task to a plan made by the caller while first look is available", async () => {
+    vi.stubEnv("ASKRIGOR_FIRST_LOOK", "enabled");
+    vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", "enabled");
+    const { call, seen } = await fixture("trial");
+    await call(openWindow(true));
+    const challenged = await call(registration);
+    expect(words(challenged)).toContain(FIRST_LOOK_UNPLANNED);
+    const accepted = await call(submit(from(challenged)));
+    expect(accepted.structuredContent).toMatchObject({ planner_trial: { status: "accepted", cost_usd: 0 },
+      research_plan: { source: "caller", lane: "research" } });
+    expect(words(accepted)).not.toContain(FIRST_LOOK_UNPLANNED);
+    const later = accepted.structuredContent?.planned_later_inputs as Record<string, unknown>;
+    const ordinary = await call({ action: "plan_research", later_inputs: later });
+    const planned = await call({ action: "plan_research", later_inputs: { ...later, context_applies: true } });
+    expect(planned.structuredContent?.researchMenu).toEqual({
+      ...ordinary.structuredContent?.researchMenu as object,
+      context_task: expect.stringContaining("one context search"),
+    });
+    expect(seen).toHaveLength(0);
+  });
+
   it("names missing discovery, checklist and reading work, then gives the repaired plan to the usual menu", async () => {
     const { call, seen } = await fixture("trial");
     await call(openWindow(true));

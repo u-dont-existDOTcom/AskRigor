@@ -18,6 +18,7 @@ import { HRP_CORE_CLAIM, HRP_CORE_NOT_SHOWN } from "./hrp-core.js";
 import { significanceLanguageNotes, significanceMentions } from "./significance-language-lint.js";
 import { communityLeadVideo, leadKey, leadPhrase, readCommunityLeads } from "./community-leads.js";
 import { reviewOpenDiscovery } from "./open-discovery.js";
+import { contextAndSellerLimits, takeContextAndSellerInputs } from "./context-and-seller-trial.js";
 import { ABSENCE_SWEEP_RULES, nameFormInQuery, sameName } from "./absence-searches.js";
 import {
   answerReadingRule, DECLARABLE_WITHOUT_RECEIPT, declarableReading, deepestRead, deepestShown, identifierShown,
@@ -2001,6 +2002,8 @@ export interface FinalizeResearchOptions {
    * look its sentence up in the draft. Notes and limits only.
    */
   safetyLimits?: boolean;
+  /** Caller-declared context and seller-record limits for trial accounts. */
+  contextAndSellerTrial?: boolean;
   /**
    * Enforcing HRP, stage 1 (design-v2 of 17 Nov 2026; ASKRIGOR_FINDINGS_LEDGER=on): every problem this check reports
    * becomes a record with an id and a disposition in check_findings, and a signed findings_ledger carries them to the
@@ -2048,10 +2051,13 @@ export function finalizeResearch(
 ): FinalizeResearchOutput {
   // Promise P69: with the switch off, safety_limits is taken out before anything reads the call, so no note of any kind
   // (a duplicate, a bad value) can come from it (Codex's recheck of 21 Nov 2026).
-  const parsed = parseFinalizeResearchInput(options.safetyLimits === true ? rawInput : withoutSafetyLimits(rawInput),
+  const trial = options.contextAndSellerTrial === true ? takeContextAndSellerInputs(rawInput) : undefined;
+  const checkInput = trial === undefined ? rawInput : trial.input;
+  const parsed = parseFinalizeResearchInput(options.safetyLimits === true ? checkInput : withoutSafetyLimits(checkInput),
     { findingsLedger: options.findingsLedger !== undefined, closingComparison: options.closingComparison === true });
   if (!parsed.success) return invalidFinalizeResearchInput(parsed.error, options, parsed.notes);
   const input = parsed.data;
+  const trialLimits = trial === undefined ? [] : contextAndSellerLimits(trial, input.answer_draft);
   // A test run's call, marked findings_save "off", read from the raw call on its own: it offers no save and files no
   // map, and its finalization receipt signs the mark, so save_research_findings refuses its card too (the review of 5
   // Nov 2026). The card is still checked.
@@ -2069,7 +2075,8 @@ export function finalizeResearch(
       ...(secondReading === undefined ? {} : { second_reading: secondReading }),
       ...(callerReads ? { ai_readings: callerReadings(input) } : {}),
       limits: [
-        "This AskRigor server cannot verify research receipts. The research steps still apply, and the answer says that research completion was not server-verified."
+        "This AskRigor server cannot verify research receipts. The research steps still apply, and the answer says that research completion was not server-verified.",
+        ...trialLimits,
       ],
       caveats: [],
       must_report: input.community_findings === undefined
@@ -4955,6 +4962,7 @@ export function finalizeResearch(
     nextSteps.splice(0, nextSteps.length, ...roundOpen.map(({ text }) => text));
     stepKinds.splice(0, stepKinds.length, ...roundOpen.map(({ kind }) => kind));
   }
+  limits.push(...trialLimits);
   const status = checkRound?.status === "stopped"
     ? "stopped"
     : nextSteps.length > 0

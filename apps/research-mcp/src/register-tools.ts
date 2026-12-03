@@ -12,6 +12,7 @@ import {
 import { COMMUNITY_LEADS_GUIDANCE } from "./community-leads.js";
 import { COMMUNITY_DISCOVERY_SEARCH_NOTE, DISCOVERY_SEARCH_NOTE, SEARCH_SORTS, sortNotAvailableNote, type SearchSort }
   from "./open-discovery.js";
+import { CONTEXT_AND_SELLER_GUIDANCE, contextAndSellerTrialFor } from "./context-and-seller-trial.js";
 import { aiReadingsMarker, finalCheckAsked, findingsSaveOff, laterInputShape, withLaterInputs } from "./later-inputs.js";
 import { ownAiAcceptedLane, ownAiPlanningInputs } from "./own-ai-planner.js";
 import { openToolOutputSchema } from "./connector-input-schema.js";
@@ -1431,7 +1432,9 @@ function defineResearchOperations(
           (extra as ResearchOperationExtra | undefined)?.geminiProtocolPage?.({
             protocol, version: manifest.version, sha256: manifest.sha256, ranges: [],
           });
-          return successfulToolResult(
+          const trial = protocol === "hrp" && options.mcpSurface !== "/mcp/gemini" &&
+            contextAndSellerTrialForCall(extra, options.researchContributorAccessService);
+          const result = successfulToolResult(
             `${manifest.name} ${manifest.version} index: ${sections.length} sections. ` +
               `Load the core sections first: section "core" loads all of them (${core.join(", ")}) in one call. ` +
               "Then load each runtime section your question needs before the step that uses it; names separated by " +
@@ -1452,6 +1455,11 @@ function defineResearchOperations(
               core_sections: core
             }
           );
+          return trial ? {
+            ...result,
+            content: [...result.content, { type: "text", text: CONTEXT_AND_SELLER_GUIDANCE }],
+            structuredContent: { ...result.structuredContent, context_and_seller_guidance: CONTEXT_AND_SELLER_GUIDANCE },
+          } : result;
         }
         const bytes = Buffer.from(snapshot.text, "utf8");
         const several = section === undefined ? undefined : protocolParts(manifest.name, snapshot.text, sections, section);
@@ -3155,6 +3163,8 @@ function defineResearchOperations(
         // holds for the account. Off, the check is as before it, and nothing below looks a sentence up.
         ...(researcher !== undefined && switchHoldsFor(options, "closingComparison", researcher.accountKey, devResearcher)
           ? { closingComparison: true } : {}),
+        ...(options.mcpSurface !== "/mcp/gemini" && contextAndSellerTrialFor(devResearcher)
+          ? { contextAndSellerTrial: true } : {}),
         ...(coreChecked && await lightLookUp !== true
           ? { hrpCore: { account: plainAnswerAccountBinding(secret!, researcher!.accountKey) } }
           : {}),
@@ -3879,6 +3889,13 @@ function callAccountKey(extra: ResearchOperationExtra | undefined, service: Rese
   string | undefined {
   const auth = authorizedSubject(extra, undefined);
   return "error" in auth || service === undefined ? undefined : service.accountKeyForSubject(auth.subject);
+}
+
+function contextAndSellerTrialForCall(extra: ResearchOperationExtra | undefined,
+  service: ResearchContributorAccessService | undefined): boolean {
+  if (!contextAndSellerTrialFor(true)) return false;
+  const accountKey = callAccountKey(extra, service);
+  return accountKey !== undefined && isDevAccount(accountKey, devAccountKeysFromEnv());
 }
 
 /**
@@ -5624,6 +5641,7 @@ function collectResearchOperations(
       const sharedRuntimeOutputSchema = name === "finalize_research"
         ? finalizeResearchOutputSchema.extend({ evidence_explorer: evidenceExplorerPanelSchema.optional() })
         : name === "manage_research_access" ? manageResearchAccessRuntimeOutputSchema
+        : name === "load_protocol" ? publishedOutputSchema.extend({ context_and_seller_guidance: z.string().optional() })
         : name === "submit_research_contribution" ? submitResearchContributionRuntimeOutputSchema
         : name === "review_research_contribution" ? researchContributionReviewRuntimeOutputSchema
         : name === "get_youtube_video" || name === "get_youtube_comments" || name === "search_youtube_comments"
@@ -5660,7 +5678,9 @@ function collectResearchOperations(
             const accountKey = callAccountKey(extra, options.researchContributorAccessService);
             return accountKey !== undefined &&
               switchHoldsFor(options, "claimAccounting", accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()));
-          } })
+          },
+          contextAndSellerTrial: (extra) => contextAndSellerTrialForCall(extra, options.researchContributorAccessService),
+        })
         // 13 Nov 2026: a study audit refused for its input says so in its structured content too, when it can.
         : name === STUDY_AUDIT_TOOL ? withStudyAuditInputRefusal(evolving.execute)
         : evolving.execute;

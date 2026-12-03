@@ -410,12 +410,16 @@ describe("the size of the result that carries it (owner answer 412a)", () => {
         cached: false, costUsd: 0, milliseconds: 1 }) };
     for (const researchPlanner of [undefined, made]) {
       for (const chatGpt of [true, false]) {
-        const { register } = await server("on", researchPlanner === undefined ? {} : { researchPlanner });
-        vi.stubEnv("ASKRIGOR_CLAIM_ACCOUNTING", "on");
-        const result = await register({ subject: "auth0|dev", chatGpt }, { framing: { likely_question: "Does the rinse work?" } });
-        expect(data(result).hrp_core).toBeDefined();
-        expect(data(result).hrp_core_status).toBe("here");
-        expect((result.structuredContent as { askrigor_holds?: unknown }).askrigor_holds).toBeDefined();
+        for (const trial of ["off", "enabled"]) {
+          vi.stubEnv("ASKRIGOR_CONTEXT_AND_SELLER_TRIAL", trial);
+          const { register } = await server("on", researchPlanner === undefined ? {} : { researchPlanner });
+          vi.stubEnv("ASKRIGOR_CLAIM_ACCOUNTING", "on");
+          const result = await register({ subject: "auth0|dev", chatGpt }, { framing: { likely_question: "Does the rinse work?" } });
+          const arrangement = { trial, chatGpt, planner: researchPlanner !== undefined };
+          expect(data(result).hrp_core, JSON.stringify(arrangement)).toBeDefined();
+          expect(data(result).hrp_core_status, JSON.stringify(arrangement)).toBe("here");
+          expect(result.structuredContent?.askrigor_holds).toBeDefined();
+        }
       }
     }
   });
