@@ -89,11 +89,12 @@ describe("JATS study document index", () => {
     }
   });
 
-  it("accounts for a table with real cells in the article's floats group", async () => {
+  it.each([false, true])("reports a floating table only when it exceeds the index limit (%s)", async (oversized) => {
     const source = await article();
+    const extra = oversized ? "x".repeat(200_000) : "";
     const xml = source.xml.replace("</article>", `
       <floats-group><table-wrap id="float-results"><label>Table F</label>
-        <table><tbody><tr><td>Additional response</td><td>Eleven</td></tr></tbody></table>
+        <table><tbody><tr><td>Additional response</td><td>Eleven${extra}</td></tr></tbody></table>
       </table-wrap></floats-group>
     </article>`);
     const index = indexJatsStudyDocument({
@@ -101,8 +102,9 @@ describe("JATS study document index", () => {
       content_bytes: Buffer.byteLength(xml),
     });
 
-    expect(index.blocks.some(({ text }) => text.includes("Additional response Eleven"))).toBe(false);
-    expect(index.unread_visual_components?.tables).toEqual(["float-results"]);
+    expect(index.blocks.some(({ text }) => text === "Table F Additional response Eleven")).toBe(!oversized);
+    expect(index.unread_visual_components?.tables ?? []).toEqual(oversized ? ["float-results"] : []);
+    expect(index.oversized_auxiliary_block_omitted ?? false).toBe(oversized);
   });
 
   it("rejects content that no longer matches the acquisition hash", async () => {
