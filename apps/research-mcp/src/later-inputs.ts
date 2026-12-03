@@ -24,6 +24,7 @@ import { ATLAS_SHOWN_BY, keepItemsInputSchema } from "./atlas/kept-review.js";
 import { topicPrivacyReviewSchema } from "./atlas/publication-review.js";
 import { placementsInputSchema } from "./atlas/placement-review.js";
 import { reportVerdictSchema } from "./atlas/report-review.js";
+import { researchRequestCandidateSchema, researchRequestSubmitSchema, requestIdSchema } from "./atlas/research-request-contract.js";
 import { atlasReportShareSchema, reportNumberSchema } from "./atlas/report-door.js";
 import { glanceRowIdSchema, glanceRowInputSchema } from "./atlas/glance-review.js";
 import { personNoticeNumberSchema } from "./atlas/person-notice-review.js";
@@ -137,6 +138,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
       "Use for exact wording in a named text, separately from empirical and clinical absence_claims. Give its exact draft " +
       "quote, corpus, terms and coverage_limits, and each document's identifier, edition where known and full-text " +
       "receipt also passed in receipts. AskRigor checks authenticated extracts while held. The result is advisory."),
+    researchRequest: researchRequestCandidateSchema.optional(),
     community_evidence: z.enum(["researched", "not_relevant"]).optional()
       .describe("Community research declaration. Missing declarations, coverage and lane-report gaps are notes; material access boundaries remain limits to state in your own words."),
     treatment_choice: z.enum(["compared", "not_compared"]).optional()
@@ -307,6 +309,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
   },
   manage_research_access: {
     full_research_authorization: z.string().trim().min(1).max(2_000).optional(),
+    atlasResearchRequest: researchRequestSubmitSchema.optional(),
+    researchRequestNumber: requestIdSchema.optional(),
     // Owner answer 434a: true only on an explicit yes to the question shown with the notice.
     keepFailedSearches: z.boolean().optional(),
     // Owner answer 200a: the person's confirmed, de-identified copy, and the code that deletes it.
