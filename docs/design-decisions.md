@@ -536,7 +536,7 @@ Why: the owner, 5 Nov: "Why should people with money have better information, es
 Not done: leading with "free". · Decided: 5 Nov 2026 (the owner).
 
 **"Add AskRigor" gives the steps for Claude and ChatGPT, including free accounts that offer custom apps.**\
-Why: the owner corrected the 5 Nov 2026 setup guidance (owner answer 258a) on 3 Dec 2026: "i added it on my free chatgpt account just fine". The ChatGPT steps use the menus in OpenAI's help article and apply where the account offers custom-app creation. Claude's free plan can add a custom connector. Claude's "Always allow" guidance reflects that one piece of research makes dozens of tool calls. · Decided: 3 Dec 2026.
+Why: the owner said "i added it on my free chatgpt account just fine". The ChatGPT steps use the menus in OpenAI's help article and apply where the account offers custom-app creation. Claude's free plan can add a custom connector. Claude's "Always allow" guidance reflects that one piece of research makes dozens of tool calls. · Decided: 5 Nov 2026 (owner answer 258a; the owner on "Always allow"); the ChatGPT part corrected 3 Dec 2026 (the owner, Inbox, 01:40 UTC).
 
 **"Add AskRigor" also gives Gemini's connection steps.**\
 Gemini uses its own address, and people can accept the free-use notice during sign-in. The owner requested this in Inbox on 27 Nov 2026.
