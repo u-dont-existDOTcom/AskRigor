@@ -267,14 +267,21 @@ describe("the private draft review trial", () => {
       expect(notesOf(empty)).toContain(CALLER_DRAFT_REVIEW_NOTE);
       expect(fakeReviewer.seen).toHaveLength(reviewedBefore);
 
+      const reviewDidNotRun = "Draft review declaration without next_questions counts as a review that did not run.";
+      const missingQuestions = withReview({ ...declaration, next_questions: undefined });
+      const exhausted = await finalize("auth0|dev", {}, missingQuestions);
+      const exhaustedNotes = notesOf(exhausted);
+      expect(exhaustedNotes.filter((note) => note.startsWith("Draft review declaration"))).toEqual([reviewDidNotRun]);
+      expect(exhaustedNotes).toContain(
+        "AskRigor's own review of this draft did not run (its budget for today is used up); the check's result stands.",
+      );
+
       budgetAvailable = true;
       const wrongOrder = `${request().answer_draft}\n${limits}\n${body}`;
       const ambiguousOrder = `${input.answer_draft}\n${synthesis.bottom_line}`;
-      const reviewDidNotRun = "Draft review declaration without next_questions counts as a review that did not run. " +
-        "AskRigor used its own draft review instead.";
       for (const [result, reason] of [
         [await finalize("auth0|dev", {}), undefined],
-        [await finalize("auth0|dev", {}, withReview({ ...declaration, next_questions: undefined })), reviewDidNotRun],
+        [await finalize("auth0|dev", {}, missingQuestions), reviewDidNotRun],
         [await finalize("auth0|dev", {}, withReview({ ...declaration, draft_sha256: "0".repeat(64) })), "another draft"],
         [await finalize("auth0|dev", { [ANSWER_QUALITY_REVIEW_META]: "not a declaration" }), "invalid declaration"],
         [await finalize("auth0|dev", meta, withReview(declaration)), "invalid declaration"],
@@ -299,10 +306,11 @@ describe("the private draft review trial", () => {
           expect(rejection[0]).toContain("send it again");
         }
       }
-      expect(fakeReviewer.seen).toHaveLength(reviewedBefore + 8);
+      expect(fakeReviewer.seen).toHaveLength(reviewedBefore + 9);
       expect(observations().map(([, value]) => JSON.parse(value as string))).toEqual([
         { status: "excerpts_matched", cases: 1, next_questions: 1 },
         { status: "excerpts_matched", cases: 1, next_questions: 0 },
+        { status: "excerpts_matched", cases: 1, next_questions: null },
         { status: "no_declaration" }, { status: "excerpts_matched", cases: 1, next_questions: null },
         { status: "different_draft" }, { status: "invalid_declaration" }, { status: "invalid_declaration" },
         { status: "unmatched_excerpt" }, { status: "limits_before_bottom_line" }, { status: "limits_order_ambiguous" },
@@ -314,7 +322,7 @@ describe("the private draft review trial", () => {
       const invalid = await finalize("auth0|dev", {}, invalidTarget);
       expect(invalid.structuredContent).toMatchObject({ status: "not_ready", next_step_kinds: ["input_invalid"] });
       expect(notesOf(invalid)).not.toContain(CALLER_DRAFT_REVIEW_NOTE);
-      expect(observations()).toHaveLength(10);
+      expect(observations()).toHaveLength(11);
       expect(notesOf(missing).filter((note) => note.startsWith("Draft review declaration not accepted")))
         .toEqual([expect.stringContaining("answer_draft")]);
 
@@ -322,12 +330,12 @@ describe("the private draft review trial", () => {
 
       light = true;
       expect(notesOf(await finalize("auth0|dev", meta))).not.toContain(CALLER_DRAFT_REVIEW_NOTE);
-      expect(fakeReviewer.seen).toHaveLength(reviewedBefore + 8);
+      expect(fakeReviewer.seen).toHaveLength(reviewedBefore + 9);
       light = false;
 
       log.mockImplementation(() => { throw new Error("diagnostics unavailable"); });
       expect(notesOf(await finalize("auth0|dev", meta))).toContain(CALLER_DRAFT_REVIEW_NOTE);
-      expect(fakeReviewer.seen).toHaveLength(reviewedBefore + 8);
+      expect(fakeReviewer.seen).toHaveLength(reviewedBefore + 9);
     } finally {
       log.mockRestore();
       await client.close();

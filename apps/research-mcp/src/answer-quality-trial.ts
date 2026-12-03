@@ -142,8 +142,7 @@ export function readDraftReview(
   if (observation.status === "no_declaration") return { accepted: false };
   if (observation.status === "excerpts_matched") {
     return observation.next_questions === null
-      ? { accepted: false, rejectionNote: "Draft review declaration without next_questions counts as a review that did not run. " +
-        "AskRigor used its own draft review instead." }
+      ? { accepted: false, rejectionNote: "Draft review declaration without next_questions counts as a review that did not run." }
       : { accepted: true };
   }
   return rejectedDraftReview(rejectionReasons[observation.status]);
