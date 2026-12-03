@@ -17,3 +17,14 @@ Test the normal planning entry point, the final-check round and the reviewer log
 the draft with its upstream source-reading changes and current main. The final-check additions give notes and limits under
 the existing six blocking checks. The model determines the relevance and applicability of evidence. The check validates
 only the submitted scope, searches, counts and passages.
+
+## Follow-up review, 2 December 2026
+
+- Exercise `plan_research` and `finalize_research` on signed-in test accounts. Return the signed coverage receipt with
+  the plan, test a missing declaration and check the account and question bindings.
+- Use the final check's community-name comparison, and show the planned community in the note. Name the written-review
+  reading target in the existing missing-corpus note.
+- Keep claim-level evidence matching off by default. Verify developer access, the opening and expiry of a trial window,
+  and the same unknown-input behavior as other later inputs while off.
+- Test the planner's rubric and local reply parser. The new reply shape has never been sent to a real model. A Claude
+  session needs to make one real run before release.

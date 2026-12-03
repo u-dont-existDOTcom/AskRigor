@@ -29,24 +29,17 @@ Not done: a causes-first discovery lane (458 4a: no gain in tests, and it used u
 Why: the owner's 1 December 2026 request was to add the previously collected fourteen rules where absent and look for further everyday logic errors. Ten were substantively covered. Universal 20.5.47 clarifies current authoritative task/artifact state, prerequisite timing and downstream feasibility, unchanged acceptance meaning, and factual/ranking stability under irrelevant framing changes. A further comparison report sharpens the existing comparison rule: its basis and direction must agree with the values, table, prose and recommendation; a different overall criterion must be explicit. Correcting a mistaken criterion or conclusion remains allowed, with the change explained.\
 Not done: a new parallel policy module, an HRP change, a seventh blocking final check, additional paid inference, or a claim that written rules establish reliable model behavior. Deterministic checks cover source preservation and delivery; the paired behavior cases are synthetic and unexecuted. · Decided: 1 Dec 2026 (owner request); implementation and release evidence: `docs/superpowers/plans/2026-12-01-ordinary-logic-rules.md` and `docs/audits/2026-12-01-ordinary-logic-coverage.md`.
 
-**Carry research coverage from the plan into the final check.**
-Historical routes, regional products and principal specialist communities get distinct plan entries when relevant.
-The caller chooses the routes, publications and community, then records each search and the results or the gap it left.
-The final check ties the declaration to the issued plan and gives incomplete coverage as a limit.
-Decided 1 December 2026.
+**Carry research coverage from the plan into the final check.**\
+Why: historical routes, regional products and principal specialist communities can change the answer. Give each relevant search its own task and keep unfinished searches visible beside the claims they leave open. The final check recognizes a signed plan receipt for the same account and question and asks for the coverage declaration if it is missing. It uses the same community-name matching as the rest of the final check.\
+Not done: a blocking check or a code judgment about the relevance of a source, an exposure or a search. · Decided: 1 Dec 2026 (owner answer 449).
 
-**Use consistent written-review counts and put directly applicable evidence beside the result.**
-The review instructions use the declared count of written reviews only after it agrees with the visible count and
-selection. Star ratings have their own count. Uncommon reports can have a question-specific reading target. The
-person's AI compares the population, exposure, setting, comparison, outcome and follow-up with the question, and
-states any difference beside the claim. A chance explanation uses a comparable untreated group or an unknown rate.
-The final check reads the declared passages and sources as advice.
-Decided 1 December 2026.
+**Use consistent written-review counts and put directly applicable evidence beside the result.**\
+Why: star ratings have their own count. A declared written-review count must agree with the number shown and how reviews were chosen before the answer can use it. Rare experiences can have a question-specific reading target and an explanation of any shortfall. In the claim-level trial, the person's AI puts the setting and comparison beside each result that could change the answer, says what applies, and gives a comparable untreated baseline for any suggested chance explanation or says the rate is unknown.\
+Not done: an AskRigor model call or a blocking check. The claim-level trial starts off and is available only to development accounts through `ASKRIGOR_EVIDENCE_MATCH` in `dev` or `trial` mode. · Decided: 1 Dec 2026 (owner answer 449).
 
-**Keep a trace of the real Atlas quick-answer comparison.**
-A private review entry holds the problem-first question, the real blinded answer, each comparison and any matching
-passage, or an unavailable baseline. The novelty judgment and the decision to show a finding follow the existing
-Atlas process. Decided 1 December 2026.
+**Keep a trace of the real Atlas quick-answer comparison.**\
+Why: the exact problem-only question and the answer from a fresh AI let an independent reviewer see what was already covered. The private record holds what each claim adds or corrects and the matching passage where there is one. It records an unavailable baseline when the real answer is missing.\
+Not done: a change to the Atlas novelty judgment or publication decision. · Decided: 1 Dec 2026 (owner answer 449).
 
 **A retraction, withdrawal, expression of concern or correction triggers a claim-specific integrity audit; its label neither disproves the paper nor vindicates an author's rebuttal.**\
 Why: the owner's 30 November 2026 correction, tracked as ARL-0107. HRP 20.6.49 removes bare retraction from BCG-4 and requires the current version/history, the notice's reason and scope, the substantive author response and an assessment against original methods/data and independent evidence. A reviewer records usable with limits, unresolved, or unusable for each claim. Status alone, denial alone and inadequate evidence remain unresolved; confirmed fabricated or otherwise unusable evidence cannot support the affected effect estimate. A duplicate withdrawal and republished valid results are distinguished from an active data-invalidating retraction, and a corrigendum does not imply misconduct. Existing safeguards against publication-status reliability shortcuts remain. The controller schedules the notice/dispute work instead of excluding the whole source automatically; study audits bind judgments to exact source bytes and claims; Atlas retains the status and records a separate claim-use judgment through existing later inputs. An owner confirmation acknowledges the label and never supplies the scientific judgment.\
