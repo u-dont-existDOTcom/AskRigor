@@ -32,6 +32,7 @@ import {
   questionsList,
   type FirstLookDraft,
 } from "../apps/research-mcp/src/first-look.js";
+import { FULL_RESEARCH_PENDING_REQUEST } from "../apps/research-mcp/src/full-research.js";
 import { FULL_PROTOCOL_INSPECT } from "../apps/research-mcp/src/full-protocol.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import { FINALIZE_REMINDER } from "../apps/research-mcp/src/research-finalization-gate.js";
@@ -418,9 +419,11 @@ function memoryPlanner(planning: () => ResearchPlannerCall["planning"], paused =
 const firstLookPlan = (draft: unknown = DRAFT, searches = 1) =>
   ({ status: "planned" as const, plan: researchPlanOf(look(draft), searches, KEY, false, true, undefined, SEARCHED)! });
 
+const SIGNING_SECRET = "first-look-test-secret-0123456789abcdef";
+
 async function tool(firstLook: string | undefined, planner: ResearchPlanner | undefined,
   options: Partial<RegisterToolsOptions> = {}) {
-  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "first-look-test-secret-0123456789abcdef");
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SIGNING_SECRET);
   vi.stubEnv("ASKRIGOR_RESEARCH_PLANNER", "off");
   for (const name of ["ASKRIGOR_CLAIM_ACCOUNTING", "ASKRIGOR_HRP_CORE", "ASKRIGOR_PLAN_INDIRECT",
     "ASKRIGOR_CLOSING_COMPARISON", "ASKRIGOR_FULL_PROTOCOL"]) vi.stubEnv(name, "off");
@@ -595,7 +598,32 @@ describe("register_plain_answer in lane first_look (text B)", () => {
   });
 });
 
+function pinRegistrationReceipts() {
+  // Sign real receipts with a fixed clock and sequence so the entire result can be compared byte for byte.
+  const sign = researchReceipts.issueResearchReceipt;
+  vi.spyOn(researchReceipts, "issueResearchReceipt").mockImplementation((kind, claims, options) =>
+    sign(kind, { ...claims, t: "1" }, { ...options, now: () => new Date("2026-12-02T10:00:00.000Z") }));
+}
+
 describe("register_plain_answer when the planning call was not used (owner answer 466a)", () => {
+  it.each([true, false])("preserves full research authorization independently of the first look (%s)", async (authorized) => {
+    pinRegistrationReceipts();
+    const authorization = "Please continue with full research.";
+    const input = { ...register, later_inputs: {
+      asked: [SOURCE.asked, authorization],
+      ...(authorized ? { full_research_authorization: authorization } : {}),
+    } };
+    const { call } = await tool("off", undefined);
+    const off = await call(input);
+    vi.stubEnv("ASKRIGOR_FIRST_LOOK", "enabled");
+    const on = await call(input);
+    expect(JSON.stringify(on)).toBe(JSON.stringify(off));
+    const receipt = researchReceipts.verifyResearchReceipt(String(on.structuredContent?.research_receipt), { secret: SIGNING_SECRET });
+    expect(receipt).toMatchObject({ ok: true, kind: "plain_answer" });
+    expect(receipt.ok && receipt.claims.fr).toBe(authorized ? "1" : undefined);
+    expect(words(on).includes(FULL_RESEARCH_PENDING_REQUEST)).toBe(authorized);
+  });
+
   const reasons = ["error", "timeout", "refusal", "unreadable", "account_limit", "daily_budget"] as const;
   const cases: Array<[string, () => ResearchPlanner | undefined, typeof reasons[number]?]> = [
     ["not configured", () => undefined],
@@ -610,10 +638,7 @@ describe("register_plain_answer when the planning call was not used (owner answe
   ];
 
   it.each(cases)("returns the same registration with the switch on and off: %s", async (_label, planner, reason) => {
-    // Sign real receipts with a fixed clock and sequence so the entire result can be compared byte for byte.
-    const sign = researchReceipts.issueResearchReceipt;
-    vi.spyOn(researchReceipts, "issueResearchReceipt").mockImplementation((kind, claims, options) =>
-      sign(kind, { ...claims, t: "1" }, { ...options, now: () => new Date("2026-12-02T10:00:00.000Z") }));
+    pinRegistrationReceipts();
     const input = { ...register, later_inputs: { ...register.later_inputs, framing: {
       likely_question: PLAIN.researchTarget, redirecting_questions: ["Which side hurts?"],
     } } };

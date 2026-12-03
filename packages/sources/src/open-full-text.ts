@@ -1,3 +1,4 @@
+import { lookupSsrnWorkingPaper } from "./crossref.js";
 import { createHash } from "node:crypto";
 
 import { errorEnvelope, okEnvelope, type ProvenanceEnvelope } from "@askrigor/contracts";
@@ -186,8 +187,9 @@ export async function acquireOpenFullText(
   const publicCopySearch = checkPublicCopySearch(frozenIdentity, search);
   const candidates: FullTextCandidate[] = [];
   let selected: { index: AuditableDocumentIndex; rank: number } | undefined;
+  const workingPaper = doi === undefined || supplied.length === 0 ? undefined : await lookupSsrnWorkingPaper(doi);
   const results = await Promise.all([
-    ...supplied.map((candidate) => acquireCandidateFullText(candidate, frozenIdentity, runtime.candidateRuntime)),
+    ...supplied.map((candidate) => acquireCandidateFullText(candidate, frozenIdentity, runtime.candidateRuntime, workingPaper)),
     ...suppliedTexts.map((candidate) => acquireSuppliedCandidateFullText(candidate, frozenIdentity, abstractText, runtime.candidateRuntime))
   ]);
   for (const result of results) {

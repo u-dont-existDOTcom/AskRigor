@@ -1,5 +1,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
+import { fullResearchWorkSchema } from "./full-research.js";
+import { communityReadingSchema } from "./community-reading.js";
 import { publicationIntegrityAssessmentSchema } from "@askrigor/contracts";
 
 import { permissiveConnectorInputSchema, type ConnectorJsonSchema } from "./connector-input-schema.js";
@@ -115,6 +117,8 @@ const findingsSaveMarkerSchema = z.unknown().optional();
 
 const LATER_INPUT_SHAPES = Object.freeze({
   finalize_research: {
+    full_research_pending: z.array(fullResearchWorkSchema).max(8).optional(),
+    community_reading: communityReadingSchema.optional(),
     community_evidence: z.enum(["researched", "not_relevant"]).optional()
       .describe("Community research declaration. Missing declarations, coverage and lane-report gaps are notes; material access boundaries remain limits to state in your own words."),
     treatment_choice: z.enum(["compared", "not_compared"]).optional()
@@ -284,6 +288,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "nothing else.")
   },
   manage_research_access: {
+    full_research_authorization: z.string().trim().min(1).max(2_000).optional(),
     // Owner answer 434a: true only on an explicit yes to the question shown with the notice.
     keepFailedSearches: z.boolean().optional(),
     // Owner answer 200a: the person's confirmed, de-identified copy, and the code that deletes it.

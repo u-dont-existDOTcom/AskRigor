@@ -597,3 +597,19 @@ Keep the current search-word screen and disclose on the privacy page and beside 
 **Let the reading model audit a verified library PDF when its body uses unconventional section headings.**
 
 The server verifies the PDF transfer, exact DOI and readable article body. When the ordinary heading check misses an article with a separate body and references, AskRigor returns page-linked text for the existing method audit. The reading model identifies the paper's own methods, findings and interpretation, and reports missing details. Supported claims need evidence from the marked article body. This path uses the existing account and source-access checks and makes no additional model API call. · Decided 30 Nov 2026.
+
+**When a person explicitly authorizes full research, a passing check can point out decision-important work that is still available for the same question.**\
+A passing check covers the six checks on the draft. Use the exact authorization and available research steps to decide whether to continue. Save and share offers wait while verified work is pending. A changed draft gets one further check. A repeated check says what changed in the draft, declared inputs, verified records or required fixes, and identifies recorded access limits. · Decided 1 Dec 2026 in the open issue review.
+
+**Verify a dated SSRN working paper when the usual PDF identity check cannot settle a short title.**
+
+Match the public registry record to the PDF’s front pages using the repository record, title, byline and full date. Retain the full-text check and distinguish that version from the published paper. · Decided 1 Dec 2026 in the open issue review.
+
+**Give the reader an available way to get the paper before proposing author contact, and appraise the decisive primary evidence before drafting a critique.**\
+Open the relevant tables, supplements and citations where available. When a decisive point remains unresolved, name the gap and ask a neutral question. Sending a message requires permission for the recipient and the text. · Decided 1 Dec 2026 in the open issue review.
+
+**Show how the reading supports each claim that could change the answer.**\
+Test whether WordsAreNotSizes and the existing effect-size, comparator and reading-depth rules already get the answer to match the source, reported outcome, exposure, comparison and follow-up, and give the supported amount or the specific gap. The check keeps a note when a declared source-line claim is missing from the draft. Report how many community records were returned separately from the reading AI’s declaration of what it reviewed and used. A general web read is counted as community evidence when the reader declares it as discussion evidence. · Decided 1 Dec 2026 in the open issue review. Test plan added 2 Dec 2026.
+
+**Verify an eligible private save and any approved detailed bug report by readback.**\
+Use the existing private dossier’s record of declared findings. Check the complete stored GitHub body before confirming a detailed report. A failed readback leaves filing unconfirmed. · Decided 1 Dec 2026 in the open issue review.

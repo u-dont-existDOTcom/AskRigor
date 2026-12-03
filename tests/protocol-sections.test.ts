@@ -11,6 +11,7 @@ import {
   protocolSections,
   protocolTextPage
 } from "../packages/protocol/src/index.js";
+import { undoW14EvidenceAndContact } from "./helpers/undo-w14-evidence-and-contact.js";
 import { undoAnswerQuality } from "./helpers/undo-answer-quality.js";
 
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
@@ -151,12 +152,13 @@ describe("protocol sections", () => {
 
   it("replays the recorded edits over release 460a and preserves its complete one-page HRP core", async () => {
     const { text, sections } = await loadProtocolSectionSnapshot("hrp");
-    const previous = undoAnswerQuality(text);
+    const withNextQuestions = undoW14EvidenceAndContact(text);
+    const previous = undoAnswerQuality(withNextQuestions);
     expect(sha256(Buffer.from(previous))).toBe("bf035851ef87b0de24293c78836605696c3fbe7982286e2fb4ccbcb262034463");
 
     const fixture = new URL("./fixtures/protocol-edits/2026-12-03-likely-next-questions.json", import.meta.url);
     const { hrp } = JSON.parse(await readFile(fixture, "utf8")) as { hrp: { edits: Array<[string, string]> } };
-    expect(hrp.edits.reduce((value, [before, after]) => value.replace(before, () => after), previous)).toBe(text);
+    expect(hrp.edits.reduce((value, [before, after]) => value.replace(before, () => after), previous)).toBe(withNextQuestions);
 
     const coreParts = (source: string, index: typeof sections) => {
       const bytes = Buffer.from(source, "utf8");

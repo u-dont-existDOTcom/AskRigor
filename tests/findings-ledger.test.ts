@@ -1432,8 +1432,8 @@ describe("Codex's sixth review of 17 Nov 2026", () => {
   });
 
   it("3: with the ledger inactive, treats findings_ledger and finding_responses as unknown inputs, as main does", async () => {
-    // finalize_research's later inputs on main, before the ledger.
-    const main = ["community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card",
+    // The usual later inputs remain available without enabling the ledger.
+    const main = ["full_research_pending", "community_reading", "community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card",
       "source_lines", "study_map", "user_observations", "community_leads", "source_reading", "name_forms", "key_name",
       "search_coverage", "claim_coverage", "findings_save", "safety_limits", "asked", "ai_readings", "research_dossier",
       // Atlas news, stage 1: the owner's news check's card.
