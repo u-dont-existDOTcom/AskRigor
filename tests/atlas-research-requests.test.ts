@@ -32,7 +32,11 @@ describe("research request publication",()=>{
   expect(detail).toContain("Flag research update");
   expect(detail).toContain("Moderator: remove research update");
   expect(renderResearchRequestDetail(row,0)).not.toContain("Save public research update");
-  expect(renderResearchRequestDirectory([row],"neuroscience",false,0)).toContain("1 underway · 1 completed");
+  const directory=renderResearchRequestDirectory([row],"neuroscience",false,0);
+  const researchCommunityLede="AskRigor doesn't fund or carry out this research: these are ideas for the research community to take up, with no guarantee that anyone will.</p>";
+  expect(directory).toContain(researchCommunityLede);
+  expect(detail).toContain(researchCommunityLede);
+  expect(directory).toContain("1 underway · 1 completed");
   expect(detail).toContain("&lt;b&gt;better&lt;/b&gt;");
   expect(detail).not.toContain("mailto:");
   expect(detail).toContain("Delete my comment");

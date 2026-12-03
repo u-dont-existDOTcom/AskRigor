@@ -7,6 +7,11 @@ import { commentProblem } from "./participation.js";
 const legacyDesignSafety = "This is a research design sketch, not an exposure protocol or an invitation to self-experiment. No particular compound, effect or safety claim is assumed to have been established. A qualified team would need to assess feasibility, safety, ethics and statistical power before testing.";
 const submissionsClosed = html`New research requests will be proposed from checked AskRigor research; that route isn't open yet.`;
 
+/**
+ * First, deliberately small research-request directory: curated questions, not evidence records.
+ * Requests are not taken by email (owner answer 465 2b, 3 Dec 2026).
+ * No public submissions, new user records, automatic publication, payments or tracking are added.
+ */
 const requests = [
   {
     id: "RR-0001",
@@ -26,7 +31,8 @@ const requests = [
   },
 ] as const;
 
-const introduction = html`<p class="lede">Ideas for important unanswered research questions, for anyone looking for a study to undertake. AskRigor checks existing research and hosts proposals. AskRigor does not conduct, commission or fund the proposed studies, recruit participants, or promise that anyone will undertake them. These are proposed investigations, not established findings or recommendations to try treatments.</p>`;
+const researchCommunityLede = html`AskRigor doesn't fund or carry out this research: these are ideas for the research community to take up, with no guarantee that anyone will.`;
+const introduction = html`<p class="lede">Ideas for important unanswered research questions, for anyone looking for a study to undertake. AskRigor checks existing research and hosts proposals. AskRigor does not commission the proposed studies or recruit participants. These are proposed investigations, not established findings or recommendations to try treatments. ${researchCommunityLede}</p>`;
 const submit = (enabled: boolean) => html`<section aria-labelledby="submit-request"><h2 id="submit-request">Propose a question through AskRigor</h2>
 <p>${enabled ? "After researching in the AskRigor plugin, ask it to check whether an important question remains unanswered and propose a research request. It must check the literature and show you the exact anonymous public proposal for your explicit approval before submission. No email is needed." : submissionsClosed}</p>
 <p>Search coverage is shown with each checked proposal. A search can miss studies; a checked gap is not proof that no relevant study exists anywhere. Do not include identifying or private details.</p></section>`;
@@ -40,7 +46,7 @@ export function renderAtlasResearchRequests(reader?: AtlasPageReader): string {
     reader,
     body: html`<p class="breadcrumbs"><a href="/atlas">Atlas</a></p>
 <h1>Research requests</h1>
-<p class="lede">Questions that could benefit from new research. These are proposed investigations, not established findings or recommendations to try treatments. A listing does not mean a study has been approved, funded or started. AskRigor doesn't fund or carry out this research: these are ideas for the research community to take up, with no guarantee that anyone will.</p>
+<p class="lede">Questions that could benefit from new research. These are proposed investigations, not established findings or recommendations to try treatments. A listing does not mean a study has been approved, funded or started. ${researchCommunityLede}</p>
 <section aria-labelledby="open-requests">
 <h2 id="open-requests">Open research requests</h2>
 ${requests.map((request) => html`<article id="${request.id.toLowerCase()}" class="notice">
