@@ -39,6 +39,7 @@ import {
   type ResearchPlannerSource,
   type ResearchPlannerState,
 } from "../apps/research-mcp/src/research-planner.js";
+import { RESEARCH_COVERAGE_TASK_GUIDE } from "../apps/research-mcp/src/research-coverage.js";
 import { FINALIZE_REMINDER } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { HRP_CORE_NOT_SHOWN } from "../apps/research-mcp/src/hrp-core.js";
 import { heldFor, heldText } from "../apps/research-mcp/src/askrigor-holds.js";
@@ -351,6 +352,24 @@ describe("AskRigor's own planning call (owner answer 298b): the call", () => {
     expect(researchPlanOf(REPLY, Number.NaN)?.searches).toBe(0);
     // Every kind and every thing a task could change that the menu takes is in the output schema.
     expect(RESEARCH_PLANNER_OUTPUT_SCHEMA.properties.tasks.items.properties.kind.enum).toEqual([...PLAN_TASK_KINDS]);
+  });
+
+  it("keeps valid coverage and drops an incomplete declaration without dropping its task", () => {
+    const valid = { kind: "regional_product", target: "Synthetic local rinse" };
+    const invalid = { kind: "principal_community", target: "Synthetic specialist forum", exposure: "Rinse" };
+    const plan = researchPlanOf({ ...REPLY, tasks: [
+      { ...REPLY.tasks[0], coverage: valid },
+      { ...REPLY.tasks[1], coverage: invalid },
+    ] }, 0);
+    expect(plan?.tasks).toHaveLength(2);
+    expect(plan?.tasks[0]?.coverage).toEqual(valid);
+    expect(plan?.tasks[1]).toMatchObject({ task: REPLY.tasks[1]!.task });
+    expect(plan?.tasks[1]).not.toHaveProperty("coverage");
+  });
+
+  it("includes the coverage paragraph and the null instruction in the planner rubric", () => {
+    expect(RESEARCH_PLANNER_RUBRIC).toContain(
+      RESEARCH_COVERAGE_TASK_GUIDE + "\nIn your structured reply use null for coverage when it does not apply.");
   });
 
   it("never blocks: a refusal, an unreadable reply, a failure and a timeout are skipped, with what they cost", async () => {
