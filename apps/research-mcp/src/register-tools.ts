@@ -3321,13 +3321,12 @@ function defineResearchOperations(
       // resting on YouTube comments are held, before any save below. It never blocks: whatever happens to the call,
       // the check stays as it is, with a note when the judge did not run.
       const judge = options.meaningJudge ?? meaningJudgeFromEnv();
-      if (!callerReads && judge.enabled && researcher !== undefined &&
-        isDevAccount(researcher.accountKey, devAccountKeysFromEnv()) &&
+      if (!callerReads && judge.enabled && devResearcher &&
         (result.status === "ready" || result.status === "ready_with_limits")) {
         const source = meaningJudgeSourceOf(result);
         const bundle = source === undefined ? undefined : meaningJudgeBundle(source);
         if (bundle !== undefined) {
-          const judgment = await judge.judge(bundle).then(({ judgment: read }) => read,
+          const judgment = await judge.judge(bundle, devResearcher).then(({ judgment: read }) => read,
             () => ({ status: "skipped" as const, reason: "error" as const }));
           result = finalizeResearch(input, { ...gateOptions, meaningJudgment: judgment });
         }
@@ -3493,8 +3492,10 @@ function defineResearchOperations(
             ...(options.publicDossierNotices === undefined ? {} : { noticeCovering: options.publicDossierNotices }),
             // Codex's review of stage 2, finding 3: the meaning-based conflict check on the planner's own paid path,
             // made only here, while public dossiers are on; with the planner off a copy with candidates is held.
-            conflictReader: async (conflictRequest) =>
-              await deadlineConflictReader(configuredPlanner(options).readDossierConflicts, saveStopsAt)(conflictRequest),
+            conflictReader: async (conflictRequest) => {
+              const read = configuredPlanner(options).readDossierConflicts;
+              return await deadlineConflictReader(read && ((body) => read(body, devResearcher)), saveStopsAt)(conflictRequest);
+            },
           } }),
           secret,
           versions: {

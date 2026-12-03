@@ -16,7 +16,8 @@
  */
 import { readFileSync } from "node:fs";
 
-import Anthropic from "@anthropic-ai/sdk";
+import type Anthropic from "@anthropic-ai/sdk";
+import { claudeProviderFromEnv, type ClaudeProvider } from "../claude-provider.js";
 import {
   ATLAS_PERSON_HINTS_PER_DAY,
   PostgresAtlasPersonClaimStore,
@@ -28,7 +29,7 @@ import {
 } from "@askrigor/evidence-repository";
 
 import { researchContributionReviewConfigFromEnv } from "../config.js";
-import { keyFromSecretFile, type MeaningJudgeClient } from "../meaning-judge.js";
+import { keyFromSecretFile, sdkClient, type MeaningJudgeClient } from "../meaning-judge.js";
 import { atlasChanges, type AtlasChangeSignal } from "./change-signal.js";
 import { allShown, glanceSubjectOf, loadAtlasFinding, type ShownFinding } from "./page-data.js";
 import {
@@ -106,6 +107,7 @@ export interface PersonReaderDependencies {
   readFile?: (path: string) => string;
   client?: (settings: { apiKey: string; workspaceId: string | undefined; timeoutMs: number }) => MeaningJudgeClient;
   now?: () => number;
+  claudeProvider?: ClaudeProvider;
   log?: (line: string) => void;
 }
 
@@ -137,6 +139,7 @@ export function createPersonReader(dependencies: PersonReaderDependencies = {}):
     return undefined;
   }
   const timeoutMs = Math.round(timeoutSeconds * 1_000);
+  const providers = dependencies.claudeProvider ?? claudeProviderFromEnv(env);
   const client = (dependencies.client ?? sdkClient)({ apiKey, workspaceId: workspace, timeoutMs });
   const costOf = (usage: PersonReadingUsage) => (usage.input * prices.input + usage.output * prices.output +
     usage.cacheWrite * prices.cacheWrite + usage.cacheRead * prices.cacheRead) / 1e6;
@@ -153,6 +156,15 @@ export function createPersonReader(dependencies: PersonReaderDependencies = {}):
       const controller = new AbortController();
       let timer: ReturnType<typeof setTimeout> | undefined;
       const empty = { input: 0, output: 0, cacheWrite: 0, cacheRead: 0 };
+      const count = (value: number | null | undefined) =>
+        typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0;
+      const usageOf = (message: Anthropic.Message): PersonReadingUsage => ({
+        input: count(message.usage?.input_tokens), output: count(message.usage?.output_tokens),
+        cacheWrite: count(message.usage?.cache_creation_input_tokens),
+        cacheRead: count(message.usage?.cache_read_input_tokens),
+        ...(message.usage?.output_tokens_details?.thinking_tokens === undefined ? {}
+          : { thinking: count(message.usage.output_tokens_details.thinking_tokens) }),
+      });
       const failed = (failure: PersonReaderFailure, usage: PersonReadingUsage = empty, stopReason: string | null = null,
         refusalCategory: string | null = null): PersonReadingCall => {
         log(failure === "refusal" ? `refusal category=${refusalCategory ?? "none"} publication=${finding.publicationNumber}`
@@ -164,7 +176,7 @@ export function createPersonReader(dependencies: PersonReaderDependencies = {}):
         const timedOut = new Promise<never>((_, reject) => {
           timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); }, timeoutMs);
         });
-        const message = await Promise.race([Promise.resolve(client.messages.create({
+        const body: Anthropic.MessageCreateParamsNonStreaming = {
           model,
           max_tokens: personMaxTokens(bundle),
           // Thinking is always on for this model; effort is its only control.
@@ -174,16 +186,14 @@ export function createPersonReader(dependencies: PersonReaderDependencies = {}):
           },
           system: [{ type: "text", text: PERSON_READING_RUBRIC, cache_control: { type: "ephemeral" } }],
           messages: [{ role: "user", content: JSON.stringify(bundle) }],
-        }, { signal: controller.signal, timeout: timeoutMs, maxRetries: 0 })), timedOut]);
-        const count = (value: number | null | undefined) =>
-          typeof value === "number" && Number.isFinite(value) && value >= 0 ? value : 0;
-        const usage: PersonReadingUsage = {
-          input: count(message.usage?.input_tokens), output: count(message.usage?.output_tokens),
-          cacheWrite: count(message.usage?.cache_creation_input_tokens),
-          cacheRead: count(message.usage?.cache_read_input_tokens),
-          ...(message.usage?.output_tokens_details?.thinking_tokens === undefined ? {}
-            : { thinking: count(message.usage.output_tokens_details.thinking_tokens) }),
         };
+        // The Atlas worker reads every publication and can see text withheld after a dispute. It has no dev-account
+        // identity to bind the request to, so the shared chain keeps it on its existing provider.
+        const { message } = await Promise.race([providers.call(body, {
+          operation: "person_reading", ownerDev: false, timeoutMs, signal: controller.signal,
+        }, () => client.messages.create(body, { signal: controller.signal, timeout: timeoutMs, maxRetries: 0 }),
+        (reply) => costOf(usageOf(reply))), timedOut]);
+        const usage = usageOf(message);
         const stopReason = message.stop_reason ?? null;
         // A refusal is read before the content, which it may leave incomplete.
         if (stopReason === "refusal") {
@@ -205,20 +215,6 @@ export function createPersonReader(dependencies: PersonReaderDependencies = {}):
       }
     },
   };
-}
-
-/** The official SDK's client, bound to the API itself, with no retries or logging of its own (as the judge's). */
-function sdkClient(settings: { apiKey: string; workspaceId: string | undefined; timeoutMs: number }): MeaningJudgeClient {
-  return new Anthropic({
-    apiKey: settings.apiKey,
-    baseURL: "https://api.anthropic.com",
-    timeout: settings.timeoutMs,
-    maxRetries: 0,
-    logLevel: "off",
-    openTelemetry: false,
-    // An organization-scoped key names the workspace it bills.
-    ...(settings.workspaceId === undefined ? {} : { defaultHeaders: { "anthropic-workspace-id": settings.workspaceId } }),
-  });
 }
 
 // The worker -----------------------------------------------------------------------------------------------------------

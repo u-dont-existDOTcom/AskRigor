@@ -73,7 +73,8 @@ export interface PaidModelInferenceDecision {
   funding: string;
   ceiling: {
     basis: string;
-    maximumModelApiSpendUsdPerMonth: number;
+    maximumModelApiSpendUsdPerMonth?: number;
+    maximumModelApiSpendUsdPerDay?: number;
     spendBeyondCreditsPermitted: boolean;
     note: string;
   };
@@ -81,6 +82,8 @@ export interface PaidModelInferenceDecision {
   question: string;
   /** The owner's answer, pasted exactly, with any key locator replaced by a bracketed marker. */
   ownerWords: string[];
+  /** Funding can be recorded ahead of a separate release decision. */
+  releaseApprovalRequired?: true;
   /** What the record deliberately leaves out, such as a key file's path. */
   notRecorded: string[];
   codexOrWorkMayAuthorPaidProposal: boolean;
@@ -96,6 +99,7 @@ export const PAID_MODEL_INFERENCE_SCOPES = [
   "RESEARCH_PLANNER_ON_OWNER_DEV_ACCOUNTS",
   // Owner answer 301a (13 November 2026): AskRigor's own review of a dev account's draft answer at the final check.
   "ANSWER_REVIEW_ON_OWNER_DEV_ACCOUNTS",
+  "VENICE_FIRST_FOR_OWNER_DEV_CLAUDE_CALLS",
 ] as const;
 
 export interface GateRequest {
@@ -177,9 +181,13 @@ export function evaluateGateRequest(policy: ChatWorkPolicy, request: GateRequest
   // A path a recorded owner decision names has that decision's ceiling; every other path keeps the zero ceiling.
   const decision = paidDecisionFor(policy, request.modelApiSpendScope);
   if (decision !== undefined) {
-    if (request.modelApiSpendUsd > decision.ceiling.maximumModelApiSpendUsdPerMonth) {
-      errors.push(`model API spend ${request.modelApiSpendUsd} exceeds the ceiling ` +
-        `${decision.ceiling.maximumModelApiSpendUsdPerMonth} of owner decision ${decision.decisionId}`);
+    const ceiling = decision.provider === "VENICE_CLAUDE_API"
+      ? decision.ceiling.maximumModelApiSpendUsdPerDay : decision.ceiling.maximumModelApiSpendUsdPerMonth;
+    if (ceiling !== undefined && request.modelApiSpendUsd > ceiling) {
+      errors.push(`model API spend ${request.modelApiSpendUsd} exceeds the ceiling ${ceiling} of owner decision ${decision.decisionId}`);
+    }
+    if (request.modelApiSpendUsd > 0 && decision.releaseApprovalRequired === true) {
+      errors.push(`owner decision ${decision.decisionId} still requires separate release approval before model API spending`);
     }
   } else {
     if (request.modelApiSpendUsd > policy.ownerAuthority.maximumModelApiSpendUsd) {
@@ -312,11 +320,11 @@ export function paidDecisionFor(
 }
 
 // A key, a workspace ID or a local path in a decision's record: each exact and structural.
-const KEY_MATERIAL_OR_LOCATOR = /sk-ant-[A-Za-z0-9_-]{4,}|wrkspc_[A-Za-z0-9]{4,}|(?:^|[\s:"'(])\/(?:home|Users|root|mnt|tmp)\//u;
+const KEY_MATERIAL_OR_LOCATOR = /sk-ant-[A-Za-z0-9_-]{4,}|VENICE[_-](?:INFERENCE|ADMIN)[_-]KEY[_-][A-Za-z0-9_-]{42}|wrkspc_[A-Za-z0-9]{4,}|(?:^|[\s:"'(])\/(?:home|Users|root|mnt|tmp)\//u;
 
 /**
  * Each recorded decision names its date (newer than the zero-spend decision), its scope (known paths only, each in one
- * decision), its funding and its positive monthly ceiling, with the owner's question and words, and records no key,
+ * decision), its funding and its positive daily or monthly ceiling, with the owner's question and words, and records no key,
  * workspace ID or local path. Codex and Work still author no paid proposal or ceiling under it.
  */
 export function validatePaidModelInferenceDecisions(policy: ChatWorkPolicy): string[] {
@@ -355,11 +363,24 @@ export function validatePaidModelInferenceDecisions(policy: ChatWorkPolicy): str
     }
     if (!text(decision?.funding)) errors.push(`${at} must name its funding`);
     const ceiling = decision?.ceiling;
+    const daily = decision?.provider === "VENICE_CLAUDE_API";
+    const maximum = daily ? ceiling?.maximumModelApiSpendUsdPerDay : ceiling?.maximumModelApiSpendUsdPerMonth;
     if (ceiling === null || typeof ceiling !== "object" || !text(ceiling.basis) ||
-      typeof ceiling.maximumModelApiSpendUsdPerMonth !== "number" ||
-      !Number.isFinite(ceiling.maximumModelApiSpendUsdPerMonth) || ceiling.maximumModelApiSpendUsdPerMonth <= 0 ||
+      typeof maximum !== "number" || !Number.isFinite(maximum) || maximum <= 0 ||
       typeof ceiling.spendBeyondCreditsPermitted !== "boolean") {
-      errors.push(`${at} must name its ceiling: a basis, a positive monthly maximum in USD and whether spend beyond it is permitted`);
+      errors.push(`${at} must name its ceiling: a basis, a positive ${daily ? "daily" : "monthly"} maximum in USD and whether spend beyond it is permitted`);
+    }
+    if (daily && (decision.releaseApprovalRequired !== true || ceiling?.spendBeyondCreditsPermitted !== false ||
+      ceiling.maximumModelApiSpendUsdPerMonth !== undefined || decision.funding !== "OWNER_EXPIRING_DAILY_VENICE_CREDIT" ||
+      ceiling.basis !== decision.funding || decision.scopes?.length !== 1 ||
+      decision.scopes[0] !== "VENICE_FIRST_FOR_OWNER_DEV_CLAUDE_CALLS")) {
+      errors.push(`${at} must keep Venice funding limited to the owner's daily development credit and require separate release approval`);
+    }
+    if (!daily && decision.scopes?.includes("VENICE_FIRST_FOR_OWNER_DEV_CLAUDE_CALLS")) {
+      errors.push(`${at} must name Venice as the provider for the Venice scope`);
+    }
+    if (!daily && ceiling?.maximumModelApiSpendUsdPerDay !== undefined) {
+      errors.push(`${at} must use its existing monthly API credit ceiling`);
     }
     if (!text(decision?.question)) errors.push(`${at} must record the question the owner answered`);
     if (!Array.isArray(decision?.ownerWords) || decision.ownerWords.length === 0 || !decision.ownerWords.every(text)) {
@@ -416,6 +437,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       scopes: decision.scopes,
       funding: decision.funding,
       maximumModelApiSpendUsdPerMonth: decision.ceiling?.maximumModelApiSpendUsdPerMonth,
+      maximumModelApiSpendUsdPerDay: decision.ceiling?.maximumModelApiSpendUsdPerDay,
+      releaseApprovalRequired: decision.releaseApprovalRequired,
     })),
     internalSupervisorRoutingAutomatic: policy.internalSupervisorRouting.automatic,
     errors,
