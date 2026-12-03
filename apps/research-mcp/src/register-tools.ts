@@ -3568,8 +3568,6 @@ function defineResearchOperations(
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
-          ((checkedInput?.key_sources.length ?? 0) === 0 || options.mcpSurface === "/mcp/gemini" ? "" :
-            `\n${FUNDING_INPUT_GUIDANCE}`) +
           (fundingLimits.length === 0 ? "" :
             `\nStudy funding limits for the panel. These need no further check: ${fundingLimits.join(" ")}`) +
           // 11 Nov 2026: under a pass, a note asking for an input waits for a later answer and one saying the answer is
