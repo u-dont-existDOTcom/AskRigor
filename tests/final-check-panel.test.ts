@@ -12,6 +12,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { atlasSourceDigest } from "../apps/research-mcp/src/atlas/reuse.js";
 import { verifyCarriedState } from "../apps/research-mcp/src/carried-state.js";
+import { readCheckRound, roundBinding } from "../apps/research-mcp/src/check-rounds.js";
 import { evidenceExplorerPanel } from "../apps/research-mcp/src/evidence-explorer.js";
 import {
   COMPLETE_CHECKS_TIP, FINAL_CHECK_PANEL_DIFFERENCE_LEAD, FINAL_CHECK_PANEL_NO_COMPARISON, FINAL_CHECK_PANEL_SCOPE,
@@ -980,8 +981,21 @@ describe("evidence explorer switch and text fallback", () => {
       const result = await baseline.finish(call, "dev");
       const base = { result, judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
         abstract: baseline.abstract.mock.calls };
-      if (sinceBase === undefined) expect(off).toEqual(base);
-      else expect(JSON.parse(sinceBase(JSON.stringify(off)))).toEqual(JSON.parse(sinceBase(JSON.stringify(base))));
+      const comparableWire = (run: typeof base) => {
+        let wire = JSON.stringify(run);
+        const token = run.result.structuredContent?.round_token;
+        if (typeof token === "string") {
+          const round = readCheckRound(token, { secret: SAVED_SECRET, bind: roundBinding(String(call.research_target)),
+            now: NOW }).previous;
+          expect(round, "The replay must return a valid signed round token").toBeDefined();
+          // This draft adds repeat-check diagnostics to the signed round token. Compare the rest of the
+          // verified state, including pending research, wherever the token appears in the result.
+          const { comparison: _comparison, ...sharedRound } = round!;
+          wire = wire.replaceAll(token, `cr2~${Buffer.from(JSON.stringify(sharedRound)).toString("base64url")}`);
+        }
+        return JSON.parse(sinceBase?.(wire) ?? wire);
+      };
+      expect(comparableWire(off!)).toEqual(comparableWire(base));
     }
     return on!;
   }
