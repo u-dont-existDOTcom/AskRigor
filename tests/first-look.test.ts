@@ -38,6 +38,7 @@ import {
   questionsList,
   type FirstLookDraft,
 } from "../apps/research-mcp/src/first-look.js";
+import { FULL_RESEARCH_PENDING_REQUEST } from "../apps/research-mcp/src/full-research.js";
 import { FULL_PROTOCOL_INSPECT } from "../apps/research-mcp/src/full-protocol.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import { FINALIZE_REMINDER } from "../apps/research-mcp/src/research-finalization-gate.js";
@@ -61,6 +62,7 @@ import {
   type ResearchPlannerCall,
   type ResearchPlannerSource,
 } from "../apps/research-mcp/src/research-planner.js";
+import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { URGENT_FIRST } from "../apps/research-mcp/src/research-steering.js";
 
 afterEach(() => {
@@ -430,9 +432,11 @@ function memoryPlanner(planning: () => ResearchPlannerCall["planning"], paused =
 const firstLookPlan = (draft: unknown = DRAFT, searches = 1) =>
   ({ status: "planned" as const, plan: researchPlanOf(look(draft), searches, KEY, false, true, undefined, SEARCHED)! });
 
+const SIGNING_SECRET = "first-look-test-secret-0123456789abcdef";
+
 async function tool(firstLook: string | undefined, planner: ResearchPlanner | undefined,
   options: Partial<RegisterToolsOptions> = {}) {
-  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "first-look-test-secret-0123456789abcdef");
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SIGNING_SECRET);
   for (const name of ["ASKRIGOR_CLAIM_ACCOUNTING", "ASKRIGOR_HRP_CORE", "ASKRIGOR_PLAN_INDIRECT",
     "ASKRIGOR_CLOSING_COMPARISON", "ASKRIGOR_FULL_PROTOCOL"]) vi.stubEnv(name, "off");
   vi.stubEnv("ASKRIGOR_FIRST_LOOK", firstLook);
@@ -607,6 +611,25 @@ describe("register_plain_answer in lane first_look (text B)", () => {
 });
 
 describe("register_plain_answer when the planning call was not used (text C)", () => {
+  it.each([
+    { firstLook: "off", authorized: true },
+    { firstLook: "enabled", authorized: false },
+  ])("keeps full research authorization and the first-look switch independent ($firstLook)", async ({
+    firstLook, authorized,
+  }) => {
+    const { call } = await tool(firstLook, undefined);
+    const authorization = "Please continue with full research.";
+    const result = await call({ ...register, later_inputs: {
+      asked: [SOURCE.asked, authorization],
+      ...(authorized ? { full_research_authorization: authorization } : {}),
+    } });
+    const receipt = verifyResearchReceipt(String(result.structuredContent?.research_receipt), { secret: SIGNING_SECRET });
+    expect(receipt).toMatchObject({ ok: true, kind: "plain_answer" });
+    expect(receipt.ok && receipt.claims.fr).toBe(authorized ? "1" : undefined);
+    expect(words(result).includes(FULL_RESEARCH_PENDING_REQUEST)).toBe(authorized);
+    expect(words(result).includes(FIRST_LOOK_UNPLANNED)).toBe(firstLook === "enabled");
+  });
+
   const reasons = ["error", "timeout", "refusal", "unreadable", "account_limit", "daily_budget"] as const;
   const cases: Array<[string, () => ResearchPlanner | undefined]> = [
     ["no planning call", () => undefined],

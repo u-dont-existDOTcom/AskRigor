@@ -151,6 +151,7 @@ import {
 } from "./own-ai-planner.js";
 import type { ResearchReviewer } from "./research-reviewer.js";
 import { FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_WITH_CORE } from "./full-protocol.js";
+import { FULL_RESEARCH_PENDING_REQUEST, fullResearchAuthorized } from "./full-research.js";
 import { TRIAL_OFF_NOTHING_CHANGED, ownAiPlannerTrial, researchTrialState, researchTrialText, trialOffered, type ResearchSwitchModes,
   type ResearchTrialWindows } from "./research-trial.js";
 import { CLOSING_COMPARISON_REGISTERED } from "./closing-comparison.js";
@@ -1445,7 +1446,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             indirect: options.indirectEvidence?.(accountKey, devAccount) === true,
           },
           // Owner answer 457: with the planning call not used, the AI decides whether to give a first look (text C).
-          firstLook);
+          firstLook,
+          fullResearchAuthorized(parsed.asked, parsed.full_research_authorization));
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on. A test round's
@@ -1851,6 +1853,7 @@ async function registerPlainAnswer(
   // Owner answer 457, on an account the first look's trial holds for: when AskRigor's own plan is not used, the result
   // starts with text C and the first look's steps, so the AI decides whether to give a first look.
   firstLook = false,
+  fullResearch = false,
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -1897,6 +1900,7 @@ async function registerPlainAnswer(
     text: createHash("sha256").update(plainAnswer.text, "utf8").digest("hex"),
     target: researchTargetDigest(plainAnswer.researchTarget),
     ...(personWords === undefined ? {} : { asked: "1" }),
+    ...(fullResearch ? { fr: "1" } : {}),
     ...(namedVideos.length === 0 ? {} : { vids: namedVideos }),
     ...(accounting ? { first: "1" } : {}),
     ...(ownAiDigest === undefined ? {} : { own_plan: ownAiDigest }),
@@ -1944,7 +1948,7 @@ async function registerPlainAnswer(
     (namedVideos.length === 0 ? "" : `The person's words link ${namedVideos.length === 1 ? "a YouTube video" :
       `${namedVideos.length} YouTube videos`}: at the final check, a finding about a video the person named may link ` +
       "it, with named_videos in later_inputs.findings_card, as the person gave its address. ") +
-    (account.note ? NOTE_ON : NOTE_OFF);
+    (account.note ? NOTE_ON : NOTE_OFF) + (fullResearch ? ` ${FULL_RESEARCH_PENDING_REQUEST}` : "");
   // Owner answer 298b: AskRigor's own planning call, for a dev account, once the plain answer is signed. It never
   // stops the registration: without a plan, the result is the one every account gets, with one sentence on why.
   // Owner answer 303a: with learn mode on, it also gets the account's own earlier menu choices; a history that cannot be
@@ -2088,7 +2092,8 @@ async function registerPlainAnswer(
         (isFallback ? ` ${OWN_AI_FALLBACK}` : "") +
         (fallbackLine === undefined ? "" : ` ${fallbackLine}`) +
         (outline === undefined ? "" : " Fill in menu_outline for your plan_research call.") +
-        (coreStep === undefined ? "" : ` ${coreStep}`),
+        (coreStep === undefined ? "" : ` ${coreStep}`) +
+        (fullResearch ? ` ${FULL_RESEARCH_PENDING_REQUEST}` : ""),
       ...(outline === undefined ? {} : { menu_outline: outline }),
       ...(made === undefined ? {} : {
         research_plan: { source: made.ownAi === true ? "caller" : "askrigor_planning_call", about: made.about,

@@ -250,7 +250,9 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research community_le
 
     it("counts each thread and each video once, and says only what was read", async () => {
       const otherThreadRead = sign("forum_thread_read", { u: forumThreadDigest(OTHER_THREAD), n: 1_200, v: "page" });
-      expect(await noted(undefined, { receipts: [threadRead, otherThreadRead, threadRead, audit, search()] }))
+      const receipts = [threadRead, otherThreadRead, threadRead, audit, search()];
+      expect(await noted(undefined, { receipts })).toEqual([missing("1 forum thread")]);
+      expect(await leadNotes(undefined, { receipts, community_searches: [ownSearch([OTHER_THREAD])] }))
         .toEqual([missing("2 forum threads")]);
       expect(await noted(undefined, { receipts: [commentsRead, audit, search()] }))
         .toEqual([missing("the comments of 1 video")]);

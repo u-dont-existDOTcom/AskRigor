@@ -341,7 +341,7 @@ import {
   studyMethodAuditRouteOutputSchema
 } from "./actions/open-full-text-route.js";
 import type { ReportedFiguresCheck } from "./actions/study-method-audit.js";
-import { CHECK_ROUND_LIMIT, STOPPED_CHECK_REPORT_OFFER, STUCK_AFTER_ROUNDS } from "./check-rounds.js";
+import { CHECK_ROUND_LIMIT, readCheckRound, roundBinding, STOPPED_CHECK_REPORT_OFFER, STUCK_AFTER_ROUNDS } from "./check-rounds.js";
 import {
   COMMUNITY_SKIP_CAVEAT_START,
   HARM_NOT_CHECKED_CAVEAT_START,
@@ -361,6 +361,7 @@ import {
   finalizeResearchPublishedOutputSchema,
   findingsCardRequested,
   resolvedEvidenceOf,
+  fullResearchPendingOf,
   meaningJudgeSourceOf,
   newsDoiVerifiedOf,
   newsPubmedFallbackRequestOf,
@@ -3094,9 +3095,8 @@ function defineResearchOperations(
         result.notes = [...(result.notes ?? []), note];
         if (ledgerKey !== undefined) lateFindings.push({ text: note, ...finding });
       };
-      // Owner answer 301a: for the owner's dev accounts, AskRigor's own review of the draft, once per call whatever the
-      // check's status. It starts as soon as its inputs are known, so it runs while the check's other lookups wait, and
-      // is awaited before the result is returned. Advice only: it adds one note and changes nothing else of the result.
+      // Owner answer 301a: for the owner's dev accounts, AskRigor's review adds advice about the draft. Start it
+      // alongside other waits unless the call could leave research pending and defer the review.
       const draft = checkedInput?.answer_draft;
       // Owner answer 310a (15 Nov 2026): a call marked later_inputs.ai_readings "caller" leaves the check's three AI
       // readings to the app that sends it (the review here, the second reading and the meaning judge below), on any
@@ -3127,8 +3127,14 @@ function defineResearchOperations(
           researcher!.accountKey);
       const lane = !laneAsked ? undefined
         : plannedLane(options, asked, researcher!.accountKey, checkedInput!, secret);
-      const reviewing = reviewer?.enabled !== true ? undefined
+      const startReview = () => reviewer?.enabled !== true ? undefined
         : lane!.then(reviewed, () => reviewed(undefined)).catch(() => REVIEW_FAILED);
+      const mightHavePendingResearch = reviewer?.enabled === true && checkedInput !== undefined && secret !== undefined &&
+        ((checkedInput.full_research_pending?.length ?? 0) > 0 ||
+          (checkedInput.round_token !== undefined && readCheckRound(checkedInput.round_token, {
+            secret, bind: roundBinding(checkedInput.research_target), now: new Date()
+          }).previous?.fullResearch !== undefined));
+      const earlyReview = mightHavePendingResearch ? undefined : startReview();
       const lightLookUp = coreChecked && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
       const finalizeOptions = {
         secret,
@@ -3184,11 +3190,13 @@ function defineResearchOperations(
         ...(newsMode !== "off" && newsChecked?.status === "checked"
           ? { newsCard: { card: newsChecked.card, digest: newsChecked.digest } } : {}) };
       let result = finalizeResearch(input, gateOptions);
+      const researchPending = fullResearchPendingOf(result);
+      const reviewing = researchPending ? undefined : earlyReview ?? startReview();
       // Atlas news (the 23 Nov 2026 news audit): a news card whose DOI the full-text tool admitted no copy of, with no
       // record or text of it read (a short news item), is read in that DOI's PubMed record, which AskRigor fetches
       // itself; with a record whose own DOI is the card's, the check is made again with it. Its own deadline; past it,
       // or with no such record, the DOI stays unverified, as before.
-      const newsFallbackFor = newsPubmedFallbackRequestOf(result);
+      const newsFallbackFor = researchPending ? undefined : newsPubmedFallbackRequestOf(result);
       const newsFallback = newsFallbackFor === undefined ? undefined : await withinDeadline(
         newsPubmedFallback(newsFallbackFor.doi, options.newsPubmed ?? AskRigorNewsPubmed).catch(() => undefined),
         NEWS_PUBMED_FALLBACK_MILLISECONDS, undefined);
@@ -3203,9 +3211,9 @@ function defineResearchOperations(
       // lines', so they never delay them, and what the map read in time is kept. Whatever happens, the check stands:
       // what couldn't be looked up says so in a note.
       const lookups = checkedInput?.source_lines === undefined ? undefined : sourceLineRequestsOf(result);
-      const backing = backingRequestsOf(result);
+      const backing = researchPending ? undefined : backingRequestsOf(result);
       const mapRequests = studyMapRequestsOf(result);
-      const news = newsRequestsOf(result);
+      const news = researchPending ? undefined : newsRequestsOf(result);
       // Owner answer 416a: where its switch holds, the closing comparison's papers' sentences, looked up in the same texts
       // and under the same deadline; one not looked up in time is said in a note, and the check stands as it is.
       const sentences = comparisonSentenceRequestsOf(result);
@@ -3301,12 +3309,12 @@ function defineResearchOperations(
         }
       }
       const reader = options.secondReader ?? { enabled: secondReaderEnabled, readAnswer };
-      if (callerReads && checkedInput?.answer_draft !== undefined &&
+      if (!researchPending && callerReads && checkedInput?.answer_draft !== undefined &&
         (result.status === "ready" || result.status === "ready_with_limits")) {
         // Owner answer 310a: the caller makes the second reading; the result says the server left it to it.
         gateOptions = { ...gateOptions, secondReading: { status: "skipped", reason: SECOND_READING_LEFT_TO_CALLER } };
         result = finalizeResearch(input, gateOptions);
-      } else if (reader.enabled && checkedInput?.answer_draft !== undefined &&
+      } else if (!researchPending && reader.enabled && checkedInput?.answer_draft !== undefined &&
         (result.status === "ready" || result.status === "ready_with_limits")) {
         const secondReading = await reader.readAnswer(checkedInput.answer_draft, {
           safety_claims: checkedInput.safety_claims ?? [],
@@ -3321,7 +3329,7 @@ function defineResearchOperations(
       // resting on YouTube comments are held, before any save below. It never blocks: whatever happens to the call,
       // the check stays as it is, with a note when the judge did not run.
       const judge = options.meaningJudge ?? meaningJudgeFromEnv();
-      if (!callerReads && judge.enabled && researcher !== undefined &&
+      if (!researchPending && !callerReads && judge.enabled && researcher !== undefined &&
         isDevAccount(researcher.accountKey, devAccountKeysFromEnv()) &&
         (result.status === "ready" || result.status === "ready_with_limits")) {
         const source = meaningJudgeSourceOf(result);
@@ -3356,7 +3364,7 @@ function defineResearchOperations(
         // attempted and the answer ends with no saved line for them.
         result.findings_card.saved = { status: "not_saved", reason: "personal_only" };
       } else if (
-        account?.mode === "FREE_CONTRIBUTOR" && checkedInput?.findings_card !== undefined &&
+        !researchPending && account?.mode === "FREE_CONTRIBUTOR" && checkedInput?.findings_card !== undefined &&
         result.findings_card.status === "checked" && result.finalization_receipt !== undefined
       ) {
         const save = (options.findingsSave ?? saveResearchFindings)({
@@ -3382,7 +3390,7 @@ function defineResearchOperations(
       }
       // The owner, 4 Nov 2026: a card that didn't save is kept privately for a second look, so a finding isn't lost on
       // a technicality. Saving-off dev accounts keep nothing, as they save nothing, and it never changes the check.
-      const unsaved = account?.mode === "FREE_CONTRIBUTOR" && account.findingsSave && !callSavingOff &&
+      const unsaved = !researchPending && account?.mode === "FREE_CONTRIBUTOR" && account.findingsSave && !callSavingOff &&
         checkedInput !== undefined ? unsavedCardWhy(result.findings_card, parsed.droppedFindingsCard) : undefined;
       let keptCardId: string | undefined;
       if (unsaved !== undefined) {
@@ -3405,7 +3413,7 @@ function defineResearchOperations(
       }
       // AskRigor#475: a free contributor's first pass with no card, though the check's note asked for one, says the card
       // belongs to this answer, harms and safety signals included (findings/card-reminder.ts).
-      const cardReminder = findingsCardReminder({ findings: finalizeOptions.findings,
+      const cardReminder = researchPending ? undefined : findingsCardReminder({ findings: finalizeOptions.findings,
         savingOn: account?.findingsSave === true && !callSavingOff, status: result.status,
         cardStatus: result.findings_card.status, turnAlreadyPassed: result.turn_already_passed === true,
         cardRequested: findingsCardRequested(result) });
@@ -3428,7 +3436,7 @@ function defineResearchOperations(
       // account's other research keeps its analyses for its own check (the review of 5 Nov 2026).
       if (researcher?.mode === "FREE_CONTRIBUTOR" && callSavingOff) {
         ANALYSIS_STAGING.discard(researcher.accountKey, auditedHandles(input, secret));
-      } else if (researcher?.mode === "FREE_CONTRIBUTOR" && result.finalization_receipt !== undefined) {
+      } else if (!researchPending && researcher?.mode === "FREE_CONTRIBUTOR" && result.finalization_receipt !== undefined) {
         const held = ANALYSIS_STAGING.take(researcher.accountKey);
         if (held.length > 0) {
           result.analyses_saved = await saveStagedAnalyses(
@@ -3441,7 +3449,7 @@ function defineResearchOperations(
       // Atlas news, stage 1 (plan 2026-11-21-atlas-news-stage1.md): the check stages its own news card, for the owner's
       // news run only (a dev account, the call marked findings_save "off", a receipt signing the news claims), bounded
       // like the dossier's save; whatever happens, the check stands, and the result says whether and why.
-      const newsStaging = await stageNewsCard({
+      const newsStaging = researchPending ? undefined : await stageNewsCard({
         mode: newsMode,
         checked: newsChecked,
         passed: result.status === "ready" || result.status === "ready_with_limits",
@@ -3459,7 +3467,7 @@ function defineResearchOperations(
       // owner to review, for a free contributor whose yes covers notice v6, with card saving on. Saved whole or not at
       // all, read back, and said in one line before the check line; never a step of the check. Paid private accounts
       // are not offered one yet (owner answer 330a).
-      if (options.researchDossiers !== undefined && checkedInput !== undefined) {
+      if (!researchPending && options.researchDossiers !== undefined && checkedInput !== undefined) {
         const dossierStore = options.researchDossiers;
         // Codex's final check, off by default: the meaning-based privacy reading, on the planner's own API path. With it
         // on, a planner that is off reads nothing, and nothing is saved.
@@ -3517,7 +3525,7 @@ function defineResearchOperations(
         }
       }
       // Owner answer 200a: a research account's answer ends with the offer to share a de-identified copy of it.
-      if (sharing !== undefined && researcher !== undefined) result.share_offer = { ...SHARE_OFFER };
+      if (!researchPending && sharing !== undefined && researcher !== undefined) result.share_offer = { ...SHARE_OFFER };
       // Owner answer 301a: the review's one note, after every other part of the result is settled, so no later pass of
       // the check can drop it and nothing else of the result depends on it.
       if (reviewing !== undefined) {
@@ -3565,6 +3573,7 @@ function defineResearchOperations(
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
+          (result.check_delta === undefined ? "" : `\n${result.check_delta.summary}`) +
           // 11 Nov 2026: under a pass, a note asking for an input waits for a later answer and one saying the answer is
           // wrong is fixed now (the 10 Nov timing runs: 49 of 88 checks came after a pass in the same turn, most invited
           // by notes about later inputs).
@@ -3599,12 +3608,13 @@ function defineResearchOperations(
               `beside each of these lines, and no other, the answer may show "${SOURCE_LINE_CONFIRMED}", translated ` +
               "when the answer is not in English.") +
           // Owner answer 249a: the study map's shape, only with a passing check of an answer combining studies.
-          (!passing || checkedInput === undefined || checkedInput.study_map !== undefined ||
+          (!passing || researchPending || checkedInput === undefined || checkedInput.study_map !== undefined ||
             checkedInput.key_sources.length < 2 ? "" : `\n${STUDY_MAP_GUIDANCE}`) +
           // The owner's comparison of 6 Nov 2026: the questions whose answers would most change the answer, under every
           // status. 13 Nov 2026 (Greptile's review of 12 Nov): but for a pass after a pass in the same turn, the turn's
           // last check, whose own sentence says to add no closing questions the checked draft doesn't have.
-          (result.turn_already_passed === true ? "" : `\n${CLOSING_QUESTIONS_GUIDANCE}`) +
+          (result.turn_already_passed === true || result.full_research_next !== undefined
+            ? "" : `\n${CLOSING_QUESTIONS_GUIDANCE}`) +
           (result.plain_answer_note === undefined ? "" :
             `\nNear the end of the answer, before ${result.saved_line === undefined ? "" : "the saved line and "}the ` +
               "check line, give this note comparing the answer with the plain answer registered before research, its " +
@@ -3614,7 +3624,9 @@ function defineResearchOperations(
           (result.research_map?.note === undefined ? "" : `\nResearch map: ${result.research_map.note}`) +
           (result.saved_line === undefined ? "" :
             `\nJust before the check line, end the answer with this line, as written (in the answer's language when the answer is not in English): ${result.saved_line}`) +
-          (result.check_line === undefined ? "" :
+          (result.full_research_next !== undefined
+            ? `\n${result.full_research_next.next_step}\nRemaining work: ${JSON.stringify(result.full_research_next.work)}.`
+            : result.check_line === undefined ? "" :
             `\nEnd the answer with this line, as written (in the answer's language when the answer is not in English): ${result.check_line}` +
             // The 22 Oct regressions: in 57 of the 64 runs whose check passed, the answer the user saw was the checked
             // draft reworded afterwards, which no check read. 11 Nov 2026: a pass is the turn's last check unless the
@@ -3631,7 +3643,7 @@ function defineResearchOperations(
           (result.previous_check === undefined ? "" :
             `\nThe previous final check in this conversation did not pass (${result.previous_check.open.join(", ") || "steps open"}), ` +
               "so an answer given after it went out unchecked; if one did, this answer says what changed from it.") +
-          (cardReminder !== undefined ? `\nFindings card: ${cardReminder}`
+          (researchPending ? "" : cardReminder !== undefined ? `\nFindings card: ${cardReminder}`
             : card.status === "absent" || card.status === "private"
             ? ""
             : `\nFindings card: ${card.status}` +

@@ -614,6 +614,7 @@ describe("connector lesson detailed report", () => {
     expect(submit.mock.calls.map(([input]) => input)).toEqual([{
       candidate,
       fingerprint: expect.stringMatching(/^[a-f0-9]{64}$/u),
+      reportKey: expect.stringMatching(/^[a-f0-9]{64}$/u),
       source: "connector",
       diagnostics: lessonDiagnostics,
       relatedIssue: 357,

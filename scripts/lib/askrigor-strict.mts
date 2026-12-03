@@ -60,6 +60,7 @@ export interface FinalizeCall extends ToolCall {
   answerDraft?: string;
   carriedState?: string;
   nextSteps: string[];
+  researchNext?: string;
   caveats: string[];
   checkLine?: string;
   /** The passing check's closing lines, in the order the answer gives them: plain-answer note, saved line, check line, share offer. */
@@ -112,6 +113,8 @@ function structuredResult(value: unknown): ObjectValue | undefined {
 function finalizeCall(call: ToolCall, item: ObjectValue): FinalizeCall {
   const receipt = structuredResult(call.result);
   const args = object(call.arguments) ? call.arguments : {};
+  const pending = receipt?.full_research_next;
+  const researchNext = object(pending) && typeof pending.next_step === "string" ? pending.next_step : undefined;
   const failed = call.error != null || item.status === "failed"
     || (object(call.result) && call.result.isError === true)
     || receipt?.error != null || typeof receipt?.status !== "string";
@@ -122,6 +125,7 @@ function finalizeCall(call: ToolCall, item: ObjectValue): FinalizeCall {
     answerDraft: typeof args.answer_draft === "string" ? args.answer_draft : undefined,
     carriedState: typeof args.carried_state === "string" ? args.carried_state : undefined,
     nextSteps: strings(receipt?.next_steps),
+    ...(researchNext === undefined ? {} : { researchNext }),
     caveats: strings(receipt?.caveats),
     checkLine: typeof receipt?.check_line === "string" ? receipt.check_line : undefined,
     closingLines: [...["plain_answer_note", "saved_line", "check_line"].map((name) => receipt?.[name]),
@@ -375,6 +379,9 @@ export function gate(turn: ParsedTurn, carriedState?: string, classified = false
       prompt: automated(`AskRigor's final check has not passed (status: ${status}). Do each of its next steps, call finalize_research again, and ${CHECKED_FINAL}:\n${openSteps.join("\n")}`),
     };
   }
+  if (last.researchNext !== undefined) return {
+    kind: "failed", reason: "authorized research remains open after the draft check", steps: [last.researchNext],
+  };
   const closingLines = closingLinesAfterDraft(turn.answer, last);
   if (closingLines === undefined) return {
     kind: "fix", prompt: DRAFT_PROMPT,
@@ -390,7 +397,7 @@ export function gate(turn: ParsedTurn, carriedState?: string, classified = false
 export function latestCarryForward(turn: ParsedTurn): string | undefined {
   return turn.finalizations.findLast((call) => !call.failed
     && (call.status === "ready" || call.status === "ready_with_limits")
-    && call.carryForward !== undefined)?.carryForward;
+    && call.researchNext === undefined && call.carryForward !== undefined)?.carryForward;
 }
 
 export interface StrictOutcome {

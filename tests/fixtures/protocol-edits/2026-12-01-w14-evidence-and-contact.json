@@ -1,0 +1,38 @@
+{
+  "hrp": {
+    "from": {
+      "version": "20.6.51",
+      "sha256": "bf035851ef87b0de24293c78836605696c3fbe7982286e2fb4ccbcb262034463"
+    },
+    "to": {
+      "version": "20.6.56",
+      "sha256": "b35bbc0c85d4ffa86b92a116e10d38114d70337296da681f68eb2c2b7ace4dfa"
+    },
+    "edits": [
+      [
+        "<Protocol name=\"HRP\" version=\"20.6.51\" revisionDate=\"2026-12-02\"",
+        "<Protocol name=\"HRP\" version=\"20.6.56\" revisionDate=\"2026-12-03\""
+      ],
+      [
+        " <RevisionHistory>\n  <Revision version=\"20.6.51\"",
+        " <RevisionHistory>\n  <Revision version=\"20.6.56\" priority=\"Critical\">\n   Owner-approved bug-triage repairs (463a, 3 Dec 2026): InstructionObligationLifecycle records explicit full-research\n   authorization and follows verified, decision-important work for that question before finishing.\n   DistinguishCommunityReturnReadAndUse separates what the tools returned, what was reviewed and what was used.\n   CitationChainAudit calls for reading the decisive primary evidence before drafting a critique.\n   AccessBoundary offers reader-assisted retrieval before author contact and requires permission before sending.\n   The six final-check rules still govern a pass.\n  </Revision>\n  <Revision version=\"20.6.51\""
+      ],
+      [
+        "   publisher access, institutional subscriptions, lawful borrowing, or direct author contact. Never provide, recommend,\n   or chase pirate or shadow-library links. A user-approved, authorized external extractor retrieves and extracts explicitly",
+        "   publisher access, institutional subscriptions, and lawful borrowing. When automated retrieval fails, give the\n   reader any verified article and supplement links and the shortest lawful retrieval step they can take. Offer to\n   contact an author after that step is tried, unavailable to the reader, or declined. Get explicit permission for\n   the named recipient and message before sending correspondence. Never provide, recommend, or chase pirate or\n   shadow-library links. A user-approved, authorized external extractor retrieves and extracts explicitly"
+      ],
+      [
+        "   supports the current comparison. Perform both when material; completing one does not complete the other.",
+        "   supports the current comparison. Perform both when material; completing one does not complete the other.\n   Before drafting a substantive critique for the authors, read the decisive primary evidence and follow the\n   citations that could change the criticism. Read the relevant tables and supplements where available. If a material\n   claim still depends on unseen evidence, identify the missing information and ask a neutral question about it."
+      ],
+      [
+        "</InstructionObligationLifecycle>\n\n <RevisionHistory>",
+        " On a connector run for which the person explicitly grants full research before searching, give their latest words in\n later_inputs.asked when registering the quick answer, and their exact authorization in later_inputs.full_research_authorization.\n Scope the work to that question. On the final check, declare still-available, decision-important studies or discussion\n pages in later_inputs.full_research_pending. Follow work that the check can confirm is still available before finishing.\n</InstructionObligationLifecycle>\n\n <RevisionHistory>"
+      ],
+      [
+        "  <Rule name=\"QueryBoundedYouTubeSearchIsDiscoveryOnly\" priority=\"Critical\">",
+        "  <Rule name=\"DistinguishCommunityReturnReadAndUse\" priority=\"Critical\">\n   Count the pages or comments the tools returned, the records actually reviewed, and the eligible firsthand reports\n   the answer used as separate measures. For a material result, give its exact returned page URL or video: followed by its ID,\n   the zero-based position of its research receipt in receipts as receipt_index, and records_read and reports_used\n   in later_inputs.community_reading. The reader AI judges relevance and records material leads in community_leads.\n   The receipt verifies the returned result. Label an ordinary article read with the forum tool as source material.\n  </Rule>\n\n  <Rule name=\"QueryBoundedYouTubeSearchIsDiscoveryOnly\" priority=\"Critical\">"
+      ]
+    ]
+  }
+}

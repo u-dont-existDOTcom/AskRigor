@@ -172,8 +172,8 @@ describe('owner-approved question 161: "161a" (2026-10-22), from lesson #49', ()
     const readDepth = JSON.parse(await readFile(new URL("tests/fixtures/protocol-edits/2026-10-11-read-depth.json", ROOT), "utf8")).hrp as Edits;
     expect(hash(await undoReadDepth(current, "hrp"))).toBe(readDepth.from.sha256);
     await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: "20.6.51", revisionDate: "2026-12-02",
-      sha256: "bf035851ef87b0de24293c78836605696c3fbe7982286e2fb4ccbcb262034463",
+      name: "HRP", version: "20.6.56", revisionDate: "2026-12-03",
+      sha256: "b35bbc0c85d4ffa86b92a116e10d38114d70337296da681f68eb2c2b7ace4dfa",
     });
   });
 
