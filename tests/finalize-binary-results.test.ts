@@ -12,7 +12,7 @@ import {
   FINALIZE_RESEARCH_SHAPES_DESCRIPTION,
   TOOL_LIST_REFRESH_HINT,
   finalizeResearch,
-  finalizeResearchInputSchema,
+  finalizeResearchRuntimeInputSchema,
   finalizeResearchPublishedInputSchema,
   type FinalizeResearchInput,
   type FinalizeResearchOutput
@@ -559,7 +559,7 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research binary_resul
     { nnh: -6 }, { outcome: "" }, { follow_up: undefined }, { option: "o".repeat(121) }, { extra: "unexpected" }
   ])("notes malformed declarations (%j) while checking the answer", async (invalid) => {
     const input = { ...packageFor(), binary_results: [{ ...declaration(), ...invalid }] };
-    expect(finalizeResearchInputSchema.safeParse(input).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(input).success).toBe(false);
     if (surface === "MCP endpoint") {
       const result = await client!.callTool({ name: "finalize_research", arguments: input });
       expect(result.isError).not.toBe(true);

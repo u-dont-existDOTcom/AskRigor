@@ -3,7 +3,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
-  finalizeResearch, finalizeResearchInputSchema, READ_DEPTH_VALUES, TOOL_LIST_REFRESH_HINT,
+  finalizeResearch, finalizeResearchRuntimeInputSchema, READ_DEPTH_VALUES, TOOL_LIST_REFRESH_HINT,
   type FinalizeResearchInput, type FinalizeResearchOutput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
@@ -134,7 +134,7 @@ describe.each(["gate", "MCP endpoint"] as const)("read_depth through %s", (surfa
 
 it("bounds the published marker to 3–80 characters and rejects undeclared depth values", () => {
   for (const answer_marker of ["xx", "x".repeat(81)]) {
-    expect(finalizeResearchInputSchema.safeParse(base({ key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, answer_marker }] })).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(base({ key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, answer_marker }] })).success).toBe(false);
   }
-  expect(finalizeResearchInputSchema.safeParse({ ...base(), key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "invented" }] }).success).toBe(false);
+  expect(finalizeResearchRuntimeInputSchema().safeParse({ ...base(), key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "invented" }] }).success).toBe(false);
 });

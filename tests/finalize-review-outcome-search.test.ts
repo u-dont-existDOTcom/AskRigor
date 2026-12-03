@@ -8,7 +8,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
-  finalizeResearch as finalizeResearchUnwrapped, finalizeResearchInputSchema, TOOL_LIST_REFRESH_HINT,
+  finalizeResearch as finalizeResearchUnwrapped, finalizeResearchRuntimeInputSchema, TOOL_LIST_REFRESH_HINT,
   type FinalizeResearchInput, type FinalizeResearchOutput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
@@ -247,7 +247,7 @@ describe.each(["gate", "MCP endpoint"] as const)("buyer-review outcome search th
 describe("review outcome-search input contract", () => {
   it("accepts the query and direction bounds and multilingual review text", () => {
     for (const queries of [["é"], Array.from({ length: 12 }, () => "字".repeat(200))]) {
-      expect(finalizeResearchInputSchema.safeParse(packageFor({ outcome_search: {
+      expect(finalizeResearchRuntimeInputSchema().safeParse(packageFor({ outcome_search: {
         queries, directions: ["benefit", "no_effect", "worse", "adverse", "stopped"]
       } })).success).toBe(true);
     }
@@ -262,11 +262,11 @@ describe("review outcome-search input contract", () => {
     { queries: ["fibrosis"], directions: ["benefit", "no_effect", "worse", "adverse", "stopped", "benefit"] },
     { queries: ["fibrosis"], directions: ["unknown"] }
   ])("rejects invalid query or direction declarations (%j)", (outcome_search) => {
-    expect(finalizeResearchInputSchema.safeParse({ ...packageFor(), community_searches: [{
+    expect(finalizeResearchRuntimeInputSchema().safeParse({ ...packageFor(), community_searches: [{
       ...packageFor().community_searches![0], review_corpora: [{ ...packageFor().community_searches![0]!.review_corpora![0], outcome_search }]
     }] }).success).toBe(false);
   });
   it.each([-1, 1.5])("rejects invalid star-rating count %s", (ratings_shown) => {
-    expect(finalizeResearchInputSchema.safeParse(packageFor({ ratings_shown })).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(packageFor({ ratings_shown })).success).toBe(false);
   });
 });

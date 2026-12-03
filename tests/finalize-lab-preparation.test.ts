@@ -4,7 +4,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
-  finalizeResearch as finalizeResearchUnwrapped, finalizeResearchInputSchema, TOOL_LIST_REFRESH_HINT,
+  finalizeResearch as finalizeResearchUnwrapped, finalizeResearchRuntimeInputSchema, TOOL_LIST_REFRESH_HINT,
   type FinalizeResearchInput, type FinalizeResearchOutput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
@@ -152,13 +152,13 @@ describe("lab_preparation strict bounds", () => {
     covered(["x".repeat(9)]), covered([" ".repeat(10)]), covered(["x".repeat(501)]),
     { status: "unknown", reason: notApplicable.reason }, { ...notApplicable, coverage: "unpublished field" }
   ])("rejects invalid input %j", (lab_preparation) => {
-    expect(finalizeResearchInputSchema.safeParse({ ...base(), lab_preparation }).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse({ ...base(), lab_preparation }).success).toBe(false);
   });
   it.each([
     { status: "not_applicable", reason: "x".repeat(10) },
     { status: "not_applicable", reason: "x".repeat(300) },
     covered(["x".repeat(10)]), covered(Array(5).fill("x".repeat(500)))
   ])("accepts exact bounds %j", (lab_preparation) => {
-    expect(finalizeResearchInputSchema.safeParse({ ...base(), lab_preparation }).success).toBe(true);
+    expect(finalizeResearchRuntimeInputSchema().safeParse({ ...base(), lab_preparation }).success).toBe(true);
   });
 });

@@ -10,7 +10,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
   finalizeResearch,
   TOOL_LIST_REFRESH_HINT,
-  finalizeResearchInputSchema,
+  finalizeResearchRuntimeInputSchema,
   type FinalizeResearchInput,
   type FinalizeResearchOutput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
@@ -233,7 +233,7 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research scale_result
     { benchmark: { value: 6, kind: "unknown" } }, { benchmark: undefined }, { extra: "unexpected" }
   ])("notes malformed declarations (%j) while checking the answer", async (invalid) => {
     const input = { ...packageFor(), scale_results: [{ ...declaration(), ...invalid }] };
-    expect(finalizeResearchInputSchema.safeParse(input).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(input).success).toBe(false);
     if (surface === "MCP endpoint") {
       const result = await client!.callTool({ name: "finalize_research", arguments: input });
       expect(result.isError).not.toBe(true);

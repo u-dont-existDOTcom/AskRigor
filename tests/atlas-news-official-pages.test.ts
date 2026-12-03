@@ -20,7 +20,7 @@ import {
   lookUpNewsPages, NEWS_PAGE_LIMIT, NEWS_PAGE_MILLISECONDS, type NewsLine, type NewsPageRequest,
 } from "../apps/research-mcp/src/news/web-page.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
-import { addressNamesPaper, finalizeResearchInputSchema } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { addressNamesPaper, finalizeResearchRuntimeInputSchema } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { webPageBlocks } from "../apps/research-mcp/src/source-lines.js";
 import { communitySkipCaveat } from "./helpers/community-skip.js";
@@ -314,7 +314,7 @@ describe("finalize_research looks an official notice's quotes up in the page its
     };
     const finalize = (given: string[], laterInputs: Record<string, unknown>, source = NOTICE) => call("finalize_research",
       withSourceReading({
-        ...finalizeResearchInputSchema.parse({
+        ...finalizeResearchRuntimeInputSchema().parse({
           lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
           full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the news card's lookups." },
           receipts: given,

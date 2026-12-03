@@ -15,7 +15,7 @@ import {
   OPTION_CLASS_STATES,
   TOOL_LIST_REFRESH_HINT,
   finalizeResearch,
-  finalizeResearchInputSchema,
+  finalizeResearchRuntimeInputSchema,
   finalizeResearchPublishedInputSchema,
   optionClassCaveat,
   type FinalizeResearchInput,
@@ -439,7 +439,7 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research option_class
     { answer_quote: "a".repeat(1_001) }, { extra: "unexpected" }
   ])("notes a malformed entry (%j) and still checks the answer", async (invalid) => {
     const input = withSourceReading({ ...packageFor(), option_classes: [{ ...supplements, ...invalid }] });
-    expect(finalizeResearchInputSchema.safeParse(input).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(input).success).toBe(false);
     const result = surface === "gate"
       ? finalizeResearch(input, { secret: SECRET })
       : (await client!.callTool({ name: "finalize_research", arguments: input })).structuredContent as FinalizeResearchOutput;

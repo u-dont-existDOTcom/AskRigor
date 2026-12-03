@@ -1,3 +1,4 @@
+import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { createHash, createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { request as httpRequest } from "node:http";
@@ -2675,7 +2676,7 @@ describe("AskRigor MCP tools", () => {
         "\"abstract only\" beside it in the answer, in the answer's language, and give finalize_research, from its " +
         "first call, an entry in later_inputs.source_reading as {source, reading, quote}: source this study's id as " +
         "key_sources gives it, reading abstract_only, and quote those words as answer_draft has them. The final check " +
-        "holds back an answer that cites this study as a key source without saying how it was read.");
+        "holds back an answer that cites this study as a key source without saying how it was read. " + FUNDING_INPUT_GUIDANCE);
       // The review of 11 Nov 2026: Gemini's catalog has no finalize_research, so its sentence stops at the answer's words.
       const gemini = createAskRigorServer("gemini");
       const geminiClient = new Client({ name: "askrigor-gemini-record-test", version: "0.1.0" });

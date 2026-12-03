@@ -3,7 +3,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EUROPE_PMC_SECTIONS, EUROPE_PMC_FULL_TEXT_COVERAGE, europePmcSections } from "../apps/research-mcp/src/europe-pmc-sections.js";
-import { finalizeResearch as finalizeResearchUnwrapped, finalizeResearchInputSchema, TOOL_LIST_REFRESH_HINT, type FinalizeResearchInput, type FinalizeResearchOutput } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { finalizeResearch as finalizeResearchUnwrapped, finalizeResearchRuntimeInputSchema, TOOL_LIST_REFRESH_HINT, type FinalizeResearchInput, type FinalizeResearchOutput } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { discoveryQueryDigest, issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { withCommunitySkip } from "./helpers/community-skip.js";
@@ -140,7 +140,7 @@ describe("full_text_search declaration gate", () => {
     { status: "run", queries: [""] }, { status: "run", queries: ["x".repeat(501)] },
     { status: "searched", queries: [QUERY] }, { status: "run", queries: [QUERY], coverage: "Europe PMC full texts" }
   ])("rejects invalid input %j", (full_text_search) => {
-    expect(finalizeResearchInputSchema.safeParse({ ...base(), full_text_search }).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse({ ...base(), full_text_search }).success).toBe(false);
   });
   // One object, not two alternatives (ChatGPT's app showed the union as "unknown", 2026-10-16): a status without its
   // field gets the declaration step, and a field the status does not use is left unused.

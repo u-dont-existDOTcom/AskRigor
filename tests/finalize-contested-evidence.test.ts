@@ -2,7 +2,7 @@
 import { advisoryNotes, assertNextStepsContract, inventory } from "./helpers/finalize-next-steps-contract.js";
 import { describe, expect, it } from "vitest";
 import {
-  finalizeResearch as finalizeResearchUnwrapped, finalizeResearchInputSchema, TOOL_LIST_REFRESH_HINT, type FinalizeResearchInput
+  finalizeResearch as finalizeResearchUnwrapped, finalizeResearchRuntimeInputSchema, TOOL_LIST_REFRESH_HINT, type FinalizeResearchInput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { communitySkipCaveat, withCommunitySkip } from "./helpers/community-skip.js";
@@ -144,7 +144,7 @@ describe("declared contested intervention evidence-strength verdicts", () => {
         "when none were."
     );
     expect(absence.items.properties.studies.description).toContain("not_established");
-    expect(finalizeResearchInputSchema.parse(base()).absence_claims?.[0]?.state).toBe("not_established");
+    expect(finalizeResearchRuntimeInputSchema().parse(base()).absence_claims?.[0]?.state).toBe("not_established");
   });
 });
 

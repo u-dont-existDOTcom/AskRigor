@@ -219,7 +219,7 @@ const ASK_RAN = "open_discovery is missing: this research marked";
 describe("the final check reads the open discovery declaration against the receipts (notes and limits only)", () => {
   it("keeps the six blocking checks, and blocks on none of this", () => {
     expect(FINAL_CHECK_BLOCKING_RULES).toEqual(["source_provenance", "read_depth", "numbers", "harm_screen",
-      "retractions", "plain_answer_comparison"]);
+      "retractions", "plain_answer_comparison", "funding"]);
     for (const result of [
       check({}, { open_discovery: { open: true } }),
       check({ receipts: [...input().receipts, searchReceipt(DISCOVERY_QUERY, { dv: "1" })] },

@@ -685,10 +685,10 @@ describe("finalize_research, save_research_findings and the findings library", (
       },
     } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp/claude", ...options });
     return async (input: Record<string, unknown>, subject?: string) => {
-      const { finalizeResearchInputSchema } = await import("../apps/research-mcp/src/research-finalization-gate.js");
+      const { finalizeResearchRuntimeInputSchema } = await import("../apps/research-mcp/src/research-finalization-gate.js");
       // The contribution tool accepts any call and checks it itself; the access tool's input is plain.
       const parsed = name === "finalize_research" && !("later_inputs" in input)
-        ? finalizeResearchInputSchema.parse(input)
+        ? finalizeResearchRuntimeInputSchema().parse(input)
         : name === "save_research_findings" ? saveResearchFindingsInputSchema.parse(input) : input;
       // A checked answer says how each key study it cites was read (the owner, 5 Nov 2026); the shared helper gives
       // these fixtures its words after the published schema has read the call.

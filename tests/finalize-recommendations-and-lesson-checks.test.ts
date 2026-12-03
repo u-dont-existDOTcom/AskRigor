@@ -2,7 +2,7 @@
 import { advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
 import { describe, expect, it } from "vitest";
 import {
-  CORRECTION_REPORT_OFFER, finalizeResearch as finalizeResearchUnwrapped, finalizeResearchInputSchema, TOOL_LIST_REFRESH_HINT, type FinalizeResearchInput
+  CORRECTION_REPORT_OFFER, finalizeResearch as finalizeResearchUnwrapped, finalizeResearchRuntimeInputSchema, TOOL_LIST_REFRESH_HINT, type FinalizeResearchInput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { communitySkipCaveat, withCommunitySkip } from "./helpers/community-skip.js";
@@ -191,7 +191,7 @@ describe("finalize_research mechanism_claims: species and tissue (owner question
 
   it("needs whom the evidence came from", () => {
     const { evidence_in: _whom, ...unstated } = mechanism;
-    expect(finalizeResearchInputSchema.safeParse({ ...base(), mechanism_claims: [unstated] }).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse({ ...base(), mechanism_claims: [unstated] }).success).toBe(false);
   });
 });
 

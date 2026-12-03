@@ -16,7 +16,7 @@ import { createFindingsLedgerMemory, type CheckFindings } from "../apps/research
 import { finalCheckAsked, laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import {
-  FINALIZE_REMINDER, finalizeResearchInputSchema, type FinalizeResearchInput,
+  FINALIZE_REMINDER, finalizeResearchRuntimeInputSchema, type FinalizeResearchInput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { createResearchPlanner, researchPlanOf, type ResearchPlanner } from "../apps/research-mcp/src/research-planner.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
@@ -102,11 +102,11 @@ function tool(name: "finalize_research" | "manage_research_access", options: Reg
       if (registered === name) handler = execute;
     },
   } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp/claude", findingsLibrary: false, ...options });
-  // finalize_research's published input, later_inputs included (owner answer 189a), as a strict client checks it;
+  // finalize_research's runtime input with the later_inputs envelope;
   // manage_research_access's call as the planner's tests send it, its later inputs as they are.
   return async (input: Record<string, unknown>, subject = "auth0|dev"): Promise<Result> => await handler!(
     name === "finalize_research"
-      ? finalizeResearchInputSchema.extend({ later_inputs: z.record(z.string(), z.unknown()).optional() }).parse(input)
+      ? finalizeResearchRuntimeInputSchema().extend({ later_inputs: z.record(z.string(), z.unknown()).optional() }).parse(input)
       : input, {
       authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
         expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject } },

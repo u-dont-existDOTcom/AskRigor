@@ -1,3 +1,4 @@
+import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { okEnvelope } from "@askrigor/contracts";
@@ -211,7 +212,7 @@ describe("full_text_read receipts through the MCP endpoint", () => {
       "the answer's language, and give finalize_research, from its first call, an entry in " +
       "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, " +
       "reading full_text_read, and quote those words as answer_draft has them. The final check holds back an answer " +
-      "that cites this study as a key source without saying how it was read.";
+      "that cites this study as a key source without saying how it was read. " + FUNDING_INPUT_GUIDANCE;
     const text = async (name: string, input: Record<string, unknown>) =>
       ((await client.callTool({ name, arguments: input })).content as Array<{ text: string }>)[0]!.text;
     acquire.mockResolvedValueOnce(acquisition(documentIndex("Synthetic methods, results and conclusions, read at once.")));

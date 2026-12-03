@@ -41,7 +41,7 @@ import {
 } from "../apps/research-mcp/src/research-contribution-review-tool.js";
 import {
   FINAL_CHECK_BLOCKING_RULES,
-  finalizeResearchInputSchema,
+  finalizeResearchRuntimeInputSchema,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import {
   discoveryQueryDigest,
@@ -461,7 +461,7 @@ describe("a research dossier's record and its checks", () => {
     expect(researchDossierKey(SECRET, ACCOUNT, TARGET_DIGEST, "Is IP6 safe?")).not.toBe(key);
     expect(researchDossierKey(SECRET, "b".repeat(64), TARGET_DIGEST, "What do the forms of inositol do?")).not.toBe(key);
     expect(FINAL_CHECK_BLOCKING_RULES).toEqual(["source_provenance", "read_depth", "numbers", "harm_screen", "retractions",
-      "plain_answer_comparison"]);
+      "plain_answer_comparison", "funding"]);
     expect(sha256("x")).toMatch(/^[a-f0-9]{64}$/u);
   });
 });
@@ -596,7 +596,7 @@ describe("finalize_research saves the dossier of a free contributor's research",
   }
 
   const call = (laterInputs: Record<string, unknown> = {}) => {
-    const parsed = finalizeResearchInputSchema.parse({
+    const parsed = finalizeResearchRuntimeInputSchema().parse({
       lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
       full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the dossier save." },
       receipts: [issueResearchReceipt("study_audit", {

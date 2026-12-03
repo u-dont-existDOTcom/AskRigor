@@ -13,7 +13,7 @@ import {
 import { newsCardDigest, newsCardSchema } from "../apps/research-mcp/src/news/card.js";
 import { newsPubmedFallback, type NewsPubmedSource } from "../apps/research-mcp/src/news/pubmed-fallback.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
-import { finalizeResearchInputSchema } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { finalizeResearchRuntimeInputSchema } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { communitySkipCaveat } from "./helpers/community-skip.js";
 import { withSourceReading } from "./helpers/source-reading.js";
@@ -100,7 +100,7 @@ describe("finalize_research stages the owner's news check's own card (Atlas news
   }
 
   const call = (laterInputs: Record<string, unknown>, extraReceipts: string[] = [], secondSource = false) => ({
-    ...finalizeResearchInputSchema.parse({
+    ...finalizeResearchRuntimeInputSchema().parse({
       lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
       full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the news card's staging." },
       receipts: [issueResearchReceipt("study_audit", {
