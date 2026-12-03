@@ -4,6 +4,7 @@ import { auditableDocumentIndexSchema, rememberDocumentDeclaredDoi, type Auditab
 import { admitFullText, compactIdentityText, declaredArticleDoi, FULL_TEXT_BODY_MIN_CHARACTERS, INLINE_SECTION_HEADINGS, sourceClassification, sectionKind, titleVariants, verifyArticleIdentity, type CandidateText, type CandidateUrl, type FrozenArticleIdentity, type FullTextCandidate } from "./full-text-admission.js";
 import { DiscoveredDocumentError, fetchCandidateDocument, UpstreamHttpError, type DiscoveredDocumentFetchRuntime } from "./http.js";
 import { extractAuditablePdf } from "./unpaywall-full-text.js";
+import type { SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
 
 export interface CandidateFullTextRuntime {
   fetchDocument?: typeof fetchCandidateDocument;
@@ -14,7 +15,8 @@ export interface CandidateFullTextRuntime {
 export async function acquireCandidateFullText(
   candidate: CandidateUrl,
   identity: FrozenArticleIdentity,
-  runtime: CandidateFullTextRuntime = {}
+  runtime: CandidateFullTextRuntime = {},
+  workingPaper?: SsrnWorkingPaperLookup
 ): Promise<{ candidate: FullTextCandidate; index?: AuditableDocumentIndex }> {
   let record: FullTextCandidate = {
     url: candidate.url, ...sourceClassification(candidate.url, candidate.declared_class, identity.publisher_host),
@@ -33,7 +35,9 @@ export async function acquireCandidateFullText(
           record = { ...record, state: inspection.state, sections_observed: inspection.sections_observed,
             completeness: inspection.completeness };
         },
-        onIdentity: (verification) => { record.identity_verification = verification; }
+        onIdentity: (verification) => { record.identity_verification = verification; },
+        ...(workingPaper === undefined ? {} : { workingPaper }),
+        onIdentityLimit: (limitation) => { record.limitations = [limitation]; }
       });
       if (index === undefined) {
         if (record.completeness === "unavailable") record.state = "IDENTITY_MISMATCH";

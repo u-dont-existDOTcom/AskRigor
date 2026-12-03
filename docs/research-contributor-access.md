@@ -655,10 +655,10 @@ as research. In that lane `register_plain_answer` returns a result of its own: t
 which opens with "AskRigor's first look, before any research: nothing below is checked yet." and says to make no other
 call and end the turn, on every research style), or only the urgent action when the person's words describe a sign
 that needs care now or today (`research_plan.urgent_now`); `research_plan` with `lane` `first_look`, the danger signs,
-questions and pages; `next_step`; and the receipt, kept for a later research. When the planning call was not used for
-the registration (off, paused, failed, timed out, refused, unreadable or at a day's limit), the usual result starts with
-the AI's own decision on a first look (text C) and the first look's steps. `inspect` starts with the sentence to give
-any urgent action first. The final check treats a first_look lane as research, and the call record keeps no lane for
+questions and pages; `next_step`; and the receipt, kept for a later research. Under owner answer 466a (3 December
+2026), when the planning call was not used for the registration, the result is the same as with the first-look switch
+off. `inspect` starts with the sentence to give any urgent action first. The final check treats a first_look lane as
+research, and the call record keeps no lane for
 it. Nothing is stored; with the switch off every text, rubric and result is as before. Plan:
 `docs/superpowers/plans/2026-12-02-first-look-457.md`.
 

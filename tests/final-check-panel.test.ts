@@ -12,6 +12,7 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { atlasSourceDigest } from "../apps/research-mcp/src/atlas/reuse.js";
 import { verifyCarriedState } from "../apps/research-mcp/src/carried-state.js";
+import { readCheckRound, roundBinding } from "../apps/research-mcp/src/check-rounds.js";
 import { evidenceExplorerPanel } from "../apps/research-mcp/src/evidence-explorer.js";
 import {
   COMPLETE_CHECKS_TIP, FINAL_CHECK_PANEL_DIFFERENCE_LEAD, FINAL_CHECK_PANEL_NO_COMPARISON, FINAL_CHECK_PANEL_SCOPE,
@@ -884,6 +885,29 @@ describe("evidence explorer replay", () => {
 });
 
 describe("evidence explorer switch and text fallback", () => {
+  const replayVersions = { hrp: "20.0.1", universal: "20.0.2", build: "unknown" };
+  const materialIdentityGuidance = "For a later answer, use later_inputs.material_identity for relevant results, with entries " +
+    "{quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, " +
+    "numerical_comparison}; use null for an inapplicable variety_or_isolate and matched, unmatched, or " +
+    "unverified for numerical_comparison.";
+  const textualAbsencesGuidance = "For a later answer, use later_inputs.textual_absences for exact wording, with entries " +
+    "{quote, corpus, terms, coverage_limits, documents}; each document has {identifier, edition, receipt} " +
+    "(edition when known), and its full-text receipt also goes in receipts.";
+
+  function decemberLessonGuidance(result: CallToolResult): string[] {
+    const check = result.structuredContent;
+    const passing = check?.status === "ready" || check?.status === "ready_with_limits";
+    const provenance = "Run provenance. " + (passing
+      ? `HRP ${replayVersions.hrp}, Universal ${replayVersions.universal}, server build unavailable. ` +
+        "The surface did not provide a model or a reasoning setting. " +
+        "Show the protocol versions, server build, runner version when used, and model and reasoning setting when the surface reports them. " +
+        "Distinguish details the surface did not provide from those it provided and AskRigor did not accept. "
+      : "") + "For a later answer, send the published reported_model at the top level and use " +
+      "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details." +
+      (passing && check?.plain_answer_note !== undefined ? " Keep these details with the saved comparison too." : "");
+    return [materialIdentityGuidance, textualAbsencesGuidance, provenance];
+  }
+
   function withoutPanel(result: CallToolResult): CallToolResult {
     const { evidence_explorer: _panel, ...check } = result.structuredContent ?? {};
     const structuredText = JSON.stringify(result.structuredContent);
@@ -918,7 +942,7 @@ describe("evidence explorer switch and text fallback", () => {
       mcpSurface: surface, researchAccessRequired: false, researchContributorAccessService: service, findingsLibrary: false,
       secondReader: { enabled: false, readAnswer: vi.fn() },
       researchReviewer: { enabled: false, review: vi.fn() },
-      meaningJudge: { enabled: true, judge }, sourceLineTexts: { fullText, abstract },
+      meaningJudge: { enabled: true, judge }, sourceLineTexts: { fullText, abstract }, runningVersions: replayVersions,
     });
     const finish = (input: unknown, subject?: string) => handlers.get("finalize_research")!(input, {
       ...(subject === undefined ? {} : { authInfo: { token: "test", clientId: "test", scopes: ["research:use"],
@@ -980,8 +1004,31 @@ describe("evidence explorer switch and text fallback", () => {
       const result = await baseline.finish(call, "dev");
       const base = { result, judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
         abstract: baseline.abstract.mock.calls };
-      if (sinceBase === undefined) expect(off).toEqual(base);
-      else expect(JSON.parse(sinceBase(JSON.stringify(off)))).toEqual(JSON.parse(sinceBase(JSON.stringify(base))));
+      const first = off!.result.content[0];
+      expect(first?.type === "text" ? first.text.split("\n") : []).toEqual(
+        expect.arrayContaining(decemberLessonGuidance(off!.result)),
+      );
+      const comparableWire = (run: typeof base) => {
+        // #612 adds three lines to this summary with either explorer setting. Keep the exact-base comparison
+        // for everything else, including every other text block and every provider call.
+        const guidance = decemberLessonGuidance(run.result);
+        const content = run.result.content.map((block, index) => index === 0 && block.type === "text"
+          ? { ...block, text: block.text.split("\n").filter((line) => !guidance.includes(line)).join("\n") }
+          : block);
+        let wire = JSON.stringify({ ...run, result: { ...run.result, content } });
+        const token = run.result.structuredContent?.round_token;
+        if (typeof token === "string") {
+          const round = readCheckRound(token, { secret: SAVED_SECRET, bind: roundBinding(String(call.research_target)),
+            now: NOW }).previous;
+          expect(round, "The replay must return a valid signed round token").toBeDefined();
+          // This draft adds repeat-check diagnostics to the signed round token. Compare the rest of the
+          // verified state, including pending research, wherever the token appears in the result.
+          const { comparison: _comparison, ...sharedRound } = round!;
+          wire = wire.replaceAll(token, `cr2~${Buffer.from(JSON.stringify(sharedRound)).toString("base64url")}`);
+        }
+        return JSON.parse(sinceBase?.(wire) ?? wire);
+      };
+      expect(comparableWire(off!)).toEqual(comparableWire(base));
     }
     return on!;
   }

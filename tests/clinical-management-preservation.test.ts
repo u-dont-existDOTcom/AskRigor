@@ -50,7 +50,7 @@ describe("root clinical-management and patient-specific safety gates", () => {
   it("places both Critical gates before ranking and outside Functional Health Coaching", async () => {
     const hrp = await readFile(new URL("protocols/HRP_Full.xml", ROOT), "utf8");
     expect(XMLValidator.validate(hrp)).toBe(true);
-    expect(hrp).toMatch(/version="20\.6\.51" revisionDate="2026-12-02"/u);
+    expect(hrp).toMatch(/version="20\.6\.54" revisionDate="2026-12-03"/u);
 
     const management = '<ClinicalManagementPreservationGate priority="Critical">';
     const safety = '<PatientSpecificInterventionSafetyReconciliationGate priority="Critical">';

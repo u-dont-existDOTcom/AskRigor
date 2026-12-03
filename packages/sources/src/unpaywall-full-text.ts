@@ -1,3 +1,4 @@
+import { matchSsrnWorkingPaper, type SsrnWorkingPaperLookup } from "./ssrn-working-paper.js";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { dirname, join, sep } from "node:path";
@@ -224,6 +225,8 @@ interface ExtractPdfInput {
   allowVerifiedPdfBody?: boolean;
   onInspection?: (admission: FullTextAdmission) => void;
   onIdentity?: (verification: "doi_exact" | "pii_exact" | "title_match") => void;
+  workingPaper?: SsrnWorkingPaperLookup;
+  onIdentityLimit?: (limitation: string) => void;
 }
 
 export async function extractAuditablePdf(
@@ -264,7 +267,22 @@ export async function extractAuditablePdf(
       pageTexts.push(text);
     }
     const frontPages = pageTexts.slice(0, 2).join("\n");
-    const identity = verifyArticleIdentity(input.identity ?? { doi: input.doi, title: input.title }, frontPages, undefined, { pdf: true });
+    let identity = verifyArticleIdentity(input.identity ?? { doi: input.doi, title: input.title }, frontPages, undefined, { pdf: true });
+    let version = input.version;
+    let title = input.title;
+    const workingPaper = input.workingPaper;
+    if (identity === undefined && workingPaper !== undefined) {
+      if ("limitation" in workingPaper) input.onIdentityLimit?.(workingPaper.limitation);
+      else {
+        const checked = matchSsrnWorkingPaper(workingPaper.paper, pageTexts);
+        if ("limitation" in checked) input.onIdentityLimit?.(checked.limitation);
+        else {
+          identity = "title_match";
+          version = checked.version;
+          title = workingPaper.paper.title;
+        }
+      }
+    }
     if (identity === undefined) return undefined;
     input.onIdentity?.(identity);
     let indexed = indexPdfText(pageTexts.map((text, i) => ({ text, pageNumber: i + 1 })));
@@ -286,8 +304,8 @@ export async function extractAuditablePdf(
         ...(input.doi === undefined ? {} : { doi: input.doi }),
         ...(input.identity?.pmcid === undefined ? {} : { pmcid: input.identity.pmcid }),
         ...(input.identity?.pmid === undefined ? {} : { pmid: input.identity.pmid }),
-        ...(input.title === undefined ? {} : { title: input.title }),
-        ...(input.version === undefined ? {} : { version: input.version }),
+        ...(title === undefined ? {} : { title }),
+        ...(version === undefined ? {} : { version }),
         format: "pdf_text",
         content_sha256: contentHash,
         document_completeness: "full_text_with_body",
