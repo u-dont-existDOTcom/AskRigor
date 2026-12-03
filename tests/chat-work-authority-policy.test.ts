@@ -74,6 +74,44 @@ describe("AskRigor Chat/Work authority policy", () => {
     expect(policy.ownerAuthority).toMatchObject({ paidModelInferenceAllowed: false, maximumModelApiSpendUsd: 0 });
   });
 
+  it("records Venice's daily development credit without authorizing a live test or release", () => {
+    const scope = "VENICE_FIRST_FOR_OWNER_DEV_CLAUDE_CALLS";
+    const decision = policy.paidModelInferenceDecisions?.find(({ scopes }) => scopes.includes(scope));
+    expect(decision).toMatchObject({
+      date: "2026-11-30", provider: "VENICE_CLAUDE_API", funding: "OWNER_EXPIRING_DAILY_VENICE_CREDIT",
+      scopes: [scope],
+      ceiling: {
+        basis: "OWNER_EXPIRING_DAILY_VENICE_CREDIT",
+        maximumModelApiSpendUsdPerDay: 5,
+        spendBeyondCreditsPermitted: false,
+        note: expect.stringContaining("Nothing is spent beyond that credit."),
+      },
+      ownerWords: [
+        "i have $5 daily credit on venice (and maybe soon $10) which expires every day, so you should be using venice api before using claude directly, and yes max out my venice api for sure (so keep using it until it says no credits/fails)",
+      ],
+      notRecorded: ["the API key", "the key's location"],
+      releaseApprovalRequired: true, codexOrWorkMayAuthorPaidProposal: false,
+    });
+    expect(evaluateGateRequest(policy, request({ modelApiSpendScope: scope, modelApiSpendUsd: 0 }))).toEqual([]);
+    expect(evaluateGateRequest(policy, request({ modelApiSpendScope: scope, modelApiSpendUsd: 1 })))
+      .toEqual(["owner decision OWNER_VENICE_FIRST_W8 still requires separate release approval before model API spending"]);
+  });
+
+  it.each(["INFERENCE", "ADMIN"])("refuses to record a Venice %s key in a decision", (keyType) => {
+    const candidate = ["VENICE", keyType, "KEY", "x".repeat(42)].join("_");
+    const edited = withDecision({ ownerWords: [candidate] });
+    expect(validateCanonicalPolicy(edited)).toContain(
+      "paid model inference decision OWNER_ANSWER_221 must not record a key, a workspace ID or a local path",
+    );
+  });
+
+  it("cannot use a daily ceiling to override an existing Anthropic monthly approval", () => {
+    const edited = withDecision({ ceiling: { ...decision221.ceiling, maximumModelApiSpendUsdPerDay: 999 } });
+    expect(validateCanonicalPolicy(edited)).toContain("paid model inference decision OWNER_ANSWER_221 must use its existing monthly API credit ceiling");
+    expect(evaluateGateRequest(edited, request({ modelApiSpendScope: "MEANING_JUDGE_ON_OWNER_DEV_ACCOUNTS",
+      modelApiSpendUsd: 401 }))).toEqual(["model API spend 401 exceeds the ceiling 400 of owner decision OWNER_ANSWER_221"]);
+  });
+
   it("refuses a nonzero ceiling without a decision that names its date, scope, funding and ceiling", () => {
     const opened: ChatWorkPolicy = {
       ...policy,

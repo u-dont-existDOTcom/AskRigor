@@ -151,6 +151,7 @@ import {
 } from "./own-ai-planner.js";
 import type { ResearchReviewer } from "./research-reviewer.js";
 import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_WITH_CORE } from "./full-protocol.js";
+import { senseCheckGuidance, senseCheckGuidanceSchema } from "./sense-check.js";
 import { FULL_RESEARCH_PENDING_REQUEST, fullResearchAuthorized } from "./full-research.js";
 import { TRIAL_OFF_NOTHING_CHANGED, ownAiPlannerTrial, researchTrialState, researchTrialText, trialOffered, type ResearchSwitchModes,
   type ResearchTrialWindows } from "./research-trial.js";
@@ -538,6 +539,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
       "in UTC; null when none runs."),
   // The full-protocol line (28 Nov 2026; runtime only): inspect carries it, so a test round can tell its runs apart.
   full_protocol_line: z.literal(true).optional(),
+  sense_check: senseCheckGuidanceSchema.optional(),
   // Owner answer 412a (24 Nov 2026; runtime only): HRP's core, the bytes load_protocol serves for section "core". The last
   // field, its text the last of it, so that what an app cuts short is the text's end, which ends_with shows.
   hrp_core: z.object({
@@ -753,6 +755,7 @@ export interface ResearchContributorToolOptions {
   hrpCoreFor?: (accountKey: string, devAccount: boolean) => boolean;
   /** Whether an active account's inspect result carries the full-protocol line. */
   fullProtocolFor?: (accountKey: string, devAccount: boolean) => boolean;
+  senseCheck?: () => { venice: boolean } | undefined;
   /** The receipt load_protocol gives for the core, for a plan_research result that hands it over; undefined: unsigned. */
   hrpCoreReceipt?: (core: HrpCore) => string | undefined;
   /**
@@ -1618,13 +1621,16 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           options.fullProtocolFor?.(accountKey, devAccount) === true
         ? (options.hrpCoreFor?.(accountKey, devAccount) === true ? FULL_PROTOCOL_INSPECT_WITH_CORE : FULL_PROTOCOL_INSPECT)
         : undefined;
+      const senseCheck = parsed.action === "inspect" && access.status === "ACTIVE" && devAccount
+        ? options.senseCheck?.() : undefined;
+      const senseGuidance = senseCheck === undefined ? undefined : senseCheckGuidance(senseCheck.venice);
       const chatgptReminder = fullProtocolLine !== undefined && chatgpt ? FULL_PROTOCOL_CHATGPT : undefined;
       const correctionReportStep = parsed.action === "inspect" && settings?.detailedLessonReports === true
         ? DETAILED_CORRECTION_REPORT_GUIDANCE : undefined;
       // Owner answer 457: inspect's first sentence, while the first look's trial holds for the account (text D).
       const firstLookLine = parsed.action === "inspect" && options.firstLook?.(accountKey, devAccount) === true
         ? FIRST_LOOK_INSPECT : undefined;
-      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, firstLine,
+      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, senseGuidance?.instruction, nextStep ?? askedRequest, firstLine,
         correctionReportStep].filter(Boolean).join(" ");
       const accessMessage = access.status === "ACTIVE"
         ? `AskRigor research access is active in ${access.mode === "FREE_CONTRIBUTOR" ? "free contributor" : "paid private"} mode.` +
@@ -1638,7 +1644,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       return {
         content: [{
           type: "text",
-          text: [firstLookLine, fullProtocolLine, chatgptReminder, accessMessage, noticeMessage].filter(Boolean).join(" ") +
+          text: [firstLookLine, fullProtocolLine, chatgptReminder, senseGuidance?.instruction, accessMessage, noticeMessage].filter(Boolean).join(" ") +
             (plain === undefined ? "" : ` ${plainAnswerRequest(plain.note,
               options.claimAccounting?.(accountKey, devAccount) === true, planned)}`) +
             (askedRequest === undefined ? "" : ` ${askedRequest}`) +
@@ -1667,6 +1673,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           accountReference,
           ...(geminiLinks === undefined || geminiLinks === 0 ? {} : { geminiLinks }),
           ...(fullProtocolLine === undefined ? {} : { full_protocol_line: true }),
+          ...(senseGuidance === undefined ? {} : { sense_check: senseGuidance }),
           ...(inspectStep ? { next_step: inspectStep } : {}),
         }),
       };

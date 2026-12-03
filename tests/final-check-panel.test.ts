@@ -918,7 +918,7 @@ describe("evidence explorer switch and text fallback", () => {
   async function connector(surface: McpSurface, secret = SECRET, register = registerTools) {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
-    const judge = vi.fn(async (_bundle: MeaningJudgeBundle) => ({
+    const judge = vi.fn(async (_bundle: MeaningJudgeBundle, _ownerDev?: boolean) => ({
       judgment: { status: "skipped" as const, reason: "off" as const }, cached: false, costUsd: 0, milliseconds: 0,
     }));
     const fullText = vi.fn((handle: string): SourceLineDocument | undefined => handle === HANDLE_AUDITED
@@ -992,6 +992,7 @@ describe("evidence explorer switch and text fallback", () => {
       fullText.mockClear();
       abstract.mockClear();
       const result = await finish(call, "dev");
+      for (const args of judge.mock.calls) expect(args).toEqual([expect.anything(), true]);
       runs.push({ result, judge: [...judge.mock.calls], fullText: [...fullText.mock.calls], abstract: [...abstract.mock.calls] });
     }
     const [off, on] = runs;
@@ -1002,7 +1003,11 @@ describe("evidence explorer switch and text fallback", () => {
       baseline.fullText.mockClear();
       baseline.abstract.mockClear();
       const result = await baseline.finish(call, "dev");
-      const base = { result, judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
+      // The Venice integration adds the authenticated owner-dev flag as the judge's second internal argument.
+      // This fixture calls both revisions as "dev". Adapt only a legacy one-argument call; preserve and compare
+      // every supplied argument otherwise. Current calls above must explicitly pass true with no extra arguments.
+      const base = { result, judge: baseline.judge.mock.calls.map((args) => args.length === 1 ? [args[0], true] : args),
+        fullText: baseline.fullText.mock.calls,
         abstract: baseline.abstract.mock.calls };
       const first = off!.result.content[0];
       expect(first?.type === "text" ? first.text.split("\n") : []).toEqual(

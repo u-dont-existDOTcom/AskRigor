@@ -105,6 +105,7 @@ describe("AskRigor plugin package", () => {
       "a `findings_card` of the answer's best findings",
       "copy its `caveats`",
       "If they offer a save, call `save_research_findings` only after the user says yes.",
+      "Never claim a step the server did not verify. Follow active `sense_check` guidance.",
     ]);
   });
 

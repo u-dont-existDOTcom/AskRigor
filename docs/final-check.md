@@ -855,3 +855,117 @@ threads exist." These remain advisory notes and consume no rounds. Search and re
 relevant threads in full, continue when `more` or `next_page` is present, count people rather than comments, and
 report how many threads it found and read and why it stopped. A receipt records actual retrieval, not the truth or
 representativeness of a public report.
+
+
+## Sense-check pilot
+
+This remains a development pilot, off by default. An active development account gets the prompts from
+`manage_research_access` when `ASKRIGOR_SENSE_CHECK=on`. The initial reader checks the whole supplied answer
+against its question for reasoning gaps, contradictions, circular reasoning, unexplained terms and materially
+unclear sentences. It must explain the likely misunderstanding and preserve quantities, negation, conditions,
+comparison groups and uncertainty. Length or a technical word alone is not a defect. A different-company reader
+sees the full question and draft plus candidate IDs and exact quotations, without the first diagnosis or repair.
+Both readers share a three-finding cap; further issues require partial coverage.
+
+### Exact inputs and honest results
+
+The app submits the unchanged draft and `later_inputs.sense_check` with `mode: "caller"`. Each `first` or optional
+`second` reply includes `company`, optional `model`, `rubric_id` copied from the guidance and `reader_input`, the
+literal JSON string actually sent to that reader. The app attaches these fields, rather than asking a model to
+calculate hashes. The initial JSON is `{question, question_source, answer}`; the second adds
+`candidates: [{id, quotes: ["exact quotation", ...]}]` for the usable findings. Candidate quotation strings and
+IDs must match the grounded first reply. `senseCheckInput` in `sense-check.ts` builds this input.
+
+`question_source` is `asked`, `research_target` or `none`. Supply the original question in `later_inputs.asked`;
+a target substituted for a missing question and Gemini's draft-only context both produce explicit limits.
+The standard caller route uses `asked` or `research_target`; `none` is only for the compact server connector.
+The question follows the finalizer's existing parsing: trim a string at both ends, or trim each message and join
+messages with two newlines, within 6,000 characters. JSON-string `later_inputs` uses the same parsing. The fallback
+uses `research_target` trimmed at both ends, as the ordinary input schema does. The answer
+itself is never trimmed or normalized. JSON object-key order and whitespace outside strings do not matter for binding. Every string value must match
+exactly. Missing or mismatched inputs, including an old empty reply, never become a completed reading of a new
+draft. `rubric_id` is derived from all three actual prompt strings.
+
+AskRigor checks that each quotation occurs exactly once in the draft. `fix` lists initial findings both readers
+confirmed in the same category. `notes` keeps open and rejected findings. Each returned item has a stable ID
+within that review. `status: "complete"` describes the declared reading coverage; it does not mean that no
+issues exist or that the answer is true. `draft_sha256` identifies the answer; `input_sha256` identifies the
+question, its source and answer (and the complete repair packet for a repair).
+
+The `readers` array distinguishes caller-declared company/model from server-observed provider/model. Input
+binding detects accidental staleness. It cannot authenticate a caller's claimed reader or prove that the client
+later displayed the checked bytes. These checks do not establish human comprehension or factual source support.
+
+### One initial reading and one repair
+
+The server reserves at most one initial reading per account, exact research target and rubric for one hour in
+this process. Changing the draft or question does not restart that budget. Repeated calls report
+`already_attempted` or `not_rechecked_revision`, with the previous outcome code, and make no new reader call.
+A caller can replace an unavailable or partial Venice result once, for the exact same input and only before a
+repair starts. This replacement spends no server credit, gets a new review ID, invalidates the old parent result,
+and does not extend expiry. A server retry, another caller replacement, or a changed input remains blocked.
+The result labels this as caller-declared fallback. External caller model invocations remain outside the server's
+spending control. The compact Gemini path uses the signed run as its target. Its revised drafts receive an explicit not-rechecked
+state; its current input contract does not support the repair packet below.
+
+For the standard path's one focused repair, send:
+
+```json
+{
+  "mode": "repair",
+  "prior_answer": "the exact earlier draft",
+  "prior_result": "the entire earlier sense_check object, as an object rather than this placeholder",
+  "responses": [{"id": "f1", "action": "fixed", "reason": "What changed, or why the diagnosis is disputed."}]
+}
+```
+
+Every earlier confirmed or open finding needs exactly one response: `fixed`, `disputed` or `unresolved`, with a
+reason. A clean original may have an empty response list when checking an edit. The old draft and entire result
+must match the account-bound history. Missing history, expired history, changed questions, changed old findings
+or a repair of an already-repaired result cannot be reported as verified repairs.
+
+For a caller repair reader, first use `mode: "prepare_repair"` with the same prior answer/result and writer
+responses. This returns `repair_input`, the exact JSON packet for the reader, and the rubric ID. No sense-check
+model runs and no repair attempt is consumed. It remains an ordinary finalization round with the usual checks
+and effects. Its status is unavailable with `reason_code: "repair_input_ready"` because
+there is no reading yet. Pass that input literally to `repair_reader`, then submit `mode: "repair"` with `review`
+containing its coverage, verdicts, new findings, company, optional model, `rubric_id` and the unchanged input as
+`reader_input`. The caller never has to calculate UTF-16 offsets or rebuild old findings.
+
+The packet contains the current question/source/answer, prior answer, earlier active findings, responses and one
+conservative span covering all edits. The server verifies the parent first, then prepares the packet transiently.
+The exported builder is useful to in-process callers but is not required for remote clients. A mismatched caller
+binding returns the expected input without consuming the attempt; a corrected submission can run once. Unknown
+or tampered history returns no prepared packet. Once a valid repair starts, a failure still consumes the attempt.
+
+The repair reader gets both full drafts as context and judges earlier findings, edits and their effects on
+dependent conclusions. It returns one `resolved`, `unresolved` or `disputed` verdict per earlier finding. A
+writer's assertion that an item is fixed is not proof. New issues are open, single-reader advice; they do not
+start another loop. `scope: "repair_and_changes"` distinguishes this from `whole_answer`. An ordinary final-check
+pass does not verify a semantic repair. Correct content can remain unchanged after a reasoned dispute.
+
+### Optional Venice route and operational limits
+
+With `ASKRIGOR_SENSE_CHECK_VENICE=on` too, the app can request `{"mode":"server"}` for the initial reading, or
+omit `review` from the bound repair packet. All modes wait until the ordinary check passes and authorized research is complete, without consuming an attempt while waiting. A blocked
+ordinary result, unavailable reader, timed-out attempt, duplicate or changed draft gets an explicit sense-check
+state. The six ordinary stopping checks, required next steps and limits are unchanged.
+
+The first reader is Claude Opus 5.5; confirmation and the single repair reader use OpenAI GPT-6.2 Sol, through
+Venice only. The adapter records the actual returned model identifier and accepts a text block after a non-text
+block. Each provider read has at most 60 seconds; the initial sequence also shares a 120-second overall deadline,
+and a repair has a 60-second overall deadline. Request cancellation propagates through metadata and inference
+calls. When the server finishes a failed reading, its ordinary result remains available. The client may have a
+shorter timeout that this server cannot discover; delivery after such a timeout is not guaranteed.
+
+History keeps digests, random review IDs, outcome codes, expiry and a repair reservation only. It retains no raw
+draft, question, quotation or reader reply. A route enum permits the single caller fallback described above. There are at most 2,000 active records; a full store refuses new work
+rather than evicting live reservations. Expired records are swept. A restart loses history; multiple processes do
+not share a global attempt cap. The existing credit ceiling is a separate protection. Caller-run model invocations
+are outside the server's spending control.
+
+The provider uses only the owner's expiring Venice credit, with the existing verified zero-cash key and daily
+ceiling. It logs known credit and cash costs, or unknown costs after a submitted timeout. No direct paid model
+API fallback was added. Neither switch is enabled by this implementation. See
+[research and evaluation limits](whole-answer-review-evaluation.md) and the
+[implementation plan and review dispositions](superpowers/plans/2026-12-03-whole-answer-review-reliability.md).
