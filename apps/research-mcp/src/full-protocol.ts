@@ -12,8 +12,11 @@ const INSPECT_OPENING = "Follow every step of the AskRigor protocol precisely. G
   "further calls. It is canonical for this research and its answer (Universal canonical_protocol_execution_gate, HRP " +
   "ProtocolExecutionAndComplianceGate): after registering the plain answer and before the first search, ";
 const RESEARCH_DEPTH_GUIDANCE = "Do each step diligently: read what a step says to read, at the depth it says. " +
-  "Before you answer, fix everything AskRigor's checks ask you to fix, and run the check again until it passes or says " +
-  "what is left; never answer around a failed check. When people's own reports (forums, comments, reviews) and " +
+  "Before you answer, do your best to fix everything AskRigor's checks ask you to fix. " +
+  "Until the check passes or stops, run it again after each correction, or after new evidence that could settle an open problem. " +
+  "When it stops, or no useful repair or evidence step remains, give only the part the research supports, " +
+  "as the check's result says to present it, and say what you could not verify. " +
+  "When people's own reports (forums, comments, reviews) and " +
   "published sources both bear on the question, use each to direct the search of the other, and say what each added. " +
   "This is the default for every question; only if the person asks for a fast answer, shorten the research and say " +
   "what you skipped.";
