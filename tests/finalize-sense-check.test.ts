@@ -146,6 +146,27 @@ describe("sense check at the ordinary final-check entry points", () => {
     });
   });
 
+  it("normalizes JSON-string asked for the ordinary reviewer just as the object form with the pilot off", async () => {
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK", "off");
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK_VENICE", "off");
+    const service = await accountService();
+    const review = vi.fn(async () => ({
+      reviewing: { status: "skipped" as const, reason: "given_before" as const }, costUsd: 0, milliseconds: 0,
+    }));
+    const call = server({ researchContributorAccessService: service, researchReviewer: { enabled: true, review } });
+    const later = { findings_save: "off", asked: [`  ${QUESTION}\n `, " \nFocus on Sunday.  "] };
+    for (const later_inputs of [later, JSON.stringify(later)]) {
+      const result = await call("finalize_research", { ...fullInput, later_inputs });
+      expect(result.structuredContent?.sense_check).toBeUndefined();
+    }
+    expect(review).toHaveBeenCalledTimes(2);
+    for (const callNumber of [1, 2]) expect(review).toHaveBeenNthCalledWith(callNumber, {
+      asked: `${QUESTION}\n\nFocus on Sunday.`, researchTarget: fullInput.research_target, answer: SENTENCE,
+    }, service.accountKeyForSubject(DEV));
+    expect(devVenice).not.toHaveBeenCalled();
+    expect(senseCheckHistory.size()).toBe(0);
+  });
+
   it("skips a blocked draft and reserves one passing read across concurrent and repeated calls for an hour", async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.stubEnv("ASKRIGOR_SENSE_CHECK", "on");

@@ -880,7 +880,8 @@ IDs must match the grounded first reply. `senseCheckInput` in `sense-check.ts` b
 a target substituted for a missing question and Gemini's draft-only context both produce explicit limits.
 The standard caller route uses `asked` or `research_target`; `none` is only for the compact server connector.
 The question follows the finalizer's existing parsing: trim a string at both ends, or trim each message and join
-messages with two newlines, within 6,000 characters. JSON-string `later_inputs` uses the same parsing. The answer
+messages with two newlines, within 6,000 characters. JSON-string `later_inputs` uses the same parsing. The fallback
+uses `research_target` trimmed at both ends, as the ordinary input schema does. The answer
 itself is never trimmed or normalized. JSON object-key order and whitespace outside strings do not matter for binding. Every string value must match
 exactly. Missing or mismatched inputs, including an old empty reply, never become a completed reading of a new
 draft. `rubric_id` is derived from all three actual prompt strings.
@@ -924,8 +925,9 @@ must match the account-bound history. Missing history, expired history, changed 
 or a repair of an already-repaired result cannot be reported as verified repairs.
 
 For a caller repair reader, first use `mode: "prepare_repair"` with the same prior answer/result and writer
-responses. This returns `repair_input`, the exact JSON packet for the reader, and the rubric ID. No model runs
-and no repair attempt is consumed. Its status is unavailable with `reason_code: "repair_input_ready"` because
+responses. This returns `repair_input`, the exact JSON packet for the reader, and the rubric ID. No sense-check
+model runs and no repair attempt is consumed. It remains an ordinary finalization round with the usual checks
+and effects. Its status is unavailable with `reason_code: "repair_input_ready"` because
 there is no reading yet. Pass that input literally to `repair_reader`, then submit `mode: "repair"` with `review`
 containing its coverage, verdicts, new findings, company, optional model, `rubric_id` and the unchanged input as
 `reader_input`. The caller never has to calculate UTF-16 offsets or rebuild old findings.

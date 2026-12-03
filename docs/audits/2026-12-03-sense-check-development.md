@@ -16,6 +16,12 @@ bounded caller completion after a failed/partial Venice result, gate every mode 
 check are ready, prepare exact remote repair packets without spending an attempt, preserve JSON-string question
 binding and give Gemini an accurate surface-specific instruction.
 
+A focused follow-up on candidate `0cd91987` found no concrete blocker introduced by those fixes. It confirmed
+F1–F5 and the supplied portions of F6. Its remaining points led to an ordinary-review serialization regression,
+an accurate text-only preparation result, and explicit guidance about the consumed repair attempt and the
+ordinary-finalization effects of preparing a packet. The plan records exact hashes and all dispositions. The
+follow-up, like the earlier reviews, inspected supplied packets and did not execute the test suite.
+
 ## Synthetic model probes
 
 Four separate fresh Claude Code sessions each received only the applicable system prompt and literal input.
@@ -53,10 +59,10 @@ The rechecked rubric is `40b1158e7701df83ae51171d6291aaf0d561098fea8bc9dfef5323e
 
 ## Deterministic validation
 
-On Node 24.22.3, `npm run typecheck` passed. The pre-integration combined run passed **304 tests** in eleven suites. After integration and the code-review fixes, a combined run of eighteen targeted suites passed **592 tests**:
+On Node 24.22.3, `npm run typecheck` passed. The pre-integration combined run passed **304 tests** in eleven suites. After integration, the focused-review fixes and main’s dependency updates, a combined run of nineteen targeted suites passed **605 tests** (the preceding eighteen-suite run passed 592):
 sense-check input and output handling; history and repairs; provider adapter; ordinary finalization integration;
 the shared Venice provider; frozen tool lists; tool-list currency; plugin packaging; debug vocabulary; ordinary
-final-check gates; the compact Gemini final check; pending-research, first-look and answer-provenance behavior; later-input parsing; and raw-text exclusion from call records.
+final-check gates; the compact Gemini final check; pending-research, first-look and answer-provenance behavior; later-input parsing; ordinary reviewer question normalization with the pilot off; and raw-text exclusion from call records.
 
 The added repair tests first reproduced a separate bookkeeping defect: an old flag with no usable diagnosis or
 grounded quotation could be reported resolved solely on a reader's assertion. Such findings now remain

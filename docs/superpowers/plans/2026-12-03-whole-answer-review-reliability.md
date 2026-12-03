@@ -56,7 +56,8 @@ response block no longer hides a later text block. Missing original questions ar
 The first implementation used an exported deterministic builder for caller repair packets. Claude's code review
 showed that remote MCP callers could not reliably use it and that a binding error consumed their only repair.
 The final design includes `mode: "prepare_repair"` through the existing finalizer: verify the prior hashes, return
-the exact packet, spend no model call or repair attempt. A mismatched caller binding also returns that packet
+the exact packet, spend no sense-check model call or repair attempt. It is still an ordinary finalization round
+with its usual checks and effects. A mismatched caller binding also returns that packet
 without consuming the attempt. There is no new MCP tool. The old and new complete drafts remain available to the
 reader; one server-computed span conservatively encloses all edits and is not a minimal diff.
 
@@ -85,7 +86,7 @@ complexity without preventing replay across processes.
 - [x] Obtain real Claude review through the verified subscription route.
 - [x] Implement and validate the chosen design.
 - [x] Reconcile Claude's code review.
-- [ ] Save a durable branch/PR handoff with exact evidence and remaining rollout limits.
+- [x] Save a durable branch/PR handoff with exact evidence and remaining rollout limits.
 
 ## Claude code review reconciliation
 
@@ -106,9 +107,40 @@ the returned review hash was `8ccb423e7613f7a8b5348cfe61d3513296d41c1dcf11769db4
 Repair notes now attribute malformed findings to the repair reader. Client timeout and per-target/process limits
 remain explicit boundaries; no background result retention or global spending system was added.
 
+### Focused Claude follow-up
+
+A fresh Max-subscription review of `0cd9198774b4b085a37e3d0931ed530efdf07f20` completed in 176.954 seconds
+with actual `claude-opus-5-5`, high effort, Claude Code 2.1.334, no API key source, tools or MCP servers.
+Its 118,454-byte packet hash was `9d618aa8be852c4d215a1174f698ab397d899163187043af1daf477f32303eba`;
+the verbatim review hash was `70db6f2b2977f1e1257de8e82e76485b8d7a8ed474229b7e0c2a33cea1dada9b`.
+It found F1–F5 resolved and the supplied call-record/serialization evidence sufficient for F6, with no concrete
+blocker introduced by the fixes. It did not execute tests or inspect live transport.
+
+The bounded follow-up produced these dispositions:
+
+- The `partial` caller replacement intentionally includes partial coverage, not only transport failures. It remains
+  explicitly caller-declared, with the same input and expiry, one replacement, and no authentication claim.
+- JSON-string question parsing is an intentional ordinary-review parity fix outside the pilot switches. An actual
+  handler regression now checks object and serialized inputs with both switches off; the old expectation that
+  ignored serialized `asked` was corrected.
+- A failed Venice repair still consumes the one repair attempt. The runtime guidance now states that a caller
+  cannot retry it. The cap was retained rather than adding another retry contract.
+- The repair-scope summary now appears only for a reviewed result. Preparing a packet or returning an unavailable
+  result no longer implies that a review happened; regressions cover both cases.
+- Preparation makes no sense-check model call, but it is still an ordinary finalization round. Guidance and docs
+  now state that boundary. Target fallback trims both ends, matching the existing input schema.
+
+Source checks resolved two omitted-context questions: `ASKED_LIMIT` is 6,000, and runtime output directly reuses
+`senseCheckResultSchema`. The separately published catalog intentionally excludes this runtime pilot extension;
+the frozen tool lists remain unchanged. The published output permits additional properties while runtime parsing validates the full schema. Callers must follow the active runtime guidance; catalog-only consumers may not discover or preserve the extension, and no external-client compatibility probe was run. The separate HTTP
+error-log projection was source-reviewed; a live HTTP logging test was not performed.
+
+Current main subsequently merged dependency-only PR #634 at `e158cbb6`. It changed the lockfile and dependency
+versions, with no runtime conflict. The final validation reruns the affected code against those dependencies.
+
 ## Implementation evidence
 
-The final combined focused run passes 592 tests in eighteen suites after current-main integration and code-review fixes; type checking passes. The earlier pre-integration run passed 304 tests in eleven suites. The first live development
+The final combined focused run passes 605 tests in nineteen suites after current-main dependency integration and the focused-review fixes; type checking passes. The preceding run passed 592 tests in eighteen suites. The earlier pre-integration run passed 304 tests in eleven suites. The first live development
 probe exposed a shared prompt-contract defect and a risky illustrative rewrite. The correction embeds the
 actual field schemas in each fresh reader prompt and forbids guessed facts in replacement wording. A single
 bounded recheck of the same four inputs produced structurally valid replies. The adverse context-loss finding
@@ -118,3 +150,9 @@ Neither deterministic tests nor these four model cases establish improved human 
 ## Release boundary
 
 The shared Venice provider and W17 remain unreleased draft work. Any activation that changes cost, delay, data flow or user-facing behavior needs the corresponding owner release decision. This implementation does not change those decisions, enable either pilot switch, or claim that a remote chat displayed the same bytes that AskRigor checked.
+
+## Durable handoff
+
+Continue the existing draft [PR #591](https://github.com/u-dont-existDOTcom/AskRigor/pull/591), head `w17-sense-check`, with this integrated implementation, review dispositions, development evidence and evaluation protocol. Do not open a second W17 PR. The shared provider remains tied to draft [PR #579](https://github.com/u-dont-existDOTcom/AskRigor/pull/579). Both pilot switches remain off; publication of the source change is not activation.
+
+The final run used Node 24.22.3 and Vitest 5.1.2, began at 19:53:06 UTC on 3 December 2026, and passed all 605 selected tests in 18.48 seconds. No live Venice call, production deployment or plugin reinstall was performed.

@@ -127,7 +127,7 @@ const CALLER_LINE = "Before finalize_research, use a fresh subagent in Claude Co
   '("asked" or "research_target") and answer, using the finished draft unchanged. ' +
   "Send the original question or message list as later_inputs.asked at finalization. The reader's question uses " +
   "that string trimmed at both ends, or each list item trimmed and joined with two newline characters, as the " +
-  "finalizer reads it (at most 6000 characters). If asked is absent or invalid, use the exact research_target as " +
+  "finalizer reads it (at most 6000 characters). If asked is absent or invalid, use research_target trimmed at both ends as " +
   "question with question_source research_target. Do not use question_source none on this caller route. " +
   "Check each quote against that draft. If there are usable flags, ask a " +
   "reader from a different company to use sense_check.second_reader. Give the same JSON object plus candidates, " +
@@ -142,11 +142,13 @@ const CALLER_LINE = "Before finalize_research, use a fresh subagent in Claude Co
   "the declaration so the final check can report those flags as open. Leave second out when no independent verdict " +
   "was available. After the ordinary check passes and authorized research is complete, for one repair check " +
   "send prior_answer, the entire unchanged prior_result and responses (each active finding id, action " +
-  "fixed/disputed/unresolved, and reason). To obtain the exact caller input without any reader call, use mode " +
-  "prepare_repair. Give the returned sense_check.repair_input literally to repair_reader; do not compute offsets " +
+  "fixed/disputed/unresolved, and reason). To obtain the exact caller input without a sense-check reader call, use mode " +
+  "prepare_repair. This is still an ordinary finalization round with its usual checks and effects. " +
+  "Give the returned sense_check.repair_input literally to repair_reader; do not compute offsets " +
   "or reconstruct findings. Then resubmit with mode repair and its reply as review, with reader_input copied from " +
   "repair_input and the rubric_id/company fields. Invalid bindings return the expected input without consuming " +
   "the repair attempt. Without review, mode repair uses the enabled Venice fallback for that one check. " +
+  "Once that repair attempt starts, failure still consumes it and a later caller repair is not accepted. " +
   "The old text and findings are resubmitted for this call; the server keeps only their digests.";
 
 export const isServerSenseCheck = (raw: unknown) => raw !== null && typeof raw === "object" &&
@@ -623,7 +625,7 @@ export async function checkSense(raw: unknown, answer: string, question: string 
 export function senseCheckText(result: SenseCheckResult): string {
   const lines = result.limits.map((limit) => `Sense check: ${limit}`);
   if (result.fallback_from === "venice") lines.unshift("Sense check: this uses the caller's declared reading after an unavailable or partial Venice review of the same input.");
-  if (result.scope === "repair_and_changes") lines.unshift("Sense check: a focused review of the earlier findings and edits, not a fresh whole-answer review.");
+  if (result.scope === "repair_and_changes" && result.reason_code === "reviewed") lines.unshift("Sense check: a focused review of the earlier findings and edits, not a fresh whole-answer review.");
   if (result.instruction !== undefined) lines.push(result.instruction);
   for (const item of result.fix) {
     lines.push(`Sense-check item ${item.position}: ${item.reason} Suggested fix: ${item.repair} ` +

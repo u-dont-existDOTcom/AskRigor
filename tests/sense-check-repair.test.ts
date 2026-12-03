@@ -415,6 +415,8 @@ describe("remote caller preparation without reading or reservation", () => {
     expect(prepared).toMatchObject({ status: "unavailable", scope: "repair_and_changes", reason_code: "repair_input_ready",
       readers: [], repair_input: expect.any(String) });
     expect(prepared.repair_verdicts).toBeUndefined();
+    expect(senseCheckText(prepared)).not.toContain("a focused review of the earlier findings");
+    expect(senseCheckText(prepared)).toContain("No reader ran");
     expect(JSON.parse(prepared.repair_input!)).toMatchObject({ question: QUESTION, question_source: "asked",
       answer: REVISED, prior_answer: ORIGINAL, findings: prior.fix, responses: request.responses, changes: expect.any(Array) });
     const repeated = await checkSense(request, REVISED, QUESTION, settings);
@@ -449,6 +451,7 @@ describe("remote caller preparation without reading or reservation", () => {
         reason_code: loss === "tampered result" ? "history_mismatch" : "history_unavailable", readers: [] });
       expect(result.repair_input).toBeUndefined();
       expect(result.repair_verdicts).toBeUndefined();
+      expect(senseCheckText(result)).not.toContain("a focused review of the earlier findings");
       expect(reader).not.toHaveBeenCalled();
     },
   );

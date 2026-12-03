@@ -203,7 +203,7 @@ describe("AskRigor's own review at the final check (owner answer 301a)", () => {
     expect(finalCheckAsked({ later_inputs: { asked: ["a", "b"] } })).toBe("a\n\nb");
     expect(finalCheckAsked({ asked: "top level" })).toBe("top level");
     expect(finalCheckAsked({ asked: "top level", later_inputs: { asked: "later" } })).toBe("later");
-    expect(finalCheckAsked({ later_inputs: "{\"asked\":\"as text\"}" })).toBeUndefined();
+    expect(finalCheckAsked({ later_inputs: "{\"asked\":\"as text\"}" })).toBe("as text");
     expect(finalCheckAsked(null)).toBeUndefined();
     expect(laterInputNames("finalize_research")).toContain("asked");
   });
