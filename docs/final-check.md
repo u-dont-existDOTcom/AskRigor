@@ -149,6 +149,17 @@ The [strict runner](askrigor-strict-runner.md) still compares the delivered answ
 that integrity check is separate from wording a limit. A passing check does not certify that the AI acted
 on every note or completed the research method: the AI remains responsible for that work and its limits.
 
+The proposed maker-funding note (owner question 467 awaiting approval) uses two later inputs. In
+`source_funding`, each entry gives a `source` from `key_sources`, a `status` of `maker`, `independent`,
+`mixed`, `paper_doesnt_say` or `not_checked`, and when available a verbatim `funding_quote`.
+`paper_doesnt_say` requires a receipt for a full reading. A quote is matched in the stored text tied to the
+same paper. The check compares the exact words and punctuation in any language, allowing layout whitespace. The AI identifies who paid and whether a study
+is independent of the maker. A quote match alone establishes neither. In `funding_recommendations`, each
+entry names the `recommendation`, its key `sources` and `independent_search` as `none_found` or `not_searched`
+when applicable. A recommendation with no declared independent study carries the limit its declarations support.
+The panel lists these limits beneath a passing answer. Missing information and quote mismatches are notes,
+with no round or step to correct the submission.
+
 A pass is the turn's last check unless the draft itself changes (11 November 2026; released 12 November). In the 10 November
 timing runs, 49 of 88 final-check calls came after the check had passed in the same turn, invited by "to change anything
 in it, call finalize_research again" on every pass and by notes about later inputs; HRP asks for another call only on

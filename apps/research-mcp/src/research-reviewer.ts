@@ -64,7 +64,7 @@ export const OWNER_DAILY_CEILING_WITH_REVIEW_USD = 7;
 // preliminary and ended on "more research is needed", and the person could not tell what was unexamined or what
 // would happen next): a draft that calls itself preliminary without saying what is left, what comes next, why it could
 // change the conclusion and whether that work is starting or waits for them.
-export const RESEARCH_REVIEWER_RUBRIC_VERSION = "2026-12-02.1";
+export const RESEARCH_REVIEWER_RUBRIC_VERSION = "2026-12-03.1";
 
 // The rubric as tried on plan workers on 13 November 2026 (docs/superpowers/plans/2026-11-09-research-steering.md).
 // Stable instructions first, so
@@ -83,6 +83,7 @@ Second, check the draft for these, in this order:
 3. A reading of the question the person probably did not mean, or an answer that verifies where the person asked what was said or done.
 4. A source cited without what it can and cannot show for this question.
 5. A draft that calls itself preliminary, provisional or a first pass, or that ends on more research being needed, without saying what that means for this person: which sources or options were not yet looked at, what the next steps are, in order, why they could change the conclusion or the ranking, and whether that work is starting now or waits for their go-ahead.
+6. A result in the maker's favour stated without saying who paid beside it, or given the same weight as independent work despite having no independent confirmation. Check whether a regulator re-analysed the maker's data or a review pooled maker trials before crediting it as independent evidence.
 
 A gap is only something that changes what this person takes away: an answer to what they asked that is missing, a statement that is wrong or stronger than its support, or evidence that would move the conclusion. Background, context and thoroughness beyond what they asked are not gaps: when the person asked for one figure from one named study and the draft gives it correctly with its source, the usual right reply is no gaps.
 

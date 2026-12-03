@@ -8,6 +8,11 @@ How to use this:
 4. Owner answer numbers (such as "240a") point to the owner's private decisions page; the protocols, docs and release records here hold the detail.
 5. Add an entry whenever the owner decides something a later change could undo by accident.
 
+## Maker-funded results
+
+**State maker support beside the result and give it less weight when it lacks independent confirmation.**\
+On 3 Dec 2026 the owner said, "i'm sitll seeing answers that are coming from studies that are done by the vendors, treated as if that's nota  reason to distrust them". His 9 Oct direction (question 58) was "weight independent outcomes over sponsor-funded trials". Naming funding alone still let a maker-backed result determine the ranking. The draft puts the full rule beside study-reading disclosure and a short rule in the always-loaded core. The final check lists recommendation-specific funding limits from the AI's declarations, validates any quoted funding words in the text already held, and uses the existing six checks for pass or fail. The draft reviewer asks whether the funding changed how the answer weighed the result. The Atlas shows a short funding label where the card's cited support warrants it. The draft uses 20.6.52 from 20.6.51 and awaits the owner's word-for-word answer to question 467.
+
 ## Atlas research requests
 
 **Propose new investigations separately from findings; complement rather than replace existing research registries and funding platforms.**

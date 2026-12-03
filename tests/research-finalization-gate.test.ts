@@ -4324,3 +4324,66 @@ describe("27 Oct quota-only check regressions", () => {
     expect(advisoryNotes(result).some((step) => step.startsWith("1 search(es) in the latest discovery rounds did not complete. Rerun them"))).toBe(true);
   });
 });
+
+describe("funding declarations at the final check", () => {
+  const source = "10.1000/invented-funding";
+  const receipt = sign("study_audit", { doi: source, handle: "invented-paper-text" });
+  const request = {
+    research_target: TARGET,
+    answer_draft: "Consider the invented option. Its results are uncertain.",
+    receipts: [receipt],
+    key_sources: [{ id: source, status: "validated", read_depth: "full_text_audited" }],
+  };
+
+  it("adds the declared funding limit without a step or an extra round, and checks a quote in any language", () => {
+    const funding_quote = "本研究由 制造商资助。";
+    const looked: string[] = [];
+    const fundingText = (handle: string) => {
+      looked.push(handle);
+      return handle === "invented-paper-text" ? { kind: "full_text" as const,
+        blocks: [{ text: "本研究由" }, { text: "制造商资助。", runsOn: true }] } : undefined;
+    };
+    const baseline = finalizeResearchRaw(request, options);
+    const checked = finalizeResearchRaw({ ...request, later_inputs: {
+      source_funding: [{ source, status: "maker", funding_quote }],
+      funding_recommendations: [{ recommendation: "the invented option", sources: [source], independent_search: "none_found" }],
+    } }, { ...options, fundingText });
+    expect(checked.status).toBe("ready_with_limits");
+    expect(checked.next_steps).toEqual(baseline.next_steps);
+    expect(checked.round).toEqual(baseline.round);
+    expect(checked.limits).toContain("No study independent of the maker was found for the invented option.");
+    expect(looked).toEqual(["invented-paper-text"]);
+    expect(checked.notes?.join(" ")).not.toContain("funding quote");
+    expect(JSON.stringify(checked)).not.toContain(funding_quote);
+  });
+
+  it("sets claim-specific limits for unchecked funding and rejects a silence declaration from an abstract", () => {
+    const result = finalizeResearchRaw({ ...request, receipts: [sign("pubmed_record", { doi: source })],
+      key_sources: [{ id: source, status: "lead_only", read_depth: "abstract_only" }], later_inputs: {
+        source_funding: [{ source, status: "paper_doesnt_say" }],
+        funding_recommendations: [{ recommendation: "the invented option", sources: [source] }],
+      } }, options);
+    expect(result.limits).toContain("Who paid for the studies behind the invented option wasn't checked.");
+    expect(result.limits.join(" ")).not.toContain("No study independent");
+    expect(result.notes?.join(" ")).toContain("receipts don't show a full reading");
+  });
+
+  it("does not match a reworded funding quote or use support declared for a different recommendation", () => {
+    const independent = "10.1000/invented-independent";
+    const funding_quote = "Le fabricant n’a pas financé l’étude.";
+    const result = finalizeResearchRaw({ ...request,
+      receipts: [...request.receipts, sign("study_audit", { doi: independent })],
+      key_sources: [...request.key_sources, { id: independent, status: "validated", read_depth: "full_text_audited" }], later_inputs: {
+        source_funding: [{ source, status: "maker", funding_quote }, { source: independent, status: "independent" }],
+        funding_recommendations: [
+          { recommendation: "option A", sources: [source], independent_search: "none_found" },
+          { recommendation: "option B", sources: [independent] },
+        ],
+      }
+    }, { ...options, fundingText: () => ({ kind: "full_text", blocks: [{ text: "Le fabricant a financé l’étude." }] }) });
+    expect(result.notes?.join(" ")).toContain("wasn't found word for word in stored source text");
+    expect(result.limits).toContain("No study independent of the maker was found for option A.");
+    expect(result.limits.join(" ")).not.toContain("option B");
+    expect(JSON.stringify(result)).not.toContain(funding_quote);
+  });
+});

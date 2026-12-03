@@ -13,6 +13,7 @@ import { shareCodeSchema, sharedAnswerIdSchema, sharedAnswerInputSchema } from "
 import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
 import { sourceReadingInputSchema } from "./source-reading.js";
 import { keyNameSchema, nameFormsSchema, searchCoverageSchema } from "./absence-searches.js";
+import { fundingRecommendationsSchema, sourceFundingSchema } from "./study-funding.js";
 import { studyMapSchema } from "./study-map.js";
 import { ATLAS_SHOWN_BY, keepItemsInputSchema } from "./atlas/kept-review.js";
 import { topicPrivacyReviewSchema } from "./atlas/publication-review.js";
@@ -115,6 +116,8 @@ const findingsSaveMarkerSchema = z.unknown().optional();
 
 const LATER_INPUT_SHAPES = Object.freeze({
   finalize_research: {
+    source_funding: sourceFundingSchema.optional(),
+    funding_recommendations: fundingRecommendationsSchema.optional(),
     community_evidence: z.enum(["researched", "not_relevant"]).optional()
       .describe("Community research declaration. Missing declarations, coverage and lane-report gaps are notes; material access boundaries remain limits to state in your own words."),
     treatment_choice: z.enum(["compared", "not_compared"]).optional()

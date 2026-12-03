@@ -1,3 +1,4 @@
+import { checkStudyFunding, isFundingLimit, signedFundingFlags } from "./study-funding.js";
 import {
   FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
   mergeLaterInputs, TOP_LEVEL_FALLBACK_INPUTS
@@ -78,7 +79,7 @@ import {
 import type { MeaningJudgeSource, MeaningJudgment } from "./meaning-judge.js";
 import {
   quoteShown, sourceLineCheckSchema, sourceLineMissing, sourceLineNotes, sourceLineSchema,
-  type SourceLineLookup, type SourceLineRequest
+  type SourceLineDocument, type SourceLineLookup, type SourceLineRequest
 } from "./source-lines.js";
 import {
   checkStudyMap, readStudyMap, studyMapCheckSchema,
@@ -1913,6 +1914,8 @@ export interface FinalizeResearchOptions {
   meaningJudgment?: MeaningJudgment;
   /** Each source line's quotes as looked up after this check's earlier pass (owner answer 237a), in the lines' order. */
   sourceLineLookups?: readonly SourceLineLookup[];
+  /** Funding quotes use only stored full text already tied to the key paper by receipts. */
+  fundingText?: (handle: string) => SourceLineDocument | undefined;
   /** The study map's texts and registry records as looked up after this check's earlier pass (owner answer 249a). */
   studyMapLookup?: StudyMapLookup;
   /**
@@ -4955,6 +4958,23 @@ export function finalizeResearch(
     nextSteps.splice(0, nextSteps.length, ...roundOpen.map(({ text }) => text));
     stepKinds.splice(0, stepKinds.length, ...roundOpen.map(({ kind }) => kind));
   }
+  const funding = checkStudyFunding({
+    sources: input.source_funding === undefined && input.funding_recommendations === undefined ? [] :
+      input.key_sources.map((source, index) => {
+        // Use exact paper identifiers: a page can host more than one paper.
+        const receipts = paperReceipts({ linkIds: keyLinks[index]!.linkIds });
+        const reads = receipts.filter(({ kind }) => SOURCE_TEXT_KINDS.has(kind));
+        return { id: source.id, name: keySourceName(source).text, fullRead: reads.length > 0,
+          handles: [...new Set(reads.map(({ claims }) => text(claims.handle)).filter(Boolean))] };
+      }),
+    declared: input.source_funding,
+    recommendations: input.funding_recommendations,
+    normalizeId: normalizeIdentifier,
+    textOf: options.fundingText,
+  });
+  for (const note of funding.notes) notes.push(inputNote(note));
+  for (const limit of funding.limits) requireLimit(limit);
+
   const status = checkRound?.status === "stopped"
     ? "stopped"
     : nextSteps.length > 0
@@ -4964,7 +4984,7 @@ export function finalizeResearch(
         : "ready";
   const passed = status === "ready" || status === "ready_with_limits";
   // Limits stay in limits under every status; caveats holds only sentences the answer shows as written.
-  const materialLimits = limits.filter((limit) => !asWritten.has(limit));
+  const materialLimits = limits.filter((limit) => !asWritten.has(limit) && !isFundingLimit(limit));
   if (passed && draft !== undefined && materialLimits.length >= 3) {
     // Exact copying only: retain wording, case and punctuation apart from straight/curly quotes and whitespace.
     const normalizeCopy = (text: string): string => text.replace(/[\u2018\u2019]/gu, "'")
@@ -5137,8 +5157,8 @@ export function finalizeResearch(
       }
       for (const { limit, why } of judgment.limits) {
         const text = limits[limit - 1];
-        // A safety limit is the AI's report, which the judge never reads (promise P69): no verdict on it counts.
-        if (text === undefined || isSafetyLimit(text)) continue;
+        // The judge gets placeholders for these limits, so no verdict on them counts.
+        if (text === undefined || isSafetyLimit(text) || isFundingLimit(text)) continue;
         judgeNotes.push(`The meaning judge reads limits[${limit - 1}] (${JSON.stringify(limitOpening(text))}) as not ` +
           `applying to this answer${because(why)}. Leave it out of the answer's own words; the panel still lists it.`);
       }
@@ -5402,6 +5422,9 @@ export function finalizeResearch(
   // read's receipt signed it (`l`): the save publishes no other page's link.
   const threadLinks = findingsCard.status === "checked" && input.findings_card !== undefined
     ? signedThreadLinks(input.findings_card, (url) => readsOf(url)?.links) : [];
+  const fundingFlags = findingsCard.status === "checked" && input.findings_card !== undefined &&
+    (input.source_funding !== undefined || input.funding_recommendations !== undefined)
+    ? signedFundingFlags(input.findings_card.findings, funding.statusesFor) : [];
   if (passed) {
     output.finalization_receipt = issueResearchReceipt("finalization", {
       status,
@@ -5431,6 +5454,7 @@ export function finalizeResearch(
             ...(atlasReuse.basis.length === 0 ? {} : { atlas: atlasReuse.basis.map(({ number, relation }) => `${number}:${relation}`) }),
             // Owner answer 252a: how each source was read, and what the backing lines' lookups found and where.
             ...(cardReadings.length === 0 ? {} : { rd: cardReadings }),
+            ...(fundingFlags.length === 0 ? {} : { ff: fundingFlags }),
             ...(backingClaims === undefined || backingClaims.bl.length === 0 ? {} : { bl: backingClaims.bl }),
             ...(backingClaims === undefined || backingClaims.bs.length === 0 ? {} : { bs: backingClaims.bs }),
             ...(threadCommunities.length === 0 ? {} : { ft: threadCommunities }),
@@ -5556,7 +5580,8 @@ export function finalizeResearch(
       // A safety limit holds the AI's own words about its research, which stay in this result (promise P69; Codex's
       // review of 21 Nov 2026): the judge reads the answer, which says it, and a fixed line in the limit's place, so the
       // list keeps the numbering the check reads its verdicts by (Codex's recheck).
-      limits: parsedOutput.limits.map((limit) => isSafetyLimit(limit) ? SAFETY_LIMIT_FOR_JUDGE : limit)
+      limits: parsedOutput.limits.map((limit) => isSafetyLimit(limit) ? SAFETY_LIMIT_FOR_JUDGE
+        : isFundingLimit(limit) ? "A study funding limit shown in the panel." : limit)
     });
   }
   return parsedOutput;

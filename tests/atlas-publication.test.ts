@@ -3,12 +3,16 @@ import { describe, expect, it } from "vitest";
 import {
   EARLIER_RESEARCH_USE_NOTICE_VERSIONS,
   InMemoryAtlasPublicationStore,
+  InMemoryAtlasPageSource,
+  InMemoryAtlasCanonicalStore,
   PostgresAtlasPublicationStore,
   RESEARCH_USE_NOTICE_VERSION,
   type AtlasIntentView,
   type AtlasPublicationStore,
 } from "@askrigor/evidence-repository";
 
+import { loadAtlasFinding } from "../apps/research-mcp/src/atlas/page-data.js";
+import { renderAtlasFinding } from "../apps/research-mcp/src/atlas/pages.js";
 import {
   AtlasCardPublisher,
   QUICK_ANSWER_TEST_WAITING,
@@ -371,6 +375,21 @@ describe("publishing at the save", () => {
     expect(rows[1]!.published).not.toHaveProperty("source_details");
     expect(markerOf(h.github.issue(42).body)).toMatchObject({ atlas_publish: true });
     expect(markerOf(h.github.issue(42).body)).not.toHaveProperty("paid_private");
+  });
+
+  it("shows the signed funding flag on the Atlas card and stores only the fixed value", async () => {
+    const publications = new InMemoryAtlasPublicationStore();
+    const h = harness(publications);
+    await expect(h.save(VELMOR_CARD, FREE, "1", { ff: ["1:maker_only", "2:funding_not_checked"] }))
+      .resolves.toMatchObject({ status: "saved" });
+    await h.service.publicationsSettled();
+    const stored = JSON.parse(/(`{3,})json\n([\s\S]*?)\n\1/u.exec(h.github.issue(42).body)![2]!) as FindingsRecord;
+    expect(stored.card.findings.map((finding) => finding.funding_flag)).toEqual(["maker_only", "funding_not_checked"]);
+    const source = new InMemoryAtlasPageSource({ publications, canonical: new InMemoryAtlasCanonicalStore() });
+    for (const [number, expected] of [["P-1001", "Only the maker's own studies"], ["P-1002", "Who paid wasn't checked"]]) {
+      const finding = (await loadAtlasFinding(source, number!))!;
+      expect(renderAtlasFinding(finding)).toContain(expected!.replace("'", "&#39;"));
+    }
   });
 
   it("looks the card's sources up for their titles once, and publishes without them when the lookup fails", async () => {

@@ -1,3 +1,4 @@
+import { FUNDING_INPUT_GUIDANCE, isFundingLimit } from "./study-funding.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure } from "./research-error-log-attempts.js";
 import { findingsCardReminder } from "./findings/card-reminder.js";
@@ -3131,6 +3132,7 @@ function defineResearchOperations(
         : lane!.then(reviewed, () => reviewed(undefined)).catch(() => REVIEW_FAILED);
       const lightLookUp = coreChecked && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
       const finalizeOptions = {
+        fundingText: (options.sourceLineTexts ?? AskRigorSourceLineTexts).fullText,
         secret,
         ...(quoteEvidence === undefined ? {} : { evidenceExplorer: quoteEvidence }),
         protocolNames: await protocolNames(),
@@ -3561,10 +3563,15 @@ function defineResearchOperations(
       const card = result.findings_card;
       const analyses = result.analyses_saved;
       const passing = result.status === "ready" || result.status === "ready_with_limits";
-      const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
+      const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit) && !isFundingLimit(limit));
+      const fundingLimits = result.limits.filter(isFundingLimit);
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
+          ((checkedInput?.key_sources.length ?? 0) === 0 || options.mcpSurface === "/mcp/gemini" ? "" :
+            `\n${FUNDING_INPUT_GUIDANCE}`) +
+          (fundingLimits.length === 0 ? "" :
+            `\nStudy funding limits for the panel. These need no further check: ${fundingLimits.join(" ")}`) +
           // 11 Nov 2026: under a pass, a note asking for an input waits for a later answer and one saying the answer is
           // wrong is fixed now (the 10 Nov timing runs: 49 of 88 checks came after a pass in the same turn, most invited
           // by notes about later inputs).
@@ -3576,7 +3583,7 @@ function defineResearchOperations(
             ? referenceLimits.length === 0 ? "" : `\n${result.turn_already_passed === true ? REPEAT_PASS_LIMITS_GUIDANCE
               : PASSING_LIMITS_GUIDANCE}\n${referenceLimits.map((limit, index) =>
               `[${index + 1}] ${limit.replace(/\s+/gu, " ").trim()}`).join(" ")}`
-            : result.limits.map((limit) => `\nLimit to include in your own words: ${limit}`).join("")) +
+            : result.limits.filter((limit) => !isFundingLimit(limit)).map((limit) => `\nLimit to include in your own words: ${limit}`).join("")) +
           // The sentences the answer shows as written under every status.
           result.caveats
             .map((caveat) => `\nInclude as written, translated when the answer is not in English: ${caveat}`).join("") +
@@ -5284,7 +5291,7 @@ async function invokeOpenFullTextMcp(
  */
 function openFullTextReadingNote(receipt: string | undefined, finalCheck: boolean): string {
   const note = receiptReadingNote(receipt, researchReceiptSecretFromEnv(), finalCheck);
-  return note === "" ? "" : ` ${note}`;
+  return note === "" ? "" : ` ${note}${finalCheck ? ` ${FUNDING_INPUT_GUIDANCE}` : ""}`;
 }
 
 const OPEN_FULL_TEXT_READER = createOpenFullTextExecutor();
@@ -5689,7 +5696,7 @@ function collectResearchOperations(
         actionPath: `/actions/research/${name}`,
         // Runtime guidance can evolve while mcpConfig retains the exact published description.
         description: name === "finalize_research"
-          ? `${FINAL_CHECK_RUNTIME_DESCRIPTION} ${FINALIZE_RESEARCH_SHARED_GUIDANCE}` : config.description,
+          ? `${FINAL_CHECK_RUNTIME_DESCRIPTION} ${FUNDING_INPUT_GUIDANCE} ${FINALIZE_RESEARCH_SHARED_GUIDANCE}` : config.description,
         inputSchema: evolving.inputSchema,
         publishedInputSchema: evolving.publishedInputSchema,
         runtimeInputSchema: evolving.runtimeSchema,
