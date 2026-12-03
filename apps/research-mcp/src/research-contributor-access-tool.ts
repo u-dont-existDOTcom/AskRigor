@@ -144,6 +144,7 @@ import {
 } from "./research-steering.js";
 import { discoverySearchSchema } from "./open-discovery.js";
 import { planResearchCoverage, RESEARCH_COVERAGE_RESULT_GUIDE, researchCoveragePlanSchema } from "./research-coverage.js";
+import { EVIDENCE_MATCH_GUIDE } from "./claim-evidence-match.js";
 import { plannedClaimKey, type MenuHistoryEntry, type ResearchPlan, type ResearchPlanner,
   type ResearchPlannerCall } from "./research-planner.js";
 import {
@@ -2624,6 +2625,8 @@ async function planResearchAction(
     ? planResearchCoverage(plan.tasks, plan.research_target, plainAnswerAccountBinding(digestSecret, accountKey), digestSecret)
     : undefined;
   const coverageStep = coveragePlan === undefined ? "" : ` ${RESEARCH_COVERAGE_RESULT_GUIDE}`;
+  const researchReview = result.next === "go_on" && result.lane !== "light" && result.target_matches_plain_answer !== false
+    ? ` ${EVIDENCE_MATCH_GUIDE}` : "";
   const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
     problems, learnMode, chatGpt);
   // An allocation not used is the first thing the text and next_step say, as a stop; the structured content also
@@ -2644,7 +2647,7 @@ async function planResearchAction(
     const said = status === "load_it" ? HRP_CORE_LOAD_FIRST : undefined;
     const step = core !== undefined ? `${HRP_CORE_NEXT_STEP}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
-      content: [{ type: "text", text: text + coverageStep },
+      content: [{ type: "text", text: text + coverageStep + researchReview },
         ...(coveragePlan === undefined ? [] : [{ type: "text" as const,
           text: `researchMenu.coverage_plan: ${JSON.stringify(coveragePlan)}` }]),
         ...(core === undefined ? [] : [{ type: "text" as const, text: hrpCoreText(core, chatGpt) }]),
@@ -2660,7 +2663,7 @@ async function planResearchAction(
         ok: true,
         researchMenu: { ...result, ...(coveragePlan === undefined ? {} : { coverage_plan: coveragePlan }) },
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
-        next_step: `${planNextStep(result, learnMode, chatGpt)}${coverageStep}${step === undefined ? "" : ` ${step}`}`,
+        next_step: `${planNextStep(result, learnMode, chatGpt)}${coverageStep}${researchReview}${step === undefined ? "" : ` ${step}`}`,
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(dossierRequest ? { research_dossier_request: { instruction: RESEARCH_DOSSIER_REQUEST,
           shape: researchDossierShape(publicDossiers), guards: RESEARCH_DOSSIER_GUARDS } } : {}),

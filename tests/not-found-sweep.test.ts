@@ -93,6 +93,27 @@ describe("covering the source plan in the final check", () => {
     } });
     expect(changed.limits).toContain("The search coverage plan could not be matched to this research.");
   });
+
+  it("checks declared study scope and an untreated baseline in the draft without inferring meaning", () => {
+    const claim = "Le délai a diminué de huit jours.";
+    const scope = "L'essai comparait les deux groupes en milieu hospitalier.";
+    const difference = "La question porte sur les soins à domicile.";
+    const human = "Les effets chez l'humain restent inconnus.";
+    const chance = "Le taux de référence des personnes non traitées est inconnu.";
+    const statement = [claim, scope, difference, human, chance].join(" ");
+    const evidence = { claim_quote: claim, scope_quote: scope, source_ids: [DOI],
+      fit: "indirect", fit_quote: difference, layer: "animal", human_quote: human,
+      chance: { state: "unknown", quote: chance } };
+    const result = check({ answer_draft: `${input().answer_draft}\n\n${statement}` }, { evidence_match: [evidence] });
+    expect(advisoryNotes(result).filter((note) => note.startsWith("evidence_match"))).toEqual([]);
+    const bad = check({ answer_draft: `${input().answer_draft}\n\n${claim}\n\n${scope}` }, { evidence_match: [{
+      ...evidence, chance: { state: "matched", quote: claim, source_ids: ["10.1000/other-paper"] },
+    }] });
+    const notes = advisoryNotes(bad).filter((note) => note.startsWith("evidence_match"));
+    expect(notes).toHaveLength(4);
+    expect(notes.join(" ")).toContain("comparable untreated group");
+    expect(bad.next_steps).toEqual([]);
+  });
 });
 
 // The note and the limit, word for word.

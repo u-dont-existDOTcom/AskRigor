@@ -182,6 +182,7 @@ describe("approved source coverage in a research menu", () => {
       researchMenu: { next: "go_on", coverage_plan: { rows: [{ task: 1, coverage }], proof: expect.stringMatching(/^[a-f0-9]{64}$/u) } },
       next_step: expect.stringContaining("later_inputs.research_coverage.plan"),
     });
+    expect(text(result)).toContain("evidence_match");
     expect(menuDigest([{ ...study, coverage }], SECRET)).not.toBe(menuDigest([{ ...study }], SECRET));
   });
 });

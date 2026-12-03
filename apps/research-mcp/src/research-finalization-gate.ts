@@ -19,6 +19,7 @@ import { significanceLanguageNotes, significanceMentions } from "./significance-
 import { communityLeadVideo, leadKey, leadPhrase, readCommunityLeads } from "./community-leads.js";
 import { reviewOpenDiscovery } from "./open-discovery.js";
 import { reviewResearchCoverage } from "./research-coverage.js";
+import { evidenceMatchNotes } from "./claim-evidence-match.js";
 import { ABSENCE_SWEEP_RULES, nameFormInQuery, sameName } from "./absence-searches.js";
 import {
   answerReadingRule, DECLARABLE_WITHOUT_RECEIPT, declarableReading, deepestRead, deepestShown, identifierShown,
@@ -3140,6 +3141,13 @@ export function finalizeResearch(
     });
     for (const note of coverage.notes) addStep("declaration", rule`${note}`);
     for (const limit of coverage.limits) caveatOnce(rule`${limit}`, limit);
+  }
+  if (input.evidence_match !== undefined) {
+    const keyIds = new Set(input.key_sources.map(({ id }) => normalizeIdentifier(id)));
+    for (const note of evidenceMatchNotes(input.evidence_match, {
+      blocksWith: quoteLocator(displayedProse(input.answer_draft ?? ""), { wholeWords: true }),
+      keySource: (id) => keyIds.has(normalizeIdentifier(id)),
+    })) addStep("declaration", rule`${note}`);
   }
 
   // Key studies.
