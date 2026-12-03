@@ -1,5 +1,9 @@
+import { createHash } from "node:crypto";
+
 import type Anthropic from "@anthropic-ai/sdk";
-import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
@@ -12,13 +16,16 @@ import {
 } from "@askrigor/evidence-repository";
 
 import { PASSING_NOTES_HEADING } from "../apps/research-mcp/src/final-check-messages.js";
+import { ANSWER_QUALITY_BEFORE_DRAFTING, ANSWER_QUALITY_PLANNING, ANSWER_QUALITY_REVIEW_META,
+  CALLER_DRAFT_REVIEW_NOTE, checkDraftReview } from "../apps/research-mcp/src/answer-quality-trial.js";
 import { createFindingsLedgerMemory, type CheckFindings } from "../apps/research-mcp/src/findings-ledger.js";
 import { finalCheckAsked, laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import {
   FINALIZE_REMINDER, finalizeResearchInputSchema, type FinalizeResearchInput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { createResearchPlanner, researchPlanOf, type ResearchPlanner } from "../apps/research-mcp/src/research-planner.js";
+import { createResearchPlanner, researchPlannerRubric, researchPlanOf,
+  type ResearchPlanner } from "../apps/research-mcp/src/research-planner.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import {
   answerReviewNote,
@@ -127,6 +134,256 @@ function memoryReviewer(answer: (source: ResearchReviewerSource) => ResearchRevi
   return { reviewer, seen };
 }
 const OFF: ResearchReviewer = { enabled: false, review: async () => { throw new Error("never called"); } };
+
+describe("the private draft review trial", () => {
+  it("delivers the approved planning, writing and review wording exactly", () => {
+    const [writing, review] = ANSWER_QUALITY_BEFORE_DRAFTING.split("\n\n");
+    const sha256 = (text: string) => createHash("sha256").update(text, "utf8").digest("hex");
+    expect(sha256(ANSWER_QUALITY_PLANNING)).toBe("63accaa7bb6bd157f84b287e3c4127666ee1562958479313e449502896e14dc7");
+    expect(sha256(writing!)).toBe("a5b153016edc1becfa87fae7d7d4a7497f58eaa83b8f3717ee9ae5a31a26cb4a");
+    expect(sha256(review!)).toBe("e48dea4e428fbde7e11a35c442b565af87b8defc7b09f116ebc6484e1627a71b");
+  });
+
+  const synthesis = {
+    bottom_line: "この変更を勧めます。",
+    confidence: "確信度は中程度です。",
+    what_would_change: "反対の結果が出れば判断を変えます。",
+    actionability: "まず一か所で試してください。",
+  };
+  const cases = [{ strongest_case: "開始が早まります。", skeptical_test: "合計時間も測定します。" }];
+  const nextQuestions = [{ question: "費用は変わりますか？", answer: "追加費用はありません。" }];
+  const limits = "一か所の記録だけを調べました。";
+  const body = [...Object.values(synthesis), ...Object.values(cases[0]!), ...Object.values(nextQuestions[0]!)].join("\n");
+  const declarationFor = (draft: string) => ({
+    draft_sha256: createHash("sha256").update(draft.trim(), "utf8").digest("hex"),
+    synthesis, cases, limits_note: limits, next_questions: nextQuestions,
+  });
+
+  it("binds declared passages to the checked draft and distinguishes absent and empty lists", () => {
+    const draft = `${body}\n${limits}`;
+    const declaration = declarationFor(draft);
+    expect(checkDraftReview(` ${draft}\n`, declaration)).toEqual({ status: "excerpts_matched", cases: 1, next_questions: 1 });
+    expect(checkDraftReview(draft, undefined)).toEqual({ status: "no_declaration" });
+    expect(checkDraftReview(draft, { ...declaration, cases: undefined, next_questions: [] })).toEqual({
+      status: "excerpts_matched", cases: null, next_questions: 0,
+    });
+    expect(checkDraftReview(draft, { ...declaration, next_questions: undefined })).toMatchObject({ next_questions: null });
+    expect(checkDraftReview(`${draft}\n追記。`, declaration)).toEqual({ status: "different_draft" });
+    expect(checkDraftReview(draft, { ...declaration, next_questions: [{ ...nextQuestions[0], answer: " " }] })).toEqual({
+      status: "invalid_declaration",
+    });
+    expect(checkDraftReview(draft, { ...declaration, next_questions: [{ question: "どこですか？", answer: limits }] })).toEqual({
+      status: "unmatched_excerpt",
+    });
+    expect(checkDraftReview(draft, { ...declaration, next_questions: [{ question: limits, answer: limits }] })).toEqual({
+      status: "invalid_declaration",
+    });
+    for (const bad of [{ cases: Array(9).fill(cases[0]) }, { next_questions: Array(4).fill(nextQuestions[0]) },
+      { limits_note: "a".repeat(1_201) }, { unexpected: true }]) {
+      expect(checkDraftReview(draft, { ...declaration, ...bad })).toEqual({ status: "invalid_declaration" });
+    }
+  });
+
+  it("checks ordering only for identified process limits and an unambiguous bottom line", () => {
+    const reversed = `${limits}\n${body}`;
+    expect(checkDraftReview(reversed, declarationFor(reversed))).toEqual({ status: "limits_before_bottom_line" });
+    const repeated = `${body}\n${limits}\n${synthesis.bottom_line}`;
+    expect(checkDraftReview(repeated, declarationFor(repeated))).toEqual({ status: "limits_order_ambiguous" });
+    expect(checkDraftReview(reversed, { ...declarationFor(reversed), limits_note: undefined })).toMatchObject({
+      status: "excerpts_matched",
+    });
+  });
+
+  it("replaces only the draft reviewer for completed declarations from the selected account", async () => {
+    const service = await accounts();
+    const devKey = service.accountKeyForSubject("auth0|dev");
+    const otherKey = service.accountKeyForSubject("auth0|person");
+    let budgetAvailable = false;
+    let light = false;
+    const fakeReviewer = memoryReviewer(() => budgetAvailable ? { status: "reviewed", review: { gaps: [], searches: 0 } }
+      : { status: "skipped", reason: "daily_budget" });
+    const readAnswer = vi.fn(async () => ({ status: "ran" as const, findings: [] }));
+    const judge = vi.fn(async () => ({ judgment: { status: "ran" as const, youtube: [], comparison: [], limits: [],
+      standalone: [], sourceLines: [], significance: [] }, cached: false, costUsd: 0, milliseconds: 0 }));
+    const server = new McpServer({ name: "review-trial-test", version: "1" });
+    registerTools(server, { mcpSurface: "/mcp/claude", researchAccessRequired: true, findingsLibrary: false,
+      researchContributorAccessService: service, researchReviewer: fakeReviewer.reviewer,
+      researchPlanner: { enabled: false, lane: async () => light ? "light" : undefined,
+        plan: async () => { throw new Error("Unexpected planning call"); } },
+      secondReader: { enabled: true, readAnswer }, meaningJudge: { enabled: true, judge } });
+    const client = new Client({ name: "test-review-client", version: "1" });
+    const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+    const send = clientTransport.send.bind(clientTransport);
+    let activeSubject = "auth0|dev";
+    clientTransport.send = (message, options) => send(message, { ...options, authInfo: {
+      token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
+      expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject: activeSubject },
+    } });
+    const input = request({ answer_draft: ` ${request().answer_draft}\n${body}\n${limits}\n` });
+    const finalize = (subject: string, meta: Record<string, unknown>, args = input) => {
+      activeSubject = subject;
+      return client.callTool({ name: "finalize_research", arguments: args, _meta: meta }) as Promise<Result>;
+    };
+    const declaration = declarationFor(input.answer_draft as string);
+    const meta = { [ANSWER_QUALITY_REVIEW_META]: declaration };
+    const withReview = (review: unknown) => ({ ...input,
+      later_inputs: { ...(input.later_inputs as Record<string, unknown>), answer_quality_review: review } });
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const observations = () => log.mock.calls.filter(([prefix]) => prefix === "answer quality trial:");
+
+    try {
+      await server.connect(serverTransport);
+      await client.connect(clientTransport);
+      vi.stubEnv("ASKRIGOR_ANSWER_QUALITY_TRIAL_ACCOUNT", undefined);
+      const off = await finalize("auth0|dev", meta);
+      expect(notesOf(off).join("\n")).toContain("its budget for today is used up");
+      vi.stubEnv("ASKRIGOR_ANSWER_QUALITY_TRIAL_ACCOUNT", otherKey);
+      await finalize("auth0|person", meta);
+      vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", `${devKey},${otherKey}`);
+      vi.stubEnv("ASKRIGOR_ANSWER_QUALITY_TRIAL_ACCOUNT", devKey);
+      const otherDev = await finalize("auth0|person", {}, withReview(declaration));
+      expect(unchanged(otherDev)).toEqual(unchanged(off));
+      expect(notesOf(otherDev).join("\n")).toContain("its budget for today is used up");
+      expect(notesOf(otherDev)).not.toContain(CALLER_DRAFT_REVIEW_NOTE);
+      await finalize("auth0|unknown", meta);
+      expect(observations()).toEqual([]);
+
+      const reviewedBefore = fakeReviewer.seen.length;
+      const secondBefore = readAnswer.mock.calls.length;
+      const judgedBefore = judge.mock.calls.length;
+      const on = await finalize("auth0|dev", meta);
+      expect(on.structuredContent?.status).toBe("ready_with_limits");
+      expect(unchanged(on)).toEqual(unchanged(off));
+      expect(notesOf(on)).toContain(CALLER_DRAFT_REVIEW_NOTE);
+      expect(notesOf(on).join("\n")).not.toContain("its budget for today is used up");
+      expect(on.structuredContent).not.toHaveProperty("ai_readings");
+      expect(fakeReviewer.seen).toHaveLength(reviewedBefore);
+      expect(readAnswer).toHaveBeenCalledTimes(secondBefore + 1);
+      expect(judge).toHaveBeenCalledTimes(judgedBefore + 1);
+
+      vi.stubEnv("ASKRIGOR_ANSWER_QUALITY_TRIAL_ACCOUNT", researchAccountReference(devKey));
+      const empty = await finalize("auth0|dev", {}, withReview({ ...declaration, next_questions: [] }));
+      expect(unchanged(empty)).toEqual(unchanged(on));
+      expect(notesOf(empty)).toContain(CALLER_DRAFT_REVIEW_NOTE);
+      expect(fakeReviewer.seen).toHaveLength(reviewedBefore);
+
+      budgetAvailable = true;
+      const wrongOrder = `${request().answer_draft}\n${limits}\n${body}`;
+      const ambiguousOrder = `${input.answer_draft}\n${synthesis.bottom_line}`;
+      const reviewDidNotRun = "Draft review declaration without next_questions counts as a review that did not run. " +
+        "AskRigor used its own draft review instead.";
+      for (const [result, reason] of [
+        [await finalize("auth0|dev", {}), undefined],
+        [await finalize("auth0|dev", {}, withReview({ ...declaration, next_questions: undefined })), reviewDidNotRun],
+        [await finalize("auth0|dev", {}, withReview({ ...declaration, draft_sha256: "0".repeat(64) })), "another draft"],
+        [await finalize("auth0|dev", { [ANSWER_QUALITY_REVIEW_META]: "not a declaration" }), "invalid declaration"],
+        [await finalize("auth0|dev", meta, withReview(declaration)), "invalid declaration"],
+        [await finalize("auth0|dev", {}, withReview({ ...declaration, limits_note: "An absent excerpt." })),
+          "excerpt was not found"],
+        [await finalize("auth0|dev", { [ANSWER_QUALITY_REVIEW_META]: declarationFor(wrongOrder) },
+          { ...input, answer_draft: wrongOrder }), "limits note comes before the bottom line"],
+        [await finalize("auth0|dev", { [ANSWER_QUALITY_REVIEW_META]: declarationFor(ambiguousOrder) },
+          { ...input, answer_draft: ambiguousOrder }), "limits note order is ambiguous"],
+      ] as const) {
+        expect(result.structuredContent?.status).toBe(on.structuredContent?.status);
+        expect(notesOf(result)).not.toContain(CALLER_DRAFT_REVIEW_NOTE);
+        expect(notesOf(result).join("\n")).toContain("found nothing this person would have to ask next");
+        const rejection = notesOf(result).filter((note) => note.startsWith("Draft review declaration"));
+        if (reason === undefined) {
+          expect(rejection).toEqual([]);
+        } else if (reason === reviewDidNotRun) {
+          expect(rejection).toEqual([reviewDidNotRun]);
+        } else {
+          expect(rejection).toEqual([expect.stringContaining(reason)]);
+          expect(rejection[0]).toContain("not accepted");
+          expect(rejection[0]).toContain("send it again");
+        }
+      }
+      expect(fakeReviewer.seen).toHaveLength(reviewedBefore + 8);
+      expect(observations().map(([, value]) => JSON.parse(value as string))).toEqual([
+        { status: "excerpts_matched", cases: 1, next_questions: 1 },
+        { status: "excerpts_matched", cases: 1, next_questions: 0 },
+        { status: "no_declaration" }, { status: "excerpts_matched", cases: 1, next_questions: null },
+        { status: "different_draft" }, { status: "invalid_declaration" }, { status: "invalid_declaration" },
+        { status: "unmatched_excerpt" }, { status: "limits_before_bottom_line" }, { status: "limits_order_ambiguous" },
+      ]);
+      const { answer_draft: _draft, ...missingDraft } = input;
+      const missing = await finalize("auth0|dev", meta, missingDraft);
+      expect(missing.structuredContent).toMatchObject({ status: "not_ready", next_step_kinds: ["input_invalid"] });
+      const invalidTarget = { ...withReview(declaration), research_target: "" };
+      const invalid = await finalize("auth0|dev", {}, invalidTarget);
+      expect(invalid.structuredContent).toMatchObject({ status: "not_ready", next_step_kinds: ["input_invalid"] });
+      expect(notesOf(invalid)).not.toContain(CALLER_DRAFT_REVIEW_NOTE);
+      expect(observations()).toHaveLength(10);
+      expect(notesOf(missing).filter((note) => note.startsWith("Draft review declaration not accepted")))
+        .toEqual([expect.stringContaining("answer_draft")]);
+
+      expect(notesOf(await finalize("auth0|dev", meta))).toContain(CALLER_DRAFT_REVIEW_NOTE);
+
+      light = true;
+      expect(notesOf(await finalize("auth0|dev", meta))).not.toContain(CALLER_DRAFT_REVIEW_NOTE);
+      expect(fakeReviewer.seen).toHaveLength(reviewedBefore + 8);
+      light = false;
+
+      log.mockImplementation(() => { throw new Error("diagnostics unavailable"); });
+      expect(notesOf(await finalize("auth0|dev", meta))).toContain(CALLER_DRAFT_REVIEW_NOTE);
+      expect(fakeReviewer.seen).toHaveLength(reviewedBefore + 8);
+    } finally {
+      log.mockRestore();
+      await client.close();
+      await server.close();
+    }
+  });
+
+  it("gives the selected account planning and drafting guidance through normal research steps", async () => {
+    const service = await accounts();
+    const accountReference = researchAccountReference(service.accountKeyForSubject("auth0|dev"));
+    vi.stubEnv("ASKRIGOR_ANSWER_QUALITY_TRIAL_ACCOUNT", ` ${accountReference.toUpperCase()} `);
+    const register = { action: "register_plain_answer", plainAnswer: {
+      researchTarget: "Should the library extend its evening hours?", text: "Evening hours could help shift workers.",
+      claims: ["Evening hours could help shift workers."],
+    } };
+    const manage = tool("manage_research_access", { researchContributorAccessService: service });
+    const draftSteps = await manage(register);
+    expect(text(draftSteps)).toContain(ANSWER_QUALITY_PLANNING);
+    expect(draftSteps.structuredContent?.next_step).toContain(ANSWER_QUALITY_PLANNING);
+    expect(text(await manage(register, "auth0|person"))).not.toContain(ANSWER_QUALITY_PLANNING);
+
+    const plan = (steering_choice: string) => ({ action: "plan_research", later_inputs: { researchMenu: {
+      research_target: register.plainAnswer.researchTarget, steering_choice,
+      tasks: [{ kind: "other", task: "Check visits by time of day and staffing costs", could_change: "conclusion" }],
+    } } });
+    const go = await manage(plan("none"));
+    expect(go.structuredContent).toMatchObject({ researchMenu: { next: "go_on" } });
+    expect(go.structuredContent?.next_step).toContain(ANSWER_QUALITY_BEFORE_DRAFTING);
+    expect(text(go)).toContain(ANSWER_QUALITY_BEFORE_DRAFTING);
+    expect(text(await manage(plan("Are you deciding this for one branch?")))).not.toContain(ANSWER_QUALITY_BEFORE_DRAFTING);
+    expect(text(await manage(plan("none"), "auth0|person"))).not.toContain(ANSWER_QUALITY_BEFORE_DRAFTING);
+    const gemini = tool("manage_research_access", { researchContributorAccessService: service, mcpSurface: "/mcp/gemini" });
+    const geminiPlan = await gemini(plan("none"));
+    expect(geminiPlan.structuredContent).toMatchObject({ researchMenu: { next: "go_on" } });
+    expect(text(geminiPlan)).not.toContain(ANSWER_QUALITY_BEFORE_DRAFTING);
+
+    const planner: ResearchPlanner = { enabled: true, lane: async () => "light", plan: vi.fn(async () => ({
+      planning: { status: "planned" as const, plan: researchPlanOf({ about: "A library-hours record.",
+        steering_choice: "none", tasks: [{ task: "Read this record", kind: "other", could_change: "conclusion" }],
+        lane: "light" }, 1)! }, cached: false, costUsd: 0, milliseconds: 0,
+    })) };
+    const withPlanner = tool("manage_research_access", { researchContributorAccessService: service, researchPlanner: planner });
+    const registration = await withPlanner(register);
+    expect(planner.plan).toHaveBeenCalledWith(expect.objectContaining({ answerQuality: true }),
+      service.accountKeyForSubject("auth0|dev"));
+    const offered = registration.structuredContent?.planned_later_inputs;
+    const light = await withPlanner({ action: "plan_research", later_inputs: offered });
+    expect(light.structuredContent).toMatchObject({ researchMenu: { lane: "light" } });
+    expect(text(light)).not.toContain(ANSWER_QUALITY_BEFORE_DRAFTING);
+    const standard = researchPlannerRubric({ accounting: false, indirect: false });
+    const trial = researchPlannerRubric({ accounting: false, indirect: false, answerQuality: true });
+    expect(trial.text).toContain(ANSWER_QUALITY_PLANNING);
+    expect(standard.text).not.toContain(ANSWER_QUALITY_PLANNING);
+    expect(trial.version).not.toBe(standard.version);
+  });
+});
 
 /** The parts of a final check's result the review may not change. */
 const unchanged = (result: Result) => {
