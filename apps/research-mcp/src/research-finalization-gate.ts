@@ -1,5 +1,5 @@
 import {
-  FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
+  EVIDENCE_MATCH_LATER_INPUTS, FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
   mergeLaterInputs, TOP_LEVEL_FALLBACK_INPUTS
 } from "./later-inputs.js";
 import { sourceIdentifierOf } from "./atlas/page-data.js";
@@ -18,6 +18,8 @@ import { HRP_CORE_CLAIM, HRP_CORE_NOT_SHOWN } from "./hrp-core.js";
 import { significanceLanguageNotes, significanceMentions } from "./significance-language-lint.js";
 import { communityLeadVideo, leadKey, leadPhrase, readCommunityLeads } from "./community-leads.js";
 import { reviewOpenDiscovery } from "./open-discovery.js";
+import { reviewResearchCoverage } from "./research-coverage.js";
+import { evidenceMatchNotes } from "./claim-evidence-match.js";
 import { ABSENCE_SWEEP_RULES, nameFormInQuery, sameName } from "./absence-searches.js";
 import {
   answerReadingRule, DECLARABLE_WITHOUT_RECEIPT, declarableReading, deepestRead, deepestShown, identifierShown,
@@ -1074,8 +1076,14 @@ export const CLOSING_COMPARISON_LATER_INPUTS = Object.freeze({
 // sees them after the envelope is merged; the top-level schema used by tools/list is unchanged. The findings ledger's are
 // fields only for a call the ledger is active for (Codex's sixth review of 17 Nov 2026, finding 3), and the comparison's
 // later form only for a call owner answer 416a's switch holds for; for any other they are as before them.
-export function finalizeResearchRuntimeInputSchema({ findingsLedger = false, closingComparison = false }:
-  { findingsLedger?: boolean; closingComparison?: boolean } = {}) {
+interface FinalizeResearchInputFeatures {
+  findingsLedger?: boolean;
+  closingComparison?: boolean;
+  evidenceMatch?: boolean;
+}
+
+export function finalizeResearchRuntimeInputSchema(
+  { findingsLedger = false, closingComparison = false, evidenceMatch = false }: FinalizeResearchInputFeatures = {}) {
   const later = laterInputShape("finalize_research");
   const schema = finalizeResearchInputSchema.extend({
     ...later,
@@ -1092,8 +1100,10 @@ export function finalizeResearchRuntimeInputSchema({ findingsLedger = false, clo
   // The checked input's type has the later form's optional field, which no call the switch doesn't hold for can give.
   const laterComparison = schema.extend(CLOSING_COMPARISON_LATER_INPUTS);
   const compared = closingComparison ? laterComparison : schema as unknown as typeof laterComparison;
+  const withMatch = compared.extend(EVIDENCE_MATCH_LATER_INPUTS);
+  const enabled = evidenceMatch ? withMatch : compared as typeof withMatch;
   // Read from the raw call (findings-ledger.ts): accepted as given, and never part of the checked input's type.
-  return findingsLedger ? compared.extend(FINDINGS_LEDGER_LATER_INPUTS) as unknown as typeof compared : compared;
+  return findingsLedger ? enabled.extend(FINDINGS_LEDGER_LATER_INPUTS) as unknown as typeof enabled : enabled;
 }
 export type FinalizeResearchInput = z.output<ReturnType<typeof finalizeResearchRuntimeInputSchema>>;
 
@@ -1227,7 +1237,7 @@ export function normalizeFinalizeResearchInput(rawInput: unknown): unknown {
  * plain_answer_comparison takes its later form, at the top level or in later_inputs; otherwise it is as before the switch.
  */
 export function parseFinalizeResearchInput(rawInput: unknown,
-  { findingsLedger = false, closingComparison = false }: { findingsLedger?: boolean; closingComparison?: boolean } = {}):
+  { findingsLedger = false, closingComparison = false, evidenceMatch = false }: FinalizeResearchInputFeatures = {}):
   z.ZodSafeParseResult<FinalizeResearchInput> & {
   notes: string[]; droppedFindingsCard: boolean; droppedCard?: unknown;
   /** The study map as checked (owner answer 249a): each item at its place as given. */
@@ -1240,9 +1250,9 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   // answer 416a: the comparison is only read, so a later form that doesn't parse beside a top-level one that does gives
   // way to it, as the other inputs the check only reads do: before the switch the later one was set aside, and a usable
   // comparison must never be lost to it, as that would hold the answer back.
+  const later = finalizeResearchLaterShape(findingsLedger, evidenceMatch);
   const { input, problems } = mergeLaterInputs("finalize_research", rawInput, topLevel,
-    closingComparison ? { ...finalizeResearchLaterShape(findingsLedger), ...CLOSING_COMPARISON_LATER_INPUTS }
-      : finalizeResearchLaterShape(findingsLedger), { keepUsable: true,
+    closingComparison ? { ...later, ...CLOSING_COMPARISON_LATER_INPUTS } : later, { keepUsable: true,
       fallback: closingComparison ? new Set([...TOP_LEVEL_FALLBACK_INPUTS, "plain_answer_comparison"])
         : TOP_LEVEL_FALLBACK_INPUTS });
   const notes = problems.map(({ path, message, kind }) =>
@@ -1251,7 +1261,7 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   // as off, which a note says (the recheck of 5 Nov 2026).
   const marker = findingsSaveMarker(rawInput).note;
   if (marker !== undefined) notes.push(marker);
-  const runtime = finalizeResearchRuntimeInputSchema({ findingsLedger, closingComparison });
+  const runtime = finalizeResearchRuntimeInputSchema({ findingsLedger, closingComparison, evidenceMatch });
   const object = input !== null && typeof input === "object" && !Array.isArray(input);
   const essential = object ? ["answer_draft", "research_target"].flatMap((key) => {
     const field = key as "answer_draft" | "research_target";
@@ -1965,6 +1975,10 @@ export interface FinalizeResearchOptions {
   // is compared with the answer, and the note doing so is written unless the account turned it off. `account` is the
   // binding its plain-answer receipts sign (plainAnswerAccountBinding). Other callers' receipts count for nothing.
   plainAnswer?: { note: boolean; account: string };
+  /** The same account binding used to issue the caller's search coverage plan. */
+  researchCoverageAccount?: string;
+  /** Claim-level review is a developer trial (owner answer 449). */
+  evidenceMatch?: boolean;
   /**
    * Owner answer 416a (24 Nov 2026), while its switch holds for the account (ASKRIGOR_CLOSING_COMPARISON,
    * closing-comparison.ts): the closing comparison also counts a paper its receipts show was read in full without a
@@ -2049,7 +2063,8 @@ export function finalizeResearch(
   // Promise P69: with the switch off, safety_limits is taken out before anything reads the call, so no note of any kind
   // (a duplicate, a bad value) can come from it (Codex's recheck of 21 Nov 2026).
   const parsed = parseFinalizeResearchInput(options.safetyLimits === true ? rawInput : withoutSafetyLimits(rawInput),
-    { findingsLedger: options.findingsLedger !== undefined, closingComparison: options.closingComparison === true });
+    { findingsLedger: options.findingsLedger !== undefined, closingComparison: options.closingComparison === true,
+      evidenceMatch: options.evidenceMatch === true });
   if (!parsed.success) return invalidFinalizeResearchInput(parsed.error, options, parsed.notes);
   const input = parsed.data;
   // A test run's call, marked findings_save "off", read from the raw call on its own: it offers no save and files no
@@ -3124,6 +3139,32 @@ export function finalizeResearch(
     internalLabels: (text) => internalLabels(text, options.protocolNames ?? new Set()) });
   for (const { kind, note } of openDiscovery.notes) addStep(kind, note);
   for (const limit of openDiscovery.limits) caveatOnce(rule`${limit}`, limit);
+  if (input.research_coverage !== undefined) {
+    const draftQuotes = quoteLocator(displayedProse(input.answer_draft ?? ""));
+    const coverage = reviewResearchCoverage(input.research_coverage, {
+      target: input.research_target, account: options.researchCoverageAccount ?? "", secret: options.secret,
+      receipts: verified,
+      forums: (input.community_searches ?? []).map((search) => ({
+        community: search.community, platform: search.platform, queries: search.queries, read: search.threads_read.length,
+        empty: search.access_boundary === "no_relevant_results",
+      })),
+      communityKey,
+      quoteShown: (quote) => draftQuotes(quote).length > 0,
+    });
+    for (const note of coverage.notes) addStep("declaration", rule`${note}`);
+    for (const limit of coverage.limits) caveatOnce(rule`${limit}`, limit);
+  } else if (options.researchCoverageAccount !== undefined && verified.some(({ kind, claims }) =>
+    kind === "research_coverage" && claims.acct === options.researchCoverageAccount && claims.target === targetDigest)) {
+    addStep("declaration", "plan_research issued a coverage plan. Pass it unchanged in " +
+      "later_inputs.research_coverage.plan and report the searches in later_inputs.research_coverage.results.");
+  }
+  if (options.evidenceMatch === true && input.evidence_match !== undefined) {
+    const keyIds = new Set(input.key_sources.map(({ id }) => normalizeIdentifier(id)));
+    for (const note of evidenceMatchNotes(input.evidence_match, {
+      blocksWith: quoteLocator(displayedProse(input.answer_draft ?? ""), { wholeWords: true }),
+      keySource: (id) => keyIds.has(normalizeIdentifier(id)),
+    })) addStep("declaration", rule`${note}`);
+  }
 
   // Key studies.
   const validatedIds = new Set<string>();
@@ -5406,9 +5447,9 @@ export function finalizeResearch(
     output.finalization_receipt = issueResearchReceipt("finalization", {
       status,
       community: input.community_evidence,
-      // Research receipts, which a saved card's stamp counts; a plain answer, a filed map or HRP's core is not research.
+      // A saved card's stamp counts research receipts. Plain answers, filed maps, HRP's core and coverage plans are excluded.
       receipts: verified.filter(({ kind }) => kind !== "plain_answer" && kind !== "research_map" &&
-        kind !== "protocol_core").length,
+        kind !== "protocol_core" && kind !== "research_coverage").length,
       videos: materialVideos.length,
       depth: input.research_depth,
       target: targetDigest,
@@ -6452,10 +6493,10 @@ function registeredPlainAnswer(
   if (own.length === 0) return { status: "other_account" };
   const forTarget = own.filter(({ claims }) => text(claims.target) === target && list(claims.claims).length > 0);
   if (forTarget.length === 0) return { status: "other_target" };
-  // Research began with the earliest receipt passed here, whatever it was made for: a plain answer written after it,
-  // even for a later question, could draw on that research. HRP's core is loaded, as inspect asks, before it.
+  // A plain answer written after the earliest research receipt could draw on that research, even for a later question.
+  // HRP's core and coverage plans can precede the research.
   const began = Math.min(...verified.filter(({ kind }) => kind !== "plain_answer" && kind !== "finalization" &&
-    kind !== "protocol_core").map(receiptOrder));
+    kind !== "protocol_core" && kind !== "research_coverage").map(receiptOrder));
   const latest = forTarget.filter((receipt) => receiptOrder(receipt) < began)
     .sort((left, right) => receiptOrder(left) - receiptOrder(right) || left.index - right.index)
     .at(-1);
@@ -6496,10 +6537,10 @@ export function shortLookupDeclared(input: FinalizeResearchInput): boolean {
     input.shopping?.status !== "buy_options" && input.shopping?.status !== "no_live_option_found";
 }
 
-// Receipts that are no part of the research a map maps (owner answer 143a): a plain answer written before it, a final
-// check of it, a map filed after it, and HRP's core loaded for it (owner answer 412a).
+// These receipts track the plain answer, final check, research map (owner answer 143a), HRP's core (owner answer 412a)
+// and the coverage plan. They do not record research work.
 const NOT_RESEARCH_KINDS: ReadonlySet<ResearchReceiptKind> = new Set(["plain_answer", "finalization", "research_map",
-  "protocol_core"]);
+  "protocol_core", "research_coverage"]);
 
 /**
  * Whether a receipt passed here shows that HRP's core was given in this research (owner answer 412a, option c): this
@@ -7583,6 +7624,14 @@ function commercialReviewCoverage(input: FinalizeResearchInput, out: Declaration
   // and requires the existing boundary and partial-selection limits, including for review_site.
 }
 
+type ReviewSearch = NonNullable<FinalizeResearchInput["community_searches"]>[number];
+type ReviewCorpus = NonNullable<ReviewSearch["review_corpora"]>[number];
+
+function writtenReviewCountFits({ reviews_shown, reviews_read, selection }: ReviewCorpus): boolean {
+  return reviews_shown === undefined ||
+    (reviews_read <= reviews_shown && (selection !== "all" || reviews_read === reviews_shown));
+}
+
 /** Exact consistency checks of declarations; no web or semantic inference occurs here. */
 function productIdentityDeclarations(
   input: FinalizeResearchInput,
@@ -7622,8 +7671,10 @@ function productIdentityDeclarations(
       }
     }
   }
-  for (const search of input.community_searches ?? []) {
+  const reviewSearches = (input.community_searches ?? []).filter(({ platform }) => platform === "review_site");
+  for (const search of reviewSearches) {
     for (const corpus of search.review_corpora ?? []) {
+      if (!writtenReviewCountFits(corpus)) continue;
       const counts = corpus.item_identity;
       if (counts === undefined) {
         out.requireDeclaration(rule`Give item_identity for ${corpus.product} in ${search.community}: exact_product, variant_unresolved and other_variant_excluded counts, adding up to reviews_read.`);
@@ -7663,6 +7714,29 @@ function productIdentityDeclarations(
         `${corpus.reviews_read} reviews read; selection ${corpus.selection}; ` +
         (outcomeSearch === undefined ? `outcome-search boundary: ${boundary ?? "not given"}.`
           : `outcome-search directions: ${outcomeSearch.directions.join(", ")}.`));
+    }
+  }
+  for (const { community, product, target, shortfall } of input.review_reading_targets ?? []) {
+    const key = communityKey(community, "review_site");
+    const matching = reviewSearches.filter((search) => search.threads_read.length > 0 &&
+      communityKey(search.community, "review_site") === key)
+      .flatMap((search) => (search.review_corpora ?? []).filter((corpus) =>
+        writtenReviewCountFits(corpus) && normalizeProductName(corpus.product) === normalizeProductName(product)));
+    if (matching.length > 1) {
+      out.addStep("declaration", rule`Give one combined written-review count for ${product} in ${community} so a review is counted once.`);
+      continue;
+    }
+    const read = matching[0]?.reviews_read;
+    if (read === undefined || read < target) {
+      if (shortfall === undefined) {
+        out.requireDeclaration(rule`Explain the written-review reading shortfall for ${product} in ${community} in review_reading_targets.`);
+      }
+      const progress = read === undefined ? "the number reached is unconfirmed" : `${read} were reported read`;
+      const limit = `The research aimed to read ${target} written reviews of ${product} in ${community} and ${progress}.` +
+        (shortfall === undefined ? "" : ` ${shortfall}`);
+      out.requireLimit(rule`${limit}`, limit);
+    } else {
+      out.mustReport.push(`The research aimed to read ${target} written reviews of ${product} in ${community} and reported reading ${read}.`);
     }
   }
   const intervention = input.intervention_identity;
@@ -7872,7 +7946,7 @@ function communityCoverage(
     .map(({ community, platform }) => communityKey(community, platform)));
   // Buyer-review corpora are declared by the caller. Match them by site even when the failed page has its own entry.
   const reviewSitesWithReads = new Set((input.community_searches ?? []).flatMap(({ platform, review_corpora, threads_read, url }) => {
-    if (platform !== "review_site" || !review_corpora?.length) return [];
+    if (platform !== "review_site" || !review_corpora?.some(writtenReviewCountFits)) return [];
     const reviewPage = threads_read[0]?.url ?? url;
     return reviewPage === undefined ? [] : [siteOf(reviewPage)];
   }));
@@ -8004,12 +8078,14 @@ function communityCoverage(
     }
     if (search.platform === "review_site" && search.threads_read.length > 0 && corpora.length === 0) {
       out.requireDeclaration(
-        joinRules(rule`community_searches for ${name} lists reviews read on a review site: give review_corpora, with each `, "product, how many reviews the site shows, how many you read and how you chose them.")
+        joinRules(rule`community_searches for ${name} lists reviews read on a review site: give review_corpora, with each `, "product, how many reviews the site shows, how many you read and how you chose them. " +
+          "When rare experiences matter, give later_inputs.review_reading_targets as a list of " +
+          "{community, product, target, shortfall}: name the review site and exact product, give the number of written " +
+          "reviews you aimed to read, and explain any shortfall.")
       );
       continue;
     }
-    const miscounted = corpora.filter(({ reviews_shown: shown, reviews_read: read, selection }) =>
-      shown !== undefined && (read > shown || (selection === "all" && read < shown)));
+    const miscounted = corpora.filter((corpus) => !writtenReviewCountFits(corpus));
     if (miscounted.length > 0) {
       out.addStep("declaration", 
         rule`community_searches for ${name} gives review counts that do not fit (${miscounted.map(({ product }) => product)

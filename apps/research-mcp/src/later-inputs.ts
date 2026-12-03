@@ -14,6 +14,8 @@ import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
 import { sourceReadingInputSchema } from "./source-reading.js";
 import { keyNameSchema, nameFormsSchema, searchCoverageSchema } from "./absence-searches.js";
 import { studyMapSchema } from "./study-map.js";
+import { RESEARCH_COVERAGE_RESULT_GUIDE, researchCoverageSchema } from "./research-coverage.js";
+import { EVIDENCE_MATCH_GUIDE, evidenceMatchSchema } from "./claim-evidence-match.js";
 import { ATLAS_SHOWN_BY, keepItemsInputSchema } from "./atlas/kept-review.js";
 import { topicPrivacyReviewSchema } from "./atlas/publication-review.js";
 import { placementsInputSchema } from "./atlas/placement-review.js";
@@ -180,6 +182,15 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "what the searches covered " +
         "beyond the indexed databases, and other_journals when your own web search covered journals PubMed and Europe " +
         "PMC don't index, which AskRigor can't see."),
+    research_coverage: researchCoverageSchema.optional().describe(RESEARCH_COVERAGE_RESULT_GUIDE),
+    review_reading_targets: z.array(z.object({
+      community: z.string().trim().min(1).max(120),
+      product: z.string().trim().min(1).max(200),
+      target: z.number().int().positive(),
+      shortfall: z.string().trim().min(1).max(400).optional(),
+    }).strict()).max(12).optional()
+      .describe("When rare experiences matter, give a written-review reading target for each relevant site and exact " +
+        "product, and the reason for any shortfall. AskRigor compares it with the count you declared in review_corpora."),
     // AskRigor#431: a video fact-check accounts for every claim extract_youtube_video_claims listed (notes only).
     claim_coverage: claimCoverageSchema.optional()
       .describe("For each claim extract_youtube_video_claims listed (its id, such as dQw4w9WgXcQ#3): assessed, " +
@@ -467,10 +478,17 @@ export const FINDINGS_LEDGER_LATER_INPUTS = Object.freeze({
       "withdrawn) count only when the next draft no longer gives the check that finding."),
 } satisfies z.ZodRawShape);
 
-/** finalize_research's later inputs for a call, with the findings ledger's only while the ledger is active for it. */
-export function finalizeResearchLaterShape(findingsLedger: boolean): z.ZodRawShape {
-  return findingsLedger ? { ...laterInputShape("finalize_research"), ...FINDINGS_LEDGER_LATER_INPUTS }
-    : laterInputShape("finalize_research");
+export const EVIDENCE_MATCH_LATER_INPUTS = Object.freeze({
+  evidence_match: evidenceMatchSchema.optional().describe(EVIDENCE_MATCH_GUIDE),
+} satisfies z.ZodRawShape);
+
+/** finalize_research's later inputs for a call, including the inputs of features active for it. */
+export function finalizeResearchLaterShape(findingsLedger: boolean, evidenceMatch = false): z.ZodRawShape {
+  return {
+    ...laterInputShape("finalize_research"),
+    ...(findingsLedger ? FINDINGS_LEDGER_LATER_INPUTS : {}),
+    ...(evidenceMatch ? EVIDENCE_MATCH_LATER_INPUTS : {}),
+  };
 }
 
 interface RuntimeInputOptions {

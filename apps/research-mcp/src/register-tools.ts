@@ -146,6 +146,7 @@ import {
   closingComparisonModeFromEnv,
   crossrefConfigFromEnv,
   devAccountKeysFromEnv,
+  evidenceMatchModeFromEnv,
   dossierPrivacyReadingFromEnv,
   evidenceExplorerModeFromEnv,
   safetyLimitsFromEnv,
@@ -2532,6 +2533,7 @@ function defineResearchOperations(
       indirectEvidence: (accountKey, devAccount) => switchHoldsFor(options, "indirectEvidence", accountKey, devAccount),
       // Owner answer 416a: the registration says what can back a point of the closing comparison, on an account that has it.
       closingComparison: (accountKey, devAccount) => switchHoldsFor(options, "closingComparison", accountKey, devAccount),
+      evidenceMatch: (accountKey, devAccount) => switchHoldsFor(options, "evidenceMatch", accountKey, devAccount),
       // A dev account can set a test window for the research switches.
       researchTrial: () => ({ modes: researchSwitchModes(), windows: options.researchTrialWindows ?? researchTrialWindows }),
       // Owner answer 457: the first look's trial, for dev accounts only, while ASKRIGOR_FIRST_LOOK is enabled.
@@ -3064,9 +3066,12 @@ function defineResearchOperations(
       annotations: MUTATING_ANNOTATIONS
     },
     async (input, extra) => {
+      const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
+      const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
+      const evidenceMatch = researcher !== undefined && switchHoldsFor(options, "evidenceMatch", researcher.accountKey, devResearcher);
       // Reddit's public embed endpoint confirms each cited Reddit thread's
       // subreddit and title; only the links are sent.
-      const parsed = parseFinalizeResearchInput(input);
+      const parsed = parseFinalizeResearchInput(input, { evidenceMatch });
       const checkedInput = parsed.success ? parsed.data : undefined;
       const secret = researchReceiptSecretFromEnv();
       const redditLinks = (checkedInput?.community_searches ?? []).filter(({ platform }) => platform === "reddit")
@@ -3075,14 +3080,12 @@ function defineResearchOperations(
       // the agreement its user accepted; a paid-private answer offers the save,
       // which waits for the user's yes (save_research_findings).
       const library = options.findingsLibrary ?? findingsLibraryEnabledFromEnv();
-      const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
       const account = library ? researcher : undefined;
       // Enforcing HRP, stage 1: this process's memory of the last ledger issued of each lineage (chat) of this account
       // and research target, read and replaced in one step once the call's notes are all given (Codex's review of 17
       // Nov 2026, finding 3, and its sixth review, finding 1).
       const ledgerMemory = options.findingsLedgerMemory ?? findingsLedgerMemory;
-      const ledgerKey = findingsLedgerFor(options, () => researcher !== undefined &&
-        isDevAccount(researcher.accountKey, devAccountKeysFromEnv())) && secret !== undefined &&
+      const ledgerKey = findingsLedgerFor(options, () => devResearcher) && secret !== undefined &&
         checkedInput !== undefined ? findingsLedgerMemoryKey(secret, researcher?.accountKey, checkedInput.research_target)
         : undefined;
       // Codex's review of 17 Nov 2026, finding 7: the notes this tool gives after the check's own passes are findings of
@@ -3107,7 +3110,6 @@ function defineResearchOperations(
       const reviewer = !callerReads && researcher !== undefined && checkedInput !== undefined && draft !== undefined &&
         draft.trim() !== "" && isDevAccount(researcher.accountKey, devAccountKeysFromEnv())
         ? configuredReviewer(options) : undefined;
-      const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       const explorerEnabled = options.mcpSurface !== "/mcp/gemini" && devResearcher && evidenceExplorerModeFromEnv() === "dev";
       const quoteEvidence: QuoteEvidence | undefined = explorerEnabled ? new WeakMap() : undefined;
       // Owner answer 412a, option c: one note when no receipt shows HRP's core, while its switch holds for the account;
@@ -3133,6 +3135,7 @@ function defineResearchOperations(
       const finalizeOptions = {
         secret,
         ...(quoteEvidence === undefined ? {} : { evidenceExplorer: quoteEvidence }),
+        evidenceMatch,
         protocolNames: await protocolNames(),
         protocolElements: await currentProtocolElementNames(),
         ...(options.runningVersions === undefined ? {} : { runningVersions: options.runningVersions }),
@@ -3145,6 +3148,8 @@ function defineResearchOperations(
         ...(options.toolListVersion === undefined ? {} : { toolListVersion: options.toolListVersion }),
         ...(ledgerKey === undefined ? {} : { findingsLedger: { account: researcher?.accountKey, deferred: true } }),
         ...(redditLinks.length === 0 ? {} : { redditThreads: await lookupRedditThreads(redditLinks) }),
+        ...(researcher === undefined || secret === undefined ? {}
+          : { researchCoverageAccount: plainAnswerAccountBinding(secret, researcher.accountKey) }),
         // Owner answer 190a: every active research account's plain answer, registered before research, is compared
         // with the answer, on the MCP connector only.
         ...(researcher !== undefined && secret !== undefined && options.mcpSurface !== "/mcp/gemini" &&
@@ -3837,7 +3842,8 @@ function researchSwitchModes(): ResearchSwitchModes {
   return { claimAccounting: claimAccountingModeFromEnv(), hrpCore: hrpCoreModeFromEnv(),
     indirectEvidence: planIndirectModeFromEnv(), fullProtocol: fullProtocolModeFromEnv(),
     closingComparison: closingComparisonModeFromEnv(), geminiFinalCheck: geminiFinalCheckModeFromEnv(),
-    ownAiPlanner: ownAiPlannerModeFromEnv() };
+    ownAiPlanner: ownAiPlannerModeFromEnv(),
+    evidenceMatch: evidenceMatchModeFromEnv() };
 }
 
 /** Whether one of them holds for an account: its mode, and for a dev account its test window (research-trial.ts). */

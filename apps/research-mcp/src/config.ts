@@ -470,6 +470,12 @@ export function firstLookEnabledFromEnv(value = process.env.ASKRIGOR_FIRST_LOOK)
   return value?.trim() === "enabled";
 }
 
+/** Owner answer 449: claim-level review is limited to development accounts. */
+export function evidenceMatchModeFromEnv(value = process.env.ASKRIGOR_EVIDENCE_MATCH): ResearchSwitchMode {
+  const mode = researchSwitchMode(value);
+  return mode === "on" ? "off" : mode;
+}
+
 export type GeminiFinalCheckMode = ResearchSwitchMode;
 
 export function geminiFinalCheckModeFromEnv(value = process.env.ASKRIGOR_GEMINI_FINAL_CHECK): GeminiFinalCheckMode {

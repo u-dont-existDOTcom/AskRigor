@@ -28,6 +28,7 @@ import { CLAIMS_RUBRIC, CLAIM_ACCOUNTING_LIMITS, claimNumbers, claimReading, one
 import { keyFromSecretFile } from "./meaning-judge.js";
 import { DISCOVERY_SEARCH_SOURCES, DISCOVERY_SORTS, type DiscoverySearch } from "./open-discovery.js";
 import { researchTargetDigest } from "./research-receipts.js";
+import { RESEARCH_COVERAGE_TASK_GUIDE, researchCoverageTaskSchema } from "./research-coverage.js";
 import { ASKED_LIMIT, COULD_CHANGE, LANES_WITHOUT_FIRST_LOOK, PLAN_LIMITS, PLAN_TASK_KINDS, PLANNER_PAUSE_MAX_MINUTES,
   RESEARCH_LANES, isLightLane, steeringChoiceUnclear, type Framing, type PlanTask, type PlannerNotUsedReason,
   type ResearchLane } from "./research-steering.js";
@@ -193,7 +194,7 @@ import { FIRST_LOOK_LANE_DESCRIPTION, FIRST_LOOK_LIMITS, FIRST_LOOK_OUTPUT_PROPE
  * the counts go on in memory. Without the setting nothing is read or written.
  */
 
-export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-11-27.3";
+export const RESEARCH_PLANNER_RUBRIC_VERSION = "2026-12-01.1";
 
 // Stable instructions first, so the API's prompt cache can serve them across calls; the bundle follows them.
 export const RESEARCH_PLANNER_RUBRIC = `You plan research for AskRigor, a health and science research service. A person asked their AI assistant a
@@ -360,6 +361,8 @@ it turns up that the question and the quick answer didn't name. Do not add it to
 options, standard care, a diagnosis or a look-up, or one whose words limit the options or sources, and never
 during an emergency, where urgent care comes first. Every other task has discovery false, and
 discovery_searches is an empty list without such a task.
+${RESEARCH_COVERAGE_TASK_GUIDE}
+In your structured reply use null for coverage when it does not apply.
 When the question takes something for granted (a fact, a cause, a
 comparison, or that something has not been done), include a task that could show it wrong. When it asks whether
 something could happen or be made, one task looks at the routes already being tried that differ in kind from the
@@ -574,6 +577,19 @@ export function researchPlannerBundle(source: ResearchPlannerSource, today: stri
   };
 }
 
+const plannerCoverageSchema = {
+  anyOf: [
+    ...(["historical_route", "regional_product", "principal_community"] as const).map((kind) => {
+      const fields = kind === "principal_community" ? ["target", "why", "exposure", "route", "duration", "outcome"]
+        : ["target"];
+      return { type: "object", properties: { kind: { type: "string", enum: [kind] },
+        ...Object.fromEntries(fields.map((field) => [field, { type: "string" }])) },
+        required: ["kind", ...fields], additionalProperties: false };
+    }),
+    { type: "null" },
+  ],
+};
+
 /** Structured outputs: the API returns JSON in exactly this shape. */
 export const RESEARCH_PLANNER_OUTPUT_SCHEMA = {
   type: "object",
@@ -599,7 +615,9 @@ export const RESEARCH_PLANNER_OUTPUT_SCHEMA = {
       discovery: { type: "boolean", description: "true only for the open discovery search of an open request for " +
         "ways to address a health problem or goal: a study search seeded only by the condition, its stage and the " +
         "outcomes that matter, never by an option's name; false otherwise." },
-    }, required: ["task", "kind", "could_change", "person_asked", "sources", "discovery"], additionalProperties: false } },
+      coverage: plannerCoverageSchema,
+    }, required: ["task", "kind", "could_change", "person_asked", "sources", "discovery", "coverage"],
+      additionalProperties: false } },
     // AskRigor#527: the open discovery search's searches, empty unless a task is marked discovery.
     discovery_searches: { type: "array", items: { type: "object", properties: {
       source: { type: "string", enum: [...DISCOVERY_SEARCH_SOURCES] },
@@ -923,6 +941,7 @@ export const researchPlannerReplySchema = z.object({
     sources: z.number().optional(),
     // A reply without it marks no discovery search (AskRigor#527).
     discovery: z.boolean().optional(),
+    coverage: z.unknown().optional(),
     // Owner answer 413a: read only for an account whose claims are accounted for.
     claims: z.unknown().optional(),
   })),
@@ -1014,7 +1033,11 @@ export function researchPlanOf(reply: unknown, searches: number, key = "\u0000",
     if (communityAt === undefined && entry.discovery === true && COMMUNITY_TASK_KINDS.has(entry.kind)) {
       communityAt = tasks.length;
     }
+    const coverage = researchCoverageTaskSchema.safeParse(entry.coverage);
+    const scope = coverage.success && Object.values(coverage.data).every((value) => plainLine(value, key, 180) === value)
+      ? coverage.data : undefined;
     tasks.push({ task, kind: entry.kind, could_change: entry.could_change,
+      ...(scope === undefined ? {} : { coverage: scope }),
       // A mark the call could not have made: without the person's own words nothing was asked of it (Codex's review).
       ...(entry.person_asked === true && personWords ? { person_asked: true as const } : {}),
       ...(sources === 1 ? {} : { sources }),
