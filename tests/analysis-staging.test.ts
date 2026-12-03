@@ -625,7 +625,7 @@ describe("the server sends a free contributor's validated analyses when the fina
       research_target: "How the body clears a drug in adults",
       research_depth: "deep",
       intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: DOI, status: "validated" }],
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: DOI, status: "validated", funding: "independent" as const }],
       // With the sentence its no_real_world_outcome declaration requires (owner question 125).
       answer_draft: `The liver clears this drug within a few hours. [Study](https://doi.org/${DOI})\n\n` +
         communitySkipCaveat("How the body clears a drug, with no real-world outcome."),
@@ -688,7 +688,7 @@ describe("the server sends a free contributor's validated analyses when the fina
         not_relevant_reason: "How the body clears a drug, with no real-world outcome.", treatment_choice: "not_compared",
         research_target: "How the body clears a drug in adults", research_depth: "deep",
         intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
-        key_sources: [{ read_depth: "full_text_audited" as const, answer_marker: "Study", id: DOI, status: "validated" }],
+        key_sources: [{ read_depth: "full_text_audited" as const, answer_marker: "Study", id: DOI, status: "validated", funding: "independent" as const }],
         answer_draft: `The liver clears this drug within a few hours. [Study](https://doi.org/${DOI})\n\n` +
           communitySkipCaveat("How the body clears a drug, with no real-world outcome."),
         absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
@@ -740,7 +740,7 @@ describe("the server sends a free contributor's validated analyses when the fina
       not_relevant_reason: "How the body clears a drug, with no real-world outcome.", treatment_choice: "not_compared",
       research_target: "How the body clears a drug in adults", research_depth: "deep",
       intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
-      key_sources: [{ read_depth: "full_text_audited" as const, answer_marker: "Study", id: DOI, status: "validated" }],
+      key_sources: [{ read_depth: "full_text_audited" as const, answer_marker: "Study", id: DOI, status: "validated", funding: "independent" as const }],
       answer_draft: `The liver clears this drug within a few hours. [Study](https://doi.org/${DOI})\n\n` +
         communitySkipCaveat("How the body clears a drug, with no real-world outcome."),
       absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],

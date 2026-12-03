@@ -58,7 +58,7 @@ describe("owner answer 193a: HRP 20.6.32", () => {
   it("binds the exact owner-edited bytes and reverses them to HRP 20.6.31", async () => {
     expect(await getProtocolManifest("hrp")).toMatchObject({
       version: "20.6.52", revisionDate: "2026-12-03",
-      sha256: "fb8b0e9bf7085ab3037c2b894169c1276a210ce66cf02116fe4b38a0ae0c0e9b",
+      sha256: "8633be72e939dc77c065206b192bb68c6ca63570f4e4db9c53ea026b8353b879",
     });
     // HRP 20.6.33 (lesson #51 and UDA #444) and 20.6.34 (owner answer 205a) are the layers above this one.
     const text = await undoLesson51AndUda444Hrp(await loadProtocol("hrp"));

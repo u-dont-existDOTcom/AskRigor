@@ -50,7 +50,7 @@ describe("finalize_research keeps the usable later inputs beside a bad one", () 
     community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
     not_relevant_reason: "Synthetic fixture isolates the later inputs.", commercial_review_applicability: NA,
     intervention_identity: NA, full_text_search: { status: "not_needed", reason: NA.reason }, lab_preparation: NA,
-    key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+    key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
     safety_claims: [], safety_question: false, mechanism_claims: [], recommendations: [],
     answer_draft: `[Trial](https://doi.org/${DOI}) (${AUDITED}) gave rats the leaves' extract.`,
@@ -209,7 +209,7 @@ describe("later_inputs (owner answer 189a)", () => {
         // from the free Claude test of 5 Nov 2026, the name forms searched before a not-found claim, search_coverage's
         // newer form with other_journals, and the marker that turns a test run's card saving off; from its review, the
         // key name as the answer writes it, which a name form must differ from.
-        : operation.name === "finalize_research" ? ["source_funding", "funding_recommendations", "community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card", "source_lines", "study_map", "user_observations", "community_leads", "source_reading", "name_forms", "key_name", "search_coverage",
+        : operation.name === "finalize_research" ? ["key_sources", "funding_recommendations", "community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card", "source_lines", "study_map", "user_observations", "community_leads", "source_reading", "name_forms", "key_name", "search_coverage",
           // AskRigor#431: each listed video claim's status, a note only.
           "claim_coverage", "findings_save",
           // Promise P69: the research steps a model's own safety rules limited, notes and limits only.
@@ -397,7 +397,7 @@ describe("later_inputs (owner answer 189a)", () => {
     // Today's source_reading stays in it, since a cited key source needs its reading (the owner, 5 Nov 2026).
     const futureShape = {
       future_probe: z.string().max(8),
-      key_sources: z.array(finalizeResearchInputSchema.shape.key_sources.element.extend({ future_nested: z.string().optional() })),
+      key_sources: z.array(laterInputs.laterInputShape("finalize_research").key_sources.element.extend({ future_nested: z.string().optional() })),
       source_reading: laterInputs.laterInputShape("finalize_research").source_reading,
     };
     vi.spyOn(laterInputs, "laterInputShape").mockImplementation(() => futureShape);
@@ -418,7 +418,7 @@ describe("later_inputs (owner answer 189a)", () => {
       answer_draft: "[Study](https://doi.org/10.1000/later) (full text read, methods audited by AskRigor) describes a " +
         "synthetic mechanism.",
       later_inputs: { safety_question: false, future_probe: "checked", key_sources: [{ id: "10.1000/later",
-        status: "validated", read_depth: "full_text_audited", answer_marker: "Study", future_nested: "reached gate" }],
+        status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Study", future_nested: "reached gate" }],
         source_reading: [{ source: "10.1000/later", reading: "full_text_audited",
           quote: "full text read, methods audited by AskRigor" }] },
     }), { secret });

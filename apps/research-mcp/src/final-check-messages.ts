@@ -1,10 +1,12 @@
+import { FUNDING_DECLARATION_GUIDANCE } from "./study-funding.js";
+
 // Owner answer 187 (27 October 2026): shared by the stopped answer's caveats and the result panel.
 export const COMPLETE_CHECKS_TIP = "To give AskRigor's checks more room to finish, ask it to complete its checks, " +
   'for example: "complete askrigor checks".';
 // Owner answer 217b (2 November 2026): the panel's folded lines under a passing check, what the check covers and what the
 // comparison with the quick answer is.
 export const FINAL_CHECK_PANEL_SCOPE = "AskRigor's final check confirms that the sources are real and the ones named, " +
-  "that each study is described the way it was read, that the figures shown match the counts declared from the " +
+  "that each study is described the way it was read, that each key source declares who paid, that the figures shown match the counts declared from the " +
   "studies, that safety statements rest on a search for named harms, that nothing taken back earlier comes back, and " +
   "that a quick answer written down before the research is compared with this one. It does not judge the reasoning " +
   "or whether the conclusions are right.";
@@ -41,17 +43,18 @@ export const SOURCE_LINE_SHAPE_NOTE = `source_lines: a line was left out because
   "again, and AskRigor looks the lines up.";
 // Owner answers 193a, 195 and 217b. Sent at runtime; the published tool catalog remains fixed (189a).
 export const FINAL_CHECK_RUNTIME_DESCRIPTION = "Final check of a research answer before it is given. " +
-  "Only six checks can return not_ready: source receipts and links match the named sources; declared read depth " +
+  "Only seven checks can return not_ready: source receipts and links match the named sources; declared read depth " +
   "matches receipts, and the answer says beside each key source it cites how it was read, that reading and its words " +
   "given in later_inputs.source_reading; binary arithmetic and shown figures match their declared counts; safety " +
   "statements have a " +
   "named-harm screen with at least one harm searched; retracted statements stay out; and a plain answer registered " +
   "before the research, passed in receipts, is compared claim by claim in plain_answer_comparison (unless the " +
-  "account turned its note off). All other diagnostics are notes " +
+  "account turned its note off); and each key source declares who paid. " + FUNDING_DECLARATION_GUIDANCE +
+  " All other diagnostics are notes " +
   "for the AI to act on and do not consume rounds or stop the answer. The panel shows every limit beneath a passing " +
   "checked answer, so that answer states in the model's own words only the limits that change what the person should " +
   "believe or do; an answer whose check has not passed states every material limit. " +
-  "The round limit and stuck-step report apply only to the six blocking checks. A usable answer_draft and " +
+  "The round limit and stuck-step report apply only to the seven blocking checks. A usable answer_draft and " +
   "research_target are needed for the check to run. " +
   // Owner answer 237a.
   `A key claim can carry a source line: later_inputs.source_lines, a list of lines such as ${SOURCE_LINE_EXAMPLE}, ` +
@@ -64,7 +67,7 @@ export const FINAL_CHECK_RUNTIME_DESCRIPTION = "Final check of a research answer
 // AskRigor lesson 56 (5 Nov 2026): a research lane read a ready_with_limits pass as the end of discovery and closed with
 // YouTube never searched and Reddit rate-limited. The panel already says the check "does not judge the reasoning or
 // whether the conclusions are right"; every passing result now says it to the AI too, inside its pass sentence.
-export const PASS_SCOPE = "a pass covers the six checks, not whether the search was complete";
+export const PASS_SCOPE = "a pass covers the seven checks, not whether the search was complete";
 // Lesson #64: the caller sees its external connector's receipts. AskRigor can explain what to report from them.
 export const REVIEW_RETRIEVAL_GUIDANCE = "For buyer-review retrieval, report the specific result shown by each route. " +
   "An Unknown tool response (MCP -32601) means the connector could not call that tool. An HTTP 404 means the review " +

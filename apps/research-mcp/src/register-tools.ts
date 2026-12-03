@@ -1,4 +1,4 @@
-import { FUNDING_INPUT_GUIDANCE, isFundingLimit } from "./study-funding.js";
+import { isFundingLimit } from "./study-funding.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure } from "./research-error-log-attempts.js";
 import { findingsCardReminder } from "./findings/card-reminder.js";
@@ -5289,7 +5289,7 @@ async function invokeOpenFullTextMcp(
  */
 function openFullTextReadingNote(receipt: string | undefined, finalCheck: boolean): string {
   const note = receiptReadingNote(receipt, researchReceiptSecretFromEnv(), finalCheck);
-  return note === "" ? "" : ` ${note}${finalCheck ? ` ${FUNDING_INPUT_GUIDANCE}` : ""}`;
+  return note === "" ? "" : ` ${note}`;
 }
 
 const OPEN_FULL_TEXT_READER = createOpenFullTextExecutor();
@@ -5694,7 +5694,7 @@ function collectResearchOperations(
         actionPath: `/actions/research/${name}`,
         // Runtime guidance can evolve while mcpConfig retains the exact published description.
         description: name === "finalize_research"
-          ? `${FINAL_CHECK_RUNTIME_DESCRIPTION} ${FUNDING_INPUT_GUIDANCE} ${FINALIZE_RESEARCH_SHARED_GUIDANCE}` : config.description,
+          ? `${FINAL_CHECK_RUNTIME_DESCRIPTION} ${FINALIZE_RESEARCH_SHARED_GUIDANCE}` : config.description,
         inputSchema: evolving.inputSchema,
         publishedInputSchema: evolving.publishedInputSchema,
         runtimeInputSchema: evolving.runtimeSchema,

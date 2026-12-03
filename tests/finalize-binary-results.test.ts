@@ -61,7 +61,7 @@ const packageFor = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeRes
   community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
   not_relevant_reason: "Isolates exact declaration checks with synthetic receipts and text.",
   treatment_choice: "not_compared",
-  key_sources: [{ read_depth: "full_text_audited", answer_marker: "Study", id: DOI, status: "validated" }],
+  key_sources: [{ read_depth: "full_text_audited", answer_marker: "Study", id: DOI, status: "validated", funding: "independent" as const }],
   answer_draft: `${GOOD} ${HARMS}`, absence_claims: [], scale_results: [], binary_results: [declaration()], user_observations: [],
   proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
   ...overrides

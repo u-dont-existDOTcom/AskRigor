@@ -8,7 +8,7 @@ import { undoMakerStudyWeight } from "./helpers/undo-collection-rules-455.js";
 
 const sha256 = (value: string) => createHash("sha256").update(value, "utf8").digest("hex");
 
-describe("the proposed maker-only evidence rule (owner answer 467 awaited)", () => {
+describe("the proposed maker-only evidence rule (owner answer 467b)", () => {
   it("replays and rewinds the draft and leaves the two existing cases byte for byte", async () => {
     const draft = await loadProtocol("hrp");
     const base = undoMakerStudyWeight(draft);
@@ -44,6 +44,6 @@ describe("the proposed maker-only evidence rule (owner answer 467 awaited)", () 
       draft.indexOf('name="MakerOnlyResultsAreNotIndependentlyConfirmed"'));
     expect(element(draft, "COINotAutomaticDisqualification")).toContain(
       "Conflict lowers the credibility of results that favour the conflicted party, not of results against it.");
-    expect(draft).toContain("Awaiting owner answer 467");
+    expect(draft).toContain("Owner-approved, question 467 (3 December 2026): 467b");
   });
 });

@@ -3,34 +3,31 @@ import { z } from "zod";
 
 import type { SourceLineDocument } from "./source-lines.js";
 
-const fundingStatuses = ["maker", "independent", "mixed", "paper_doesnt_say", "not_checked"] as const;
-type FundingStatus = typeof fundingStatuses[number];
+export const FUNDING_STATUSES = ["interested_party", "independent", "mixed", "paper_doesnt_say", "not_checked"] as const;
+type FundingStatus = typeof FUNDING_STATUSES[number];
 const sourceId = z.string().trim().min(1).max(600);
 
-export const sourceFundingSchema = z.array(z.object({
-  source: sourceId,
-  status: z.enum(fundingStatuses),
-  // Keep the copied words as given. The match is case- and punctuation-sensitive in every language.
-  funding_quote: z.string().min(1).max(1500).refine((value) => value.trim() !== "").optional()
-}).strict()).max(30);
+export const fundingQuoteSchema = z.string().min(1).max(1500).refine((value) => value.trim() !== "");
 
 export const fundingRecommendationsSchema = z.array(z.object({
   recommendation: z.string().trim().min(1).max(400),
   sources: z.array(sourceId).max(30),
   independent_search: z.enum(["none_found", "not_searched"]).optional()
-}).strict()).max(20);
+}).strict()).max(20).describe("Each recommendation, the key source IDs it rests on, and whether an independent study was searched for.");
 
-export const FUNDING_INPUT_GUIDANCE = "For each key source, use later_inputs.source_funding with " +
-  "{source: key_sources id, status: maker, independent, mixed, paper_doesnt_say or not_checked, funding_quote: " +
-  "the paper's exact funding words when stated}. Give paper_doesnt_say only after a full read. " +
-  "Use independent only for evidence independently obtained on the same claim: a regulator's re-analysis of the " +
-  "maker's data or a review pooling the maker's studies does not turn them into independent studies. " +
-  "Give later_inputs.funding_recommendations with {recommendation: short label in the answer's language, sources: the " +
-  "supporting key_sources ids, independent_search: none_found if searched and none found, or not_searched}. " +
-  "Give an empty funding_recommendations list if there are none. Funding notes and limits never need another call.";
+export const FUNDING_DECLARATION_GUIDANCE = "On the first finalize_research call give the key_sources list in " +
+  "later_inputs.key_sources, with each source's read_depth and funding: " + FUNDING_STATUSES.join(", ") +
+  ". Use paper_doesnt_say only with a full read, and include funding_quote with the paper's exact words when available.";
 
-type Source = { id: string; name: string; handles: string[]; fullRead: boolean };
-type SourceFunding = z.output<typeof sourceFundingSchema>;
+export const FUNDING_INPUT_GUIDANCE = FUNDING_DECLARATION_GUIDANCE +
+  " Use independent only for evidence independently obtained on the same claim. A re-analysis or pooled review " +
+  "does not turn the underlying studies into independent studies. Give later_inputs.funding_recommendations with " +
+  "{recommendation: short label in the answer's language, sources: the supporting key_sources ids, independent_search: " +
+  "none_found if searched and none found, or not_searched}. Give an empty list if there are no recommendations. " +
+  "Funding quote notes and evidence limits need no further call.";
+
+type Source = { id: string; name: string; handles: string[]; fullRead: boolean;
+  status: FundingStatus | undefined; quote: string | undefined };
 type Recommendations = z.output<typeof fundingRecommendationsSchema>;
 
 function containsFundingQuote({ blocks }: SourceLineDocument, quote: string): boolean {
@@ -46,41 +43,22 @@ function containsFundingQuote({ blocks }: SourceLineDocument, quote: string): bo
 }
 
 export function checkStudyFunding({
-  sources, declared, recommendations, normalizeId, textOf
+  sources, recommendations, normalizeId, textOf
 }: {
   sources: Source[];
-  declared: SourceFunding | undefined;
   recommendations: Recommendations | undefined;
   normalizeId: (id: string) => string;
   textOf: ((handle: string) => SourceLineDocument | undefined) | undefined;
 }) {
-  const keys = new Map(sources.map((source) => [normalizeId(source.id), source]));
   const entries = new Map<string, FundingStatus>();
   const notes: string[] = [];
   const limits: string[] = [];
-  const seen = new Set<string>();
-  for (const [index, entry] of (declared ?? []).entries()) {
-    const id = normalizeId(entry.source);
-    const source = keys.get(id);
-    const at = `source_funding entry ${index + 1}`;
-    if (source === undefined) {
-      notes.push(`${at} does not name a key source.`);
-      continue;
-    }
-    if (seen.has(id)) {
-      entries.set(id, "not_checked");
-      notes.push(`${at} repeats a key source. Its funding declaration was set aside.`);
-      continue;
-    }
-    seen.add(id);
-    if (entry.status === "paper_doesnt_say" && !source.fullRead) {
-      notes.push(`${at} declares that the paper doesn't say who paid, but the receipts don't show a full reading.`);
-      entries.set(id, "not_checked");
-      continue;
-    }
-
-    entries.set(id, entry.status);
-    const quote = entry.funding_quote;
+  for (const source of sources) {
+    const { status, quote } = source;
+    if (status === undefined || (status === "paper_doesnt_say" && !source.fullRead)) continue;
+    entries.set(normalizeId(source.id), status);
+    if (status === "not_checked") limits.push(`Who paid wasn't checked for ${source.name}.`);
+    if (status === "paper_doesnt_say") limits.push(`The paper didn't say who paid for ${source.name}.`);
     if (quote !== undefined) {
       // Only stored texts named by this paper's verified receipts. No fetching, interpreting or logging the quote.
       const documents = source.handles.flatMap((handle) => {
@@ -93,9 +71,6 @@ export function checkStudyFunding({
         notes.push(`The funding quote for ${source.name} wasn't found word for word in stored source text.`);
       }
     }
-  }
-  if ((declared !== undefined || recommendations !== undefined) && keys.size > seen.size) {
-    notes.push("Some key sources have no funding declaration.");
   }
   const statusesFor = (ids: readonly string[]) => ids.map((id) => entries.get(normalizeId(id)) ?? "not_checked");
 
@@ -121,7 +96,7 @@ export function checkStudyFunding({
 }
 
 export const isFundingLimit = (limit: string): boolean =>
-  ["Who paid for the studies behind ", "Some of the papers behind ", "No study independent of the maker was found for ",
+  ["Who paid wasn't checked for ", "The paper didn't say who paid for ", "Who paid for the studies behind ", "Some of the papers behind ", "No study independent of the maker was found for ",
     "No search for an independent study was done for ", "The check has no independent study search for "].some((prefix) => limit.startsWith(prefix));
 
 type FundingFlag = z.output<typeof atlasFundingFlagSchema>;
@@ -153,7 +128,7 @@ export function fundingFlagsFromReceipt(claim: unknown, findings: number): Map<n
 
 function fundingFlag(statuses: readonly FundingStatus[]): FundingFlag | undefined {
   if (statuses.length === 0 || statuses.includes("independent")) return undefined;
-  if (statuses.every((status) => status === "maker")) return "maker_only";
+  if (statuses.every((status) => status === "interested_party")) return "interested_party_only";
   if (statuses.includes("not_checked")) return "funding_not_checked";
   if (statuses.includes("paper_doesnt_say")) return "funding_not_reported";
   return "independence_unconfirmed";

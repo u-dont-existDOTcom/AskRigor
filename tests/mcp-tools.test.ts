@@ -979,7 +979,7 @@ describe("AskRigor MCP tools", () => {
           research_target: "Adults with hip osteoarthritis comparing treatment programs",
           answer_draft: "Synthetic answer awaiting receipt verification.",
           intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
-          key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1000/forged", status: "validated" }]
+          key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1000/forged", status: "validated", funding: "independent" as const }]
         }
       });
       expect(unsupported.isError).not.toBe(true);
@@ -3230,13 +3230,13 @@ describe("AskRigor MCP tools", () => {
           name: "HRP",
           version: "20.6.52",
           revisionDate: "2026-12-03",
-          sha256: "fb8b0e9bf7085ab3037c2b894169c1276a210ce66cf02116fe4b38a0ae0c0e9b"
+          sha256: "8633be72e939dc77c065206b192bb68c6ca63570f4e4db9c53ea026b8353b879"
         },
         scope: "full",
         page: 1,
         next_page: 2,
         complete: false,
-        scope_sha256: "fb8b0e9bf7085ab3037c2b894169c1276a210ce66cf02116fe4b38a0ae0c0e9b"
+        scope_sha256: "8633be72e939dc77c065206b192bb68c6ca63570f4e4db9c53ea026b8353b879"
       });
       const pageCount = (first.structuredContent as { page_count: number }).page_count;
       expect(builtContent(first, "load_protocol")).toEqual([

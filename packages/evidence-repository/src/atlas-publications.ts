@@ -170,7 +170,7 @@ export function atlasTopicReviewSha256(publication: string, topic: AtlasPublicat
 
 /** The final check's summary of caller-declared funding, with no funding quotes or recommendation text. */
 export const atlasFundingFlagSchema = z.enum([
-  "maker_only", "funding_not_checked", "funding_not_reported", "independence_unconfirmed",
+  "interested_party_only", "funding_not_checked", "funding_not_reported", "independence_unconfirmed",
 ]);
 
 export const atlasPublishedFindingSchema = z.object({

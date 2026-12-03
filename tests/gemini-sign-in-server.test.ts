@@ -532,7 +532,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect((await gemini.listTools()).tools.map(({ name }) => name)).not.toContain("finalize_research");
   });
 
-  it("returns the exact main response to a direct legacy finalize_research call when the account is excluded", async () => {
+  it("returns the pinned response to a direct legacy finalize_research call when the account is excluded", async () => {
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", undefined);
     const { base, fixture, service } = await start({ gemini: true, notice: true });
     const token = await geminiToken(fixture, "accept");
@@ -549,9 +549,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       expect(JSON.parse(wire).result.structuredContent, mode).toMatchObject({
         status: "receipts_unavailable", ai_readings: { by: "caller" },
       });
-      // Exact SSE data for this signed-in call against origin/main at 3a9fb988.
+      // Exact SSE data for this signed-in call, including the seven-check runtime description.
       expect(createHash("sha256").update(wire).digest("hex"), mode)
-        .toBe("6903b8ea4c7885ba309252fbf983315e4df6702dfd73bd662a006f89835510bb");
+        .toBe("346b29bf3ec406123410855967ddafeb71b5099227a341dc95ca1351e4085bbd");
     }
   });
 
@@ -573,7 +573,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     // Main passes this slim input to legacy validation.
     expect(JSON.parse(wire).result.structuredContent).toMatchObject({ status: "not_ready" });
     expect(createHash("sha256").update(wire).digest("hex"))
-      .toBe("7edae9878c010c40084e47d8d1358725dfd2c47a3509601220db7e5b35dff187");
+      .toBe("ac05b01a199469c4da2d60aaeeb74cf5885b0ce41c9c4022b6aea1f609e14c8a");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
   });
 

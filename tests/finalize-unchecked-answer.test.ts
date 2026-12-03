@@ -53,7 +53,7 @@ const STUDY = "10.1000/unchecked";
 // Owner 195: use an actual read-depth mismatch to exercise unchecked state and continuation.
 const DEPTH_GAP: Partial<FinalizeResearchInput> = {
   receipts: [issueResearchReceipt("pubmed_record", { pmid: "12345", doi: STUDY }, { secret: SECRET, now: NOW })],
-  key_sources: [{ id: STUDY, status: "validated", read_depth: "full_text_audited", answer_marker: "Study" }],
+  key_sources: [{ id: STUDY, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Study" }],
   answer_draft: `[Study](https://doi.org/${STUDY}) is available as a record.`
 };
 
@@ -69,7 +69,7 @@ describe("an answer given before the final check passes (AskRigor#354)", () => {
     ]);
 
     // A validated key study with no audit receipt is research still to do; with no visible link it is the draft's too.
-    const unread = check(base({ key_sources: [{ id: STUDY, status: "validated", read_depth: "partial_text", answer_marker: "Study" }] }));
+    const unread = check(base({ key_sources: [{ id: STUDY, status: "validated", funding: "independent" as const, read_depth: "partial_text", answer_marker: "Study" }] }));
     expect(kindsOf(unread)).toEqual(expect.arrayContaining([
       ["research", expect.stringContaining(`Key source ${STUDY} has no receipt`)],
       ["answer_draft", expect.stringContaining(`Key study ${STUDY} has no link in the answer`)]
@@ -88,7 +88,7 @@ describe("an answer given before the final check passes (AskRigor#354)", () => {
     expect(check({ research_target: 7 }).unchecked_line).toBe("AskRigor's final check has not passed: the check could not run.");
     expect(check(base({ ...DEPTH_GAP })).unchecked_line)
       .toBe("AskRigor's final check has not passed: some of its statements were not checked.");
-    expect(check(base({ key_sources: [{ id: STUDY, status: "validated", read_depth: "partial_text", answer_marker: "Study" }] }))
+    expect(check(base({ key_sources: [{ id: STUDY, status: "validated", funding: "independent" as const, read_depth: "partial_text", answer_marker: "Study" }] }))
       .unchecked_line).toBe("AskRigor's final check has not passed: research this answer needs is unfinished and some of " +
       "its statements were not checked.");
     expect(check(base({ receipts: ["rr1~not-a-receipt~x"] })).unchecked_line)
@@ -379,8 +379,8 @@ describe("the unchecked line and the previous check in finalize_research's resul
     expect(REPEAT_PASS_GUIDANCE).toContain("don't call finalize_research again in this turn");
     // Lesson 56 (5 Nov 2026): a pass was read as the end of discovery. Every passing result says, in its pass sentence,
     // what a pass covers; a check that doesn't pass says nothing of it.
-    expect(PASS_SCOPE).toBe("a pass covers the six checks, not whether the search was complete");
-    expect(FIRST_PASS_GUIDANCE).toMatch(/^This check passed \(a pass covers the six checks, not whether the search was complete\): /u);
+    expect(PASS_SCOPE).toBe("a pass covers the seven checks, not whether the search was complete");
+    expect(FIRST_PASS_GUIDANCE).toMatch(/^This check passed \(a pass covers the seven checks, not whether the search was complete\): /u);
     expect(REPEAT_PASS_GUIDANCE).toContain(`(${PASS_SCOPE}), so this result is the turn's last check`);
     for (const passing of [first, again, later]) expect(passing.text).toContain(PASS_SCOPE);
     expect(blocked.text).not.toContain(PASS_SCOPE);

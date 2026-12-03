@@ -28,7 +28,7 @@ const base = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchI
   commercial_review_applicability: declaration, intervention_identity: declaration,
   lab_preparation: declaration,
   full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates absence checks." },
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Study" }],
+  key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Study" }],
   absence_claims: [{ quote, state: "not_established", studies: [DOI] }], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
   answer_draft: `[Study](https://doi.org/${DOI}) was read. ${quote}`, ...overrides
 });

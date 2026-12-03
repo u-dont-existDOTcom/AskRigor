@@ -26,7 +26,7 @@ const base = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchI
   intervention_identity: { status: "not_applicable", reason: "Synthetic fixture contains no study intervention." },
   full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates reading-depth checks." },
   lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: MARKER }],
+  key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: MARKER }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [], answer_draft: `${MARKER} [Étude](https://doi.org/${DOI}).`, ...overrides
 });
 
@@ -51,7 +51,7 @@ describe.each(["gate", "MCP endpoint"] as const)("read_depth through %s", (surfa
     return assertNextStepsContract(result.structuredContent as FinalizeResearchOutput);
   };
   it("requires every source's declaration and gives one refresh hint", async () => {
-    const result = await call({ key_sources: [{ id: DOI, status: "validated" }] });
+    const result = await call({ key_sources: [{ id: DOI, status: "validated", funding: "independent" as const }] });
     expect(result.status).toBe("ready_with_limits");
     expect(result.next_steps).toEqual([]);
     expect(advisoryNotes(result)).toContain(`Give key_sources.read_depth for ${DOI}: ${READ_DEPTH_VALUES.join(", ")}.`);
@@ -59,12 +59,12 @@ describe.each(["gate", "MCP endpoint"] as const)("read_depth through %s", (surfa
     expect(advisoryNotes(result).filter((step) => step === TOOL_LIST_REFRESH_HINT)).toHaveLength(1);
   });
   it.each(READ_DEPTH_VALUES.filter((depth) => depth !== "atlas_checked"))("accepts %s with an audit receipt", async (read_depth) => {
-    expect((await call({ key_sources: [{ id: DOI, status: "validated", read_depth, answer_marker: MARKER }] })).status).toBe("ready_with_limits");
+    expect((await call({ key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth, answer_marker: MARKER }] })).status).toBe("ready_with_limits");
   });
   it.each(READ_DEPTH_VALUES.filter((depth) => depth !== "atlas_checked"))("checks %s against no receipt, a reading receipt and both audit kinds", async (read_depth) => {
     for (const kind of [undefined, "full_text_read", "study_audit", "review_audit"] as const) {
       const result = await call({ receipts: kind === undefined ? [] : [sign(kind)],
-        key_sources: [{ id: DOI, status: "validated", read_depth, answer_marker: MARKER }] });
+        key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth, answer_marker: MARKER }] });
       const overclaims = result.next_steps.filter((step) => step.includes("cannot support read_depth"));
       const refused = read_depth === "full_text_audited" ? kind !== "study_audit" && kind !== "review_audit"
         : read_depth === "full_text_read" ? kind === undefined : false;
@@ -79,12 +79,12 @@ describe.each(["gate", "MCP endpoint"] as const)("read_depth through %s", (surfa
   });
   it.each(["study_audit", "review_audit", "full_text_read"] as const)("rejects a %s receipt for another source", async (kind) => {
     const result = await call({ receipts: [sign(kind, OTHER)],
-      key_sources: [{ id: DOI, status: "validated", read_depth: kind === "full_text_read" ? "full_text_read" : "full_text_audited", answer_marker: MARKER }] });
+      key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: kind === "full_text_read" ? "full_text_read" : "full_text_audited", answer_marker: MARKER }] });
     expect(result.next_steps.join(" ")).toContain("cannot support read_depth");
   });
   it("rejects a tampered reading receipt", async () => {
     const result = await call({ receipts: [issueResearchReceipt("full_text_read", { doi: OTHER, content: "a".repeat(16) }, { secret: `${SECRET}wrong` })],
-      key_sources: [{ id: OTHER, status: "validated", read_depth: "full_text_read", answer_marker: MARKER }],
+      key_sources: [{ id: OTHER, status: "validated", funding: "independent" as const, read_depth: "full_text_read", answer_marker: MARKER }],
       answer_draft: `${MARKER} [Study](https://doi.org/${OTHER})` });
     expect(result.status).toBe("not_ready");
     expect(result.next_steps.join(" ")).toContain("cannot support read_depth");
@@ -105,12 +105,12 @@ describe.each(["gate", "MCP endpoint"] as const)("read_depth through %s", (surfa
     expect(advisoryNotes(result).join(" ")).toContain("no answer_marker on the same line");
   });
   it("keeps marker diagnostics limited to published fields", async () => {
-    const result = await call({ key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "unpublished_marker_text" }] });
+    const result = await call({ key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "unpublished_marker_text" }] });
     expect(result.status).toBe("ready_with_limits");
     expect(advisoryNotes(result).join(" ")).not.toContain("unpublished_marker_text");
   });
   it("rejects a marker consisting only of formatting", async () => {
-    const result = await call({ key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "***" }] });
+    const result = await call({ key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "***" }] });
     expect(result.status).toBe("ready_with_limits");
     expect(advisoryNotes(result).join(" ")).toContain("no answer_marker on the same line");
   });
@@ -118,23 +118,23 @@ describe.each(["gate", "MCP endpoint"] as const)("read_depth through %s", (surfa
     expect((await call({ answer_draft: `| Source | Reading |\n| --- | --- |\n| [Étude](https://doi.org/${DOI}) | ${MARKER} |` })).status).toBe("ready_with_limits");
   });
   it("normalizes visible emphasis and Unicode without judging the marker's meaning", async () => {
-    expect((await call({ key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_read", answer_marker: "Résumé lu" }],
+    expect((await call({ key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_read", answer_marker: "Résumé lu" }],
       answer_draft: `**Résumé** lu [Étude](https://doi.org/${DOI})` })).status).toBe("ready_with_limits");
   });
   it("does not require a marker before an answer draft", async () => {
     const result = await call({ answer_draft: undefined,
-      key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited" }] });
+      key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited" }] });
     expect(advisoryNotes(result).join(" ")).not.toContain("answer_marker");
   });
   it("matches a PMID's verified DOI alias", async () => {
     expect((await call({ receipts: [sign("study_audit"), issueResearchReceipt("pubmed_record", { pmid: "1234", doi: DOI }, { secret: SECRET })],
-      key_sources: [{ id: "1234", status: "validated", read_depth: "full_text_audited", answer_marker: MARKER }] })).status).toBe("ready_with_limits");
+      key_sources: [{ id: "1234", status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: MARKER }] })).status).toBe("ready_with_limits");
   });
 });
 
 it("bounds the published marker to 3–80 characters and rejects undeclared depth values", () => {
   for (const answer_marker of ["xx", "x".repeat(81)]) {
-    expect(finalizeResearchInputSchema.safeParse(base({ key_sources: [{ id: DOI, status: "validated", answer_marker }] })).success).toBe(false);
+    expect(finalizeResearchInputSchema.safeParse(base({ key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, answer_marker }] })).success).toBe(false);
   }
-  expect(finalizeResearchInputSchema.safeParse({ ...base(), key_sources: [{ id: DOI, status: "validated", read_depth: "invented" }] }).success).toBe(false);
+  expect(finalizeResearchInputSchema.safeParse({ ...base(), key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "invented" }] }).success).toBe(false);
 });

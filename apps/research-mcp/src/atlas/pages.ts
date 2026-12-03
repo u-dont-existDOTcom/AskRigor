@@ -508,7 +508,7 @@ function badge(finding: ShownFinding): SafeHtml {
 }
 
 const FUNDING_LABELS: Record<NonNullable<ShownFinding["fundingFlag"]>, string> = {
-  maker_only: "Only the maker's own studies",
+  interested_party_only: "Only studies from interested parties",
   funding_not_checked: "Who paid wasn't checked",
   funding_not_reported: "Some papers didn't say who paid",
   independence_unconfirmed: "No independent study cited",

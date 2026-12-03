@@ -380,13 +380,13 @@ describe("publishing at the save", () => {
   it("shows the signed funding flag on the Atlas card and stores only the fixed value", async () => {
     const publications = new InMemoryAtlasPublicationStore();
     const h = harness(publications);
-    await expect(h.save(VELMOR_CARD, FREE, "1", { ff: ["1:maker_only", "2:funding_not_checked"] }))
+    await expect(h.save(VELMOR_CARD, FREE, "1", { ff: ["1:interested_party_only", "2:funding_not_checked"] }))
       .resolves.toMatchObject({ status: "saved" });
     await h.service.publicationsSettled();
     const stored = JSON.parse(/(`{3,})json\n([\s\S]*?)\n\1/u.exec(h.github.issue(42).body)![2]!) as FindingsRecord;
-    expect(stored.card.findings.map((finding) => finding.funding_flag)).toEqual(["maker_only", "funding_not_checked"]);
+    expect(stored.card.findings.map((finding) => finding.funding_flag)).toEqual(["interested_party_only", "funding_not_checked"]);
     const source = new InMemoryAtlasPageSource({ publications, canonical: new InMemoryAtlasCanonicalStore() });
-    for (const [number, expected] of [["P-1001", "Only the maker's own studies"], ["P-1002", "Who paid wasn't checked"]]) {
+    for (const [number, expected] of [["P-1001", "Only studies from interested parties"], ["P-1002", "Who paid wasn't checked"]]) {
       const finding = (await loadAtlasFinding(source, number!))!;
       expect(renderAtlasFinding(finding)).toContain(expected!.replace("'", "&#39;"));
     }

@@ -1055,7 +1055,7 @@ export function findingsLedgerGuidance(checkFindings: CheckFindings | undefined,
 /**
  * What can stop an answer, told to the AI when it plans the research (the owner's note on question 338: "tell the AI
  * threads first 'these are the things which will block your answer' rather than telling them after they fail"). Only
- * the six whole-answer stops that exist today, in their actual scope. The five claim holds are left out until the owner
+ * the seven whole-answer stops that exist today, in their actual scope. The five claim holds are left out until the owner
  * answers how they fit with these stops (owner question 1 of 17 Nov 2026; a question pauses the work that depends on it).
  */
 export const WHAT_STOPS = Object.freeze([
@@ -1078,15 +1078,15 @@ export const WHAT_STOPS = Object.freeze([
   // and 217b). With the account's note off, a missing or incomplete comparison is a note; an unbacked change always is.
   { rule: "plain_answer_comparison", scope: "when the receipt of the plain answer registered before researching is " +
     "passed and the account's plain-answer note is on: plain_answer_comparison missing, or leaving out a claim (a " +
-    "change the research doesn't back is a note, not a stop)" }
+    "change the research doesn't back is a note, not a stop)" },
+  { rule: "funding", scope: "a key source lacks a usable funding declaration in later_inputs.key_sources[].funding" }
 ] as const);
 // Fable's check of 17 Nov 2026: a call whose answer_draft or research_target is missing or unusable is not checked
 // (invalidFinalizeResearchInput), so its answer is not ready either; nothing else stops it. Codex's sixth review of 17
 // Nov 2026, finding 2: what the reader's panel lists, as final-check-panel.ts lists it: under a passing check, at most
 // 20 problems, then how many more, and never one about the call or a check that did not run (reader false).
-export const WHAT_STOPS_TEXT = "What can stop this answer at finalize_research. Without a usable answer_draft and " +
-  "research_target the check doesn't run, and the answer is not ready. Otherwise six checks stop the whole answer " +
-  "until fixed, each only in its scope: " + WHAT_STOPS.map(({ scope }, index) => `${index + 1}. ${scope}`).join("; ") +
+export const WHAT_STOPS_TEXT = "Without a usable answer_draft and research_target the check doesn't run. " +
+  "These seven checks stop the whole answer until fixed: " + WHAT_STOPS.map(({ scope }, index) => `${index + 1}. ${scope}`).join("; ") +
   ". Nothing else stops it: all else is a note with an id. Fix it, or dispute it in later_inputs.finding_responses " +
   "with a reason. Under a passing answer the reader sees up to 20 problems left open or disputed, and how many more, " +
   "but none about the call itself or a check that didn't run.";

@@ -17,7 +17,7 @@ const audit = sign("study_audit", { id: doi, url: page });
 const base = {
   research_target: target, receipts: [audit],
   answer_draft: `[Rat study](${page}) (full text read, methods audited by AskRigor) reports a provisional result.`,
-  key_sources: [{ id: doi, status: "validated", read_depth: "full_text_audited", answer_marker: "Rat study" }]
+  key_sources: [{ id: doi, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Rat study" }]
 };
 const check = (overrides: Record<string, unknown> = {}) => finalizeResearch(withSourceReading({ ...base, ...overrides }), options);
 
@@ -52,15 +52,15 @@ describe("owner answers 193a and 195: only five blocking checks", () => {
   });
 
   it("accepts a URL identified by a receipt, including the r329 publisher PDF, without a marker declaration", () => {
-    const result = check({ key_sources: [{ id: page, status: "validated", read_depth: "full_text_audited" }] });
+    const result = check({ key_sources: [{ id: page, status: "validated", funding: "independent" as const, read_depth: "full_text_audited" }] });
     expect(result.next_steps).toEqual([]);
     expect(result.status).toBe("ready_with_limits");
     expect(result.sources.validated).toEqual([page]);
-    expect(check({ receipts: [] , key_sources: [{ id: page, status: "lead_only", read_depth: "partial_text" }] }).status).toBe("not_ready");
+    expect(check({ receipts: [] , key_sources: [{ id: page, status: "lead_only", funding: "independent" as const, read_depth: "partial_text" }] }).status).toBe("not_ready");
     expect(check({ answer_draft: "[Rat study](https://example.org/wrong.pdf)" }).status).toBe("not_ready");
-    expect(check({ key_sources: [{ id: page, status: "validated", read_depth: "full_text_audited" }],
+    expect(check({ key_sources: [{ id: page, status: "validated", funding: "independent" as const, read_depth: "full_text_audited" }],
       answer_draft: `[Rat study](${page.toLowerCase()})` }).status).toBe("not_ready");
-    expect(check({ key_sources: [{ id: page, status: "validated", read_depth: "full_text_audited" }],
+    expect(check({ key_sources: [{ id: page, status: "validated", funding: "independent" as const, read_depth: "full_text_audited" }],
       answer_draft: `[Rat study](https://doi.org/${doi})` }).next_steps).toEqual([]);
   });
 
@@ -68,7 +68,7 @@ describe("owner answers 193a and 195: only five blocking checks", () => {
     const found = "https://example.org/report-without-doi";
     const draft = `[Rat study](${page}) reports a provisional result. A [report](${found}) says the same.`;
     const blocked = check({ answer_draft: draft,
-      key_sources: [...base.key_sources, { id: found, status: "lead_only", read_depth: "partial_text" }] });
+      key_sources: [...base.key_sources, { id: found, status: "lead_only", funding: "independent" as const, read_depth: "partial_text" }] });
     expect(blocked.status).toBe("not_ready");
     expect(blocked.next_steps).toEqual([expect.stringContaining("leave it out of key_sources")]);
     expect(check({ answer_draft: draft }).next_steps).toEqual([]);
@@ -83,7 +83,7 @@ describe("owner answers 193a and 195: only five blocking checks", () => {
       sign("full_text_route_failure", { doi })
     ]) {
       const result = check({ receipts: [receipt], answer_draft: `[Rat study](https://doi.org/${doi})`,
-        key_sources: [{ id: doi, status: "lead_only", read_depth: "metadata_only" }] });
+        key_sources: [{ id: doi, status: "lead_only", funding: "independent" as const, read_depth: "metadata_only" }] });
       expect(result.next_steps, receipt).toEqual([]);
     }
     const rejected = check({ receipts: ["not a receipt"] });
@@ -96,7 +96,7 @@ describe("owner answers 193a and 195: only five blocking checks", () => {
     ["abstract_only", "Only the abstract"], ["partial_text", "Only part of the text"]
   ])("keeps a %s reading boundary as a limit when further acquisition is advisory", (read_depth, wording) => {
     const result = check({ receipts: [sign("pubmed_record", { pmid: "123456", doi })],
-      key_sources: [{ id: doi, status: "lead_only", read_depth }],
+      key_sources: [{ id: doi, status: "lead_only", funding: "independent" as const, read_depth }],
       answer_draft: `[Rat study](https://doi.org/${doi}) is provisional.` });
     expect(result.next_steps).toEqual([]);
     expect(result.status).toBe("ready_with_limits");
