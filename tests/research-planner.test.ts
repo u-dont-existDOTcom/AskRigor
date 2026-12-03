@@ -50,7 +50,6 @@ import { PLANNER_OFF_NOTHING_PAUSED, PLANNER_PAUSE_ENDED, createManageResearchAc
 import { issueResearchReceipt, plainAnswerAccountBinding, verifyResearchReceipt }
   from "../apps/research-mcp/src/research-receipts.js";
 import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
-import { FIRST_LOOK_STEPS_ALONE, FIRST_LOOK_UNPLANNED } from "../apps/research-mcp/src/first-look.js";
 import { OWN_AI_REGISTER } from "../apps/research-mcp/src/own-ai-planner.js";
 import type { ResearchReviewer } from "../apps/research-mcp/src/research-reviewer.js";
 import {
@@ -3001,24 +3000,21 @@ describe("the development trial for planning in the caller", () => {
     expect(seen).toHaveLength(0);
   });
 
-  // Release 460a merged this trial with the first look's (owner answer 457); neither draft ran with the other on. A
-  // registration AskRigor's planning call did not plan for starts with the AI's own decision on a first look (text C),
-  // as that trial says, and this trial's planning request follows it. The caller's rubric offers no first-look lane,
-  // a caller's plan naming it is sent back, and a checked caller's plan is a plan, so it carries no text C.
-  it("puts the first look's decision before the planning request when both trials are on, and never takes one from the caller", async () => {
+  // Owner answer 466a: the caller's planning trial uses its ordinary request. Only AskRigor's call can give a first look.
+  it("uses the ordinary caller planning request and only accepts plans for its existing lanes", async () => {
     vi.stubEnv("ASKRIGOR_FIRST_LOOK", "enabled");
     const { call, seen } = await fixture("trial");
     await call(openWindow(true));
     const challenged = await call(registration);
     expect(challenged.isError).not.toBe(true);
     const texts = challenged.content.map((block) => block.type === "text" ? block.text : "");
-    expect(texts.slice(0, 3)).toEqual([FIRST_LOOK_UNPLANNED, FIRST_LOOK_STEPS_ALONE, OWN_AI_REGISTER]);
+    expect(texts[0]).toBe(OWN_AI_REGISTER);
     expect(challenged.structuredContent).toMatchObject({
       planner_trial: { source: "caller", status: "pending", cost_usd: 0 },
       own_ai_planner: { rubric: RESEARCH_PLANNER_RUBRIC, version: RESEARCH_PLANNER_RUBRIC_VERSION,
         reply_schema: RESEARCH_PLANNER_OUTPUT_SCHEMA },
-      next_step: expect.stringContaining(`${FIRST_LOOK_UNPLANNED}\n${FIRST_LOOK_STEPS_ALONE}\n${OWN_AI_REGISTER}`),
     });
+    expect(String(challenged.structuredContent?.next_step).startsWith(OWN_AI_REGISTER)).toBe(true);
     expect(challenged.structuredContent).not.toHaveProperty("research_plan");
 
     const token = from(challenged);
@@ -3029,8 +3025,6 @@ describe("the development trial for planning in the caller", () => {
     const accepted = await call(submit(token));
     expect(accepted.structuredContent).toMatchObject({ ok: true, planner_trial: { status: "accepted", cost_usd: 0 },
       research_plan: { source: "caller", lane: "research" } });
-    expect(words(accepted)).not.toContain(FIRST_LOOK_UNPLANNED);
-    expect(accepted.structuredContent?.next_step).not.toContain(FIRST_LOOK_UNPLANNED);
     expect(seen).toHaveLength(0);
   });
 

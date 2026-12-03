@@ -77,7 +77,7 @@ import { HRP_CORE_ALREADY_HELD, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY,
   holdsHrpCore, hrpCoreDigest, hrpCoreStructured, hrpCoreText, type HrpCore, type HrpCoreStatus } from "./hrp-core.js";
 import { askedText, callsPageSchema, findingsSaveOff, laterInputShape, latestMessage } from "./later-inputs.js";
 import { SAFETY_LIMITS_INSPECT_SENTENCE } from "./safety-limits.js";
-import { FIRST_LOOK_INSPECT, FIRST_LOOK_NEXT_STEP, FIRST_LOOK_STEPS_ALONE, FIRST_LOOK_UNPLANNED,
+import { FIRST_LOOK_INSPECT, FIRST_LOOK_NEXT_STEP,
   FIRST_LOOK_URGENT_NEXT_STEP, firstLookGuidance, firstLookUrgentGuidance, type FirstLookDraft } from "./first-look.js";
 import { ownerPointerById } from "./owner-pointers.js";
 import { MCP_RESULT_MAX_BYTES } from "./config.js";
@@ -1443,9 +1443,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           trialArm === undefined ? undefined : {
             arm: trialArm, submission: parsed.own_ai_plan, latest,
             indirect: options.indirectEvidence?.(accountKey, devAccount) === true,
-          },
-          // Owner answer 457: with the planning call not used, the AI decides whether to give a first look (text C).
-          firstLook);
+          });
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on. A test round's
@@ -1848,9 +1846,6 @@ async function registerPlainAnswer(
   // Owner answer 416a, on an account that has it: the result says what can back a point and how to give its sentence.
   closingComparison = false,
   trial?: { arm: "own_ai" | "paid"; submission: unknown; latest?: string | undefined; indirect: boolean },
-  // Owner answer 457, on an account the first look's trial holds for: when AskRigor's own plan is not used, the result
-  // starts with text C and the first look's steps, so the AI decides whether to give a first look.
-  firstLook = false,
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -1973,19 +1968,11 @@ async function registerPlainAnswer(
   const heldAll = await holding;
   const plan = planned !== undefined && "menuFor" in planned ? planned : undefined;
   const notPlanned = planned !== undefined && "reason" in planned ? planned : undefined;
-  // Owner answer 457: where the first look's trial holds, "first look" names the first look itself, so the line on a
-  // plan that will take longer says it in other words there.
+  // Owner answer 466a: a registration without AskRigor's plan uses the usual fallback on every account.
   const fallbackLine = notPlanned !== undefined && !chatGpt
-    ? firstLook ? "Tell the person in one line that the plan will take a few minutes more: you are looking at the " +
-      "question yourself first."
-      : "Tell the person in one line that the plan will take a few minutes more: you are taking a first look yourself."
+    ? "Tell the person in one line that the plan will take a few minutes more: you are taking a first look yourself."
     : undefined;
   const outlined = plan === undefined;
-  // Owner answer 457: text C goes with the usual result whenever AskRigor's own plan was not used on an account the first
-  // look's trial holds for: the call off for this registration or paused, failed, timed out, refused, unreadable, or at
-  // the account's or the day's limit. Never with a plan AskRigor made, nor with a step aside or a first look.
-  const unplannedFirstLook = firstLook && plan === undefined &&
-    !(planned !== undefined && ("aside" in planned || "firstLook" in planned));
   const notUsed = notPlanned === undefined ? undefined
     : plannerNotUsedSentence(notPlanned.reason, planning?.planner.accountDailyCalls);
   // A day's limit is the person's to know, so it goes to an app that hands its model only next_step too.
@@ -2055,10 +2042,6 @@ async function registerPlainAnswer(
     // first, before the registration's details, so an ask is the first thing the model reads, and next_step carries it
     // to an app that hands its model only the structured content.
     content: [
-      // Owner answer 457: on an account the first look's trial holds for, when AskRigor's own plan was not used, the AI
-      // decides first whether the question is one to give a first look for (text C), with the steps it would follow.
-      ...(unplannedFirstLook ? [{ type: "text" as const, text: FIRST_LOOK_UNPLANNED },
-        { type: "text" as const, text: FIRST_LOOK_STEPS_ALONE }] : []),
       { type: "text", text: firstStep },
       ...(isFallback ? [{ type: "text" as const, text: OWN_AI_FALLBACK }] : []),
       ...(notUsed === undefined ? [] : [{ type: "text" as const, text: notUsed }]),
@@ -2082,8 +2065,7 @@ async function registerPlainAnswer(
       ok: true,
       plainAnswer: { requested: true, note: account.note, claims: count },
       research_receipt: given,
-      next_step: (unplannedFirstLook ? `${FIRST_LOOK_UNPLANNED}\n${FIRST_LOOK_STEPS_ALONE}\n` : "") +
-        `${(request !== undefined ? OWN_AI_REGISTER : made !== undefined ? plannedNextStep(framing, made)
+      next_step: `${(request !== undefined ? OWN_AI_REGISTER : made !== undefined ? plannedNextStep(framing, made)
         : `${framingNextStep(account.steering, framing, accounting)}${limitReached ? ` ${notUsed}` : ""}`)}${heldStep}` +
         (isFallback ? ` ${OWN_AI_FALLBACK}` : "") +
         (fallbackLine === undefined ? "" : ` ${fallbackLine}`) +
@@ -2300,7 +2282,7 @@ function plannedMenu(
     return asked && searches > 0 ? { aside: true, about, searches, asked } : { reason: "unreadable" };
   }
   // Owner answer 457: a first look, only from the person's own words, a plan made with the first-look rule and a call
-  // that searched the web (the rest of the guard is researchPlanOf's). Any other: not used, and the AI decides (text C).
+  // that searched the web (the rest of the guard is researchPlanOf's). An unusable plan gets the ordinary registration.
   if (lane === "first_look") {
     const draft = plan.firstLook;
     return asked && searches > 0 && firstLookRule && draft !== undefined
