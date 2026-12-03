@@ -7583,6 +7583,14 @@ function commercialReviewCoverage(input: FinalizeResearchInput, out: Declaration
   // and requires the existing boundary and partial-selection limits, including for review_site.
 }
 
+type ReviewSearch = NonNullable<FinalizeResearchInput["community_searches"]>[number];
+type ReviewCorpus = NonNullable<ReviewSearch["review_corpora"]>[number];
+
+function writtenReviewCountFits({ reviews_shown, reviews_read, selection }: ReviewCorpus): boolean {
+  return reviews_shown === undefined ||
+    (reviews_read <= reviews_shown && (selection !== "all" || reviews_read === reviews_shown));
+}
+
 /** Exact consistency checks of declarations; no web or semantic inference occurs here. */
 function productIdentityDeclarations(
   input: FinalizeResearchInput,
@@ -7622,8 +7630,10 @@ function productIdentityDeclarations(
       }
     }
   }
-  for (const search of input.community_searches ?? []) {
+  const reviewSearches = (input.community_searches ?? []).filter(({ platform }) => platform === "review_site");
+  for (const search of reviewSearches) {
     for (const corpus of search.review_corpora ?? []) {
+      if (!writtenReviewCountFits(corpus)) continue;
       const counts = corpus.item_identity;
       if (counts === undefined) {
         out.requireDeclaration(rule`Give item_identity for ${corpus.product} in ${search.community}: exact_product, variant_unresolved and other_variant_excluded counts, adding up to reviews_read.`);
@@ -7663,6 +7673,29 @@ function productIdentityDeclarations(
         `${corpus.reviews_read} reviews read; selection ${corpus.selection}; ` +
         (outcomeSearch === undefined ? `outcome-search boundary: ${boundary ?? "not given"}.`
           : `outcome-search directions: ${outcomeSearch.directions.join(", ")}.`));
+    }
+  }
+  for (const { community, product, target, shortfall } of input.review_reading_targets ?? []) {
+    const key = communityKey(community, "review_site");
+    const matching = reviewSearches.filter((search) => search.threads_read.length > 0 &&
+      communityKey(search.community, "review_site") === key)
+      .flatMap((search) => (search.review_corpora ?? []).filter((corpus) =>
+        writtenReviewCountFits(corpus) && normalizeProductName(corpus.product) === normalizeProductName(product)));
+    if (matching.length > 1) {
+      out.addStep("declaration", rule`Give one combined written-review count for ${product} in ${community} so a review is counted once.`);
+      continue;
+    }
+    const read = matching[0]?.reviews_read;
+    if (read === undefined || read < target) {
+      if (shortfall === undefined) {
+        out.requireDeclaration(rule`Explain the written-review reading shortfall for ${product} in ${community} in review_reading_targets.`);
+      }
+      const progress = read === undefined ? "the number reached is unconfirmed" : `${read} were reported read`;
+      const limit = `The research aimed to read ${target} written reviews of ${product} in ${community} and ${progress}.` +
+        (shortfall === undefined ? "" : ` ${shortfall}`);
+      out.requireLimit(rule`${limit}`, limit);
+    } else {
+      out.mustReport.push(`The research aimed to read ${target} written reviews of ${product} in ${community} and reported reading ${read}.`);
     }
   }
   const intervention = input.intervention_identity;
@@ -7872,7 +7905,7 @@ function communityCoverage(
     .map(({ community, platform }) => communityKey(community, platform)));
   // Buyer-review corpora are declared by the caller. Match them by site even when the failed page has its own entry.
   const reviewSitesWithReads = new Set((input.community_searches ?? []).flatMap(({ platform, review_corpora, threads_read, url }) => {
-    if (platform !== "review_site" || !review_corpora?.length) return [];
+    if (platform !== "review_site" || !review_corpora?.some(writtenReviewCountFits)) return [];
     const reviewPage = threads_read[0]?.url ?? url;
     return reviewPage === undefined ? [] : [siteOf(reviewPage)];
   }));
@@ -8008,8 +8041,7 @@ function communityCoverage(
       );
       continue;
     }
-    const miscounted = corpora.filter(({ reviews_shown: shown, reviews_read: read, selection }) =>
-      shown !== undefined && (read > shown || (selection === "all" && read < shown)));
+    const miscounted = corpora.filter((corpus) => !writtenReviewCountFits(corpus));
     if (miscounted.length > 0) {
       out.addStep("declaration", 
         rule`community_searches for ${name} gives review counts that do not fit (${miscounted.map(({ product }) => product)

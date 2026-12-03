@@ -116,6 +116,41 @@ afterEach(() => {
 });
 
 describe("finalize_research product review requirement", () => {
+  const ratingsMistakenForWrittenReviews = () => packageFor(withReviews({
+    review_corpora: [{ ...REVIEWS.review_corpora![0]!, ratings_shown: 893, reviews_shown: 12, reviews_read: 893,
+      item_identity: { exact_product: 893, variant_unresolved: 0, other_variant_excluded: 0 } }]
+  }));
+
+  it("flags a star-rating count submitted as the number of written reviews read", () => {
+    const result = checked(ratingsMistakenForWrittenReviews());
+    expect(advisoryNotes(result)).toContain("community_searches for Local Health Reviews gives review counts " +
+      "that do not fit (Green Tea Extract 200 mg capsules): reviews_read cannot exceed reviews_shown, and " +
+      "selection all means every review shown was read.");
+    expect(result.next_steps).toEqual([]);
+  });
+
+  it("leaves rejected counts out of the answer instructions and preview limits", () => {
+    const invalid = { ...REVIEWS.review_corpora![0]!, product: "青葉茶粉末", ratings_shown: 893, reviews_shown: 12,
+      reviews_read: 893, outcome_search: undefined, outcome_search_boundary: "no_text_search" as const,
+      item_identity: { exact_product: 893, variant_unresolved: 0, other_variant_excluded: 0 } };
+    const result = checked(packageFor(withReviews({ review_corpora: [invalid, REVIEWS.review_corpora![0]!] })));
+    expect(result.must_report.join(" ")).not.toContain("893");
+    expect(result.limits.join(" ")).not.toContain("893");
+    expect(result.must_report.join(" ")).toContain("12 written reviews shown; 12 reviews read");
+    expect(advisoryNotes(result).join(" ")).toContain("青葉茶粉末");
+  });
+
+  it("reports a question-specific target against the written reviews reached", () => {
+    const target = { community: REVIEW_SITE.name, product: REVIEWS.review_corpora![0]!.product,
+      target: 20, shortfall: "The listing held only twelve written reviews." };
+    const complete = checked(packageFor({ ...withReviews(), review_reading_targets: [target] }));
+    expect(complete.limits).toContain(`The research aimed to read 20 written reviews of ${target.product} in ${target.community} and 12 were reported read. ${target.shortfall}`);
+    const invalid = checked({ ...ratingsMistakenForWrittenReviews(), review_reading_targets: [target] });
+    expect(invalid.limits.join(" ")).toContain("the number reached is unconfirmed");
+    expect(invalid.limits.join(" ")).not.toContain("893");
+    expect(invalid.next_steps).toEqual([]);
+  });
+
   it("blocks the EGCG regression when Reddit and forums omit buyer reviews", () => {
     const result = checked(packageFor());
     expect(result.status).toBe("ready_with_limits");

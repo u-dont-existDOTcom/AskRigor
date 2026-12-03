@@ -180,6 +180,14 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "what the searches covered " +
         "beyond the indexed databases, and other_journals when your own web search covered journals PubMed and Europe " +
         "PMC don't index, which AskRigor can't see."),
+    review_reading_targets: z.array(z.object({
+      community: z.string().trim().min(1).max(120),
+      product: z.string().trim().min(1).max(200),
+      target: z.number().int().positive(),
+      shortfall: z.string().trim().min(1).max(400).optional(),
+    }).strict()).max(12).optional()
+      .describe("When rare experiences matter, give a written-review reading target for each relevant site and exact " +
+        "product, and the reason for any shortfall. AskRigor compares it with the count you declared in review_corpora."),
     // AskRigor#431: a video fact-check accounts for every claim extract_youtube_video_claims listed (notes only).
     claim_coverage: claimCoverageSchema.optional()
       .describe("For each claim extract_youtube_video_claims listed (its id, such as dQw4w9WgXcQ#3): assessed, " +
