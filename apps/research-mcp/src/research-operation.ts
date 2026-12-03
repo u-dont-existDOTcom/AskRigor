@@ -8,6 +8,8 @@ import type { ProtocolEvidence } from "./gemini-run-receipts.js";
 
 export interface ResearchOperationExtra {
   authInfo?: AuthInfo;
+  /** The caller's plan_research judgment, read from later_inputs only on trial accounts. */
+  contextComparisonApplies?: boolean;
   /** Request-local receiver for the canonical bytes served by a Gemini protocol page. */
   geminiProtocolPage?: (page: ProtocolEvidence) => void;
   /** Size of a candidate client result including its run receipt. */

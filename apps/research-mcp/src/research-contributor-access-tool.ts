@@ -79,6 +79,7 @@ import { askedText, callsPageSchema, findingsSaveOff, laterInputShape, latestMes
 import { SAFETY_LIMITS_INSPECT_SENTENCE } from "./safety-limits.js";
 import { FIRST_LOOK_INSPECT, FIRST_LOOK_NEXT_STEP, FIRST_LOOK_STEPS_ALONE, FIRST_LOOK_UNPLANNED,
   FIRST_LOOK_URGENT_NEXT_STEP, firstLookGuidance, firstLookUrgentGuidance, type FirstLookDraft } from "./first-look.js";
+import { CONTEXT_AND_SELLER_REMINDER, CONTEXT_SEARCH_TASK, contextAndSellerTrialFor } from "./context-and-seller-trial.js";
 import { ownerPointerById } from "./owner-pointers.js";
 import { MCP_RESULT_MAX_BYTES } from "./config.js";
 import { clientResultBytes, isChatGptCall, resultForClient } from "./tool-result.js";
@@ -427,10 +428,13 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
       text: z.string().optional(),
       why: z.string().optional(),
     }).strict()).optional(),
+    // Runtime trial task. It is separate from the person's numbered allocation.
+    context_task: z.string().optional(),
   }).strict().optional(),
+  context_and_seller_guidance: z.string().optional(),
   // 12 Nov 2026 (runtime only): an ask's "you decide" call, ready to copy, and a refused menu's example, built from the
   // call's own. The call carries person_answered's placeholder, to be replaced (every account since 13 Nov 2026).
-  you_decide_later_inputs: youDecideLaterInputsSchema.optional()
+  you_decide_later_inputs: youDecideLaterInputsSchema.extend({ context_applies: z.boolean().optional() }).optional()
     .describe("With plan_research's ask: the later_inputs for the person's \"you decide\", with the recommended " +
       "allocation inside researchMenu, to be sent after replacing <true|false> in person_answered with whether the " +
       "person has answered this menu in a message of their own."),
@@ -1137,6 +1141,7 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
    * of its menu; for any other they are no part of it, left out and named, as before.
    */
   claimAccounting?: (extra: ResearchOperationExtra | undefined) => boolean;
+  contextAndSellerTrial?: (extra: ResearchOperationExtra | undefined) => boolean;
 }): ResearchOperationHandler {
   return async (input, extra) => {
     const later = input.later_inputs;
@@ -1144,7 +1149,13 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
       return await execute(input, extra);
     }
     const accounting = options.claimAccounting?.(extra) === true;
-    const reading = readResearchMenu(later as Record<string, unknown>, accounting);
+    let menuInputs = later as Record<string, unknown>;
+    if (options.contextAndSellerTrial?.(extra) === true) {
+      const { context_applies, ...rest } = menuInputs;
+      menuInputs = rest;
+      if (typeof context_applies === "boolean") extra = { ...extra, contextComparisonApplies: context_applies };
+    }
+    const reading = readResearchMenu(menuInputs, accounting);
     const sentence = menuReadingSentence(reading);
     const parsed = reading.menu === undefined ? undefined
       : (accounting ? claimsResearchMenuSchema : researchMenuSchema).safeParse(reading.menu);
@@ -1445,7 +1456,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             indirect: options.indirectEvidence?.(accountKey, devAccount) === true,
           },
           // Owner answer 457: with the planning call not used, the AI decides whether to give a first look (text C).
-          firstLook);
+          firstLook, contextAndSellerTrialFor(devAccount));
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on. A test round's
@@ -1479,7 +1490,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           options.hrpCoreFor?.(accountKey, devAccount) !== true ? undefined : {
             read: options.hrpCore ?? (async () => undefined), receipt: (core) => options.hrpCoreReceipt?.(core),
             shown: (result) => withToolListNotice(result, input, options.toolListVersion),
-          });
+          }, contextAndSellerTrialFor(devAccount) ? extra?.contextComparisonApplies : undefined);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -1620,8 +1631,10 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // Owner answer 457: inspect's first sentence, while the first look's trial holds for the account (text D).
       const firstLookLine = parsed.action === "inspect" && options.firstLook?.(accountKey, devAccount) === true
         ? FIRST_LOOK_INSPECT : undefined;
+      const contextAndSellerLine = parsed.action === "inspect" && access.status === "ACTIVE" &&
+          options.plainAnswer !== undefined && contextAndSellerTrialFor(devAccount) ? CONTEXT_AND_SELLER_REMINDER : undefined;
       const inspectStep = [firstLookLine, fullProtocolLine, nextStep ?? askedRequest, firstLine,
-        correctionReportStep].filter(Boolean).join(" ");
+        correctionReportStep, contextAndSellerLine].filter(Boolean).join(" ");
       const accessMessage = access.status === "ACTIVE"
         ? `AskRigor research access is active in ${access.mode === "FREE_CONTRIBUTOR" ? "free contributor" : "paid private"} mode.` +
           noticeAcceptanceSentence(access.acceptance)
@@ -1648,6 +1661,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             (learnMode === undefined ? "" : ` ${learnModeInspectSentence(learnMode.on, learnMode.kept)}`) +
             (options.callRecord === undefined ? "" : ` ${CALL_RECORD_SENTENCE}`) +
             (options.safetyLimits === true && access.status === "ACTIVE" ? ` ${SAFETY_LIMITS_INSPECT_SENTENCE}` : "") +
+            (contextAndSellerLine === undefined ? "" : ` ${contextAndSellerLine}`) +
             (geminiLinks === undefined || geminiLinks === 0 ? "" : ` This account is connected to Google Gemini ` +
               `(${geminiLinks === 1 ? "one link" : `${geminiLinks} links`}); if the person asks to disconnect Gemini, ` +
               "call manage_research_access with action disconnect_gemini.") +
@@ -1851,6 +1865,7 @@ async function registerPlainAnswer(
   // Owner answer 457, on an account the first look's trial holds for: when AskRigor's own plan is not used, the result
   // starts with text C and the first look's steps, so the AI decides whether to give a first look.
   firstLook = false,
+  contextAndSellerTrial = false,
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -2106,11 +2121,22 @@ async function registerPlainAnswer(
     }),
   };
   };
+  // Choose the registration's core and held material before checking space for the trial reminder.
+  // Inspect and the HRP index also point callers to the declarations.
+  const withTrialReminder = (result: CallToolResult, measuredForApp: boolean): CallToolResult => {
+    if (!contextAndSellerTrial || lookUp) return result;
+    const reminded = { ...result, structuredContent: {
+      ...result.structuredContent, context_and_seller_guidance: CONTEXT_AND_SELLER_REMINDER,
+    } };
+    const fits = measuredForApp ? planningResultFits(hrp?.shown(reminded) ?? reminded, chatGpt)
+      : clientResultBytes(reminded) <= MCP_RESULT_MAX_BYTES;
+    return fits ? reminded : result;
+  };
   // Owner answer 412a: with HRP's core, when there is room for it beside all that AskRigor holds for the question, which
   // exists nowhere else in the conversation (the review of 24 Nov 2026, F4).
   if (handedReceipt !== undefined && (coreElsewhere === "with_plan_research" || coreElsewhere === "load_it")) {
     const result = resultWith(heldAll, "here");
-    if (planningResultFits(hrp!.shown(result), chatGpt)) return result;
+    if (planningResultFits(hrp!.shown(result), chatGpt)) return withTrialReminder(result, true);
   }
   // Codex's review of 14 Nov 2026: a research target of 5,000 characters, three long findings and two pointers came
   // to more than a client accepts. So the first of these that fits is the result; the last has nothing held, which
@@ -2120,7 +2146,8 @@ async function registerPlainAnswer(
   const fitting = results.find((result) => plannerTrial?.status === "pending"
     ? planningResultFits(hrp?.shown(result) ?? result, chatGpt)
     : clientResultBytes(result) <= MCP_RESULT_MAX_BYTES);
-  return fitting ?? (plannerTrial?.status === "pending" ? resultWith(undefined, coreElsewhere, true) : results[results.length - 1]!);
+  return withTrialReminder(fitting ?? (plannerTrial?.status === "pending"
+    ? resultWith(undefined, coreElsewhere, true) : results[results.length - 1]!), plannerTrial?.status === "pending");
 }
 
 function ownAiRepair(problems: string[]): CallToolResult {
@@ -2527,6 +2554,7 @@ async function planResearchAction(
   // app gets it (with a notice about its copy of the tools), whose size the core's room is measured by.
   hrp?: { read: () => Promise<HrpCore | undefined>; receipt: (core: HrpCore) => string | undefined;
     shown: (result: CallToolResult) => CallToolResult },
+  contextComparisonApplies?: boolean,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -2604,7 +2632,10 @@ async function planResearchAction(
   const numbered = (plan.allocation ?? []).length > 0 || (plan.done ?? []).length > 0;
   // 12 Nov 2026: an ask hands over the "you decide" call ready to copy, in its text and as a runtime field, with
   // person_answered's placeholder in it, so the call copied as it is asks again.
-  const youDecide = youDecideLaterInputs(plan, result);
+  const suggestedCall = youDecideLaterInputs(plan, result);
+  const youDecide = suggestedCall === undefined || contextComparisonApplies === undefined ? suggestedCall
+    : { ...suggestedCall, context_applies: contextComparisonApplies };
+  const contextTask = contextComparisonApplies === true ? CONTEXT_SEARCH_TASK : undefined;
   // Owner answer 303a: the ask names learn mode on a dev account while the planning call is on, and a call that carries
   // the person's answer is kept while learn mode is on (menuChoiceOf decides whether it does), after the result.
   const learnMode = learningNow === undefined ? undefined : account.steering.learnMenuChoices;
@@ -2637,6 +2668,7 @@ async function planResearchAction(
     const step = core !== undefined ? `${HRP_CORE_NEXT_STEP}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
       content: [{ type: "text", text },
+        ...(contextTask === undefined ? [] : [{ type: "text" as const, text: contextTask }]),
         ...(core === undefined ? [] : [{ type: "text" as const, text: hrpCoreText(core, chatGpt) }]),
         ...(slip === undefined ? [] : [{ type: "text" as const, text: `research_receipt: ${slip} ${HRP_CORE_RECEIPT_USE}` }]),
         ...(said === undefined ? [] : [{ type: "text" as const, text: said }]),
@@ -2648,7 +2680,7 @@ async function planResearchAction(
         ...(upFront ? [{ type: "text" as const, text: WHAT_STOPS_TEXT }] : [])],
       structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
         ok: true,
-        researchMenu: result,
+        researchMenu: contextTask === undefined ? result : { ...result, context_task: contextTask },
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
         next_step: `${planNextStep(result, learnMode, chatGpt)}${step === undefined ? "" : ` ${step}`}`,
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),

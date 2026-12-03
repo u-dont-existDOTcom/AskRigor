@@ -1,0 +1,20 @@
+{
+  "/mcp": {
+    "inspect": "cef1da108684609af5979ed9cc4bbde30327b5334537d3464a945c3b63b51a0a",
+    "index": "6ae0d895fa69ea95aa60a641fea45f7b0946a907d6d35e0653b7fd9e51fc5a96",
+    "register": "f6e05aabc39de6a43a9a4639481e1cc1b67552de1ac2b33bb00d9baf4ea2e242",
+    "plan": "41c2a5ff134f6fc06e922abd4d800a5a822b33ff07c7353ac795a995276c1dd2",
+    "plan with trial field": "1944657bed9b6a4879c7bc4a9e31b90ee248dc8af58e3457e21f3e57f19ea0a2",
+    "finalize": "6f4f747e99e0a3e4d6558adf1db586717943623cec931ab7248b30f6e63883a0",
+    "finalize with trial fields": "8d1d5422858f5d9088763417c88fd5ae1667aaaa2e24bf04886a494b9e039644"
+  },
+  "/mcp/claude": {
+    "inspect": "09a293f27b0cc5bd57fcc5d984d91900fa3ac674da2c0d1fd471d566741c01c1",
+    "index": "faa7acf76cd00402398a865de6ff53e79862cf6170f15cef32b81f8264efd97e",
+    "register": "e6997963767a3d00690d4d20e1ea7636628570c2aaf41caddd9348e67ccfe1e2",
+    "plan": "a5467885f5961b450a257b8761590ea67cd1e5dee6ef35b9f1a0519bdf2ccdc0",
+    "plan with trial field": "7090b7ddf14e718a18c7bab5872bfd25e6e332f2b4d88948d92a6c28d71ec04a",
+    "finalize": "1cc660affc9b93cd0941c1c05c1a66391e9f066556ac4b187a31aee512dbdc16",
+    "finalize with trial fields": "310c70a7ef9c14b52778237524b01b8c168a9f6cc7335c79554ac4a58c8014a9"
+  }
+}
