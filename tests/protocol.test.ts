@@ -254,7 +254,7 @@ describe("canonical protocol loader", () => {
     };
 
     expect(text).toMatch(
-      /<Protocol name="HRP" version="20\.6\.51" revisionDate="2026-12-02"/
+      /<Protocol name="HRP" version="20\.6\.52" revisionDate="2026-12-03"/
     );
     for (const required of [
       '<Revision version="20.5.19" priority="Critical">',
