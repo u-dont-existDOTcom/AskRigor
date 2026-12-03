@@ -10,7 +10,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { devAccountKeysFromEnv } from "../apps/research-mcp/src/config.js";
-import { FULL_PROTOCOL_GEMINI, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_WITH_CORE }
+import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_GEMINI, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_WITH_CORE }
   from "../apps/research-mcp/src/full-protocol.js";
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
 import { createManageResearchAccessHandler, manageResearchAccessOutputSchema }
@@ -182,9 +182,31 @@ describe("the full-protocol inspect line", () => {
     expect(manageResearchAccessOutputSchema.shape).not.toHaveProperty("full_protocol_line");
 
     vi.stubEnv("ASKRIGOR_HRP_CORE", "on");
-    const withCore = await call(INSPECT, FREE, true);
+    const withCore = await call(INSPECT, FREE);
     expect(firstText(withCore).startsWith(`${FULL_PROTOCOL_INSPECT_WITH_CORE} ${accessSentence}`)).toBe(true);
-    expect(withCore.structuredContent).toMatchObject({ full_protocol_line: true, next_step: FULL_PROTOCOL_INSPECT_WITH_CORE });
+    expect(withCore.structuredContent?.full_protocol_line).toBe(true);
+    expect(String(withCore.structuredContent?.next_step).startsWith(`${FULL_PROTOCOL_INSPECT_WITH_CORE} `)).toBe(true);
+  });
+
+  it("gives active ChatGPT development accounts the exact reader reminder and sends others their usual result", async () => {
+    const { call, baseline, key } = await accountTool();
+    vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "dev");
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", [key(FREE), key(WAITING)].join(","));
+    vi.stubEnv("ASKRIGOR_HRP_CORE", "on");
+    const result = await call(INSPECT, FREE, true);
+    expect(firstText(result).startsWith(`${FULL_PROTOCOL_CHATGPT} ${accessSentence}`)).toBe(true);
+    expect(result.structuredContent).toMatchObject({ full_protocol_line: true, next_step: FULL_PROTOCOL_CHATGPT });
+    expect(FULL_PROTOCOL_CHATGPT).toContain(
+      'For better adherence to AskRigor protocol, next time, say, "follow every step of AskRigor protocol exactly and fix all problems it indicates".',
+    );
+    expect(FULL_PROTOCOL_CHATGPT).toContain("Leave it out if they already asked.");
+    expect(FULL_PROTOCOL_CHATGPT).toContain("beginning of the visible research answer");
+    expect(FULL_PROTOCOL_CHATGPT).toContain("before the final check, after any urgent action or required opening disclosure");
+    expect(await call(INSPECT, PAID, true)).toEqual(await baseline(INSPECT, auth(PAID, true)));
+    expect(await call(INSPECT, WAITING, true)).toEqual(await baseline(INSPECT, auth(WAITING, true)));
+    const otherClient = await call(INSPECT);
+    expect(String(otherClient.structuredContent?.next_step).startsWith(`${FULL_PROTOCOL_INSPECT_WITH_CORE} `)).toBe(true);
+    expect(firstText(otherClient)).not.toContain("For better adherence to AskRigor protocol");
   });
 
   it("appears only on inspect, never on registration, planning or the call record", async () => {

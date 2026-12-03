@@ -545,6 +545,9 @@ Gemini uses its own address, and people can accept the free-use notice during si
 **The ChatGPT guides give readers a sentence to paste in each research message and tell them what "Allow all tools" covers.**\
 In four checks on 30 Nov 2026, ChatGPT left required fixes undone in every answer when relying on AskRigor's own full-protocol line. The guides tell users to type “follow every askrigor step exactly and fix every problem it lists” in each research message, including requests to continue. The app permission can reduce interruptions when reading papers and can allow actions without a separate ChatGPT approval. The guides name those actions and explain that retaining failed search words for up to 30 days requires a separate yes when accepting AskRigor's notice. Requested 30 Nov 2026.
 
+**When the full-protocol switch applies in ChatGPT, remind the person at the start of the research answer if they did not give the instruction in their message.**\
+ChatGPT reads the person's message and uses the exact reminder in the draft before the final check, after any urgent action or required opening disclosure. An equivalent direction from the person counts. The reminder is about their next message. The other clients' full-protocol wording stays as before. Test a shorter phrase against the full sentence before offering it. Requested 1 Dec 2026. [Reminder and comparison plan](superpowers/plans/2026-12-01-chatgpt-answer-reminder.md).
+
 **Money for AskRigor is support for its development, through GitHub Sponsors, a Stripe payment link and a Bitcoin address, not a donation.**\
 Why: it goes to Mayan Roots LLC, which builds AskRigor, and isn't tax-deductible.\
 Not done: calling it a donation; CoinPayments for any coin, which needs the owner's own merchant account first. · Decided: 6 Nov 2026 (owner answer 264a); the Bitcoin address, 6 Nov (the owner).

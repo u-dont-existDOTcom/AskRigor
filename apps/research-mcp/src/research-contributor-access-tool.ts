@@ -150,7 +150,7 @@ import {
   ownAiPlanningDigest, ownAiPlanningInputs, ownAiShapeProblems,
 } from "./own-ai-planner.js";
 import type { ResearchReviewer } from "./research-reviewer.js";
-import { FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_WITH_CORE } from "./full-protocol.js";
+import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_WITH_CORE } from "./full-protocol.js";
 import { TRIAL_OFF_NOTHING_CHANGED, ownAiPlannerTrial, researchTrialState, researchTrialText, trialOffered, type ResearchSwitchModes,
   type ResearchTrialWindows } from "./research-trial.js";
 import { CLOSING_COMPARISON_REGISTERED } from "./closing-comparison.js";
@@ -1609,12 +1609,16 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const askedRequest = planned ? ASKED_REQUEST : ownAi
         ? "For register_plain_answer, give later_inputs.asked with the person's words about this question in order."
         : undefined;
-      const firstLine = parsed.action === "inspect" && access.status === "ACTIVE" && !isChatGptCall(extra)
+      const chatgpt = isChatGptCall(extra);
+      const firstLine = parsed.action === "inspect" && access.status === "ACTIVE" && !chatgpt
         ? planBuildingLine(planned) : undefined;
-      const fullProtocolLine = parsed.action === "inspect" && access.status === "ACTIVE" &&
-          options.fullProtocolFor?.(accountKey, devAccount) === true
-        ? (options.hrpCoreFor?.(accountKey, devAccount) === true ? FULL_PROTOCOL_INSPECT_WITH_CORE : FULL_PROTOCOL_INSPECT)
-        : undefined;
+      let fullProtocolLine: string | undefined;
+      if (parsed.action === "inspect" && access.status === "ACTIVE" &&
+          options.fullProtocolFor?.(accountKey, devAccount) === true) {
+        if (chatgpt) fullProtocolLine = FULL_PROTOCOL_CHATGPT;
+        else fullProtocolLine = options.hrpCoreFor?.(accountKey, devAccount) === true
+          ? FULL_PROTOCOL_INSPECT_WITH_CORE : FULL_PROTOCOL_INSPECT;
+      }
       const correctionReportStep = parsed.action === "inspect" && settings?.detailedLessonReports === true
         ? DETAILED_CORRECTION_REPORT_GUIDANCE : undefined;
       // Owner answer 457: inspect's first sentence, while the first look's trial holds for the account (text D).
