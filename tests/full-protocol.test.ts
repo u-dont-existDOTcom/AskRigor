@@ -10,6 +10,7 @@ import {
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { devAccountKeysFromEnv } from "../apps/research-mcp/src/config.js";
+import { FIRST_LOOK_INSPECT } from "../apps/research-mcp/src/first-look.js";
 import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_GEMINI, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_WITH_CORE }
   from "../apps/research-mcp/src/full-protocol.js";
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
@@ -198,6 +199,7 @@ describe("the full-protocol inspect line", () => {
     vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "dev");
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", [key(FREE), key(WAITING)].join(","));
     vi.stubEnv("ASKRIGOR_HRP_CORE", core);
+    vi.stubEnv("ASKRIGOR_FIRST_LOOK", "off");
     const result = await call(INSPECT, FREE, true);
     const guidance = `${protocol} ${FULL_PROTOCOL_CHATGPT}`;
     expect(firstText(result).startsWith(`${guidance} ${accessSentence}`)).toBe(true);
@@ -216,6 +218,12 @@ describe("the full-protocol inspect line", () => {
     expect(firstText(otherClient).startsWith(`${protocol} ${accessSentence}`)).toBe(true);
     expect(String(otherClient.structuredContent?.next_step).startsWith(`${protocol} `)).toBe(true);
     expect(firstText(otherClient)).not.toContain("For better adherence to AskRigor protocol");
+
+    vi.stubEnv("ASKRIGOR_FIRST_LOOK", "enabled");
+    const firstLook = await call(INSPECT, FREE, true);
+    const firstLookGuidance = `${FIRST_LOOK_INSPECT} ${guidance}`;
+    expect(firstText(firstLook).startsWith(`${firstLookGuidance} ${accessSentence}`)).toBe(true);
+    expect(firstLook.structuredContent).toMatchObject({ full_protocol_line: true, next_step: firstLookGuidance });
   });
 
   it("appears only on inspect, never on registration, planning or the call record", async () => {
