@@ -926,7 +926,10 @@ describe("the routes", () => {
     expect(body).toContain("RR-0001");
     expect(body).toContain("Proposed");
     expect(body).toContain("not established findings");
-    expect(body).toContain("mailto:joel@askrigor.com");
+    expect(body).not.toMatch(/mailto:/iu);
+    expect(body).not.toMatch(/[\w.%+-]+@[\w.-]+\.[a-z]{2,}/iu);
+    expect(body).toContain("New research requests will be proposed from checked AskRigor research; that route isn't open yet.");
+    expect(body).toContain("This is a research design sketch, not an exposure protocol or an invitation to self-experiment. No particular compound, effect or safety claim is assumed to have been established. A qualified team would need to assess feasibility, safety, ethics and statistical power before testing.");
     expect(body).toContain("researchidea.org/share");
     expect(body).not.toContain("PRIVATE_REQUEST_SENTINEL");
     expect(body).not.toContain("<form action=\"/atlas/research-requests");
