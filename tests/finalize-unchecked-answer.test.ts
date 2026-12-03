@@ -269,6 +269,9 @@ describe("the unchecked line and the previous check in finalize_research's resul
   it("tells the model the line an unchecked answer ends with, and that an answer after a failed check went out unchecked", async () => {
     const blocked = await call(base({ ...DEPTH_GAP }));
     expect(blocked.output.status).toBe("not_ready");
+    expect(blocked.text).toContain("Do your best to fix each listed problem with the evidence and tools available. " +
+      "Recheck after a correction or new evidence that could resolve an open problem. " +
+      "If you cannot make further progress, give the best supported partial answer now and say what you could not verify.");
     // AskRigor#359: an answer given while the check said not_ready opened with a confident verdict, so such an answer
     // also says at its start that it is partial, and gives no ranking or verdict that a step still open could change.
     // Owner answer 172a: and, before that line, why it did not pass: here, what the next turn can do.
@@ -277,8 +280,8 @@ describe("the unchecked line and the previous check in finalize_research's resul
       "what the next turn can do (the steps still open) and how to continue, such as \"Say “continue” and I'll read " +
       "the two studies I couldn't open yet.\"; and ends with this line, as written (in the answer's language when the " +
       "answer is not in English): AskRigor's final check has not passed: some of its statements were not checked.");
-    expect(blocked.text).toContain("This was round 1 of 10 in this turn. Pass this as round_token in this turn's next " +
-      "finalize_research call: cr2~");
+    expect(blocked.text).toContain("This was round 1 of 10 in this turn. If a correction or new evidence warrants " +
+      "another check this turn, pass this as round_token: cr2~");
     // A turn's first call without the conversation's state asks for an earlier check's state first (the 30 Oct rerun:
     // 10 of 13 later turns began without it, and their next calls passed back the fresh one).
     expect(blocked.text).toContain("This call passed no carried_state. If an earlier final check in this conversation " +
@@ -328,6 +331,7 @@ describe("the unchecked line and the previous check in finalize_research's resul
     expect(next.text).not.toContain(REPEAT_PASS_GUIDANCE);
     expect(next.output).not.toHaveProperty("turn_already_passed");
     expect(next.text).not.toContain("An answer given before this check passes");
+    expect(next.text).not.toContain("Do your best to fix each listed problem");
   });
 
   // The 10 Nov 2026 timing runs: 49 of 88 final-check calls came after the check had passed in the same turn.
@@ -364,9 +368,9 @@ describe("the unchecked line and the previous check in finalize_research's resul
     expect(blocked.text).not.toContain(FIRST_PASS_GUIDANCE);
     expect(blocked.text).not.toContain(REPEAT_PASS_GUIDANCE);
     expect(blocked.text).toContain("AskRigor's final check has not passed");
-    // It asks for closing questions and gives its token for the next call, as any check that doesn't pass.
+    // It still gives the token for a recheck when a correction or new evidence warrants one.
     expect(blocked.text).toContain(`\n${CLOSING_QUESTIONS_GUIDANCE}\n`);
-    expect(blocked.text).toMatch(/\nThis was round 2 of 10 in this turn\. Pass this as round_token in this turn's next finalize_research call: cr2~\S+\n/u);
+    expect(blocked.text).toMatch(/\nThis was round 2 of 10 in this turn\. If a correction or new evidence warrants another check this turn, pass this as round_token: cr2~\S+\n/u);
     // The review of 12 Nov 2026: the turn keeps its pass through a call that doesn't, so the fix of an edited draft that
     // failed is still the turn's repeat pass; a new turn starts without it.
     const fixed = await call(base({ carried_state: blocked.output.carry_forward, round_token: blocked.output.round_token }));

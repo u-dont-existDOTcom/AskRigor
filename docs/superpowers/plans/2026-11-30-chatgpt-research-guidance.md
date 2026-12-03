@@ -93,4 +93,28 @@ preserves answer quality and honest handling of checks that cannot pass. Report
 the time tradeoff and any added calls before asking to release it. Until that
 comparison is run, the draft guidance stays in place.
 
-Use the approved sample comparisons to assess tool labels and final-check wording before proposing any changes to the running service.
+## Follow-up on 1 December
+
+The [earlier comparison](https://github.com/u-dont-existDOTcom/AskRigor/pull/576)
+tested the direct command above. Each version ran nine synthetic cases twice,
+and every version repaired the listed issues. Blind review found one unsupported
+claim with the direct command. Those results did not support replacing the
+current wording with a demand to pass before answering.
+
+The owner approved the tool-label work and explained that GPT sometimes could
+not fix an item and kept going back to a check that refused it. The
+[next tool-list update](../../tool-list-changes-waiting.md) carries the label
+corrections. The current follow-up changes only the advice on an open final
+check. Ask GPT to try every fix it can, recheck after progress that could resolve
+an open issue, and give a partial answer with its limits if it gets stuck.
+The check still reports truthfully whether it passed.
+
+The private sample app opened and paged the toy PDF and inspected the dummy
+account. Simulated save and deletion both refused without consent. Connector
+responses alone give no fresh count of ChatGPT approval cards. In the
+missing-source case the fixture returned a stop after one revised answer, and
+the caller made no further check. These calls check the sample responses and stop
+path. A fresh comparison in ChatGPT is still needed to measure whether the new
+advice improves repairs or cuts useless retries. Include a case where one
+problem can be fixed and another cannot. Count repairs, repeated checks,
+unsupported claims and elapsed time before considering a release.
