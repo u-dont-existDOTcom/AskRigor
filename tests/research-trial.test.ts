@@ -87,10 +87,10 @@ describe("a dev account's test window", () => {
     const windows = createResearchTrialWindows(() => at);
     expect(windows.window("account-a")).toBeUndefined();
     expect(windows.set("account-a", { claimAccounting: true, hrpCore: false, indirectEvidence: false, minutes: 30 }))
-      .toEqual({ claimAccounting: true, hrpCore: false, indirectEvidence: false, fullProtocol: false, closingComparison: false, geminiFinalCheck: false,
+      .toEqual({ claimAccounting: true, hrpCore: false, indirectEvidence: false, fullProtocol: false, closingComparison: false, geminiFinalCheck: false, evidenceMatch: false,
         until: START + 30 * MINUTE });
     expect(windows.window("account-a")).toEqual({ claimAccounting: true, hrpCore: false, indirectEvidence: false,
-      fullProtocol: false, closingComparison: false, geminiFinalCheck: false, until: START + 30 * MINUTE });
+      fullProtocol: false, closingComparison: false, geminiFinalCheck: false, evidenceMatch: false, until: START + 30 * MINUTE });
     expect(windows.window("account-b")).toBeUndefined();
     at += 30 * MINUTE - 1;
     expect(windows.window("account-a")).toBeDefined();
@@ -114,7 +114,7 @@ describe("a dev account's test window", () => {
     // Set again for longer, and with the other switch on: at most two hours after it began.
     expect(windows.set("account-a", { claimAccounting: false, hrpCore: true, indirectEvidence: true, closingComparison: true,
       minutes: RESEARCH_TRIAL_MAX_MINUTES }))
-      .toEqual({ claimAccounting: false, hrpCore: true, indirectEvidence: true, closingComparison: true, fullProtocol: false, geminiFinalCheck: false,
+      .toEqual({ claimAccounting: false, hrpCore: true, indirectEvidence: true, closingComparison: true, fullProtocol: false, geminiFinalCheck: false, evidenceMatch: false,
         until: START + 120 * MINUTE });
     at += 59 * MINUTE;
     expect(windows.set("account-a", { claimAccounting: true, hrpCore: true, indirectEvidence: true, minutes: 90 }))
@@ -222,13 +222,13 @@ describe("set_research_trial", () => {
 
   it("says of a switch the server sets itself that the window does not change it", async () => {
     const until = START + 30 * MINUTE;
-    const window = { claimAccounting: true, hrpCore: true, indirectEvidence: true, closingComparison: true, fullProtocol: true, geminiFinalCheck: false, until };
-    expect(researchTrialText({ claimAccounting: "trial", hrpCore: "off", indirectEvidence: "trial", closingComparison: "trial", fullProtocol: "trial", geminiFinalCheck: "off" },
+    const window = { claimAccounting: true, hrpCore: true, indirectEvidence: true, closingComparison: true, fullProtocol: true, geminiFinalCheck: false, evidenceMatch: false, until };
+    expect(researchTrialText({ claimAccounting: "trial", hrpCore: "off", indirectEvidence: "trial", closingComparison: "trial", fullProtocol: "trial", geminiFinalCheck: "off", evidenceMatch: "off" },
       window)).toContain("claims is on; HRP's core with the registration of the quick answer is off, by this server's own " +
       "setting (off), which a window does not change; AskRigor's own plan reaching for evidence one step away is on; " +
       "the full-protocol line in AskRigor's first result is on; the closing comparison's count of what was read and the " +
       "paper's sentence is on.");
-    expect(researchTrialText({ claimAccounting: "on", hrpCore: "trial", indirectEvidence: "off", closingComparison: "dev", fullProtocol: "trial", geminiFinalCheck: "off" },
+    expect(researchTrialText({ claimAccounting: "on", hrpCore: "trial", indirectEvidence: "off", closingComparison: "dev", fullProtocol: "trial", geminiFinalCheck: "off", evidenceMatch: "off" },
       { ...window, claimAccounting: false, hrpCore: false }))
       .toContain("claims is on, by this server's own setting (on), which a window does not change; HRP's core with the " +
         "registration of the quick answer is off; AskRigor's own plan reaching for evidence one step away is off, by this " +

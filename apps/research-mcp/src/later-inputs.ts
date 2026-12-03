@@ -183,7 +183,6 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "beyond the indexed databases, and other_journals when your own web search covered journals PubMed and Europe " +
         "PMC don't index, which AskRigor can't see."),
     research_coverage: researchCoverageSchema.optional().describe(RESEARCH_COVERAGE_RESULT_GUIDE),
-    evidence_match: evidenceMatchSchema.optional().describe(EVIDENCE_MATCH_GUIDE),
     review_reading_targets: z.array(z.object({
       community: z.string().trim().min(1).max(120),
       product: z.string().trim().min(1).max(200),
@@ -479,10 +478,17 @@ export const FINDINGS_LEDGER_LATER_INPUTS = Object.freeze({
       "withdrawn) count only when the next draft no longer gives the check that finding."),
 } satisfies z.ZodRawShape);
 
-/** finalize_research's later inputs for a call, with the findings ledger's only while the ledger is active for it. */
-export function finalizeResearchLaterShape(findingsLedger: boolean): z.ZodRawShape {
-  return findingsLedger ? { ...laterInputShape("finalize_research"), ...FINDINGS_LEDGER_LATER_INPUTS }
-    : laterInputShape("finalize_research");
+export const EVIDENCE_MATCH_LATER_INPUTS = Object.freeze({
+  evidence_match: evidenceMatchSchema.optional().describe(EVIDENCE_MATCH_GUIDE),
+} satisfies z.ZodRawShape);
+
+/** finalize_research's later inputs for a call, including the inputs of features active for it. */
+export function finalizeResearchLaterShape(findingsLedger: boolean, evidenceMatch = false): z.ZodRawShape {
+  return {
+    ...laterInputShape("finalize_research"),
+    ...(findingsLedger ? FINDINGS_LEDGER_LATER_INPUTS : {}),
+    ...(evidenceMatch ? EVIDENCE_MATCH_LATER_INPUTS : {}),
+  };
 }
 
 interface RuntimeInputOptions {

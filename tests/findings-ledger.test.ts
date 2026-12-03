@@ -1435,7 +1435,7 @@ describe("Codex's sixth review of 17 Nov 2026", () => {
     // finalize_research's later inputs on main, before the ledger.
     const main = ["community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card",
       "source_lines", "study_map", "user_observations", "community_leads", "source_reading", "name_forms", "key_name",
-      "search_coverage", "research_coverage", "evidence_match", "review_reading_targets",
+      "search_coverage", "research_coverage", "review_reading_targets",
       "claim_coverage", "findings_save", "safety_limits", "asked", "ai_readings", "research_dossier",
       // Atlas news, stage 1: the owner's news check's card.
       "news_card",

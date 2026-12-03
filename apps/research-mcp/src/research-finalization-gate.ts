@@ -1,5 +1,5 @@
 import {
-  FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
+  EVIDENCE_MATCH_LATER_INPUTS, FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
   mergeLaterInputs, TOP_LEVEL_FALLBACK_INPUTS
 } from "./later-inputs.js";
 import { sourceIdentifierOf } from "./atlas/page-data.js";
@@ -1076,8 +1076,14 @@ export const CLOSING_COMPARISON_LATER_INPUTS = Object.freeze({
 // sees them after the envelope is merged; the top-level schema used by tools/list is unchanged. The findings ledger's are
 // fields only for a call the ledger is active for (Codex's sixth review of 17 Nov 2026, finding 3), and the comparison's
 // later form only for a call owner answer 416a's switch holds for; for any other they are as before them.
-export function finalizeResearchRuntimeInputSchema({ findingsLedger = false, closingComparison = false }:
-  { findingsLedger?: boolean; closingComparison?: boolean } = {}) {
+interface FinalizeResearchInputFeatures {
+  findingsLedger?: boolean;
+  closingComparison?: boolean;
+  evidenceMatch?: boolean;
+}
+
+export function finalizeResearchRuntimeInputSchema(
+  { findingsLedger = false, closingComparison = false, evidenceMatch = false }: FinalizeResearchInputFeatures = {}) {
   const later = laterInputShape("finalize_research");
   const schema = finalizeResearchInputSchema.extend({
     ...later,
@@ -1094,8 +1100,10 @@ export function finalizeResearchRuntimeInputSchema({ findingsLedger = false, clo
   // The checked input's type has the later form's optional field, which no call the switch doesn't hold for can give.
   const laterComparison = schema.extend(CLOSING_COMPARISON_LATER_INPUTS);
   const compared = closingComparison ? laterComparison : schema as unknown as typeof laterComparison;
+  const withMatch = compared.extend(EVIDENCE_MATCH_LATER_INPUTS);
+  const enabled = evidenceMatch ? withMatch : compared as typeof withMatch;
   // Read from the raw call (findings-ledger.ts): accepted as given, and never part of the checked input's type.
-  return findingsLedger ? compared.extend(FINDINGS_LEDGER_LATER_INPUTS) as unknown as typeof compared : compared;
+  return findingsLedger ? enabled.extend(FINDINGS_LEDGER_LATER_INPUTS) as unknown as typeof enabled : enabled;
 }
 export type FinalizeResearchInput = z.output<ReturnType<typeof finalizeResearchRuntimeInputSchema>>;
 
@@ -1229,7 +1237,7 @@ export function normalizeFinalizeResearchInput(rawInput: unknown): unknown {
  * plain_answer_comparison takes its later form, at the top level or in later_inputs; otherwise it is as before the switch.
  */
 export function parseFinalizeResearchInput(rawInput: unknown,
-  { findingsLedger = false, closingComparison = false }: { findingsLedger?: boolean; closingComparison?: boolean } = {}):
+  { findingsLedger = false, closingComparison = false, evidenceMatch = false }: FinalizeResearchInputFeatures = {}):
   z.ZodSafeParseResult<FinalizeResearchInput> & {
   notes: string[]; droppedFindingsCard: boolean; droppedCard?: unknown;
   /** The study map as checked (owner answer 249a): each item at its place as given. */
@@ -1242,9 +1250,9 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   // answer 416a: the comparison is only read, so a later form that doesn't parse beside a top-level one that does gives
   // way to it, as the other inputs the check only reads do: before the switch the later one was set aside, and a usable
   // comparison must never be lost to it, as that would hold the answer back.
+  const later = finalizeResearchLaterShape(findingsLedger, evidenceMatch);
   const { input, problems } = mergeLaterInputs("finalize_research", rawInput, topLevel,
-    closingComparison ? { ...finalizeResearchLaterShape(findingsLedger), ...CLOSING_COMPARISON_LATER_INPUTS }
-      : finalizeResearchLaterShape(findingsLedger), { keepUsable: true,
+    closingComparison ? { ...later, ...CLOSING_COMPARISON_LATER_INPUTS } : later, { keepUsable: true,
       fallback: closingComparison ? new Set([...TOP_LEVEL_FALLBACK_INPUTS, "plain_answer_comparison"])
         : TOP_LEVEL_FALLBACK_INPUTS });
   const notes = problems.map(({ path, message, kind }) =>
@@ -1253,7 +1261,7 @@ export function parseFinalizeResearchInput(rawInput: unknown,
   // as off, which a note says (the recheck of 5 Nov 2026).
   const marker = findingsSaveMarker(rawInput).note;
   if (marker !== undefined) notes.push(marker);
-  const runtime = finalizeResearchRuntimeInputSchema({ findingsLedger, closingComparison });
+  const runtime = finalizeResearchRuntimeInputSchema({ findingsLedger, closingComparison, evidenceMatch });
   const object = input !== null && typeof input === "object" && !Array.isArray(input);
   const essential = object ? ["answer_draft", "research_target"].flatMap((key) => {
     const field = key as "answer_draft" | "research_target";
@@ -1969,6 +1977,8 @@ export interface FinalizeResearchOptions {
   plainAnswer?: { note: boolean; account: string };
   /** The same account binding used to issue the caller's search coverage plan. */
   researchCoverageAccount?: string;
+  /** Claim-level review is a developer trial (owner answer 449). */
+  evidenceMatch?: boolean;
   /**
    * Owner answer 416a (24 Nov 2026), while its switch holds for the account (ASKRIGOR_CLOSING_COMPARISON,
    * closing-comparison.ts): the closing comparison also counts a paper its receipts show was read in full without a
@@ -2053,7 +2063,8 @@ export function finalizeResearch(
   // Promise P69: with the switch off, safety_limits is taken out before anything reads the call, so no note of any kind
   // (a duplicate, a bad value) can come from it (Codex's recheck of 21 Nov 2026).
   const parsed = parseFinalizeResearchInput(options.safetyLimits === true ? rawInput : withoutSafetyLimits(rawInput),
-    { findingsLedger: options.findingsLedger !== undefined, closingComparison: options.closingComparison === true });
+    { findingsLedger: options.findingsLedger !== undefined, closingComparison: options.closingComparison === true,
+      evidenceMatch: options.evidenceMatch === true });
   if (!parsed.success) return invalidFinalizeResearchInput(parsed.error, options, parsed.notes);
   const input = parsed.data;
   // A test run's call, marked findings_save "off", read from the raw call on its own: it offers no save and files no
@@ -3147,7 +3158,7 @@ export function finalizeResearch(
     addStep("declaration", "plan_research issued a coverage plan. Pass it unchanged in " +
       "later_inputs.research_coverage.plan and report the searches in later_inputs.research_coverage.results.");
   }
-  if (input.evidence_match !== undefined) {
+  if (options.evidenceMatch === true && input.evidence_match !== undefined) {
     const keyIds = new Set(input.key_sources.map(({ id }) => normalizeIdentifier(id)));
     for (const note of evidenceMatchNotes(input.evidence_match, {
       blocksWith: quoteLocator(displayedProse(input.answer_draft ?? ""), { wholeWords: true }),

@@ -534,6 +534,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     closingComparison: z.boolean(),
     geminiFinalCheck: z.boolean().optional(),
     ownAiPlanner: z.boolean().optional(),
+    evidenceMatch: z.boolean().optional(),
     until: z.iso.datetime().nullable(),
   }).strict().optional()
     .describe("With set_research_trial: whether each switch holds for this account now, and when its test window ends, " +
@@ -767,6 +768,8 @@ export interface ResearchContributorToolOptions {
    * account (closing-comparison.ts), which the registration's result then says. Undefined or false: it is as before.
    */
   closingComparison?: (accountKey: string, devAccount: boolean) => boolean;
+  /** Whether the caller gets the trial's claim-level evidence review instructions. */
+  evidenceMatch?: (accountKey: string, devAccount: boolean) => boolean;
   /** The switches' modes and the test windows (research-trial.ts), for set_research_trial; undefined: none offered. */
   researchTrial?: () => { modes: ResearchSwitchModes; windows: ResearchTrialWindows };
   /**
@@ -1480,6 +1483,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           options.publicDossiers === true,
           options.findingsLedger?.(devAccount) === true, isChatGptCall(extra),
           options.claimAccounting?.(accountKey, devAccount) === true,
+          options.evidenceMatch?.(accountKey, devAccount) === true,
           // Owner answer 412a: HRP's core for the first menu of a research whose registration had no room for it.
           options.hrpCoreFor?.(accountKey, devAccount) !== true ? undefined : {
             read: options.hrpCore ?? (async () => undefined), receipt: (core) => options.hrpCoreReceipt?.(core),
@@ -2528,6 +2532,7 @@ async function planResearchAction(
   chatGpt = false,
   // Owner answer 413a: the menu accounts for the plain answer's claims on this account.
   accounting = false,
+  evidenceMatch = false,
   // Owner answer 412a, on an account that has it: HRP's core, the receipt that shows it was given, and the result as the
   // app gets it (with a notice about its copy of the tools), whose size the core's room is measured by.
   hrp?: { read: () => Promise<HrpCore | undefined>; receipt: (core: HrpCore) => string | undefined;
@@ -2626,7 +2631,8 @@ async function planResearchAction(
     ? issueResearchCoverage(plan.tasks, plan.research_target, plainAnswerAccountBinding(digestSecret, accountKey), digestSecret)
     : undefined;
   const coverageStep = coverage === undefined ? "" : ` ${RESEARCH_COVERAGE_RESULT_GUIDE}`;
-  const researchReview = result.next === "go_on" && result.lane !== "light" && result.target_matches_plain_answer !== false
+  const researchReview = evidenceMatch && result.next === "go_on" && result.lane !== "light" &&
+    result.target_matches_plain_answer !== false
     ? ` ${EVIDENCE_MATCH_GUIDE}` : "";
   const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
     problems, learnMode, chatGpt);

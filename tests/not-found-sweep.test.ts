@@ -17,6 +17,7 @@ import {
 import { discoveryQueryDigest, issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { planResearchCoverage, type ResearchCoveragePlan } from "../apps/research-mcp/src/research-coverage.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
+import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
 
@@ -81,18 +82,18 @@ async function researchTools(options: Partial<RegisterToolsOptions> = {}) {
     authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
       expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject } },
   });
-  const plan = () => call("manage_research_access", { action: "plan_research", later_inputs: { researchMenu: {
+  const plan = (subject?: string) => call("manage_research_access", { action: "plan_research", later_inputs: { researchMenu: {
     research_target: TARGET, steering_choice: "none", tasks: [{
       task: "Search for the shrub's historical use", kind: "study_search", could_change: "conclusion", sources: 1,
       coverage: { kind: "historical_route", target: "leaf infusion" },
     }],
-  } } });
+  } } }, subject);
   const finalize = async (overrides: Record<string, unknown> = {}, later: Record<string, unknown> = {}, subject?: string) => {
     const result = await call("finalize_research", input(overrides, { ai_readings: "caller", ...later }), subject);
     expect(result.structuredContent).toBeDefined();
     return assertNextStepsContract(result.structuredContent as FinalizeResearchOutput);
   };
-  return { access, plan, finalize };
+  return { access, call, plan, finalize };
 }
 
 describe("covering the source plan in the final check", () => {
@@ -101,6 +102,7 @@ describe("covering the source plan in the final check", () => {
   it("carries a signed plan receipt through the registered tools for its account and target", async () => {
     const { access, plan, finalize } = await researchTools();
     const planned = await plan();
+    expect(planned.structuredContent, JSON.stringify(planned.structuredContent)).toMatchObject({ ok: true });
     const menu = (planned.structuredContent?.researchMenu ?? {}) as {
       coverage_plan: ResearchCoveragePlan; coverage_receipt: string;
     };
@@ -189,7 +191,48 @@ describe("covering the source plan in the final check", () => {
       "For the principal community (Longevity Forum) in task 1, give the matching search and the answer's own words on what it found.");
   });
 
+  it("offers evidence matching only to a dev account with the switch or a live trial window", async () => {
+    let now = Date.now();
+    const { access, call, plan, finalize } = await researchTools({ researchTrialWindows: createResearchTrialWindows(() => now) });
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", access.accountKeyForSubject("auth0|planner"));
+    const evidence = [{ claim_quote: "Words missing from the draft", scope_quote: "The setting", fit: "direct", layer: "human" }];
+    const assertFeature = async (enabled: boolean, subject = "auth0|planner") => {
+      const planned = await plan(subject);
+      expect(planned.structuredContent, JSON.stringify(planned.structuredContent)).toMatchObject({ ok: true, researchMenu: { next: "go_on" } });
+      expect(JSON.stringify(planned).includes("later_inputs.evidence_match")).toBe(enabled);
+      const notes = advisoryNotes(await finalize({}, { evidence_match: evidence }, subject));
+      const unknown = notes.find((note) => note.includes('Unknown later input "evidence_match"'));
+      if (enabled) {
+        expect(unknown).toBeUndefined();
+        expect(notes).toContain("evidence_match[0] needs the result's exact words from the draft.");
+      } else {
+        expect(unknown).toBeDefined();
+        expect(unknown?.split("Its later inputs: ")[1]).not.toContain("evidence_match");
+        expect(notes.some((note) => note.startsWith("evidence_match["))).toBe(false);
+      }
+    };
+    vi.stubEnv("ASKRIGOR_EVIDENCE_MATCH", undefined);
+    await assertFeature(false);
+    vi.stubEnv("ASKRIGOR_EVIDENCE_MATCH", "dev");
+    await assertFeature(true);
+    await assertFeature(false, "auth0|other");
+    vi.stubEnv("ASKRIGOR_EVIDENCE_MATCH", "on");
+    await assertFeature(false);
+    vi.stubEnv("ASKRIGOR_EVIDENCE_MATCH", "trial");
+    await assertFeature(false);
+    const opened = await call("manage_research_access", { action: "set_research_trial", later_inputs: {
+      researchTrial: { claimAccounting: false, hrpCore: false, indirectEvidence: false, evidenceMatch: true, minutes: 1 },
+    } });
+    expect(opened.structuredContent).toMatchObject({ ok: true, researchTrial: { evidenceMatch: true } });
+    await assertFeature(true);
+    await assertFeature(false, "auth0|other");
+    now += 60_001;
+    await assertFeature(false);
+  });
+
   it("checks declared study scope and an untreated baseline in the draft without inferring meaning", () => {
+    const checkEvidence = (overrides: Record<string, unknown>, later: Record<string, unknown>) =>
+      assertNextStepsContract(finalizeResearch(input(overrides, later), { secret: SECRET, evidenceMatch: true }));
     const claim = "Le délai a diminué de huit jours.";
     const scope = "L'essai comparait les deux groupes en milieu hospitalier.";
     const difference = "La question porte sur les soins à domicile.";
@@ -199,9 +242,9 @@ describe("covering the source plan in the final check", () => {
     const evidence = { claim_quote: claim, scope_quote: scope, source_ids: [DOI],
       fit: "indirect", fit_quote: difference, layer: "animal", human_quote: human,
       chance: { state: "unknown", quote: chance } };
-    const result = check({ answer_draft: `${input().answer_draft}\n\n${statement}` }, { evidence_match: [evidence] });
+    const result = checkEvidence({ answer_draft: `${input().answer_draft}\n\n${statement}` }, { evidence_match: [evidence] });
     expect(advisoryNotes(result).filter((note) => note.startsWith("evidence_match"))).toEqual([]);
-    const bad = check({ answer_draft: `${input().answer_draft}\n\n${claim}\n\n${scope}` }, { evidence_match: [{
+    const bad = checkEvidence({ answer_draft: `${input().answer_draft}\n\n${claim}\n\n${scope}` }, { evidence_match: [{
       ...evidence, chance: { state: "matched", quote: claim, source_ids: ["10.1000/other-paper"] },
     }] });
     const notes = advisoryNotes(bad).filter((note) => note.startsWith("evidence_match"));
