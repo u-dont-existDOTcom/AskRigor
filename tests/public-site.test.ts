@@ -91,6 +91,28 @@ describe("AskRigor public site", () => {
     },
   );
 
+  it("shows Gemini's research limits and YouTube strength before its setup steps", async () => {
+    const addPage = await pageHtml("site/add/index.html");
+    expect(addPage).toContain('<h2 id="gemini">In Gemini: works, with limits</h2>\n' +
+      "      <p><strong>Gemini works, with limits.</strong> In Gemini, AskRigor runs with fewer of its tools (24 of 35), " +
+      "so we can't promise its full research steps work as well there as in ChatGPT or Claude. Gemini has a strength " +
+      "of its own: it searches YouTube itself, and in our test it found more than twice as many real videos as " +
+      "AskRigor's own search, many more of them people's own stories. Its daily limits are tight, though: on a Gemini " +
+      "Pro plan, our first full research used up the day's allowance before it finished. For the most thorough " +
+      "answers, use AskRigor in ChatGPT, or, we expect, better still in Claude. For free use, ChatGPT is currently " +
+      'the most generous, and free ChatGPT can add AskRigor today.</p>\n      <ol class="steps">');
+  });
+
+  it("gives ChatGPT setup steps by address and links OpenAI's instructions", async () => {
+    const addPage = await pageHtml("site/add/index.html");
+    const chatgpt = addPage.match(/<section aria-labelledby="chatgpt">([\s\S]*?)<\/section>/u)?.[1];
+    expect(chatgpt).toContain("We added AskRigor by its address on a free ChatGPT account.");
+    expect(chatgpt).toContain("<b>Settings → Apps</b> and choose <b>Create</b> if it is available.");
+    expect(chatgpt).toContain("<code>https://mcp.askrigor.com/mcp</code>");
+    expect(chatgpt).toContain("<b>Scan Tools</b>");
+    expect(chatgpt).toContain('href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt"');
+  });
+
   it("scopes the ChatGPT permission advice and keeps the Thinking tip with setup", async () => {
     const addPage = await pageHtml("site/add/index.html");
     const howTo = await pageHtml("site/how-to-research/index.html");
