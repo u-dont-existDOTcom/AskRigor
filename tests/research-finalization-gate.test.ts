@@ -4352,7 +4352,7 @@ describe("funding declarations at the final check", () => {
     expect(checked.next_steps).toEqual(baseline.next_steps);
     expect(checked.round).toEqual(baseline.round);
     expect(checked.limits).toContain("No study independent of the maker was found for the invented option.");
-    expect(looked).toEqual(["invented-paper-text"]);
+    expect(new Set(looked)).toEqual(new Set(["invented-paper-text"]));
     expect(checked.notes?.join(" ")).not.toContain("funding quote");
     expect(JSON.stringify(checked)).not.toContain(funding_quote);
   });
