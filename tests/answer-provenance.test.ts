@@ -28,6 +28,10 @@ describe("checked answer and comparison provenance", () => {
     }
   });
 
+  it.each([" ", " high", "high ", "_high", "high."])("refuses a reasoning label with a non-alphanumeric edge: %j", (reasoning) => {
+    expect(reportedExecutionSchema.safeParse({ reasoning }).success).toBe(false);
+  });
+
   it("does not guess missing metadata or accept an arbitrary runner label", () => {
     expect(checkedAnswerProvenance(undefined)).toBe("The server did not provide protocol versions or a build. " +
       "The surface did not provide a model or a reasoning setting.");

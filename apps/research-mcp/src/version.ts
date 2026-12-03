@@ -67,7 +67,7 @@ export function runningVersionsOf(payload: VersionPayload): RunningVersions {
 export const reportedExecutionSchema = z.object({
   runner_used: z.boolean().optional(),
   runner_version: z.string().regex(/^(?:[vV]?[0-9]+(?:\.[0-9]+){1,3}(?:-[A-Za-z0-9.-]{1,24})?|[A-Fa-f0-9]{7,40})$/u).optional(),
-  reasoning: z.string().regex(/^[A-Za-z0-9 ._-]{1,40}$/u).optional(),
+  reasoning: z.string().regex(/^[A-Za-z0-9](?:[A-Za-z0-9 ._-]{0,38}[A-Za-z0-9])?$/u).optional(),
 }).strict();
 
 export function checkedAnswerProvenance(
