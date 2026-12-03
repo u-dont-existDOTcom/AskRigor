@@ -843,34 +843,98 @@ representativeness of a public report.
 
 ## Sense-check pilot
 
-An active development account gets the reader prompts from `manage_research_access` when
-`ASKRIGOR_SENSE_CHECK=on`. The first reader looks for a conclusion that fails to follow, a contradiction,
-circular reasoning, or an unexplained term. A reader from a different company sees the exact draft, the question,
-and just the first reader's flag IDs and quotations. It forms its own judgment.
+This remains a development pilot, off by default. An active development account gets the prompts from
+`manage_research_access` when `ASKRIGOR_SENSE_CHECK=on`. The initial reader checks the whole supplied answer
+against its question for reasoning gaps, contradictions, circular reasoning, unexplained terms and materially
+unclear sentences. It must explain the likely misunderstanding and preserve quantities, negation, conditions,
+comparison groups and uncertainty. Length or a technical word alone is not a defect. A different-company reader
+sees the full question and draft plus candidate IDs and exact quotations, without the first diagnosis or repair.
+Both readers share a three-finding cap; further issues require partial coverage.
 
-The app sends the unchanged draft and the replies in `later_inputs.sense_check`. Use
-`{"mode":"caller","first":{…},"second":{…}}` and put `company` in each reader's reply. Leave the second reply out
-when no independent verdict was available. AskRigor verifies that each quotation occurs exactly once in the draft.
-AskRigor checks the declared companies for a difference and cannot verify which readers the app actually used.
+### Exact inputs and honest results
 
-The result's `sense_check.fix` lists what both readers confirmed in the same category. Its `notes` lists open and
-rejected flags. `draft_sha256` identifies the exact draft checked. The full-protocol line tells the AI to fix every
-confirmed item and run the ordinary final check once more if it changes the answer. The results have the same
-blocking checks, next steps, receipt, and saving rules they already had. An absent or unusable quote, disagreement,
-or a missing verdict stays open. The quotes and replies are used in the request and returned to the calling app.
+The app submits the unchanged draft and `later_inputs.sense_check` with `mode: "caller"`. Each `first` or optional
+`second` reply includes `company`, optional `model`, `rubric_id` copied from the guidance and `reader_input`, the
+literal JSON string actually sent to that reader. The app attaches these fields, rather than asking a model to
+calculate hashes. The initial JSON is `{question, question_source, answer}`; the second adds
+`candidates: [{id, quotes: ["exact quotation", ...]}]` for the usable findings. Candidate quotation strings and
+IDs must match the grounded first reply. `senseCheckInput` in `sense-check.ts` builds this input.
 
-With `ASKRIGOR_SENSE_CHECK_VENICE=on` as well, a development account can request
-`{"mode":"server"}` in the same field. Supply the original question as `later_inputs.asked`. The standard final
-check starts a reading sequence only after `ready` or `ready_with_limits` and at most once per account and
-exact draft digest in an hour per server process. In the Gemini app the compact connector sends the draft without
-a separate question. It can request one reading sequence on the first draft that passes in a signed run per server
-process. Revised drafts in that run still get the existing source and reading-depth checks. Both switches default to off.
+`question_source` is `asked`, `research_target` or `none`. Supply the original question in `later_inputs.asked`;
+a target substituted for a missing question and Gemini's draft-only context both produce explicit limits.
+JSON object-key order and whitespace outside strings do not matter for binding. Every string value must match
+exactly. Missing or mismatched inputs, including an old empty reply, never become a completed reading of a new
+draft. `rubric_id` is derived from all three actual prompt strings.
 
-The server uses Opus 5.5 followed, only when it has quotations to confirm, by OpenAI's GPT-6.2 Sol through Venice.
-Each read has up to 60 seconds, including the provider's model and credit checks. The Venice reads can add at most
-120 seconds to the final check, or 60 seconds if only the first read is needed. The provider uses only the owner's
-expiring credit and records each submitted read's reported credit and cash costs. It records unknown costs for a
-submitted read that times out. It stops when the next read would exceed the remaining credit or its daily limit.
-A missing cost receipt leaves the reading unavailable. A failed confirmation leaves grounded flags open. A fourth
-finding or a finding with an unusable field gets an open note of its own. The sense-check route has no direct model
-API fallback.
+AskRigor checks that each quotation occurs exactly once in the draft. `fix` lists initial findings both readers
+confirmed in the same category. `notes` keeps open and rejected findings. Each returned item has a stable ID
+within that review. `status: "complete"` describes the declared reading coverage; it does not mean that no
+issues exist or that the answer is true. `draft_sha256` identifies the answer; `input_sha256` identifies the
+question, its source and answer (and the complete repair packet for a repair).
+
+The `readers` array distinguishes caller-declared company/model from server-observed provider/model. Input
+binding detects accidental staleness. It cannot authenticate a caller's claimed reader or prove that the client
+later displayed the checked bytes. These checks do not establish human comprehension or factual source support.
+
+### One initial reading and one repair
+
+The server reserves at most one initial reading per account, exact research target and rubric for one hour in
+this process. Changing the draft or question does not restart that budget. Repeated calls report
+`already_attempted` or `not_rechecked_revision`, with the previous outcome code, and make no new reader call.
+The compact Gemini path uses the signed run as its target. Its revised drafts receive an explicit not-rechecked
+state; its current input contract does not support the repair packet below.
+
+For the standard path's one focused repair, send:
+
+```json
+{
+  "mode": "repair",
+  "prior_answer": "the exact earlier draft",
+  "prior_result": "the entire earlier sense_check object, as an object rather than this placeholder",
+  "responses": [{"id": "f1", "action": "fixed", "reason": "What changed, or why the diagnosis is disputed."}]
+}
+```
+
+Every earlier confirmed or open finding needs exactly one response: `fixed`, `disputed` or `unresolved`, with a
+reason. A clean original may have an empty response list when checking an edit. The old draft and entire result
+must match the account-bound history. Missing history, expired history, changed questions, changed old findings
+or a repair of an already-repaired result cannot be reported as verified repairs.
+
+For a caller repair reader, add `review` with its coverage, verdicts, new findings, company, optional model,
+`rubric_id` and literal `reader_input`. The exported `senseCheckRepairInput(question, answer, questionSource,
+priorAnswer, priorResult, responses)` builds the packet: current question/source/answer, prior answer, earlier
+active findings, responses and a conservative UTF-16 span covering all edits. Read it literally with the
+`repair_reader` prompt. The code calculates the span, including surrogate-pair boundaries; do not ask the model
+to invent a diff or hash. The caller adapter must use that builder or its documented equivalent.
+
+The repair reader gets both full drafts as context and judges earlier findings, edits and their effects on
+dependent conclusions. It returns one `resolved`, `unresolved` or `disputed` verdict per earlier finding. A
+writer's assertion that an item is fixed is not proof. New issues are open, single-reader advice; they do not
+start another loop. `scope: "repair_and_changes"` distinguishes this from `whole_answer`. An ordinary final-check
+pass does not verify a semantic repair. Correct content can remain unchanged after a reasoned dispute.
+
+### Optional Venice route and operational limits
+
+With `ASKRIGOR_SENSE_CHECK_VENICE=on` too, the app can request `{"mode":"server"}` for the initial reading, or
+omit `review` from the bound repair packet. Server calls start only after the ordinary check passes. A blocked
+ordinary result, unavailable reader, timed-out attempt, duplicate or changed draft gets an explicit sense-check
+state. The six ordinary stopping checks, required next steps and limits are unchanged.
+
+The first reader is Claude Opus 5.5; confirmation and the single repair reader use OpenAI GPT-6.2 Sol, through
+Venice only. The adapter records the actual returned model identifier and accepts a text block after a non-text
+block. Each provider read has at most 60 seconds; the initial sequence also shares a 120-second overall deadline,
+and a repair has a 60-second overall deadline. Request cancellation propagates through metadata and inference
+calls. When the server finishes a failed reading, its ordinary result remains available. The client may have a
+shorter timeout that this server cannot discover; delivery after such a timeout is not guaranteed.
+
+History keeps digests, random review IDs, outcome codes, expiry and a repair reservation only. It retains no raw
+draft, question, quotation or reader reply. There are at most 2,000 active records; a full store refuses new work
+rather than evicting live reservations. Expired records are swept. A restart loses history; multiple processes do
+not share a global attempt cap. The existing credit ceiling is a separate protection. Caller-run model invocations
+are outside the server's spending control.
+
+The provider uses only the owner's expiring Venice credit, with the existing verified zero-cash key and daily
+ceiling. It logs known credit and cash costs, or unknown costs after a submitted timeout. No direct paid model
+API fallback was added. Neither switch is enabled by this implementation. See
+[research and evaluation limits](whole-answer-review-evaluation.md) and the
+[implementation plan and review dispositions](superpowers/plans/2026-12-03-whole-answer-review-reliability.md).

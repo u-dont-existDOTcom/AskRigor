@@ -20,7 +20,7 @@ interface CallOptions extends RequestOptions {
 }
 
 interface SenseCheckCallOptions extends RequestOptions {
-  operation: "sense_check_first" | "sense_check_second";
+  operation: "sense_check_first" | "sense_check_second" | "sense_check_repair";
 }
 
 /** Operational log fields are separate from the final check's tool-result vocabulary. */

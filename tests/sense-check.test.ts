@@ -1,7 +1,8 @@
 import { createHash, scryptSync } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { checkSense, senseCheckText, stripSenseCheck, type SenseCheckReader } from "../apps/research-mcp/src/sense-check.js";
+import { checkSense, senseCheckInput, senseCheckText, SENSE_CHECK_RUBRIC_ID, stripSenseCheck,
+  type SenseCheckReader } from "../apps/research-mcp/src/sense-check.js";
 import { createClaudeProvider } from "../apps/research-mcp/src/claude-provider.js";
 import { senseCheckVeniceReader } from "../apps/research-mcp/src/sense-check-venice.js";
 
@@ -28,16 +29,19 @@ function review(kind: string | null, decision = "confirm", id = "a") {
   return { id, decision, kind, reason: "Independently assessed the passage." };
 }
 
-function declared(findings: unknown[], verdicts?: unknown[], secondCompany = "openai") {
-  return { mode: "caller", first: { company: "anthropic", ...wholeRead, findings },
-    ...(verdicts === undefined ? {} : { second: { company: secondCompany, ...wholeRead, verdicts } }) };
+function declared(answer: string, findings: unknown[], verdicts?: unknown[], secondCompany = "openai",
+  candidates = findings as ReturnType<typeof flag>[]) {
+  return { mode: "caller", first: { company: "anthropic", ...wholeRead, findings,
+    rubric_id: SENSE_CHECK_RUBRIC_ID, reader_input: senseCheckInput(question, answer) },
+    ...(verdicts === undefined ? {} : { second: { company: secondCompany, ...wholeRead, verdicts,
+      rubric_id: SENSE_CHECK_RUBRIC_ID, reader_input: senseCheckInput(question, answer, "asked", candidates) } }) };
 }
 
 describe("the person's AI as the sense-check reader", () => {
   it.each(planted)("reports a confirmed %s for this exact draft without a server read", async (kind, quotes, term) => {
     const answer = quotes.join("\n\n");
     const reader = vi.fn<SenseCheckReader>();
-    const result = await checkSense(declared([flag(kind, quotes, term)], [review(kind)]), answer, question,
+    const result = await checkSense(declared(answer, [flag(kind, quotes, term)], [review(kind)]), answer, question,
       { reader, ownerDev: true });
     expect(reader).not.toHaveBeenCalled();
     expect(result).toMatchObject({ status: "complete", draft_sha256: createHash("sha256").update(answer).digest("hex"),
@@ -46,15 +50,52 @@ describe("the person's AI as the sense-check reader", () => {
   });
 
   it("leaves a clean control unflagged and needs no second read", async () => {
-    const result = await checkSense(declared([]), "The gate closes at six. A notice lists the time.", question);
+    const answer = "The gate closes at six. A notice lists the time.";
+    const result = await checkSense(declared(answer, []), answer, question);
     expect(result).toMatchObject({ status: "complete", fix: [], notes: [] });
     expect(senseCheckText(result)).toContain("declared no flags");
+  });
+
+  it("does not apply an empty finding list to a different draft, question or rubric", async () => {
+    const answer = "The gate closes at six.";
+    const declaration = declared(answer, []);
+    for (const [request, draft, asked] of [
+      [declaration, "The gate stays open all night.", question],
+      [declaration, answer, "When is the south door locked?"],
+      [{ ...declaration, first: { ...declaration.first, rubric_id: "superseded-rubric" } }, answer, question],
+    ] as const) {
+      const result = await checkSense(request, draft, asked);
+      expect(result).toMatchObject({ status: "unavailable", reason_code: "unbound_input", readers: [], fix: [] });
+      expect(senseCheckText(result)).not.toContain("declared no flags");
+    }
+  });
+
+  it("keeps a confirmed clarity flag tied to its passage and labels caller provenance honestly", async () => {
+    const answer = "The uploader contacts the reviewer after it fails. It then tries again.";
+    const issue = flag("unclear_sentence", [answer], null);
+    const result = await checkSense(declared(answer, [issue], [review("unclear_sentence")]), answer, question);
+    expect(result).toMatchObject({ status: "complete", scope: "whole_answer", fix: [{ kind: "unclear_sentence" }],
+      readers: [
+        { stage: "first", origin: "caller_declared", company: "anthropic" },
+        { stage: "second", origin: "caller_declared", company: "openai" },
+      ] });
+    expect(result.fix[0]!.quotes.map(({ start, end }) => answer.slice(start, end))).toEqual([answer]);
+  });
+
+  it("does not confirm a flag using a second reader bound to different candidates", async () => {
+    const [kind, quotes, term] = planted[0];
+    const answer = quotes.join(" ");
+    const declaration = declared(answer, [flag(kind, quotes, term)], [review(kind)], "openai", []);
+    const result = await checkSense(declaration, answer, question);
+    expect(result).toMatchObject({ status: "partial", fix: [], notes: [{ status: "open" }],
+      readers: [{ stage: "first", origin: "caller_declared" }] });
+    expect(result.limits).toContain("The second reader's declared input or rubric does not match this draft and candidate quotations.");
   });
 
   it.each(["Several witnesses showed up.", "This is repeated. This is repeated."])(
     "keeps an absent or ambiguous quotation open even after a declared confirmation", async (answer) => {
       const forged = "This is repeated.";
-      const result = await checkSense(declared([flag("does_not_follow", [forged], null)], [review("does_not_follow")]),
+      const result = await checkSense(declared(answer, [flag("does_not_follow", [forged], null)], [review("does_not_follow")], "openai", []),
         answer, question);
       expect(result).toMatchObject({ status: "partial", fix: [], notes: [{ status: "open", quotes: [] }] });
     },
@@ -65,10 +106,10 @@ describe("the person's AI as the sense-check reader", () => {
     const finding = flag(kind, quotes, term);
     const answer = quotes.join(" ");
     for (const request of [
-      declared([finding], [review(kind)], "anthropic"),
-      declared([finding], [review("contradiction")]),
-      declared([finding], [review(kind), review(kind)]),
-      declared([finding]),
+      declared(answer, [finding], [review(kind)], "anthropic"),
+      declared(answer, [finding], [review("contradiction")]),
+      declared(answer, [finding], [review(kind), review(kind)]),
+      declared(answer, [finding]),
     ]) {
       expect(await checkSense(request, answer, question)).toMatchObject({
         status: "partial", fix: [], notes: [{ status: "open" }],
@@ -78,7 +119,8 @@ describe("the person's AI as the sense-check reader", () => {
 
   it("returns rejections as notes and does not copy an unusable declaration into the result", async () => {
     const [kind, quotes, term] = planted[0];
-    const rejected = await checkSense(declared([flag(kind, quotes, term)], [review(null, "reject")]), quotes.join(" "), question);
+    const answer = quotes.join(" ");
+    const rejected = await checkSense(declared(answer, [flag(kind, quotes, term)], [review(null, "reject")]), answer, question);
     expect(rejected).toMatchObject({ status: "complete", fix: [], notes: [{ status: "rejected" }] });
     const invalid = await checkSense({ unpublished: "private fixture detail" }, "", null);
     expect(invalid.status).toBe("unavailable");
@@ -194,7 +236,7 @@ describe("the owner's Venice-only sense-check fallback", () => {
       const usable = overCount ? findings.slice(0, 3) : [findings[0]!, findings[2]!];
       const verdicts = usable.map(({ kind, id }) => review(kind, "confirm", id));
       const fake = veniceFake({ first: { ...wholeRead, findings: rawFindings }, second: { ...wholeRead, verdicts } });
-      const callerResult = await checkSense(declared(rawFindings, verdicts), answer, question);
+      const callerResult = await checkSense(declared(answer, rawFindings, verdicts, "openai", usable), answer, question);
       const serverResult = await checkSense({ mode: "server" }, answer, question, { reader: fake.reader, ownerDev: true });
       for (const result of [callerResult, serverResult]) {
         expect(result).toMatchObject({ status: "partial", notes: [{
@@ -224,7 +266,7 @@ describe("the owner's Venice-only sense-check fallback", () => {
     expect(fake.bodies.map(({ model }) => model)).toEqual([FIRST, SECOND]);
     const second = fake.bodies[1]!;
     const messages = second.messages as { role: string; content: string }[];
-    expect(JSON.parse(messages[1]!.content)).toEqual({ answer: quotes.join(" "), question,
+    expect(JSON.parse(messages[1]!.content)).toEqual({ answer: quotes.join(" "), question, question_source: "asked",
       candidates: [{ id: "a", quotes }] });
     for (const body of fake.bodies) {
       expect(body).toMatchObject({ store: false, response_format: { type: "json_object" },

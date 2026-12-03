@@ -37,5 +37,6 @@ export const FULL_PROTOCOL_GEMINI = "AskRigor: follow every step of the AskRigor
   "uses it (HRP ProtocolExecutionAndComplianceGate), and only those. " + RESEARCH_DEPTH_GUIDANCE;
 
 // The owner's sense-check trial adds this direction only where the account has the pilot.
-export const SENSE_CHECK_FIX_LINE = "Fix every confirmed sense-check item before answering. If you change the draft, " +
-  "check the revised draft once more with the ordinary final check. Open and rejected flags are notes.";
+export const SENSE_CHECK_FIX_LINE = "Fix each confirmed item or dispute it with a reason. Preserve meaning; a correct answer need not change. " +
+  "Use the one focused sense-check repair pass for earlier findings and edits. An ordinary final-check pass does not verify a semantic repair. " +
+  "Open and disputed findings stay visible; do not start another review loop.";

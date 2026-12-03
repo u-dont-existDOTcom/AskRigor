@@ -30,7 +30,7 @@ import { meaningJudgeBundle, meaningJudgeFromEnv, type MeaningJudge } from "./me
 import { researchPlannerFromEnv, type ResearchPlanner } from "./research-planner.js";
 import type { ResearchLane } from "./research-steering.js";
 import { FULL_PROTOCOL_GEMINI, SENSE_CHECK_FIX_LINE } from "./full-protocol.js";
-import { checkSense, isServerSenseCheck, senseCheckFromCall, senseCheckPilotEnabled, senseCheckText, senseCheckVeniceEnabled,
+import { checkSense, isServerSenseCheck, senseCheckFromCall, senseCheckPilotEnabled, senseCheckText, senseCheckUnavailable, senseCheckVeniceEnabled,
   stripSenseCheck, type SenseCheckReader } from "./sense-check.js";
 import { configuredSenseCheckReader } from "./sense-check-venice.js";
 import { GEMINI_FINAL_CHECK_TOOL, finalizeGeminiResearch, geminiCheckUnavailable }
@@ -3358,18 +3358,25 @@ function defineResearchOperations(
       const passing = result.status === "ready" || result.status === "ready_with_limits";
       let senseText = "";
       if (senseDeclaration !== undefined && checkedInput !== undefined && draft !== undefined && researcher !== undefined) {
+        const serverRead = isServerSenseCheck(senseDeclaration);
+        const originalQuestion = finalCheckAsked(input);
+        const question = originalQuestion ?? checkedInput.research_target;
+        const source = originalQuestion === undefined ? "research_target" : "asked";
+        const scope = senseDeclaration !== null && typeof senseDeclaration === "object" &&
+          (senseDeclaration as Record<string, unknown>).mode === "repair" ? "repair_and_changes" : "whole_answer";
         try {
-          const serverRead = isServerSenseCheck(senseDeclaration);
-          if (!serverRead || passing) {
-            const reader = serverRead ? senseCheckFallback(options) : undefined;
-            if (reader === undefined || reserveStandardSenseRead(researcher.accountKey, draft)) {
-              const sense = await checkSense(senseDeclaration, draft, finalCheckAsked(input) ?? checkedInput.research_target,
-                { reader, ownerDev: devResearcher });
-              senseText = "\n" + senseCheckText(sense);
-              result.sense_check = sense;
-            }
-          }
-        } catch { /* The optional sense check must leave the ordinary result available. */ }
+          result.sense_check = serverRead && !passing
+            ? senseCheckUnavailable(draft, question, source, "ordinary_not_ready",
+              "The ordinary final check has not passed; no server sense-check reading was started.", "venice", scope)
+            : await checkSense(senseDeclaration, draft, question, { reader: serverRead ? senseCheckFallback(options) : undefined,
+              ownerDev: devResearcher, accountKey: researcher.accountKey, researchTarget: checkedInput.research_target,
+              questionSource: source, signal: extra?.signal });
+        } catch {
+          // The optional reading cannot erase the ordinary result or silently appear clean.
+          result.sense_check = senseCheckUnavailable(draft, question, source, "reader_unavailable",
+            "The sense check did not finish; the ordinary final-check result is still available.", serverRead ? "venice" : "caller", scope);
+        }
+        senseText = "\n" + senseCheckText(result.sense_check);
       }
       const card = result.findings_card;
       const analyses = result.analyses_saved;
@@ -5261,28 +5268,32 @@ export function registerTools(
         const binding = geminiRunBinding(auth.subject);
         if (binding === undefined) return geminiCheckUnavailable("check_unavailable", "AskRigor’s final check is unavailable for this connection.");
         const result = await finalizeGeminiResearch(input, binding);
-        if (result.structuredContent?.status !== "passed" || !senseCheckPilotEnabled() || !senseCheckVeniceEnabled()) {
+        if (!senseCheckPilotEnabled() || !senseCheckVeniceEnabled()) {
           return result;
         }
         const account = await researchUseAccount(extra, options.researchContributorAccessService);
         const ownerDev = account !== undefined && isDevAccount(account.accountKey, devAccountKeysFromEnv());
         if (!ownerDev) return result;
-        const now = Date.now();
-        const run = openGeminiRun(binding, input.run, now);
+        const run = openGeminiRun(binding, input.run, Date.now());
         if (run === undefined) return result;
         const key = createHash("sha256").update(input.run).digest("hex");
-        if (!reserveSenseRead(geminiSenseRuns, key, now, run.expires)) return result;
+        let sense;
         try {
-          const sense = await checkSense({ mode: "server" }, input.answer_draft, null,
-            { reader: senseCheckFallback(options), ownerDev });
-          return successfulToolResult(
-            String(result.structuredContent.relay) + "\n" + senseCheckText(sense),
-            { ...result.structuredContent, sense_check: sense,
-              ...(sense.instruction === undefined ? {} : { instruction: sense.instruction }) }
-          );
+          sense = result.structuredContent?.status !== "passed"
+            ? senseCheckUnavailable(input.answer_draft, null, "none", "ordinary_not_ready",
+              "The ordinary final check has not passed; no server sense-check reading was started.")
+            : await checkSense({ mode: "server" }, input.answer_draft, null,
+              { reader: senseCheckFallback(options), ownerDev, accountKey: account!.accountKey,
+                researchTarget: `gemini:${key}`, questionSource: "none", signal: extra?.signal });
         } catch {
-          return result;
+          sense = senseCheckUnavailable(input.answer_draft, null, "none", "reader_unavailable",
+            "The sense check did not finish; the ordinary final-check result is still available.");
         }
+        return successfulToolResult(
+          String(result.structuredContent?.relay ?? "") + "\n" + senseCheckText(sense),
+          { ...result.structuredContent, sense_check: sense,
+            ...(sense.instruction === undefined ? {} : { instruction: sense.instruction }) }
+        );
       }));
       continue;
     }
@@ -5296,26 +5307,6 @@ export function registerTools(
       ? withGeminiFullProtocol(execute, options)
       : execute);
   }
-}
-
-// Gemini uses a fresh server per HTTP request. Store only the signed run's digest and expiry
-// in this process so the ordinary check can be retried after edits without making more model calls.
-const geminiSenseRuns = new Map<string, number>();
-// The standard path keeps only a digest of the account and exact draft for an hour, in this process.
-const standardSenseDrafts = new Map<string, number>();
-const STANDARD_SENSE_READ_TTL_MS = 60 * 60 * 1_000;
-
-function reserveSenseRead(attempts: Map<string, number>, key: string, now: number, until: number): boolean {
-  for (const [digest, expiry] of attempts) if (expiry <= now) attempts.delete(digest);
-  if (attempts.has(key)) return false;
-  attempts.set(key, until);
-  return true;
-}
-
-function reserveStandardSenseRead(accountKey: string, draft: string): boolean {
-  const key = createHash("sha256").update(JSON.stringify([accountKey, draft])).digest("hex");
-  const now = Date.now();
-  return reserveSenseRead(standardSenseDrafts, key, now, now + STANDARD_SENSE_READ_TTL_MS);
 }
 
 function senseCheckFallback(options: RegisterToolsOptions): SenseCheckReader | undefined {

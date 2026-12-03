@@ -3001,18 +3001,34 @@ When a person accepts the free-use notice, ticking the notice page's box, which 
 
 ## Sense-check development pilot
 
-With the pilot enabled, the person's AI can send the first reader's findings and a second reader's verdicts
-alongside the exact draft at finalization. The code checks quotations in memory. The comparison, quotations and
-draft digest are returned to that app. This feature adds no draft, quotation or model reply storage to the
-findings ledger, dossiers or server logs.
+With the pilot enabled, the person's AI can send reader findings and verdicts alongside the exact draft at
+finalization. It includes the literal input given to each reader and a rubric identifier. The code checks input
+bindings and quotations in memory and returns the results to that app. Company/model declarations from the
+caller are not authenticated. This feature adds no draft, quotation or model reply storage to findings ledgers,
+dossiers or server logs.
 
-On the owner's active development accounts, the separately enabled Venice route sends the draft and question to
-Anthropic's Claude Opus 5.5 through Venice. If there are grounded findings, OpenAI's GPT-6.2 Sol receives the
-same draft and question, plus grounded quotations and candidate IDs, through Venice. The standard route keeps
-a digest of the account and exact draft in server memory for one hour to avoid repeat reads. In the compact Gemini
-route only the draft is available, and an in-memory digest of the signed run expires with the run. The cost log
-keeps model names, stage, outcome and reported costs. It carries no draft, question, quotations, raw reply,
-credentials or account identifier. The request disables hosted search.
+The repair route resubmits the previous answer, the entire previous result, the revised answer and a short
+writer response to each active finding. The server checks their digests and computes the changed span in memory.
+A caller repair reader receives the old/new drafts, earlier findings, writer responses and change span. With the
+separately enabled owner-development Venice fallback, this same packet is sent to OpenAI's GPT-6.2 Sol through
+Venice. Repair input can include twice the draft text and earlier reader remarks. It has the same content-sensitivity
+and provider-retention limits as the initial reading; there is no direct paid fallback.
+
+On the owner's active development accounts, the initial Venice route sends the draft and supplied question to
+Anthropic's Claude Opus 5.5. When grounded findings need confirmation, OpenAI's GPT-6.2 Sol receives the same draft
+and question plus grounded quotations and candidate IDs. The second reader does not receive the first diagnosis
+or suggested repair. The compact Gemini route supplies only a draft and cannot submit repair inputs.
+
+A process-local history holds at most 2,000 records for one hour. Each contains a digest of the account/target/rubric,
+a random review ID, digests of the initial input and complete result, an outcome code, expiry and a repair-attempt
+boolean. It holds no raw account identifier, target, question, draft, quotation or reviewer text. The Gemini target
+is derived from its signed run; expired runs cannot be used even while their hash record remains. Expiry is swept
+and a restart loses this state. No persistence or global cross-process attempt guarantee is added. Hashes can still
+identify known content by comparison; they are not a promise of anonymization.
+
+The cost log keeps model names, stage (including repair), outcome and reported costs. It carries no draft, question,
+quotations, raw reply, credentials or account identifier. Hosted search remains disabled. Both pilot switches remain
+off by default. This implementation does not change the existing provider approvals or turn on a trial.
 
 Venice says its proxy relays content without storing it. Its privacy policy describes collecting service activity
 and transaction data. Venice accepts `store: false` for compatibility and ignores it. In Anonymous mode Venice
