@@ -29,6 +29,25 @@ Not done: a causes-first discovery lane (458 4a: no gain in tests, and it used u
 Why: the owner's 1 December 2026 request was to add the previously collected fourteen rules where absent and look for further everyday logic errors. Ten were substantively covered. Universal 20.5.47 clarifies current authoritative task/artifact state, prerequisite timing and downstream feasibility, unchanged acceptance meaning, and factual/ranking stability under irrelevant framing changes. A further comparison report sharpens the existing comparison rule: its basis and direction must agree with the values, table, prose and recommendation; a different overall criterion must be explicit. Correcting a mistaken criterion or conclusion remains allowed, with the change explained.\
 Not done: a new parallel policy module, an HRP change, a seventh blocking final check, additional paid inference, or a claim that written rules establish reliable model behavior. Deterministic checks cover source preservation and delivery; the paired behavior cases are synthetic and unexecuted. · Decided: 1 Dec 2026 (owner request); implementation and release evidence: `docs/superpowers/plans/2026-12-01-ordinary-logic-rules.md` and `docs/audits/2026-12-01-ordinary-logic-coverage.md`.
 
+**Carry research coverage from the plan into the final check.**
+Historical routes, regional products and principal specialist communities get distinct plan entries when relevant.
+The caller chooses the routes, publications and community, then records each search and the results or the gap it left.
+The final check ties the declaration to the issued plan and gives incomplete coverage as a limit.
+Decided 1 December 2026.
+
+**Use consistent written-review counts and put directly applicable evidence beside the result.**
+The review instructions use the declared count of written reviews only after it agrees with the visible count and
+selection. Star ratings have their own count. Uncommon reports can have a question-specific reading target. The
+person's AI compares the population, exposure, setting, comparison, outcome and follow-up with the question, and
+states any difference beside the claim. A chance explanation uses a comparable untreated group or an unknown rate.
+The final check reads the declared passages and sources as advice.
+Decided 1 December 2026.
+
+**Keep a trace of the real Atlas quick-answer comparison.**
+A private review entry holds the problem-first question, the real blinded answer, each comparison and any matching
+passage, or an unavailable baseline. The novelty judgment and the decision to show a finding follow the existing
+Atlas process. Decided 1 December 2026.
+
 **A retraction, withdrawal, expression of concern or correction triggers a claim-specific integrity audit; its label neither disproves the paper nor vindicates an author's rebuttal.**\
 Why: the owner's 30 November 2026 correction, tracked as ARL-0107. HRP 20.6.49 removes bare retraction from BCG-4 and requires the current version/history, the notice's reason and scope, the substantive author response and an assessment against original methods/data and independent evidence. A reviewer records usable with limits, unresolved, or unusable for each claim. Status alone, denial alone and inadequate evidence remain unresolved; confirmed fabricated or otherwise unusable evidence cannot support the affected effect estimate. A duplicate withdrawal and republished valid results are distinguished from an active data-invalidating retraction, and a corrigendum does not imply misconduct. Existing safeguards against publication-status reliability shortcuts remain. The controller schedules the notice/dispute work instead of excluding the whole source automatically; study audits bind judgments to exact source bytes and claims; Atlas retains the status and records a separate claim-use judgment through existing later inputs. An owner confirmation acknowledges the label and never supplies the scientific judgment.\
 Supersedes: the blanket retracted-source context-only/cannot-support rule in the historical Atlas phase 2 design and the active-retraction exclusion shortcut in the external-evidence controller. Historical documents remain as history. Unresolved claims stay qualified and cannot be sole decisive causal support. The separate final-check gate for statements the assistant withdrew is unchanged, as are the six blocking checks and published tool catalog. Schema/provenance validation does not establish that the scientific assessment is true; Atlas's bibliographic check does not independently verify a reviewer-declared full-text hash. Existing public-text privacy rules still apply to review input. · Decided: 30 Nov 2026; implementation pending root review and release. Plan: docs/superpowers/plans/2026-11-30-retraction-dispute-audit.md.

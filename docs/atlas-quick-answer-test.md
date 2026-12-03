@@ -28,7 +28,9 @@ API money. It needs no review from the owner.
    whether a person would come across it.
 3. Give that question to a fresh agent that has not seen the card. It may run at most two web searches, and it may not
    use AskRigor or the Atlas. It answers in at most 120 words. If its searches fail, run it again.
-4. Compare the two. Whether it's new, whether it could help and how sure anyone is are three separate things, and this
+4. Compare each material claim with the actual quick answer and record whether it is already covered, missing or
+   wrong there. Copy the matching passage for a covered or wrong claim. Describe the difference that could change an
+   important decision. Whether it's new, whether it could help and how sure anyone is are three separate things, and this
    test judges the first two: a finding isn't failed for weak evidence, which its limits state.
    - **Pass:** the finding is really better than the quick answer, "to the point where someone would change their mind
      about something important" (the owner, 5 November 2026). A person who had read only the quick answer would, after
@@ -44,8 +46,22 @@ API money. It needs no review from the owner.
    picture`, so it isn't tested twice and can be shown once its card is complete. A headline or a fail goes to
    `keep_for_research` with the reason `owner answer 240a: quick-answer test, headline` or
    `owner answer 240a: quick-answer test, failed`, so it isn't tested twice.
-6. Append each result to `askrigor/atlas-quick-answer-log.md` on owner-pages: the P number, the question, what the quick
-   answer said, and the verdict.
+6. Append the exact question, the full actual quick answer and each claim comparison to the existing private
+   quick-answer log. If the baseline stays unavailable, record that status and its reason and leave the novelty
+   judgment open. Use the record format below. Publication and visibility still follow step 5.
+
+## Private comparison record
+
+Give the fresh AI only the problem-first question. Keep its complete answer and each actual matching passage in the
+private log. Start from the question in general terms and keep identifying details out. Attach the comparison to the
+finding rather than copying the private record into a public finding or tool result.
+
+To verify and format the record locally, give `node --import tsx scripts/record-atlas-quick-answer.mts` one JSON object
+on standard input with `date` (YYYY-MM-DD), `finding`, `question` and `baseline`. A baseline is either
+`{status: "unavailable", reason}` or `{status: "available", answer, comparisons, verdict}`. Each comparison gives
+`claim` and `state` (covered, missing or wrong). For covered and wrong, give the exact `passage` from the answer.
+For missing or wrong, give `decision_difference` when it could change a decision. The verifier checks exact passages
+and declarations. The reviewer judges meaning, relevance and novelty.
 
 Anything drawn from YouTube comments never reaches this test, since it is never published. A finding the tester can't
 judge safe to show goes to the owner instead.
