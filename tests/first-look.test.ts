@@ -1,9 +1,8 @@
 // Owner answer 457 (2 December 2026, options 1a 2a 3a 4b): the first look's trial, behind ASKRIGOR_FIRST_LOOK, for dev
 // accounts only. AskRigor's own planning call may put a question in lane first_look and draft its danger signs and
-// questions; the registration then hands over a first look in a result of its own; when the call was not used the AI
-// decides (text C); inspect starts with the urgent-action sentence (text D). With the switch off, or for any other
-// account, every rubric, schema and result is as before. The texts are Fable's corrected texts (rule-texts v3), word for
-// word. Invented fixtures; no test reaches the network.
+// questions. The registration then hands over a first look in a result of its own. Owner answer 466a (3 Dec 2026)
+// uses the ordinary registration when that call is not used. Inspect starts with the urgent-action sentence (text D).
+// The planner's first-look texts are pinned word for word. Invented fixtures use only local fakes.
 import type Anthropic from "@anthropic-ai/sdk";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -23,14 +22,9 @@ import {
   FIRST_LOOK_NEXT_STEP,
   FIRST_LOOK_RUBRIC,
   FIRST_LOOK_RUBRIC_CHANGES,
-  FIRST_LOOK_STEPS_ALONE,
   FIRST_LOOK_STEP_1,
-  FIRST_LOOK_STEP_2_ALONE,
   FIRST_LOOK_STEP_3,
-  FIRST_LOOK_STEP_4,
-  FIRST_LOOK_STEP_5_ALONE,
   FIRST_LOOK_STEP_6,
-  FIRST_LOOK_UNPLANNED,
   FIRST_LOOK_URGENT_NEXT_STEP,
   dangerSignsList,
   firstLookGuidance,
@@ -42,6 +36,7 @@ import { FULL_PROTOCOL_INSPECT } from "../apps/research-mcp/src/full-protocol.js
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import { FINALIZE_REMINDER } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { manageResearchAccessRuntimeOutputSchema } from "../apps/research-mcp/src/research-contributor-access-tool.js";
+import * as researchReceipts from "../apps/research-mcp/src/research-receipts.js";
 import {
   RESEARCH_PLANNER_CLAIMS_FIRST_LOOK_OUTPUT_SCHEMA,
   RESEARCH_PLANNER_CLAIMS_OUTPUT_SCHEMA,
@@ -64,6 +59,7 @@ import {
 import { URGENT_FIRST } from "../apps/research-mcp/src/research-steering.js";
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
 });
 
@@ -100,19 +96,11 @@ const TEXT_B_URGENT = [
   "AskRigor's planning call read the person's words as describing a sign that needs care now or today. Your whole reply this turn, in their language: the urgent action first (what to do, how soon, where), then what to tell whoever sees them. No list of causes, no questions, no research; make no other call and no web search, and end your turn. If your own reading finds a more urgent sign, lead with it. Signs the call found: <list>. If they later ask for research, register the plain answer again with all their messages in later_inputs.asked.",
 ];
 const TEXT_B_NEXT_STEP = "First look only this turn, in the person's language: the opening line 'AskRigor's first look, before any research: nothing below is checked yet.', research_plan.danger_signs and your own, three lists of possibilities, what to do now, research_plan.questions, the 'research it now' line. No other call, no web search, no finalize_research. End your turn. When they answer: reply first under 'Still before any research: not checked yet.' (what changed, the main suspicion, the test to ask about, how urgent it is); then, if research could change that, register the plain answer again for the narrowed question in general terms, with all their messages in later_inputs.asked.";
-const TEXT_C = [
-  "Before anything else in this result: AskRigor's planning call did not run for this question, so you decide. If the person's words describe a sign that needs care now or today, reply only with the urgent action and what to tell whoever sees them, and end your turn. Give a first look, with no research this turn, only when all of these hold: their words are about one particular case (their own, someone they care for, a thing of theirs); they ask what is going on, what it could be, how serious it is, or what to do about a problem whose cause they don't know; a fact only they can give would change how urgent it is or what is most likely; one answer can't be right for every plausible value of it; and they have not said to research now or not to ask, and have not already answered such questions. Then follow the FIRST LOOK STEPS below, ask no other question from this result, make no other call and no web search, and end your turn; the rest of this result is for when they answer or ask for research. In doubt, and in every other case, go on as below.",
-];
 const TEXT_D = [
   "If the person's words describe a sign that needs care now or today, give them the urgent action in your first lines, in their language, before any other call.",
 ];
 const STEP_4_SENTENCE = "Everything else is lane research, with the tasks of step 3, and so is any dose or use for a " +
   "person, except where the paragraph on lane first_look below applies.";
-
-const OLD_FALLBACK = "Tell the person in one line that the plan will take a few minutes more: you are taking a first " +
-  "look yourself.";
-const NEW_FALLBACK = "Tell the person in one line that the plan will take a few minutes more: you are looking at " +
-  "the question yourself first.";
 
 const COMBINATIONS = [false, true].flatMap((accounting) => [false, true].map((indirect) => ({ accounting, indirect })));
 
@@ -433,6 +421,7 @@ const firstLookPlan = (draft: unknown = DRAFT, searches = 1) =>
 async function tool(firstLook: string | undefined, planner: ResearchPlanner | undefined,
   options: Partial<RegisterToolsOptions> = {}) {
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "first-look-test-secret-0123456789abcdef");
+  vi.stubEnv("ASKRIGOR_RESEARCH_PLANNER", "off");
   for (const name of ["ASKRIGOR_CLAIM_ACCOUNTING", "ASKRIGOR_HRP_CORE", "ASKRIGOR_PLAN_INDIRECT",
     "ASKRIGOR_CLOSING_COMPARISON", "ASKRIGOR_FULL_PROTOCOL"]) vi.stubEnv(name, "off");
   vi.stubEnv("ASKRIGOR_FIRST_LOOK", firstLook);
@@ -490,7 +479,7 @@ describe("the switch (ASKRIGOR_FIRST_LOOK)", () => {
       }
       expect(results["enabled:person"], label).toEqual(results["undefined:person"]);
       expect(results["enabled:person:inspect"], label).toEqual(results["undefined:person:inspect"]);
-      // A plan AskRigor made, or a step aside, on the dev account: as with the switch off, with no text C.
+      // A plan AskRigor made or a step aside, on the dev account, is as with the switch off.
       if (label !== "failed") expect(results["enabled:dev"], label).toEqual(results["undefined:dev"]);
     }
   });
@@ -600,74 +589,54 @@ describe("register_plain_answer in lane first_look (text B)", () => {
       const result = await call(input);
       expect(result.isError, label).not.toBe(true);
       expect(result.structuredContent?.research_plan_not_used, label).toBe("unreadable");
-      expect(result.content[0], label).toEqual({ type: "text", text: FIRST_LOOK_UNPLANNED });
+      expect(words(result), label).toContain(FINALIZE_REMINDER);
       expect(result.structuredContent?.research_plan, label).toBeUndefined();
     }
   });
 });
 
-describe("register_plain_answer when the planning call was not used (text C)", () => {
+describe("register_plain_answer when the planning call was not used (owner answer 466a)", () => {
   const reasons = ["error", "timeout", "refusal", "unreadable", "account_limit", "daily_budget"] as const;
-  const cases: Array<[string, () => ResearchPlanner | undefined]> = [
-    ["no planning call", () => undefined],
-    ["the call off", () => memoryPlanner(() => ({ status: "skipped", reason: "off" })).planner],
+  const cases: Array<[string, () => ResearchPlanner | undefined, typeof reasons[number]?]> = [
+    ["not configured", () => undefined],
+    ["off", () => ({
+      ...memoryPlanner(() => ({ status: "skipped", reason: "off" })).planner, enabled: false,
+    })],
     ["paused", () => memoryPlanner(() => ({ status: "skipped", reason: "off" }), true).planner],
-    ...reasons.map((reason) => [reason, () => memoryPlanner(() => ({ status: "skipped", reason })).planner] as
-      [string, () => ResearchPlanner]),
+    ["turned off during registration", () => memoryPlanner(() => ({ status: "skipped", reason: "off" })).planner],
+    ["exception", () => memoryPlanner(() => { throw new Error("Planner failed"); }).planner, "error"],
+    ...reasons.map((reason): [string, () => ResearchPlanner, typeof reason] =>
+      [reason, () => memoryPlanner(() => ({ status: "skipped", reason })).planner, reason]),
   ];
 
-  it("has text C word for word, and the first look's steps under their heading", () => {
-    expect(FIRST_LOOK_UNPLANNED).toBe(TEXT_C[0]);
-    expect(FIRST_LOOK_STEPS_ALONE.split("\n")).toEqual(["FIRST LOOK STEPS", FIRST_LOOK_STEP_1, FIRST_LOOK_STEP_2_ALONE,
-      FIRST_LOOK_STEP_3, FIRST_LOOK_STEP_4, FIRST_LOOK_STEP_5_ALONE, FIRST_LOOK_STEP_6]);
-    // B's steps 1, 3, 4 and 6 word for word; 2 and 5 without the call's draft, in text A's words.
-    for (const step of [FIRST_LOOK_STEP_1, FIRST_LOOK_STEP_3, FIRST_LOOK_STEP_4, FIRST_LOOK_STEP_6]) {
-      expect(TEXT_B).toContain(step);
-    }
-    expect(unwrapped(TEXT_A.join(" "))).toContain("include the signs that differ for a young child, pregnancy, an older " +
-      "person, a weak immune system and medicines that change the risk");
-    expect(FIRST_LOOK_STEP_2_ALONE).toContain("include the signs that differ for a young child, pregnancy, an older " +
-      "person, a weak immune system and medicines that change the risk");
-    expect(TEXT_A.join(" ")).toContain("the ones whose answers would most change the urgency or what is most likely; " +
-      "who it is for first when that isn't said, then when it began and how it has changed");
-    expect(FIRST_LOOK_STEP_5_ALONE).toContain("the ones whose answers would most change the urgency or what is most " +
-      "likely; who it is for first when that isn't said, then when it began and how it has changed");
-    expect(FIRST_LOOK_STEPS_ALONE).not.toMatch(/the call's|below and any of your own/u);
-  });
-
-  it.each(cases)("puts text C and the steps first in the text and next_step: %s", async (_label, planner) => {
+  it.each(cases)("returns the same registration with the switch on and off: %s", async (_label, planner, reason) => {
+    // Sign real receipts with a fixed clock and sequence so the entire result can be compared byte for byte.
+    const sign = researchReceipts.issueResearchReceipt;
+    vi.spyOn(researchReceipts, "issueResearchReceipt").mockImplementation((kind, claims, options) =>
+      sign(kind, { ...claims, t: "1" }, { ...options, now: () => new Date("2026-12-02T10:00:00.000Z") }));
+    const input = { ...register, later_inputs: { ...register.later_inputs, framing: {
+      likely_question: PLAIN.researchTarget, redirecting_questions: ["Which side hurts?"],
+    } } };
+    const { call, service } = await tool("off", planner());
     for (const style of ["guided", "balanced", "autonomous"] as const) {
-      const { call, service } = await tool("enabled", planner());
       await service.setResearchSteering("auth0|dev", { style });
-      for (const chatGpt of [false, true]) {
-        const result = await call({ ...register, later_inputs: { ...register.later_inputs, framing: {
-          likely_question: PLAIN.researchTarget, redirecting_questions: ["Which side hurts?"] } } }, "auth0|dev", chatGpt);
-        expect(result.isError, words(result)).not.toBe(true);
-        expect(result.content.slice(0, 2)).toEqual([{ type: "text", text: FIRST_LOOK_UNPLANNED },
-          { type: "text", text: FIRST_LOOK_STEPS_ALONE }]);
-        // The usual result follows, as with the switch off.
-        expect((result.content[2] as { text: string }).text.startsWith(URGENT_FIRST)).toBe(true);
-        expect(words(result)).toContain(FINALIZE_REMINDER);
-        const next = String(result.structuredContent?.next_step);
-        expect(next.startsWith(`${FIRST_LOOK_UNPLANNED}\n${FIRST_LOOK_STEPS_ALONE}\n`)).toBe(true);
-        expect(manageResearchAccessRuntimeOutputSchema.safeParse(result.structuredContent).success).toBe(true);
-        expect(readBytes(result, chatGpt)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+      const results = [];
+      for (const value of ["off", "enabled"]) {
+        vi.stubEnv("ASKRIGOR_FIRST_LOOK", value);
+        const replies = [];
+        for (const chatGpt of [false, true]) {
+          const result = await call(input, "auth0|dev", chatGpt);
+          expect(result.isError, words(result)).not.toBe(true);
+          expect(result.structuredContent?.research_plan_not_used).toBe(reason);
+          expect(result.structuredContent).not.toHaveProperty("research_plan");
+          expect(words(result)).toContain(FINALIZE_REMINDER);
+          expect(manageResearchAccessRuntimeOutputSchema.safeParse(result.structuredContent).success).toBe(true);
+          expect(readBytes(result, chatGpt)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
+          replies.push(JSON.stringify(result));
+        }
+        results.push(replies);
       }
-    }
-  });
-
-  it("is the usual result after text C and the steps, which nothing else changes", async () => {
-    for (const [label, planner] of cases) {
-      // The switch is read at each call, so each side is called before the next is set up.
-      // The one other change (owner answer 457): where the trial holds, the line on a plan that will take longer no
-      // longer says "first look", which names the first look itself there.
-      const reworded = (result: Result): Result => JSON.parse(JSON.stringify(result).replaceAll(OLD_FALLBACK, NEW_FALLBACK));
-      const before = reworded(withoutReceipts(await (await tool(undefined, planner())).call(register)) as Result);
-      const after = withoutReceipts(await (await tool("enabled", planner())).call(register)) as Result;
-      expect(own(after), label).toEqual([{ type: "text", text: FIRST_LOOK_UNPLANNED },
-        { type: "text", text: FIRST_LOOK_STEPS_ALONE }, ...own(before)]);
-      expect(after.structuredContent, label).toEqual({ ...before.structuredContent,
-        next_step: `${FIRST_LOOK_UNPLANNED}\n${FIRST_LOOK_STEPS_ALONE}\n${String(before.structuredContent?.next_step)}` });
+      expect(results[1], style).toEqual(results[0]);
     }
   });
 
@@ -679,7 +648,7 @@ describe("register_plain_answer when the planning call was not used (text C)", (
         likely_question: "q".repeat(500), redirecting_questions: ["r".repeat(300), "s".repeat(300), "u".repeat(300)],
         premise_doubts: ["d".repeat(300)] } } });
     expect(result.isError, words(result)).not.toBe(true);
-    expect(result.content[0]).toEqual({ type: "text", text: FIRST_LOOK_UNPLANNED });
+    expect(words(result)).toContain(FINALIZE_REMINDER);
     expect(readBytes(result)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
   });
 });
