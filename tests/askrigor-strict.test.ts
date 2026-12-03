@@ -249,6 +249,28 @@ describe("strict runner gate and bounded fixes", () => {
     expect(gate(turn)).toMatchObject({ kind: "fix", steps: ["Still open"] });
   });
 
+  it("withholds the earlier answer when classification calls a rejected final check", async () => {
+    const { result, calls } = await fixtures([
+      log(final()),
+      log(check("not_ready", { nextSteps: ["Inspect the remaining source."] }), final("NOT RESEARCH")),
+    ], { rounds: 0 });
+    expect(calls[1]?.prompt).toBe(CLASSIFY_PROMPT);
+    expect(result.kind).toBe("failed");
+    expect(result.output).toContain("Inspect the remaining source.");
+    expect(result.output).not.toContain(answer);
+  });
+
+  it("requires the checked draft when classification calls a passing final check", async () => {
+    const { result, calls } = await fixtures([
+      log(final()),
+      log(check(), final("NOT RESEARCH")),
+      log(final()),
+    ]);
+    expect(calls[2]?.prompt).toBe(DRAFT_PROMPT);
+    expect(result.kind).toBe("passed");
+    expect(result.output).toBe(`${answer}\n\n${footer}`);
+  });
+
   it.each([null, { message: "tool failed" }])("retries missing/failed finalizer results (%j)", (error) => {
     const event = mcp("codex_apps", "askrigor.finalize_research", { answer_draft: answer }, null, error);
     expect(gate(parseEventLog(log(event, final())))).toMatchObject({ kind: "fix", reason: expect.stringContaining("failed") });

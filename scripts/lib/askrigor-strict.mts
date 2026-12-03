@@ -470,7 +470,8 @@ export async function runStrictTurn(
       const earlierAnswer = turn.answer;
       classified = true;
       turn = mergeTurns(turn, await execute(decision.prompt, turn.threadId));
-      if (turn.answer === "NOT RESEARCH" && !turn.failure && turn.completed && otherTools(turn).length === 0) {
+      if (turn.finalizations.length === 0 && turn.answer === "NOT RESEARCH"
+        && !turn.failure && turn.completed && otherTools(turn).length === 0) {
         return { kind: "not_research", turn, fixes, output: `Not a research answer (no final check).\n\n${earlierAnswer}` };
       }
     } else {
