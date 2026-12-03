@@ -5447,9 +5447,9 @@ export function finalizeResearch(
     output.finalization_receipt = issueResearchReceipt("finalization", {
       status,
       community: input.community_evidence,
-      // Research receipts, which a saved card's stamp counts; a plain answer, a filed map or HRP's core is not research.
+      // A saved card's stamp counts research receipts. Plain answers, filed maps, HRP's core and coverage plans are excluded.
       receipts: verified.filter(({ kind }) => kind !== "plain_answer" && kind !== "research_map" &&
-        kind !== "protocol_core").length,
+        kind !== "protocol_core" && kind !== "research_coverage").length,
       videos: materialVideos.length,
       depth: input.research_depth,
       target: targetDigest,
@@ -6493,10 +6493,10 @@ function registeredPlainAnswer(
   if (own.length === 0) return { status: "other_account" };
   const forTarget = own.filter(({ claims }) => text(claims.target) === target && list(claims.claims).length > 0);
   if (forTarget.length === 0) return { status: "other_target" };
-  // Research began with the earliest receipt passed here, whatever it was made for: a plain answer written after it,
-  // even for a later question, could draw on that research. HRP's core is loaded, as inspect asks, before it.
+  // A plain answer written after the earliest research receipt could draw on that research, even for a later question.
+  // HRP's core and coverage plans can precede the research.
   const began = Math.min(...verified.filter(({ kind }) => kind !== "plain_answer" && kind !== "finalization" &&
-    kind !== "protocol_core").map(receiptOrder));
+    kind !== "protocol_core" && kind !== "research_coverage").map(receiptOrder));
   const latest = forTarget.filter((receipt) => receiptOrder(receipt) < began)
     .sort((left, right) => receiptOrder(left) - receiptOrder(right) || left.index - right.index)
     .at(-1);
@@ -6537,10 +6537,10 @@ export function shortLookupDeclared(input: FinalizeResearchInput): boolean {
     input.shopping?.status !== "buy_options" && input.shopping?.status !== "no_live_option_found";
 }
 
-// Receipts that are no part of the research a map maps (owner answer 143a): a plain answer written before it, a final
-// check of it, a map filed after it, and HRP's core loaded for it (owner answer 412a).
+// These receipts track the plain answer, final check, research map (owner answer 143a), HRP's core (owner answer 412a)
+// and the coverage plan. They do not record research work.
 const NOT_RESEARCH_KINDS: ReadonlySet<ResearchReceiptKind> = new Set(["plain_answer", "finalization", "research_map",
-  "protocol_core"]);
+  "protocol_core", "research_coverage"]);
 
 /**
  * Whether a receipt passed here shows that HRP's core was given in this research (owner answer 412a, option c): this

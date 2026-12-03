@@ -2406,6 +2406,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "research_access_service_unavailable",
   "research_account_required",
   "research_correction",
+  "research_coverage",
   "research_dependency_unavailable",
   "research_frontier",
   "research_frontier_catalog",

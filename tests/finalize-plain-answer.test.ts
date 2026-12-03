@@ -148,6 +148,31 @@ describe("finalize_research compares the answer with the plain answer registered
       "person's replies.");
   });
 
+  it("leaves the research time and saved card's receipt count unchanged when planning came first", () => {
+    const now = new Date("2026-01-01T12:00:00Z");
+    const at = (minutesAgo: number) => ({ secret: SECRET, now: () => new Date(now.getTime() - minutesAgo * 60_000) });
+    const target = researchTargetDigest(TARGET);
+    const coverage = issueResearchReceipt("research_coverage", {
+      acct: ACCOUNT, target, rows: sha256("synthetic coverage plan")
+    }, at(8));
+    const plain = issueResearchReceipt("plain_answer", {
+      acct: ACCOUNT, target, claims: CLAIMS.map(plainAnswerClaimDigest), text: sha256(PLAIN_TEXT)
+    }, at(5));
+    const read = issueResearchReceipt("study_audit", { id: DOI, status: "complete_no_unresolved_fields" }, at(3));
+    const options = { ...at(0), plainAnswer: { note: true, account: ACCOUNT } };
+
+    for (const receipts of [[plain, read], [coverage, plain, read]]) {
+      const result = assertNextStepsContract(finalizeResearch(base({ receipts }), options));
+      expect.soft(result).toMatchObject({
+        receipts_rejected: [],
+        plain_answer: { status: "registered" },
+        plain_answer_note: `${NOTE} The research took about 3 minutes, from its first research call to this check.`
+      });
+      expect(verifyResearchReceipt(result.finalization_receipt!, options))
+        .toMatchObject({ ok: true, kind: "finalization", claims: { receipts: "1" } });
+    }
+  });
+
   // Owner answer 221: any audited study is accepted as backing, so the meaning judge, on the owner's dev accounts, reads
   // whether each change the note credits is really backed by what it names. Its doubts are notes only.
   it("gives the meaning judge the entries the note credits, and adds its doubts as notes only", () => {

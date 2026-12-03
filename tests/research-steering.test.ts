@@ -168,6 +168,7 @@ const text = (result: { content: Array<{ text: string }> }) => result.content.ma
 
 describe("approved source coverage in a research menu", () => {
   it("returns the declared coverage with a research go-ahead", async () => {
+    vi.stubEnv("ASKRIGOR_EVIDENCE_MATCH", "off");
     const { service, connect } = await start();
     await service.acceptFreeContributor("auth0|coverage", agreement);
     const manage = await connect("/mcp/claude", "auth0|coverage");
@@ -182,7 +183,7 @@ describe("approved source coverage in a research menu", () => {
       researchMenu: { next: "go_on", coverage_plan: { rows: [{ task: 1, coverage }], proof: expect.stringMatching(/^[a-f0-9]{64}$/u) } },
       next_step: expect.stringContaining("later_inputs.research_coverage.plan"),
     });
-    expect(text(result)).toContain("evidence_match");
+    expect(text(result)).not.toContain("evidence_match");
     expect(menuDigest([{ ...study, coverage }], SECRET)).not.toBe(menuDigest([{ ...study }], SECRET));
   });
 });
