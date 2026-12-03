@@ -1,3 +1,8 @@
+import { createHash } from "node:crypto";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService }
+  from "@askrigor/evidence-repository";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -9,8 +14,9 @@ import { laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
 import {
   communitySkipCaveat, finalizeResearch, finalizeResearchInputSchema, type FinalizeResearchOutput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { discoveryQueryDigest, issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
-import { planResearchCoverage } from "../apps/research-mcp/src/research-coverage.js";
+import { discoveryQueryDigest, issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { planResearchCoverage, type ResearchCoveragePlan } from "../apps/research-mcp/src/research-coverage.js";
+import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
 
@@ -52,7 +58,80 @@ const input = (overrides: Record<string, unknown> = {}, later: Record<string, un
 const check = (overrides: Record<string, unknown> = {}, later: Record<string, unknown> = {}) =>
   assertNextStepsContract(finalizeResearch(input(overrides, later), { secret: SECRET }));
 
+async function researchTools(options: Partial<RegisterToolsOptions> = {}) {
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+  const access = new ResearchContributorAccessService({
+    store: new InMemoryResearchContributorAccessStore(),
+    identitySecret: new TextEncoder().encode("synthetic identity secret for registered coverage tests"),
+  });
+  for (const subject of ["auth0|planner", "auth0|other"]) {
+    await access.acceptFreeContributor(subject, {
+      noticeVersion: RESEARCH_USE_NOTICE_VERSION,
+      eligibleDeidentifiedResearchContributionRequired: true,
+      prohibitedPrivateAndRawContentExcluded: true,
+      proposalReviewAndNoAuthorityAcknowledged: true,
+      paidPrivateAlternativeAcknowledged: true,
+    });
+  }
+  type Handler = (args: unknown, extra: unknown) => Promise<CallToolResult>;
+  const handlers = new Map<string, Handler>();
+  registerTools({ registerTool: (name: string, _config: unknown, execute: Handler) => handlers.set(name, execute) } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp",
+    researchContributorAccessService: access, findingsLibrary: false, ...options });
+  const call = (tool: string, args: unknown, subject = "auth0|planner") => handlers.get(tool)!(args, {
+    authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
+      expiresAt: Math.floor(Date.now() / 1000) + 60, extra: { subject } },
+  });
+  const plan = () => call("manage_research_access", { action: "plan_research", later_inputs: { researchMenu: {
+    research_target: TARGET, steering_choice: "none", tasks: [{
+      task: "Search for the shrub's historical use", kind: "study_search", could_change: "conclusion", sources: 1,
+      coverage: { kind: "historical_route", target: "leaf infusion" },
+    }],
+  } } });
+  const finalize = async (overrides: Record<string, unknown> = {}, later: Record<string, unknown> = {}, subject?: string) => {
+    const result = await call("finalize_research", input(overrides, { ai_readings: "caller", ...later }), subject);
+    expect(result.structuredContent).toBeDefined();
+    return assertNextStepsContract(result.structuredContent as FinalizeResearchOutput);
+  };
+  return { access, plan, finalize };
+}
+
 describe("covering the source plan in the final check", () => {
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("carries a signed plan receipt through the registered tools for its account and target", async () => {
+    const { access, plan, finalize } = await researchTools();
+    const planned = await plan();
+    const menu = (planned.structuredContent?.researchMenu ?? {}) as {
+      coverage_plan: ResearchCoveragePlan; coverage_receipt: string;
+    };
+    expect(menu.coverage_receipt).toMatch(/^rr1~research_coverage~/u);
+    expect(planned.structuredContent?.next_step).toContain("Pass researchMenu.coverage_receipt");
+    const claims = {
+      acct: plainAnswerAccountBinding(SECRET, access.accountKeyForSubject("auth0|planner")),
+      target: researchTargetDigest(TARGET),
+      rows: createHash("sha256").update(JSON.stringify(menu.coverage_plan.rows)).digest("hex"),
+    };
+    expect(verifyResearchReceipt(menu.coverage_receipt, { secret: SECRET })).toMatchObject({
+      ok: true, kind: "research_coverage", claims,
+    });
+    const receipts = [...input().receipts, menu.coverage_receipt, menu.coverage_receipt];
+    const reminders = (result: FinalizeResearchOutput) => advisoryNotes(result)
+      .filter((note) => note.includes("issued a coverage plan"));
+    const missing = await finalize({ receipts });
+    expect(reminders(missing)).toEqual([
+      "plan_research issued a coverage plan. Pass it unchanged in later_inputs.research_coverage.plan and report the searches in later_inputs.research_coverage.results.",
+    ]);
+    expect(missing.next_steps).toEqual([]);
+    const declaration = { plan: menu.coverage_plan, results: [] };
+    const carried = await finalize({ receipts }, { research_coverage: declaration });
+    expect(reminders(carried)).toEqual([]);
+    expect(carried.limits).toContain("The plan still leaves primary books open for leaf infusion.");
+    expect(reminders(await finalize({ receipts }, {}, "auth0|other"))).toEqual([]);
+    expect(reminders(await finalize({ receipts, research_target: "Another question entirely" }))).toEqual([]);
+    const copied = await finalize({ receipts }, { research_coverage: declaration }, "auth0|other");
+    expect(copied.limits).toContain("The search coverage plan could not be matched to this research.");
+  });
+
   it("reports open historical and regional sources beside the searches actually declared", () => {
     const plan = planResearchCoverage([
       { coverage: { kind: "historical_route", target: "薬の近接投与" } },

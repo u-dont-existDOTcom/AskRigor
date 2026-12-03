@@ -69,6 +69,8 @@ export const RESEARCH_RECEIPT_KINDS = [
   "finalization",
   "plain_answer",
   "research_map",
+  // A planning record only. It does not attest to any completed research.
+  "research_coverage",
   // Owner answer 412a, option c (24 Nov 2026): load_protocol served HRP's core whole. No research, so nothing but the note
   // that no receipt shows the core loaded reads it.
   "protocol_core"

@@ -3141,6 +3141,10 @@ export function finalizeResearch(
     });
     for (const note of coverage.notes) addStep("declaration", rule`${note}`);
     for (const limit of coverage.limits) caveatOnce(rule`${limit}`, limit);
+  } else if (options.researchCoverageAccount !== undefined && verified.some(({ kind, claims }) =>
+    kind === "research_coverage" && claims.acct === options.researchCoverageAccount && claims.target === targetDigest)) {
+    addStep("declaration", "plan_research issued a coverage plan. Pass it unchanged in " +
+      "later_inputs.research_coverage.plan and report the searches in later_inputs.research_coverage.results.");
   }
   if (input.evidence_match !== undefined) {
     const keyIds = new Set(input.key_sources.map(({ id }) => normalizeIdentifier(id)));

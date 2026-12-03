@@ -143,7 +143,7 @@ import {
   type ResearchSteeringInput,
 } from "./research-steering.js";
 import { discoverySearchSchema } from "./open-discovery.js";
-import { planResearchCoverage, RESEARCH_COVERAGE_RESULT_GUIDE, researchCoveragePlanSchema } from "./research-coverage.js";
+import { issueResearchCoverage, RESEARCH_COVERAGE_RESULT_GUIDE, researchCoveragePlanSchema } from "./research-coverage.js";
 import { EVIDENCE_MATCH_GUIDE } from "./claim-evidence-match.js";
 import { plannedClaimKey, type MenuHistoryEntry, type ResearchPlan, type ResearchPlanner,
   type ResearchPlannerCall } from "./research-planner.js";
@@ -386,6 +386,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     // AskRigor#527 (runtime only): the open discovery search's searches, as AskRigor's own plan wrote them.
     discovery_searches: z.array(discoverySearchSchema).optional(),
     coverage_plan: researchCoveragePlanSchema.optional(),
+    coverage_receipt: z.string().optional(),
     recommended: z.array(z.object({ task: z.number().int(), minutes: z.number() }).strict()),
     recommended_minutes: z.tuple([z.number(), z.number()]),
     next: z.enum(["ask", "go_on"]),
@@ -2620,11 +2621,11 @@ async function planResearchAction(
     keepMenuChoice(service, accountKey,
       () => menuChoiceOf(plan, account.steering, personReasonOf(plan.person_reason), claims), learningNow.log);
   }
-  const coveragePlan = result.next === "go_on" && result.lane !== "light" &&
+  const coverage = result.next === "go_on" && result.lane !== "light" &&
     result.target_matches_plain_answer !== false && digestSecret
-    ? planResearchCoverage(plan.tasks, plan.research_target, plainAnswerAccountBinding(digestSecret, accountKey), digestSecret)
+    ? issueResearchCoverage(plan.tasks, plan.research_target, plainAnswerAccountBinding(digestSecret, accountKey), digestSecret)
     : undefined;
-  const coverageStep = coveragePlan === undefined ? "" : ` ${RESEARCH_COVERAGE_RESULT_GUIDE}`;
+  const coverageStep = coverage === undefined ? "" : ` ${RESEARCH_COVERAGE_RESULT_GUIDE}`;
   const researchReview = result.next === "go_on" && result.lane !== "light" && result.target_matches_plain_answer !== false
     ? ` ${EVIDENCE_MATCH_GUIDE}` : "";
   const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
@@ -2648,8 +2649,9 @@ async function planResearchAction(
     const step = core !== undefined ? `${HRP_CORE_NEXT_STEP}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
       content: [{ type: "text", text: text + coverageStep + researchReview },
-        ...(coveragePlan === undefined ? [] : [{ type: "text" as const,
-          text: `researchMenu.coverage_plan: ${JSON.stringify(coveragePlan)}` }]),
+        ...(coverage === undefined ? [] : [{ type: "text" as const,
+          text: `researchMenu.coverage_plan: ${JSON.stringify(coverage.coverage_plan)}\n` +
+            `researchMenu.coverage_receipt: ${coverage.coverage_receipt}` }]),
         ...(core === undefined ? [] : [{ type: "text" as const, text: hrpCoreText(core, chatGpt) }]),
         ...(slip === undefined ? [] : [{ type: "text" as const, text: `research_receipt: ${slip} ${HRP_CORE_RECEIPT_USE}` }]),
         ...(said === undefined ? [] : [{ type: "text" as const, text: said }]),
@@ -2661,7 +2663,7 @@ async function planResearchAction(
         ...(upFront ? [{ type: "text" as const, text: WHAT_STOPS_TEXT }] : [])],
       structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
         ok: true,
-        researchMenu: { ...result, ...(coveragePlan === undefined ? {} : { coverage_plan: coveragePlan }) },
+        researchMenu: { ...result, ...coverage },
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
         next_step: `${planNextStep(result, learnMode, chatGpt)}${coverageStep}${researchReview}${step === undefined ? "" : ` ${step}`}`,
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),

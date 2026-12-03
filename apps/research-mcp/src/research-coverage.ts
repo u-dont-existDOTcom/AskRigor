@@ -1,7 +1,7 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 
-import { discoveryQueryDigest, researchTargetDigest } from "./research-receipts.js";
+import { discoveryQueryDigest, issueResearchReceipt, researchTargetDigest } from "./research-receipts.js";
 
 const label = z.string().trim().min(1).max(180);
 const taskNumber = z.number().int().positive();
@@ -71,6 +71,18 @@ export function planResearchCoverage(tasks: readonly { coverage?: ResearchCovera
   return rows.length === 0 ? undefined : { rows, proof: coverageProof(rows, target, account, secret) };
 }
 
+export function issueResearchCoverage(tasks: readonly { coverage?: ResearchCoverageTask | undefined }[],
+  target: string, account: string, secret: string) {
+  const plan = planResearchCoverage(tasks, target, account, secret);
+  if (plan === undefined) return undefined;
+  const receipt = issueResearchReceipt("research_coverage", {
+    acct: account,
+    target: researchTargetDigest(target),
+    rows: createHash("sha256").update(JSON.stringify(plan.rows)).digest("hex"),
+  }, { secret });
+  return { coverage_plan: plan, coverage_receipt: receipt };
+}
+
 export const RESEARCH_COVERAGE_TASK_SHAPE =
   "coverage {kind: historical_route or regional_product, target} or {kind: principal_community, target, " +
   "why, exposure, route, duration, outcome}";
@@ -85,7 +97,8 @@ target: the specialist community, why, exposure: the dose or exposure, route, du
 Say why the community matters and keep other exposures separate. Leave coverage out when it does not apply.`;
 
 export const RESEARCH_COVERAGE_RESULT_GUIDE =
-  "Carry researchMenu.coverage_plan unchanged as later_inputs.research_coverage.plan in finalize_research. Give " +
+  "Pass researchMenu.coverage_receipt unchanged with your other receipts in finalize_research. " +
+  "Carry researchMenu.coverage_plan unchanged as later_inputs.research_coverage.plan. Give " +
   "research_coverage.results with the task number, source, state searched, limited or pending, and the actual query " +
   "and answer_quote for searched work. An external search gives its source link. For incomplete work give the " +
   "specific reason. Use historical_terms, primary_books, citation_chains and specialist_studies for a historical " +
