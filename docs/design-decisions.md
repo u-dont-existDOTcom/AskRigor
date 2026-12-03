@@ -17,7 +17,7 @@ Not done: a new database or public write API, automated contact, accounts, votin
 
 **Remove the email address and close submissions until checked AskRigor research can propose questions.** The owner replied “465 1a 2b” on 3 Dec 2026 at 01:41 UTC. Answer 465 2b removes the email route for research requests and offers of collaboration. The owner accepted that nobody can propose a new question in the meantime.
 
-**Explain who can take up a research request.** On 3 December 2026 at 16:22 UTC, the owner said the page is for researchers to find ideas. AskRigor provides neither funding nor staff to carry out the studies. The exact page sentence is awaiting the owner’s yes.
+**Explain who can take up a research request.** On 3 December 2026 at 16:22 UTC, the owner said the page is for researchers to find ideas. AskRigor provides neither funding nor staff to carry out the studies. The page says so since release 468b (3 Dec 2026, 17:50 UTC): “AskRigor doesn't fund or carry out this research: these are ideas for the research community to take up, with no guarantee that anyone will.” The owner asked for the meaning and was shown these words before the release; he hasn't answered on the exact words, so they may still change.
 
 ## Atlas topic privacy
 
@@ -534,6 +534,10 @@ Decided: 28 Oct 2026 (owner answer 192c); still waiting, 5 Nov (258a).
 **A release whose changes are pure fixes goes out without asking; a release with any tradeoff needs the owner's yes first. Lessons and reported fixes are built as soon as they're triaged, and the owner is asked first only when a change alters clinical or scientific method.**\
 Why: the owner, 12 Nov: "you can do releases without my yes if you don't think there's any downside to the decisions, and we can roll back if it looks like the release made things worse. just ask me if there are tradeoffs to consider first". A tradeoff is anything that changes what people see or are asked, costs money, changes the data kept or the privacy page, changes clinical or scientific method, or could make answers slower or shorter. Each release record says which rule it went out under, a rollback stays ready, and the next runs are watched. This replaced "every release needs the owner's yes" (21 Oct, owner answer 148a), which still holds for releases with a tradeoff.\
 Not done: releasing while a regression run is going. · Decided: 21 Oct 2026 (owner answer 148a); 12 Nov 2026 (the owner, in chat).
+
+**At most one release a day; an urgent fix goes out at once.**\
+Why: the owner, 3 Dec 2026, asked how much time a deploy takes and whether to limit releases to once a day or once a week unless a fix is urgent, then chose once a day. A release costs about the same whether it carries one draft or twelve: one release branch, one review of the joined change, one kit and rehearsal, one wait for a quiet server and one set of acceptance checks. Release 468b took about 80 minutes from the build task to the last check, 31 of them after the merge, and the server change itself 30 seconds. Urgent means a bug that gives people wrong or unsafe answers, broken sign-in or saving, a privacy or security hole, or the site being down; that release's record says why it couldn't wait. Everything reviewed and ready goes in the day's release, fixes with no tradeoff included, and the owner gets at most one release question a day.\
+Not done: one release a week (each thing the owner asks for, and each retest, would wait up to a week, and a bigger release is harder to check and to undo); a release whenever something is ready; a release on a day with nothing ready. · Decided: 3 Dec 2026 (owner answer 469a).
 
 **Dependabot's updates merge without asking once their full checks pass, several in one branch when main's up-to-date rule would make each wait for the next; merging releases nothing.**\
 Why: the owner, 7 Nov (answer 276a), after six updates waited for a `@dependabot rebase` that never came.\
