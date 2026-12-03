@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe,expect,it } from "vitest";
 import { checkResearchRequest,researchRequestCandidateSchema,researchRequestDigest,verifyResearchRequestSubmission } from "../apps/research-mcp/src/atlas/research-request-contract.js";
 import { discoveryQueryDigest,issueResearchReceipt,plainAnswerAccountBinding,verifyResearchReceipt,researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
@@ -97,6 +98,89 @@ describe("research progress HTTP boundary",()=>{
   expect((await f.post(action,{action:"moderate_progress",progress:"42",csrf:ownerCsrf},{cookie:ownerCookie})).status).toBe(303);
   expect(moderation.moderateProgress).toHaveBeenCalledWith("RR-1001","42");
  });
+});
+
+it("renders the seeded RR-0001 design and safety paragraph", () => {
+  const migration = readFileSync(
+    new URL("../packages/evidence-repository/migrations/0049_atlas_research_requests.sql", import.meta.url),
+    "utf8",
+  );
+  const seed = migration.match(/\$rr\$([\s\S]*?)\$rr\$/u)?.[1];
+  expect(seed).toBeDefined();
+  const row: AtlasResearchRequestView = {
+    id: "RR-0001",
+    proposal: JSON.parse(seed!),
+    createdAt: now.toISOString(),
+    votes: 0,
+    voted: false,
+    owned: false,
+    progress: { inProgress: 0, completed: 0, paused: 0 },
+    ownProgress: null,
+    updates: [],
+    comments: [],
+  };
+  const detail = renderResearchRequestDetail(row, 0);
+  expect(detail).toContain("Being odorless does not establish that a substance is airborne or safe to inhale.");
+  expect(detail).toContain("<p>This is a research design sketch, not an exposure protocol or an invitation to self-experiment. No particular compound, effect or safety claim is assumed to have been established. A qualified team would need to assess feasibility, safety, ethics and statistical power before testing.</p>");
+  expect(detail).not.toContain("An independent team must assess");
+  expect(detail).not.toContain("mailto:");
+});
+
+it("allows only the owner to moderate proposals, comments and updates in read-only mode", async () => {
+  const row: AtlasResearchRequestView = {
+    id: "RR-1001",
+    proposal: { legacy: true, question: "Synthetic research question", category: "methods", importance: "Test importance", gap: "Test gap", design: "Test design", limitations: "Test limits" },
+    createdAt: now.toISOString(),
+    votes: 1,
+    voted: true,
+    owned: false,
+    progress: { inProgress: 1, completed: 0, paused: 0 },
+    ownProgress: null,
+    updates: [{ id: "6", stage: "in_progress", body: "Collecting data.", reference: null, updatedAt: now.toISOString(), owned: false, flags: 0 }],
+    comments: [{ id: "7", body: "Consider an extra comparison.", createdAt: now.toISOString(), owned: false, flags: 0 }],
+  };
+  const store: AtlasResearchRequestStore = { read: vi.fn(async () => [row]), write: vi.fn(async () => ({ ok: true })) };
+  const moderation: AtlasResearchRequestModeration = {
+    moderate: vi.fn(async () => true),
+    moderateProgress: vi.fn(async () => true),
+  };
+  const f = await fixture({
+    requestPages: {
+      researchRequests: true,
+      requestsPlugin: true,
+      requestsReadOnly: true,
+      requestStore: store,
+      requestModeration: moderation,
+    },
+  });
+  const path = "/atlas/research-requests/RR-1001";
+  const action = path + "/action";
+  const ownerCookie = await f.signIn(OWNER);
+  const ownerPage = await f.get(path, ownerCookie);
+  expect(ownerPage.response.status).toBe(200);
+  for (const target of ["proposal", "comment", "research update"]) {
+    expect(ownerPage.body).toContain("Moderator: remove " + target);
+  }
+  expect(ownerPage.body).not.toContain("Post public comment");
+  expect(ownerPage.body).not.toContain("Save public research update");
+
+  const readerCookie = await f.signIn();
+  const readerPage = await f.get(path, readerCookie);
+  expect(readerPage.body).not.toContain("Moderator: remove");
+  const csrf = tokenFor(ownerPage.body, action);
+  const readerCsrf = tokenFor(readerPage.body, action);
+  expect((await f.post(action, { action: "moderate", comment: "7", csrf: readerCsrf }, { cookie: readerCookie })).status).toBe(403);
+  expect((await f.post(action, { action: "moderate_progress", progress: "6", csrf: readerCsrf }, { cookie: readerCookie })).status).toBe(403);
+  expect(moderation.moderate).not.toHaveBeenCalled();
+  expect(moderation.moderateProgress).not.toHaveBeenCalled();
+
+  expect((await f.post(action, { action: "moderate", comment: "7", csrf }, { cookie: ownerCookie })).status).toBe(303);
+  expect(moderation.moderate).toHaveBeenCalledWith(row.id, "7");
+  expect((await f.post(action, { action: "moderate_progress", progress: "6", csrf }, { cookie: ownerCookie })).status).toBe(303);
+  expect(moderation.moderateProgress).toHaveBeenCalledWith(row.id, "6");
+  expect((await f.post(action, { action: "moderate", csrf }, { cookie: ownerCookie })).status).toBe(303);
+  expect(moderation.moderate).toHaveBeenCalledWith(row.id, null);
+  expect(store.write).not.toHaveBeenCalled();
 });
 
 it("allows the reporter to remove their status during a publication pause",async()=>{

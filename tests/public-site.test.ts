@@ -259,7 +259,7 @@ describe("AskRigor public site", () => {
     expect(privacy.split(named)).toHaveLength(2);
     expect(privacy).not.toContain("answer's research question");
     expect(privacy).not.toContain("owner's review");
-    expect(privacy).toContain("Effective December 3, 2026");
+    expect(privacy).toContain("Effective November 29, 2026");
     expect(privacy).toContain("public forum websites (the page’s link), Reddit (a thread’s link or deidentified search words");
   });
 
@@ -291,7 +291,7 @@ describe("AskRigor public site", () => {
     expect(privacy).toContain("To find claims about people, AskRigor sends each finding’s text, the sentences it quotes " +
       "from its sources and any taken-off claims about the names in it to an AI model from Anthropic, on AskRigor’s own " +
       "account.");
-    expect(privacy).toContain("Effective December 3, 2026");
+    expect(privacy).toContain("Effective November 29, 2026");
     // After the exclusions it relies on, and before the paid private sentence, which it does not change.
     expect(section.indexOf("private research dossier")).toBeGreaterThan(section.indexOf("It excludes raw chat"));
     expect(section.indexOf("private research dossier")).toBeLessThan(section.indexOf("Paid private mode submits"));
@@ -300,7 +300,7 @@ describe("AskRigor public site", () => {
   it("separates transient research from optional private lesson feedback", async () => {
     const html = await pageHtml("site/privacy/index.html");
     for (const fragment of [
-      "Effective December 3, 2026",
+      "Effective November 29, 2026",
       "AskRigor may also read a study from its operator's own study library: for the operator's own research, and for a free or paying account only while the same study is publicly available elsewhere. The library receives only the study's DOI, with no question, health detail, or account information.",
       "Optional lesson feedback",
       "separate consent",
@@ -416,7 +416,7 @@ describe("AskRigor public site", () => {
         "needed. Deletion removes the card and everything that ties it to you; findings from the card that " +
         "AskRigor’s owner has already accepted are written without you, so they stay while they are valid, as " +
         "described above.",
-      "Effective December 3, 2026",
+      "Effective November 29, 2026",
     ]) expect(privacy).toContain(fragment);
     const terms = await pageHtml("site/terms/index.html");
     for (const fragment of [
@@ -567,14 +567,4 @@ describe("AskRigor public site", () => {
     expect(css).toContain("max-width");
     expect(css).toMatch(/@media\s*\([^)]*(?:48rem|[0-4]?\d(?:\.\d+)?rem)[^)]*\)/);
   });
-});
-
-it("discloses public research requests, independent progress reports and account-linked deletion", async () => {
-  const privacy = await pageHtml("site/privacy/index.html");
-  const start = privacy.indexOf("<section><h2>Research requests in the Atlas</h2>");
-  expect(start).toBeGreaterThan(-1);
-  const section = privacy.slice(start,privacy.indexOf("</section>",start));
-  for (const text of ["exact proposal and obtain your permission","free contributor or paid private mode","declared search queries, coverage and dates","private derived participant keys","SHA-256 digest","24 hours","public and anonymous","delete everything you hold in the Atlas","not studies conducted, commissioned or funded by AskRigor","not independently verified"]) {
-    expect(section).toContain(text);
-  }
 });

@@ -123,8 +123,8 @@ paused. An optional DOI, PMID, PMCID or NCT number links to a registration,
 protocol, preprint or publication. No claimed identity or study status is
 independently verified. Completion of a study is not resolution of the question.
 Updates are explicitly consented, anonymous, dated, editable, withdrawable,
-flaggable and removable by the moderator. Read-only operation permits own
-removals without enabling new posts. The directory displays progress counts.
+flaggable and removable by the moderator. Read-only operation permits contributors to remove their own content and the
+owner to remove proposals, comments and updates. The directory displays progress counts.
 
 ### Prioritized brainstorm — proposed, not yet approved or built
 
@@ -196,14 +196,39 @@ Account erasure retains access to request data with the directory disabled.
 No new research method, paid calls or catalog changes. The original
 brainstorm remains suggestions, not built or part of this release.
 
-### Release notice correction, 3 December
+## Privacy notice for the release that enables `ASKRIGOR_ATLAS_RESEARCH_REQUESTS_PLUGIN`
 
-The repaired head 624893a2 passed all seven hosted checks. Release inspection
-found that the public privacy notice covered comments on findings, but not
-the new request and progress records. Added an accurate section covering
-separate consent in both modes, public fields, anonymous participation,
-private derived ownership keys, replay-digest retention, removal and the
-unverified nature of progress. Publish this exact static notice before
-enabling new public request writes. The rest of the approved feature is
-unchanged. Do not deploy unrelated changes; no new paid calls or data
-collection were authorized by this notice.
+Publish this update to the privacy notice before enabling proposal submissions.
+In the same notice, expand the sentence that begins “Paid private mode submits
+no research progress except…” to also list a research request the person approves.
+
+### Research requests in the Atlas
+
+When this feature is enabled, a research account can publish a general
+research question through its connected AI after AskRigor checks its declared
+search coverage. Your AI must show you the exact proposal and obtain your
+permission before sending it for publication, whether you use free contributor
+or paid private mode. The public record contains the question, why it matters,
+the proposed design, limitations, public references and the declared search
+queries, coverage and dates. It does not include your account name, email
+address, raw chat or private research receipt. Please review the public copy
+and exclude personal information. The checks cannot guarantee de-
+identification or that no relevant study exists.
+
+Signed-in readers can vote on research priority, comment, flag content and
+report the status of their own independent research. Comments and research
+updates are public and anonymous on the page; updates contain the status,
+details, optional public study identifier and date. Votes are displayed as
+totals. AskRigor keeps private derived participant keys for ownership, votes,
+flags, updates, moderation and deletion, not email addresses. It keeps a
+SHA-256 digest of the authenticated part of the proposal receipt for 24 hours
+to prevent replay; expired digests are removed on subsequent submissions. No
+new model provider is used for publishing proposals or posting updates.
+
+Remove your vote, comment or progress report from the proposal page, withdraw
+your own proposal and its discussion from that page or through AskRigor, or
+delete everything you hold in the Atlas from your signed-in account. The
+operator can remove inappropriate content. Public copies already fetched by
+others may remain outside AskRigor. Research requests are ideas for
+independent investigators, not studies conducted, commissioned or funded by
+AskRigor; reported progress and results are not independently verified.

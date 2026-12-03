@@ -1647,7 +1647,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
             if(!validCsrfToken(runtime.settings,session,"research-request:"+id,form.get("csrf"))) {fail(403,"Expired form","Reload the proposal. Nothing changed.");return true;}
             const action=form.get("action");
             // A publication pause must not stop contributors from removing their own data.
-            if(options.requestsReadOnly && !["withdraw","delete","unvote","delete_progress"].includes(action??"")) {
+            if(options.requestsReadOnly && !["withdraw","delete","unvote","delete_progress","moderate","moderate_progress"].includes(action??"")) {
               fail(503,"Discussion temporarily closed","Nothing changed.");return true;
             }
             if (!limits[action==="comment"||action==="progress"?"comments":action==="flag"||action==="flag_progress"?"reports":"votes"].consume(session.participantKey)) {

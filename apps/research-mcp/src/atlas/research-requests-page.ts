@@ -1,13 +1,16 @@
-import { RESEARCH_REQUESTS_PATH, html, page, type AtlasPageReader } from "./pages.js";
+import type { AtlasResearchRequestView, ResearchProgressStage } from "@askrigor/evidence-repository";
+import { REQUEST_CATEGORIES, researchRequestProposalSchema, type RequestCategory } from "./research-request-contract.js";
+import { sourceIdentifierOf } from "./page-data.js";
+import { RESEARCH_REQUESTS_PATH, html, page, sourceLink, type AtlasPageReader } from "./pages.js";
+import { commentProblem } from "./participation.js";
 
-/**
- * First, deliberately small research-request directory: curated questions, not evidence records.
- * Legacy entry, shown before the database-backed directory is enabled.
- */
+const legacyDesignSafety = "This is a research design sketch, not an exposure protocol or an invitation to self-experiment. No particular compound, effect or safety claim is assumed to have been established. A qualified team would need to assess feasibility, safety, ethics and statistical power before testing.";
+const submissionsClosed = html`New research requests will be proposed from checked AskRigor research; that route isn't open yet.`;
+
 const requests = [
   {
     id: "RR-0001",
-    status: "Proposed — earlier curated idea, not checked under the new submission standard",
+    status: "Proposed — seeking a research team",
     title: "Can attention and expectations change awareness of effects from minimally detectable inhaled stimuli?",
     gap: "Studies have examined awareness of an ambient coffee smell, mood during chamomile exposure, and expectations during active pain treatment. These are related questions, not a direct test of whether attention masks an independently established effect when people cannot readily detect the exposure.",
     design: [
@@ -23,26 +26,50 @@ const requests = [
   },
 ] as const;
 
-import type { AtlasResearchRequestView, ResearchProgressStage } from "@askrigor/evidence-repository";
-import { REQUEST_CATEGORIES, researchRequestProposalSchema, type RequestCategory } from "./research-request-contract.js";
-import { sourceIdentifierOf } from "./page-data.js";
-import { sourceLink } from "./pages.js";
-import { commentProblem } from "./participation.js";
-
 const introduction = html`<p class="lede">Ideas for important unanswered research questions, for anyone looking for a study to undertake. AskRigor checks existing research and hosts proposals. AskRigor does not conduct, commission or fund the proposed studies, recruit participants, or promise that anyone will undertake them. These are proposed investigations, not established findings or recommendations to try treatments.</p>`;
 const submit = (enabled: boolean) => html`<section aria-labelledby="submit-request"><h2 id="submit-request">Propose a question through AskRigor</h2>
-<p>${enabled ? "After researching in the AskRigor plugin, ask it to check whether an important question remains unanswered and propose a research request. It must check the literature and show you the exact anonymous public proposal for your explicit approval before submission. No email is needed." : "Plugin submission is not open on this server yet. No email intake is offered."}</p>
+<p>${enabled ? "After researching in the AskRigor plugin, ask it to check whether an important question remains unanswered and propose a research request. It must check the literature and show you the exact anonymous public proposal for your explicit approval before submission. No email is needed." : submissionsClosed}</p>
 <p>Search coverage is shown with each checked proposal. A search can miss studies; a checked gap is not proof that no relevant study exists anywhere. Do not include identifying or private details.</p></section>`;
 
 export function renderAtlasResearchRequests(reader?: AtlasPageReader): string {
-  return page({ path: RESEARCH_REQUESTS_PATH, title:"Research requests | AskRigor Atlas",
-    description:"Ideas for independent researchers", current:"research-requests",reader,
-    body:html`<p class="breadcrumbs"><a href="/atlas">Atlas</a></p><h1>Research requests</h1>${introduction}
-<section aria-labelledby="open-requests"><h2 id="open-requests">Open research requests</h2>
-${requests.map(request=>html`<article id="${request.id.toLowerCase()}" class="notice"><p class="eyebrow">${request.id} · ${request.status}</p>
-<h3>${request.title}</h3><p>${request.gap}</p><h4>Proposed study design</h4><ol>${request.design.map(step=>html`<li>${step}</li>`)}</ol>
-<h4>Related studies</h4><ul>${request.references.map(ref=>html`<li><a href="${ref.href}">${ref.label}</a></li>`)}</ul></article>`)}</section>
-${submit(false)}<p>Independent resources include <a href="https://researchidea.org/share">Research Idea</a>.</p>`});
+  return page({
+    path: RESEARCH_REQUESTS_PATH,
+    title: "Research requests | AskRigor Atlas",
+    description: "Unanswered research questions, proposed experiments and ways for researchers to collaborate.",
+    current: "research-requests",
+    reader,
+    body: html`<p class="breadcrumbs"><a href="/atlas">Atlas</a></p>
+<h1>Research requests</h1>
+<p class="lede">Questions that could benefit from new research. These are proposed investigations, not established findings or recommendations to try treatments. A listing does not mean a study has been approved, funded or started. AskRigor doesn't fund or carry out this research: these are ideas for the research community to take up, with no guarantee that anyone will.</p>
+<section aria-labelledby="open-requests">
+<h2 id="open-requests">Open research requests</h2>
+${requests.map((request) => html`<article id="${request.id.toLowerCase()}" class="notice">
+<p class="eyebrow">${request.id} · ${request.status}</p>
+<h3>${request.title}</h3>
+<h4>Why a new study may help</h4>
+<p>${request.gap}</p>
+<h4>Proposed design for researchers to evaluate</h4>
+<ol>${request.design.map((step) => html`<li>${step}</li>`)}</ol>
+<p>${legacyDesignSafety}</p>
+<h4>Related studies</h4>
+<ul>${request.references.map((ref) => html`<li><a href="${ref.href}">${ref.label}</a></li>`)}</ul>
+</article>`)}
+</section>
+<section aria-labelledby="submit-request">
+<h2 id="submit-request">Propose a question</h2>
+<p>${submissionsClosed}</p>
+</section>
+<section aria-labelledby="other-platforms">
+<h2 id="other-platforms">Other places to take an idea</h2>
+<p>AskRigor focuses on evidence gaps and study design. Existing services can help with the next step; they are independent of AskRigor and have their own submission rules.</p>
+<ul>
+<li><a href="https://researchidea.org/share">Research Idea</a> — register an unanswered scholarly question for researchers or students to take forward.</li>
+<li><a href="https://psysciacc.org/submit.html">Psychological Science Accelerator</a> — check for open calls for psychology research proposals.</li>
+<li><a href="https://www.researchhub.com/fund">ResearchHub</a> and <a href="https://experiment.com/">Experiment</a> — explore funding options once there is a research team and a feasible project.</li>
+</ul>
+<p>The Atlas does not collect research funds through this page.</p>
+</section>`,
+  });
 }
 
 export const researchRequestPath = (id:string) => RESEARCH_REQUESTS_PATH + "/" + id;
@@ -103,14 +130,14 @@ export function renderResearchRequestDetail(row:AtlasResearchRequestView, offset
     const link=identifier&&sourceLink(identifier);
     return html`<article class="notice"><h3>${progressLabels[update.stage]} — reported</h3><p class="eyebrow">Updated ${update.updatedAt.slice(0,10)}${moderate?" · "+update.flags+" flags":""}</p>
     <p>${update.body}</p>${link?html`<p>Public reference supplied by contributor: <a href="${link.href}">${link.text}</a>. Not independently checked.</p>`:html`<p>No public study reference supplied.</p>`}
-    ${token&&writesEnabled&&!update.owned?progressButton("flag_progress","Flag research update",update.id):""}${token&&writesEnabled&&moderate?progressButton("moderate_progress","Moderator: remove research update",update.id):""}</article>`;
+    ${token&&writesEnabled&&!update.owned?progressButton("flag_progress","Flag research update",update.id):""}${token&&moderate?progressButton("moderate_progress","Moderator: remove research update",update.id):""}</article>`;
   })}</section>`;
   return page({path,title:String(p.question)+" | AskRigor Atlas",description:"Proposed research, not an established finding",current:"research-requests",reader,
   body:html`<p class="breadcrumbs"><a href="${RESEARCH_REQUESTS_PATH}">Research requests</a></p>
 <p class="eyebrow">${row.id} · ${categoryLabel(p.category)} · ${label(row)}</p>
 <h1>${String(p.question)}</h1>${introduction}
 <section><h2>Why this matters</h2><p>${String(p.importance)}</p><h2>Evidence gap</h2><p>${String(p.gap)}</p>
-<h2>Proposed study design</h2><p>${String(p.design)}</p><p>A qualified independent research team would need to assess feasibility, ethics and safety.</p>
+<h2>Proposed study design</h2><p>${String(p.design)}</p><p>${row.proposal.legacy === true ? legacyDesignSafety : "A qualified independent research team would need to assess feasibility, ethics and safety."}</p>
 <h2>Limitations</h2><p>${String(p.limitations)}</p>
 <h2>Closest studies</h2><ul>${closest.map(s=>{const id=sourceIdentifierOf(s.id);const link=id&&sourceLink(id);return html`<li>${link?html`<a href="${link.href}">${link.text}</a>`:s.id} — ${s.difference}</li>`})}</ul>
 ${proposal?html`<h2>Checked search coverage</h2><p>Checked on ${proposal.checkedOn}. AskRigor verified the signed search records; the researching AI assessed relevance, screening and the gap. This is not an independent guarantee of novelty.</p>
@@ -118,10 +145,10 @@ ${proposal?html`<h2>Checked search coverage</h2><p>Checked on ${proposal.checked
 <section><h2>Research priority</h2><p>${count(row)}. A vote expresses interest, not evidence of an effect.</p>
 ${token&&(writesEnabled||row.voted)?button(row.voted?"unvote":"vote",row.voted?"Remove my priority vote":"Vote to prioritize this research"):reader?.signInHref?html`<a href="${reader.signInHref}">Sign in to vote or comment</a>`:""}
 ${token&&row.owned?button("withdraw","Withdraw my proposal and its discussion"):""}
-${token&&writesEnabled&&moderate?button("moderate","Moderator: remove proposal"):""}</section>
+${token&&moderate?button("moderate","Moderator: remove proposal"):""}</section>
 ${researchProgress}
 <section><h2>Discussion</h2><p>Suggest better methods or identify existing studies that answer the question. Comments are anonymous and public. Do not post private details, contact information or links; cite study identifiers.</p>
 ${token&&writesEnabled?html`<form method="post" action="${path}/action"><input type="hidden" name="csrf" value="${token}"><input type="hidden" name="action" value="comment"><label for="comment-body">Your comment</label><textarea id="comment-body" name="body" maxlength="2000" required></textarea><button type="submit">Post public comment</button></form>`:""}
-${row.comments.filter(c=>commentProblem(c.body)===undefined).map(c=>html`<article class="notice"><p class="eyebrow">Anonymous · ${c.createdAt.slice(0,10)}${moderate?" · "+c.flags+" flags":""}</p><p>${c.body}</p>${token?(c.owned?button("delete","Delete my comment",c.id):writesEnabled?button("flag","Flag comment",c.id):""):""}${token&&writesEnabled&&moderate?button("moderate","Moderator: remove comment",c.id):""}</article>`)}
+${row.comments.filter(c=>commentProblem(c.body)===undefined).map(c=>html`<article class="notice"><p class="eyebrow">Anonymous · ${c.createdAt.slice(0,10)}${moderate?" · "+c.flags+" flags":""}</p><p>${c.body}</p>${token?(c.owned?button("delete","Delete my comment",c.id):writesEnabled?button("flag","Flag comment",c.id):""):""}${token&&moderate?button("moderate","Moderator: remove comment",c.id):""}</article>`)}
 <p>${offset>0?html`<a href="${path+"?offset="+Math.max(0,offset-50)}">Newer discussion and research updates</a>`:""} ${(row.comments.length===50||row.updates.length===50)&&offset<10000?html`<a href="${path+"?offset="+(offset+50)}">Older discussion and research updates</a>`:""}</p></section>`});
 }
