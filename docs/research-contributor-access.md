@@ -643,6 +643,25 @@ sentence it rests on, copied whole and exactly, with the whole comparison sent i
 the note shows that sentence when AskRigor finds it in the study's text it holds, and otherwise says the AI says the
 research found the point. The final check's side is in `docs/final-check.md`. Off, the result is as before.
 
+### The first look (owner answer 457, 2 December 2026; built, switched off, not released)
+
+Where `ASKRIGOR_FIRST_LOOK` is `enabled`, for the dev accounts only (any other value, or none, is off; it is not one of
+the test window's switches): AskRigor's own planning call may put a question in lane `first_look` (text A in the
+rubric's step 4, `apps/research-mcp/src/first-look.ts`), for a person who must be asked before research can help. Its
+reply then drafts one to ten danger signs (each with how soon and where), one to three questions and the pages its own
+searches returned; `researchPlanOf` keeps it only with the word none, the person's own words, those counts and only
+pages its searches returned, and `register_plain_answer` only from a call that searched the web; anything else is read
+as research. In that lane `register_plain_answer` returns a result of its own: the first look's instructions (text B,
+which opens with "AskRigor's first look, before any research: nothing below is checked yet." and says to make no other
+call and end the turn, on every research style), or only the urgent action when the person's words describe a sign
+that needs care now or today (`research_plan.urgent_now`); `research_plan` with `lane` `first_look`, the danger signs,
+questions and pages; `next_step`; and the receipt, kept for a later research. Under owner answer 466a (3 December
+2026), when the planning call was not used for the registration, the result is the same as with the first-look switch
+off. `inspect` starts with the sentence to give any urgent action first. The final check treats a first_look lane as
+research, and the call record keeps no lane for
+it. Nothing is stored; with the switch off every text, rubric and result is as before. Plan:
+`docs/superpowers/plans/2026-12-02-first-look-457.md`.
+
 ### The switches and a test window (24 and 27 November 2026; built, switched off, not released)
 
 `ASKRIGOR_CLAIM_ACCOUNTING`, `ASKRIGOR_HRP_CORE`, `ASKRIGOR_PLAN_INDIRECT`,

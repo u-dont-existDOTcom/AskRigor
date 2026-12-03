@@ -226,6 +226,54 @@ describe("a research dossier's record and its checks", () => {
       "AskRigor's owner to review (version 1); it is not public.");
   });
 
+  it("reads back declared material findings privately and refuses a mismatched study receipt", async () => {
+    const submitted = complexDossier();
+    const store = new InMemoryResearchDossierStore();
+    const accepted = await saveResearchDossier(store, request({ dossier: { given: true, value: submitted } }));
+    expect(accepted?.disposition).toMatchObject({ status: "saved", visibility: "private_review" });
+    expect(accepted?.disposition).not.toHaveProperty("publication");
+    const [version] = store.snapshot();
+    const readback = await store.readVersion(ACCOUNT, version!.versionId);
+    expect(readback?.payload?.findings).toEqual(submitted.findings);
+    expect(accepted?.disposition.digest).toBe(researchDossierDigest(readback!.payload).slice(0, 16));
+
+    const refused = new InMemoryResearchDossierStore();
+    const wrongPaper = receipt("study_audit", { id: "PMC7777777", doi: "10.1000/unrelated", status: "validated" });
+    const mismatch = await saveResearchDossier(refused, request({
+      dossier: { given: true, value: submitted }, receipts: [RECEIPTS[0]!, wrongPaper, ...RECEIPTS.slice(2)],
+    }));
+    expect(mismatch?.disposition).toMatchObject({ status: "insufficient", reason: "checks_failed",
+      problems: expect.arrayContaining([{ path: "results[1].study", rule: "result_study_not_read" },
+        { path: "findings[0]", rule: "finding_without_backing" }]) });
+    expect(mismatch?.disposition).not.toHaveProperty("digest");
+    expect(mismatch?.disposition).not.toHaveProperty("publication");
+    expect(refused.snapshot()).toEqual([]);
+  });
+
+  it("reports whether a replayed dossier save is public with the receipt's certainty", async () => {
+    const store = new InMemoryResearchDossierStore();
+    await saveResearchDossier(store, request());
+    const replay = (await saveResearchDossier(store, request()))!.disposition;
+    expect(replay.status).toBe("duplicate");
+    expect(researchDossierLine(replay)).toContain("it is not public.");
+    expect(researchDossierLine({
+      ...replay, publication: { status: "not_published", reason: "not_publishable" },
+    })).toContain("it is not public.");
+    expect(researchDossierLine({
+      ...replay, publication: { status: "unconfirmed", reason: "write_not_confirmed" },
+    })).toContain("Public visibility of this version was not confirmed.");
+  });
+
+  it("keeps the saved dossier and unconfirmed publication distinct after an interrupted public write", () => {
+    const line = researchDossierLine({
+      status: "saved", dossier_id: "ARD-0001", version: 2, visibility: "private_review", digest: "a".repeat(16),
+      publication: { status: "unconfirmed", reason: "write_not_confirmed" },
+    });
+
+    expect(line).toContain("saved privately");
+    expect(line).toContain("Public visibility of this version was not confirmed.");
+  });
+
   it("says not_sent when research that did work a quick answer cannot do sends none, and nothing after a short lookup", async () => {
     const store = new InMemoryResearchDossierStore();
     const missing = await saveResearchDossier(store, request({ dossier: { given: false } }));

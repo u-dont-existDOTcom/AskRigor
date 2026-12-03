@@ -6,6 +6,7 @@ import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION, Re
   researchAccountReference } from "@askrigor/evidence-repository";
 
 import { GEMINI_RUN_ROUTE, issueGeminiRun } from "../apps/research-mcp/src/gemini-run-receipts.js";
+import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import * as senseCheck from "../apps/research-mcp/src/sense-check.js";
 import type { SenseCheckReader } from "../apps/research-mcp/src/sense-check.js";
@@ -188,6 +189,47 @@ describe("sense check at the ordinary final-check entry points", () => {
       question: fullInput.research_target, question_source: "research_target",
     });
     expect(rendered(result)).toContain("The original question was not supplied; the reader used the research target as context.");
+  });
+
+  it("defers server review without reserving an attempt until authorized research is finished", async () => {
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK", "on");
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK_VENICE", "on");
+    const service = await accountService();
+    await service.setPlainAnswerNote(DEV, false);
+    const call = server({ researchContributorAccessService: service });
+    const sign = (kind: Parameters<typeof issueResearchReceipt>[0], claims: Parameters<typeof issueResearchReceipt>[1]) =>
+      issueResearchReceipt(kind, claims, { secret: SECRET });
+    const receipts = [
+      sign("plain_answer", { acct: plainAnswerAccountBinding(SECRET, service.accountKeyForSubject(DEV)),
+        target: researchTargetDigest(fullInput.research_target), claims: ["c".repeat(16)], t: 100, fr: "1" }),
+      sign("forum_thread_read", { u: "d".repeat(16), v: "page", e: "0", nx: "e".repeat(16), t: 200 }),
+    ];
+    const work = [{ kind: "forum_page", index: 1 }];
+    const input = { ...serverInput, research_depth: "deep", community_evidence: "researched", receipts };
+    const pending = await call("finalize_research", { ...input,
+      later_inputs: { ...serverInput.later_inputs, full_research_pending: work } });
+    expect(pending.structuredContent).toMatchObject({
+      status: "ready_with_limits", next_steps: [], full_research_next: { work },
+      sense_check: { status: "unavailable", reason_code: "research_pending", scope: "whole_answer" },
+    });
+    expect(devVenice).not.toHaveBeenCalled();
+    expect(senseCheckHistory.size()).toBe(0);
+
+    const finished = await call("finalize_research", { ...input,
+      receipts: [...receipts, sign("forum_thread_read", {
+        u: "d".repeat(16), w: "e".repeat(16), v: "page", e: "1", t: 300,
+      })],
+      round_token: pending.structuredContent!.round_token,
+      carried_state: pending.structuredContent!.carry_forward,
+    });
+    expect(["ready", "ready_with_limits"]).toContain(finished.structuredContent?.status);
+    expect(finished.structuredContent?.full_research_next).toBeUndefined();
+    expect(finished.structuredContent?.sense_check).toMatchObject({
+      route: "venice", status: "complete", reason_code: "reviewed", scope: "whole_answer",
+      review_id: expect.any(String), fix: [{ kind: "does_not_follow" }],
+    });
+    expect(devVenice).toHaveBeenCalledTimes(2);
+    expect(senseCheckHistory.size()).toBe(1);
   });
 
   it.each(["ordinary", "Gemini"] as const)("preserves the %s final-check response when the sense check throws", async (surface) => {

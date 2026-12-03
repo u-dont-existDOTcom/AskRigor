@@ -193,6 +193,8 @@ describe("background call recording", () => {
         ["manage_research_access", { action: "register_plain_answer" }, { ...plan(own), isError: true }],
         ["manage_research_access", { action: "register_plain_answer" }, plan({ ...own, source: "other" })],
         ["manage_research_access", { action: "register_plain_answer" }, plan({ ...own, lane: "heavy" })],
+        // Owner answer 457: a first look's lane is not one the call record keeps (migration 0035 allows three).
+        ["manage_research_access", { action: "register_plain_answer" }, plan({ ...own, lane: "first_look" })],
         ["manage_research_access", { action: "register_plain_answer" }, plan("light")],
         ["manage_research_access", { action: "register_plain_answer", research_plan: own }, answered],
       ];

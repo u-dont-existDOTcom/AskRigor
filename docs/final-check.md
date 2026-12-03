@@ -92,7 +92,23 @@ a number in digits of any script, as written, with its decimal or group separato
 sign; links, DOIs, PubMed numbers, citation markers, list numbers and the digits of a name such as COVID-19 are not
 figures. The advisory notes, written for the AI, come last in the panel
 under every status, folded under one closed line, "Notes for the AI", that opens on a click (the owner on 30 October
-2026, of a panel whose five notes came before the answer). So, following HRP 20.6.34 (owner answer 205a, 30 October 2026), a passing check's answer states in its own words
+2026, of a panel whose five notes came before the answer).
+
+The evidence explorer preview sits inside “What AskRigor checked” in ChatGPT and Claude. It starts off.
+The `ASKRIGOR_EVIDENCE_EXPLORER=dev` setting enables it for signed-in development accounts. Gemini stays out.
+
+“What did AskRigor read?” shows the sources from the completed check, including papers used only in the closing
+comparison. The filters count each paper once and use the deepest reading recorded for it. When distinct papers
+share a landing page, their rows keep their own receipts and the panel marks the page as ambiguous. An abstract
+fetched for a quote lookup counts as read even if the quote was absent. Each row also shows reading declarations
+found in the draft and the places where the check found quotes. Closing-comparison matches use the registered
+claim number.
+
+The optional panel field carries the rows and their plain-text view. Claude omits it when it would push the inline
+result over its size limit. The comparison note, check rules, receipts and lookup requests are the same with the
+preview on or off.
+
+Following HRP 20.6.34 (owner answer 205a, 30 October 2026), a passing check's answer states in its own words
 only the limits that change what the person should believe or do, with which limits matter left to the AI; the
 result gives all limits for reference on one numbered line (`[1] ... [2] ...`) after guidance not to copy them,
 adds a non-blocking note, which asks for the check again, without consuming a round when the passing draft

@@ -427,15 +427,15 @@ describe("research-frontier persistence contracts", () => {
     contribution.run.protocolManifests = [
       {
         name: "AskRigor.com universal saved instructions",
-        version: "20.5.47",
-        revisionDate: "2026-12-01",
-        sha256: "771c9d8319650617ac62caeb1c2eb1e658f43736db6b6d261933458ebae55ad8",
+        version: "20.5.48",
+        revisionDate: "2026-12-02",
+        sha256: "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654",
       },
       {
         name: "HRP",
-        version: "20.6.49",
-        revisionDate: "2026-11-30",
-        sha256: "6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee",
+        version: "20.6.54",
+        revisionDate: "2026-12-03",
+        sha256: "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad",
       },
     ];
     const prepared = await prepareResearchFrontierImport(contribution);

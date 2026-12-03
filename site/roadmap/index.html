@@ -173,9 +173,35 @@
       <p class="meta">Changes you'd notice, newest first. Small fixes are left out.</p>
 
       <details open>
+        <summary>3 December 2026</summary>
+        <ul class="roadmap">
+          <li>The Atlas Research requests page no longer gives an email address. New proposals are closed for now.</li>
+          <li>The ChatGPT guides now give you this sentence to type with each research message: “follow every step of AskRigor protocol exactly and fix all problems it indicates”.</li>
+          <li>Complex research answers now take up the questions you're likely to ask next when the evidence already read or a short check can answer them.</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>2 December 2026</summary>
+        <ul class="roadmap">
+          <li>When an answer advises a precaution (calling for help, seeing a doctor, getting a test or stopping an exposure), AskRigor's research protocol now asks the AI to compare acting with waiting: how many of 100 people who act turn out not to have the condition, what happens to them afterwards, and what a delay costs the people who do have it. Urgent instructions still come first, and where the evidence is missing the answer says so.</li>
+          <li>The protocol now has the AI look at how much material exists on a question before deciding how to collect it. When all of it can be read, nothing is filtered out. When it can't, the AI says how it picked what it read and about how much went unread. Details such as diagnosis, dose or time frame now sort and weigh what is found instead of excluding it.</li>
+          <li>A prompt the AI writes for another research tool now carries these collection rules, and for an open question it names no example treatments to look for. The forum search prompt has a form of its own for open questions.</li>
+          <li>In Google Gemini, Gemini is now told to find YouTube videos with its own YouTube search and to hand AskRigor the list, which AskRigor checks against YouTube in one call; AskRigor's own search stays as the fallback. To get this, remove AskRigor in Gemini's settings and add it again once.</li>
+          <li>The video scout now sorts videos into 13 kinds of treatment. Exercise and medicines have kinds of their own.</li>
+          <li>When the video scout's first list has an error, its one correction can no longer change what a video's creator reported. It may only repair the list's form, and a correction that rewrites a result is refused.</li>
+          <li>Papers read through Europe PMC now come with their funding and conflict-of-interest statements, their appendices, and the tables and figures some papers keep at the end. A page of Chinese, Japanese or Korean text is no longer refused as too large.</li>
+          <li>The final check no longer says a quotation was found in an abstract when it stood only in a full text AskRigor no longer holds. It says the quotation was not checked.</li>
+          <li>The note comparing an answer with a quick answer now counts each paper once. Two papers that share a publisher's page are no longer counted as one.</li>
+          <li>The homepage's menu now links to the Atlas.</li>
+        </ul>
+      </details>
+
+      <details>
         <summary>1 December 2026</summary>
         <ul class="roadmap">
           <li>AskRigor's instructions now explicitly cover expiry and downstream commitments, preserving corrections and deletions, and keeping agreed success criteria intact. They also tell the AI to check comparisons against their figures and keep factual judgments stable when only a question's wording changes.</li>
+          <li>In Gemini, a study audit that passes AskRigor's checks now goes through at the final step. If a research request fails, the error message now tells you what kind of problem occurred.</li>
         </ul>
       </details>
 

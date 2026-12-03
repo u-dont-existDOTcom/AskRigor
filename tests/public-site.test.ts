@@ -57,7 +57,8 @@ describe("AskRigor public site", () => {
     // The homepage adds a Support AskRigor link in the introduction as well as the footer link.
     // The sign-in help page has 15 links, and Add AskRigor links to it once.
     // How to research links directly to the ChatGPT permissions on Add AskRigor.
-    expect(result.internalLinks).toBe(149);
+    // The homepage links to the Atlas in its primary navigation.
+    expect(result.internalLinks).toBe(150);
   });
 
   it.each(["README.md", "site/add/index.html", "site/how-to-research/index.html", "skills/askrigor/SKILL.md"])(
@@ -65,7 +66,7 @@ describe("AskRigor public site", () => {
       const content = await pageHtml(file);
       expect(content).toMatch(/each research message|each \*\*@AskRigor\*\* research message/u);
       expect(content).toMatch(
-        /(?:^> |<code>)follow every askrigor step exactly and fix every problem it lists(?:$|<\/code>)/mu,
+        /(?:^> |<code>)follow every step of AskRigor protocol exactly and fix all problems it indicates(?:$|<\/code>)/mu,
       );
     },
   );

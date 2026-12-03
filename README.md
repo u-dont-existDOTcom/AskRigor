@@ -13,7 +13,7 @@ Select **@AskRigor** and paste this into the message with your question. Include
 it in each research message, including when you ask to continue, even if it's in
 your project's instructions.
 
-> follow every askrigor step exactly and fix every problem it lists
+> follow every step of AskRigor protocol exactly and fix all problems it indicates
 
 Allow extra time for ChatGPT to fix the problems AskRigor finds.
 
@@ -55,10 +55,10 @@ AskRigor uses this order when sources disagree:
 6. current release/reviewer evidence indexed by `docs/INDEX.md`; and
 7. the recovery checkpoint at `project/CODEX-CURRENT-STATE.md`.
 
-The current canonical files identify HRP `20.6.49` (2026-11-30), SHA-256
-`6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee`,
-and Universal Instructions `20.5.47` (2026-12-01), SHA-256
-`771c9d8319650617ac62caeb1c2eb1e658f43736db6b6d261933458ebae55ad8`.
+The current canonical files identify HRP `20.6.54` (2026-12-03), SHA-256
+`68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad`,
+and Universal Instructions `20.5.48` (2026-12-02), SHA-256
+`0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654`.
 Those values are descriptive receipts derived from the exact XML bytes, not
 substitutes for the files. A README, manifest, router, lesson, checkpoint,
 release record, generated excerpt, or remembered summary never silently

@@ -199,14 +199,23 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research community_le
       server!.listen(0, "127.0.0.1", resolve);
     });
     const { port } = server.address() as AddressInfo;
+    const endpoint = new URL(`http://127.0.0.1:${port}/mcp`);
+    const localFetch = globalThis.fetch;
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(input instanceof Request ? input.url : input);
+      // The endpoint checks reported Reddit links. Fixtures have no upstream to check.
+      if (url.origin !== endpoint.origin) throw new Error("Offline community-leads fixture");
+      return localFetch(input, init);
+    });
     client = new Client({ name: "community-leads-test", version: "0.1.0" });
-    await client.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp`)));
+    await client.connect(new StreamableHTTPClientTransport(endpoint));
   });
   afterAll(async () => {
     await client?.close();
     if (server !== undefined) await new Promise<void>((resolve, reject) => {
       server!.close((error) => error ? reject(error) : resolve());
     });
+    vi.unstubAllGlobals();
     vi.unstubAllEnvs();
   });
   // Leads are always given, undefined when the call leaves community_leads out.
@@ -250,7 +259,9 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research community_le
 
     it("counts each thread and each video once, and says only what was read", async () => {
       const otherThreadRead = sign("forum_thread_read", { u: forumThreadDigest(OTHER_THREAD), n: 1_200, v: "page" });
-      expect(await noted(undefined, { receipts: [threadRead, otherThreadRead, threadRead, audit, search()] }))
+      const receipts = [threadRead, otherThreadRead, threadRead, audit, search()];
+      expect(await noted(undefined, { receipts })).toEqual([missing("1 forum thread")]);
+      expect(await leadNotes(undefined, { receipts, community_searches: [ownSearch([OTHER_THREAD])] }))
         .toEqual([missing("2 forum threads")]);
       expect(await noted(undefined, { receipts: [commentsRead, audit, search()] }))
         .toEqual([missing("the comments of 1 video")]);

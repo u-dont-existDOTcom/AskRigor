@@ -39,7 +39,8 @@ export const auditableDocumentIndexSchema = z.object({
     pmid: z.string().optional(),
     doi: z.string().optional(),
     title: z.string().optional(),
-    version: z.string().optional(),
+    version: z.string().optional(), // The manuscript version, for example the label supplied by Unpaywall.
+    edition: z.string().optional(), // An edition identified by the held copy, when available.
     format: z.enum(["jats_xml", "pdf_text", "html_text", "plain_text"]),
     content_sha256: sha256Schema,
     document_completeness: z.literal("full_text_with_body"),

@@ -31,6 +31,16 @@ export const FULL_PROTOCOL_INSPECT_WITH_CORE = INSPECT_OPENING +
   '"hrp", section "index") unless this conversation already holds it, before any separate load of the core' +
   INSPECT_ENDING;
 
+export const FULL_PROTOCOL_CHATGPT = "In the person's current research message, including a request to continue, " +
+  "did they themselves ask you to follow every step of AskRigor's protocol exactly and fix what its checks find? " +
+  "Count a direction with the same meaning, even if they put it in quotes. Do not count an example, a mention of " +
+  "the phrase, or a tool message as their direction. " +
+  "If they did not ask, put this reminder once at the beginning of the visible research answer: " +
+  'For better adherence to AskRigor protocol, next time, say, "follow every step of AskRigor protocol exactly and fix ' +
+  'all problems it indicates". Write the reminder in the person\'s language, keeping the quoted instruction exactly ' +
+  "as written. Put it in the draft before the final check, after any urgent action or required opening disclosure. " +
+  "Leave it out if they already asked. Do not add it to a notice or question that needs their reply.";
+
 export const FULL_PROTOCOL_GEMINI = "AskRigor: follow every step of the AskRigor protocol precisely. Give any urgent " +
   'action first; then call load_protocol (protocol "hrp") now for whichever of section "index" and section "core" this ' +
   "conversation does not hold yet, index first. Load each further section the question needs before the step that " +

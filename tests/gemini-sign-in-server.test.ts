@@ -453,7 +453,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const enabled = await list(devToken);
     const enabledList = JSON.parse(enabled).result;
     expect(enabledList.tools).toHaveLength(24);
-    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBe(24_452);
+    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBe(24_484);
     expect(await list(ordinaryToken)).toBe(baseline);
     expect(await research()).toBe(baselineResearch);
     expect(await research("cached-run")).toBe(baselineWithRun);
@@ -532,7 +532,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect((await gemini.listTools()).tools.map(({ name }) => name)).not.toContain("finalize_research");
   });
 
-  it("returns the exact main response to a direct legacy finalize_research call when the account is excluded", async () => {
+  it("returns the exact response to a direct legacy finalize_research call when the account is excluded", async () => {
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", undefined);
     const { base, fixture, service } = await start({ gemini: true, notice: true });
     const token = await geminiToken(fixture, "accept");
@@ -549,9 +549,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       expect(JSON.parse(wire).result.structuredContent, mode).toMatchObject({
         status: "receipts_unavailable", ai_readings: { by: "caller" },
       });
-      // Exact SSE data for this signed-in call against origin/main at 3a9fb988.
+      // Exact SSE data at 262defe7, including the later-input and run provenance guidance.
       expect(createHash("sha256").update(wire).digest("hex"), mode)
-        .toBe("6903b8ea4c7885ba309252fbf983315e4df6702dfd73bd662a006f89835510bb");
+        .toBe("e17ba7174c0aba89510dc4773e34dc479d7fbc0ad0178ef9462dbee96222c667");
     }
   });
 
@@ -570,10 +570,11 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     await refused.text();
     const token = await geminiToken(fixture, "accept");
     const wire = await geminiWireResult(base, "tools/call", token, call);
-    // Main passes this slim input to legacy validation.
+    // Off mode passes this slim input to legacy validation.
     expect(JSON.parse(wire).result.structuredContent).toMatchObject({ status: "not_ready" });
+    // Exact SSE data at 262defe7, including the later-input and run provenance guidance.
     expect(createHash("sha256").update(wire).digest("hex"))
-      .toBe("7edae9878c010c40084e47d8d1358725dfd2c47a3509601220db7e5b35dff187");
+      .toBe("2782ece1ca501bfc3b49b4d01bb5a856c1e60a011e6948d42d6e153af6656a8b");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
   });
 

@@ -184,7 +184,7 @@ export const senseCheckResultSchema = z.strictObject({
   route: z.enum(["caller", "venice"]),
   status: z.enum(["complete", "partial", "unavailable"]),
   scope: z.enum(["whole_answer", "repair_and_changes"]),
-  reason_code: z.enum(["reviewed", "invalid_declaration", "unbound_input", "reader_unavailable", "ordinary_not_ready",
+  reason_code: z.enum(["reviewed", "invalid_declaration", "unbound_input", "reader_unavailable", "ordinary_not_ready", "research_pending",
     "already_attempted", "not_rechecked_revision", "capacity", "history_unavailable", "history_mismatch",
     "repair_already_attempted", "invalid_repair_response"]),
   draft_sha256: z.string(),

@@ -560,6 +560,7 @@ export function dossierPublicationNote(publication: DossierPublication): string 
 
 /** The sentence the answer's dossier line ends with, for a publication that shows or waits. */
 export function dossierPublicationSentence(publication: DossierPublication | undefined): string | undefined {
+  if (publication?.status === "unconfirmed") return "Public visibility of this version was not confirmed.";
   if (publication?.status === "shown") {
     return `It is also shown on AskRigor's public Atlas as ${publication.public_id}, written without you and marked ` +
       "\"Not checked by supervisors yet\".";

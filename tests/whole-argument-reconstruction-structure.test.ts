@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
+import { undoCollectionRules455Hrp } from "./helpers/undo-collection-rules-455.js";
 
 const UNIVERSAL_URL = new URL("../protocols/Universal_Instructions.xml", import.meta.url);
 const HRP_URL = new URL("../protocols/HRP_Full.xml", import.meta.url);
@@ -14,7 +15,7 @@ describe("Universal whole-argument reconstruction integration", () => {
     const text = await readFile(UNIVERSAL_URL, "utf8");
 
     expect(text).toMatch(
-      /<Protocol name="AskRigor\.com universal saved instructions" version="20\.5\.47" revisionDate="2026-12-01"/
+      /<Protocol name="AskRigor\.com universal saved instructions" version="20\.5\.48" revisionDate="2026-12-02"/
     );
 
     for (const required of [
@@ -47,8 +48,8 @@ describe("Universal whole-argument reconstruction integration", () => {
       '<premise_integrity_and_truth_priority_gate priority="Critical">'
     );
     expect(universal).toContain("Accuracy outranks agreement");
-    expect(sha256(hrp)).toBe(
-      "6b202fd71285681899ad1a6ef5498cb5b4d5237697689b3a9362e9c06dc5abee"
+    expect(sha256(undoCollectionRules455Hrp(hrp))).toBe(
+      "b46f7a81ffa52bdabac44fdc050a0eea32f50c4851d2d2075648b47b7a802bf3"
     );
   });
 });
