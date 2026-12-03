@@ -97,7 +97,7 @@ describe("owner request: the mobile notice (2026-10-15)", () => {
     const hrp = await loadCurrent("HRP_Full.xml");
     expect(hash(hrp)).toBe(PINS.hrp.sha256);
     await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: PINS.hrp.version, revisionDate: "2026-12-02", sha256: PINS.hrp.sha256,
+      name: "HRP", version: PINS.hrp.version, revisionDate: "2026-12-03", sha256: PINS.hrp.sha256,
     });
   });
 

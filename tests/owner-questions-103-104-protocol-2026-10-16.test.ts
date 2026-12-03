@@ -121,7 +121,7 @@ describe("owner-approved questions 103 and 104: 103 a, 104a (2026-10-16)", () =>
     ), "utf8")).hrp as Edits;
     expect(hash(await undoReadDepth(await loadCurrent(), "hrp"))).toBe(readDepth.from.sha256);
     await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: CURRENT_HRP.version, revisionDate: "2026-12-02", sha256: CURRENT_HRP.sha256,
+      name: "HRP", version: CURRENT_HRP.version, revisionDate: "2026-12-03", sha256: CURRENT_HRP.sha256,
     });
     const universal = await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8");
     expect(hash(universal)).toBe(PINS.universal.sha256);
@@ -159,7 +159,7 @@ describe("owner-approved questions 103 and 104: 103 a, 104a (2026-10-16)", () =>
     const bytes = await readFile(new URL("protocols/HRP_Full.xml", ROOT));
     const { manifest, sections, text } = await loadProtocolSectionSnapshot("hrp");
     expect(text).toBe(bytes.toString("utf8"));
-    expect(manifest).toEqual({ name: "HRP", version: CURRENT_HRP.version, revisionDate: "2026-12-02", sha256: CURRENT_HRP.sha256 });
+    expect(manifest).toEqual({ name: "HRP", version: CURRENT_HRP.version, revisionDate: "2026-12-03", sha256: CURRENT_HRP.sha256 });
     const [found, ...others] = protocolNamedElements(text, CASE_ID);
     expect(others).toEqual([]);
     expect(found).toMatchObject({ tag: "Case", section: "StressTestExpectations" });
