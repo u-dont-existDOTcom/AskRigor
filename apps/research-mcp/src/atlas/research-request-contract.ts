@@ -156,3 +156,11 @@ export function verifyResearchRequestSubmission(input: ResearchRequestSubmit, se
     receipt.claims.rqa === plainAnswerAccountBinding(secret, account) &&
     receipt.claims.rqd === researchRequestDigest(input.proposal);
 }
+
+// A submitted link is always rebuilt from a supported public study identifier;
+// it is a reference supplied by the reporter, not a verified study or identity.
+export function researchProgressReference(raw: string): string | undefined {
+  const id = sourceIdentifierOf(raw);
+  if (!id || raw.length > 400 || /[\u0000-\u001f\u007f]/u.test(raw)) return undefined;
+  return id.scheme === "pmid" ? "PMID:" + id.value : id.value;
+}

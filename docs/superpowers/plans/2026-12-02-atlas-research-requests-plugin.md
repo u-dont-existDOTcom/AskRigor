@@ -111,3 +111,74 @@ The production deployment requires review of the new persistent data boundary
 and coordination with the currently merged release. The research scope/novelty
 assessment is model-assisted and bounded to the searches, not independently
 proven. The old live page is not changed until a reviewed release.
+
+
+## Researcher progress and roadmap (2 December 2026)
+
+Owner addition: researchers can report that the research is underway or complete
+and supply details. Implemented in the existing draft before migration 0049 is
+released. One current update per signed-in account per proposal; multiple
+accounts can report independent studies. Statuses: being researched, completed,
+paused. An optional DOI, PMID, PMCID or NCT number links to a registration,
+protocol, preprint or publication. No claimed identity or study status is
+independently verified. Completion of a study is not resolution of the question.
+Updates are explicitly consented, anonymous, dated, editable, withdrawable,
+flaggable and removable by the moderator. Read-only operation permits own
+removals without enabling new posts. The directory displays progress counts.
+
+### Prioritized brainstorm — proposed, not yet approved or built
+
+1. **Gap resolution distinct from project status.** Add a "found an answering
+   study" contribution path. AskRigor checks the exact comparison, outcomes and
+   methods against that proposal, and records partially answered / answered /
+   still open, with public citations and date. Never close a question just
+   because somebody reports a completed study. Replications and null findings
+   remain useful.
+2. **Avoid duplicate requests.** Search the directory before accepting a new
+   proposal; suggest nearby questions, grouping only genuinely equivalent
+   comparisons and preserving meaningful distinctions and existing votes.
+3. **Find useful projects.** Search text and study population, discipline,
+   research method, and status; offer "no study reported yet", underway,
+   results reported and gaps needing replication. Include explicit feasibility
+   context (student projects, collaboration, larger studies) without promising
+   funding or assigning arbitrary scientific-quality scores.
+4. **Follow questions.** Allow optional bookmarks and an in-account activity
+   feed when new progress, results, or methodological comments arrive. No
+   required email, automated outreach, or new notification spending.
+5. **Improve proposed designs.** Structured suggestions for controls, outcomes,
+   practical difficulties and refinements, with version history and clear
+   distinction between the original question and edited design. Show null or
+   adverse findings and limitations just as visibly as positive results.
+6. **Make research discoverable and attributable.** Stable proposal citations,
+   related Atlas evidence, public machine-readable export, optional public
+   author/researcher attribution and links to ORCID or institutional profiles
+   only with permission. Do not equate a profile link with verified identity.
+7. **Scale moderation and freshness.** A flagged-content inbox, date of latest
+   search and project update, user-initiated rechecks, optional reminders to
+   update stale status, and clear correction/withdrawal history that respects
+   deletion requests. Keep direct coordination, recruitment, and donations on
+   independent platforms rather than routing them to the owner.
+
+The highest-value next implementation is evidence-linked gap resolution and
+duplicate detection, followed by research-status filtering and following.
+These are suggestions, not implied authorization to collect more data, make
+paid calls, notify users or add an external integration.
+
+### Progress feature acceptance
+
+The original proposal stays a legacy question; progress reports do not certify
+its literature search. Tests exercise separate reports for separate accounts,
+edit, flag deduplication, role boundaries, moderation, account erasure,
+sign-in, origin and CSRF checks, explicit public consent and safe canonical
+study reference links. Post-migration read-only mode must preserve removal.
+Continue the review of the entire draft (including the original research-gap
+verification) and data lifecycle before release. No production change in this
+extension.
+
+Progress extension local checks: build and typecheck passed; 144 tests
+passed in the Atlas pages, participation, research-request and frozen-tool-list
+suites. Disposable PostgreSQL 17 lifecycle test passed after fixing a
+database-regex repetition-count limitation caught by the first run.
+The separate reports, privilege and account-erasure paths were exercised.
+No new tool definition or paid API call. Hosted checks and independent
+review are still required before release of the data-backed directory.

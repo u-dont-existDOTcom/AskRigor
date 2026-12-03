@@ -11,7 +11,7 @@ describe.skipIf(!URL)("research request PostgreSQL lifecycle",()=>{
    await repo.migrate();
    await client.query("GRANT USAGE ON SCHEMA living_evidence TO askrigor_reader; GRANT SELECT ON ALL TABLES IN SCHEMA living_evidence TO askrigor_reader");
    await repo.migrate();
-   for(const table of ["atlas_research_requests","atlas_research_request_votes","atlas_research_request_comments","atlas_research_request_flags","atlas_research_request_spent"]){
+   for(const table of ["atlas_research_requests","atlas_research_request_votes","atlas_research_request_comments","atlas_research_request_flags","atlas_research_request_spent","atlas_research_request_progress","atlas_research_request_progress_flags"]){
     expect((await client.query("SELECT has_table_privilege('askrigor_reader',$1,'SELECT') AS allowed",["living_evidence."+table])).rows[0].allowed).toBe(false);
    }
    await client.query("SET search_path TO living_evidence,pg_catalog");
@@ -32,7 +32,30 @@ describe.skipIf(!URL)("research request PostgreSQL lifecycle",()=>{
    expect(await write(a,"delete",id,{comment})).toEqual({ok:false});
    await write(a,"flag",id,{comment});await write(a,"flag",id,{comment});
    expect((await read(a,id))[0].comments[0].flags).toBe(1);
+   // One team's completion does not overwrite another team's active work.
+   expect(await write(a,"progress",id,{stage:"fake",body:"Wrong status"})).toEqual({ok:false});
+   expect(await write(a,"progress",id,{stage:"completed",body:"Valid body",reference:"https://example.test"})).toEqual({ok:false});
+   expect(await write(a,"progress",id,{stage:"in_progress",body:"Project A underway",reference:"NCT01234567"})).toEqual({ok:true});
+   expect(await write(b,"progress",id,{stage:"completed",body:"Project B finished",reference:"10.1234/fixture-study"})).toEqual({ok:true});
+   const progress=(await read(a,id))[0];
+   expect(progress.progress).toEqual({inProgress:1,completed:1,paused:0});
+   expect(progress.ownProgress).toMatchObject({stage:"in_progress",owned:true,reference:"NCT01234567"});
+   expect(JSON.stringify(progress)).not.toContain(a);expect(JSON.stringify(progress)).not.toContain(b);
+   expect((await read(null,id))[0].ownProgress).toBeNull();
+   expect((await read(null,null)).find((row:{id:string})=>row.id===id)).toMatchObject({progress:{inProgress:1,completed:1,paused:0},updates:[],ownProgress:null});
+   const progressId=progress.ownProgress.id;
+   await write(b,"flag_progress",id,{progress:progressId});await write(b,"flag_progress",id,{progress:progressId});
+   expect((await read(a,id))[0].updates.find((row:{id:string})=>row.id===progressId).flags).toBe(1);
+   expect(await write(a,"progress",id,{stage:"paused",body:"Project A paused"})).toEqual({ok:true});
+   expect((await read(a,id))[0].progress).toEqual({inProgress:0,completed:1,paused:1});
+   expect((await read(a,id))[0].ownProgress.id).toBe(progressId);
+   expect((await client.query("SELECT has_function_privilege('askrigor_research_access','living_evidence.moderate_atlas_research_request_progress(text,text)','EXECUTE') AS allowed")).rows[0].allowed).toBe(false);
+   expect((await client.query("SELECT moderate_atlas_research_request_progress($1,$2) AS ok",[id,progressId])).rows[0].ok).toBe(true);
+   expect((await read(a,id))[0].progress).toEqual({inProgress:0,completed:1,paused:0});
+   expect(await write(a,"delete_progress",id)).toEqual({ok:false});
    expect(await write(b,"forget",null)).toEqual({ok:true});
+   expect((await read(a,id))[0]).toMatchObject({progress:{inProgress:0,completed:0,paused:0},updates:[],ownProgress:null});
+
    expect((await read(a,id))[0]).toMatchObject({votes:0,comments:[]});
    expect(await write(a,"withdraw",id)).toEqual({ok:true});expect(await read(null,id)).toEqual([]);
    expect(await write(a,"submit",null,value)).toEqual({ok:false});

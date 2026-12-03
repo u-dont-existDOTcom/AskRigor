@@ -1,6 +1,7 @@
+import { RESEARCH_PROGRESS_STAGES } from "@askrigor/evidence-repository";
 import { atlasResearchRequestDoorFromEnv, atlasResearchRequestModerationFromEnv } from "./research-request-door.js";
 import type { AtlasResearchRequestStore, AtlasResearchRequestModeration } from "@askrigor/evidence-repository";
-import { requestCategorySchema } from "./research-request-contract.js";
+import { requestCategorySchema, researchProgressReference } from "./research-request-contract.js";
 import { keepFailedSearches } from "../failed-search-preference.js";
 import { timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -1640,19 +1641,42 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           const reader=runtime?await readerFor(runtime,back,session):undefined;
           const fail=(status:number,title:string,body:string)=>messageFor(reader)(response,status,title,body,back,clear);
           if (route.kind==="research-request-action") {
-            if (options.requestsReadOnly) {fail(503,"Discussion temporarily closed","Nothing changed.");return true;}
             if (!runtime || !session) { if(runtime) signInFirst(response,runtime,back,clear); else fail(403,"Sign in required","Nothing changed."); return true; }
             if (!sameSitePost(request,runtime.settings.publicOrigin)) {fail(403,"Form refused","Nothing changed.");return true;}
             const form=await readForm(request);
             if(!validCsrfToken(runtime.settings,session,"research-request:"+id,form.get("csrf"))) {fail(403,"Expired form","Reload the proposal. Nothing changed.");return true;}
             const action=form.get("action");
-            if (!limits[action==="comment"?"comments":action==="flag"?"reports":"votes"].consume(session.participantKey)) {
+            // A publication pause must not stop contributors from removing their own data.
+            if(options.requestsReadOnly && !["withdraw","delete","unvote","delete_progress"].includes(action??"")) {
+              fail(503,"Discussion temporarily closed","Nothing changed.");return true;
+            }
+            if (!limits[action==="comment"||action==="progress"?"comments":action==="flag"||action==="flag_progress"?"reports":"votes"].consume(session.participantKey)) {
               fail(429,"Too many requests","Try again later.");return true;
             }
             const comment=form.get("comment");
             if (comment!==null && !/^[1-9][0-9]{0,18}$/u.test(comment)) {fail(400,"Invalid comment","Nothing changed.");return true;}
+            const progress=form.get("progress");
+            if(progress!==null && !/^[1-9][0-9]{0,18}$/u.test(progress)) {fail(400,"Invalid research update","Nothing changed.");return true;}
             let ok=false;
-            if(action==="moderate") {
+            if(action==="progress") {
+              const stage=RESEARCH_PROGRESS_STAGES.find(s=>s===form.get("stage"));
+              const body=normalizedComment(form.get("body"));
+              const problem=commentProblem(body);
+              const rawReference=(form.get("reference")??"").trim();
+              const reference=rawReference===""?null:researchProgressReference(rawReference);
+              if(!stage||problem!==undefined||reference===undefined||form.get("confirm")!=="yes") {
+                fail(422,"Research update refused",problem??"Choose a status, use a public DOI, PMID, PMCID or NCT identifier if supplying a reference, and confirm public posting.");
+                return true;
+              }
+              ok=(await store.write(session.participantKey,"progress",id,{stage,body,reference})).ok;
+            } else if(action==="delete_progress") {
+              ok=(await store.write(session.participantKey,"delete_progress",id)).ok;
+            } else if(action==="flag_progress" && progress!==null) {
+              ok=(await store.write(session.participantKey,"flag_progress",id,{progress})).ok;
+            } else if(action==="moderate_progress" && progress!==null) {
+              if(!isOwner(session)||!options.requestModeration) {fail(403,"Not authorized","Nothing changed.");return true;}
+              ok=await options.requestModeration.moderateProgress(id!,progress);
+            } else if(action==="moderate") {
               if(!isOwner(session)||!options.requestModeration) {fail(403,"Not authorized","Nothing changed.");return true;}
               ok=await options.requestModeration.moderate(id!,comment);
             } else if(action==="vote"||action==="unvote"||action==="withdraw"||action==="delete"||action==="flag"||action==="comment") {
@@ -1674,7 +1698,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           const rows=await store.read(session?.participantKey??null,id,id===null&&category.success?category.data:null,newest,offset);
           if(id!==null&&rows.length===0){fail(404,"Proposal not found","This proposal is no longer listed.");return true;}
           const rendered=id===null?renderResearchRequestDirectory(rows,category.success?category.data:null,newest,offset,reader,!options.requestsReadOnly)
-            :renderResearchRequestDetail(rows[0]!,offset,reader,!options.requestsReadOnly&&runtime&&session?csrfToken(runtime.settings,session,"research-request:"+id):undefined,isOwner(session)&&options.requestModeration!==undefined);
+            :renderResearchRequestDetail(rows[0]!,offset,reader,runtime&&session?csrfToken(runtime.settings,session,"research-request:"+id):undefined,isOwner(session)&&options.requestModeration!==undefined,!options.requestsReadOnly);
           const page=checked({status:200,html:rendered});
           write(response,page.status,HTML,page.html,{"cache-control":PRIVATE,vary:"Cookie","referrer-policy":"no-referrer"},clear);
         } catch(error) {

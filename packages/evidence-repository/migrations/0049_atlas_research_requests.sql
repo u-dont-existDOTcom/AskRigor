@@ -24,6 +24,26 @@ CREATE TABLE IF NOT EXISTS atlas_research_request_flags (
   participant_key text NOT NULL CHECK (participant_key ~ '^[0-9a-f]{64}$'),
   PRIMARY KEY(comment_number, participant_key)
 );
+-- One independently reported project per participating account and proposal.
+-- A report is not verification of the researcher's identity or of a study's results.
+CREATE TABLE IF NOT EXISTS atlas_research_request_progress (
+  number bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  request_number bigint NOT NULL REFERENCES atlas_research_requests(number) ON DELETE CASCADE,
+  participant_key text NOT NULL CHECK (participant_key ~ '^[0-9a-f]{64}$'),
+  stage text NOT NULL CHECK (stage IN ('in_progress','completed','paused')),
+  body text NOT NULL CHECK (char_length(btrim(body)) BETWEEN 1 AND 2000),
+  reference text CHECK (reference IS NULL OR (
+    char_length(reference) <= 400 AND reference ~ '^(10[.][0-9]{4,9}/[^[:space:]]{1,255}[^[:space:]]{0,45}|PMID:[1-9][0-9]{0,8}|PMC[1-9][0-9]{0,8}|NCT[0-9]{8})$')),
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  UNIQUE(request_number, participant_key)
+);
+CREATE TABLE IF NOT EXISTS atlas_research_request_progress_flags (
+  progress_number bigint REFERENCES atlas_research_request_progress(number) ON DELETE CASCADE,
+  participant_key text NOT NULL CHECK (participant_key ~ '^[0-9a-f]{64}$'),
+  PRIMARY KEY(progress_number,participant_key)
+);
+CREATE INDEX IF NOT EXISTS atlas_rr_progress_participant ON atlas_research_request_progress(participant_key);
+CREATE INDEX IF NOT EXISTS atlas_rr_progress_flags_participant ON atlas_research_request_progress_flags(participant_key);
 CREATE TABLE IF NOT EXISTS atlas_research_request_spent (
   digest text PRIMARY KEY CHECK (digest ~ '^[0-9a-f]{64}$'),
   expires_at timestamptz NOT NULL
@@ -52,6 +72,22 @@ AS $fn$
       'proposal', r.proposal, 'createdAt', r.created_at, 'votes', v.count,
       'voted', EXISTS (SELECT 1 FROM atlas_research_request_votes WHERE request_number=r.number AND participant_key=actor),
       'owned', coalesce(r.author_key=actor,false),
+      'progress', (SELECT jsonb_build_object('inProgress',count(*) FILTER(WHERE stage='in_progress'),
+        'completed',count(*) FILTER(WHERE stage='completed'),'paused',count(*) FILTER(WHERE stage='paused'))
+        FROM atlas_research_request_progress WHERE request_number=r.number),
+      'ownProgress', CASE WHEN target IS NULL OR actor IS NULL THEN NULL ELSE (
+        SELECT jsonb_build_object('id',p.number::text,'stage',p.stage,'body',p.body,'reference',p.reference,
+          'updatedAt',p.updated_at,'owned',true,'flags',0)
+        FROM atlas_research_request_progress p WHERE p.request_number=r.number AND p.participant_key=actor
+      ) END,
+      'updates', CASE WHEN target IS NULL THEN '[]'::jsonb ELSE (
+        SELECT coalesce(jsonb_agg(jsonb_build_object('id',p.number::text,'stage',p.stage,'body',p.body,
+          'reference',p.reference,'updatedAt',p.updated_at,'owned',coalesce(p.participant_key=actor,false),
+          'flags',(SELECT count(*) FROM atlas_research_request_progress_flags f WHERE f.progress_number=p.number))
+          ORDER BY p.updated_at DESC,p.number DESC),'[]'::jsonb)
+        FROM (SELECT * FROM atlas_research_request_progress WHERE request_number=r.number
+          ORDER BY updated_at DESC,number DESC LIMIT 50 OFFSET greatest(0,least(skip_rows,10000))) p
+      ) END,
       'comments', CASE WHEN target IS NULL THEN '[]'::jsonb ELSE (
         SELECT coalesce(jsonb_agg(jsonb_build_object('id', c.number::text, 'body', c.body, 'createdAt', c.created_at,
           'owned', coalesce(c.participant_key=actor,false), 'flags', (SELECT count(*) FROM atlas_research_request_flags f WHERE f.comment_number=c.number))
@@ -81,6 +117,8 @@ BEGIN
     DELETE FROM atlas_research_request_votes WHERE participant_key=actor;
     DELETE FROM atlas_research_request_comments WHERE participant_key=actor;
     DELETE FROM atlas_research_request_flags WHERE participant_key=actor;
+    DELETE FROM atlas_research_request_progress WHERE participant_key=actor;
+    DELETE FROM atlas_research_request_progress_flags WHERE participant_key=actor;
     RETURN '{"ok":true}'::jsonb;
   END IF;
   IF operation='submit' THEN
@@ -118,6 +156,13 @@ BEGIN
   ELSIF operation='delete' THEN
     DELETE FROM atlas_research_request_comments WHERE request_number=n AND number::text=value->>'comment' AND participant_key=actor;
     RETURN jsonb_build_object('ok',FOUND);
+  ELSIF operation='delete_progress' THEN
+    DELETE FROM atlas_research_request_progress WHERE request_number=n AND participant_key=actor;
+    RETURN jsonb_build_object('ok',FOUND);
+  ELSIF operation='flag_progress' THEN
+    SELECT number INTO c FROM atlas_research_request_progress WHERE request_number=n AND number::text=value->>'progress';
+    IF c IS NULL THEN RETURN '{"ok":false}'::jsonb; END IF;
+    INSERT INTO atlas_research_request_progress_flags VALUES(c,actor) ON CONFLICT DO NOTHING;
   ELSIF operation='unvote' THEN
     DELETE FROM atlas_research_request_votes WHERE request_number=n AND participant_key=actor;
   ELSIF operation='flag' THEN
@@ -128,6 +173,19 @@ BEGIN
     IF EXISTS (SELECT 1 FROM atlas_participants WHERE participant_key=actor AND stopped_at IS NOT NULL) THEN RETURN '{"ok":false}'::jsonb; END IF;
     IF operation='vote' THEN
       INSERT INTO atlas_research_request_votes VALUES(n,actor) ON CONFLICT DO NOTHING;
+    ELSIF operation='progress' THEN
+      IF coalesce(value->>'stage','') NOT IN ('in_progress','completed','paused')
+        OR coalesce(char_length(btrim(value->>'body')),0) NOT BETWEEN 1 AND 2000
+        OR (value->>'reference' IS NOT NULL AND (
+          char_length(value->>'reference')>400 OR value->>'reference' !~ '^(10[.][0-9]{4,9}/[^[:space:]]{1,255}[^[:space:]]{0,45}|PMID:[1-9][0-9]{0,8}|PMC[1-9][0-9]{0,8}|NCT[0-9]{8})$'))
+        THEN RETURN '{"ok":false}'::jsonb; END IF;
+      INSERT INTO atlas_research_request_progress AS current
+        (request_number,participant_key,stage,body,reference)
+      VALUES(n,actor,value->>'stage',value->>'body',value->>'reference')
+      ON CONFLICT(request_number,participant_key) DO UPDATE
+        SET stage=excluded.stage,body=excluded.body,reference=excluded.reference,updated_at=now()
+        WHERE (current.stage,current.body,current.reference) IS DISTINCT FROM
+          (excluded.stage,excluded.body,excluded.reference);
     ELSIF operation='comment' THEN
       IF coalesce(char_length(btrim(value->>'body')),0) NOT BETWEEN 1 AND 2000 THEN RETURN '{"ok":false}'::jsonb; END IF;
       INSERT INTO atlas_research_request_comments(request_number,participant_key,body) VALUES(n,actor,value->>'body');
@@ -152,20 +210,34 @@ BEGIN
 END;
 $fn$;
 
+CREATE OR REPLACE FUNCTION moderate_atlas_research_request_progress(target text, progress_id text)
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER
+SET search_path = __SCHEMA__, pg_catalog, pg_temp
+AS $fn$
+DECLARE n bigint;
+BEGIN
+  SELECT number INTO n FROM atlas_research_requests WHERE target = 'RR-' || CASE WHEN number=1 THEN '0001' ELSE number::text END FOR UPDATE;
+  IF n IS NULL THEN RETURN false; END IF;
+  DELETE FROM atlas_research_request_progress WHERE request_number=n AND number::text=progress_id;
+  RETURN FOUND;
+END;
+$fn$;
+REVOKE ALL ON FUNCTION moderate_atlas_research_request_progress(text,text) FROM PUBLIC;
+
 REVOKE ALL ON FUNCTION read_atlas_research_requests(text,text,text,boolean,integer) FROM PUBLIC;
 REVOKE ALL ON FUNCTION write_atlas_research_request(text,text,text,jsonb) FROM PUBLIC;
 REVOKE ALL ON FUNCTION moderate_atlas_research_request(text,text) FROM PUBLIC;
-REVOKE ALL ON atlas_research_requests, atlas_research_request_votes, atlas_research_request_comments, atlas_research_request_flags, atlas_research_request_spent FROM PUBLIC;
+REVOKE ALL ON atlas_research_requests, atlas_research_request_votes, atlas_research_request_comments, atlas_research_request_flags, atlas_research_request_spent, atlas_research_request_progress, atlas_research_request_progress_flags FROM PUBLIC;
 DO $grant$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='askrigor_reader') THEN
-    REVOKE ALL ON atlas_research_requests, atlas_research_request_votes, atlas_research_request_comments, atlas_research_request_flags, atlas_research_request_spent FROM askrigor_reader;
+    REVOKE ALL ON atlas_research_requests, atlas_research_request_votes, atlas_research_request_comments, atlas_research_request_flags, atlas_research_request_spent, atlas_research_request_progress, atlas_research_request_progress_flags FROM askrigor_reader;
   END IF;
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='askrigor_research_access') THEN
     GRANT EXECUTE ON FUNCTION read_atlas_research_requests(text,text,text,boolean,integer), write_atlas_research_request(text,text,text,jsonb) TO askrigor_research_access;
   END IF;
   IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname='askrigor_research_review') THEN
-    GRANT EXECUTE ON FUNCTION moderate_atlas_research_request(text,text) TO askrigor_research_review;
+    GRANT EXECUTE ON FUNCTION moderate_atlas_research_request(text,text), moderate_atlas_research_request_progress(text,text) TO askrigor_research_review;
   END IF;
 END;
 $grant$;
