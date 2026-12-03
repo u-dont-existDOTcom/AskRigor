@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
 
-import { SENSE_CHECK_FIX_LINE } from "./full-protocol.js";
+import { SENSE_CHECK_FIX_LINE, SENSE_CHECK_GEMINI_FIX_LINE } from "./full-protocol.js";
 import { senseCheckHistory, senseDigest, type SenseCheckHistory } from "./sense-check-history.js";
 
 const kind = z.enum(["does_not_follow", "contradiction", "circular_reasoning", "unexplained_term", "unclear_sentence"]);
@@ -124,8 +124,12 @@ export const SENSE_CHECK_RUBRIC_ID = senseDigest([
 
 const CALLER_LINE = "Before finalize_research, use a fresh subagent in Claude Code, Codex, Gemini CLI or a GPT " +
   "session with delegation. Give it sense_check.first_reader and literal JSON with question, question_source " +
-  '("asked", "research_target" or "none") and answer, using the exact question and finished draft. ' +
-  "Use the original question when available; a research target is only a fallback. Check each quote against that draft. If there are usable flags, ask a " +
+  '("asked" or "research_target") and answer, using the finished draft unchanged. ' +
+  "Send the original question or message list as later_inputs.asked at finalization. The reader's question uses " +
+  "that string trimmed at both ends, or each list item trimmed and joined with two newline characters, as the " +
+  "finalizer reads it (at most 6000 characters). If asked is absent or invalid, use the exact research_target as " +
+  "question with question_source research_target. Do not use question_source none on this caller route. " +
+  "Check each quote against that draft. If there are usable flags, ask a " +
   "reader from a different company to use sense_check.second_reader. Give the same JSON object plus candidates, " +
   "a list of IDs and exact quotation strings. Withhold the first reader's classification, reason and proposed fix. " +
   "Use the installed claude, codex or gemini CLI with its own subscription, only if its billing mode is verified and " +
@@ -136,11 +140,13 @@ const CALLER_LINE = "Before finalize_research, use a fresh subagent in Claude Co
   "guidance and reader_input containing the unchanged literal JSON given to that reader). The app attaches these " +
   "fields; never ask a model to calculate a hash. They bind supplied text, not the reader's identity. Leave unusable first-reader quotations in " +
   "the declaration so the final check can report those flags as open. Leave second out when no independent verdict " +
-  "was available. For one repair check, send mode repair, prior_answer, the entire unchanged prior_result and " +
-  "responses (each active finding id, action fixed/disputed/unresolved, and reason). With a caller reader, use " +
-  "repair_reader on JSON with question, question_source, answer, prior_answer, findings (the prior fix and open " +
-  "notes), responses and changes; use the documented repair input format. Attach its reply as review, with the " +
-  "same reader_input/rubric_id/company fields. Without review, the enabled Venice fallback can run that one check. " +
+  "was available. After the ordinary check passes and authorized research is complete, for one repair check " +
+  "send prior_answer, the entire unchanged prior_result and responses (each active finding id, action " +
+  "fixed/disputed/unresolved, and reason). To obtain the exact caller input without any reader call, use mode " +
+  "prepare_repair. Give the returned sense_check.repair_input literally to repair_reader; do not compute offsets " +
+  "or reconstruct findings. Then resubmit with mode repair and its reply as review, with reader_input copied from " +
+  "repair_input and the rubric_id/company fields. Invalid bindings return the expected input without consuming " +
+  "the repair attempt. Without review, mode repair uses the enabled Venice fallback for that one check. " +
   "The old text and findings are resubmitted for this call; the server keeps only their digests.";
 
 export const isServerSenseCheck = (raw: unknown) => raw !== null && typeof raw === "object" &&
@@ -186,13 +192,15 @@ export const senseCheckResultSchema = z.strictObject({
   scope: z.enum(["whole_answer", "repair_and_changes"]),
   reason_code: z.enum(["reviewed", "invalid_declaration", "unbound_input", "reader_unavailable", "ordinary_not_ready", "research_pending",
     "already_attempted", "not_rechecked_revision", "capacity", "history_unavailable", "history_mismatch",
-    "repair_already_attempted", "invalid_repair_response"]),
+    "repair_already_attempted", "invalid_repair_response", "repair_input_ready"]),
   draft_sha256: z.string(),
   input_sha256: z.string(),
   rubric_id: z.string(),
   question_source: questionSource,
   review_id: z.string().optional(),
   previous_outcome: z.enum(["pending", "complete", "partial", "unavailable"]).optional(),
+  fallback_from: z.literal("venice").optional(),
+  repair_input: z.string().optional(),
   readers: z.array(z.strictObject({ stage: z.enum(["first", "second", "repair"]),
     origin: z.enum(["caller_declared", "server_observed"]), company, model: z.string().optional(), provider: z.string().optional() })),
   repair_verdicts: z.array(repairVerdict).optional(),
@@ -206,12 +214,13 @@ export type SenseCheckResult = z.infer<typeof senseCheckResultSchema>;
 const binding = { company, model: z.string().min(1).max(120).optional(), rubric_id: z.string(), reader_input: z.string() };
 const response = z.strictObject({ id, action: z.enum(["fixed", "disputed", "unresolved"]), reason: shortText });
 type RepairResponse = z.infer<typeof response>;
+const repairFields = { prior_answer: z.string(), prior_result: senseCheckResultSchema, responses: z.array(response).max(32) };
 const requestSchema = z.discriminatedUnion("mode", [
   z.strictObject({ mode: z.literal("server") }),
   z.strictObject({ mode: z.literal("caller"), first: senseCheckFirstReply.extend(binding),
     second: senseCheckSecondReply.extend(binding).optional() }),
-  z.strictObject({ mode: z.literal("repair"), prior_answer: z.string(), prior_result: senseCheckResultSchema,
-    responses: z.array(response).max(32), review: senseCheckRepairReply.extend(binding).optional() }),
+  z.strictObject({ mode: z.literal("prepare_repair"), ...repairFields }),
+  z.strictObject({ mode: z.literal("repair"), ...repairFields, review: senseCheckRepairReply.extend(binding).optional() }),
 ]);
 export type SenseCheckReader = (input: {
   stage: "first" | "second" | "repair"; system: string; input: string; ownerDev: boolean; signal: AbortSignal;
@@ -227,6 +236,8 @@ export interface SenseCheckOptions {
   signal?: AbortSignal | undefined;
   /** Shared deadline for this operation, including all initial readers (120s) or one repair (60s). */
   timeoutMs?: number;
+  /** The compact Gemini contract can return initial findings but has no repair-input fields. */
+  repairSupported?: boolean;
 }
 
 const UNAVAILABLE = "AskRigor's Venice sense check was unavailable.";
@@ -315,17 +326,17 @@ function locate(answer: string, excerpt: z.infer<typeof quote>) {
   return { ...excerpt, start, end: start + excerpt.text.length };
 }
 
-function ground(first: First, answer: string) {
+function ground(first: First, answer: string, readerLabel = "first reader") {
   const entries = first.findings.map((raw, index) => {
     const position = index + 1;
-    if (position > MAX_FINDINGS) return { position, problem: "The first reader exceeded the three-finding limit." };
+    if (position > MAX_FINDINGS) return { position, problem: `The ${readerLabel} exceeded the three-finding limit.` };
     const parsed = finding.safeParse(raw);
     if (parsed.success) return { position, item: parsed.data };
     const issue = parsed.error.issues[0];
     const field = finding.keyof().safeParse(issue?.path[0]);
     const problem = issue?.code === "too_big" && field.success
-      ? "The first reader's " + field.data + " exceeded its length limit."
-      : "The first reader did not supply usable fields for this finding.";
+      ? `The ${readerLabel}'s ` + field.data + " exceeded its length limit."
+      : `The ${readerLabel} did not supply usable fields for this finding.`;
     return { position, problem };
   });
   const ids = countIds(entries.flatMap(({ item }) => item === undefined ? [] : [item]));
@@ -337,7 +348,7 @@ function ground(first: First, answer: string) {
       ? item.term !== null && item.term.trim() !== "" && quotes.some(({ text }) => text.includes(item.term!))
       : item.term === null;
     const quoteBytes = quotes.reduce((total, { text }) => total + Buffer.byteLength(text), 0);
-    const problem = ids.get(item.id) !== 1 ? "The first reader repeated this flag's ID."
+    const problem = ids.get(item.id) !== 1 ? `The ${readerLabel} repeated this flag's ID.`
       : quotes.length !== item.quotes.length ? MISSING_QUOTE
       : !termMatches ? "The term was not identified as written in the quotation."
       : usedQuoteBytes + quoteBytes > MAX_QUOTE_BYTES ? "The quotations exceeded the total length limit." : undefined;
@@ -460,11 +471,13 @@ function assessRepair(result: SenseCheckResult, reply: z.infer<typeof senseCheck
   return result;
 }
 
-async function checkRepair(request: Extract<z.infer<typeof requestSchema>, { mode: "repair" }>, answer: string,
+async function checkRepair(request: Extract<z.infer<typeof requestSchema>, { mode: "repair" | "prepare_repair" }>, answer: string,
   question: string | null, source: QuestionSource, options: SenseCheckOptions, key: string | undefined): Promise<SenseCheckResult> {
   const { reader, ownerDev } = options;
-  const { prior_answer, prior_result, responses, review } = request;
-  const route = review === undefined ? "venice" : "caller";
+  const { prior_answer, prior_result, responses } = request;
+  const preparing = request.mode === "prepare_repair";
+  const review = request.mode === "repair" ? request.review : undefined;
+  const route = review === undefined && !preparing ? "venice" : "caller";
   const fail = (reason: SenseCheckResult["reason_code"], message: string) =>
     senseCheckUnavailable(answer, question, source, reason, message, route, "repair_and_changes");
   if (key === undefined || prior_result.review_id === undefined) {
@@ -480,19 +493,33 @@ async function checkRepair(request: Extract<z.infer<typeof requestSchema>, { mod
   if (responses.length !== findings.length || findings.some(({ id }) => responseCounts.get(id) !== 1)) {
     return fail("invalid_repair_response", "Give exactly one fixed, disputed or unresolved response, with a reason, for each earlier active finding.");
   }
-  if (review === undefined && reader === undefined) return fail("reader_unavailable", UNAVAILABLE);
-  const reserved = (options.history ?? senseCheckHistory).repair(key, prior_result.review_id,
-    senseDigest([SENSE_CHECK_RUBRIC_ID, expectedOld]), senseDigest(prior_result));
-  if (reserved !== "reserved") return fail(reserved, reserved === "repair_already_attempted"
-    ? "The one repair check was already attempted; this revision was not checked again."
-    : "AskRigor could not bind the earlier draft and complete findings to this repair; repairs were not checked.");
+  const history = options.history ?? senseCheckHistory;
+  const oldInput = senseDigest([SENSE_CHECK_RUBRIC_ID, expectedOld]);
+  const oldResult = senseDigest(prior_result);
+  const unavailableHistory = (code: Exclude<ReturnType<SenseCheckHistory["inspectRepair"]>, "available">) => fail(code,
+    code === "repair_already_attempted" ? "The one repair check was already attempted; this revision was not checked again."
+      : "AskRigor could not bind the earlier draft and complete findings to this repair; repairs were not checked.");
+  const checked = history.inspectRepair(key, prior_result.review_id, oldInput, oldResult);
+  if (checked !== "available") return unavailableHistory(checked);
   const input = senseCheckRepairInput(question, answer, source, prior_answer, prior_result, responses);
+  const suppliedInput = (code: SenseCheckResult["reason_code"], message: string) => {
+    const result = fail(code, message);
+    result.repair_input = input; // Echo the caller's verified text transiently; never store it in history.
+    result.input_sha256 = senseDigest(JSON.parse(input));
+    return result;
+  };
+  if (preparing) return suppliedInput("repair_input_ready",
+    "The exact repair input is ready. No reader ran and no repair attempt was consumed. Send repair_input literally to the repair reader.");
+  if (review !== undefined && !bound(review, input)) return suppliedInput("unbound_input",
+    "The repair reader's declared input or rubric does not match. The repair attempt was not consumed; use the returned repair_input.");
+  if (review === undefined && reader === undefined) return suppliedInput("reader_unavailable", UNAVAILABLE);
+  const reserved = history.repair(key, prior_result.review_id, oldInput, oldResult);
+  if (reserved !== "reserved") return unavailableHistory(reserved);
   const result = baseResult(route, answer, question, source, "repair_and_changes");
   result.input_sha256 = senseDigest(JSON.parse(input));
   questionLimit(result);
   let reply: z.infer<typeof senseCheckRepairReply>;
   if (review !== undefined) {
-    if (!bound(review, input)) return fail("unbound_input", "The repair reader's declared input or rubric does not match this repair request.");
     declaredReader(result, "repair", review);
     reply = review;
   } else {
@@ -503,7 +530,7 @@ async function checkRepair(request: Extract<z.infer<typeof requestSchema>, { mod
   }
   assessRepair(result, reply, prior_result);
   // A single repair reader can surface a regression, but cannot supply independent confirmation.
-  for (const { item, position, quotes, problem } of ground(reply, answer)) {
+  for (const { item, position, quotes, problem } of ground(reply, answer, "repair reader")) {
     result.notes.push({ id: `new:f${position}`, position, status: "open", quotes: problem === undefined ? quotes ?? [] : [],
       ...(item === undefined ? {} : { kind: item.kind, repair: item.repair }),
       reason: problem ?? item!.reason, review: "New issue reported by the single repair reader; not independently confirmed." });
@@ -524,7 +551,11 @@ export async function checkSense(raw: unknown, answer: string, question: string 
     "AskRigor could not read the sense-check declaration, including its exact-input binding.", "caller");
   const key = options.accountKey === undefined || options.researchTarget === undefined ? undefined
     : senseDigest([options.accountKey, options.researchTarget, SENSE_CHECK_RUBRIC_ID]);
-  if (request.data.mode === "repair") return checkRepair(request.data, answer, question, source, options, key);
+  if (request.data.mode === "repair" || request.data.mode === "prepare_repair") {
+    if (options.repairSupported === false) return senseCheckUnavailable(answer, question, source, "reader_unavailable",
+      "This connector cannot submit a repair check.", "caller", "repair_and_changes");
+    return checkRepair(request.data, answer, question, source, options, key);
+  }
   const caller = request.data.mode === "caller" ? request.data : undefined;
   const route = caller === undefined ? "venice" : "caller";
   const result = baseResult(route, answer, question, source);
@@ -537,16 +568,22 @@ export async function checkSense(raw: unknown, answer: string, question: string 
   if (caller === undefined && reader === undefined) { result.limits.push(UNAVAILABLE); return result; }
   const history = options.history ?? senseCheckHistory;
   if (key !== undefined) {
-    const reservation = history.begin(key, senseDigest([SENSE_CHECK_RUBRIC_ID, result.input_sha256]));
+    const reservation = history.begin(key, senseDigest([SENSE_CHECK_RUBRIC_ID, result.input_sha256]), route);
     if ("reason" in reservation) {
       result.reason_code = reservation.reason;
       if (reservation.outcome !== undefined) result.previous_outcome = reservation.outcome;
       result.limits.push(reservation.reason === "capacity" ? "The sense-check history is full; no new reading was started."
         : reservation.reason === "already_attempted" ? "The initial sense check was already attempted; this call did not recheck the answer."
-        : "This draft or question changed after the initial reading. It was not rechecked; use the one bound repair check if available.");
+        : "This draft or question changed after the initial reading. It was not rechecked. " +
+          (options.repairSupported === false ? "This connector cannot submit a repair check."
+            : "Use the one bound repair check if available."));
       return result;
     }
     result.review_id = reservation.id;
+    if (reservation.fallback) {
+      result.fallback_from = "venice";
+      if (reservation.previousOutcome !== undefined) result.previous_outcome = reservation.previousOutcome;
+    }
   }
   questionLimit(result);
   // Reserve before awaiting and finish even when a transport fails. No raw drafts/results enter history.
@@ -578,12 +615,14 @@ export async function checkSense(raw: unknown, answer: string, question: string 
     if (second.data !== undefined && !confirmed) result.limits.push("The server did not observe two different reader companies.");
     return assess(result, first.data, grounded, confirmed ? second.data : undefined);
   } finally {
+    if (options.repairSupported === false && result.instruction !== undefined) result.instruction = SENSE_CHECK_GEMINI_FIX_LINE;
     if (key !== undefined && result.review_id !== undefined) history.finish(key, result.review_id, senseDigest(result), result.status);
   }
 }
 
 export function senseCheckText(result: SenseCheckResult): string {
   const lines = result.limits.map((limit) => `Sense check: ${limit}`);
+  if (result.fallback_from === "venice") lines.unshift("Sense check: this uses the caller's declared reading after an unavailable or partial Venice review of the same input.");
   if (result.scope === "repair_and_changes") lines.unshift("Sense check: a focused review of the earlier findings and edits, not a fresh whole-answer review.");
   if (result.instruction !== undefined) lines.push(result.instruction);
   for (const item of result.fix) {

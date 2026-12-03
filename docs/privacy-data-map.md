@@ -3039,7 +3039,9 @@ dossiers or server logs.
 
 The repair route resubmits the previous answer, the entire previous result, the revised answer and a short
 writer response to each active finding. The server checks their digests and computes the changed span in memory.
-A caller repair reader receives the old/new drafts, earlier findings, writer responses and change span. With the
+`prepare_repair` echoes the verified packet to its caller without starting a model or reserving a repair. An invalid
+caller binding can return the same expected packet for correction. These packets are transient outputs, not new
+persistent records. A caller repair reader receives the old/new drafts, earlier findings, writer responses and change span. With the
 separately enabled owner-development Venice fallback, this same packet is sent to OpenAI's GPT-6.2 Sol through
 Venice. Repair input can include twice the draft text and earlier reader remarks. It has the same content-sensitivity
 and provider-retention limits as the initial reading; there is no direct paid fallback.
@@ -3050,8 +3052,8 @@ and question plus grounded quotations and candidate IDs. The second reader does 
 or suggested repair. The compact Gemini route supplies only a draft and cannot submit repair inputs.
 
 A process-local history holds at most 2,000 records for one hour. Each contains a digest of the account/target/rubric,
-a random review ID, digests of the initial input and complete result, an outcome code, expiry and a repair-attempt
-boolean. It holds no raw account identifier, target, question, draft, quotation or reviewer text. The Gemini target
+a random review ID, digests of the initial input and complete result, an outcome code, route enum, expiry and a repair-attempt
+boolean. The route enum allows one caller completion of an unavailable/partial Venice result for identical input before repair, without extending expiry. It holds no raw account identifier, target, question, draft, quotation or reviewer text. The Gemini target
 is derived from its signed run; expired runs cannot be used even while their hash record remains. Expiry is swept
 and a restart loses this state. No persistence or global cross-process attempt guarantee is added. Hashes can still
 identify known content by comparison; they are not a promise of anonymization.

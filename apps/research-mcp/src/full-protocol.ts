@@ -50,3 +50,6 @@ export const FULL_PROTOCOL_GEMINI = "AskRigor: follow every step of the AskRigor
 export const SENSE_CHECK_FIX_LINE = "Fix each confirmed item or dispute it with a reason. Preserve meaning; a correct answer need not change. " +
   "Use the one focused sense-check repair pass for earlier findings and edits. An ordinary final-check pass does not verify a semantic repair. " +
   "Open and disputed findings stay visible; do not start another review loop.";
+
+export const SENSE_CHECK_GEMINI_FIX_LINE = "Fix or dispute each confirmed item with a reason. This connector cannot submit a repair check; " +
+  "a revised draft is not rechecked. Keep open items visible.";

@@ -30,7 +30,7 @@ import {
 import { meaningJudgeBundle, meaningJudgeFromEnv, type MeaningJudge } from "./meaning-judge.js";
 import { researchPlannerFromEnv, type ResearchPlanner } from "./research-planner.js";
 import type { ResearchLane } from "./research-steering.js";
-import { FULL_PROTOCOL_GEMINI, SENSE_CHECK_FIX_LINE } from "./full-protocol.js";
+import { FULL_PROTOCOL_GEMINI, SENSE_CHECK_GEMINI_FIX_LINE } from "./full-protocol.js";
 import { checkSense, isServerSenseCheck, senseCheckFromCall, senseCheckPilotEnabled, senseCheckText, senseCheckUnavailable, senseCheckVeniceEnabled,
   stripSenseCheck, type SenseCheckReader } from "./sense-check.js";
 import { configuredSenseCheckReader } from "./sense-check-venice.js";
@@ -3600,14 +3600,14 @@ function defineResearchOperations(
         const question = originalQuestion ?? checkedInput.research_target;
         const source = originalQuestion === undefined ? "research_target" : "asked";
         const scope = senseDeclaration !== null && typeof senseDeclaration === "object" &&
-          (senseDeclaration as Record<string, unknown>).mode === "repair" ? "repair_and_changes" : "whole_answer";
+          ["repair", "prepare_repair"].includes(String((senseDeclaration as Record<string, unknown>).mode)) ? "repair_and_changes" : "whole_answer";
         try {
-          result.sense_check = serverRead && researchPending
+          result.sense_check = researchPending
             ? senseCheckUnavailable(draft, question, source, "research_pending",
-              "The authorized research pass still has work to finish; no server sense-check reading was started.", "venice", scope)
-            : serverRead && !passing
+              "The authorized research pass still has work to finish; no sense-check attempt was consumed.", serverRead ? "venice" : "caller", scope)
+            : !passing
             ? senseCheckUnavailable(draft, question, source, "ordinary_not_ready",
-              "The ordinary final check has not passed; no server sense-check reading was started.", "venice", scope)
+              "The ordinary final check has not passed; no sense-check attempt was consumed.", serverRead ? "venice" : "caller", scope)
             : await checkSense(senseDeclaration, draft, question, { reader: serverRead ? senseCheckFallback(options) : undefined,
               ownerDev: devResearcher, accountKey: researcher.accountKey, researchTarget: checkedInput.research_target,
               questionSource: source, signal: extra?.signal });
@@ -5578,15 +5578,14 @@ export function registerTools(
               "The ordinary final check has not passed; no server sense-check reading was started.")
             : await checkSense({ mode: "server" }, input.answer_draft, null,
               { reader: senseCheckFallback(options), ownerDev, accountKey: account!.accountKey,
-                researchTarget: `gemini:${key}`, questionSource: "none", signal: extra?.signal });
+                researchTarget: `gemini:${key}`, questionSource: "none", signal: extra?.signal, repairSupported: false });
         } catch {
           sense = senseCheckUnavailable(input.answer_draft, null, "none", "reader_unavailable",
             "The sense check did not finish; the ordinary final-check result is still available.");
         }
         return successfulToolResult(
           String(result.structuredContent?.relay ?? "") + "\n" + senseCheckText(sense),
-          { ...result.structuredContent, sense_check: sense,
-            ...(sense.instruction === undefined ? {} : { instruction: sense.instruction }) }
+          { ...result.structuredContent, sense_check: sense }
         );
       }));
       continue;
@@ -5663,7 +5662,7 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler,
     const account = await researchUseAccount(extra, options.researchContributorAccessService);
     if (account === undefined || !isDevAccount(account.accountKey, devAccountKeysFromEnv())) return issuedResult;
     const instruction = "On this development account, the first draft that passes in this run goes to the owner's " +
-      "Venice credit trial for a sense check. Gemini supplies the draft without the question. " + SENSE_CHECK_FIX_LINE;
+      "Venice credit trial for a sense check. Gemini supplies the draft without the question. " + SENSE_CHECK_GEMINI_FIX_LINE;
     return { ...issuedResult, content: [...issuedResult.content, { type: "text", text: instruction }] };
   };
 }

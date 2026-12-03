@@ -87,6 +87,10 @@ function serverRepair(prior: SenseCheckResult, answer = REVISED) {
   return request;
 }
 
+function prepareRepair(prior: SenseCheckResult) {
+  return { mode: "prepare_repair", prior_answer: ORIGINAL, prior_result: prior, responses: responses(prior) };
+}
+
 function observed(reply: unknown, company: "anthropic" | "openai" | "google" = "google") {
   return { text: JSON.stringify(reply), company, model: "synthetic-observed-model", provider: "synthetic-provider" };
 }
@@ -186,6 +190,99 @@ describe("exact input and provenance for whole-answer declarations", () => {
   });
 });
 
+describe("bounded caller fallback after an incomplete Venice read", () => {
+  it.each(["unavailable", "partial"] as const)(
+    "accepts one same-input caller replacement after a %s Venice result without another provider call", async (outcome) => {
+      const reader = vi.fn<SenseCheckReader>(async ({ stage }) => outcome === "partial" && stage === "first"
+        ? observed({ ...whole, findings: [finding()] }, "anthropic") : { stop: "daily_credit" });
+      const settings = options({ reader });
+      const prior = await checkSense({ mode: "server" }, ORIGINAL, QUESTION, settings);
+      expect(prior.status).toBe(outcome);
+      expect(prior.review_id).toEqual(expect.any(String));
+      const calls = outcome === "partial" ? 2 : 1;
+      expect(reader).toHaveBeenCalledTimes(calls);
+      expect(await checkSense({ mode: "server" }, ORIGINAL, QUESTION, settings)).toMatchObject({
+        status: "unavailable", reason_code: "already_attempted", previous_outcome: outcome,
+      });
+
+      const replacement = await checkSense(declared(), ORIGINAL, QUESTION, settings);
+      expect(replacement).toMatchObject({ status: "complete", reason_code: "reviewed", route: "caller",
+        fallback_from: "venice", previous_outcome: outcome, fix: [{ id: "f1" }] });
+      expect(replacement.review_id).not.toBe(prior.review_id);
+      expect(replacement.readers.every(({ origin }) => origin === "caller_declared")).toBe(true);
+      expect(reader).toHaveBeenCalledTimes(calls);
+      expect(await checkSense(declared(), ORIGINAL, QUESTION, settings)).toMatchObject({ reason_code: "already_attempted" });
+      expect(await checkSense({ mode: "server" }, ORIGINAL, QUESTION, settings)).toMatchObject({ reason_code: "already_attempted" });
+      expect(reader).toHaveBeenCalledTimes(calls);
+
+      expect(await checkSense(repair(replacement), REVISED, QUESTION, settings)).toMatchObject({
+        status: "complete", repair_verdicts: [{ decision: "resolved" }],
+      });
+      expect(await checkSense(declared(), ORIGINAL, QUESTION, settings)).toMatchObject({ reason_code: "already_attempted" });
+      expect(await checkSense(repair(replacement), REVISED, QUESTION, settings)).toMatchObject({ reason_code: "repair_already_attempted" });
+      expect(reader).toHaveBeenCalledTimes(calls);
+    },
+  );
+
+  it.each(["draft", "question"] as const)("refuses caller fallback for a changed %s without using the valid fallback", async (changed) => {
+    const reader = vi.fn<SenseCheckReader>(async () => ({ stop: "daily_credit" }));
+    const settings = options({ reader });
+    await checkSense({ mode: "server" }, ORIGINAL, QUESTION, settings);
+    const answer = changed === "draft" ? `${ORIGINAL} The drawer is locked.` : ORIGINAL;
+    const question = changed === "question" ? "Explain whether the deposit is refundable." : QUESTION;
+    expect(await checkSense(declared(answer, [finding()], question), answer, question, settings)).toMatchObject({
+      status: "unavailable", reason_code: "not_rechecked_revision", previous_outcome: "unavailable",
+    });
+    expect(await checkSense(declared(), ORIGINAL, QUESTION, settings)).toMatchObject({
+      status: "complete", fallback_from: "venice", previous_outcome: "unavailable",
+    });
+    expect(reader).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not extend the original history expiry when the caller replaces a failed server result", async () => {
+    let now = 1_000;
+    const reader = vi.fn<SenseCheckReader>(async () => ({ stop: "daily_credit" }));
+    const settings = options({ reader, history: history({ now: () => now, ttlMs: 100 }) });
+    await checkSense({ mode: "server" }, ORIGINAL, QUESTION, settings);
+    now += 99;
+    const replacement = await checkSense(declared(), ORIGINAL, QUESTION, settings);
+    expect(replacement).toMatchObject({ status: "complete", fallback_from: "venice" });
+    now += 1;
+    expect(await checkSense(repair(replacement), REVISED, QUESTION, settings)).toMatchObject({
+      status: "unavailable", reason_code: "history_unavailable",
+    });
+    expect(reader).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not permit a second caller replacement when the first caller replacement is itself partial", async () => {
+    const reader = vi.fn<SenseCheckReader>(async () => ({ stop: "daily_credit" }));
+    const settings = options({ reader });
+    await checkSense({ mode: "server" }, ORIGINAL, QUESTION, settings);
+    const { second: _second, ...oneReader } = declared();
+    expect(await checkSense(oneReader, ORIGINAL, QUESTION, settings)).toMatchObject({
+      status: "partial", fallback_from: "venice", previous_outcome: "unavailable",
+    });
+    expect(await checkSense(declared(), ORIGINAL, QUESTION, settings)).toMatchObject({
+      status: "unavailable", reason_code: "already_attempted", previous_outcome: "partial",
+    });
+    expect(reader).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not reset a spent repair by replacing a partial Venice initial result", async () => {
+    const reader = vi.fn<SenseCheckReader>(async ({ stage }) => stage === "first"
+      ? observed({ ...whole, findings: [finding()] }, "anthropic") : { stop: "daily_credit" });
+    const settings = options({ reader });
+    const prior = await checkSense({ mode: "server" }, ORIGINAL, QUESTION, settings);
+    expect(prior.status).toBe("partial");
+    expect(await checkSense(repair(prior), REVISED, QUESTION, settings)).toMatchObject({ status: "complete" });
+    expect(await checkSense(declared(), ORIGINAL, QUESTION, settings)).toMatchObject({
+      status: "unavailable", reason_code: "already_attempted", previous_outcome: "partial",
+    });
+    expect(await checkSense(repair(prior), REVISED, QUESTION, settings)).toMatchObject({ reason_code: "repair_already_attempted" });
+    expect(reader).toHaveBeenCalledTimes(2);
+  });
+});
+
 describe("bound repair history and one attempt", () => {
   it("checks a repair against the exact stored result without calling it a fresh whole-answer review", async () => {
     const settings = options();
@@ -235,17 +332,21 @@ describe("bound repair history and one attempt", () => {
   it("retains no raw question, draft, finding or reviewer text in history operations", async () => {
     const backing = history();
     const tracked: SenseCheckHistory = { ...backing,
-      begin: vi.fn(backing.begin), finish: vi.fn(backing.finish), repair: vi.fn(backing.repair) };
+      begin: vi.fn(backing.begin), finish: vi.fn(backing.finish),
+      inspectRepair: vi.fn(backing.inspectRepair), repair: vi.fn(backing.repair) };
     const settings = options({ history: tracked });
     const prior = await initial(settings);
     await checkSense(repair(prior), REVISED, QUESTION, settings);
     const beginArgs = vi.mocked(tracked.begin).mock.calls[0]!;
     const finishArgs = vi.mocked(tracked.finish).mock.calls[0]!;
+    const inspectArgs = vi.mocked(tracked.inspectRepair).mock.calls[0]!;
     const repairArgs = vi.mocked(tracked.repair).mock.calls[0]!;
-    for (const digest of [...beginArgs, finishArgs[0], finishArgs[2], repairArgs[0], repairArgs[2], repairArgs[3]]) {
+    expect(beginArgs[2]).toBe("caller");
+    for (const digest of [...beginArgs.slice(0, 2), finishArgs[0], finishArgs[2],
+      inspectArgs[0], inspectArgs[2], inspectArgs[3], repairArgs[0], repairArgs[2], repairArgs[3]]) {
       expect(digest).toMatch(/^[a-f0-9]{64}$/u);
     }
-    const retained = JSON.stringify([beginArgs, finishArgs, repairArgs]);
+    const retained = JSON.stringify([beginArgs, finishArgs, inspectArgs, repairArgs]);
     for (const text of [QUESTION, ORIGINAL, REVISED, prior.fix[0]!.reason, prior.fix[0]!.review]) {
       expect(retained).not.toContain(text);
     }
@@ -285,17 +386,85 @@ describe("bound repair history and one attempt", () => {
     expect(reader).toHaveBeenCalledTimes(1);
   });
 
-  it("does not silently reopen the repair budget after an invalid caller binding", async () => {
+  it("returns the exact input after a binding mistake and reserves only the corrected caller repair", async () => {
     const settings = options();
     const prior = await initial(settings);
     const request = repair(prior);
     request.review.reader_input = senseCheckRepairInput(QUESTION, ORIGINAL, "asked", ORIGINAL, prior, request.responses);
+    const mismatch = await checkSense(request, REVISED, QUESTION, settings);
+    expect(mismatch).toMatchObject({
+      status: "unavailable", reason_code: "unbound_input", repair_input: expect.any(String), readers: [],
+    });
+    request.review.reader_input = mismatch.repair_input!;
     expect(await checkSense(request, REVISED, QUESTION, settings)).toMatchObject({
-      status: "unavailable", reason_code: "unbound_input",
+      status: "complete", reason_code: "reviewed", repair_verdicts: [{ decision: "resolved" }],
     });
-    expect(await checkSense(repair(prior), REVISED, QUESTION, settings)).toMatchObject({
-      status: "unavailable", reason_code: "repair_already_attempted",
+    const repeat = await checkSense(request, REVISED, QUESTION, settings);
+    expect(repeat).toMatchObject({ status: "unavailable", reason_code: "repair_already_attempted" });
+    expect(repeat.repair_input).toBeUndefined();
+  });
+});
+
+describe("remote caller preparation without reading or reservation", () => {
+  it.each([false, true])("prepares the exact reader input without a client-built diff (server reader configured: %s)", async (configured) => {
+    const reader = vi.fn<SenseCheckReader>();
+    const settings = options(configured ? { reader } : {});
+    const prior = await initial(settings);
+    const request = prepareRepair(prior);
+    const prepared = await checkSense(request, REVISED, QUESTION, settings);
+    expect(prepared).toMatchObject({ status: "unavailable", scope: "repair_and_changes", reason_code: "repair_input_ready",
+      readers: [], repair_input: expect.any(String) });
+    expect(prepared.repair_verdicts).toBeUndefined();
+    expect(JSON.parse(prepared.repair_input!)).toMatchObject({ question: QUESTION, question_source: "asked",
+      answer: REVISED, prior_answer: ORIGINAL, findings: prior.fix, responses: request.responses, changes: expect.any(Array) });
+    const repeated = await checkSense(request, REVISED, QUESTION, settings);
+    expect(repeated).toMatchObject({ reason_code: "repair_input_ready", repair_input: prepared.repair_input });
+    expect(reader).not.toHaveBeenCalled();
+
+    // The remote client copies the server's literal input; it never computes offsets or imports the builder.
+    const submitted = { ...request, mode: "repair", review: { ...whole, company: "google", model: "synthetic-repair",
+      rubric_id: prepared.rubric_id, reader_input: prepared.repair_input,
+      verdicts: [{ id: "f1", decision: "resolved", reason: "The revised text names the speaker." }], findings: [] } };
+    expect(await checkSense(submitted, REVISED, QUESTION, settings)).toMatchObject({
+      status: "complete", reason_code: "reviewed", repair_verdicts: [{ id: "f1", decision: "resolved" }],
     });
+    const after = await checkSense(request, REVISED, QUESTION, settings);
+    expect(after).toMatchObject({ status: "unavailable", reason_code: "repair_already_attempted" });
+    expect(after.repair_input).toBeUndefined();
+    expect(reader).not.toHaveBeenCalled();
+  });
+
+  it.each(["unknown history", "wrong account", "tampered result"] as const)(
+    "does not echo a repair packet for %s", async (loss) => {
+      const reader = vi.fn<SenseCheckReader>();
+      const settings = options({ reader });
+      const prior = await initial(settings);
+      const request = prepareRepair(structuredClone(prior));
+      const after = { ...settings };
+      if (loss === "unknown history") after.history = history();
+      if (loss === "wrong account") after.accountKey = "synthetic-other-account";
+      if (loss === "tampered result") request.prior_result.fix[0]!.reason = "A different unrecorded diagnosis.";
+      const result = await checkSense(request, REVISED, QUESTION, after);
+      expect(result).toMatchObject({ status: "unavailable", scope: "repair_and_changes",
+        reason_code: loss === "tampered result" ? "history_mismatch" : "history_unavailable", readers: [] });
+      expect(result.repair_input).toBeUndefined();
+      expect(result.repair_verdicts).toBeUndefined();
+      expect(reader).not.toHaveBeenCalled();
+    },
+  );
+
+  it("keeps history inspection pure while repair reservation remains atomic", () => {
+    const value = history();
+    const digest = (text: string) => createHash("sha256").update(text).digest("hex");
+    const key = digest("synthetic-key"), input = digest("synthetic-input"), result = digest("synthetic-result");
+    const reservation = value.begin(key, input, "caller");
+    if (!("id" in reservation)) throw new Error("Synthetic initial reservation failed.");
+    value.finish(key, reservation.id, result, "complete");
+    expect(value.inspectRepair(key, reservation.id, input, result)).toBe("available");
+    expect(value.inspectRepair(key, reservation.id, input, result)).toBe("available");
+    expect(value.repair(key, reservation.id, input, result)).toBe("reserved");
+    expect(value.inspectRepair(key, reservation.id, input, result)).toBe("repair_already_attempted");
+    expect(value.repair(key, reservation.id, input, result)).toBe("repair_already_attempted");
   });
 });
 

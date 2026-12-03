@@ -10,7 +10,11 @@ ordinary readers understand the resulting answers better.
 
 A fresh Claude Code Opus 5.5/high design review ran through the verified owner Max subscription before runtime
 implementation. No API key, tools, MCP servers or persistent session were used. The exact packet and review
-hashes and the adopted findings are in the plan. Code-review results are recorded below once reconciled.
+hashes and the adopted findings are in the plan. The independent code review of the integrated candidate found caller-fallback, early-reservation, remote repair-input
+and connector-guidance defects. Their dispositions and exact review hashes are in the plan. The fixes add one
+bounded caller completion after a failed/partial Venice result, gate every mode until research and the ordinary
+check are ready, prepare exact remote repair packets without spending an attempt, preserve JSON-string question
+binding and give Gemini an accurate surface-specific instruction.
 
 ## Synthetic model probes
 
@@ -49,10 +53,10 @@ The rechecked rubric is `40b1158e7701df83ae51171d6291aaf0d561098fea8bc9dfef5323e
 
 ## Deterministic validation
 
-On Node 24.22.3, `npm run typecheck` passed. A combined run of eleven targeted suites passed **304 tests**:
+On Node 24.22.3, `npm run typecheck` passed. The pre-integration combined run passed **304 tests** in eleven suites. After integration and the code-review fixes, a combined run of eighteen targeted suites passed **592 tests**:
 sense-check input and output handling; history and repairs; provider adapter; ordinary finalization integration;
 the shared Venice provider; frozen tool lists; tool-list currency; plugin packaging; debug vocabulary; ordinary
-final-check gates; and the compact Gemini final check.
+final-check gates; the compact Gemini final check; pending-research, first-look and answer-provenance behavior; later-input parsing; and raw-text exclusion from call records.
 
 The added repair tests first reproduced a separate bookkeeping defect: an old flag with no usable diagnosis or
 grounded quotation could be reported resolved solely on a reader's assertion. Such findings now remain
@@ -60,6 +64,11 @@ unresolved, and both regression cases pass. These tests establish structural han
 privacy boundaries and failure reporting. Simulated reviewer findings do not establish model judgment quality.
 
 The published tool lists stayed byte-identical. The existing six ordinary stopping checks remain unchanged.
+The current-main merge preserved the newer pending-research boundary. A real handler test serializes the initial
+result, obtains a prepared repair packet, sends that packet in JSON-string later inputs and receives a resolved
+repair; a replay stays blocked. A recording test sends private sentinels through the real wrapper for answered,
+refused and thrown outcomes on both client forms: stored metadata excludes all sentinels and repair fields.
+The separate HTTP error-log projection was source-reviewed, not exercised by this wrapper test.
 No full release/deployment validation or installed-client end-to-end pilot was claimed.
 
 ## Remaining evaluation boundary

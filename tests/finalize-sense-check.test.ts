@@ -6,6 +6,7 @@ import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION, Re
   researchAccountReference } from "@askrigor/evidence-repository";
 
 import { GEMINI_RUN_ROUTE, issueGeminiRun } from "../apps/research-mcp/src/gemini-run-receipts.js";
+import { SENSE_CHECK_GEMINI_FIX_LINE } from "../apps/research-mcp/src/full-protocol.js";
 import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import * as senseCheck from "../apps/research-mcp/src/sense-check.js";
@@ -24,10 +25,13 @@ const first = { coverage: "complete", coverageReason: "", findings: [{
 const second = { coverage: "complete", coverageReason: "", verdicts: [{
   id: "local-1", decision: "confirm", kind: "does_not_follow", reason: "Monday does not establish weekend hours.",
 }] };
-const caller = { mode: "caller", first: { ...first, company: "google", rubric_id: senseCheck.SENSE_CHECK_RUBRIC_ID,
-  reader_input: senseCheck.senseCheckInput(QUESTION, SENTENCE) },
+const callerFor = (question = QUESTION, source: "asked" | "research_target" = "asked") => ({
+  mode: "caller", first: { ...first, company: "google", rubric_id: senseCheck.SENSE_CHECK_RUBRIC_ID,
+    reader_input: senseCheck.senseCheckInput(question, SENTENCE, source) },
   second: { ...second, company: "openai", rubric_id: senseCheck.SENSE_CHECK_RUBRIC_ID,
-    reader_input: senseCheck.senseCheckInput(QUESTION, SENTENCE, "asked", first.findings) } };
+    reader_input: senseCheck.senseCheckInput(question, SENTENCE, source, first.findings) },
+});
+const caller = callerFor();
 const devVenice = vi.fn<SenseCheckReader>(async ({ stage }) => ({
   text: JSON.stringify(stage === "first" ? first : second), company: stage === "first" ? "anthropic" : "openai",
   model: stage === "first" ? "synthetic-claude" : "synthetic-gpt", provider: "venice",
@@ -94,6 +98,9 @@ describe("sense check at the ordinary final-check entry points", () => {
     });
     expect(rendered(active)).not.toContain('{"mode":"server"}');
     expect(rendered(active)).not.toContain("Use any first-reader result if you cannot use Venice");
+    expect(rendered(active)).toContain("prepare_repair");
+    expect(rendered(active)).toContain("repair_input");
+    expect(rendered(active)).toContain("later_inputs.asked");
     expect((await inspect(OTHER)).structuredContent?.sense_check).toBeUndefined();
     vi.stubEnv("ASKRIGOR_SENSE_CHECK_VENICE", "on");
     const withVenice = rendered(await inspect());
@@ -148,11 +155,14 @@ describe("sense check at the ordinary final-check entry points", () => {
       .map((subject) => researchAccountReference(service.accountKeyForSubject(subject))).join(","));
     const options = { researchContributorAccessService: service };
     const input = { ...serverInput, answer_draft: "The office opens at six." };
-    const blocked = await server(options)("finalize_research", { ...input, key_sources: [{
-      id: "10.5555/synthetic-office-hours", status: "validated", read_depth: "partial_text", answer_marker: "office",
-    }] });
-    expect(blocked.structuredContent?.status).toBe("not_ready");
-    expect(blocked.structuredContent?.sense_check).toMatchObject({ status: "unavailable", reason_code: "ordinary_not_ready" });
+    for (const declaration of [{ mode: "server" }, caller]) {
+      const blocked = await server(options)("finalize_research", { ...serverInput, key_sources: [{
+        id: "10.5555/synthetic-office-hours", status: "validated", read_depth: "partial_text", answer_marker: "office",
+      }], later_inputs: { ...serverInput.later_inputs, sense_check: declaration } });
+      expect(blocked.structuredContent?.status).toBe("not_ready");
+      expect(blocked.structuredContent?.sense_check).toMatchObject({ status: "unavailable", reason_code: "ordinary_not_ready" });
+      expect(senseCheckHistory.size()).toBe(0);
+    }
     expect(devVenice).not.toHaveBeenCalled();
 
     const passing = await Promise.all([
@@ -191,7 +201,26 @@ describe("sense check at the ordinary final-check entry points", () => {
     expect(rendered(result)).toContain("The original question was not supplied; the reader used the research target as context.");
   });
 
-  it("defers server review without reserving an attempt until authorized research is finished", async () => {
+  it.each([
+    { name: "trimmed string", asked: `  ${QUESTION}\n `, question: QUESTION, source: "asked" as const },
+    { name: "trimmed message list", asked: [`  ${QUESTION} `, " Focus on Sunday.  "],
+      question: `${QUESTION}\n\nFocus on Sunday.`, source: "asked" as const },
+    { name: "blank question", asked: " \n ", question: fullInput.research_target, source: "research_target" as const },
+    { name: "missing question", asked: undefined, question: fullInput.research_target, source: "research_target" as const },
+  ])("binds a caller review to the current $name normalization", async ({ asked, question, source }) => {
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK", "on");
+    const call = server({ researchContributorAccessService: await accountService() });
+    const result = await call("finalize_research", { ...fullInput, later_inputs: {
+      findings_save: "off", ...(asked === undefined ? {} : { asked }), sense_check: callerFor(question, source),
+    } });
+    expect(result.structuredContent?.sense_check).toMatchObject({
+      route: "caller", status: source === "asked" ? "complete" : "partial", reason_code: "reviewed",
+      question_source: source, fix: [{ kind: "does_not_follow" }],
+    });
+    expect(devVenice).not.toHaveBeenCalled();
+  });
+
+  it.each(["server", "caller"] as const)("defers %s review without reserving an attempt until authorized research is finished", async (mode) => {
     vi.stubEnv("ASKRIGOR_SENSE_CHECK", "on");
     vi.stubEnv("ASKRIGOR_SENSE_CHECK_VENICE", "on");
     const service = await accountService();
@@ -205,9 +234,10 @@ describe("sense check at the ordinary final-check entry points", () => {
       sign("forum_thread_read", { u: "d".repeat(16), v: "page", e: "0", nx: "e".repeat(16), t: 200 }),
     ];
     const work = [{ kind: "forum_page", index: 1 }];
-    const input = { ...serverInput, research_depth: "deep", community_evidence: "researched", receipts };
+    const input = { ...fullInput, research_depth: "deep", community_evidence: "researched", receipts,
+      later_inputs: { ...fullInput.later_inputs, sense_check: mode === "caller" ? caller : { mode } } };
     const pending = await call("finalize_research", { ...input,
-      later_inputs: { ...serverInput.later_inputs, full_research_pending: work } });
+      later_inputs: { ...input.later_inputs, full_research_pending: work } });
     expect(pending.structuredContent).toMatchObject({
       status: "ready_with_limits", next_steps: [], full_research_next: { work },
       sense_check: { status: "unavailable", reason_code: "research_pending", scope: "whole_answer" },
@@ -225,10 +255,78 @@ describe("sense check at the ordinary final-check entry points", () => {
     expect(["ready", "ready_with_limits"]).toContain(finished.structuredContent?.status);
     expect(finished.structuredContent?.full_research_next).toBeUndefined();
     expect(finished.structuredContent?.sense_check).toMatchObject({
-      route: "venice", status: "complete", reason_code: "reviewed", scope: "whole_answer",
+      route: mode === "caller" ? "caller" : "venice", status: "complete", reason_code: "reviewed", scope: "whole_answer",
       review_id: expect.any(String), fix: [{ kind: "does_not_follow" }],
     });
-    expect(devVenice).toHaveBeenCalledTimes(2);
+    expect(devVenice).toHaveBeenCalledTimes(mode === "caller" ? 0 : 2);
+    expect(senseCheckHistory.size()).toBe(1);
+  });
+
+  it("prepares and accepts one caller repair through serialized final-check requests", async () => {
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK", "on");
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK_VENICE", "on");
+    const call = server({ researchContributorAccessService: await accountService() });
+    const asked = [`  ${QUESTION} `, " Focus on Sunday.  "];
+    const question = `${QUESTION}\n\nFocus on Sunday.`;
+    const initial = await call("finalize_research", { ...fullInput,
+      later_inputs: { findings_save: "off", asked, sense_check: callerFor(question) } });
+    const wireInitial = JSON.parse(JSON.stringify(initial)) as CallToolResult;
+    const prior = wireInitial.structuredContent!.sense_check as senseCheck.SenseCheckResult;
+    expect(prior).toMatchObject({ status: "complete", reason_code: "reviewed", fix: [{ id: "f1" }] });
+    const responses = prior.fix.map(({ id }) => ({
+      id, action: "fixed", reason: "The revision limits the conclusion to the Monday schedule.",
+    }));
+    const previous = { prior_answer: SENTENCE, prior_result: prior, responses };
+    const answer_draft = "The Monday schedule does not establish whether the office opens on weekends.";
+    const revised = { ...fullInput, answer_draft,
+      round_token: wireInitial.structuredContent!.round_token,
+      carried_state: wireInitial.structuredContent!.carry_forward };
+
+    // A failed ordinary check must neither prepare a review nor consume the one repair attempt.
+    for (const mode of ["prepare_repair", "repair"]) {
+      const blocked = await call("finalize_research", { ...revised, key_sources: [{
+        id: "10.5555/synthetic-office-hours", status: "validated", read_depth: "partial_text", answer_marker: "office",
+      }], later_inputs: { findings_save: "off", asked, sense_check: { mode, ...previous } } });
+      expect(blocked.structuredContent?.status).toBe("not_ready");
+      expect(blocked.structuredContent?.sense_check).toMatchObject({
+        status: "unavailable", reason_code: "ordinary_not_ready", scope: "repair_and_changes",
+      });
+      expect((blocked.structuredContent?.sense_check as senseCheck.SenseCheckResult)?.repair_input).toBeUndefined();
+    }
+    const preparedResult = await call("finalize_research", { ...revised,
+      later_inputs: { findings_save: "off", asked, sense_check: { mode: "prepare_repair", ...previous } } });
+    const prepared = preparedResult.structuredContent!.sense_check as senseCheck.SenseCheckResult;
+    expect(prepared).toMatchObject({
+      status: "unavailable", reason_code: "repair_input_ready", scope: "repair_and_changes",
+      rubric_id: senseCheck.SENSE_CHECK_RUBRIC_ID, repair_input: expect.any(String), readers: [],
+    });
+    expect(prepared.review_id).toBeUndefined();
+    expect(JSON.parse(prepared.repair_input!)).toMatchObject({
+      question, question_source: "asked", answer: answer_draft, prior_answer: SENTENCE, responses,
+    });
+    expect(devVenice).not.toHaveBeenCalled();
+    expect(senseCheckHistory.size()).toBe(1);
+
+    const repairInput = { ...revised,
+      round_token: preparedResult.structuredContent!.round_token,
+      carried_state: preparedResult.structuredContent!.carry_forward,
+      later_inputs: JSON.stringify({ findings_save: "off", asked, sense_check: { mode: "repair", ...previous,
+        review: { coverage: "complete", coverageReason: "", company: "anthropic", model: "synthetic-repair",
+          rubric_id: prepared.rubric_id, reader_input: prepared.repair_input,
+          verdicts: responses.map(({ id }) => ({ id, decision: "resolved", reason: "The unsupported inference was removed." })),
+          findings: [],
+        },
+      } }),
+    };
+    const repaired = await call("finalize_research", repairInput);
+    expect(repaired.structuredContent?.sense_check).toMatchObject({
+      route: "caller", status: "complete", reason_code: "reviewed", scope: "repair_and_changes", question_source: "asked",
+      fix: [], notes: [], repair_verdicts: [{ id: "f1", decision: "resolved" }],
+      readers: [{ stage: "repair", origin: "caller_declared", company: "anthropic" }],
+    });
+    const repeated = await call("finalize_research", repairInput);
+    expect(repeated.structuredContent?.sense_check).toMatchObject({ status: "unavailable", reason_code: "repair_already_attempted" });
+    expect(devVenice).not.toHaveBeenCalled();
     expect(senseCheckHistory.size()).toBe(1);
   });
 
@@ -281,14 +379,25 @@ describe("sense check at the ordinary final-check entry points", () => {
     expect((await server(options)("finalize_research", devInput, OTHER)).structuredContent?.code).toBe("invalid_run");
     expect((await server(options)("finalize_research", input(OTHER), OTHER)).structuredContent?.sense_check).toBeUndefined();
     expect(devVenice).not.toHaveBeenCalled();
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK", "off");
+    const baseline = await server(options)("finalize_research", devInput);
+    expect(baseline.structuredContent?.instruction).toEqual(expect.any(String));
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK", "on");
     const initial = await server(options)("finalize_research", devInput);
     expect(initial.structuredContent).toMatchObject({ status: "passed", problems: [],
-      sense_check: { route: "venice", status: "partial", fix: [{ kind: "does_not_follow" }] },
+      sense_check: { route: "venice", status: "partial", fix: [{ kind: "does_not_follow" }],
+        instruction: SENSE_CHECK_GEMINI_FIX_LINE },
     });
+    expect(initial.structuredContent?.instruction).toBe(baseline.structuredContent?.instruction);
+    expect(rendered(initial)).toContain("Fix or dispute each confirmed item with a reason.");
+    expect(rendered(initial)).toContain("revised draft is not rechecked");
+    expect(rendered(initial)).not.toContain("Use the one focused");
     expect(rendered(initial)).toContain("had no separate question");
     const revised = await server(options)("finalize_research", { ...devInput, answer_draft: "The office opens Monday." });
     expect(revised.structuredContent).toMatchObject({ status: "passed", problems: [] });
     expect(revised.structuredContent?.sense_check).toMatchObject({ status: "unavailable", reason_code: "not_rechecked_revision" });
+    expect(rendered(revised)).not.toContain("Use the one focused");
+    expect(rendered(revised)).not.toContain("use the one bound repair check");
     expect(devVenice).toHaveBeenCalledTimes(2);
   });
 });

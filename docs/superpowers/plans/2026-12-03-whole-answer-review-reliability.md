@@ -53,11 +53,12 @@ single repair reader is caller-supplied or, on the enabled fallback, GPT-6.2 Sol
 open advice and the review loop ends. Returned provider/model metadata is recorded and a leading non-text
 response block no longer hides a later text block. Missing original questions are explicitly labeled.
 
-The caller repair uses an exported deterministic input builder and literal-input binding. This iteration does
-not add a separate preparation tool or another finalization round just to obtain a packet; callers must use the
-builder or implement its equivalent. This is a deliberate variation from Claude's suggested prepare/return-input
-route. The old and new complete drafts remain available to the reader; the one span conservatively encloses all
-edits and is not presented as a minimal diff.
+The first implementation used an exported deterministic builder for caller repair packets. Claude's code review
+showed that remote MCP callers could not reliably use it and that a binding error consumed their only repair.
+The final design includes `mode: "prepare_repair"` through the existing finalizer: verify the prior hashes, return
+the exact packet, spend no model call or repair attempt. A mismatched caller binding also returns that packet
+without consuming the attempt. There is no new MCP tool. The old and new complete drafts remain available to the
+reader; one server-computed span conservatively encloses all edits and is not a minimal diff.
 
 The initial read now has a shared 120-second deadline and the repair a 60-second deadline, with caller
 cancellation propagated to the provider. Each Venice stage still has its 60-second ceiling. MCP provides no
@@ -83,12 +84,31 @@ complexity without preventing replay across processes.
 - [x] Finish forum/source packet and freeze the design review input.
 - [x] Obtain real Claude review through the verified subscription route.
 - [x] Implement and validate the chosen design.
-- [ ] Reconcile Claude's code review.
+- [x] Reconcile Claude's code review.
 - [ ] Save a durable branch/PR handoff with exact evidence and remaining rollout limits.
+
+## Claude code review reconciliation
+
+The fresh code review of integrated candidate `9611c01d65b2e90b135b8c2b127e99ba12cce1f5` completed in 209.546
+seconds on the same verified Max route, with actual `claude-opus-5-5`, no API key source, no tools and no MCP
+servers. Its 182,016-byte packet hash was `d7372cde1f1556bcfd0d7cf07c7bda50d4cce86cc97a17b4da7cc849d33fda6e`;
+the returned review hash was `8ccb423e7613f7a8b5348cfe61d3513296d41c1dcf11769db434786ce37e9f62`.
+
+| Finding | Reconciliation |
+| --- | --- |
+| F1: failed/partial Venice results blocked caller fallback | One caller completion for identical input is allowed before repair; no server retry, expiry extension, repeated completion or reset after a spent repair. |
+| F2: caller modes consumed attempts before research was ready | All modes wait during pending research or an ordinary non-pass. Signed-receipt handler tests cover caller and server paths. |
+| F3: remote callers could not construct the repair packet; an error burned the attempt | Added preparation through the existing finalizer and return the exact expected input on mismatch, before reservation. Unknown/tampered history cannot obtain a packet. |
+| F4: question guidance did not match finalizer parsing | Explain `later_inputs.asked`, its trim/list rules and target fallback. Fixed JSON-string later inputs being ignored by `finalCheckAsked`. |
+| F5: Gemini advertised an unsupported repair | Give Gemini its own instruction and repeat-result wording; preserve the ordinary top-level instruction. |
+| F6: persistence/serialization not demonstrated | Tests use the actual call-record wrapper across answered/refused/thrown outcomes, and an actual handler repair survives JSON serialization plus string-form later inputs. HTTP error-log projection is separately source-reviewed. |
+
+Repair notes now attribute malformed findings to the repair reader. Client timeout and per-target/process limits
+remain explicit boundaries; no background result retention or global spending system was added.
 
 ## Implementation evidence
 
-The combined focused run passes 304 tests in eleven suites; type checking passes. The first live development
+The final combined focused run passes 592 tests in eighteen suites after current-main integration and code-review fixes; type checking passes. The earlier pre-integration run passed 304 tests in eleven suites. The first live development
 probe exposed a shared prompt-contract defect and a risky illustrative rewrite. The correction embeds the
 actual field schemas in each fresh reader prompt and forbids guessed facts in replacement wording. A single
 bounded recheck of the same four inputs produced structurally valid replies. The adverse context-loss finding

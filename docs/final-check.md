@@ -878,7 +878,10 @@ IDs must match the grounded first reply. `senseCheckInput` in `sense-check.ts` b
 
 `question_source` is `asked`, `research_target` or `none`. Supply the original question in `later_inputs.asked`;
 a target substituted for a missing question and Gemini's draft-only context both produce explicit limits.
-JSON object-key order and whitespace outside strings do not matter for binding. Every string value must match
+The standard caller route uses `asked` or `research_target`; `none` is only for the compact server connector.
+The question follows the finalizer's existing parsing: trim a string at both ends, or trim each message and join
+messages with two newlines, within 6,000 characters. JSON-string `later_inputs` uses the same parsing. The answer
+itself is never trimmed or normalized. JSON object-key order and whitespace outside strings do not matter for binding. Every string value must match
 exactly. Missing or mismatched inputs, including an old empty reply, never become a completed reading of a new
 draft. `rubric_id` is derived from all three actual prompt strings.
 
@@ -897,7 +900,11 @@ later displayed the checked bytes. These checks do not establish human comprehen
 The server reserves at most one initial reading per account, exact research target and rubric for one hour in
 this process. Changing the draft or question does not restart that budget. Repeated calls report
 `already_attempted` or `not_rechecked_revision`, with the previous outcome code, and make no new reader call.
-The compact Gemini path uses the signed run as its target. Its revised drafts receive an explicit not-rechecked
+A caller can replace an unavailable or partial Venice result once, for the exact same input and only before a
+repair starts. This replacement spends no server credit, gets a new review ID, invalidates the old parent result,
+and does not extend expiry. A server retry, another caller replacement, or a changed input remains blocked.
+The result labels this as caller-declared fallback. External caller model invocations remain outside the server's
+spending control. The compact Gemini path uses the signed run as its target. Its revised drafts receive an explicit not-rechecked
 state; its current input contract does not support the repair packet below.
 
 For the standard path's one focused repair, send:
@@ -916,12 +923,18 @@ reason. A clean original may have an empty response list when checking an edit. 
 must match the account-bound history. Missing history, expired history, changed questions, changed old findings
 or a repair of an already-repaired result cannot be reported as verified repairs.
 
-For a caller repair reader, add `review` with its coverage, verdicts, new findings, company, optional model,
-`rubric_id` and literal `reader_input`. The exported `senseCheckRepairInput(question, answer, questionSource,
-priorAnswer, priorResult, responses)` builds the packet: current question/source/answer, prior answer, earlier
-active findings, responses and a conservative UTF-16 span covering all edits. Read it literally with the
-`repair_reader` prompt. The code calculates the span, including surrogate-pair boundaries; do not ask the model
-to invent a diff or hash. The caller adapter must use that builder or its documented equivalent.
+For a caller repair reader, first use `mode: "prepare_repair"` with the same prior answer/result and writer
+responses. This returns `repair_input`, the exact JSON packet for the reader, and the rubric ID. No model runs
+and no repair attempt is consumed. Its status is unavailable with `reason_code: "repair_input_ready"` because
+there is no reading yet. Pass that input literally to `repair_reader`, then submit `mode: "repair"` with `review`
+containing its coverage, verdicts, new findings, company, optional model, `rubric_id` and the unchanged input as
+`reader_input`. The caller never has to calculate UTF-16 offsets or rebuild old findings.
+
+The packet contains the current question/source/answer, prior answer, earlier active findings, responses and one
+conservative span covering all edits. The server verifies the parent first, then prepares the packet transiently.
+The exported builder is useful to in-process callers but is not required for remote clients. A mismatched caller
+binding returns the expected input without consuming the attempt; a corrected submission can run once. Unknown
+or tampered history returns no prepared packet. Once a valid repair starts, a failure still consumes the attempt.
 
 The repair reader gets both full drafts as context and judges earlier findings, edits and their effects on
 dependent conclusions. It returns one `resolved`, `unresolved` or `disputed` verdict per earlier finding. A
@@ -932,7 +945,7 @@ pass does not verify a semantic repair. Correct content can remain unchanged aft
 ### Optional Venice route and operational limits
 
 With `ASKRIGOR_SENSE_CHECK_VENICE=on` too, the app can request `{"mode":"server"}` for the initial reading, or
-omit `review` from the bound repair packet. Server calls start only after the ordinary check passes. A blocked
+omit `review` from the bound repair packet. All modes wait until the ordinary check passes and authorized research is complete, without consuming an attempt while waiting. A blocked
 ordinary result, unavailable reader, timed-out attempt, duplicate or changed draft gets an explicit sense-check
 state. The six ordinary stopping checks, required next steps and limits are unchanged.
 
@@ -944,7 +957,7 @@ calls. When the server finishes a failed reading, its ordinary result remains av
 shorter timeout that this server cannot discover; delivery after such a timeout is not guaranteed.
 
 History keeps digests, random review IDs, outcome codes, expiry and a repair reservation only. It retains no raw
-draft, question, quotation or reader reply. There are at most 2,000 active records; a full store refuses new work
+draft, question, quotation or reader reply. A route enum permits the single caller fallback described above. There are at most 2,000 active records; a full store refuses new work
 rather than evicting live reservations. Expired records are swept. A restart loses history; multiple processes do
 not share a global attempt cap. The existing credit ceiling is a separate protection. Caller-run model invocations
 are outside the server's spending control.
