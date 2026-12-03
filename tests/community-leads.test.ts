@@ -199,14 +199,23 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research community_le
       server!.listen(0, "127.0.0.1", resolve);
     });
     const { port } = server.address() as AddressInfo;
+    const endpoint = new URL(`http://127.0.0.1:${port}/mcp`);
+    const localFetch = globalThis.fetch;
+    vi.stubGlobal("fetch", async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = new URL(input instanceof Request ? input.url : input);
+      // The endpoint checks reported Reddit links. Fixtures have no upstream to check.
+      if (url.origin !== endpoint.origin) throw new Error("Offline community-leads fixture");
+      return localFetch(input, init);
+    });
     client = new Client({ name: "community-leads-test", version: "0.1.0" });
-    await client.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${port}/mcp`)));
+    await client.connect(new StreamableHTTPClientTransport(endpoint));
   });
   afterAll(async () => {
     await client?.close();
     if (server !== undefined) await new Promise<void>((resolve, reject) => {
       server!.close((error) => error ? reject(error) : resolve());
     });
+    vi.unstubAllGlobals();
     vi.unstubAllEnvs();
   });
   // Leads are always given, undefined when the call leaves community_leads out.
