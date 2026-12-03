@@ -195,3 +195,15 @@ the verified authenticated body rather than the raw token representation.
 Account erasure retains access to request data with the directory disabled.
 No new research method, paid calls or catalog changes. The original
 brainstorm remains suggestions, not built or part of this release.
+
+### Release notice correction, 3 December
+
+The repaired head 624893a2 passed all seven hosted checks. Release inspection
+found that the public privacy notice covered comments on findings, but not
+the new request and progress records. Added an accurate section covering
+separate consent in both modes, public fields, anonymous participation,
+private derived ownership keys, replay-digest retention, removal and the
+unverified nature of progress. Publish this exact static notice before
+enabling new public request writes. The rest of the approved feature is
+unchanged. Do not deploy unrelated changes; no new paid calls or data
+collection were authorized by this notice.
