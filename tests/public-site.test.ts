@@ -66,7 +66,7 @@ describe("AskRigor public site", () => {
       const content = await pageHtml(file);
       expect(content).toMatch(/each research message|each \*\*@AskRigor\*\* research message/u);
       expect(content).toMatch(
-        /(?:^> |<code>)follow every askrigor step exactly and fix every problem it lists(?:$|<\/code>)/mu,
+        /(?:^> |<code>)follow every step of AskRigor protocol exactly and fix all problems it indicates(?:$|<\/code>)/mu,
       );
     },
   );

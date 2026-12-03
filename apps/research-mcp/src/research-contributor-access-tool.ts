@@ -1612,19 +1612,17 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const chatgpt = isChatGptCall(extra);
       const firstLine = parsed.action === "inspect" && access.status === "ACTIVE" && !chatgpt
         ? planBuildingLine(planned) : undefined;
-      let fullProtocolLine: string | undefined;
-      if (parsed.action === "inspect" && access.status === "ACTIVE" &&
-          options.fullProtocolFor?.(accountKey, devAccount) === true) {
-        if (chatgpt) fullProtocolLine = FULL_PROTOCOL_CHATGPT;
-        else fullProtocolLine = options.hrpCoreFor?.(accountKey, devAccount) === true
-          ? FULL_PROTOCOL_INSPECT_WITH_CORE : FULL_PROTOCOL_INSPECT;
-      }
+      const fullProtocolLine = parsed.action === "inspect" && access.status === "ACTIVE" &&
+          options.fullProtocolFor?.(accountKey, devAccount) === true
+        ? (options.hrpCoreFor?.(accountKey, devAccount) === true ? FULL_PROTOCOL_INSPECT_WITH_CORE : FULL_PROTOCOL_INSPECT)
+        : undefined;
+      const chatgptReminder = fullProtocolLine !== undefined && chatgpt ? FULL_PROTOCOL_CHATGPT : undefined;
       const correctionReportStep = parsed.action === "inspect" && settings?.detailedLessonReports === true
         ? DETAILED_CORRECTION_REPORT_GUIDANCE : undefined;
       // Owner answer 457: inspect's first sentence, while the first look's trial holds for the account (text D).
       const firstLookLine = parsed.action === "inspect" && options.firstLook?.(accountKey, devAccount) === true
         ? FIRST_LOOK_INSPECT : undefined;
-      const inspectStep = [firstLookLine, fullProtocolLine, nextStep ?? askedRequest, firstLine,
+      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, firstLine,
         correctionReportStep].filter(Boolean).join(" ");
       const accessMessage = access.status === "ACTIVE"
         ? `AskRigor research access is active in ${access.mode === "FREE_CONTRIBUTOR" ? "free contributor" : "paid private"} mode.` +
@@ -1638,7 +1636,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       return {
         content: [{
           type: "text",
-          text: [firstLookLine, fullProtocolLine, accessMessage, noticeMessage].filter(Boolean).join(" ") +
+          text: [firstLookLine, fullProtocolLine, chatgptReminder, accessMessage, noticeMessage].filter(Boolean).join(" ") +
             (plain === undefined ? "" : ` ${plainAnswerRequest(plain.note,
               options.claimAccounting?.(accountKey, devAccount) === true, planned)}`) +
             (askedRequest === undefined ? "" : ` ${askedRequest}`) +
