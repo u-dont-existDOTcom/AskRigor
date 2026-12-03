@@ -1,3 +1,4 @@
+import { atlasFundingFlagSchema } from "@askrigor/evidence-repository";
 import { createHash } from "node:crypto";
 
 import {
@@ -120,6 +121,7 @@ const storedFindingSchema = z.object({
   // Owner answer 252a: the research behind the finding, as the save stored it.
   backing: z.array(storedBackingSchema).min(1).max(BACKING_LIMITS.lines).optional(),
   source_reading: z.array(sourceReadingSchema).min(1).max(10).optional(),
+  funding_flag: atlasFundingFlagSchema.optional(),
   forum_signal: storedForumSignalSchema.optional(),
   // Owner answer 307b: the videos the person named, each as the watch page the save stored.
   named_videos: z.array(z.string().regex(NAMED_VIDEO_LINK)).min(1).max(NAMED_VIDEOS_PER_FINDING).optional(),
@@ -224,7 +226,7 @@ export function parseFindingsRecordBody(
     // 252a); a card whose backing quotes were not all kept names that in stored_without, so this reads only a whole one.
     const checked = {
       ...checkedCard,
-      findings: stored.card.findings.map(({ verified_bases: _bases, source_reading: _reading, backing, ...finding }) => ({
+      findings: stored.card.findings.map(({ verified_bases: _bases, source_reading: _reading, funding_flag: _funding, backing, ...finding }) => ({
         ...finding,
         ...(backing === undefined ? {} : {
           backing: backing.map(({ text: _text, sentence_section: _sentence, conclusion_section: _conclusion, ...line }) => line),

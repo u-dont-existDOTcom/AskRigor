@@ -685,10 +685,10 @@ describe("finalize_research, save_research_findings and the findings library", (
       },
     } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp/claude", ...options });
     return async (input: Record<string, unknown>, subject?: string) => {
-      const { finalizeResearchInputSchema } = await import("../apps/research-mcp/src/research-finalization-gate.js");
+      const { finalizeResearchRuntimeInputSchema } = await import("../apps/research-mcp/src/research-finalization-gate.js");
       // The contribution tool accepts any call and checks it itself; the access tool's input is plain.
       const parsed = name === "finalize_research" && !("later_inputs" in input)
-        ? finalizeResearchInputSchema.parse(input)
+        ? finalizeResearchRuntimeInputSchema().parse(input)
         : name === "save_research_findings" ? saveResearchFindingsInputSchema.parse(input) : input;
       // A checked answer says how each key study it cites was read (the owner, 5 Nov 2026); the shared helper gives
       // these fixtures its words after the published schema has read the call.
@@ -718,7 +718,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     research_target: TARGET,
     research_depth: "deep",
     intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
-    key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated" }],
+    key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated", funding: "independent" as const }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     findings_card: CHECKED_CARD,
     reported_model: "Example Model 2026-08-06",
@@ -1059,7 +1059,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     const { findings_card: _card, ...withoutCard } = request();
     // A key source the research has no receipt for leaves the check open.
     const unfinished = { ...withoutCard, key_sources: [...withoutCard.key_sources,
-      { read_depth: "abstract_only", answer_marker: "Other", id: "PMID:31000001", status: "validated" }] };
+      { read_depth: "abstract_only", answer_marker: "Other", id: "PMID:31000001", status: "validated", funding: "independent" as const }] };
     const first = await finalize(unfinished, "auth0|free");
     const open = first.structuredContent as unknown as FinalizeResearchOutput & { round_token?: string };
     expect(open.status).toBe("not_ready");
@@ -1360,7 +1360,7 @@ describe("finalize_research, save_research_findings and the findings library", (
       receipts: [...request().receipts, issueResearchReceipt("full_text_lead", {
         doi: LEAD, state: "PAYWALL_OR_LOGIN_REQUIRED",
       }, { secret: SECRET })],
-      key_sources: [...request().key_sources, { read_depth: "abstract_only", answer_marker: "Study", id: LEAD, status: "lead_only" }],
+      key_sources: [...request().key_sources, { read_depth: "abstract_only", answer_marker: "Study", id: LEAD, status: "lead_only", funding: "independent" as const }],
       findings_card: leadCard,
       answer_draft: draft,
     });
@@ -1796,7 +1796,7 @@ describe("finalize_research, save_research_findings and the findings library", (
     });
     // A key source with no receipt holds the answer back, and the card, which rests on the other, still checks.
     const result = await finalize(request({ key_sources: [...request().key_sources,
-      { read_depth: "partial_text" as const, answer_marker: "Other", id: "PMC7654321", status: "validated" }] }), "auth0|free");
+      { read_depth: "partial_text" as const, answer_marker: "Other", id: "PMC7654321", status: "validated", funding: "independent" as const }] }), "auth0|free");
     const output = result.structuredContent as { status: string; next_step_kinds: string[]; findings_card: { status: string } };
     expect(output.status).toBe("not_ready");
     expect(calls).toEqual([]);

@@ -2,7 +2,7 @@
 import { advisoryNotes, assertNextStepsContract, inventory } from "./helpers/finalize-next-steps-contract.js";
 import { describe, expect, it } from "vitest";
 import {
-  finalizeResearch as finalizeResearchUnwrapped, finalizeResearchInputSchema, TOOL_LIST_REFRESH_HINT, type FinalizeResearchInput
+  finalizeResearch as finalizeResearchUnwrapped, finalizeResearchRuntimeInputSchema, TOOL_LIST_REFRESH_HINT, type FinalizeResearchInput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { communitySkipCaveat, withCommunitySkip } from "./helpers/community-skip.js";
@@ -28,7 +28,7 @@ const base = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchI
   commercial_review_applicability: declaration, intervention_identity: declaration,
   lab_preparation: declaration,
   full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates absence checks." },
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Study" }],
+  key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Study" }],
   absence_claims: [{ quote, state: "not_established", studies: [DOI] }], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
   answer_draft: `[Study](https://doi.org/${DOI}) was read. ${quote}`, ...overrides
 });
@@ -144,7 +144,7 @@ describe("declared contested intervention evidence-strength verdicts", () => {
         "when none were."
     );
     expect(absence.items.properties.studies.description).toContain("not_established");
-    expect(finalizeResearchInputSchema.parse(base()).absence_claims?.[0]?.state).toBe("not_established");
+    expect(finalizeResearchRuntimeInputSchema().parse(base()).absence_claims?.[0]?.state).toBe("not_established");
   });
 });
 

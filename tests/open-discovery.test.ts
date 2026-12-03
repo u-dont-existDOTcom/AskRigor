@@ -199,7 +199,7 @@ const input = (overrides: Record<string, unknown> = {}, later: Record<string, un
   community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
   not_relevant_reason: REASON, commercial_review_applicability: NOT_APPLICABLE, intervention_identity: NOT_APPLICABLE,
   full_text_search: { status: "not_needed", reason: REASON }, lab_preparation: NOT_APPLICABLE,
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
   safety_claims: [], safety_question: false, mechanism_claims: [], recommendations: [],
   answer_draft: [`[Trial](https://doi.org/${DOI}) (${AUDITED}) tested a program.`, FOLLOWED_SENTENCE,
@@ -219,7 +219,7 @@ const ASK_RAN = "open_discovery is missing: this research marked";
 describe("the final check reads the open discovery declaration against the receipts (notes and limits only)", () => {
   it("keeps the six blocking checks, and blocks on none of this", () => {
     expect(FINAL_CHECK_BLOCKING_RULES).toEqual(["source_provenance", "read_depth", "numbers", "harm_screen",
-      "retractions", "plain_answer_comparison"]);
+      "retractions", "plain_answer_comparison", "funding"]);
     for (const result of [
       check({}, { open_discovery: { open: true } }),
       check({ receipts: [...input().receipts, searchReceipt(DISCOVERY_QUERY, { dv: "1" })] },

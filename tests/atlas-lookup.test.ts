@@ -321,7 +321,7 @@ describe("passing final check carries Atlas reuse into the saved-card receipt", 
       intervention_identity: { status: "not_applicable", reason: "No coded or multi-ingredient intervention." },
       lab_preparation: { status: "not_applicable", reason: "No lab result is interpreted or test planned." },
       full_text_search: { status: "not_needed", reason: "The fixture isolates the Atlas reuse contract." },
-      key_sources: [{ id: "10.1002/art.41142", status: "validated", read_depth: "full_text_audited", answer_marker: "2020 review" }],
+      key_sources: [{ id: "10.1002/art.41142", status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "2020 review" }],
       atlas_reuse: declarations, findings_card: CARD, answer_draft: `${CARD.findings[0]!.answer_quote}\n\n${quote}`,
     } as FinalizeResearchInput;
     const first = finalizeResearch(input, { ...receipt, findings: "save" });

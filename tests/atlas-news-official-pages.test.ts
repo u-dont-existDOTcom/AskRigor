@@ -20,7 +20,7 @@ import {
   lookUpNewsPages, NEWS_PAGE_LIMIT, NEWS_PAGE_MILLISECONDS, type NewsLine, type NewsPageRequest,
 } from "../apps/research-mcp/src/news/web-page.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
-import { addressNamesPaper, finalizeResearchInputSchema } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { addressNamesPaper, finalizeResearchRuntimeInputSchema } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { webPageBlocks } from "../apps/research-mcp/src/source-lines.js";
 import { communitySkipCaveat } from "./helpers/community-skip.js";
@@ -314,7 +314,7 @@ describe("finalize_research looks an official notice's quotes up in the page its
     };
     const finalize = (given: string[], laterInputs: Record<string, unknown>, source = NOTICE) => call("finalize_research",
       withSourceReading({
-        ...finalizeResearchInputSchema.parse({
+        ...finalizeResearchRuntimeInputSchema().parse({
           lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
           full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the news card's lookups." },
           receipts: given,
@@ -327,8 +327,8 @@ describe("finalize_research looks an official notice's quotes up in the page its
           research_depth: "deep",
           intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded product." },
           key_sources: [
-            { read_depth: "full_text_read" as const, answer_marker: "Notice", id: source, status: "validated" },
-            { read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated" },
+            { read_depth: "full_text_read" as const, answer_marker: "Notice", id: source, status: "validated", funding: "independent" as const },
+            { read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated", funding: "independent" as const },
           ],
           absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [],
           safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],

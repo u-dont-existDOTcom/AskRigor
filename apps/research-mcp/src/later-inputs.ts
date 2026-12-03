@@ -13,6 +13,8 @@ import { shareCodeSchema, sharedAnswerIdSchema, sharedAnswerInputSchema } from "
 import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
 import { sourceReadingInputSchema } from "./source-reading.js";
 import { keyNameSchema, nameFormsSchema, searchCoverageSchema } from "./absence-searches.js";
+import { laterKeySourcesSchema } from "./key-source.js";
+import { fundingRecommendationsSchema } from "./study-funding.js";
 import { studyMapSchema } from "./study-map.js";
 import { ATLAS_SHOWN_BY, keepItemsInputSchema } from "./atlas/kept-review.js";
 import { topicPrivacyReviewSchema } from "./atlas/publication-review.js";
@@ -115,10 +117,12 @@ const findingsSaveMarkerSchema = z.unknown().optional();
 
 const LATER_INPUT_SHAPES = Object.freeze({
   finalize_research: {
+    key_sources: laterKeySourcesSchema,
+    funding_recommendations: fundingRecommendationsSchema.optional(),
     community_evidence: z.enum(["researched", "not_relevant"]).optional()
       .describe("Community research declaration. Missing declarations, coverage and lane-report gaps are notes; material access boundaries remain limits to state in your own words."),
     treatment_choice: z.enum(["compared", "not_compared"]).optional()
-      .describe("Treatment comparison declaration. Missing declarations, unfinished research and wording gaps are notes; only the five source, reading, number, harm-screen and retraction checks block."),
+      .describe("Treatment comparison declaration. Missing declarations, unfinished research and wording gaps are notes; only the seven final checks can block."),
     open_leads: openLeadsSchema.optional()
       .describe("Optional planning for a later pass: studies or communities not yet reached, with what each could change."),
     another_pass_estimate: researchPlanSchema.shape.another_pass_estimate

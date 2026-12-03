@@ -22,7 +22,7 @@ import {
   TARGET_MATCHES,
   TOOL_LIST_REFRESH_HINT,
   finalizeResearch as finalizeResearchUnwrapped,
-  finalizeResearchInputSchema,
+  finalizeResearchRuntimeInputSchema,
   finalizeResearchPublishedInputSchema,
   isProgramNotDescribed,
   namedTargetCaveat,
@@ -83,7 +83,7 @@ const matches = (match: (typeof TARGET_MATCHES)[number]) => ({
   target_population: match, target_outcome: match, target_time_horizon: match
 });
 const source = (id: string, marker: string, overrides: Partial<KeySource> = {}): KeySource => ({
-  id, status: "validated", read_depth: "full_text_audited", answer_marker: marker, ...overrides
+  id, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: marker, ...overrides
 });
 // (D) ten maximal countermovement jumps three times a week for eight months, measuring heel bone: different throughout.
 const jumpTrial = source(JUMPS, "Jump trial", matches("different"));
@@ -573,7 +573,7 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research named_target
     { unwatched_videos: [{ video_id: VIDEO, content_from: "transcript" }] }
   ])("notes a malformed declaration (%j) and still checks the answer", async (invalid) => {
     const input = { ...packageFor(), ...invalid };
-    expect(finalizeResearchInputSchema.safeParse(input).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(input).success).toBe(false);
     const result = surface === "gate"
       ? finalizeResearch(input, { secret: SECRET })
       : (await client!.callTool({ name: "finalize_research", arguments: withSourceReading(input) })).structuredContent as FinalizeResearchOutput;

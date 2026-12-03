@@ -132,7 +132,7 @@ const request = (card: unknown, overrides: Partial<FinalizeResearchInput> = {}):
   community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
   not_relevant_reason: "Isolates the findings card's exact checks with synthetic receipts and text.",
   treatment_choice: "not_compared",
-  key_sources: [{ read_depth: "full_text_audited", answer_marker: "Study", id: DOI, status: "validated" }],
+  key_sources: [{ read_depth: "full_text_audited", answer_marker: "Study", id: DOI, status: "validated", funding: "independent" as const }],
   answer_draft: `${TREMOR_SENTENCE} ${NAUSEA_SENTENCE} ${ABSENT_SENTENCE}\n\n[Study](https://doi.org/${DOI})`,
   absence_claims: [{ quote: ABSENT_SENTENCE, state: "support_not_located" }], scale_results: [],
   binary_results: [TREMOR_RESULT, NAUSEA_RESULT], user_observations: [], proposed_tests: [], safety_claims: [],

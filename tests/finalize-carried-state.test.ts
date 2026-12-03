@@ -3,7 +3,7 @@ import { createHmac } from "node:crypto";
 import { deflateRawSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { issueCarriedState, verifyCarriedState, type CarriedState } from "../apps/research-mcp/src/carried-state.js";
-import { CORRECTION_REPORT_OFFER, finalizeResearch, finalizeResearchInputSchema, parseFinalizeResearchInput, repeatedNotesLine, type FinalizeResearchInput } from "../apps/research-mcp/src/research-finalization-gate.js";
+import { CORRECTION_REPORT_OFFER, finalizeResearch, finalizeResearchInputSchema, finalizeResearchRuntimeInputSchema, parseFinalizeResearchInput, repeatedNotesLine, type FinalizeResearchInput } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 const SECRET = "carried-state-fixture-secret-01234567890123456789";
 const NOW = () => new Date("2026-10-17T12:00:00.000Z");
@@ -305,9 +305,9 @@ describe("observation, test and correction declarations (109)", () => {
     expect(advisoryNotes(finalizeResearch(input, { secret: SECRET })).join("\n")).toContain(
       `proposed_tests is missing: with answer_draft, it lists each test or self-measurement the answer proposes, ${wording}`);
     expect(finalizeResearchInputSchema.shape.proposed_tests.description).toContain(wording);
-    expect(finalizeResearchInputSchema.safeParse(base({ proposed_tests: [{ quote: "Test.", repeats: false as never, blinded: true }] })).success).toBe(false);
-    expect(finalizeResearchInputSchema.safeParse(base({ proposed_tests: [{ quote: "Test.", repeats: null as never, blinded: true }] })).success).toBe(false);
-    expect(finalizeResearchInputSchema.safeParse(base({ user_observations: [{ ...observation, observation: "甲".repeat(201) }] })).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(base({ proposed_tests: [{ quote: "Test.", repeats: false as never, blinded: true }] })).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(base({ proposed_tests: [{ quote: "Test.", repeats: null as never, blinded: true }] })).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(base({ user_observations: [{ ...observation, observation: "甲".repeat(201) }] })).success).toBe(false);
   });
   it("requires uncertainty and unblinded caveats, checks repetition indexes and exact difference quotes", () => {
     const result = check({ user_observations: [{ ...observation, response: "uncertain" }], proposed_tests: [{ quote: "Try again.", repeats: 0, blinded: false }, { quote: "Different test.", repeats: 5, difference: "Different timing.", blinded: true }] });
@@ -378,10 +378,10 @@ describe("27 Oct community carry regressions", () => {
       withdrawn_named_communities: [{ name: "r/exampleone", reason: "The combined label was misattributed." }] });
     expect(advisoryNotes(wrong).join("\n")).toContain("withdrawn_named_communities[0].name is not an enforced earlier-turn name");
     expect(wrong.carried!.named_communities).toEqual(["r/ExampleOne"]);
-    for (const reason of ["x".repeat(9), "x".repeat(301)]) expect(finalizeResearchInputSchema.safeParse(base({
+    for (const reason of ["x".repeat(9), "x".repeat(301)]) expect(finalizeResearchRuntimeInputSchema().safeParse(base({
       withdrawn_named_communities: [{ name: "r/ExampleOne", reason }]
     })).success).toBe(false);
-    for (const reason of ["x".repeat(10), "x".repeat(300)]) expect(finalizeResearchInputSchema.safeParse(base({
+    for (const reason of ["x".repeat(10), "x".repeat(300)]) expect(finalizeResearchRuntimeInputSchema().safeParse(base({
       withdrawn_named_communities: [{ name: "r/ExampleOne", reason }]
     })).success).toBe(true);
     const currentOnly = check({ carried_state: first.carry_forward, round_token: first.round_token,

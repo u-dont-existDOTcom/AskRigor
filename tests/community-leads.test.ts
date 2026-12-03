@@ -79,7 +79,7 @@ const packageFor = (leads: Leads, overrides: Record<string, unknown> = {}): Reco
   not_relevant_reason: "Synthetic fixture isolates the community leads.",
   lab_preparation: NOT_APPLICABLE, intervention_identity: NOT_APPLICABLE, commercial_review_applicability: NOT_APPLICABLE,
   full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the community leads." },
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
   mechanism_claims: [], recommendations: [], safety_claims: [], safety_question: false,
   answer_draft: `${STUDY_LINE}\n\n${SEARCHED}`,

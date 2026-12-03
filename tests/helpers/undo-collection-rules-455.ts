@@ -16,8 +16,17 @@ function rewind(text: string, delta: Delta, label: string): string {
   return text;
 }
 
+/** W22's proposed HRP 20.6.52 back to the 20.6.51 release, byte for byte. */
+export function undoMakerStudyWeight(text: string): string {
+  if (!text.includes('<Protocol name="HRP" version="20.6.52" revisionDate="2026-12-03"')) return text;
+  const { hrp } = JSON.parse(readFileSync(new URL(
+    "../fixtures/protocol-edits/2026-12-03-maker-study-weight.json", import.meta.url), "utf8")) as { hrp: Delta };
+  return rewind(text, hrp, "MAKER_STUDY_WEIGHT_HRP");
+}
+
 /** HRP 20.6.51 (owner answers 455 3a, 458 1a 2a 3a 4a) back to 20.6.50, byte for byte; other versions pass through. */
 export function undoCollectionRules455Hrp(text: string): string {
+  text = undoMakerStudyWeight(text);
   if (!text.includes('<Protocol name="HRP" version="20.6.51" revisionDate="2026-12-02"')) return text;
   return rewind(text, record().hrp, "COLLECTION_RULES_455_HRP");
 }

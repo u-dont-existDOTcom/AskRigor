@@ -1,3 +1,4 @@
+import { FUNDING_INPUT_GUIDANCE } from "../apps/research-mcp/src/study-funding.js";
 import { createHash, createHmac } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { request as httpRequest } from "node:http";
@@ -979,7 +980,7 @@ describe("AskRigor MCP tools", () => {
           research_target: "Adults with hip osteoarthritis comparing treatment programs",
           answer_draft: "Synthetic answer awaiting receipt verification.",
           intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
-          key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1000/forged", status: "validated" }]
+          key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1000/forged", status: "validated", funding: "independent" as const }]
         }
       });
       expect(unsupported.isError).not.toBe(true);
@@ -2675,7 +2676,7 @@ describe("AskRigor MCP tools", () => {
         "\"abstract only\" beside it in the answer, in the answer's language, and give finalize_research, from its " +
         "first call, an entry in later_inputs.source_reading as {source, reading, quote}: source this study's id as " +
         "key_sources gives it, reading abstract_only, and quote those words as answer_draft has them. The final check " +
-        "holds back an answer that cites this study as a key source without saying how it was read.");
+        "holds back an answer that cites this study as a key source without saying how it was read. " + FUNDING_INPUT_GUIDANCE);
       // The review of 11 Nov 2026: Gemini's catalog has no finalize_research, so its sentence stops at the answer's words.
       const gemini = createAskRigorServer("gemini");
       const geminiClient = new Client({ name: "askrigor-gemini-record-test", version: "0.1.0" });
@@ -3228,15 +3229,15 @@ describe("AskRigor MCP tools", () => {
         protocol: "hrp",
         manifest: {
           name: "HRP",
-          version: "20.6.51",
-          revisionDate: "2026-12-02",
-          sha256: "bf035851ef87b0de24293c78836605696c3fbe7982286e2fb4ccbcb262034463"
+          version: "20.6.52",
+          revisionDate: "2026-12-03",
+          sha256: "8633be72e939dc77c065206b192bb68c6ca63570f4e4db9c53ea026b8353b879"
         },
         scope: "full",
         page: 1,
         next_page: 2,
         complete: false,
-        scope_sha256: "bf035851ef87b0de24293c78836605696c3fbe7982286e2fb4ccbcb262034463"
+        scope_sha256: "8633be72e939dc77c065206b192bb68c6ca63570f4e4db9c53ea026b8353b879"
       });
       const pageCount = (first.structuredContent as { page_count: number }).page_count;
       expect(builtContent(first, "load_protocol")).toEqual([

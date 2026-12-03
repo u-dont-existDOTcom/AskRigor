@@ -168,6 +168,11 @@ export function atlasTopicReviewSha256(publication: string, topic: AtlasPublicat
   return sha256(`askrigor.atlas.topic.v1\n${publication}\n${topic.key}\n${topic.label}`);
 }
 
+/** The final check's summary of caller-declared funding, with no funding quotes or recommendation text. */
+export const atlasFundingFlagSchema = z.enum([
+  "interested_party_only", "funding_not_checked", "funding_not_reported", "independence_unconfirmed",
+]);
+
 export const atlasPublishedFindingSchema = z.object({
   schema: z.enum([ATLAS_PUBLICATION_SCHEMA, ATLAS_PUBLICATION_SCHEMA_V2, ATLAS_PUBLICATION_SCHEMA_V3]),
   topic: atlasPublicationTopicSchema.nullable(),
@@ -207,6 +212,7 @@ export const atlasPublishedFindingSchema = z.object({
   // Owner answer 311a: the app that sent the checking call made the final check's AI readings, from the saved card's
   // stamp. It goes with any version, so a finding that makes only a version 1 or 2 publication still says so.
   ai_readings: z.literal(ATLAS_AI_READINGS_CALLER).optional(),
+  funding_flag: atlasFundingFlagSchema.optional(),
 }).strict().superRefine((published, context) => {
   // Versions 2 and 3 always have the card's question and usual answer; version 1 has none of version 2's fields, and
   // versions 1 and 2 none of version 3's.

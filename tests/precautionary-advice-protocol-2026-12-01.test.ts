@@ -47,9 +47,9 @@ describe("precautionary advice in the health research protocol", () => {
 
   it("keeps the review cases with the versioned edit and restores the previous protocol exactly", async () => {
     const { text: running, manifest } = await loadProtocolSectionSnapshot("hrp");
-    // Since HRP 20.6.51 the running file is newer; its own test checks its manifest. This layer is HRP 20.6.50.
+    // Since HRP 20.6.52 the running file is newer; its own test checks its manifest. This layer is HRP 20.6.50.
     expect(manifest).toEqual({
-      name: "HRP", version: "20.6.51", revisionDate: "2026-12-02", sha256: sha256(running)
+      name: "HRP", version: "20.6.52", revisionDate: "2026-12-03", sha256: sha256(running)
     });
     const text = undoCollectionRules455Hrp(running);
     expect(text.split('<Protocol name="HRP" version="20.6.50" revisionDate="2026-12-02"')).toHaveLength(2);

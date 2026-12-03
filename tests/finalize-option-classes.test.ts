@@ -15,7 +15,7 @@ import {
   OPTION_CLASS_STATES,
   TOOL_LIST_REFRESH_HINT,
   finalizeResearch,
-  finalizeResearchInputSchema,
+  finalizeResearchRuntimeInputSchema,
   finalizeResearchPublishedInputSchema,
   optionClassCaveat,
   type FinalizeResearchInput,
@@ -69,7 +69,7 @@ const packageFor = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeRes
   not_relevant_reason: "Synthetic fixture isolates the option classes.",
   lab_preparation: notApplicable, intervention_identity: notApplicable,
   full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the option classes." },
-  key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
   mechanism_claims: [], recommendations: [], safety_claims: [], safety_question: false,
   option_classes: [supplements], answer_draft: `${STUDY_LINE}\n\n${SEARCHED}`,
@@ -439,7 +439,7 @@ describe.each(["gate", "MCP endpoint"] as const)("finalize_research option_class
     { answer_quote: "a".repeat(1_001) }, { extra: "unexpected" }
   ])("notes a malformed entry (%j) and still checks the answer", async (invalid) => {
     const input = withSourceReading({ ...packageFor(), option_classes: [{ ...supplements, ...invalid }] });
-    expect(finalizeResearchInputSchema.safeParse(input).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(input).success).toBe(false);
     const result = surface === "gate"
       ? finalizeResearch(input, { secret: SECRET })
       : (await client!.callTool({ name: "finalize_research", arguments: input })).structuredContent as FinalizeResearchOutput;

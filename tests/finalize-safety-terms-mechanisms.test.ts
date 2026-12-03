@@ -2,7 +2,7 @@
 import { advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
 import { describe, expect, it } from "vitest";
 import {
-  FINALIZE_REMINDER, finalizeResearch as finalizeResearchUnwrapped, finalizeResearchInputSchema, TOOL_LIST_REFRESH_HINT, type FinalizeResearchInput
+  FINALIZE_REMINDER, finalizeResearch as finalizeResearchUnwrapped, finalizeResearchRuntimeInputSchema, TOOL_LIST_REFRESH_HINT, type FinalizeResearchInput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { communitySkipCaveat, withCommunitySkip } from "./helpers/community-skip.js";
@@ -34,8 +34,8 @@ const base = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchI
   commercial_review_applicability: declaration, intervention_identity: declaration, lab_preparation: declaration,
   full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates declaration checks." },
   key_sources: [
-    { id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" },
-    { id: RAT, status: "validated", read_depth: "full_text_audited", answer_marker: "Rat study" }
+    { id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Trial" },
+    { id: RAT, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Rat study" }
   ],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
   answer_draft: LINKS, ...overrides
@@ -277,7 +277,7 @@ describe("finalize_research mechanism_claims (owner question 88, issue #330)", (
       "its research_receipt, then add it to key_sources with its read depth and link. A source no AskRigor tool can " +
       "look up, such as a page only your own search found, is not a key source: say in the answer that AskRigor did " +
       "not look it up."]);
-    expect(finalizeResearchInputSchema.safeParse({
+    expect(finalizeResearchRuntimeInputSchema().safeParse({
       ...base(), mechanism_claims: [{
         quote: QUOTE, use_route: "by mouth", evidence_route: "oral", evidence_in: "people", studies: [RAT]
       }]

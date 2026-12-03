@@ -9,7 +9,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  finalizeResearch, finalizeResearchInputSchema, forumThreadDigest, TOOL_LIST_REFRESH_HINT,
+  finalizeResearch, finalizeResearchRuntimeInputSchema, forumThreadDigest, TOOL_LIST_REFRESH_HINT,
   type FinalizeResearchInput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import {
@@ -53,7 +53,7 @@ function base(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchI
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
     commercial_review_applicability: { status: "not_applicable", reason: "Synthetic comparisons do not concern a commercial product." },
     intervention_identity: { status: "not_applicable", reason: "No coded or multi-ingredient study intervention." },
-    key_sources: [{ id: DOI, status: "validated", read_depth: "partial_text", answer_marker: "Study" }],
+    key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "partial_text", answer_marker: "Study" }],
     principal_communities: searches.map(({ community: name, platform }) => ({ name, platform })),
     community_searches: searches, absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [],
     mechanism_claims: [], recommendations: [],
@@ -530,7 +530,7 @@ describe("strict declaration schemas", () => {
   ])("rejects invalid report identity %j", (overrides) => {
     const input = base();
     Object.assign(input.community_searches![0]!, overrides);
-    expect(finalizeResearchInputSchema.safeParse(input).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(input).success).toBe(false);
   });
   // ChatGPT's app shows report_identity only as "unknown", and lesson #30's 2026-10-16 regression sent one object.
   const single = (value: unknown): FinalizeResearchInput => {
@@ -544,13 +544,13 @@ describe("strict declaration schemas", () => {
     return { ...rest, carried: state };
   };
   it("accepts one report identity object and checks it as a list of one", () => {
-    expect(finalizeResearchInputSchema.parse(single(identity())).community_searches![0]!.report_identity).toEqual([identity()]);
+    expect(finalizeResearchRuntimeInputSchema().parse(single(identity())).community_searches![0]!.report_identity).toEqual([identity()]);
     expect(withoutReceipt(run(shown(single(identity()))))).toEqual(withoutReceipt(run(shown(base()))));
     expect(advisoryNotes(run(shown(single(identity({ reports_read: 3 })))))).toEqual([sumStep]);
   });
   it.each([{ ...identity(), unexpected: true }, identity({ reports_read: -1 }), identity({ exposure: " " })])(
     "rejects an invalid single report identity %j", (value) => {
-      expect(finalizeResearchInputSchema.safeParse(single(value)).success).toBe(false);
+      expect(finalizeResearchRuntimeInputSchema().safeParse(single(value)).success).toBe(false);
     });
   it("accepts one report identity object at the MCP endpoint, whose published schema allows it", async () => {
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
@@ -581,13 +581,13 @@ describe("strict declaration schemas", () => {
     { ...claim(), arms: [{ ...claim().arms[0], unit: " " }, claim().arms[1]] },
     { ...claim(), arms: [{ ...claim().arms[0], unexpected: true }, claim().arms[1]] }
   ])("rejects invalid comparison %j", (invalid) => {
-    expect(finalizeResearchInputSchema.safeParse({ ...base(), comparison_claims: [invalid] }).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse({ ...base(), comparison_claims: [invalid] }).success).toBe(false);
   });
   it("bounds comparison claims at twelve and trims exposure and unit labels", () => {
-    expect(finalizeResearchInputSchema.safeParse(base({ comparison_claims: Array.from({ length: 13 }, () => claim()) })).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse(base({ comparison_claims: Array.from({ length: 13 }, () => claim()) })).success).toBe(false);
     const input = base({ comparison_claims: [claim(1, 1, " mg ", "mg")] });
     input.community_searches![0]!.report_identity![0]!.exposure = " form A ";
-    const parsed = finalizeResearchInputSchema.parse(input);
+    const parsed = finalizeResearchRuntimeInputSchema().parse(input);
     expect(parsed.community_searches![0]!.report_identity![0]!.exposure).toBe("form A");
     expect(parsed.comparison_claims![0]!.arms[0]!.unit).toBe("mg");
   });

@@ -193,6 +193,7 @@ function publishedFieldsOf(record: FindingsRecord, findingNumber: number,
     // Owner answer 307b: the videos the person named, as the save stored their watch pages.
     ...(named.length === 0 ? {} : { named_videos: named }),
     ...(callerMadeAiReadings(record) ? { ai_readings: ATLAS_AI_READINGS_CALLER } : {}),
+    ...(finding.funding_flag === undefined ? {} : { funding_flag: finding.funding_flag }),
   };
 }
 

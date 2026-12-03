@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 
 import { loadProtocol, loadProtocolSectionSnapshot, protocolSections } from "../packages/protocol/src/index.js";
+import { undoMakerStudyWeight } from "./helpers/undo-collection-rules-455.js";
 import { OPTIONS_FROM_LIVING_TRADITIONS_CASE_IDS, undoOptionsFromLivingTraditions }
   from "./helpers/undo-options-from-living-traditions.js";
 
@@ -33,7 +34,7 @@ const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 describe("HRP 20.6.46: open options from living traditions (owner answer 410b)", () => {
   it("preserves the approved rule bytes immediately after TraditionOwnAccount", async () => {
     const { text, manifest } = await loadProtocolSectionSnapshot("hrp");
-    expect(manifest).toMatchObject({ version: "20.6.51", revisionDate: "2026-12-02" });
+    expect(manifest).toMatchObject({ version: "20.6.52", revisionDate: "2026-12-03" });
     expect(text).toContain(`  </Rule>
 ${RULE}
   <Rule name="WhichTradition"`);
@@ -62,8 +63,9 @@ ${RULE}
     const summary = sections.find(({ name }) => name === "TreatmentLandscapeAndVideoSelectionGate")!.summary;
     expect(summary).toHaveLength(240);
     expect(summary.startsWith(LANDSCAPE_PURPOSE)).toBe(true);
-    const previous = protocolSections("hrp", undoOptionsFromLivingTraditions(text));
-    const core = sections.filter(({ core }) => core);
+    const historical = undoMakerStudyWeight(text);
+    const previous = protocolSections("hrp", undoOptionsFromLivingTraditions(historical));
+    const core = protocolSections("hrp", historical).filter(({ core }) => core);
     expect(core.reduce((sum, section) => sum + section.bytes, 0)).toBe(39_983);
     expect(core.map(({ name, bytes, sha256 }) => ({ name, bytes, sha256 })))
       .toEqual(previous.filter(({ core }) => core).map(({ name, bytes, sha256 }) => ({ name, bytes, sha256 })));

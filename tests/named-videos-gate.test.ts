@@ -45,7 +45,7 @@ function check(registration: string[], links: string[] | null = [WATCH], videos:
     full_text_search: { status: "not_needed", reason: declaration.reason },
     receipts: [...registration, sign("study_audit", { id: DOI, status: "complete_no_unresolved_fields", t: 2000 }),
       atlasLookupFixture(TARGET, options), ...videos],
-    key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Invented study" }],
+    key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Invented study" }],
     answer_draft: `[Invented study](https://doi.org/${DOI}) was read in full. ${QUOTE}`,
     absence_claims: [], binary_results: [], scale_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],

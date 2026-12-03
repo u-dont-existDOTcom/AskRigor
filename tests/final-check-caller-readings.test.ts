@@ -17,7 +17,7 @@ import {
   CALLER_READINGS_CHECK_LINE,
   SECOND_READING_LEFT_TO_CALLER,
   finalizeResearch,
-  finalizeResearchInputSchema,
+  finalizeResearchRuntimeInputSchema,
   type FinalizeResearchInput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
@@ -57,7 +57,7 @@ const request = (overrides: Partial<FinalizeResearchInput> = {}): Record<string,
     not_relevant_reason: "Synthetic fixture isolates the readings.",
     commercial_review_applicability: declaration, intervention_identity: declaration, lab_preparation: declaration,
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the readings." },
-    key_sources: [{ id: DOI, status: "validated", read_depth: "full_text_audited", answer_marker: "Trial" }],
+    key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [],
     safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: `[Trial](https://doi.org/${DOI}) was read in full.\n\n${ANSWER}`,
@@ -96,7 +96,7 @@ function finalizeTool(options: RegisterToolsOptions) {
   } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp/claude", findingsLibrary: false, ...options });
   return async (input: Record<string, unknown>, subject = "auth0|dev"): Promise<Result> => await handler!(
     // The runtime input takes a later input at the top level too (later-inputs.ts), as an older app may send it.
-    finalizeResearchInputSchema.extend({ later_inputs: z.record(z.string(), z.unknown()).optional(),
+    finalizeResearchRuntimeInputSchema().extend({ later_inputs: z.record(z.string(), z.unknown()).optional(),
       ai_readings: z.unknown().optional() }).parse(input), {
       authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
         expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject } },

@@ -4,7 +4,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import {
-  finalizeResearch as finalizeResearchUnwrapped, finalizeResearchInputSchema, TOOL_LIST_REFRESH_HINT,
+  finalizeResearch as finalizeResearchUnwrapped, finalizeResearchRuntimeInputSchema, TOOL_LIST_REFRESH_HINT,
   type FinalizeResearchInput, type FinalizeResearchOutput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
@@ -30,7 +30,7 @@ const base = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchI
   commercial_review_applicability: { status: "not_applicable", reason: "Synthetic fixture concerns no commercial product." },
   intervention_identity: { status: "not_applicable", reason: "Synthetic fixture contains no study intervention." },
   full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates lab preparation checks." },
-  key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: DOI, status: "validated" }], absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
+  key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: DOI, status: "validated", funding: "independent" as const }], absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
   answer_draft: `[Study](https://doi.org/${DOI}). ${QUOTE}`, ...overrides
 });
 const covered = (answer_quotes = [QUOTE]) => ({ status: "covered" as const, answer_quotes });
@@ -152,13 +152,13 @@ describe("lab_preparation strict bounds", () => {
     covered(["x".repeat(9)]), covered([" ".repeat(10)]), covered(["x".repeat(501)]),
     { status: "unknown", reason: notApplicable.reason }, { ...notApplicable, coverage: "unpublished field" }
   ])("rejects invalid input %j", (lab_preparation) => {
-    expect(finalizeResearchInputSchema.safeParse({ ...base(), lab_preparation }).success).toBe(false);
+    expect(finalizeResearchRuntimeInputSchema().safeParse({ ...base(), lab_preparation }).success).toBe(false);
   });
   it.each([
     { status: "not_applicable", reason: "x".repeat(10) },
     { status: "not_applicable", reason: "x".repeat(300) },
     covered(["x".repeat(10)]), covered(Array(5).fill("x".repeat(500)))
   ])("accepts exact bounds %j", (lab_preparation) => {
-    expect(finalizeResearchInputSchema.safeParse({ ...base(), lab_preparation }).success).toBe(true);
+    expect(finalizeResearchRuntimeInputSchema().safeParse({ ...base(), lab_preparation }).success).toBe(true);
   });
 });

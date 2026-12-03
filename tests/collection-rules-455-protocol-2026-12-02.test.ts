@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 import { getProtocolManifest, loadProtocol, protocolNamedElements } from "@askrigor/protocol";
-import { undoCollectionRules455Hrp, undoCollectionRules455Universal } from "./helpers/undo-collection-rules-455.js";
+import { undoCollectionRules455Hrp, undoCollectionRules455Universal, undoMakerStudyWeight } from "./helpers/undo-collection-rules-455.js";
 
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 const element = (text: string, name: string) => protocolNamedElements(text, name)
@@ -15,7 +15,7 @@ const recorded = async () => JSON.parse(await readFile(new URL(
 describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 2026)", () => {
   it("rewinds both protocols to the bytes before them (HRP 20.6.50, Universal 20.5.47) and derives both manifests from the new bytes", async () => {
     const { hrp, universal } = await recorded();
-    const currentHrp = await loadProtocol("hrp");
+    const currentHrp = undoMakerStudyWeight(await loadProtocol("hrp"));
     const currentUniversal = await loadProtocol("universal");
     expect(XMLValidator.validate(currentHrp)).toBe(true);
     expect(XMLValidator.validate(currentUniversal)).toBe(true);
@@ -26,14 +26,14 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
       edits.reduce((value, [before, after]) => value.replace(before, () => after), text);
     expect(replay(undoCollectionRules455Hrp(currentHrp), hrp.edits)).toBe(currentHrp);
     expect(replay(undoCollectionRules455Universal(currentUniversal), universal.edits)).toBe(currentUniversal);
-    expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", version: "20.6.51", revisionDate: "2026-12-02",
-      sha256: hrp.to.sha256 });
+    expect(currentHrp).toContain('<Protocol name="HRP" version="20.6.51" revisionDate="2026-12-02"');
+    expect(hash(currentHrp)).toBe(hrp.to.sha256);
     expect(await getProtocolManifest("universal")).toEqual({ name: "AskRigor.com universal saved instructions",
       version: "20.5.48", revisionDate: "2026-12-02", sha256: universal.to.sha256 });
   });
 
   it("adds the gauge-first rule once in HRP, after SourceBudget, with the strict core only beside the wider collection", async () => {
-    const text = await loadProtocol("hrp");
+    const text = undoMakerStudyWeight(await loadProtocol("hrp"));
     const rule = element(text, "CollectionStrategyAfterGaugingVolume");
     expect(rule).toHaveLength(1);
     const body = flat(rule[0]!);
@@ -50,7 +50,7 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
   });
 
   it("makes a prompt for another tool carry the collection rules and name no option for an open request", async () => {
-    const text = await loadProtocol("hrp");
+    const text = undoMakerStudyWeight(await loadProtocol("hrp"));
     const handoff = flat(element(text, "ModeSpecificPromptAndHandoff")[0]!);
     for (const words of ["load the rules it hands off before writing it, not from memory",
       "it names no option to look for, not as an example either", "to be checked but not used as discovery seeds",
@@ -59,7 +59,7 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
   });
 
   it("gives the forum audit prompt an open form, a gauge, ceilings that are not quotas and commercial bias", async () => {
-    const text = await loadProtocol("hrp");
+    const text = undoMakerStudyWeight(await loadProtocol("hrp"));
     const template = flat(element(text, "DeepForumAuditActivationPrompt")[0]!);
     for (const words of ["For an open request, where no option is named, the prompt instead opens",
       "First gauge how many relevant threads your searches show", "read it whole, replies included",
@@ -73,7 +73,7 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
   });
 
   it("adds no causes-first lane (458 4a) and leaves the shared mechanism rule as it was", async () => {
-    const text = await loadProtocol("hrp");
+    const text = undoMakerStudyWeight(await loadProtocol("hrp"));
     const previous = undoCollectionRules455Hrp(text);
     for (const name of ["SharedMechanismSearch", "OpenDiscoveryBeforeShortlist", "TieredInclusionInsteadOfPrematureExclusion",
       "CommercialAndCommunityBias", "ResearchHandoffTargetFidelity"]) {
