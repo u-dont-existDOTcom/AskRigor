@@ -598,11 +598,13 @@ describe("register_plain_answer in lane first_look (text B)", () => {
   });
 });
 
+const REGISTRATION_NOW = new Date("2026-12-02T10:00:00.000Z");
+
 function pinRegistrationReceipts() {
   // Sign real receipts with a fixed clock and sequence so the entire result can be compared byte for byte.
   const sign = researchReceipts.issueResearchReceipt;
   vi.spyOn(researchReceipts, "issueResearchReceipt").mockImplementation((kind, claims, options) =>
-    sign(kind, { ...claims, t: "1" }, { ...options, now: () => new Date("2026-12-02T10:00:00.000Z") }));
+    sign(kind, { ...claims, t: "1" }, { ...options, now: () => REGISTRATION_NOW }));
 }
 
 describe("register_plain_answer when the planning call was not used (owner answer 466a)", () => {
@@ -618,7 +620,9 @@ describe("register_plain_answer when the planning call was not used (owner answe
     vi.stubEnv("ASKRIGOR_FIRST_LOOK", "enabled");
     const on = await call(input);
     expect(JSON.stringify(on)).toBe(JSON.stringify(off));
-    const receipt = researchReceipts.verifyResearchReceipt(String(on.structuredContent?.research_receipt), { secret: SIGNING_SECRET });
+    const receipt = researchReceipts.verifyResearchReceipt(String(on.structuredContent?.research_receipt), {
+      secret: SIGNING_SECRET, now: () => REGISTRATION_NOW,
+    });
     expect(receipt).toMatchObject({ ok: true, kind: "plain_answer" });
     expect(receipt.ok && receipt.claims.fr).toBe(authorized ? "1" : undefined);
     expect(words(on).includes(FULL_RESEARCH_PENDING_REQUEST)).toBe(authorized);

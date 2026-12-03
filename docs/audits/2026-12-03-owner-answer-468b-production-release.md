@@ -40,6 +40,14 @@ A local ChatGPT registration test with `ASKRIGOR_HRP_CORE=on` returned the core 
 
 The sentence itself is 526 UTF-8 bytes. The result carries it in the registration summary and in `next_step`, and the signed receipt gets the authorization flag. When a registration exceeds its budget, the existing fallback asks the AI to load the core separately or supplies it at the first menu if the menu can carry it.
 
+## How the drafts fit together
+
+- **#630, #600 and #586.** Registration takes #586's full-research authorization while the first-look switch goes only to the planning path. The inspect result still gives the urgent first-look line, the full-protocol line and then the ChatGPT reminder. With no planning call, the test compares switch-on and switch-off registrations byte for byte and checks the signed authorization independently.
+- **#619 and #586.** The two new revision entries stay in merge order. The README and version pins identify the right bytes, and the rewind chain restores each preceding version. The generated report vocabulary uses the final versions.
+- **#612.** The final pins and newer protocol history are kept. The later-input schemas and the final-check explanation carry both drafts' additions. The combined tests check the ledger's allowed inputs and exercise both private dossier readback and a replayed save. Exact-base explorer replay accounts for #612's three independently added summary lines and still compares the rest of the output and every provider input. The Gemini wire hashes pinned by #612 are unchanged.
+
+Draft #611 is outside this release. The proposal route from #623 and the trial in #594 are also outside it.
+
 ## Release checks
 
 - **Tool lists.** ChatGPT, Claude and Gemini keep their current tool lists byte for byte. Existing app registrations can keep their lists.
