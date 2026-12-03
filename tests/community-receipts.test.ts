@@ -149,7 +149,7 @@ describe("a community declared searched or read needs this call's receipt for it
     const words = { full_text_read: "full text read", partial_text: "part of the text read", full_text_audited: AUDITED };
     const thread = (reading: keyof typeof words, receipts: string | string[], depth?: string) => assertNextStepsContract(finalizeResearch({
       ...input([], typeof receipts === "string" ? [receipts] : receipts),
-      key_sources: [...input([]).key_sources, { id: THREAD, status: "lead_only", answer_marker: "Thread",
+      key_sources: [...input([]).key_sources, { id: THREAD, status: "lead_only", funding: "independent", answer_marker: "Thread",
         ...(depth === undefined ? {} : { read_depth: depth }) }],
       answer_draft: `${input([]).answer_draft}\n\n[Thread](${THREAD}) (${words[reading]}) describes the tea.`,
       later_inputs: { source_reading: [{ source: DOI, reading: "full_text_audited", quote: AUDITED },
