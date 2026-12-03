@@ -32,6 +32,7 @@ import {
   contributionPrivacyBoundarySchema,
   isCommunityIdentifier,
   isIdentifierValuePath,
+  isProvenPublicIdentifierQuery,
   isSandboxLocator,
   RESEARCH_MAP_CONSENT,
   researchContributionProposalInputSchema,
@@ -386,6 +387,8 @@ export interface SubmitProposalOptions {
    * The service files the map only when it names the input's receipt and the input carries the user's consent.
    */
   paidPrivateConsent?: { receiptSha256: string };
+  /** A server-read public scholarly lookup tied to one complete frontier pass query. Null means the proof failed. */
+  publicIdentifierQueries?: ReadonlyMap<string, string> | null;
 }
 
 export interface ProposalSubmission extends ProposalInsertResult {
@@ -926,11 +929,15 @@ export class ResearchContributorAccessService {
     }
     // Every problem at once, so the sender can repair the record; the checks
     // below then run as they always have before anything is stored.
-    const check = checkResearchContributionProposal(input);
+    if (options.publicIdentifierQueries === null) {
+      throw new ResearchAccessError("INVALID_REQUEST", "Each exact identifier search needs the exact pass query and its matching public lookup receipt.");
+    }
+    const check = checkResearchContributionProposal(input, options.publicIdentifierQueries);
     if (check.total > 0) throw new ResearchContributionRejectedError(check);
     const parsed = researchContributionProposalInputSchema.parse(input);
     assertNoProhibitedPersistentKeys(parsed.payload);
-    assertNoObviousPrivateContactText(parsed.payload);
+    assertNoObviousPrivateContactText(parsed.payload,
+      parsed.proposalKind === "RESEARCH_FRONTIER" ? options.publicIdentifierQueries : undefined);
     let payload = parsed.payload;
     let reconciled: ReconciledIdentity[] = [];
     let canonicalCheck: ProposalSubmission["canonicalCheck"];
@@ -1905,7 +1912,7 @@ function paidPrivateMapConsent(
   return receiptSha256 === checked.receiptSha256 ? receiptSha256 : undefined;
 }
 
-function assertNoObviousPrivateContactText(value: unknown): void {
+function assertNoObviousPrivateContactText(value: unknown, proofs?: ReadonlyMap<string, string>): void {
   const reject = (): never => {
     throw new ResearchAccessError(
       "CONTRIBUTION_PRIVACY_REJECTED",
@@ -1913,7 +1920,7 @@ function assertNoObviousPrivateContactText(value: unknown): void {
     );
   };
   walkStrings(value, [], (text, path) => {
-    if (isIdentifierValuePath(path)) return;
+    if (isIdentifierValuePath(path) || isProvenPublicIdentifierQuery(value, path, text, proofs)) return;
     if (contactPatternKind(text) !== undefined) reject();
   });
   // Free-form names (receipts[].details) are stored too, so a name is screened like a value.

@@ -11,6 +11,7 @@ import {
   protocolSections,
   protocolTextPage
 } from "../packages/protocol/src/index.js";
+import { undoApprovedLessonRules } from "./helpers/undo-approved-lesson-rules.js";
 import { undoW14EvidenceAndContact } from "./helpers/undo-w14-evidence-and-contact.js";
 import { undoAnswerQuality } from "./helpers/undo-answer-quality.js";
 
@@ -152,7 +153,7 @@ describe("protocol sections", () => {
 
   it("replays the recorded edits over release 460a and preserves its complete one-page HRP core", async () => {
     const { text, sections } = await loadProtocolSectionSnapshot("hrp");
-    const withNextQuestions = undoW14EvidenceAndContact(text);
+    const withNextQuestions = undoW14EvidenceAndContact(undoApprovedLessonRules(text));
     const previous = undoAnswerQuality(withNextQuestions);
     expect(sha256(Buffer.from(previous))).toBe("bf035851ef87b0de24293c78836605696c3fbe7982286e2fb4ccbcb262034463");
 

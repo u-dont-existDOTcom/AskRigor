@@ -172,10 +172,12 @@ import {
 } from "./atlas/report-door.js";
 import {
   RESEARCH_RECEIPT_MAX_CHARACTERS,
+  researchReceiptSecretFromEnv,
   researchTargetDigest,
   type ResearchReceiptClaims,
 } from "./research-receipts.js";
 import { toolListNotice, toolListVersionField } from "./tool-list-currency.js";
+import { EXACT_IDENTIFIER_SEARCH_GUIDANCE, exactIdentifierSearchProofs } from "./exact-identifier-search.js";
 import { WHAT_STOPS_TEXT, whatStops, whatStopsSchema } from "./findings-ledger.js";
 
 // A notice version as a pattern, not the current value: clients keep a tool's
@@ -2755,8 +2757,12 @@ export function createSubmitResearchContributionHandler(
     try {
       // The service refuses by account first (a paid private account files only a map with the user's yes), then
       // checks the record and names every problem it finds.
-      const result = await options.service.submitProposal(auth.subject, input, {
+      const { exact_identifier_searches: offeredProofs, ...proposalInput } = input;
+      const proofs = offeredProofs === undefined ? undefined : proposalInput.proposalKind !== "RESEARCH_FRONTIER"
+        ? null : exactIdentifierSearchProofs(offeredProofs, proposalInput.payload, researchReceiptSecretFromEnv());
+      const result = await options.service.submitProposal(auth.subject, proposalInput, {
         canonical: options.canonical,
+        ...(proofs === undefined ? {} : { publicIdentifierQueries: proofs }),
         ...(offer?.ok === true ? { paidPrivateConsent: { receiptSha256: offer.receiptSha256 } } : {}),
       });
       const proposal = {
@@ -2830,6 +2836,10 @@ function rejectedProposal(error: ResearchContributionRejectedError): CallToolRes
     ...error.problems.map((problem, index) =>
       `${index + 1}. ${problem.path} (${problem.rule}): expected ${problem.expected}. Example: ${problem.example}`),
     ...(notShown > 0 ? [`And ${notShown} more.`] : []),
+    ...(error.problems.some(({ path, rule }) => rule === "contact_pattern" && path.endsWith(".deidentifiedQuery"))
+      ? [EXACT_IDENTIFIER_SEARCH_GUIDANCE + " Give the proof in later_inputs.exact_identifier_searches as entries " +
+        "{pass_id, identifier, lookup_receipt}, where lookup_receipt is the research_receipt returned by resolve_doi or " +
+        "fetch_pubmed_record."] : []),
     "This tool's description gives each record's whole shape; {…} and […] in an example stand for parts it shows.",
   ];
   return {

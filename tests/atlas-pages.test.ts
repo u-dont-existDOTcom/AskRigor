@@ -926,6 +926,8 @@ describe("the routes", () => {
     expect(body).toContain("RR-0001");
     expect(body).toContain("Proposed");
     expect(body).toContain("not established findings");
+    expect(body).toContain("A listing does not mean a study has been approved, funded or started. " +
+      "AskRigor doesn't fund or carry out this research: these are ideas for the research community to take up, with no guarantee that anyone will.</p>");
     expect(body).not.toMatch(/mailto:/iu);
     expect(body).not.toMatch(/[\w.%+-]+@[\w.-]+\.[a-z]{2,}/iu);
     expect(body).toContain("New research requests will be proposed from checked AskRigor research; that route isn't open yet.");

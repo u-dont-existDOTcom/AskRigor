@@ -89,6 +89,22 @@ describe("JATS study document index", () => {
     }
   });
 
+  it("accounts for a table with real cells in the article's floats group", async () => {
+    const source = await article();
+    const xml = source.xml.replace("</article>", `
+      <floats-group><table-wrap id="float-results"><label>Table F</label>
+        <table><tbody><tr><td>Additional response</td><td>Eleven</td></tr></tbody></table>
+      </table-wrap></floats-group>
+    </article>`);
+    const index = indexJatsStudyDocument({
+      ...source, xml, content_sha256: createHash("sha256").update(xml).digest("hex"),
+      content_bytes: Buffer.byteLength(xml),
+    });
+
+    expect(index.blocks.some(({ text }) => text.includes("Additional response Eleven"))).toBe(false);
+    expect(index.unread_visual_components?.tables).toEqual(["float-results"]);
+  });
+
   it("rejects content that no longer matches the acquisition hash", async () => {
     const source = await article();
 

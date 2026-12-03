@@ -17,11 +17,17 @@ Not done: a new database or public write API, automated contact, accounts, votin
 
 **Remove the email address and close submissions until checked AskRigor research can propose questions.** The owner replied “465 1a 2b” on 3 Dec 2026 at 01:41 UTC. Answer 465 2b removes the email route for research requests and offers of collaboration. The owner accepted that nobody can propose a new question in the meantime.
 
+**Explain who can take up a research request.** On 3 December 2026 at 16:22 UTC, the owner said the page is for researchers to find ideas. AskRigor provides neither funding nor staff to carry out the studies. The exact page sentence is awaiting the owner’s yes.
+
 ## Atlas topic privacy
 
 **The AI calling an owner-authorized Atlas topic move can review the proposed topic itself.** It previews the exact publication number, label and key, then returns the preview's digest only when those words form a general topic, identify no person and make no sensitive claim. AskRigor validates the binding and stores the placement with its caller review. A preview saves nothing. The public pages still honor existing person-claim readings and removals. The paid reader sees the same underlying finding and topic, so the move creates no paid reading, including after a rollback. The ordinary person-claim form sends any dispute about a caller-reviewed topic to the operator. Clearing the placement restores its underlying topic. The finding keeps its P number, URL, content, supervisor review and listing setting. · Decided 30 Nov 2026.
 
 ## Research and sources
+
+**Tell apps how to send later inputs and make run provenance, source coverage, save visibility and missing fields explicit.**\
+Why: apps can learn the later inputs from result text while the published tool list stays fixed. Run provenance distinguishes server versions and build, caller reports, and missing or refused values. Textual-absence checks search authenticated extracts with the same normalization used for shown figures and compare editions when the held copy identifies its edition. JATS extraction already keeps short bodies and now reports omitted figure images and table bodies, including tables with cells outside the indexed blocks. Initial and replayed dossier saves describe visibility in the same words. Missing required fields say what to supply.\
+Not done: Independent public readback and correction of a previously saved report (446.5). Short papers on the PDF and HTML routes (446.6). Transport-failure wording and error kinds other than type, size and option (446.9). A separately verified reading route (446.10). Saving the comparison with its run provenance (447.2). · Decided: 2 Dec 2026 (owner answers 446 and 447)
 
 **Put likely follow-up questions with the rules for writing a complex answer.**\
 Why: owner answer 462a puts the approved wording of `QuestionsTheReaderWouldAskNext` beside `ComplexAnswerFooter` in `OutputFormatting`. The always-loaded core still fits on one 40,000-byte page. The single-account trial in PR #594 will inform any later move into the core. · Decided: 3 Dec 2026, 01:41 UTC.

@@ -52,6 +52,8 @@ import {
   linkedReadingGuidance, READING_RESULT_WHEN, readingResultNote, receiptReadingNote, sourceReadingGuidance,
   STUDY_LINK_GUIDANCE, STUDY_READING_DISCLOSURE
 } from "./source-reading.js";
+import { textualAbsenceNotes } from "./textual-absence.js";
+import { materialIdentityNotes } from "./material-identities.js";
 import { europePmcRecordGroups } from "./reading-summary.js";
 import { SMALL_LITERATURE_SEARCH_NOTE, SPARSE_SEARCH_NOTE } from "./absence-searches.js";
 import {
@@ -173,7 +175,7 @@ import {
 import type { ConnectorLessonSubmissionResult } from "./lessons/contracts.js";
 import { submitConnectorLessonCandidate } from "./lessons/runtime.js";
 import type { LessonSubmissionContext } from "./lessons/service.js";
-import { FINDINGS_ATLAS_SENTENCE, findingsSavedLine, researchMapSavedLine } from "./findings/card.js";
+import { FINDINGS_ATLAS_SENTENCE, findingsSavedLine, isSafeReportedModel, researchMapSavedLine } from "./findings/card.js";
 import {
   findingsSaveToolResult,
   SAVE_RESEARCH_FINDINGS_DESCRIPTION,
@@ -269,7 +271,7 @@ import {
 } from "./evidence-gap-review-tool.js";
 import type { SignInState } from "./oauth-resource-server.js";
 import { toolListNotice, toolListVersionField } from "./tool-list-currency.js";
-import { type RunningVersions, runningVersionsOf, versionPayload } from "./version.js";
+import { checkedAnswerProvenance, type RunningVersions, runningVersionsOf, versionPayload } from "./version.js";
 import {
   createManageResearchAccessHandler,
   withResearchMenuReading,
@@ -3544,6 +3546,20 @@ function defineResearchOperations(
       // value that was not read as that.
       if (callerReads) addLateNote(CALLER_READINGS_NOTE, { checker: "call", call: true });
       if (aiReadings.note !== undefined) addLateNote(aiReadings.note, { checker: "call", call: true });
+      // These notes describe what the declarations in this call establish.
+      if (checkedInput?.material_identity !== undefined) {
+        const identityNotes = materialIdentityNotes(checkedInput.material_identity, checkedInput.answer_draft ?? "");
+        for (const note of identityNotes) addLateNote(note, { checker: "call", call: true });
+      }
+      if (checkedInput?.textual_absences !== undefined) {
+        const textualNotes = textualAbsenceNotes(checkedInput.textual_absences, {
+          answer: checkedInput.answer_draft ?? "",
+          receipts: checkedInput.receipts,
+          secret,
+          readDocument: (handle) => OPEN_FULL_TEXT_READER.readAuditMaterial?.(handle),
+        });
+        for (const note of textualNotes) addLateNote(note, { checker: "call", call: true });
+      }
       // Enforcing HRP, stage 1: the findings ledger, built once, now that every note of the call is given, from the
       // latest ledger this process remembers, and remembered in the same step, with no await between (Codex's review of
       // 17 Nov 2026, finding 3): a call that ran long can't overwrite a newer one's ledger.
@@ -3569,11 +3585,25 @@ function defineResearchOperations(
       const card = result.findings_card;
       const analyses = result.analyses_saved;
       const passing = result.status === "ready" || result.status === "ready_with_limits";
+      const reportedModel = checkedInput?.reported_model;
+      const provenance = passing ? checkedAnswerProvenance(
+        options.runningVersions ?? await versionPayload().then(runningVersionsOf, () => undefined),
+        reportedModel !== undefined && isSafeReportedModel(reportedModel) ? reportedModel : undefined,
+        checkedInput?.reported_execution,
+        parsed.reportedProvenance,
+      ) : undefined;
       const referenceLimits = result.limits.filter((limit) => !result.caveats.includes(limit));
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
           (result.check_delta === undefined ? "" : `\n${result.check_delta.summary}`) +
+          "\nFor a later answer, use later_inputs.material_identity for relevant results, with entries " +
+          "{quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, " +
+          "numerical_comparison}; use null for an inapplicable variety_or_isolate and matched, unmatched, or " +
+          "unverified for numerical_comparison." +
+          "\nFor a later answer, use later_inputs.textual_absences for exact wording, with entries " +
+          "{quote, corpus, terms, coverage_limits, documents}; each document has {identifier, edition, receipt} " +
+          "(edition when known), and its full-text receipt also goes in receipts." +
           // 11 Nov 2026: under a pass, a note asking for an input waits for a later answer and one saying the answer is
           // wrong is fixed now (the 10 Nov timing runs: 49 of 88 checks came after a pass in the same turn, most invited
           // by notes about later inputs).
@@ -3622,6 +3652,18 @@ function defineResearchOperations(
               `English: ${result.plain_answer_note}`) +
           (result.plain_answer?.reason === undefined ? "" : `\nPlain answer: ${result.plain_answer.reason}`) +
           (result.research_map?.note === undefined ? "" : `\nResearch map: ${result.research_map.note}`) +
+          "\nRun provenance. " +
+          (provenance === undefined ? "" : `${provenance} ` +
+            "Show the protocol versions, server build, runner version when used, and model and reasoning setting when the surface reports them. " +
+            "Distinguish details the surface did not provide from those it provided and AskRigor did not accept. ") +
+          "For a later answer, send the published reported_model at the top level and use " +
+          "later_inputs.reported_execution with {runner_used, runner_version, reasoning} when the surface provides those details." +
+          (provenance === undefined || result.plain_answer_note === undefined
+            ? "" : " Keep these details with the saved comparison too.") +
+          (result.findings_card.saved?.card_id === undefined ? "" :
+            "\nThe findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed. " +
+            "For each finding and dossier, report the saved state, visibility, and review status independently. A public finding awaiting review is already public. " +
+            "When the receipt leaves visibility unclear, confirm the exact item or say it is unconfirmed. Carry a status correction into the saved report.") +
           (result.saved_line === undefined ? "" :
             `\nJust before the check line, end the answer with this line, as written (in the answer's language when the answer is not in English): ${result.saved_line}`) +
           (result.full_research_next !== undefined

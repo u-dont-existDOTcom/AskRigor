@@ -33,7 +33,7 @@ export function renderAtlasResearchRequests(reader?: AtlasPageReader): string {
     reader,
     body: html`<p class="breadcrumbs"><a href="/atlas">Atlas</a></p>
 <h1>Research requests</h1>
-<p class="lede">Questions that could benefit from new research. These are proposed investigations, not established findings or recommendations to try treatments. A listing does not mean a study has been approved, funded or started.</p>
+<p class="lede">Questions that could benefit from new research. These are proposed investigations, not established findings or recommendations to try treatments. A listing does not mean a study has been approved, funded or started. AskRigor doesn't fund or carry out this research: these are ideas for the research community to take up, with no guarantee that anyone will.</p>
 <section aria-labelledby="open-requests">
 <h2 id="open-requests">Open research requests</h2>
 ${requests.map((request) => html`<article id="${request.id.toLowerCase()}" class="notice">

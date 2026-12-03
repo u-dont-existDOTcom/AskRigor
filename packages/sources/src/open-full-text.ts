@@ -135,9 +135,16 @@ export async function acquireOpenFullText(
             ...(identity.pmid === undefined && article.pmid !== undefined ? { pmid: article.pmid } : {}) };
           const rawIndex = indexJatsStudyDocument(article);
           if (article.document_completeness === "full_text_with_body") {
+            const visuals = rawIndex.unread_visual_components;
+            const listed = (names: string[], more: number): string =>
+              names.join(", ") + (more === 0 ? "" : ` and ${more} more`);
             const coverageNotes = [
               rawIndex.oversized_auxiliary_block_omitted ? JATS_AUXILIARY_MATERIAL_LIMIT : "",
-              rawIndex.publisher_notes_omitted ? JATS_PUBLISHER_NOTES_LIMIT : ""
+              rawIndex.publisher_notes_omitted ? JATS_PUBLISHER_NOTES_LIMIT : "",
+              visuals === undefined || visuals.figures.length === 0 ? ""
+                : `Figure images outside the extracted text: ${listed(visuals.figures, visuals.more_figures)}.`,
+              visuals === undefined || visuals.tables.length === 0 ? ""
+                : `Table bodies unavailable in the extracted text: ${listed(visuals.tables, visuals.more_tables)}.`,
             ].filter(Boolean);
             attempts.push({ route: "europe_pmc", result: "indexed", identifier: resolvedPmcid });
             return indexed(requested, attempts, toAuditableDocumentIndex(rawIndex), undefined,

@@ -49,7 +49,7 @@ describe("precautionary advice in the health research protocol", () => {
     const { text: running, manifest } = await loadProtocolSectionSnapshot("hrp");
     // The running file is newer. This edit fixture covers HRP 20.6.50.
     expect(manifest).toEqual({
-      name: "HRP", version: "20.6.53", revisionDate: "2026-12-03", sha256: sha256(running)
+      name: "HRP", version: "20.6.54", revisionDate: "2026-12-03", sha256: sha256(running)
     });
     const text = undoCollectionRules455Hrp(running);
     expect(text.split('<Protocol name="HRP" version="20.6.50" revisionDate="2026-12-02"')).toHaveLength(2);

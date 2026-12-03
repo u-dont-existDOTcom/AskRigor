@@ -250,6 +250,30 @@ describe("a research dossier's record and its checks", () => {
     expect(refused.snapshot()).toEqual([]);
   });
 
+  it("reports whether a replayed dossier save is public with the receipt's certainty", async () => {
+    const store = new InMemoryResearchDossierStore();
+    await saveResearchDossier(store, request());
+    const replay = (await saveResearchDossier(store, request()))!.disposition;
+    expect(replay.status).toBe("duplicate");
+    expect(researchDossierLine(replay)).toContain("it is not public.");
+    expect(researchDossierLine({
+      ...replay, publication: { status: "not_published", reason: "not_publishable" },
+    })).toContain("it is not public.");
+    expect(researchDossierLine({
+      ...replay, publication: { status: "unconfirmed", reason: "write_not_confirmed" },
+    })).toContain("Public visibility of this version was not confirmed.");
+  });
+
+  it("keeps the saved dossier and unconfirmed publication distinct after an interrupted public write", () => {
+    const line = researchDossierLine({
+      status: "saved", dossier_id: "ARD-0001", version: 2, visibility: "private_review", digest: "a".repeat(16),
+      publication: { status: "unconfirmed", reason: "write_not_confirmed" },
+    });
+
+    expect(line).toContain("saved privately");
+    expect(line).toContain("Public visibility of this version was not confirmed.");
+  });
+
   it("says not_sent when research that did work a quick answer cannot do sends none, and nothing after a short lookup", async () => {
     const store = new InMemoryResearchDossierStore();
     const missing = await saveResearchDossier(store, request({ dossier: { given: false } }));

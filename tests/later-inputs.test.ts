@@ -59,6 +59,43 @@ describe("finalize_research keeps the usable later inputs beside a bad one", () 
   const check = (later: Record<string, unknown>, overrides: Record<string, unknown> = {}) =>
     finalizeResearch(call(later, overrides), { secret: SECRET });
 
+  it("names the later inputs and their exact fields in the finalization result text", async () => {
+    const result = await connected(frozenSurfaceServer("mcp"), (client) =>
+      client.callTool({ name: "finalize_research", arguments: call({
+        source_reading: [READING], ai_readings: "caller", findings_save: "off",
+      }, { key_sources: [], receipts: [], answer_draft: "A synthetic observation." }) }));
+    const lines = text(result).split("\n");
+
+    for (const [input, fields] of [
+      ["material_identity", ["quote", "species_or_product", "variety_or_isolate", "batch", "sample", "assay",
+        "below_detection", "detection_limit", "numerical_comparison"]],
+      ["textual_absences", ["quote", "corpus", "terms", "coverage_limits", "documents", "identifier", "edition", "receipt"]],
+      ["reported_execution", ["reported_model", "runner_used", "runner_version", "reasoning"]],
+    ] as const) {
+      const line = lines.find((entry) => entry.includes(`later_inputs.${input}`));
+      expect(line, input).toBeDefined();
+      for (const field of fields) expect(line, input).toMatch(new RegExp(`\\b${field}\\b`, "u"));
+      if (input === "reported_execution") expect(line).toMatch(/^Run provenance\./u);
+    }
+  });
+
+  it("distinguishes supplied but rejected provenance from missing values in a passing MCP result", async () => {
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    try {
+      const result = await connected(frozenSurfaceServer("mcp"), (client) =>
+        client.callTool({ name: "finalize_research", arguments: call({
+          source_reading: [READING], ai_readings: "caller", findings_save: "off",
+          reported_execution: { runner_used: true, runner_version: "1.2/invalid", reasoning: "high" },
+        }, { reported_model: "invalid@model" }) }));
+      expect(result.structuredContent?.status).toMatch(/^ready/u);
+      const provenance = text(result).split("\n").find((line) => line.startsWith("Run provenance."));
+      expect(provenance).toContain("The surface reported reasoning high.");
+      expect(provenance).toContain("The surface provided a model and a runner version, which AskRigor did not accept.");
+      expect(provenance).not.toContain("The surface did not provide");
+      expect(provenance).not.toContain("invalid");
+    } finally { vi.unstubAllEnvs(); }
+  });
+
   it("drops only a misspelt key, naming it, and uses the rest", () => {
     const result = check({ source_reading: [READING], name_form: [{ form: "Samplia", query: "Samplia toxicity" }] });
     expect(result.status).toBe("ready_with_limits");
@@ -209,7 +246,9 @@ describe("later_inputs (owner answer 189a)", () => {
         // from the free Claude test of 5 Nov 2026, the name forms searched before a not-found claim, search_coverage's
         // newer form with other_journals, and the marker that turns a test run's card saving off; from its review, the
         // key name as the answer writes it, which a name form must differ from.
-        : operation.name === "finalize_research" ? ["full_research_pending", "community_reading", "community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card", "source_lines", "study_map", "user_observations", "community_leads", "source_reading", "name_forms", "key_name", "search_coverage",
+        : operation.name === "submit_research_contribution" ? ["exact_identifier_searches"]
+        : operation.name === "finalize_research" ? ["material_identity", "reported_execution", "textual_absences", "full_research_pending", "community_reading",
+          "community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card", "source_lines", "study_map", "user_observations", "community_leads", "source_reading", "name_forms", "key_name", "search_coverage",
           // AskRigor#431: each listed video claim's status, a note only.
           "claim_coverage", "findings_save",
           // Promise P69: the research steps a model's own safety rules limited, notes and limits only.
@@ -345,6 +384,34 @@ describe("later_inputs (owner answer 189a)", () => {
       expect.stringContaining("later_inputs.label:"), expect.stringContaining("count:"),
     ] });
     expect(execute).toHaveBeenCalledTimes(2);
+  });
+
+  it("says a missing required field is required and keeps the wrong-type correction for supplied values", async () => {
+    const execute = vi.fn(async () => ({ content: [] }));
+    const tool = withLaterInputs("synthetic_tool", { label: z.string() }, execute, {
+      record: z.object({ name: z.string() }),
+    });
+    expect(body(await tool.execute({ label: "fixture", later_inputs: { record: {} } })).problems)
+      .toEqual(["later_inputs.record.name: This field is required. Supply a string."]);
+    expect(body(await tool.execute({ label: "fixture", later_inputs: { record: { name: 42 } } })).problems)
+      .toEqual(["later_inputs.record.name: Expected type string. Supply a value of the expected type."]);
+    expect(execute).not.toHaveBeenCalled();
+  });
+
+  it("gives safe runtime bounds and a correction without replaying the submitted value", async () => {
+    const execute = vi.fn(async () => ({ content: [] }));
+    const tool = withLaterInputs("synthetic_tool", { label: z.string().max(2) }, execute, {
+      label: z.string().max(8, { error: (issue) => `The rejected label was ${String(issue.input)}.` }),
+    });
+    const secret = "invented-sensitive-label";
+    const response = await tool.execute({ later_inputs: { label: secret } });
+
+    expect(body(response)).toMatchObject({ problems: [
+      "later_inputs.label: Expected at most 8 characters. Shorten this text.",
+    ] });
+    expect(text(response)).not.toContain(secret);
+    expect(execute).not.toHaveBeenCalled();
+    expect(z.toJSONSchema(tool.inputSchema).properties?.label).toMatchObject({ maxLength: 2 });
   });
 
   it.each(["mcp", "claude"] as const)("refuses unknown open actions and categories on %s with every valid value", async (surface) => {

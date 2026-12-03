@@ -1175,6 +1175,23 @@ const mcp = async (run: (call: (input: Record<string, unknown>) => Promise<Final
     });
   } finally { await client.close(); await server.close(); }
 };
+it("settles the material-identity and textual-absence notes in the findings ledger", async () => {
+  const input = fixture();
+  const quote = "Synthetic finding for a material and a named text.";
+  await mcp(async (call) => {
+    const result = await call(withLedger({ ...input, answer_draft: `${input.answer_draft}\n\n${quote}` }, {
+      ai_readings: "caller",
+      material_identity: [{ quote }],
+      textual_absences: [{ quote, corpus: "A fixture manual", terms: ["green light"], coverage_limits: "Extract only",
+        documents: [{ identifier: "10.1000/fixture", receipt: "no held copy" }] }],
+    }));
+    expect(result.check_findings?.findings).toEqual(expect.arrayContaining([
+      expect.objectContaining({ text: expect.stringMatching(/^Material identity 1\. The declared chain has gaps/u) }),
+      expect.objectContaining({ text: expect.stringMatching(/^Textual absence 1: AskRigor could not verify/u) }),
+    ]));
+  });
+});
+
 // The same chat's next call: the turn's round token and the carried state of the call before.
 const continuing = (previous: FinalizeResearchOutput, input = fixture()) =>
   ({ ...input, carried_state: previous.carry_forward, round_token: previous.round_token });
@@ -1431,15 +1448,10 @@ describe("Codex's sixth review of 17 Nov 2026", () => {
     expect(WHAT_STOPS_TEXT.split("\n")).toHaveLength(1);
   });
 
-  it("3: with the ledger inactive, treats findings_ledger and finding_responses as unknown inputs, as main does", async () => {
-    // The usual later inputs remain available without enabling the ledger.
-    const main = ["full_research_pending", "community_reading", "community_evidence", "treatment_choice", "open_leads", "another_pass_estimate", "findings_card",
-      "source_lines", "study_map", "user_observations", "community_leads", "source_reading", "name_forms", "key_name",
-      "search_coverage", "claim_coverage", "findings_save", "safety_limits", "asked", "ai_readings", "research_dossier",
-      // Atlas news, stage 1: the owner's news check's card.
-      "news_card",
-      // AskRigor#527 (owner answer 424a): whether the question was open, and what its discovery search turned up.
-      "open_discovery"];
+  it("3: with the ledger inactive, treats findings_ledger and finding_responses as unknown inputs", async () => {
+    const baseInputs = laterInputNames("finalize_research");
+    const ledger = ["findings_ledger", "finding_responses"];
+    for (const name of ledger) expect(baseInputs).not.toContain(name);
     const unknown = (name: string, names: readonly string[]) => `later_inputs.${name}: dropped. Unknown later input ` +
       `"${name}" for finalize_research. Its later inputs: ${names.join(", ")}.`;
     const later = { finding_responses: [{ id: "F-0123456789", response: "disputed", reason: "A reason." }],
@@ -1447,7 +1459,7 @@ describe("Codex's sixth review of 17 Nov 2026", () => {
     const call = withLedger({ ...fixture(), findings_ledger: "fl1~top~level" }, { ...later, findings_ledger: "fl1~a~b" });
     const inactive = (notes: readonly string[] | undefined) => {
       for (const name of ["findings_ledger", "finding_responses", "synthetic_future_input"]) {
-        expect(notes).toContain(unknown(name, main));
+        expect(notes).toContain(unknown(name, baseInputs));
       }
       expect(notes).toContain("findings_ledger: dropped an unknown field.");
     };
@@ -1457,14 +1469,13 @@ describe("Codex's sixth review of 17 Nov 2026", () => {
     await mcp(async (run) => inactive((await run(call)).notes), { findingsLedger: false });
     await mcp(async (run) => inactive((await run(call)).notes), { findingsLedgerAccounts: "dev" });
     // Active, both are read, and the guidance for an unknown input names them.
-    const ledger = ["findings_ledger", "finding_responses"];
     const active = finalizeResearch(withLedger(fixture(), { ...later, findings_ledger: "fl1~a~b" }), options(WARNING));
-    expect(active.notes).toContain(unknown("synthetic_future_input", [...main, ...ledger]));
+    expect(active.notes).toContain(unknown("synthetic_future_input", [...baseInputs, ...ledger]));
     expect((active.notes ?? []).filter((text) => ledger.some((name) => text.includes(`${name}: dropped`)))).toEqual([]);
     await mcp(async (run) => {
       const output = await run(withLedger(fixture(), { ...later, findings_ledger: "fl1~a~b" }));
       expect(output.check_findings!.ledger).toBe("rejected");
-      expect(output.notes).toContain(unknown("synthetic_future_input", [...main, ...ledger]));
+      expect(output.notes).toContain(unknown("synthetic_future_input", [...baseInputs, ...ledger]));
     });
   });
 });
