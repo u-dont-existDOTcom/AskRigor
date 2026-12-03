@@ -2046,9 +2046,9 @@ export function createAtlasPagesHandlerFromEnv(env: NodeJS.ProcessEnv = process.
   const proxySecret = secretFromBase64Url(env.ASKRIGOR_ATLAS_PROXY_SECRET) === undefined ? null
     : env.ASKRIGOR_ATLAS_PROXY_SECRET!.trim();
   const requests = atlasResearchRequestDoorFromEnv(env);
-  // When the feature is disabled after migration, keep the deletion path available.
-  const requestStore = (env.ASKRIGOR_ATLAS_RESEARCH_REQUESTS_PLUGIN === "enabled" ||
-    env.ASKRIGOR_ATLAS_RESEARCH_REQUESTS_PLUGIN === "read-only") ? requests?.store : undefined;
+  // Account erasure must still reach persisted requests even with their public
+  // listing disabled. Deploy this runtime only after migration 0049.
+  const requestStore = requests?.store;
   return createAtlasPagesHandler({
     enabled: true,
     researchRequests: env.ASKRIGOR_ATLAS_RESEARCH_REQUESTS === "enabled",

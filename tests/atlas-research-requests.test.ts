@@ -115,3 +115,36 @@ it("allows the reporter to remove their status during a publication pause",async
  expect((await f.post(action,{action:"delete_progress",csrf},{cookie})).status).toBe(303);
  expect(store.write).toHaveBeenCalledWith(expect.any(String),"delete_progress","RR-1001");
 });
+
+
+import { submitResearchRequest } from "../apps/research-mcp/src/atlas/research-request-door.js";
+it("consumes an authenticated publication receipt once even if its presentation changes", async()=>{
+ const checked=checkResearchRequest(candidate,evidence);
+ if(!checked.ok) throw Error(checked.problems.join(";"));
+ const receipt=issueResearchReceipt("finalization",{status:"ready_with_limits",rqa:plainAnswerAccountBinding(secret,account),rqd:researchRequestDigest(checked.proposal)},{secret,now:()=>now});
+ const seen=new Set<string>();
+ const store:AtlasResearchRequestStore={read:vi.fn(async()=>[]),write:vi.fn(async(_actor,operation,_target,value)=>{
+  if(operation!=="submit"||typeof value?.receipt!=="string"||seen.has(value.receipt))return {ok:false};
+  seen.add(value.receipt);return {ok:true,id:"RR-1001"};
+ })};
+ const door={enabled:true,secret,store,participantKeyFor:()=>account,publicOrigin:"https://example.test"};
+ const input={proposal:checked.proposal,finalizationReceipt:receipt,confirmed:true as const};
+ expect(await submitResearchRequest(door,"fixture",account,input,now)).toEqual({ok:true,id:"RR-1001"});
+ // The store models the spent digest remaining after withdrawal.
+ expect(await submitResearchRequest(door,"fixture",account,{...input,finalizationReceipt:" "+receipt+" "},now)).toEqual({ok:false});
+ expect(await submitResearchRequest(door,"fixture",account,{...input,finalizationReceipt:receipt+"=="},now)).toEqual({ok:false});
+ expect(seen.size).toBe(1);
+});
+
+it("forgets research request data even while the directory is switched off",async()=>{
+ const store:AtlasResearchRequestStore={read:vi.fn(async()=>[]),write:vi.fn(async()=>({ok:true}))};
+ const f=await fixture({requestPages:{researchRequests:false,requestsPlugin:false,requestStore:store}});
+ const cookie=await f.signIn();
+ const account=await f.get("/atlas/account",cookie);
+ expect(account.response.status).toBe(200);
+ const path="/atlas/account/delete";
+ const csrf=tokenFor(account.body,path);
+ expect((await f.post(path,{csrf,confirm:"yes"},{cookie})).status).toBe(303);
+ expect(store.write).toHaveBeenCalledWith(expect.any(String),"forget",null);
+ expect((await f.get("/atlas/research-requests",cookie)).response.status).toBe(404);
+});

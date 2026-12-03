@@ -46,7 +46,9 @@ export async function submitResearchRequest(door: AtlasResearchRequestDoor, subj
   }
   return door.store.write(door.participantKeyFor(subject),"submit",null,{
     titleKey:researchRequestTitleKey(input.proposal.question),
-    receipt:createHash("sha256").update(input.finalizationReceipt).digest("hex"),
+    // The verifier accepts whitespace and equivalent encodings of the MAC.
+    // Consume the authenticated body once, regardless of that representation.
+    receipt:createHash("sha256").update(input.finalizationReceipt.trim().split("~").slice(0,4).join("~")).digest("hex"),
     proposal: input.proposal,
   });
 }

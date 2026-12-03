@@ -182,3 +182,16 @@ database-regex repetition-count limitation caught by the first run.
 The separate reports, privilege and account-erasure paths were exercised.
 No new tool definition or paid API call. Hosted checks and independent
 review are still required before release of the data-backed directory.
+
+### Continuation, 3 December
+
+Hosted verification initially failed on eight contract pins; regenerated the
+debug vocabulary, updated the exact allowed-later-input expectations, added
+the exact new function grants to the role audits, and updated the migration
+chain pin in acceptance. Main's release record was merged without code
+conflicts. Added actual account-operation submit/withdraw coverage, including
+refusal without consent and altered proposal. Fixed receipt replay by hashing
+the verified authenticated body rather than the raw token representation.
+Account erasure retains access to request data with the directory disabled.
+No new research method, paid calls or catalog changes. The original
+brainstorm remains suggestions, not built or part of this release.
