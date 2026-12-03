@@ -18,6 +18,7 @@ import { HRP_CORE_CLAIM, HRP_CORE_NOT_SHOWN } from "./hrp-core.js";
 import { significanceLanguageNotes, significanceMentions } from "./significance-language-lint.js";
 import { communityLeadVideo, leadKey, leadPhrase, readCommunityLeads } from "./community-leads.js";
 import { reviewOpenDiscovery } from "./open-discovery.js";
+import { reviewResearchCoverage } from "./research-coverage.js";
 import { ABSENCE_SWEEP_RULES, nameFormInQuery, sameName } from "./absence-searches.js";
 import {
   answerReadingRule, DECLARABLE_WITHOUT_RECEIPT, declarableReading, deepestRead, deepestShown, identifierShown,
@@ -1965,6 +1966,8 @@ export interface FinalizeResearchOptions {
   // is compared with the answer, and the note doing so is written unless the account turned it off. `account` is the
   // binding its plain-answer receipts sign (plainAnswerAccountBinding). Other callers' receipts count for nothing.
   plainAnswer?: { note: boolean; account: string };
+  /** The same account binding used to issue the caller's search coverage plan. */
+  researchCoverageAccount?: string;
   /**
    * Owner answer 416a (24 Nov 2026), while its switch holds for the account (ASKRIGOR_CLOSING_COMPARISON,
    * closing-comparison.ts): the closing comparison also counts a paper its receipts show was read in full without a
@@ -3124,6 +3127,20 @@ export function finalizeResearch(
     internalLabels: (text) => internalLabels(text, options.protocolNames ?? new Set()) });
   for (const { kind, note } of openDiscovery.notes) addStep(kind, note);
   for (const limit of openDiscovery.limits) caveatOnce(rule`${limit}`, limit);
+  if (input.research_coverage !== undefined) {
+    const draftQuotes = quoteLocator(displayedProse(input.answer_draft ?? ""));
+    const coverage = reviewResearchCoverage(input.research_coverage, {
+      target: input.research_target, account: options.researchCoverageAccount ?? "", secret: options.secret,
+      receipts: verified,
+      forums: (input.community_searches ?? []).map((search) => ({
+        community: search.community, queries: search.queries, read: search.threads_read.length,
+        empty: search.access_boundary === "no_relevant_results",
+      })),
+      quoteShown: (quote) => draftQuotes(quote).length > 0,
+    });
+    for (const note of coverage.notes) addStep("declaration", rule`${note}`);
+    for (const limit of coverage.limits) caveatOnce(rule`${limit}`, limit);
+  }
 
   // Key studies.
   const validatedIds = new Set<string>();

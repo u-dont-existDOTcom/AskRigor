@@ -165,6 +165,26 @@ async function start() {
 }
 
 const text = (result: { content: Array<{ text: string }> }) => result.content.map(({ text }) => text).join("\n");
+
+describe("approved source coverage in a research menu", () => {
+  it("returns the declared coverage with a research go-ahead", async () => {
+    const { service, connect } = await start();
+    await service.acceptFreeContributor("auth0|coverage", agreement);
+    const manage = await connect("/mcp/claude", "auth0|coverage");
+    const study = { kind: "other", task: "Look up the older names and records", could_change: "conclusion" } as const;
+    const coverage = { kind: "historical_route", target: "窓外投与" } as const;
+    const result = await manage({ action: "plan_research", later_inputs: { researchMenu: {
+      research_target: "What was checked about the window route?",
+      steering_choice: "none", tasks: [{ ...study, coverage }],
+    } } });
+    expect(result.isError).not.toBe(true);
+    expect(result.structuredContent).toMatchObject({
+      researchMenu: { next: "go_on", coverage_plan: { rows: [{ task: 1, coverage }], proof: expect.stringMatching(/^[a-f0-9]{64}$/u) } },
+      next_step: expect.stringContaining("later_inputs.research_coverage.plan"),
+    });
+    expect(menuDigest([{ ...study, coverage }], SECRET)).not.toBe(menuDigest([{ ...study }], SECRET));
+  });
+});
 const PLAIN = {
   researchTarget: TARGET,
   text: "A lower sodium-to-potassium ratio is linked to lower blood pressure. Eating more potassium helps most.",
@@ -2592,8 +2612,13 @@ describe("a dev account's refused menu marks the question's place, and an answer
         expect(guidance).not.toContain("steering_choice");
         expect(framingNextStep(steering, framing)).not.toContain("steering_choice");
         const screens = `${TRADITIONAL_SYSTEM_AT_THE_SCREEN} ${OPEN_HEALTH_OPTIONS_AT_THE_SCREEN} ${OPEN_DISCOVERY_AT_THE_SCREEN}`;
-        expect(framingNextStep(steering, framing).endsWith(`screen and call action plan_research. ${screens}`) ||
-          framingNextStep(steering, framing).endsWith(`its result says whether to ask the person first. ${screens}`))
+        const step = framingNextStep(steering, framing);
+        const coverage = " Add a task with coverage {kind: historical_route or regional_product, target} " +
+          "or {kind: principal_community, target, why, exposure, route, duration, outcome} when those searches matter.";
+        expect(step.endsWith(coverage)).toBe(true);
+        const beforeCoverage = step.slice(0, -coverage.length);
+        expect(beforeCoverage.endsWith(`screen and call action plan_research. ${screens}`) ||
+          beforeCoverage.endsWith(`its result says whether to ask the person first. ${screens}`))
           .toBe(true);
       }
     }
@@ -2605,7 +2630,10 @@ describe("a dev account's refused menu marks the question's place, and an answer
   it("keeps the shape every account is given, to the letter", async () => {
     // The shape including person_asked (21 Nov 2026) and discovery (AskRigor#527, 27 Nov 2026), by its SHA-256.
     const { createHash } = await import("node:crypto");
-    expect(createHash("sha256").update(RESEARCH_MENU_SHAPE, "utf8").digest("hex"))
+    const coverage = "coverage {kind: historical_route or regional_product, target} or " +
+      "{kind: principal_community, target, why, exposure, route, duration, outcome} when those searches matter; ";
+    expect(RESEARCH_MENU_SHAPE.split(coverage)).toHaveLength(2);
+    expect(createHash("sha256").update(RESEARCH_MENU_SHAPE.replace(coverage, ""), "utf8").digest("hex"))
       .toBe("fd74b3e534d04b86481bf2b92be18ec896f67e922498f871bf3b067e7b731053");
   });
 

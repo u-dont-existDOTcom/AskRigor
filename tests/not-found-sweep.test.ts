@@ -10,6 +10,7 @@ import {
   communitySkipCaveat, finalizeResearch, finalizeResearchInputSchema, type FinalizeResearchOutput
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { discoveryQueryDigest, issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { planResearchCoverage } from "../apps/research-mcp/src/research-coverage.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import { advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
 
@@ -50,6 +51,49 @@ const input = (overrides: Record<string, unknown> = {}, later: Record<string, un
 });
 const check = (overrides: Record<string, unknown> = {}, later: Record<string, unknown> = {}) =>
   assertNextStepsContract(finalizeResearch(input(overrides, later), { secret: SECRET }));
+
+describe("covering the source plan in the final check", () => {
+  it("reports open historical and regional sources beside the searches actually declared", () => {
+    const plan = planResearchCoverage([
+      { coverage: { kind: "historical_route", target: "薬の近接投与" } },
+      { coverage: { kind: "regional_product", target: "青鈴錠" } },
+    ], TARGET, "", SECRET)!;
+    const reading = "Les archives décrivent la préparation mais ne donnent aucun résultat mesuré.";
+    const query = "近接投与 薬史";
+    const draft = `${input().answer_draft}\n\n${reading}`;
+    const result = check({ answer_draft: draft, receipts: [...input().receipts, searched(query)] }, { research_coverage: {
+      plan, results: [
+        { task: 1, source: "historical_terms", state: "searched", query, answer_quote: reading },
+        { task: 1, source: "primary_books", state: "limited", reason: "The archive copy was unavailable." },
+        { task: 2, source: "trial_registrations", state: "searched", query, answer_quote: reading },
+      ],
+    } });
+    expect(result.limits.join(" ")).not.toContain("older names and terms open");
+    expect(result.limits).toContain("The plan still leaves primary books open for 薬の近接投与. The archive copy was unavailable.");
+    expect(result.limits).toContain("The plan still leaves trial registrations open for 青鈴錠.");
+    expect(result.limits).toContain("The plan still leaves official records open for 青鈴錠.");
+    expect(result.next_steps).toEqual([]);
+  });
+
+  it("keeps a general forum from closing the declared specialist forum or changing its exposure scope", () => {
+    const coverage = { kind: "principal_community", target: "近接法の会", why: "専門の掲示板", exposure: "窓への配置",
+      route: "間接", duration: "三か月", outcome: "継続使用" } as const;
+    const plan = planResearchCoverage([{ coverage }], TARGET, "", SECRET)!;
+    const sentence = "一般の掲示板で短期の報告を読みました。";
+    const query = "窓 間接 三か月";
+    const draft = `${input().answer_draft}\n\n${sentence}`;
+    const result = check({ answer_draft: draft, community_searches: [{ community: "一般", platform: "forum",
+      queries: [query], threads_read: [{ url: "https://general.example/thread" }] }] }, { research_coverage: {
+      plan, results: [{ task: 1, source: "community", state: "searched", query, answer_quote: sentence, matching_reports: 1 }],
+    } });
+    expect(result.limits).toContain("The plan still leaves the principal community open for 近接法の会.");
+    expect(result.next_steps).toEqual([]);
+    const changed = check({}, { research_coverage: {
+      plan: { ...plan, rows: [{ task: 1, coverage: { ...coverage, duration: "一週間" } }] }, results: [],
+    } });
+    expect(changed.limits).toContain("The search coverage plan could not be matched to this research.");
+  });
+});
 
 // The note and the limit, word for word.
 const FORMS_ASK = "search the key name's other spellings, older names and synonyms, each with search_pubmed or " +
@@ -114,6 +158,33 @@ describe("the searches before a not-found claim: the final check", () => {
 
   // Owner answer 283a (9 Nov 2026): a verified OpenAlex search is the source beyond PubMed and Europe PMC, with no
   // declaration needed, and the limit names it among the searches made.
+  it("ties a declared historical route to its own search and keeps unsearched source families visible", () => {
+    const name = "Blue sleeve tracer";
+    const historicalName = "青鈴投与";
+    const query = `${historicalName} 人 追跡`;
+    const absence = "No human study of the blue sleeve route turned up in these searches.";
+    const ask = (signedQuery: string) => check({
+      research_target: "Has blue sleeve tracer administration been studied in people?",
+      receipts: [sign("study_audit", { doi: DOI, content: "a".repeat(16) }), searched(signedQuery, "openalex")],
+      absence_claims: [{ quote: absence, state: "support_not_located" }],
+      answer_draft: `[Trial](https://doi.org/${DOI}) (${AUDITED}) tested ${name} by another route. ${absence}\n\n` +
+        communitySkipCaveat(REASON)
+    }, { key_name: name, name_forms: [{ form: historicalName, query }] });
+    const adjacent = ask(`${historicalName} 化学 屈折`);
+    expect(formNotes(adjacent)).toHaveLength(1);
+    expect(adjacent.limits).toContain("Where this answer says something was not found, it means the searches made " +
+      "here (OpenAlex (all journals)) did not find it, and they did not cover older or variant terms, citation chains " +
+      "and grey literature; that is not evidence that it does not exist.");
+
+    const matched = ask(query);
+    expect(formNotes(matched)).toEqual([]);
+    expect(sweepNotes(matched)).toEqual([]);
+    expect(matched.limits).toContain("Where this answer says something was not found, it means the searches made " +
+      "here (OpenAlex (all journals)) did not find it, and they did not cover citation chains and grey literature; " +
+      "that is not evidence that it does not exist.");
+    expect(matched.next_steps).toEqual([]);
+  });
+
   it("takes a verified all-journal search as journals outside PubMed and Europe PMC covered", () => {
     const result = check({ receipts: [...input().receipts as string[], searched(`${NAME} toxicity`, "openalex")] });
     expect(sweepNotes(result)).toEqual([sweep(FORMS_ASK)]);

@@ -1,0 +1,160 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { z } from "zod";
+
+import { discoveryQueryDigest, researchTargetDigest } from "./research-receipts.js";
+
+const label = z.string().trim().min(1).max(180);
+const taskNumber = z.number().int().positive();
+
+export const researchCoverageTaskSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("historical_route"), target: label }).strict(),
+  z.object({ kind: z.literal("regional_product"), target: label }).strict(),
+  z.object({ kind: z.literal("principal_community"), target: label, why: label, exposure: label,
+    route: label, duration: label, outcome: label }).strict(),
+]);
+export type ResearchCoverageTask = z.output<typeof researchCoverageTaskSchema>;
+
+const plannedCoverage = z.object({ task: taskNumber, coverage: researchCoverageTaskSchema }).strict();
+type CoverageRow = z.output<typeof plannedCoverage>;
+
+const coverageSource = z.enum([
+  "historical_terms", "primary_books", "citation_chains", "specialist_studies", "local_names",
+  "maker", "studies", "trial_registrations", "official_records", "community",
+]);
+
+const sourceNames = {
+  historical_terms: "older names and terms", primary_books: "primary books", citation_chains: "citation trails",
+  specialist_studies: "specialist studies", local_names: "local names", maker: "maker records", studies: "study searches",
+  trial_registrations: "trial registrations", official_records: "official records", community: "the principal community",
+} satisfies Record<z.output<typeof coverageSource>, string>;
+const sources = {
+  historical_route: ["historical_terms", "primary_books", "citation_chains", "specialist_studies"],
+  regional_product: ["local_names", "maker", "studies", "trial_registrations", "official_records"],
+  principal_community: ["community"],
+} as const satisfies Record<ResearchCoverageTask["kind"], readonly (keyof typeof sourceNames)[]>;
+
+export const researchCoveragePlanSchema = z.object({
+  rows: z.array(plannedCoverage).min(1).max(12),
+  proof: z.string().regex(/^[a-f0-9]{64}$/u),
+}).strict();
+export type ResearchCoveragePlan = z.output<typeof researchCoveragePlanSchema>;
+
+const coverageResultSchema = z.object({
+  task: taskNumber,
+  source: coverageSource,
+  state: z.enum(["searched", "limited", "pending"]),
+  query: z.string().trim().min(1).max(500).optional(),
+  link: z.url({ protocol: /^https?$/u }).max(2_048).optional(),
+  answer_quote: z.string().trim().min(1).max(700).optional(),
+  reason: z.string().trim().min(1).max(400).optional(),
+  matching_reports: z.number().int().nonnegative().optional(),
+}).strict();
+export const researchCoverageSchema = z.object({
+  plan: researchCoveragePlanSchema,
+  results: z.array(z.unknown()).max(60).default([]),
+}).strict();
+
+type CoverageDeclaration = z.output<typeof researchCoverageSchema>;
+type CoverageResult = z.output<typeof coverageResultSchema>;
+type SearchReceipt = { kind: string; claims: Readonly<Record<string, string | readonly string[] | undefined>> };
+type ForumSearch = { community: string; queries: readonly string[]; read: number; empty: boolean };
+
+// Bind the declared scope to the account and target without storing the plan or conferring any evidence status.
+function coverageProof(rows: readonly CoverageRow[], target: string, account: string, secret: string): string {
+  return createHmac("sha256", secret).update("askrigor:research-coverage:v1\0")
+    .update(JSON.stringify([researchTargetDigest(target), account, rows])).digest("hex");
+}
+
+export function planResearchCoverage(tasks: readonly { coverage?: ResearchCoverageTask | undefined }[],
+  target: string, account: string, secret: string): ResearchCoveragePlan | undefined {
+  const rows = tasks.flatMap(({ coverage }, index) => coverage === undefined ? [] : [{ task: index + 1, coverage }]);
+  return rows.length === 0 ? undefined : { rows, proof: coverageProof(rows, target, account, secret) };
+}
+
+export const RESEARCH_COVERAGE_TASK_SHAPE =
+  "coverage {kind: historical_route or regional_product, target} or {kind: principal_community, target, " +
+  "why, exposure, route, duration, outcome}";
+
+export const RESEARCH_COVERAGE_TASK_GUIDE =
+  `Add a task with coverage {kind: historical_route, target: the exact route} when older terms, primary
+books, citation trails and specialist studies could change the answer. Keep routes and populations distinct.
+For a regional product, use coverage {kind: regional_product, target: the product or question} to check
+local names, the maker, studies, trial registrations and official records. Distinguish measured outcomes,
+dispensing and legal permission. Before sampling firsthand reports, use coverage {kind: principal_community,
+target: the specialist community, why, exposure: the dose or exposure, route, duration, outcome}.
+Say why the community matters and keep other exposures separate. Leave coverage out when it does not apply.`;
+
+export const RESEARCH_COVERAGE_RESULT_GUIDE =
+  "Carry researchMenu.coverage_plan unchanged as later_inputs.research_coverage.plan in finalize_research. Give " +
+  "research_coverage.results with the task number, source, state searched, limited or pending, and the actual query " +
+  "and answer_quote for searched work. An external search gives its source link. For incomplete work give the " +
+  "specific reason. Use historical_terms, primary_books, citation_chains and specialist_studies for a historical " +
+  "route, and local_names, maker, studies, trial_registrations and official_records for a regional product. Use " +
+  "community for the principal specialist community and give matching_reports and the same query in community_searches. " +
+  "Say what the sources establish and bound missing reports to the searches and material reached.";
+
+function searchRecorded(row: CoverageResult, scope: ResearchCoverageTask,
+  receipts: readonly SearchReceipt[], forums: readonly ForumSearch[]): boolean {
+  const { query } = row;
+  if (query === undefined) return false;
+  if (scope.kind === "principal_community") {
+    if (row.matching_reports === undefined) return false;
+    return forums.some((search) => search.community.normalize("NFKC") === scope.target.normalize("NFKC") &&
+      search.queries.includes(query) && (search.read > 0 || (search.empty && row.matching_reports === 0)));
+  }
+  return row.link !== undefined || receipts.some(({ kind, claims }) => kind === "literature_search" &&
+    claims.q === discoveryQueryDigest([query]) && (row.source !== "trial_registrations" || claims.src === "ctgov"));
+}
+
+export function reviewResearchCoverage(input: CoverageDeclaration, context: {
+  target: string; account: string; secret: string; receipts: readonly SearchReceipt[];
+  forums: readonly ForumSearch[]; quoteShown: (quote: string) => boolean;
+}): { notes: string[]; limits: string[] } {
+  const { plan, results } = input;
+  const expected = coverageProof(plan.rows, context.target, context.account, context.secret);
+  if (plan.proof.length !== expected.length || !timingSafeEqual(Buffer.from(plan.proof), Buffer.from(expected))) {
+    return { notes: ["Use the coverage_plan from plan_research for this question and account."],
+      limits: ["The search coverage plan could not be matched to this research."] };
+  }
+  const notes: string[] = [];
+  const limits: string[] = [];
+  const byTask = new Map(plan.rows.map((row) => [row.task, row.coverage]));
+  const bySource = new Map<string, CoverageResult[]>();
+  for (const [index, value] of results.entries()) {
+    const checked = coverageResultSchema.safeParse(value);
+    if (!checked.success) {
+      notes.push(`The search entry at research_coverage.results[${index}] is incomplete or invalid.`);
+      continue;
+    }
+    const row = checked.data;
+    const scope = byTask.get(row.task);
+    if (scope === undefined || !sources[scope.kind].some((source) => source === row.source)) {
+      notes.push(`The search for ${sourceNames[row.source]} does not match a source planned for task ${row.task}.`);
+      continue;
+    }
+    const key = `${row.task}/${row.source}`;
+    const entries = bySource.get(key) ?? [];
+    entries.push(row);
+    bySource.set(key, entries);
+  }
+  for (const { task, coverage } of plan.rows) {
+    for (const source of sources[coverage.kind]) {
+      const entries = bySource.get(`${task}/${source}`) ?? [];
+      const [entry] = entries;
+      if (entries.length === 1 && entry?.state === "searched" &&
+          searchRecorded(entry, coverage, context.receipts, context.forums) &&
+          entry.answer_quote !== undefined && context.quoteShown(entry.answer_quote)) continue;
+      const name = sourceNames[source];
+      if (entries.length > 1) notes.push(`Give one search entry for ${name} in task ${task}.`);
+      if (entry?.state === "searched") {
+        notes.push(`For ${name} in task ${task}, give the matching search and the answer's own words on what it found.`);
+      }
+      if (entry !== undefined && entry.state !== "searched" && entry.reason === undefined) {
+        notes.push(`Give the reason the ${name} search is still open in task ${task}.`);
+      }
+      limits.push(`The plan still leaves ${name} open for ${coverage.target}.` +
+        (entries.length === 1 && entry?.state !== "searched" && entry?.reason !== undefined ? ` ${entry.reason}` : ""));
+    }
+  }
+  return { notes, limits };
+}
