@@ -42,6 +42,18 @@ describe("canonical protocol loader", () => {
     });
   });
 
+  it("requires decision-critical causal identification and statistical-validation limitations in the answer", async () => {
+    const hrp = await loadProtocol("hrp");
+    const universal = await loadProtocol("universal");
+    for (const phrase of ["independently specified target", "Repeatedly\n    bootstrapping one deterministic dataset",
+      "not independently known causal truth", "measured and unmeasured baseline",
+      "same standard to claims of benefit and claims of harm", "state beside the result what was measured",
+      "Overall mortality is not overall health", "does not establish that the same"]) expect(hrp).toContain(phrase);
+    for (const phrase of ["causal question of what would happen under alternative interventions",
+      "independent repeated samples from resampling a fixed input", "Put the limitation beside the claim",
+      "Match estimands before ranking methods"]) expect(universal).toContain(phrase);
+  });
+
   it("requires the HRP 20.5.18 premise-integrity and truth-priority gate", async () => {
     const text = await loadProtocol("hrp");
 
