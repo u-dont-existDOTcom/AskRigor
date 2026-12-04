@@ -100,6 +100,101 @@ describe("AskRigor public site", () => {
     expect(howTo).toContain("save, send, publish, delete or change settings without a separate ChatGPT approval");
   });
 
+  it("summarizes the differences across the four saved comparisons near the top", async () => {
+    const html = await pageHtml("site/compare/index.html");
+    const hero = html.match(/<section class="hero">([\s\S]*?)<\/section>/u)?.[1];
+    expect(hero).not.toContain("the answers reached much the same conclusions");
+    for (const takeaway of [
+      "historical quote", "DNA", "corporate control", "political power"
+    ]) expect(hero).toContain(takeaway);
+  });
+
+  it("shows how the saved-answer review was checked", async () => {
+    const html = await pageHtml("site/compare/index.html");
+    const benchmarks = html.match(/<section aria-labelledby="benchmarks">([\s\S]*?)<\/section>/u)?.[1];
+    expect(html).toContain('href="#benchmarks"');
+    expect(benchmarks).toContain("Claude Opus 5.5");
+    expect(benchmarks).toContain("with the run labels hidden");
+    expect(benchmarks).toContain("original PDF");
+    expect(benchmarks).toContain("−0.04");
+    expect(benchmarks).toContain("one saved Claude answer without a matching answer");
+  });
+
+  it("reports writer timing with its sample size and model-identity limit", async () => {
+    const html = await pageHtml("site/compare/index.html");
+    const benchmarks = html.match(/<section aria-labelledby="benchmarks">([\s\S]*?)<\/section>/u)?.[1];
+    expect(benchmarks).toContain("16 matched pairs");
+    expect(benchmarks).toContain("Requested setting");
+    expect(benchmarks).toContain("57.9 seconds");
+    expect(benchmarks).toContain("36.5 seconds");
+    expect(benchmarks).toContain("which model served each request");
+    expect(benchmarks).toContain("Factual quality is still under review");
+  });
+
+  it("gives the synthetic pilot results and names the workflows the pilot still needs", async () => {
+    const html = await pageHtml("site/compare/index.html");
+    const benchmarks = html.match(/<section aria-labelledby="benchmarks">([\s\S]*?)<\/section>/u)?.[1];
+    expect(benchmarks).toContain("the same six short cases in two fresh runs each");
+    expect(benchmarks).toContain("passed all four version 1 lookup checks");
+    expect(benchmarks).toContain("as instructed when told the image was unavailable");
+    expect(benchmarks).toContain("read +2 in one scored image run each");
+    expect(benchmarks).toContain("One additional ChatGPT attempt disconnected and went unscored.");
+    expect(benchmarks).toContain("with the workflow labels hidden");
+    expect(benchmarks).toContain("Claude Code");
+    expect(benchmarks).toContain("reserved the verdict for a human in both runs");
+    expect(benchmarks).toContain("ChatGPT Work Mode and open-ended research still need their own tests.");
+    expect(benchmarks).toMatch(/https:\/\/github\.com\/u-dont-existDOTcom\/AskRigor\/tree\/[a-f\d]{40}\/evaluation\/model-task-fit/u);
+  });
+
+  it("discloses the extra instruction in the saved runs and gives readers the words to use", async () => {
+    const html = await pageHtml("site/compare/index.html");
+    const note = html.match(/<section aria-labelledby="saved-runs">([\s\S]*?)<\/section>/u)?.[1];
+    expect(note).toContain("ChatGPT displayed GPT-6.2 with extra-high reasoning selected.");
+    expect(note).toContain("The exact model serving those runs is unknown.");
+    expect(html).toContain("<h1>Answers with and without AskRigor.</h1>");
+    expect(note).toContain("the person also asked the AI to follow every step of the protocol");
+    expect(note).toContain("select AskRigor in your AI and add");
+    expect(note).toContain("<q>follow every askrigor step exactly and fix every problem it lists</q>");
+  });
+
+  it("describes what the saved answer did with Pike's text", async () => {
+    const html = await pageHtml("site/compare/index.html");
+    expect(html).toContain("quoted and discussed the lines around Albert Pike's");
+  });
+
+  it.each([
+    ["freemasonry", "The regular Gemini answer also linked to Léo Taxil's confession", ["https://freemasonry.bcy.ca/texts/taxil_confessed.html"]],
+    ["human-dna", "The regular answer gave a direct response and drew on examples from human evolution", []],
+    ["cia-and-ai", "The regular answer cited Anthropic's account of government feedback", ["https://www.anthropic.com/news/claude-gov-models-for-u-s-national-security-customers"]],
+    ["government-and-psychopathy", "The regular answer supplied two additional studies", ["https://pubmed.ncbi.nlm.nih.gov/22823288/", "https://doi.org/10.1016/j.paid.2021.111412"]]
+  ])("credits the regular answer in the %s comparison", async (id, advantage, sources) => {
+    const html = await pageHtml("site/compare/index.html");
+    const comparison = html.split(`<section aria-labelledby="${id}">`)[1]?.split("</section>")[0];
+    expect(comparison).toContain(advantage);
+    for (const source of sources) expect(comparison).toContain(`href="${source}"`);
+  });
+
+  it.each([
+    ["freemasonry", "secrecy and political favoritism as its strongest criticisms", "emphasized Christian theological objections"],
+    ["human-dna", "gave a direct response", "proposed using existing DNA records to test it"],
+    ["cia-and-ai", "distinguished government collaboration, influence, and covert control", "a former CIA deputy director to an advisory council"],
+    ["government-and-psychopathy", "ended by recommending checks on power", "called for studies that measure decision-making power directly"]
+  ])("states how the saved judgments differ in the %s comparison", async (id, regular, assisted) => {
+    const html = await pageHtml("site/compare/index.html");
+    const comparison = html.split(`<section aria-labelledby="${id}">`)[1]?.split("</section>")[0];
+    expect(comparison).toContain(regular);
+    expect(comparison).toContain(assisted);
+  });
+
+  it.each([
+    ["cia-and-ai", "47 seconds", "3 minutes 43 seconds"],
+    ["government-and-psychopathy", "40 seconds", "12 minutes 39 seconds"]
+  ])("reports the displayed times for the saved %s pair", async (id, regular, assisted) => {
+    const html = await pageHtml("site/compare/index.html");
+    const comparison = html.split(`<section aria-labelledby="${id}">`)[1]?.split("</section>")[0];
+    expect(comparison).toContain(`In this pair, ChatGPT displayed ${regular} without AskRigor and ${assisted} with it.`);
+  });
+
   it("puts the approved cautions on the How to research page, linked from every page's menu (owner answer 365 1a)", async () => {
     const page = await pageHtml("site/how-to-research/index.html");
     // The draft's page text only: its review notes and sources table stay with the draft.
