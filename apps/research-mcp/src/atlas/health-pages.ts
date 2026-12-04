@@ -202,7 +202,9 @@ export function renderAtlasHealth(model: AtlasHealthModel, reader?: AtlasPageRea
     description: "Every health finding in the AskRigor Atlas, each under one subcategory.",
     body: html`<h1>${model.category.label}</h1>
 <p>Every health item on the Atlas sits under one of these, by the problem it is about: checked findings, and people’s own reports with the research around them. <a href="${SHARE_PATH}">Share what worked for you</a>.</p>
-<ul class="category-list">${model.subcategories.map((entry) => entry.count === 0
+<ul class="category-list">${model.subcategories.map((entry) => entry.key === "vaccines" && entry.count === 0
+      ? html`<li><a href="${healthPath(entry.key)}">${entry.label}</a> <span class="meta">(research topics)</span></li>`
+      : entry.count === 0
       ? html`<li>${entry.label} <span class="meta">(nothing yet)</span></li>`
       : html`<li><a href="${healthPath(entry.key)}">${entry.label}</a> <span class="meta">(${itemsWord(entry.count)})</span></li>`)}</ul>
 ${model.unplaced === 0 ? "" : html`<p class="meta">${itemsWord(model.unplaced)} ${model.unplaced === 1 ? "isn’t" : "aren’t"} placed yet. <a href="/atlas/findings">Browse all findings</a>.</p>
@@ -216,8 +218,9 @@ export function renderAtlasSubcategory(model: AtlasSubcategoryModel, reader?: At
     description: `${model.subcategory.label}: findings in the AskRigor Atlas.`,
     body: html`<p class="meta"><a href="${healthPath()}">${model.category.label}</a></p>
 <h1>${model.subcategory.label}</h1>
+${model.subcategory.key === "vaccines" ? html`<section aria-labelledby="vaccine-research"><h2 id="vaccine-research">Research topics</h2><ul><li><a href="/atlas/topics/vaccine-research">Vaccine research findings</a></li><li><a href="/atlas/topics/steve-kirsch">Steve Kirsch — KCOR</a></li></ul><p><a href="/atlas/topics/statistical-evaluation-of-data">Statistical evaluation of data</a></p></section>` : ""}
 ${glanceSection(model.glance)}
-${model.findings.length === 0 && model.reports.length === 0 ? html`<p>Nothing is here yet.</p>` : ""}
+${model.subcategory.key !== "vaccines" && model.findings.length === 0 && model.reports.length === 0 ? html`<p>Nothing is here yet.</p>` : ""}
 ${model.reports.length === 0 ? "" : html`<h2>People’s reports</h2>
 <p class="meta">Each is one person’s experience in their words, checked by an AI, with the research around it.</p>
 <ul class="report-list">${model.reports.map((report) => html`<li><a href="${reportPath(report.publicId)}">${report.text.tried} for ${report.text.problem}</a> <span class="meta">(${report.answers.worked} worked for them too, ${report.answers.didNot} didn’t)</span></li>`)}</ul>

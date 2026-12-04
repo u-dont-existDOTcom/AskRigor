@@ -19,9 +19,9 @@ import {
 } from "@askrigor/protocol";
 
 const HRP_SHA_256 =
-  "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad";
+  "2653fdd3a116926b2926d3803bf18dc10a9977d1e4ca7f8aeedd0c4920a8b770";
 const UNIVERSAL_SHA_256 =
-  "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654";
+  "b7521c6e721efd8fdaaf5f0c8b7f37dceb0839dd31025d27799c824384e614b4";
 
 describe("canonical protocol loader", () => {
   let actualReadFile: typeof import("node:fs/promises").readFile;
@@ -40,6 +40,18 @@ describe("canonical protocol loader", () => {
       version: "20.6.54",
       revisionDate: "2026-12-03"
     });
+  });
+
+  it("requires decision-critical causal identification and statistical-validation limitations in the answer", async () => {
+    const hrp = await loadProtocol("hrp");
+    const universal = await loadProtocol("universal");
+    for (const phrase of ["independently specified target", "Repeatedly\n    bootstrapping one deterministic dataset",
+      "not independently known causal truth", "measured and unmeasured baseline",
+      "same standard to claims of benefit and claims of harm", "state beside the result what was measured",
+      "Overall mortality is not overall health", "does not establish that the same"]) expect(hrp).toContain(phrase);
+    for (const phrase of ["causal question of what would happen under alternative interventions",
+      "independent repeated samples from resampling a fixed input", "Put the limitation beside the claim",
+      "Match estimands before ranking methods"]) expect(universal).toContain(phrase);
   });
 
   it("requires the HRP 20.5.18 premise-integrity and truth-priority gate", async () => {
