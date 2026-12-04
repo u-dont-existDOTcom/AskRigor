@@ -31,6 +31,7 @@ import {
   ATLAS_NAMED_VIDEOS_PER_FINDING, ATLAS_OWN_COMMENTS_PER_PAGE, ATLAS_OWN_VOTES_PER_PAGE } from "@askrigor/evidence-repository";
 
 import { shownCommunity } from "../forum-thread-links.js";
+import { methodologyTopic } from "./methodology-dossier.js";
 import { opensYouTube, passesPageGuard, rowPassesPageGuard } from "./page-guard.js";
 import { claimStrength, type ClaimStrength } from "./strength.js";
 import {
@@ -1089,7 +1090,10 @@ export async function loadAtlasTopic(source: AtlasPageSource, topicKey: string, 
     }));
     // A finding shows on just the topic the privacy reading currently allows.
     const shown = oncePerFinding(candidates.filter((finding) => finding.topic?.key === topicKey));
-    if (shown.length === 0) return undefined;
+    if (shown.length === 0) {
+      const editorial = methodologyTopic(topicKey);
+      return editorial === undefined ? undefined : { topic: editorial, sections: [], connections: [] };
+    }
     const label = shown.find((finding) => finding.status.kind !== "unreviewed")?.topic?.label ??
       shown[0]!.topic!.label;
     // Checked findings first; then the stronger claims (strength.ts), then the newest.

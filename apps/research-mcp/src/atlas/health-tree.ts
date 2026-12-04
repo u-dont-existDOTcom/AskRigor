@@ -25,6 +25,7 @@ export const HEALTH: AtlasCategory = Object.freeze({
   label: "Health",
   subcategories: Object.freeze([
     subcategory("colds-flu-and-infections", "Colds, flu and infections"),
+    subcategory("vaccines", "Vaccines"),
     subcategory("dizziness-balance-and-ears", "Dizziness, balance and ears"),
     subcategory("neck-and-back-pain", "Neck and back pain"),
     subcategory("joints-muscles-and-pain", "Joints, muscles and pain"),
