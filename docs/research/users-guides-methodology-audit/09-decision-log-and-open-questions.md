@@ -23,14 +23,14 @@ This log records provisional dispositions, not owner-approved protocol changes. 
 | D-10 | Meta-analysis model selection | ESTIMAND-FIRST, NOT TEST-FIRST | Do not select fixed/random effects based on heterogeneity p-value. Do not impose a universal random-effects default. Explain common-effect vs mean-of-distribution vs finite-study target. |
 | D-11 | I² labels | AVOID AS CONCLUSIONS | Both Borenstein and Cochrane caution against simple low/moderate/high labels; report absolute heterogeneity and clinical meaning. |
 | D-12 | Prediction intervals | USE WITH CAVEATS | Valuable for distribution of true effects, but depend on assumptions and are unreliable with few studies or an undefined target universe. |
-| D-13 | Meta-analysis dependence | ADD AUDIT RULE IF QUANTITATIVE SYNTHESIS IS IN SCOPE | Check multiple outcomes/timepoints, multi-arm/shared-control designs, overlapping subgroups, cluster/crossover structures and correlated estimates. HRP has multiplicity but no explicit meta-analysis dependency rule. |
+| D-13 | Meta-analysis dependence | ADD AUDIT RULE IF QUANTITATIVE SYNTHESIS IS IN SCOPE | Check multiple outcomes/timepoints, multi-arm/shared-control designs, overlapping subgroups, cluster/crossover structures and correlated estimates. HRP has multiplicity but no explicit meta-analysis dependency rule. Synthetic shared-control and repeated-measure tests show naive independence can materially understate SE. |
 | D-14 | Vote counting | RETAIN PROHIBITION | Counting statistically significant versus nonsignificant studies is invalid. Formal p-value combination is a separate limited method and does not estimate effect magnitude. |
 | D-15 | Publication bias / missing evidence | ADD ROB-ME AS SCOPE-LIMITED REFERENCE | Use ROB-ME for missing evidence in meta-analyses; retain protocol/registry and outcome non-reporting audits for broader research. Distinguish publication bias from small-study effects. |
 | D-16 | Subgroup/meta-regression | STRENGTHEN ECOLOGICAL WARNING | Study-level meta-regression is observational even if included studies are RCTs; do not infer individual-level effect modification or causation. |
-| D-17 | Noninferiority trials | ADD DEDICATED APPRAISAL PATH | The Users' Guides Ch. 7 and ICH/FDA guidance already give detailed margin, active-control-effect-preservation and ITT/PP cautions. HRP recognizes noninferiority within a prespecified margin but lacks an explicit operational checklist for these checks and modern estimand/intercurrent-event alignment. |
+| D-17 | Noninferiority trials | ADD DEDICATED APPRAISAL PATH | The Users' Guides Ch. 7 and ICH/FDA guidance already give detailed margin, active-control-effect-preservation and ITT/PP cautions. HRP recognizes noninferiority within a prespecified margin but lacks an explicit operational checklist for these checks and modern estimand/intercurrent-event alignment. Synthetic tests confirm the numerical conclusion can flip with the margin and can pass despite absent assay sensitivity. |
 | D-18 | Constant relative risk assumption | DO NOT UNIVERSALIZE | Users' Guides uses it as a heuristic; HRP should state assumptions and test transportability/effect modification. |
 | D-19 | Clinical importance thresholds | USE OUTCOME-SPECIFIC, NOT COHEN CUT-OFFS | GRADE thresholds depend on outcome/context and values. Do not treat SMD 0.2/0.5/0.8 as universal MCIDs. |
-| D-20 | HRP SpreadOfIndividualResults | OWNER REVIEW REQUIRED | Keep descriptive arm-spread reporting, but qualify claims about individual causal responses. Equal arm variances do not establish homogeneity; variance-difference methods are contested and assumption-dependent. |
+| D-20 | HRP SpreadOfIndividualResults | OWNER REVIEW REQUIRED | Keep descriptive arm-spread reporting, but qualify claims about individual causal responses. Synthetic tests show identical marginal arm distributions can coexist with SD of individual effects 0 or 2; a wider treated sample SD can occur under a constant treatment effect. Equal arm variances do not establish homogeneity; variance-difference methods are contested and assumption-dependent. |
 | D-21 | Software for meta-analysis | REQUIRE METHOD/VERSION/DEFAULTS DISCLOSURE | Reproduce important results where possible; do not treat CMA screenshots or any package's defaults as neutral authority. |
 | D-22 | Cumulative meta-analysis | USE AS EVIDENCE TIMELINE, NOT REPEATED INDEPENDENT TESTS | If sequential monitoring/stopping is used, account for multiplicity. |
 
@@ -124,3 +124,37 @@ This confirms a gap for interpreting published meta-analyses. It does not imply 
 Canonical HRP 20.6.54 `EvidenceQualityBiasAndCOI` currently routes RCTs to Cochrane RoB 2; “Observational” to ROBINS-I or Newcastle-Ottawa; systematic reviews to AMSTAR 2; diagnostic tests to QUADAS-2; guidelines to AGREE II; animal studies to SYRCLE; and certainty to GRADE or transparent modified GRADE. This is under-specified because it does not distinguish intervention effects from exposure effects, identify ROBINS-E, record ROBINS-I V2's cohort-only draft status, or route new diagnostic-accuracy reviews to QUADAS-3. The separate `StudyDesignCapabilityMatrix` describes diagnostic accuracy but does not update the tool route.
 
 The HRP also does not specify which current GRADE pathway is used for NRSI. The October 2026 GRADE Book explicitly describes (a) starting NRSI at low certainty, and (b) starting high when a structured tool such as ROBINS-I is used to assess confounding/selection against a target trial. It warns against double-counting overlapping GRADE domains. The HRP's generic “GRADE or transparent modified GRADE” wording leaves the selected route and double-counting safeguard unspecified. This is a confirmed tool-routing and reporting gap, not a claim that GRADE itself lacks guidance.
+
+
+## 10. Synthetic regression tests and causal-inference crosswalk — 2026-12-05
+
+Memo 16 records seven executed deterministic assertions:
+- identical potential-outcome marginal distributions can correspond to individual-effect SD 0 or 2;
+- random allocation can yield a wider treated-arm sample SD despite a constant +2 treatment effect for every person;
+- equal, treatment-wider and control-wider arm SDs yield different SD_D bounds, exposing the current HRP rule's one-sided framing;
+- noninferiority classification changes with the margin, and a numerical pass can be uninterpretable without assay sensitivity;
+- ITT/PP discordance must be investigated against the target estimand;
+- shared-control comparisons and repeated outcomes can materially understate SE if treated as independent.
+
+All seven executed assertions passed. These are synthetic logical tests, not clinical datasets or package validation.
+
+### Refined causal-inference dispositions
+
+The 19 August 2026 *What If* PDF was located on the official author site. The current PDF's indexed early chapters confirm exchangeability, positivity and consistency as identification conditions, and its contents confirm dedicated later chapters on sequential exchangeability, treatment-confounder feedback, g-methods and target-trial emulation.
+
+The current 2026 PDF's later full-text chapters could not be retrieved in this environment. Detailed treatment-confounder feedback text was therefore checked against the earlier 2 January 2025 author-hosted edition, not claimed as a full read of the current edition.
+
+| Concept | HRP 20.6.54 disposition |
+|---|---|
+| Exchangeability | Partial: confounder and sensitivity audits exist; formal identifying condition not named |
+| Positivity/overlap | No explicit rule found in loaded relevant HRP modules; candidate gap |
+| Consistency | Substantial operational coverage through exact intervention identity/version and comparator details; formal potential-outcomes consistency not named |
+| Sequential exchangeability | Not explicit for time-varying strategies |
+| Time-varying confounding | Partial: self-controlled designs warn it is not automatically avoided |
+| Treatment-confounder feedback | No explicit rule found; candidate gap |
+| G-methods | Not named; conditional method-routing gap, not universal requirement |
+| Target trial/time zero | Substantial coverage; completeness of full emulation checklist remains to test |
+
+The strongest next proposal is not “add more causal jargon.” It is a triggered identification-assumptions check for observational causal claims, with a longitudinal branch only when treatment strategies vary over time. That branch should test sequential exchangeability, positivity at each treatment time, consistency of treatment versions, treatment-confounder feedback, and whether conventional adjustment remains valid.
+
+No canonical HRP or Universal files were changed.
