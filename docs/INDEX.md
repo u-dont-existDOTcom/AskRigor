@@ -701,6 +701,7 @@ records decisions and their sources; it adds no authority to the list above.
 - [Evidence memo 12 — fixed-effect terminology](research/users-guides-methodology-audit/12-fixed-effect-fixed-effects-terminology.md): distinguishes common-effect, fixed-effect, fixed-effects and random-effects estimands.
 - [Evidence memo 13 — synthesis, Simpson's paradox and further methods](research/users-guides-methodology-audit/13-effect-size-synthesis-simpsons-paradox-and-further-methods.md): Chapters 36–43, p-value methods, rare events, Bayesian synthesis and psychometric methods.
 - [Evidence memo 14 — reporting, cumulative analysis and software COI](research/users-guides-methodology-audit/14-reporting-cumulative-analysis-criticisms-and-software-coi.md): Chapters 44–49, synthesis purpose, reporting, cumulative evidence, meta-analysis criticisms and CMA financial disclosure.
+- [Evidence memo 15 — synthesis without meta-analysis (SWiM)](research/users-guides-methodology-audit/15-synthesis-without-meta-analysis-SWiM.md): distinguishes unstructured narrative/vote counting from rigorous structured synthesis when quantitative pooling is inappropriate.
 ## Privacy
 
 - `living-evidence-source-storage-policy.md`: approved isolated-pilot and
