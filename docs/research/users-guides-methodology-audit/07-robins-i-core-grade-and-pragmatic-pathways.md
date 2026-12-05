@@ -80,6 +80,17 @@ Useful points:
 
 This adaptation demonstrates a practical middle ground: retain structured domains and graded judgments while reducing the workload. However, it is a local adaptation, not the official ROBINS-I V2 tool. Its questions and thresholds should not be presented as the canonical instrument without saying it is the CEP version.
 
+## 5B. Version caveat: the current GRADE Book does not explicitly endorse ROBINS-I V2
+
+The October 2026 GRADE Book describes an advanced high-start pathway using a structured tool “such as ROBINS-I”, but the page does not clearly identify V1 or the November 2025 V2 draft. Because the official V2 page still labels the current V2 as a draft and restricts it to follow-up cohort intervention studies, do not describe the GRADE Book as endorsing ROBINS-I V2 specifically. For each use, record:
+- the exact ROBINS-I version/date;
+- the study design and effect of interest;
+- whether the tool is final or draft;
+- whether the chosen version is within scope;
+- which GRADE starting pathway is being applied.
+
+The 2019 GRADE Guideline 18 and the current GRADE Book support the advanced high-start/structured-appraisal approach in principle, but that is not blanket validation of every version or local adaptation. The 2025 Core GRADE low-start pathway remains a valid alternative.
+
 ## 5A. Critical reading of the Penn CEP adaptation (primary PDF, pp. 1–5)
 
 The actual five-page PDF has now been read, not just its abstract or description.
