@@ -231,3 +231,11 @@ Chapter 41 distinguishes invalid vote counting by statistical significance from 
 
 Simpson's paradox:
 Borenstein emphasizes computing study-specific comparisons before synthesis rather than naively pooling raw counts across studies/strata. Current Cochrane guidance uses stratified/appropriate methods; this is not a ban on pooling data but a warning against discarding study/stratum structure and creating a confounded aggregate.
+
+
+## Progress checkpoint — prior review recovery
+
+New memo committed:
+- `docs/research/users-guides-methodology-audit/00-prior-review-recovery-and-persistence.md`: records the earlier Users' Guides review's known scope and conclusions, and explicitly states that no verifiable GitHub path, commit, PR or artifact was found for that earlier analysis. The current dossier reconstructs and extends the work; it does not claim verbatim recovery of the prior analysis.
+
+The prior analysis covered the 2015 Essentials volume's 18 chapters in seven sections, the Ask–Acquire–Appraise–Apply–Act workflow, risk-of-bias/results distinction, applicability and patient-important outcomes, GRADE, and limitations around hierarchy misuse, constant relative effects, sponsorship/selective reporting, modern causal inference, epistemology and AI. These points are now preserved alongside the detailed chapter review.
