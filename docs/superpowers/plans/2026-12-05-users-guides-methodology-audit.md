@@ -307,3 +307,31 @@ Memo 06 now includes the exact partial/absent coverage table. This avoids labeli
 ## Latest verified PR checkpoint — 2026-12-05
 
 PR #640 remains open, draft, mergeable and unmerged. Base remains main at e158cbb6b430ed963e3fa1d926d4f2e5d5175183. Latest verified head: d932cc6840a80b7e9a173488d5fd2d734921d02d. The branch comparison shows documentation-only changes (research memos, plan and docs index); no canonical HRP or Universal XML changes. Continue using this same draft PR.
+
+
+## Continued research checkpoint — 2026-12-05
+
+### AskRigor planning status corrected
+
+The earlier blocker note is superseded. The required planning action was successfully executed via `manage_research_access(action="plan_research")`, which returned three recommended tasks: (1) source recheck of Users' Guides/Borenstein/Cochrane; (2) exact canonical HRP/Universal gap verification; (3) current GRADE and risk-of-bias tool comparison. A separate standalone planner tool is not in the catalog, but the action route worked. The task was planned and execution continued.
+
+An exact-target Atlas lookup returned no relevant stored findings or open trails. The previous unrelated Atlas search matches were not relevant to this methodology audit.
+
+### New source rechecks and corrections
+
+- Reopened Users' Guides Chapter 7 (pp. 129–146). It already provides a detailed noninferiority appraisal: clinical margin choice, preservation of a proportion of the active control's minimum plausible benefit, active comparator administration and historical event-rate comparison, and the limitations of ITT and per-protocol analyses. The HRP gap is an operationalization gap, not a gap in the source literature. Memo 08 and the decision log were refined.
+- Acquired and read the full ROBINS-E primary paper (PMCID PMC11098530; DOI 10.1016/j.envint.2024.108602) to exhaustion. It confirms ROBINS-E is for follow-up cohort exposure effects, includes a time-varying confounding variant, separates risk of bias from study sensitivity, and does not replace a separate COI assessment. Memo 07 updated.
+- Rechecked Borenstein Chapters 35, 49 and 50 in the supplied PDF. Two previous chapter references were wrong: the “publication bias is likely because this is typically the case” wording and the dose/SUD meta-regression are in Chapter 49, not Chapter 50. The Chapter 35 critique of small-study effects still applies. Memo 09 corrected.
+- Verified current Cochrane Chapter 6 (last updated August 2023) and Chapter 23 (last updated November 2026). Chapter 6 explicitly covers repeated outcomes/timepoints and shared multi-arm controls; Chapter 23 explicitly addresses correlated multi-arm comparisons and double-counting.
+- Current GRADE Book pages (October 2026), Core GRADE 4 (2025), ROBINS-I V2 official draft page, ROBINS-E official tool page and QUADAS-3 official page were rechecked. Core GRADE 4's critique of ROBINS-I V1 is about usability/application burden, not a categorical rejection. The current GRADE Book still presents both start-low and advanced ROBINS-I/high-start approaches.
+
+### AskRigor receipts added this pass
+
+- ROBINS-E PubMed record: PMID 38555664.
+- ROBINS-E full text read to exhaustion: PMCID PMC11098530.
+- Europe PMC full-text section search: BODY query for time-varying confounding in PMID 38555664.
+- Core GRADE 4 PubMed record: PMID 40360206.
+- Core GRADE 4 publisher full-text route was attempted but blocked; only PubMed abstract and accessible web search excerpts are used, not a claimed full-text read.
+- Exact-target Atlas lookup returned no findings.
+
+No canonical HRP or Universal XML files were edited. Continue the same draft PR #640.
