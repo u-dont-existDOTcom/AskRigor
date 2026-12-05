@@ -687,6 +687,11 @@ records decisions and their sources; it adds no authority to the list above.
 - [Evidence memo 03 — Users' Guides chapter review and HRP crosswalk](research/users-guides-methodology-audit/03-users-guides-chapter-review-and-hrp-crosswalk.md): 18-chapter analysis, HRP strengths, tensions, stale tools and proposed but unapproved gaps.
 - [Evidence memo 04 — individual-response spread rule audit](research/users-guides-methodology-audit/04-spread-of-individual-results-causal-audit.md): review of HRP SpreadOfIndividualResults against the didgeridoo RCT, potential-outcomes identifiability, and 2024 bounds on treatment-effect heterogeneity.
 - [Evidence memo 05 — Introduction to Meta-Analysis detailed review](research/users-guides-methodology-audit/05-introduction-to-meta-analysis-detailed-review.md): chapter-level review of the attached second edition, including unlisted supplemental chapters 50–52, internal inconsistencies, model-choice and publication-bias cautions, dependent effect sizes, and HRP gaps.
+- [Evidence memo 04a — treatment-response heterogeneity dispute](research/users-guides-methodology-audit/04-treatment-response-heterogeneity-and-hrp-rule-audit.md): balanced comparison of SD_IR, SD_D/potential-outcomes bounds, the 2025 critique and 2026 response/reply, and proposed HRP correction.
+- [Evidence memo 05a — random-effects and heterogeneity guidance](research/users-guides-methodology-audit/05-random-effects-and-heterogeneity-guidance-conflicts.md): detailed Borenstein/Cochrane comparison, I², prediction intervals, meta-regression and current HRP alignment.
+- [Evidence memo 06 — Hernán & Robins causal inference crosswalk](research/users-guides-methodology-audit/06-hernan-robins-causal-inference-and-hrp-crosswalk.md): source/version limitations, identification assumptions, target trials, and HRP comparison.
+- [Evidence memo 07 — ROBINS-I, Core GRADE and pragmatic pathways](research/users-guides-methodology-audit/07-robins-i-core-grade-and-pragmatic-pathways.md): Guyatt's exact position, current GRADE dual pathway, ROBINS-I V2 draft and Penn CEP adaptation.
+- [Evidence memo 08 — noninferiority appraisal gap](research/users-guides-methodology-audit/08-noninferiority-and-estimand-appraisal-gap.md): HRP gap analysis against Users' Guides Chapter 7, ICH E10, FDA guidance, ICH E9(R1) and CONSORT extension.
 
 ## Privacy
 
