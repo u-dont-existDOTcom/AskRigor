@@ -694,6 +694,13 @@ records decisions and their sources; it adds no authority to the list above.
 - [Evidence memo 08 — noninferiority appraisal gap](research/users-guides-methodology-audit/08-noninferiority-and-estimand-appraisal-gap.md): HRP gap analysis against Users' Guides Chapter 7, ICH E10, FDA guidance, ICH E9(R1) and CONSORT extension.
 
 - [Evidence memo 09 — decision log and open questions](research/users-guides-methodology-audit/09-decision-log-and-open-questions.md): provisional retain/adapt/reject/defer decisions, cross-resource contradictions, source-access limits, and the missing AskRigor planning-tool blocker.
+- [Recovery note 00 — prior review persistence](research/users-guides-methodology-audit/00-prior-review-recovery-and-persistence.md): records that the earlier Users' Guides review had no verifiable GitHub artifact and documents the reconstruction.
+- [Evidence memo 09a — design-specific risk-of-bias tool map](research/users-guides-methodology-audit/09-design-specific-risk-of-bias-tool-map.md): routes intervention effects, exposure effects, diagnosis and prognosis to appropriate tools; compares ROBINS-I, ROBINS-E, Newcastle-Ottawa and QUADAS versions.
+- [Evidence memo 10 — dependent effect sizes and unit of analysis](research/users-guides-methodology-audit/10-dependent-effect-sizes-and-unit-of-analysis.md): repeated outcomes/timepoints, multi-arm shared controls, clusters, crossovers and current Cochrane/HRP coverage.
+- [Evidence memo 11 — effect-size metrics and precision](research/users-guides-methodology-audit/11-effect-size-metrics-conversion-and-precision.md): Chapters 3–9 of Borenstein, including conversion assumptions, OR/RR distinctions and precision versus validity.
+- [Evidence memo 12 — fixed-effect terminology](research/users-guides-methodology-audit/12-fixed-effect-fixed-effects-terminology.md): distinguishes common-effect, fixed-effect, fixed-effects and random-effects estimands.
+- [Evidence memo 13 — synthesis, Simpson's paradox and further methods](research/users-guides-methodology-audit/13-effect-size-synthesis-simpsons-paradox-and-further-methods.md): Chapters 36–43, p-value methods, rare events, Bayesian synthesis and psychometric methods.
+- [Evidence memo 14 — reporting, cumulative analysis and software COI](research/users-guides-methodology-audit/14-reporting-cumulative-analysis-criticisms-and-software-coi.md): Chapters 44–49, synthesis purpose, reporting, cumulative evidence, meta-analysis criticisms and CMA financial disclosure.
 ## Privacy
 
 - `living-evidence-source-storage-policy.md`: approved isolated-pilot and
