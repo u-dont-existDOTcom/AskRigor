@@ -167,3 +167,15 @@ The book does not use the formal label “assay sensitivity” in the passages r
 The refined HRP gap is therefore narrower and more precise: HRP recognizes that a properly designed active-comparator trial may establish noninferiority/equivalence within a prespecified margin, and its comparator-lineage rule protects against treating relative results as absolute evidence. However, the HRP's relevant canonical modules do not require the structured checks above, nor specify how to evaluate the margin, active-control effect preservation, historical constancy, and estimand/intercurrent-event strategy. The Users' Guides and ICH/FDA guidance already provide the substantive framework; the candidate HRP improvement is to make those checks operational and traceable, not to invent a new noninferiority theory.
 
 This correction replaces any earlier implication that the Users' Guides itself lacked margin or active-control-effect appraisal. The full-text chapter is the source basis for the refined conclusion.
+
+
+## 12. Synthetic noninferiority regression tests — 2026-12-05
+
+Memo 16 adds four deterministic test cases:
+
+- **Margin sensitivity:** with new-minus-active estimate −2 and 95% CI [−4, 0], the numerical NI criterion fails at M=3 and M=4 (boundary) but passes at M=5. In the synthetic historical scenario, the active control's minimum plausible benefit M1 is 8 and the chosen clinical requirement is to preserve 50%, giving a maximum margin of 4. Thus M=5 passes the numerical CI test but fails the preservation constraint.
+- **Assay sensitivity:** if the active comparator has no effect in the current trial, a narrow CI for the new-minus-active contrast can meet the margin while both arms are ineffective. A numerical NI pass is not interpretable without evidence that the active control retained its expected effect.
+- **ITT/PP discordance:** a synthetic ITT CI [−2, 0] passes M=3 while PP CI [−5, −3] fails. The disagreement must trigger examination of adherence, crossover, post-randomization selection, missingness and the target estimand.
+- **Interpretation rule:** no test should use a universal “both ITT and PP must pass” shortcut; each analysis must be linked to the prespecified estimand and intercurrent-event strategy.
+
+All four synthetic assertions passed. They test logic, not a real clinical trial or a statistical software implementation.
