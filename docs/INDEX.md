@@ -27,7 +27,7 @@ records decisions and their sources; it adds no authority to the list above.
 
 ## Active research records
 
-- `research/users-guides-methodology-audit/`: ongoing critical comparison of the Users' Guides (2015), Borenstein's Introduction to Meta-Analysis (2nd ed.), Cochrane Handbook, GRADE Book, Causal Inference: What If, and current HRP/Universal. Includes source/version inventory, ROBINS-I/GRADE dispute, chapter-level crosswalk, treatment-response heterogeneity rule audit, random-effects/I² disagreements, and Hernán/Robins causal-inference crosswalk. Research branch only; no canonical protocol changes.
+- `research/users-guides-methodology-audit/`: ongoing critical comparison of the Users' Guides (2015), Borenstein's Introduction to Meta-Analysis (2nd ed.), Cochrane Handbook, GRADE Book, Causal Inference: What If, and current HRP/Universal. Includes source/version inventory, ROBINS-I/GRADE dispute, chapter-level crosswalk, treatment-response heterogeneity rule audit, random-effects/I² disagreements, and Hernán/Robins causal-inference crosswalk, and detailed ROBINS-I/Core GRADE/pragmatic adaptation register. Research branch only; no canonical protocol changes.
 
 ## Validation and release
 
