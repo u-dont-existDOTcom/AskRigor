@@ -33,11 +33,11 @@ Chapter 31 summarizes the differences and the need to account for redundancy in 
 
 ### Chapter 6 — Choosing effect measures and computing estimates of effect
 
-Section 6.2 identifies unit-of-analysis issues: cluster randomization, crossover trials, multiple observations on the same outcome, and repeated measurements. It says failure to account for correlation is likely to underestimate precision (i.e. produce confidence intervals that are too narrow and weights that are too large).
+Section 6.2 identifies unit-of-analysis issues: cluster randomization, crossover trials, multiple observations on the same outcome, and repeated measurements. It distinguishes the direction of error by design: ignoring clustering is likely to overestimate precision (confidence intervals too narrow, weights too large), whereas ignoring some within-person correlations in matched/crossover settings can underestimate precision (confidence intervals too wide, weights too small). The direction is not universal; it depends on the structure and estimand.
 
 Section 6.2.4 says results from multiple time points for each study cannot be combined in a standard meta-analysis without a unit-of-analysis error. Section 6.2.9 says multi-arm studies need care; including the same control group twice in the same meta-analysis creates a serious unit-of-analysis problem. The Handbook says analyses must avoid arbitrary omission of relevant groups and double-counting participants. Options include combining groups, separating comparisons, using network meta-analysis or accounting for correlation.
 
-Current Chapter 6: https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-06
+Current Chapter 6 (last updated August 2023): https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-06
 
 ### Chapter 23 — Including variants on randomized trials
 
@@ -50,7 +50,7 @@ Section 23.3.4 states that simply entering several comparisons with a shared int
 
 It also distinguishes independent comparisons (no shared group) from correlated comparisons (a shared intervention group), and notes subtle complications for random-effects analysis even with independent comparisons.
 
-Current Chapter 23: https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-23
+Current Chapter 23 (last updated November 2026): https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-23
 
 ### Chapters 3, 5 and 9 — outcome multiplicity
 
