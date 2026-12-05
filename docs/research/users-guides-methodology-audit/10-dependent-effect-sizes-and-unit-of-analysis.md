@@ -67,7 +67,7 @@ This goes beyond the current HRP Multiplicity rule by explicitly addressing depe
 A search of the current canonical HRP XML and Universal XML found:
 - HRP Multiplicity mentions multiple outcomes, time points, risk windows, subgroups and analytic flexibility.
 - HRP MetaAnalysisInputQuality says pooled estimates cannot repair systematically biased inputs, incompatible endpoints or incomparable populations.
-- Neither canonical protocol explicitly mentions dependent effect sizes, repeated outcome/time-point correlations, shared control groups, multi-arm study double-counting, or the unit-of-analysis problem.
+- HRP does contain a MultiArmComparatorTrial design label, but it concerns choosing arms when both relative and absolute contrasts are decision-relevant; it does not address the statistical dependence created by reusing a shared control group in a meta-analysis. Neither canonical protocol explicitly mentions dependent effect sizes, repeated outcome/time-point correlations, shared control groups, multi-arm study double-counting, or the unit-of-analysis problem.
 - Universal has no corresponding explicit instruction.
 
 This is a confirmed documentation/enforcement gap for meta-analysis interpretation and synthesis. It is distinct from the HRP's existing concern about multiplicity as selective analysis/reporting.
