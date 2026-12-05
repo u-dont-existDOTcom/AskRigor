@@ -125,6 +125,26 @@ The canonical HRP and Universal XML do not use the exact terms “exchangeabilit
 
 The exact source text should be traced before labeling any item a confirmed gap. HRP already has a number of design-specific and time-zero controls.
 
+
+
+### Coverage classification after exact canonical XML search
+
+A full text search of HRP 20.6.54 and Universal 20.5.48 clarifies the potential gaps:
+
+| What If concept | Exact HRP coverage | Status |
+|---|---|---|
+| Exchangeability / conditional exchangeability | HRP audits confounders and omitted confounders, selection, baseline severity and sensitivity; it does not name exchangeability or explicitly require an identification-assumption statement. | Partial conceptual coverage; explicit assumption check may improve precision. |
+| Positivity / overlap | No explicit term or rule requiring overlap/positivity assessment was found. | Potential gap. |
+| Consistency / well-defined intervention versions | HRP captures dose, route, formulation, schedule, component, bundle, comparator composition, co-interventions and exposure regime. | Strong operational partial coverage; no explicit potential-outcome consistency assumption. |
+| Treatment-confounder feedback | No explicit mention. | Potential gap for longitudinal observational studies. |
+| Time-varying confounding | Mentioned only as a limitation of self-controlled designs; not developed as treatment-confounder feedback or longitudinal causal identification. | Partial recognition, not a full longitudinal causal method. |
+| G-methods / IP weighting / g-formula / G-estimation | No explicit named methods found. | Potential method-selection gap when treatment-confounder feedback applies; not a universal requirement. |
+| Target trial | StatisticalAndClinicalInterpretation says to use target-trial logic; ResearchQuestionAndEstimandGate has population, exposure, comparator, endpoint, time zero, risk windows and selection fields. | Strong partial coverage; not a full target-trial emulation protocol with all trial components. |
+| Immortal-time bias | No explicit mention found. | Potential gap in longitudinal observational emulation. |
+| Propensity scores / IV methods | No explicit named method found. | Not necessarily a defect; method selection should depend on the estimand and identification assumptions. |
+
+This corrects any impression that all these concepts are absent. Several are covered operationally in other language, especially intervention version consistency and target-trial/estimand fields. The strongest remaining candidates are positivity, explicit exchangeability/identification assumptions, time-varying confounding/treatment-confounder feedback, immortal-time bias and g-method selection when applicable.
+
 ## 7. ROBINS-I relationship
 
 ROBINS-I is a risk-of-bias appraisal tool for nonrandomized studies of interventions; Hernán and Robins provide a causal-inference framework and methods for defining and identifying causal effects. They are related but not interchangeable:
