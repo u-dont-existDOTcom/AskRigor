@@ -246,3 +246,13 @@ The current PDF is not limited to its table of contents. Its accessible early-ch
 - Chapter 4/7 cross-references: when time-varying treatments require adjustment for variables affected by prior treatment, conventional stratification can be biased; the authors state that g-methods are the methods of choice in this setting because conventional stratification may induce selection bias.
 
 This current-edition text strengthens the identification and treatment-feedback conclusions. However, the full text of Chapters 19–22 themselves still was not accessible: the PDF extraction ends before those pages, and an attempted screenshot of the printed Chapter 20 page failed. The detailed longitudinal chapter exposition remains unverified in the 2026 version.
+
+
+## 10. Additional peer-reviewed methodological sources — 2026-12-05
+
+Two additional sources were located through OpenAlex's all-journals index and their PubMed abstracts were read:
+
+- Cole & Hernán (2008), “Constructing inverse probability weights for marginal structural models” (PMID 18682488; PMCID PMC2732954; DOI 10.1093/aje/kwn164). Its abstract states that weighting can adjust measured confounding and selection under consistency, exchangeability, positivity and correct weight-model specification, and that unlike standard statistical methods it can appropriately adjust for measured time-varying confounders affected by prior exposure. It also emphasizes diagnostics and sensitivity analyses.
+- Naimi et al. (2011), “A comparison of methods to estimate the hazard ratio under conditions of time-varying confounding and nonpositivity” (PMID 21747286; PMCID PMC3155387; DOI 10.1097/EDE.0b013e31822549e8). Its abstract reports that marginal structural Cox models were less biased in most simulated scenarios, but neither standard nor marginal structural Cox models fully resolve bias under time-varying confounding and nonpositivity.
+
+Full-text acquisition was attempted for both; Europe PMC timed out and the owner library had no admitted public copy. Their abstracts are the basis for the statements above. This supports a critical protocol caveat: g-methods can address treatment-confounder feedback under their assumptions, but they do not repair positivity violations or misspecified treatment/weight models.
