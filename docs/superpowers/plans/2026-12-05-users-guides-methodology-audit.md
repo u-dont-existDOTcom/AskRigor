@@ -37,7 +37,7 @@ The user's numbered resource list maps to the earlier recommendations:
 2. Read the attached Borenstein et al. book across all 49 chapters listed in the printed contents and the three supplemental chapters 50–52 present in the PDF, prioritizing effect sizes, fixed/random effects, heterogeneity, prediction intervals, subgroup/meta-regression, complex data structures, vote counting, power, publication bias, cumulative meta-analysis, criticisms of meta-analysis, and software disclosure.
 3. Read the current Cochrane Handbook, GRADE Book and *Causal Inference: What If* from official/free sources; record exact versions and access coverage.
 4. Find and read the Guyatt/GRADE criticism of ROBINS-I and the ROBINS-I authors' replies/defenses. Identify the precise tool/version, target use, feasibility claims, conceptual disagreements and any later developments. Do not generalize criticism of one use/version into a rejection of all nonrandomized evidence appraisal.
-5. Find the 5th-edition EBM book independently; if unavailable, record exact searches and access barriers. Do not ask the user to supply it until reasonable public routes are exhausted.
+5. Find the 5th-edition EBM book independently; this is complete to the extent possible: the Elsevier publisher page and Google Books preview are located, but no free complete text was found. Do not ask the user to supply it unless full-book analysis becomes important.
 6. Compare every material method against the current HRP and Universal source text. Map existing coverage, partial coverage, gaps, tensions, and genuine conflicts.
 7. Create a decision ledger: retain, adapt, reject, defer, test, or owner decision required. Every proposed protocol change needs a reason, source evidence, affected existing rules, risks, and regression tests.
 8. Build a cross-resource disagreement register and an explicit unresolved-questions list.
@@ -251,3 +251,23 @@ Important findings:
 - If between-study dispersion dominates, the report should focus on dispersion rather than a single pooled number.
 - File-drawer and primary-study quality problems affect all forms of literature review, not only meta-analysis.
 - The book's authors disclose a commercial financial interest in CMA software; this is a relevant COI example, not proof of invalid methods.
+
+
+## Progress update (2026-12-05, after first research pass)
+
+Completed and stored on this branch:
+- Recovered the earlier Users' Guides review context; no verifiable earlier GitHub artifact was found, so the chapter review and crosswalk have now been reconstructed in memo 03.
+- Identified that the supplied Borenstein PDF contains 49 chapters in the printed contents plus unlisted supplemental chapters 50–52; see memo 05 and memos 11–14.
+- Read all available Borenstein chapter summary pages and targeted full-text chapters, and documented the 52 chapter-labelled sections and internal inconsistencies.
+- Retrieved current Cochrane Handbook and GRADE Book material; documented chapter-specific update dates and the dual GRADE pathways for NRSI.
+- Verified primary sources on ROBINS-I V1/V2, ROBINS-E, GRADE Guideline 18, Core GRADE 4 and its erratum, the ROBINS-I misuse review, QUADAS-3, and the Penn CEP pragmatic adaptation.
+- Documented the noninferiority appraisal gap, dependent-effect-size/unit-of-analysis gap, effect-size metrics and terminology, Simpson's paradox and further methods, and reporting/cumulative analysis/software conflict-of-interest issues.
+- Audited HRP SpreadOfIndividualResults against potential-outcomes theory and the current SD_IR/SD_D debate; owner decision remains required.
+- Created a draft PR and indexed all research notes in docs/INDEX.md.
+
+Remaining:
+- The required AskRigor plan_research and brief screening actions are not exposed in the current connected tool catalog. The task-specific GitHub plan is not a substitute. Do not claim full AskRigor protocol completion or call finalization until the missing actions are available.
+- The official 2026 Hernán & Robins PDF is free on the authors' site, but direct download/ingestion failed through current tools. A 2025 indexed copy and crosswalk are documented in memo 06. Owner upload of the current PDF is needed for a complete version-specific read.
+- Continue verifying the ROBINS-I/ROBINS-E tool boundaries and any author/developer responses; keep draft status explicit.
+- Continue comparing all proposed HRP changes against canonical XML and existing rules before recommending any exact edits.
+- No live protocol changes are authorized.
