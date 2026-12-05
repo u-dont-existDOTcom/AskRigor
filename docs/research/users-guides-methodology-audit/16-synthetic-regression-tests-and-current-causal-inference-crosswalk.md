@@ -232,3 +232,39 @@ The test suite supports narrowing the HRP SpreadOfIndividualResults rule, adding
 - Cochrane Handbook, Chapter 6, https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-06
 - Cochrane Handbook, Chapter 23, https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-23
 
+
+
+## 9. Additional dependency regression cases
+
+Three more deterministic assertions were run after the initial memo draft:
+
+### C5. Cluster-randomized trial
+
+Synthetic cluster size m=10 and intracluster correlation ICC=0.10:
+
+- Design effect = 1 + (m−1)×ICC = 1.9.
+- Correct SE is multiplied by √1.9 = 1.378 relative to an analysis that incorrectly treats all individuals as independent.
+- Ignoring clustering understates the correct SE by approximately 27.45%.
+
+**Assertion passed.** Cluster structure must be identified and handled; the exact correction depends on the design and analysis.
+
+### C6. Independent subgroups
+
+Two truly disjoint subgroups each contribute an effect estimate with variance 0.04 and covariance 0.
+
+- Correct variance of their equal-weight average: 0.02.
+- Independence calculation: 0.02.
+
+**Assertion passed.** Do not apply a dependence penalty where participants are genuinely independent. The audit must establish actual overlap, not infer it from a shared paper.
+
+### C7. Paired crossover
+
+Two within-person measurements each have variance 1 and within-person correlation 0.8.
+
+- Correct variance of the paired difference: 0.4.
+- Incorrect independent-groups variance: 2.0.
+- Treating the paired measurements as independent inflates the SE by a factor of √5 ≈ 2.236 in this example.
+
+**Assertion passed.** Dependence does not always make naive intervals too narrow. The direction depends on the design and estimand. The meta-analysis audit must identify the covariance structure rather than use a blanket “correlation narrows intervals” rule.
+
+The executed regression suite now contains ten assertions across individual effects, noninferiority, shared controls, repeated outcomes, clustering, independent subgroups and crossover structure.
