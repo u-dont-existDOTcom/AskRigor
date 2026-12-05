@@ -249,17 +249,6 @@ type VerifiedSignIn = {
 };
 const verifiedJwt = new WeakMap<object, VerifiedSignIn>();
 const requestProof = new WeakMap<IncomingMessage, VerifiedSignIn>();
-const toolSignInRefusals = new WeakSet<object>();
-
-// A returned OAuth error can have no challenge when there is no resource metadata URL.
-export function noteToolSignInRefusal(content: object): void {
-  toolSignInRefusals.add(content);
-}
-
-export function isToolSignInRefusal(content: unknown): boolean {
-  return typeof content === "object" && content !== null && toolSignInRefusals.has(content);
-}
-
 /** The observer projects facts and derives the account key before recording anything. */
 export function verifiedSignInFor(request: IncomingMessage): VerifiedSignIn | undefined {
   return requestProof.get(request);

@@ -14,6 +14,7 @@ export interface SearchDiagnostics {
   crossrefStatus?: number;
   pubmedFallbackStatus?: number | "unknown";
   fullTextDeclaredDoi?: string;
+  signInRefusalText?: string;
 }
 const searchDiagnostics = new AsyncLocalStorage<SearchDiagnostics>();
 
@@ -41,4 +42,10 @@ export function notePubmedFallbackFailure(status: number | "unknown"): void {
 export function noteAdmittedDocument(index: AuditableDocumentIndex): void {
   const diagnostics = searchDiagnostics.getStore();
   if (diagnostics !== undefined) diagnostics.fullTextDeclaredDoi = documentDeclaredDoi(index);
+}
+
+/** Only match the returned error's summary. The SDK can clone the result before dispatching it to the transport. */
+export function noteToolSignInRefusal(summary: string): void {
+  const diagnostics = searchDiagnostics.getStore();
+  if (diagnostics !== undefined) diagnostics.signInRefusalText = summary;
 }

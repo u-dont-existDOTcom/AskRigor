@@ -1,3 +1,4 @@
+import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
 import { createHash } from "node:crypto";
 
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -46,7 +47,6 @@ import {
 import {
   RESEARCH_USE_SCOPE,
   SIGN_IN_REFUSALS,
-  noteToolSignInRefusal,
   type SignInRefusal,
   type SignInState,
 } from "./oauth-resource-server.js";
@@ -3070,7 +3070,7 @@ function oauthError(
   oauthCode: "invalid_token" | "insufficient_scope",
 ): CallToolResult {
   const result = accessError(code, message);
-  noteToolSignInRefusal(result.content);
+  noteToolSignInRefusal(message);
   if (resourceMetadataUrl !== undefined) {
     result._meta = {
       "mcp/www_authenticate": [

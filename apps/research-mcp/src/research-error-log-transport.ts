@@ -15,7 +15,7 @@ import { authorizedSubject } from "./research-contributor-access-tool.js";
 import { isChatGptCall } from "./tool-result.js";
 import { GEMINI_COMPATIBLE_MCP_PATH } from "./config.js";
 import { recordFullResearchCall } from "./research-full-call-log.js";
-import { isToolSignInRefusal, type SignInState } from "./oauth-resource-server.js";
+import type { SignInState } from "./oauth-resource-server.js";
 import { z } from "zod";
 
 export interface CallLogIdentity {
@@ -144,8 +144,11 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
         const structured = recordObject(response.structuredContent);
         const resultCode = recordObject(structured.error).code ?? structured.code ?? recordObject(response._meta)["askrigor/errorCode"];
         const challenge = httpChallenge ?? reconnectChallenge(response);
-        const signInRefused = challenge !== undefined || rpcKind === "auth_refused" || isToolSignInRefusal(response.content) || (
-          response.isError === true && (resultCode === "authorization_required" || resultCode === "insufficient_scope"));
+        const summary = Array.isArray(response.content) ? recordObject(response.content[0]).text : undefined;
+        const authSummary = diagnostics?.signInRefusalText;
+        const signInRefused = challenge !== undefined || rpcKind === "auth_refused" || (
+          response.isError === true && (resultCode === "authorization_required" || resultCode === "insufficient_scope" ||
+            authSummary !== undefined && summary === authSummary));
         const facts = signInFacts(this.identity, signInRefused, challenge);
         const durationMs = performance.now() - started;
         if (service !== undefined && fullLog !== undefined && fullAccountKey !== undefined) {
@@ -168,12 +171,14 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
           void recordFullResearchCall(service, fullLog, fullEntry, params.arguments, payloadResult,
             this.identity.scrub ?? []).catch(() => undefined);
         }
-        // Keep the non-opt-in log's existing Gemini draft exclusion. A sign-in refusal has no draft result.
-        if (errorLog === undefined || (!signInRefused &&
-          (schema === undefined || tool === "finalize_research" && this.route === GEMINI_COMPATIBLE_MCP_PATH))) return;
-        const entry = buildResearchErrorLogEntry({ receivedAt, durationMs, tool, input: params.arguments,
-          schema: schema ?? emptyInputSchema, app, result, rpcKind: signInRefused ? "auth_refused" : rpcKind,
-          keepWords: accountKey !== undefined, ...diagnostics });
+        // Preserve the anonymous log's Gemini draft exclusion, including its tool and argument shape.
+        // A credential refusal can still be diagnosed from an auth-gate row.
+        const geminiDraft = tool === "finalize_research" && this.route === GEMINI_COMPATIBLE_MCP_PATH;
+        if (errorLog === undefined || !signInRefused && (schema === undefined || geminiDraft)) return;
+        const entry = buildResearchErrorLogEntry({ receivedAt, durationMs, tool: geminiDraft ? "auth_gate" : tool,
+          input: geminiDraft ? undefined : params.arguments, schema: geminiDraft ? emptyInputSchema : schema ?? emptyInputSchema,
+          app, result: geminiDraft ? undefined : result, rpcKind: signInRefused ? "auth_refused" : rpcKind,
+          keepWords: accountKey !== undefined && !geminiDraft, ...diagnostics });
         if (entry === undefined) return;
         entry.route = this.route;
         if (signInRefused && facts !== undefined) entry.sign_in = facts;
