@@ -49,7 +49,7 @@ Official author page: https://miguelhernan.org/whatifbook. Hernán and Robins (2
 
 ### Resource 4 — Introduction to Meta-Analysis
 
-The attached PDF is Borenstein, Hedges, Higgins and Rothstein, *Introduction to Meta-Analysis*, 2nd ed. (2021), 49 chapters. Full PDF is available in this conversation.
+The attached PDF is Borenstein, Hedges, Higgins and Rothstein, *Introduction to Meta-Analysis*, 2nd ed. (2021), 49 main chapters listed in the printed contents, plus unlisted supplemental Chapters 50–52 in the supplied PDF. Full PDF is available in this conversation.
 
 ### Resource 5 — Evidence-Based Medicine: How to Practice and Teach EBM
 
