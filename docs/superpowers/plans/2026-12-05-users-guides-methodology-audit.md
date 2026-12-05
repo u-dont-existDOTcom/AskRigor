@@ -181,3 +181,14 @@ Next:
 2. Verify whether any other HRP/Universal sections already cover these NI elements in equivalent language.
 3. Design synthetic tests for margin inflation, missing assay sensitivity, failed constancy, poor adherence, rescue therapy, and discordant ITT/PP analyses.
 4. Keep all proposed protocol changes in the decision ledger only; do not modify canonical XML without owner approval.
+
+
+## Progress checkpoint — 2026-12-05, risk-of-bias tool scope
+
+New memo committed:
+- `docs/research/users-guides-methodology-audit/09-design-specific-risk-of-bias-tool-map.md`: ROBINS-I versus ROBINS-E, Newcastle-Ottawa limitations, Cochrane Chapter 25 update lag and QUADAS-3 transition.
+
+Confirmed:
+The HRP's generic “Observational: ROBINS-I or Newcastle-Ottawa” line is under-specified. ROBINS-I is for nonrandomized intervention effects; ROBINS-E is for nonrandomized exposure effects in follow-up cohort studies. Both have scope/version boundaries. Cochrane Chapter 25 remains a 2019 chapter and predates ROBINS-E and the November 2025 ROBINS-I V2 draft. QUADAS-3 is now available for new diagnostic-accuracy reviews, while QUADAS-2 remains relevant for legacy reviews.
+
+No canonical protocol files have been edited. The proposed tool-selection map remains a documented recommendation pending full cross-module gap verification and owner approval.
