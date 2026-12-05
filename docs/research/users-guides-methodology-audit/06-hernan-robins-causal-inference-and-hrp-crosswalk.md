@@ -236,3 +236,13 @@ The exact XML scan confirms the distinction between terminology and semantic cov
 - Those rules partially cover exchangeability and consistency operationally.
 - The formal positivity condition and longitudinal sequential-exchangeability/treatment-confounder-feedback structure are not explicit in either canonical XML.
 - A proposed change should not simply add vocabulary. It should add a triggered check for the target causal contrast, the relevant covariate strata, treatment availability/overlap, well-defined intervention versions, and—when treatment varies over time—past treatment, time-varying confounders and whether conventional adjustment remains valid.
+
+
+## 9. Additional direct text from the current 19 August 2026 PDF
+
+The current PDF is not limited to its table of contents. Its accessible early-chapter text directly states:
+- Chapter 1: only one of an individual's two potential outcomes is observed; individual causal effects are generally not identifiable from observed data.
+- Chapter 3: positivity requires a positive probability of each treatment level for every relevant covariate stratum in the target population; the text notes that positivity can sometimes be empirically checked, unlike exchangeability.
+- Chapter 4/7 cross-references: when time-varying treatments require adjustment for variables affected by prior treatment, conventional stratification can be biased; the authors state that g-methods are the methods of choice in this setting because conventional stratification may induce selection bias.
+
+This current-edition text strengthens the identification and treatment-feedback conclusions. However, the full text of Chapters 19–22 themselves still was not accessible: the PDF extraction ends before those pages, and an attempted screenshot of the printed Chapter 20 page failed. The detailed longitudinal chapter exposition remains unverified in the 2026 version.
