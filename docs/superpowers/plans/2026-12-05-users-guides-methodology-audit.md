@@ -389,3 +389,12 @@ These are synthetic logical tests only; they do not validate a clinical estimate
 - No canonical HRP or Universal XML changed.
 - No merge, rebase, release or deployment was performed.
 
+
+
+## Final checkpoint — extended regression and canonical XML verification
+
+- Expanded the synthetic suite from seven to ten deterministic assertions. Added cluster-randomized design effect, independent-subgroup covariance zero, and paired-crossover within-person correlation cases. All three additional assertions passed.
+- Directly fetched and searched the complete canonical HRP and Universal XML files on main. Neither contains explicit “positivity,” “exchangeability,” “treatment-confounder feedback,” “sequential exchangeability,” or “g-methods” rules. HRP contains one “time-varying confounding” reference in its self-controlled-design limitation and one “target-trial logic” reference in its causal-inference discipline. General uses of “consistency” and “overlap” are not the potential-outcomes identification conditions.
+- Updated memo 06, memo 16 and the decision log with this exact XML search and the added tests.
+- PR #640 remains open, draft and unmerged; base main remains e158cbb6b430ed963e3fa1d926d4f2e5d5175183. Latest verified head: 938e461866912c872dccd8448469d09b902bb4b2. GitHub currently reports mergeable=false. No rebase, merge, release or deployment was attempted.
+- No canonical HRP or Universal files were edited.
