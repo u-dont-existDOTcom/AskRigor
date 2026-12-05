@@ -268,3 +268,10 @@ Two within-person measurements each have variance 1 and within-person correlatio
 **Assertion passed.** Dependence does not always make naive intervals too narrow. The direction depends on the design and estimand. The meta-analysis audit must identify the covariance structure rather than use a blanket “correlation narrows intervals” rule.
 
 The executed regression suite now contains ten assertions across individual effects, noninferiority, shared controls, repeated outcomes, clustering, independent subgroups and crossover structure.
+
+
+## 10. Additional current-edition text verification
+
+The current 19 August 2026 PDF's accessible early chapters directly support two points beyond the contents page: Chapter 1 says individual causal effects are generally not identifiable because only one potential outcome is observed per person; Chapter 3 gives the formal positivity condition and notes that positivity can sometimes be empirically verified. Early cross-references also state that g-methods are the methods of choice for time-varying treatment/confounder settings when conventional stratification can induce selection bias.
+
+The full Chapter 19–22 text remains inaccessible through the current PDF extraction and screenshot route. Therefore, the longitudinal disposition is strengthened by the current book's early cross-references, but the exact updated wording of those later chapters remains unchecked.
