@@ -21,6 +21,7 @@ import {
   PostgresAtlasNewsStore,
   PostgresAtlasPageSource,
   PostgresAtlasParticipationStore,
+  PostgresAtlasPlacementStore,
   PostgresAtlasPromotionStore,
   PostgresAtlasPublicationStore,
   PostgresAtlasReader,
@@ -5288,6 +5289,50 @@ export async function verifyAtlasScenario(context: { adminUrl: string; schema: s
 }
 
 /** The owner's Atlas decisions through the review role, and the runner's canonical writes. */
+async function verifyAtlasPlacementAdapters(context: {
+  reviewUrl: string;
+  readerUrl: string;
+  schema: string;
+  checks: string[];
+  at: string;
+}): Promise<void> {
+  const { reviewUrl, readerUrl, schema, checks, at } = context;
+  const placements = new PostgresAtlasPlacementStore({ connectionString: reviewUrl, schema });
+  const pages = new PostgresAtlasPageSource({ connectionString: readerUrl, schema });
+  const home = { itemNumber: "P-9201", categoryKey: "health", subcategoryKey: "vaccines" };
+  const other = { itemNumber: "R-9202", categoryKey: "health", subcategoryKey: "sleep" };
+  const alsoIn = [{ categoryKey: "health", subcategoryKey: "cancer" },
+    { categoryKey: "society-and-history", subcategoryKey: "society-and-history" }];
+  const items = [home.itemNumber, other.itemNumber];
+  try {
+    assert(await placements.setPlacements([{ ...home, alsoIn }, other], at) === 2, "ATLAS_PLACEMENT_ADAPTER_WRITE");
+    const written = (await placements.listPlacements()).filter(({ itemNumber }) => items.includes(itemNumber));
+    assert(isDeepStrictEqual(written, [{ ...home, placedAt: at, alsoIn }, { ...other, placedAt: at }]),
+      "ATLAS_PLACEMENT_ADAPTER_LIST");
+    await pages.read(async (reads) => {
+      assert(isDeepStrictEqual(await reads.listPlacements({ alsoIn: true, items: [home.itemNumber] }), [{ ...home, alsoIn }]),
+        "ATLAS_PLACEMENT_PAGE_ADAPTER_FILTERED_SECONDARIES");
+      assert(isDeepStrictEqual(await reads.listPlacements({ alsoIn: false, items }), [home, other]),
+        "ATLAS_PLACEMENT_PAGE_ADAPTER_FILTERED_HOMES");
+      assert(isDeepStrictEqual(await reads.listPlacements({ alsoIn: true, items: [] }), []),
+        "ATLAS_PLACEMENT_PAGE_ADAPTER_EMPTY_FILTER");
+    });
+    await placements.setPlacements([home], at);
+    assert(isDeepStrictEqual((await placements.listPlacements()).find(({ itemNumber }) => itemNumber === home.itemNumber),
+      { ...home, placedAt: at, alsoIn }), "ATLAS_PLACEMENT_ADAPTER_OMISSION_PRESERVES_SECONDARIES");
+    await placements.setPlacements([{ ...home, alsoIn: [] }], at);
+    assert(isDeepStrictEqual(await pages.read((reads) => reads.listPlacements({ alsoIn: true, items: [home.itemNumber] })),
+      [{ ...home, alsoIn: [] }]), "ATLAS_PLACEMENT_ADAPTER_EXPLICIT_CLEAR");
+    assert(await placements.setPlacements(items.map((itemNumber) =>
+      ({ itemNumber, categoryKey: null, subcategoryKey: null })), at) === 2, "ATLAS_PLACEMENT_ADAPTER_REMOVE");
+    assert(!(await placements.listPlacements()).some(({ itemNumber }) => items.includes(itemNumber)),
+      "ATLAS_PLACEMENT_ADAPTER_REMOVED_ITEMS");
+    checks.push("atlas_placement_typescript_adapters_round_trip_through_review_and_reader_roles");
+  } finally {
+    await Promise.all([placements.close(), pages.close()]);
+  }
+}
+
 export async function verifyAtlasStorage(context: {
   adminUrl: string;
   reviewUrl: string;
@@ -6038,6 +6083,7 @@ export async function verifyAtlasStorage(context: {
         "ATLAS_ALSO_IN_HOME_DELETE_DID_NOT_CASCADE");
     });
     checks.push("atlas_also_in_bounds_roles_and_legacy_home_reads_writes_and_deletes");
+    await verifyAtlasPlacementAdapters({ reviewUrl, readerUrl, schema, checks, at: tick() });
 
     // Owner answer 229a (migration 0026): a report through the access role, the check's verdict through the review
     // role, an answer from someone else and never from its author, its take-down; a refused report keeps no text.

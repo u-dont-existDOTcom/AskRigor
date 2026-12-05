@@ -150,6 +150,10 @@ export class PostgresAtlasPlacementStore implements AtlasPlacementStore {
       subcategoryKey: row.placement_subcategory, placedAt: isoOf(row.placement_placed_at),
       ...(row.placement_also_in.length === 0 ? {} : { alsoIn: row.placement_also_in }) }));
   }
+
+  async close(): Promise<void> {
+    await this.pool.end();
+  }
 }
 
 /** The pages' read of the placements, in the reader's snapshot: the same rows, without the review's functions. */

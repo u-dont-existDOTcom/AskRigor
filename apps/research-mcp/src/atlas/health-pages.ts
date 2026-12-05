@@ -215,11 +215,12 @@ export async function loadAtlasSubcategory(source: AtlasPageSource, subcategoryK
 const itemsWord = (count: number) => count === 1 ? "1 item" : `${count} items`;
 
 export function renderAtlasHealth(model: AtlasHealthModel, reader?: AtlasPageReader): string {
+  const item = (entry: AtlasHealthModel["subcategories"][number]) => entry.count === 0
+    ? html`<li>${entry.label} <span class="meta">(nothing yet)</span></li>`
+    : html`<li><a href="${healthPath(entry.key)}">${entry.label}</a> <span class="meta">(${itemsWord(entry.count)})</span></li>`;
   if (model.readerLayout === true) {
     const list = (group: AtlasSubcategory["group"]) => html`<ul class="category-list">${model.subcategories
-      .filter((entry) => entry.group === group)
-      .map((entry) => html`<li><a href="${healthPath(entry.key)}">${entry.label}</a> <span class="meta">(${entry.count === 0
-        ? "nothing yet" : itemsWord(entry.count)})</span></li>`)}</ul>`;
+      .filter((entry) => entry.group === group).map(item)}</ul>`;
     return page({ path: healthPath(), title: `${model.category.label} | AskRigor Atlas`, current: "health", reader,
       description: "Browse AskRigor Atlas findings by health problem or kind.",
       body: html`<h1>${model.category.label}</h1>
@@ -228,6 +229,7 @@ export function renderAtlasHealth(model: AtlasHealthModel, reader?: AtlasPageRea
 ${list("problem")}
 <h2>By kind</h2>
 ${list("kind")}
+<h2>Other categories</h2>
 <p><a href="${SOCIETY_AND_HISTORY_PATH}">${SOCIETY_AND_HISTORY.label}</a></p>
 ${model.unplaced === 0 ? "" : html`<p class="meta">${itemsWord(model.unplaced)} ${model.unplaced === 1 ? "isn’t" : "aren’t"} placed yet. <a href="/atlas/findings">Browse all findings</a>.</p>`}` });
   }
@@ -236,9 +238,7 @@ ${model.unplaced === 0 ? "" : html`<p class="meta">${itemsWord(model.unplaced)} 
     description: "Every health finding in the AskRigor Atlas, each under one subcategory.",
     body: html`<h1>${model.category.label}</h1>
 <p>Every health item on the Atlas sits under one of these, by the problem it is about: checked findings, and people’s own reports with the research around them. <a href="${SHARE_PATH}">Share what worked for you</a>.</p>
-<ul class="category-list">${model.subcategories.map((entry) => entry.count === 0
-      ? html`<li>${entry.label} <span class="meta">(nothing yet)</span></li>`
-      : html`<li><a href="${healthPath(entry.key)}">${entry.label}</a> <span class="meta">(${itemsWord(entry.count)})</span></li>`)}</ul>
+<ul class="category-list">${model.subcategories.map(item)}</ul>
 ${model.unplaced === 0 ? "" : html`<p class="meta">${itemsWord(model.unplaced)} ${model.unplaced === 1 ? "isn’t" : "aren’t"} placed yet. <a href="/atlas/findings">Browse all findings</a>.</p>
 `}` });
 }
@@ -258,7 +258,7 @@ export function renderAtlasSubcategory(model: AtlasSubcategoryModel, reader?: At
     noindex: unreviewedOnly([...model.findings, ...(elsewhere?.findings ?? [])]),
     description: `${model.subcategory.label}: findings in the AskRigor Atlas.`,
     body: html`<p class="meta">${health ? html`<a href="${healthPath()}">${model.category.label}</a>`
-      : html`<a href="/atlas">AskRigor Atlas</a>`}</p>
+      : html`<a href="/atlas">Atlas</a>`}</p>
 <h1>${model.subcategory.label}</h1>
 ${glanceSection(model.glance)}
 ${model.findings.length === 0 && model.reports.length === 0 && !hasElsewhere ? html`<p>Nothing is here yet.</p>` : ""}

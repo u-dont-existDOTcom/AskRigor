@@ -78,7 +78,7 @@ const digestOf = (text: string) => {
 };
 
 export const REACH_READER_TREE_PATHS = [
-  "/atlas/health", "/atlas/health/toxins-and-detox", "/atlas/health/lungs-breathing-and-allergies",
+  "/atlas", "/atlas/health", "/atlas/health/toxins-and-detox", "/atlas/health/lungs-breathing-and-allergies",
   "/atlas/health/cancer", "/atlas/health/vaccines", "/atlas/health/medicines", "/atlas/health/herbs-and-plants",
   "/atlas/health/food-and-diet", "/atlas/health/practices-and-therapies", "/atlas/health/tests-and-screening",
   "/atlas/society-and-history",

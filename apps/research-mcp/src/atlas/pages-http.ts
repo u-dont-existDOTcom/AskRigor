@@ -933,7 +933,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         // Fixed text: it reads nothing from the source.
         return checked({ status: 200, html: renderAtlasCommentMaps(reader) });
       case "home":
-        return checked({ status: 200, html: renderAtlasHome(readerModel(await loadAtlasHome(source)), reader) });
+        return checked({ status: 200, html: renderAtlasHome(readerLayout(await loadAtlasHome(source)), reader) });
       case "changes":
         return checked({ status: 200, html: renderAtlasChanges(await loadAtlasChanges(source), reader) });
       case "findings":

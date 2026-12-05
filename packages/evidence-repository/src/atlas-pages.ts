@@ -213,7 +213,7 @@ export interface AtlasPageHomePick {
   reason: string;
 }
 
-/** Where an item sits in the categories (owner answer 229a, migration 0025). */
+/** An item's home and up to two additional places (owner answer 453, migrations 0025 and 0052). */
 export interface AtlasPagePlacement {
   alsoIn?: readonly AtlasPlaceKey[];
   itemNumber: string;

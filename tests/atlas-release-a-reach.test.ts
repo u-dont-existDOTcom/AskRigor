@@ -51,7 +51,7 @@ describe("what a signed-out reader and the lookup tool reach, with saved finding
 });
 
 describe("the reader Health tree reaches the approved places", () => {
-  it("adds only the named place pages and preserves lookup", async () => {
+  it("adds the named places, links them from the reader home and preserves lookup", async () => {
     const main = JSON.parse(await readFile(new URL("./fixtures/atlas-reach-main.json", import.meta.url), "utf8")) as
       AtlasReachSnapshot & { readerTree: AtlasReachSnapshot["pages"] };
     const reader = await atlasReachSnapshot(true);

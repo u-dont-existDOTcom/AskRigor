@@ -10,6 +10,7 @@ import {
   InMemoryAtlasPlacements,
   InMemoryAtlasPromotionStore,
   InMemoryAtlasPublicationStore,
+  InMemoryAtlasReports,
   InMemoryAtlasReviewStore,
   PostgresAtlasPageSource,
   RESEARCH_USE_NOTICE_VERSION,
@@ -2237,13 +2238,18 @@ describe("the Health pages (owner answer 229a)", () => {
 
     const enabled = await serve(pages(source, { readerPages: true }));
     const health = (await text(enabled, "/atlas/health")).body;
-    const [problems, kinds] = health.split("<h2>By kind</h2>");
+    const [problems, kindsAndOther] = health.split("<h2>By kind</h2>");
+    const [kinds, other] = kindsAndOther!.split("<h2>Other categories</h2>");
     expect(problems).toContain("<h2>By problem</h2>");
     expect(problems).toContain('href="/atlas/health/lungs-breathing-and-allergies">Lungs, breathing and allergies</a> <span class="meta">(2 items)');
     expect(problems).toContain('href="/atlas/health/cancer">Cancer</a> <span class="meta">(1 item)');
     expect(kinds).toContain('href="/atlas/health/vaccines">Vaccines</a>');
-    expect(kinds).toContain('href="/atlas/health/toxins-and-detox">Toxins and exposures</a>');
-    expect(kinds).toContain('href="/atlas/society-and-history">Society and history</a>');
+    expect(kinds).toContain('<li>Toxins and exposures <span class="meta">(nothing yet)</span></li>');
+    expect(kinds).not.toContain('href="/atlas/health/toxins-and-detox"');
+    expect(kinds).toContain('<li>Supplements <span class="meta">(nothing yet)</span></li>');
+    expect(problems).not.toContain("Supplements");
+    expect(kinds).not.toContain("Society and history");
+    expect(other).toContain('href="/atlas/society-and-history">Society and history</a>');
 
     const lungPage = (await text(enabled, "/atlas/health/lungs-breathing-and-allergies")).body;
     expect(lungPage).toContain("<h2>Also about this, filed elsewhere</h2>");
@@ -2253,6 +2259,7 @@ describe("the Health pages (owner answer 229a)", () => {
     expect(lungElsewhere).toContain(`href="/atlas/findings/${shown.effect}"`);
     const society = await text(enabled, "/atlas/society-and-history");
     expect(society.response.status).toBe(200);
+    expect(society.body).toContain('<p class="meta"><a href="/atlas">Atlas</a></p>');
     const [societyHome, societyElsewhere] = society.body.split("<h2>Also about this, filed elsewhere</h2>");
     expect(societyHome).toContain(`href="/atlas/findings/${shown.nothingFound}"`);
     expect(societyElsewhere).toContain(`href="/atlas/findings/${shown.effect}"`);
@@ -2269,6 +2276,97 @@ describe("the Health pages (owner answer 229a)", () => {
     expect((await placements.listPlacements()).find(({ itemNumber }) => itemNumber === shown.effect)?.alsoIn).toHaveLength(2);
     await review.run({ action: "place_items", placements: [{ item: shown.effect, subcategory: "vaccines", also_in: [] }] });
     expect((await placements.listPlacements()).find(({ itemNumber }) => itemNumber === shown.effect)?.alsoIn).toBeUndefined();
+  });
+
+  it("links Society from the Atlas home only while reader pages are enabled", async () => {
+    const { source } = await placed();
+    const legacy = await serve(pages(source, { readerPages: false }));
+    const reader = await serve(pages(source, { readerPages: true }));
+    const link = '<a href="/atlas/society-and-history">Society and history</a>';
+    expect((await text(legacy, "/atlas")).body).not.toContain(link);
+    expect((await text(reader, "/atlas")).body).toContain(link);
+  });
+
+  it("keeps all 22 old Health addresses reachable with reader pages enabled", async () => {
+    const { source } = await placed();
+    const reader = await serve(pages(source, { readerPages: true }));
+    expect(HEALTH.subcategories).toHaveLength(22);
+    for (const { key } of HEALTH.subcategories) {
+      const path = `/atlas/health/${key}`;
+      expect((await text(reader, path)).response.status, path).toBe(200);
+    }
+  });
+
+  it("uses a publication's home and secondary places before its accepted finding's", async () => {
+    const { source, shown, numbers, placements } = await placed();
+    await placements.setPlacements([
+      { itemNumber: numbers.lowDose, categoryKey: "health", subcategoryKey: "sleep",
+        alsoIn: [{ categoryKey: "health", subcategoryKey: "eyes" }] },
+      { itemNumber: shown.lowDose, categoryKey: "health", subcategoryKey: "vaccines",
+        alsoIn: [{ categoryKey: "health", subcategoryKey: "cancer" }] },
+    ], at);
+    const finding = await loadAtlasFinding(source, shown.lowDose, { includePlacement: true });
+    expect(finding?.placement?.home.key).toBe("vaccines");
+    expect(finding?.placement?.alsoIn.map(({ key }) => key)).toEqual(["cancer"]);
+    expect((await loadAtlasSubcategory(source, "sleep", true))?.findings.map(({ publicationNumber }) => publicationNumber))
+      .not.toContain(shown.lowDose);
+    expect((await loadAtlasSubcategory(source, "eyes", true))?.filedElsewhere?.findings).toEqual([]);
+    expect((await loadAtlasSubcategory(source, "cancer", true))?.filedElsewhere?.findings)
+      .toMatchObject([{ publicationNumber: shown.lowDose }]);
+  });
+
+  it("lists a secondary report under filed elsewhere and counts it on Health", async () => {
+    const placements = new InMemoryAtlasPlacements();
+    const reports = new InMemoryAtlasReports(placements);
+    const publicId = await reports.submitReport("a".repeat(64), "form", {
+      problem: "An invented irritation", tried: "An invented cream", whatHappened: "The irritation eased.",
+    }, at);
+    expect(await reports.decideReport({ publicId, verdict: "publish", aiWarning: null, reason: null, research: null,
+      categoryKey: "health", subcategoryKey: "toxins-and-detox", at })).toBe("published");
+    await placements.setPlacements([{ itemNumber: publicId, categoryKey: "health", subcategoryKey: "toxins-and-detox",
+      alsoIn: [{ categoryKey: "health", subcategoryKey: "sleep" }] }], at);
+    const source = new InMemoryAtlasPageSource({ publications: new InMemoryAtlasPublicationStore(), placements, reports });
+    const reader = await serve(pages(source, { readerPages: true }));
+    const health = (await text(reader, "/atlas/health")).body;
+    for (const [key, label] of [["sleep", "Sleep"], ["toxins-and-detox", "Toxins and exposures"]]) {
+      expect(health).toContain(`href="/atlas/health/${key}">${label}</a> <span class="meta">(1 item)</span>`);
+    }
+    const sleep = (await text(reader, "/atlas/health/sleep")).body;
+    const [home, elsewhere] = sleep.split("<h2>Also about this, filed elsewhere</h2>");
+    const reportLink = `href="/atlas/reports/${publicId}"`;
+    expect(home).not.toContain(reportLink);
+    expect(elsewhere).toContain(reportLink);
+    expect(sleep).toContain('content="noindex"');
+    expect((await text(reader, `/atlas/reports/${publicId}`)).body)
+      .toContain('href="/atlas/health/toxins-and-detox">Toxins and exposures</a>');
+  });
+
+  it("counts a Society-only home as placed without adding it to Health", async () => {
+    const { source, shown, placements } = await placed();
+    const before = await loadAtlasHealth(source, true);
+    await placements.setPlacements([{ itemNumber: shown.nothingFound, categoryKey: "society-and-history",
+      subcategoryKey: "society-and-history" }], at);
+    const after = await loadAtlasHealth(source, true);
+    expect(after.unplaced).toBe(before.unplaced - 1);
+    expect(after.subcategories).toEqual(before.subcategories);
+  });
+
+  it("allows indexing when a reviewed finding is filed elsewhere and every home finding is unreviewed", async () => {
+    const { source, shown, numbers, placements } = await placed();
+    const home = { itemNumber: numbers.lowDose, categoryKey: "health", subcategoryKey: "cancer" };
+    await placements.setPlacements([home], at);
+    const onlyUnreviewed = (await loadAtlasSubcategory(source, "sleep", true))!;
+    expect(onlyUnreviewed.findings.map(({ publicationNumber, status }) => [publicationNumber, status.kind]))
+      .toEqual([[shown.effect, "unreviewed"]]);
+    expect(renderAtlasSubcategory(onlyUnreviewed)).toContain('content="noindex"');
+
+    await placements.setPlacements([{ ...home, alsoIn: [{ categoryKey: "health", subcategoryKey: "sleep" }] }], at);
+    const withReviewedExtra = (await loadAtlasSubcategory(source, "sleep", true))!;
+    expect(withReviewedExtra.findings).toEqual(onlyUnreviewed.findings);
+    expect(withReviewedExtra.filedElsewhere?.findings).toMatchObject([
+      { publicationNumber: shown.lowDose, status: { kind: "contested" } },
+    ]);
+    expect(renderAtlasSubcategory(withReviewedExtra)).not.toContain('content="noindex"');
   });
 
   it("refuses invalid extra places with the entire batch intact", async () => {

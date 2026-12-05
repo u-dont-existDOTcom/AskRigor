@@ -1,9 +1,9 @@
 /**
  * The Atlas's categories (owner answer 229a, 3 Nov 2026: "All the health things should be in Health category and
  * whatever applicable subcategories"; plan docs/superpowers/plans/2026-11-03-atlas-reports-health-tree.md, section 1).
- * Health holds every health item, each in one subcategory named as on the 30 Oct channel-registry list, so the Atlas,
- * the registry and the news check share one tree. Another field gets a category of its own when its first item
- * arrives. Where an item sits is data (a placement the review sets with place_items), not code.
+ * The original Health list keeps the keys from the 30 Oct channel-registry list. Reader pages group Health by
+ * problem and kind and add Society and history (owner answer 453). Each item can have one home and up to two
+ * additional places, stored by the review tool's place_items action.
  */
 
 export interface AtlasSubcategory {
@@ -63,16 +63,16 @@ export function subcategoryOf(categoryKey: string, subcategoryKey: string): Atla
   return categoryOf(categoryKey)?.subcategories.find((entry) => entry.key === subcategoryKey);
 }
 
-const kind = (key: string, label: string): AtlasSubcategory => ({ key, label, group: "kind" });
+const kind = (key: string, label: string): AtlasSubcategory => Object.freeze({ key, label, group: "kind" });
 
 /** Owner answer 453. The old list remains the view when reader pages are off. */
-export const READER_HEALTH: AtlasCategory = {
+export const READER_HEALTH: AtlasCategory = Object.freeze({
   ...HEALTH,
-  subcategories: [
+  subcategories: Object.freeze([
     ...HEALTH.subcategories.filter(({ key }) => key !== "supplements" && key !== "toxins-and-detox")
-      .map((entry): AtlasSubcategory => ({ ...entry, group: "problem" })),
-    { key: "lungs-breathing-and-allergies", label: "Lungs, breathing and allergies", group: "problem" },
-    { key: "cancer", label: "Cancer", group: "problem" },
+      .map((entry) => Object.freeze({ ...entry, group: "problem" as const })),
+    Object.freeze({ key: "lungs-breathing-and-allergies", label: "Lungs, breathing and allergies", group: "problem" as const }),
+    Object.freeze({ key: "cancer", label: "Cancer", group: "problem" as const }),
     kind("vaccines", "Vaccines"),
     kind("supplements", "Supplements"),
     kind("medicines", "Medicines"),
@@ -81,15 +81,15 @@ export const READER_HEALTH: AtlasCategory = {
     kind("practices-and-therapies", "Practices and therapies"),
     kind("tests-and-screening", "Tests and screening"),
     kind("toxins-and-detox", "Toxins and exposures"),
-  ],
-};
+  ]),
+});
 
-export const SOCIETY_AND_HISTORY: AtlasCategory = {
-  key: "society-and-history", label: "Society and history", subcategories: [],
-};
+export const SOCIETY_AND_HISTORY: AtlasCategory = Object.freeze({
+  key: "society-and-history", label: "Society and history", subcategories: Object.freeze([]),
+});
 export const SOCIETY_AND_HISTORY_PATH = "/atlas/society-and-history";
 
-export const ATLAS_CATEGORIES: readonly AtlasCategory[] = [READER_HEALTH, SOCIETY_AND_HISTORY];
+export const ATLAS_CATEGORIES: readonly AtlasCategory[] = Object.freeze([READER_HEALTH, SOCIETY_AND_HISTORY]);
 
 export interface AtlasPlace extends AtlasSubcategory {
   categoryKey: string;

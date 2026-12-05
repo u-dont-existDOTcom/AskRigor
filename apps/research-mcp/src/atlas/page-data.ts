@@ -306,6 +306,7 @@ export interface AtlasHomeModel {
    */
   strongestChecked: ShownFinding[];
   contested: AtlasContestedPair[];
+  readerLayout?: boolean;
 }
 
 export const TOPIC_SECTIONS = [

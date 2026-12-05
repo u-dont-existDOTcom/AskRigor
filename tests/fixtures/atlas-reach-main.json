@@ -153,12 +153,19 @@
   }
  },
  "readerTree": {
+  "/atlas": {
+   "status": 200,
+   "noindex": true,
+   "testSentences": 0,
+   "homeSentence": 1,
+   "digest": "252b7e4b1440455e3f832d3e52664c3a8ebcd029394407148741d01266a14bfa"
+  },
   "/atlas/health": {
    "status": 200,
    "noindex": false,
    "testSentences": 0,
    "homeSentence": -1,
-   "digest": "6ed48d1815aa2d6555514258b685af4922e381719ce1807d303f9158c8e14842"
+   "digest": "aacc90b3978c8c88ea21a3b184b346431ef02e6ddf02f346bcb14b1cc0b8ce61"
   },
   "/atlas/health/toxins-and-detox": {
    "status": 200,
@@ -228,7 +235,7 @@
    "noindex": true,
    "testSentences": 0,
    "homeSentence": -1,
-   "digest": "47870f651e7ee25b33a3bfe7563b883e0009e73f6fe5f9964d5454122fabca65"
+   "digest": "8b3d37eec8371948e4927a864792a6185238a83c24d7d49cff1528304660e633"
   }
  }
 }
