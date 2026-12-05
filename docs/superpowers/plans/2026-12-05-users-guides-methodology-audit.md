@@ -288,3 +288,17 @@ The existing PR is the durable review surface. Continue pushing documentation-on
 ## AskRigor tool-surface recheck — 2026-12-05
 
 Re-enumerated the connected AskRigor tool catalog. It exposes access inspection/registration, protocol loading/integrity verification, PubMed/Europe PMC/full-text acquisition and validation, trial/retraction searches, research-frontier search, community tools and finalize_research. It does not expose the required brief screening action or plan_research. This is a verified tool-surface limitation, not an assumption that the actions were completed elsewhere. No further AskRigor-gated research or finalization should be represented as fully compliant until both required actions are available and executed.
+
+
+## Causal-inference semantic coverage recheck
+
+The exact canonical HRP/Universal XML search has now been completed for the main What If identification terms. It refines the gap classification:
+- Exchangeability is partially covered through confounder/omitted-confounder audits and sensitivity analysis, but not named as an explicit identification assumption.
+- Positivity/overlap has no explicit named rule.
+- Consistency is substantially covered operationally through exact intervention versions, dose, route, formulation, schedule, co-interventions and comparator composition, though not named as a potential-outcomes assumption.
+- Time-varying confounding is mentioned only as a limitation of self-controlled designs; treatment-confounder feedback is not named.
+- Target-trial logic and time zero are present, but a full target-trial emulation checklist is not.
+- Immortal-time bias is not named.
+- G-methods, propensity scores and instrumental variables are not named; these are conditional method options, not universal requirements.
+
+Memo 06 now includes the exact partial/absent coverage table. This avoids labeling operationally covered concepts as wholly absent.
