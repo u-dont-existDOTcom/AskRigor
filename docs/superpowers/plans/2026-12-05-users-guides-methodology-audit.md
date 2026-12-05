@@ -302,3 +302,8 @@ The exact canonical HRP/Universal XML search has now been completed for the main
 - G-methods, propensity scores and instrumental variables are not named; these are conditional method options, not universal requirements.
 
 Memo 06 now includes the exact partial/absent coverage table. This avoids labeling operationally covered concepts as wholly absent.
+
+
+## Latest verified PR checkpoint — 2026-12-05
+
+PR #640 remains open, draft, mergeable and unmerged. Base remains main at e158cbb6b430ed963e3fa1d926d4f2e5d5175183. Latest verified head: d932cc6840a80b7e9a173488d5fd2d734921d02d. The branch comparison shows documentation-only changes (research memos, plan and docs index); no canonical HRP or Universal XML changes. Continue using this same draft PR.
