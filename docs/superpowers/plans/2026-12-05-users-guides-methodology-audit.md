@@ -34,7 +34,7 @@ The user's numbered resource list maps to the earlier recommendations:
 ## Required work packages
 
 1. Recover the previous Users' Guides analysis and any existing GitHub notes; determine whether the earlier review was actually persisted. Correct or extend it without erasing provenance.
-2. Read the attached Borenstein et al. book across all 49 chapters, prioritizing effect sizes, fixed/random effects, heterogeneity, prediction intervals, subgroup/meta-regression, complex data structures, vote counting, power, publication bias, cumulative meta-analysis, criticisms of meta-analysis, and software disclosure.
+2. Read the attached Borenstein et al. book across all 49 chapters listed in the printed contents and the three supplemental chapters 50–52 present in the PDF, prioritizing effect sizes, fixed/random effects, heterogeneity, prediction intervals, subgroup/meta-regression, complex data structures, vote counting, power, publication bias, cumulative meta-analysis, criticisms of meta-analysis, and software disclosure.
 3. Read the current Cochrane Handbook, GRADE Book and *Causal Inference: What If* from official/free sources; record exact versions and access coverage.
 4. Find and read the Guyatt/GRADE criticism of ROBINS-I and the ROBINS-I authors' replies/defenses. Identify the precise tool/version, target use, feasibility claims, conceptual disagreements and any later developments. Do not generalize criticism of one use/version into a rejection of all nonrandomized evidence appraisal.
 5. Find the 5th-edition EBM book independently; if unavailable, record exact searches and access barriers. Do not ask the user to supply it until reasonable public routes are exhausted.
@@ -51,7 +51,7 @@ AskRigor access inspection returned ACTIVE FREE_CONTRIBUTOR and required plain-a
 ## Current source inventory
 
 - Uploaded *Users' Guides to the Medical Literature: Essentials*, 3rd ed. (2015): accessible in conversation.
-- *Introduction to Meta-Analysis*, 2nd ed. (2021), Borenstein, Hedges, Higgins & Rothstein: attached PDF located; 537 PDF pages including front matter and 49 chapters.
+- *Introduction to Meta-Analysis*, 2nd ed. (2021), Borenstein, Hedges, Higgins & Rothstein: attached PDF located; 537 PDF pages including front matter and references; 49 chapters in the printed contents plus unlisted supplemental chapters 50–52.
 - Cochrane Handbook: official online resource confirmed by user; exact version/access to be logged.
 - GRADE Book: official online resource confirmed by user; exact version/access to be logged.
 - *Causal Inference: What If*: free online resource confirmed by user; exact version/access to be logged.
@@ -59,7 +59,7 @@ AskRigor access inspection returned ACTIVE FREE_CONTRIBUTOR and required plain-a
 
 ## Initial verified observations from the attached Borenstein book
 
-- The second edition is copyright 2021 and contains 49 chapters (contents pages in the PDF, physical pages 4–12).
+- The second edition is copyright 2021 and has 49 chapters listed in the contents (PDF pages 4–12), plus unlisted supplemental chapters 50–52 in the supplied PDF.
 - Chapter 13 explicitly warns that the model should not be chosen based on the test for heterogeneity.
 - Chapter 17 covers prediction intervals, distinct from confidence intervals for the mean effect.
 - Chapter 20 warns against classifying heterogeneity as low/moderate/high because such labels can misdirect interpretation; it prefers absolute heterogeneity measures.
