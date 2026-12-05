@@ -158,3 +158,14 @@ The current 2026 PDF's later full-text chapters could not be retrieved in this e
 The strongest next proposal is not “add more causal jargon.” It is a triggered identification-assumptions check for observational causal claims, with a longitudinal branch only when treatment strategies vary over time. That branch should test sequential exchangeability, positivity at each treatment time, consistency of treatment versions, treatment-confounder feedback, and whether conventional adjustment remains valid.
 
 No canonical HRP or Universal files were changed.
+
+
+### Exact canonical XML scan
+
+A direct text search of the full main-branch HRP and Universal XML confirms:
+- “positivity,” “exchangeability,” “treatment-confounder feedback,” “sequential exchangeability,” and “g-methods” occur zero times in both files.
+- “time-varying confounding” occurs once in HRP, in the self-controlled-design limitation; it is absent from Universal.
+- “target-trial logic” occurs once in HRP's causal-inference discipline; it is absent from Universal.
+- “consistency” and “overlap” occur in both XML files, but their contexts concern general internal/source consistency and ordinary overlap of windows, cohorts or records—not the formal potential-outcomes assumptions of consistency or positivity.
+
+This exact scan strengthens the conclusion that positivity and treatment-confounder feedback are not explicit canonical checks, while preserving the existing partial coverage for confounding, exact treatment identity, target-trial logic and time zero.
