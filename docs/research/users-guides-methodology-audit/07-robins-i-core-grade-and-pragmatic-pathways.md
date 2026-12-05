@@ -198,3 +198,22 @@ The full text of Higgins et al. 2024 was acquired and read to exhaustion through
 Important version nuance: PubMed's metadata record was revised in November 2026, but the official ROBINS-E tool page continues to label the released tool “Version 24 March 2024.” A metadata update date must not be mistaken for a new tool version.
 
 This source directly supports the recommendation to separate intervention-effect appraisal (ROBINS-I) from exposure-effect appraisal (ROBINS-E), and to keep COI and study sensitivity visible outside the core risk-of-bias judgment.
+
+
+## 5C. Exact HRP 20.6.54 routing versus current tool scope
+
+The canonical `EvidenceQualityBiasAndCOI` tool list currently states:
+- RCT → Cochrane RoB 2
+- Observational → ROBINS-I or Newcastle-Ottawa Scale
+- Systematic review → AMSTAR 2
+- Diagnostic test → QUADAS-2
+- Guideline → AGREE II
+- Animal study → SYRCLE risk of bias
+- Intervention reporting → TIDieR and CONSORT-Herbal when applicable
+- Certainty → GRADE or a transparent modified GRADE
+
+The list does not distinguish nonrandomized intervention effects from nonrandomized exposure effects, does not specify the cohort-only scope of ROBINS-I V2 or ROBINS-E, and still names QUADAS-2 without noting QUADAS-3 for new diagnostic-accuracy reviews. The separate design matrix does distinguish diagnostic accuracy as a design, but it does not supply the updated appraisal-tool route.
+
+The same HRP tool list says only “GRADE or a transparent modified GRADE” for certainty. It does not specify which of the two current GRADE Book pathways to use for NRSI, nor warn against combining the start-low route with the advanced ROBINS-I/high-start route in a way that double-counts confounding/selection.
+
+This makes the protocol gap concrete: the current routing language is generic, not simply missing a name. A future change should route by causal question and design, record exact tool/version, and explicitly state the chosen GRADE pathway. ROBINS-I V2 should be labeled as a draft (official page says the 20 November 2025 version remains subject to change), not presented as a stable finalized tool.
