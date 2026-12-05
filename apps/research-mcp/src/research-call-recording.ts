@@ -2,7 +2,9 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { ResearchCallRecordEntry, ResearchCallRecordStore, ResearchContributorAccessService } from "@askrigor/evidence-repository";
 import { authorizedSubject, manageResearchAccessInputSchema } from "./research-contributor-access-tool.js";
 import type { ResearchOperationExtra } from "./research-operation.js";
-import type { CallRecordingOptions } from "./tool-result.js";
+import { z } from "zod";
+import { withinDeadline } from "./deadline.js";
+import { INSPECT_REMINDER_WAIT_MS, type CallRecordingOptions } from "./tool-result.js";
 
 /** Uses the access tool's exact sign-in check and runtime action enum, without introducing a result-module cycle. */
 export function researchCallRecordingOptions(
@@ -31,20 +33,27 @@ export function inspectReminderEnabled(route: ResearchCallRecordEntry["route"] |
   return route !== "/mcp/gemini" && process.env.ASKRIGOR_INSPECT_REMINDER === "enabled";
 }
 
-const INSPECT_REMINDER = "A research run on this account starts with manage_research_access, action inspect.";
+export const INSPECT_REMINDER = "A research run on this account starts with manage_research_access, action inspect.";
+
+export const INSPECT_REMINDER_OUTPUT_SHAPE = { inspect_reminder: z.literal(INSPECT_REMINDER).optional() };
 
 export async function withInspectReminder(result: CallToolResult, store: ResearchCallRecordStore,
   accountKey: string): Promise<CallToolResult> {
+  // Leave content-only errors in their original format, including the input-error JSON.
+  if (result.structuredContent === undefined) return result;
   try {
-    if (await store.hasRecentInspect(accountKey, new Date())) return result;
+    const recent = await withinDeadline(store.hasRecentInspect(accountKey, new Date()),
+      INSPECT_REMINDER_WAIT_MS, undefined);
+    if (recent !== false) return result;
   } catch {
     // A failed lookup does not establish that inspect was skipped.
     return result;
   }
-  const [first, ...rest] = result.content;
-  return { ...result, content: first?.type === "text"
-    ? [{ ...first, text: `${INSPECT_REMINDER} ${first.text}` }, ...rest]
-    : [{ type: "text", text: INSPECT_REMINDER }, ...result.content] };
+  return {
+    ...result,
+    content: [{ type: "text", text: INSPECT_REMINDER }, ...result.content],
+    structuredContent: { ...result.structuredContent, inspect_reminder: INSPECT_REMINDER },
+  };
 }
 
 export const RESEARCH_CALL_RECORD_SWEEP_INTERVAL_MS = 60 * 60 * 1_000;

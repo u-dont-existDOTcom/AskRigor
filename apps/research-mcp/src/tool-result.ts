@@ -3,7 +3,10 @@ import type { ProtocolName } from "@askrigor/protocol";
 import type {
   ResearchCallRecordEntry, ResearchCallRecordStore, ResearchPlanDecision, ResearchPlanLane,
 } from "@askrigor/evidence-repository";
+import { withinDeadline } from "./deadline.js";
 import type { ResearchOperationExtra } from "./research-operation.js";
+
+export const INSPECT_REMINDER_WAIT_MS = 300;
 
 export interface CallRecordingOptions {
   store: ResearchCallRecordStore;
@@ -91,7 +94,7 @@ function startCallRecord(tool: string, input: unknown, extra: unknown, recording
         const write = enqueueCallRecord(recording.store, { ...base, outcome, code,
           durationMs: Math.min(86_400_000, Math.max(0, Math.round(performance.now() - started))),
           ...(planNext === undefined ? {} : { planNext }), ...(planLane === undefined ? {} : { planLane }) });
-        // With the reminder enabled, the next tool can look up inspect as soon as its result reaches the caller.
+        // Give the pending inspect record a head start before the next call looks for it.
         if (recording.awaitInspectWrite && tool === "manage_research_access" && action === "inspect") return write;
       } catch { /* A call record must never affect a tool result or emit a log. */ }
     };
@@ -214,7 +217,7 @@ export function forTextClients<Input, Extra>(
       throw error;
     }
     const inspectWrite = finish?.(result);
-    if (inspectWrite !== undefined) await inspectWrite;
+    if (inspectWrite !== undefined) await withinDeadline(inspectWrite, INSPECT_REMINDER_WAIT_MS, undefined);
     return resultForClient(tool, result, isChatGptCall(extra));
   };
 }

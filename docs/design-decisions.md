@@ -507,7 +507,8 @@ Not done: changing the list every release; running versions or dates in descript
 
 **A tool description may change when a platform's safety review flags it.**\
 Why: ChatGPT showed “Suspicious instruction” for the account-settings tool, so its documentation says what it does and returns. The results carry the research guidance. The next release costs one refresh per app whose list changes. Gemini does not offer this tool and its list stays as it was.\
-Decided: 5 Dec 2026 (owner answer 472a).
+The optional discovery reminder is in the result text and the runtime `inspect_reminder` field. The published discovery schemas already allow it. Errors returned as text alone keep their original payload.\
+Not done: rewriting all six descriptions (472b), leaving the account-settings wording as it was (472c), or refusing discovery when an account skipped inspect. · Decided: 5 Dec 2026 (owner answer 472a).
 
 **Every tool result also carries its payload as text, except in ChatGPT, which shows the model both; a protocol page's bytes go in raw, so an app that reads only text can check them.**\
 Why: some apps hand the model only a result's text, so the protocol, its index, PubMed records and full-text pages never reached it there (lesson #59), while ChatGPT's context and time limits make a copy costly. A call is ChatGPT's only by exact signals: a `_meta` key starting `openai/`, or a User-Agent starting `openai-mcp/`; any other call gets the copy, since a copy costs tokens where a missing payload breaks research. Each part stays under 50,000 characters, which Claude Code counts in the part it shows, and the whole under the about 150,000 claude.ai takes (measured 8 Nov).\

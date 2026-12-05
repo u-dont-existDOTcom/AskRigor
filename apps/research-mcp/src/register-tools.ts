@@ -14,6 +14,7 @@ import { COMMUNITY_DISCOVERY_SEARCH_NOTE, DISCOVERY_SEARCH_NOTE, SEARCH_SORTS, s
   from "./open-discovery.js";
 import { aiReadingsMarker, finalCheckAsked, findingsSaveOff, laterInputShape, withLaterInputs } from "./later-inputs.js";
 import { ownAiAcceptedLane, ownAiPlanningInputs } from "./own-ai-planner.js";
+import { withinDeadline } from "./deadline.js";
 import { openToolOutputSchema } from "./connector-input-schema.js";
 import { atlasLookupInputSchema, atlasLookupOutputSchema, atlasLookupToolResult, atlasOrigin, configuredAtlasLookupSource } from "./atlas/lookup-tool.js";
 import { personMarkSinceFromEnv } from "./atlas/person-reading.js";
@@ -196,13 +197,16 @@ import { findingsKeptLine, KEPT_FOR_REVIEW, unsavedCardNote, type UnsavedCardWhy
 import { AuditSourceMismatchError } from "./actions/audit-source.js";
 import { ReviewAuditSourceLinkError } from "./actions/review-method-audit.js";
 import {
+  INSPECT_REMINDER_WAIT_MS,
   clientResultBytes,
   forTextClients,
   protocolErrorResult,
   protocolRequestError,
   successfulToolResult
 } from "./tool-result.js";
-import { inspectReminderEnabled, researchCallRecordingOptions, withInspectReminder } from "./research-call-recording.js";
+import {
+  inspectReminderEnabled, INSPECT_REMINDER_OUTPUT_SHAPE, researchCallRecordingOptions, withInspectReminder,
+} from "./research-call-recording.js";
 import {
   automatedScoutInputSchema,
   deleteResumedGeminiScoutInteraction,
@@ -4003,22 +4007,6 @@ function ownAiPlannerFor(options: RegisterToolsOptions, accountKey: string): boo
     (options.researchTrialWindows ?? researchTrialWindows).window(accountKey)) === "own_ai";
 }
 
-/** The work's result, or `late` once the deadline passes; the work itself carries on. */
-async function withinDeadline<T>(work: Promise<T>, milliseconds: number, late: T): Promise<T> {
-  let timer: NodeJS.Timeout | undefined;
-  try {
-    return await Promise.race([
-      work,
-      new Promise<T>((resolve) => {
-        timer = setTimeout(() => resolve(late), milliseconds);
-        timer.unref();
-      })
-    ]);
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 /** The document handles a call's verified study and review audit receipts sign. */
 function auditedHandles(raw: unknown, secret: string | undefined): Set<string> {
   const receipts = raw !== null && typeof raw === "object" && Array.isArray((raw as { receipts?: unknown }).receipts)
@@ -5695,11 +5683,14 @@ function collectResearchOperations(
           ? publishedOutputSchema.extend({ ...ALL_JOURNALS_OUTPUT_SHAPE, ...PUBMED_INSTEAD_OUTPUT_SHAPE })
           : name === STUDY_AUDIT_TOOL ? studyMethodAuditRuntimeOutputSchema
             : publishedOutputSchema;
+      const discoveryOutputSchema = DISCOVERY_OPERATION_NAMES.has(name)
+        ? sharedRuntimeOutputSchema.safeExtend(INSPECT_REMINDER_OUTPUT_SHAPE)
+        : sharedRuntimeOutputSchema;
       const runtimeOutputSchema = options.mcpSurface === GEMINI_RUN_ROUTE && isGeminiRunTool(name) &&
           options.geminiFinalCheckEnabled === true
-        ? sharedRuntimeOutputSchema.safeExtend({ gemini_receipt: z.string().optional(),
+        ? discoveryOutputSchema.safeExtend({ gemini_receipt: z.string().optional(),
           ...(name === "load_protocol" ? { run: z.string().optional() } : {}) })
-        : sharedRuntimeOutputSchema;
+        : discoveryOutputSchema;
       const outputSchema = openToolOutputSchema(runtimeOutputSchema, publishedOutputSchema);
       // 12 Nov 2026: plan_research's menu is read in its own names before the inputs are checked, and a menu still not
       // readable is refused with an example built from the call's own (withResearchMenuReading).
@@ -5743,7 +5734,8 @@ function collectResearchOperations(
           const result = await evolvingExecute(input, extra);
           if (extra?.surface === "action") return result;
           // Public discovery still answers everyone. Look for the reminder only for signed-in, active accounts.
-          const account = await researchUseAccount(extra, options.researchContributorAccessService);
+          const account = await withinDeadline(researchUseAccount(extra, options.researchContributorAccessService),
+            INSPECT_REMINDER_WAIT_MS, undefined);
           return account === undefined ? result : remind(result, account.accountKey);
         };
       const mcpConfig = Object.freeze({

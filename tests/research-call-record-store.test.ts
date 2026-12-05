@@ -25,6 +25,21 @@ describe("content-free call record store", () => {
     expect(await store.hasRecentInspect(account, now)).toBe(true);
   });
 
+  it("asks PostgreSQL for a Boolean with the same account and one-hour time bounds", async () => {
+    const statements: Array<{ sql: string; values: unknown[] }> = [];
+    const pool = { query: async (sql: string, values: unknown[]) => {
+      statements.push({ sql: sql.replace(/\s+/gu, " ").trim(), values });
+      return { rows: [{ found: true }] };
+    } };
+    const store = new PostgresResearchCallRecordStore(pool as never, "living_evidence");
+    expect(await store.hasRecentInspect("synthetic-account-a", now)).toBe(true);
+    expect(statements).toEqual([{
+      sql: "SELECT EXISTS (SELECT 1 FROM living_evidence.research_call_record WHERE account_key = $1 AND " +
+        "received_at > $2 AND received_at <= $3 AND tool = 'manage_research_access' AND action = 'inspect') AS found",
+      values: ["synthetic-account-a", new Date(now.getTime() - 3_600_000), now],
+    }]);
+  });
+
   it("records only its fields, returns copies, and isolates accounts", async () => {
     const store = new InMemoryResearchCallRecordStore();
     const original = { ...entry(), extra: "argument-marker-not-to-retain" };

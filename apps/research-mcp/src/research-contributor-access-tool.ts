@@ -352,6 +352,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
   }).strict().optional(),
   access: researchAccessViewSchema.safeExtend({ acceptance: noticeAcceptanceSchema.optional() }).optional(),
   settings_guidance: z.string().optional(),
+  plain_answer_request: z.string().optional(),
   sharedAnswer: z.object({
     code: z.string(),
     expiresAt: z.string(),
@@ -1644,13 +1645,14 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           : outdatedNoticeVersion === undefined
             ? "Choose free contributor mode or activate an existing paid private entitlement before research use."
             : undefined;
+      const plainRequest = plain === undefined ? undefined
+        : plainAnswerRequest(plain.note, options.claimAccounting?.(accountKey, devAccount) === true, planned);
       const noticeMessage = nextStep === undefined ? undefined : `${nextStep} The notice, ${access.noticeVersion}: ${access.notice}`;
       return {
         content: [{
           type: "text",
           text: [firstLookLine, fullProtocolLine, chatgptReminder, accessMessage, noticeMessage].filter(Boolean).join(" ") +
-            (plain === undefined ? "" : ` ${plainAnswerRequest(plain.note,
-              options.claimAccounting?.(accountKey, devAccount) === true, planned)}`) +
+            (plainRequest === undefined ? "" : ` ${plainRequest}`) +
             (askedRequest === undefined ? "" : ` ${askedRequest}`) +
             (firstLine === undefined ? "" : ` ${firstLine}`) +
             (settings === undefined
@@ -1674,6 +1676,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           ok: true,
           access,
           ...(plain === undefined ? {} : { plainAnswer: { requested: true, note: plain.note } }),
+          ...(parsed.action === "inspect" && plainRequest !== undefined ? { plain_answer_request: plainRequest } : {}),
           ...(settings === undefined ? {} : { detailedLessonReports: settings.detailedLessonReports }),
           ...(settings === undefined || !devAccount ? {} : { findingsSave: settings.findingsSave }),
           ...(settings === undefined ? {} : { steering: shownSteering(settings.steering, devAccount) }),
