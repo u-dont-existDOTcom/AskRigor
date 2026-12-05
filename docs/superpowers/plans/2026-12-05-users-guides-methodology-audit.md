@@ -335,3 +335,19 @@ An exact-target Atlas lookup returned no relevant stored findings or open trails
 - Exact-target Atlas lookup returned no findings.
 
 No canonical HRP or Universal XML files were edited. Continue the same draft PR #640.
+
+
+## AskRigor map filing and latest repository check — 2026-12-05
+
+The deidentified research frontier was submitted to AskRigor's shared research repository:
+- Proposal ID: `bc95fa22-cbd4-4da0-8f76-3d154a172fea`
+- Status: `PENDING_REVIEW`
+- Write status: inserted as a proposal; canonical evidence unchanged.
+- The map records PubMed/Europe PMC retrieval, ROBINS-E full-text reading, Core GRADE 4 access limitation, the exact-target Atlas lookup, and three open leads. No raw chat, personal data, raw source content, raw provider response or community data was persisted.
+
+Latest PR check before this checkpoint:
+- PR #640 remains open, draft, mergeable and unmerged.
+- Base main: e158cbb6b430ed963e3fa1d926d4f2e5d5175183.
+- Head branch: research/users-guides-methodology-audit-20261205.
+- Verified head before this plan update: a1a22b6b40747dd9e1fc6739bf090bdc6e51c94d.
+- No canonical HRP/Universal files were edited; no merge, release or deployment.
