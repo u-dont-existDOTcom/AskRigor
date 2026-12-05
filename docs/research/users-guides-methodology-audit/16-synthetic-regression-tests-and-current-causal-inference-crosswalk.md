@@ -275,3 +275,12 @@ The executed regression suite now contains ten assertions across individual effe
 The current 19 August 2026 PDF's accessible early chapters directly support two points beyond the contents page: Chapter 1 says individual causal effects are generally not identifiable because only one potential outcome is observed per person; Chapter 3 gives the formal positivity condition and notes that positivity can sometimes be empirically verified. Early cross-references also state that g-methods are the methods of choice for time-varying treatment/confounder settings when conventional stratification can induce selection bias.
 
 The full Chapter 19–22 text remains inaccessible through the current PDF extraction and screenshot route. Therefore, the longitudinal disposition is strengthened by the current book's early cross-references, but the exact updated wording of those later chapters remains unchecked.
+
+
+## 11. Additional literature check for the causal-identification branch
+
+OpenAlex's all-journals index returned 19 relevant records from 7,839 hits for the combined positivity, exchangeability and time-varying-confounding query. Two PubMed abstracts were read:
+- Cole & Hernán 2008 (PMID 18682488 / PMCID PMC2732954): IP weighting for marginal structural models requires consistency, exchangeability, positivity and correct weight-model specification; it can address measured time-varying confounders affected by prior exposure, with diagnostics and sensitivity analysis.
+- Naimi et al. 2011 (PMID 21747286 / PMCID PMC3155387): marginal structural models were less biased in most simulated scenarios, but did not fully resolve bias under nonpositivity.
+
+Both full-text acquisition routes timed out; these are abstract-level sources. The evidence therefore supports a conditional method-routing rule, not a blanket promise that g-methods solve all longitudinal confounding.
