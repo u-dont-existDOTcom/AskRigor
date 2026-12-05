@@ -283,3 +283,8 @@ Verified existing draft PR:
 - Latest verified head at this checkpoint: 8d4d7551c1a19e611312dce0f31d1fb5bd6cba47.
 
 The existing PR is the durable review surface. Continue pushing documentation-only commits to this same branch/PR; do not create a duplicate PR, merge, release, deploy or modify canonical HRP/Universal XML.
+
+
+## AskRigor tool-surface recheck — 2026-12-05
+
+Re-enumerated the connected AskRigor tool catalog. It exposes access inspection/registration, protocol loading/integrity verification, PubMed/Europe PMC/full-text acquisition and validation, trial/retraction searches, research-frontier search, community tools and finalize_research. It does not expose the required brief screening action or plan_research. This is a verified tool-surface limitation, not an assumption that the actions were completed elsewhere. No further AskRigor-gated research or finalization should be represented as fully compliant until both required actions are available and executed.
