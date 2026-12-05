@@ -192,3 +192,12 @@ Confirmed:
 The HRP's generic “Observational: ROBINS-I or Newcastle-Ottawa” line is under-specified. ROBINS-I is for nonrandomized intervention effects; ROBINS-E is for nonrandomized exposure effects in follow-up cohort studies. Both have scope/version boundaries. Cochrane Chapter 25 remains a 2019 chapter and predates ROBINS-E and the November 2025 ROBINS-I V2 draft. QUADAS-3 is now available for new diagnostic-accuracy reviews, while QUADAS-2 remains relevant for legacy reviews.
 
 No canonical protocol files have been edited. The proposed tool-selection map remains a documented recommendation pending full cross-module gap verification and owner approval.
+
+
+## Progress checkpoint — 2026-12-05, dependent meta-analysis data
+
+New memo committed:
+- `docs/research/users-guides-methodology-audit/10-dependent-effect-sizes-and-unit-of-analysis.md`: Borenstein Chapters 27–31 and current Cochrane Chapters 3, 5, 6, 9 and 23 on multiple subgroups, multiple outcomes/time points, shared control groups, multi-arm trials and dependent effect estimates.
+
+Confirmed additional HRP gap:
+The existing Multiplicity rule addresses analytic flexibility, selective reporting, multiple outcomes/time points and overlapping windows, but the canonical HRP/Universal do not explicitly require a meta-analysis unit-of-analysis audit for correlated effect sizes. Shared controls and repeated outcomes can be double-counted and make confidence intervals too narrow if their dependence is ignored. This is a separate statistical issue from selective outcome reporting. Proposed controls and regression cases are in memo 10; no protocol edit made.
