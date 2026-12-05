@@ -184,3 +184,8 @@ Contents cover asking answerable clinical questions, acquiring evidence, apprais
 - Hernán & Robins, target trial and identification conditions: search-indexed excerpts from Chapters 3 and 22 of the author-hosted copy.
 - Elsevier publisher page for Straus et al.: https://shop.elsevier.com/books/evidence-based-medicine/straus/978-0-7020-6296-4
 - Google Books limited preview: https://books.google.com/books?id=BkRPDwAAQBAJ
+
+
+### Additional exact crosswalk: HRP tool list and GRADE pathways
+
+HRP 20.6.54 `EvidenceQualityBiasAndCOI` currently routes all observational studies to “ROBINS-I or Newcastle-Ottawa Scale,” and diagnostic studies to QUADAS-2; certainty is “GRADE or a transparent modified GRADE.” It does not distinguish intervention from exposure effects or specify the NRSI starting pathway. The October 2026 GRADE Book explicitly presents both start-low and advanced ROBINS-I/high-start routes. The protocol therefore needs a declared route and a safeguard against double-counting confounding/selection, not merely a longer list of tools.
