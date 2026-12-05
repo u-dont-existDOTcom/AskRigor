@@ -163,3 +163,21 @@ Next:
 - Complete the semantic coverage audit for Hernán & Robins' exchangeability, positivity, consistency, time-varying confounding and target-trial requirements.
 - Continue official GRADE Book / Cochrane reading and verify all versions and dates.
 - Preserve the owner decision list; do not modify canonical protocols.
+
+
+## Progress checkpoint — 2026-12-05, noninferiority appraisal
+
+New memo committed:
+- `docs/research/users-guides-methodology-audit/08-noninferiority-and-estimand-appraisal-gap.md`: detailed comparison of Users' Guides Chapter 7, ICH E10, FDA 2016 noninferiority guidance, ICH E9(R1), CONSORT noninferiority reporting and current HRP.
+
+Confirmed protocol under-specification:
+The HRP currently states that a properly designed active-comparator trial can support noninferiority/equivalence within a prespecified margin and warns that relative evidence does not establish absolute benefit versus non-exposure. However, it does not explicitly require checking the clinical/statistical justification of the margin, assay sensitivity, constancy of the active-control effect, preservation of comparator benefit, or the estimand/intercurrent-event strategy. This is now recorded as a concrete candidate gap, not yet a proposed canonical edit.
+
+Important methodological nuance:
+The Users' Guides recommends comparing ITT and per-protocol analyses for reassurance in NI trials. ICH E9(R1) adds the modern estimand framework: the analysis must match the treatment effect of interest and explicitly address intercurrent events. ITT and PP are not interchangeable labels and neither is automatically decisive without defining the estimand and assumptions.
+
+Next:
+1. Continue Borenstein chapter review and full cross-resource contradiction register.
+2. Verify whether any other HRP/Universal sections already cover these NI elements in equivalent language.
+3. Design synthetic tests for margin inflation, missing assay sensitivity, failed constancy, poor adherence, rescue therapy, and discordant ITT/PP analyses.
+4. Keep all proposed protocol changes in the decision ledger only; do not modify canonical XML without owner approval.
