@@ -6,14 +6,14 @@ import {
 } from "@askrigor/evidence-repository";
 import { z } from "zod";
 
-import { HEALTH } from "./health-tree.js";
+import { ATLAS_PLACE_KEYS, atlasPlaceByKey, atlasPlaceOf } from "./health-tree.js";
 
 /**
  * Where Atlas items sit in the categories (owner answer 229a, 3 Nov 2026: "All the health things should be in Health
  * category and whatever applicable subcategories"; plan docs/superpowers/plans/2026-11-03-atlas-reports-health-tree.md,
  * section 1), on review_research_contribution as runtime actions (owner answer 189a: the published tool list stays
- * fixed). place_items sets each item's subcategory under Health, or takes it out of the tree with a null subcategory;
- * list_unplaced lists the shown publications that sit in none yet. The owner's 229a decided the rule, so placing needs
+ * stable). place_items sets an item's home and up to two additional places, or removes it with a null home.
+ * list_unplaced lists the shown publications without a home. The owner's 229a decided the rule, so placing needs
  * no confirmation per item; it publishes nothing and hides nothing.
  */
 
@@ -27,15 +27,21 @@ export const UNPLACED_PER_PAGE = 50;
 const INSPECT_PAGE = 100;
 
 const ITEM = /^[PFR]-[1-9][0-9]{3,}$/u;
-const SUBCATEGORY_KEYS = HEALTH.subcategories.map(({ key }) => key) as [string, ...string[]];
+const placeKey = z.string().refine((key) => ATLAS_PLACE_KEYS.includes(key), "Use a place key from list_unplaced.");
 
 /** later_inputs.placements on place_items. */
 export const placementsInputSchema = z.array(z.object({
   item: z.string().trim().toUpperCase().regex(ITEM)
     .describe("A publication (P-1003), an accepted finding (F-1007) or a report (R-1001)."),
-  subcategory: z.enum(SUBCATEGORY_KEYS).nullable()
-    .describe("Its subcategory under Health, by key, such as mens-health; null takes it out of the tree."),
-}).strict()).min(1).max(ATLAS_PLACEMENTS_PER_CALL);
+  subcategory: placeKey.nullable()
+    .describe("Its home key, such as mens-health or society-and-history. Null removes it from the tree."),
+  also_in: z.array(placeKey).max(2).optional()
+    .describe("Up to two other place keys. Omit to keep existing places or send [] to clear them."),
+}).strict().refine(({ subcategory, also_in = [] }) =>
+  (subcategory !== null || also_in.length === 0) &&
+  new Set(also_in).size === also_in.length && !also_in.some((key) => key === subcategory),
+{ path: ["also_in"], message: "Use distinct extra places and give the item a different home." }))
+  .min(1).max(ATLAS_PLACEMENTS_PER_CALL);
 
 export const atlasPlacementsSchema = z.object({
   changed: z.number().int().nonnegative().nullable(),
@@ -65,8 +71,12 @@ export interface AtlasPlacementResult {
 }
 
 const clip = (text: string, length: number) => text.length <= length ? text : `${text.slice(0, length - 1).trimEnd()}…`;
-const subcategories = () => HEALTH.subcategories.map(({ key, label }) => ({ key, label }));
-const labelOf = (key: string) => HEALTH.subcategories.find((entry) => entry.key === key)?.label ?? key;
+const subcategories = () => ATLAS_PLACE_KEYS.map((key) => ({ key, label: atlasPlaceByKey(key)!.label }));
+const storageOf = (key: string) => ({ categoryKey: atlasPlaceByKey(key)!.categoryKey, subcategoryKey: key });
+const labelOf = (key: string) => {
+  const place = atlasPlaceByKey(key)!;
+  return place.key === place.categoryKey ? place.label : `${place.categoryLabel} > ${place.label}`;
+};
 
 export class AtlasPlacementReview {
   constructor(private readonly deps: { placements: AtlasPlacementStore; publications?: AtlasPublicationStore;
@@ -79,16 +89,16 @@ export class AtlasPlacementReview {
   private async place(placements: AtlasPlacementRequest["placements"]): Promise<AtlasPlacementResult> {
     const parsed = placementsInputSchema.safeParse(placements);
     if (!parsed.success) {
-      return { ok: false, text: "place_items needs later_inputs.placements: 1 to 200 entries of {item, subcategory}, " +
-        "each item once, each subcategory one of Health's keys (or null).", error: { code: "invalid_request",
+      return { ok: false, text: "place_items needs later_inputs.placements: 1 to 200 entries of {item, subcategory, " +
+        "also_in?}. Use each item once, a home key or null, and up to two different extra keys.", error: { code: "invalid_request",
         message: "later_inputs.placements is missing or not valid." } };
     }
     let changed: number;
     try {
-      changed = await this.deps.placements.setPlacements(parsed.data.map(({ item, subcategory }) => ({
+      changed = await this.deps.placements.setPlacements(parsed.data.map(({ item, subcategory, also_in }) => ({
         itemNumber: item,
-        categoryKey: subcategory === null ? null : HEALTH.key,
-        subcategoryKey: subcategory,
+        ...(subcategory === null ? { categoryKey: null, subcategoryKey: null } : storageOf(subcategory)),
+        ...(also_in === undefined ? {} : { alsoIn: also_in.map(storageOf) }),
       })), this.deps.now().toISOString());
     } catch (error) {
       if (error instanceof AtlasPlacementError) {
@@ -97,8 +107,9 @@ export class AtlasPlacementReview {
       }
       throw error;
     }
-    const lines = parsed.data.map(({ item, subcategory }) =>
-      subcategory === null ? `${item}: out of the tree` : `${item}: Health > ${labelOf(subcategory)}`);
+    const lines = parsed.data.map(({ item, subcategory, also_in }) =>
+      subcategory === null ? `${item}: out of the tree` : `${item}: ${labelOf(subcategory)}` +
+        (also_in === undefined || also_in.length === 0 ? "" : ` (also in ${also_in.map(labelOf).join(", ")})`));
     return {
       ok: true,
       outcome: "items_placed",
@@ -119,7 +130,7 @@ export class AtlasPlacementReview {
     }
     // As on the pages, a placement counts only where it names a subcategory the tree has.
     const placed = new Set((await this.deps.placements.listPlacements())
-      .filter(({ categoryKey, subcategoryKey }) => categoryKey === HEALTH.key && SUBCATEGORY_KEYS.includes(subcategoryKey))
+      .filter(({ categoryKey, subcategoryKey }) => atlasPlaceOf(categoryKey, subcategoryKey) !== undefined)
       .map(({ itemNumber }) => itemNumber));
     // A publication kept for AskRigor's research shows on no list, so it needs no place (owner answers 229a and 231a).
     const kept = new Set((await this.deps.publications.inspectKept()).map(({ publicationNumber }) => publicationNumber));
@@ -147,8 +158,8 @@ export class AtlasPlacementReview {
       outcome: "unplaced_listed",
       text: unplaced.length === 0 ? "Every shown publication sits in a subcategory."
         : `${unplaced.length} shown publication(s) sit in no subcategory yet${nextCursor === null ? "" : " (more with " +
-          "the cursor)"}. Place them with place_items and later_inputs.placements: [{item, subcategory}], the ` +
-          "subcategory one of the keys listed in placements.subcategories.",
+          "the cursor)"}. Place them with place_items and later_inputs.placements: [{item, subcategory, also_in?}]. ` +
+          "Use keys from placements.subcategories for the home and up to two other places.",
       placements: { changed: null, subcategories: subcategories(), unplaced, nextCursor },
     };
   }

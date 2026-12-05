@@ -13,6 +13,7 @@ import {
 import { binaryContrast, binaryGroups, differenceRange, withoutEndPunctuation } from "../binary-results.js";
 import { shownCommunity } from "../forum-thread-links.js";
 import type { AtlasAccountFeatures } from "./account-features.js";
+import { SOCIETY_AND_HISTORY, SOCIETY_AND_HISTORY_PATH } from "./health-tree.js";
 import { escapeHtml, namedVideoAnchor } from "./page-guard.js";
 import {
   ATLAS_FINDINGS_PER_PAGE,
@@ -625,7 +626,8 @@ ${model.contested.map(contestedItem)}</ul>
 <h2 id="comment-maps">Comment maps</h2>
 <p>AskRigor maps what the people who commented under a health video say happened when they tried its method. The maps are kept privately for now, so none is shown here. <a href="${COMMENT_MAPS_PATH}">How comment maps work, what they can’t show, and why they aren’t here</a></p>
 </section>
-<p><a href="${MAP_PATH}">See every finding on the findings map</a> · <a href="${CHALLENGES_PATH}">See the findings that challenge the usual view</a> · <a href="/atlas/changes">See what changed in the Atlas</a></p>`;
+<p><a href="${MAP_PATH}">See every finding on the findings map</a> · <a href="${CHALLENGES_PATH}">See the findings that challenge the usual view</a> · <a href="/atlas/changes">See what changed in the Atlas</a>${model.readerLayout === true
+    ? html` · <a href="${SOCIETY_AND_HISTORY_PATH}">${SOCIETY_AND_HISTORY.label}</a>` : ""}</p>`;
   return page({
     path: "/atlas",
     noindex: unreviewedOnly([...model.picks.map(({ finding }) => finding), ...model.strongestChecked, ...model.recentlyPublished,
@@ -1985,9 +1987,12 @@ ${countsCharts(finding.numbers)}${method}`);
   const research = finding.research.length === 0 ? "" : folded("research", "The research behind it", html`<p>Each source this finding rests on, with how AskRigor read it. Words in quotation blocks are the paper’s own, which AskRigor found word for word in a text it fetched itself; the strongest thing against the finding is in AskRigor’s words.</p>
 ${finding.research.map(researchSource)}`);
 
-  const body = html`<p class="breadcrumbs"><a href="/atlas">Atlas</a>${finding.topic === null ? ""
+  const home = model.placement?.home;
+  const alsoIn = model.placement?.alsoIn ?? [];
+  const body = html`<p class="breadcrumbs"><a href="/atlas">Atlas</a>${home === undefined ? "" : html`${home.key === home.categoryKey ? "" : html` › <a href="/atlas/${home.categoryKey}">${home.categoryLabel}</a>`} › <a href="${home.path}">${home.label}</a>`}${finding.topic === null ? ""
     : html` › <a href="${topicPath(finding.topic.key)}">${finding.topic.label}</a>`}</p>
-${finding.kept ? html`<p class="notice-line" role="note">${KEPT_FOR_RESEARCH_LINE}</p>
+${alsoIn.length === 0 ? "" : html`<p class="meta">Also in ${joined(alsoIn.map(({ path, label }) => html`<a href="${path}">${label}</a>`), ", ")}</p>
+`}${finding.kept ? html`<p class="notice-line" role="note">${KEPT_FOR_RESEARCH_LINE}</p>
 ` : ""}${personBanner(finding)}${question}
 <h1 class="${text === undefined ? "claim" : "takeaway"}">${text?.title ?? personText(finding, "claim")}</h1>
 ${labelLine(finding)}${jumpLinks(parts)}${glanceSection(finding)}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">

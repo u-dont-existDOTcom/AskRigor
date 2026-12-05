@@ -2345,8 +2345,9 @@ people's own reports of what they tried for a health problem and what happened, 
 - **The check.** An AI working for AskRigor (a Claude session on the owner's plan; no API) reads each received report
   through the owner-only review tool and records one verdict: publish, publish with an AI warning, hold for the owner,
   or refuse. The model judges meaning; the server checks the verdict's shape exactly.
-- **Where items sit** (migration 0025, `atlas_placements`): one subcategory under Health per publication, accepted
-  finding or report, by item number. Nothing about a person.
+- **Where items sit** (migrations 0025 and 0052): one home in `atlas_placements` and up to two additional places in
+  `atlas_also_in` per publication, accepted finding or report. The rows hold item numbers and category keys. Removing
+  the home removes the additional places. The reader uses these keys to build the category pages and breadcrumbs.
 - **Rows at a glance** (migration 0027, `atlas_glance_rows`; the owner, 3 Nov, on GPT's practitioner scorecard): a
   problem's curated rows (a controlled result, a named practitioner's published outcome series, a programme's
   outcomes, a historical lead, or what failed or harmed), each with its result, comparison, follow-up, limits and
