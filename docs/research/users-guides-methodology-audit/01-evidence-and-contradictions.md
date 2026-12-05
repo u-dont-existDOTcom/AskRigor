@@ -7,7 +7,7 @@ Branch: research/users-guides-methodology-audit-20261205
 
 ## 1. Resource 4 located and identified
 
-The attachment is *Introduction to Meta-Analysis*, second edition (2021), by Michael Borenstein, Larry V. Hedges, Julian P.T. Higgins and Hannah R. Rothstein (Wiley; ISBN 9781119558354). The PDF has 537 pages including front matter, references and 49 chapters. The table of contents is visible on PDF pages 4–12. This corrects the earlier resource list: the attached book is the second edition, not the first edition.
+The attachment is *Introduction to Meta-Analysis*, second edition (2021), by Michael Borenstein, Larry V. Hedges, Julian P.T. Higgins and Hannah R. Rothstein (Wiley; ISBN 9781119558354). The PDF has 537 pages including front matter and references. The printed table of contents (PDF pages 4–12) lists 49 main chapters; the supplied PDF also contains unlisted supplemental chapters 50–52 after Chapter 49. See evidence memo 05. This corrects the earlier resource list: the attached book is the second edition, not the first edition.
 
 ### Chapter map and first-pass priorities
 
