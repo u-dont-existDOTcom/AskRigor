@@ -145,3 +145,21 @@ Next:
 2. Read the relevant What If chapters and cited primary methods papers as far as accessible; keep the latest-version access limitation visible.
 3. Continue the full Borenstein book review and the Cochrane/GRADE comparison.
 4. Recheck AskRigor planner availability before further AskRigor tool research or finalization.
+
+
+## Progress checkpoint — 2026-12-05, ROBINS-I pathways
+
+New memo committed:
+- `docs/research/users-guides-methodology-audit/07-robins-i-core-grade-and-pragmatic-pathways.md`: exact distinction between the 2019 GRADE Guideline 18 ROBINS-I pathway, the 2025 Core GRADE critique, the current 2026 GRADE Book dual pathway, the November 2025 ROBINS-I V2 draft, and Penn CEP's September 2025 pragmatic adaptation.
+
+Important refinement:
+The evidence does not support saying Guyatt categorically rejects ROBINS-I. Core GRADE 4 criticizes V1's complexity, time burden and poor usability, while the current GRADE Book retains a high-start ROBINS-I route for advanced users. Penn CEP independently created a streamlined local adaptation because the full V2 tool is time-consuming. No formal point-by-point ROBINS-I developer reply to Core GRADE 4 was located; V2 development and a 2026 GIN abstract are relevant but not a direct rebuttal.
+
+AskRigor tool check:
+The connected AskRigor catalog was re-enumerated. It exposes protocol loading, PubMed/full-text/audit/finalization and other research tools, but still does not expose the required plan_research function. This remains a hard protocol blocker. Do not claim the planning or finalization steps were completed.
+
+Next:
+- Continue the full-text and chapter crosswalk for Borenstein and Users' Guides.
+- Complete the semantic coverage audit for Hernán & Robins' exchangeability, positivity, consistency, time-varying confounding and target-trial requirements.
+- Continue official GRADE Book / Cochrane reading and verify all versions and dates.
+- Preserve the owner decision list; do not modify canonical protocols.
