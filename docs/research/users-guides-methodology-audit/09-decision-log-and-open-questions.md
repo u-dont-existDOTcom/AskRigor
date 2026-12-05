@@ -174,3 +174,12 @@ This exact scan strengthens the conclusion that positivity and treatment-confoun
 ### Current What If full-text clarification
 
 The current 19 August 2026 PDF's accessible early chapters directly state that individual causal effects are generally not identifiable because only one potential outcome is observed per person, define positivity for relevant covariate strata, and state that g-methods are the methods of choice when time-varying confounders affected by prior treatment make conventional adjustment vulnerable to selection bias. The full text of Chapters 19–22 was still not retrievable, so their detailed current-edition exposition remains open.
+
+
+### Causal-methods literature expansion
+
+OpenAlex's all-journals index returned 19 relevant records from 7,839 hits for a combined query covering positivity, exchangeability, overlap and longitudinal treatment-confounder feedback. PubMed abstracts were read for:
+- Cole & Hernán 2008, PMID 18682488 / PMCID PMC2732954: IP weighting for marginal structural models requires consistency, exchangeability, positivity and correct weight-model specification; it can address measured time-varying confounders affected by prior exposure, with diagnostics and sensitivity analysis.
+- Naimi et al. 2011, PMID 21747286 / PMCID PMC3155387: marginal structural models were less biased in most simulated scenarios, but did not fully resolve bias under nonpositivity.
+
+Both full-text retrieval attempts timed out; conclusions are abstract-level. This strengthens the conditional g-method routing proposal while explicitly preventing the false claim that g-methods fix positivity violations or misspecified models.
