@@ -189,3 +189,27 @@ Contents cover asking answerable clinical questions, acquiring evidence, apprais
 ### Additional exact crosswalk: HRP tool list and GRADE pathways
 
 HRP 20.6.54 `EvidenceQualityBiasAndCOI` currently routes all observational studies to “ROBINS-I or Newcastle-Ottawa Scale,” and diagnostic studies to QUADAS-2; certainty is “GRADE or a transparent modified GRADE.” It does not distinguish intervention from exposure effects or specify the NRSI starting pathway. The October 2026 GRADE Book explicitly presents both start-low and advanced ROBINS-I/high-start routes. The protocol therefore needs a declared route and a safeguard against double-counting confounding/selection, not merely a longer list of tools.
+
+
+## 7. Updated source access and causal-identification crosswalk — 2026-12-05
+
+The current official author page (https://miguelhernan.org/whatifbook) links the latest 19 August 2026 PDF and warns that the online text may be revised without a detailed change log. The current PDF's indexed contents confirm the same longitudinal structure: Chapter 19 time-varying treatments and sequential exchangeability; Chapter 20 treatment-confounder feedback; Chapter 21 g-methods; Chapter 22 target-trial emulation, ITT/per-protocol effects and time zero.
+
+The current 2026 PDF text accessible in this pass includes the Part I identification conditions. It describes conditional exchangeability, positivity and consistency as requirements for identifying causal effects, and states that the identifying assumptions are not all empirically verifiable. It also warns that model adjustment cannot compensate for a failure of positivity or an ill-defined intervention.
+
+**Access boundary:** the current 2026 PDF's indexed text for early chapters and contents was accessible, but its later full-text Chapters 19–22 could not be opened or downloaded in this environment. The detailed Chapter 20 explanation of treatment-confounder feedback and Chapter 21 g-methods below was checked in the authors' 2 January 2025 copy, not claimed as full-text reading of the 2026 edition. The latest edition's contents confirm those chapters remain present; the chapter-level text comparison remains provisional.
+
+### Refined HRP/Universal coverage map
+
+- **Exchangeability:** partial semantic coverage through confounding/omitted-confounder audits and sensitivity analysis; no explicit identifying-assumption declaration.
+- **Positivity/overlap:** no explicit positivity or overlap requirement found in the loaded HRP causal/statistical modules.
+- **Consistency:** strong operational coverage of intervention identity/version, dose, route, formulation, schedule, co-interventions and comparator composition; formal counterfactual consistency is not named.
+- **Sequential exchangeability:** no explicit rule for time-varying treatment conditional on past treatment and covariate history.
+- **Time-varying confounding:** partial coverage; HRP says self-controlled designs do not automatically avoid it.
+- **Treatment-confounder feedback:** no explicit recognition that past treatment can change a later confounder that affects subsequent treatment and outcome.
+- **G-methods:** no named method-routing instruction for treatment-confounder feedback; these are conditional methods, not universal requirements.
+- **Target trial/time zero:** substantial existing coverage; HRP requires target-trial logic and explicit time zero, but the full emulation checklist and immortal-time bias should be tested for completeness.
+
+### Synthetic regression status
+
+Memo 16 records seven executed assertions across individual treatment effects, noninferiority and meta-analysis dependence. These tests do not validate the causal estimators in What If. The next source-dependent step is to retrieve the complete 19 August 2026 Chapters 19–22 and compare their exact language with HRP before finalizing any longitudinal-causal wording.
