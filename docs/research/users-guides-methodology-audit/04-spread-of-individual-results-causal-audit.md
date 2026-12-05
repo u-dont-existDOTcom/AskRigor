@@ -116,3 +116,19 @@ Suggested exact replacement language for later owner consideration:
 “Inspect individual outcome distributions and plots in each randomized arm when available; report the observed spread and sample sizes. A difference in arm variances may signal treatment-related dispersion and, under appropriate assumptions, can bound the variance of individual treatment effects, but it does not identify individual causal effects, responder proportions, or who benefits. Similar arm spreads do not establish homogeneous treatment effects or that the average describes most people. Distinguish outcome variability, individual treatment-effect heterogeneity, subgroup effect modification, and the benefit of treatment personalization. Treat visual patterns and small-sample variance differences as exploratory unless supported by suitable analyses and uncertainty bounds.”
 
 This is a proposed replacement for owner review only. No canonical protocol change has been made.
+
+## 8. Relationship to the broader SD_IR / SD_D debate
+
+A separate, more comprehensive memo now documents the methodological dispute directly:
+- [Evidence memo 04-treatment-response-heterogeneity-and-hrp-rule-audit.md](04-treatment-response-heterogeneity-and-hrp-rule-audit.md).
+
+That memo adds the Atkinson & Batterham SD_IR proposal, Mills et al. (2021), Caldwell et al. (2025) critique, and the 2026 Atkinson response / Caldwell reply. It is important not to treat the potential-outcomes bounds in this memo as the only published position. There is an active disagreement over whether an SD_IR-style variance difference is a useful preliminary signal or an assumption-heavy and potentially misleading proxy for individual response heterogeneity.
+
+The shared ground is narrower:
+- Arm-level spread can be described.
+- A variance difference can motivate investigation and, under specified assumptions, may bound treatment-effect heterogeneity.
+- Neither a figure nor arm SDs identify which people benefit, the proportion of responders, or the optimal individualized treatment rule.
+- The key disagreement concerns what can be inferred from variance differences and what assumptions are acceptable.
+- Similar/equal spreads should not be stated as proof that individual treatment effects are homogeneous. At most, they fail to show heterogeneity under a particular statistic/assumption set.
+
+The owner should decide whether HRP retains an explicitly named SD_IR heuristic (with its assumptions and limitations) or uses a more conservative potential-outcomes bounds/sensitivity framework. The current unqualified wording should not be left as if there were no methodological dispute.
