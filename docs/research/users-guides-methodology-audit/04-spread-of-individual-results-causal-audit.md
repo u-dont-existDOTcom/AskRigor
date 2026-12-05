@@ -132,3 +132,15 @@ The shared ground is narrower:
 - Similar/equal spreads should not be stated as proof that individual treatment effects are homogeneous. At most, they fail to show heterogeneity under a particular statistic/assumption set.
 
 The owner should decide whether HRP retains an explicitly named SD_IR heuristic (with its assumptions and limitations) or uses a more conservative potential-outcomes bounds/sensitivity framework. The current unqualified wording should not be left as if there were no methodological dispute.
+
+
+## 9. Synthetic regression results — 2026-12-05
+
+The new synthetic test memo 16 executes the central counterexamples:
+
+- Identical marginal potential-outcome distributions (SD 1 in both arms) are compatible with SD of individual effects 0 or 2, depending only on the unobserved pairing of each person's two potential outcomes.
+- A small randomized sample can show a substantially wider treated-arm SD even when every person's true treatment effect is exactly +2; one fixed random allocation produced treated SD 1.472 and control SD 0.753.
+- With arm SDs 1 and 1, the SD_D bounds are 0 to 2, not a point estimate of zero. With arm SDs 1.5 and 1.0, or 1.0 and 1.5, the lower bound is 0.5 and upper bound 2.5 under the stated assumptions. The one-sided “wider treated arm” language misses the wider-control-arm case.
+- These are logical/synthetic tests, not clinical data. They do not resolve the SD_IR versus SD_D dispute or validate an estimator.
+
+The current rule should not be used to infer that a similar spread means the average fits most people, or that a wider treated spread identifies responders. Keep observed arm dispersion descriptive; any causal heterogeneity inference needs an explicit method, assumptions, uncertainty and design context.
