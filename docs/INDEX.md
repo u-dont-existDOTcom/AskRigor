@@ -674,6 +674,15 @@ records decisions and their sources; it adds no authority to the list above.
   lesson-consent safe failure, and remaining editor/UI fields retained as
   pending rather than inferred from server evidence
 
+
+## Evidence-methods research (in progress)
+
+- [Users' Guides / meta-analysis audit plan](superpowers/plans/2026-12-05-users-guides-methodology-audit.md): owner-directed critical comparison of the 2015 Users' Guides, the attached Borenstein et al. 2021 meta-analysis book, current Cochrane/GRADE resources, causal inference, and HRP/Universal; documents the missing AskRigor planning-tool blocker and prohibits live protocol edits.
+- [Evidence memo 01 — book inventory and ROBINS-I/GRADE dispute](research/users-guides-methodology-audit/01-evidence-and-contradictions.md): resource 4 inventory, chapter map, primary-source chronology, Guyatt/GRADE positions, ROBINS-I V1/V2 scope and misuse, provisional contradiction register.
+- [Evidence memo 02 — current Cochrane/GRADE and meta-analysis conflicts](research/users-guides-methodology-audit/02-current-guidance-and-meta-analysis-conflicts.md): current version/access notes, dual GRADE pathways for NRSI, Borenstein versus Cochrane on model choice, ROB-ME, heterogeneity, thresholds, QUADAS-3 and resource 5 access.
+- [Evidence memo 03 — Users' Guides chapter review and HRP crosswalk](research/users-guides-methodology-audit/03-users-guides-chapter-review-and-hrp-crosswalk.md): 18-chapter analysis, HRP strengths, tensions, stale tools and proposed but unapproved gaps.
+- [Evidence memo 04 — individual-response spread rule audit](research/users-guides-methodology-audit/04-spread-of-individual-results-causal-audit.md): review of HRP SpreadOfIndividualResults against the didgeridoo RCT, potential-outcomes identifiability, and 2024 bounds on treatment-effect heterogeneity.
+
 ## Privacy
 
 - `living-evidence-source-storage-policy.md`: approved isolated-pilot and
