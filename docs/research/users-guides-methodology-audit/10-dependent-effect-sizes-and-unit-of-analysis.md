@@ -118,3 +118,13 @@ Do not replace or weaken the current HRP Multiplicity rule. It addresses multipl
 - Cochrane Chapter 6: https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-06
 - Cochrane Chapter 9: https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-09
 - Cochrane Chapter 23: https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-23
+
+
+## 9. Synthetic covariance regression results — 2026-12-05
+
+Memo 16 records two executed numerical tests:
+
+- **Shared control:** with two contrasts each using n=50 treatment and the same n=50 control, outcome SD=1, each contrast variance is 0.04 and their covariance is 0.02. The equal-weight mean's correct SE is 0.1732; treating contrasts as independent gives 0.1414, an 18.35% understatement.
+- **Repeated outcomes/time points:** with two estimates of variance 1 and correlation 0.8 from the same participants, the correct equal-weight SE is 0.9487; assuming independence gives 0.7071, a 25.46% understatement.
+
+Both assertions passed. These are simple synthetic examples, not a package validation. The direction and magnitude of error depend on the dependence structure; do not claim every ignored correlation always narrows intervals. The unit-of-analysis check should identify the actual structure and use a suitable model or sensitivity analysis.
