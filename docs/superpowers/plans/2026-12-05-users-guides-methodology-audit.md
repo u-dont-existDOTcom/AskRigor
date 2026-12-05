@@ -271,3 +271,15 @@ Remaining:
 - Continue verifying the ROBINS-I/ROBINS-E tool boundaries and any author/developer responses; keep draft status explicit.
 - Continue comparing all proposed HRP changes against canonical XML and existing rules before recommending any exact edits.
 - No live protocol changes are authorized.
+
+
+## Repository / pull request checkpoint — 2026-12-05
+
+Verified existing draft PR:
+- PR #640: https://github.com/u-dont-existDOTcom/AskRigor/pull/640
+- State: open, draft, mergeable; not merged.
+- Base: main at e158cbb6b430ed963e3fa1d926d4f2e5d5175183.
+- Head branch: research/users-guides-methodology-audit-20261205.
+- Latest verified head at this checkpoint: 8d4d7551c1a19e611312dce0f31d1fb5bd6cba47.
+
+The existing PR is the durable review surface. Continue pushing documentation-only commits to this same branch/PR; do not create a duplicate PR, merge, release, deploy or modify canonical HRP/Universal XML.
