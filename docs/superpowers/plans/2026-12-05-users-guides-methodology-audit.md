@@ -125,3 +125,23 @@ Remaining work:
 
 Protocol blocker:
 The required AskRigor planning step remains blocked because the connected AskRigor tool catalog does not expose `plan_research`. This was checked again; the function is not callable. Do not claim full AskRigor protocol completion or call finalization without the required planning/Atlas receipts. Continue bounded source reading and repository documentation only, and retry the tool catalog before resuming AskRigor-gated research.
+
+
+## Progress checkpoint — 2026-12-05, continued
+
+New memo committed:
+- `docs/research/users-guides-methodology-audit/06-hernan-robins-causal-inference-and-hrp-crosswalk.md`: What If structure, exchangeability/positivity/consistency, effect modification versus interaction, selection and measurement bias, time-varying confounding, target-trial emulation, HRP coverage and potential gaps, and Straus EBM 5th-edition access status.
+
+Important access qualification:
+The official What If author page links the latest 19 August 2026 PDF, but that PDF could not be fetched through the available retrieval routes. The 2 January 2025 author-hosted copy is indexed with chapter contents and selected passages; memo 06 does not claim a full read of the latest edition. Resource 5 (Straus et al.) is now independently located, but only publisher metadata and limited Google Books preview are available, not the full book.
+
+New crosswalk observations:
+- HRP contains target-trial logic, causal diagrams, confounding/selection/measurement checks, time-zero and estimand fields, but does not explicitly name exchangeability or positivity in the canonical XML.
+- The HRP also does not explicitly name treatment-confounder feedback or g-methods. These are potential gaps to verify against semantically equivalent existing rules before proposing edits.
+- ROBINS-I is an appraisal tool, not a causal estimator; a low ROBINS-I rating cannot prove exchangeability, positivity or consistency.
+
+Next:
+1. Map the exact HRP/Universal rules that may cover these causal-identification conditions in other language.
+2. Read the relevant What If chapters and cited primary methods papers as far as accessible; keep the latest-version access limitation visible.
+3. Continue the full Borenstein book review and the Cochrane/GRADE comparison.
+4. Recheck AskRigor planner availability before further AskRigor tool research or finalization.
