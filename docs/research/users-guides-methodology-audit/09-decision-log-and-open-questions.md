@@ -70,3 +70,23 @@ This log records provisional dispositions, not owner-approved protocol changes. 
 - No merge, release, deployment or production access.
 - The branch contains the plan, source/contradiction memos, chapter reviews, causal-inference and ROBINS-I comparisons, noninferiority gap analysis, and index updates.
 - Further source verification and final owner decisions remain open.
+
+
+## 6. Additional Borenstein internal tensions and supplemental material
+
+| ID | Issue | Source comparison | Disposition |
+|---|---|---|---|
+| D-23 | Borenstein Chapter 35 versus Chapter 50 | Ch. 35 carefully distinguishes publication bias from other small-study effects and says adjustments do not reveal the correct effect; Ch. 50's statin example says publication bias is likely because it is typical and uses trim-and-fill. | Treat the Ch. 50 wording as an illustrative overstatement; do not infer publication bias from funnel asymmetry or trim-and-fill alone. |
+| D-24 | Borenstein Chapter 23 versus Chapter 50 | Ch. 23 says study-level meta-regression is observational and not causal; Ch. 50's ADHD example uses causal-sounding “increases” language for study-level dose and SUD moderators. | Rephrase as association; disclose ecological/confounding limitations. |
+| D-25 | Borenstein Chapter 50 confidence-interval explanation | The chapter uses informal wording that a confidence interval means the mean effect “could fall anywhere in this range.” | Do not copy as strict frequentist interpretation; explain long-run coverage and distinguish Bayesian credible intervals. |
+| D-26 | Borenstein Chapter 50 SMD thresholds | It labels 0.20/0.50/0.80 as small/moderate/large or trivial/moderate/large. | Context-specific conventions, not universal clinical importance thresholds or MCIDs. Use outcome-specific GRADE thresholds where justified. |
+| D-27 | Borenstein Chapters 51–52 software/resource directory | CMA examples and software recommendations reflect author commercial interests; version details and online resource directory are dated. | Use as a bibliography seed; verify current tools and disclose author/software COI. |
+
+The supplied PDF has 52 chapter-labelled sections, although the printed contents list only 49 main chapters. Chapters 50–52 are supplemental and must be included in the audit.
+
+## 7. Current HRP meta-analysis coverage, exact term search
+
+A full-text search of the canonical HRP XML found no explicit references to fixed-effect/common-effect, random-effects, I², τ², meta-regression, vote counting, p-value combination or ROB-ME. The HRP does have a MultiArmComparatorTrial design label, but this is a causal-contrast design aid, not a meta-analysis dependence method. It has Multiplicity and Heterogeneity rules, but these do not specify model estimands, effect-size dependency or meta-analysis-specific methods.
+
+This confirms a gap for interpreting published meta-analyses. It does not imply AskRigor must calculate advanced meta-analysis models itself; a source-appraisal/audit requirement may be sufficient.
+
