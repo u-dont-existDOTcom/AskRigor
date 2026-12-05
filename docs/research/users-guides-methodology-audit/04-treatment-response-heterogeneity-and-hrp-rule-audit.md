@@ -93,3 +93,12 @@ Borenstein et al., Introduction to Meta-Analysis, 2nd ed. (2021): Chapter 17 dis
 - Borenstein et al. 2021: attached PDF in this conversation; Chapters 17, 19, 20, 23, 25 and 26 inspected through targeted full-text extraction.
 
 Caveat: the 2026 Atkinson letter and Caldwell reply are short correspondence, not definitive resolution. Their arguments should be checked against the full cited methodological papers and supplements before final adjudication.
+
+## 7. Synthetic regression tests added
+
+Memo 16 records executed tests of:
+1. identical arm marginals paired with homogeneous versus heterogeneous individual effects;
+2. wider treated-arm sample SD arising by chance under a constant individual effect;
+3. SD_D bounds for equal, treatment-wider and control-wider population SDs.
+
+All assertions passed. The tests support the shared-ground conclusion: arm-level variance is descriptive, not a direct observation of each person's causal response. They do not settle the methodological disagreement. The two-sided bound framework and SD_IR special-case argument remain competing approaches whose assumptions must be explicit.
