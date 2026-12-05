@@ -97,3 +97,31 @@ The exact text of each relevant rule must be read before deciding it is missing 
 3. Continue source acquisition for ROBINS-I dispute and the three official resources.
 4. Expand the Borenstein chapter-by-chapter evidence notes.
 5. Commit each durable research increment to this branch; maintain a changelog and current-state checkpoint.
+
+
+## Progress checkpoint — 2026-12-05
+
+Completed and committed:
+- `docs/research/users-guides-methodology-audit/01-evidence-and-contradictions.md`: Borenstein book map and ROBINS-I/GRADE dispute chronology.
+- `02-current-guidance-and-meta-analysis-conflicts.md`: current Cochrane/GRADE/ROBINS-I/QUADAS-3 resource comparison and corrections.
+- `03-users-guides-chapter-review-and-hrp-crosswalk.md`: chapter-level Users' Guides review and HRP alignment/gap register.
+- `04-treatment-response-heterogeneity-and-hrp-rule-audit.md`: full dispute map for SD_IR versus SD_D and proposed correction to the HRP SpreadOfIndividualResults rule; no protocol edit.
+- `05-random-effects-and-heterogeneity-guidance-conflicts.md`: detailed Borenstein Chapter 25 versus current Cochrane Chapter 10 model-choice tension, I² thresholds, prediction intervals, and meta-regression cautions.
+- `docs/INDEX.md` updated to index this active research dossier.
+
+New important finding:
+The HRP SpreadOfIndividualResults rule is overconfident. Equal arm-level variances do not establish that the average effect fits most people; a parallel-group RCT cannot directly observe individual causal effects. A variance difference can be an exploratory signal, but the SD_IR/SD_D methodological dispute remains active. See memo 04 for both sides, source links, limits and proposed regression tests.
+
+New methodological comparison:
+Borenstein Chapter 25 says random-effects is almost invariably appropriate for literature-derived studies but documents a “useful fiction” and demanding assumptions. Current Cochrane Chapter 10 gives no universal model-choice recommendation and warns random-effects may exacerbate small-study bias. Both reject choosing a model by the heterogeneity test. See memo 05.
+
+Remaining work:
+1. Continue full-text reading of the Users' Guides and Borenstein book, especially all statistical and diagnostic/prognostic chapters and cited primary methods papers.
+2. Inspect the complete HRP/Universal modules for target-universe, meta-analysis model selection, I², publication bias and study-level versus participant-level heterogeneity; identify any existing coverage before proposing edits.
+3. Read the full cited SD_IR/SD_D methodological papers and supplements, including Atkinson et al. 2018/2019, Mills et al. supplementary material, Gadbury et al. and the 2026 correspondence.
+4. Complete the official-source reading of Cochrane, GRADE Book and Hernán & Robins, recording chapter dates and any unavailable full text.
+5. Independently search the 5th-edition Straus EBM book further; so far only publisher metadata and limited preview are available.
+6. Build a consolidated contradiction register and owner decision ledger; no canonical protocol changes until explicitly authorized.
+
+Protocol blocker:
+The required AskRigor planning step remains blocked because the connected AskRigor tool catalog does not expose `plan_research`. This was checked again; the function is not callable. Do not claim full AskRigor protocol completion or call finalization without the required planning/Atlas receipts. Continue bounded source reading and repository documentation only, and retry the tool catalog before resuming AskRigor-gated research.
