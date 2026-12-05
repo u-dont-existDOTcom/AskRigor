@@ -80,6 +80,33 @@ Useful points:
 
 This adaptation demonstrates a practical middle ground: retain structured domains and graded judgments while reducing the workload. However, it is a local adaptation, not the official ROBINS-I V2 tool. Its questions and thresholds should not be presented as the canonical instrument without saying it is the CEP version.
 
+## 5A. Critical reading of the Penn CEP adaptation (primary PDF, pp. 1–5)
+
+The actual five-page PDF has now been read, not just its abstract or description.
+
+Version relationship:
+- The Penn document is dated September 2025.
+- The official ROBINS-I site says the current revised V2 draft was posted 20 November 2025.
+- Therefore the Penn adaptation predates the current November 2025 draft and cannot be assumed to map to that exact version. It appears to use the earlier 2024 V2 framework; verify its mapping before adoption.
+- It retains a “post-intervention confounding” section that asks whether care/interventions were delivered consistently, and it refers to ROBINS-I V2 domain numbering. The November 2025 official draft says it dropped the deviations-from-intended-intervention domain. These are version-sensitive differences.
+
+Useful features:
+- It distinguishes risk of bias from mere reporting completeness and rejects additive quality scores.
+- It preserves structured domains and graded responses; it adds a triage/exclusion category for critical risk.
+- It adds a conflict-of-interest domain explicitly as a CEP addition, not an official ROBINS-I domain.
+- It recognizes that judgments are subjective and no gold standard exists.
+- It allows a local appraisal to note additional risks not represented by the rubric.
+
+Concerns / conflicts with current AskRigor:
+1. **W22 funding disclosure conflict.** The CEP tool says that if authors report no conflicts but do not disclose the funding source, the reviewer can mark “Probably yes” to being free of conflict. HRP W22 requires a who-paid declaration for each key source and blocks finalization if the field is missing. The HRP rule is more transparent and should not be weakened to the CEP shortcut. A missing funding disclosure does not establish independence.
+2. **Confounding simplification.** The CEP tool suggests that significant baseline differences can be upgraded to “Probably yes” if investigators use regression or ANOVA to control confounding. Adjustment alone does not establish adequate control. AskRigor must inspect whether the right confounders were measured, whether the adjustment set is causally appropriate, whether measurement and model specification are adequate, whether time-varying confounding/positivity are addressed, and whether residual confounding remains. A non-significant baseline test is not evidence of balance.
+3. **External validity mixed into selection-bias domain.** The document itself acknowledges that selective enrollment may affect external validity rather than internal validity and says reviewers may report it outside risk-of-bias assessment. AskRigor should keep applicability/transportability separate from internal risk of bias.
+4. **Local COI domain is not official ROBINS-I.** It may be useful, but must be labeled as a CEP extension. HRP's payer-declaration and maker/independent/mixed classification is more granular.
+5. **GRADE pathway is incomplete by 2026 standards.** The CEP tool says NRSI start low, which is a valid Core GRADE pathway, but the current GRADE Book also recognizes the advanced ROBINS-I/high-start pathway. The CEP document should not be presented as the only GRADE-compatible method.
+6. **Efficiency versus fidelity.** A pragmatic checklist can reduce burden, but it cannot be represented as equivalent to the full tool unless its lost detail and validation status are disclosed.
+
+Disposition: treat the Penn document as an example of a local, time-saving adaptation, not a canonical replacement. Its useful design principles are structured domains, explicit judgments and no point totals. Its funding shortcut and confounding upgrade rule should not be imported into HRP.
+
 ## 6. Why this matters for AskRigor
 
 The current HRP list says “ROBINS-I or Newcastle-Ottawa Scale” for observational studies and “GRADE or a transparent modified GRADE” for certainty. That is too broad without a design-specific decision map.
