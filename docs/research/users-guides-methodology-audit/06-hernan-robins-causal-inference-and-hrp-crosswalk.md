@@ -213,3 +213,26 @@ The current 2026 PDF text accessible in this pass includes the Part I identifica
 ### Synthetic regression status
 
 Memo 16 records seven executed assertions across individual treatment effects, noninferiority and meta-analysis dependence. These tests do not validate the causal estimators in What If. The next source-dependent step is to retrieve the complete 19 August 2026 Chapters 19–22 and compare their exact language with HRP before finalizing any longitudinal-causal wording.
+
+
+## 8. Exact canonical XML scan — 2026-12-05
+
+The full canonical XML files on main were fetched directly and searched, in addition to the section-level protocol-loader checks. This is a term-location audit, not a substitute for semantic reading.
+
+| Term | HRP XML | Universal XML | Interpretation |
+|---|---:|---:|---|
+| positivity | 0 | 0 | No explicit positivity requirement found. |
+| exchangeability | 0 | 0 | No explicit exchangeability requirement found. |
+| treatment-confounder feedback | 0 | 0 | Not named. |
+| sequential exchangeability | 0 | 0 | Not named. |
+| g-methods | 0 | 0 | Not named. |
+| time-varying confounding | 1 | 0 | HRP occurrence is the self-controlled-design limitation; no longitudinal treatment-feedback rule. |
+| target-trial logic | 1 | 0 | HRP names target-trial logic in its causal-inference discipline; Universal has no corresponding explicit target-trial rule. |
+| consistency | 13 | 6 | These are general uses (source/protocol/internal consistency and related language), not an explicit potential-outcomes consistency condition. |
+| overlap | 20 | 3 | Uses concern overlapping windows/cohorts/records or other ordinary overlap, not positivity/overlap of treatment assignment across covariate strata. |
+
+The exact XML scan confirms the distinction between terminology and semantic coverage:
+- HRP already has confounder/selection audits, time zero, target-trial logic, sensitivity analysis, and exact intervention/comparator identity.
+- Those rules partially cover exchangeability and consistency operationally.
+- The formal positivity condition and longitudinal sequential-exchangeability/treatment-confounder-feedback structure are not explicit in either canonical XML.
+- A proposed change should not simply add vocabulary. It should add a triggered check for the target causal contrast, the relevant covariate strata, treatment availability/overlap, well-defined intervention versions, and—when treatment varies over time—past treatment, time-varying confounders and whether conventional adjustment remains valid.
