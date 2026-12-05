@@ -398,3 +398,11 @@ These are synthetic logical tests only; they do not validate a clinical estimate
 - Updated memo 06, memo 16 and the decision log with this exact XML search and the added tests.
 - PR #640 remains open, draft and unmerged; base main remains e158cbb6b430ed963e3fa1d926d4f2e5d5175183. Latest verified head: 938e461866912c872dccd8448469d09b902bb4b2. GitHub currently reports mergeable=false. No rebase, merge, release or deployment was attempted.
 - No canonical HRP or Universal files were edited.
+
+
+## Current-edition access and final PR state correction — 2026-12-05
+
+- The current 19 August 2026 PDF's indexed text includes full relevant early-chapter passages, not only its table of contents: Chapter 1 says individual causal effects are generally not identifiable because only one potential outcome is observed per person; Chapter 3 defines positivity; early cross-references say g-methods are preferred for time-varying treatment/confounder settings where conventional stratification can induce selection bias.
+- The later full Chapters 19–22 still could not be retrieved: the PDF extraction available to the browser ends before those pages, and screenshot access to the printed Chapter 20 page failed. The remaining source task is specifically the detailed current-edition longitudinal chapters, not the identification concepts already verified.
+- Regression test count reconciled: 10 assertions total = 2 individual-response cases, 3 noninferiority cases (margin/preservation combined, assay sensitivity, ITT/PP discordance), and 5 dependence cases (shared control, repeated measures, clustering, independent subgroups, crossover). All 10 passed.
+- PR #640 latest verified head: 1174b6d968a38ba949ab3883fe74032d197b6a16. Compare endpoint: 98 commits ahead, 0 behind, merge base equals main e158cbb6b430ed963e3fa1d926d4f2e5d5175183. No review threads and no commit status checks are reported. PR metadata still says mergeable=false but provides no reason. This does not block review of the open draft; any rebase/merge is deferred. No rebase, merge, release or deployment was performed.
