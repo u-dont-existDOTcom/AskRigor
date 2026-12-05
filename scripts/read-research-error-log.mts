@@ -1,7 +1,11 @@
+import { constants } from "node:fs";
+import { open } from "node:fs/promises";
+
 import { Pool } from "pg";
 
-const usage = "Usage: tsx scripts/read-research-error-log.mts FROM_UTC TO_UTC (ISO UTC timestamps, end exclusive)";
+const usage = "Usage: node scripts/read-research-error-log.mts --weekly | FROM_UTC TO_UTC (ISO UTC, end exclusive)";
 const isoUtc = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/u;
+const passwordFile = "/run/secrets/research_error_log_maintainer_password";
 
 function utc(value: string | undefined): Date | undefined {
   if (value === undefined || !isoUtc.test(value)) return undefined;
@@ -11,35 +15,64 @@ function utc(value: string | undefined): Date | undefined {
   return parsed.toISOString() === normalized ? parsed : undefined;
 }
 
-async function main(): Promise<void> {
-  const argv = process.argv.slice(2);
-  const [from, to] = argv.map(utc);
-  if (argv.length !== 2 || from === undefined || to === undefined || from >= to) {
-    throw new Error(usage);
+async function readPassword(): Promise<string> {
+  try {
+    const file = await open(passwordFile, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    try {
+      const stat = await file.stat();
+      if (stat.isFile() && stat.uid === 0 && (stat.mode & 0o077) === 0 && stat.size >= 64 && stat.size <= 66) {
+        const password = (await file.readFile("utf8")).replace(/\r?\n$/u, "");
+        if (/^[a-f0-9]{64}$/iu.test(password)) return password;
+      }
+    } finally {
+      await file.close();
+    }
+  } catch {
+    // File and connection failures use bounded errors suitable for operator logs.
   }
-  const connectionString = process.env.ASKRIGOR_ERROR_LOG_READER_DATABASE_URL;
-  const schema = process.env.ASKRIGOR_ERROR_LOG_SCHEMA ?? "living_evidence";
-  if (!connectionString || !/^[a-z][a-z0-9_]{0,62}$/u.test(schema)) {
-    throw new Error("Configure the maintainer's error-log reader connection and schema.");
+  throw new Error("Install the root-only error-log maintainer password file.");
+}
+
+export async function runCli(argv: string[]): Promise<void> {
+  const weekly = argv.length === 1 && argv[0] === "--weekly";
+  let dates: Date[] = [];
+  let times = "received_at >= transaction_timestamp() - interval '168 hours' AND received_at < transaction_timestamp()";
+  if (!weekly) {
+    const [from, to] = argv.map(utc);
+    if (argv.length !== 2 || from === undefined || to === undefined || from >= to) {
+      throw new Error(usage);
+    }
+    dates = [from, to];
+    times = "received_at >= $1 AND received_at < $2";
   }
-  const pool = new Pool({ connectionString, max: 1, connectionTimeoutMillis: 5_000, statement_timeout: 30_000 });
+
+  const pool = new Pool({
+    host: "living-evidence-postgres",
+    port: 5432,
+    database: "askrigor_living_evidence",
+    user: "askrigor_error_log_maintainer",
+    password: await readPassword(),
+    max: 1,
+    connectionTimeoutMillis: 5_000,
+    statement_timeout: 30_000,
+  });
   try {
     const client = await pool.connect();
     try {
       await client.query("BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY");
       await client.query("SET LOCAL TIME ZONE 'UTC'");
-      const window = `FROM ${schema}.research_error_log
-        WHERE received_at >= $1 AND received_at < $2 AND received_at > transaction_timestamp() - interval '720 hours'`;
+      const window = `FROM living_evidence.research_error_log
+        WHERE ${times} AND received_at > transaction_timestamp() - interval '720 hours'`;
       const counts = await client.query(`SELECT (received_at AT TIME ZONE 'UTC')::date::text AS day,
-        tool, kind, source, app, outcome, count(*) AS calls
+        tool, outcome, kind, source, app, count(*) AS calls
         ${window}
-        GROUP BY 1, tool, kind, source, app, outcome
-        ORDER BY 1, tool, kind, source, app, outcome`, [from, to]);
-      const entries = await client.query(`SELECT received_at, duration_ms, tool, outcome, app,
-        paper_identifiers, kind, source, http_status_class, shape, search_words
-        ${window} ORDER BY received_at, tool`, [from, to]);
+        GROUP BY 1, tool, outcome, kind, source, app
+        ORDER BY 1, tool, outcome, kind, source, app`, dates);
+      const entries = weekly ? undefined : (await client.query(`SELECT received_at, duration_ms, tool, outcome, app,
+          paper_identifiers, kind, source, http_status_class, shape, search_words
+          ${window} ORDER BY received_at, tool`, dates)).rows;
       await client.query("COMMIT");
-      console.log(JSON.stringify({ counts: counts.rows, entries: entries.rows }, null, 2));
+      console.log(JSON.stringify({ counts: counts.rows, entries }, null, 2));
     } finally {
       client.release();
     }
@@ -50,7 +83,9 @@ async function main(): Promise<void> {
   }
 }
 
-main().catch((error: Error) => {
-  console.error(error.message);
-  process.exitCode = 1;
-});
+if (import.meta.main) {
+  runCli(process.argv.slice(2)).catch((error: Error) => {
+    console.error(error.message);
+    process.exitCode = 1;
+  });
+}
