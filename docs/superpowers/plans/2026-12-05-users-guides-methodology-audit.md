@@ -219,3 +219,15 @@ New memo committed:
 
 Important clarification:
 A fixed-effects (plural) analysis can describe the average effects in the particular included study set without generalizing to future studies. This is distinct from a common-effect model (one true effect shared by all studies) and from random-effects (mean of an assumed distribution in a wider universe). The report must name the target explicitly.
+
+
+## Progress checkpoint — 2026-12-05, Chapters 36–43
+
+New memo committed:
+- `docs/research/users-guides-methodology-audit/13-effect-size-synthesis-simpsons-paradox-and-further-methods.md`: Borenstein Chapters 36–43 on effect-size versus p-value synthesis, Simpson's paradox, inverse-variance generality, IPD, Bayesian meta-analysis, sign tests, p-value combination, Peto/Mantel–Haenszel methods and psychometric artifact correction.
+
+Important nuance:
+Chapter 41 distinguishes invalid vote counting by statistical significance from valid sign tests and valid p-value combination methods. The latter answer narrower questions (direction or evidence against a null) and do not estimate effect magnitude. This distinction is now explicit in the research record.
+
+Simpson's paradox:
+Borenstein emphasizes computing study-specific comparisons before synthesis rather than naively pooling raw counts across studies/strata. Current Cochrane guidance uses stratified/appropriate methods; this is not a ban on pooling data but a warning against discarding study/stratum structure and creating a confounded aggregate.
