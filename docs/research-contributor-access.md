@@ -1125,6 +1125,19 @@ status, next steps, receipts and findings card are the same with it as without i
   the lane of the planning call's plan, below, and nothing else of its outcome). The Atlas account page does not list
   the review.
 
+## Account-settings guidance (owner answer 472a, 5 December 2026)
+
+The account-settings tool gives its directions in results. Its runtime `settings_guidance` field carries the
+account-reference instruction and applicable settings guidance. An active account's inspect returns the same
+plain-answer request in the text and in `plain_answer_request` when plain-answer registration is available.
+
+With `ASKRIGOR_INSPECT_REMINDER=enabled` (off by default), discovery results for active accounts on `/mcp` and
+`/mcp/claude` add an opening text block and the runtime field `inspect_reminder` when the last hour of the account's
+call record contains no inspect. Public discovery tools first check the signed-in caller's access status. A failed or
+timed-out lookup leaves the result ordinary. Each extra read and inspect's wait for its write are bounded at 300 ms.
+If the write takes longer, inspect replies and the write finishes in the background. Content-only errors, including
+JSON input errors, keep their original payload.
+
 ## The call record (owner answer 280a, 9 November 2026; released the same day)
 
 So a person can tell "never called" from "called and refused" (AskRigor#434), the server keeps a content-free record of

@@ -12,6 +12,34 @@ const entry = (receivedAt = now, accountKey = "synthetic-account-a"): ResearchCa
 });
 
 describe("content-free call record store", () => {
+  it("checks only this account's inspect calls in the last hour", async () => {
+    const store = new InMemoryResearchCallRecordStore();
+    const account = "synthetic-account-a";
+    const oneHourAgo = now.getTime() - 3_600_000;
+    await store.record(entry(new Date(oneHourAgo)));
+    await store.record(entry(new Date(now.getTime() + 1)));
+    await store.record(entry(now, "synthetic-account-b"));
+    await store.record({ ...entry(), action: "plan_research" });
+    expect(await store.hasRecentInspect(account, now)).toBe(false);
+    await store.record(entry(new Date(oneHourAgo + 1)));
+    expect(await store.hasRecentInspect(account, now)).toBe(true);
+  });
+
+  it("asks PostgreSQL for a Boolean with the same account and one-hour time bounds", async () => {
+    const statements: Array<{ sql: string; values: unknown[] }> = [];
+    const pool = { query: async (sql: string, values: unknown[]) => {
+      statements.push({ sql: sql.replace(/\s+/gu, " ").trim(), values });
+      return { rows: [{ found: true }] };
+    } };
+    const store = new PostgresResearchCallRecordStore(pool as never, "living_evidence");
+    expect(await store.hasRecentInspect("synthetic-account-a", now)).toBe(true);
+    expect(statements).toEqual([{
+      sql: "SELECT EXISTS (SELECT 1 FROM living_evidence.research_call_record WHERE account_key = $1 AND " +
+        "received_at > $2 AND received_at <= $3 AND tool = 'manage_research_access' AND action = 'inspect') AS found",
+      values: ["synthetic-account-a", new Date(now.getTime() - 3_600_000), now],
+    }]);
+  });
+
   it("records only its fields, returns copies, and isolates accounts", async () => {
     const store = new InMemoryResearchCallRecordStore();
     const original = { ...entry(), extra: "argument-marker-not-to-retain" };

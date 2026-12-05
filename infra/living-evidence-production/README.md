@@ -515,6 +515,13 @@ research (`docs/research-contributor-access.md`), so it does most while `ASKRIGO
 value, or none, is off. Nothing is stored and no tool list changes; setting it to `off` (or removing it) and recreating
 the service is the rollback.
 
+Owner answer 472a (5 December 2026): set `ASKRIGOR_INSPECT_REMINDER=enabled` in `runtime.env` and recreate
+`research-mcp` to turn on the reminder on discovery tools for active accounts on `/mcp` and `/mcp/claude` that have
+no inspect in the last hour. Unset, `off`, and every other value leave it off. Each extra lookup may delay the reply by
+up to 300 ms. A failed or timed-out lookup gives the ordinary discovery result. Inspect waits up to 300 ms for its
+record to be written, then can reply while the write finishes. To roll back, remove the setting or set it to `off`
+and recreate `research-mcp`. The switch requires no migration or tool-list refresh.
+
 Optional, off by default, the owner's decision (Codex's final check): `ASKRIGOR_DOSSIER_PRIVACY_READING=on` in
 `runtime.env` has every dossier read for personal details before it is stored
 (`apps/research-mcp/src/findings/dossier-privacy-reading.ts`), on the research planner's own Claude API path: its key
