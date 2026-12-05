@@ -210,3 +210,12 @@ New memo committed:
 
 Important distinction:
 Numerical conversion among effect-size metrics does not establish that studies estimate the same causal/descriptive parameter or are substantively comparable. The book explicitly warns that conversion assumptions should be disclosed and sensitivity analyses may be needed. This supports HRP's existing estimand and endpoint-congruence rules; it is not a reason to pool different constructs or designs automatically.
+
+
+## Progress checkpoint — 2026-12-05, model terminology
+
+New memo committed:
+- `docs/research/users-guides-methodology-audit/12-fixed-effect-fixed-effects-terminology.md`: Borenstein Chapters 10/13 and Cochrane style guide distinguish fixed-effect (common-effect) from fixed-effects (finite set of included studies). The difference changes the target of inference, not just spelling.
+
+Important clarification:
+A fixed-effects (plural) analysis can describe the average effects in the particular included study set without generalizing to future studies. This is distinct from a common-effect model (one true effect shared by all studies) and from random-effects (mean of an assumed distribution in a wider universe). The report must name the target explicitly.
