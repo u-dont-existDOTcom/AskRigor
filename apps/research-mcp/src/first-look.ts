@@ -9,15 +9,16 @@
  *
  * What he chose, as a trial on his (dev) accounts only, behind ASKRIGOR_FIRST_LOOK (config.ts): AskRigor's own planning
  * call decides that a question goes to lane first_look and drafts the danger signs and one to three questions from its own
- * searches, with the pages its searches returned (1a); the AI words the reply and keeps a danger sign from either; when
- * the call can't run, the AI decides (C). Likelihoods in order and plain words, a figure only from a source opened in the
+ * searches, with the pages its searches returned (1a). The AI words the reply and keeps a danger sign from either.
+ * Likelihoods in order and plain words, a figure only from a source opened in the
  * conversation (2a). No final check on the first look, which opens with a fixed line saying nothing is checked yet (3a).
  * It stops on every research style (4b). A second model (Fable) red-teamed the texts the same day; its corrected texts are
  * the ones here, word for word (rule-texts v3): a separate result for a sign that needs care now or today (urgent_now),
- * the call's pages kept only when its own searches returned them, and C first in the usual result.
+ * and the call's pages kept only when its own searches returned them. Owner answer 466a (3 Dec 2026) uses the ordinary
+ * registration result whenever AskRigor's own plan is unavailable.
  *
- * Whether a question is one to think through first is a judgment of meaning, in any language: the planning call's, or
- * the AI's. Code reads only the shape of the call's reply (research-planner.ts, researchPlanOf). Every text is one named
+ * Whether a question is one to think through first is the planning call's judgment of meaning, in any language.
+ * Code reads only the shape of the call's reply (research-planner.ts, researchPlanOf). Every text is one named
  * constant here, so the wording can change without touching the logic. With the switch off, or for any other account,
  * nothing here is sent or said: every rubric, schema and result is as before it.
  */
@@ -153,7 +154,7 @@ export const FIRST_LOOK_OPENING = "AskRigor's planning call read this as a quest
 /** The fixed opening line of every first look (owner answer 457 3a). */
 export const FIRST_LOOK_LINE = "AskRigor's first look, before any research: nothing below is checked yet.";
 
-/** Text B's steps 1 to 6. Steps 2 and 5 name the call's draft; the AI-alone steps (C) say instead what text A asks. */
+/** Text B's steps 1 to 6. Steps 2 and 5 name the call's draft. */
 export const FIRST_LOOK_STEP_1 = `1. Start with this line, in their language: "${FIRST_LOOK_LINE}"`;
 export const FIRST_LOOK_STEP_2 = "2. The danger signs to check now, each with how soon and where: the call's list below " +
   "and any of your own; keep every sign from either. Say which of them their words already answer; for the rest say " +
@@ -237,38 +238,6 @@ export function firstLookGuidance(draft: FirstLookDraft, receipt: string): strin
 export function firstLookUrgentGuidance(draft: FirstLookDraft): string {
   return `${FIRST_LOOK_URGENT_OPENING} ${dangerSignsList(draft.dangerSigns)}. ${FIRST_LOOK_URGENT_LATER}`;
 }
-
-// When the planning call was not used (text C) -------------------------------------------------------------------------
-
-/** Text C: the first text of the usual result, and the start of its next_step, while the switch holds for the account. */
-export const FIRST_LOOK_UNPLANNED = "Before anything else in this result: AskRigor's planning call did not run for this " +
-  "question, so you decide. If the person's words describe a sign that needs care now or today, reply only with the " +
-  "urgent action and what to tell whoever sees them, and end your turn. Give a first look, with no research this turn, " +
-  "only when all of these hold: their words are about one particular case (their own, someone they care for, a thing " +
-  "of theirs); they ask what is going on, what it could be, how serious it is, or what to do about a problem whose " +
-  "cause they don't know; a fact only they can give would change how urgent it is or what is most likely; one answer " +
-  "can't be right for every plausible value of it; and they have not said to research now or not to ask, and have not " +
-  "already answered such questions. Then follow the FIRST LOOK STEPS below, ask no other question from this result, " +
-  "make no other call and no web search, and end your turn; the rest of this result is for when they answer or ask for " +
-  "research. In doubt, and in every other case, go on as below.";
-
-/** The heading text C names. */
-export const FIRST_LOOK_STEPS_HEADING = "FIRST LOOK STEPS";
-/**
- * Steps 2 and 5 when no call drafted anything: B's step 2 without the call's list and pages, and with text A's sentence
- * on who it is about; B's step 5 with text A's words on which questions to ask.
- */
-export const FIRST_LOOK_STEP_2_ALONE = "2. The danger signs to check now, each with how soon and where. When it isn't " +
-  "said who it is about, include the signs that differ for a young child, pregnancy, an older person, a weak immune " +
-  "system and medicines that change the risk. Say which of them their words already answer; for the rest say they " +
-  "haven't said, and to check them now. Never take silence as a sign being absent.";
-export const FIRST_LOOK_STEP_5_ALONE = "5. Up to three questions in all, each with what the answer would change: the " +
-  "ones whose answers would most change the urgency or what is most likely; who it is for first when that isn't said, " +
-  "then when it began and how it has changed.";
-
-/** Text C's steps: B's steps 1 to 6 under their heading, for the AI to follow without loading a protocol section. */
-export const FIRST_LOOK_STEPS_ALONE = [FIRST_LOOK_STEPS_HEADING, FIRST_LOOK_STEP_1, FIRST_LOOK_STEP_2_ALONE,
-  FIRST_LOOK_STEP_3, FIRST_LOOK_STEP_4, FIRST_LOOK_STEP_5_ALONE, FIRST_LOOK_STEP_6].join("\n");
 
 // inspect (text D) -----------------------------------------------------------------------------------------------------
 

@@ -290,6 +290,7 @@ describe("fixed-model OpenAI lesson anonymizer", () => {
     expect(submit.mock.calls.map(([input]) => input)).toEqual([{
       candidate: lesson,
       fingerprint: expect.stringMatching(/^[a-f0-9]{64}$/u),
+      reportKey: expect.stringMatching(/^[a-f0-9]{64}$/u),
       source: "connector",
       diagnostics: lessonDiagnostics,
       detailedReport: report,

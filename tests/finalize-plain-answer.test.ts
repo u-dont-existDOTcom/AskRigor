@@ -580,7 +580,7 @@ describe("manage_research_access and finalize_research through the connector (ow
     return async (input: Record<string, unknown>, subject: string) => handler!(
       (name === "finalize_research" ? finalizeResearchRuntimeInputSchema().extend({
         later_inputs: z.record(z.string(), z.unknown()).optional()
-      }) : manageResearchAccessInputSchema).parse(input), {
+      }).parse(input), {
         authInfo: {
           token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
           expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject }
@@ -649,6 +649,28 @@ describe("manage_research_access and finalize_research through the connector (ow
     expect((await gemini(register(), "auth0|paid")).structuredContent).toMatchObject({
       ok: false, error: { code: "plain_answer_not_requested" }
     });
+  });
+
+  it("delivers full-research authorization through the connector and signs only the current exact grant", async () => {
+    const { store, service } = await accounts();
+    const manage = tool("manage_research_access", { researchContributorAccessService: service });
+    const subject = "auth0|paid";
+    const grant = "Menez l’enquête complète.";
+    const granted = await manage({
+      ...register(), later_inputs: { asked: ["Question précédente", grant], full_research_authorization: grant }
+    }, subject);
+    expect(granted.structuredContent?.next_step).toContain("later_inputs.full_research_pending");
+    const signed = granted.structuredContent?.research_receipt as string;
+    expect(verifyResearchReceipt(signed, { secret: SECRET })).toMatchObject({ ok: true, kind: "plain_answer",
+      claims: { fr: "1", target: researchTargetDigest(TARGET) } });
+    expect(JSON.stringify(store.allAccounts())).not.toContain(grant);
+
+    const stale = await manage({
+      ...register(), later_inputs: { asked: [grant, "Donnez un aperçu."], full_research_authorization: grant }
+    }, subject);
+    const staleReceipt = verifyResearchReceipt(stale.structuredContent?.research_receipt as string, { secret: SECRET });
+    expect(staleReceipt).toMatchObject({ ok: true, kind: "plain_answer" });
+    expect(staleReceipt.ok && staleReceipt.claims.fr).toBeUndefined();
   });
 
   it("signs digests of the plain answer's whole-sentence claims with the time, and keeps none of its text", async () => {

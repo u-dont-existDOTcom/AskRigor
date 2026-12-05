@@ -532,7 +532,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect((await gemini.listTools()).tools.map(({ name }) => name)).not.toContain("finalize_research");
   });
 
-  it("returns the pinned response to a direct legacy finalize_research call when the account is excluded", async () => {
+  it("returns the exact response to a direct legacy finalize_research call when the account is excluded", async () => {
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", undefined);
     const { base, fixture, service } = await start({ gemini: true, notice: true });
     const token = await geminiToken(fixture, "accept");
@@ -549,9 +549,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       expect(JSON.parse(wire).result.structuredContent, mode).toMatchObject({
         status: "receipts_unavailable", ai_readings: { by: "caller" },
       });
-      // Exact SSE data for this signed-in call, including the seven-check runtime description.
+      // Exact SSE data at 262defe7, including the later-input and run provenance guidance.
       expect(createHash("sha256").update(wire).digest("hex"), mode)
-        .toBe("346b29bf3ec406123410855967ddafeb71b5099227a341dc95ca1351e4085bbd");
+        .toBe("e17ba7174c0aba89510dc4773e34dc479d7fbc0ad0178ef9462dbee96222c667");
     }
   });
 
@@ -570,10 +570,11 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     await refused.text();
     const token = await geminiToken(fixture, "accept");
     const wire = await geminiWireResult(base, "tools/call", token, call);
-    // Main passes this slim input to legacy validation.
+    // Off mode passes this slim input to legacy validation.
     expect(JSON.parse(wire).result.structuredContent).toMatchObject({ status: "not_ready" });
+    // Exact SSE data at 262defe7, including the later-input and run provenance guidance.
     expect(createHash("sha256").update(wire).digest("hex"))
-      .toBe("ac05b01a199469c4da2d60aaeeb74cf5885b0ce41c9c4022b6aea1f609e14c8a");
+      .toBe("2782ece1ca501bfc3b49b4d01bb5a856c1e60a011e6948d42d6e153af6656a8b");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
   });
 

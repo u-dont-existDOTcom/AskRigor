@@ -161,6 +161,14 @@ export function connectorLessonToolResult(raw: ConnectorLessonSubmissionResult):
         true,
       );
     default:
+      if (result.reason_code === "report_readback_unverified") {
+        return receipt("AskRigor could not verify that GitHub stored the approved report exactly. Filing is unconfirmed.",
+          result, true);
+      }
+      if (result.reason_code === "github_auth_unavailable") {
+        return receipt("The submission was not saved because AskRigor's GitHub connection could not authorize it.",
+          result, true);
+      }
       return receipt("Not saved: the lesson queue is unavailable right now.", result, true);
   }
 }

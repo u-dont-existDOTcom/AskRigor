@@ -362,9 +362,13 @@ describe("finalize_research gate", () => {
       const reads = Array.from({ length: 5 }, (_, i) => sign("forum_thread_read", {
         u: forumThreadDigest(`https://first.example/threads/${i}`), n: 1_500, v: "page"
       }));
-      const result = check({ community_searches: [declared, search("second", 1)], receipts: reads });
-      expect(result.notes.join(" ")).not.toContain("Forum evidence rests on");
+      const second = search("second", 1);
+      const result = check({ community_searches: [declared, second], receipts: reads });
+      expect(result.notes).toContain(depthNote(3, 2));
       passing(result);
+      const allDeclared = check({ community_searches: [search("first", 5), second], receipts: reads });
+      expect(allDeclared.notes.join(" ")).not.toContain("Forum evidence rests on");
+      passing(allDeclared);
       // A thread's second page, and its receipt under another form of its link, count once with it. A forum's host is
       // kept whole (the review of #417, finding 5): only Reddit's www, old, new, m, np and amp are set aside.
       const paged = check({ community_searches: [{ ...search("first", 0), threads_read: [

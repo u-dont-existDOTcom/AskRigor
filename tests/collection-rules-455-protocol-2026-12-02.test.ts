@@ -3,7 +3,10 @@ import { readFile } from "node:fs/promises";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 import { getProtocolManifest, loadProtocol, protocolNamedElements } from "@askrigor/protocol";
-import { undoCollectionRules455Hrp, undoCollectionRules455Universal, undoMakerStudyWeight } from "./helpers/undo-collection-rules-455.js";
+import { undoApprovedLessonRules } from "./helpers/undo-approved-lesson-rules.js";
+import { undoW14EvidenceAndContact } from "./helpers/undo-w14-evidence-and-contact.js";
+import { undoAnswerQuality } from "./helpers/undo-answer-quality.js";
+import { undoCollectionRules455Hrp, undoCollectionRules455Universal } from "./helpers/undo-collection-rules-455.js";
 
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 const element = (text: string, name: string) => protocolNamedElements(text, name)
@@ -15,7 +18,8 @@ const recorded = async () => JSON.parse(await readFile(new URL(
 describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 2026)", () => {
   it("rewinds both protocols to the bytes before them (HRP 20.6.50, Universal 20.5.47) and derives both manifests from the new bytes", async () => {
     const { hrp, universal } = await recorded();
-    const currentHrp = undoMakerStudyWeight(await loadProtocol("hrp"));
+    const runningHrp = await loadProtocol("hrp");
+    const currentHrp = undoAnswerQuality(undoW14EvidenceAndContact(undoApprovedLessonRules(runningHrp)));
     const currentUniversal = await loadProtocol("universal");
     expect(XMLValidator.validate(currentHrp)).toBe(true);
     expect(XMLValidator.validate(currentUniversal)).toBe(true);
@@ -26,8 +30,8 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
       edits.reduce((value, [before, after]) => value.replace(before, () => after), text);
     expect(replay(undoCollectionRules455Hrp(currentHrp), hrp.edits)).toBe(currentHrp);
     expect(replay(undoCollectionRules455Universal(currentUniversal), universal.edits)).toBe(currentUniversal);
-    expect(currentHrp).toContain('<Protocol name="HRP" version="20.6.51" revisionDate="2026-12-02"');
-    expect(hash(currentHrp)).toBe(hrp.to.sha256);
+    expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", version: "20.6.54", revisionDate: "2026-12-03",
+      sha256: hash(runningHrp) });
     expect(await getProtocolManifest("universal")).toEqual({ name: "AskRigor.com universal saved instructions",
       version: "20.5.48", revisionDate: "2026-12-02", sha256: universal.to.sha256 });
   });

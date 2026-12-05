@@ -1,5 +1,7 @@
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
+import { fullResearchWorkSchema } from "./full-research.js";
+import { communityReadingSchema } from "./community-reading.js";
 import { publicationIntegrityAssessmentSchema } from "@askrigor/contracts";
 
 import { permissiveConnectorInputSchema, type ConnectorJsonSchema } from "./connector-input-schema.js";
@@ -12,6 +14,10 @@ import type { ResearchOperationHandler } from "./research-operation.js";
 import { shareCodeSchema, sharedAnswerIdSchema, sharedAnswerInputSchema } from "./shared-answers.js";
 import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
 import { sourceReadingInputSchema } from "./source-reading.js";
+import { reportedExecutionSchema } from "./version.js";
+import { textualAbsencesSchema } from "./textual-absence.js";
+import { materialIdentitySchema } from "./material-identities.js";
+import { EXACT_IDENTIFIER_SEARCH_GUIDANCE, exactIdentifierSearchesSchema } from "./exact-identifier-search.js";
 import { keyNameSchema, nameFormsSchema, searchCoverageSchema } from "./absence-searches.js";
 import { laterKeySourcesSchema } from "./key-source.js";
 import { fundingRecommendationsSchema } from "./study-funding.js";
@@ -116,9 +122,25 @@ export function finalCheckAsked(raw: unknown): string | undefined {
 const findingsSaveMarkerSchema = z.unknown().optional();
 
 const LATER_INPUT_SHAPES = Object.freeze({
+  submit_research_contribution: {
+    exact_identifier_searches: exactIdentifierSearchesSchema.optional().describe(EXACT_IDENTIFIER_SEARCH_GUIDANCE),
+  },
   finalize_research: {
     key_sources: laterKeySourcesSchema,
     funding_recommendations: fundingRecommendationsSchema.optional(),
+    full_research_pending: z.array(fullResearchWorkSchema).max(8).optional(),
+    community_reading: communityReadingSchema.optional(),
+    material_identity: materialIdentitySchema.optional().describe(
+      "For results where exact material identity could change the comparison, declare the links from species or product " +
+      "through variety or isolate, batch, sample and assay. Use null for an inapplicable variety or isolate. Copy the " +
+      "result's draft quote, give its detection limit when below detection, and declare whether the numerical comparison " +
+      "matches the samples. The notes check these declarations and do not judge comparative evidence."),
+    reported_execution: reportedExecutionSchema.optional()
+      .describe("The runner version when used and the reasoning setting when the surface reports it."),
+    textual_absences: textualAbsencesSchema.optional().describe(
+      "Use for exact wording in a named text, separately from empirical and clinical absence_claims. Give its exact draft " +
+      "quote, corpus, terms and coverage_limits, and each document's identifier, edition where known and full-text " +
+      "receipt also passed in receipts. AskRigor checks authenticated extracts while held. The result is advisory."),
     community_evidence: z.enum(["researched", "not_relevant"]).optional()
       .describe("Community research declaration. Missing declarations, coverage and lane-report gaps are notes; material access boundaries remain limits to state in your own words."),
     treatment_choice: z.enum(["compared", "not_compared"]).optional()
@@ -288,6 +310,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "nothing else.")
   },
   manage_research_access: {
+    full_research_authorization: z.string().trim().min(1).max(2_000).optional(),
     // Owner answer 434a: true only on an explicit yes to the question shown with the notice.
     keepFailedSearches: z.boolean().optional(),
     // Owner answer 200a: the person's confirmed, de-identified copy, and the code that deletes it.
@@ -691,7 +714,8 @@ export function withLaterInputs(
       if (runtime.handler === "validates") return execute(merged, extra);
       const later = raw.later_inputs;
       const additions = new Set(later !== null && typeof later === "object" ? Object.keys(later) : []);
-      const parsed = runtimeSchema.safeParse(runtime.normalize === undefined ? merged : runtime.normalize(merged));
+      const parsed = runtimeSchema.safeParse(runtime.normalize === undefined ? merged : runtime.normalize(merged),
+        { reportInput: true });
       if (!parsed.success) return inputError(issueProblems(parsed.error.issues, [], additions));
       return execute(parsed.data, extra);
     },
@@ -703,6 +727,29 @@ function issuePath(parts: readonly PropertyKey[]): string {
     ? `${text}[${part}]` : `${text}${text ? "." : ""}${String(part)}`, "") || "(input)";
 }
 
+function correctionForIssue(issue: z.core.$ZodIssue): string {
+  if (issue.code === "invalid_value") {
+    const values = issue.values.map((value) => typeof value === "string" ? JSON.stringify(value) : String(value));
+    return `Invalid option: expected one of ${values.join(", ")}. Choose an accepted value.`;
+  }
+  if (issue.code === "invalid_type") {
+    return issue.input === undefined ? `This field is required. Supply a ${issue.expected}.`
+      : `Expected type ${issue.expected}. Supply a value of the expected type.`;
+  }
+  if (issue.code !== "too_big" && issue.code !== "too_small") return issue.message;
+
+  const lower = issue.code === "too_small";
+  const measure = issue.origin === "string" ? " characters" : issue.origin === "array" || issue.origin === "set" ? " items" : "";
+  const bound = lower ? issue.minimum : issue.maximum;
+  const relation = issue.exact ? "exactly" : lower
+    ? issue.inclusive === false ? "more than" : "at least"
+    : issue.inclusive === false ? "fewer than" : "at most";
+  const correction = issue.origin === "string" ? lower ? "Lengthen this text." : "Shorten this text."
+    : measure === " items" ? lower ? "Add items to this collection." : "Remove items from this collection."
+    : "Use a value within the indicated limit.";
+  return `Expected ${relation} ${bound}${measure}. ${correction}`;
+}
+
 function issueProblems(issues: readonly z.core.$ZodIssue[], prefix: PropertyKey[] = [], later = new Set<string>()): string[] {
   return issues.flatMap((issue) => {
     const path = [...prefix, ...issue.path];
@@ -710,7 +757,7 @@ function issueProblems(issues: readonly z.core.$ZodIssue[], prefix: PropertyKey[
     const paths = issue.code === "unrecognized_keys" ? issue.keys.map((key) => [...path, key]) : [path];
     return paths.map((parts) => {
       if (later.has(String(parts[0]))) parts = ["later_inputs", ...parts];
-      return `${issuePath(parts)}: ${issue.message}`;
+      return `${issuePath(parts)}: ${correctionForIssue(issue)}`;
     });
   });
 }

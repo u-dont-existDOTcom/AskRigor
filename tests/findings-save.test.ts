@@ -1306,6 +1306,7 @@ describe("finalize_research, save_research_findings and the findings library", (
       research_map: { status: "not_filed", note: reminder },
       saved_line: findingsSavedLine("ARF-0042"),
     });
+    expect(resultText(first)).toContain("The findings-card receipt confirms the save. It does not confirm whether an individual finding is public or reviewed.");
     expect(reminder).toContain("the free contributor agreement covers it, so the user is not asked");
     // 11 Nov 2026: filing asks for no new check of its own; the filing's result says how the answer shows it.
     expect(reminder).not.toContain("call finalize_research again");
