@@ -118,6 +118,26 @@ Concerns / conflicts with current AskRigor:
 
 Disposition: treat the Penn document as an example of a local, time-saving adaptation, not a canonical replacement. Its useful design principles are structured domains, explicit judgments and no point totals. Its funding shortcut and confounding upgrade rule should not be imported into HRP.
 
+
+
+## 5A. Critical appraisal of the Penn CEP pragmatic adaptation
+
+The PDF was opened and read in full (5 pages). It is useful as an example of reducing reviewer workload, but it should not be adopted as a drop-in equivalent to ROBINS-I V2.
+
+Three specific concerns:
+
+1. **Confounding adjustment shortcut (PDF p. 2, lines 64–77):** the tool says that where significant patient-group differences exist, efforts to control confounding “such as regression analysis or ANOVA” can upgrade a strong/weak No to Probably Yes. This is under-specified and risks over-crediting adjustment. A regression or ANOVA label does not establish that the right confounders were measured, modeled correctly, had adequate overlap, were not measured with serious error, and that residual/unmeasured confounding is sufficiently controlled. HRP's CausalInferenceDiscipline explicitly says multivariable adjustment alone does not imply causality. A more defensible appraisal would require the causal rationale, covariate timing, measurement, model specification, overlap/positivity, sensitivity to unmeasured confounding and the estimand.
+
+2. **Selection/applicability conflation (PDF p. 3, lines 92–105):** the pre-intervention selection section mixes selective enrollment/assignment (which may threaten internal validity) with representativeness/generalizability (external validity). It suggests that if such biases are expected to underestimate effect, an upgrade in GRADE may be justified. This requires careful separation: selection into the study may create internal selection bias, while a different target population is usually an indirectness/applicability question. A presumed direction of bias is not enough by itself to upgrade certainty; the mechanism and magnitude must be justified.
+
+3. **Funding disclosure response (PDF p. 4, lines 136–144):** the adaptation asks whether investigators are free from conflicts and funding is reported, then says that if authors report no conflicts but do not disclose funding, the response should be “Probably yes.” This is not sufficiently conservative. Missing funding-source disclosure is uncertainty, not affirmative evidence that the study is independent or probably free of a material conflict. HRP's StudyReadDepthDisclosure and SymmetricCOI require stating who paid or that the paper does not say; they do not convert missing information into reassurance. A safer response is “insufficient reporting/unknown” or a separately documented concern, depending on the form's response options.
+
+Additional limitations:
+- The added COI question is a local CEP domain, not part of ROBINS-I V2. COI is relevant to credibility but should not be mechanically treated as a risk-of-bias domain or automatic disqualification.
+- The adaptation states that two Strong No answers do not automatically imply a two-level downgrade; this is sensible as a warning against arithmetic scoring, but the actual certainty decision must remain outcome- and evidence-base-specific.
+- The adaptation is based on the ROBINS-I V2 draft and its own simplified rubric. It is not the canonical tool and does not document a validation study showing equivalent inter-rater reliability or decision accuracy.
+
+Therefore memo 07's recommendation remains: do not treat the Penn CEP adaptation as canonical or automatically superior. It may be a useful local workflow template, but its shortcuts require correction or explicit safeguards before AskRigor could adopt it.
 ## 6. Why this matters for AskRigor
 
 The current HRP list says “ROBINS-I or Newcastle-Ottawa Scale” for observational studies and “GRADE or a transparent modified GRADE” for certainty. That is too broad without a design-specific decision map.
