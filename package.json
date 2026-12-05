@@ -72,17 +72,17 @@
     "start:mcp": "node apps/research-mcp/dist/index.js"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "1.14.0",
+    "@anthropic-ai/sdk": "1.16.0",
     "@modelcontextprotocol/ext-apps": "1.7.5",
     "@modelcontextprotocol/sdk": "1.32.2",
     "fast-xml-parser": "5.12.1",
-    "jose": "6.2.18",
+    "jose": "6.2.19",
     "oauth4webapi": "3.8.9",
-    "oidc-provider": "9.15.1",
+    "oidc-provider": "9.16.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.4",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1",
     "tsx": "4.23.15",
