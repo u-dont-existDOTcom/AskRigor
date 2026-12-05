@@ -169,3 +169,8 @@ A direct text search of the full main-branch HRP and Universal XML confirms:
 - “consistency” and “overlap” occur in both XML files, but their contexts concern general internal/source consistency and ordinary overlap of windows, cohorts or records—not the formal potential-outcomes assumptions of consistency or positivity.
 
 This exact scan strengthens the conclusion that positivity and treatment-confounder feedback are not explicit canonical checks, while preserving the existing partial coverage for confounding, exact treatment identity, target-trial logic and time zero.
+
+
+### Current What If full-text clarification
+
+The current 19 August 2026 PDF's accessible early chapters directly state that individual causal effects are generally not identifiable because only one potential outcome is observed per person, define positivity for relevant covariate strata, and state that g-methods are the methods of choice when time-varying confounders affected by prior treatment make conventional adjustment vulnerable to selection bias. The full text of Chapters 19–22 was still not retrievable, so their detailed current-edition exposition remains open.
