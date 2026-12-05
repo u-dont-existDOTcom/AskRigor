@@ -959,8 +959,8 @@ describe("production living-evidence deployment", () => {
     }
     // With the pending-withdrawal function, migration 0022's nine participation functions (decision 171, 4E),
     // migration 0037's three dossier functions (AskRigor#477 stage 1), 0040's two (stage 2) and migration 0043's news
-    // staging.
-    expect(granted(access)).toHaveLength(22);
+    // staging, plus the three sign-in diagnostics and full call log grants (migrations 0053 and 0054).
+    expect(granted(access)).toHaveLength(25);
     expect(access).not.toContain("purge");
     // Owner answer 173: nothing purges the held YouTube findings. The one purge the review role holds is Release B's
     // deletion of dispute texts after 90 days, which the privacy notice promises (migration 0042); it touches no held row.
@@ -1090,8 +1090,8 @@ describe("production living-evidence deployment", () => {
     }
     // With the pending-withdrawal function, migration 0019's hold of YouTube findings (owner answer 173), migration
     // 0037's three dossier functions (AskRigor#477 stage 1), 0040's two (stage 2) and migration 0043's news staging
-    // (Atlas news, stage 1).
-    expect(access.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(22);
+    // (Atlas news, stage 1), plus the three sign-in diagnostics and full call log grants (0053 and 0054).
+    expect(access.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(25);
     expect(access).not.toMatch(/GRANT[^;]*atlas_(?:participants|votes|comments|comment_reports|home_picks|session_ends)/u);
     // Writes happen only inside the functions; nothing outside them touches a table or grants a role.
     const outsideFunctions = migration.replace(/AS \$function\$[\s\S]*?\$function\$;/gu, "");
