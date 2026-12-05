@@ -239,3 +239,15 @@ New memo committed:
 - `docs/research/users-guides-methodology-audit/00-prior-review-recovery-and-persistence.md`: records the earlier Users' Guides review's known scope and conclusions, and explicitly states that no verifiable GitHub path, commit, PR or artifact was found for that earlier analysis. The current dossier reconstructs and extends the work; it does not claim verbatim recovery of the prior analysis.
 
 The prior analysis covered the 2015 Essentials volume's 18 chapters in seven sections, the Ask–Acquire–Appraise–Apply–Act workflow, risk-of-bias/results distinction, applicability and patient-important outcomes, GRADE, and limitations around hierarchy misuse, constant relative effects, sponsorship/selective reporting, modern causal inference, epistemology and AI. These points are now preserved alongside the detailed chapter review.
+
+
+## Progress checkpoint — 2026-12-05, Chapters 44–49
+
+New memo committed:
+- `docs/research/users-guides-methodology-audit/14-reporting-cumulative-analysis-criticisms-and-software-coi.md`: Borenstein Chapters 44–49 on synthesis/report matching, cumulative meta-analysis, repeated-look type-I error, common criticisms, narrative-review comparison and the authors' CMA software financial-interest disclosure.
+
+Important findings:
+- Cumulative meta-analysis is a display mechanism, not a test of time trends; repeated prospective updates with significance-based stopping need multiplicity/sequential-monitoring controls.
+- If between-study dispersion dominates, the report should focus on dispersion rather than a single pooled number.
+- File-drawer and primary-study quality problems affect all forms of literature review, not only meta-analysis.
+- The book's authors disclose a commercial financial interest in CMA software; this is a relevant COI example, not proof of invalid methods.
