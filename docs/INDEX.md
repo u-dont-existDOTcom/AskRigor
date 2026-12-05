@@ -25,6 +25,10 @@ complete XML protocol.
 chosen, why, what wasn't, and when. Read it before redesigning anything. It
 records decisions and their sources; it adds no authority to the list above.
 
+## Active research records
+
+- `research/users-guides-methodology-audit/`: ongoing critical comparison of the Users' Guides (2015), Borenstein's Introduction to Meta-Analysis (2nd ed.), Cochrane Handbook, GRADE Book, Causal Inference: What If, and current HRP/Universal. Includes source/version inventory, ROBINS-I/GRADE dispute, chapter-level crosswalk, treatment-response heterogeneity rule audit, and random-effects/I² disagreements. Research branch only; no canonical protocol changes.
+
 ## Validation and release
 
 - [Retraction and author-dispute audit](superpowers/plans/2026-11-30-retraction-dispute-audit.md): claim-specific publication-integrity judgment, current-version history, author rebuttal assessment, regression tests and the ARL-0107 release boundary.
