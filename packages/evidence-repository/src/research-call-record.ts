@@ -32,6 +32,8 @@ export interface ResearchCallRecordEntry {
   planLane?: ResearchPlanLane;
 }
 
+const RECENT_INSPECT_MS = 60 * 60 * 1_000;
+
 export interface ResearchCallRecordStore {
   record(entry: ResearchCallRecordEntry): Promise<void>;
   /**
@@ -39,6 +41,7 @@ export interface ResearchCallRecordStore {
    * listing can page by time while new calls, the listing's own included, are recorded (the review of 12 Nov 2026).
    */
   list(accountKey: string, now: Date, before?: Date): Promise<ResearchCallRecordEntry[]>;
+  hasRecentInspect(accountKey: string, now: Date): Promise<boolean>;
   sweep(now: Date): Promise<number>;
 }
 
@@ -87,6 +90,12 @@ export class InMemoryResearchCallRecordStore implements ResearchCallRecordStore 
       .sort((a, b) => b.receivedAt.getTime() - a.receivedAt.getTime()).slice(0, 500).map(copy);
   }
 
+  async hasRecentInspect(accountKey: string, now: Date): Promise<boolean> {
+    const since = new Date(now.getTime() - RECENT_INSPECT_MS);
+    return this.entries.some((row) => row.accountKey === accountKey && row.receivedAt > since &&
+      row.receivedAt <= now && row.tool === "manage_research_access" && row.action === "inspect");
+  }
+
   async sweep(now: Date): Promise<number> {
     const count = this.entries.length;
     const before = cutoff(now);
@@ -128,6 +137,14 @@ export class PostgresResearchCallRecordStore implements ResearchCallRecordStore 
       tool: row.tool, action: row.action, route: row.route, chatgpt: row.chatgpt, outcome: row.outcome,
       code: row.code, durationMs: row.duration_ms, ...(row.plan_next === null ? {} : { planNext: row.plan_next }),
       ...(row.plan_lane === null ? {} : { planLane: row.plan_lane }) }));
+  }
+
+  async hasRecentInspect(accountKey: string, now: Date): Promise<boolean> {
+    const since = new Date(now.getTime() - RECENT_INSPECT_MS);
+    const result = await this.pool.query<{ found: boolean }>(`SELECT EXISTS (SELECT 1 FROM ${this.table}
+      WHERE account_key = $1 AND received_at > $2 AND received_at <= $3
+        AND tool = 'manage_research_access' AND action = 'inspect') AS found`, [accountKey, since, now]);
+    return result.rows[0]!.found;
   }
 
   async sweep(now: Date): Promise<number> {

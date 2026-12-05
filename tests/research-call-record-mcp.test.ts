@@ -5,7 +5,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { InMemoryResearchCallRecordStore, InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION,
   ResearchContributorAccessService, type ResearchCallRecordEntry } from "@askrigor/evidence-repository";
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair } from "jose";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
 import {
   CALL_RECORD_SENTENCE, createManageResearchAccessHandler,
@@ -19,6 +19,7 @@ import { SAFETY_LIMITS_INSPECT_SENTENCE } from "../apps/research-mcp/src/safety-
 const clients: Client[] = [];
 const servers: Server[] = [];
 afterEach(async () => {
+  vi.unstubAllEnvs();
   await Promise.all(clients.splice(0).map((client) => client.close()));
   await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => server.close(() => resolve()))));
 });
@@ -33,7 +34,7 @@ const ownKey = service.accountKeyForSubject(subject);
 const auth = { authInfo: { token: "synthetic-token", clientId: "synthetic-client", scopes: [RESEARCH_USE_SCOPE],
   expiresAt: Date.now() / 1_000 + 3_600, extra: { subject } } };
 
-async function start(store?: InMemoryResearchCallRecordStore) {
+async function start(store?: InMemoryResearchCallRecordStore, account = subject) {
   const { publicKey, privateKey } = await generateKeyPair("RS256");
   const jwk = { ...await exportJWK(publicKey), kid: "call-record-test" };
   const jwks = createLocalJWKSet({ keys: [jwk] });
@@ -49,7 +50,7 @@ async function start(store?: InMemoryResearchCallRecordStore) {
   const base = new URL(`http://127.0.0.1:${(server.address() as AddressInfo).port}`);
   return async (route: ResearchCallRecordEntry["route"], signedIn = true, userAgent?: string) => {
     const token = await new SignJWT({ iss: issuerUrl.href, aud: route === "/mcp/claude" ? claude.href : primary.href,
-      exp: Math.floor(Date.now() / 1_000) + 300, client_id: "synthetic-client", scope: RESEARCH_USE_SCOPE, sub: subject,
+      exp: Math.floor(Date.now() / 1_000) + 300, client_id: "synthetic-client", scope: RESEARCH_USE_SCOPE, sub: account,
     }).setProtectedHeader({ alg: "RS256", kid: jwk.kid }).sign(privateKey);
     const client = new Client({ name: "call-record-test", version: "1.0.0" });
     clients.push(client);
@@ -61,6 +62,41 @@ async function start(store?: InMemoryResearchCallRecordStore) {
 }
 
 describe("call records at the MCP endpoints", () => {
+  it("adds the optional opening reminder for an active account and clears it after inspect reaches ChatGPT", async () => {
+    vi.stubEnv("ASKRIGOR_INSPECT_REMINDER", "enabled");
+    const account = "synthetic-inspect-reminder-active";
+    const store = new InMemoryResearchCallRecordStore();
+    const lookup = vi.spyOn(store, "hasRecentInspect");
+    await service.acceptFreeContributor(account, { noticeVersion: RESEARCH_USE_NOTICE_VERSION,
+      eligibleDeidentifiedResearchContributionRequired: true, prohibitedPrivateAndRawContentExcluded: true,
+      proposalReviewAndNoAuthorityAcknowledged: true, paidPrivateAlternativeAcknowledged: true });
+    const connect = await start(store, account);
+    const client = await connect("/mcp", true, "openai-mcp/test");
+    const discover = () => client.callTool({ name: "search_research_frontiers", arguments: { query: "test" } });
+    const sentence = "A research run on this account starts with manage_research_access, action inspect.";
+    const first = await discover();
+    const [opening] = first.content as Array<{ text: string }>;
+    expect(opening?.text.startsWith(sentence)).toBe(true);
+    expect(lookup).toHaveBeenCalledTimes(1);
+
+    const inspected = await client.callTool({ name: "manage_research_access", arguments: { action: "inspect" } });
+    expect(inspected.structuredContent?.settings_guidance).toEqual(expect.stringContaining(
+      "This account's reference, to give the user only when they ask for it"));
+    expect(inspected.structuredContent?.settings_guidance).toEqual(expect.stringContaining(
+      "The person can ask to have them turned on or off (action set_detailed_lesson_reports)."));
+    expect(await discover()).toMatchObject({ content: [{ type: "text", text: expect.not.stringContaining(sentence) }] });
+    expect(lookup).toHaveBeenCalledTimes(2);
+
+    const anonymous = await connect("/mcp", false, "openai-mcp/test");
+    expect(await anonymous.callTool({ name: "search_research_frontiers", arguments: { query: "test" } }))
+      .toMatchObject({ content: [{ type: "text", text: expect.not.stringContaining(sentence) }] });
+    expect(lookup).toHaveBeenCalledTimes(2);
+
+    vi.stubEnv("ASKRIGOR_INSPECT_REMINDER", undefined);
+    expect(await discover()).toMatchObject({ content: [{ type: "text", text: expect.not.stringContaining(sentence) }] });
+    expect(lookup).toHaveBeenCalledTimes(2);
+  });
+
   it.each(["/mcp", "/mcp/claude", "/mcp/gemini"] as const)("records one answered call on %s, with and without ChatGPT meta", async (route) => {
     const store = new InMemoryResearchCallRecordStore();
     const client = await (await start(store))(route);

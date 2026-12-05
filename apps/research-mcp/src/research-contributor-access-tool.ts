@@ -191,9 +191,9 @@ const noticeVersionSchema = z.string().regex(/^free-contributor-v[0-9]{1,3}-[0-9
 // The plain answer any active research account registers before research (owner answer 190a, 2026-10-27).
 const plainAnswerInputSchema = z.object({
   researchTarget: z.string().trim().min(1).max(5_000)
-    .describe("The research target, exactly as you will give it to finalize_research and the discovery tools."),
+    .describe("The research target this plain answer is for."),
   text: z.string().trim().min(1).max(PLAIN_ANSWER_LIMITS.textCharacters)
-    .describe("The short answer you would give without AskRigor's tools, written before any research call."),
+    .describe("A short answer written without AskRigor's tools."),
   claims: z.array(z.string().trim().min(1).max(PLAIN_ANSWER_LIMITS.claimCharacters)).min(1)
     .max(PLAIN_ANSWER_LIMITS.claims)
     .describe("Its main claims, each one or more whole sentences copied exactly from text."),
@@ -231,13 +231,12 @@ export const manageResearchAccessInputSchema = z.object({
   ]),
   agreement: freeContributorAgreementSchema.extend({ noticeVersion: noticeVersionSchema }).strict().optional(),
   plainAnswer: plainAnswerInputSchema.optional()
-    .describe("With register_plain_answer, before any research call: the plain answer and its claims."),
+    .describe("With register_plain_answer: the plain answer and its claims."),
   plainAnswerNote: z.boolean().optional()
     .describe("With set_plain_answer_note: false turns off the note comparing a checked answer with its plain " +
       "answer, true turns it back on."),
   detailedLessonReports: z.boolean().optional()
-    .describe("With set_detailed_lesson_reports, when the user asks: true turns this account's detailed lesson " +
-      "reports on, false off."),
+    .describe("With set_detailed_lesson_reports: true turns this account's detailed lesson reports on, false off."),
   findingsSave: z.boolean().optional()
     .describe("With set_findings_save, dev accounts only: false turns findings-card saving off, true back on."),
   tool_list_version: toolListVersionField(undefined),
@@ -287,7 +286,7 @@ export const manageResearchAccessOutputSchema = z.object({
   access: researchAccessViewSchema.optional(),
   plainAnswer: z.object({
     requested: z.literal(true)
-      .describe("This account has active research access and registers a plain answer before research."),
+      .describe("True for an account with active research access; inspect's result then describes the plain answer."),
     note: z.boolean().describe("Whether its checked answers end with the note comparing them with the plain answer."),
     claims: z.number().int().min(1).max(PLAIN_ANSWER_LIMITS.claims).optional()
       .describe("With register_plain_answer: how many claims were signed."),
@@ -300,8 +299,7 @@ export const manageResearchAccessOutputSchema = z.object({
   research_receipt: z.string().optional(),
   accountReference: z.string().regex(new RegExp(`^[a-f0-9]{${RESEARCH_ACCOUNT_REFERENCE_CHARACTERS}}$`, "u")).optional()
     .describe("This account's reference, the first characters of its pseudonymous key: the user can give it to " +
-      "AskRigor's owner, for example to be listed as a dev account. It names no one. Give it only when the user asks " +
-      "for it."),
+      "AskRigor's owner, for example to be listed as a dev account. It names no one."),
   problems: z.array(z.string()).optional(),
   error: researchAccessErrorSchema.optional(),
 }).strict();
@@ -353,6 +351,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     next_before: z.string().optional(),
   }).strict().optional(),
   access: researchAccessViewSchema.safeExtend({ acceptance: noticeAcceptanceSchema.optional() }).optional(),
+  settings_guidance: z.string().optional(),
   sharedAnswer: z.object({
     code: z.string(),
     expiresAt: z.string(),
@@ -971,7 +970,7 @@ export function plainAnswerRequest(note: boolean, accounting = false, planned = 
     `${textCharacters.toLocaleString("en-US")} characters); ` +
     (accounting ? claimsWanted(claims, claimCharacters) : `plainAnswer.claims, its main claims, 1 to ${claims} ` +
       `whole sentences each copied exactly from it (at most ${claimCharacters} characters each); and `) +
-    "plainAnswer.researchTarget, the research target you will give finalize_research. " +
+    "plainAnswer.researchTarget, the research target you will give the discovery tools and finalize_research. " +
     // 11 Nov 2026: the costliest misses were the question's own premises (a PewDiePie run never checked "China has yet
     // to accomplish"); as claims of the plain answer, the sixth blocking check compares each with the research.
     "When the question asserts or assumes something checkable (a fact, a cause, a comparison, or that something can't " +
@@ -1624,6 +1623,17 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // Owner answer 457: inspect's first sentence, while the first look's trial holds for the account (text D).
       const firstLookLine = parsed.action === "inspect" && options.firstLook?.(accountKey, devAccount) === true
         ? FIRST_LOOK_INSPECT : undefined;
+      const detailedReportsRequest = parsed.action === "inspect" && settings !== undefined
+        ? "The person can ask to have them turned on or off (action set_detailed_lesson_reports)." : undefined;
+      const findingsSaveRequest = parsed.action === "inspect" && settings !== undefined && devAccount
+        ? "For a regression run, set_findings_save can turn findings-card saving off before the run and back on " +
+          "after it. The final check, its caveats and the answer stay the same."
+        : undefined;
+      const referenceGuidance = `This account's reference, to give the user only when they ask for it: ${accountReference}.`;
+      const paidPrivateGuidance = access.mode === "PAID_PRIVATE"
+        ? "Paid private mode saves an answer's findings card, files its research map or saves lesson feedback only " +
+          "when the user accepts that for that answer."
+        : undefined;
       const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, firstLine,
         correctionReportStep].filter(Boolean).join(" ");
       const accessMessage = access.status === "ACTIVE"
@@ -1646,8 +1656,10 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             (settings === undefined
               ? ""
               : ` ${settings.detailedLessonReports ? DETAILED_REPORTS_ON : DETAILED_REPORTS_OFF}`) +
+            (detailedReportsRequest === undefined ? "" : ` ${detailedReportsRequest}`) +
             (correctionReportStep === undefined ? "" : ` ${correctionReportStep}`) +
             (settings === undefined || !devAccount ? "" : ` ${settings.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF}`) +
+            (findingsSaveRequest === undefined ? "" : ` ${findingsSaveRequest}`) +
             (settings === undefined ? "" : ` ${steeringInspectText(settings.steering)}`) +
             (learnMode === undefined ? "" : ` ${learnModeInspectSentence(learnMode.on, learnMode.kept)}`) +
             (options.callRecord === undefined ? "" : ` ${CALL_RECORD_SENTENCE}`) +
@@ -1655,7 +1667,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             (geminiLinks === undefined || geminiLinks === 0 ? "" : ` This account is connected to Google Gemini ` +
               `(${geminiLinks === 1 ? "one link" : `${geminiLinks} links`}); if the person asks to disconnect Gemini, ` +
               "call manage_research_access with action disconnect_gemini.") +
-            ` This account's reference, to give the user only when they ask for it: ${accountReference}.`,
+            (paidPrivateGuidance === undefined ? "" : ` ${paidPrivateGuidance}`) +
+            ` ${referenceGuidance}`,
         }],
         structuredContent: manageResearchAccessRuntimeOutputSchema.parse({
           ok: true,
@@ -1665,6 +1678,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           ...(settings === undefined || !devAccount ? {} : { findingsSave: settings.findingsSave }),
           ...(settings === undefined ? {} : { steering: shownSteering(settings.steering, devAccount) }),
           accountReference,
+          settings_guidance: [detailedReportsRequest, findingsSaveRequest, paidPrivateGuidance, referenceGuidance]
+            .filter(Boolean).join(" "),
           ...(geminiLinks === undefined || geminiLinks === 0 ? {} : { geminiLinks }),
           ...(fullProtocolLine === undefined ? {} : { full_protocol_line: true }),
           ...(inspectStep ? { next_step: inspectStep } : {}),
@@ -2863,6 +2878,7 @@ export function createResearchAccessGuard(
     extra?: ResearchOperationExtra,
   ) => Promise<CallToolResult>,
   options: ResearchContributorToolOptions,
+  afterActive?: (result: CallToolResult, accountKey: string) => Promise<CallToolResult>,
 ) {
   return async (
     input: Record<string, unknown>,
@@ -2892,7 +2908,9 @@ export function createResearchAccessGuard(
             : `${mapped.message} Call manage_research_access with action inspect, show the user the notice it returns, and let them choose.`,
       );
     }
-    return handler(input, extra);
+    const result = await handler(input, extra);
+    return afterActive === undefined || extra?.surface === "action" ? result
+      : afterActive(result, options.service.accountKeyForSubject(auth.subject));
   };
 }
 

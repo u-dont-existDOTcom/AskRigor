@@ -12,6 +12,19 @@ const entry = (receivedAt = now, accountKey = "synthetic-account-a"): ResearchCa
 });
 
 describe("content-free call record store", () => {
+  it("checks only this account's inspect calls in the last hour", async () => {
+    const store = new InMemoryResearchCallRecordStore();
+    const account = "synthetic-account-a";
+    const oneHourAgo = now.getTime() - 3_600_000;
+    await store.record(entry(new Date(oneHourAgo)));
+    await store.record(entry(new Date(now.getTime() + 1)));
+    await store.record(entry(now, "synthetic-account-b"));
+    await store.record({ ...entry(), action: "plan_research" });
+    expect(await store.hasRecentInspect(account, now)).toBe(false);
+    await store.record(entry(new Date(oneHourAgo + 1)));
+    expect(await store.hasRecentInspect(account, now)).toBe(true);
+  });
+
   it("records only its fields, returns copies, and isolates accounts", async () => {
     const store = new InMemoryResearchCallRecordStore();
     const original = { ...entry(), extra: "argument-marker-not-to-retain" };

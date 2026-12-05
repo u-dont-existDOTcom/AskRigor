@@ -505,6 +505,10 @@ Not done: silently dropping paid features; a line about anything nobody can buy 
 Why: the owner, 22 Nov 2026: "i didn't mean to freeze the tools list, sorry, undo that", after the freeze ruled out a ChatGPT window that would show the research plan while the AI works. ChatGPT keeps an app's tool list until someone presses Refresh, so each change still costs one refresh and leaves open chats on the old list; before the freeze AskRigor changed its list nearly every release.\
 Not done: changing the list every release; running versions or dates in descriptions, which would change it every release. · Decided: frozen 27 Oct 2026 (owner answer 189a); lifted 22 Nov 2026 (the owner's Inbox reply, 12:24 UTC); apps told when to refresh since 22 Oct.
 
+**A tool description may change when a platform's safety review flags it.**\
+Why: ChatGPT showed “Suspicious instruction” for the account-settings tool, so its documentation says what it does and returns. The results carry the research guidance. The next release costs one refresh per app whose list changes. Gemini does not offer this tool and its list stays as it was.\
+Decided: 5 Dec 2026 (owner answer 472a).
+
 **Every tool result also carries its payload as text, except in ChatGPT, which shows the model both; a protocol page's bytes go in raw, so an app that reads only text can check them.**\
 Why: some apps hand the model only a result's text, so the protocol, its index, PubMed records and full-text pages never reached it there (lesson #59), while ChatGPT's context and time limits make a copy costly. A call is ChatGPT's only by exact signals: a `_meta` key starting `openai/`, or a User-Agent starting `openai-mcp/`; any other call gets the copy, since a copy costs tokens where a missing payload breaks research. Each part stays under 50,000 characters, which Claude Code counts in the part it shows, and the whole under the about 150,000 claude.ai takes (measured 8 Nov).\
 Not done: patches tool by tool; guessing the app from anything else; changing the tool list, a higher Claude Code limit included. · Decided: 7 Nov 2026 (lesson #59's build); released 9 Nov.

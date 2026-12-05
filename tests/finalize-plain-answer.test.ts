@@ -613,6 +613,12 @@ describe("manage_research_access and finalize_research through the connector (ow
       expect(reference).toMatch(/^[a-f0-9]{12}$/u);
       expect(inspected.structuredContent).toMatchObject({ ok: true, accountReference: reference });
       expect(text(inspected)).toContain(`This account's reference, to give the user only when they ask for it: ${reference}.`);
+      if (subject === "auth0|paid") {
+        const guidance = "Paid private mode saves an answer's findings card, files its research map or saves lesson " +
+          "feedback only when the user accepts that for that answer.";
+        expect(text(inspected)).toContain(guidance);
+        expect(inspected.structuredContent?.settings_guidance).toEqual(expect.stringContaining(guidance));
+      }
     }
   });
 
@@ -630,7 +636,8 @@ describe("manage_research_access and finalize_research through the connector (ow
       "Before any research call, write the short answer you would give without " +
       "AskRigor's tools, and register it with action register_plain_answer: plainAnswer.text, that answer (at most " +
       "1,500 characters); plainAnswer.claims, its main claims, 1 to 5 whole sentences each copied exactly from it (at " +
-      "most 250 characters each); and plainAnswer.researchTarget, the research target you will give finalize_research. " +
+      "most 250 characters each); and plainAnswer.researchTarget, the research target you will give the discovery " +
+      "tools and finalize_research. " +
       "When the question asserts or assumes something checkable (a fact, a cause, a comparison, or that something " +
       "can't be or hasn't been done), give your quick verdict on each such premise in a sentence of its own, and put " +
       "those sentences first among the claims (Universal premise_integrity_and_truth_priority_gate, rule 2). " +

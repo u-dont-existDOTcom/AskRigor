@@ -202,7 +202,7 @@ import {
   protocolRequestError,
   successfulToolResult
 } from "./tool-result.js";
-import { researchCallRecordingOptions } from "./research-call-recording.js";
+import { inspectReminderEnabled, researchCallRecordingOptions, withInspectReminder } from "./research-call-recording.js";
 import {
   automatedScoutInputSchema,
   deleteResumedGeminiScoutInteraction,
@@ -1085,6 +1085,11 @@ const PRIVATE_MCP_OPERATION_NAMES = new Set([
 ]);
 // Protocol identity and public Atlas lookup need no research enrollment or sign-in.
 const PUBLIC_READ_OPERATION_NAMES = new Set(["get_protocol_manifest", "search_research_frontiers"]);
+const DISCOVERY_OPERATION_NAMES = new Set([
+  "search_pubmed", "search_europe_pmc", "search_clinical_trials", "search_youtube",
+  "search_youtube_comments", "survey_youtube_community", "scout_gemini_youtube_candidates",
+  "search_reddit_threads", "search_research_frontiers",
+]);
 const RESEARCH_ACCESS_CONTROL_OPERATION_NAMES = new Set([
   "manage_research_access",
   "submit_research_contribution",
@@ -2484,18 +2489,16 @@ function defineResearchOperations(
   registrar.registerTool(
     "manage_research_access",
     {
-      description: `Shows or sets AskRigor's research-use mode. Inspecting it is the first step of research, and it shows why a research tool was refused. Free use requires explicit agreement to the notice version inspect returns: what AskRigor learns from the research (deidentified structured research progress and each finished answer's findings card) is saved for non-authoritative review. Findings cards saved in free contributor mode are published in AskRigor's public Atlas as soon as they are saved, written without the person and marked "Not checked by supervisors yet" until AskRigor's owner has reviewed them, and people who sign in can vote and comment on them. Paid private mode saves an answer's findings card, files its research map or saves lesson feedback only when the user accepts that for that answer, and activates only for an existing verified entitlement; availability of a price or checkout is reported in the result. ` +
-        "For every account with active research access, inspect asks for a plain answer before research: register_plain_answer " +
-        "signs the short answer you would give without AskRigor's tools, which the final check compares with the " +
-        "checked answer in a note, and set_plain_answer_note turns that note off or on. " +
-        // Owner question 154 (2026-10-21): detailed lesson reports, off unless the user turns them on.
-        "When the user asks, set_detailed_lesson_reports turns this account's detailed lesson reports on or off (off " +
-        "by default; inspect shows which): only with them on may a lesson carry a detailed report. " +
-        "For dev accounts only, set_findings_save turns findings-card saving off or on (on by default; inspect shows " +
-        "which), so regression runs can turn saving off before a run and back on after it; the final check, its " +
-        "caveats and the answer stay the same. Each call also returns " +
-        "accountReference, this account's reference, which the user can give AskRigor's owner (for example to be " +
-        "listed as a dev account); give it only when the user asks for it.",
+      description: "Shows or changes this account's AskRigor research settings. Action inspect returns the account's " +
+        "research mode (free contributor, paid private, or not enrolled), the current notice and its version, the account's " +
+        "settings and reference, and how a research run on this account goes; it also shows why a research tool was refused. " +
+        "accept_free_contributor records the user's agreement to the notice version inspect returned. activate_paid_private " +
+        "switches on an existing verified paid entitlement, and the result says whether a price or checkout exists. revoke " +
+        "ends research access. register_plain_answer signs a short answer and its main claims with the time, and returns a " +
+        "receipt; the final check uses the receipt to compare that answer with the checked one in a note, which " +
+        "set_plain_answer_note turns off or on. set_detailed_lesson_reports turns the account's detailed lesson reports on " +
+        "or off (off by default). set_findings_save turns findings-card saving off or on for a dev account (on by default) " +
+        "and is refused for other accounts. AskRigor's results name any other action.",
       inputSchema: manageResearchAccessInputSchemaFor(options.toolListVersion),
       outputSchema: manageResearchAccessOutputSchema,
       annotations: MUTATING_ANNOTATIONS,
@@ -5530,8 +5533,8 @@ export function registerTools(
       continue;
     }
     const recording = options.researchCallRecord === undefined || options.researchContributorAccessService === undefined
-      ? undefined : researchCallRecordingOptions(options.researchCallRecord,
-        options.researchContributorAccessService, options.mcpSurface ?? "/mcp");
+      ? undefined : researchCallRecordingOptions(options.researchCallRecord, options.researchContributorAccessService,
+        options.mcpSurface ?? "/mcp", inspectReminderEnabled(options.mcpSurface));
     const handler = geminiCheck && isGeminiRunTool(operation.name)
       ? withGeminiRun(operation.name, operation.execute, options) : operation.execute;
     const execute = forTextClients(operation.name, handler, recording);
@@ -5718,6 +5721,12 @@ function collectResearchOperations(
         // 13 Nov 2026: a study audit refused for its input says so in its structured content too, when it can.
         : name === STUDY_AUDIT_TOOL ? withStudyAuditInputRefusal(evolving.execute)
         : evolving.execute;
+      const callRecord = options.researchCallRecord;
+      const remind = callRecord !== undefined && DISCOVERY_OPERATION_NAMES.has(name) &&
+          inspectReminderEnabled(options.mcpSurface)
+        ? (result: Awaited<ReturnType<ResearchOperationHandler>>, accountKey: string) =>
+          withInspectReminder(result, callRecord, accountKey)
+        : undefined;
       const guardedExecute = options.researchAccessRequired === true &&
           !PRIVATE_MCP_OPERATION_NAMES.has(name) &&
           !PUBLIC_READ_OPERATION_NAMES.has(name) &&
@@ -5729,8 +5738,14 @@ function collectResearchOperations(
             signIn: options.signIn,
             // Gemini's compact tool list has no manage_research_access (gemini-tool-catalog.ts).
             noticeElsewhere: options.mcpSurface === "/mcp/gemini",
-          })
-        : evolvingExecute;
+          }, remind)
+        : remind === undefined ? evolvingExecute : async (input: Record<string, unknown>, extra?: ResearchOperationExtra) => {
+          const result = await evolvingExecute(input, extra);
+          if (extra?.surface === "action") return result;
+          // Public discovery still answers everyone. Look for the reminder only for signed-in, active accounts.
+          const account = await researchUseAccount(extra, options.researchContributorAccessService);
+          return account === undefined ? result : remind(result, account.accountKey);
+        };
       const mcpConfig = Object.freeze({
         ...config,
         inputSchema: evolving.inputSchema,
