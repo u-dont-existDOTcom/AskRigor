@@ -149,3 +149,21 @@ No canonical protocol files have been edited.
 - ICH E9(R1): https://ich.org/guidelines/e9-r1/
 - CONSORT noninferiority/equivalence extension: https://jamanetwork.com/journals/jama/fullarticle/1487502
 - BMJ Medicine, “Tackling control risk problems in non-inferiority trials”: https://doi.org/10.1136/bmjmed-2023-000845
+
+
+## 11. Source-level correction and refined gap statement
+
+The full Users' Guides Chapter 7 (pp. 129–146) was reopened and checked directly. It already gives a substantial noninferiority appraisal framework; it should not be portrayed as omitting the key concepts. It explicitly covers:
+- choosing a maximum acceptable loss (“not much worse”) based on clinical importance of the effectiveness outcome and the advantages in harms/burden;
+- deriving the smallest plausible active-control benefit from its confidence interval against placebo or previous best care;
+- preserving a specified fraction of that minimal benefit (the chapter gives 50% as a common regulatory approach, not a universal rule, and notes that more serious outcomes may warrant retaining a larger fraction);
+- challenging permissive or inadequately justified margins rather than accepting the investigators' choice;
+- checking whether the active control was administered optimally (dose/intensity, route, population responsiveness/adherence, adequate follow-up);
+- comparing control event rates with historical trials while warning that population/prognostic differences and unmeasured features confound such comparisons;
+- examining both as-randomized/ITT and per-protocol analyses, explaining that ITT can dilute differences toward noninferiority while PP can compromise randomization, and treating concordance as reassurance rather than proof.
+
+The book does not use the formal label “assay sensitivity” in the passages reviewed, but its “preservation of the standard treatment effect” test addresses the closely related concern. It also does not use the formal modern ICH E9(R1) estimand taxonomy.
+
+The refined HRP gap is therefore narrower and more precise: HRP recognizes that a properly designed active-comparator trial may establish noninferiority/equivalence within a prespecified margin, and its comparator-lineage rule protects against treating relative results as absolute evidence. However, the HRP's relevant canonical modules do not require the structured checks above, nor specify how to evaluate the margin, active-control effect preservation, historical constancy, and estimand/intercurrent-event strategy. The Users' Guides and ICH/FDA guidance already provide the substantive framework; the candidate HRP improvement is to make those checks operational and traceable, not to invent a new noninferiority theory.
+
+This correction replaces any earlier implication that the Users' Guides itself lacked margin or active-control-effect appraisal. The full-text chapter is the source basis for the refined conclusion.
