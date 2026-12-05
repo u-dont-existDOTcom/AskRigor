@@ -356,3 +356,36 @@ Latest PR check before this checkpoint:
 ## PR mergeability recheck — after the map-filing checkpoint
 
 After the latest plan commit, GitHub reports PR #640 still open, draft and unmerged, but `mergeable=false`. This may indicate a conflict or a GitHub mergeability state requiring refresh; no rebase or conflict resolution was attempted because this task is documentation-only and does not authorize changing PR integration state. Verify again before any future rebase or merge request.
+ 
+
+## Continued pass — synthetic regression suite and current What If access — 2026-12-05
+
+### Current *What If* edition
+
+- Official author page checked: https://miguelhernan.org/whatifbook. It says to use the latest online copy because revisions may not be documented and links the 19 August 2026 PDF.
+- The current 2026 PDF was accessed through its indexed web text for contents and early chapters. It explicitly includes Chapters 19–22 on time-varying treatments, sequential exchangeability, treatment-confounder feedback, g-methods and target-trial emulation.
+- Current 2026 text accessible in this pass confirms exchangeability, positivity and consistency as identification conditions in early chapters.
+- The current full text of later Chapters 19–22 could not be retrieved through web open/download. The detailed treatment-confounder feedback explanation was therefore inspected in the authors' earlier 2 January 2025 edition, and must not be described as a full read of the 2026 text.
+- The prior 2026 PDF access blocker is partially resolved: current edition identity, contents and early chapters are now verified; later longitudinal chapter text remains inaccessible.
+
+### Synthetic regression results
+
+Created `16-synthetic-regression-tests-and-current-causal-inference-crosswalk.md`. Seven deterministic assertions passed:
+1. same arm marginals can conceal individual-effect SD 0 or 2;
+2. randomization can create a wider treated-arm sample SD despite a constant individual effect;
+3. two-sided SD_D bounds reveal that greater control-arm variance also matters and equal variances do not prove homogeneity;
+4. NI result changes with margin and preservation requirement;
+5. a nominal NI pass can occur without assay sensitivity;
+6. ITT/PP disagreement requires estimand-aligned interpretation;
+7. shared-control and repeated-measure dependence can materially understate SE if ignored.
+
+These are synthetic logical tests only; they do not validate a clinical estimate or a statistical package.
+
+### Repository updates
+
+- Added memo 16 with test vectors, exact calculations, source boundaries and remaining work.
+- Updated the individual-response, noninferiority, meta-analysis-dependence and causal-inference memos.
+- Updated the decision log with a precise causal-identification coverage map.
+- No canonical HRP or Universal XML changed.
+- No merge, rebase, release or deployment was performed.
+
