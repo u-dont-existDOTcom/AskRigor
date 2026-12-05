@@ -682,6 +682,7 @@ records decisions and their sources; it adds no authority to the list above.
 - [Evidence memo 02 — current Cochrane/GRADE and meta-analysis conflicts](research/users-guides-methodology-audit/02-current-guidance-and-meta-analysis-conflicts.md): current version/access notes, dual GRADE pathways for NRSI, Borenstein versus Cochrane on model choice, ROB-ME, heterogeneity, thresholds, QUADAS-3 and resource 5 access.
 - [Evidence memo 03 — Users' Guides chapter review and HRP crosswalk](research/users-guides-methodology-audit/03-users-guides-chapter-review-and-hrp-crosswalk.md): 18-chapter analysis, HRP strengths, tensions, stale tools and proposed but unapproved gaps.
 - [Evidence memo 04 — individual-response spread rule audit](research/users-guides-methodology-audit/04-spread-of-individual-results-causal-audit.md): review of HRP SpreadOfIndividualResults against the didgeridoo RCT, potential-outcomes identifiability, and 2024 bounds on treatment-effect heterogeneity.
+- [Evidence memo 05 — Introduction to Meta-Analysis detailed review](research/users-guides-methodology-audit/05-introduction-to-meta-analysis-detailed-review.md): chapter-level review of the attached second edition, including unlisted supplemental chapters 50–52, internal inconsistencies, model-choice and publication-bias cautions, dependent effect sizes, and HRP gaps.
 
 ## Privacy
 
