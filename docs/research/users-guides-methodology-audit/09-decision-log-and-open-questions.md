@@ -53,14 +53,14 @@ This log records provisional dispositions, not owner-approved protocol changes. 
 - Hernán & Robins, Causal Inference: What If: free current PDF on author site (19 Aug 2026) located, but direct retrieval/ingestion failed through current tools. An older indexed version and chapter crosswalk are in memo 06. Owner upload of current PDF would enable full verification.
 - Straus et al., Evidence-Based Medicine: How to Practice and Teach EBM, 5th ed.: publisher and Google Books preview located; no free complete text found. Full review is not required for current work; owner upload only if a full book-level review is desired.
 
-## 4. AskRigor protocol execution blocker
+## 4. AskRigor protocol execution
 
 - Access inspect performed; account mode was ACTIVE FREE_CONTRIBUTOR.
-- Plain answer registered.
-- Atlas discovery performed.
-- The connected AskRigor tool catalog did not expose the required brief screening action or plan_research function. Direct invocation was attempted; no usable planner result was returned.
-- The task-specific plan is stored in GitHub, but this is not a substitute for AskRigor's own mandatory planning call.
-- Do not call finalize_research or claim full protocol compliance until the missing AskRigor actions are available and the plan is accepted.
+- Plain answer registered before research.
+- The required planning action was successfully executed as `manage_research_access(action="plan_research")`; it returned a plan with three recommended research tasks (source recheck, canonical HRP/Universal gap verification, and current GRADE/tool comparison). Execution proceeded on those tasks.
+- Atlas lookup was performed before substantive research; the exact-target lookup returned no matching findings or open trails.
+- The current tool catalog has no separate standalone `plan_research` or brief-screen tool, but the planning action works through `manage_research_access`. The source scoping and Atlas checks served as the bounded initial screen.
+- Finalization remains mandatory; do not claim a completed AskRigor check until `finalize_research` passes.
 
 ## 5. Work status
 
