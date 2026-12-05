@@ -36,6 +36,7 @@ import type {
   SavedFindingsCard,
 } from "../findings/service.js";
 import type { AtlasSourceTitleLookup, AtlasSourceTitles } from "../findings/source-checks.js";
+import { canShowAutomatically, type AtlasAutomaticShowingReview } from "./automatic-showing.js";
 import { contactDetailKinds, withoutDirectionControls } from "./contact-check.js";
 
 /**
@@ -586,8 +587,9 @@ export const QUICK_ANSWER_TEST_WAITING = "waiting for the quick-answer test (own
  *
  * The owner, 17 Nov 2026 ("show all the findings automatically when they pass quality checks like this one, i
  * shouldn't be reviewing everything"): with showOnPages (ASKRIGOR_ATLAS_SHOW_SAVED_FINDINGS=enabled), a finding that
- * passed the final check and the publication checks shows on the pages at once, unreviewed, labelled "Not checked by
- * supervisors yet", and nothing is kept. What is held, left out or never published stays so: a finding whose text
+ * passed the final check, the publication checks and the version's automatic-showing review shows on the pages at
+ * once, unreviewed, labelled "Not checked by supervisors yet". Until the private trial has a trusted reviewer,
+ * turning on the switch alone cannot expose a finding. What is held, left out or never published stays so: a finding whose text
  * holds contact details, a card reference or a YouTube link is held, one drawn from YouTube comments is left out, and
  * a paid private or earlier-notice card publishes nothing here (planCardPublication, cardPublicationProblems).
  */
@@ -601,6 +603,8 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
     sourceTitles?: AtlasSourceTitleLookup;
     /** Show what the save publishes at once instead of keeping it for the quick-answer test (the owner, 17 Nov 2026). */
     showOnPages?: boolean;
+    /** Trial-only. Runtime does not configure an automatic reviewer. */
+    automaticShowingReview?: AtlasAutomaticShowingReview;
   }) {
     this.now = options.now ?? (() => new Date());
   }
@@ -634,24 +638,38 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
         // Codex's review of 17 Nov 2026, finding 4: what the save shows at once is stored as such (migration 0041), so
         // its page says nothing of the quick-answer test whether the setting is on or later turned off.
         const showing = this.options.showOnPages === true;
-        const rows = await this.options.store.publish({
-          cardNumber: saved.issueNumber,
-          cardSha256: saved.record.card_sha256,
-          findings: showing
-            ? plan.drafts.map((draft) => draft.state === "unreviewed" ? { ...draft, shownBy: "automatic_showing" as const } : draft)
-            : plan.drafts,
-          publishedAt: this.now().toISOString(),
-          revive: false,
-        });
-        const waiting = rows.filter(({ outcome, state }) => outcome === "published" && state === "unreviewed")
-          .map(({ publicationNumber }) => publicationNumber);
-        if (waiting.length > 0 && !showing) {
-          await this.options.store.keep({ publicationNumbers: waiting, atlasNumbers: [], keep: true,
-            reason: QUICK_ANSWER_TEST_WAITING, at: this.now().toISOString() });
+        const drafts = showing ? this.reviewedDrafts(saved.record.card_sha256, plan.drafts) : plan.drafts;
+        if (drafts.length > 0) {
+          const rows = await this.options.store.publish({
+            cardNumber: saved.issueNumber,
+            cardSha256: saved.record.card_sha256,
+            findings: drafts,
+            publishedAt: this.now().toISOString(),
+            revive: false,
+          });
+          const waiting = rows.filter(({ outcome, state }) => outcome === "published" && state === "unreviewed")
+            .map(({ publicationNumber }) => publicationNumber);
+          if (waiting.length > 0 && !showing) {
+            await this.options.store.keep({ publicationNumbers: waiting, atlasNumbers: [], keep: true,
+              reason: QUICK_ANSWER_TEST_WAITING, at: this.now().toISOString() });
+          }
         }
       }
     }
     if (failure !== undefined) throw failure;
+  }
+
+  private reviewedDrafts(cardSha256: string, drafts: readonly AtlasPublicationDraft[]): AtlasPublicationDraft[] {
+    const reviewed: AtlasPublicationDraft[] = [];
+    for (const draft of drafts) {
+      if (draft.state !== "unreviewed") {
+        reviewed.push(draft);
+      } else if (canShowAutomatically(this.options.automaticShowingReview, cardSha256, draft.findingNumber, draft.published)) {
+        reviewed.push({ ...draft, shownBy: "automatic_showing" });
+      }
+      // A blocked draft stays in the saved card. The research-only publication state still has a direct public page.
+    }
+    return reviewed;
   }
 }
 
