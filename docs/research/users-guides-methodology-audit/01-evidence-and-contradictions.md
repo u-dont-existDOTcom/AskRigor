@@ -76,17 +76,18 @@ GRADE Guidance 24, “Optimizing the integration of randomized and non-randomize
 
 This guidance says GRADE does not require one specific risk-of-bias instrument if the chosen instrument is suitable and the assessment is transparent. It describes ROBINS-I as useful for understanding similarities between RCTs and NRSI through the target-trial framework. It also emphasizes that large, precise NRSI estimates can still mislead when biased, and that combining RCT and NRSI evidence requires care. It notes that examples of NRSI achieving comparable certainty are scarce.
 
-### 2024 — ROBINS-I V2
+### 2024 archived version / 2025 draft — ROBINS-I V2
 
-The original ROBINS-I V1 must not be conflated with V2. The official tool documentation identifies V2 as a major revision released in November 2024. V2:
+The original ROBINS-I V1 must not be conflated with V2. The official tool page says a revised V2 draft was posted on 20 November 2025 and remains subject to change; it also provides an archived November 2024 version. Do not describe V2 as a finalized replacement. The November 2025 draft:
 - reduces the domains from seven to six (removing deviations from intended interventions);
 - changes the signalling-question structure and algorithms;
 - introduces a triage stage for identifying studies at critical risk;
 - refines effect-of-interest specification;
 - adds explicit immortal-time-bias questions;
-- is currently scoped to follow-up/cohort studies of interventions.
+- expands missing-data questions;
+- is scoped to follow-up/cohort studies of interventions.
 
-V2 is not a generic tool for nonrandomized studies of exposures; ROBINS-E is the relevant separate framework for exposure questions. V2 is not intended for randomized trials (RoB 2 is used there), nor automatically for case-control studies or case series. Official tool site: https://www.riskofbias.info/welcome/robins-i-v2
+V2 is not a generic tool for nonrandomized studies of exposures; ROBINS-E is the separate framework for exposure questions. V2 is not intended for randomized trials (RoB 2 is used there), nor automatically for case-control studies or case series. Official tool site: https://www.riskofbias.info/welcome/robins-i-v2. See evidence memo 02 for the exact draft status and changes.
 
 ### 2025 — Core GRADE 4, led by Guyatt
 
