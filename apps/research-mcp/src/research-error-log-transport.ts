@@ -1,5 +1,6 @@
 import type {
-  ResearchContributorAccessService, ResearchErrorLogKind, ResearchErrorLogStore,
+  ResearchContributorAccessService, ResearchErrorLogKind, ResearchErrorLogStore, ResearchFullCallLogEntry,
+  ResearchFullCallLogStore, SignInChallenge, SignInLogFacts,
 } from "@askrigor/evidence-repository";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import {
@@ -13,6 +14,44 @@ import { RESEARCH_OPERATIONS, type McpSurface } from "./register-tools.js";
 import { authorizedSubject } from "./research-contributor-access-tool.js";
 import { isChatGptCall } from "./tool-result.js";
 import { GEMINI_COMPATIBLE_MCP_PATH } from "./config.js";
+import { recordFullResearchCall } from "./research-full-call-log.js";
+import { isToolSignInRefusal, type SignInState } from "./oauth-resource-server.js";
+import { z } from "zod";
+
+export interface CallLogIdentity {
+  signIn?: SignInState;
+  verified?: SignInLogFacts["verified"];
+  accountKey?: string;
+  scrub?: readonly string[];
+  chatgpt?: boolean;
+}
+
+const recordObject = (value: unknown): Record<string, unknown> =>
+  value !== null && typeof value === "object" && !Array.isArray(value) ? value as Record<string, unknown> : {};
+const emptyInputSchema = z.object({});
+
+function reconnectChallenge(result: Record<string, unknown>): SignInChallenge | undefined {
+  const challenges = recordObject(result._meta)["mcp/www_authenticate"];
+  if (!Array.isArray(challenges)) return undefined;
+  for (const challenge of challenges) {
+    if (typeof challenge !== "string" || !challenge.startsWith("Bearer ")) continue;
+    const code = /(?:^Bearer |,\s*)error="(invalid_token|insufficient_scope)"(?:,|$)/u.exec(challenge)?.[1];
+    if (code === "invalid_token" || code === "insufficient_scope") return code;
+  }
+  return undefined;
+}
+
+function signInFacts(identity: CallLogIdentity, refused: boolean, challenge?: SignInChallenge): SignInLogFacts | undefined {
+  if (!refused && identity.verified === undefined) return undefined;
+  const signIn = identity.signIn;
+  return {
+    ...(refused ? { reason: signIn?.state === "refused" ? signIn.refusal
+      : signIn?.state === "accepted" ? "invalid_claims" : "absent" } : {}),
+    ...(challenge === undefined ? {} : { challenge }),
+    ...(identity.verified === undefined ? {} : { verified: identity.verified }),
+  };
+}
+
 
 const inputSchemas = new Map(RESEARCH_OPERATIONS.map((operation) => [operation.name, operation.runtimeInputSchema]));
 
@@ -20,10 +59,12 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
   private readonly calls = new Map<RequestId, NonNullable<ReturnType<typeof this.observe>>>();
 
   constructor(
-    private readonly store: ResearchErrorLogStore,
+    private readonly store: ResearchErrorLogStore | undefined,
     private readonly route: McpSurface,
     private readonly access?: ResearchContributorAccessService,
     private readonly httpTiming?: { receivedAt: Date; started: number },
+    private readonly fullLog?: ResearchFullCallLogStore,
+    private readonly identity: CallLogIdentity = {},
   ) {
     super({ sessionIdGenerator: undefined });
   }
@@ -55,7 +96,8 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
         const complete = this.calls.get(message.id);
         this.calls.delete(message.id);
         if (isJSONRPCResponse(message)) complete?.(message.result);
-        else complete?.(undefined, message.error.code === ErrorCode.InvalidParams ? "validation_error" : "internal_error");
+        else complete?.(undefined, message.error.code === ErrorCode.InvalidParams ? "validation_error" : "internal_error",
+          message.error);
       }
     }
     return super.send(message, options);
@@ -70,34 +112,73 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
   refuse(body: unknown, kind: "auth_refused" | "internal_error" = "auth_refused"): void {
     for (const message of Array.isArray(body) ? body : [body]) {
       if (!isJSONRPCRequest(message) || message.method !== "tools/call") continue;
-      try { this.observe(message.params)?.(undefined, kind); } catch { /* Keep the original HTTP response. */ }
+      try {
+        if (kind === "auth_refused") {
+          this.observe(message.params)?.(undefined, kind,
+            { error: "invalid_token", error_description: "Authentication required" }, "invalid_token");
+        } else {
+          this.observe(message.params)?.(undefined, kind, { code: -32603, message: "Internal server error" });
+        }
+      } catch { /* Keep the original HTTP response. */ }
     }
   }
 
   private observe(params: Record<string, unknown> | undefined, extra?: MessageExtraInfo,
     diagnostics?: SearchDiagnostics) {
-    const tool = params?.name;
-    if (typeof tool !== "string") return undefined;
-    // Cached Gemini catalogs can still send private drafts after the switch is turned off.
-    if (tool === "finalize_research" && this.route === GEMINI_COMPATIBLE_MCP_PATH) {
-      return undefined;
-    }
-    const schema = inputSchemas.get(tool);
-    if (schema === undefined) return undefined;
+    if (params === undefined) return undefined;
+    const name = typeof params.name === "string" ? params.name : "";
+    const schema = inputSchemas.get(name);
+    const tool = schema === undefined ? "unknown_tool" : name;
     const { receivedAt, started } = this.httpTiming ?? { receivedAt: new Date(), started: performance.now() };
-    const app = isChatGptCall({ _meta: params?._meta, requestInfo: extra?.requestInfo }) ? "chatgpt"
+    const app = this.identity.chatgpt || isChatGptCall({ _meta: params._meta, requestInfo: extra?.requestInfo }) ? "chatgpt"
       : this.route === "/mcp/claude" ? "claude" : this.route === "/mcp/gemini" ? "gemini" : "unknown";
     const auth = extra?.authInfo === undefined ? undefined : authorizedSubject(extra, undefined);
     const service = this.access;
     const accountKey = auth !== undefined && "subject" in auth ? service?.accountKeyForSubject(auth.subject) : undefined;
-    return (result?: unknown, rpcKind?: ResearchErrorLogKind) => {
+    const fullAccountKey = this.identity.accountKey ?? accountKey;
+    const fullLog = this.fullLog;
+    const errorLog = this.store;
+    return (result?: unknown, rpcKind?: ResearchErrorLogKind, rpcError?: unknown, httpChallenge?: SignInChallenge) => {
       try {
-        const entry = buildResearchErrorLogEntry({ receivedAt, durationMs: performance.now() - started,
-          tool, input: params?.arguments, schema, app, result, rpcKind, keepWords: accountKey !== undefined,
-          ...diagnostics });
+        const response = recordObject(result);
+        const structured = recordObject(response.structuredContent);
+        const resultCode = recordObject(structured.error).code ?? structured.code ?? recordObject(response._meta)["askrigor/errorCode"];
+        const challenge = httpChallenge ?? reconnectChallenge(response);
+        const signInRefused = challenge !== undefined || rpcKind === "auth_refused" || isToolSignInRefusal(response.content) || (
+          response.isError === true && (resultCode === "authorization_required" || resultCode === "insufficient_scope"));
+        const facts = signInFacts(this.identity, signInRefused, challenge);
+        const durationMs = performance.now() - started;
+        if (service !== undefined && fullLog !== undefined && fullAccountKey !== undefined) {
+          const err = challenge ?? resultCode ?? recordObject(rpcError).code;
+          const errorCode = typeof err === "number" || typeof err === "string" ? String(err).toLowerCase() : "";
+          const outcome = signInRefused || rpcKind === "validation_error" || response.isError === true
+            ? "refused" : rpcKind !== undefined ? "failed" : "answered";
+          const fullEntry: Omit<ResearchFullCallLogEntry, "payload"> = {
+            account_key: fullAccountKey, received_at: receivedAt.toISOString(),
+            duration_ms: Math.min(86_400_000, Math.max(0, Math.round(durationMs))),
+            route: this.route, app, tool, outcome,
+            ...(/^(?:[a-z_][a-z0-9_]{0,63}|-[0-9]{1,10})$/u.test(errorCode) ? { error_code: errorCode } : {}),
+            ...(facts === undefined ? {} : { sign_in: facts }),
+          };
+          const payloadResult = rpcError ?? (result === undefined ? null : {
+            ...(response.content === undefined ? {} : { content: response.content }),
+            ...(response.structuredContent === undefined ? {} : { structuredContent: response.structuredContent }),
+            ...(response.isError === undefined ? {} : { isError: response.isError }),
+          });
+          void recordFullResearchCall(service, fullLog, fullEntry, params.arguments, payloadResult,
+            this.identity.scrub ?? []).catch(() => undefined);
+        }
+        // Keep the non-opt-in log's existing Gemini draft exclusion. A sign-in refusal has no draft result.
+        if (errorLog === undefined || (!signInRefused &&
+          (schema === undefined || tool === "finalize_research" && this.route === GEMINI_COMPATIBLE_MCP_PATH))) return;
+        const entry = buildResearchErrorLogEntry({ receivedAt, durationMs, tool, input: params.arguments,
+          schema: schema ?? emptyInputSchema, app, result, rpcKind: signInRefused ? "auth_refused" : rpcKind,
+          keepWords: accountKey !== undefined, ...diagnostics });
         if (entry === undefined) return;
-        // Only the projected entry and, for the lookup, a transient account key leave this request boundary.
-        void writeEntry(this.store, entry, accountKey).catch(() => undefined);
+        entry.route = this.route;
+        if (signInRefused && facts !== undefined) entry.sign_in = facts;
+        // Only the projected entry and, for the existing preference read, a transient key leave this boundary.
+        void writeEntry(errorLog, entry, accountKey).catch(() => undefined);
       } catch { /* Diagnostics must leave the call unchanged. */ }
     };
   }

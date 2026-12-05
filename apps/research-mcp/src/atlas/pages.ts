@@ -1608,6 +1608,7 @@ export interface AtlasAccountView {
   /** The signed-in reader's AskRigor features, or why they are not shown; null or absent shows no section. */
   features?: AtlasAccountFeatures | null;
   failedSearches?: { enabled: boolean; csrf: string };
+  fullCallLog?: { enabled: boolean; csrf: string };
 }
 
 /**
@@ -1675,6 +1676,17 @@ ${hiddenFields(view.failedSearches.csrf, ACCOUNT_PATH)}
 <label for="keep-failed-searches-choice">Keep my failed searches</label>
 <select name="keep" id="keep-failed-searches-choice">
 ${view.failedSearches.enabled ? html`<option value="on" selected>On</option><option value="off">Off</option>`
+    : html`<option value="on">On</option><option value="off" selected>Off</option>`}
+</select>
+<button type="submit" class="quiet">Save preference</button>
+</form>`}
+${view.fullCallLog === undefined ? "" : html`<form method="post" action="/atlas/account/keep-full-call-log">
+${hiddenFields(view.fullCallLog.csrf, ACCOUNT_PATH)}
+<h2 id="keep-full-call-log">Full call log</h2>
+<p>AskRigor keeps what your app sends to each research tool and what the tool returns, including private details, for up to 30 days.</p>
+<label for="keep-full-call-log-choice">Keep my full call log</label>
+<select name="keep" id="keep-full-call-log-choice">
+${view.fullCallLog.enabled ? html`<option value="on" selected>On</option><option value="off">Off</option>`
     : html`<option value="on">On</option><option value="off" selected>Off</option>`}
 </select>
 <button type="submit" class="quiet">Save preference</button>

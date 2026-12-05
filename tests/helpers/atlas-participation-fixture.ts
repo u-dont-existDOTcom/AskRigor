@@ -166,6 +166,7 @@ export async function fixture(options: {
   /** What the account page lists the signed-in reader's AskRigor features with; none by default. */
   features?: AtlasParticipationRuntime["features"];
   failedSearches?: AtlasParticipationRuntime["failedSearches"];
+  fullCallLog?: AtlasParticipationRuntime["fullCallLog"];
 } = {}): Promise<Fixture> {
   const published = await publications();
   const store = new InMemoryAtlasParticipation(published);
@@ -201,6 +202,7 @@ export async function fixture(options: {
           } }),
           ...(options.features === undefined ? {} : { features: options.features }),
           failedSearches: options.failedSearches,
+          fullCallLog: options.fullCallLog,
         },
       }),
     });

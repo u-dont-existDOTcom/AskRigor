@@ -46,6 +46,7 @@ import {
 import {
   RESEARCH_USE_SCOPE,
   SIGN_IN_REFUSALS,
+  noteToolSignInRefusal,
   type SignInRefusal,
   type SignInState,
 } from "./oauth-resource-server.js";
@@ -3069,6 +3070,7 @@ function oauthError(
   oauthCode: "invalid_token" | "insufficient_scope",
 ): CallToolResult {
   const result = accessError(code, message);
+  noteToolSignInRefusal(result.content);
   if (resourceMetadataUrl !== undefined) {
     result._meta = {
       "mcp/www_authenticate": [

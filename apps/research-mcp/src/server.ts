@@ -1,3 +1,4 @@
+import { isChatGptCall } from "./tool-result.js";
 import {
   createServer,
   type IncomingMessage,
@@ -5,7 +6,7 @@ import {
   type ServerResponse
 } from "node:http";
 import type { SharedAnswers } from "./shared-answers.js";
-import { ResearchErrorLogTransport } from "./research-error-log-transport.js";
+import { ResearchErrorLogTransport, type CallLogIdentity } from "./research-error-log-transport.js";
 import { RESEARCH_CALL_RECORD_SWEEP_INTERVAL_MS, startResearchCallRecordSweep } from "./research-call-recording.js";
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -23,6 +24,7 @@ import {
   ResearchContributorAccessService,
   type ResearchCallRecordStore,
   type ResearchErrorLogStore,
+  type ResearchFullCallLogStore,
   type ResearchDossierPublisher,
   type ResearchDossierStore,
   type TermsPageAnswerStore,
@@ -116,6 +118,7 @@ import {
 } from "./public-evidence-gap-http.js";
 import {
   attachOptionalOAuthIdentity,
+  verifiedSignInFor,
   attachRequiredOAuthIdentity,
   claudeOAuthResourceServerFromEnv,
   oauthResourceServerFromEnv,
@@ -257,6 +260,7 @@ function semverBuildMetadata(running: RunningVersions): string {
 
 export interface AskRigorHttpServerOptions {
   researchErrorLog?: ResearchErrorLogStore;
+  researchFullCallLog?: ResearchFullCallLogStore;
   /** Replaces Atlas news's mode and stores, for tests; otherwise ASKRIGOR_ATLAS_NEWS decides. */
   atlasNews?: AtlasNewsOptions;
   researchCallRecord?: ResearchCallRecordStore;
@@ -513,6 +517,7 @@ export function createAskRigorHttpServer(
   // Owner answer 280a: the content-free call record, on the research-access database and pool.
   const researchCallRecord = options.researchCallRecord ?? researchAccessStore?.callRecordStore();
   const researchErrorLog = options.researchErrorLog ?? researchAccessStore?.errorLogStore();
+  const researchFullCallLog = options.researchFullCallLog ?? researchAccessStore?.fullCallLogStore();
   // AskRigor#477 stage 1 (owner answer 329a): research dossiers, on the research-access database and pool, once enabled.
   const researchDossiers = options.researchDossiers ??
     (researchDossiersEnabledFromEnv() ? researchAccessStore?.dossierStore() : undefined);
@@ -865,7 +870,8 @@ export function createAskRigorHttpServer(
     }
 
     try {
-      const httpTiming = researchErrorLog === undefined ? undefined : { receivedAt: new Date(), started: performance.now() };
+      const logCalls = researchErrorLog !== undefined || researchFullCallLog !== undefined;
+      const httpTiming = logCalls ? { receivedAt: new Date(), started: performance.now() } : undefined;
       let parsedBody: unknown;
       if (request.method === "POST" && sdkAcceptsPostBody(request)) {
         try {
@@ -888,31 +894,41 @@ export function createAskRigorHttpServer(
         }
       }
 
-      const logTransport = researchErrorLog === undefined ? undefined : new ResearchErrorLogTransport(
-        researchErrorLog, pathname, researchContributorAccessService, httpTiming,
-      );
-      if (
-        claudeSurface &&
-        !(await attachRequiredOAuthIdentity(request, claudeOAuthResourceServer!))
-      ) {
-        logTransport?.refuse(parsedBody);
-        writeOAuthChallenge(response, claudeOAuthResourceServer!);
-        return;
-      }
-
       let server: McpServer | undefined;
+      let logTransport: ResearchErrorLogTransport | undefined;
       let dispatchStarted = false;
       try {
-        // /mcp/claude refused the request above unless its sign-in was valid.
         const geminiSurface = pathname === GEMINI_COMPATIBLE_MCP_PATH;
         const signIn: SignInState | undefined = claudeSurface
-          ? { state: "accepted" }
+          ? await attachOptionalOAuthIdentity(request, claudeOAuthResourceServer)
           : geminiSurface && geminiSignIn !== undefined
             ? await attachGeminiSurfaceIdentity(request, geminiSignIn.server, oauthResourceServer)
             : await attachOptionalOAuthIdentity(request, oauthResourceServer);
+        if (logCalls) {
+          const identity: CallLogIdentity = { signIn, chatgpt: isChatGptCall({ requestInfo: { headers: request.headers } }) };
+          const proof = verifiedSignInFor(request);
+          identity.verified = proof?.facts;
+          const auth = (request as IncomingMessage & { auth?: AuthInfo }).auth;
+          const claim = auth?.extra?.subject ?? proof?.trustedSubject;
+          if (typeof claim === "string" && researchFullCallLog !== undefined) {
+            try {
+              identity.accountKey = researchContributorAccessService?.accountKeyForSubject(claim);
+            } catch { /* Keep the anonymous diagnostic for a subject that cannot identify an account. */ }
+          }
+          if (identity.accountKey !== undefined) {
+            identity.scrub = [claim, auth?.clientId ?? proof?.clientId, auth?.token, request.headers.authorization,
+              request.headers.authorization?.startsWith("Bearer ") ? request.headers.authorization.slice(7) : undefined]
+              .filter((value): value is string => typeof value === "string");
+          }
+          logTransport = new ResearchErrorLogTransport(researchErrorLog, pathname, researchContributorAccessService,
+            httpTiming, researchFullCallLog, identity);
+        }
+        if (claudeSurface && signIn?.state !== "accepted") {
+          logTransport?.refuse(parsedBody);
+          writeOAuthChallenge(response, claudeOAuthResourceServer!);
+          return;
+        }
         if (geminiSurface && geminiSignIn !== undefined) geminiSignIn.noteResourceCheck(signIn, parsedBody);
-        // A token that was sent and refused gets the transport challenge on /mcp/gemini, so Gemini refreshes it or signs
-        // in again; a request without a token stays open, as before.
         if (geminiSurface && geminiSignIn !== undefined && signIn?.state === "refused") {
           logTransport?.refuse(parsedBody);
           writeGeminiChallenge(response, geminiSignIn.routes.resourceMetadataUrl);
@@ -963,6 +979,11 @@ export function createAskRigorHttpServer(
     void Promise.resolve().then(() => expiry.sweep(new Date())).catch(() => undefined);
     const sweepTimer = startResearchCallRecordSweep(expiry);
     httpServer.once("close", () => clearInterval(sweepTimer));
+  }
+  if (researchFullCallLog !== undefined) {
+    void Promise.resolve().then(() => researchFullCallLog.sweep()).catch(() => undefined);
+    const timer = startResearchCallRecordSweep(researchFullCallLog);
+    httpServer.once("close", () => clearInterval(timer));
   }
   if (geminiSignIn !== undefined && options.geminiSignIn === undefined) {
     httpServer.once("close", () => geminiSignIn.stop());

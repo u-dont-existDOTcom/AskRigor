@@ -1571,3 +1571,34 @@ Set `ASKRIGOR_ERROR_LOG_READER_DATABASE_URL` in the maintainer's host-side envir
 ```
 
 The script returns counts per UTC day, tool, error kind, source, app and outcome, plus the entries in the window. It uses a read-only snapshot and excludes expired rows. Use the terminal output for diagnosis and avoid capturing it in shared logs, reports or backups. Verify every configured logical database backup adds `--exclude-table-data=living_evidence.research_error_log` and check that volume snapshots and database statement logging exclude row payloads. The table is unlogged so WAL and PostgreSQL physical backups omit its contents. If rolling back to an image without the sweep, stop the writer and empty `living_evidence.research_error_log` using the database administrator. Keep the nullable account preference column. Verify expiry and role isolation before accepting the release.
+
+
+#### Sign-in diagnostics and full call log (owner decision, 5 December 2026)
+
+Before starting the writer, run migrations 0053_research_sign_in_diagnostics and 0054_research_full_call_log. Install
+and rerun the reviewed /usr/local/bin/provision-research-access-role in the database service after migration.
+It enables the runtime's restricted append and expiry functions and the account preference. The runtime must
+have no direct SELECT, INSERT or DELETE grant on research_full_call_log. The trigger clears rows when a person
+turns the preference off or research access is revoked.
+
+PR #556's dedicated maintainer-login provisioning is not in this draft. If that provisioning is still absent, the
+database administrator must create the NOLOGIN role askrigor_error_log_reader if needed and the separate LOGIN
+askrigor_error_log_maintainer if needed. Set or rotate its password using a root-only file and a protected
+administrative session. The login inherits only askrigor_error_log_reader. Give the login CONNECT on the database,
+and give its group USAGE on schema living_evidence and SELECT on both living_evidence.research_error_log and
+living_evidence.research_full_call_log. The login must have no write grants, membership in the runtime or review
+roles, or access to account tables. If the roles are made after migration, apply both table grants explicitly.
+Check these privileges before allowing a reader session.
+
+Run the reviewed reader on the authorized host terminal with ASKRIGOR_ERROR_LOG_READER_DATABASE_URL for that
+login. Its original FROM_UTC TO_UTC mode includes anonymous sign-in facts and counts. For the private log, pass
+full ACCOUNT_KEY_OR_REFERENCE FROM_UTC TO_UTC, using the exact 64-digit account key or its unique 12-digit
+reference. Full rows require an interactive terminal. If a future #556 wrapper is installed, leave its weekly
+output anonymous and use the terminal mode for the full log. Never redirect or forward full rows.
+
+Verify logical backups exclude table data for both tables. PostgreSQL physical backups omit unlogged contents.
+Raw database-volume snapshots can contain them and cannot be used as log-free backups. Ensure PostgreSQL logs do
+not capture bound parameter values, including on errors. Verify the runtime cannot select either log's content,
+the maintainer can read both without writing, and the opt-out, revoke, caps, startup sweep and hourly sweep work.
+Before rolling back to an image without the full-log sweep, stop the writer and empty the full-log table as the
+database administrator. Keep the preference columns so a later return respects saved choices.
