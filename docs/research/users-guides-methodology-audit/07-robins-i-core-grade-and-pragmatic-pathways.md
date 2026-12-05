@@ -182,3 +182,19 @@ Potentially better approach:
 - Official ROBINS-I V2 page: https://www.riskofbias.info/welcome/robins-i-v2
 - GIN 2026 conference abstract: https://g-i-n.net/wp-content/uploads/2026/09/GIN2026-Abstract-Book.pdf
 - Penn CEP pragmatic adaptation: https://www.med.upenn.edu/CEP/assets/user-content/documents/pragmatic-robins-i-for-appraising-risk-of-bias-in-non-randomized-studies-of-interventions-09-2025.pdf
+
+
+## 5B. Full-text recheck of the ROBINS-E primary paper
+
+The full text of Higgins et al. 2024 was acquired and read to exhaustion through Europe PMC (PMCID PMC11098530; DOI 10.1016/j.envint.2024.108602). This confirms and sharpens the tool-scope map:
+
+- ROBINS-E's first version is specifically for cohort/follow-up studies of causal exposure effects, not intervention effects and not all observational designs.
+- It assesses a specific result and its target causal contrast, using seven domains and signalling questions.
+- Its confounding domain includes two variants: baseline confounding, and baseline plus time-varying confounding when exposure varies over follow-up and time-varying prognostic factors affect subsequent exposure.
+- It explicitly separates risk of bias from broader study sensitivity (for example whether exposure range and follow-up are adequate).
+- It does not directly assess financial conflicts of interest. The authors say COI should still be routinely assessed and displayed separately because incentives can affect the question studied or credibility, not only internal validity.
+- The authors say variants for case-control and other epidemiologic designs were future work. The current official page still labels the released tool “Version 24 March 2024.”
+
+Important version nuance: PubMed's metadata record was revised in November 2026, but the official ROBINS-E tool page continues to label the released tool “Version 24 March 2024.” A metadata update date must not be mistaken for a new tool version.
+
+This source directly supports the recommendation to separate intervention-effect appraisal (ROBINS-I) from exposure-effect appraisal (ROBINS-E), and to keep COI and study sensitivity visible outside the core risk-of-bias judgment.
