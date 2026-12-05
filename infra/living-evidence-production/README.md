@@ -1253,6 +1253,19 @@ stay (it passes those 404s on with the pages' headers), or reinstall the
 previous public-site packet to drop it. The pages store nothing, so nothing
 else is undone.
 
+The reader layout (the owner's direction 350a of 18 Nov 2026, and his note of
+1 Dec 2026; plan `../../docs/superpowers/plans/2026-12-01-atlas-reader-pages.md`):
+with `ASKRIGOR_ATLAS_READER_PAGES=enabled` in `runtime.env` (off by default),
+findings are listed by the takeaways of their reader texts
+(`apps/research-mcp/src/atlas/reader-texts.ts`, reviewed in Git and shipped with
+the image), a finding's page leads with it at a glance (how much in people out
+of 100, how sure and why, whom it applies to, what was studied, what it shows
+and doesn't, what would change it) and keeps the research record below, and a
+topic's page links the sites that track its research
+(`apps/research-mcp/src/atlas/trackers.ts`). It reads and stores nothing new and
+needs no migration. A finding without a reader text keeps its claim as its
+title. Rollback: remove the line and recreate `research-mcp`.
+
 Decision 171, sections 4D and 4E (design
 `../../docs/superpowers/plans/2026-10-25-171-pages-sign-in-design.md`, sections
 D and E) add votes and comments to the finding pages, for people signed in with

@@ -47,6 +47,7 @@ import {
 import { ATLAS_TOPIC_FAMILIES, atlasSearchFamily, atlasTopicFamily, type AtlasTopicFamily } from "./topic-families.js";
 import { applyPersonClaims, personKeptOutOfSearch, personReadingState, personSentencesOf, personTopicSentences, relevantRemovalNumbers,
   type PersonClaimContext, type PersonClaimView } from "./person-claims.js";
+import { atlasReaderText, type AtlasReaderText } from "./reader-texts.js";
 
 /**
  * What the public Atlas pages show (decision 171, section 4C; plan
@@ -233,6 +234,34 @@ export interface ShownFinding {
    * scorecard row's texts), read with it like its other texts (Codex's second review of B).
    */
   ownerTexts?: Array<{ path: string; text: string }>;
+  /**
+   * The finding said for a reader (atlas/reader-texts.ts; the owner's direction 350a, 18 Nov 2026), attached by the pages
+   * only while ASKRIGOR_ATLAS_READER_PAGES is on (withReaderTexts), and never to a finding that carries Atlas Release B's
+   * person marks, whose texts only the marks' reading may show.
+   */
+  reader?: AtlasReaderText;
+}
+
+/**
+ * A page's model with each shown finding's reader text attached, for ASKRIGOR_ATLAS_READER_PAGES (the owner's direction
+ * 350a, 18 Nov 2026; 1 Dec 2026). It walks the model's plain objects and arrays and gives every finding in it (an object
+ * with a publication number, a claim and a status) its reader text, when it has one and carries no person marks; the
+ * renderers then read finding.reader wherever they list or show a finding. Nothing else in the model changes.
+ */
+export function withReaderTexts<T>(model: T): T {
+  const walk = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(walk);
+    if (value === null || typeof value !== "object" || Object.getPrototypeOf(value) !== Object.prototype) return value;
+    const entries = Object.entries(value).map(([key, child]): [string, unknown] => [key, walk(child)]);
+    const object = Object.fromEntries(entries) as Record<string, unknown>;
+    if (typeof object.publicationNumber === "string" && typeof object.claim === "string" &&
+      object.status !== null && typeof object.status === "object" && object.personClaims === undefined) {
+      const reader = atlasReaderText(object.publicationNumber);
+      if (reader !== undefined) object.reader = reader;
+    }
+    return object;
+  };
+  return walk(model) as T;
 }
 
 /** A finding's challenge mark as its pages show it: never who marked it. */
@@ -295,12 +324,19 @@ export interface AtlasTopicModel {
   connections: Array<{ from: ShownRelated; to: ShownRelated; relation: AtlasPageFinding["links"][number]["relation"] }>;
   /** A curated, cross-topic research collection: forms grouped without treating one isomer as another. */
   family?: { intro: string; unfinishedResearch: string; groups: Array<{ key: string; heading: string; summary: string; findings: ShownFinding[] }> };
+  /** ASKRIGOR_ATLAS_READER_PAGES: the topic page also lists the sites that track its research (atlas/trackers.ts). */
+  readerLayout?: boolean;
 }
 
 export interface AtlasFindingModel {
   finding: ShownFinding;
   /** The other findings the pages show from the same card, in number order. */
   siblings: ShownFinding[];
+  /**
+   * ASKRIGOR_ATLAS_READER_PAGES (the owner's direction 350a, 18 Nov 2026; 1 Dec 2026): the page leads with the finding
+   * said for a reader, at a glance, and keeps the research record below it.
+   */
+  readerLayout?: boolean;
   /**
    * Votes and comments (decision 171, section 4E): the totals, the comments that show and the signed-in viewer's own;
    * null when votes and comments are switched off, and then nothing of them renders.
