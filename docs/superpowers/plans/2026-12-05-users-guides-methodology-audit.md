@@ -201,3 +201,12 @@ New memo committed:
 
 Confirmed additional HRP gap:
 The existing Multiplicity rule addresses analytic flexibility, selective reporting, multiple outcomes/time points and overlapping windows, but the canonical HRP/Universal do not explicitly require a meta-analysis unit-of-analysis audit for correlated effect sizes. Shared controls and repeated outcomes can be double-counted and make confidence intervals too narrow if their dependence is ignored. This is a separate statistical issue from selective outcome reporting. Proposed controls and regression cases are in memo 10; no protocol edit made.
+
+
+## Progress checkpoint — 2026-12-05, effect-size and precision chapters
+
+New memo committed:
+- `docs/research/users-guides-methodology-audit/11-effect-size-metrics-conversion-and-precision.md`: Borenstein Chapters 3–9 on effect-size versus treatment-effect terminology, raw/standardized mean differences, RR/OR/RD, correlations/Fisher z, conversion assumptions, and precision.
+
+Important distinction:
+Numerical conversion among effect-size metrics does not establish that studies estimate the same causal/descriptive parameter or are substantively comparable. The book explicitly warns that conversion assumptions should be disclosed and sensitivity analyses may be needed. This supports HRP's existing estimand and endpoint-congruence rules; it is not a reason to pool different constructs or designs automatically.
