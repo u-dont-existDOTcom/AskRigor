@@ -741,3 +741,5 @@ export {
 export * from "./atlas-person-claims.js";
 
 export * from "./research-error-log.js";
+
+export * from "./atlas-research-requests.js";

@@ -900,3 +900,46 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
     expect(clientResultBytes(result)).toBeLessThanOrEqual(MCP_RESULT_MAX_BYTES);
   });
 });
+
+
+import { issueResearchReceipt, plainAnswerAccountBinding } from "../apps/research-mcp/src/research-receipts.js";
+import { researchRequestProposalSchema, researchRequestDigest } from "../apps/research-mcp/src/atlas/research-request-contract.js";
+import type { AtlasResearchRequestStore } from "../packages/evidence-repository/src/index.js";
+import { vi } from "vitest";
+
+it("submits and withdraws a checked research request through the real account operation", async () => {
+  const { service } = fixture();
+  await service.acceptFreeContributor(SUBJECT, agreement());
+  const account = service.accountKeyForSubject(SUBJECT);
+  const key = "a".repeat(64);
+  const secret = "fixture-research-request-signing-secret-only";
+  const proposal = researchRequestProposalSchema.parse({
+    question:"Could a matched stimulus alter perception?",category:"methods",importance:"Distinguish two mechanisms.",
+    gap:"The exact comparison was not located.",design:"Compare matched conditions.",limitations:"The searches could miss studies.",
+    closest:[],humanTrial:false,registryReason:"Not a human trial.",
+    searches:[{database:"pubmed",query:"matched stimulus",screened:0,returned:0,searchedOn:"2026-09-01"},
+      {database:"openalex",query:"matched perception",screened:0,returned:0,searchedOn:"2026-09-01"}],checkedOn:"2026-09-01",
+  });
+  const finalizationReceipt = issueResearchReceipt("finalization",
+    {status:"ready",rqa:plainAnswerAccountBinding(secret,account),rqd:researchRequestDigest(proposal)},{secret});
+  const store:AtlasResearchRequestStore={
+    read:vi.fn(async()=>[]),
+    write:vi.fn(async(_actor,operation)=>operation==="submit"?{ok:true,id:"RR-1001"}:{ok:true}),
+  };
+  const handler=createManageResearchAccessHandler({service,atlasResearchRequests:{
+    enabled:true,store,secret,participantKeyFor:()=>key,publicOrigin:"https://example.test"
+  }});
+  const {execute}=withLaterInputs("manage_research_access",manageResearchAccessInputSchema,handler);
+  const call=(input:Record<string,unknown>)=>execute(input,{authInfo:{token:"fixture-token",clientId:"fixture-client",
+    scopes:["research:use"],expiresAt:Math.floor(Date.now()/1000)+60,extra:{subject:SUBJECT}}});
+  const submit={action:"submit_research_request",later_inputs:{atlasResearchRequest:{proposal,finalizationReceipt,confirmed:true}}};
+  expect((await call({...submit,later_inputs:{atlasResearchRequest:{proposal,finalizationReceipt,confirmed:false}}})).isError).toBe(true);
+  expect((await call({...submit,later_inputs:{atlasResearchRequest:{proposal:{...proposal,design:"Changed"},finalizationReceipt,confirmed:true}}})).isError).toBe(true);
+  expect(store.write).not.toHaveBeenCalled();
+  const result=await call(submit);
+  expect(result.structuredContent).toMatchObject({ok:true,researchRequest:{id:"RR-1001",page:"https://example.test/atlas/research-requests/RR-1001"}});
+  expect(store.write).toHaveBeenCalledWith(key,"submit",null,expect.objectContaining({proposal}));
+  expect((await call({action:"withdraw_research_request",later_inputs:{researchRequestNumber:"RR-1001"}})).structuredContent)
+    .toMatchObject({ok:true,researchRequest:{id:"RR-1001",page:null}});
+  expect(store.write).toHaveBeenLastCalledWith(key,"withdraw","RR-1001");
+});

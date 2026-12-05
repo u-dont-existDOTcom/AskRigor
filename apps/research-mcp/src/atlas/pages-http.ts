@@ -1,3 +1,7 @@
+import { RESEARCH_PROGRESS_STAGES } from "@askrigor/evidence-repository";
+import { atlasResearchRequestDoorFromEnv, atlasResearchRequestModerationFromEnv } from "./research-request-door.js";
+import type { AtlasResearchRequestStore, AtlasResearchRequestModeration } from "@askrigor/evidence-repository";
+import { requestCategorySchema, researchProgressReference } from "./research-request-contract.js";
 import { keepFailedSearches } from "../failed-search-preference.js";
 import { timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -99,7 +103,7 @@ import {
 } from "./page-data.js";
 import { escapeHtml, passesPageGuard } from "./page-guard.js";
 import { renderAtlasCommentMaps } from "./comment-maps-page.js";
-import { renderAtlasResearchRequests } from "./research-requests-page.js";
+import { renderAtlasResearchRequests, renderResearchRequestDirectory, renderResearchRequestDetail, researchRequestPath } from "./research-requests-page.js";
 import { ownerPageProblems, readPrivateCommentMaps, renderAtlasOwnerPages } from "./owner-pages.js";
 import {
   ATLAS_CSS,
@@ -279,6 +283,8 @@ export type AtlasRoute =
   | { kind: "map" }
   | { kind: "comment-maps" }
   | { kind: "research-requests" }
+  | { kind: "research-request"; id:string }
+  | { kind: "research-request-action"; id:string }
   | { kind: "search" }
   | { kind: "sitemap" }
   // The public user count (user-counts.ts): its text page, and the image the home page shows.
@@ -334,7 +340,7 @@ export function isAtlasTarget(target: string | undefined): boolean {
  * The route an /atlas path names, or undefined for any other path (which answers 404). The sign-in and form routes
  * exist only while votes and comments are switched on. Research requests have their own switch.
  */
-export function atlasRouteOf(pathname: string, participation = false, researchRequests = false): AtlasRoute | undefined {
+export function atlasRouteOf(pathname: string, participation = false, researchRequests = false, pluginRequests = false): AtlasRoute | undefined {
   if (pathname === "/atlas") return { kind: "home" };
   if (pathname === "/atlas/atlas.css") return { kind: "stylesheet" };
   if (pathname === "/atlas/changes") return { kind: "changes" };
@@ -345,6 +351,11 @@ export function atlasRouteOf(pathname: string, participation = false, researchRe
   if (pathname === "/atlas/map") return { kind: "map" };
   if (pathname === COMMENT_MAPS_PATH) return { kind: "comment-maps" };
   if (researchRequests && pathname === RESEARCH_REQUESTS_PATH) return { kind: "research-requests" };
+  if (researchRequests && pluginRequests) {
+    const matched = /^\/atlas\/research-requests\/(RR-(?:0001|[1-9][0-9]{3,15}))(\/action)?$/u.exec(pathname);
+    if (matched) return matched[2] ? (participation ? {kind:"research-request-action",id:matched[1]!} : undefined)
+      : {kind:"research-request",id:matched[1]!};
+  }
   if (pathname === "/atlas/search") return { kind: "search" };
   if (pathname === "/atlas/sitemap.xml") return { kind: "sitemap" };
   if (pathname === USER_COUNTS_PATH) return { kind: "users" };
@@ -569,6 +580,10 @@ export interface CreateAtlasPagesHandlerOptions {
   enabled: boolean;
   /** ASKRIGOR_ATLAS_RESEARCH_REQUESTS=enabled. */
   researchRequests?: boolean;
+  requestStore?: AtlasResearchRequestStore;
+  requestModeration?: AtlasResearchRequestModeration;
+  requestsPlugin?: boolean;
+  requestsReadOnly?: boolean;
   /**
    * Where readers reach the pages (ASKRIGOR_ATLAS_PUBLIC_ORIGIN, https://askrigor.com by default): a request whose Host
    * is its host came through the apex site's proxy, whose X-AskRigor-Client-IP gives the reader's address. Null when it
@@ -1529,6 +1544,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           // Deleting everything also ends every session signed in with: this browser's included. Reports go first, so
           // a failure leaves the votes and comments to delete again rather than reports nobody can take down.
           await runtime.reports?.forgetReports(key);
+          if (options.requestStore && !(await options.requestStore.write(key,"forget",null)).ok) throw new Error("REQUEST_FORGET_FAILED");
           await runtime.store.forgetParticipant(key, at);
           return done("forgotten", "comments", [clearSession]);
         }
@@ -1584,7 +1600,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         write(response, 404, TEXT, "Not found\n");
         return true;
       }
-      const route = atlasRouteOf(pathname, participation !== undefined, researchRequests);
+      const route = atlasRouteOf(pathname, participation !== undefined, researchRequests, options.requestsPlugin === true);
       if (route?.kind === "stylesheet") {
         if (method !== "GET" && method !== "HEAD") {
           write(response, 405, TEXT, "Method not allowed\n", { allow: "GET, HEAD", connection: "close" });
@@ -1603,7 +1619,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         await failurePage(request, response, 404, renderAtlasNotFound);
         return true;
       }
-      const allowed = FORM_KINDS.has(route.kind) ? ["POST"] : SIGN_IN_KINDS.has(route.kind) ? ["GET"]
+      const allowed = FORM_KINDS.has(route.kind) || route.kind === "research-request-action" ? ["POST"] : SIGN_IN_KINDS.has(route.kind) ? ["GET"]
         : route.kind === "share" || route.kind === "person-claim" ? ["GET", "HEAD", "POST"] : ["GET", "HEAD"];
       if (!allowed.includes(method)) {
         write(response, 405, TEXT, "Method not allowed\n", { allow: allowed.join(", "), connection: "close" });
@@ -1611,6 +1627,84 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       }
       if (method !== "POST" && declaresBody(request)) {
         write(response, 400, TEXT, "Bad request\n", { connection: "close" });
+        return true;
+      }
+      if ((route.kind === "research-requests" && options.requestsPlugin) || route.kind === "research-request" || route.kind === "research-request-action") {
+        try {
+          const store = options.requestStore;
+          if (!store) { plainFailure(response,503,renderAtlasUnavailable()); return true; }
+          const now=clock();
+          const runtime=participation;
+          const {session,clear}=runtime ? await currentSession(request,runtime,now,method==="POST"?"fail":"read-as-signed-out") : {session:undefined,clear:[]};
+          const id=route.kind==="research-requests"?null:route.id;
+          const back=id===null?RESEARCH_REQUESTS_PATH:researchRequestPath(id);
+          const reader=runtime?await readerFor(runtime,back,session):undefined;
+          const fail=(status:number,title:string,body:string)=>messageFor(reader)(response,status,title,body,back,clear);
+          if (route.kind==="research-request-action") {
+            if (!runtime || !session) { if(runtime) signInFirst(response,runtime,back,clear); else fail(403,"Sign in required","Nothing changed."); return true; }
+            if (!sameSitePost(request,runtime.settings.publicOrigin)) {fail(403,"Form refused","Nothing changed.");return true;}
+            const form=await readForm(request);
+            if(!validCsrfToken(runtime.settings,session,"research-request:"+id,form.get("csrf"))) {fail(403,"Expired form","Reload the proposal. Nothing changed.");return true;}
+            const action=form.get("action");
+            // A publication pause must not stop contributors from removing their own data.
+            if(options.requestsReadOnly && !["withdraw","delete","unvote","delete_progress","moderate","moderate_progress"].includes(action??"")) {
+              fail(503,"Discussion temporarily closed","Nothing changed.");return true;
+            }
+            if (!limits[action==="comment"||action==="progress"?"comments":action==="flag"||action==="flag_progress"?"reports":"votes"].consume(session.participantKey)) {
+              fail(429,"Too many requests","Try again later.");return true;
+            }
+            const comment=form.get("comment");
+            if (comment!==null && !/^[1-9][0-9]{0,18}$/u.test(comment)) {fail(400,"Invalid comment","Nothing changed.");return true;}
+            const progress=form.get("progress");
+            if(progress!==null && !/^[1-9][0-9]{0,18}$/u.test(progress)) {fail(400,"Invalid research update","Nothing changed.");return true;}
+            let ok=false;
+            if(action==="progress") {
+              const stage=RESEARCH_PROGRESS_STAGES.find(s=>s===form.get("stage"));
+              const body=normalizedComment(form.get("body"));
+              const problem=commentProblem(body);
+              const rawReference=(form.get("reference")??"").trim();
+              const reference=rawReference===""?null:researchProgressReference(rawReference);
+              if(!stage||problem!==undefined||reference===undefined||form.get("confirm")!=="yes") {
+                fail(422,"Research update refused",problem??"Choose a status, use a public DOI, PMID, PMCID or NCT identifier if supplying a reference, and confirm public posting.");
+                return true;
+              }
+              ok=(await store.write(session.participantKey,"progress",id,{stage,body,reference})).ok;
+            } else if(action==="delete_progress") {
+              ok=(await store.write(session.participantKey,"delete_progress",id)).ok;
+            } else if(action==="flag_progress" && progress!==null) {
+              ok=(await store.write(session.participantKey,"flag_progress",id,{progress})).ok;
+            } else if(action==="moderate_progress" && progress!==null) {
+              if(!isOwner(session)||!options.requestModeration) {fail(403,"Not authorized","Nothing changed.");return true;}
+              ok=await options.requestModeration.moderateProgress(id!,progress);
+            } else if(action==="moderate") {
+              if(!isOwner(session)||!options.requestModeration) {fail(403,"Not authorized","Nothing changed.");return true;}
+              ok=await options.requestModeration.moderate(id!,comment);
+            } else if(action==="vote"||action==="unvote"||action==="withdraw"||action==="delete"||action==="flag"||action==="comment") {
+              const body=normalizedComment(form.get("body"));
+              if(action==="comment") {
+                const problem=commentProblem(body);
+                if(problem!==undefined) {fail(422,"Comment refused",problem);return true;}
+              }
+              ok=(await store.write(session.participantKey,action,id,{...(comment?{comment}:{}),...(action==="comment"?{body}:{})})).ok;
+            }
+            if(!ok) {fail(422,"Nothing changed","The proposal or requested action is unavailable.");return true;}
+            redirect(response,303,action==="withdraw"||(action==="moderate"&&comment===null)?RESEARCH_REQUESTS_PATH:back,clear);
+            return true;
+          }
+          const query=queryOf(request);
+          const category=requestCategorySchema.safeParse(query.get("category"));
+          const newest=query.get("sort")==="new";
+          const offset=Math.min(10000,Math.max(0,Number.parseInt(query.get("offset")??"0",10)||0));
+          const rows=await store.read(session?.participantKey??null,id,id===null&&category.success?category.data:null,newest,offset);
+          if(id!==null&&rows.length===0){fail(404,"Proposal not found","This proposal is no longer listed.");return true;}
+          const rendered=id===null?renderResearchRequestDirectory(rows,category.success?category.data:null,newest,offset,reader,!options.requestsReadOnly)
+            :renderResearchRequestDetail(rows[0]!,offset,reader,runtime&&session?csrfToken(runtime.settings,session,"research-request:"+id):undefined,isOwner(session)&&options.requestModeration!==undefined,!options.requestsReadOnly);
+          const page=checked({status:200,html:rendered});
+          write(response,page.status,HTML,page.html,{"cache-control":PRIVATE,vary:"Cookie","referrer-policy":"no-referrer"},clear);
+        } catch(error) {
+          if(error instanceof AtlasFormError) write(response,error.status,TEXT,"Invalid form\n",{"cache-control":PRIVATE});
+          else if(!response.headersSent) plainFailure(response,503,renderAtlasUnavailable());
+        }
         return true;
       }
       const source = options.source;
@@ -1951,9 +2045,17 @@ export function createAtlasPagesHandlerFromEnv(env: NodeJS.ProcessEnv = process.
   // The proxy's secret, as the other secrets: 32 random bytes in canonical base64url, else none.
   const proxySecret = secretFromBase64Url(env.ASKRIGOR_ATLAS_PROXY_SECRET) === undefined ? null
     : env.ASKRIGOR_ATLAS_PROXY_SECRET!.trim();
+  const requests = atlasResearchRequestDoorFromEnv(env);
+  // Account erasure must still reach persisted requests even with their public
+  // listing disabled. Deploy this runtime only after migration 0049.
+  const requestStore = requests?.store;
   return createAtlasPagesHandler({
     enabled: true,
     researchRequests: env.ASKRIGOR_ATLAS_RESEARCH_REQUESTS === "enabled",
+    requestsPlugin: requests?.enabled === true || (requestStore !== undefined && env.ASKRIGOR_ATLAS_RESEARCH_REQUESTS_PLUGIN === "read-only"),
+    requestsReadOnly: env.ASKRIGOR_ATLAS_RESEARCH_REQUESTS_PLUGIN === "read-only",
+    ...(requestStore ? {requestStore} : {}),
+    ...(requestStore ? {requestModeration:atlasResearchRequestModerationFromEnv(env)} : {}),
     publicOrigin: publicOriginFrom(env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN) ?? null,
     proxySecret,
     source,
