@@ -221,6 +221,27 @@ describe("Your account", () => {
     expect(finding).not.toMatch(/action="\/atlas\/(?:account|auth)\//u);
   });
 
+  it("keeps the full-call preference on the signed-in account form with its own CSRF token", async () => {
+    let enabled = false;
+    const f = await fixture({ fullCallLog: {
+      async read() { return enabled; },
+      async write(_key, value) { enabled = value; return true; },
+    } });
+    const session = await f.signIn();
+    const action = "/atlas/account/keep-full-call-log";
+    const signedOut = await f.get("/atlas/account");
+    expect(signedOut.body).not.toContain("Keep my full call log");
+    for (const keep of ["on", "off"]) {
+      const { body } = await f.get("/atlas/account", session);
+      expect(body).toContain("Keep my full call log");
+      expect(body).toContain("including private details, for up to 30 days.");
+      expect((await f.post(action, { keep, csrf: "bad", return: "/atlas/account" }, { cookie: session })).status).toBe(403);
+      expect((await f.post(action, { keep, csrf: tokenFor(body, action), return: "/atlas/account" },
+        { cookie: session })).status).toBe(303);
+      expect(enabled).toBe(keep === "on");
+    }
+  });
+
   it.each([
     ["/atlas/account/name", { displayName: "Ana Maria" }, "renamed", "Your display name is saved."],
     ["/atlas/auth/logout", {}, "signed-out", "You are signed out."],

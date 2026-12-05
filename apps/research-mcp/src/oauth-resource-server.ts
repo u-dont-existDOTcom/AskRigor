@@ -1,4 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import type { SignInLogFacts, SignInRefusal } from "@askrigor/evidence-repository";
+export { SIGN_IN_REFUSALS, type SignInRefusal } from "@askrigor/evidence-repository";
 
 import type { OAuthTokenVerifier } from
   "@modelcontextprotocol/sdk/server/auth/provider.js";
@@ -6,7 +8,9 @@ import type { AuthInfo } from
   "@modelcontextprotocol/sdk/server/auth/types.js";
 import {
   createRemoteJWKSet,
+  errors,
   jwtVerify,
+  type JWTPayload,
   type JWTVerifyGetKey,
 } from "jose";
 
@@ -175,13 +179,22 @@ export function createJwtOAuthResourceServer(options: {
         if (token.length === 0 || token.length > 16_384) {
           throw new Error("OAUTH_ACCESS_TOKEN_INVALID");
         }
-        const { payload } = await jwtVerify(token, options.jwks, {
-          issuer: issuerUrl.href,
-          audience: resourceUrl.href,
-          algorithms: ["RS256", "PS256", "ES256"],
-        });
+        let payload: JWTPayload;
+        try {
+          ({ payload } = await jwtVerify(token, options.jwks, {
+            issuer: issuerUrl.href,
+            audience: resourceUrl.href,
+            algorithms: ["RS256", "PS256", "ES256"],
+          }));
+        } catch (error) {
+          // JOSE supplies these payloads only after JWS verification succeeded.
+          if (error instanceof errors.JWTExpired || error instanceof errors.JWTClaimValidationFailed) {
+            rememberVerifiedJwt(error, error.payload, issuerUrl.href);
+          }
+          throw error;
+        }
         if (payload.exp === undefined) {
-          throw new Error("OAUTH_ACCESS_TOKEN_EXPIRY_REQUIRED");
+          rejectVerifiedJwt("OAUTH_ACCESS_TOKEN_EXPIRY_REQUIRED", payload, issuerUrl.href);
         }
         const clientId = typeof payload.client_id === "string"
           ? payload.client_id
@@ -189,10 +202,10 @@ export function createJwtOAuthResourceServer(options: {
             ? payload.azp
             : undefined;
         if (clientId === undefined || clientId.length === 0) {
-          throw new Error("OAUTH_ACCESS_TOKEN_CLIENT_REQUIRED");
+          rejectVerifiedJwt("OAUTH_ACCESS_TOKEN_CLIENT_REQUIRED", payload, issuerUrl.href);
         }
         if (allowedClientIds.size > 0 && !allowedClientIds.has(clientId)) {
-          throw new Error("OAUTH_ACCESS_TOKEN_CLIENT_NOT_ALLOWED");
+          rejectVerifiedJwt("OAUTH_ACCESS_TOKEN_CLIENT_NOT_ALLOWED", payload, issuerUrl.href);
         }
         const subject = typeof payload.sub === "string"
           ? payload.sub
@@ -201,9 +214,9 @@ export function createJwtOAuthResourceServer(options: {
           allowedSubjects.size > 0 &&
           (subject === undefined || !allowedSubjects.has(subject))
         ) {
-          throw new Error("OAUTH_ACCESS_TOKEN_SUBJECT_NOT_ALLOWED");
+          rejectVerifiedJwt("OAUTH_ACCESS_TOKEN_SUBJECT_NOT_ALLOWED", payload, issuerUrl.href);
         }
-        return {
+        const auth: AuthInfo = {
           token,
           clientId,
           scopes: extractScopes(payload.scope, payload.scp),
@@ -211,6 +224,8 @@ export function createJwtOAuthResourceServer(options: {
           resource: resourceUrl,
           extra: subject === undefined ? {} : { subject },
         };
+        rememberVerifiedJwt(auth, payload, issuerUrl.href);
+        return auth;
       },
     },
   });
@@ -227,34 +242,43 @@ function parseTokenBinding(value: string | undefined, name: string): string {
   return value;
 }
 
-/**
- * Why a request's bearer token was refused, as a fixed class. It is returned
- * only to the caller that sent the token, so a client whose sign-in is set up
- * wrongly can say why its research calls are refused; it is never logged, and
- * it never carries the token or its claims.
- */
-export type SignInRefusal =
-  | "expired"
-  | "wrong_audience"
-  | "wrong_issuer"
-  | "not_a_signed_token"
-  | "bad_signature"
-  | "client_not_allowed"
-  | "subject_not_allowed"
-  | "invalid_claims"
-  | "unverifiable";
+type VerifiedSignIn = {
+  facts: NonNullable<SignInLogFacts["verified"]>;
+  trustedSubject?: string;
+  clientId?: string;
+};
+const verifiedJwt = new WeakMap<object, VerifiedSignIn>();
+const requestProof = new WeakMap<IncomingMessage, VerifiedSignIn>();
+/** The observer projects facts and derives the account key before recording anything. */
+export function verifiedSignInFor(request: IncomingMessage): VerifiedSignIn | undefined {
+  return requestProof.get(request);
+}
 
-export const SIGN_IN_REFUSALS = [
-  "expired",
-  "wrong_audience",
-  "wrong_issuer",
-  "not_a_signed_token",
-  "bad_signature",
-  "client_not_allowed",
-  "subject_not_allowed",
-  "invalid_claims",
-  "unverifiable",
-] as const satisfies readonly SignInRefusal[];
+function rememberVerifiedJwt(key: object, claims: JWTPayload, issuer: string): void {
+  const expiresAt = claims.exp;
+  const age = typeof expiresAt === "number" && Number.isFinite(expiresAt) ? Date.now() / 1000 - expiresAt : undefined;
+  const scopes = extractScopes(claims.scope, claims.scp);
+  const subject = claims.iss === issuer && typeof claims.sub === "string" && claims.sub.length > 0
+    ? claims.sub : undefined;
+  const clientId = typeof claims.client_id === "string" ? claims.client_id
+    : typeof claims.azp === "string" ? claims.azp : undefined;
+  verifiedJwt.set(key, {
+    facts: {
+      ...(age === undefined ? {} : { expired: age >= 0 }),
+      ...(age === undefined || age < 0 ? {} : { expiredMinutes: Math.min(Number.MAX_SAFE_INTEGER, Math.floor(age / 60)) }),
+      researchUse: scopes.includes(RESEARCH_USE_SCOPE),
+      offlineAccess: scopes.includes("offline_access"),
+    },
+    ...(subject === undefined ? {} : { trustedSubject: subject }),
+    ...(clientId === undefined ? {} : { clientId }),
+  });
+}
+
+function rejectVerifiedJwt(message: string, claims: JWTPayload, issuer: string): never {
+  const error = new Error(message);
+  rememberVerifiedJwt(error, claims, issuer);
+  throw error;
+}
 
 /** What happened to one request's sign-in on /mcp. */
 export type SignInState =
@@ -318,10 +342,16 @@ export async function attachOptionalOAuthIdentity(
   if (token === null) return { state: "absent" };
   try {
     const authInfo = await config.verifier.verifyAccessToken(token);
+    const proof = verifiedJwt.get(authInfo);
+    if (proof !== undefined) requestProof.set(request, proof);
     validateVerifiedAuthInfo(authInfo, token, config.resourceUrl);
     (request as IncomingMessage & { auth?: AuthInfo }).auth = authInfo;
     return { state: "accepted" };
   } catch (error) {
+    if (typeof error === "object" && error !== null) {
+      const proof = verifiedJwt.get(error);
+      if (proof !== undefined) requestProof.set(request, proof);
+    }
     // Authentication is attached at the transport boundary, while each tool
     // enforces its own scope and returns the matching OAuth challenge.
     return { state: "refused", refusal: signInRefusal(error) };

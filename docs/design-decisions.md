@@ -609,6 +609,10 @@ The notice page asks “Help fix AskRigor: keep my failed searches for 30 days�
 
 Keep the current search-word screen and disclose on the privacy page and beside the notice checkbox that it leaves names in retained search words. · Decided 29 Nov 2026, owner answer 441a.
 
+**Keep anonymous sign-in diagnostics for everyone and a private full call log for dev accounts and accounts that opt in.**\
+The owner said, “well keep all the logs so we can figure stuff out, at least for me. and anyone who opts in”. The anonymous log keeps a fixed sign-in reason, the challenge code if sent, and, when a JWT signature verified, its expiry and whole minutes overdue and two scope booleans. The separate full log keeps the derived account key, call metadata, arguments and result text and structured content, with the same sign-in facts. A saved choice overrides the dev-account default. Both logs keep rows for up to 30 days. Full rows have a 256 KiB payload cap and a cap of 200 per account per UTC day. Turning it off or revoking access deletes that account's full rows. The private reader is for immediate fault diagnosis.\
+Not done: recording raw OAuth tokens, subjects, client IDs or headers, keeping full content for other callers, backing up either log, changing any OAuth advertisement or tool list, and publishing privacy wording before the owner's release decision. · Decided: 5 Dec 2026.
+
 **Let the reading model audit a verified library PDF when its body uses unconventional section headings.**
 
 The server verifies the PDF transfer, exact DOI and readable article body. When the ordinary heading check misses an article with a separate body and references, AskRigor returns page-linked text for the existing method audit. The reading model identifies the paper's own methods, findings and interpretation, and reports missing details. Supported claims need evidence from the marked article body. This path uses the existing account and source-access checks and makes no additional model API call. · Decided 30 Nov 2026.

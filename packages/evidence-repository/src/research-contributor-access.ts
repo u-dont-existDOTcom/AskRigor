@@ -43,6 +43,7 @@ import {
 } from "./research-contribution-check.js";
 
 import { RESEARCH_USE_NOTICE_CHANGES, type ResearchUseNoticeChange } from "./research-use-notice-changes.js";
+import { PostgresResearchFullCallLogStore } from "./research-full-call-log.js";
 import { PostgresResearchCallRecordStore } from "./research-call-record.js";
 import { PostgresResearchErrorLogStore } from "./research-error-log.js";
 import { PostgresResearchUserCounts } from "./research-user-counts.js";
@@ -432,6 +433,8 @@ export interface ResearchContributorAccessStore {
   /** Undefined preference takes the server's default. Null means there is no research account. */
   failedSearchPreference(accountKey: string): Promise<{ enabled?: boolean } | null>;
   setKeepFailedSearches(accountKey: string, enabled: boolean): Promise<boolean>;
+  fullCallLogPreference?(accountKey: string): Promise<{ enabled?: boolean } | null>;
+  setKeepFullCallLog?(accountKey: string, enabled: boolean): Promise<boolean>;
   /**
    * Changes only the parts of the account's research style the change names, in one write, and returns the style as
    * stored after it; undefined when the account has no row (the review of 12 Nov 2026: two chats each changing one
@@ -896,6 +899,14 @@ export class ResearchContributorAccessService {
     return this.store.setKeepFailedSearches(accountKey, enabled);
   }
 
+  fullCallLogPreference(accountKey: string): Promise<{ enabled?: boolean } | null> {
+    return this.store.fullCallLogPreference?.(accountKey) ?? Promise.resolve(null);
+  }
+
+  setKeepFullCallLog(accountKey: string, enabled: boolean): Promise<boolean> {
+    return this.store.setKeepFullCallLog?.(accountKey, enabled) ?? Promise.resolve(false);
+  }
+
   async setFindingsSave(subject: string, enabled: boolean): Promise<boolean> {
     if (enabled) await this.requireActive(subject);
     else await this.enrolledAccount(subject);
@@ -1086,6 +1097,18 @@ implements ResearchContributorAccessStore {
     const account = this.accounts.get(accountKey);
     if (account === undefined) return false;
     this.accounts.set(accountKey, { ...account, detailedLessonReports: enabled });
+    return true;
+  }
+
+  private readonly fullCallLogPreferences = new Map<string, boolean>();
+
+  async fullCallLogPreference(accountKey: string): Promise<{ enabled?: boolean } | null> {
+    return this.accounts.get(accountKey)?.status !== "ACTIVE" ? null : { enabled: this.fullCallLogPreferences.get(accountKey) };
+  }
+
+  async setKeepFullCallLog(accountKey: string, enabled: boolean): Promise<boolean> {
+    if (this.accounts.get(accountKey)?.status !== "ACTIVE") return false;
+    this.fullCallLogPreferences.set(accountKey, enabled);
     return true;
   }
 
@@ -1296,6 +1319,25 @@ implements ResearchContributorAccessStore {
    */
   callRecordStore(): PostgresResearchCallRecordStore {
     return new PostgresResearchCallRecordStore(this.pool, this.schema);
+  }
+
+  fullCallLogStore(): PostgresResearchFullCallLogStore {
+    return new PostgresResearchFullCallLogStore(this.pool, this.schema);
+  }
+
+  async fullCallLogPreference(accountKey: string): Promise<{ enabled?: boolean } | null> {
+    const result = await this.pool.query<{ keep_full_call_log: boolean | null }>(
+      "SELECT keep_full_call_log FROM " + this.schema + ".research_use_accounts WHERE account_key = $1 AND status = 'ACTIVE'",
+      [accountKey]);
+    const row = result.rows[0];
+    return row === undefined ? null : { enabled: row.keep_full_call_log ?? undefined };
+  }
+
+  async setKeepFullCallLog(accountKey: string, enabled: boolean): Promise<boolean> {
+    const result = await this.pool.query(
+      "UPDATE " + this.schema + ".research_use_accounts SET keep_full_call_log = $2 WHERE account_key = $1 AND status = 'ACTIVE'",
+      [accountKey, enabled]);
+    return result.rowCount === 1;
   }
 
   errorLogStore(): PostgresResearchErrorLogStore {

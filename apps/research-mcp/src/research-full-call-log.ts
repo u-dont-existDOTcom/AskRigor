@@ -1,0 +1,44 @@
+import {
+  FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED,
+  type ResearchContributorAccessService, type ResearchFullCallLogEntry, type ResearchFullCallLogStore,
+} from "@askrigor/evidence-repository";
+import { devAccountKeysFromEnv } from "./config.js";
+import { isDevAccount } from "./research-contributor-access-tool.js";
+
+export function fullCallLogByDefault(accountKey: string, env: NodeJS.ProcessEnv = process.env): boolean {
+  return isDevAccount(accountKey, devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS ?? ""));
+}
+
+export async function fullCallLogPreference(service: Pick<ResearchContributorAccessService, "fullCallLogPreference">,
+  accountKey: string, env: NodeJS.ProcessEnv = process.env): Promise<boolean | undefined> {
+  const preference = await service.fullCallLogPreference(accountKey);
+  return preference === null ? undefined : preference.enabled ?? fullCallLogByDefault(accountKey, env);
+}
+
+/** Shape the finished tool result without the transport envelope, then cap it at a UTF-8 boundary. */
+export function fullCallLogPayload(args: unknown, result: unknown, scrub: readonly string[]): string {
+  const omitAuth = (text: string) => scrub.reduce(
+    (clean, secret) => secret.length === 0 ? clean : clean.replaceAll(secret, "[auth omitted]"), text);
+  const text = JSON.stringify({ arguments: args ?? null, result: result ?? null }, (_key, value: unknown) => {
+    if (typeof value === "string") return omitAuth(value);
+    if (value === null || typeof value !== "object" || Array.isArray(value)) return value;
+    const fields = Object.keys(value);
+    return fields.some((field) => omitAuth(field) !== field)
+      ? Object.fromEntries(Object.entries(value).map(([field, data]) => [omitAuth(field), data]))
+      : value;
+  });
+  const bytes = Buffer.from(text);
+  if (bytes.length <= FULL_CALL_LOG_PAYLOAD_BYTES) return text;
+  let end = FULL_CALL_LOG_PAYLOAD_BYTES - Buffer.byteLength(FULL_CALL_LOG_TRUNCATED);
+  while ((bytes[end]! & 0xc0) === 0x80) end--;
+  return bytes.subarray(0, end).toString("utf8") + FULL_CALL_LOG_TRUNCATED;
+}
+
+export async function recordFullResearchCall(service: ResearchContributorAccessService, store: ResearchFullCallLogStore,
+  entry: Omit<ResearchFullCallLogEntry, "payload">, args: unknown, result: unknown, scrub: readonly string[]): Promise<void> {
+  // Check consent before serializing or sending content to PostgreSQL. The insert function rechecks
+  // on the locked consent row to cover a concurrent switch-off or revoke.
+  const preference = await fullCallLogPreference(service, entry.account_key);
+  if (preference !== true) return;
+  await store.record({ ...entry, payload: fullCallLogPayload(args, result, scrub) }, fullCallLogByDefault(entry.account_key));
+}

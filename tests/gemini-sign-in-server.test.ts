@@ -576,6 +576,10 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect(createHash("sha256").update(wire).digest("hex"))
       .toBe("2782ece1ca501bfc3b49b4d01bb5a856c1e60a011e6948d42d6e153af6656a8b");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
+    const gate = errorLog.record.mock.calls.map(([entry]) => entry).find((entry) => entry.tool === "auth_gate");
+    expect(gate).toMatchObject({ route: "/mcp/gemini", kind: "auth_refused", sign_in: { challenge: "invalid_token" },
+      shape: { fields: [], word_counts: {}, options: {} } });
+    expect(JSON.stringify(gate)).not.toMatch(/answer_draft|cached-run|invalid-bearer/u);
   });
 
   it("fits Gemini receipts alongside audit and search rows and signs only the rows returned", async () => {
