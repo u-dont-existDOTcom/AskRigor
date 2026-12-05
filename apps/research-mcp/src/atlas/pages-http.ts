@@ -64,7 +64,7 @@ import {
 } from "./account-features.js";
 import { announcingParticipationStore, atlasChanges, type AtlasChangeSignal } from "./change-signal.js";
 import { loadAtlasHealth, loadAtlasSubcategory, renderAtlasHealth, renderAtlasSubcategory } from "./health-pages.js";
-import { HEALTH } from "./health-tree.js";
+import { HEALTH, READER_HEALTH, SOCIETY_AND_HISTORY, SOCIETY_AND_HISTORY_PATH } from "./health-tree.js";
 import {
   OWN_REPORTS_PATH,
   SHARE_PATH,
@@ -277,6 +277,7 @@ export type AtlasRoute =
   // after: AskRigor#477 stage 2, while dossiers show, the topics after this label and key (?after=&after_label=).
   | { kind: "topics"; after?: { label: string; key: string } }
   | { kind: "health" }
+  | { kind: "society-and-history" }
   | { kind: "subcategory"; subcategoryKey: string }
   | { kind: "map" }
   | { kind: "comment-maps" }
@@ -336,7 +337,8 @@ export function isAtlasTarget(target: string | undefined): boolean {
  * The route an /atlas path names, or undefined for any other path (which answers 404). The sign-in and form routes
  * exist only while votes and comments are switched on. Research requests have their own switch.
  */
-export function atlasRouteOf(pathname: string, participation = false, researchRequests = false): AtlasRoute | undefined {
+export function atlasRouteOf(pathname: string, participation = false, researchRequests = false,
+  readerPages = false): AtlasRoute | undefined {
   if (pathname === "/atlas") return { kind: "home" };
   if (pathname === "/atlas/atlas.css") return { kind: "stylesheet" };
   if (pathname === "/atlas/changes") return { kind: "changes" };
@@ -344,6 +346,7 @@ export function atlasRouteOf(pathname: string, participation = false, researchRe
   if (pathname === CHALLENGES_PATH) return { kind: "challenges" };
   if (pathname === "/atlas/topics") return { kind: "topics" };
   if (pathname === "/atlas/health") return { kind: "health" };
+  if (readerPages && pathname === SOCIETY_AND_HISTORY_PATH) return { kind: "society-and-history" };
   if (pathname === "/atlas/map") return { kind: "map" };
   if (pathname === COMMENT_MAPS_PATH) return { kind: "comment-maps" };
   if (researchRequests && pathname === RESEARCH_REQUESTS_PATH) return { kind: "research-requests" };
@@ -873,9 +876,11 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
   const findingPage = async (source: AtlasPageSource, publicationNumber: string, session: AtlasSession | undefined,
     now: Date, extras: { status?: 200 | 403 | 422; notice?: string | null; signedOut?: boolean; error?: string | null;
       draft?: { body: string; displayName: string } | null; before?: number } = {}): Promise<RenderedAtlasPage> => {
-    const model = await loadAtlasFinding(source, publicationNumber, participation === undefined ? { now }
-      : { now, participation: { participantKey: session?.participantKey ?? null,
-        ...(extras.before === undefined ? {} : { before: extras.before }) } });
+    const model = await loadAtlasFinding(source, publicationNumber, {
+      now, includePlacement: options.readerPages === true,
+      ...(participation === undefined ? {} : { participation: { participantKey: session?.participantKey ?? null,
+        ...(extras.before === undefined ? {} : { before: extras.before }) } }),
+    });
     if (model === undefined) return checked({ status: 404, html: renderAtlasNotFound(participation === undefined ? undefined
       : await readerFor(participation, findingPath(publicationNumber), session)) });
     const view = participationView(model, session, now, extras);
@@ -897,8 +902,9 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     // A report with a text a page would refuse is left out, as on the lists (the review of #422, fourth round).
     if (report === null || !reportShowable(report)) return checked({ status: 404, html: renderAtlasNotFound(reader) });
     const placed = placements.find(({ itemNumber }) => itemNumber === publicId);
-    const subcategory = placed?.categoryKey === HEALTH.key
-      ? HEALTH.subcategories.find(({ key }) => key === placed.subcategoryKey) ?? null : null;
+    const health = options.readerPages === true ? READER_HEALTH : HEALTH;
+    const subcategory = placed?.categoryKey === health.key
+      ? health.subcategories.find(({ key }) => key === placed.subcategoryKey) ?? null : null;
     const answersOn = participation?.reports !== undefined;
     const view = !answersOn ? { subcategory }
       : session === undefined ? { subcategory, signInHref: signInHref(participation!.settings, path) }
@@ -918,7 +924,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     });
 
   const render = async (route: Extract<AtlasRoute, { kind: "home" | "changes" | "topic" | "finding" | "findings" | "challenges" |
-    "topics" | "health" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>, source: AtlasPageSource,
+    "topics" | "health" | "society-and-history" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>, source: AtlasPageSource,
   reader?: AtlasPageReader): Promise<RenderedAtlasPage> => {
     switch (route.kind) {
       case "research-requests":
@@ -954,9 +960,12 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         return checked({ status: 200, html: renderAtlasTopics(model, reader) });
       }
       case "health":
-        return checked({ status: 200, html: renderAtlasHealth(await loadAtlasHealth(source), reader) });
+        return checked({ status: 200, html: renderAtlasHealth(await loadAtlasHealth(source, options.readerPages === true), reader) });
+      case "society-and-history":
       case "subcategory": {
-        const model = await loadAtlasSubcategory(source, route.subcategoryKey);
+        const model = route.kind === "society-and-history"
+          ? await loadAtlasSubcategory(source, SOCIETY_AND_HISTORY.key, true, SOCIETY_AND_HISTORY)
+          : await loadAtlasSubcategory(source, route.subcategoryKey, options.readerPages === true);
         return checked(model === undefined ? { status: 404, html: renderAtlasNotFound(reader) }
           : { status: 200, html: renderAtlasSubcategory(readerModel(model), reader) });
       }
@@ -1597,7 +1606,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         write(response, 404, TEXT, "Not found\n");
         return true;
       }
-      const route = atlasRouteOf(pathname, participation !== undefined, researchRequests);
+      const route = atlasRouteOf(pathname, participation !== undefined, researchRequests, options.readerPages === true);
       if (route?.kind === "stylesheet") {
         if (method !== "GET" && method !== "HEAD") {
           write(response, 405, TEXT, "Method not allowed\n", { allow: "GET, HEAD", connection: "close" });
@@ -1713,7 +1722,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           return true;
         }
         let pageRoute = route as Extract<AtlasRoute, { kind: "home" | "changes" | "topic" | "finding" | "findings" |
-          "challenges" | "topics" | "health" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>;
+          "challenges" | "topics" | "health" | "society-and-history" | "subcategory" | "map" | "comment-maps" | "research-requests" | "report" | "dossier" }>;
         let cacheKey = pathname;
         if (pageRoute.kind === "findings") {
           const query = queryOf(request);

@@ -151,5 +151,84 @@
    ],
    "digest": "2e0a60416b339557191927f465b827b884b8732bec1b97e5034cc0fe3269d997"
   }
+ },
+ "readerTree": {
+  "/atlas/health": {
+   "status": 200,
+   "noindex": false,
+   "testSentences": 0,
+   "homeSentence": -1,
+   "digest": "6ed48d1815aa2d6555514258b685af4922e381719ce1807d303f9158c8e14842"
+  },
+  "/atlas/health/toxins-and-detox": {
+   "status": 200,
+   "noindex": true,
+   "testSentences": 0,
+   "homeSentence": -1,
+   "digest": "262ba45aed19dcc16e5ccb79ec9816bb7c9cda01769450f8bfa8d5fc49e091e8"
+  },
+  "/atlas/health/lungs-breathing-and-allergies": {
+   "status": 200,
+   "noindex": true,
+   "testSentences": 0,
+   "homeSentence": -1,
+   "digest": "ea24848feedc433eb6a37b6137a5b6ab3651ba46e437c0ff9da65e008f21492b"
+  },
+  "/atlas/health/cancer": {
+   "status": 200,
+   "noindex": true,
+   "testSentences": 0,
+   "homeSentence": -1,
+   "digest": "9c3f57d92c231ef88f22bd70005853d3feabcc14247b710f5a17ab20d1b53468"
+  },
+  "/atlas/health/vaccines": {
+   "status": 200,
+   "noindex": true,
+   "testSentences": 0,
+   "homeSentence": -1,
+   "digest": "5ee1fb82f153a30bea2395cf718b55a1a527a837f3d1bb9c3fe6c4d08fbfb4ea"
+  },
+  "/atlas/health/medicines": {
+   "status": 200,
+   "noindex": true,
+   "testSentences": 0,
+   "homeSentence": -1,
+   "digest": "d0ffb331b4a4af6a5652b34c1b03d5df2168b085c3cf8d33009b85617a655aad"
+  },
+  "/atlas/health/herbs-and-plants": {
+   "status": 200,
+   "noindex": true,
+   "testSentences": 0,
+   "homeSentence": -1,
+   "digest": "906c2361ddad3431674ada70d8678e3860f43a3b8f53cc9a81276052c88560e9"
+  },
+  "/atlas/health/food-and-diet": {
+   "status": 200,
+   "noindex": true,
+   "testSentences": 0,
+   "homeSentence": -1,
+   "digest": "c93288104f86e145a18f053b35b14ca5e0ef2cfa3e792257244c3e8e250a6c4c"
+  },
+  "/atlas/health/practices-and-therapies": {
+   "status": 200,
+   "noindex": true,
+   "testSentences": 0,
+   "homeSentence": -1,
+   "digest": "c3676c6e985e29d5e993d08e88e14491b41b50c2febb30ccff8ed39b67ef5e7c"
+  },
+  "/atlas/health/tests-and-screening": {
+   "status": 200,
+   "noindex": true,
+   "testSentences": 0,
+   "homeSentence": -1,
+   "digest": "7589811e544e9c42a3a60fdfc483fcb1251a8656bc0d4f911a75ad0b853d3188"
+  },
+  "/atlas/society-and-history": {
+   "status": 200,
+   "noindex": true,
+   "testSentences": 0,
+   "homeSentence": -1,
+   "digest": "47870f651e7ee25b33a3bfe7563b883e0009e73f6fe5f9964d5454122fabca65"
+  }
  }
 }

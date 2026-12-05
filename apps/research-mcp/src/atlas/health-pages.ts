@@ -1,7 +1,9 @@
 import type { AtlasGlanceRow, AtlasPagePlacement, AtlasPageReport, AtlasPageSource } from "@askrigor/evidence-repository";
 
-import { HEALTH, healthPath, type AtlasCategory, type AtlasSubcategory } from "./health-tree.js";
-import { allShown, byStrength, markedGlanceRows, oncePerFinding, sourceIdentifierOf, type ShownFinding } from "./page-data.js";
+import { HEALTH, healthPath, READER_HEALTH, SOCIETY_AND_HISTORY, SOCIETY_AND_HISTORY_PATH,
+  type AtlasCategory, type AtlasSubcategory } from "./health-tree.js";
+import { allShown, atlasReaderPlacement, byStrength, findingPlacementNumbers, markedGlanceRows, oncePerFinding,
+  sourceIdentifierOf, type ShownFinding } from "./page-data.js";
 import { opensYouTube, rowPassesPageGuard } from "./page-guard.js";
 import { differenceRange } from "../difference-range.js";
 import { findingList, findingPath, html, outOf100, page, sourceLink, unreviewedOnly, type AtlasPageReader } from "./pages.js";
@@ -19,6 +21,7 @@ export interface AtlasHealthModel {
   subcategories: Array<AtlasSubcategory & { count: number }>;
   /** Shown items that sit in no subcategory yet. */
   unplaced: number;
+  readerLayout?: boolean;
 }
 
 export interface AtlasSubcategoryModel {
@@ -27,6 +30,7 @@ export interface AtlasSubcategoryModel {
   findings: ShownFinding[];
   /** People's published reports placed here (owner answer 229a), newest first. */
   reports: AtlasPageReport[];
+  filedElsewhere?: { findings: ShownFinding[]; reports: AtlasPageReport[] };
   /** The page's first section: the problem at a glance (owner, 3 Nov: GPT's scorecard, "make that prominent"). */
   glance: AtlasGlance;
 }
@@ -109,40 +113,44 @@ export function glanceOf(findings: readonly ShownFinding[], reports: readonly At
   };
 }
 
-/** The subcategory a shown finding sits in, by its publication's number first, then its accepted finding's. */
-function placementOf(finding: ShownFinding, placements: ReadonlyMap<string, AtlasPagePlacement>, category: AtlasCategory):
-  string | undefined {
-  const numbers = [finding.publicationNumber, ...(finding.status.kind === "unreviewed" ? [] : [finding.status.atlasNumber])];
-  for (const number of numbers) {
-    const placement = placements.get(number);
-    if (placement !== undefined && placement.categoryKey === category.key &&
-      category.subcategories.some(({ key }) => key === placement.subcategoryKey)) {
-      return placement.subcategoryKey;
-    }
-  }
-  return undefined;
+interface ItemPlaces {
+  home: string | undefined;
+  alsoIn: string[];
+  placed: boolean;
 }
 
 interface Placed {
-  findings: Array<{ finding: ShownFinding; subcategoryKey: string | undefined }>;
-  reports: Array<{ report: AtlasPageReport; subcategoryKey: string | undefined }>;
+  findings: Array<{ finding: ShownFinding; places: ItemPlaces }>;
+  reports: Array<{ report: AtlasPageReport; places: ItemPlaces }>;
   glanceRows: AtlasGlanceRow[];
 }
 
-async function placedItems(source: AtlasPageSource, category: AtlasCategory): Promise<Placed> {
+function itemPlaces(numbers: readonly string[], placements: ReadonlyMap<string, AtlasPagePlacement>,
+  category: AtlasCategory, readerLayout: boolean): ItemPlaces {
+  if (readerLayout) {
+    const placement = atlasReaderPlacement(numbers, placements);
+    return {
+      home: placement?.home.categoryKey === category.key ? placement.home.key : undefined,
+      alsoIn: (placement?.alsoIn ?? []).filter(({ categoryKey }) => categoryKey === category.key).map(({ key }) => key),
+      placed: placement !== undefined,
+    };
+  }
+  const home = numbers.map((number) => placements.get(number)).find((placement) =>
+    placement?.categoryKey === category.key && category.subcategories.some(({ key }) => key === placement.subcategoryKey));
+  return { home: home?.subcategoryKey, alsoIn: [], placed: home !== undefined };
+}
+
+async function placedItems(source: AtlasPageSource, category: AtlasCategory, readerLayout: boolean): Promise<Placed> {
   return await source.read(async (reads) => {
-    const placements = new Map((await reads.listPlacements()).map((placement) => [placement.itemNumber, placement]));
+    const placements = new Map((await reads.listPlacements({ alsoIn: readerLayout }))
+      .map((placement) => [placement.itemNumber, placement]));
     const shown: ShownFinding[] = [];
     for await (const finding of allShown(reads)) shown.push(finding);
-    const subcategoryOf = (number: string) => {
-      const placement = placements.get(number);
-      return placement !== undefined && placement.categoryKey === category.key &&
-        category.subcategories.some(({ key }) => key === placement.subcategoryKey) ? placement.subcategoryKey : undefined;
-    };
+    const placesFor = (numbers: readonly string[]) => itemPlaces(numbers, placements, category, readerLayout);
     return {
-      findings: oncePerFinding(shown).map((finding) => ({ finding, subcategoryKey: placementOf(finding, placements, category) })),
+      findings: oncePerFinding(shown).map((finding) => ({ finding, places: placesFor(findingPlacementNumbers(finding)) })),
       reports: (await reads.listReports()).filter(reportShowable)
-        .map((report) => ({ report, subcategoryKey: subcategoryOf(report.publicId) })),
+        .map((report) => ({ report, places: placesFor([report.publicId]) })),
       // Atlas Release B, while the mark is on: the owner's curated rows are read like findings (Codex's second review).
       glanceRows: await markedGlanceRows(reads, (await reads.listGlanceRows())
         .filter(({ categoryKey }) => categoryKey === category.key).filter(glanceRowShowable)),
@@ -161,43 +169,69 @@ function glanceRowShowable(row: AtlasGlanceRow): boolean {
     row.sources.every((source) => sourceIdentifierOf(source) !== undefined || !opensYouTube(source));
 }
 
-export async function loadAtlasHealth(source: AtlasPageSource): Promise<AtlasHealthModel> {
-  const placed = await placedItems(source, HEALTH);
+export async function loadAtlasHealth(source: AtlasPageSource, readerLayout = false): Promise<AtlasHealthModel> {
+  const category = readerLayout ? READER_HEALTH : HEALTH;
+  const placed = await placedItems(source, category, readerLayout);
   const counts = new Map<string, number>();
   let unplaced = 0;
-  for (const { subcategoryKey } of [...placed.findings, ...placed.reports]) {
-    if (subcategoryKey === undefined) unplaced += 1;
-    else counts.set(subcategoryKey, (counts.get(subcategoryKey) ?? 0) + 1);
+  for (const { places } of [...placed.findings, ...placed.reports]) {
+    if (!places.placed) unplaced += 1;
+    for (const key of [places.home, ...places.alsoIn]) {
+      if (key !== undefined) counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
   }
   return {
-    category: { key: HEALTH.key, label: HEALTH.label },
-    subcategories: HEALTH.subcategories.map((entry) => ({ ...entry, count: counts.get(entry.key) ?? 0 })),
+    category: { key: category.key, label: category.label },
+    subcategories: category.subcategories.map((entry) => ({ ...entry, count: counts.get(entry.key) ?? 0 })),
     unplaced,
+    ...(readerLayout ? { readerLayout: true } : {}),
   };
 }
 
-/** Undefined for a key the tree does not have; a subcategory with nothing in it yet still has its page. */
-export async function loadAtlasSubcategory(source: AtlasPageSource, subcategoryKey: string):
-  Promise<AtlasSubcategoryModel | undefined> {
-  const subcategory = HEALTH.subcategories.find(({ key }) => key === subcategoryKey);
+/** A category with nothing in it yet still has a page. */
+export async function loadAtlasSubcategory(source: AtlasPageSource, subcategoryKey: string, readerLayout = false,
+  category = readerLayout ? READER_HEALTH : HEALTH): Promise<AtlasSubcategoryModel | undefined> {
+  const subcategory = category === SOCIETY_AND_HISTORY ? { key: category.key, label: category.label }
+    : category.subcategories.find(({ key }) => key === subcategoryKey);
   if (subcategory === undefined) return undefined;
   const order = (left: ShownFinding, right: ShownFinding) =>
     Number(left.status.kind === "unreviewed") - Number(right.status.kind === "unreviewed") ||
     byStrength(left, right) ||
     Date.parse(right.publishedAt) - Date.parse(left.publishedAt);
-  const placed = await placedItems(source, HEALTH);
-  const findings = placed.findings
-    .filter((entry) => entry.subcategoryKey === subcategoryKey)
-    .map(({ finding }) => finding)
-    .sort(order);
-  const reports = placed.reports.filter((entry) => entry.subcategoryKey === subcategoryKey).map(({ report }) => report);
-  return { category: { key: HEALTH.key, label: HEALTH.label }, subcategory, findings, reports,
+  const placed = await placedItems(source, category, readerLayout);
+  const findingsFor = (matches: (places: ItemPlaces) => boolean) =>
+    placed.findings.filter(({ places }) => matches(places)).map(({ finding }) => finding).sort(order);
+  const reportsFor = (matches: (places: ItemPlaces) => boolean) =>
+    placed.reports.filter(({ places }) => matches(places)).map(({ report }) => report);
+  const home = (places: ItemPlaces) => places.home === subcategoryKey;
+  const elsewhere = (places: ItemPlaces) => places.alsoIn.includes(subcategoryKey);
+  const findings = findingsFor(home);
+  const reports = reportsFor(home);
+  return { category: { key: category.key, label: category.label }, subcategory, findings, reports,
+    ...(readerLayout ? { filedElsewhere: { findings: findingsFor(elsewhere), reports: reportsFor(elsewhere) } } : {}),
     glance: glanceOf(findings, reports, placed.glanceRows.filter((row) => row.subcategoryKey === subcategoryKey)) };
 }
 
 const itemsWord = (count: number) => count === 1 ? "1 item" : `${count} items`;
 
 export function renderAtlasHealth(model: AtlasHealthModel, reader?: AtlasPageReader): string {
+  if (model.readerLayout === true) {
+    const list = (group: AtlasSubcategory["group"]) => html`<ul class="category-list">${model.subcategories
+      .filter((entry) => entry.group === group)
+      .map((entry) => html`<li><a href="${healthPath(entry.key)}">${entry.label}</a> <span class="meta">(${entry.count === 0
+        ? "nothing yet" : itemsWord(entry.count)})</span></li>`)}</ul>`;
+    return page({ path: healthPath(), title: `${model.category.label} | AskRigor Atlas`, current: "health", reader,
+      description: "Browse AskRigor Atlas findings by health problem or kind.",
+      body: html`<h1>${model.category.label}</h1>
+<p>Browse health findings and people’s reports by problem or by kind. <a href="${SHARE_PATH}">Share what worked for you</a>.</p>
+<h2>By problem</h2>
+${list("problem")}
+<h2>By kind</h2>
+${list("kind")}
+<p><a href="${SOCIETY_AND_HISTORY_PATH}">${SOCIETY_AND_HISTORY.label}</a></p>
+${model.unplaced === 0 ? "" : html`<p class="meta">${itemsWord(model.unplaced)} ${model.unplaced === 1 ? "isn’t" : "aren’t"} placed yet. <a href="/atlas/findings">Browse all findings</a>.</p>`}` });
+  }
+
   return page({ path: healthPath(), title: `${model.category.label} | AskRigor Atlas`, current: "health", reader,
     description: "Every health finding in the AskRigor Atlas, each under one subcategory.",
     body: html`<h1>${model.category.label}</h1>
@@ -209,22 +243,35 @@ ${model.unplaced === 0 ? "" : html`<p class="meta">${itemsWord(model.unplaced)} 
 `}` });
 }
 
+function reportList(reports: AtlasPageReport[]) {
+  return html`<ul class="report-list">${reports.map((report) => html`<li><a href="${reportPath(report.publicId)}">${report.text.tried} for ${report.text.problem}</a> <span class="meta">(${report.answers.worked} worked for them too, ${report.answers.didNot} didn’t)</span></li>`)}</ul>`;
+}
+
 export function renderAtlasSubcategory(model: AtlasSubcategoryModel, reader?: AtlasPageReader): string {
-  return page({ path: healthPath(model.subcategory.key), title: `${model.subcategory.label} | AskRigor Atlas`,
+  const health = model.category.key === HEALTH.key;
+  const elsewhere = model.filedElsewhere;
+  const hasElsewhere = elsewhere !== undefined && (elsewhere.findings.length !== 0 || elsewhere.reports.length !== 0);
+  return page({ path: health ? healthPath(model.subcategory.key) : SOCIETY_AND_HISTORY_PATH,
+    title: `${model.subcategory.label} | AskRigor Atlas`,
     // Reports are checked by an AI only, so a page of them alone stays out of search engines too.
-    current: "health", reader, noindex: unreviewedOnly(model.findings),
+    ...(health ? { current: "health" as const } : {}), reader,
+    noindex: unreviewedOnly([...model.findings, ...(elsewhere?.findings ?? [])]),
     description: `${model.subcategory.label}: findings in the AskRigor Atlas.`,
-    body: html`<p class="meta"><a href="${healthPath()}">${model.category.label}</a></p>
+    body: html`<p class="meta">${health ? html`<a href="${healthPath()}">${model.category.label}</a>`
+      : html`<a href="/atlas">AskRigor Atlas</a>`}</p>
 <h1>${model.subcategory.label}</h1>
 ${glanceSection(model.glance)}
-${model.findings.length === 0 && model.reports.length === 0 ? html`<p>Nothing is here yet.</p>` : ""}
+${model.findings.length === 0 && model.reports.length === 0 && !hasElsewhere ? html`<p>Nothing is here yet.</p>` : ""}
 ${model.reports.length === 0 ? "" : html`<h2>People’s reports</h2>
 <p class="meta">Each is one person’s experience in their words, checked by an AI, with the research around it.</p>
-<ul class="report-list">${model.reports.map((report) => html`<li><a href="${reportPath(report.publicId)}">${report.text.tried} for ${report.text.problem}</a> <span class="meta">(${report.answers.worked} worked for them too, ${report.answers.didNot} didn’t)</span></li>`)}</ul>
+${reportList(model.reports)}
 `}${model.findings.length === 0 ? "" : html`<h2>Findings</h2>
 <p>Checked findings come first, then the stronger claims.</p>
 ${findingList(model.findings)}`}
-<p><a href="${SHARE_PATH}">Share what worked for you</a></p>` });
+${hasElsewhere ? html`<h2>Also about this, filed elsewhere</h2>
+${elsewhere.reports.length === 0 ? "" : reportList(elsewhere.reports)}
+${elsewhere.findings.length === 0 ? "" : findingList(elsewhere.findings)}
+` : ""}${health ? html`<p><a href="${SHARE_PATH}">Share what worked for you</a></p>` : ""}` });
 }
 
 const KIND_LINES = {

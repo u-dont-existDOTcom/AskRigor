@@ -2868,7 +2868,8 @@ const ATLAS_MODERATION_FUNCTIONS = [
 // Owner answers 229a and 231a: migration 0024's two functions for findings kept for research.
 const ATLAS_KEPT_FUNCTIONS = ["inspect_atlas_kept_publications", "keep_atlas_publications"] as const;
 // Owner answer 229a: migration 0025's two placement functions, for the review role.
-const ATLAS_PLACEMENT_FUNCTIONS = ["inspect_atlas_placements", "set_atlas_placements"] as const;
+const ATLAS_PLACEMENT_FUNCTIONS = ["inspect_atlas_placements", "set_atlas_placements",
+  "inspect_atlas_placements_with_also_in", "set_atlas_placements_with_also_in"] as const;
 // Owner answer 229a: migration 0026's report functions, four for the access role and two for the review role.
 const ATLAS_REPORT_ACCESS_FUNCTIONS = [
   "forget_atlas_reports", "set_atlas_report_answer", "submit_atlas_report", "take_down_atlas_report",
@@ -5963,6 +5964,80 @@ export async function verifyAtlasStorage(context: {
       `SELECT set_atlas_placements('[{"item":"P-9001","category":"Health","subcategory":"sleep"}]'::jsonb, now())`,
     )), "ATLAS_PLACEMENT_INPUT_INVALID");
     checks.push("atlas_placements_set_by_the_review_role_and_read_by_the_reader");
+
+    // Owner answer 453. Exercise both interfaces through their actual roles on the upgraded database.
+    const home = { item: "P-9001", category: "health", subcategory: "vaccines" };
+    const extra = [{ category: "health", subcategory: "cancer" },
+      { category: "society-and-history", subcategory: "society-and-history" }];
+    const writeAlsoIn = (client: import("pg").PoolClient, changes: object[]) =>
+      client.query<{ changed: number }>(
+        "SELECT set_atlas_placements_with_also_in($1::jsonb, now()) AS changed", [JSON.stringify(changes)]);
+    const readAlsoIn = (client: import("pg").PoolClient) => client.query<{ item_number: string; subcategory_key: string;
+      also_in: Array<{ categoryKey: string; subcategoryKey: string }> }>(
+      "SELECT item_number, subcategory_key, also_in FROM atlas_placements_with_also_in WHERE item_number = 'P-9001'");
+    await asRole("askrigor_reader", async (client) => {
+      await expectMessage(() => writeAlsoIn(client, [home]), "permission denied");
+    });
+    await asRole("askrigor_research_access", async (client) => {
+      await expectMessage(() => client.query("SELECT * FROM inspect_atlas_placements_with_also_in()"), "permission denied");
+    });
+    await asRole("askrigor_research_review", async (client) => {
+      await expectMessage(() => client.query("SELECT * FROM atlas_also_in"), "permission denied");
+    });
+    await asRole("askrigor_research_review", (client) =>
+      expectMessage(() => writeAlsoIn(client, Array.from({ length: 201 }, () => home)), "ATLAS_PLACEMENT_INPUT_INVALID"));
+    await asRole("askrigor_research_review", (client) =>
+      expectMessage(() => client.query("SELECT set_atlas_placements_with_also_in($1::jsonb, NULL)",
+        [JSON.stringify([home])]), "ATLAS_PLACEMENT_INPUT_INVALID"));
+    await asRole("askrigor_research_review", async (client) => {
+      const inspect = () => client.query<{ placement_item: string; placement_also_in: unknown[] }>(
+        "SELECT placement_item, placement_also_in FROM inspect_atlas_placements_with_also_in()");
+      const result = await writeAlsoIn(client, [{ ...home, also_in: extra }]);
+      assert(result.rows[0]?.changed === 1, "ATLAS_ALSO_IN_CHANGED_COUNT");
+      assert((await inspect()).rows[0]?.placement_also_in.length === 2, "ATLAS_ALSO_IN_REVIEW_READ");
+
+      // The role helper rolls back. Read the same fixture through both roles in this one transaction.
+      await client.query("SET LOCAL ROLE askrigor_reader");
+      const { rows } = await readAlsoIn(client);
+      assert(rows.length === 1 && rows[0]!.subcategory_key === home.subcategory &&
+        rows[0]!.also_in.map((place) => place.subcategoryKey).join() === "cancer,society-and-history",
+        "ATLAS_ALSO_IN_READER_READ");
+      const legacy = await client.query<{ subcategory_key: string }>(
+        "SELECT subcategory_key FROM atlas_placements WHERE item_number = 'P-9001'");
+      assert(legacy.rows.length === 1 && legacy.rows[0]!.subcategory_key === home.subcategory, "ATLAS_ALSO_IN_LEGACY_READ");
+
+      await client.query("SET LOCAL ROLE askrigor_research_review");
+      for (const also_in of [[...extra, { category: "health", subcategory: "eyes" }], [extra[0], extra[0]],
+        [{ category: home.category, subcategory: home.subcategory }], [{ category: "Health", subcategory: "eyes" }]]) {
+        await client.query("SAVEPOINT invalid_atlas_places");
+        await expectMessage(() => writeAlsoIn(client, [
+          { ...home, item: "P-9002" }, { ...home, also_in },
+        ]), "ATLAS_PLACEMENT_INPUT_INVALID");
+        await client.query("ROLLBACK TO SAVEPOINT invalid_atlas_places");
+        await client.query("RELEASE SAVEPOINT invalid_atlas_places");
+      }
+      // Re-sending a home alone keeps both extras. A legacy writer moving home to an extra removes that duplicate.
+      await writeAlsoIn(client, [home]);
+      const prior = await inspect();
+      assert(prior.rows.length === 1 && prior.rows[0]?.placement_also_in.length === 2, "ATLAS_ALSO_IN_UNEXPECTED_CHANGE");
+      await client.query("SELECT set_atlas_placements($1::jsonb, now())",
+        [JSON.stringify([{ ...home, subcategory: "cancer" }])]);
+      await client.query("SET LOCAL ROLE askrigor_reader");
+      const moved = (await readAlsoIn(client)).rows[0];
+      assert(moved?.subcategory_key === "cancer" && moved.also_in.map((place) => place.subcategoryKey).join() ===
+        "society-and-history", "ATLAS_ALSO_IN_LEGACY_MOVE");
+
+      await client.query("SET LOCAL ROLE askrigor_research_review");
+      await writeAlsoIn(client, [{ ...home, also_in: [] }]);
+      assert((await inspect()).rows[0]?.placement_also_in.length === 0, "ATLAS_ALSO_IN_WAS_NOT_CLEARED");
+      await writeAlsoIn(client, [{ ...home, also_in: extra }]);
+      await client.query("SELECT set_atlas_placements($1::jsonb, now())",
+        [JSON.stringify([{ ...home, category: null, subcategory: null }])]);
+      await client.query("SET LOCAL ROLE askrigor_reader");
+      assert((await client.query("SELECT 1 FROM atlas_also_in WHERE item_number = 'P-9001'")).rows.length === 0,
+        "ATLAS_ALSO_IN_HOME_DELETE_DID_NOT_CASCADE");
+    });
+    checks.push("atlas_also_in_bounds_roles_and_legacy_home_reads_writes_and_deletes");
 
     // Owner answer 229a (migration 0026): a report through the access role, the check's verdict through the review
     // role, an answer from someone else and never from its author, its take-down; a refused report keeps no text.

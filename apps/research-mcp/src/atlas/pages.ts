@@ -1985,9 +1985,12 @@ ${countsCharts(finding.numbers)}${method}`);
   const research = finding.research.length === 0 ? "" : folded("research", "The research behind it", html`<p>Each source this finding rests on, with how AskRigor read it. Words in quotation blocks are the paper’s own, which AskRigor found word for word in a text it fetched itself; the strongest thing against the finding is in AskRigor’s words.</p>
 ${finding.research.map(researchSource)}`);
 
-  const body = html`<p class="breadcrumbs"><a href="/atlas">Atlas</a>${finding.topic === null ? ""
+  const home = model.placement?.home;
+  const alsoIn = model.placement?.alsoIn ?? [];
+  const body = html`<p class="breadcrumbs"><a href="/atlas">Atlas</a>${home === undefined ? "" : html`${home.key === home.categoryKey ? "" : html` › <a href="/atlas/${home.categoryKey}">${home.categoryLabel}</a>`} › <a href="${home.path}">${home.label}</a>`}${finding.topic === null ? ""
     : html` › <a href="${topicPath(finding.topic.key)}">${finding.topic.label}</a>`}</p>
-${finding.kept ? html`<p class="notice-line" role="note">${KEPT_FOR_RESEARCH_LINE}</p>
+${alsoIn.length === 0 ? "" : html`<p class="meta">Also in ${joined(alsoIn.map(({ path, label }) => html`<a href="${path}">${label}</a>`), ", ")}</p>
+`}${finding.kept ? html`<p class="notice-line" role="note">${KEPT_FOR_RESEARCH_LINE}</p>
 ` : ""}${personBanner(finding)}${question}
 <h1 class="${text === undefined ? "claim" : "takeaway"}">${text?.title ?? personText(finding, "claim")}</h1>
 ${labelLine(finding)}${jumpLinks(parts)}${glanceSection(finding)}${text === undefined ? "" : studiesSection(text)}${text === undefined ? "" : html`<section aria-labelledby="means">

@@ -27,6 +27,7 @@ const ATLAS_MODERATION_FUNCTIONS = [
 const ATLAS_KEPT_FUNCTIONS = ["keep_atlas_publications", "inspect_atlas_kept_publications"];
 // Owner answer 229a: migration 0025's two placement functions, for the review role.
 const ATLAS_PLACEMENT_FUNCTIONS = ["set_atlas_placements", "inspect_atlas_placements"];
+const ATLAS_ALSO_IN_FUNCTIONS = ["set_atlas_placements_with_also_in", "inspect_atlas_placements_with_also_in"];
 // Owner answer 229a: migration 0026's report functions, four for the access role and two for the review role.
 const ATLAS_REPORT_ACCESS_FUNCTIONS = ["submit_atlas_report", "take_down_atlas_report", "set_atlas_report_answer",
   "forget_atlas_reports"];
@@ -147,6 +148,25 @@ describe("production living-evidence deployment", () => {
       }
     }
   });
+  it("keeps the old placement functions and grants the two also-in functions only to review", async () => {
+    const migration = await read("packages/evidence-repository/migrations/0052_atlas_also_in.sql");
+    const review = await read("infra/living-evidence-production/provision-research-review-role.sh");
+    const access = await read("infra/living-evidence-production/provision-research-access-role.sh");
+    expect(migration).toContain("REFERENCES atlas_placements(item_number) ON DELETE CASCADE");
+    expect(migration).toContain("CHECK (slot BETWEEN 1 AND 2)");
+    expect(migration).toContain("REVOKE ALL ON FUNCTION atlas_home_claims_its_place() FROM PUBLIC;");
+    expect(review).not.toContain("atlas_home_claims_its_place");
+    for (const name of ATLAS_ALSO_IN_FUNCTIONS) {
+      expect(migration).toContain(`REVOKE ALL ON FUNCTION ${name}(`);
+      expect(review).toContain(`GRANT EXECUTE ON FUNCTION living_evidence.${name}(`);
+      expect(access).not.toContain(name);
+    }
+    for (const name of ATLAS_PLACEMENT_FUNCTIONS) {
+      expect(review).toContain(`GRANT EXECUTE ON FUNCTION living_evidence.${name}(`);
+      expect(migration).not.toContain(`FUNCTION ${name}(`);
+    }
+  });
+
   it("keeps PostgreSQL private, non-root, bounded, and on a separate internal network", async () => {
     const compose = await read("infra/living-evidence-production/compose.yaml");
 
@@ -296,7 +316,7 @@ describe("production living-evidence deployment", () => {
     // 0037's dossier erasure (AskRigor#477 stage 1), 0040's eleven dossier publication functions (stage 2), 0041's
     // showing that records how, 0042's sixteen person-claim functions (Atlas Release B) and 0043's three news functions
     // (Atlas news, stage 1).
-    expect(provision.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(70);
+    expect(provision.match(/GRANT EXECUTE ON FUNCTION/gu)).toHaveLength(72);
     expect(migration).toContain("ADD COLUMN IF NOT EXISTS failure_code text");
     expect(migration).toContain("ADD COLUMN IF NOT EXISTS failed_at timestamptz");
     expect(migration).toContain("(status = 'FAILED' AND completed_at IS NULL");
@@ -672,12 +692,12 @@ describe("production living-evidence deployment", () => {
     expect(granted.filter((name) => name!.includes("atlas")))
       .toEqual([...ATLAS_REVIEW_FUNCTIONS, ...ATLAS_PUBLICATION_FUNCTIONS, "set_atlas_publication_topic", "set_atlas_caller_reviewed_topic",
         ...ATLAS_MODERATION_FUNCTIONS,
-        ...ATLAS_KEPT_FUNCTIONS, ...ATLAS_PLACEMENT_FUNCTIONS, ...ATLAS_REPORT_REVIEW_FUNCTIONS, ...ATLAS_GLANCE_FUNCTIONS,
+        ...ATLAS_KEPT_FUNCTIONS, ...ATLAS_PLACEMENT_FUNCTIONS, ...ATLAS_ALSO_IN_FUNCTIONS, ...ATLAS_REPORT_REVIEW_FUNCTIONS, ...ATLAS_GLANCE_FUNCTIONS,
         ...ATLAS_CHALLENGE_FUNCTIONS, ...ATLAS_SHOW_FUNCTIONS, ...ATLAS_NEWS_REVIEW_FUNCTIONS, ...ATLAS_PERSON_FUNCTIONS]);
     // With the three contribution functions, migration 0019's six (owner answer 173), 0037's dossier erasure, 0040's
     // eleven dossier publication functions (AskRigor#477 stage 2), 0041's showing, 0042's sixteen person-claim
     // functions (Atlas Release B) and 0043's three news functions.
-    expect(granted).toHaveLength(70);
+    expect(granted).toHaveLength(72);
     // Each grant names the function's exact signature, as the migration's REVOKE does.
     const signature = (text: string, prefix: string) => {
       const start = text.indexOf(prefix) + prefix.length;

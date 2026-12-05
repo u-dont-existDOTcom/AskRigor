@@ -10,6 +10,7 @@ export interface AtlasSubcategory {
   /** The page's path segment, such as colds-flu-and-infections. */
   key: string;
   label: string;
+  group?: "problem" | "kind";
 }
 
 export interface AtlasCategory {
@@ -49,9 +50,6 @@ export const HEALTH: AtlasCategory = Object.freeze({
   ]),
 });
 
-/** Every category the Atlas has; Health is the first and, for now, the only one. */
-export const ATLAS_CATEGORIES: readonly AtlasCategory[] = Object.freeze([HEALTH]);
-
 export const CATEGORY_KEY = /^[a-z][a-z0-9-]{0,59}$/u;
 
 export const healthPath = (subcategoryKey?: string) =>
@@ -63,4 +61,60 @@ export function categoryOf(key: string): AtlasCategory | undefined {
 
 export function subcategoryOf(categoryKey: string, subcategoryKey: string): AtlasSubcategory | undefined {
   return categoryOf(categoryKey)?.subcategories.find((entry) => entry.key === subcategoryKey);
+}
+
+const kind = (key: string, label: string): AtlasSubcategory => ({ key, label, group: "kind" });
+
+/** Owner answer 453. The old list remains the view when reader pages are off. */
+export const READER_HEALTH: AtlasCategory = {
+  ...HEALTH,
+  subcategories: [
+    ...HEALTH.subcategories.filter(({ key }) => key !== "supplements" && key !== "toxins-and-detox")
+      .map((entry): AtlasSubcategory => ({ ...entry, group: "problem" })),
+    { key: "lungs-breathing-and-allergies", label: "Lungs, breathing and allergies", group: "problem" },
+    { key: "cancer", label: "Cancer", group: "problem" },
+    kind("vaccines", "Vaccines"),
+    kind("supplements", "Supplements"),
+    kind("medicines", "Medicines"),
+    kind("herbs-and-plants", "Herbs and plants"),
+    kind("food-and-diet", "Food and diet"),
+    kind("practices-and-therapies", "Practices and therapies"),
+    kind("tests-and-screening", "Tests and screening"),
+    kind("toxins-and-detox", "Toxins and exposures"),
+  ],
+};
+
+export const SOCIETY_AND_HISTORY: AtlasCategory = {
+  key: "society-and-history", label: "Society and history", subcategories: [],
+};
+export const SOCIETY_AND_HISTORY_PATH = "/atlas/society-and-history";
+
+export const ATLAS_CATEGORIES: readonly AtlasCategory[] = [READER_HEALTH, SOCIETY_AND_HISTORY];
+
+export interface AtlasPlace extends AtlasSubcategory {
+  categoryKey: string;
+  categoryLabel: string;
+  path: string;
+}
+
+/** A top-level category without subcategories uses its own key in both storage fields. */
+export function atlasPlaceOf(categoryKey: string, subcategoryKey: string): AtlasPlace | undefined {
+  const category = categoryOf(categoryKey);
+  if (category === undefined) return undefined;
+  const place = category.subcategories.length === 0 && category.key === subcategoryKey
+    ? category : subcategoryOf(categoryKey, subcategoryKey);
+  if (place === undefined) return undefined;
+  return { key: place.key, label: place.label, categoryKey, categoryLabel: category.label,
+    path: category === SOCIETY_AND_HISTORY ? SOCIETY_AND_HISTORY_PATH : healthPath(place.key) };
+}
+
+export const ATLAS_PLACE_KEYS = ATLAS_CATEGORIES.flatMap(({ key, subcategories }) =>
+  subcategories.length === 0 ? [key] : subcategories.map((entry) => entry.key));
+
+export function atlasPlaceByKey(key: string): AtlasPlace | undefined {
+  for (const { key: categoryKey } of ATLAS_CATEGORIES) {
+    const place = atlasPlaceOf(categoryKey, key);
+    if (place !== undefined) return place;
+  }
+  return undefined;
 }

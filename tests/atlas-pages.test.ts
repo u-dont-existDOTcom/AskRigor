@@ -2217,6 +2217,76 @@ describe("the Health pages (owner answer 229a)", () => {
     expect((await text(base, "/atlas/health/not-a-subcategory")).response.status).toBe(404);
   });
 
+  it("shows both ways into Health, then home and secondary places, only with reader pages enabled", async () => {
+    const { source, shown, placements, numbers } = await placed();
+    const review = new AtlasPlacementReview({ placements, now: () => new Date(at) });
+    expect(await review.run({ action: "place_items", placements: [
+      { item: shown.effect, subcategory: "vaccines", also_in: ["lungs-breathing-and-allergies", "society-and-history"] },
+      { item: shown.hip, subcategory: "lungs-breathing-and-allergies" },
+      { item: shown.nothingFound, subcategory: "society-and-history" },
+      { item: numbers.lowDose, subcategory: "sleep", also_in: ["cancer"] },
+    ] })).toMatchObject({ ok: true, placements: { changed: 4 } });
+    const legacy = await serve(pages(source));
+    expect((await text(legacy, "/atlas/health")).body).not.toContain("By kind");
+    const legacyFinding = (await text(legacy, `/atlas/findings/${shown.effect}`)).body;
+    expect(legacyFinding).not.toContain("Also in ");
+    expect(legacyFinding).not.toContain('href="/atlas/health/vaccines"');
+    for (const path of ["/atlas/health/vaccines", "/atlas/health/lungs-breathing-and-allergies", "/atlas/society-and-history"]) {
+      expect((await text(legacy, path)).response.status, path).toBe(404);
+    }
+
+    const enabled = await serve(pages(source, { readerPages: true }));
+    const health = (await text(enabled, "/atlas/health")).body;
+    const [problems, kinds] = health.split("<h2>By kind</h2>");
+    expect(problems).toContain("<h2>By problem</h2>");
+    expect(problems).toContain('href="/atlas/health/lungs-breathing-and-allergies">Lungs, breathing and allergies</a> <span class="meta">(2 items)');
+    expect(problems).toContain('href="/atlas/health/cancer">Cancer</a> <span class="meta">(1 item)');
+    expect(kinds).toContain('href="/atlas/health/vaccines">Vaccines</a>');
+    expect(kinds).toContain('href="/atlas/health/toxins-and-detox">Toxins and exposures</a>');
+    expect(kinds).toContain('href="/atlas/society-and-history">Society and history</a>');
+
+    const lungPage = (await text(enabled, "/atlas/health/lungs-breathing-and-allergies")).body;
+    expect(lungPage).toContain("<h2>Also about this, filed elsewhere</h2>");
+    const [lungHome, lungElsewhere] = lungPage.split("<h2>Also about this, filed elsewhere</h2>");
+    expect(lungHome).toContain(`href="/atlas/findings/${shown.hip}"`);
+    expect(lungHome).not.toContain(`href="/atlas/findings/${shown.effect}"`);
+    expect(lungElsewhere).toContain(`href="/atlas/findings/${shown.effect}"`);
+    const society = await text(enabled, "/atlas/society-and-history");
+    expect(society.response.status).toBe(200);
+    const [societyHome, societyElsewhere] = society.body.split("<h2>Also about this, filed elsewhere</h2>");
+    expect(societyHome).toContain(`href="/atlas/findings/${shown.nothingFound}"`);
+    expect(societyElsewhere).toContain(`href="/atlas/findings/${shown.effect}"`);
+    expect((await text(enabled, "/atlas/health/society-and-history")).response.status).toBe(404);
+
+    const finding = (await text(enabled, `/atlas/findings/${shown.effect}`)).body;
+    expect(finding).toContain('<a href="/atlas/health">Health</a> › <a href="/atlas/health/vaccines">Vaccines</a>');
+    expect(finding).toContain('Also in <a href="/atlas/health/lungs-breathing-and-allergies">Lungs, breathing and allergies</a>, ' +
+      '<a href="/atlas/society-and-history">Society and history</a>');
+    const societyFinding = (await text(enabled, `/atlas/findings/${shown.nothingFound}`)).body;
+    expect(societyFinding).toContain('<a href="/atlas">Atlas</a> › <a href="/atlas/society-and-history">Society and history</a>');
+
+    await review.run({ action: "place_items", placements: [{ item: shown.effect, subcategory: "vaccines" }] });
+    expect((await placements.listPlacements()).find(({ itemNumber }) => itemNumber === shown.effect)?.alsoIn).toHaveLength(2);
+    await review.run({ action: "place_items", placements: [{ item: shown.effect, subcategory: "vaccines", also_in: [] }] });
+    expect((await placements.listPlacements()).find(({ itemNumber }) => itemNumber === shown.effect)?.alsoIn).toBeUndefined();
+  });
+
+  it("refuses invalid extra places with the entire batch intact", async () => {
+    const { placements, shown } = await placed();
+    const review = new AtlasPlacementReview({ placements, now: () => new Date(at) });
+    const before = await placements.listPlacements();
+    for (const [subcategory, also_in] of [
+      ["sleep", ["sleep"]], ["sleep", ["eyes", "eyes"]], ["sleep", ["eyes", "cancer", "vaccines"]],
+      ["sleep", ["unknown"]], [null, ["eyes"]],
+    ] as const) {
+      expect(await review.run({ action: "place_items", placements: [
+        { item: shown.hip, subcategory: "vaccines" },
+        { item: shown.effect, subcategory, also_in: [...also_in] },
+      ] })).toMatchObject({ ok: false, error: { code: "invalid_request" } });
+    }
+    expect(await placements.listPlacements()).toEqual(before);
+  });
+
   it("leaves a finding kept for AskRigor's research off Health, its rows at a glance and the unplaced list", async () => {
     const { store, shown, placements, source } = await placed();
     await store.publications.keep({ publicationNumbers: [shown.effect, shown.nothingFound], atlasNumbers: [], keep: true,
@@ -2241,7 +2311,8 @@ describe("the Health pages (owner answer 229a)", () => {
     expect(listed).not.toContain(shown.effect);
     expect(listed).not.toContain(shown.hip);
     expect(listed).toContain(shown.nothingFound);
-    expect(unplaced.placements!.subcategories).toHaveLength(22);
+    expect(unplaced.placements!.subcategories).toHaveLength(31);
+    expect(unplaced.placements!.subcategories).toContainEqual({ key: "society-and-history", label: "Society and history" });
 
     const done = await review.run({ action: "place_items", placements: [
       { item: shown.nothingFound, subcategory: "brain-and-memory" }, { item: shown.hip, subcategory: null }] });

@@ -1570,3 +1570,20 @@ Set `ASKRIGOR_ERROR_LOG_READER_DATABASE_URL` in the maintainer's host-side envir
 ```
 
 The script returns counts per UTC day, tool, error kind, source, app and outcome, plus the entries in the window. It uses a read-only snapshot and excludes expired rows. Use the terminal output for diagnosis and avoid capturing it in shared logs, reports or backups. Verify every configured logical database backup adds `--exclude-table-data=living_evidence.research_error_log` and check that volume snapshots and database statement logging exclude row payloads. The table is unlogged so WAL and PostgreSQL physical backups omit its contents. If rolling back to an image without the sweep, stop the writer and empty `living_evidence.research_error_log` using the database administrator. Keep the nullable account preference column. Verify expiry and role isolation before accepting the release.
+
+### Atlas placement migration 0052
+
+The existing `atlas_placements` relation remains the source of home placements. `atlas_also_in` holds up to two
+secondary rows per home in slots 1 and 2. `atlas_placements_with_also_in` exposes `item_number`, `category_key`,
+`subcategory_key`, `placed_at` and `also_in`. The reader's default SELECT grant covers the view. The review role
+keeps the two legacy functions and gains `set_atlas_placements_with_also_in(jsonb, timestamptz)` and
+`inspect_atlas_placements_with_also_in()`. The access role and PUBLIC receive neither.
+
+Stage B2 can check the new columns and grants with the release kit's migration checks. In the acceptance database,
+the same checks use the actual role provisioning and exercise the old and new functions against the upgraded schema.
+
+An image-only rollback keeps every home and secondary row. The previous image reads the home table and uses the
+old review functions. Its public category tree shows the existing paths it recognizes. Secondary places and homes
+in newly added categories become visible again with the new reader pages. The attachment follows the home row's
+lifetime even during rollback, and the home's new place takes precedence if an old writer moves it to an existing
+secondary place.

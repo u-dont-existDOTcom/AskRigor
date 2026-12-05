@@ -77,7 +77,14 @@ const digestOf = (text: string) => {
   return createHash("sha256").update(reduced).digest("hex");
 };
 
-export async function atlasReachSnapshot(): Promise<AtlasReachSnapshot> {
+export const REACH_READER_TREE_PATHS = [
+  "/atlas/health", "/atlas/health/toxins-and-detox", "/atlas/health/lungs-breathing-and-allergies",
+  "/atlas/health/cancer", "/atlas/health/vaccines", "/atlas/health/medicines", "/atlas/health/herbs-and-plants",
+  "/atlas/health/food-and-diet", "/atlas/health/practices-and-therapies", "/atlas/health/tests-and-screening",
+  "/atlas/society-and-history",
+] as const;
+
+export async function atlasReachSnapshot(readerTree = false): Promise<AtlasReachSnapshot> {
   let clock = SAVED_AT;
   const now = () => new Date(clock);
   const publications = new InMemoryAtlasPublicationStore();
@@ -122,13 +129,13 @@ export async function atlasReachSnapshot(): Promise<AtlasReachSnapshot> {
   }
 
   const source = new InMemoryAtlasPageSource({ publications });
-  const handler = createAtlasPagesHandler({ enabled: true, source, signal: new AtlasChangeSignal() });
+  const handler = createAtlasPagesHandler({ enabled: true, source, signal: new AtlasChangeSignal(), readerPages: readerTree });
   const server = createAskRigorHttpServer({ publicServerEnabled: false, atlasPagesHandler: handler });
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
   const pages: Record<string, AtlasReachPage> = {};
   try {
-    const paths = ["/atlas", "/atlas/findings", "/atlas/topics", `/atlas/topics/${VELMOR_TOPIC.key}`,
+    const paths = readerTree ? REACH_READER_TREE_PATHS : ["/atlas", "/atlas/findings", "/atlas/topics", `/atlas/topics/${VELMOR_TOPIC.key}`,
       "/atlas/search?q=zentarine", "/atlas/search?q=Zentaro", "/atlas/map", "/atlas/sitemap.xml", "/atlas/changes",
       "/atlas/challenges", "/atlas/health", `/atlas/health/${HEALTH.subcategories[0]!.key}`,
       ...Object.values(numbers).map((number) => `/atlas/findings/${number}`)];

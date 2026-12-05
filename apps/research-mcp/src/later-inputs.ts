@@ -355,7 +355,7 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "clear_challenge: P numbers, up to 100."),
     // Owner answer 229a: where items sit under Health.
     placements: placementsInputSchema.optional()
-      .describe("With place_items: [{item, subcategory}], 1 to 200 entries; subcategory a key list_unplaced lists, or null."),
+      .describe("With place_items: [{item, subcategory, also_in?}], 1 to 200 entries. Use a home key or null, and up to two extra keys from list_unplaced."),
     // Owner answer 229a: people's reports.
     reportState: z.enum(["received", "published", "held", "refused"]).optional()
       .describe("With list_reports: the state to list; received (the check's queue) by default."),

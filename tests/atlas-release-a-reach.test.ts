@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { ATLAS_HOME_ROUTES, QUICK_ANSWER_MISSES_IT } from "../apps/research-mcp/src/atlas/pages.js";
 import {
   REACH_HOME_SENTENCES,
+  REACH_READER_TREE_PATHS,
   REACH_TEST_SENTENCE,
   atlasReachSnapshot,
   type AtlasReachSnapshot,
@@ -46,5 +47,17 @@ describe("what a signed-out reader and the lookup tool reach, with saved finding
     // The lookup tool returns the same findings, in the same words, the kept one included.
     expect(now.lookup).toEqual(main.lookup);
     expect(main.lookup["query Zentaro"]!.findings).toEqual([main.publications.person]);
+  });
+});
+
+describe("the reader Health tree reaches the approved places", () => {
+  it("adds only the named place pages and preserves lookup", async () => {
+    const main = JSON.parse(await readFile(new URL("./fixtures/atlas-reach-main.json", import.meta.url), "utf8")) as
+      AtlasReachSnapshot & { readerTree: AtlasReachSnapshot["pages"] };
+    const reader = await atlasReachSnapshot(true);
+    expect(Object.keys(reader.pages)).toEqual([...REACH_READER_TREE_PATHS]);
+    expect(reader.pages).toEqual(main.readerTree);
+    expect(reader.publications).toEqual(main.publications);
+    expect(reader.lookup).toEqual(main.lookup);
   });
 });
