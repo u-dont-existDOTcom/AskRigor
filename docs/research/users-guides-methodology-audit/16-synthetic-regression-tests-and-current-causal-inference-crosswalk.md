@@ -201,7 +201,7 @@ The appropriate protocol trigger is not “use g-methods in every cohort.” It 
 
 ## 6. Overall regression-suite result
 
-All seven executed numerical assertions passed:
+At the initial checkpoint, seven numerical assertions had passed; after adding the three cases in Section 9, the suite totals ten passed assertions:
 1. equal marginal distributions can conceal different individual-effect distributions;
 2. randomization can produce wider treated-arm sample spread under a constant treatment effect;
 3. equal, treatment-wider and control-wider variances yield different SD_D bounds and expose the one-sided HRP rule's limitation;
