@@ -693,6 +693,7 @@ records decisions and their sources; it adds no authority to the list above.
 - [Evidence memo 07 — ROBINS-I, Core GRADE and pragmatic pathways](research/users-guides-methodology-audit/07-robins-i-core-grade-and-pragmatic-pathways.md): Guyatt's exact position, current GRADE dual pathway, ROBINS-I V2 draft and Penn CEP adaptation.
 - [Evidence memo 08 — noninferiority appraisal gap](research/users-guides-methodology-audit/08-noninferiority-and-estimand-appraisal-gap.md): HRP gap analysis against Users' Guides Chapter 7, ICH E10, FDA guidance, ICH E9(R1) and CONSORT extension.
 
+- [Evidence memo 09 — decision log and open questions](research/users-guides-methodology-audit/09-decision-log-and-open-questions.md): provisional retain/adapt/reject/defer decisions, cross-resource contradictions, source-access limits, and the missing AskRigor planning-tool blocker.
 ## Privacy
 
 - `living-evidence-source-storage-policy.md`: approved isolated-pilot and
