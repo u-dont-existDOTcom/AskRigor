@@ -117,3 +117,10 @@ This confirms a gap for interpreting published meta-analyses. It does not imply 
 | X-19 | HRP noninferiority design entry recognizes prespecified margins but lacks explicit margin justification, assay sensitivity, constancy and estimand strategy. | Confirmed protocol under-specification. | Add dedicated NI appraisal only after owner review and synthetic tests. |
 | X-20 | Hernán & Robins' identification conditions (exchangeability, positivity, consistency) and time-varying treatment-confounder feedback are not named in canonical HRP/Universal. | Potential semantic coverage gap. | Map equivalent existing rules before deciding whether explicit identification assumptions need to be added. |
 
+
+
+## 9. Exact HRP tool-routing and GRADE-pathway gap
+
+Canonical HRP 20.6.54 `EvidenceQualityBiasAndCOI` currently routes RCTs to Cochrane RoB 2; “Observational” to ROBINS-I or Newcastle-Ottawa; systematic reviews to AMSTAR 2; diagnostic tests to QUADAS-2; guidelines to AGREE II; animal studies to SYRCLE; and certainty to GRADE or transparent modified GRADE. This is under-specified because it does not distinguish intervention effects from exposure effects, identify ROBINS-E, record ROBINS-I V2's cohort-only draft status, or route new diagnostic-accuracy reviews to QUADAS-3. The separate `StudyDesignCapabilityMatrix` describes diagnostic accuracy but does not update the tool route.
+
+The HRP also does not specify which current GRADE pathway is used for NRSI. The October 2026 GRADE Book explicitly describes (a) starting NRSI at low certainty, and (b) starting high when a structured tool such as ROBINS-I is used to assess confounding/selection against a target trial. It warns against double-counting overlapping GRADE domains. The HRP's generic “GRADE or transparent modified GRADE” wording leaves the selected route and double-counting safeguard unspecified. This is a confirmed tool-routing and reporting gap, not a claim that GRADE itself lacks guidance.
