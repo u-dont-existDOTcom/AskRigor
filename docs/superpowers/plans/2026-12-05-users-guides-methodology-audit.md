@@ -351,3 +351,8 @@ Latest PR check before this checkpoint:
 - Head branch: research/users-guides-methodology-audit-20261205.
 - Verified head before this plan update: a1a22b6b40747dd9e1fc6739bf090bdc6e51c94d.
 - No canonical HRP/Universal files were edited; no merge, release or deployment.
+
+
+## PR mergeability recheck — after the map-filing checkpoint
+
+After the latest plan commit, GitHub reports PR #640 still open, draft and unmerged, but `mergeable=false`. This may indicate a conflict or a GitHub mergeability state requiring refresh; no rebase or conflict resolution was attempted because this task is documentation-only and does not authorize changing PR integration state. Verify again before any future rebase or merge request.
