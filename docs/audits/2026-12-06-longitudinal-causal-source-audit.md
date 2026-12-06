@@ -170,3 +170,35 @@ This source adds a different diagnostic family from the Cain dynamic-regime exam
 
 Do not conflate the case-cohort sampling weights with the inverse-probability treatment/censoring weights. Do not interpret the erratum as changing the substantive result. The paper is a useful positive fixture for a source audit that checks whether a case-cohort MSM has respected the sampling design in both the partial likelihood and the weight models.
 
+
+
+## 6. Caniglia et al. (2019 Research Square v1) versus 2021 journal version
+
+**2019 source:** Caniglia EC et al., “Estimating Optimal Dynamic Treatment Strategies Under Resource Constraints Using Dynamic Marginal Structural Models,” Research Square DOI [10.21203/rs.2.18323/v1](https://doi.org/10.21203/rs.2.18323/v1), posted 6 December 2019. [Full Research Square PDF](https://assets-eu.researchsquare.com/files/rs-8947/v1_covered.pdf?c=1631828748). The Research Square PDF identifies the 2021 *Statistics in Medicine* paper as its version of record.  
+**2021 source:** Caniglia EC et al., *Statistics in Medicine* 40(23):4996–5005, DOI [10.1002/sim.9107](https://doi.org/10.1002/sim.9107), PMID 34184763, PMCID PMC9017598. [PMC full-text extraction](https://pmc.ncbi.nlm.nih.gov/articles/PMC9017598/).  
+**Access:** complete Research Square v1 PDF and full 2021 PMC-indexed article text inspected. This is a substantive version comparison, not just an abstract comparison.
+
+### What remained materially the same
+
+- Same four authors and core method: dynamic marginal structural models for clinical outcome and resource use, strategy replication, artificial censoring when observed histories cease to follow assigned strategies, and inverse-probability weighting.
+- Same three explicitly stated identifying assumptions: sequential positivity, consistency and sequential exchangeability.
+- Same no-interference assumption, with an explicit statement that the method does not model competition between individuals for access to care, even though the motivation discusses competition and scarcity.
+- Same parameterized 31-strategy CD4 monitoring family, eligibility concept, 24-month virologic-failure outcome, hypothetical cap of four monitoring tests per person over 24 months, 500 bootstrap samples, and selected threshold of 320 cells/µL.
+- The 2019 Research Square v1 already includes the conservative confidence-bound alternative: choose 300 cells/µL if requiring the upper confidence bound for expected measurements to remain within the cap. This is **not** a feature newly introduced in the 2021 journal version.
+
+### Corrections visible in the 2021 version
+
+1. **Direction of the generic strategy indicator:** the 2019 Research Square v1 defines the example strategy using (1{L_{t-1}>x}), while the 2021 journal version uses (1{L_t<x}). The application throughout both versions says more frequent monitoring occurs when CD4 is *below* the threshold. Given that (L) is CD4 count, the journal version's less-than direction matches the clinical rule; the preprint's greater-than direction appears to be a sign error in the generic strategy definition. Do not silently call this a changed empirical result: the application and reported threshold results are the same.
+2. **Resource-boundary inequality:** the 2019 Research Square v1 defines the admissible strategy set with (E[D(g)]<kappa), while the 2021 journal version uses (E[D(g)]leqkappa). The application in the preprint already describes strategies with average resource use at or below the cap. The journal notation therefore aligns the formal definition with the applied selection rule and includes equality at the cap.
+3. **More explicit empirical sample counts in the journal text:** the 2021 full-text version reports 47,635 eligible individuals and 1,476,685 expanded strategy copies. These counts were not located in the extracted Research Square v1 text. This is a reporting detail unless the underlying cohort/replication code demonstrates a changed sample; no such change is established here.
+4. **Conservative selection:** already present in the 2019 Research Square v1 and retained in 2021. At (kappa=4), the point-estimate optimum is 320 (estimated 3.96 measurements; 95% CI 3.84–4.08); applying the conservative upper-confidence-bound rule selects 300 (3.88; 95% CI 3.75–4.00).
+5. **Application and table:** the 2021 table reproduces the same point estimates and confidence intervals as the 2019 Research Square v1, including 8.27% virologic-failure risk and 3.96 expected measurements at threshold 320. No changed numerical result was identified in the main text/table comparison.
+
+### Important unresolved methodological reporting issue
+
+Both the Research Square v1 and the 2021 journal main text say inverse-probability weights are used to correct selection induced by artificial censoring, but neither gives a sufficiently detailed application-specific censoring-weight model specification in the main text to reproduce it: the model form, numerator/denominator covariate history, weight distribution, truncation rule and empirical sequential-positivity diagnostics are not fully reported there. The generic dyn-MSM weight expression is provided, but that is not a complete report of the HIV application’s fitted censoring models. A supplement/code audit may resolve some of this. This is a documentation/replicability question, not proof that the weights were calculated incorrectly.
+
+### Interpretation
+
+The main version-to-version changes are two mathematical corrections: the sign of the generic CD4 threshold strategy and inclusion of equality at the resource cap. The empirical application, reported threshold, table values, assumptions, and central method remain stable. The resource constraint remains an average per-person utilization constraint under no competition, not a model of a fixed number of appointments being allocated among patients. The paper's abstract language about competition should not be used to claim it solves actual queueing/capacity allocation.
+
