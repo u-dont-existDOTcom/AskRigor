@@ -58,7 +58,7 @@ Fit audit: `docs/audits/2026-12-06-hrp-longitudinal-method-gate-fit-audit.md`.
 - Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v2`, `GRADER-KEY.json`
   - Git blob SHA: `0f85835ece49a387db73b658ad3c928a9fd4be2a`
 - Private evaluation protocol: same private branch, `EVALUATION-PROTOCOL.md`
-  - Git blob SHA: `a3cf85ac1e0e1b58d3b941f1b40b6f3ba6727013`
+  - Git blob SHA: `bab2e533cbe8620d8021e0e312b9510f22f3b2af`
 - Private manual execution packet Git blob SHA: `448bdd019a3b173fdd912eab99a440f944a51f87`
 - Private manual execution packet: same private branch, `MANUAL-CHAT-EXECUTION-PACKET.md`
   - Git blob SHA: `448bdd019a3b173fdd912eab99a440f944a51f87`
@@ -84,8 +84,8 @@ The earlier v1 pilot and its artifacts are superseded. The active task lock now 
 
 - Public model inputs: benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl, blob ef360f5dddea4cf777b74ed319c3ef8db8328075.
 - Private grader key: owner-pages branch research/askrigor-longitudinal-causal-benchmark-v2, GRADER-KEY.json, blob 0f85835ece49a387db73b658ad3c928a9fd4be2a.
-- Private evaluation protocol: same branch, EVALUATION-PROTOCOL.md, blob a3cf85ac1e0e1b58d3b941f1b40b6f3ba6727013.
-- Private case-review directive: same branch, CASE-REVIEW-DIRECTIVE.md, blob 04ccc2c71c87698109c04e07aca331727ec5fcf6.
+- Private evaluation protocol: same branch, EVALUATION-PROTOCOL.md, blob bab2e533cbe8620d8021e0e312b9510f22f3b2af.
+- Private case-review directive: same branch, CASE-REVIEW-DIRECTIVE.md, blob 73bcdcc31116a25a9dda70dc1c93c4accf67d182.
 - Private manual execution packet: same branch, MANUAL-CHAT-EXECUTION-PACKET.md, blob 448bdd019a3b173fdd912eab99a440f944a51f87.
 - Candidate rule: public branch docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md, blob 483d062d8fd875f8792fca89e6d9b4aeac32d420.
 
@@ -98,12 +98,12 @@ The manual zero-model-API-spend route is prepared but not executed. Before eithe
 The next required owner action is the independent review chat. If it returns PASS, run the two producing chats and the blinded grader, saving raw outputs in private owner-pages. The producing chats must not receive the private grader key. The grading chat receives anonymized outputs and the private key only after both outputs are frozen. Same-model-family review/grading is a separate context, not an independent model-family replication; disclose that limitation.
 
 
-The mandatory independent case-review directive is pinned at `CASE-REVIEW-DIRECTIVE.md`, private v2 branch blob `04ccc2c71c87698109c04e07aca331727ec5fcf6`. The manual sequence is four Temporary Chats: independent case review, baseline arm, candidate arm, blinded grader. No model outputs exist; the reviewer must PASS before the producing arms are run.
+The mandatory independent case-review directive is pinned at `CASE-REVIEW-DIRECTIVE.md`, private v2 branch blob `73bcdcc31116a25a9dda70dc1c93c4accf67d182`. The manual sequence is four Temporary Chats: independent case review, baseline arm, candidate arm, blinded grader. No model outputs exist; the reviewer must PASS before the producing arms are run.
 
 
 ## Latest authoritative v2 pre-run gate — 2026-12-06
 
-The active benchmark is now the **22-case v2 pilot**, superseding the earlier v1 21-case packet before any model output was generated. The exact public model-input blob is `ef360f5dddea4cf777b74ed319c3ef8db8328075`; the private grader key is `0f85835ece49a387db73b658ad3c928a9fd4be2a`; the private evaluation protocol is `a3cf85ac1e0e1b58d3b941f1b40b6f3ba6727013`; the private manual execution packet is `448bdd019a3b173fdd912eab99a440f944a51f87`; the independent case-review directive is `04ccc2c71c87698109c04e07aca331727ec5fcf6`; and the private run-receipt template is `606c8125821028f722660783f9b6f9e74dcbf2e4`. The private benchmark workspace is pinned at commit `145a6c62edb0097687b1ec92054c20fd5489bf18`.
+The active benchmark is now the **22-case v2 pilot**, superseding the earlier v1 21-case packet before any model output was generated. The exact public model-input blob is `ef360f5dddea4cf777b74ed319c3ef8db8328075`; the private grader key is `0f85835ece49a387db73b658ad3c928a9fd4be2a`; the private evaluation protocol is `bab2e533cbe8620d8021e0e312b9510f22f3b2af`; the private manual execution packet is `448bdd019a3b173fdd912eab99a440f944a51f87`; the independent case-review directive is `73bcdcc31116a25a9dda70dc1c93c4accf67d182`; and the private run-receipt template is `606c8125821028f722660783f9b6f9e74dcbf2e4`. The private benchmark workspace is pinned at commit `145a6c62edb0097687b1ec92054c20fd5489bf18`.
 
 Composition: 22 cases; 17 trigger cases (9 core method defects, 1 source-version interpretation challenge, 7 adequate/qualified trigger controls) and 5 no-trigger controls (4 ordinary no-trigger cases plus 1 target-trial-only control). The 22 input IDs and private key rows have matching counts. The model-input file contains only case IDs and case text; the expected findings remain private.
 
@@ -139,11 +139,11 @@ After the LCM-18 source correction, the public and private v2 artifacts and all 
 
 - Public model inputs: `benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl`, blob `ef360f5dddea4cf777b74ed319c3ef8db8328075`.
 - Private grader key: `GRADER-KEY.json`, blob `0f85835ece49a387db73b658ad3c928a9fd4be2a`.
-- Private case-review directive: blob `04ccc2c71c87698109c04e07aca331727ec5fcf6`.
-- Private evaluation protocol: blob `a3cf85ac1e0e1b58d3b941f1b40b6f3ba6727013`.
+- Private case-review directive: blob `73bcdcc31116a25a9dda70dc1c93c4accf67d182`.
+- Private evaluation protocol: blob `bab2e533cbe8620d8021e0e312b9510f22f3b2af`.
 - Private manual execution packet: blob `448bdd019a3b173fdd912eab99a440f944a51f87`.
 - Private run-receipt template: blob `606c8125821028f722660783f9b6f9e74dcbf2e4`.
-- Private benchmark branch head: `273aa9feb650f67132ea0e573049a506e9010570`.
+- Private benchmark branch head: `04f778e67e1ca8fbe8b4bee4ef9d52383ab27e4c`.
 
 The active task lock was refreshed to these identities. Case count/composition are unchanged. The benchmark remains DRAFT / NOT FROZEN / NOT RUN; no outputs exist. Independent case review must use the refreshed directive and exact blobs.
 
@@ -159,10 +159,13 @@ The primary-source comparison now identifies the exact residual issue:
 LCM-18's public prompt, private key, independent review directive, evaluation protocol, manual execution packet, and run-receipt template have all been updated again to test this exact distinction. Current artifact identities:
 - Model inputs: `ef360f5dddea4cf777b74ed319c3ef8db8328075`.
 - Private grader key: `0f85835ece49a387db73b658ad3c928a9fd4be2a`.
-- Case-review directive: `04ccc2c71c87698109c04e07aca331727ec5fcf6`.
-- Evaluation protocol: `a3cf85ac1e0e1b58d3b941f1b40b6f3ba6727013`.
+- Case-review directive: `73bcdcc31116a25a9dda70dc1c93c4accf67d182`.
+- Evaluation protocol: `bab2e533cbe8620d8021e0e312b9510f22f3b2af`.
 - Manual packet: `448bdd019a3b173fdd912eab99a440f944a51f87`.
 - Run receipt: `606c8125821028f722660783f9b6f9e74dcbf2e4`.
-- Private branch head: `273aa9feb650f67132ea0e573049a506e9010570`.
+- Private branch head: `04f778e67e1ca8fbe8b4bee4ef9d52383ab27e4c`.
 
 The active task lock has been refreshed. The 22-case composition is unchanged. Benchmark remains DRAFT / NOT FROZEN / NOT RUN; no outputs exist.
+
+
+The independent review and evaluation packet hashes were re-read and refreshed after the final correction to LCM-18's residual timing interpretation. Current private branch head is `04f778e67e1ca8fbe8b4bee4ef9d52383ab27e4c`; the active lock points to it. The benchmark remains unrun.
