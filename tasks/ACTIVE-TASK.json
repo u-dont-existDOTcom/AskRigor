@@ -52,7 +52,8 @@
     ],
     "zeroSpendRoute": "manual_three_temporary_chats_prepared_owner_operated_not_executed",
     "defectCases": 9,
-    "currentBlocker": "Manual three-Temporary-Chat route is documented in private benchmark v2 but not executed. This chat cannot create or operate the separate Temporary Chats; owner must run them in the ChatGPT UI. No model outputs have been generated."
+    "currentBlocker": "Manual three-Temporary-Chat route is documented in private benchmark v2 but not executed. This chat cannot create or operate the separate Temporary Chats; owner must run them in the ChatGPT UI. No model outputs have been generated.",
+    "manualExecutionPacketBlobSha": "ba457a3234ceddd3a83cd380be584536bdf3e536"
   },
   "benchmarkInputs": "benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-pilot-v2",
@@ -114,7 +115,7 @@
   "privateGraderKeyGitBlobSha": "acd9e516ca56f12db872bcee11217aa2a3827fe7",
   "evaluationProtocolGitBlobSha": "e0ecc2dbdbf66a45682a92e93e3ea3bf74567313",
   "manualExecutionPacket": "research/askrigor-longitudinal-causal-benchmark-v2/MANUAL-CHAT-EXECUTION-PACKET.md",
-  "manualExecutionPacketBlobSha": "5483c1b578880e15717e30914fd415b4289d62bb",
+  "manualExecutionPacketBlobSha": "ba457a3234ceddd3a83cd380be584536bdf3e536",
   "benchmarkCaseCount": 22,
   "candidateDraftBlobSha": "bde497ec11b2185bc2496d0565965ec6bc8dcc20",
   "candidateRule": "u-dont-existDOTcom/AskRigor:docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md",
