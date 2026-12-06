@@ -162,9 +162,9 @@ The Appendix 2 figure image itself remains inaccessible through the current web 
 
 ## Current authoritative benchmark integrity
 
-- Public model-input blob: c46116aa09162d203b893c7b59874b4c0b72a4d9.
-- Private grader-key blob: 510b8030f82ea926346e419f09b0a0958532334e.
-- Private evaluation-protocol blob: c042b47147570fc077e54ce6558765c75356edd4.
+- Public model-input blob: bf69ef4ee66a18d8a4084672bf600709b80a2c44.
+- Private grader-key blob: b3600bd3494e658352a884f88f13ab1da5f5a356.
+- Private evaluation-protocol blob: 846dfe81de859ca45d98daf14fa706ffda51a5b0.
 - 21 unique input IDs and 21 unique key IDs match one-to-one; input records expose only case_id and case_text; no answer/grader fields are present. The Caniglia LCM-18 source-version interpretation case is scored separately from the 9 core method defects; it is not counted as a causal-method defect.
 - Composition: 9 core trigger-defect, 1 trigger-source-interpretation (not a core causal-method defect), 5 trigger-adequate, 4 no-trigger and 1 no-trigger-target-trial-only.
 - The pilot remains not frozen/not run; no model outputs or scores exist.
@@ -217,9 +217,9 @@ The active task lock, public JSONL input, private grader key and private evaluat
 ## Final benchmark v1 readback and supersession correction
 
 The canonical active pilot is the 20-case v1 packet:
-- Public model-input blob: c46116aa09162d203b893c7b59874b4c0b72a4d9.
-- Private grader-key blob: 510b8030f82ea926346e419f09b0a0958532334e.
-- Private evaluation-protocol blob: c042b47147570fc077e54ce6558765c75356edd4.
+- Public model-input blob: bf69ef4ee66a18d8a4084672bf600709b80a2c44.
+- Private grader-key blob: b3600bd3494e658352a884f88f13ab1da5f5a356.
+- Private evaluation-protocol blob: 846dfe81de859ca45d98daf14fa706ffda51a5b0.
 - Exact case IDs match 20/20; model-facing records expose only case_id and case_text.
 
 Composition: 9 core method/reporting defects; 1 source-version interpretation case; 5 adequate/qualified trigger cases; 4 no-trigger controls; 1 target-trial-only control. This is 15 specialized triggers and 5 nontriggers. Trigger status is distinct from defect status.
@@ -238,9 +238,9 @@ The latest model-input revision adds explicit positivity/identification assumpti
 ## Latest benchmark input/protocol pin
 
 The 20-case v1 model-input file was refined to make positivity/identification assumptions and diagnostics explicit in adequate-trigger controls LCM-07, LCM-11 and LCM-15. The private key and protocol were updated in lockstep. Current readback:
-- Model inputs: a6029c42e954fa082a0cfbf45deb1d86fdf51c0b.
-- Private grader key: e226b6f48ef5c948c88e08192499c977ad83d16d.
-- Private evaluation protocol: c042b47147570fc077e54ce6558765c75356edd4.
+- Model inputs: bf69ef4ee66a18d8a4084672bf600709b80a2c44.
+- Private grader key: b3600bd3494e658352a884f88f13ab1da5f5a356.
+- Private evaluation protocol: 846dfe81de859ca45d98daf14fa706ffda51a5b0.
 - 20 input IDs and 20 grader IDs match exactly.
 No outputs have been observed; the benchmark remains not frozen/not run.
 
