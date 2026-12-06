@@ -59,6 +59,40 @@ For each exact source and correction, inspect complete methods, results, appendi
 
 Do not infer unseen appendix or supplement content. Do not treat an abstract, search result, AI extraction, or repository landing page as a full-text audit.
 
+
+
+## Newly verified source findings (2026-12-06 continuation)
+
+### Cole et al. (2007): source-specific methodological findings
+
+The paper used 918 antiretroviral-naive HIV-positive participants, median follow-up 5.8 years, 3,629 person-years, and 286 HAART initiators. It estimated a 1.9 log10 reduction in HIV RNA after HAART initiation (95% CI 1.7–2.2), with semiannual repeated measures and a marginal structural left-censored mean model. The result was attenuated 10% when left-censoring was ignored and 57% when standard time-varying covariate adjustment replaced the MSM. These are reported abstract-level facts, not yet the full methods audit.
+
+The SciSpace extraction surfaced important source-specific limitations to verify in the primary PDF: six-month measurement intervals, left-censoring assumptions, death treated as censoring, an assumed post-initiation HAART continuation despite discontinuation in 16% of post-initiation person-years, and a worst-case dropout sensitivity analysis that moved the estimate from -1.91 to -0.01. It also indicates that the authors considered positivity plausible based on observed treatment across CD4/viral-load strata, but does not establish that empirical weight-distribution diagnostics were reported. These extracted claims must be checked against the actual paper before use as benchmark ground truth.
+
+### Cain et al. (2011): source-specific facts and remaining full-text gap
+
+The exact record confirms a prospective observational HIV-CAUSAL design using dynamic marginal structural models, with 20,971 therapy-naive people whose baseline CD4 was at least 500 cells/mm3 and no prior AIDS-defining illness; 8,392 later entered the CD4 200–499 range and contributed to the relevant analysis. Compared with the 500 threshold, mortality HRs were 1.01 (95% CI 0.84–1.22) at 350 and 1.20 (0.97–1.48) at 200; the combined AIDS/death HRs were 1.38 (1.23–1.56) and 1.90 (1.67–2.15). The abstract states residual confounding may remain. Full methods, appendix 2, weighting/censoring details and diagnostic reporting are still not audited.
+
+### Caniglia et al. (2019 preprints / 2021 version): full preprint content inspected
+
+The Research Square PDFs expose the full main text. The two preprint identities are rs.2.17008/v1 (posted 8 Nov 2019) and rs.2.18323/v1 (posted 6 Dec 2019); both state the 2021 Statistics in Medicine article as version of record. The inspected text for both follows the same core method:
+- define a parameterized class of dynamic monitoring strategies;
+- estimate expected clinical outcome and expected resource use using two dynamic marginal structural models;
+- replicate each person across the strategies they follow and use inverse-probability weights;
+- in the HIV application, clone each person across 31 CD4 thresholds and artificially censor a clone when observed data cease to follow that strategy;
+- estimate 24-month virologic failure and expected monitoring events, then optimize within an average resource cap.
+
+The explicit identification assumptions are sequential positivity, consistency, sequential exchangeability, and no interference. The authors also explicitly assume no competition between individuals for access to care, despite the resource-constraint framing. The constraint is a population-average expected number of monitoring events per person, not a model of allocating scarce appointments to named people. The illustrative cap is four tests per person over 24 months. The selected threshold is 320 cells/µL; the table gives 8.27% virologic failure risk (95% CI 4.91–11.62) and 3.96 expected measurements (95% CI 3.84–4.08). The authors note that ordinary methods do not generally provide confidence intervals for the constrained optimal threshold or its expected outcome; they discuss an alternative conservative choice of 300 cells/µL using the confidence-bound constraint. The cap of four was chosen somewhat arbitrarily; at a cap of three no strategy qualified, and at 4.7 the selected threshold moved to 410.
+
+A consequential interpretation correction: the paper's resource constraint does not model actual competition between patients. It optimizes an average per-person use under an explicit no-interference/no-competition assumption. A review gate should flag this if the paper is claimed to solve real capacity allocation, but should not call it a failure to satisfy its own stated mathematical target.
+
+The current version-comparison evidence establishes matching central method, assumptions, application, threshold and table values between the two Research Square preprints. The accessible Wiley version-of-record abstract and bibliographic record match the same method and outcome. A full paragraph/table diff between each preprint and the journal full text remains unverified; do not claim exact textual identity or list changes without the journal body.
+
+### Cole & Hudgens (2012) correction: audited notice
+
+The correction DOI 10.1093/aje/kws170 corrects notation in the weighted partial-likelihood contributions for the case-cohort design and full-cohort Appendix 1 of the parent article DOI 10.1093/aje/kwr346. The authors explicitly state the notation error had no consequences for results or simulations. This is a notation correction, not evidence that the underlying results were recalculated or invalidated. The parent paper and its Appendix 1 still require full methodological audit if they are part of the intended task.
+
+
 ## Benchmark design
 
 Compare two arms on identical, source-grounded cases:
@@ -98,12 +132,14 @@ Task completion requires protected merge and a durable closeout receipt; this pl
 
 ## Current open work
 
-1. Finish the scholarly prior-work map and exact identification of “Cole 2007” and “Cain 2011 / Appendix 2”.
-2. Acquire and audit all five source/correction items; recover full text through primary or lawful repository routes.
-3. Define the trigger and diagnostic rubric from the audited source cases, and distinguish it from current HRP coverage.
-4. Recover and reproduce the failing GitHub test evidence on the new branch; resolve fixture identity, SSH synthetic execution, and HTTP timeout causes without spending on model APIs.
-5. Build the frozen positive/negative case manifest and paired benchmark harness.
-6. Run hosted verification; then prepare a draft PR only if all acceptance conditions pass.
+1. Obtain and audit the complete Cole 2007 publisher PDF, including the precise weight formulas, censoring assumptions, sensitivity analyses, and weight diagnostics.
+2. Obtain Cain 2011 PMCID PMC3610527 full text and Appendix 2; audit exact estimand, eligibility, clone/censor/weighting procedures, time-zero and positivity.
+3. Obtain the Cole/Hudgens parent article and Appendix 1; compare the corrected likelihood expressions to the parent paper and assess the correction's limited notation-only scope.
+4. Complete the Caniglia 2019 (both preprint records) versus 2021 version-of-record comparison, including exact changes to equations, tables, footnotes, and assumptions.
+5. Finish the scholarly prior-work map, identify the exact behavior not already covered by HRP, and decide reuse/adapt/compose/experiment.
+6. Recover and reproduce the failing GitHub test evidence on the new branch; resolve fixture identity, SSH synthetic execution, and HTTP timeout causes without spending on model APIs.
+7. Build the frozen positive/negative case manifest and paired benchmark harness.
+8. Run hosted verification; then prepare a draft PR only if all acceptance conditions pass.
 
 ## Resume instruction
 
