@@ -14,11 +14,11 @@ Determine whether a conditional longitudinal causal-method gate improves detecti
 
 ## Source audit completed this turn
 
-- Robins, Hernán & Brumback 2000: located and inspected complete PDF. It explicitly explains time-dependent confounder feedback, why ordinary time-dependent Cox adjustment is biased even after adding time-dependent covariates, stabilized IPTW, separate censoring weights, pooled logistic implementation, robust variance, and the untestable no-unmeasured-confounding assumption. It compares MSM with g-estimation of structural nested models and g-computation. Source PDF: https://epiresearch.org/wp-content/uploads/2014/07/Hernan_EPI_2000_11_561.pdf
+- Two distinct Robins/Hernán 2000 papers have been inspected: (a) the foundational methods article, DOI 10.1097/00001648-200009000-00011, which defines treatment-confounder feedback, IPTW/MSMs and assumptions; and (b) the applied zidovudine survival paper, DOI 10.1097/00001648-200009000-00012, which includes four pooled-logistic weight models, empirical weight distributions, robust variance, a method comparison and SAS code appendix. The applied-paper audit is docs/audits/2026-12-06-hernan-2000-zidovudine-survival-application-audit.md.
 - Cole et al. 2007: complete PDF inspected through the discussion, limitations and appendix. Key details include weight range/percentiles, trimming, dropout sensitivity, death treated as censoring, 6-month measurement limitations, 84% adherence, and the untestable left-censored normal-tail assumption.
 - Cain et al. 2011: main text and Appendix 2 narrative inspected through the PMC-indexed author manuscript. Appendix 2 clarifies cloning across compatible CD4-threshold strategies, strategy-specific artificial censoring, the six-month initiation grace period, and how events are attributed while multiple strategy histories remain compatible. Weight models use the original 20,971-person cohort, are fitted separately before and after first CD4<500, and use pooled logistic treatment-initiation probabilities. Weights are truncated at 10. The appendix figure image remains uninspected. No adjustment for treatment discontinuation is intentional because the intervention is initiation strategy, yielding an ITT-like contrast.
 - Cole & Hudgens 2012: parent article PDF and erratum PDF inspected. The parent applies case-cohort sampling with MSM-IPTW; the erratum corrects weighted partial-likelihood notation for both the case-cohort expression and full-cohort Appendix 1 expression. The authors state the notation error had no consequences for results or simulations.
-- Caniglia 2019: full arXiv preprint inspected. It explicitly states no interference, sequential positivity, consistency and sequential exchangeability; uses strategy replication, artificial censoring and weighted dynamic MSMs; and constrains expected average monitoring events per person, not actual capacity competition. The 2021 journal full-text copy is located, but line-by-line comparison and supplement audit remain outstanding.
+- Caniglia 2019: full arXiv preprint inspected. It explicitly states no interference, sequential positivity, consistency and sequential exchangeability; uses strategy replication, artificial censoring and weighted dynamic MSMs; and constrains expected average monitoring events per person, not actual capacity competition. The 2021 journal full-text copy has been inspected and compared at main-text level; the supplementary-material/version-diff boundary remains open.
 
 ## Current architectural read
 
@@ -34,10 +34,10 @@ Current best disposition: ADAPT/COMPOSE, not invent. The candidate trigger is li
 
 ## Candidate gate draft\n\nAn explicitly unvalidated candidate trigger/method-selection/assumption/diagnostic/no-trigger draft has been saved at docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-DRAFT.md. It is not a protocol amendment or implementation authorization.\n\n## Remaining work
 
-1. Inspect the Cain Appendix 2 figure and finish Cole 2007 equation/discussion readback against the full PDF.
-2. Complete the Cole/Hudgens parent paper and Appendix 1 methods/simulation audit.
-3. Complete a source-grounded Caniglia 2019-to-2021 version comparison and supplement audit; current 2021 PDF retrieval is not yet verified.
-4. Finish the Robins 2000 appendix/code details and g-method comparison.
+1. Inspect the Cain Appendix 2 figure if available without paid access; Cole 2007 full-text audit is complete.
+2. The Cole/Hudgens parent paper, Appendix 1, Appendix 2 and erratum audit are complete.
+3. Complete any decision-relevant Caniglia supplement audit; the main-text 2019/2021 comparison is complete, with version-specific changes recorded in the source audit.
+4. Map the Robins 2000 positivity and SNM/MSM capability boundaries into the candidate method-selection rubric.
 5. Complete the prior-work map and compare the candidate trigger with all relevant current HRP clauses and the MCP audit schema.
 6. Freeze source-grounded positive/negative cases and thresholds; run paired comparison with unchanged HRP.
 7. Reproduce GitHub Actions test failures and verify exact-head checks.
@@ -58,7 +58,7 @@ Source-audit artifact: `docs/audits/2026-12-06-longitudinal-causal-source-audit.
 - The applied 2000 paper reports 2,178 men, 1,296 zidovudine initiators, 750 deaths, stabilized treatment weights, separate censoring weights, pooled logistic implementation, robust variance, and compares crude RR 3.6, baseline-adjusted 2.3 and MSM RR 0.74. It includes an SAS code appendix.
 - Caniglia 2019 arXiv v1 and 2021 journal full text have now been compared at main-text level. The journal adds a 25,000-subject illustrative simulation, expanded practical and g-formula discussion, and reports 47,635 eligible people / 1,476,685 strategy copies. Core 31-strategy HIV application and 320 threshold remain aligned. A generic strategy-rule direction/index inconsistency is corrected, and the cap changes from strict < κ to ≤ κ.
 - The Caniglia resource cap is an average per-person counterfactual use constraint, with explicit no interference/no competition; it is not finite-capacity allocation.
-- The exact verified Caniglia preprint is arXiv:1903.06488v1. The Research Square identifier mentioned in earlier provisional notes is not verified and must not be reused as source identity.
+- The 2019 Research Square preprint DOI 10.21203/rs.2.17008/v1 is verified from its full-text PDF and is distinct from the earlier arXiv:1903.06488v1 preprint. Keep both as separate source identities.
 - Cole 2007 is full-text inspected via a mirror; the publisher PDF endpoint was access-restricted. Keep that access limitation explicit.
 - Cain Appendix 2 narrative is fully inspected; only its figure image remains pending.
 - Cole/Hudgens parent paper and erratum, including appendices, have been audited. The erratum corrects notation and explicitly says there were no consequences for results or simulations.
