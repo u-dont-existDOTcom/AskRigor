@@ -229,3 +229,6 @@ The separate 22-case v0.3 private draft created during continuation is supersede
 Caniglia correction: all inspected versions retain the generic prior-visit indicator L(t-1)>x. The journal does not change the generic CD4 rule to current-visit L(t)<x; its simulation has a separate two-time-point rule. The remaining source-level mismatch is between the generic expression and the applied below-threshold monitoring narrative, not a demonstrated preprint-to-journal correction or proof of reversed empirical implementation.
 
 The pilot remains draft/not frozen/not run. No model outputs or scores exist. No paid inference is authorized, and no zero-cost independent paired-inference route is currently available in the connected tool set.
+
+
+The latest model-input revision adds explicit positivity/identification assumptions and diagnostics to the adequate-trigger controls LCM-07, LCM-11 and LCM-15. The exact public model-input blob and private evaluation-protocol pin were updated together; no model output has been observed, so the pilot remains unrun and un-frozen.
