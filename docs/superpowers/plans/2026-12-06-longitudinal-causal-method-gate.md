@@ -154,3 +154,8 @@ A separate 22-case v0.3 draft was created during continuation and is explicitly 
 The Caniglia version audit was corrected: all inspected versions retain the generic prior-visit indicator L(t-1)>x. The 2021 journal version does not replace that generic CD4 rule with a current-visit below-threshold rule; its simulation section contains a separate two-time-point rule. The source-level mismatch is between the generic formula and applied narrative, not a proven change between preprint and journal or proof of a reversed empirical implementation.
 
 Paired execution remains NOT RUN because no zero-cost independent model-inference route with two isolated identical-configuration arms is available in the current connected tool set. No paid inference is authorized.
+
+
+## Independent benchmark review and freeze blockers
+
+The private 20-case pilot review is recorded at owner-pages research/askrigor-longitudinal-causal-benchmark-v1/INDEPENDENT-REVIEW-v1.md. Before freeze, resolve the LCM-03/07 adequacy wording, bound LCM-15's average-use interpretation and weight-diagnostic limitations, and preserve LCM-14/17's different trigger boundaries. The latest public model-input blob is a6029c42e954fa082a0cfbf45deb1d86fdf51c0b, while the private protocol still embeds c46116aa09162d203b893c7b59874b4c0b72a4d9. Update the private protocol to the current input hash and re-read the public input, private key and private protocol before freeze. No outputs have been observed; no model run has occurred.
