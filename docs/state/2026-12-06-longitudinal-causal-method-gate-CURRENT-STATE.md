@@ -93,3 +93,10 @@ The 2019 source verified is arXiv:1903.06488v1, not a confirmed Research Square 
 3. Refine the candidate draft against the coverage map, especially limiting method-alternative demands to cases where the choice changes estimand or validity.
 4. Construct source-grounded positive and negative paired benchmark cases and freeze their expected diagnoses before running either arm.
 5. Run the paired benchmark with unchanged HRP as control; assess false-positive burden as carefully as sensitivity.
+
+
+## Latest research update
+
+- Caniglia version comparison: journal version adds an illustrative simulation and stochastic-strategy extension; retains the core 320 threshold and applied results; formal strict < versus ≤ preprint/application wording is a candidate source-consistency defect.
+- Cole/Hudgens parent paper full PDF inspected. The erratum's formula change is algebraically equivalent; no effect on results/simulations, matching the authors' statement.
+- Created HRP gap assessment with a conditional trigger, audit fields, positive cases and negative controls. It remains a candidate specification pending the remaining source image/supplement work and benchmark.
