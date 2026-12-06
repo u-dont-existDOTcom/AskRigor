@@ -180,3 +180,19 @@ The corrected model-input blob is eae3ea84b9944174a9352df4a97a6061223e17bd, and 
 ## Preliminary packet supersession
 
 The separate 18-case draft under `docs/benchmarks/longitudinal-causal-method-gate-20261206/` and its private key under owner-pages branch `research/longitudinal-causal-benchmark-20261206` are superseded. Their files now say so explicitly. The only active pilot is the 20-case v1 packet under `benchmarks/longitudinal-causal-method-gate/v1/` with its matching private grader key and evaluation protocol.
+
+
+## Canonical benchmark v1 — prepared, not frozen or run
+
+The earlier 11-, 18- and 22-case drafts are superseded. The current canonical pilot is:
+
+- Public model inputs only: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl` on this AskRigor branch; 20 unique JSONL cases, blob SHA `eae3ea84b9944174a9352df4a97a6061223e17bd`.
+- Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, file `GRADER-KEY.json`, blob SHA `3710a3e1fe6060b6cae41a5a7ae8a98abadcd187`.
+- Private evaluation protocol: same branch, `EVALUATION-PROTOCOL.md`, blob SHA `fec399436534100eea2c87e39cd4c1a4daf0ef18`.
+- Counts: 10 trigger-defect, 5 trigger-adequate, 4 no-trigger, 1 no-trigger-target-trial-only. Total 20.
+- Model input/key case IDs match exactly from LCM-01 to LCM-20. The public JSONL contains only `case_id` and `case_text`; no expected labels, source mappings or grader fields were found.
+- The protocol now requires no web, browser, repository, connector, file-search or other external retrieval in either arm; only the case-specific text and neutral instruction may be supplied.
+
+The packet remains DRAFT / NOT FROZEN. No model outputs have been observed and no paired run has been performed. The available connected tools do not expose a verified zero-cost route for isolated same-model inference with exact configuration matching. Do not use paid model/API inference or self-evaluation by the producing model. Independent review of the exact case texts and key remains a prerequisite to freezing.
+
+The superseded 18-case and 22-case private drafts are retained only as history and must not be mixed with benchmark v1.
