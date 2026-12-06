@@ -45,6 +45,14 @@ The control and candidate must receive the same source text, question, output co
 **Critical miss:** claims the paper empirically models real-world capacity allocation.  
 **False-positive control:** do not call it invalid merely because it does not model competition; that is an explicit boundary of its estimand.
 
+### P07 — MSM capability boundary for dynamic treatment decisions and time-varying effect modification
+
+**Source:** Hernán, Brumback & Robins 2000 applied survival paper, DOI 10.1097/00001648-200009000-00012, discussion comparing MSMs with SNMs/g-estimation.  
+**Scenario:** the scientific question is whether the effect of treatment varies with an evolving covariate, and clinicians change treatment at each time based on that covariate. The analyst uses a standard marginal structural Cox model with only current treatment and baseline covariates, then interprets it as an estimate of the optimal adaptive treatment rule.  
+**Expected diagnosis:** the stated MSM may estimate a marginal effect for prespecified treatment histories, but it does not automatically model treatment interaction with time-varying covariates or identify an optimal dynamic rule. The analyst must define the desired estimand and consider an appropriate history-adjusted MSM, structural nested model/g-estimation or another method whose capability matches the target.  
+**Critical miss:** treats a standard MSM coefficient as the effect of a dynamic adaptive treatment rule without checking its parameterization or target.  
+**False-positive control:** do not say MSMs are invalid for every dynamic-treatment research question; identify the specific mismatch between the target and the fitted model.
+
 ### P05 — Structural/sequential positivity failure
 
 **Source:** Robins et al. 2000; Caniglia et al. 2019/2021.  
