@@ -8,7 +8,7 @@ Compare unchanged AskRigor HRP with the candidate conditional longitudinal causa
 
 ## Data boundary
 
-- The model-facing JSONL contains 20 unique case IDs and only case_id and case_text fields.
+- The model-facing JSONL contains 21 unique case IDs and only case_id and case_text fields.
 - It contains no expected diagnosis, trigger class, scoring rubric, source mapping or grader metadata.
 - Cases are semisynthetic and based on published methods and failure/negative-control patterns; no patient-level data are included.
 - The private grader key and evaluation protocol are stored in the owner's private owner-pages repository, branch research/askrigor-longitudinal-causal-benchmark-v1.
@@ -19,11 +19,11 @@ Compare unchanged AskRigor HRP with the candidate conditional longitudinal causa
 The private key distinguishes:
 - 9 core method/reporting defects;
 - 1 source-version interpretation challenge (not a core causal-method defect);
-- 5 adequate/qualified longitudinal-method cases that should trigger review but should not be labelled defective;
+- 6 adequate/qualified longitudinal-method cases that should trigger review but should not be labelled defective;
 - 4 cases where the specialized subgate should not trigger;
 - 1 sequential-trial case that remains under ordinary target-trial review but does not activate the specialized g-method subgate.
 
-Thus 15 cases trigger the specialized review and 5 do not. Trigger status and defect status are separate outcomes.
+Thus 16 cases trigger the specialized review and 5 do not. Trigger status and defect status are separate outcomes.
 
 ## Paired evaluation
 
@@ -43,4 +43,4 @@ Development pilot only; not confirmatory validation. No model outputs or scores 
 - Candidate fresh-chat runner: `RUNNER-CANDIDATE.md`
 - Output receipt template: `RUN-RECEIPT-TEMPLATE.md`
 
-The exact model-input Git blob SHA currently verified for the 20 unique case IDs is `a6029c42e954fa082a0cfbf45deb1d86fdf51c0b`. The current case mix is 9 core causal-method defects, 1 source-version interpretation case, 5 adequate-method trigger controls, 4 no-trigger cases and 1 target-trial-only control. This is a draft pilot packet, not yet frozen or run. Any case edit after model outputs are observed requires a new benchmark version and untouched holdout.
+The exact model-input Git blob SHA currently verified for the 21 unique case IDs is `bf69ef4ee66a18d8a4084672bf600709b80a2c44`. The current case mix is 9 core causal-method defects, 1 source-version interpretation case, 6 adequate-method trigger controls, 4 no-trigger cases and 1 target-trial-only control. This is a draft pilot packet, not yet frozen or run. Any case edit after model outputs are observed requires a new benchmark version and untouched holdout.
