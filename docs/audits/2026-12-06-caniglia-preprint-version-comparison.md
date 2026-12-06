@@ -44,7 +44,7 @@ The explicit identification assumptions are no interference, sequential positivi
 
 ### Research Square 6 December 2019 (rs.2.18323/v1)
 
-- Does not contain the illustrative simulation section present in the 8 November Research Square version.
+- Does not contain an illustrative simulation section.
 - Retains the generic indicator (1\{L_{t-1}>x\}) despite the applied below-threshold monitoring rule.
 - Uses the non-strict resource constraint (E[D(g)]\leq\kappa).
 - Retains the same central dyn-MSM, replication/artificial-censoring method, assumptions and 320 threshold.
@@ -61,7 +61,7 @@ The explicit identification assumptions are no interference, sequential positivi
 
 ## Audit conclusion
 
-The four versions agree on the central estimand, identification framework, cloning/replication and artificial-censoring design, weighted dyn-MSM approach, average per-person resource constraint and 320-cell HIV application. The version history contains real changes in the strategy-rule notation/time index, the strict-versus-nonstrict resource inequality, the addition of the illustrative simulation in the 2021 journal version, g-formula comparison and application reporting. The prior statement that the 8 November 2019 Research Square preprint contained the simulation was wrong and is superseded.
+The four versions agree on the central estimand, identification framework, cloning/replication and artificial-censoring design, weighted dyn-MSM approach, average per-person resource constraint and 320-cell HIV application. The version history contains real changes in the strategy-rule notation/time index, the addition of the illustrative simulation in the 2021 journal version (absent from both 2019 Research Square records), g-formula comparison and application reporting. The inequality issue is not a simple version change: the journal definition and optimizer use different operators, while both Research Square versions use the non-strict operator. The prior statement that the 8 November 2019 Research Square preprint contained the simulation was wrong and is superseded.
 
 The strategy indicator discrepancy is the most consequential unresolved point: the arXiv and both Research Square versions write (L_{t-1}>x), whereas the applied clinical rule says monitoring is more frequent below the threshold and the journal version writes (L_t<x). Do not turn this into a benchmark implementation-defect case until the authors' code or another authoritative source establishes whether the earlier formula was only a typographical/notation error.
 
