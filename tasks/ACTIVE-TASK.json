@@ -49,7 +49,8 @@
     "noTriggerSubtypes": [
       "4 no_trigger",
       "1 no_trigger_target_trial_only"
-    ]
+    ],
+    "defectCases": 10
   },
   "benchmarkInputs": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-pilot-v1",
@@ -72,7 +73,7 @@
       "targetTrialOnly": 1
     }
   },
-  "benchmarkInputBlobSha": "c46116aa09162d203b893c7b59874b4c0b72a4d9",
+  "benchmarkInputBlobSha": "a6029c42e954fa082a0cfbf45deb1d86fdf51c0b",
   "privateGraderKeyBlobSha": "e226b6f48ef5c948c88e08192499c977ad83d16d",
   "evaluationProtocolBlobSha": "c042b47147570fc077e54ce6558765c75356edd4",
   "supersededBenchmarkArtifacts": [
