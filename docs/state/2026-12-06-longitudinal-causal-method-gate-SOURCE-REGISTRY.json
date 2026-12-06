@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "updatedAt": "2026-12-06T22:33:00Z",
+  "updatedAt": "2026-12-06T22:35:00Z",
   "sources": [
     {
       "id": "robins-hernan-brumback-2000-theory",
@@ -32,7 +32,7 @@
       "access": "full_pdf_inspected",
       "primaryUrl": "https://doi.org/10.1093/aje/kwm047",
       "fullTextUrl": "https://citeseerx.ist.psu.edu/document?doi=cdcd300355f35b2a2c6f7b1cbdb2e77a6623e69b&repid=rep1&type=pdf",
-      "notes": "Complete article audit: stabilized IPTC weights 0.03–48 (1st/99th percentiles 0.19/4.03); explicit trimming at 1/99, 5/95, 10/90, 25/75; best/worst dropout sensitivity shifts −1.91 to −2.30/−0.01; distinguish left-censoring of outcome from right-censoring of follow-up.",
+      "notes": "Complete article audit: stabilized IPTC weights 0.03–48 (1st/99th percentiles 0.19/4.03); explicit trimming at 1/99, 5/95, 10/90, 25/75; best/worst dropout sensitivity shifts −1.91 to −2.30/−0.01; distinguish left-censoring of outcome from right-censoring of follow-up. Re-acquisition check located a public full-PDF copy indexed by CiteSeerX (identity matched by title/DOI) and the OUP PDF endpoint; AskRigor direct fetch was blocked, but the existing full article audit remains source-grounded.",
       "status": "full_pdf_inspected_weight_and_censoring_audit_saved",
       "auditPath": "docs/audits/2026-12-06-cole-2007-viral-load-application-audit.md"
     },
@@ -46,7 +46,7 @@
       "primaryUrl": "https://pubmed.ncbi.nlm.nih.gov/21502648/",
       "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3610527/",
       "auditPath": "docs/audits/2026-12-06-cain-2011-appendix2-longitudinal-method-audit.md",
-      "notes": "Main text and Appendix 2 narrative inspected; appendix figure remains pending. See detailed source audit. Appendix Figure locator nihms411085f1.jpg identified; six-person trajectories fully described in Appendix 2 text, image not visually inspected.",
+      "notes": "Main text and Appendix 2 narrative independently rechecked against the live PMC full-text page, including the six-person strategy-compatibility examples and the endpoint-specific death-only artificial-censoring rule. Appendix Figure page is identified, but its image itself has not been visually inspected; the text provides the full trajectory descriptions.",
       "status": "main_text_and_appendix2_narrative_inspected_appendix_figure_pending"
     },
     {
@@ -70,7 +70,7 @@
       "access": "full_text_inspected_version_comparison_partial",
       "primaryUrl": "https://onlinelibrary.wiley.com/doi/10.1002/sim.9107",
       "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9017598/",
-      "notes": "Compared with exact Research Square rs.2.17008/v1. Adds stochastic-strategy weighting discussion, g-formula comparison, 25,000-subject illustrative simulation, expanded resource/stock-out context and fuller application reporting. The generic monitoring rule remains L(t-1)>x in all versions; the journal simulation has a separate two-time-point |L(t)|>x(t) rule. Journal text is internally inconsistent: early formal cap <kappa, later optimizer/application <=kappa.",
+      "notes": "Compared with exact Research Square rs.2.17008/v1. Adds stochastic-strategy weighting discussion, g-formula comparison, 25,000-subject illustrative simulation, expanded resource/stock-out context and fuller application reporting. The generic monitoring rule remains L(t-1)>x in all versions; the journal simulation has a separate two-time-point |L(t)|>x(t) rule. Journal text is internally inconsistent: early formal cap <kappa, later optimizer/application <=kappa. Current publisher/PubMed pages expose the article record and abstract; no separate supporting-information link was found in the accessible page/search results. This is not proof that no supplement exists; keep supplement availability unconfirmed until the article's linked full-text package is checked.",
       "auditPath": "docs/audits/2026-12-06-caniglia-preprint-version-comparison.md",
       "status": "full_text_inspected_version_comparison_complete_main_text_supplement_pending",
       "simulationCodeRepository": "https://github.com/CausalInference/Resource_Constrained_dynMSM_Simulation",
@@ -95,7 +95,7 @@
       "access": "full_erratum_pdf_inspected_and_reconciled",
       "primaryUrl": "https://citeseerx.ist.psu.edu/document?doi=086210905b24bc11417edd4f3f85902b2079b1d1&repid=rep1&type=pdf",
       "parentDoi": "10.1093/aje/kwr346",
-      "notes": "Compared corrected formulas with the parent paper; algebraically equivalent rearrangement of the weight factor, authors explicitly state no impact on results or simulations.",
+      "notes": "Compared corrected formulas with the parent paper; algebraically equivalent rearrangement of the weight factor, authors explicitly state no impact on results or simulations. Rechecked live PMC and OUP correction text: the corrected weighted partial-likelihood expressions are shown as images; the authors explicitly state no effect on results or simulations.",
       "auditPath": "docs/audits/2026-12-06-cole-hudgens-2012-case-cohort-msm-audit.md"
     },
     {
