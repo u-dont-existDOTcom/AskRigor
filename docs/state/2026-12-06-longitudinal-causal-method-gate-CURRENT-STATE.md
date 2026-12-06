@@ -54,3 +54,13 @@ No verified zero-cost route is available in this session for two isolated, ident
 ## Superseded artifacts
 
 The preliminary 18-case and 22-case packets on owner-pages branches `research/longitudinal-causal-benchmark-20261206` and `research/longitudinal-causal-method-gate-v0.3`, and their public drafts under `docs/benchmarks/longitudinal-causal-method-gate-20261206/`, are superseded. Use only benchmark v1 above.
+
+
+
+## Manual paired-run packet — owner action required
+
+A zero-model-API-spend route is prepared using the owner's existing ChatGPT UI, but this chat cannot create or control separate Temporary Chats. The exact private packet is stored in owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1 at research/askrigor-longitudinal-causal-benchmark-v1/MANUAL-CHAT-EXECUTION-PACKET.md (blob SHA c2667f534a2d1b7abdb886db1704c4f5ed4ae495).
+
+The packet was read back and its batch-size typo corrected to 21 cases in both arms. It gives the exact baseline prompt, candidate prompt, isolated Temporary Chat configuration, private blinded grading procedure, and stop conditions. It does not expose the grader key to either producing chat.
+
+No model outputs have been generated. The minimum remaining owner action is to open two Temporary Chats, run baseline and candidate with the packet's exact artifacts/prompts, save both outputs unchanged, then open the third blinded grading chat. All artifacts are in GitHub; no laptop or local storage is required.
