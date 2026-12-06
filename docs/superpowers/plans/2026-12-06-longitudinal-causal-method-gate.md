@@ -114,6 +114,12 @@ A first source-grounded candidate set is saved at `docs/benchmarks/longitudinal-
 
 ## Benchmark design
 
+A private, unvalidated 11-case development pilot has been prepared in the owner's private GitHub repository, branch research/askrigor-longitudinal-gate-20261206:
+- askrigor/longitudinal-causal-gate/model-facing-pilot-v0.1.md
+- askrigor/longitudinal-causal-gate/private-answer-key-v0.1.md
+
+The model-facing packet and private key are separate; no latent answer key is stored in the public AskRigor repository. The pilot includes positive feedback/positivity/cloning/censoring cases, triggered-but-adequate cases, and no-trigger repeated-measurement/randomized/descriptive controls. It is development-only, not frozen or validation evidence. See the private packet for case details.
+
 Compare two arms on identical, source-grounded cases:
 - Control: unchanged HRP at the pinned base.
 - Candidate: HRP plus only the proposed conditional gate on the isolated task branch.
