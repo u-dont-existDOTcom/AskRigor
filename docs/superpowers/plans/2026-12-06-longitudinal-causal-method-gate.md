@@ -129,7 +129,7 @@ The only active development pilot is the 22-case v2 packet. The 9-, 18-, 20-, 21
 
 - Public model inputs: `benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl`, branch `chat/longitudinal-causal-method-gate-20261206`, blob SHA `e6e50d274b0afc78799a090c9f545f310323fb8b`.
 - Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v2`, blob SHA `acd9e516ca56f12db872bcee11217aa2a3827fe7`.
-- Private evaluation protocol: same private branch, blob SHA `18b09590dda6ea535462ba6cb52375382d3a358d`.
+- Private evaluation protocol: same private branch, blob SHA `6b872fe70e39b3375f7d043a9a4ef952903404d`.
 - Private manual execution packet: same private branch, blob SHA `ba457a3234ceddd3a83cd380be584536bdf3e536`.
 - Candidate rule: `docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md`, blob SHA `483d062d8fd875f8792fca89e6d9b4aeac32d420`.
 - The public model-input JSONL contains exactly 22 unique records with only `case_id` and `case_text`; the private key contains 22 matching IDs. No expected answers, classifications, rubric, or source mapping are in the model-facing file.
@@ -178,6 +178,6 @@ The current active task lock is authoritative. Benchmark v1 and its artifacts ar
 - Private manual execution packet: same branch, MANUAL-CHAT-EXECUTION-PACKET.md, blob 4b8e0ed41c56e2cb80d450f73e6d055b2a72e1d3.
 - Candidate rule: public branch docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md, blob 483d062d8fd875f8792fca89e6d9b4aeac32d420.
 
-The v2 composition is 9 core causal-method defects, 1 source-version interpretation case, 7 adequate-method trigger controls, 4 no-trigger controls and 1 target-trial-only control (17 specialized triggers, 5 nontriggers). The public inputs and private key contain 22 unique matching case IDs. Model-facing records contain only case_id and case_text; expected diagnoses remain private.
+The v2 composition is 9 core causal-method defects, 1 source-version interpretation case, 7 adequate-method trigger controls, 4 no-trigger controls and 1 target-trial-only control (17 specialized triggers, 5 nontriggers). The private CASE-REVIEW-DIRECTIVE.md (blob d474e4b797662c377b3a7f7adfe5fb5b52cc574b) requires an independent review chat before freezing. The public inputs and private key contain 22 unique matching case IDs. Model-facing records contain only case_id and case_text; expected diagnoses remain private.
 
-The pilot is prepared but NOT FROZEN / NOT RUN. No model outputs or scores exist. The manual packet requires two matched producing Temporary Chats and a third blinded grading Temporary Chat. This current chat has no verified tool to create or control those separate contexts; the owner must perform that UI action. Do not use paid model/API inference. Do not attach the private grader key to either producing chat.
+The pilot is prepared but NOT FROZEN / NOT RUN. No model outputs or scores exist. The manual packet requires a separate independent case-review Temporary Chat first, then two matched producing Temporary Chats and a fourth blinded grading Temporary Chat. This current chat has no verified tool to create or control those separate contexts; the owner must perform that UI action. Do not use paid model/API inference. Do not attach the private grader key to either producing chat.
