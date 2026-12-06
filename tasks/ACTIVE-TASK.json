@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "status": "active_benchmark_pilot_prepared_paired_evaluation_open",
+  "status": "active_20_case_pilot_prepared_paired_evaluation_not_run",
   "exclusive": true,
   "requiredBranch": "chat/longitudinal-causal-method-gate-20261206",
   "baselineCommit": "578cc6fd6c15e4b57419dccd81bcf850622a7f76",
@@ -54,6 +54,13 @@
     "modelFacingCases": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
     "graderKey": "GRADER-KEY.json",
     "evaluationProtocol": "EVALUATION-PROTOCOL.md",
-    "status": "draft_not_frozen_not_run_20_cases_10_defect_5_adequate_4_no_trigger_1_target_trial_only"
-  }
+    "status": "20_case_pilot_v1_10_defect_5_adequate_5_no_trigger_or_target_trial_only_not_frozen_not_run"
+  },
+  "benchmarkInputBlobSha": "9781ba27eb2382fd7fe19b8245a4c24fbad28c9e",
+  "privateGraderKeyBlobSha": "0259e5c8f3ad37c99801e309237a27e4ea910744",
+  "evaluationProtocolBlobSha": "d290f638d23d25f3064f98d01b90f3f2e8edcec7",
+  "supersededBenchmarkArtifacts": [
+    "owner-pages branch research/askrigor-longitudinal-gate-20261206: 11-case pilot; superseded",
+    "owner-pages branch research/longitudinal-causal-method-gate-20261206: 18-case v0.2 pilot; superseded"
+  ]
 }
