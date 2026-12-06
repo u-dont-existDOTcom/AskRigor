@@ -64,7 +64,7 @@ Read `tasks/ACTIVE-TASK.json`, this checkpoint, the source registry, HRP coverag
 
 ## Caniglia version-lineage correction
 
-The exact source packet contains four distinct records: arXiv:1903.06488v1; Research Square rs.2.17008/v1 (8 Nov 2019); Research Square rs.2.18323/v1 (6 Dec 2019); and the 2021 journal article. Their differences are recorded in `docs/audits/2026-12-06-caniglia-preprint-version-comparison.md`. The 2021 journal article includes the illustrative simulation (also present in RS 8 Nov, absent from arXiv and RS 6 Dec), changes the generic strategy indicator/time index, retains the non-strict resource cap, adds g-formula comparison and fuller sample reporting. The earlier claim that the simulation was newly added only in 2021 is superseded. The strategy-indicator discrepancy remains unresolved as to implementation impact.
+The exact source packet contains four distinct records: arXiv:1903.06488v1; Research Square rs.2.17008/v1 (8 Nov 2019); Research Square rs.2.18323/v1 (6 Dec 2019); and the 2021 journal article. Their differences are recorded in `docs/audits/2026-12-06-caniglia-preprint-version-comparison.md`. The 2021 journal article includes the illustrative simulation, absent from arXiv and both Research Square versions; changes the generic strategy indicator/time index; retains the non-strict resource cap; and adds g-formula comparison and fuller sample reporting. The earlier claim that the simulation was newly added only in 2021 is superseded. The strategy-indicator discrepancy remains unresolved as to implementation impact.
 
 
 ## HRP coverage map completed
@@ -86,7 +86,7 @@ The conditional trigger must require a causal question about time-varying treatm
 
 ## Updated Caniglia comparison
 
-The 2019 source verified is arXiv:1903.06488v1, not a confirmed Research Square identifier. The 2021 journal main text adds a 25,000-subject illustrative simulation and expanded practical/g-formula discussion, reports 47,635 eligible people / 1,476,685 strategy copies, and corrects the generic strategy rule's index/direction notation. It also changes the resource cap from strict < κ to ≤ κ. The applied 31-strategy threshold-320 HIV results remain aligned. A supplementary-material/byte-level comparison remains open.
+The 2019 source packet includes arXiv:1903.06488v1 and two verified Research Square versions (rs.2.17008/v1 and rs.2.18323/v1). The 2021 journal main text adds a 25,000-subject illustrative simulation (absent from all three 2019 versions), expands the g-formula discussion, reports 47,635 eligible people / 1,476,685 strategy copies, and changes the generic strategy rule's index/direction notation. It also changes the resource cap from strict < κ to ≤ κ. The applied 31-strategy threshold-320 HIV results remain aligned. A supplementary-material/byte-level comparison remains open.
 
 ## Remaining work
 
@@ -147,3 +147,8 @@ The packet is draft only: not frozen, not run, and not evidence of model perform
 ## Caniglia simulation-code correction
 
 The exact 2019 Research Square PDFs rs.2.17008/v1 and rs.2.18323/v1, and arXiv:1903.06488v1, contain no illustrative simulation section. The 2021 journal manuscript does, and its author-associated public R repository (created 22 March 2021) contains the matching 25,000-subject simulation. The source lineage and audit are in `docs/audits/2026-12-06-caniglia-journal-simulation-code-audit.md`. This corrects the earlier contradictory note in the preprint comparison: the simulation was not in the 8 November 2019 Research Square PDF.
+
+
+## Caniglia version comparison correction
+
+The first draft of the version comparison incorrectly attributed the 25,000-subject simulation to Research Square rs.2.17008/v1. Direct full-text searches of the arXiv PDF and both Research Square PDFs show no simulation section or 25,000-subject sample. The 2021 journal author manuscript contains the simulation at Section 4.1. The current version-comparison report supersedes all earlier statements.
