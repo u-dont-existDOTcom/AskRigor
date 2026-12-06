@@ -35,7 +35,7 @@ The surviving continuation record describes a proposed conditional longitudinal 
 
 These clusters show substantial established methods. A bespoke gate cannot be justified merely by renaming these concepts. The likely disposition is `experiment` first, then `adapt` or `compose` only if a source-grounded detection gap remains.
 
-## Source identity register (provisional; not yet audited)
+## Source identity register (identities resolved; first source-audit tranche saved)
 
 1. **Robins, Hernán & Brumback (2000)**, “Marginal structural models to estimate the causal effect of zidovudine on the survival of HIV-positive men,” Epidemiology, DOI 10.1097/00001648-200009000-00012. Exact source resolved via SciSpace record. Its abstract and model-level description are identified; complete paper still needs primary-text audit.
 2. **Cole et al. (2007)**, “Determining the Effect of Highly Active Antiretroviral Therapy on Changes in HIV-1 RNA Viral Load Using a Marginal Structural Left-Censored Mean Model,” American Journal of Epidemiology 166(2):219–227, DOI 10.1093/aje/kwm047, PMID 17478436. Exact source resolved and complete PDF text inspected through the reproduced 9-page article (pages 219–227; lines 0–605 and subsequent continuation still needed for the remaining discussion/appendix). Primary PDF copy: https://citeseerx.ist.psu.edu/document?doi=cdcd300355f35b2a2c6f7b1cbdb2e77a6623e69b&repid=rep1&type=pdf. Publisher record: https://doi.org/10.1093/aje/kwm047. This is the actual Cole 2007, not Cole & Hernán 2008.
@@ -92,6 +92,10 @@ The current version-comparison evidence establishes matching central method, ass
 
 The correction DOI 10.1093/aje/kws170 corrects notation in the weighted partial-likelihood contributions for the case-cohort design and full-cohort Appendix 1 of the parent article DOI 10.1093/aje/kwr346. The authors explicitly state the notation error had no consequences for results or simulations. This is a notation correction, not evidence that the underlying results were recalculated or invalidated. The parent paper and its Appendix 1 still require full methodological audit if they are part of the intended task.
 
+
+## Source audit record
+
+The first source-audit tranche is saved at `docs/audits/2026-12-06-longitudinal-causal-method-source-audit.md`. It records complete-paper inspection for Robins et al. (2000) and Cole et al. (2007), the Appendix 2 methods excerpt for Cain et al. (2011), the complete 2019 Caniglia preprint plus the 2021 version-of-record record, and the Cole/Hudgens 2012 notation erratum. The Caniglia version comparison remains incomplete.
 
 ## Benchmark design
 
