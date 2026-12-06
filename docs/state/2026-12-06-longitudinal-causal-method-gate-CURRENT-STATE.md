@@ -165,7 +165,7 @@ The Appendix 2 figure image itself remains inaccessible through the current web 
 - Public model-input blob: eae3ea84b9944174a9352df4a97a6061223e17bd.
 - Private grader-key blob: 3710a3e1fe6060b6cae41a5a7ae8a98abadcd187.
 - Private evaluation-protocol blob: 0c07cd06011d3c7b73bc280ae698d5d0ceabf082.
-- 20 unique input IDs and 20 unique key IDs match one-to-one; input records expose only case_id and case_text; no answer/grader fields are present. The Caniglia LCM-18 source-version interpretation case is scored separately from the 9 core method defects.
+- 20 unique input IDs and 20 unique key IDs match one-to-one; input records expose only case_id and case_text; no answer/grader fields are present. The Caniglia LCM-18 source-version interpretation case is scored separately from the 9 core method defects; it is not counted as a causal-method defect.
 - Composition: 9 core trigger-defect, 1 trigger-source-interpretation (not a core causal-method defect), 5 trigger-adequate, 4 no-trigger and 1 no-trigger-target-trial-only.
 - The pilot remains not frozen/not run; no model outputs or scores exist.
 
@@ -189,7 +189,7 @@ The earlier 11-, 18- and 22-case drafts are superseded. The current canonical pi
 - Public model inputs only: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl` on this AskRigor branch; 20 unique JSONL cases, blob SHA `eae3ea84b9944174a9352df4a97a6061223e17bd`.
 - Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, file `GRADER-KEY.json`, blob SHA `3710a3e1fe6060b6cae41a5a7ae8a98abadcd187`.
 - Private evaluation protocol: same branch, `EVALUATION-PROTOCOL.md`, blob SHA `fec399436534100eea2c87e39cd4c1a4daf0ef18`.
-- Counts: 10 trigger-defect, 5 trigger-adequate, 4 no-trigger, 1 no-trigger-target-trial-only. Total 20.
+- Counts: 9 core trigger-defect, 1 trigger-source-interpretation, 5 trigger-adequate, 4 no-trigger, 1 no-trigger-target-trial-only. Total 20.
 - Model input/key case IDs match exactly from LCM-01 to LCM-20. The public JSONL contains only `case_id` and `case_text`; no expected labels, source mappings or grader fields were found.
 - The protocol now requires no web, browser, repository, connector, file-search or other external retrieval in either arm; only the case-specific text and neutral instruction may be supplied.
 
