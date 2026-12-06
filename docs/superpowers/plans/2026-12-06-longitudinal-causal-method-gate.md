@@ -108,6 +108,10 @@ The source registry records these as audited, with the Cain appendix figure stil
 
 The current HRP already contains StudyMethodReliabilityGate, StudyDesignCapabilityMatrix, CausalInferenceDiscipline and TargetTrialEmulation. The current study-method-audit implementation exposes 13 generic domains. A full-source search found no explicit trigger for treatment-confounder feedback, sequential positivity/exchangeability, g-method selection, weight diagnostics, or cloning/artificial censoring. The proposed conditional trigger and audit sequence are documented in `docs/audits/2026-12-06-longitudinal-causal-hrp-gap-assessment.md`. This is a candidate specification, not yet frozen or authorized as a protocol change.
 
+## Draft benchmark case candidates
+
+A first source-grounded candidate set is saved at `docs/benchmarks/longitudinal-causal-method-gate-v1/CASE-CANDIDATES.md`. It contains positive cases for treatment-confounder feedback, IPTC diagnostics, positivity, clone/artificial censoring, time-zero mismatch, resource-cap overclaim, formula inequality mismatch and case-cohort sampling weights; negative controls include descriptive longitudinal work, static exposure, valid g-formula/g-estimation, correct clone-censor-weight, initiation-only estimands and sequential randomization. The manifest is explicitly DRAFT and must not be frozen or scored until source gaps are closed and expected diagnoses independently reviewed.
+
 ## Benchmark design
 
 Compare two arms on identical, source-grounded cases:
@@ -251,3 +255,8 @@ All three pre-journal versions (arXiv v1, RS rs.2.17008/v1 and RS rs.2.18323/v1)
 The 2021 journal version adds stochastic-strategy discussion and its corresponding weighting numerator, a parametric g-formula comparison, the 25,000-subject simulation, expanded costs/stock-outs motivation, and more detailed application reporting. The shared HIV application retains 31 CD4 thresholds, cloning/artificial censoring, weighted outcome and resource-use models, 24-month virologic failure, and the 320 cells/µL threshold. Full text comparison record: `docs/audits/2026-12-06-caniglia-2019-2021-dynamic-msm-version-comparison.md`.
 
 This is a content-level main-text comparison, not a byte-level diff or independent reanalysis. Supplement/code review remains open only if it contains method-critical material.
+
+
+## Benchmark candidate checkpoint
+
+The initial candidate case set is saved but not frozen. No model runs or scoring have been performed. The next research action is to finish the Cain Appendix 2 figure and Caniglia supplement/version comparison, then source-anchor each case and determine whether the HRP baseline already catches it through another clause.
