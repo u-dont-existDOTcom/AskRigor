@@ -111,5 +111,6 @@
   "benchmarkCaseCount": 21,
   "candidateDraftBlobSha": "bde497ec11b2185bc2496d0565965ec6bc8dcc20",
   "candidateRule": "u-dont-existDOTcom/AskRigor:docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md",
-  "candidateRuleBlobSha": "483d062d8fd875f8792fca89e6d9b4aeac32d420"
+  "candidateRuleBlobSha": "483d062d8fd875f8792fca89e6d9b4aeac32d420",
+  "ownerActionRequired": "Open two matched Temporary Chats using the private MANUAL-CHAT-EXECUTION-PACKET.md; attach only the exact baseline artifacts to Arm A and add CANDIDATE-RULE.md only to Arm B; save both raw outputs to private owner-pages; then use a third blinded grading chat."
 }
