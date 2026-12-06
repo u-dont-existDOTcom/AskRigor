@@ -232,3 +232,14 @@ The pilot remains draft/not frozen/not run. No model outputs or scores exist. No
 
 
 The latest model-input revision adds explicit positivity/identification assumptions and diagnostics to the adequate-trigger controls LCM-07, LCM-11 and LCM-15. The exact public model-input blob and private evaluation-protocol pin were updated together; no model output has been observed, so the pilot remains unrun and un-frozen.
+
+
+
+## Latest benchmark input/protocol pin
+
+The 20-case v1 model-input file was refined to make positivity/identification assumptions and diagnostics explicit in adequate-trigger controls LCM-07, LCM-11 and LCM-15. The private key and protocol were updated in lockstep. Current readback:
+- Model inputs: a6029c42e954fa082a0cfbf45deb1d86fdf51c0b.
+- Private grader key: e226b6f48ef5c948c88e08192499c977ad83d16d.
+- Private evaluation protocol: c042b47147570fc077e54ce6558765c75356edd4.
+- 20 input IDs and 20 grader IDs match exactly.
+No outputs have been observed; the benchmark remains not frozen/not run.
