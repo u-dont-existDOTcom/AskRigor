@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "taskId": "askrigor-longitudinal-causal-method-gate-v1",
+  "lessons": [
+    {
+      "source": "UDA patterns/research-before-reinvention.md",
+      "trigger": "A bespoke longitudinal causal-method gate is being considered.",
+      "required": "Map established g-methods, target-trial emulation, sequential positivity and cloning/artificial-censoring designs before inventing a new rubric.",
+      "failure": "New gate merely renames existing causal inference controls.",
+      "enforcement": "Source audit and existing-work map before implementation."
+    },
+    {
+      "source": "UDA patterns/existing-work-scan-and-scholarly-discovery.md",
+      "trigger": "Academic methods are central.",
+      "required": "Use scholarly discovery for topology; verify load-bearing claims against full primary sources and supplements.",
+      "failure": "Treating abstracts or AI extraction as complete evidence.",
+      "enforcement": "Source registry records exact text access and remaining gaps."
+    },
+    {
+      "source": "UDA patterns/source-interpretation-provenance.md",
+      "trigger": "Source identity, corrections or version history are material.",
+      "required": "Keep exact source identity and source text separate from interpretation; audit the actual appendix/version.",
+      "failure": "Substituting nearby paper or claiming an unseen appendix/version diff.",
+      "enforcement": "Exact source register and status labels."
+    },
+    {
+      "source": "UDA patterns/external-evaluation-reproducibility.md",
+      "trigger": "Paired benchmark results may inform acceptance.",
+      "required": "Freeze exact input, output boundary, evaluator version and baseline; reproduce unchanged controls before causal attribution.",
+      "failure": "Using historic pass labels or non-identical evaluation contexts as current benchmark evidence.",
+      "enforcement": "Benchmark manifest and exact-head receipts."
+    }
+  ]
+}
