@@ -1,10 +1,16 @@
-# Superseded benchmark draft
+# Superseded run protocol pointer
 
-This preliminary 18-case packet is superseded and must not be used for evaluation. The canonical benchmark is the later 20-case version:
+The earlier 18/20/21-case drafts and their prompts are superseded. The current pilot is v2 with 22 model-facing cases.
 
-- Model-facing inputs: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl`
-- Public instructions: `benchmarks/longitudinal-causal-method-gate/v1/README.md`
-- Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, path `research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json`
-- Private evaluation protocol: `research/askrigor-longitudinal-causal-benchmark-v1/EVALUATION-PROTOCOL.md`
+Authoritative model inputs:
+- Public repository: u-dont-existDOTcom/AskRigor
+- Branch: chat/longitudinal-causal-method-gate-20261206
+- Path: benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl
+- Blob SHA: e6e50d274b0afc78799a090c9f545f310323fb8b
 
-Reason for supersession: the canonical v1 packet has 20 cases, more carefully separated into defect-bearing triggers, adequate-method triggers, no-trigger controls and a target-trial-only case. Do not mix the two packets or their answer keys.
+Authoritative private grader key, evaluation protocol and manual execution packet:
+- Private repository: u-dont-existDOTcom/owner-pages
+- Branch: research/askrigor-longitudinal-causal-benchmark-v2
+- Paths: research/askrigor-longitudinal-causal-benchmark-v2/GRADER-KEY.json, EVALUATION-PROTOCOL.md and MANUAL-CHAT-EXECUTION-PACKET.md.
+
+The manual packet requires owner-operated separate Temporary Chats. This chat cannot create or control those contexts. The benchmark is prepared, not frozen and not run. Do not use paid model/API inference.
