@@ -156,6 +156,7 @@ The only active paired-evaluation packet is **v2**. The earlier v1 and all preli
 - Public model inputs: `benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl`, blob `e6e50d274b0afc78799a090c9f545f310323fb8b` (22 cases).
 - Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v2`, blob `acd9e516ca56f12db872bcee11217aa2a3827fe7`.
 - Private evaluation protocol: same branch, blob `18b09590dda6ea535462ba6cb52375382d3a358d`.
+- Private case-review directive: same branch, blob `d474e4b797662c377b3a7f7adfe5fb5b52cc574b`.
 - Private manual execution packet: same branch, blob `ba457a3234ceddd3a83cd380be584536bdf3e536`.
 - Composition: 9 core causal-method defects; 1 source-version interpretation case; 7 adequate/qualified trigger controls; 4 no-trigger controls; 1 target-trial-only control. Total 22; 17 specialized triggers and 5 nontriggers.
 - LCM-21 adds Dickerman et al. 2019 as an adequate per-protocol/target-trial method control without treatment-confounder feedback. LCM-22 adds the Rochon et al. 2016 randomized per-protocol MSM control; LCM-05 remains the randomized ITT no-trigger control. This tests the distinction between randomized ITT and a hypothetical per-protocol effect under time-varying adherence confounding.
@@ -163,5 +164,5 @@ The only active paired-evaluation packet is **v2**. The earlier v1 and all preli
 
 ### Remaining owner outcome gap
 
-The paired baseline/candidate evaluation is still outstanding. The manual packet requires two isolated producing Temporary Chats and a third blinded grading chat, with identical model/reasoning/tool settings and no web/connectors. This session has no verified tool for creating or controlling those separate Temporary Chats. The owner-operated route is prepared; do not substitute self-evaluation by the producing model or paid model/API inference.
+The paired baseline/candidate evaluation is still outstanding. Before freezing, the owner must run the independent case-packet review in a fresh Temporary Chat using the private CASE-REVIEW-DIRECTIVE.md; only a PASS permits the two isolated producing Temporary Chats and the third blinded grading chat. The full sequence therefore uses four separate Temporary Chats. This session has no verified tool for creating or controlling those contexts. The owner-operated route is prepared; do not substitute self-evaluation by the producing model or paid model/API inference.
 
