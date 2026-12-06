@@ -1,3 +1,5 @@
+> Superseded draft: retained for provenance only. The canonical HRP coverage analysis is now in `docs/audits/2026-12-06-hrp-longitudinal-method-gate-fit-audit.md` and `docs/state/2026-12-06-longitudinal-causal-method-gate-HRP-COVERAGE-MAP.md`. Use those files; do not treat this earlier mapping as the current canonical version.
+
 # HRP coverage map for the proposed longitudinal causal-method gate
 
 Task: askrigor-longitudinal-causal-method-gate-v1  
