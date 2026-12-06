@@ -133,9 +133,15 @@ The 2021 journal version adds stochastic-strategy discussion/weight numerator, a
 Detailed comparison: docs/audits/2026-12-06-caniglia-2019-2021-dynamic-msm-version-comparison.md. Main-text comparison is complete; supplement/code review remains open only if method-critical.
 
 
-## New benchmark design artifact
+## Private benchmark workspace
 
-Draft cases are saved but intentionally not frozen. Next: complete the Cain Appendix 2 figure inspection and Caniglia supplement/diff, then refine each fixture against exact source passages and current HRP. Do not score either arm until the case manifest and expected diagnoses are independently frozen.
+A private benchmark packet now exists in `u-dont-existDOTcom/owner-pages`, branch `research/longitudinal-causal-method-gate-20261206`, path `askrigor/longitudinal-causal-method-gate-20261206`.
+
+- `model-facing-cases-v0.1.md`: 16 source-grounded pilot cases (8 positive, 8 negative/no-trigger or valid-method controls).
+- `grader-key-v0.1.md`: expected diagnoses and source basis, stored separately and never supplied to the evaluated model.
+- `README.md` and `checkpoint.md`: evaluation boundaries and resume instructions.
+
+The packet is draft only: not frozen, not run, and not evidence of model performance. The 16-case set is a feasibility pilot, not a precise sensitivity/specificity validation. No model/API inference has been run and the zero-spend boundary remains active. Refine each case against exact source passages and the HRP coverage map; freeze packet/key hashes and predeclare evaluator configuration before any scoring.
 
 
 ## Caniglia simulation-code correction
