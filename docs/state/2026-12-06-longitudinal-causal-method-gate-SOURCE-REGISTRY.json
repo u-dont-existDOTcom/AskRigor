@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "updatedAt": "2026-12-06",
+  "updatedAt": "2026-12-06T21:18:00Z",
   "sources": [
     {
       "id": "robins-hernan-brumback-2000-theory",
@@ -80,6 +80,28 @@
       "primaryUrl": "https://citeseerx.ist.psu.edu/document?doi=086210905b24bc11417edd4f3f85902b2079b1d1&repid=rep1&type=pdf",
       "parentDoi": "10.1093/aje/kwr346",
       "notes": "Compared corrected formula to parent paper; algebraically equivalent rearrangement, authors explicitly state no impact on results or simulations."
+    },
+    {
+      "id": "caniglia-et-al-2019-rs-17008",
+      "title": "Estimating Optimal Dynamic Treatment Strategies Under Resource Constraints Using Dynamic Marginal Structural Models",
+      "identifier": "Research Square DOI 10.21203/rs.2.17008/v1",
+      "postedDate": "2019-11-08",
+      "status": "full_text_inspected_simulation_version",
+      "primaryUrl": "https://doi.org/10.21203/rs.2.17008/v1",
+      "fullTextUrl": "https://scispace.com/pdf/estimating-optimal-dynamic-treatment-strategies-under-hsqksl57fm.pdf",
+      "notes": "Full text inspected. Contains an illustrative two-time-point simulation section absent from the later 6 Dec Research Square version and 2021 journal article. Core HIV application and 320-cell threshold retained.",
+      "auditPath": "docs/audits/2026-12-06-caniglia-preprint-version-comparison.md"
+    },
+    {
+      "id": "caniglia-et-al-2019-rs-18323",
+      "title": "Estimating Optimal Dynamic Treatment Strategies Under Resource Constraints Using Dynamic Marginal Structural Models",
+      "identifier": "Research Square DOI 10.21203/rs.2.18323/v1",
+      "postedDate": "2019-12-06",
+      "status": "full_text_inspected_journal_comparison_partial",
+      "primaryUrl": "https://doi.org/10.21203/rs.2.18323/v1",
+      "fullTextUrl": "https://assets-eu.researchsquare.com/files/rs-8947/v1_covered.pdf?c=1631828748",
+      "notes": "Full text inspected. Contains the shared dyn-MSM/replication/weighting method and 320-cell application. Its generic strategy indicator is L_(t-1)>x despite the applied below-threshold rule; the 2021 journal version uses L_t<x. This discrepancy is not yet resolved as to implementation impact.",
+      "auditPath": "docs/audits/2026-12-06-caniglia-preprint-version-comparison.md"
     }
   ]
 }
