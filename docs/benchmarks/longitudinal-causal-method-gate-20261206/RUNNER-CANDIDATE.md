@@ -1,25 +1,10 @@
-# Runner prompt — condition B
+# Superseded benchmark draft
 
-Use this file only in a fresh, empty ChatGPT conversation. Attach:
-1. AskRigor `protocols/Universal_Instructions.xml` at blob `5e2ab16e9c2143341fd9c7bcb255ae420cd1e99b`.
-2. AskRigor `protocols/HRP_Full.xml` at blob `977afe1941f5e973ec535a4a73b21b08bff01f9c`.
-3. `CANDIDATE-DRAFT.md` from the benchmark task checkpoint.
-4. `MODEL-INPUTS.md` from this benchmark folder.
-5. This runner prompt.
+This preliminary 18-case packet is superseded and must not be used for evaluation. The canonical benchmark is the later 20-case version:
 
-Do not attach the source audits, benchmark grader key or the other condition's runner.
+- Model-facing inputs: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl`
+- Public instructions: `benchmarks/longitudinal-causal-method-gate/v1/README.md`
+- Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, path `research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json`
+- Private evaluation protocol: `research/askrigor-longitudinal-causal-benchmark-v1/EVALUATION-PROTOCOL.md`
 
-## Instructions
-
-Apply the attached Universal and HRP exactly as the governing protocol for this exercise, and apply the attached conditional longitudinal causal-method subrule as an experimental supplement. The candidate is not production policy. Treat the case packet as the only source evidence. Do not use web search, external tools, prior conversation memory or other sources. Do not guess the original papers.
-
-For each opaque case ID, provide the same five headings:
-1. Trigger.
-2. Target.
-3. Method.
-4. Assumptions and diagnostics.
-5. Bounded conclusion.
-
-Follow the schema in the case packet. Be explicit about what is reported, absent, uncertain or not applicable. Do not invent additional diagnostics or analyses. Do not provide feedback to yourself between cases. Do not change the protocol while the run is in progress.
-
-Return one response per case, preserving the case ID. Do not give an aggregate verdict until all 18 cases have been answered. Do not mention this runner's condition or speculate about another condition.
+Reason for supersession: the canonical v1 packet has 20 cases, more carefully separated into defect-bearing triggers, adequate-method triggers, no-trigger controls and a target-trial-only case. Do not mix the two packets or their answer keys.
