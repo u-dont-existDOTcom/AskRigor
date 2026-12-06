@@ -157,3 +157,29 @@ The first primary-source audit tranche is saved at `docs/audits/2026-12-06-longi
 ## Resume instruction
 
 Continue this task from this branch and this plan. First read `tasks/ACTIVE-TASK.json` and this checkpoint, verify branch head against GitHub, then continue the next open source-identification/audit task. Never use the owner's laptop storage.
+
+
+## Superseding source-audit corrections — 2026-12-06
+
+The current authoritative source record is docs/state/2026-12-06-longitudinal-causal-method-gate-SOURCE-REGISTRY.json and the detailed audit is docs/audits/2026-12-06-longitudinal-causal-method-source-audit.md. They supersede provisional statements above where they conflict.
+
+1. There are **two distinct 2000 Hernán/Brumback/Robins papers**:
+   - Foundational methods: “Marginal Structural Models and Causal Inference in Epidemiology,” DOI 10.1097/00001648-200009000-00011.
+   - Applied zidovudine survival: “Marginal Structural Models to Estimate the Causal Effect of Zidovudine on the Survival of HIV-Positive Men,” DOI 10.1097/00001648-200009000-00012.
+   Both full PDFs have now been inspected. Keep separate source identities.
+2. Cole et al. (2007) full article text has been inspected through the discussion via a full-text mirror. The publisher PDF endpoint was access-restricted, so do not claim the inspected mirror is a publisher-authenticated PDF.
+3. Cain et al. (2011) main article and Appendix 2 narrative have been inspected in the PMC-indexed author manuscript. The Appendix 2 figure image remains pending; the text gives the six hypothetical examples and weight-model procedure.
+4. Cole/Hudgens (2012) erratum and parent paper, including Appendices 1 and 2, have been audited. The correction is notation-only and explicitly has no consequences for results or simulations.
+5. The verified 2019 Caniglia preprint is arXiv:1903.06488v1, not an established Research Square identifier. Its 2021 journal full text has now been compared at main-text level. The journal version adds a 25,000-subject illustrative simulation, expanded practical/g-formula discussion and application sample-size reporting; the 31-strategy HIV application and 320 threshold/results remain aligned. It also corrects the generic monitoring-rule notation/direction and changes the resource-cap inequality from strict < κ to ≤ κ. Full supplement/byte-level comparison remains open.
+6. The resource constraint in Caniglia remains an average expected number of events per person under explicit no-interference/no-competition assumptions; it is not an actual finite-capacity allocation model.
+
+## Updated remaining work
+
+1. Inspect the Cain Appendix figure image if it can be retrieved without paid access; the text audit is complete.
+2. Verify the Cole 2007 full-text mirror against a publisher-authenticated copy if a lawful open route appears; otherwise preserve the access limitation.
+3. Complete Caniglia supplement/version comparison only if a supplement contains method-critical material not in the full main text.
+4. Complete the existing-work map against current HRP, including explicit mapping of the existing TargetTrialEmulation, CausalInferenceDiscipline, and StudyMethodReliabilityGate to the source-supported diagnostic needs.
+5. Decide whether the residual gap is narrow enough for a conditional adaptation/composition. Do not write a parallel generic g-method rule.
+6. Only then define and freeze positive/negative benchmark cases, run paired evaluation, and investigate the historical GitHub Actions failures.
+
+The branch remains research/development only. No production protocol, app code, connector, database, plugin or public interface has been changed; no PR or merge has been created.
