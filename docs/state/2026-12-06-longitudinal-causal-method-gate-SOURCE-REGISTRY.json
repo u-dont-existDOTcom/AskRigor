@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "updatedAt": "2026-12-06T22:10:00Z",
+  "updatedAt": "2026-12-06",
   "sources": [
     {
       "id": "robins-hernan-brumback-2000-theory",
@@ -206,6 +206,27 @@
       "primaryUrl": "https://journals.sagepub.com/doi/10.1177/09622802241289559",
       "auditPath": "docs/audits/2026-12-06-rct-per-protocol-longitudinal-causal-source-audit.md",
       "notes": "Distinguishes treatment-policy ITT from hypothetical per-protocol estimands; explains informative intervention-deviation censoring, time-varying confounders affected by treatment, IPCW assumptions and failure under inadequate implementation."
+    },
+    {
+      "id": "dickerman-et-al-2019-avoidable-flaws",
+      "title": "Avoidable flaws in observational analyses: an application to statins and cancer",
+      "doi": "10.1038/s41591-019-0597-x",
+      "pmid": "31591592",
+      "pmcid": "PMC7076561",
+      "access": "full_text_exhausted_and_study_method_audit_validated",
+      "primaryUrl": "https://doi.org/10.1038/s41591-019-0597-x",
+      "fullTextUrl": "https://discovery.ucl.ac.uk/id/eprint/10084474/3/Denaxas%20AN97797_Dickerman_clean_final_27Aug19_v2.pdf",
+      "contentSha256": "402b18febcfd3de2a17248fa395305789ddc4fe86528ea870936b9c77399b286",
+      "auditPath": "docs/audits/2026-12-06-dickerman-2019-sequential-trial-per-protocol-audit.md",
+      "status": "full_text_and_method_audit_validated",
+      "auditSha256": "d17740140049bf1da358485eaa3ec1f85f7f162620789236f2aee95f4c0bdc6a",
+      "auditLimitations": [
+        "Validated source linkage and 13-domain coverage, not semantic correctness.",
+        "The article does not establish that prior statin use caused the time-varying covariates in its per-protocol weight models.",
+        "CPRD data are access-controlled and code is available by request."
+      ],
+      "gateRole": "Positive for sequential trial emulation, dynamic strategies, per-protocol artificial censoring and time-varying weighting; negative control for treatment-confounder feedback unless independently demonstrated.",
+      "researchReceipt": "rr1~study_audit~doi=10.1038%2Fs41591-019-0597-x,fig=consistent,figv=1.02+1.01+0.22+0.23,handle=aft1_HwjhevhbxWdhNiSQFZuiwvnYBS3xdLJF,id=10.1038%2Fs41591-019-0597-x,pmcid=PMC7076561,pmid=31591592,status=complete_with_unresolved_fields,t=1796592338379,url=https%3A%2F%2Fdiscovery.ucl.ac.uk%2Fid%2Feprint%2F10084474%2F3%2FDenaxas%2520AN97797_Dickerman_clean_final_27Aug19_v2.pdf~1796592338~2mLMaychQn_DXejp"
     }
   ]
 }
