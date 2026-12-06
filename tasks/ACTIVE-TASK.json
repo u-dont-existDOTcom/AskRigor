@@ -39,18 +39,10 @@
   "benchmarkExecution": {
     "status": "not_run",
     "spendBoundary": "zero_model_api_spend",
-    "isolationBoundary": "requires separate fresh contexts, no web/browser/repository/connector/file-search access, and exact output capture; no in-chat multi-session runner verified",
-    "caseCount": 20,
-    "triggerCases": 15,
-    "noTriggerCases": 5,
-    "defectCases": 10,
-    "adequateTriggerCases": 5,
-    "noTriggerSubtypes": [
-      "4 no_trigger",
-      "1 no_trigger_target_trial_only"
-    ]
+    "isolationBoundary": "No verified zero-cost route to execute two isolated, identical-configuration model contexts with independent grading. No direct model-inference or task-launch action is available in the connected tools.",
+    "currentBlocker": "The paired run cannot be performed in this session without either self-evaluation or paid inference. Both are prohibited; preserve artifacts and do not claim results."
   },
-  "benchmarkInputs": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
+  "benchmarkInputs": "benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-pilot-v1",
   "privateGraderKey": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json",
   "evaluationProtocol": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v1/EVALUATION-PROTOCOL.md",
@@ -58,31 +50,22 @@
     "repository": "u-dont-existDOTcom/owner-pages",
     "branch": "research/askrigor-longitudinal-causal-benchmark-v1",
     "path": "research/askrigor-longitudinal-causal-benchmark-v1",
-    "visibility": "private",
+    "visibility": "private_grader_and_evaluation_protocol",
     "modelFacingCases": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
     "graderKey": "GRADER-KEY.json",
     "evaluationProtocol": "EVALUATION-PROTOCOL.md",
-    "status": "20_case_pilot_v1_9_core_defect_1_source_interpretation_5_adequate_5_no_trigger_or_target_trial_only_not_frozen_not_run",
-    "caseComposition": {
-      "coreMethodDefects": 9,
-      "sourceVersionInterpretation": 1,
-      "adequateMethodTriggers": 5,
-      "noTrigger": 4,
-      "targetTrialOnly": 1
-    }
+    "status": "draft_not_frozen_not_run_20_cases_10_trigger_defect_1_source_interpretation_5_adequate_4_no_trigger_1_target_trial_only"
   },
-  "benchmarkInputBlobSha": "eae3ea84b9944174a9352df4a97a6061223e17bd",
+  "benchmarkInputBlobSha": "ece225de2e4444f519edaaf6e48ecaf985b9f569",
   "privateGraderKeyBlobSha": "510b8030f82ea926346e419f09b0a0958532334e",
-  "evaluationProtocolBlobSha": "d622ad81af97a0f3b2f3a3dc54c2b03eaa394412",
+  "evaluationProtocolBlobSha": "fec399436534100eea2c87e39cd4c1a4daf0ef18",
   "supersededBenchmarkArtifacts": [
-    "owner-pages branch research/askrigor-longitudinal-gate-20261206: 11-case pilot; superseded",
-    "owner-pages branch research/longitudinal-causal-method-gate-20261206: 18-case v0.2 pilot; superseded",
-    "owner-pages branch research/longitudinal-causal-method-gate-20261206: 22-case v0.3 draft; superseded"
+    "owner-pages branch research/longitudinal-causal-method-gate-20261206: preliminary v0.1/v0.2 packet, superseded",
+    "owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1: private grader/evaluation protocol only; active"
   ],
   "supersededBenchmarkInputs": [
-    "u-dont-existDOTcom/owner-pages:research/longitudinal-causal-method-gate-20261206/model-facing-cases-v0.2.md",
-    "u-dont-existDOTcom/owner-pages:research/longitudinal-causal-method-gate-20261206/grader-key-v0.2.md",
-    "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-gate-20261206/model-facing-pilot-v0.1.md"
+    "Previous model-input blob 9781ba27eb2382fd7fe19b8245a4c24fbad28c9e",
+    "Previous model-input blob eae3ea84b9944174a9352df4a97a6061223e17bd"
   ],
   "benchmarkInputGitBlobSha": "ece225de2e4444f519edaaf6e48ecaf985b9f569",
   "privateGraderKeyGitBlobSha": "3710a3e1fe6060b6cae41a5a7ae8a98abadcd187",
