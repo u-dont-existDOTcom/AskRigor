@@ -37,12 +37,23 @@
     "No merge or deployment under this task."
   ],
   "benchmarkExecution": {
-    "status": "not_run",
+    "status": "prepared_not_run",
     "spendBoundary": "zero_model_api_spend",
-    "isolationBoundary": "requires separate fresh contexts and exact output capture; no in-chat multi-session runner verified"
+    "isolationBoundary": "requires two fresh isolated contexts with identical model/configuration and independent grader; no connected tool provides direct zero-cost model inference or verified multi-context orchestration",
+    "currentBlocker": "No verified route in this session to execute two isolated ChatGPT model contexts and capture exact outputs; do not self-evaluate or use paid inference."
   },
   "benchmarkInputs": "benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-pilot-v1",
   "privateGraderKey": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json",
-  "evaluationProtocol": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v1/EVALUATION-PROTOCOL.md"
+  "evaluationProtocol": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v1/EVALUATION-PROTOCOL.md",
+  "privateBenchmarkWorkspace": {
+    "repository": "u-dont-existDOTcom/owner-pages",
+    "branch": "research/askrigor-longitudinal-causal-benchmark-v1",
+    "path": "research/askrigor-longitudinal-causal-benchmark-v1",
+    "visibility": "private",
+    "modelFacingCases": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
+    "graderKey": "GRADER-KEY.json",
+    "evaluationProtocol": "EVALUATION-PROTOCOL.md",
+    "status": "draft_not_frozen_not_run_20_cases_10_defect_5_adequate_4_no_trigger_1_target_trial_only"
+  }
 }
