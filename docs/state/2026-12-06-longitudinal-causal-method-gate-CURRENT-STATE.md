@@ -100,3 +100,12 @@ The current connected tools expose GitHub, AskRigor research/audit actions and R
 ## Current stop boundary
 
 The source audit and architecture-fit work are complete enough to define the pilot. The next decisive observation is the paired model output, but this session has no verified zero-cost launch route for two independent model contexts. Do not simulate that observation, self-grade, spend API credits or claim validation. Continue only if an authorized zero-cost paired-run surface becomes available or the owner supplies frozen outputs.
+
+
+## Independent review of benchmark v1 — not frozen
+
+A private review note is saved in owner-pages at research/askrigor-longitudinal-causal-benchmark-v1/INDEPENDENT-REVIEW-v1.md. It confirms the 20-case design is useful but identifies narrow case-adequacy refinements for LCM-03, LCM-07, LCM-15 and LCM-19. It also confirms the LCM-14 grace-period/time-zero case should trigger the conditional review while the ordinary target-trial audit owns alignment; LCM-17 remains target-trial-only; LCM-18 is a source-level ambiguity, not evidence of reversed empirical implementation.
+
+**Hash reconciliation is currently blocking freeze:** the latest public model-input blob is a6029c42e954fa082a0cfbf45deb1d86fdf51c0b, the private grader-key blob is e226b6f48ef5c948c88e08192499c977ad83d16d, and the private evaluation-protocol blob is c042b47147570fc077e54ce6558765c75356edd4. The private protocol still embeds the previous model-input hash c46116aa09162d203b893c7b59874b4c0b72a4d9. The active task lock binds the current blob IDs, but the protocol body must be updated and all three artifacts re-read before freeze.
+
+The private review also notes that LCM-03/07 should either explicitly include the assumptions/model specifications they are intended to test as adequate controls, or the grader should narrow its verdict to the specific clone/censor/weighting feature and mark other assumptions unassessable. LCM-15's method adequacy must be bounded to the average-use estimand; missing empirical weight diagnostics remain a reporting limitation. LCM-19 must distinguish ordinary MSMs for sustained histories from history-adjusted/dynamic MSMs that can represent adaptive rules.
