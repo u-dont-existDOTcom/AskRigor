@@ -46,8 +46,8 @@ No verified zero-cost route is available in this session for two isolated, ident
 
 ## Next work
 
-1. Finish independent review of the exact 20 model-input cases, private grader key, source mappings and predeclared scoring thresholds; resolve any remaining case/key mismatch before freezing.
-2. Reconfirm the exact three Git blob hashes and 20/20 case-ID match after that review.
+1. Finish independent review of the exact 21 model-input cases, private grader key, source mappings and predeclared scoring thresholds; resolve any remaining case/key mismatch before freezing.
+2. Reconfirm the exact three Git blob hashes and 21/21 case-ID match after that review.
 3. Determine whether a genuinely zero-cost, isolated, same-model paired execution route exists. If none exists, preserve the prepared artifacts and report the exact capability boundary; do not substitute self-evaluation or paid inference.
 4. Only if a valid paired run demonstrates incremental benefit, prepare a minimal candidate change and run exact-head GitHub Actions. No production HRP/Universal change, PR, merge or deployment is authorized now.
 
@@ -59,7 +59,7 @@ The preliminary 18-case and 22-case packets on owner-pages branches `research/lo
 
 ## Manual paired-run packet — owner action required
 
-A zero-model-API-spend route is prepared using the owner's existing ChatGPT UI, but this chat cannot create or control separate Temporary Chats. The exact private packet is stored in owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1 at research/askrigor-longitudinal-causal-benchmark-v1/MANUAL-CHAT-EXECUTION-PACKET.md (blob SHA 614e0989bf5f977afea6def206047dad2f65afcd).
+A zero-model-API-spend route is prepared using the owner's existing ChatGPT UI, but this chat cannot create or control separate Temporary Chats. The exact private packet is stored in owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1 at research/askrigor-longitudinal-causal-benchmark-v1/MANUAL-CHAT-EXECUTION-PACKET.md (blob SHA 31c0507de6c860b083435b0eeb25f6b4a8f17b4f).
 
 The packet was read back and its batch-size wording specifies 21 cases in both arms. It gives the exact baseline prompt, candidate prompt, isolated Temporary Chat configuration, private blinded grading procedure, and stop conditions. It does not expose the grader key to either producing chat.
 
