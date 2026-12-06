@@ -104,6 +104,10 @@ The first source-audit tranche is saved at `docs/audits/2026-12-06-longitudinal-
 
 The source registry records these as audited, with the Cain appendix figure still outstanding. These are source-specific method audits, not validation of the underlying datasets or causal assumptions.
 
+## HRP gap assessment
+
+The current HRP already contains StudyMethodReliabilityGate, StudyDesignCapabilityMatrix, CausalInferenceDiscipline and TargetTrialEmulation. The current study-method-audit implementation exposes 13 generic domains. A full-source search found no explicit trigger for treatment-confounder feedback, sequential positivity/exchangeability, g-method selection, weight diagnostics, or cloning/artificial censoring. The proposed conditional trigger and audit sequence are documented in `docs/audits/2026-12-06-longitudinal-causal-hrp-gap-assessment.md`. This is a candidate specification, not yet frozen or authorized as a protocol change.
+
 ## Benchmark design
 
 Compare two arms on identical, source-grounded cases:
@@ -224,3 +228,8 @@ The comparison is substantive but not byte-level; supplements and code remain ou
 2. Review the HRP coverage map and candidate trigger against the complete source audit; remove any duplicated requirements and keep the existing individual-case rule separate.
 3. Independently review the draft positive/negative cases for ambiguity, source fidelity and trigger validity.
 4. Only then freeze the manifest and run a paired comparison. No production change or new tool/schema is authorized by this research task.
+
+
+## Current gap assessment
+
+The first candidate conditional trigger and audit rubric are in `docs/audits/2026-12-06-longitudinal-causal-hrp-gap-assessment.md`. It requires a causal estimand plus time-varying treatment, then treatment-confounder feedback or dynamic strategy emulation; it explicitly excludes descriptive/predictive longitudinal work and accepts valid g-formula/g-estimation alternatives. Positive and negative case families are proposed but not frozen.
