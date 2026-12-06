@@ -127,7 +127,7 @@ The candidate draft and source registry now include this as a positive case for 
 - Public instructions: benchmarks/longitudinal-causal-method-gate/v1/README.md
 - Private grader key: u-dont-existDOTcom/owner-pages, research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json
 - Private evaluation protocol: u-dont-existDOTcom/owner-pages, research/askrigor-longitudinal-causal-benchmark-v1/EVALUATION-PROTOCOL.md
-- Readback verified: 20 unique JSONL case IDs; model-facing fields contain only case_id and case_text, with no expected labels or grader metadata. Corrected a duplicated instruction sentence in LCM-18; current model-input Git blob SHA is `9781ba27eb2382fd7fe19b8245a4c24fbad28c9e`, also bound in the private evaluation protocol.
+- Readback verified: 20 unique JSONL case IDs; model-facing fields contain only case_id and case_text, with no expected labels or grader metadata. Corrected a duplicated instruction sentence in LCM-18; current model-input Git blob SHA is `eae3ea84b9944174a9352df4a97a6061223e17bd`, also bound in the private evaluation protocol.
 - Composition: 10 trigger-defect cases, 5 trigger-but-adequate cases, 4 no-trigger cases, and 1 sequential-trial case that stays under ordinary target-trial review but does not activate the specialized g-method subgate.
 - The pilot is exploratory only. The scoring and predeclared pilot signals are private. No model outputs have been generated or scored.
 
@@ -163,8 +163,8 @@ The Appendix 2 figure image itself remains inaccessible through the current web 
 ## Current authoritative benchmark integrity
 
 - Public model-input blob: 9781ba27eb2382fd7fe19b8245a4c24fbad28c9e.
-- Private grader-key blob: 0259e5c8f3ad37c99801e309237a27e4ea910744.
-- Private evaluation-protocol blob: d290f638d23d25f3064f98d01b90f3f2e8edcec7.
+- Private grader-key blob: 3710a3e1fe6060b6cae41a5a7ae8a98abadcd187.
+- Private evaluation-protocol blob: 0c07cd06011d3c7b73bc280ae698d5d0ceabf082.
 - 20 unique input IDs and 20 unique key IDs match one-to-one; input records expose only case_id and case_text; no answer/grader fields are present.
 - Composition: 9 trigger-defect, 1 trigger-defect/source-interpretation, 5 trigger-adequate, 4 no-trigger and 1 no-trigger-target-trial-only.
 - The pilot remains not frozen/not run; no model outputs or scores exist.
