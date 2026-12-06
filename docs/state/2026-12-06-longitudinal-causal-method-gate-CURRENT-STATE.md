@@ -59,6 +59,7 @@ Fit audit: `docs/audits/2026-12-06-hrp-longitudinal-method-gate-fit-audit.md`.
   - Git blob SHA: `acd9e516ca56f12db872bcee11217aa2a3827fe7`
 - Private evaluation protocol: same private branch, `EVALUATION-PROTOCOL.md`
   - Git blob SHA: `e0ecc2dbdbf66a45682a92e93e3ea3bf74567313`
+- Private manual execution packet Git blob SHA: `5483c1b578880e15717e30914fd415b4289d62bb`
 - Private manual execution packet: same private branch, `MANUAL-CHAT-EXECUTION-PACKET.md`
   - Git blob SHA: `5517ee838bccbda39c4fcf07a326d2c2e742b367`
 - Candidate rule: `docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md`, blob `483d062d8fd875f8792fca89e6d9b4aeac32d420`.
