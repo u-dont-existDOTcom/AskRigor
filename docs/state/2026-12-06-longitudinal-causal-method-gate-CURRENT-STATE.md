@@ -210,7 +210,7 @@ This pairs with Coffman et al. (2016): both are baseline-randomized longitudinal
 
 ## Final model-input and grader identity readback
 
-The active task lock, public JSONL input, private grader key and private evaluation protocol have been reconciled to the same v1 benchmark. Current blobs: model inputs `c46116aa09162d203b893c7b59874b4c0b72a4d9`; private grader key `510b8030f82ea926346e419f09b0a0958532334e`; private evaluation protocol `58f97eaa221fef7d0e715023fbcc8defdd7ab5ea`. The protocol binds the exact current model-input blob and the exact private grader-key blob. It also records the LCM-18 correction and clarifies LCM-11/12's time-varying feedback and case-cohort sampling details. The 20 input IDs match the 20 grader-key IDs; model-facing records contain only case_id and case_text. The pilot remains draft/not frozen/not run.
+The active task lock, public JSONL input, private grader key and private evaluation protocol have been reconciled to the same v1 benchmark. Current blobs: model inputs `c46116aa09162d203b893c7b59874b4c0b72a4d9`; private grader key `510b8030f82ea926346e419f09b0a0958532334e`; private evaluation protocol `e190383e76e5c7bfd224d54e46c565a2cb1bebf6`. The protocol binds the exact current model-input blob and the exact private grader-key blob. It also records the LCM-18 correction and clarifies LCM-11/12's time-varying feedback and case-cohort sampling details. The 20 input IDs match the 20 grader-key IDs; model-facing records contain only case_id and case_text. The pilot remains draft/not frozen/not run.
 
 
 
