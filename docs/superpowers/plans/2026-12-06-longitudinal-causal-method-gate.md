@@ -155,8 +155,8 @@ The only active paired-evaluation packet is **v2**. The earlier v1 and all preli
 
 - Public model inputs: `benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl`, blob `e6e50d274b0afc78799a090c9f545f310323fb8b` (22 cases).
 - Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v2`, blob `acd9e516ca56f12db872bcee11217aa2a3827fe7`.
-- Private evaluation protocol: same branch, blob `e0ecc2dbdbf66a45682a92e93e3ea3bf74567313`.
-- Private manual execution packet: same branch, blob `5483c1b578880e15717e30914fd415b4289d62bb`.
+- Private evaluation protocol: same branch, blob `18b09590dda6ea535462ba6cb52375382d3a358d`.
+- Private manual execution packet: same branch, blob `ba457a3234ceddd3a83cd380be584536bdf3e536`.
 - Composition: 9 core causal-method defects; 1 source-version interpretation case; 7 adequate/qualified trigger controls; 4 no-trigger controls; 1 target-trial-only control. Total 22; 17 specialized triggers and 5 nontriggers.
 - LCM-21 adds Dickerman et al. 2019 as an adequate per-protocol/target-trial method control without treatment-confounder feedback. LCM-22 adds the Rochon et al. 2016 randomized per-protocol MSM control; LCM-05 remains the randomized ITT no-trigger control. This tests the distinction between randomized ITT and a hypothetical per-protocol effect under time-varying adherence confounding.
 - Exact IDs and hashes are bound in `tasks/ACTIVE-TASK.json`. The private protocol and manual packet both pin the public input and private grader-key blobs. No model outputs or scores exist; v2 is prepared but not frozen or run.
