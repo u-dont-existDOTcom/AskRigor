@@ -80,3 +80,6 @@ A zero-model-API-spend route is prepared using the owner's existing ChatGPT UI, 
 The packet was read back and its batch-size wording specifies 21 cases in both arms. It gives the exact baseline prompt, candidate prompt, isolated Temporary Chat configuration, private blinded grading procedure, and stop conditions. It does not expose the grader key to either producing chat.
 
 No model outputs have been generated. The minimum remaining owner action is to open two Temporary Chats, run baseline and candidate with the packet's exact artifacts/prompts, save both outputs unchanged, then open the third blinded grading chat. The packet is pinned to public model-input blob bf69ef4ee66a18d8a4084672bf600709b80a2c44, private grader-key blob b3600bd3494e658352a884f88f13ab1da5f5a356 and private protocol blob ec920b4f7df7feabc06389cdcc323e44dc0c7c09. All artifacts are in GitHub; no laptop or local storage is required.
+
+
+The manual execution packet now delegates output schema and per-case instructions to the canonical baseline/candidate runner files, avoiding a second divergent prompt schema. It is pinned to the latest candidate draft and 21-case model-input blob.
