@@ -20,8 +20,10 @@ Determine whether a conditional longitudinal causal-method gate improves detecti
 - Cole et al. (2007) full text was inspected through the discussion, limitations and appendix using a full-text mirror. The publisher PDF endpoint was access-restricted; this remains an explicit source-access limitation.
 - Cain et al. (2011) main article and Appendix 2 narrative have been inspected in the PMC-indexed author manuscript. The Appendix 2 figure image remains uninspected. The audit captures six clone-compatibility examples, six-month grace period, strategy-specific artificial censoring, original-cohort weight fitting, separate pre/post-CD4 threshold models, truncation at 10, and the initiation-only estimand.
 - Cole et al. (2012) case-cohort parent paper and Appendix 1/2 have been inspected; Cole/Hudgens erratum is notation-only and explicitly says no effect on results or simulations.
-- Caniglia et al. (2019) arXiv v1 and 2021 journal full text have been compared at main-text level. The journal version adds a 25,000-subject illustrative simulation, broader g-formula/practical discussion and sample-size reporting; core 31-strategy HIV application and 320 threshold remain aligned. Strategy-rule direction/index notation and strict versus non-strict resource-cap inequality change. Full supplement/byte-level diff is not complete.
-- The verified Caniglia preprint is arXiv:1903.06488v1. The earlier Research Square DOI in provisional notes is not verified and must not be reused as source identity.
+- Four Caniglia source records are now distinguished: arXiv:1903.06488v1; Research Square DOI 10.21203/rs.2.17008/v1 (8 Nov 2019); Research Square DOI 10.21203/rs.2.18323/v1 (6 Dec 2019); and the 2021 journal article DOI 10.1002/sim.9107. The full texts of both Research Square PDFs and the arXiv PDF were inspected separately.
+- The 2021 journal version adds a 25,000-subject illustrative simulation absent from the arXiv and both 2019 Research Square PDFs. The public R code repository `CausalInference/Resource_Constrained_dynMSM_Simulation` was inspected; its README and `rc_sim.R` match the journal simulation description. The earlier statement that the 8 Nov 2019 Research Square preprint contained the simulation was incorrect and is superseded.
+- The 2021 version also expands the g-formula comparison and stochastic-strategy discussion, reports 47,635 eligible individuals and 1,476,685 strategy copies, and changes the generic strategy indicator from `L_(t-1)>x` to `L_t<x`. The latter aligns the formal direction with the clinical application but its historical implementation impact remains unconfirmed. The journal text also shows a strict/non-strict resource-boundary discrepancy between a formal definition and later optimization/applied wording; preserved as a source inconsistency, not silently normalized.
+- Full source comparisons and the simulation-code audit are saved in `docs/audits/2026-12-06-caniglia-preprint-version-comparison.md`, `docs/audits/2026-12-06-caniglia-2019-2021-dynamic-msm-version-comparison.md`, and `docs/audits/2026-12-06-caniglia-journal-simulation-code-audit.md`.
 
 Detailed source audits:
 - `docs/audits/2026-12-06-longitudinal-causal-source-audit.md`
@@ -134,3 +136,8 @@ Detailed comparison: docs/audits/2026-12-06-caniglia-2019-2021-dynamic-msm-versi
 ## New benchmark design artifact
 
 Draft cases are saved but intentionally not frozen. Next: complete the Cain Appendix 2 figure inspection and Caniglia supplement/diff, then refine each fixture against exact source passages and current HRP. Do not score either arm until the case manifest and expected diagnoses are independently frozen.
+
+
+## Caniglia simulation-code correction
+
+The exact 2019 Research Square PDFs rs.2.17008/v1 and rs.2.18323/v1, and arXiv:1903.06488v1, contain no illustrative simulation section. The 2021 journal manuscript does, and its author-associated public R repository (created 22 March 2021) contains the matching 25,000-subject simulation. The source lineage and audit are in `docs/audits/2026-12-06-caniglia-journal-simulation-code-audit.md`. This corrects the earlier contradictory note in the preprint comparison: the simulation was not in the 8 November 2019 Research Square PDF.
