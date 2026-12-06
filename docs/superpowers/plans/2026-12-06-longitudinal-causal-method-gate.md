@@ -114,9 +114,9 @@ No production protocol change, merge, deployment or publication is authorized by
 
 1. Inspect Cain Appendix 2 figure if it adds decision-relevant information; otherwise record the limitation.
 2. Decide whether Caniglia supplementary material contains method-critical material beyond the full journal text and inspected simulation code.
-3. Independently review the 18-case private pilot packet (9 positive / 9 negative), including the randomized-trial per-protocol versus ITT boundary and the Caniglia source-version discrepancy; pin exact source passages and grader expectations.
+3. Independently review the 20-case model-input pilot (10 defects, 5 adequate-trigger, 5 no-trigger), including sequential-trial scope, randomized per-protocol versus ITT, case-cohort weights and Caniglia source-version discrepancy; pin exact source passages and private grader expectations.
 4. Freeze packet/key hashes and predeclare scoring/evaluator boundaries only after the independent review.
-5. Establish whether an independent zero-spend paired evaluation route exists; no model/API inference is authorized.
+5. Establish whether an independent zero-spend paired evaluation route exists; current connected tools do not expose a direct isolated model-inference action, so no model/API inference is authorized or claimed.
 6. Only if results demonstrate incremental benefit, prepare the minimal candidate and run exact-head GitHub Actions.
 
 
