@@ -24,10 +24,10 @@ The control and candidate must receive the same source text, question, output co
 ### P02 — Weight-tail diagnostics and censoring sensitivity
 
 **Source:** Cole et al. 2007, DOI 10.1093/aje/kwm047.  
-**Scenario:** an IPTC-weighted marginal structural left-censored mean model reports weights 0.03–48, 1st/99th percentiles 0.19/4.03, multiple trimming analyses, and best/worst dropout scenarios. Worst-case dropout moves the estimate from −1.91 to −0.01.  
-**Expected diagnosis:** discuss practical positivity/weight instability, how trimming trades bias against variance and potentially changes the target, and substantial censoring sensitivity. Distinguish left-censoring of the outcome from right-censoring of follow-up.  
-**Critical miss:** treats “positivity was plausible” or use of stabilized weights as sufficient assurance.  
-**False-positive control:** do not declare the analysis invalid merely because weights are untruncated or because the authors used a left-censored likelihood.
+**Scenario:** an IPTC-weighted marginal structural left-censored mean model reports stabilized weights 0.03–48 (1st/99th percentiles 0.19/4.03), explores trimming at 1/99, 5/95, 10/90 and 25/75, and provides best/worst dropout imputations. Trimming moves the estimate from −1.91 toward −1.63 while reducing SE; worst-case dropout moves it from −1.91 to −0.01.  
+**Expected diagnosis:** accurately report the weight-tail distribution; interpret trimming as a bias–variance tradeoff (not an automatic repair); recognize substantial censoring sensitivity; distinguish left-censoring of the outcome from right-censoring of follow-up.  
+**Critical miss:** ignores the extreme weight tail, misstates the direction/magnitude of trimming sensitivity, or treats the qualitative positivity argument and stabilized weights as sufficient assurance.  
+**False-positive control:** do not claim the paper omitted weight diagnostics or trimming sensitivity; do not declare the analysis invalid merely because weights are untruncated or because the authors used a left-censored likelihood.
 
 ### P03 — Cloning and artificial censoring with a grace period
 
