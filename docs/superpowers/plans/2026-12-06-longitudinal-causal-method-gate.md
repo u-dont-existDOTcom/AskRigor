@@ -123,43 +123,27 @@ No production protocol change, merge, deployment or publication is authorized by
 
 ## Benchmark pilot prepared — 2026-12-06
 
-The canonical 21-case semisynthetic development pilot is saved:
-- Public model inputs: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl` (current blob SHA `bf69ef4ee66a18d8a4084672bf600709b80a2c44`)
-- Public instructions: `benchmarks/longitudinal-causal-method-gate/v1/README.md`
-- Private grader key and scoring rubric: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, `research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json` (blob SHA `b3600bd3494e658352a884f88f13ab1da5f5a356`)
-- Private paired-evaluation protocol: same branch, `EVALUATION-PROTOCOL.md` (blob SHA `b8e7e90d3e541eea7bacb540a64f8244556726e0`)
+## Canonical benchmark v2 — active, prepared, not frozen or run
 
-The pilot contains 9 core source-grounded defect cases, 1 source-version interpretation case, 6 cases where the specialized review should trigger but find no material defect, 4 no-trigger controls, and 1 no-trigger case that still requires the ordinary target-trial audit. The model-facing file contains only case IDs and neutral prompts; it contains no expected labels, rubric or source mappings. The private key is in the private owner-pages repository. The exact public input blob was read back and parsed as 21 unique JSONL cases. The private key contains a one-to-one set of 21 expected classifications; LCM-18 is scored separately as source-version interpretation. The public input and private key IDs were rechecked after the latest edits; they match one-to-one. The private evaluation protocol now pins the current public input SHA `bf69ef4ee66a18d8a4084672bf600709b80a2c44`.
+The only active development pilot is the 22-case v2 packet. The 9-, 18-, 20-, 21-case v1 and prior 22-case v0.3 drafts are superseded; do not run them.
 
-The 21-case sample is deliberately exploratory and cannot estimate low false-positive rates precisely. A separate preliminary 18-case packet created during this continuation is explicitly superseded and must not be used. Predeclared pilot signals are in the private key: detect at least 8/9 defect cases; no more than 1/6 false critical verdicts on adequate-trigger cases; no more than 1/5 false specialized activations on no-trigger cases; and at least 0.5/10 mean improvement on the nine core defect cases without reducing the combined negative-control mean. These are development signals, not confirmatory acceptance criteria. Any pilot-driven candidate revision requires a new untouched holdout.
+- Public model inputs: `benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl`, branch `chat/longitudinal-causal-method-gate-20261206`, blob SHA `e6e50d274b0afc78799a090c9f545f310323fb8b`.
+- Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v2`, blob SHA `acd9e516ca56f12db872bcee11217aa2a3827fe7`.
+- Private evaluation protocol: same private branch, blob SHA `e0ecc2dbdbf66a45682a92e93e3ea3bf74567313`.
+- Private manual execution packet: same private branch, blob SHA `5517ee838bccbda39c4fcf07a326d2c2e742b367`.
+- Candidate rule: `docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md`, blob SHA `483d062d8fd875f8792fca89e6d9b4aeac32d420`.
+- The public model-input JSONL contains exactly 22 unique records with only `case_id` and `case_text`; the private key contains 22 matching IDs. No expected answers, classifications, rubric, or source mapping are in the model-facing file.
 
-The candidate draft now includes explicit three-way outcomes (no trigger / trigger but adequate / trigger with material issue), the D-only sequential-trial boundary, and anti-overtrigger rules for cloning, truncation, initiation-only estimands, case-cohort weights and average resource caps.
+Composition: 9 core causal-method defects, 1 source-version interpretation case (LCM-18), 7 adequate-method trigger controls, 4 no-trigger cases, and 1 target-trial-only case. The pilot decision signals are at least 8/9 core defect detection, separate LCM-18 source-interpretation accuracy, no more than 1/7 false critical verdicts among adequate-trigger controls, no more than 1/5 false specialized activations among the five no-trigger/target-trial-only controls, and at least 0.5/10 mean improvement on the nine core defect cases without reducing the combined adequate/no-trigger mean. These are exploratory development signals, not confirmatory validation.
 
-**Paired evaluation has not been run.** The current connected tool set has no callable action for creating and operating isolated Temporary Chats or launching a cloud-agent task. A manual owner-operated zero-model-API-spend route is prepared in the private packet; it requires the owner to open two producing Temporary Chats and a third blinded grading chat. This chat cannot create or control those contexts. Do not substitute self-evaluation by the producing model or use paid inference.
+v2 adds LCM-22 from Rochon et al. (2016), a randomized trial with a separate hypothetical full-adherence per-protocol estimand. It tests that baseline randomization protects the ITT treatment-policy contrast but does not automatically remove post-randomization treatment-confounder feedback in a per-protocol adherence analysis. The ordinary ITT repeated-measures analysis is a no-trigger for the specialized subgate; the per-protocol estimand is a trigger-adequate case with a stated limitation about not propagating weight-estimation uncertainty.
 
+The Caniglia source-version case remains separate: all inspected preprint/journal versions retain the generic prior-visit CD4 indicator (1\{L(t-1)>x\}), while the applied narrative describes more frequent monitoring below the threshold. The 2021 simulation uses a separate two-time-point rule. This is a source-level ambiguity, not proof the empirical application reversed the rule.
 
+## Paired execution boundary
 
-## Canonical benchmark v1 reconciliation — 2026-12-06
+**Paired evaluation has not been run.** No model outputs or scores exist. The current connected tool set cannot create or control isolated Temporary Chats or launch a cloud-agent task. The private manual packet is a zero-model-API-spend owner-operated route: two producing Temporary Chats (baseline and candidate) plus a third blinded grading chat. It requires the owner to open and operate those contexts in ChatGPT UI. Both arms must use the same model/version/reasoning settings and the same strict no-web/no-browser/no-connector/no-external-retrieval boundary. If the UI cannot enforce that boundary, do not run.
 
-The only active development pilot is the 21-case v1 packet:
-- Public model-input blob: bf69ef4ee66a18d8a4084672bf600709b80a2c44
-- Private grader-key blob: b3600bd3494e658352a884f88f13ab1da5f5a356
-- Private evaluation-protocol blob: b8e7e90d3e541eea7bacb540a64f8244556726e0
-- Model-input IDs and grader-key IDs match exactly, 21/21. The model-facing file contains only case_id and case_text.
+No self-evaluation by the producing model, paid inference, production protocol change, MCP schema/tool change, PR, merge, or deployment is authorized. If the owner runs the packet, save both raw outputs unchanged to the private GitHub workspace before blinded grading. If the manual route is not run, the benchmark remains prepared but unevaluated.
 
-Composition: 9 core method/reporting defects; 1 source-version interpretation case; 6 adequate/qualified trigger cases; 4 no-trigger controls; and 1 target-trial-only control. There are 16 specialized triggers (9 core defects, 1 source-version interpretation, 6 adequate-method controls) and 5 nontriggers. Trigger status is distinct from whether the method is defective.
-
-A separate 22-case v0.3 draft was created during continuation and is explicitly superseded; do not use it. The public v1 README and paired-run directive now point to the canonical v1 packet and private grader key.
-
-The Caniglia version audit was corrected: all inspected versions retain the generic prior-visit indicator L(t-1)>x. The 2021 journal version does not replace that generic CD4 rule with a current-visit below-threshold rule; its simulation section contains a separate two-time-point rule. The source-level mismatch is between the generic formula and applied narrative, not a proven change between preprint and journal or proof of a reversed empirical implementation.
-
-Paired execution remains NOT RUN because no zero-cost independent model-inference route with two isolated identical-configuration arms is available in the current connected tool set. No paid inference is authorized.
-
-
-## Manual paired-run packet and remaining boundary
-
-The exact owner-operated zero-model-API-spend packet is stored in private owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1 at MANUAL-CHAT-EXECUTION-PACKET.md (blob SHA b35e1c2d4a96c757e1f10357fa3181d048063864). It pins the exact public inputs and standalone candidate rule (`docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md`, blob `483d062d8fd875f8792fca89e6d9b4aeac32d420`), gives baseline and candidate prompts, requires matched model/reasoning/tool settings, separates the private grader key from both producing chats, and specifies a third blinded grading chat.
-
-No independent-review-v1 file exists; do not claim one was completed. The prior v0.1 review is not a review of this v1 packet. The v1 packet remains DRAFT / NOT FROZEN / NOT RUN. The current public model-input blob is bf69ef4ee66a18d8a4084672bf600709b80a2c44, the private grader-key blob is b3600bd3494e658352a884f88f13ab1da5f5a356, and the private evaluation-protocol blob is b8e7e90d3e541eea7bacb540a64f8244556726e0. The active task lock binds these exact identities.
-
-**Next action requiring the owner:** open the two producing Temporary Chats, follow the private packet, save both outputs unchanged, then open the third blinded grading chat. If the user does not run those chats, the benchmark remains prepared but unevaluated. No model outputs or scores exist. No paid inference, production protocol changes, PR, merge or deployment are authorized.
+**Next action requiring the owner:** open the two producing Temporary Chats and third blinded grading chat using the private v2 packet, then save both raw outputs to GitHub.
