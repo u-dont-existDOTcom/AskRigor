@@ -24,7 +24,7 @@ C. **Strategy cloning/artificial censoring:** individuals are replicated across 
 
 D. **Repeated trial emulation:** the study constructs a sequence of trials with different time origins and compares initiators with non-initiators at each eligible time. This activates the existing target-trial alignment audit, but does **not by itself** activate the longitudinal g-method subgate. Activate the latter only if treatment-confounder feedback, a dynamic strategy requiring sequential causal identification, or strategy-specific artificial censoring is also present.
 
-If none of A–C apply, record the reason the longitudinal g-method subgate is not triggered and continue ordinary design-specific review. A D-only case remains under the existing target-trial audit.
+If none of A–C apply, record the reason the longitudinal g-method subgate is not triggered and continue ordinary design-specific review. A D-only case remains under the existing target-trial audit. For randomized trials, baseline randomization identifies the treatment-policy/intention-to-treat effect; post-randomization discontinuation alone does not trigger the g-method subgate when the target remains ITT. A hypothetical per-protocol/sustained-adherence effect is different: trigger the subgate when deviations create selection and evolving prognostic factors predict deviation and outcome, especially when prior treatment affects those factors.
 
 ## 2. Required causal question
 
@@ -86,6 +86,7 @@ The gate should remain inactive for:
 - static exposure studies with repeated observations where the relevant confounding is baseline-only;
 - randomized longitudinal intention-to-treat analyses where randomized assignment is the target and there is no separate per-protocol/adherence estimand with confounded post-randomization deviations (use the existing randomized-trial audit);
 - time-varying Cox models where time-dependent covariates are not treatment-affected confounders and no other dynamic strategy structure applies;
+- randomized per-protocol studies where deviations are handled with appropriate time-varying censoring/weight methods and measurement is adequate;
 - studies that already use a suitable g-method or sequential-trial design and adequately report its assumptions and diagnostics (the gate may verify adequacy but should not demand duplicate analyses).
 
 ## 6. Source-grounded positive cases
@@ -95,6 +96,7 @@ The gate should remain inactive for:
 - Cain et al. 2011: dynamic CD4 threshold strategies with a six-month initiation grace period, cloning across compatible strategies, artificial censoring on deviation, and censoring weights.
 - Caniglia et al. 2019/2021: parameterized dynamic monitoring strategies, cloning/artificial censoring, weighted dynamic MSMs for both clinical outcome and expected resource use, sequential positivity/consistency/exchangeability, and no-interference assumption for average per-person resource constraints. The arXiv and both 2019 Research Square versions use a generic indicator `L_{t-1}>x` despite the applied below-threshold monitoring narrative; the 2021 version changes this to `L_t<x`. Treat this as a source-definition inconsistency/version correction, not proof the earlier analysis code used the wrong rule. The 25,000-subject simulation is in the 2021 journal author manuscript, not in any of the three 2019 versions.
 - Cole et al. 2012 case-cohort study: combines case-cohort sampling with MSM-IPTW and illustrates sampling-weight interactions; the 2012 erratum corrects weighted partial-likelihood notation without changing results/simulations.
+- Young et al. 2019 / Xuan et al. 2024–2025 randomized-trial per-protocol methods: randomization protects the ITT/treatment-policy contrast, but not automatically a hypothetical sustained-adherence contrast after nonrandom deviations; measurement intervals can leave residual time-varying confounding even when IPCW is used.
 - Young et al. 2019 and Xuan et al. 2024: randomized assignment protects the ITT/treatment-policy effect, but not a hypothetical per-protocol effect after sustained-treatment deviations when evolving prognostic factors affect deviation and outcome and may be affected by prior treatment. Sparse interval measurement can leave residual confounding even with IPW.
 - Dickerman et al. 2019 statin/cancer target-trial emulation: 194 sequential monthly trials, dynamic initiation/continuation strategies, per-protocol artificial censoring at deviation, and time-varying nonstabilized IP weights truncated at the 99th percentile. It is a positive case for dynamic strategy/per-protocol weighting and immortal-time-bias detection, but a negative control for asserting treatment-confounder feedback: the article does not establish that prior statin use caused the updated covariates. The reviewer must keep those structures separate. Full audit: `docs/audits/2026-12-06-dickerman-2019-sequential-trial-per-protocol-audit.md`.
 
