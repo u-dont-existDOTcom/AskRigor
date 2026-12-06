@@ -70,8 +70,9 @@ Fit audit: `docs/audits/2026-12-06-hrp-longitudinal-method-gate-fit-audit.md`.
   - Git blob SHA: `b3600bd3494e658352a884f88f13ab1da5f5a356`
 - Private evaluation protocol: same branch, `EVALUATION-PROTOCOL.md`
   - Git blob SHA: `ec920b4f7df7feabc06389cdcc323e44dc0c7c09`
-- Private manual execution packet: same branch, `MANUAL-CHAT-EXECUTION-PACKET.md`
-  - Git blob SHA: `b35e1c2d4a96c757e1f10357fa3181d048063864`
+- Candidate rule: public AskRigor branch `chat/longitudinal-causal-method-gate-20261206`, `docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md`, blob `483d062d8fd875f8792fca89e6d9b4aeac32d420`.
+- Private manual execution packet: owner-pages branch `research/askrigor-longitudinal-causal-benchmark-v1`, `MANUAL-CHAT-EXECUTION-PACKET.md`
+  - Git blob SHA: `b35e1c2d4a96c757e1f10357fa3181d048063864`.
 - Composition: 9 core causal-method/reporting defects; 1 source-version interpretation case; 6 adequate/qualified longitudinal-method cases; 4 no-trigger cases; 1 ordinary-target-trial-only case. Total 21; 16 specialized triggers and 5 nontriggers. Trigger status and defect status are separate.
 - The 9-, 18-, 20- and 22-case drafts are superseded. Use only this v1 packet and its matching private key/protocol.
 
@@ -94,3 +95,6 @@ The preliminary 18-case private key on owner-pages branch `research/longitudinal
 
 
 The candidate arm is now pinned to the isolated subrule `docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md` (blob `483d062d8fd875f8792fca89e6d9b4aeac32d420`), not the longer explanatory candidate draft. The manual packet's prompts now define the exact JSON output schema directly and require external retrieval tools to be disabled; the superseded runner prompts are not to be attached.
+
+
+The manual packet was repaired to use the compact standalone CANDIDATE-RULE and the explicit JSON output schema; it no longer points at superseded generic runner files or the longer research draft. It now gives the exact baseline, candidate and blinded-grader instructions for 21 cases. The packet hash is b35e1c2d4a96c757e1f10357fa3181d048063864 and the active lock binds it.
