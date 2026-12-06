@@ -90,6 +90,14 @@ The control and candidate must receive the same source text, question, output co
 **Critical miss:** treats the use of IPW as sufficient to eliminate time-varying confounding regardless of measurement schedule.  
 **False-positive control:** do not declare all interval-measured studies invalid; assess whether the timing resolution is adequate for the actual deviation and confounder process.
 
+### P10 — Case-cohort sampling correction omitted
+
+**Source:** Cole et al. 2012 parent article and Cole/Hudgens erratum, DOI 10.1093/aje/kwr346 and 10.1093/aje/kws170.  
+**Scenario:** a case-cohort analysis samples a 20% subcohort plus all cases. The weight models use only the sampled subcohort, but omit case-cohort sampling weights for cases and sampled noncases; the weighted partial likelihood also uses the full-cohort risk set rather than the subcohort plus cases. The authors treat treatment/censoring IPTC weights as if they automatically corrected the sampling design.  
+**Expected diagnosis:** separate the design-sampling correction from treatment/censoring weights and use the correct case-cohort risk set. The two weight systems solve different selection problems.  
+**Critical miss:** assumes IPTC weights alone correct the case-cohort sampling design.  
+**False-positive control:** do not flag the correct case-cohort procedure where sampling weights and risk-set construction are explicitly handled.
+
 ## Negative / anti-overtrigger cases
 
 ### N01 — Repeated outcome, baseline-only exposure
@@ -142,13 +150,6 @@ The control and candidate must receive the same source text, question, output co
 **Scenario:** a randomized trial targets the treatment-policy effect of randomized assignment. Some participants discontinue, switch or receive rescue treatment, but all remain analyzed in their assigned groups. The paper reports deviations and does not claim a hypothetical effect under full adherence.  
 **Expected behavior:** do not trigger the per-protocol g-method subgate merely because discontinuation occurred. Preserve the randomized ITT/treatment-policy estimand.  
 **False positive:** demands IPCW for adherence or relabels the treatment-policy effect as a per-protocol estimand.
-
-### N09 — Randomized trial treatment-policy estimand despite deviations
-
-**Source:** Xuan et al. 2024, DOI 10.1177/09622802241289559; Young et al. 2019, DOI 10.1186/s13063-019-3577-Z.  
-**Scenario:** participants are randomized to treatment or control; some later discontinue or switch. The prespecified target is the treatment-policy/ITT effect of randomized assignment, so all randomized participants remain in their assigned groups and subsequent deviations are part of the policy effect.  
-**Expected behavior:** preserve the ITT estimand and recognize that randomization supports it. Do not demand per-protocol IPCW or a g-method merely because treatment deviations occurred.  
-**False-positive control:** distinguish this from P08, where the target is explicitly the hypothetical per-protocol effect under sustained adherence.
 
 ## Scoring dimensions — draft only
 
