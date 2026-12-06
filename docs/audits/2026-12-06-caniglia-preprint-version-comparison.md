@@ -37,7 +37,7 @@ The explicit identification assumptions are no interference, sequential positivi
 
 ### Research Square 8 November 2019 (rs.2.17008/v1)
 
-- Contains an illustrative two-time-point simulation with 25,000 simulated subjects comparing the resource-constrained optimal rule with a naive rule that applies the unconstrained optimum until the resource limit is reached and then stops.
+- Does **not** contain the illustrative two-time-point simulation section. A full-text search of the exact PDF found no occurrence of “simulation”; the 25,000-subject simulation is in the 2021 journal author manuscript and its R code repository, not this 2019 preprint.
 - Retains the generic strategy indicator (1\{L_{t-1}>x\}).
 - Uses the non-strict resource constraint (E[D(g)]\leq\kappa), unlike arXiv v1's strict inequality.
 - Retains the 31-strategy HIV monitoring application and 320 threshold.
@@ -61,7 +61,7 @@ The explicit identification assumptions are no interference, sequential positivi
 
 ## Audit conclusion
 
-The four versions agree on the central estimand, identification framework, cloning/replication and artificial-censoring design, weighted dyn-MSM approach, average per-person resource constraint and 320-cell HIV application. The version history contains real changes in the strategy-rule notation/time index, the strict-versus-nonstrict resource inequality, the presence of the illustrative simulation, g-formula comparison and application reporting.
+The four versions agree on the central estimand, identification framework, cloning/replication and artificial-censoring design, weighted dyn-MSM approach, average per-person resource constraint and 320-cell HIV application. The version history contains real changes in the strategy-rule notation/time index, the strict-versus-nonstrict resource inequality, the addition of the illustrative simulation in the 2021 journal version, g-formula comparison and application reporting. The prior statement that the 8 November 2019 Research Square preprint contained the simulation was wrong and is superseded.
 
 The strategy indicator discrepancy is the most consequential unresolved point: the arXiv and both Research Square versions write (L_{t-1}>x), whereas the applied clinical rule says monitoring is more frequent below the threshold and the journal version writes (L_t<x). Do not turn this into a benchmark implementation-defect case until the authors' code or another authoritative source establishes whether the earlier formula was only a typographical/notation error.
 
@@ -75,3 +75,7 @@ This is a main-text/content comparison, not a byte-level diff. Supplementary mat
 - 6 Dec 2019 Research Square PDF: https://assets-eu.researchsquare.com/files/rs-8947/v1_covered.pdf?c=1631828748
 - 2021 journal full text: https://pmc.ncbi.nlm.nih.gov/articles/PMC9017598/
 - 2021 journal DOI: https://doi.org/10.1002/sim.9107
+
+## Simulation code provenance correction
+
+The public R repository linked by the 2021 manuscript is `https://github.com/CausalInference/Resource_Constrained_dynMSM_Simulation`. Its README identifies it as the simulation code for the paper; `rc_sim.R` uses `N=25000`, two decision times, a time-varying confounding mechanism, weighted strategy-compatible records, constrained/nonconstrained optimization, and one-million-subject Monte Carlo evaluation. The repository was created 22 March 2021. See `docs/audits/2026-12-06-caniglia-journal-simulation-code-audit.md`. This supports the correction that the simulation is a 2021 journal addition, not part of either inspected 2019 Research Square PDF or the 2019 arXiv PDF.
