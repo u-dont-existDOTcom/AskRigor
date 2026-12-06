@@ -188,7 +188,7 @@ The earlier 11-, 18- and 22-case drafts are superseded. The current canonical pi
 
 - Public model inputs only: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl` on this AskRigor branch; 20 unique JSONL cases, blob SHA `c46116aa09162d203b893c7b59874b4c0b72a4d9`.
 - Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, file `GRADER-KEY.json`, blob SHA `510b8030f82ea926346e419f09b0a0958532334e`.
-- Private evaluation protocol: same branch, `EVALUATION-PROTOCOL.md`, blob SHA `58f97eaa221fef7d0e715023fbcc8defdd7ab5ea`.
+- Private evaluation protocol: same branch, `EVALUATION-PROTOCOL.md`, blob SHA `e190383e76e5c7bfd224d54e46c565a2cb1bebf6`.
 - Counts: 9 core trigger-defect, 1 trigger-source-interpretation, 5 trigger-adequate, 4 no-trigger, 1 no-trigger-target-trial-only. Total 20.
 - Model input/key case IDs match exactly from LCM-01 to LCM-20. The public JSONL contains only `case_id` and `case_text`; no expected labels, source mappings or grader fields were found.
 - The protocol now requires no web, browser, repository, connector, file-search or other external retrieval in either arm; only the case-specific text and neutral instruction may be supplied.
