@@ -166,3 +166,18 @@ The only active paired-evaluation packet is **v2**. The earlier v1 and all preli
 
 The paired baseline/candidate evaluation is still outstanding. Before freezing, the owner must run the independent case-packet review in a fresh Temporary Chat using the private CASE-REVIEW-DIRECTIVE.md; only a PASS permits the two isolated producing Temporary Chats and the third blinded grading chat. The full sequence therefore uses four separate Temporary Chats. This session has no verified tool for creating or controlling those contexts. The owner-operated route is prepared; do not substitute self-evaluation by the producing model or paid model/API inference.
 
+
+
+## Authoritative benchmark continuation — v2 (supersedes earlier pilot notes)
+
+The current active task lock is authoritative. Benchmark v1 and its artifacts are superseded by v2.
+
+- Public model-facing inputs: benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl, 22 cases, blob e6e50d274b0afc78799a090c9f545f310323fb8b.
+- Private grader key: owner-pages branch research/askrigor-longitudinal-causal-benchmark-v2, GRADER-KEY.json, blob acd9e516ca56f12db872bcee11217aa2a3827fe7.
+- Private evaluation protocol: same branch, EVALUATION-PROTOCOL.md, blob 18b09590dda6ea535462ba6cb52375382d3a358d.
+- Private manual execution packet: same branch, MANUAL-CHAT-EXECUTION-PACKET.md, blob 5483c1b578880e15717e30914fd415b4289d62bb.
+- Candidate rule: public branch docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md, blob 483d062d8fd875f8792fca89e6d9b4aeac32d420.
+
+The v2 composition is 9 core causal-method defects, 1 source-version interpretation case, 7 adequate-method trigger controls, 4 no-trigger controls and 1 target-trial-only control (17 specialized triggers, 5 nontriggers). The public inputs and private key contain 22 unique matching case IDs. Model-facing records contain only case_id and case_text; expected diagnoses remain private.
+
+The pilot is prepared but NOT FROZEN / NOT RUN. No model outputs or scores exist. The manual packet requires two matched producing Temporary Chats and a third blinded grading Temporary Chat. This current chat has no verified tool to create or control those separate contexts; the owner must perform that UI action. Do not use paid model/API inference. Do not attach the private grader key to either producing chat.
