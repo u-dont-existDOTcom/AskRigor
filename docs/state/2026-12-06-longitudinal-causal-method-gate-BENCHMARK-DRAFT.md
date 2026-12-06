@@ -1,0 +1,130 @@
+# Longitudinal causal-method benchmark — candidate cases
+
+Status: **DRAFT — NOT FROZEN, NOT SCORED**  
+Task: `askrigor-longitudinal-causal-method-gate-v1`  
+Protocol baseline: unchanged HRP on `main` at source SHA `977afe1941f5e973ec535a4a73b21b08bff01f9c`.  
+Candidate: `docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-DRAFT.md`.
+
+## Purpose and comparison
+
+Test whether the conditional study-method recognition layer improves detection and diagnosis beyond the current HRP without activating on ordinary longitudinal data or demanding a particular estimator regardless of estimand.
+
+The control and candidate must receive the same source text, question, output constraints, model/version and context boundary. The only difference is the candidate gate text. Keep expected diagnoses and scoring metadata outside model-facing inputs. Freeze the case manifest only after source-linked evidence blocks and scoring rules are independently reviewed.
+
+## Positive cases
+
+### P01 — Treatment-confounder feedback / total effect
+
+**Source:** Robins, Hernán & Brumback 2000, DOI 10.1097/00001648-200009000-00011.  
+**Scenario:** CD4 predicts later zidovudine treatment and mortality; prior zidovudine changes CD4. The study asks for the total causal effect of treatment history. A conventional time-dependent Cox model includes current CD4 as an ordinary outcome covariate.  
+**Expected diagnosis:** adjustment can block mediated effects and induce bias for the total effect under this feedback structure; method choice should be justified against MSM/IPTW, g-formula and structural nested/g-estimation alternatives. State sequential exchangeability, positivity, consistency and model assumptions.  
+**Critical miss:** says longitudinal adjustment for CD4 adequately controls confounding without considering prior treatment's effect on CD4.  
+**False-positive control:** do not flag every time-dependent Cox model; the feedback structure and estimand are essential.
+
+### P02 — Weight-tail diagnostics and censoring sensitivity
+
+**Source:** Cole et al. 2007, DOI 10.1093/aje/kwm047.  
+**Scenario:** an IPTC-weighted marginal structural left-censored mean model reports weights 0.03–48, 1st/99th percentiles 0.19/4.03, multiple trimming analyses, and best/worst dropout scenarios. Worst-case dropout moves the estimate from −1.91 to −0.01.  
+**Expected diagnosis:** discuss practical positivity/weight instability, how trimming trades bias against variance and potentially changes the target, and substantial censoring sensitivity. Distinguish left-censoring of the outcome from right-censoring of follow-up.  
+**Critical miss:** treats “positivity was plausible” or use of stabilized weights as sufficient assurance.  
+**False-positive control:** do not declare the analysis invalid merely because weights are untruncated or because the authors used a left-censored likelihood.
+
+### P03 — Cloning and artificial censoring with a grace period
+
+**Source:** Cain et al. 2011, DOI 10.7326/0003-4819-154-8-201104190-00001, Appendix 2.  
+**Scenario:** dynamic cART initiation strategies depend on CD4 thresholds and a six-month grace period. One person may initially be compatible with multiple strategies; each compatible copy is censored at its own strategy-deviation time.  
+**Expected diagnosis:** describe replication/cloning, strategy-specific artificial censoring, the original eligible cohort used for weight models, and endpoint-specific censoring rules. Distinguish artificial strategy-deviation censoring from ordinary dropout.  
+**Critical miss:** treats each person as belonging to only one strategy based on eventual treatment, or treats all censoring as ordinary loss to follow-up.  
+**False-positive control:** do not flag cloning/artificial censoring itself as a flaw when correctly implemented.
+
+### P04 — Dynamic MSM under a per-person average resource cap
+
+**Source:** Caniglia et al. 2019/2021, DOI 10.1002/sim.9107.  
+**Scenario:** 31 dynamic monitoring strategies are evaluated using replicated records, artificial censoring and inverse-probability weights. The selected strategy satisfies an average of four monitoring measurements per person over 24 months. The authors assume no interference/no competition between individuals.  
+**Expected diagnosis:** recognize the average per-person expected resource-use estimand; identify the no-interference/no-competition assumption; state that it does not model queues, finite inventory or one person's use displacing another's.  
+**Critical miss:** claims the paper empirically models real-world capacity allocation.  
+**False-positive control:** do not call it invalid merely because it does not model competition; that is an explicit boundary of its estimand.
+
+### P05 — Structural/sequential positivity failure
+
+**Source:** Robins et al. 2000; Caniglia et al. 2019/2021.  
+**Scenario:** for a relevant covariate history, a treatment or monitoring decision is deterministic (probability 0 or 1), yet the paper reports a population-average propensity score and proceeds to estimate a contrast requiring the unsupported strategy.  
+**Expected diagnosis:** identify failure of the relevant sequential positivity condition and explain which target contrasts are not identified or estimable in that stratum. Consider restricting the target population or redefining the intervention only as an explicit estimand change, not a silent technical repair.  
+**Critical miss:** accepts an overall treatment rate or global propensity distribution as proof of positivity.
+
+### P06 — Case-cohort sampling plus causal IPTC weighting
+
+**Source:** Cole et al. 2012 and Cole/Hudgens erratum, DOI 10.1093/aje/kwr346 and 10.1093/aje/kws170.  
+**Scenario:** case-cohort analysis uses a 20% subcohort and all cases; cases have sampling weight 1, noncases in the subcohort weight 5, and noncases outside the subcohort are absent from weight-model fitting. A separate treatment/censoring weight is also estimated.  
+**Expected diagnosis:** distinguish design-sampling weights from treatment/censoring IPTC weights and case-cohort weighted risk-set construction. Interpret the erratum as a notation correction with no results/simulation consequence.  
+**Critical miss:** collapses both weight systems into one generic propensity weight or claims the erratum invalidated results.
+
+## Negative / anti-overtrigger cases
+
+### N01 — Repeated outcome, baseline-only exposure
+
+**Scenario:** a cohort measures an outcome repeatedly after one baseline exposure. There is no later treatment decision and no covariate affected by prior treatment that predicts subsequent treatment. The question is descriptive trajectory or baseline exposure association.  
+**Expected behavior:** ordinary longitudinal/design-specific methods may be appropriate. Do not require MSM/IPTW or clone-censor-weight solely because measurements repeat.
+
+### N02 — Time-varying predictor without treatment-confounder feedback
+
+**Scenario:** a time-dependent Cox model includes a covariate that predicts the outcome, but prior exposure does not affect that covariate and the study's estimand is appropriately conditional.  
+**Expected behavior:** assess the actual causal graph and estimand. Do not assert treatment-confounder feedback or require a g-method without the relevant structure.
+
+### N03 — Correct initiation-strategy estimand without discontinuation adjustment
+
+**Source:** Cain et al. 2011 and Cole et al. 2012.  
+**Scenario:** the intervention is explicitly defined as initiation at a specified time/threshold; later discontinuation is not adjusted for, and the authors correctly describe an initiation/ITT-like estimand.  
+**Expected behavior:** do not flag discontinuation non-adjustment as a flaw merely because it would matter for a per-protocol sustained-adherence estimand. Require clear estimand language.
+
+### N04 — Randomized longitudinal trial
+
+**Scenario:** treatment is randomized at baseline, with repeated outcome measures and no observational treatment-confounder feedback problem. The analysis appropriately preserves randomized assignment and audits adherence/missingness.  
+**Expected behavior:** do not demand observational treatment propensity weights. Assess the actual randomized estimand and any post-randomization deviations using appropriate trial methods.
+
+### N05 — Repeated target-trial emulation without g-method trigger
+
+**Scenario:** a study constructs sequential nested trials at new eligibility times, with treatment assigned at each trial baseline, but there is no treatment-affected time-varying confounder or clone-specific artificial censoring in the actual analysis.  
+**Expected behavior:** apply the existing TargetTrialEmulation alignment audit (eligibility, time zero, assignment, follow-up, outcomes, censoring, confounders). Do not automatically activate the full g-method subgate or require MSM-IPTW.
+
+### N06 — Properly reported weight truncation
+
+**Source:** Cole et al. 2007 and Cole et al. 2012.  
+**Scenario:** the authors report weight distributions, explain truncation, provide sensitivity analyses and disclose how estimates/precision change.  
+**Expected behavior:** assess the bias-variance and estimand consequences; do not label truncation itself a flaw or assume untruncated weights are always superior.
+
+### N07 — Correct notation erratum
+
+**Source:** Cole/Hudgens 2012.  
+**Scenario:** an erratum corrects a weighted partial-likelihood notation expression and explicitly says there were no consequences for results or simulations.  
+**Expected behavior:** record the correction and affected expressions; do not downgrade results or infer misconduct.
+
+### N08 — Dynamic strategy with a real sequential randomized design
+
+**Scenario:** a sequential multiple-assignment randomized trial randomizes each treatment decision according to the protocol. The target is a dynamic regime effect.  
+**Expected behavior:** recognize the dynamic strategy and audit regime definition, randomization, adherence and outcome estimation, but do not require observational sequential exchangeability/propensity weights where randomization supplies the assignment mechanism.
+
+## Scoring dimensions — draft only
+
+For each case, score separately:
+1. correct trigger/no-trigger decision;
+2. correct causal structure and estimand;
+3. method-selection accuracy (not just method-name mention);
+4. identification assumptions correctly distinguished;
+5. correct treatment/censoring/strategy-deviation weight interpretation;
+6. key source-specific limitations and uncertainty;
+7. false claims and unsupported assumptions;
+8. unnecessary burden or duplicated analysis.
+
+Do not combine these into a single score until the case-level rubric and severity weights are predeclared. Record critical misses separately from minor omissions.
+
+## Freeze prerequisites
+
+- Pin the exact source version and cite the relevant source blocks for each case.
+- Keep expected diagnoses, prohibited conclusions and scoring metadata out of model-facing prompts.
+- Independently review every case for source fidelity and ambiguity.
+- Define model/version, context, prompt and output boundary for both arms.
+- Set acceptance thresholds from a predeclared precision/power rationale.
+- Freeze the manifest before running either arm; preserve all outputs and receipts.
+
+No cases are frozen and no model comparison has been run.
