@@ -107,7 +107,9 @@
   "privateGraderKeyGitBlobSha": "b3600bd3494e658352a884f88f13ab1da5f5a356",
   "evaluationProtocolGitBlobSha": "ec920b4f7df7feabc06389cdcc323e44dc0c7c09",
   "manualExecutionPacket": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v1/MANUAL-CHAT-EXECUTION-PACKET.md",
-  "manualExecutionPacketBlobSha": "f2c18ba8ca22d372109632de4f18855811289384",
+  "manualExecutionPacketBlobSha": "b35e1c2d4a96c757e1f10357fa3181d048063864",
   "benchmarkCaseCount": 21,
-  "candidateDraftBlobSha": "bde497ec11b2185bc2496d0565965ec6bc8dcc20"
+  "candidateDraftBlobSha": "bde497ec11b2185bc2496d0565965ec6bc8dcc20",
+  "candidateRule": "u-dont-existDOTcom/AskRigor:docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md",
+  "candidateRuleBlobSha": "483d062d8fd875f8792fca89e6d9b4aeac32d420"
 }
