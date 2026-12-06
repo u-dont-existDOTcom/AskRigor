@@ -59,8 +59,8 @@ The preliminary 18-case and 22-case packets on owner-pages branches `research/lo
 
 ## Manual paired-run packet — owner action required
 
-A zero-model-API-spend route is prepared using the owner's existing ChatGPT UI, but this chat cannot create or control separate Temporary Chats. The exact private packet is stored in owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1 at research/askrigor-longitudinal-causal-benchmark-v1/MANUAL-CHAT-EXECUTION-PACKET.md (blob SHA c2667f534a2d1b7abdb886db1704c4f5ed4ae495).
+A zero-model-API-spend route is prepared using the owner's existing ChatGPT UI, but this chat cannot create or control separate Temporary Chats. The exact private packet is stored in owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1 at research/askrigor-longitudinal-causal-benchmark-v1/MANUAL-CHAT-EXECUTION-PACKET.md (blob SHA 614e0989bf5f977afea6def206047dad2f65afcd).
 
-The packet was read back and its batch-size typo corrected to 21 cases in both arms. It gives the exact baseline prompt, candidate prompt, isolated Temporary Chat configuration, private blinded grading procedure, and stop conditions. It does not expose the grader key to either producing chat.
+The packet was read back and its batch-size wording specifies 21 cases in both arms. It gives the exact baseline prompt, candidate prompt, isolated Temporary Chat configuration, private blinded grading procedure, and stop conditions. It does not expose the grader key to either producing chat.
 
-No model outputs have been generated. The minimum remaining owner action is to open two Temporary Chats, run baseline and candidate with the packet's exact artifacts/prompts, save both outputs unchanged, then open the third blinded grading chat. All artifacts are in GitHub; no laptop or local storage is required.
+No model outputs have been generated. The minimum remaining owner action is to open two Temporary Chats, run baseline and candidate with the packet's exact artifacts/prompts, save both outputs unchanged, then open the third blinded grading chat. The packet is pinned to public model-input blob bf69ef4ee66a18d8a4084672bf600709b80a2c44, private grader-key blob b3600bd3494e658352a884f88f13ab1da5f5a356 and private protocol blob ec920b4f7df7feabc06389cdcc323e44dc0c7c09. All artifacts are in GitHub; no laptop or local storage is required.
