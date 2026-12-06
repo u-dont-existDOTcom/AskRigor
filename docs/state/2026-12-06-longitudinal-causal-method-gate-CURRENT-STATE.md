@@ -211,3 +211,21 @@ This pairs with Coffman et al. (2016): both are baseline-randomized longitudinal
 ## Final model-input and grader identity readback
 
 The active task lock, public JSONL input, private grader key and private evaluation protocol have been reconciled to the same v1 benchmark. Current blobs: model inputs `c46116aa09162d203b893c7b59874b4c0b72a4d9`; private grader key `510b8030f82ea926346e419f09b0a0958532334e`; private evaluation protocol `58f97eaa221fef7d0e715023fbcc8defdd7ab5ea`. The protocol binds the exact current model-input blob and the exact private grader-key blob. It also records the LCM-18 correction and clarifies LCM-11/12's time-varying feedback and case-cohort sampling details. The 20 input IDs match the 20 grader-key IDs; model-facing records contain only case_id and case_text. The pilot remains draft/not frozen/not run.
+
+
+
+## Final benchmark v1 readback and supersession correction
+
+The canonical active pilot is the 20-case v1 packet:
+- Public model-input blob: ece225de2e4444f519edaaf6e48ecaf985b9f569.
+- Private grader-key blob: 510b8030f82ea926346e419f09b0a0958532334e.
+- Private evaluation-protocol blob: 0c07cd06011d3c7b73bc280ae698d5d0ceabf082.
+- Exact case IDs match 20/20; model-facing records expose only case_id and case_text.
+
+Composition: 9 core method/reporting defects; 1 source-version interpretation case; 5 adequate/qualified trigger cases; 4 no-trigger controls; 1 target-trial-only control. This is 15 specialized triggers and 5 nontriggers. Trigger status is distinct from defect status.
+
+The separate 22-case v0.3 private draft created during continuation is superseded and must not be used. The public v1 README and paired-run directive have been restored to the canonical v1 packet. The active task lock points to v1.
+
+Caniglia correction: all inspected versions retain the generic prior-visit indicator L(t-1)>x. The journal does not change the generic CD4 rule to current-visit L(t)<x; its simulation has a separate two-time-point rule. The remaining source-level mismatch is between the generic expression and the applied below-threshold monitoring narrative, not a demonstrated preprint-to-journal correction or proof of reversed empirical implementation.
+
+The pilot remains draft/not frozen/not run. No model outputs or scores exist. No paid inference is authorized, and no zero-cost independent paired-inference route is currently available in the connected tool set.
