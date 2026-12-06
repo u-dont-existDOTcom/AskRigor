@@ -125,9 +125,8 @@ Composition: 22 cases; 17 trigger cases (9 core method defects, 1 source-version
 
 A direct read of the 2021 journal author manuscript (PMC9017598) disproved the prior comparison's claim that the journal version retained the 2019 generic CD4 rule. The correct lineage is:
 - arXiv v1 (14 Feb 2019), Research Square rs.2.17008/v1 (8 Nov 2019), and Research Square rs.2.18323/v1 (6 Dec 2019) use the generic prior-visit rule (N_t=1\{L_{t-1}>x\}).
-- The 2021 journal version changes the generic rule to (N_t=1\{L_t<x\}). Its notation defines (L_t) as the covariate at time t, and the strategy function maps history through (L_t) and prior monitoring to (N_t). The applied HIV strategy also calls for more frequent monitoring below the CD4 threshold. The journal example is coherent with its notation and application.
+- The 2021 journal version changes the generic rule to (N_t=1\{L_t<x\}). Its notation defines (L_t) as the covariate at time t, and the strategy function maps history through (L_t) and prior monitoring to (N_t). The applied HIV strategy also calls for more frequent monitoring below the CD4 threshold. The journal's sequential-exchangeability condition and IPTW denominator nevertheless retain the lagged history through L_{t-1} for N_t, leaving a residual time-index mismatch with the strategy function. This does not prove that the empirical implementation was wrong.
 - The journal's separate two-time-point illustrative simulation uses (|L_t|>x_t), a different strategy class. It must not be conflated with the clinical CD4-threshold application.
-- No remaining time-index inconsistency is apparent in the inspected journal text. The previous conclusion that the rule-direction discrepancy persisted in all versions is withdrawn.
 
 The comparison audit now records this correction and the journal's supplement status. The article explicitly points to the R simulation code as supplementary material; the GitHub repository and script were inspected. No separate standalone web appendix/PDF was listed in the accessible PMC Associated Data or Wiley article record. The evidence supports "code repository identified; no additional separate supplement located", not an absolute claim that no supplement exists.
 
@@ -144,7 +143,7 @@ After the LCM-18 source correction, the public and private v2 artifacts and all 
 - Private evaluation protocol: blob `a3cf85ac1e0e1b58d3b941f1b40b6f3ba6727013`.
 - Private manual execution packet: blob `448bdd019a3b173fdd912eab99a440f944a51f87`.
 - Private run-receipt template: blob `606c8125821028f722660783f9b6f9e74dcbf2e4`.
-- Private benchmark branch head: `e228ef451f1defe7b960d3f668796357072f2c45`.
+- Private benchmark branch head: `273aa9feb650f67132ea0e573049a506e9010570`.
 
 The active task lock was refreshed to these identities. Case count/composition are unchanged. The benchmark remains DRAFT / NOT FROZEN / NOT RUN; no outputs exist. Independent case review must use the refreshed directive and exact blobs.
 
