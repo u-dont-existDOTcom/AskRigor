@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "updatedAt": "2026-12-06",
+  "updatedAt": "2026-12-06T22:00:00Z",
   "sources": [
     {
       "id": "robins-hernan-brumback-2000-theory",
@@ -54,10 +54,10 @@
       "access": "full_pdf_inspected",
       "primaryUrl": "https://doi.org/10.21203/rs.2.17008/v1",
       "relatedPreprint": "arXiv:1903.06488",
-      "notes": "Exact owner-specified Research Square rs.2.17008/v1, posted 8 Nov 2019. Contains no illustrative simulation section. Uses <=kappa and generic prior-visit indicator L(t-1)>x; the generic rule appears directionally inconsistent with the applied below-threshold monitoring narrative, but this is not proof of an implementation error.",
+      "notes": "Duplicate of canonical record caniglia-et-al-2019-rs-17008; exact Research Square DOI 10.21203/rs.2.17008/v1. Retained for provenance only.",
       "fullTextUrl": "https://assets-eu.researchsquare.com/files/rs-7644/v1_covered.pdf",
       "auditPath": "docs/audits/2026-12-06-caniglia-preprint-version-comparison.md",
-      "status": "full_text_inspected_version_compared"
+      "status": "superseded_duplicate_entry"
     },
     {
       "id": "caniglia-et-al-2021-version-of-record",
@@ -227,6 +227,30 @@
       ],
       "gateRole": "Positive for sequential trial emulation, dynamic strategies, per-protocol artificial censoring and time-varying weighting; negative control for treatment-confounder feedback unless independently demonstrated.",
       "researchReceipt": "rr1~study_audit~doi=10.1038%2Fs41591-019-0597-x,fig=consistent,figv=1.02+1.01+0.22+0.23,handle=aft1_HwjhevhbxWdhNiSQFZuiwvnYBS3xdLJF,id=10.1038%2Fs41591-019-0597-x,pmcid=PMC7076561,pmid=31591592,status=complete_with_unresolved_fields,t=1796592338379,url=https%3A%2F%2Fdiscovery.ucl.ac.uk%2Fid%2Feprint%2F10084474%2F3%2FDenaxas%2520AN97797_Dickerman_clean_final_27Aug19_v2.pdf~1796592338~2mLMaychQn_DXejp"
+    },
+    {
+      "id": "chatton-et-al-2025-sport",
+      "title": "Is Checking for Sequential Positivity Violations Getting You Down? Try sPoRT!",
+      "doi": "10.1097/EDE.0000000000001902",
+      "pmid": "40856329",
+      "pmcid": "PMC12959193",
+      "access": "full_text_inspected",
+      "primaryUrl": "https://pubmed.ncbi.nlm.nih.gov/40856329/",
+      "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12959193/",
+      "auditPath": "docs/audits/2026-12-06-chatton-2025-sequential-positivity-sport-audit.md",
+      "notes": "Full article inspected. sPoRT identifies time-updated subgroups with weak/absent treatment support under static/dynamic strategies and can assess censoring support. It is diagnostic, not an estimator or repair; structural vs practical classification requires domain knowledge."
+    },
+    {
+      "id": "hernan-et-al-2024-immortal-time",
+      "title": "A Structural Description of Biases That Generate Immortal Time",
+      "doi": "10.1097/EDE.0000000000001808",
+      "pmid": "39494894",
+      "pmcid": "PMC11598638",
+      "access": "full_text_inspected",
+      "primaryUrl": "https://pubmed.ncbi.nlm.nih.gov/39494894/",
+      "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11598638/",
+      "auditPath": "docs/audits/2026-12-06-hernan-2024-immortal-time-bias-audit.md",
+      "notes": "Full text inspected. Distinguishes post-assignment eligibility selection from post-eligibility strategy misclassification; explains time-zero synchronization, cloning/censoring/IPW, g-formula, and assignment versus per-protocol estimands."
     }
   ]
 }
