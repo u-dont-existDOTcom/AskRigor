@@ -36,3 +36,11 @@ No paid model/API inference or provider spend is authorized. If no zero-cost ind
 ## Pilot status
 
 Development pilot only; not confirmatory validation. No model outputs or scores have been generated. Any revision after seeing outputs creates a new candidate version and requires a new untouched holdout for confirmation.
+
+## Paired-run prompts and receipt
+
+- Baseline fresh-chat runner: `RUNNER-BASELINE.md`
+- Candidate fresh-chat runner: `RUNNER-CANDIDATE.md`
+- Output receipt template: `RUN-RECEIPT-TEMPLATE.md`
+
+The exact model-input Git blob SHA currently verified for the 20 unique case IDs is `ece225de2e4444f519edaaf6e48ecaf985b9f569`. This is a draft pilot packet, not yet frozen or run. Any case edit after model outputs are observed requires a new benchmark version and untouched holdout.
