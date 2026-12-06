@@ -80,7 +80,7 @@ Negative cases should cover:
 - correct initiation-only estimand without discontinuation adjustment;
 - a per-person average cap correctly described as no-interference/no-competition.
 
-The next decisive step is to independently review the source-grounded pilot packet and freeze the case manifest, expected diagnoses, scoring and evaluator boundary before either arm is evaluated. A private v0.2 packet now contains 18 cases (9 positive, 9 negative) with a separate grader key; v0.1 remains preserved. The public benchmark draft has corresponding positive/negative families and is not frozen. A static text/contract test can establish that the candidate contains the required rules; it cannot establish that a model follows them. No paid inference or provider spend is authorized. Any same-model manual smoke must be labelled exploratory, not independent validation.
+The next decisive step is to independently review the source-grounded pilot packet and freeze the case manifest, expected diagnoses, scoring and evaluator boundary before either arm is evaluated. The canonical v1 pilot contains 20 cases: 10 trigger-defect, 5 trigger-adequate, 4 no-trigger, and 1 no-trigger/ordinary-target-trial-only. The public model-input file is `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl`; its current Git blob SHA is `ece225de2e4444f519edaaf6e48ecaf985b9f569`. The private grader key is on owner-pages branch `research/askrigor-longitudinal-causal-benchmark-v1`, blob SHA `3710a3e1fe6060b6cae41a5a7ae8a98abadcd187`; the private evaluation protocol blob SHA is `0c07cd06011d3c7b73bc280ae698d5d0ceabf082`. The earlier 18-case draft created during this continuation is explicitly marked superseded in its public files and private key; do not use it. A static text/contract test can establish that the candidate contains the required rules; it cannot establish that a model follows them. No paid inference or provider spend is authorized. Any same-model manual smoke must be labelled exploratory, not independent validation.
 
 ## Remaining work
 
@@ -133,7 +133,7 @@ The candidate draft and source registry now include this as a positive case for 
 
 ## Current run boundary
 
-The available connected tools provide GitHub and AskRigor research/audit actions but no direct model-inference action for running two isolated, identical-configuration HRP arms. The zero-spend boundary remains active. Do not use paid inference or claim a paired evaluation from the current model's self-review. Next step is to obtain a verified zero-cost independent execution route, then run both arms on the frozen model-input file with the private grader withheld.
+The available connected tools provide GitHub, AskRigor research/audit actions, and Railway cloud-agent status/model-list actions, but no callable cloud-agent task-launch action or other direct model-inference action for running two isolated, identical-configuration HRP arms. Railway lists ChatGPT and Anthropic model options, but listing models does not establish a zero-cost execution route. The zero-spend boundary remains active. Do not use paid inference or claim a paired evaluation from the current model's self-review. Next step is to obtain a verified zero-cost independent execution route, then run both arms on the frozen model-input file with the private grader withheld.
 
 
 ## Superseded private packet workspace
@@ -175,3 +175,8 @@ The Appendix 2 figure image itself remains inaccessible through the current web 
 The public model-input case LCM-18 and private grader key were reconciled with the complete Caniglia version audit. All inspected versions retain the generic prior-visit indicator L(t-1)>x; the 2021 journal version does **not** replace it with a current-visit below-threshold indicator. The journal's separate two-time-point simulation uses a different rule and must not be conflated with the generic CD4 monitoring example. The remaining issue is a source-level mismatch between the generic notation and the applied narrative, not proof that the empirical implementation was reversed.
 
 The corrected model-input blob is eae3ea84b9944174a9352df4a97a6061223e17bd, and the private evaluation protocol was updated to bind that exact blob. No model outputs have been observed, so the pilot remains unrun.
+
+
+## Preliminary packet supersession
+
+The separate 18-case draft under `docs/benchmarks/longitudinal-causal-method-gate-20261206/` and its private key under owner-pages branch `research/longitudinal-causal-benchmark-20261206` are superseded. Their files now say so explicitly. The only active pilot is the 20-case v1 packet under `benchmarks/longitudinal-causal-method-gate/v1/` with its matching private grader key and evaluation protocol.
