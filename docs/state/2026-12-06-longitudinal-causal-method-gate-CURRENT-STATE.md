@@ -32,7 +32,7 @@ The full HRP text contains no explicit named longitudinal treatment-confounder-f
 
 Current best disposition: ADAPT/COMPOSE, not invent. The candidate trigger is limited to causal longitudinal treatment/exposure strategies where post-baseline covariates can be affected by prior treatment and predict later treatment/outcome, or where a study clones records and artificially censors deviations from a dynamic strategy. Repeated measurements alone must not trigger it.
 
-## Remaining work
+## Candidate gate draft\n\nAn explicitly unvalidated candidate trigger/method-selection/assumption/diagnostic/no-trigger draft has been saved at docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-DRAFT.md. It is not a protocol amendment or implementation authorization.\n\n## Remaining work
 
 1. Robins 2000 appendix/code detail and g-method comparison.
 2. Cole/Hudgens parent appendix/simulation detail.
