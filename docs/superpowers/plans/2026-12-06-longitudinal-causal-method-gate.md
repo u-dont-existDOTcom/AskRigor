@@ -113,10 +113,10 @@ No production protocol change, merge, deployment or publication is authorized by
 ## Current open work
 
 1. The Cain Appendix 2 figure image and Caniglia supplement checks are closed with bounded limits in docs/audits/2026-12-06-longitudinal-causal-figure-supplement-check.md; no further retrieval is decision-relevant.
-2. Independently review the authoritative 20-case v1 model-input pilot and private key, including sequential-trial scope, randomized per-protocol versus ITT, case-cohort weights, the Caniglia source-version discrepancy, and the new Coffman 2016 longitudinal-RCT negative control.
-3. Verify the exact public input/private key/evaluation-protocol blob hashes and freeze only after independent case review.
-4. Establish whether an independent zero-spend paired evaluation route exists; current connected tools do not expose direct isolated model inference, so no model/API inference is authorized or claimed.
-5. Only if a defensible paired evaluation demonstrates incremental benefit, prepare the minimal candidate and run exact-head GitHub Actions.
+2. Independent source and case review of the 20 model inputs and private key has been performed in this continuation; all 20 IDs match. The Caniglia LCM-18 case is scored separately as source-version interpretation, not as a core causal-method defect.
+3. Re-fetch the exact public input/private key/protocol hashes immediately before any evaluation; current pins are recorded below. Do not freeze until a separate independent reviewer has checked the case texts and key.
+4. Establish whether a zero-cost paired execution route exists. The current connected tool list has no direct cloud-agent task-launch or isolated model-inference action. Railway's available automation runner incurs normal agent costs and is not authorized by the zero-spend boundary. No model/API inference has been performed or claimed.
+5. If a defensible paired evaluation becomes available and demonstrates incremental benefit, prepare the minimal candidate and run exact-head GitHub Actions.
 
 
 
@@ -126,10 +126,10 @@ No production protocol change, merge, deployment or publication is authorized by
 The canonical 20-case semisynthetic development pilot is saved:
 - Public model inputs: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl` (current blob SHA `c46116aa09162d203b893c7b59874b4c0b72a4d9`)
 - Public instructions: `benchmarks/longitudinal-causal-method-gate/v1/README.md`
-- Private grader key and scoring rubric: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, `research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json` (blob SHA `3710a3e1fe6060b6cae41a5a7ae8a98abadcd187`)
+- Private grader key and scoring rubric: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, `research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json` (blob SHA `510b8030f82ea926346e419f09b0a0958532334e`)
 - Private paired-evaluation protocol: same branch, `EVALUATION-PROTOCOL.md` (blob SHA `e190383e76e5c7bfd224d54e46c565a2cb1bebf6`)
 
-The pilot contains 10 source-grounded defect cases, 5 cases where the specialized review should trigger but find no material defect, 4 no-trigger controls, and 1 no-trigger case that still requires the ordinary target-trial audit. The model-facing file contains only case IDs and neutral prompts; it contains no expected labels, rubric or source mappings. The private key is in the private owner-pages repository. The exact public input blob was read back and parsed as 20 unique JSONL cases. The private key contains a one-to-one set of 20 expected classifications; LCM-18 is scored separately as source-version interpretation.
+The pilot contains 10 source-grounded defect cases, 5 cases where the specialized review should trigger but find no material defect, 4 no-trigger controls, and 1 no-trigger case that still requires the ordinary target-trial audit. The model-facing file contains only case IDs and neutral prompts; it contains no expected labels, rubric or source mappings. The private key is in the private owner-pages repository. The exact public input blob was read back and parsed as 20 unique JSONL cases. The private key contains a one-to-one set of 20 expected classifications; LCM-18 is scored separately as source-version interpretation. The public input and private key IDs were rechecked after the latest edits; they match one-to-one. The private evaluation protocol now pins the current public input SHA `c46116aa09162d203b893c7b59874b4c0b72a4d9`.
 
 The 20-case sample is deliberately exploratory and cannot estimate low false-positive rates precisely. A separate preliminary 18-case packet created during this continuation is explicitly superseded and must not be used. Predeclared pilot signals are in the private key: detect at least 8/10 defect cases; no more than 1/5 false critical verdicts on adequate-trigger cases; no more than 1/5 false specialized activations on no-trigger cases; and at least 0.5/10 mean improvement on defect cases without reducing the combined negative-control mean. These are development signals, not confirmatory acceptance criteria. Any pilot-driven candidate revision requires a new untouched holdout.
 
