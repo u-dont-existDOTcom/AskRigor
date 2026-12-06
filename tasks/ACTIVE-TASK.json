@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "status": "active_benchmark_v1_21_case_prepared_paired_run_open",
+  "status": "active_benchmark_v1_prepared_owner_manual_run_required",
   "exclusive": true,
   "requiredBranch": "chat/longitudinal-causal-method-gate-20261206",
   "baselineCommit": "578cc6fd6c15e4b57419dccd81bcf850622a7f76",
@@ -37,14 +37,20 @@
     "No merge or deployment under this task."
   ],
   "benchmarkExecution": {
-    "status": "not_run_not_frozen",
+    "status": "not_run",
     "spendBoundary": "zero_model_api_spend",
-    "isolationBoundary": "no verified isolated same-model zero-cost execution route",
-    "freezeBlockers": [
-      "Private evaluation protocol embeds stale model-input SHA c46116aa09162d203b893c7b59874b4c0b72a4d9; current public input SHA is a6029c42e954fa082a0cfbf45deb1d86fdf51c0b.",
-      "Private independent review identifies case-adequacy wording refinements for LCM-03, LCM-07, LCM-15 and LCM-19."
+    "isolationBoundary": "three separate Temporary Chats; same model/version/reasoning configuration; no web, browser, repository, connector, file-search or external retrieval; exact output capture; blinded independent grading chat",
+    "caseCount": 21,
+    "triggerCases": 16,
+    "noTriggerCases": 5,
+    "coreDefectCases": 9,
+    "sourceInterpretationCases": 1,
+    "adequateTriggerCases": 6,
+    "noTriggerSubtypes": [
+      "4 no_trigger",
+      "1 no_trigger_target_trial_only"
     ],
-    "independentReview": "owner-pages research/askrigor-longitudinal-causal-benchmark-v1/INDEPENDENT-REVIEW-v1.md"
+    "zeroSpendRoute": "manual_three_temporary_chats_prepared_owner_operated_not_executed"
   },
   "benchmarkInputs": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-pilot-v1",
@@ -58,7 +64,7 @@
     "modelFacingCases": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
     "graderKey": "GRADER-KEY.json",
     "evaluationProtocol": "EVALUATION-PROTOCOL.md",
-    "status": "21_case_pilot_v1_9_core_defect_1_source_interpretation_6_adequate_4_no_trigger_1_target_trial_only_not_frozen_not_run",
+    "status": "21_case_pilot_v1_9_core_defects_1_source_interpretation_6_adequate_5_no_trigger_not_frozen_not_run",
     "caseComposition": {
       "coreCausalMethodDefects": 9,
       "sourceVersionInterpretation": 1,
@@ -67,9 +73,9 @@
       "targetTrialOnly": 1
     }
   },
-  "benchmarkInputBlobSha": "a6029c42e954fa082a0cfbf45deb1d86fdf51c0b",
-  "privateGraderKeyBlobSha": "e226b6f48ef5c948c88e08192499c977ad83d16d",
-  "evaluationProtocolBlobSha": "c042b47147570fc077e54ce6558765c75356edd4",
+  "benchmarkInputBlobSha": "bf69ef4ee66a18d8a4084672bf600709b80a2c44",
+  "privateGraderKeyBlobSha": "b3600bd3494e658352a884f88f13ab1da5f5a356",
+  "evaluationProtocolBlobSha": "ec920b4f7df7feabc06389cdcc323e44dc0c7c09",
   "supersededBenchmarkArtifacts": [
     "owner-pages branch research/longitudinal-causal-method-gate-20261206: preliminary v0.1/v0.2 packet, superseded",
     "owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1: private grader/evaluation protocol only; active",
@@ -95,6 +101,6 @@
   "privateGraderKeyGitBlobSha": "e226b6f48ef5c948c88e08192499c977ad83d16d",
   "evaluationProtocolGitBlobSha": "c042b47147570fc077e54ce6558765c75356edd4",
   "manualExecutionPacket": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v1/MANUAL-CHAT-EXECUTION-PACKET.md",
-  "manualExecutionPacketBlobSha": "f6595e9c80c777700605ae1762f5a990fbec69d7",
+  "manualExecutionPacketBlobSha": "b046cb515cd8599485b055963076c5338661dc42",
   "benchmarkCaseCount": 21
 }
