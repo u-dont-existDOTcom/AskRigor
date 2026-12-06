@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "updatedAt": "2026-12-06T21:52:29.251Z",
+  "updatedAt": "2026-12-06T22:33:00Z",
   "sources": [
     {
       "id": "robins-hernan-brumback-2000-theory",
@@ -9,7 +9,9 @@
       "doi": "10.1097/00001648-200009000-00011",
       "access": "full_pdf_inspected",
       "primaryUrl": "https://www.stat.ubc.ca/~john/papers/RobinsEpi2000.pdf",
-      "notes": "Foundational methods paper; distinct from the adjacent zidovudine survival application."
+      "notes": "Foundational methods paper; distinct from the adjacent zidovudine survival application.",
+      "status": "full_pdf_inspected_foundational_theory_audit_saved",
+      "auditPath": "docs/audits/2026-12-06-hernan-2000-foundational-msm-theory-audit.md"
     },
     {
       "id": "hernan-brumback-robins-2000-zidovudine",
