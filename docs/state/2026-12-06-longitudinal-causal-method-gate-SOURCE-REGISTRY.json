@@ -56,18 +56,20 @@
       "id": "cole-hudgens-2012-erratum",
       "title": "Re: Marginal Structural Models for Case-Cohort Study Designs...",
       "doi": "10.1093/aje/kws170",
-      "status": "full_erratum_pdf_inspected",
+      "status": "erratum_full_text_audited_parent_and_appendix1_2_full_text_audited",
       "primaryUrl": "https://doi.org/10.1093/aje/kws170",
-      "notes": "Exact erratum identity provisionally matched; primary notice and parent paper still need audit."
+      "notes": "Erratum's corrected weighted partial-likelihood notation and explicit no-consequences statement verified; parent article, Appendix 1 weight formulas, case-cohort sampling weights and Appendix 2 simulations audited in indexed full text.",
+      "auditPath": "docs/audits/2026-12-06-cole-hudgens-2012-case-cohort-msm-audit.md"
     },
     {
       "id": "cole-et-al-2012-parent",
       "title": "Marginal Structural Models for Case-Cohort Study Designs to Estimate the Association of Antiretroviral Therapy Initiation With Incident AIDS or Death",
       "doi": "10.1093/aje/kwr346",
       "pmid": "22302074",
-      "status": "full_pdf_inspected_methods_and_results_partial",
+      "status": "full_text_and_appendices_audited",
       "primaryUrl": "https://doi.org/10.1093/aje/kwr346",
-      "notes": "Parent paper for the 2012 erratum; primary text audit outstanding."
+      "notes": "Parent full text, Appendix 1 and Appendix 2 simulation text audited; erratum linked and scope assessed.",
+      "auditPath": "docs/audits/2026-12-06-cole-hudgens-2012-case-cohort-msm-audit.md"
     }
   ]
 }
