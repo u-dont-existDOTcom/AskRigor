@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "updatedAt": "2026-12-06T23:55:00Z",
+  "updatedAt": "2026-12-06T23:58:00Z",
   "sources": [
     {
       "id": "robins-hernan-brumback-2000-theory",
@@ -70,7 +70,7 @@
       "access": "full_text_inspected_version_comparison_partial",
       "primaryUrl": "https://onlinelibrary.wiley.com/doi/10.1002/sim.9107",
       "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9017598/",
-      "notes": "Full journal text directly rechecked against PMC author manuscript (PMCID PMC9017598; final DOI 10.1002/sim.9107). Corrected version finding: the 2019 arXiv and both Research Square versions use N_t=1{L_{t-1}>x}; the journal generic example changes to N_t=1{L_t<x} and strategy function uses L_t, aligning the rule's direction with below-threshold clinical monitoring. But the journal's sequential-exchangeability condition and IPTW denominator still condition on L_{t-1} for N_t, leaving a residual source-level time-index mismatch. This does not prove an empirical implementation error. The separate simulation uses |L_t|>x_t. The journal identifies the R simulation code as supplementary material; repository and script inspected. PMC Associated Data lists only the data-availability statement and Wiley's accessible record shows no separate supplement file, so no additional standalone supplement has been located.",
+      "notes": "Full journal text directly rechecked against PMC author manuscript (PMCID PMC9017598; final DOI 10.1002/sim.9107). Corrected version finding: the 2019 arXiv and both Research Square versions use N_t=1{L_{t-1}>x}; the journal generic example changes to N_t=1{L_t<x} and strategy function uses L_t, aligning the rule's direction with below-threshold clinical monitoring. But the journal's sequential-exchangeability condition and IPTW denominator still condition on L_{t-1} for N_t, leaving a residual source-level time-index mismatch. This does not prove an empirical implementation error. The separate simulation uses |L_t|>x_t. The journal identifies the R simulation code as supplementary material; repository and script inspected. PMC Associated Data lists only the data-availability statement and Wiley's accessible record shows no separate supplement file, so no additional standalone supplement has been located. Wiley article and full-text URLs were opened directly but returned access errors; the Wiley Supporting Information tab could not be inspected. The accessible publisher search result showed bibliographic metadata/abstract but no separate supporting-file listing. Treat any additional Wiley-hosted supplement as unresolved; do not claim none exists.",
       "auditPath": "docs/audits/2026-12-06-caniglia-preprint-version-comparison.md",
       "status": "full_text_and_code_supplement_inspected_residual_timing_mismatch_documented",
       "simulationCodeRepository": "https://github.com/CausalInference/Resource_Constrained_dynMSM_Simulation",
