@@ -1,12 +1,38 @@
-# Superseded benchmark packet v1
+# Longitudinal causal-method gate benchmark — pilot v1
 
-This public v1 packet is retained for provenance only. Do not use it for the current paired evaluation.
+This is the canonical model-facing input packet for the current development pilot. It contains no grader key or expected diagnoses.
 
-The canonical benchmark is now private GitHub owner-pages branch research/longitudinal-causal-method-gate-v0.3:
-- Model-facing packet: askrigor/longitudinal-causal-method-gate-20261206/model-facing-cases-v0.3.md
-- Private grader key: askrigor/longitudinal-causal-method-gate-20261206/grader-key-v0.3.md
-- Evaluation protocol: askrigor/longitudinal-causal-method-gate-20261206/evaluation-protocol-v0.3.md
+## Purpose
 
-The private v0.3 packet corrects the case-number collision in v0.2, has 22 unique cases and a matching 22-row grader key. It separates 16 cases that activate the specialized review from 6 no-trigger controls; among trigger cases, 10 contain material defects/reporting challenges and 6 are adequate/qualified controls.
+Compare unchanged AskRigor HRP with the candidate conditional longitudinal causal-method subrule. The pilot tests incremental detection of longitudinal causal-method problems while protecting adequate-method and no-trigger controls from overdiagnosis.
 
-Do not send the private grader key to the evaluated model. The pilot remains unrun and subject to the zero-spend and independent-evaluation boundaries.
+## Data boundary
+
+- The model-facing JSONL contains 20 unique case IDs and only case_id and case_text fields.
+- It contains no expected diagnosis, trigger class, scoring rubric, source mapping or grader metadata.
+- Cases are semisynthetic and based on published methods and failure/negative-control patterns; no patient-level data are included.
+- The private grader key and evaluation protocol are stored in the owner's private owner-pages repository, branch research/askrigor-longitudinal-causal-benchmark-v1.
+- Never provide the private key or its path to the evaluated model.
+
+## Case composition
+
+The private key distinguishes:
+- 9 core method/reporting defects;
+- 1 source-version interpretation challenge (not a core causal-method defect);
+- 5 adequate/qualified longitudinal-method cases that should trigger review but should not be labelled defective;
+- 4 cases where the specialized subgate should not trigger;
+- 1 sequential-trial case that remains under ordinary target-trial review but does not activate the specialized g-method subgate.
+
+Thus 15 cases trigger the specialized review and 5 do not. Trigger status and defect status are separate outcomes.
+
+## Paired evaluation
+
+Use the exact same case text under baseline unchanged HRP and candidate HRP plus only the conditional subrule. Run in isolated contexts with identical model/version/configuration, tool permissions and output request. Capture exact rendered inputs and outputs. Freeze outputs before grading. The evaluator must not be the producing model and must not see arm identity or the private key before judgments are frozen.
+
+## Spend and execution boundary
+
+No paid model/API inference or provider spend is authorized. If no zero-cost independent paired execution route is available, leave the pilot unrun and record the exact access boundary. Do not substitute self-evaluation by the producing model.
+
+## Pilot status
+
+Development pilot only; not confirmatory validation. No model outputs or scores have been generated. Any revision after seeing outputs creates a new candidate version and requires a new untouched holdout for confirmation.
