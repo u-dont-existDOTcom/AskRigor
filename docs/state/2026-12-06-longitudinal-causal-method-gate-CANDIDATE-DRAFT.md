@@ -76,7 +76,7 @@ For weighting approaches, inspect:
 
 Do not treat a plausible narrative that overlap exists as equivalent to diagnostics. Do not label a small estimated propensity as proof of structural positivity failure without examining data support, timing, subgroup size and model specification. Distinguish practical sparsity from structural impossibility.
 
-Potential reusable positivity diagnostic: sequential Positivity Regression Trees (sPoRT), used alongside propensity/weight diagnostics rather than as a universal replacement. Any alternative estimand, trimmed target population, stochastic intervention or revised strategy must be declared explicitly; never silently change the target.
+Potential reusable positivity diagnostic: sequential Positivity Regression Trees (sPoRT), used alongside propensity/weight diagnostics rather than as a universal replacement. A structural positivity violation is an identification problem: no estimator can recover unsupported counterfactuals without additional assumptions or an explicitly changed target. The parametric g-formula is not an automatic cure; extrapolation beyond observed support rests on model assumptions and must be disclosed, not described as empirical support. Weight truncation trades variance against bias and may change the effective target; report sensitivity rather than treating truncation as a routine repair. Any alternative estimand, trimmed target population, stochastic intervention or revised strategy must be declared explicitly; never silently change the target.
 
 ## 5. Negative controls / no-trigger cases
 
@@ -101,3 +101,8 @@ The gate should remain inactive for:
 This draft is derived from primary sources and scholarly discovery but is not a validated rule. HRP 20.6.52 already contains `PatientHistoryAndRecurrenceEvidenceGate/LongitudinalCausalConstraintMap` for individual-case reasoning; that rule is not the same as this study-method audit. The current study-method gate, design-capability matrix, target-trial rule, causal-inference discipline and StudyMethodAudit schema have been mapped in `docs/audits/2026-12-06-longitudinal-causal-hrp-gap-map.md`. The remaining question is empirical incremental benefit, not whether HRP contains any longitudinal reasoning rule. Reuse existing study-method evidence blocks and findings domains wherever possible. Do not add a new tool, blocking final check, schema, protocol version, or production behavior until the positive/negative paired benchmark shows a meaningful incremental benefit.
 
 The benchmark must use exact source-backed cases, preserve the same estimand across method comparisons, include realistic negative controls, and score both missed critical defects and false-positive trigger burden. Synthetic cases remain development evidence, not proof of clinical performance.
+
+
+## 8. Exact existing-HRP and MCP coverage map
+
+See `docs/state/2026-12-06-longitudinal-causal-method-gate-HRP-COVERAGE-MAP.md`. The candidate is an adaptation within the existing StudyMethodReliabilityGate, not a new top-level module or MCP schema domain. The map also records negative controls for initiation-only estimands and the strict distinction between structural positivity failure and weight instability.
