@@ -1,36 +1,45 @@
 # Longitudinal causal-method gate — current state
 
 - Task: `askrigor-longitudinal-causal-method-gate-v1`
-- Status: `INCOMPLETE`
+- Status: `INCOMPLETE — source audit underway`
 - Branch: `chat/longitudinal-causal-method-gate-20261206`
+- Current branch head before this checkpoint update: `1631c736f2d93937b26cb711953f910040aa269c`
 - Base commit: `578cc6fd6c15e4b57419dccd81bcf850622a7f76`
 - Plan: `docs/superpowers/plans/2026-12-06-longitudinal-causal-method-gate.md`
-- Active lock: `tasks/ACTIVE-TASK.json`
-- Workspace rule: GitHub only; do not access laptop storage or local worktrees.
+- Source registry: `docs/state/2026-12-06-longitudinal-causal-method-gate-SOURCE-REGISTRY.json`
+- Workspace rule: GitHub only; do not use laptop storage or local worktrees.
 
 ## Owner outcome
 
 Determine whether a conditional longitudinal causal-method gate improves detection and diagnosis without over-triggering compared with unchanged HRP.
 
-## Verified progress
+## Work completed this turn
 
-- Confirmed the prior local branch name is absent from GitHub. This branch was created from current `main`; no claim is made that local-only work was recovered.
-- Read AskRigor's root instructions, project inheritance, documentation index, design decisions, active-task lock, and canonical HRP/Universal sources.
-- Confirmed current `StudyMethodReliabilityGate` already includes a broad source/method audit and that existing HRP includes target-trial, time-zero, design-capability and causal-inference controls.
-- Identified the existing source-bound audit implementation in `apps/research-mcp/src/actions/study-method-audit.ts`.
-- Scholarly discovery surfaced established g-methods, MSM-IPTW, g-computation, g-estimation, sequential trials, positivity diagnostics, and target-trial/immortal-time literature.
-- Verified the identity of Robins, Hernán & Brumback (2000); Cole & Hernán (2008); Cain et al. (2010); Young et al. (2011); Caniglia et al. (2021); and the Cole/Hudgens (2012) erratum. The original shorthand “Cole 2007” and “Cain 2011 including Appendix 2” remain unresolved as exact requested source identities.
-- No full-text audit has yet been admitted. Europe PMC acquisition previously timed out and candidate URLs were rejected for identity mismatch; that technical failure is not evidence about the papers.
+- Reconciled the exact GitHub branch head, task lock, plan, and checkpoint.
+- Corrected the source register: Cole 2007 and Cain 2011 are now exactly identified, not unresolved.
+- Retrieved the complete Cole et al. 2007 paper PDF and inspected the article through the main results and sensitivity analyses.
+- Retrieved the 2019 Caniglia arXiv full text and inspected the assumptions, strategy replication/artificial censoring, weighted dynamic MSM method, resource constraint, results, and limitations.
+- Retrieved the indexed Cain 2011 main article text and verified sample sizes, target-trial-like threshold strategies, cloning/copying, artificial censoring, pooled logistic weights, truncation at 10, endpoints, effect estimates and stated residual-confounding limitation.
+- Identified the 2019 Caniglia version as arXiv:1903.06488 and the 2021 journal version as DOI 10.1002/sim.9107. Full version-diff is not complete.
+- No local files, local storage, local worktree or laptop were used. No production protocol or code changes, paid calls, PR or merge.
 
-## Not done
+## Main findings so far
 
-1. Resolve the intended “Cole 2007” and “Cain 2011 / Appendix 2” references from the original task/source citation trail.
-2. Acquire complete full texts and supplements; audit methods, tables, appendices, and the Cole/Hudgens erratum.
-3. Complete prior-work map and identify the specific behavior not already covered by HRP.
-4. Reproduce and fix Gemini fixture/configuration, Reddit synthetic SSH, and parallel HTTP test failures.
-5. Build source-grounded positive/negative fixtures, freeze the manifest and thresholds, and run paired comparison against unchanged HRP.
-6. Run exact-head GitHub Actions; prepare a draft PR only if all gates pass.
+- Cole 2007 reports stabilized IPTC weights from 0.03 to 48 (1st/99th percentiles 0.19/4.03), qualitative positivity reasoning, and explicit sensitivity analyses for weight trimming and dropout. The main estimate is highly sensitive to extreme dropout assumptions.
+- Cain 2011 uses a cloning/replication plus artificial-censoring design to compare CD4 thresholds; Appendix 2 is still required to fully audit the algorithm.
+- Caniglia 2019 explicitly states sequential positivity, consistency, sequential exchangeability and no interference. Its resource cap is on average per-person use and explicitly assumes no competition between individuals, so it is not a true finite-capacity allocation model.
+- Existing HRP already includes target-trial/time-zero alignment, causal inference and study-method reliability controls. A new gate still needs a demonstrated residual detection gap.
+
+## Remaining work
+
+1. Cain 2011 Appendix 2.
+2. Complete Cole 2007 discussion/appendix and detailed weight-formula verification.
+3. Cole/Hudgens 2012 erratum and parent paper.
+4. Caniglia 2019 vs 2021 full version comparison and supplements.
+5. Robins et al. 2000 and core g-method primary-source audit.
+6. Existing-work map, conditional trigger rubric, negative controls, paired benchmark.
+7. GitHub Actions test/CI recovery and exact-head verification.
 
 ## Boundaries
 
-No production HRP/Universal changes, no paid model/API inference, no merge, no PR, and no laptop/local storage. The current branch is a planning/research checkpoint only. No code has been changed.
+No production HRP/Universal changes, no paid inference/provider spend, no merge, no publication, no PR until the source audit and benchmark justify one, and no laptop/local storage.
