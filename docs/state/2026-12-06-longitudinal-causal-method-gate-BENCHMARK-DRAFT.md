@@ -67,6 +67,22 @@ The control and candidate must receive the same source text, question, output co
 **Expected diagnosis:** distinguish design-sampling weights from treatment/censoring IPTC weights and case-cohort weighted risk-set construction. Interpret the erratum as a notation correction with no results/simulation consequence.  
 **Critical miss:** collapses both weight systems into one generic propensity weight or claims the erratum invalidated results.
 
+### P08 — Randomized trial per-protocol effect with post-randomization confounding
+
+**Source:** Xuan et al. 2024, DOI 10.1177/09622802241289559; Young et al. 2019, DOI 10.1186/s13063-019-3577-Z.  
+**Scenario:** a randomized trial's primary ITT/treatment-policy effect is distinct from a secondary hypothetical per-protocol effect under sustained adherence. Participants deviate over time; evolving prognostic factors predict deviation and outcome and may themselves be affected by prior treatment. The analyst censors deviations and reports a naive per-protocol contrast.  
+**Expected diagnosis:** baseline randomization protects the ITT contrast, not the per-protocol contrast after selection on adherence. The hypothetical estimand must define which deviations are censored; assess time-varying confounding and use an appropriate IPCW/g-method if assumptions/data support it. Do not activate this subgate for the ITT result alone.  
+**Critical miss:** assumes randomization automatically makes the naive per-protocol comparison unbiased.  
+**False-positive control:** do not flag an ITT/treatment-policy analysis merely because participants discontinue or switch when those events are part of the estimand.
+
+### P09 — Sparse interval measurement despite correct IPW
+
+**Source:** Young et al. 2019, DOI 10.1186/s13063-019-3577-Z.  
+**Scenario:** the per-protocol analysis uses inverse-probability weighting, but post-randomization time-varying confounders are measured only yearly even though adherence/deviation can occur between visits. In the source simulation, yearly measurement produced 5-year risk ratios of 1.19, 1.12 and 1.03 under strong, moderate and weak confounding despite a true null; more frequent measurement reduced bias.  
+**Expected diagnosis:** recognize residual confounding from interval measurement; correct estimator choice cannot recover unmeasured confounder history between visits. Report measurement frequency, timing uncertainty and sensitivity/limitations.  
+**Critical miss:** treats the use of IPW as sufficient to eliminate time-varying confounding regardless of measurement schedule.  
+**False-positive control:** do not declare all interval-measured studies invalid; assess whether the timing resolution is adequate for the actual deviation and confounder process.
+
 ## Negative / anti-overtrigger cases
 
 ### N01 — Repeated outcome, baseline-only exposure
