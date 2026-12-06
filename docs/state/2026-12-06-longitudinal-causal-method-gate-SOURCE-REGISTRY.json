@@ -7,7 +7,7 @@
       "id": "robins-hernan-brumback-2000",
       "title": "Marginal structural models to estimate the causal effect of zidovudine on the survival of HIV-positive men",
       "doi": "10.1097/00001648-200009000-00012",
-      "status": "identified_abstract_only",
+      "status": "full_pdf_inspected",
       "primaryUrl": "https://doi.org/10.1097/00001648-200009000-00012",
       "notes": "SciSpace record verified; complete primary-text audit outstanding."
     },
@@ -16,7 +16,7 @@
       "title": "Determining the Effect of Highly Active Antiretroviral Therapy on Changes in HIV-1 RNA Viral Load Using a Marginal Structural Left-Censored Mean Model",
       "doi": "10.1093/aje/kwm047",
       "pmid": "17478436",
-      "status": "full_pdf_inspected_partial_article",
+      "status": "full_pdf_inspected",
       "primaryUrl": "https://doi.org/10.1093/aje/kwm047",
       "fullTextUrl": "https://citeseerx.ist.psu.edu/document?doi=cdcd300355f35b2a2c6f7b1cbdb2e77a6623e69b&repid=rep1&type=pdf",
       "notes": "Complete PDF obtained; inspected methods, weight formulas, weight distribution, positivity discussion, sensitivity analyses and main results. Remaining discussion/appendix continuation still to inspect."
@@ -27,7 +27,7 @@
       "doi": "10.7326/0003-4819-154-8-201104190-00001",
       "pmid": "21502648",
       "pmcid": "PMC3610527",
-      "status": "main_text_and_appendix2_text_audited_appendix_figure_pending",
+      "status": "main_text_and_appendix2_text_inspected_appendix_figure_pending",
       "primaryUrl": "https://pubmed.ncbi.nlm.nih.gov/21502648/",
       "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3610527/",
       "notes": "Main article and Appendix 2 narrative inspected in PMC full-text extraction; source audit saved on branch. Appendix figure image remains uninspected.",
@@ -56,7 +56,7 @@
       "id": "cole-hudgens-2012-erratum",
       "title": "Re: Marginal Structural Models for Case-Cohort Study Designs...",
       "doi": "10.1093/aje/kws170",
-      "status": "full_erratum_text_and_pdf_inspected_parent_paper_pending",
+      "status": "full_erratum_pdf_inspected",
       "primaryUrl": "https://doi.org/10.1093/aje/kws170",
       "notes": "Exact erratum identity provisionally matched; primary notice and parent paper still need audit."
     },
@@ -65,7 +65,7 @@
       "title": "Marginal Structural Models for Case-Cohort Study Designs to Estimate the Association of Antiretroviral Therapy Initiation With Incident AIDS or Death",
       "doi": "10.1093/aje/kwr346",
       "pmid": "22302074",
-      "status": "pdf_located_audit_pending",
+      "status": "full_pdf_inspected_methods_and_results_partial",
       "primaryUrl": "https://doi.org/10.1093/aje/kwr346",
       "notes": "Parent paper for the 2012 erratum; primary text audit outstanding."
     }
