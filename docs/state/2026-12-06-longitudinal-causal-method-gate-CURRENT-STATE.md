@@ -134,3 +134,16 @@ The candidate draft and source registry now include this as a positive case for 
 ## Current run boundary
 
 The available connected tools provide GitHub and AskRigor research/audit actions but no direct model-inference action for running two isolated, identical-configuration HRP arms. The zero-spend boundary remains active. Do not use paid inference or claim a paired evaluation from the current model's self-review. Next step is to obtain a verified zero-cost independent execution route, then run both arms on the frozen model-input file with the private grader withheld.
+
+
+## Private benchmark v0.2 — latest revision
+
+The private owner-pages packet has since been expanded to **20 cases**. This supersedes the earlier 18-case checkpoint description:
+- 15 cases should activate the specialized longitudinal causal-method review; 5 are no-trigger controls.
+- Separately, 9 cases contain a material method/reporting defect or challenge; 11 are no-material-defect controls. Of those 11, six are valid/qualified longitudinal-method cases that still trigger the review, and five are no-trigger controls.
+- The grader key keeps trigger status separate from whether the paper's method is defective. This prevents the benchmark from equating “triggered” with “the paper is wrong.”
+- Model-facing packet: private `owner-pages` branch `research/longitudinal-causal-method-gate-20261206`, `askrigor/longitudinal-causal-method-gate-20261206/model-facing-cases-v0.2.md`.
+- Grader key: `grader-key-v0.2.md`, private and never supplied to the evaluated model.
+- Status remains draft, not frozen, not run. The case mix is a feasibility pilot, not a balanced sensitivity/specificity validation. No model/API calls have been made.
+
+The two newly added controls explicitly separate descriptive repeated measures and time-varying prognostic prediction from causal treatment-strategy questions. The RCT per-protocol and ITT pair tests whether the candidate preserves the target estimand rather than triggering on randomization status alone.
