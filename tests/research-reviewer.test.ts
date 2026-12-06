@@ -432,7 +432,10 @@ describe("AskRigor's own review of a draft: the call", () => {
     expect(files.state().account_calls).toEqual({ [digest("account-a")]: 1 });
     expect(made.logs).toEqual([]);
   });
- it("reviews a question once within the hour, with no call and no count for the next check", async () => {
+});
+
+describe("AskRigor's own review of a draft: once per question", () => {
+  it("reviews a question once within the hour, with no call and no count for the next check", async () => {
     let at = TODAY;
     const files = memoryFiles();
     const made = reviewer({ files, now: () => at, env: { ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: STATE_FILE } });
