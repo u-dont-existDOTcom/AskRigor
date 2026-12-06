@@ -51,7 +51,7 @@
       "1 no_trigger_target_trial_only"
     ],
     "zeroSpendRoute": "manual_three_temporary_chats_prepared_owner_operated_not_executed",
-    "defectCases": 9,
+    "defectCases": 10,
     "currentBlocker": "The manual three-Temporary-Chat route is prepared and read back, but this chat cannot create or operate those separate contexts. Owner must run baseline, candidate and blinded grading in the ChatGPT UI; no model outputs exist. Paid inference and self-evaluation remain prohibited."
   },
   "benchmarkInputs": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
@@ -90,7 +90,10 @@
     "owner-pages branch research/longitudinal-causal-method-gate-v0.3: model-facing-cases-v0.3.md, grader-key-v0.3.md and evaluation-protocol-v0.3.md",
     "Previous model-input blob ece225de2e4444f519edaaf6e48ecaf985b9f569",
     "Previous model-input blob c46116aa09162d203b893c7b59874b4c0b72a4d9",
-    "Previous model-input blob c46116aa09162d203b893c7b59874b4c0b72a4d9"
+    "Previous model-input blob c46116aa09162d203b893c7b59874b4c0b72a4d9",
+    "Previous 20-case v1 input blob a6029c42e954fa082a0cfbf45deb1d86fdf51c0b",
+    "Previous grader key blob e226b6f48ef5c948c88e08192499c977ad83d16d",
+    "Previous evaluation protocol blob 8bbf650744f476cfe537a7f1496b20a829ab6ec9"
   ],
   "benchmarkCaseCounts": {
     "total": 21,
