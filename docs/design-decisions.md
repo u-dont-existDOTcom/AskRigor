@@ -586,3 +586,8 @@ Keep the current search-word screen and disclose on the privacy page and beside 
 **Let the reading model audit a verified library PDF when its body uses unconventional section headings.**
 
 The server verifies the PDF transfer, exact DOI and readable article body. When the ordinary heading check misses an article with a separate body and references, AskRigor returns page-linked text for the existing method audit. The reading model identifies the paper's own methods, findings and interpretation, and reports missing details. Supported claims need evidence from the marked article body. This path uses the existing account and source-access checks and makes no additional model API call. · Decided 30 Nov 2026.
+
+
+**Per-account daily call-count ceilings are removed from AskRigor's planner and draft reviewer.**
+
+The planner and reviewer remain subject to their existing USD daily budgets and the combined USD 7/day ceiling. Provider subscription and credit quotas, request timeouts, concurrency controls, and safety controls are unchanged. Per-account call counts remain hashed and persisted only as diagnostic counts in the existing owner-only state files; they never refuse a call. The published MCP tool inventory is unchanged. · Owner correction: 6 Dec 2026.

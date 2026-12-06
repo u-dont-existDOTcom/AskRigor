@@ -32,7 +32,7 @@ import {
  *
  * It is advice only. Owner answers 193a, 195a and 217b allow the final check no new blocking check, so the review never
  * changes the check's status, next steps, receipts or findings card: finalize_research adds one note, which says so
- * (answerReviewNote). It never blocks either: off, over its budget, over the account's calls for the day, timed out,
+ * (answerReviewNote). It never blocks either: off, over its budget, timed out,
  * refused, failed or unreadable, the check stands as it is, with a note saying the review did not run.
  *
  * Once per question. A review is keyed by the SHA-256 of the model, the effort, the rubric's version, the account key and
@@ -45,8 +45,7 @@ import {
  * key read from a mounted secret file, the official SDK's client with no retries and its logging off, the prices, the
  * day's counts and their state file. Paid from the owner's monthly Claude API credit under
  * governance/chat-work-authority-policy.json's OWNER_ANSWER_301A, beneath its own daily cap in USD, which with the
- * meaning judge's and the planner's stays within the owner's USD 7 a day (OWNER_DAILY_CEILING_WITH_REVIEW_USD), and a number of
- * calls per account and day. AskRigor stores nothing it sends or receives here: the key's digest and the day's numbers
+ * meaning judge's and the planner's stays within the owner's USD 7 a day (OWNER_DAILY_CEILING_WITH_REVIEW_USD), and per-account call counts for diagnostics only. AskRigor stores nothing it sends or receives here: the key's digest and the day's numbers
  * stay in process memory, and the numbers also in the state file when ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE names one
  * (the same format as the planner's, in its own file).
  */
@@ -177,7 +176,7 @@ export interface AnswerReview {
 
 // light_lane (owner answer 302, 14 November 2026): finalize_research makes no review of a light look-up's draft, whose
 // plan gave it one task and one final check; the review is never called, so it counts nothing.
-export type ResearchReviewerSkipReason = "off" | "daily_budget" | "account_limit" | "timeout" | "refusal" | "error" |
+export type ResearchReviewerSkipReason = "off" | "daily_budget" | "timeout" | "refusal" | "error" |
   "unreadable" | "given_before" | "light_lane";
 export type ResearchReviewing =
   | { status: "reviewed"; review: AnswerReview }
@@ -205,8 +204,6 @@ export interface ResearchReviewer {
   readonly enabled: boolean;
   /** The day's cap in USD while it is on (ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD). */
   readonly dailyCapUsd?: number;
-  /** How many new calls one account gets a day (ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS). */
-  readonly accountDailyCalls?: number;
   review(source: ResearchReviewerSource, accountKey: string): Promise<ResearchReviewerCall>;
 }
 
@@ -270,7 +267,6 @@ export function answerReviewOf(reply: unknown, searches: number, key = "\u0000")
 const NOT_RUN_WORDS: Readonly<Record<Exclude<ResearchReviewerSkipReason, "off" | "given_before" | "light_lane">,
   string>> = {
   daily_budget: "its budget for today is used up",
-  account_limit: "this account's reviews for today are used up",
   timeout: "it took too long",
   refusal: "the model declined",
   error: "the call failed",
@@ -321,7 +317,6 @@ const RESERVED_USD = 0.5;
 // Measured on the API on 13 November 2026 at medium effort: 23 to 39 seconds with one or two searches.
 const DEFAULT_TIMEOUT_SECONDS = 60;
 const DEFAULT_DAILY_CAP_USD = 3;
-const DEFAULT_ACCOUNT_DAILY_CALLS = 10;
 // As the planner's: room to think, and a bound on what one call can cost.
 const MAX_OUTPUT_TOKENS = 8_000;
 
@@ -366,14 +361,12 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   const workspace = env.ASKRIGOR_RESEARCH_REVIEWER_WORKSPACE_ID?.trim() ||
     env.ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID?.trim() || undefined;
   const cap = Number(env.ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD ?? DEFAULT_DAILY_CAP_USD);
-  const accountCalls = Number(env.ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS ?? DEFAULT_ACCOUNT_DAILY_CALLS);
   // Medium, not the planner's low: at low effort the review ran no search for two of three drafts on the API (13 November
   // 2026), judged from the draft and from memory, and named a trial with the wrong comparison. At medium it searched
   // every time (3 calls), in 23 to 39 seconds, for 7 to 10 US cents.
   const effort = env.ASKRIGOR_RESEARCH_REVIEWER_EFFORT?.trim() || "medium";
   const timeoutSeconds = Number(env.ASKRIGOR_RESEARCH_REVIEWER_TIMEOUT_SECONDS ?? DEFAULT_TIMEOUT_SECONDS);
   if (PRICES[model] === undefined || !Number.isFinite(cap) || cap < 0 || !EFFORTS.has(effort) ||
-    !Number.isInteger(accountCalls) || accountCalls < 1 || accountCalls > 1_000 ||
     !Number.isFinite(timeoutSeconds) || timeoutSeconds <= 0 || timeoutSeconds > 120 ||
     (workspace !== undefined && !WORKSPACE_ID.test(workspace))) {
     log("settings_invalid");
@@ -393,7 +386,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   const given = new Map<string, { until: number; call: object }>();
   let day = "";
   let spent = 0;
-  // By each account's digest, as the state file names it, so a count is looked up the same way after a restart.
+  // By each account's digest; retained as a diagnostic count across restarts, not as a call ceiling.
   let calls = new Map<string, number>();
   const today = () => new Date(now()).toISOString().slice(0, 10);
   const stateFile = env.ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE?.trim() || undefined;
@@ -504,7 +497,6 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   return {
     enabled: true,
     dailyCapUsd: cap,
-    accountDailyCalls: accountCalls,
     async review(source, accountKey) {
       const current = now();
       turnDay();
@@ -517,9 +509,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
       // A call is sent only while the cap has room for what is held for it.
       if (spent + RESERVED_USD > cap) return skipped("daily_budget");
       const account = accountDigest(accountKey);
-      const used = calls.get(account) ?? 0;
-      if (used >= accountCalls) return skipped("account_limit");
-      calls.set(account, used + 1);
+      calls.set(account, (calls.get(account) ?? 0) + 1);
       save();
       // The oldest question whose review has been given leaves when 200 are held; one whose review is running stays, or
       // its next final check would start a second call (the review of 13 Nov 2026).

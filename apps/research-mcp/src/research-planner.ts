@@ -158,17 +158,15 @@ import { FIRST_LOOK_LANE_DESCRIPTION, FIRST_LOOK_LIMITS, FIRST_LOOK_OUTPUT_PROPE
  * ran no search, sends the same request once more with one system message after the bundle
  * (RESEARCH_PLANNER_SEARCH_RETRY), while the call's time and the day's cap have room for it. The plan that searched is
  * the one used; when the second reply searched nothing either, or failed, the first plan stands, as it did before: the
- * second call can only add a search, never take a plan away. Both calls count toward the day's spend; the account's
- * calls for the day count the registration once.
+ * second call can only add a search, never take a plan away. Both calls count toward the day's spend; the account's diagnostic count increments once per registration.
  *
- * It never blocks: off, over its budget, over the account's calls for the day, timed out, refused, failed or unreadable,
+ * It never blocks: off, over its budget, timed out, refused, failed or unreadable,
  * register_plain_answer gives the words it gives every account and the AI screens and plans as before, with one
  * sentence saying the call was not used.
  *
  * It is off unless ASKRIGOR_RESEARCH_PLANNER is `on`, with the key read from the file ASKRIGOR_RESEARCH_PLANNER_KEY_FILE
  * names (a read-only mounted secret, never the runtime environment). Paid from the owner's monthly Claude API credit
- * under governance/chat-work-authority-policy.json's OWNER_ANSWER_298B, beneath a daily cap in USD and a number of
- * calls per account and day. AskRigor stores nothing it sends or receives here: a plan lives for an hour in process
+ * under governance/chat-work-authority-policy.json's OWNER_ANSWER_298B, beneath a daily cap in USD; per-account call counts are diagnostic only. AskRigor stores nothing it sends or receives here: a plan lives for an hour in process
  * memory, for the same account's same words, and the day's spend and counts are numbers in process memory. With learn
  * mode (owner answer 303a) the call also reads the account's own earlier menu choices; the hour's plan stays the plan
  * for the same words whatever is chosen meanwhile, so a research under way keeps its menu.
@@ -753,8 +751,6 @@ export interface ResearchPlanner {
   readonly enabled: boolean;
   /** The day's cap in USD while it is on (ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD). */
   readonly dailyCapUsd?: number;
-  /** How many new calls one account gets a day (ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS). */
-  readonly accountDailyCalls?: number;
   plan(source: ResearchPlannerSource, accountKey: string): Promise<ResearchPlannerCall>;
   /**
    * The lane of the plan the hour's cache holds for this account's same words (owner answer 302); or, when the words
@@ -913,7 +909,6 @@ type Attempt = PlannedAttempt | { kind: "skipped"; reason: "timeout" | "error" |
 export const HOUR = 60 * 60 * 1_000;
 const DEFAULT_TIMEOUT_SECONDS = 45;
 const DEFAULT_DAILY_CAP_USD = 3;
-const DEFAULT_ACCOUNT_DAILY_CALLS = 10;
 // Eight times the longest reply measured (1,006 output tokens, thinking included): room to think, and a bound on
 // what one call can cost.
 const MAX_OUTPUT_TOKENS = 8_000;
@@ -1185,8 +1180,8 @@ function plannedLeftOut(value: unknown, tasks: readonly PlanTask[], count: numbe
 }
 
 /**
- * The day's counts as the state file holds them: the UTC day, the day's spend in USD with what is held for running
- * calls, and each account's new calls that day. An account is named by the first 16 hex characters of the SHA-256 of
+ * The state file holds the UTC day, the day's spend in USD with what is held for running calls, and each account's
+ * diagnostic call count that day. An account is named by the first 16 hex characters of the SHA-256 of
  * its account key, never by the key.
  */
 export const stateSchema = z.strictObject({
@@ -1278,11 +1273,9 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
   const model = env.ASKRIGOR_RESEARCH_PLANNER_MODEL?.trim() || "claude-opus-5-5";
   const workspace = env.ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID?.trim() || undefined;
   const cap = Number(env.ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD ?? DEFAULT_DAILY_CAP_USD);
-  const accountCalls = Number(env.ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS ?? DEFAULT_ACCOUNT_DAILY_CALLS);
   const effort = env.ASKRIGOR_RESEARCH_PLANNER_EFFORT?.trim() || "low";
   const timeoutSeconds = Number(env.ASKRIGOR_RESEARCH_PLANNER_TIMEOUT_SECONDS ?? DEFAULT_TIMEOUT_SECONDS);
   if (PRICES[model] === undefined || !Number.isFinite(cap) || cap < 0 || !EFFORTS.has(effort) ||
-    !Number.isInteger(accountCalls) || accountCalls < 1 || accountCalls > 1_000 ||
     !Number.isFinite(timeoutSeconds) || timeoutSeconds <= 0 || timeoutSeconds > 120 ||
     (workspace !== undefined && !WORKSPACE_ID.test(workspace))) {
     log("settings_invalid");
@@ -1361,7 +1354,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       .digest("hex");
   let day = "";
   let spent = 0;
-  // By each account's digest, as the state file names it, so a count is looked up the same way after a restart.
+  // By each account's digest; retained as a diagnostic count across restarts, not as a call ceiling.
   let calls = new Map<string, number>();
   const today = () => new Date(now()).toISOString().slice(0, 10);
   const stateFile = env.ASKRIGOR_RESEARCH_PLANNER_STATE_FILE?.trim() || undefined;
@@ -1641,7 +1634,6 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
   return {
     enabled: true,
     dailyCapUsd: cap,
-    accountDailyCalls: accountCalls,
     readDossierPrivacy,
     pausedUntil,
     pause(accountKey, minutes) {
@@ -1700,9 +1692,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       // costs more than that.
       if (spent + RESERVED_USD > cap) return skipped("daily_budget");
       const account = accountDigest(accountKey);
-      const used = calls.get(account) ?? 0;
-      if (used >= accountCalls) return skipped("account_limit");
-      calls.set(account, used + 1);
+      calls.set(account, (calls.get(account) ?? 0) + 1);
       save();
       if (cache.size >= 200) cache.delete(cache.keys().next().value!);
       const call = request(source);

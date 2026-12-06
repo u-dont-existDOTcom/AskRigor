@@ -125,7 +125,7 @@ function memoryReviewer(answer: (source: ResearchReviewerSource) => ResearchRevi
   ResearchReviewerCall["reviewing"]> = () => ({ status: "reviewed", review: { gaps: GAPS, searches: 2 } })) {
   const seen: Array<{ source: ResearchReviewerSource; accountKey: string }> = [];
   const reviewer: ResearchReviewer = {
-    enabled: true, dailyCapUsd: 3, accountDailyCalls: 10,
+    enabled: true, dailyCapUsd: 3,
     review: async (source, accountKey) => {
       seen.push({ source, accountKey });
       return { reviewing: await answer(source), costUsd: 0.07, milliseconds: 15 };
@@ -576,7 +576,7 @@ describe("the registration of a dev account asks for the person's words at the f
     claims: ["Vitamin D supplements prevent colds in most adults."],
   };
   const planner = (): ResearchPlanner => ({
-    enabled: true, dailyCapUsd: 3, accountDailyCalls: 10,
+    enabled: true, dailyCapUsd: 3,
     plan: async () => ({ planning: { status: "planned", plan: researchPlanOf({
       about: "The question is about vitamin D tablets and colds in adults.", steering_choice: "none",
       tasks: [{ task: "Search the trials of vitamin D against colds", kind: "study_search", could_change: "conclusion" }],
@@ -631,7 +631,7 @@ describe("a light look-up's final check is not reviewed (owner answer 302, 14 No
   /** A planner that answers only the lane, as the test says. */
   const lanePlanner = (lane: (asked: string | undefined, accountKey: string) => Promise<ResearchLane | undefined>):
     ResearchPlanner => ({
-    enabled: true, dailyCapUsd: 3, accountDailyCalls: 10,
+    enabled: true, dailyCapUsd: 3,
     plan: async () => { throw new Error("never called here"); },
     lane,
   });
@@ -722,8 +722,7 @@ describe("a light look-up's final check is not reviewed (owner answer 302, 14 No
       } } } }) });
       const reviews: unknown[] = [];
       const reviewer = createResearchReviewer({ env: { ASKRIGOR_RESEARCH_REVIEWER: "on",
-        ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: "/run/secret/reviewer",
-        ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "1" } as NodeJS.ProcessEnv, readFile: () => `${KEY}\n`,
+        ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: "/run/secret/reviewer" } as NodeJS.ProcessEnv, readFile: () => `${KEY}\n`,
       log: () => undefined, client: () => ({ beta: { messages: { create: async (body) => {
         reviews.push(body);
         return reply({ found: "A good answer names the trial's figure.", gaps: [] });

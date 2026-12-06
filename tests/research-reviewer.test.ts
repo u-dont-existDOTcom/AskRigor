@@ -138,8 +138,6 @@ describe("AskRigor's own review of a draft (owner answer 301a): its settings", (
       [{ ASKRIGOR_RESEARCH_REVIEWER_EFFORT: "max" }, undefined, "settings_invalid"],
       [{ ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "-1" }, undefined, "settings_invalid"],
       [{ ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "three" }, undefined, "settings_invalid"],
-      [{ ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "0" }, undefined, "settings_invalid"],
-      [{ ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "2.5" }, undefined, "settings_invalid"],
       [{ ASKRIGOR_RESEARCH_REVIEWER_TIMEOUT_SECONDS: "121" }, undefined, "settings_invalid"],
       [{ ASKRIGOR_RESEARCH_REVIEWER_TIMEOUT_SECONDS: "0" }, undefined, "settings_invalid"],
       [{ ASKRIGOR_RESEARCH_REVIEWER_WORKSPACE_ID: "not-a-workspace" }, undefined, "settings_invalid"],
@@ -183,7 +181,7 @@ describe("AskRigor's own review of a draft (owner answer 301a): its settings", (
   it("keeps its cap, the meaning judge's and the planner's within the owner's USD 7 a day together", () => {
     expect(OWNER_DAILY_CEILING_WITH_REVIEW_USD).toBe(7);
     // Alone, the default cap of USD 3 is within it; beside the judge's and the planner's, the three must fit.
-    expect(reviewer().reviewer).toMatchObject({ enabled: true, dailyCapUsd: 3, accountDailyCalls: 10 });
+    expect(reviewer().reviewer).toMatchObject({ enabled: true, dailyCapUsd: 3 });
     expect(reviewer({ otherDailyCapUsd: 4 }).reviewer).toMatchObject({ enabled: true, dailyCapUsd: 3 });
     expect(reviewer({ otherDailyCapUsd: 3, env: { ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "4" } }).reviewer)
       .toMatchObject({ enabled: true, dailyCapUsd: 4 });
@@ -411,25 +409,30 @@ describe("AskRigor's own review of a draft: the call", () => {
     expect((await next).reviewing.status).toBe("reviewed");
   });
 
-  it("counts each account's new calls a day, and stops at its limit", async () => {
+  it("records per-account diagnostic counts without a daily call ceiling", async () => {
     let at = TODAY;
-    const made = reviewer({ now: () => at, env: { ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "2" } });
-    expect((await made.reviewer.review({ ...SOURCE, asked: "one" }, "account-a")).reviewing.status).toBe("reviewed");
-    expect((await made.reviewer.review({ ...SOURCE, asked: "two" }, "account-a")).reviewing.status).toBe("reviewed");
-    expect(await made.reviewer.review({ ...SOURCE, asked: "three" }, "account-a"))
-      .toEqual({ reviewing: { status: "skipped", reason: "account_limit" }, costUsd: 0, milliseconds: 0 });
-    expect(made.bodies).toHaveLength(2);
-    // Another account has its own; the next UTC day starts the count again.
-    expect((await made.reviewer.review({ ...SOURCE, asked: "three" }, "account-b")).reviewing.status).toBe("reviewed");
+    const files = memoryFiles();
+    // A stale ceiling setting is deliberately ignored; the USD budget remains the enforced limit.
+    const made = reviewer(options(files, () => at, { ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "2" }));
+    for (let n = 0; n < 11; n += 1) {
+      expect((await made.reviewer.review({ ...SOURCE, asked: `question ${n}` }, "account-a")).reviewing.status)
+        .toBe("reviewed");
+    }
+    expect(made.bodies).toHaveLength(11);
+    expect(files.state().account_calls).toEqual({ [digest("account-a")]: 11 });
+    expect((await made.reviewer.review({ ...SOURCE, asked: "another question" }, "account-a")).reviewing.status)
+      .toBe("reviewed");
+    expect(files.state().account_calls[digest("account-a")]).toBe(12);
+    expect((await made.reviewer.review({ ...SOURCE, asked: "question 0" }, "account-b")).reviewing.status)
+      .toBe("reviewed");
+    expect(files.state().account_calls[digest("account-b")]).toBe(1);
     at = Date.parse("2026-11-14T00:00:05Z");
-    expect((await made.reviewer.review({ ...SOURCE, asked: "three" }, "account-a")).reviewing.status).toBe("reviewed");
-    // A reached limit is not a failure: nothing is logged.
+    expect((await made.reviewer.review({ ...SOURCE, asked: "next day" }, "account-a")).reviewing.status)
+      .toBe("reviewed");
+    expect(files.state().account_calls).toEqual({ [digest("account-a")]: 1 });
     expect(made.logs).toEqual([]);
   });
-});
-
-describe("AskRigor's own review of a draft: once per question", () => {
-  it("reviews a question once within the hour, with no call and no count for the next check", async () => {
+ it("reviews a question once within the hour, with no call and no count for the next check", async () => {
     let at = TODAY;
     const files = memoryFiles();
     const made = reviewer({ files, now: () => at, env: { ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: STATE_FILE } });
@@ -479,7 +482,7 @@ describe("AskRigor's own review of a draft: once per question", () => {
     const cheap = () => message({ usage: { input_tokens: 10, output_tokens: 10, cache_creation_input_tokens: 0,
       cache_read_input_tokens: 0, server_tool_use: { web_search_requests: 0, web_fetch_requests: 0 } } });
     let sent = 0;
-    const made = reviewer({ now: () => TODAY, env: { ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "1000" },
+    const made = reviewer({ now: () => TODAY,
       reply: () => {
         sent += 1;
         return sent === 1 ? new Promise<Anthropic.Beta.BetaMessage>((resolve) => { release.push(() => resolve(message())); })
@@ -529,26 +532,25 @@ describe("AskRigor's own review of a draft: the day's counts in its state file",
   const options = (files: ReturnType<typeof memoryFiles>, now = () => TODAY, env: Record<string, string> = {}) =>
     ({ files, now, env: { ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: STATE_FILE, ...env } });
 
-  it("takes up today's counts after a restart, so the account's limit and the cap still refuse", async () => {
+  it("keeps diagnostic account counts across a restart while the shared dollar cap still refuses", async () => {
     const files = memoryFiles();
     const env = { ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "1" };
     const before = reviewer(options(files, () => TODAY, env));
     expect((await before.reviewer.review(SOURCE, "account-a")).reviewing.status).toBe("reviewed");
     expect(files.state()).toEqual(fileState(expect.closeTo(CALL_USD, 10), { [digest("account-a")]: 1 }));
-    // The restart: a new review on the same file a minute later.
     const after = reviewer(options(files, () => TODAY + 60_000, env));
     expect(after.logs).toEqual([]);
-    expect((await after.reviewer.review({ ...SOURCE, asked: "another question" }, "account-a")).reviewing)
-      .toEqual({ status: "skipped", reason: "account_limit" });
-    expect(after.bodies).toHaveLength(0);
-    // A file with the day's cap used up refuses every account.
+    expect((await after.reviewer.review({ ...SOURCE, asked: "another question" }, "account-a")).reviewing.status)
+      .toBe("reviewed");
+    expect(after.bodies).toHaveLength(1);
+    expect(files.state()).toEqual(fileState(expect.closeTo(2 * CALL_USD, 10), { [digest("account-a")]: 2 }));
     const spent = memoryFiles(`${JSON.stringify(fileState(2.9, {}))}\n`);
     const capped = reviewer(options(spent));
-    expect((await capped.reviewer.review(SOURCE, "account-b")).reviewing).toEqual({ status: "skipped", reason: "daily_budget" });
+    expect((await capped.reviewer.review(SOURCE, "account-b")).reviewing)
+      .toEqual({ status: "skipped", reason: "daily_budget" });
     expect(capped.bodies).toHaveLength(0);
   });
-
-  it("starts from zero on another day's file, and on a file that is not as it writes it", async () => {
+ it("starts from zero on another day's file, and on a file that is not as it writes it", async () => {
     const yesterday = memoryFiles(`${JSON.stringify(fileState(2.95, { [digest("account-a")]: 10 }, "2026-11-12"))}\n`);
     const made = reviewer(options(yesterday));
     expect(made.logs).toEqual([]);
@@ -574,8 +576,9 @@ describe("AskRigor's own review of a draft: the day's counts in its state file",
     expect(attempts).toBe(4);
     expect(made.logs).toEqual(["state_write_failed"]);
     expect(files.files.has(STATE_FILE)).toBe(false);
-    expect((await made.reviewer.review({ ...SOURCE, asked: "another question" }, "account-a")).reviewing)
-      .toEqual({ status: "skipped", reason: "account_limit" });
+    expect((await made.reviewer.review({ ...SOURCE, asked: "another question" }, "account-a")).reviewing.status)
+      .toBe("reviewed");
+    expect(attempts).toBe(7);
     expect(made.logs).toEqual(["state_write_failed"]);
   });
 
@@ -628,7 +631,6 @@ describe("the note the final check adds (answerReviewNote)", () => {
     expect(skipped("given_before")).toBeUndefined();
     for (const [reason, words] of [
       ["daily_budget", "its budget for today is used up"],
-      ["account_limit", "this account's reviews for today are used up"],
       ["timeout", "it took too long"],
       ["refusal", "the model declined"],
       ["error", "the call failed"],

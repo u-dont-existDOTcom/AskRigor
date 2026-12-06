@@ -47,8 +47,8 @@ export interface AtlasServerFeatures {
   videoSecondsLeft: number | null;
   /** The meaning judge (owner answer 221), and its daily cap in USD while it is on. */
   meaningJudge: { on: boolean; dailyCapUsd: number | null };
-  /** AskRigor's own planning call (owner answer 298b), with its daily cap in USD and its calls per account while on. */
-  researchPlanner: { on: boolean; dailyCapUsd: number | null; accountDailyCalls: number | null };
+  /** AskRigor's own planning call (owner answer 298b), with its shared daily cap in USD. */
+  researchPlanner: { on: boolean; dailyCapUsd: number | null };
   /** The owner's library (InfoAccess) is set up. */
   ownerLibrary: boolean;
   /** Shared answers (owner answer 200a) are kept. */
@@ -432,11 +432,9 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
               "you wrote it, your AI's quick answer and the search words go to Anthropic for this; AskRigor keeps " +
               "none of them.",
       whoPays: "AskRigor's owner, from their monthly Claude API credits.",
-      limit: server.researchPlanner.on && server.researchPlanner.dailyCapUsd !== null &&
-          server.researchPlanner.accountDailyCalls !== null
-        ? `At most ${dollars(server.researchPlanner.dailyCapUsd)} a day from everyone together, and ` +
-          `${server.researchPlanner.accountDailyCalls} plans a day for your account; after that your AI plans the ` +
-          "research itself until 00:00 UTC, and tells you so."
+      limit: server.researchPlanner.on && server.researchPlanner.dailyCapUsd !== null
+        ? `At most ${dollars(server.researchPlanner.dailyCapUsd)} a day from everyone together; after that your AI plans ` +
+          "the research itself until 00:00 UTC, and tells you so."
         : "Nothing is spent while it is off.",
     },
   ];
@@ -482,8 +480,7 @@ export function atlasServerFeaturesFromEnv(env: NodeJS.ProcessEnv = process.env)
       aiBudgetLeftNanoUsd,
       videoSecondsLeft,
       meaningJudge: { on: judge.enabled, dailyCapUsd: judge.enabled ? judge.dailyCapUsd ?? null : null },
-      researchPlanner: { on: planner.enabled, dailyCapUsd: planner.enabled ? planner.dailyCapUsd ?? null : null,
-        accountDailyCalls: planner.enabled ? planner.accountDailyCalls ?? null : null },
+      researchPlanner: { on: planner.enabled, dailyCapUsd: planner.enabled ? planner.dailyCapUsd ?? null : null },
       ownerLibrary,
       sharedAnswers: configured(() => sharedAnswersFromEnv()),
       findingsLibrary,

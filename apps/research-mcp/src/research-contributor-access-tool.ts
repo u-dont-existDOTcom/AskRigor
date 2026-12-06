@@ -1988,13 +1988,13 @@ async function registerPlainAnswer(
   const outlined = plan === undefined;
   // Owner answer 457: text C goes with the usual result whenever AskRigor's own plan was not used on an account the first
   // look's trial holds for: the call off for this registration or paused, failed, timed out, refused, unreadable, or at
-  // the account's or the day's limit. Never with a plan AskRigor made, nor with a step aside or a first look.
+  // the shared daily budget is used up. Never with a plan AskRigor made, nor with a step aside or a first look.
   const unplannedFirstLook = firstLook && plan === undefined &&
     !(planned !== undefined && ("aside" in planned || "firstLook" in planned));
   const notUsed = notPlanned === undefined ? undefined
-    : plannerNotUsedSentence(notPlanned.reason, planning?.planner.accountDailyCalls);
-  // A day's limit is the person's to know, so it goes to an app that hands its model only next_step too.
-  const limitReached = notPlanned?.reason === "account_limit" || notPlanned?.reason === "daily_budget";
+    : plannerNotUsedSentence(notPlanned.reason);
+  // The shared daily budget is the person's to know, so it goes to an app that hands its model only next_step too.
+  const limitReached = notPlanned?.reason === "daily_budget";
   // Owner answer 412a: what becomes of HRP's core here when the result does not carry it. Nothing for a plain look-up (lane
   // aside or light), as without it; a word when the AI says this conversation holds it, or that it comes with the next
   // call's result, plan_research's, when AskRigor planned the research; otherwise the sentence to load it first.

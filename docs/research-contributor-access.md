@@ -713,7 +713,7 @@ owner's ChatGPT runs had left that judgment to the person's AI, and it went wron
   read across all its doses or groups. Bug report #445 (13 November 2026): a first answer on a solvent's harm to
   children led with a cell study and a mouse study, and the trials and case series in people came only after the
   person challenged it.
-- **It never blocks.** Off, over its budget, over the account's calls for the day, timed out, refused, failed or
+- **It never blocks.** Off, over its budget, timed out, refused, failed or
   unreadable, the result is the one every account gets, and the AI screens and plans as before, with one sentence
   after the first text and `research_plan_not_used` naming why. At a day's limit the sentence asks the AI to tell
   the person so in one line, and `next_step` carries it too. A planner that throws, rejects or never settles is a
@@ -736,8 +736,8 @@ owner's ChatGPT runs had left that judgment to the person's AI, and it went wron
 - **Settings.** Off unless `ASKRIGOR_RESEARCH_PLANNER=on`, with the key read from the file
   `ASKRIGOR_RESEARCH_PLANNER_KEY_FILE` names (a read-only mounted secret), `ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID`
   for an organization-scoped key, and optional `_MODEL` (`claude-opus-5-5` by default), `_EFFORT` (`low`, `medium`
-  or `high`; `low` by default), `_DAILY_CAP_USD` (3 by default), `_ACCOUNT_DAILY_CALLS` (10 by default),
-  `_TIMEOUT_SECONDS` (45 by default, at most 120) and `_STATE_FILE` (none by default). Its daily cap and the
+  or `high`; `low` by default), `_DAILY_CAP_USD` (3 by default),
+  `_TIMEOUT_SECONDS` (45 by default, at most 120) and `_STATE_FILE` (none by default). Per-account call counts are diagnostic only, not a ceiling. Its daily cap and the
   meaning judge's together may not pass the owner's USD 3 a day, or it stays off. A request the model's safety
   classifiers decline is answered by Anthropic's default fallback model in the same call
   (`fallbacks: "default"`); when the whole chain declines, the AI plans as before. The SDK's own logging and
@@ -766,7 +766,7 @@ owner's ChatGPT runs had left that judgment to the person's AI, and it went wron
   unless the AI passes the person's words. Starting a pause forgets what the hour kept of the account's plans and
   lanes, and registrations are numbered in the order they begin, so no research registered during or after the pause
   takes a plan made before it, even a final check waiting on a plan still being made; research registered before it
-  keeps its own plan, but not its light lane: a menu handed over before the pause goes as research while it runs. A paused registration costs nothing and counts nothing toward the account's calls for the day.
+  keeps its own plan, but not its light lane: a menu handed over before the pause goes as research while it runs. A paused registration costs nothing and does not increment the per-account diagnostic call count.
   Learn mode's setting can still be changed. Set again while it runs, a pause keeps its start and ends at most two
   hours after it. `inspect` says nothing of a pause: every AI calls it before research, so a "without" chat told of a
   test would be a third condition (Fable's recheck, 21 Nov). The pause's own result gives its end
@@ -1100,14 +1100,14 @@ status, next steps, receipts and findings card are the same with it as without i
   and the draft is reviewed as before. A light plan's registration does not ask for the person's words at the final
   check, since no review will read them. A light menu whose task the person gave no time is not a light look-up: it
   gets what any menu with nothing to do gets.
-- **It never blocks.** Off, over its budget, over the account's calls for the day, timed out, refused, failed or
+- **It never blocks.** Off, over its budget, timed out, refused, failed or
   unreadable, the check stands as it is, with a note that the review did not run and why in plain words.
 - **The cap and settings.** Off unless `ASKRIGOR_RESEARCH_REVIEWER=on`, with the key read from the file
   `ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE` names, or `ASKRIGOR_RESEARCH_PLANNER_KEY_FILE`'s when that is not set;
   `ASKRIGOR_RESEARCH_REVIEWER_WORKSPACE_ID`, or the planner's; and optional `_MODEL` (`claude-opus-5-5` by default),
-  `_EFFORT` (`medium` by default), `_DAILY_CAP_USD` (3 by default), `_ACCOUNT_DAILY_CALLS` (10 by default),
+  `_EFFORT` (`medium` by default), `_DAILY_CAP_USD` (3 by default),
   `_TIMEOUT_SECONDS` (60 by default, at most 120) and `_STATE_FILE` (none by default; the same form as the planner's,
-  in its own file). Settings that are not valid are logged as a class and leave it off. Its daily cap with the
+  in its own file). Per-account call counts are diagnostic only, not a ceiling. Settings that are not valid are logged as a class and leave it off. Its daily cap with the
   meaning judge's and the planner's, each while it is on, may not pass the owner's USD 7 a day for all three, or it
   stays off (`daily_caps_exceed_owner_ceiling`); the planner's and the judge's keep their own USD 3 a day together.
   USD 0.50 is held for each call until its cost is known, as the planner holds
