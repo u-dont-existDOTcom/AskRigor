@@ -147,3 +147,10 @@ The canonical benchmark is the 20-case public model-input JSONL at `benchmarks/l
 Coffman et al. (2016), “To condition or not condition? Analysing ‘change’ in longitudinal randomised controlled trials” (DOI 10.1136/bmjopen-2016-013096; PMCID PMC5223669), has been read to exhaustion and passed the source-linked 13-domain audit. Its Group Medical Clinics example is a baseline-randomized two-arm trial with repeated LDL measurements at fixed follow-up times, analyzed with ANCOVA, LDA and cLDA. The estimand is the randomized treatment-policy contrast; no dynamic treatment strategy or per-protocol adherence effect is targeted.
 
 This is now a named negative-control case: the proposed g-method subgate must not activate merely because the study is longitudinal or measures outcomes repeatedly. Audit: `docs/audits/2026-12-06-coffman-2016-longitudinal-rct-negative-control-audit.md`. The candidate draft and source registry have been updated.
+
+
+## Runtime HRP verification
+
+Loaded live AskRigor HRP index/core and relevant sections under runtime manifest HRP 20.6.54 (revision 2026-12-03; SHA-256 `68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad`). Confirmed the protocol includes ResearchQuestionAndEstimandGate as well as existing study-method, target-trial, causal-inference and individual-case longitudinal rules. The Dickerman et al. 2019 statin/cancer source audit is a boundary case: it uses sequential trial emulation and per-protocol IP weighting but does not explicitly establish treatment-confounder feedback.
+
+AskRigor's research planner was unavailable for this turn because the account had reached its daily 20-call planning limit; no plan_research action was exposed by the connected tool list. The Atlas search found three unreviewed leads (P-1329 to P-1331) for the Dickerman paper. The paper itself was independently read from the UCL accepted manuscript; the Atlas cards remain marked not checked by supervisors and are not treated as established findings.
