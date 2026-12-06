@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "updatedAt": "2026-12-06T21:20:00Z",
+  "updatedAt": "2026-12-06T21:20:16.152Z",
   "sources": [
     {
       "id": "robins-hernan-brumback-2000-theory",
@@ -42,7 +42,8 @@
       "primaryUrl": "https://pubmed.ncbi.nlm.nih.gov/21502648/",
       "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3610527/",
       "auditPath": "docs/audits/2026-12-06-cain-2011-appendix2-longitudinal-method-audit.md",
-      "notes": "Cloning across compatible CD4 thresholds, artificial censoring, pooled logistic IPCW models from original eligible population, max weight truncation 10; Appendix 2 figure image remains pending."
+      "notes": "Main text and Appendix 2 narrative inspected; appendix figure remains pending. See detailed source audit.",
+      "status": "main_text_and_appendix2_narrative_inspected_appendix_figure_pending"
     },
     {
       "id": "caniglia-et-al-2019-research-square",
@@ -63,8 +64,9 @@
       "access": "full_text_inspected_version_comparison_audited",
       "primaryUrl": "https://onlinelibrary.wiley.com/doi/10.1002/sim.9107",
       "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9017598/",
-      "notes": "Compared with exact Research Square rs.2.17008/v1. Journal adds stochastic-strategy discussion, g-formula comparison, a 25,000-subject illustrative simulation and expanded stock-out/cost context. Generic strategy definition changes to current L(t)<x, directionally consistent with the applied below-threshold monitoring; resource constraint prose uses <kappa while optimizer uses <=kappa.",
-      "auditPath": "docs/audits/2026-12-06-caniglia-2019-2021-dynamic-msm-version-comparison.md"
+      "notes": "Full 2021 PMC-indexed main text and table compared with arXiv and both Research Square versions. Journal corrects generic strategy indicator to L_t<x and uses <=kappa; retains the conservative CI-bound rule already present in RS 6 Dec 2019. Same main application results. Application-specific weight-model detail and supplementary/code review remain open.",
+      "auditPath": "docs/audits/2026-12-06-caniglia-preprint-version-comparison.md",
+      "status": "full_text_inspected_version_comparison_complete_main_text_supplement_pending"
     },
     {
       "id": "cole-hudgens-2012-parent",
@@ -74,7 +76,8 @@
       "pmcid": "PMC3282878",
       "access": "full_pdf_inspected",
       "primaryUrl": "https://citeseerx.ist.psu.edu/document?doi=335b4bbe46f8e6cd2f711cd16583b86772f65f13&repid=rep1&type=pdf",
-      "notes": "Full methods, weight model, case-cohort sampling weights, weight distributions, truncation sensitivity and Appendix 1 inspected."
+      "notes": "Full methods, weight model, case-cohort sampling weights, weight distributions, truncation sensitivity and Appendix 1 inspected.",
+      "auditPath": "docs/audits/2026-12-06-longitudinal-causal-source-audit.md"
     },
     {
       "id": "cole-hudgens-2012-erratum",
@@ -90,21 +93,21 @@
       "title": "Estimating Optimal Dynamic Treatment Strategies Under Resource Constraints Using Dynamic Marginal Structural Models",
       "identifier": "Research Square DOI 10.21203/rs.2.17008/v1",
       "postedDate": "2019-11-08",
-      "status": "full_text_inspected_version_compared",
+      "status": "full_text_inspected",
       "primaryUrl": "https://doi.org/10.21203/rs.2.17008/v1",
       "fullTextUrl": "https://assets-eu.researchsquare.com/files/rs-7644/v1_covered.pdf",
-      "notes": "Exact requested Research Square v1 posted 8 Nov 2019. It contains no illustrative simulation section. Full text compared with 2021 journal version; preprint generic rule uses prior-visit L(t-1)>x, inconsistent in direction with the applied below-threshold monitoring rule.",
-      "auditPath": "docs/audits/2026-12-06-caniglia-2019-2021-dynamic-msm-version-comparison.md"
+      "notes": "8 Nov 2019 Research Square v1 contains the illustrative two-time-point simulation with 25,000 simulated subjects, absent from arXiv v1 and 6 Dec RS v1. Retains >x generic indicator and non-strict <=kappa resource bound. See four-version lineage audit.",
+      "auditPath": "docs/audits/2026-12-06-caniglia-preprint-version-comparison.md"
     },
     {
       "id": "caniglia-et-al-2019-rs-18323",
       "title": "Estimating Optimal Dynamic Treatment Strategies Under Resource Constraints Using Dynamic Marginal Structural Models",
       "identifier": "Research Square DOI 10.21203/rs.2.18323/v1",
       "postedDate": "2019-12-06",
-      "status": "full_text_inspected_journal_comparison_partial",
+      "status": "full_text_inspected_journal_comparison_complete_main_text",
       "primaryUrl": "https://doi.org/10.21203/rs.2.18323/v1",
       "fullTextUrl": "https://assets-eu.researchsquare.com/files/rs-8947/v1_covered.pdf?c=1631828748",
-      "notes": "Later Research Square record posted 6 Dec 2019; not the exact 8 Nov 2019 preprint requested. Kept as a distinct source record; do not treat it as the rs.2.17008/v1 version.",
+      "notes": "6 Dec 2019 Research Square v1 fully inspected and compared with 2021 version. Retains >x generic indicator and <=kappa cap; conservative CI-bound selection rule already present. See four-version lineage audit.",
       "auditPath": "docs/audits/2026-12-06-caniglia-preprint-version-comparison.md"
     }
   ]
