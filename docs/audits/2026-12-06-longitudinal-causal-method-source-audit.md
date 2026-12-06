@@ -218,3 +218,18 @@ The parent article uses a case-cohort sample: 950 participants in the full cohor
 The erratum's corrected case-cohort contribution can be read as the unweighted event numerator divided by the weighted risk-set denominator, then multiplied by the event participant's weight. This is algebraically equivalent to placing the event participant's weight in the numerator, as the original article's displayed expression appears to do. The Appendix 1 full-cohort correction similarly moves the event participant's weight outside the ratio. Thus the correction is a notational rearrangement of the weighted partial-likelihood contribution, consistent with the authors' statement that it had no consequences for results or simulations. It does not change the fitted data, weights, estimate, or interpretation.
 
 This source provides another strong positive benchmark family: case-cohort-specific sampling weights must be distinguished from longitudinal treatment/censoring weights; an analyst must not use the full-cohort risk-set denominator for the case-cohort partial likelihood or omit the event participant's sampling/analysis weight. A negative control should ensure that the erratum is not misclassified as a result-changing correction.
+
+
+
+## 7. Caniglia lineage correction — supersedes the earlier provisional note
+
+The earlier statement that the Research Square identifier was not verified is superseded. Exact source inspection now establishes four separate records, documented in the dedicated comparison at docs/audits/2026-12-06-caniglia-preprint-version-comparison.md:
+
+- arXiv:1903.06488v1 (14 Feb 2019): no illustrative simulation section; generic strategy rule L(t-1)>x; resource definition uses strict <κ, while its optimization expression uses ≤κ.
+- Research Square rs.2.17008/v1 (8 Nov 2019): includes the 25,000-subject illustrative simulation; generic rule remains L(t-1)>x; resource definition uses ≤κ.
+- Research Square rs.2.18323/v1 (6 Dec 2019): no illustrative simulation; generic rule remains L(t-1)>x; resource definition uses ≤κ.
+- 2021 journal version: includes the simulation, stochastic-strategy discussion, expanded g-formula comparison and fuller application reporting; generic rule changes to L(t)<x. The journal itself has a strict resource inequality in one definition and a non-strict inequality in its optimizer.
+
+Therefore, the simulation was already present in the 8 November Research Square version and was not first added by journal publication. The strict/non-strict boundary is not a simple monotonic change across versions: the arXiv v1 definition and optimizer differ internally, and the journal also contains both forms in different passages. Preserve the exact source expression and context; do not turn this into a clean version-to-version inequality change.
+
+The L(t-1)>x versus L(t)<x discrepancy remains unresolved as to whether it reflects a notation/time-index convention or an implementation-level error. It is not admitted as a benchmark defect until an authoritative code or author clarification resolves the decision-time information set and action direction.
