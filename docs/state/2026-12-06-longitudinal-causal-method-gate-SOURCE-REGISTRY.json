@@ -27,7 +27,7 @@
       "doi": "10.7326/0003-4819-154-8-201104190-00001",
       "pmid": "21502648",
       "pmcid": "PMC3610527",
-      "status": "main_text_indexed_appendix2_outstanding",
+      "status": "main_text_and_appendix2_text_inspected_appendix_figure_pending",
       "primaryUrl": "https://pubmed.ncbi.nlm.nih.gov/21502648/",
       "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3610527/",
       "notes": "Main article full indexed text inspected. Appendix 2 is referenced as detailing the expanded dataset and artificial censoring but has not yet been directly retrieved."
@@ -38,7 +38,7 @@
       "identifier": "arXiv:1903.06488",
       "status": "full_text_inspected",
       "primaryUrl": "https://arxiv.org/abs/1903.06488",
-      "notes": "Inspected assumptions, dyn-MSM replication, artificial censoring, outcome and resource-use models, 31 candidate strategies, resource constraint and results."
+      "notes": "Inspected assumptions, dyn-MSM replication, artificial censoring, outcome and resource-use models, 31 candidate strategies, resource constraint and results. 2019 full text provides explicit assumptions and detailed methods; journal version comparison pending."
     },
     {
       "id": "caniglia-et-al-2021-journal",
@@ -55,7 +55,7 @@
       "id": "cole-hudgens-2012-erratum",
       "title": "Re: Marginal Structural Models for Case-Cohort Study Designs...",
       "doi": "10.1093/aje/kws170",
-      "status": "identified_not_audited",
+      "status": "full_erratum_text_and_pdf_inspected_parent_paper_pending",
       "primaryUrl": "https://doi.org/10.1093/aje/kws170",
       "notes": "Exact erratum identity provisionally matched; primary notice and parent paper still need audit."
     },
@@ -64,7 +64,7 @@
       "title": "Marginal Structural Models for Case-Cohort Study Designs to Estimate the Association of Antiretroviral Therapy Initiation With Incident AIDS or Death",
       "doi": "10.1093/aje/kwr346",
       "pmid": "22302074",
-      "status": "identified_not_audited",
+      "status": "pdf_located_audit_pending",
       "primaryUrl": "https://doi.org/10.1093/aje/kwr346",
       "notes": "Parent paper for the 2012 erratum; primary text audit outstanding."
     }
