@@ -37,20 +37,14 @@
     "No merge or deployment under this task."
   ],
   "benchmarkExecution": {
-    "status": "not_run_manual_owner_action_required",
+    "status": "not_run_not_frozen",
     "spendBoundary": "zero_model_api_spend",
-    "isolationBoundary": "manual three-Temporary-Chat route documented; separate baseline, candidate and blinded grader contexts; exact outputs required",
-    "caseCount": 21,
-    "triggerCases": 16,
-    "noTriggerCases": 5,
-    "coreDefectCases": 9,
-    "sourceInterpretationCases": 1,
-    "adequateTriggerCases": 6,
-    "noTriggerSubtypes": [
-      "4 no_trigger",
-      "1 no_trigger_target_trial_only"
+    "isolationBoundary": "no verified isolated same-model zero-cost execution route",
+    "freezeBlockers": [
+      "Private evaluation protocol embeds stale model-input SHA c46116aa09162d203b893c7b59874b4c0b72a4d9; current public input SHA is a6029c42e954fa082a0cfbf45deb1d86fdf51c0b.",
+      "Private independent review identifies case-adequacy wording refinements for LCM-03, LCM-07, LCM-15 and LCM-19."
     ],
-    "currentBlocker": "This session cannot create or operate the separate ChatGPT contexts. The owner must run the prepared manual packet in the ChatGPT UI; no outputs have been generated."
+    "independentReview": "owner-pages research/askrigor-longitudinal-causal-benchmark-v1/INDEPENDENT-REVIEW-v1.md"
   },
   "benchmarkInputs": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-pilot-v1",
