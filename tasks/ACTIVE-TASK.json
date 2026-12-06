@@ -37,7 +37,7 @@
     "No merge or deployment under this task."
   ],
   "benchmarkExecution": {
-    "status": "not_run",
+    "status": "not_run_manual_owner_action_required",
     "spendBoundary": "zero_model_api_spend",
     "isolationBoundary": "three separate Temporary Chats; same model/version/reasoning configuration; no web, browser, repository, connector, file-search or external retrieval; exact output capture; blinded independent grading chat",
     "caseCount": 21,
@@ -52,7 +52,7 @@
     ],
     "zeroSpendRoute": "manual_three_temporary_chats_prepared_owner_operated_not_executed",
     "defectCases": 9,
-    "currentBlocker": "Manual three-Temporary-Chat route is documented but not executed. This chat cannot create or operate the separate Temporary Chats; owner must run them in the ChatGPT UI. No model outputs have been generated."
+    "currentBlocker": "This session cannot create or operate separate ChatGPT Temporary Chats. The owner must run the prepared manual packet in the ChatGPT UI; no outputs have been generated."
   },
   "benchmarkInputs": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-pilot-v1",
@@ -103,6 +103,6 @@
   "privateGraderKeyGitBlobSha": "e226b6f48ef5c948c88e08192499c977ad83d16d",
   "evaluationProtocolGitBlobSha": "c042b47147570fc077e54ce6558765c75356edd4",
   "manualExecutionPacket": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v1/MANUAL-CHAT-EXECUTION-PACKET.md",
-  "manualExecutionPacketBlobSha": "b046cb515cd8599485b055963076c5338661dc42",
+  "manualExecutionPacketBlobSha": "c2667f534a2d1b7abdb886db1704c4f5ed4ae495",
   "benchmarkCaseCount": 21
 }
