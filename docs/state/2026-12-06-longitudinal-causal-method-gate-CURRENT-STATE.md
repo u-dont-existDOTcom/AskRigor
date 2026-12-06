@@ -169,3 +169,10 @@ The active task lock has been refreshed. The 22-case composition is unchanged. B
 
 
 The independent review and evaluation packet hashes were re-read and refreshed after the final correction to LCM-18's residual timing interpretation. Current private branch head is `04f778e67e1ca8fbe8b4bee4ef9d52383ab27e4c`; the active lock points to it. The benchmark remains unrun.
+
+
+## Cain Appendix 2 source recheck — 2026-12-06
+
+Reopened the live PMC full text and re-read Appendix 2. The six hypothetical histories, compatibility-copy counts, strategy-specific artificial-censoring points, outcome timing, and original-cohort versus outcome-subset denominators are all explicit in the text. The death-only endpoint adds an AIDS-diagnosis initiation grace-period censoring rule; do not silently apply that rule to the combined AIDS-or-death endpoint.
+
+The Appendix Figure page itself opens and gives caption plus source locator `nihms411085f1.jpg`, but the accessible HTML page does not expose image pixels; the direct image endpoint also did not resolve. The six histories are fully narrated in Appendix 2, so the methodological audit is substantively supported, but the figure's visual layout/labels remain unverified. The Cain audit and source registry now state this exact boundary.
