@@ -18,7 +18,9 @@
       "pmid": "10955409",
       "access": "full_pdf_inspected",
       "primaryUrl": "https://epiresearch.org/wp-content/uploads/2014/07/Hernan_EPI_2000_11_561.pdf",
-      "notes": "Applied MSM/Cox paper; treatment-confounder feedback and stabilized treatment/censoring weights."
+      "notes": "Applied survival paper fully audited: 2,178 men, 1,296 initiators, 750 deaths; monthly stabilized IPTW plus separate censoring weights; observed treatment-history probabilities decline substantially over follow-up and imply high unstabilized weights; MSM estimate RR 0.7 versus 3.6 crude and 2.3 baseline-adjusted. The authors explicitly discuss sustained-treatment assumptions and the limits of MSM for dynamic treatment plans/time-varying effect modification.",
+      "status": "full_pdf_inspected_application_audit_saved",
+      "auditPath": "docs/audits/2026-12-06-hernan-2000-zidovudine-survival-source-audit.md"
     },
     {
       "id": "cole-hernan-anastos-jamieson-robins-2007",
