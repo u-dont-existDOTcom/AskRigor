@@ -147,3 +147,21 @@ The Caniglia source-version case remains separate: all inspected preprint/journa
 No self-evaluation by the producing model, paid inference, production protocol change, MCP schema/tool change, PR, merge, or deployment is authorized. If the owner runs the packet, save both raw outputs unchanged to the private GitHub workspace before blinded grading. If the manual route is not run, the benchmark remains prepared but unevaluated.
 
 **Next action requiring the owner:** open the two producing Temporary Chats and third blinded grading chat using the private v2 packet, then save both raw outputs to GitHub.
+
+
+## Current active benchmark v2 — 2026-12-06
+
+The only active paired-evaluation packet is **v2**. The earlier v1 and all preliminary 18-, 20-, 21- and 22-case drafts are retained only as history and must not be run.
+
+- Public model inputs: `benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl`, blob `e6e50d274b0afc78799a090c9f545f310323fb8b` (22 cases).
+- Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v2`, blob `acd9e516ca56f12db872bcee11217aa2a3827fe7`.
+- Private evaluation protocol: same branch, blob `e0ecc2dbdbf66a45682a92e93e3ea3bf74567313`.
+- Private manual execution packet: same branch, blob `5483c1b578880e15717e30914fd415b4289d62bb`.
+- Composition: 9 core causal-method defects; 1 source-version interpretation case; 7 adequate/qualified trigger controls; 4 no-trigger controls; 1 target-trial-only control. Total 22; 17 specialized triggers and 5 nontriggers.
+- LCM-21 adds Dickerman et al. 2019 as an adequate per-protocol/target-trial method control without treatment-confounder feedback. LCM-22 adds the Rochon et al. 2016 randomized per-protocol MSM control; LCM-05 remains the randomized ITT no-trigger control. This tests the distinction between randomized ITT and a hypothetical per-protocol effect under time-varying adherence confounding.
+- Exact IDs and hashes are bound in `tasks/ACTIVE-TASK.json`. The private protocol and manual packet both pin the public input and private grader-key blobs. No model outputs or scores exist; v2 is prepared but not frozen or run.
+
+### Remaining owner outcome gap
+
+The paired baseline/candidate evaluation is still outstanding. The manual packet requires two isolated producing Temporary Chats and a third blinded grading chat, with identical model/reasoning/tool settings and no web/connectors. This session has no verified tool for creating or controlling those separate Temporary Chats. The owner-operated route is prepared; do not substitute self-evaluation by the producing model or paid model/API inference.
+
