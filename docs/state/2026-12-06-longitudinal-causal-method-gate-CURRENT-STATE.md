@@ -76,7 +76,7 @@ The only active pilot is the 20-case v1 packet:
 - Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, file `GRADER-KEY.json`, blob SHA `e226b6f48ef5c948c88e08192499c977ad83d16d`
 - Private evaluation protocol: same branch, `EVALUATION-PROTOCOL.md`, blob SHA `c042b47147570fc077e54ce6558765c75356edd4`
 
-Composition: 9 core causal-method/reporting defects, 1 source-version interpretation case, 5 adequate-method trigger controls, 4 no-trigger controls, and 1 no-trigger/ordinary-target-trial-only control. The model-facing JSONL has 20 unique IDs (LCM-01–LCM-20) and exposes only `case_id` and `case_text`; no labels or grader fields are present. The private key and evaluation protocol remain private. Trigger status and defect status are separate.
+Composition: 9 core causal-method/reporting defects, 1 source-version interpretation case, 6 adequate-method trigger controls, 4 no-trigger controls, and 1 no-trigger/ordinary-target-trial-only control. The model-facing JSONL has 20 unique IDs (LCM-01–LCM-20) and exposes only `case_id` and `case_text`; no labels or grader fields are present. The private key and evaluation protocol remain private. Trigger status and defect status are separate.
 
 The packet remains DRAFT / NOT FROZEN. No model outputs or scores have been generated. Any case edit after observing outputs requires a new benchmark version and untouched holdout. The 11-, 18- and 22-case drafts are superseded and explicitly marked; do not mix them with v1.
 
