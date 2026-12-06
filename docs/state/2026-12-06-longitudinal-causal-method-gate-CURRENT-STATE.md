@@ -43,3 +43,10 @@ Current best disposition: ADAPT/COMPOSE, not invent. The candidate trigger is li
 7. Reproduce GitHub Actions test failures and verify exact-head checks.
 
 Source-audit artifact: `docs/audits/2026-12-06-longitudinal-causal-source-audit.md`. It records the inspected source details and access limits. No code or protocol has been changed. No PR, merge, deployment, paid inference, or local storage use.
+
+
+## Version comparison and parent-paper audit update
+
+- Caniglia 2021 adds a simulation (25,000 observational subjects; 1,000,000 counterfactual simulation subjects) and a stochastic-strategy extension. The core HIV example remains the same. The 2021 resource inequality is written strictly (<) despite applied text and selected point estimate being at-or-below the cap.
+- Cole/Hudgens parent paper DOI 10.1093/aje/kwr346 has been inspected in full. Its case-cohort method weights the inverse-probability model contributions for sampling: cases weight 1; noncases in 20% subcohort weight 5; noncases outside subcohort are not used. Weight ranges and truncation sensitivity are recorded in the audit. The erratum's formula rearrangement is algebraically equivalent.
+- The two 2000 Robins/Hernán papers are distinct and are now recorded separately: DOI 00011 is the foundational MSM paper; DOI 00012 is the zidovudine survival application.
