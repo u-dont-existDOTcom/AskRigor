@@ -91,3 +91,6 @@ This is a manual owner-operated route using the owner's existing ChatGPT UI. Thi
 ## Superseded artifacts
 
 The preliminary 18-case private key on owner-pages branch `research/longitudinal-causal-benchmark-20261206`, the 22-case v0.3 draft, and earlier public 9-/20-case packets are superseded. Their files explicitly say so. The only active benchmark is the 21-case v1 packet above.
+
+
+The candidate arm is now pinned to the isolated subrule `docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md` (blob `483d062d8fd875f8792fca89e6d9b4aeac32d420`), not the longer explanatory candidate draft. The manual packet's prompts now define the exact JSON output schema directly and require external retrieval tools to be disabled; the superseded runner prompts are not to be attached.
