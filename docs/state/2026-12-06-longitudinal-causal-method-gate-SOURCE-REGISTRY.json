@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "updatedAt": "2026-12-06T21:25:00Z",
+  "updatedAt": "2026-12-06T21:22:00Z",
   "sources": [
     {
       "id": "robins-hernan-brumback-2000-theory",
@@ -52,9 +52,10 @@
       "access": "full_pdf_inspected",
       "primaryUrl": "https://doi.org/10.21203/rs.2.17008/v1",
       "relatedPreprint": "arXiv:1903.06488",
-      "notes": "Exact Research Square rs.2.17008/v1 posted 8 Nov 2019, full PDF inspected. Contains the 25,000-subject illustrative simulation; generic rule uses L(t-1)>x; resource definition uses <=kappa. Distinct from arXiv 1903.06488v1 and later RS rs.2.18323/v1. See the four-record comparison.",
+      "notes": "Exact owner-specified Research Square rs.2.17008/v1, posted 8 Nov 2019. Contains no illustrative simulation section. Uses <=kappa and generic prior-visit indicator L(t-1)>x. Distinct from arXiv 1903.06488 and later RS rs.2.18323/v1.",
       "fullTextUrl": "https://assets-eu.researchsquare.com/files/rs-7644/v1_covered.pdf",
-      "auditPath": "docs/audits/2026-12-06-caniglia-2019-2021-dynamic-msm-version-comparison.md"
+      "auditPath": "docs/audits/2026-12-06-caniglia-2019-2021-dynamic-msm-version-comparison.md",
+      "status": "full_text_inspected_version_compared"
     },
     {
       "id": "caniglia-et-al-2021-version-of-record",
@@ -62,10 +63,10 @@
       "doi": "10.1002/sim.9107",
       "pmid": "34184763",
       "pmcid": "PMC9017598",
-      "access": "full_text_inspected_version_comparison_audited",
+      "access": "full_text_inspected_version_comparison_complete_main_text",
       "primaryUrl": "https://onlinelibrary.wiley.com/doi/10.1002/sim.9107",
       "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9017598/",
-      "notes": "Compared with RS rs.2.17008/v1, arXiv 1903.06488v1 and RS rs.2.18323/v1. Journal adds stochastic-strategy discussion, g-formula comparison, fuller practical context and sample-size reporting; simulation is also present in RS rs.2.17008/v1, so it was not first added at journal publication. Generic rule changes to L(t)<x; the journal text itself has a strict inequality in one definition and <= in the optimization expression.",
+      "notes": "Compared with exact RS rs.2.17008/v1. Journal adds stochastic-strategy discussion/weight numerator, g-formula comparison, 25,000-subject illustrative simulation, expanded cost/stock-out context and application details. Changes generic strategy indicator from prior-visit L(t-1)>x to current L(t)<x; journal optimizer uses <=kappa but one prose passage uses <kappa. Shared application retains 31 strategies and 320-cell threshold.",
       "auditPath": "docs/audits/2026-12-06-caniglia-2019-2021-dynamic-msm-version-comparison.md",
       "status": "full_text_inspected_version_comparison_complete_main_text_supplement_pending"
     },
@@ -94,11 +95,11 @@
       "title": "Estimating Optimal Dynamic Treatment Strategies Under Resource Constraints Using Dynamic Marginal Structural Models",
       "identifier": "Research Square DOI 10.21203/rs.2.17008/v1",
       "postedDate": "2019-11-08",
-      "status": "full_text_inspected",
+      "status": "full_text_inspected_version_compared",
       "primaryUrl": "https://doi.org/10.21203/rs.2.17008/v1",
       "fullTextUrl": "https://assets-eu.researchsquare.com/files/rs-7644/v1_covered.pdf",
-      "notes": "8 Nov 2019 Research Square v1 contains the illustrative two-time-point simulation with 25,000 simulated subjects, absent from arXiv v1 and 6 Dec RS v1. Retains >x generic indicator and non-strict <=kappa resource bound. See four-version lineage audit.",
-      "auditPath": "docs/audits/2026-12-06-caniglia-preprint-version-comparison.md"
+      "notes": "Exact requested Research Square v1 posted 8 Nov 2019. Contains no illustrative simulation section. Full text compared with 2021 journal version; generic prior-visit indicator L(t-1)>x appears directionally inconsistent with applied below-threshold monitoring rule.",
+      "auditPath": "docs/audits/2026-12-06-caniglia-2019-2021-dynamic-msm-version-comparison.md"
     },
     {
       "id": "caniglia-et-al-2019-rs-18323",
@@ -108,7 +109,7 @@
       "status": "full_text_inspected_version_compared",
       "primaryUrl": "https://doi.org/10.21203/rs.2.18323/v1",
       "fullTextUrl": "https://assets-eu.researchsquare.com/files/rs-8947/v1_covered.pdf?c=1631828748",
-      "notes": "Distinct Research Square record posted 6 Dec 2019. No illustrative simulation section; generic rule retains L(t-1)>x; resource definition uses <=kappa. Do not collapse with rs.2.17008/v1.",
+      "notes": "Later Research Square record posted 6 Dec 2019, distinct from exact owner-specified rs.2.17008/v1. Not used as substitute for requested source.",
       "auditPath": "docs/audits/2026-12-06-caniglia-preprint-version-comparison.md"
     },
     {
