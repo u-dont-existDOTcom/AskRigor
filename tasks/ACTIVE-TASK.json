@@ -73,8 +73,8 @@
     }
   },
   "benchmarkInputBlobSha": "c46116aa09162d203b893c7b59874b4c0b72a4d9",
-  "privateGraderKeyBlobSha": "510b8030f82ea926346e419f09b0a0958532334e",
-  "evaluationProtocolBlobSha": "e190383e76e5c7bfd224d54e46c565a2cb1bebf6",
+  "privateGraderKeyBlobSha": "e226b6f48ef5c948c88e08192499c977ad83d16d",
+  "evaluationProtocolBlobSha": "c042b47147570fc077e54ce6558765c75356edd4",
   "supersededBenchmarkArtifacts": [
     "owner-pages branch research/longitudinal-causal-method-gate-20261206: preliminary v0.1/v0.2 packet, superseded",
     "owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1: private grader/evaluation protocol only; active",
@@ -83,13 +83,18 @@
   "supersededBenchmarkInputs": [
     "Previous model-input blob 9781ba27eb2382fd7fe19b8245a4c24fbad28c9e",
     "Previous model-input blob eae3ea84b9944174a9352df4a97a6061223e17bd",
-    "owner-pages branch research/longitudinal-causal-method-gate-v0.3: model-facing-cases-v0.3.md, grader-key-v0.3.md and evaluation-protocol-v0.3.md"
+    "owner-pages branch research/longitudinal-causal-method-gate-v0.3: model-facing-cases-v0.3.md, grader-key-v0.3.md and evaluation-protocol-v0.3.md",
+    "Previous model-input blob ece225de2e4444f519edaaf6e48ecaf985b9f569"
   ],
   "benchmarkCaseCounts": {
     "total": 20,
-    "triggerDefect": 10,
+    "triggerDefect": 9,
+    "triggerSourceInterpretation": 1,
     "triggerAdequate": 5,
     "noTrigger": 4,
     "noTriggerTargetTrialOnly": 1
-  }
+  },
+  "benchmarkInputGitBlobSha": "c46116aa09162d203b893c7b59874b4c0b72a4d9",
+  "privateGraderKeyGitBlobSha": "e226b6f48ef5c948c88e08192499c977ad83d16d",
+  "evaluationProtocolGitBlobSha": "c042b47147570fc077e54ce6558765c75356edd4"
 }
