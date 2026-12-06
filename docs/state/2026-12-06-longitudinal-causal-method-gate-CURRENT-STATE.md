@@ -103,9 +103,9 @@ Read tasks/ACTIVE-TASK.json, this checkpoint, the source registry, consolidated 
 
 Young et al. 2019 and Xuan et al. 2024 are now audited in `docs/audits/2026-12-06-rct-per-protocol-longitudinal-causal-source-audit.md`. They establish the important distinction that baseline randomization protects the ITT/treatment-policy estimand, not automatically a hypothetical per-protocol estimand after nonrandom deviations. When deviations are associated with time-varying prognostic factors that affect outcomes and may be affected by prior treatment, naive censor-at-deviation/per-protocol analyses can be biased; IPCW/g-methods require adequate measurement and an untestable no-unmeasured-confounding assumption. The public candidate and pilot now include a matched per-protocol positive case and ITT negative control.
 
-## Private benchmark pilot
+## Superseded private benchmark drafts
 
-The private `owner-pages` workspace now has model-facing packet v0.2 and a separate grader key v0.2: 18 cases, 9 positive and 9 negative. The v0.1 packet remains unchanged. The packet is still draft, not frozen, and not run. No model/API inference has been performed. The active lock points to v0.2. Next: independent case review, then determine whether a genuinely separate zero-spend paired execution route exists.
+The earlier private `owner-pages` v0.1/v0.2 case packets in branch `research/longitudinal-causal-method-gate-20261206` are retained for provenance only and must not be used for evaluation. The active benchmark is now v1, with public model inputs in `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl` and the private grader/evaluation protocol in `owner-pages` branch `research/askrigor-longitudinal-causal-benchmark-v1`. The active lock is authoritative for these paths and identities.
 
 ## Additional source-grounded structure-separation case
 
