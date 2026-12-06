@@ -1,34 +1,34 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "updatedAt": "2026-12-06T21:17:22.311Z",
+  "updatedAt": "2026-12-06",
   "sources": [
     {
-      "id": "robins-hernan-brumback-foundational-2000",
-      "title": "Marginal structural models and causal inference in epidemiology",
+      "id": "robins-hernan-brumback-2000-theory",
+      "title": "Marginal Structural Models and Causal Inference in Epidemiology",
       "doi": "10.1097/00001648-200009000-00011",
-      "status": "full_pdf_inspected_foundational_method",
-      "primaryUrl": "https://doi.org/10.1097/00001648-200009000-00011",
-      "notes": "Foundational MSM methods paper. Keep separate from the companion applied zidovudine survival paper (DOI ending 00012)."
+      "access": "full_pdf_inspected",
+      "primaryUrl": "https://www.stat.ubc.ca/~john/papers/RobinsEpi2000.pdf",
+      "notes": "Foundational methods paper; distinct from the adjacent zidovudine survival application."
     },
     {
-      "id": "hernan-brumback-robins-zidovudine-2000",
-      "title": "Marginal structural models to estimate the causal effect of zidovudine on the survival of HIV-positive men",
+      "id": "hernan-brumback-robins-2000-zidovudine",
+      "title": "Marginal Structural Models to Estimate the Causal Effect of Zidovudine on the Survival of HIV-Positive Men",
       "doi": "10.1097/00001648-200009000-00012",
-      "status": "full_pdf_inspected_application_paper",
-      "primaryUrl": "https://doi.org/10.1097/00001648-200009000-00012",
-      "notes": "This is the applied zidovudine survival paper, distinct from the foundational 'Marginal structural models and causal inference in epidemiology' paper (DOI 10.1097/00001648-200009000-00011).",
-      "fullTextUrl": "https://epiresearch.org/wp-content/uploads/2014/07/Robins_EPI_2000_11_550.pdf"
+      "pmid": "10955409",
+      "access": "full_pdf_inspected",
+      "primaryUrl": "https://epiresearch.org/wp-content/uploads/2014/07/Hernan_EPI_2000_11_561.pdf",
+      "notes": "Applied MSM/Cox paper; treatment-confounder feedback and stabilized treatment/censoring weights."
     },
     {
       "id": "cole-hernan-anastos-jamieson-robins-2007",
       "title": "Determining the Effect of Highly Active Antiretroviral Therapy on Changes in HIV-1 RNA Viral Load Using a Marginal Structural Left-Censored Mean Model",
       "doi": "10.1093/aje/kwm047",
       "pmid": "17478436",
-      "status": "full_text_inspected_mirror_publisher_pdf_restricted",
+      "access": "full_pdf_inspected",
       "primaryUrl": "https://doi.org/10.1093/aje/kwm047",
-      "fullTextUrl": "https://paperity.org/p/58019559/determining-the-effect-of-highly-active-antiretroviral-therapy-on-changes-in-human",
-      "notes": "Complete article text inspected via Paperity/CiteSeerX mirror; publisher PDF endpoint redirects to access-restricted landing page. Methods, IPTC weight construction/distribution, positivity discussion, trimming and dropout sensitivity, limitations and discussion inspected."
+      "fullTextUrl": "https://citeseerx.ist.psu.edu/document?doi=cdcd300355f35b2a2c6f7b1cbdb2e77a6623e69b&repid=rep1&type=pdf",
+      "notes": "Full article inspected through methods, weight formulas, weight distribution, positivity argument, sensitivity analyses and discussion. Stabilized IPTC weight range 0.03–48; 1st/99th percentiles 0.19/4.03."
     },
     {
       "id": "cain-et-al-2011",
@@ -36,61 +36,50 @@
       "doi": "10.7326/0003-4819-154-8-201104190-00001",
       "pmid": "21502648",
       "pmcid": "PMC3610527",
-      "status": "main_text_and_appendix2_text_inspected_figure_pending",
+      "access": "main_text_and_appendix2_narrative_inspected_appendix_figure_pending",
       "primaryUrl": "https://pubmed.ncbi.nlm.nih.gov/21502648/",
       "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3610527/",
-      "notes": "Main article and Appendix 2 narrative fully inspected in PMC-indexed author manuscript, including six-person strategy-compatibility examples, cloning, artificial censoring, original-cohort weight models, separate pre/post CD4<500 weight models, endpoint-specific censoring and no discontinuation adjustment. Appendix figure image remains pending.",
-      "auditPath": "docs/audits/2026-12-06-longitudinal-causal-source-audit.md"
+      "auditPath": "docs/audits/2026-12-06-cain-2011-appendix2-longitudinal-method-audit.md",
+      "notes": "Cloning across compatible CD4 thresholds, artificial censoring, pooled logistic IPCW models from original eligible population, max weight truncation 10; Appendix 2 figure image remains pending."
     },
     {
-      "id": "caniglia-et-al-2019-preprint",
-      "title": "A Note on Estimating Optimal Dynamic Treatment Strategies Under Resource Constraints Using Dynamic Marginal Structural Models",
-      "identifier": "arXiv:1903.06488v1",
-      "status": "full_text_inspected_version_compared",
-      "primaryUrl": "https://arxiv.org/abs/1903.06488",
-      "notes": "Verified 11-page arXiv v1 PDF dated 14 Feb 2019. Compared with 2021 PMC full text: same 31-strategy HIV application and 320 threshold; journal adds 25,000-subject two-time-point simulation, broader practical/g-formula discussion and sample-size reporting; formal strategy direction/index and strict-vs-nonstrict resource-boundary notation differ. Research Square identity from earlier handoff not verified."
+      "id": "caniglia-et-al-2019-research-square",
+      "title": "Estimating Optimal Dynamic Treatment Strategies Under Resource Constraints Using Dynamic Marginal Structural Models",
+      "doi": "10.21203/rs.2.17008/v1",
+      "access": "full_pdf_inspected",
+      "primaryUrl": "https://scispace.com/pdf/estimating-optimal-dynamic-treatment-strategies-under-hsqksl57fm.pdf",
+      "relatedPreprint": "arXiv:1903.06488",
+      "notes": "Explicit no interference, sequential positivity, consistency and sequential exchangeability; 31 candidate strategies, clone/replicate weighting, resource cap 4, selected threshold 320."
     },
     {
-      "id": "caniglia-et-al-2021-journal",
-      "title": "Estimating optimal dynamic treatment strategies under resource constraints using dynamic marginal structural models",
+      "id": "caniglia-et-al-2021-version-of-record",
+      "title": "Estimating Optimal Dynamic Treatment Strategies Under Resource Constraints Using Dynamic Marginal Structural Models",
       "doi": "10.1002/sim.9107",
       "pmid": "34184763",
       "pmcid": "PMC9017598",
-      "status": "full_text_inspected_version_compared",
-      "primaryUrl": "https://doi.org/10.1002/sim.9107",
+      "access": "full_text_inspected_version_comparison_partial",
+      "primaryUrl": "https://onlinelibrary.wiley.com/doi/10.1002/sim.9107",
       "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9017598/",
-      "notes": "Full indexed PMC journal text inspected and compared with arXiv:1903.06488v1. Core application and threshold align; journal adds simulation, expanded g-formula/practical discussion, reports 47,635 eligible persons and 1,476,685 clones, corrects generic strategy rule notation/direction, and changes strict resource cap to non-strict. Full supplements/byte-level diff not complete.",
-      "auditPath": "docs/audits/2026-12-06-longitudinal-causal-method-source-audit.md"
+      "notes": "Compared to 2019 Research Square PDF: adds stochastic-strategy extension/weight numerator and illustrative simulation; reports 47,635 eligible and 1,476,685 replicated copies; retains 320 threshold and application values; strict < in formal constraint despite at-or-below applied wording. Byte-level diff/supplement still open."
     },
     {
-      "id": "cole-hudgens-2012-erratum",
-      "title": "Re: Marginal Structural Models for Case-Cohort Study Designs...",
-      "doi": "10.1093/aje/kws170",
-      "status": "full_erratum_text_and_pdf_inspected_parent_paper_scope_verified",
-      "primaryUrl": "https://doi.org/10.1093/aje/kws170",
-      "notes": "Exact erratum DOI 10.1093/aje/kws170. Corrects notation in weighted partial-likelihood contributions for case-cohort and full-cohort Appendix 1; explicitly no consequences for results or simulations. Parent paper now audited in source-audit record.",
-      "auditPath": "docs/audits/2026-12-06-robins-2000-cole-hudgens-2012-source-audit.md"
-    },
-    {
-      "id": "cole-et-al-2012-parent",
+      "id": "cole-hudgens-2012-parent",
       "title": "Marginal Structural Models for Case-Cohort Study Designs to Estimate the Association of Antiretroviral Therapy Initiation With Incident AIDS or Death",
       "doi": "10.1093/aje/kwr346",
       "pmid": "22302074",
-      "status": "full_text_appendix1_and_appendix2_simulation_inspected",
-      "primaryUrl": "https://doi.org/10.1093/aje/kwr346",
-      "notes": "Full PMC text, Appendix 1 weight/partial-likelihood construction and Appendix 2 simulation summary inspected. Case-cohort sampling weights distinguished from treatment/censoring IP weights. Erratum separately inspected; notation correction has no reported impact on results/simulations.",
-      "auditPath": "docs/audits/2026-12-06-longitudinal-causal-source-audit.md",
-      "fullTextUrl": "https://citeseerx.ist.psu.edu/document?doi=132d043c9b2213436f4a237a2660469f274a8f99&repid=rep1&type=pdf"
+      "pmcid": "PMC3282878",
+      "access": "full_pdf_inspected",
+      "primaryUrl": "https://citeseerx.ist.psu.edu/document?doi=335b4bbe46f8e6cd2f711cd16583b86772f65f13&repid=rep1&type=pdf",
+      "notes": "Full methods, weight model, case-cohort sampling weights, weight distributions, truncation sensitivity and Appendix 1 inspected."
     },
     {
-      "id": "hernan-brumback-robins-2000-zidovudine-survival",
-      "title": "Marginal Structural Models to Estimate the Causal Effect of Zidovudine on the Survival of HIV-Positive Men",
-      "doi": "10.1097/00001648-200009000-00012",
-      "pmid": "10955409",
-      "status": "full_pdf_inspected",
-      "primaryUrl": "https://doi.org/10.1097/00001648-200009000-00012",
-      "fullTextUrl": "https://epiresearch.org/wp-content/uploads/2014/07/Hernan_EPI_2000_11_561.pdf",
-      "notes": "Complete 10-page PDF inspected. 2,178 MACS men; stabilized IPTW and censoring weights; pooled logistic treatment and censoring models; robust GEE variance; crude RR 3.6, baseline-adjusted 2.3, MSM RR 0.74. Includes SAS code appendix and comparison with g-estimation/g-computation."
+      "id": "cole-hudgens-2012-erratum",
+      "title": "Re: Marginal Structural Models for Case-Cohort Study Designs to Estimate the Association of Antiretroviral Therapy Initiation With Incident AIDS or Death",
+      "doi": "10.1093/aje/kws170",
+      "access": "full_erratum_pdf_inspected_and_reconciled",
+      "primaryUrl": "https://citeseerx.ist.psu.edu/document?doi=086210905b24bc11417edd4f3f85902b2079b1d1&repid=rep1&type=pdf",
+      "parentDoi": "10.1093/aje/kwr346",
+      "notes": "Compared corrected formula to parent paper; algebraically equivalent rearrangement, authors explicitly state no impact on results or simulations."
     }
   ]
 }
