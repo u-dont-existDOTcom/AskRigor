@@ -58,10 +58,10 @@ Fit audit: `docs/audits/2026-12-06-hrp-longitudinal-method-gate-fit-audit.md`.
 - Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v2`, `GRADER-KEY.json`
   - Git blob SHA: `acd9e516ca56f12db872bcee11217aa2a3827fe7`
 - Private evaluation protocol: same private branch, `EVALUATION-PROTOCOL.md`
-  - Git blob SHA: `e0ecc2dbdbf66a45682a92e93e3ea3bf74567313`
+  - Git blob SHA: `18b09590dda6ea535462ba6cb52375382d3a358d`
 - Private manual execution packet Git blob SHA: `5483c1b578880e15717e30914fd415b4289d62bb`
 - Private manual execution packet: same private branch, `MANUAL-CHAT-EXECUTION-PACKET.md`
-  - Git blob SHA: `5517ee838bccbda39c4fcf07a326d2c2e742b367`
+  - Git blob SHA: `ba457a3234ceddd3a83cd380be584536bdf3e536`
 - Candidate rule: `docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md`, blob `483d062d8fd875f8792fca89e6d9b4aeac32d420`.
 - Composition: 9 core causal-method defects; 1 source-version interpretation; 7 adequate-method triggers; 4 no-trigger cases; 1 target-trial-only case. Total 22; 17 specialized triggers and 5 nontriggers. Trigger status and defect status are separate.
 - v2 adds LCM-22 from Rochon et al. (2016), which tests the distinction between baseline-randomized ITT and a full-adherence per-protocol estimand with treatment-confounder feedback. v1 remains unchanged as history.
