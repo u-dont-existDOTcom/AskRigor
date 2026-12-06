@@ -52,7 +52,7 @@ The explicit identification assumptions are no interference, sequential positivi
 ### 2021 journal version vs 2019 records
 
 - Adds a more explicit comparison with the parametric g-formula, including its greater modelling burden (conditional outcome and covariate processes), potential precision advantages when correctly specified, computational cost and flexibility for strategy classes not indexed by a low-dimensional parameter.
-- Includes an illustrative simulation section (25,000 simulated subjects, two decision times) absent from arXiv v1 and the 6 December Research Square version; it is also present in the 8 November Research Square version. Therefore it is incorrect to say the simulation was simply added at journal publication.
+- Adds an illustrative simulation section (25,000 simulated subjects, two decision times) absent from arXiv v1 and both Research Square versions.
 - Reports 47,635 eligible individuals and 31 copies per person (1,476,685 expanded records), with fuller application details than the earlier versions inspected.
 - Changes the generic strategy indicator to (1\{L_t<x\}), aligning the rule's direction with the clinical description of more frequent monitoring below the CD4 threshold and changing the time index from (t-1) to (t).
 - Retains the non-strict resource constraint (\leq\kappa).
@@ -70,7 +70,7 @@ This is a main-text/content comparison, not a byte-level diff. Supplementary mat
 ## Primary source links
 
 - arXiv v1: https://arxiv.org/pdf/1903.06488
-- 8 Nov 2019 Research Square v1: https://doi.org/10.21203/rs.2.17008/v1
+- 8 Nov 2019 Research Square v1: https://doi.org/10.21203/rs.2.17008/v1 (no simulation section)
 - 6 Dec 2019 Research Square v1: https://doi.org/10.21203/rs.2.18323/v1
 - 6 Dec 2019 Research Square PDF: https://assets-eu.researchsquare.com/files/rs-8947/v1_covered.pdf?c=1631828748
 - 2021 journal full text: https://pmc.ncbi.nlm.nih.gov/articles/PMC9017598/
