@@ -3,7 +3,6 @@
 - Task: `askrigor-longitudinal-causal-method-gate-v1`
 - Status: `INCOMPLETE — source audit underway`
 - Branch: `chat/longitudinal-causal-method-gate-20261206`
-- Current branch head before this checkpoint update: `1631c736f2d93937b26cb711953f910040aa269c`
 - Base commit: `578cc6fd6c15e4b57419dccd81bcf850622a7f76`
 - Plan: `docs/superpowers/plans/2026-12-06-longitudinal-causal-method-gate.md`
 - Source registry: `docs/state/2026-12-06-longitudinal-causal-method-gate-SOURCE-REGISTRY.json`
@@ -13,33 +12,34 @@
 
 Determine whether a conditional longitudinal causal-method gate improves detection and diagnosis without over-triggering compared with unchanged HRP.
 
-## Work completed this turn
+## Verified progress
 
-- Reconciled the exact GitHub branch head, task lock, plan, and checkpoint.
-- Corrected the source register: Cole 2007 and Cain 2011 are now exactly identified, not unresolved.
-- Retrieved the complete Cole et al. 2007 paper PDF and inspected the article through the main results and sensitivity analyses.
-- Retrieved the 2019 Caniglia arXiv full text and inspected the assumptions, strategy replication/artificial censoring, weighted dynamic MSM method, resource constraint, results, and limitations.
-- Retrieved the indexed Cain 2011 main article text and verified sample sizes, target-trial-like threshold strategies, cloning/copying, artificial censoring, pooled logistic weights, truncation at 10, endpoints, effect estimates and stated residual-confounding limitation.
-- Identified the 2019 Caniglia version as arXiv:1903.06488 and the 2021 journal version as DOI 10.1002/sim.9107. Full version-diff is not complete.
-- No local files, local storage, local worktree or laptop were used. No production protocol or code changes, paid calls, PR or merge.
+- Reconciled the exact GitHub branch head, active lock, plan and checkpoint.
+- Correctly resolved the exact Robins et al. (2000), Cole et al. (2007), Cain et al. (2011), Caniglia et al. (2019/2021), and Cole/Hudgens (2012) source identities.
+- Inspected the complete Cole 2007 PDF through the weight construction, weight distribution, positivity argument, sensitivity analyses and main results. Key observed IPTC weight range: 0.03–48; 1st/99th percentiles 0.19/4.03. Weight trimming and dropout sensitivity materially affect the estimate.
+- Inspected Cain 2011 main text and Appendix 2 narrative. Appendix 2 confirms the cloned/copy-per-compatible-threshold design, artificial censoring, use of original unexpanded cohort for weight models, separate before/after first CD4<500 weight models, and the rationale for not adjusting for treatment discontinuation. The Appendix figure still needs direct PDF/image inspection.
+- Inspected Caniglia 2019 arXiv full text, including the explicit sequential positivity, consistency, sequential exchangeability and no-interference assumptions, 31 strategies, cloning/artificial censoring, counterfactual outcome and utilization models, resource constraint and results. The 2021 journal full text is located but line-by-line comparison is not complete.
+- Inspected the complete Cole/Hudgens 2012 erratum text and PDF: it corrects notation for the weighted partial-likelihood contribution in the case-cohort and full-cohort expressions and states no consequences for results or simulations. The parent paper's PDF is located but not yet audited.
+- No production protocol/code changes, paid calls, PR, merge or laptop/local storage.
 
-## Main findings so far
+## Key methodological distinctions emerging
 
-- Cole 2007 reports stabilized IPTC weights from 0.03 to 48 (1st/99th percentiles 0.19/4.03), qualitative positivity reasoning, and explicit sensitivity analyses for weight trimming and dropout. The main estimate is highly sensitive to extreme dropout assumptions.
-- Cain 2011 uses a cloning/replication plus artificial-censoring design to compare CD4 thresholds; Appendix 2 is still required to fully audit the algorithm.
-- Caniglia 2019 explicitly states sequential positivity, consistency, sequential exchangeability and no interference. Its resource cap is on average per-person use and explicitly assumes no competition between individuals, so it is not a true finite-capacity allocation model.
-- Existing HRP already includes target-trial/time-zero alignment, causal inference and study-method reliability controls. A new gate still needs a demonstrated residual detection gap.
+1. **Treatment-confounder feedback:** conventional adjustment for time-varying confounders affected by prior treatment can block mediation and/or induce selection bias; the relevant choice depends on the target total effect and temporal structure, not simply the presence of repeated measures.
+2. **Sequential positivity:** the requirement is conditional support at each time/history, not a generic statement that both treatment arms exist in the overall sample. Cole 2007's qualitative argument and observed weights are not equivalent to a full sequential-positivity diagnostic.
+3. **Artificial censoring / cloning:** a threshold-strategy comparison can require multiple copies per individual, each censored at the first deviation from its assigned strategy; censoring weights address the selection induced by this process. This is not the same as ordinary loss-to-follow-up censoring.
+4. **Estimand and strategy definition:** Cain's six-month initiation grace period, time zero at first CD4<500, strategy compatibility and the treatment-discontinuation rule are part of the intervention definition. Ignoring them can change the causal question.
+5. **Resource constraints:** Caniglia's constraint is expected average events per person, with no interference/no competition; it is not a finite-capacity allocation or queueing model.
 
 ## Remaining work
 
-1. Cain 2011 Appendix 2.
-2. Complete Cole 2007 discussion/appendix and detailed weight-formula verification.
-3. Cole/Hudgens 2012 erratum and parent paper.
-4. Caniglia 2019 vs 2021 full version comparison and supplements.
-5. Robins et al. 2000 and core g-method primary-source audit.
-6. Existing-work map, conditional trigger rubric, negative controls, paired benchmark.
-7. GitHub Actions test/CI recovery and exact-head verification.
+1. Inspect the Cain Appendix 2 figure directly and reconcile its details with the text.
+2. Finish Cole 2007 discussion/appendix and equation-level verification.
+3. Audit Cole/Hudgens parent paper and erratum implications.
+4. Compare Caniglia 2019 vs 2021 full text and supplements.
+5. Audit Robins et al. 2000 and key g-method references; complete existing-work map.
+6. Derive a narrow conditional trigger and negative controls only after source audit.
+7. Build source-grounded paired benchmark and recover CI failures from GitHub Actions.
 
 ## Boundaries
 
-No production HRP/Universal changes, no paid inference/provider spend, no merge, no publication, no PR until the source audit and benchmark justify one, and no laptop/local storage.
+No production HRP/Universal changes, no paid inference/provider spend, no merge, no publication, no PR until source audit and benchmark justify one, and no laptop/local storage.
