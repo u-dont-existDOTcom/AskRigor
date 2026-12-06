@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "status": "active_20_case_pilot_prepared_paired_evaluation_not_run",
+  "status": "active_benchmark_v0_3_prepared_paired_run_open",
   "exclusive": true,
   "requiredBranch": "chat/longitudinal-causal-method-gate-20261206",
   "baselineCommit": "578cc6fd6c15e4b57419dccd81bcf850622a7f76",
@@ -37,15 +37,19 @@
     "No merge or deployment under this task."
   ],
   "benchmarkExecution": {
-    "status": "prepared_not_run",
+    "status": "not_run",
     "spendBoundary": "zero_model_api_spend",
-    "isolationBoundary": "requires two fresh isolated contexts with identical model/configuration and independent grader; no connected tool provides direct zero-cost model inference or verified multi-context orchestration",
-    "currentBlocker": "No verified route in this session to execute two isolated ChatGPT model contexts and capture exact outputs; do not self-evaluate or use paid inference."
+    "isolationBoundary": "requires separate fresh contexts and exact output capture; no in-chat multi-session runner verified",
+    "caseCount": 22,
+    "triggerCases": 16,
+    "noTriggerCases": 6,
+    "defectCases": 10,
+    "adequateTriggerCases": 6
   },
-  "benchmarkInputs": "benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
-  "benchmarkVersion": "longitudinal-causal-method-gate-pilot-v1",
-  "privateGraderKey": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json",
-  "evaluationProtocol": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v1/EVALUATION-PROTOCOL.md",
+  "benchmarkInputs": "u-dont-existDOTcom/owner-pages:askrigor/longitudinal-causal-method-gate-20261206/model-facing-cases-v0.3.md",
+  "benchmarkVersion": "longitudinal-causal-method-gate-v0.3",
+  "privateGraderKey": "u-dont-existDOTcom/owner-pages:askrigor/longitudinal-causal-method-gate-20261206/grader-key-v0.3.md",
+  "evaluationProtocol": "u-dont-existDOTcom/owner-pages:askrigor/longitudinal-causal-method-gate-20261206/evaluation-protocol-v0.3.md",
   "privateBenchmarkWorkspace": {
     "repository": "u-dont-existDOTcom/owner-pages",
     "branch": "research/askrigor-longitudinal-causal-benchmark-v1",
@@ -62,5 +66,9 @@
   "supersededBenchmarkArtifacts": [
     "owner-pages branch research/askrigor-longitudinal-gate-20261206: 11-case pilot; superseded",
     "owner-pages branch research/longitudinal-causal-method-gate-20261206: 18-case v0.2 pilot; superseded"
+  ],
+  "supersededBenchmarkInputs": [
+    "benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
+    "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json"
   ]
 }
