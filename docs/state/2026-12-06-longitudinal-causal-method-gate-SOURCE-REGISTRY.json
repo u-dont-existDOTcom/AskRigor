@@ -27,10 +27,11 @@
       "doi": "10.7326/0003-4819-154-8-201104190-00001",
       "pmid": "21502648",
       "pmcid": "PMC3610527",
-      "status": "main_text_and_appendix2_text_inspected_appendix_figure_pending",
+      "status": "main_text_and_appendix2_text_audited_appendix_figure_pending",
       "primaryUrl": "https://pubmed.ncbi.nlm.nih.gov/21502648/",
       "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3610527/",
-      "notes": "Main article full indexed text inspected. Appendix 2 is referenced as detailing the expanded dataset and artificial censoring but has not yet been directly retrieved."
+      "notes": "Main article and Appendix 2 narrative inspected in PMC full-text extraction; source audit saved on branch. Appendix figure image remains uninspected.",
+      "auditPath": "docs/audits/2026-12-06-cain-2011-appendix2-longitudinal-method-audit.md"
     },
     {
       "id": "caniglia-et-al-2019-preprint",
