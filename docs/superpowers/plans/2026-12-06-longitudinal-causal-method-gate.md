@@ -143,14 +143,16 @@ Task completion requires protected merge and a durable closeout receipt; this pl
 
 ## Current open work
 
-1. Obtain and audit the complete Cole 2007 publisher PDF, including the precise weight formulas, censoring assumptions, sensitivity analyses, and weight diagnostics.
-2. Obtain Cain 2011 PMCID PMC3610527 full text and Appendix 2; audit exact estimand, eligibility, clone/censor/weighting procedures, time-zero and positivity.
-3. Obtain the Cole/Hudgens parent article and Appendix 1; compare the corrected likelihood expressions to the parent paper and assess the correction's limited notation-only scope.
-4. Complete the Caniglia 2019 preprint versus 2021 version-of-record comparison, including exact changes to equations, tables, footnotes, and assumptions.
-5. Finish the scholarly prior-work map, identify the exact behavior not already covered by HRP, and decide reuse/adapt/compose/experiment.
-6. Recover and reproduce the failing GitHub test evidence on the new branch; resolve fixture identity, SSH synthetic execution, and HTTP timeout causes without spending on model APIs.
-7. Build the frozen positive/negative case manifest and paired benchmark harness.
-8. Run hosted verification; then prepare a draft PR only if all acceptance conditions pass.
+1. Inspect the Cain Appendix 2 figure and finish the Cole 2007 equation/discussion readback against the full PDF.
+2. Complete the Cole/Hudgens parent paper and Appendix 1 methods/simulation audit; preserve the erratum's stated notation-only/no-results-impact scope.
+3. Complete a source-grounded Caniglia 2019-to-2021 version comparison and supplement audit. The 2019 preprint is fully inspected; the journal PDF is located but not yet fully read.
+4. Finish the Robins 2000 appendix/code details and g-method comparison.
+5. Complete the prior-work map and compare each candidate diagnostic with all relevant current HRP clauses and the existing MCP audit schema.
+6. Derive a narrow trigger plus explicit negative controls; repeated measures alone must not activate it.
+7. Build source-grounded positive/negative fixtures, freeze the manifest and thresholds, then run a paired comparison against unchanged HRP.
+8. Reproduce GitHub Actions test failures and verify exact-head tests/typecheck/build. Only then prepare a draft PR if all acceptance conditions pass.
+
+The first primary-source audit tranche is saved at `docs/audits/2026-12-06-longitudinal-causal-source-audit.md`. It includes Cain Appendix 2 narrative details, the Caniglia 2019 assumption/method audit, and the Cole/Hudgens erratum scope.
 
 ## Resume instruction
 
