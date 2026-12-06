@@ -1,0 +1,103 @@
+# Candidate conditional longitudinal causal-method gate
+
+Status: WORKING DRAFT — NOT FROZEN, NOT PART OF THE PUBLIC PROTOCOL
+
+Task: askrigor-longitudinal-causal-method-gate-v1
+Purpose: test whether AskRigor's existing study-method audit misses a consequential class of longitudinal causal-method failures, without triggering on ordinary repeated-measures studies.
+
+## 1. Trigger logic
+
+Do not activate this gate merely because a paper:
+- collects repeated measurements;
+- has a time-dependent outcome or covariate;
+- uses a time-dependent Cox model;
+- follows people prospectively;
+- has a long follow-up period.
+
+Activate the longitudinal causal-method review only when the paper makes or relies on a causal claim about a time-varying exposure/treatment or a dynamic treatment strategy and at least one of these structures is present:
+
+A. **Treatment-confounder feedback:** a post-baseline covariate predicts subsequent treatment and the outcome, and prior treatment can itself affect that covariate.
+
+B. **Dynamic treatment strategy:** the intervention is a sequence of decisions based on evolving covariate/treatment history, including thresholds, grace periods, switching, continuation, escalation, de-escalation, or monitoring schedules.
+
+C. **Strategy cloning/artificial censoring:** individuals are replicated across compatible strategies and a copy is censored when observed care deviates from its assigned strategy.
+
+D. **Repeated trial emulation:** the study constructs a sequence of trials with different time origins and compares initiators with non-initiators at each eligible time.
+
+If none apply, record the reason the gate is not triggered and continue ordinary design-specific review.
+
+## 2. Required causal question
+
+Before judging the method, state:
+- target population and eligibility;
+- exact intervention/treatment strategies, including timing, grace periods and treatment history;
+- comparator strategy;
+- time zero and alignment of eligibility, assignment and follow-up;
+- outcome and measurement horizon;
+- estimand (e.g. marginal risk difference, risk ratio, hazard ratio, mean outcome under a sustained regime, effect of a dynamic rule);
+- treatment discontinuation/adherence policy;
+- censoring events and their causal role;
+- whether interference between individuals is plausible.
+
+Do not treat an estimate for a sustained static strategy as an estimate for an adaptive dynamic rule, or an average per-person resource cap as a finite-capacity allocation policy.
+
+## 3. Method-selection check
+
+The gate must not prescribe MSM-IPTW as the universal solution. It should require a reasoned method/estimand match:
+
+- **MSM with inverse-probability treatment weighting:** a common route for marginal effects under prespecified sustained treatment histories when time-varying confounders are affected by prior treatment. Requires adequate treatment/censoring models and positivity.
+- **Parametric g-formula:** can estimate outcomes under specified static or dynamic regimes by modeling the longitudinal covariate, treatment and outcome processes. Its credibility depends on those models and extrapolation.
+- **Structural nested models / g-estimation:** can be useful for blip or incremental treatment effects and treatment decisions that depend on evolving history; may have advantages for dynamic decisions and time-varying effect modification, but implementation and model specification are more specialized.
+- **History-adjusted/dynamic MSMs:** can model counterfactual outcomes or effects indexed by observed history or parameterized dynamic strategies; the estimand and strategy class must be explicit.
+- **Sequential trial emulation:** can create a series of nested target trials at new time origins, often comparing initiators with non-initiators and using inverse-probability-of-censoring weights for deviations. It may target the same estimand as an MSM in some designs, but not automatically; the paper must show alignment.
+- **Cloning/censoring/weighting:** appropriate when strategies are not distinguishable at baseline or include grace periods; each clone follows an assigned strategy and is artificially censored at deviation, with weights addressing induced selection.
+
+The reviewer must identify why the chosen method fits the estimand and data structure, and why a materially plausible alternative was not used when the choice changes interpretation or validity.
+
+## 4. Identification assumptions and diagnostics
+
+Explicitly separate:
+1. **Consistency / intervention versions:** the observed outcome under a received strategy corresponds to the counterfactual outcome under that same well-defined strategy; materially different treatment versions must be considered.
+2. **Sequential exchangeability:** at each decision time, conditional on measured history, treatment assignment is independent of relevant future potential outcomes. Identify likely unmeasured indications and clinician information.
+3. **Sequential positivity:** every treatment decision required by the target strategy has positive probability at each relevant measured history. Assess at each time/history and for the actual strategy, not merely overall treatment counts.
+4. **Model specification:** identify every treatment, censoring, outcome and structural model; assess functional forms, time terms, interactions, history depth, and data-adaptive fitting where applicable.
+5. **Censoring assumptions:** distinguish ordinary loss to follow-up, death, treatment switching, administrative end, and artificial censoring due to deviation from an assigned strategy.
+6. **No interference:** assess when the intervention or resource allocation can affect other individuals.
+
+For weighting approaches, inspect:
+- numerator and denominator covariates and time ordering;
+- treatment and censoring probabilities;
+- stabilized and cumulative weight distributions;
+- minimum/maximum and tail quantiles;
+- effective sample size or equivalent concentration diagnostics;
+- subgroup/time-specific lack of support;
+- sensitivity to truncation/trimming and alternative models;
+- whether truncation or target-population restriction changes the estimand or introduces a new bias-variance tradeoff.
+
+Do not treat a plausible narrative that overlap exists as equivalent to diagnostics. Do not label a small estimated propensity as proof of structural positivity failure without examining data support, timing, subgroup size and model specification. Distinguish practical sparsity from structural impossibility.
+
+Potential reusable positivity diagnostic: sequential Positivity Regression Trees (sPoRT), used alongside propensity/weight diagnostics rather than as a universal replacement. Any alternative estimand, trimmed target population, stochastic intervention or revised strategy must be declared explicitly; never silently change the target.
+
+## 5. Negative controls / no-trigger cases
+
+The gate should remain inactive for:
+- repeated outcome measurements after a single baseline exposure when the causal question and confounding structure do not involve time-varying treatment decisions;
+- descriptive longitudinal studies without a causal treatment claim;
+- static exposure studies with repeated observations where the relevant confounding is baseline-only;
+- randomized longitudinal trials where the issue is not observational time-varying confounding (ordinary trial deviations and adherence remain in the existing trial audit);
+- time-varying Cox models where time-dependent covariates are not treatment-affected confounders and no other dynamic strategy structure applies;
+- studies that already use a suitable g-method or sequential-trial design and adequately report its assumptions and diagnostics (the gate may verify adequacy but should not demand duplicate analyses).
+
+## 6. Source-grounded positive cases
+
+- Hernán, Brumback & Robins 2000: CD4 is affected by prior zidovudine and predicts subsequent zidovudine and mortality; ordinary time-dependent Cox adjustment is biased for the total effect. The paper uses stabilized IPTW and separate censoring weights, compares MSM with SNM/g-computation, and discusses positivity/model constraints.
+- Cole et al. 2007: longitudinal viral-load outcome, time-varying CD4 and prior viral load, stabilized IPTC weights, left-censored outcome likelihood, extreme probabilities/weights, trimming and dropout sensitivity.
+- Cain et al. 2011: dynamic CD4 threshold strategies with a six-month initiation grace period, cloning across compatible strategies, artificial censoring on deviation, and censoring weights.
+- Caniglia et al. 2019/2021: parameterized dynamic monitoring strategies, cloning/artificial censoring, weighted dynamic MSMs for both clinical outcome and expected resource use, sequential positivity/consistency/exchangeability, and no-interference assumption for average per-person resource constraints.
+- Cole et al. 2012 case-cohort study: combines case-cohort sampling with MSM-IPTW and illustrates sampling-weight interactions; the 2012 erratum corrects weighted partial-likelihood notation without changing results/simulations.
+
+## 7. Evidence and implementation boundary
+
+This draft is derived from primary sources and scholarly discovery but is not a validated rule. It must be compared with all current HRP sections and the existing StudyMethodAudit schema before implementation. Reuse existing study-method evidence blocks and findings domains wherever possible. Do not add a new tool, blocking final check, schema, protocol version, or production behavior until the positive/negative paired benchmark shows a meaningful incremental benefit.
+
+The benchmark must use exact source-backed cases, preserve the same estimand across method comparisons, include realistic negative controls, and score both missed critical defects and false-positive trigger burden. Synthetic cases remain development evidence, not proof of clinical performance.
