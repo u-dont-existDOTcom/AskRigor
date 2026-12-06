@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "updatedAt": "2026-12-06T21:20:00Z",
+  "updatedAt": "2026-12-06T21:17:22.311Z",
   "sources": [
     {
       "id": "robins-hernan-brumback-foundational-2000",
@@ -68,7 +68,7 @@
       "doi": "10.1093/aje/kws170",
       "status": "full_erratum_text_and_pdf_inspected_parent_paper_scope_verified",
       "primaryUrl": "https://doi.org/10.1093/aje/kws170",
-      "notes": "The erratum corrects notation in the case-cohort and full-cohort weighted partial-likelihood contributions in the parent article and states no consequences for results or simulations. Parent methods and Appendix 1 inspected.",
+      "notes": "Exact erratum DOI 10.1093/aje/kws170. Corrects notation in weighted partial-likelihood contributions for case-cohort and full-cohort Appendix 1; explicitly no consequences for results or simulations. Parent paper now audited in source-audit record.",
       "auditPath": "docs/audits/2026-12-06-robins-2000-cole-hudgens-2012-source-audit.md"
     },
     {
@@ -76,10 +76,10 @@
       "title": "Marginal Structural Models for Case-Cohort Study Designs to Estimate the Association of Antiretroviral Therapy Initiation With Incident AIDS or Death",
       "doi": "10.1093/aje/kwr346",
       "pmid": "22302074",
-      "status": "full_text_and_appendices_audited",
+      "status": "full_text_appendix1_and_appendix2_simulation_inspected",
       "primaryUrl": "https://doi.org/10.1093/aje/kwr346",
-      "notes": "Parent full text, Appendix 1 likelihood and Appendix 2 simulation inspected; erratum's notation correction linked to both case-cohort and full-cohort expressions. Audit saved.",
-      "auditPath": "docs/audits/2026-12-06-robins-2000-cole-hudgens-2012-source-audit.md",
+      "notes": "Full PMC text, Appendix 1 weight/partial-likelihood construction and Appendix 2 simulation summary inspected. Case-cohort sampling weights distinguished from treatment/censoring IP weights. Erratum separately inspected; notation correction has no reported impact on results/simulations.",
+      "auditPath": "docs/audits/2026-12-06-longitudinal-causal-source-audit.md",
       "fullTextUrl": "https://citeseerx.ist.psu.edu/document?doi=132d043c9b2213436f4a237a2660469f274a8f99&repid=rep1&type=pdf"
     },
     {
