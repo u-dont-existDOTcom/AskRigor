@@ -32,7 +32,7 @@ Determine whether a conditional extension to AskRigor's existing `StudyMethodRel
 
 - Public inputs: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl`
   - Git blob SHA: `a6029c42e954fa082a0cfbf45deb1d86fdf51c0b`
-  - 20 unique JSONL records; each exposes only `case_id` and `case_text`.
+  - 21 unique JSONL records; each exposes only `case_id` and `case_text`.
 - Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, `GRADER-KEY.json`
   - Git blob SHA: `e226b6f48ef5c948c88e08192499c977ad83d16d`
 - Private evaluation protocol: same private branch, `EVALUATION-PROTOCOL.md`
