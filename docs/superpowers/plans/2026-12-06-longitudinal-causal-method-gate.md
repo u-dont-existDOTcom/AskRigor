@@ -112,12 +112,11 @@ No production protocol change, merge, deployment or publication is authorized by
 
 ## Current open work
 
-1. Inspect Cain Appendix 2 figure if it adds decision-relevant information; otherwise record the limitation.
-2. Decide whether Caniglia supplementary material contains method-critical material beyond the full journal text and inspected simulation code.
-3. Independently review the 20-case model-input pilot (10 defects, 5 adequate-trigger, 5 no-trigger), including sequential-trial scope, randomized per-protocol versus ITT, case-cohort weights and Caniglia source-version discrepancy; pin exact source passages and private grader expectations.
-4. Freeze packet/key hashes and predeclare scoring/evaluator boundaries only after the independent review.
-5. Establish whether an independent zero-spend paired evaluation route exists; current connected tools do not expose a direct isolated model-inference action, so no model/API inference is authorized or claimed.
-6. Only if results demonstrate incremental benefit, prepare the minimal candidate and run exact-head GitHub Actions.
+1. The Cain Appendix 2 figure image and Caniglia supplement checks are closed with bounded limits in docs/audits/2026-12-06-longitudinal-causal-figure-supplement-check.md; no further retrieval is decision-relevant.
+2. Independently review the authoritative 20-case v1 model-input pilot and private key, including sequential-trial scope, randomized per-protocol versus ITT, case-cohort weights, the Caniglia source-version discrepancy, and the new Coffman 2016 longitudinal-RCT negative control.
+3. Verify the exact public input/private key/evaluation-protocol blob hashes and freeze only after independent case review.
+4. Establish whether an independent zero-spend paired evaluation route exists; current connected tools do not expose direct isolated model inference, so no model/API inference is authorized or claimed.
+5. Only if a defensible paired evaluation demonstrates incremental benefit, prepare the minimal candidate and run exact-head GitHub Actions.
 
 
 
