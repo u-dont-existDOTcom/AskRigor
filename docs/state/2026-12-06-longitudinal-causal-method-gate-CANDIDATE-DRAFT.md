@@ -22,9 +22,9 @@ B. **Dynamic treatment strategy:** the intervention is a sequence of decisions b
 
 C. **Strategy cloning/artificial censoring:** individuals are replicated across compatible strategies and a copy is censored when observed care deviates from its assigned strategy.
 
-D. **Repeated trial emulation:** the study constructs a sequence of trials with different time origins and compares initiators with non-initiators at each eligible time.
+D. **Repeated trial emulation:** the study constructs a sequence of trials with different time origins and compares initiators with non-initiators at each eligible time. This activates the existing target-trial alignment audit, but does **not by itself** activate the longitudinal g-method subgate. Activate the latter only if treatment-confounder feedback, a dynamic strategy requiring sequential causal identification, or strategy-specific artificial censoring is also present.
 
-If none apply, record the reason the gate is not triggered and continue ordinary design-specific review.
+If none of A–C apply, record the reason the longitudinal g-method subgate is not triggered and continue ordinary design-specific review. A D-only case remains under the existing target-trial audit.
 
 ## 2. Required causal question
 
@@ -98,6 +98,6 @@ The gate should remain inactive for:
 
 ## 7. Evidence and implementation boundary
 
-This draft is derived from primary sources and scholarly discovery but is not a validated rule. It must be compared with all current HRP sections and the existing StudyMethodAudit schema before implementation. Reuse existing study-method evidence blocks and findings domains wherever possible. Do not add a new tool, blocking final check, schema, protocol version, or production behavior until the positive/negative paired benchmark shows a meaningful incremental benefit.
+This draft is derived from primary sources and scholarly discovery but is not a validated rule. HRP 20.6.52 already contains `PatientHistoryAndRecurrenceEvidenceGate/LongitudinalCausalConstraintMap` for individual-case reasoning; that rule is not the same as this study-method audit. The current study-method gate, design-capability matrix, target-trial rule, causal-inference discipline and StudyMethodAudit schema have been mapped in `docs/audits/2026-12-06-longitudinal-causal-hrp-gap-map.md`. The remaining question is empirical incremental benefit, not whether HRP contains any longitudinal reasoning rule. Reuse existing study-method evidence blocks and findings domains wherever possible. Do not add a new tool, blocking final check, schema, protocol version, or production behavior until the positive/negative paired benchmark shows a meaningful incremental benefit.
 
 The benchmark must use exact source-backed cases, preserve the same estimand across method comparisons, include realistic negative controls, and score both missed critical defects and false-positive trigger burden. Synthetic cases remain development evidence, not proof of clinical performance.
