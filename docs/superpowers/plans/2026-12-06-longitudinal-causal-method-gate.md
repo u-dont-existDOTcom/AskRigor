@@ -142,7 +142,7 @@ The Caniglia source-version case remains separate: all inspected preprint/journa
 
 ## Paired execution boundary
 
-**Paired evaluation has not been run.** No model outputs or scores exist. The current connected tool set cannot create or control isolated Temporary Chats or launch a cloud-agent task. The private manual packet is a zero-model-API-spend owner-operated route: two producing Temporary Chats (baseline and candidate) plus a third blinded grading chat. It requires the owner to open and operate those contexts in ChatGPT UI. Both arms must use the same model/version/reasoning settings and the same strict no-web/no-browser/no-connector/no-external-retrieval boundary. If the UI cannot enforce that boundary, do not run.
+**Paired evaluation has not been run.** No model outputs or scores exist. The current connected tool set cannot create or control isolated Temporary Chats or launch a cloud-agent task. The private manual packet is a zero-model-API-spend owner-operated route: four separate Temporary Chats: an independent case-review chat, two producing chats (baseline and candidate), and a third blinded grading chat. It requires the owner to open and operate those contexts in ChatGPT UI. Both arms must use the same model/version/reasoning settings and the same strict no-web/no-browser/no-connector/no-external-retrieval boundary. If the UI cannot enforce that boundary, do not run.
 
 No self-evaluation by the producing model, paid inference, production protocol change, MCP schema/tool change, PR, merge, or deployment is authorized. If the owner runs the packet, save both raw outputs unchanged to the private GitHub workspace before blinded grading. If the manual route is not run, the benchmark remains prepared but unevaluated.
 
