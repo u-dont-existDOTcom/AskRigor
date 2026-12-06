@@ -50,7 +50,9 @@
       "4 no_trigger",
       "1 no_trigger_target_trial_only"
     ],
-    "zeroSpendRoute": "manual_three_temporary_chats_prepared_owner_operated_not_executed"
+    "zeroSpendRoute": "manual_three_temporary_chats_prepared_owner_operated_not_executed",
+    "defectCases": 9,
+    "currentBlocker": "Manual three-Temporary-Chat route is documented but not executed. This chat cannot create or operate the separate Temporary Chats; owner must run them in the ChatGPT UI. No model outputs have been generated."
   },
   "benchmarkInputs": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-pilot-v1",
@@ -64,7 +66,7 @@
     "modelFacingCases": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
     "graderKey": "GRADER-KEY.json",
     "evaluationProtocol": "EVALUATION-PROTOCOL.md",
-    "status": "21_case_pilot_v1_9_core_defects_1_source_interpretation_6_adequate_5_no_trigger_not_frozen_not_run",
+    "status": "21_case_pilot_v1_9_core_defect_1_source_interpretation_6_adequate_4_no_trigger_1_target_trial_only_not_frozen_not_run",
     "caseComposition": {
       "coreCausalMethodDefects": 9,
       "sourceVersionInterpretation": 1,
@@ -75,7 +77,7 @@
   },
   "benchmarkInputBlobSha": "bf69ef4ee66a18d8a4084672bf600709b80a2c44",
   "privateGraderKeyBlobSha": "b3600bd3494e658352a884f88f13ab1da5f5a356",
-  "evaluationProtocolBlobSha": "ec920b4f7df7feabc06389cdcc323e44dc0c7c09",
+  "evaluationProtocolBlobSha": "846dfe81de859ca45d98daf14fa706ffda51a5b0",
   "supersededBenchmarkArtifacts": [
     "owner-pages branch research/longitudinal-causal-method-gate-20261206: preliminary v0.1/v0.2 packet, superseded",
     "owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1: private grader/evaluation protocol only; active",
