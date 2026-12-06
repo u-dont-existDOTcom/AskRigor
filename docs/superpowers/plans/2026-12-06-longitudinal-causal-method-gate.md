@@ -195,3 +195,18 @@ The 2021 Caniglia version adds a stochastic-strategy extension and an illustrati
 ## Current consolidated status — 2026-12-06
 
 The current authoritative source registry, detailed source audits, candidate draft and exact HRP/MCP coverage map supersede earlier provisional source-status and next-step statements above. The core source audit is complete enough to begin benchmark construction; only the Cain Appendix 2 figure image and any decision-relevant Caniglia supplement material remain optional source refinements. The next step is to freeze source-grounded positive/negative cases and a no-trigger set, then predeclare scoring and evaluation boundaries before running the paired benchmark. The residual gap is a conditional subrule within the existing StudyMethodReliabilityGate; no new MCP tool/schema domain or parallel top-level module is justified.
+
+
+## Caniglia version-lineage correction — 2026-12-06
+
+The previous superseding note that described the 2021 journal version as adding the simulation section is incomplete and is superseded by the four-record comparison in `docs/audits/2026-12-06-caniglia-preprint-version-comparison.md`.
+
+There are four distinct records:
+- arXiv:1903.06488v1 (14 Feb 2019): no illustrative simulation section; generic strategy indicator `1{L_(t-1)>x}`; strict resource inequality `< κ`.
+- Research Square rs.2.17008/v1 (8 Nov 2019): includes the two-time-point illustrative simulation; retains the generic indicator; uses `≤ κ`.
+- Research Square rs.2.18323/v1 (6 Dec 2019): no illustrative simulation; retains the generic indicator; uses `≤ κ`.
+- 2021 journal DOI 10.1002/sim.9107: includes the simulation; changes the generic indicator to `1{L_t<x}`; uses `≤ κ`; adds explicit g-formula comparison and fuller application reporting.
+
+The 2021 journal article cites the arXiv record. The two Research Square uploads are distinct and must not be collapsed. The generic strategy-indicator discrepancy between pre-journal versions and the journal is unresolved as to implementation effect; do not use it as a positive benchmark fixture until authoritative code or author clarification resolves it.
+
+The comparison is substantive but not byte-level; supplements and code remain outstanding.
