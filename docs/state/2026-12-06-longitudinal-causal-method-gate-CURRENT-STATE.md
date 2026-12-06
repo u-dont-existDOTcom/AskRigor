@@ -16,9 +16,9 @@ Determine whether a conditional longitudinal causal-method gate improves detecti
 
 - Robins, Hernán & Brumback 2000: located and inspected complete PDF. It explicitly explains time-dependent confounder feedback, why ordinary time-dependent Cox adjustment is biased even after adding time-dependent covariates, stabilized IPTW, separate censoring weights, pooled logistic implementation, robust variance, and the untestable no-unmeasured-confounding assumption. It compares MSM with g-estimation of structural nested models and g-computation. Source PDF: https://epiresearch.org/wp-content/uploads/2014/07/Hernan_EPI_2000_11_561.pdf
 - Cole et al. 2007: complete PDF inspected through the discussion, limitations and appendix. Key details include weight range/percentiles, trimming, dropout sensitivity, death treated as censoring, 6-month measurement limitations, 84% adherence, and the untestable left-censored normal-tail assumption.
-- Cain et al. 2011: main text and Appendix 2 narrative inspected. The appendix clarifies cloning across compatible CD4-threshold strategies, artificial censoring on deviation, use of the unexpanded source cohort for weight models, separate pre/post CD4<500 models, and no adjustment for treatment discontinuation because the estimand is initiation-strategy/ITT-like.
+- Cain et al. 2011: main text and Appendix 2 narrative inspected through the PMC-indexed author manuscript. Appendix 2 clarifies cloning across compatible CD4-threshold strategies, strategy-specific artificial censoring, the six-month initiation grace period, and how events are attributed while multiple strategy histories remain compatible. Weight models use the original 20,971-person cohort, are fitted separately before and after first CD4<500, and use pooled logistic treatment-initiation probabilities. Weights are truncated at 10. The appendix figure image remains uninspected. No adjustment for treatment discontinuation is intentional because the intervention is initiation strategy, yielding an ITT-like contrast.
 - Cole & Hudgens 2012: parent article PDF and erratum PDF inspected. The parent applies case-cohort sampling with MSM-IPTW; the erratum corrects weighted partial-likelihood notation for both the case-cohort expression and full-cohort Appendix 1 expression. The authors state the notation error had no consequences for results or simulations.
-- Caniglia 2019/2021: 2019 full preprint and 2021 journal full text located. The shared core method and explicit assumptions are confirmed, but line-by-line version diff and supplement audit remain outstanding.
+- Caniglia 2019: full arXiv preprint inspected. It explicitly states no interference, sequential positivity, consistency and sequential exchangeability; uses strategy replication, artificial censoring and weighted dynamic MSMs; and constrains expected average monitoring events per person, not actual capacity competition. The 2021 journal full-text copy is located, but line-by-line comparison and supplement audit remain outstanding.
 
 ## Current architectural read
 
@@ -34,11 +34,12 @@ Current best disposition: ADAPT/COMPOSE, not invent. The candidate trigger is li
 
 ## Candidate gate draft\n\nAn explicitly unvalidated candidate trigger/method-selection/assumption/diagnostic/no-trigger draft has been saved at docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-DRAFT.md. It is not a protocol amendment or implementation authorization.\n\n## Remaining work
 
-1. Robins 2000 appendix/code detail and g-method comparison.
-2. Cole/Hudgens parent appendix/simulation detail.
-3. Formal Caniglia 2019 vs 2021 diff and supplement audit.
-4. Complete prior-work scan and refine the candidate trigger.
-5. Freeze source-grounded positive and negative cases and thresholds; run paired comparison with unchanged HRP.
-6. GitHub Actions/test failure recovery and exact-head verification.
+1. Inspect the Cain Appendix 2 figure and finish Cole 2007 equation/discussion readback against the full PDF.
+2. Complete the Cole/Hudgens parent paper and Appendix 1 methods/simulation audit.
+3. Complete a source-grounded Caniglia 2019-to-2021 version comparison and supplement audit; current 2021 PDF retrieval is not yet verified.
+4. Finish the Robins 2000 appendix/code details and g-method comparison.
+5. Complete the prior-work map and compare the candidate trigger with all relevant current HRP clauses and the MCP audit schema.
+6. Freeze source-grounded positive/negative cases and thresholds; run paired comparison with unchanged HRP.
+7. Reproduce GitHub Actions test failures and verify exact-head checks.
 
-No code or protocol has been changed. No PR, merge, deployment, paid inference, or local storage use.
+Source-audit artifact: `docs/audits/2026-12-06-longitudinal-causal-source-audit.md`. It records the inspected source details and access limits. No code or protocol has been changed. No PR, merge, deployment, paid inference, or local storage use.
