@@ -267,6 +267,23 @@
       "auditSha256": "bf5acd2d211bf631c242b244b92d8003a1da0b336e8fd4e4b4d994bb007e4206",
       "gateRole": "Negative control: baseline-randomized treatment-policy estimand with repeated fixed-time outcomes; standard ANCOVA/LDA/cLDA appropriate; no dynamic treatment or per-protocol feedback structure shown.",
       "researchReceipt": "rr1~study_audit~doi=10.1136%2Fbmjopen-2016-013096,fig=consistent,figv=8.9+7.2,handle=aft1_QVPNI_kRAidePBZu4dRp5cSaYGq0FUzs,id=PMC5223669,pmcid=PMC5223669,pmid=28039292,status=complete_with_unresolved_fields,t=1796592625992,url=https%3A%2F%2Feuropepmc.org%2Farticles%2FPMC5223669~1796592625~_aA8jHHjR4oUXqWDfIczYA"
+    },
+    {
+      "id": "rochon-et-al-2016-calerie-rct-msm",
+      "title": "Application of the Marginal Structural Model to Account for Suboptimal Adherence in a Randomized Controlled Trial",
+      "doi": "10.1016/j.conctc.2016.10.005",
+      "pmid": "27900372",
+      "pmcid": "PMC5124349",
+      "trialId": "NCT00427193",
+      "access": "full_text_exhausted_and_study_method_audit_validated",
+      "primaryUrl": "https://doi.org/10.1016/j.conctc.2016.10.005",
+      "fullTextUrl": "https://europepmc.org/articles/PMC5124349",
+      "contentSha256": "c1196e43073fe16dd06de4bcb5acd269d0059bade3e5890dcee5eeb498d11570",
+      "auditPath": "docs/audits/2026-12-06-rochon-2016-rct-adherence-msm-audit.md",
+      "status": "full_text_and_method_audit_validated",
+      "auditSha256": "f968bdbef040a7efbd6d32678d9186b8041956f06d3ba411ee64eb2edbc7216c",
+      "gateRole": "Positive case for post-randomization treatment-confounder feedback in an RCT's hypothetical full-adherence per-protocol estimand; distinguishes this from the ordinary ITT treatment-policy estimand.",
+      "researchReceipt": "rr1~study_audit~doi=10.1016%2Fj.conctc.2016.10.005,fig=consistent,figv=6.9+57.7+58.6,handle=aft1_utvoxhcg95GdlEhBAqw6tzKq29Ag8u8W,id=10.1016%2Fj.conctc.2016.10.005,pmcid=PMC5124349,pmid=27900372,status=complete_with_unresolved_fields,t=1796592892081,url=https%3A%2F%2Fdoi.org%2F10.1016%2Fj.conctc.2016.10.005~1796592892~GQRAJCJEw0__6eteeKoF_A"
     }
   ]
 }
