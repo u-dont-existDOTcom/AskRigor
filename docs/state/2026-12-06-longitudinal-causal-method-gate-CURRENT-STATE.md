@@ -58,7 +58,7 @@ Fit audit: `docs/audits/2026-12-06-hrp-longitudinal-method-gate-fit-audit.md`.
 - Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v2`, `GRADER-KEY.json`
   - Git blob SHA: `acd9e516ca56f12db872bcee11217aa2a3827fe7`
 - Private evaluation protocol: same private branch, `EVALUATION-PROTOCOL.md`
-  - Git blob SHA: `6b872fe70e39b3375f7d043a9a4ef952903404d4`
+  - Git blob SHA: `7d7441d6512425b76445e4d1ac4185d4ce961c9f`
 - Private manual execution packet Git blob SHA: `ba457a3234ceddd3a83cd380be584536bdf3e536`
 - Private manual execution packet: same private branch, `MANUAL-CHAT-EXECUTION-PACKET.md`
   - Git blob SHA: `ba457a3234ceddd3a83cd380be584536bdf3e536`
@@ -96,3 +96,6 @@ The v2 pilot has 22 cases: 9 core causal-method defects, 1 source-version interp
 The manual zero-model-API-spend route is prepared but not executed. Before either producing arm runs, the packet requires an independent case-packet review using the private `CASE-REVIEW-DIRECTIVE.md` in a fresh Temporary Chat. The review must PASS and its report must be saved privately. Only then should the owner open two matched producing Temporary Chats (baseline and candidate) and a fourth blinded grading Temporary Chat, following the private manual packet. This chat has no verified tool to create or control those separate contexts. No model outputs or scores exist. The packet remains NOT FROZEN / NOT RUN. No paid model/API inference is authorized.
 
 The next required owner action is the independent review chat. If it returns PASS, run the two producing chats and the blinded grader, saving raw outputs in private owner-pages. The producing chats must not receive the private grader key. The grading chat receives anonymized outputs and the private key only after both outputs are frozen. Same-model-family review/grading is a separate context, not an independent model-family replication; disclose that limitation.
+
+
+The mandatory independent case-review directive is pinned at `CASE-REVIEW-DIRECTIVE.md`, private v2 branch blob `d474e4b797662c377b3a7f7adfe5fb5b52cc574b`. The manual sequence is four Temporary Chats: independent case review, baseline arm, candidate arm, blinded grader. No model outputs exist; the reviewer must PASS before the producing arms are run.
