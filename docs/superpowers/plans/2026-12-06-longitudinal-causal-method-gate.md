@@ -136,3 +136,21 @@ The 20-case sample is deliberately exploratory and cannot estimate low false-pos
 The candidate draft now includes explicit three-way outcomes (no trigger / trigger but adequate / trigger with material issue), the D-only sequential-trial boundary, and anti-overtrigger rules for cloning, truncation, initiation-only estimands, case-cohort weights and average resource caps.
 
 **Paired evaluation has not been run.** The current connected tool set has no callable cloud-agent task-launch action or other direct model-inference action for running two isolated, identical-configuration HRP arms. Railway exposes read-only model listing, but no task launch action is available in this session. The task's zero-spend boundary remains in force; do not substitute a self-evaluation by the producing model or use paid inference. Preserve the artifacts and wait only for a verified zero-cost independent execution route or a separately authorized route.
+
+
+
+## Canonical benchmark v1 reconciliation — 2026-12-06
+
+The only active development pilot is the 20-case v1 packet:
+- Public model-input blob: ece225de2e4444f519edaaf6e48ecaf985b9f569
+- Private grader-key blob: 510b8030f82ea926346e419f09b0a0958532334e
+- Private evaluation-protocol blob: 0c07cd06011d3c7b73bc280ae698d5d0ceabf082
+- Model-input IDs and grader-key IDs match exactly, 20/20. The model-facing file contains only case_id and case_text.
+
+Composition: 9 core method/reporting defects; 1 source-version interpretation case; 5 adequate/qualified trigger cases; 4 no-trigger controls; and 1 target-trial-only control. There are 15 specialized triggers and 5 nontriggers. Trigger status is distinct from whether the method is defective.
+
+A separate 22-case v0.3 draft was created during continuation and is explicitly superseded; do not use it. The public v1 README and paired-run directive now point to the canonical v1 packet and private grader key.
+
+The Caniglia version audit was corrected: all inspected versions retain the generic prior-visit indicator L(t-1)>x. The 2021 journal version does not replace that generic CD4 rule with a current-visit below-threshold rule; its simulation section contains a separate two-time-point rule. The source-level mismatch is between the generic formula and applied narrative, not a proven change between preprint and journal or proof of a reversed empirical implementation.
+
+Paired execution remains NOT RUN because no zero-cost independent model-inference route with two isolated identical-configuration arms is available in the current connected tool set. No paid inference is authorized.
