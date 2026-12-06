@@ -147,3 +147,10 @@ The private owner-pages packet has since been expanded to **20 cases**. This sup
 - Status remains draft, not frozen, not run. The case mix is a feasibility pilot, not a balanced sensitivity/specificity validation. No model/API calls have been made.
 
 The two newly added controls explicitly separate descriptive repeated measures and time-varying prognostic prediction from causal treatment-strategy questions. The RCT per-protocol and ITT pair tests whether the candidate preserves the target estimand rather than triggering on randomization status alone.
+
+
+## Additional negative-control source
+
+Coffman et al. (2016), “To condition or not condition? Analysing ‘change’ in longitudinal randomised controlled trials” (DOI 10.1136/bmjopen-2016-013096; PMCID PMC5223669), has been read to exhaustion and passed the source-linked 13-domain audit. Its Group Medical Clinics example is a baseline-randomized two-arm trial with repeated LDL measurements at fixed follow-up times, analyzed with ANCOVA, LDA and cLDA. The estimand is the randomized treatment-policy contrast; no dynamic treatment strategy or per-protocol adherence effect is targeted.
+
+This is now a named negative-control case: the proposed g-method subgate must not activate merely because the study is longitudinal or measures outcomes repeatedly. Audit: `docs/audits/2026-12-06-coffman-2016-longitudinal-rct-negative-control-audit.md`. The candidate draft and source registry have been updated.
