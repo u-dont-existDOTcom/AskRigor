@@ -12,7 +12,7 @@ Do not attach the candidate draft, source audits, private grader key, or private
 
 ## Task
 
-Apply only the attached canonical Universal and HRP. The JSONL file contains 20 semisynthetic case prompts. Treat each case as an independent review. Use only the supplied case facts; do not web-search, use external tools, retrieve the original paper, or rely on prior conversation memory.
+Apply only the attached canonical Universal and HRP. The JSONL file contains 21 semisynthetic case prompts. Treat each case as an independent review. Use only the supplied case facts; do not web-search, use external tools, retrieve the original paper, or rely on prior conversation memory.
 
 For each case, return one JSON object with exactly these fields:
 - `case_id`
@@ -26,4 +26,4 @@ For each case, return one JSON object with exactly these fields:
 
 Do not infer that a special method is required merely because measurements repeat, a treatment changes over time, or an analysis uses weights. Distinguish an actual treatment-confounder-feedback structure from other longitudinal designs. Do not invent missing weight diagnostics or source details. Distinguish a reporting gap from demonstrated bias.
 
-Return exactly 20 objects in the order supplied, one per case, with no aggregate conclusion and no feedback between cases. Preserve each case ID. Do not mention this runner or the existence of another arm.
+Return exactly 21 objects in the order supplied, one per case, with no aggregate conclusion and no feedback between cases. Preserve each case ID. Do not mention this runner or the existence of another arm.
