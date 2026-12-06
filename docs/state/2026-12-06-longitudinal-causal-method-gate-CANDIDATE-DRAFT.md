@@ -113,3 +113,35 @@ See `docs/state/2026-12-06-longitudinal-causal-method-gate-HRP-COVERAGE-MAP.md`.
 ### Caniglia version-lineage diagnostic case
 
 Use the exact version sequence as a source-reconstruction case. The reviewer should identify the generic rule/applied narrative inconsistency in the 2019 versions, notice the 2021 change from `L_{t-1}>x` to `L_t<x`, and distinguish a demonstrated textual correction from an unproven claim that the earlier analysis implementation reversed the rule. The reviewer should also correctly attribute the 25,000-subject simulation to the 2021 journal author manuscript, not either Research Square preprint or the arXiv precursor. This case tests source/version accuracy and calibrated uncertainty; it is not yet an implementation-error ground truth case.
+
+
+## 9. Trigger calibration and anti-overtrigger rules
+
+The gate has three distinct outcomes; do not collapse them:
+
+1. **No specialized trigger:** the study does not make an observational causal claim about a time-varying treatment/exposure and does not use a dynamic strategy requiring sequential causal identification. Repeated outcomes, repeated covariates, long follow-up, or a time-dependent Cox model alone are insufficient. Descriptive cohorts and static baseline exposures with repeated outcomes remain in ordinary review.
+2. **Trigger, method adequate:** a qualifying structure exists, but the selected method, estimand, assumptions and diagnostics are adequately handled. Record that the specialized review was applicable and found no material defect. Do not invent a flaw, require a second method, or demand a redundant reanalysis.
+3. **Trigger, material issue:** identify the exact source-supported defect or reporting gap, its consequence for the estimand, and the minimum evidence needed to resolve it. Distinguish demonstrated identification failure from unverified assumptions or missing reporting.
+
+### Trigger boundaries
+
+- Treatment-confounder feedback is present only when a post-baseline covariate both predicts subsequent treatment and the outcome, and prior treatment can affect that covariate.
+- Dynamic strategy emulation triggers when an observational causal claim concerns a sequence of treatment decisions based on evolving history.
+- Cloning/artificial censoring triggers when copies are assigned to strategies and censored on deviation; assess the induced selection and weights, not the existence of cloning itself.
+- Repeated nested trials with distinct time origins activate the existing TargetTrialEmulation audit. They do not automatically activate the g-method subgate when there is no treatment-confounder feedback, no dynamic strategy requiring sequential identification, and no strategy-specific artificial censoring.
+- Randomized longitudinal assignment is reviewed under the trial-design rules first. Do not impose observational g-method assumptions merely because treatment and covariates are measured repeatedly.
+
+### Required distinctions
+
+- A structural positivity violation is not the same as unstable but finite weights or small sample size. Truncation cannot restore unsupported counterfactuals.
+- Missing weight diagnostics are a reporting/verification gap, not proof that the estimate is biased. Require distributions, tail quantiles, ESS, balance and sensitivity only where the selected weighting method makes them relevant.
+- Weight truncation is a bias-variance tradeoff, not a routine repair. Record the target population/estimand implications.
+- Clone-specific artificial censoring is distinct from ordinary loss to follow-up. State exactly which deviation triggers censoring and how selection is handled.
+- Case-cohort sampling weights are distinct from treatment and censoring weights. A correct combination is not a defect.
+- Treatment discontinuation adjustment depends on the intervention estimand. An initiation-only/assignment-like estimand does not automatically require censoring at discontinuation; a sustained per-protocol estimand must address deviations.
+- A resource constraint on expected average use per person is not a finite-capacity allocation model when no-interference/no-competition is assumed.
+- A dynamic rule's time index and indicator direction must match the information available at the decision time and the described action. When source versions disagree, record the version-specific discrepancy and do not infer that the empirical implementation followed the wrong rule without evidence.
+
+### Pilot benchmark boundary
+
+The 20-case development pilot is stored in the public benchmark directory as model inputs only. Its grader key is in the owner's private owner-pages repository. The pilot includes trigger-defect, trigger-adequate and no-trigger cases. It is exploratory; it cannot establish general performance or replace a larger untouched holdout.
