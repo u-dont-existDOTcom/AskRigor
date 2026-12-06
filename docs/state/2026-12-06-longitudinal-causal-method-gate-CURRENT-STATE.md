@@ -80,7 +80,7 @@ Negative cases should cover:
 - correct initiation-only estimand without discontinuation adjustment;
 - a per-person average cap correctly described as no-interference/no-competition.
 
-The next decisive step is to independently review the source-grounded pilot packet and freeze the case manifest, expected diagnoses, scoring and evaluator boundary before either arm is evaluated. The canonical v1 pilot contains 20 cases: 10 trigger-defect, 5 trigger-adequate, 4 no-trigger, and 1 no-trigger/ordinary-target-trial-only. The public model-input file is `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl`; its current Git blob SHA is `c46116aa09162d203b893c7b59874b4c0b72a4d9`. The private grader key is on owner-pages branch `research/askrigor-longitudinal-causal-benchmark-v1`, blob SHA `510b8030f82ea926346e419f09b0a0958532334e`; the private evaluation protocol blob SHA is `c042b47147570fc077e54ce6558765c75356edd4`. The earlier 18-case draft created during this continuation is explicitly marked superseded in its public files and private key; do not use it. A static text/contract test can establish that the candidate contains the required rules; it cannot establish that a model follows them. No paid inference or provider spend is authorized. Any same-model manual smoke must be labelled exploratory, not independent validation.
+The next decisive step is to independently review the source-grounded pilot packet and freeze the case manifest, expected diagnoses, scoring and evaluator boundary before either arm is evaluated. The canonical v1 pilot contains 20 cases: 10 trigger-defect, 5 trigger-adequate, 4 no-trigger, and 1 no-trigger/ordinary-target-trial-only. The public model-input file is `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl`; its current Git blob SHA is `c46116aa09162d203b893c7b59874b4c0b72a4d9`. The private grader key is on owner-pages branch `research/askrigor-longitudinal-causal-benchmark-v1`, blob SHA `b3600bd3494e658352a884f88f13ab1da5f5a356`; the private evaluation protocol blob SHA is `c042b47147570fc077e54ce6558765c75356edd4`. The earlier 18-case draft created during this continuation is explicitly marked superseded in its public files and private key; do not use it. A static text/contract test can establish that the candidate contains the required rules; it cannot establish that a model follows them. No paid inference or provider spend is authorized. Any same-model manual smoke must be labelled exploratory, not independent validation.
 
 ## Remaining work
 
@@ -127,7 +127,7 @@ The candidate draft and source registry now include this as a positive case for 
 - Public instructions: benchmarks/longitudinal-causal-method-gate/v1/README.md
 - Private grader key: u-dont-existDOTcom/owner-pages, research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json
 - Private evaluation protocol: u-dont-existDOTcom/owner-pages, research/askrigor-longitudinal-causal-benchmark-v1/EVALUATION-PROTOCOL.md
-- Readback verified: 20 unique JSONL case IDs; model-facing fields contain only case_id and case_text, with no expected labels or grader metadata. Corrected a duplicated instruction sentence in LCM-18; current model-input Git blob SHA is `c46116aa09162d203b893c7b59874b4c0b72a4d9`, also bound in the private evaluation protocol.
+- Readback verified: 21 unique JSONL case IDs; model-facing fields contain only case_id and case_text, with no expected labels or grader metadata. Corrected a duplicated instruction sentence in LCM-18; current model-input Git blob SHA is `c46116aa09162d203b893c7b59874b4c0b72a4d9`, also bound in the private evaluation protocol.
 - Composition: 10 trigger-defect cases, 5 trigger-but-adequate cases, 4 no-trigger cases, and 1 sequential-trial case that stays under ordinary target-trial review but does not activate the specialized g-method subgate.
 - The pilot is exploratory only. The scoring and predeclared pilot signals are private. No model outputs have been generated or scored.
 
@@ -165,7 +165,7 @@ The Appendix 2 figure image itself remains inaccessible through the current web 
 - Public model-input blob: c46116aa09162d203b893c7b59874b4c0b72a4d9.
 - Private grader-key blob: 510b8030f82ea926346e419f09b0a0958532334e.
 - Private evaluation-protocol blob: c042b47147570fc077e54ce6558765c75356edd4.
-- 20 unique input IDs and 20 unique key IDs match one-to-one; input records expose only case_id and case_text; no answer/grader fields are present. The Caniglia LCM-18 source-version interpretation case is scored separately from the 9 core method defects; it is not counted as a causal-method defect.
+- 21 unique input IDs and 21 unique key IDs match one-to-one; input records expose only case_id and case_text; no answer/grader fields are present. The Caniglia LCM-18 source-version interpretation case is scored separately from the 9 core method defects; it is not counted as a causal-method defect.
 - Composition: 9 core trigger-defect, 1 trigger-source-interpretation (not a core causal-method defect), 5 trigger-adequate, 4 no-trigger and 1 no-trigger-target-trial-only.
 - The pilot remains not frozen/not run; no model outputs or scores exist.
 
@@ -186,7 +186,7 @@ The separate 18-case draft under `docs/benchmarks/longitudinal-causal-method-gat
 
 The earlier 11-, 18- and 22-case drafts are superseded. The current canonical pilot is:
 
-- Public model inputs only: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl` on this AskRigor branch; 20 unique JSONL cases, blob SHA `c46116aa09162d203b893c7b59874b4c0b72a4d9`.
+- Public model inputs only: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl` on this AskRigor branch; 21 unique JSONL cases, blob SHA `c46116aa09162d203b893c7b59874b4c0b72a4d9`.
 - Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, file `GRADER-KEY.json`, blob SHA `510b8030f82ea926346e419f09b0a0958532334e`.
 - Private evaluation protocol: same branch, `EVALUATION-PROTOCOL.md`, blob SHA `e190383e76e5c7bfd224d54e46c565a2cb1bebf6`.
 - Counts: 9 core trigger-defect, 1 trigger-source-interpretation, 5 trigger-adequate, 4 no-trigger, 1 no-trigger-target-trial-only. Total 20.
@@ -243,3 +243,10 @@ The 20-case v1 model-input file was refined to make positivity/identification as
 - Private evaluation protocol: c042b47147570fc077e54ce6558765c75356edd4.
 - 20 input IDs and 20 grader IDs match exactly.
 No outputs have been observed; the benchmark remains not frozen/not run.
+
+
+## Additional case added before any evaluation output
+
+LCM-21 was added from the completed Dickerman et al. 2019 source audit. It tests the distinction between sequential trial/per-protocol strategy emulation (which should trigger the conditional review) and treatment-confounder feedback (which the source does not establish). It also tests whether a reviewer separates the main sequential-trial/per-protocol analyses from the paper's flawed post-baseline treatment-duration comparison that demonstrates immortal-time/selection bias.
+
+The pilot is now 21 cases: 9 core causal-method defects, 1 source-version interpretation case, 6 adequate-method trigger controls, 4 no-trigger cases and 1 target-trial-only case. The exact public input, private grader key and private evaluation protocol hashes are bound in tasks/ACTIVE-TASK.json. No model output has been generated; the packet remains not frozen/not run.
