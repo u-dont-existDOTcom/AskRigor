@@ -14,11 +14,11 @@ Do not activate this gate merely because a paper:
 - follows people prospectively;
 - has a long follow-up period.
 
-Activate the longitudinal causal-method review only when the paper makes or relies on a causal claim about a time-varying exposure/treatment or a dynamic treatment strategy and at least one of these structures is present:
+Activate the longitudinal causal-method review only when the paper makes or relies on a causal claim about a time-varying exposure/treatment or dynamic strategy and at least one of these structures is present in an observational treatment-assignment analysis, or in a per-protocol/adherence analysis where post-randomization deviations or censoring may be confounded by evolving prognosis:
 
 A. **Treatment-confounder feedback:** a post-baseline covariate predicts subsequent treatment and the outcome, and prior treatment can itself affect that covariate.
 
-B. **Dynamic treatment strategy:** the intervention is a sequence of decisions based on evolving covariate/treatment history, including thresholds, grace periods, switching, continuation, escalation, de-escalation, or monitoring schedules.
+B. **Dynamic treatment strategy:** the intervention is a sequence of decisions based on evolving covariate/treatment history, including thresholds, grace periods, switching, continuation, escalation, de-escalation, or monitoring schedules. This is not an automatic observational-weight trigger in a sequentially randomized trial; first use the existing randomized-trial audit, and activate this subgate only for observational assignment or confounded post-randomization adherence/deviation analyses.
 
 C. **Strategy cloning/artificial censoring:** individuals are replicated across compatible strategies and a copy is censored when observed care deviates from its assigned strategy.
 
@@ -84,7 +84,7 @@ The gate should remain inactive for:
 - repeated outcome measurements after a single baseline exposure when the causal question and confounding structure do not involve time-varying treatment decisions;
 - descriptive longitudinal studies without a causal treatment claim;
 - static exposure studies with repeated observations where the relevant confounding is baseline-only;
-- randomized longitudinal trials where the issue is not observational time-varying confounding (ordinary trial deviations and adherence remain in the existing trial audit);
+- randomized longitudinal intention-to-treat analyses where randomized assignment is the target and there is no separate per-protocol/adherence estimand with confounded post-randomization deviations (use the existing randomized-trial audit);
 - time-varying Cox models where time-dependent covariates are not treatment-affected confounders and no other dynamic strategy structure applies;
 - studies that already use a suitable g-method or sequential-trial design and adequately report its assumptions and diagnostics (the gate may verify adequacy but should not demand duplicate analyses).
 
