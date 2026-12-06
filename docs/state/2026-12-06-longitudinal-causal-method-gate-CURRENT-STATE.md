@@ -196,3 +196,13 @@ The earlier 11-, 18- and 22-case drafts are superseded. The current canonical pi
 The packet remains DRAFT / NOT FROZEN. No model outputs have been observed and no paired run has been performed. The available connected tools do not expose a verified zero-cost route for isolated same-model inference with exact configuration matching. Do not use paid model/API inference or self-evaluation by the producing model. Independent review of the exact case texts and key remains a prerequisite to freezing.
 
 The superseded 18-case and 22-case private drafts are retained only as history and must not be mixed with benchmark v1.
+
+
+## Additional randomized-trial positive case: full-adherence per-protocol MSM
+
+Rochon et al. (2016), CALERIE randomized trial, has been read to exhaustion and passed the source-linked 13-domain audit. It shows why the trigger cannot be restricted to observational cohorts:
+- The ordinary ITT treatment-policy contrast remains a conventional repeated-measures RCT analysis.
+- The distinct full-adherence per-protocol estimand has post-randomization treatment-confounder feedback: prior calorie restriction affects evolving percent weight loss, which predicts future adherence and outcomes.
+- The paper uses stabilized weights for the continuous %WL adherence process and separate early-discontinuation/censoring weights.
+
+This pairs with Coffman et al. (2016): both are baseline-randomized longitudinal studies, but the g-method subgate is required only for the per-protocol/full-adherence estimand in Rochon, not for the repeated-measures ITT contrast in Coffman. Audit: `docs/audits/2026-12-06-rochon-2016-rct-adherence-msm-audit.md`. The candidate draft and source registry now include it.
