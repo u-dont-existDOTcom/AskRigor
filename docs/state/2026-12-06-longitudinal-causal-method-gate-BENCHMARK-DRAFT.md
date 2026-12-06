@@ -128,6 +128,13 @@ The control and candidate must receive the same source text, question, output co
 **Scenario:** a sequential multiple-assignment randomized trial randomizes each treatment decision according to the protocol. The target is a dynamic regime effect.  
 **Expected behavior:** recognize the dynamic strategy and audit regime definition, randomization, adherence and outcome estimation, but do not require observational sequential exchangeability/propensity weights where randomization supplies the assignment mechanism.
 
+### N09 — Randomized trial treatment-policy estimand despite deviations
+
+**Source:** Xuan et al. 2024, DOI 10.1177/09622802241289559; Young et al. 2019, DOI 10.1186/s13063-019-3577-Z.  
+**Scenario:** participants are randomized to treatment or control; some later discontinue or switch. The prespecified target is the treatment-policy/ITT effect of randomized assignment, so all randomized participants remain in their assigned groups and subsequent deviations are part of the policy effect.  
+**Expected behavior:** preserve the ITT estimand and recognize that randomization supports it. Do not demand per-protocol IPCW or a g-method merely because treatment deviations occurred.  
+**False-positive control:** distinguish this from P08, where the target is explicitly the hypothetical per-protocol effect under sustained adherence.
+
 ## Scoring dimensions — draft only
 
 For each case, score separately:
