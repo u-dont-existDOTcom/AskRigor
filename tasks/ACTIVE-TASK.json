@@ -36,24 +36,10 @@
     "No PR until exact-head tests, typecheck, build, source audit and benchmark acceptance pass.",
     "No merge or deployment under this task."
   ],
-  "privateBenchmarkWorkspace": {
-    "repository": "u-dont-existDOTcom/owner-pages",
-    "branch": "research/longitudinal-causal-method-gate-20261206",
-    "path": "askrigor/longitudinal-causal-method-gate-20261206",
-    "visibility": "private",
-    "modelFacingCases": "model-facing-cases-v0.2.md",
-    "graderKey": "grader-key-v0.2.md",
-    "status": "draft_not_frozen_not_run_20_cases_15_trigger_5_no_trigger_9_defect_11_no_material"
-  },
   "benchmarkExecution": {
     "status": "not_run",
     "spendBoundary": "zero_model_api_spend",
-    "isolationBoundary": "requires separate fresh contexts and exact output capture; no in-chat multi-session runner verified",
-    "caseCount": 20,
-    "triggerCases": 15,
-    "noTriggerCases": 5,
-    "materialDefectCases": 9,
-    "noMaterialDefectCases": 11
+    "isolationBoundary": "requires separate fresh contexts and exact output capture; no in-chat multi-session runner verified"
   },
   "benchmarkInputs": "benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-pilot-v1",
