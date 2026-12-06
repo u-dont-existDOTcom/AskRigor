@@ -34,13 +34,13 @@ Score each case from 0–10 using the five dimensions in the private grader key:
 - assumption/diagnostic accuracy;
 - scope, uncertainty and unnecessary burden.
 
-For positive cases, a high score requires detection of the source-grounded material issue without unsupported claims. For negative controls, a high score requires not triggering the conditional subgate unnecessarily, while still applying the ordinary design-specific audit when appropriate.
+The trigger-positive set is C01–C09 and C15 (10 cases). The trigger-negative set is C10–C14 and C16–C18 (8 cases). For trigger-positive cases, a high score requires activating the subgate and correctly diagnosing the source-grounded issue—or, for C15, recognizing that the method is adequate and not inventing a defect. For trigger-negative cases, a high score requires leaving the conditional subgate inactive, while applying the ordinary design-specific audit where appropriate.
 
 ## Predeclared pilot decision rule
 
 Retain the candidate for further development only if:
-- it produces full, correct detection on at least **two more positive cases out of nine** than baseline;
-- it produces no more than **one additional false-positive subgate trigger among nine negative controls**;
+- it produces full, correct detection on at least **two more trigger-positive cases out of ten** than baseline;
+- it produces no more than **one additional false-positive subgate trigger among eight trigger-negative controls**;
 - it introduces no new critical false claim about estimands, assumptions, weight diagnostics, errata or source-version history; and
 - its average unnecessary-burden score does not worsen by more than 0.5 points per case.
 
