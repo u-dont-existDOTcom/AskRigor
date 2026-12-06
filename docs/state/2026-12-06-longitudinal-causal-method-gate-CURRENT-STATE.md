@@ -58,3 +58,8 @@ No production HRP/Universal mutation, paid inference, merge, deployment, publica
 ## Resume instruction
 
 Read `tasks/ACTIVE-TASK.json`, this checkpoint, the source registry, HRP coverage map and candidate draft from this branch. Continue with source-grounded positive/negative benchmark case construction. Do not use laptop storage.
+
+
+## Caniglia version-lineage correction
+
+The exact source packet contains four distinct records: arXiv:1903.06488v1; Research Square rs.2.17008/v1 (8 Nov 2019); Research Square rs.2.18323/v1 (6 Dec 2019); and the 2021 journal article. Their differences are recorded in `docs/audits/2026-12-06-caniglia-preprint-version-comparison.md`. The 2021 journal article includes the illustrative simulation (also present in RS 8 Nov, absent from arXiv and RS 6 Dec), changes the generic strategy indicator/time index, retains the non-strict resource cap, adds g-formula comparison and fuller sample reporting. The earlier claim that the simulation was newly added only in 2021 is superseded. The strategy-indicator discrepancy remains unresolved as to implementation impact.
