@@ -176,3 +176,8 @@ The independent review and evaluation packet hashes were re-read and refreshed a
 Reopened the live PMC full text and re-read Appendix 2. The six hypothetical histories, compatibility-copy counts, strategy-specific artificial-censoring points, outcome timing, and original-cohort versus outcome-subset denominators are all explicit in the text. The death-only endpoint adds an AIDS-diagnosis initiation grace-period censoring rule; do not silently apply that rule to the combined AIDS-or-death endpoint.
 
 The Appendix Figure page itself opens and gives caption plus source locator `nihms411085f1.jpg`, but the accessible HTML page does not expose image pixels; the direct image endpoint also did not resolve. The six histories are fully narrated in Appendix 2, so the methodological audit is substantively supported, but the figure's visual layout/labels remain unverified. The Cain audit and source registry now state this exact boundary.
+
+
+## Wiley supporting-information access boundary — 2026-12-06
+
+Direct opens of the Caniglia 2021 Wiley article page and its full-text page returned access errors. The Wiley Supporting Information tab itself was therefore not inspected. The accessible search-index result showed article metadata and abstract but no separate file listing; the article text does identify the simulation-code repository as supplementary material. The existence of any additional Wiley-hosted supplement remains unresolved. The audit and registry now preserve this limitation explicitly.
