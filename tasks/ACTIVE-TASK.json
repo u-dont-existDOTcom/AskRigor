@@ -39,10 +39,19 @@
   "benchmarkExecution": {
     "status": "not_run",
     "spendBoundary": "zero_model_api_spend",
-    "isolationBoundary": "No verified zero-cost route to execute two isolated, identical-configuration model contexts with independent grading. No direct model-inference or task-launch action is available in the connected tools.",
-    "currentBlocker": "The paired run cannot be performed in this session without either self-evaluation or paid inference. Both are prohibited; preserve artifacts and do not claim results."
+    "isolationBoundary": "requires separate fresh contexts, no web/browser/repository/connector/file-search access, and exact output capture; no in-chat multi-session runner verified",
+    "caseCount": 20,
+    "triggerCases": 15,
+    "noTriggerCases": 5,
+    "coreDefectCases": 9,
+    "sourceInterpretationCases": 1,
+    "adequateTriggerCases": 5,
+    "noTriggerSubtypes": [
+      "4 no_trigger",
+      "1 no_trigger_target_trial_only"
+    ]
   },
-  "benchmarkInputs": "benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
+  "benchmarkInputs": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-pilot-v1",
   "privateGraderKey": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json",
   "evaluationProtocol": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v1/EVALUATION-PROTOCOL.md",
@@ -50,35 +59,37 @@
     "repository": "u-dont-existDOTcom/owner-pages",
     "branch": "research/askrigor-longitudinal-causal-benchmark-v1",
     "path": "research/askrigor-longitudinal-causal-benchmark-v1",
-    "visibility": "private_grader_and_evaluation_protocol",
+    "visibility": "private",
     "modelFacingCases": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
     "graderKey": "GRADER-KEY.json",
     "evaluationProtocol": "EVALUATION-PROTOCOL.md",
-    "status": "draft_not_frozen_not_run_20_cases_10_trigger_defect_1_source_interpretation_5_adequate_4_no_trigger_1_target_trial_only"
+    "status": "20_case_pilot_v1_9_core_defect_1_source_interpretation_5_adequate_4_no_trigger_1_target_trial_only_not_frozen_not_run",
+    "caseComposition": {
+      "coreMethodDefects": 9,
+      "sourceVersionInterpretation": 1,
+      "adequateMethodTriggers": 5,
+      "noTrigger": 4,
+      "targetTrialOnly": 1
+    }
   },
   "benchmarkInputBlobSha": "ece225de2e4444f519edaaf6e48ecaf985b9f569",
   "privateGraderKeyBlobSha": "510b8030f82ea926346e419f09b0a0958532334e",
-  "evaluationProtocolBlobSha": "fec399436534100eea2c87e39cd4c1a4daf0ef18",
+  "evaluationProtocolBlobSha": "0c07cd06011d3c7b73bc280ae698d5d0ceabf082",
   "supersededBenchmarkArtifacts": [
     "owner-pages branch research/longitudinal-causal-method-gate-20261206: preliminary v0.1/v0.2 packet, superseded",
-    "owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1: private grader/evaluation protocol only; active"
+    "owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1: private grader/evaluation protocol only; active",
+    "owner-pages branch research/longitudinal-causal-method-gate-v0.3: 22-case v0.3 draft; superseded"
   ],
   "supersededBenchmarkInputs": [
     "Previous model-input blob 9781ba27eb2382fd7fe19b8245a4c24fbad28c9e",
-    "Previous model-input blob eae3ea84b9944174a9352df4a97a6061223e17bd"
+    "Previous model-input blob eae3ea84b9944174a9352df4a97a6061223e17bd",
+    "owner-pages branch research/longitudinal-causal-method-gate-v0.3: model-facing-cases-v0.3.md, grader-key-v0.3.md and evaluation-protocol-v0.3.md"
   ],
-  "benchmarkInputGitBlobSha": "ece225de2e4444f519edaaf6e48ecaf985b9f569",
-  "privateGraderKeyGitBlobSha": "3710a3e1fe6060b6cae41a5a7ae8a98abadcd187",
-  "evaluationProtocolGitBlobSha": "0c07cd06011d3c7b73bc280ae698d5d0ceabf082",
   "benchmarkCaseCounts": {
     "total": 20,
     "triggerDefect": 10,
     "triggerAdequate": 5,
     "noTrigger": 4,
     "noTriggerTargetTrialOnly": 1
-  },
-  "supersededBenchmarkDrafts": [
-    "Public preliminary 18-case packet: docs/benchmarks/longitudinal-causal-method-gate-20261206/ (files marked superseded)",
-    "Private preliminary 18-case key: owner-pages branch research/longitudinal-causal-benchmark-20261206 (marked superseded)"
-  ]
+  }
 }
