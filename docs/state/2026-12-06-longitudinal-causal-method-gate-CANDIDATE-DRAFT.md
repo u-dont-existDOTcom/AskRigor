@@ -148,4 +148,4 @@ The gate has three distinct outcomes; do not collapse them:
 
 ### Pilot benchmark boundary
 
-The 20-case development pilot is stored in the public benchmark directory as model inputs only. Its grader key is in the owner's private owner-pages repository. The pilot includes trigger-defect, trigger-adequate and no-trigger cases. It is exploratory; it cannot establish general performance or replace a larger untouched holdout.
+The 21-case development pilot is stored in the public benchmark directory as model inputs only. Its grader key is in the owner's private owner-pages repository. The pilot includes trigger-defect, trigger-adequate and no-trigger cases. It is exploratory; it cannot establish general performance or replace a larger untouched holdout.
