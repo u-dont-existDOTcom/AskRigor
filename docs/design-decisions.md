@@ -219,7 +219,8 @@ Not done: a blanket "non-drug first" rule. · Decided: 15 Oct 2026 (owner answer
 
 **Say how sure, plainly: keep a bottom line when the evidence is weak, say doubt in the first person, and give results as people out of 100 with a one-word evidence grade.**\
 Why: studies show "out of 100" counts with a grade are understood best, a personal "I'm not sure" helps while a vague hedge doesn't, and dropping the bottom line hurts when evidence is uncertain.\
-Not done: a relative figure or a number needed to treat on its own; on the Atlas, a number needed to treat for a difference that could be zero. · Decided: 4 Nov 2026 (owner answer 239 a1); Atlas numbers, 2 Nov (225a).
+Not done: a relative figure or a number needed to treat on its own; on the Atlas, a number needed to treat for a difference that could be zero. · Decided: 4 Nov 2026 (owner answer 239 a1); Atlas numbers, 2 Nov (225a).\
+**2 Dec 2026 wording update, awaiting the owner's yes.** This replaces the Atlas's “No clear difference” label with the two bounds in people out of 100 and says the range includes no difference. The final check asks for the estimate and identifies the interval AskRigor worked out from the two groups' counts using Newcombe's score method for independent groups. When the study reports its own interval for the same comparison, the answer gives both intervals and labels their sources.
 
 **Say who paid for each key study, and whether its authors work for the maker, or that the paper doesn't say.**\
 Why: people rank conflicts of interest just behind medical training, and "no outside funding" can sit beside a study the maker paid for.\

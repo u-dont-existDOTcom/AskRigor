@@ -780,23 +780,26 @@ describe("source links and figures", () => {
           comparator: "placebo", comparator_events: 60, comparator_total: 240, follow_up: "52 weeks", harms_none_found: true },
         { outcome: "response", better: "more", option: "zentarine", option_events: 20, option_total: 100,
           comparator: "placebo", comparator_events: 20, comparator_total: 100, follow_up: "52 weeks" },
-        // 18 of 120 against 30 of 120: the range runs from 20 fewer to 0.2 more, so no clear difference.
+        // 18 of 120 against 30 of 120: the range runs from 20 fewer to 0.2 more and includes no difference.
         { outcome: "infection", better: "fewer", option: "zentarine", option_events: 18, option_total: 120,
           comparator: "placebo", comparator_events: 30, comparator_total: 120, follow_up: "52 weeks" },
+        { outcome: "rare infection", better: "fewer", option: "zentarine", option_events: 501, option_total: 1_000_000,
+          comparator: "placebo", comparator_events: 500, comparator_total: 1_000_000, follow_up: "52 weeks" },
       ],
     })));
     const base = await serve(pages(new InMemoryAtlasPageSource({ publications: store.publications })));
     const { body } = await text(base, `/atlas/findings/${rows[0]!.publicationNumber}`);
     expect(body).toContain("<td>36 of 240</td><td>15</td>");
     expect(body).toContain("<th scope=\"col\">Out of 100</th>");
-    expect(body).toContain("<p>Difference: 10 fewer out of 100 with zentarine than with placebo (95% range: 17.1 fewer to " +
+    expect(body).toContain("<p>Estimated difference: 10 fewer out of 100 with zentarine than with placebo (95% range: 17.1 fewer to " +
       "2.8 fewer).</p>");
     expect(body).toContain("<strong>Number needed to treat: 10</strong>. About 1 in 10 fewer people had this outcome " +
       "with zentarine than with placebo.");
     expect(body).toContain("No harms were found over the same follow-up.");
     expect(body).toContain("The two groups’ rates are the same, so there is no number needed to treat or harm.");
-    expect(body).toContain("(95% range: 20 fewer to 0.2 more).</p>\n<p><strong>No clear difference</strong>: the range " +
-      "includes no difference, so there is no number needed to treat or harm.</p>");
+    expect(body).toContain("(95% range: 20 fewer to 0.2 more).</p>\n<p>No number needed to treat or harm is shown, " +
+      "because the range runs from 20 fewer to 0.2 more out of 100 and so includes no difference.</p>");
+    expect(body).toContain("the range runs from 0.0061 fewer to 0.0063 more out of 100 and so includes no difference.");
     expect(body).toContain("it treats the groups as independent, so it does not allow for a crossover or clustered design");
   });
 
