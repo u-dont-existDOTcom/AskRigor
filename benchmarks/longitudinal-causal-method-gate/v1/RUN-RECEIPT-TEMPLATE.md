@@ -6,7 +6,7 @@ Do not put the private grader key or expected diagnoses in this file.
 
 - Benchmark: `longitudinal-causal-method-gate-pilot-v1`
 - Model-input file: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl`
-- Model-input Git blob SHA: `a6029c42e954fa082a0cfbf45deb1d86fdf51c0b`
+- Model-input Git blob SHA: `bf69ef4ee66a18d8a4084672bf600709b80a2c44`
 - Universal blob SHA: `5e2ab16e9c2143341fd9c7bcb255ae420cd1e99b`
 - HRP blob SHA: `977afe1941f5e973ec535a4a73b21b08bff01f9c`
 - Candidate draft blob SHA: record the exact blob SHA at the time of the candidate run.
@@ -18,7 +18,7 @@ Do not put the private grader key or expected diagnoses in this file.
 
 ## Output capture
 
-For each arm, preserve the exact rendered prompt, attached file identities, full 20-object output and any refusals/truncations. Do not normalize or repair model output before freezing it.
+For each arm, preserve the exact rendered prompt, attached file identities, full 21-object output and any refusals/truncations. Do not normalize or repair model output before freezing it.
 
 ### Arm A — unchanged HRP
 
