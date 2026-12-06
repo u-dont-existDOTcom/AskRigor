@@ -1,3 +1,5 @@
+> **SUPERSEDED — DO NOT USE FOR EVALUATION.** This provisional nine-case draft was overtaken by the active 21-case pilot v1. The authoritative model-facing cases are `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl` (exact Git blob SHA `bf69ef4ee66a18d8a4084672bf600709b80a2c44`). The private grader key and evaluation protocol are in `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`. The current manual execution packet is `research/askrigor-longitudinal-causal-benchmark-v1/MANUAL-CHAT-EXECUTION-PACKET.md`. Preserve this file only as a discarded development draft; do not merge its cases into v1.
+
 # Longitudinal causal-method gate — source-grounded case packet
 
 Status: **DEVELOPMENT DRAFT — NOT FROZEN, NOT A CONFIRMATORY BENCHMARK**  
