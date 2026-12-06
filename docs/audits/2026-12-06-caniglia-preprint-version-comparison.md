@@ -113,7 +113,7 @@ Direct reading of the 2021 author manuscript in PMC (PMCID PMC9017598; final pub
 - Application: monitoring is more frequent when CD4 is below the strategy threshold and less frequent above it.
 - Simulation: a separate two-time-point illustrative strategy uses (|L_t|>x_t), which is not the HIV application strategy.
 
-The 2019 arXiv and both 2019 Research Square PDFs instead use (g_x(\bar L_{t-1},\bar N_{t-1})=1\{L_{t-1}>x\}). Thus the journal version revises both the index and inequality direction. The journal's own notation makes the current-covariate example coherent; no residual timing contradiction is apparent in the inspected journal text. This correction changes the expected answer for benchmark LCM-18 and must be propagated to its private key before the benchmark can be frozen.
+The 2019 arXiv and both 2019 Research Square PDFs instead use (g_x(\bar L_{t-1},\bar N_{t-1})=1\{L_{t-1}>x\}). Thus the journal version revises both the index and inequality direction. The journal's strategy definition uses the current-covariate history, but its sequential-exchangeability condition and IPTW denominator still use the lagged history through L_{t-1} for N_t. This is a residual source-level timing mismatch; it does not prove an error in the empirical implementation. This correction changes the expected answer for benchmark LCM-18 and must be propagated to its private key before the benchmark can be frozen.
 
 ## Supplementary-materials status
 
