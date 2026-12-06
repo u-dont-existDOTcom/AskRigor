@@ -52,7 +52,7 @@
     ],
     "zeroSpendRoute": "manual_three_temporary_chats_prepared_owner_operated_not_executed",
     "defectCases": 10,
-    "currentBlocker": "The manual three-Temporary-Chat route is prepared and read back, but this chat cannot create or operate those separate contexts. Owner must run baseline, candidate and blinded grading in the ChatGPT UI; no model outputs exist. Paid inference and self-evaluation remain prohibited."
+    "currentBlocker": "Manual owner action required: this session cannot create or operate separate ChatGPT Temporary Chats. The private packet is pinned and read back; no model outputs have been generated."
   },
   "benchmarkInputs": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-pilot-v1",
@@ -107,7 +107,7 @@
   "privateGraderKeyGitBlobSha": "b3600bd3494e658352a884f88f13ab1da5f5a356",
   "evaluationProtocolGitBlobSha": "ec920b4f7df7feabc06389cdcc323e44dc0c7c09",
   "manualExecutionPacket": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v1/MANUAL-CHAT-EXECUTION-PACKET.md",
-  "manualExecutionPacketBlobSha": "7eab2903614e5e18302428cafe2a193a043521d4",
+  "manualExecutionPacketBlobSha": "f2c18ba8ca22d372109632de4f18855811289384",
   "benchmarkCaseCount": 21,
   "candidateDraftBlobSha": "bde497ec11b2185bc2496d0565965ec6bc8dcc20"
 }
