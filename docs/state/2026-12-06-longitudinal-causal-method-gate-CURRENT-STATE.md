@@ -50,3 +50,26 @@ Source-audit artifact: `docs/audits/2026-12-06-longitudinal-causal-source-audit.
 - Caniglia 2021 adds a simulation (25,000 observational subjects; 1,000,000 counterfactual simulation subjects) and a stochastic-strategy extension. The core HIV example remains the same. The 2021 resource inequality is written strictly (<) despite applied text and selected point estimate being at-or-below the cap.
 - Cole/Hudgens parent paper DOI 10.1093/aje/kwr346 has been inspected in full. Its case-cohort method weights the inverse-probability model contributions for sampling: cases weight 1; noncases in 20% subcohort weight 5; noncases outside subcohort are not used. Weight ranges and truncation sensitivity are recorded in the audit. The erratum's formula rearrangement is algebraically equivalent.
 - The two 2000 Robins/Hernán papers are distinct and are now recorded separately: DOI 00011 is the foundational MSM paper; DOI 00012 is the zidovudine survival application.
+
+
+## New verified findings since prior checkpoint
+
+- Two separate Hernán/Brumback/Robins 2000 sources are now correctly distinguished: the foundational methods article (DOI 10.1097/00001648-200009000-00011) and the applied zidovudine survival article (DOI 10.1097/00001648-200009000-00012). Both full PDFs have been inspected.
+- The applied 2000 paper reports 2,178 men, 1,296 zidovudine initiators, 750 deaths, stabilized treatment weights, separate censoring weights, pooled logistic implementation, robust variance, and compares crude RR 3.6, baseline-adjusted 2.3 and MSM RR 0.74. It includes an SAS code appendix.
+- Caniglia 2019 arXiv v1 and 2021 journal full text have now been compared at main-text level. The journal adds a 25,000-subject illustrative simulation, expanded practical and g-formula discussion, and reports 47,635 eligible people / 1,476,685 strategy copies. Core 31-strategy HIV application and 320 threshold remain aligned. A generic strategy-rule direction/index inconsistency is corrected, and the cap changes from strict < κ to ≤ κ.
+- The Caniglia resource cap is an average per-person counterfactual use constraint, with explicit no interference/no competition; it is not finite-capacity allocation.
+- The exact verified Caniglia preprint is arXiv:1903.06488v1. The Research Square identifier mentioned in earlier provisional notes is not verified and must not be reused as source identity.
+- Cole 2007 is full-text inspected via a mirror; the publisher PDF endpoint was access-restricted. Keep that access limitation explicit.
+- Cain Appendix 2 narrative is fully inspected; only its figure image remains pending.
+- Cole/Hudgens parent paper and erratum, including appendices, have been audited. The erratum corrects notation and explicitly says there were no consequences for results or simulations.
+
+## Current best research disposition
+
+Existing work already covers much of the scientific method. The remaining candidate is a **conditional adaptation/composition**, not a new generic longitudinal or g-method module. Trigger only when the causal estimand and time structure show time-varying treatment/confounder feedback or dynamic strategy emulation with clone-specific artificial censoring. Repeated measures alone must remain a negative control.
+
+## Next actions
+
+1. Map each source-supported diagnostic need to the exact existing HRP rule(s), then identify only the unowned residual.
+2. Inspect Cain's Appendix figure if available without paid access.
+3. Decide whether further Caniglia supplement comparison adds decision-relevant information.
+4. Freeze positive and negative benchmark cases only after the HRP mapping and residual gap are reviewed.
