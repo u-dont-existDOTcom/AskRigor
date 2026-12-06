@@ -158,7 +158,7 @@ Paired execution remains NOT RUN because no zero-cost independent model-inferenc
 
 ## Manual paired-run packet and remaining boundary
 
-The exact owner-operated zero-model-API-spend packet is stored in private owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1 at MANUAL-CHAT-EXECUTION-PACKET.md (blob SHA 31c0507de6c860b083435b0eeb25f6b4a8f17b4f). It pins the exact public inputs and candidate draft, gives baseline and candidate prompts, requires matched model/reasoning/tool settings, separates the private grader key from both producing chats, and specifies a third blinded grading chat.
+The exact owner-operated zero-model-API-spend packet is stored in private owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1 at MANUAL-CHAT-EXECUTION-PACKET.md (blob SHA 614e0989bf5f977afea6def206047dad2f65afcd). It pins the exact public inputs and candidate draft, gives baseline and candidate prompts, requires matched model/reasoning/tool settings, separates the private grader key from both producing chats, and specifies a third blinded grading chat.
 
 No independent-review-v1 file exists; do not claim one was completed. The prior v0.1 review is not a review of this v1 packet. The v1 packet remains DRAFT / NOT FROZEN / NOT RUN. The current public model-input blob is bf69ef4ee66a18d8a4084672bf600709b80a2c44, the private grader-key blob is b3600bd3494e658352a884f88f13ab1da5f5a356, and the private evaluation-protocol blob is ec920b4f7df7feabc06389cdcc323e44dc0c7c09. The active task lock binds these exact identities.
 
