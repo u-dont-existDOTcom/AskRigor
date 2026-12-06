@@ -118,3 +118,22 @@ No production protocol change, merge, deployment or publication is authorized by
 4. Freeze packet/key hashes and predeclare scoring/evaluator boundaries only after the independent review.
 5. Establish whether an independent zero-spend paired evaluation route exists; no model/API inference is authorized.
 6. Only if results demonstrate incremental benefit, prepare the minimal candidate and run exact-head GitHub Actions.
+
+
+
+
+## Benchmark pilot prepared — 2026-12-06
+
+A 20-case semisynthetic development pilot is now saved:
+- Public model inputs only: benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl
+- Public instructions: benchmarks/longitudinal-causal-method-gate/v1/README.md
+- Private grader key and scoring rubric: u-dont-existDOTcom/owner-pages, research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json
+- Private paired-evaluation protocol: u-dont-existDOTcom/owner-pages, research/askrigor-longitudinal-causal-benchmark-v1/EVALUATION-PROTOCOL.md
+
+The pilot contains 10 source-grounded defect cases, 5 cases where the specialized review should trigger but find no material defect, and 5 no-trigger controls (one still requires the ordinary target-trial audit). The model-facing file contains only case IDs and neutral prompts; it contains no expected labels, rubric or source mappings. The private key is in the private owner-pages repository. The exact public input blob was read back and parsed as 20 unique JSONL cases.
+
+The 20-case sample is deliberately exploratory and cannot estimate low false-positive rates precisely. Predeclared pilot signals are in the private key: detect at least 8/10 defect cases; no more than 1/5 false critical verdicts on adequate-trigger cases; no more than 1/5 false specialized activations on no-trigger cases; and at least 0.5/10 mean improvement on defect cases without reducing the combined negative-control mean. These are development signals, not confirmatory acceptance criteria. Any pilot-driven candidate revision requires a new untouched holdout.
+
+The candidate draft now includes explicit three-way outcomes (no trigger / trigger but adequate / trigger with material issue), the D-only sequential-trial boundary, and anti-overtrigger rules for cloning, truncation, initiation-only estimands, case-cohort weights and average resource caps.
+
+**Paired evaluation has not been run.** The current connected tool set has no direct model-inference action for running two isolated, identical-configuration HRP arms. The task's zero-spend boundary remains in force; do not substitute a self-evaluation by the producing model or use paid inference. Preserve the artifacts and wait only for a verified zero-cost independent execution route or a separately authorized route.
