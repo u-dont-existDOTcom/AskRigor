@@ -127,7 +127,7 @@ The canonical 21-case semisynthetic development pilot is saved:
 - Public model inputs: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl` (current blob SHA `bf69ef4ee66a18d8a4084672bf600709b80a2c44`)
 - Public instructions: `benchmarks/longitudinal-causal-method-gate/v1/README.md`
 - Private grader key and scoring rubric: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, `research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json` (blob SHA `b3600bd3494e658352a884f88f13ab1da5f5a356`)
-- Private paired-evaluation protocol: same branch, `EVALUATION-PROTOCOL.md` (blob SHA `ec920b4f7df7feabc06389cdcc323e44dc0c7c09`)
+- Private paired-evaluation protocol: same branch, `EVALUATION-PROTOCOL.md` (blob SHA `b8e7e90d3e541eea7bacb540a64f8244556726e0`)
 
 The pilot contains 9 core source-grounded defect cases, 1 source-version interpretation case, 6 cases where the specialized review should trigger but find no material defect, 4 no-trigger controls, and 1 no-trigger case that still requires the ordinary target-trial audit. The model-facing file contains only case IDs and neutral prompts; it contains no expected labels, rubric or source mappings. The private key is in the private owner-pages repository. The exact public input blob was read back and parsed as 21 unique JSONL cases. The private key contains a one-to-one set of 21 expected classifications; LCM-18 is scored separately as source-version interpretation. The public input and private key IDs were rechecked after the latest edits; they match one-to-one. The private evaluation protocol now pins the current public input SHA `bf69ef4ee66a18d8a4084672bf600709b80a2c44`.
 
@@ -144,7 +144,7 @@ The candidate draft now includes explicit three-way outcomes (no trigger / trigg
 The only active development pilot is the 21-case v1 packet:
 - Public model-input blob: bf69ef4ee66a18d8a4084672bf600709b80a2c44
 - Private grader-key blob: b3600bd3494e658352a884f88f13ab1da5f5a356
-- Private evaluation-protocol blob: ec920b4f7df7feabc06389cdcc323e44dc0c7c09
+- Private evaluation-protocol blob: b8e7e90d3e541eea7bacb540a64f8244556726e0
 - Model-input IDs and grader-key IDs match exactly, 21/21. The model-facing file contains only case_id and case_text.
 
 Composition: 9 core method/reporting defects; 1 source-version interpretation case; 6 adequate/qualified trigger cases; 4 no-trigger controls; and 1 target-trial-only control. There are 16 specialized triggers (9 core defects, 1 source-version interpretation, 6 adequate-method controls) and 5 nontriggers. Trigger status is distinct from whether the method is defective.
@@ -158,8 +158,8 @@ Paired execution remains NOT RUN because no zero-cost independent model-inferenc
 
 ## Manual paired-run packet and remaining boundary
 
-The exact owner-operated zero-model-API-spend packet is stored in private owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1 at MANUAL-CHAT-EXECUTION-PACKET.md (blob SHA b35e1c2d4a96c757e1f10357fa3181d048063864). It pins the exact public inputs and candidate draft, gives baseline and candidate prompts, requires matched model/reasoning/tool settings, separates the private grader key from both producing chats, and specifies a third blinded grading chat.
+The exact owner-operated zero-model-API-spend packet is stored in private owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1 at MANUAL-CHAT-EXECUTION-PACKET.md (blob SHA b35e1c2d4a96c757e1f10357fa3181d048063864). It pins the exact public inputs and standalone candidate rule (`docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md`, blob `483d062d8fd875f8792fca89e6d9b4aeac32d420`), gives baseline and candidate prompts, requires matched model/reasoning/tool settings, separates the private grader key from both producing chats, and specifies a third blinded grading chat.
 
-No independent-review-v1 file exists; do not claim one was completed. The prior v0.1 review is not a review of this v1 packet. The v1 packet remains DRAFT / NOT FROZEN / NOT RUN. The current public model-input blob is bf69ef4ee66a18d8a4084672bf600709b80a2c44, the private grader-key blob is b3600bd3494e658352a884f88f13ab1da5f5a356, and the private evaluation-protocol blob is ec920b4f7df7feabc06389cdcc323e44dc0c7c09. The active task lock binds these exact identities.
+No independent-review-v1 file exists; do not claim one was completed. The prior v0.1 review is not a review of this v1 packet. The v1 packet remains DRAFT / NOT FROZEN / NOT RUN. The current public model-input blob is bf69ef4ee66a18d8a4084672bf600709b80a2c44, the private grader-key blob is b3600bd3494e658352a884f88f13ab1da5f5a356, and the private evaluation-protocol blob is b8e7e90d3e541eea7bacb540a64f8244556726e0. The active task lock binds these exact identities.
 
 **Next action requiring the owner:** open the two producing Temporary Chats, follow the private packet, save both outputs unchanged, then open the third blinded grading chat. If the user does not run those chats, the benchmark remains prepared but unevaluated. No model outputs or scores exist. No paid inference, production protocol changes, PR, merge or deployment are authorized.
