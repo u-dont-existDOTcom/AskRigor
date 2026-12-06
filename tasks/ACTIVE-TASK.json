@@ -60,9 +60,9 @@
     "evaluationProtocol": "EVALUATION-PROTOCOL.md",
     "status": "20_case_pilot_v1_10_defect_5_adequate_5_no_trigger_or_target_trial_only_not_frozen_not_run"
   },
-  "benchmarkInputBlobSha": "9781ba27eb2382fd7fe19b8245a4c24fbad28c9e",
-  "privateGraderKeyBlobSha": "0259e5c8f3ad37c99801e309237a27e4ea910744",
-  "evaluationProtocolBlobSha": "d290f638d23d25f3064f98d01b90f3f2e8edcec7",
+  "benchmarkInputBlobSha": "eae3ea84b9944174a9352df4a97a6061223e17bd",
+  "privateGraderKeyBlobSha": "095edf0f68a4d6871d83f227001630695d80c02e",
+  "evaluationProtocolBlobSha": "e322bb10138620d667f6012aca517cd4a99a9ebb",
   "supersededBenchmarkArtifacts": [
     "owner-pages branch research/askrigor-longitudinal-gate-20261206: 11-case pilot; superseded",
     "owner-pages branch research/longitudinal-causal-method-gate-20261206: 18-case v0.2 pilot; superseded"
