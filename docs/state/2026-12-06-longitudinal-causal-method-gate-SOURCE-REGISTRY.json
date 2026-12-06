@@ -251,6 +251,22 @@
       "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11598638/",
       "auditPath": "docs/audits/2026-12-06-hernan-2024-immortal-time-bias-audit.md",
       "notes": "Full text inspected. Distinguishes post-assignment eligibility selection from post-eligibility strategy misclassification; explains time-zero synchronization, cloning/censoring/IPW, g-formula, and assignment versus per-protocol estimands."
+    },
+    {
+      "id": "coffman-et-al-2016-longitudinal-rct-methods",
+      "title": "To condition or not condition? Analysing 'change' in longitudinal randomised controlled trials",
+      "doi": "10.1136/bmjopen-2016-013096",
+      "pmid": "28039292",
+      "pmcid": "PMC5223669",
+      "access": "full_text_exhausted_and_study_method_audit_validated",
+      "primaryUrl": "https://doi.org/10.1136/bmjopen-2016-013096",
+      "fullTextUrl": "https://europepmc.org/articles/PMC5223669",
+      "contentSha256": "6395d7305428f8b98668e951dad2c1d3658db7d01aa55283fd8e1c4f63ca690b",
+      "auditPath": "docs/audits/2026-12-06-coffman-2016-longitudinal-rct-negative-control-audit.md",
+      "status": "full_text_and_method_audit_validated",
+      "auditSha256": "bf5acd2d211bf631c242b244b92d8003a1da0b336e8fd4e4b4d994bb007e4206",
+      "gateRole": "Negative control: baseline-randomized treatment-policy estimand with repeated fixed-time outcomes; standard ANCOVA/LDA/cLDA appropriate; no dynamic treatment or per-protocol feedback structure shown.",
+      "researchReceipt": "rr1~study_audit~doi=10.1136%2Fbmjopen-2016-013096,fig=consistent,figv=8.9+7.2,handle=aft1_QVPNI_kRAidePBZu4dRp5cSaYGq0FUzs,id=PMC5223669,pmcid=PMC5223669,pmid=28039292,status=complete_with_unresolved_fields,t=1796592625992,url=https%3A%2F%2Feuropepmc.org%2Farticles%2FPMC5223669~1796592625~_aA8jHHjR4oUXqWDfIczYA"
     }
   ]
 }
