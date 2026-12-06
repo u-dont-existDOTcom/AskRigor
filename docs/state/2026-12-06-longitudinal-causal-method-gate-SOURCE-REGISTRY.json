@@ -122,6 +122,53 @@
       "fullTextUrl": "https://arxiv.org/pdf/1903.06488",
       "notes": "Distinct 14 Feb 2019 arXiv version. No illustrative simulation section; generic strategy rule uses L(t-1)>x; strict inequality in the resource definition and <= in the optimizer. Kept separate from two later Research Square records.",
       "auditPath": "docs/audits/2026-12-06-caniglia-preprint-version-comparison.md"
+    },
+    {
+      "id": "daniel-cousens-de-stavola-2013",
+      "title": "Methods for dealing with time-dependent confounding",
+      "doi": "10.1002/sim.5686",
+      "access": "publisher_full_text_record_and_abstract_inspected",
+      "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/sim.5686",
+      "notes": "Tutorial compares g-computation, MSM/IPTW and g-estimation and method-selection considerations."
+    },
+    {
+      "id": "mansournia-et-al-2017",
+      "title": "Handling time varying confounding in observational research",
+      "doi": "10.1136/bmj.j4587",
+      "access": "full_pdf_inspected",
+      "url": "https://www.bmj.com/content/bmj/359/bmj.j4587.full.pdf",
+      "notes": "Explains treatment-confounder feedback and why conventional time-dependent Cox, random effects and GEE can be biased; introduces IPTW, parametric g-formula and g-estimation."
+    },
+    {
+      "id": "vansteelandt-sjoelander-2016",
+      "title": "Revisiting g-estimation of the Effect of a Time-varying Exposure Subject to Time-varying Confounding",
+      "doi": "10.1515/em-2015-0005",
+      "access": "publisher_full_text_inspected",
+      "url": "https://www.degruyterbrill.com/document/doi/10.1515/em-2015-0005/html",
+      "notes": "Discusses finite-sample bias/inefficiency of routine IPW when confounders strongly predict exposure, continuous exposure and time-varying effect modification; motivates g-estimation as an alternative."
+    },
+    {
+      "id": "jensen-et-al-2024",
+      "title": "Identification and responses to positivity violations in longitudinal studies: an illustration based on invasively mechanically ventilated ICU patients",
+      "doi": "10.1080/24709360.2024.2347709",
+      "access": "abstract_and_methodological_summary_inspected",
+      "url": "https://www.tandfonline.com/doi/abs/10.1080/24709360.2024.2347709",
+      "notes": "Distinguishes structural from practical positivity violations; trimming and dynamic/stochastic intervention changes the target estimand."
+    },
+    {
+      "id": "chatton-et-al-2025",
+      "title": "Is Checking for Sequential Positivity Violations Getting You Down? Try sPoRT!",
+      "identifier": "arXiv:2412.10245v3",
+      "access": "full_pdf_located_audit_pending",
+      "url": "https://arthurchatton.netlify.app/publication/chatton-sport-2025/chatton-sport-2025.pdf",
+      "notes": "Sequential Positivity Regression Tree method for diagnosing positivity violations across time and subgroups."
+    },
+    {
+      "id": "hernan-et-al-2024",
+      "title": "A structural description of biases that generate immortal time",
+      "access": "full_text_record_inspected",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11598638/",
+      "notes": "Explains selection and misclassification mechanisms from eligibility/assignment/follow-up misalignment; target-trial emulation aligns these at time zero."
     }
   ]
 }
