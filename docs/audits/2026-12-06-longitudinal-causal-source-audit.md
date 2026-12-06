@@ -121,3 +121,52 @@ The correct next step is to map these questions against the complete current HRP
 - Cole 2007 full PDF has been obtained and partially inspected; the complete discussion/appendix continuation remains outstanding.
 - Robins et al. (2000) complete primary text remains outstanding.
 - Cole/Hudgens erratum is inspected; parent case-cohort paper remains outstanding.
+
+
+## 5. Cole et al. (2012): parent case-cohort paper and Appendix 1
+
+**Source:** Cole SR, Hudgens MG, Tien PC, Anastos K, Kingsley L, Chmiel JS, Jacobson LP, “Marginal Structural Models for Case-Cohort Study Designs to Estimate the Association of Antiretroviral Therapy Initiation With Incident AIDS or Death,” *American Journal of Epidemiology* 175(5):381–390 (2012), DOI [10.1093/aje/kwr346](https://doi.org/10.1093/aje/kwr346), PMID 22302074, PMCID PMC3282878. [PMC full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC3282878/).  
+**Access:** complete PMC full text, Appendix 1, and indexed Appendix 2 simulation description inspected. The erratum is separately inspected.
+
+### Design and estimand
+
+- 950 HIV-1-positive adults from MACS and WIHS, followed 1995–2007.
+- 211 AIDS/death events in 4,456 person-years in the full cohort.
+- An illustrative 20% random subcohort contains 190 people, including 41 cases; the case-cohort sample adds the 170 cases outside the subcohort.
+- Exposure: HAART initiation versus no antiretroviral therapy, represented as an initiation indicator; also a cumulative-average exposure analysis.
+- Follow-up ends at AIDS/death, initiation of non-HAART therapy, dropout (two consecutive missed visits), or study end.
+- The target causal interpretation is an initiation-strategy / intention-to-treat-like effect, not a sustained-adherence effect. The authors did not adjust for therapy cessation and explicitly explain why that choice was intentional.
+
+### Weighting and case-cohort mechanics
+
+- The full-cohort marginal structural Cox model uses product weights (W_i(t)=W_i^X(t)W_i^C(t)), for treatment initiation and censoring.
+- Appendix 1 defines the longitudinal treatment and censoring weights as products of conditional probabilities across visits; denominator probabilities condition on past treatment/covariate histories and remaining uncensored.
+- Pooled logistic regression estimates the weight components. Baseline predictors include age, sex, CD4 count and log10 viral load; time-varying prior CD4 and viral load are modeled flexibly using restricted cubic splines.
+- Censoring includes dropout and initiation of non-HAART therapy. Right-censoring is assumed ignorable conditional on measured covariates.
+- For the case-cohort partial likelihood, the risk-set denominator is formed from subcohort members plus the case, rather than the full cohort.
+- In the case-cohort weight models, cases (inside or outside the subcohort) receive sampling weight 1; noncases inside the 20% subcohort receive weight 5; noncases outside the subcohort are not used to estimate the weights.
+- The observed weight distributions are reported separately for full cohort, subcohort and case-cohort. Truncating the full-cohort weights at the 1st/99th percentiles moved the HR from 0.41 to 0.48 (95% CI 0.31–0.74), slightly muting the effect and improving precision; the authors used untruncated weights thereafter.
+
+### Results and simulation
+
+- Weighted HR for AIDS/death: 0.41 (95% CI 0.26–0.65) in the full cohort; 0.47 (0.26–0.83) in the case-cohort sample.
+- Conventional adjusted HRs were much closer to the null: 0.96 in the full cohort and 1.09 in the case-cohort sample.
+- Appendix 2 reports 5,000 Monte Carlo simulations. The authors state the proposed case-cohort method yielded approximately unbiased estimates, approximately valid type-I error under the null and appropriate 95% CI coverage. The case-cohort design recovered much of the precision lost by using the subcohort alone.
+
+### Assumptions and erratum scope
+
+The authors state that causal interpretation relies on no unmeasured confounding and correct weight models; right-censoring must be ignorable conditional on measured covariates; therapy initiation and outcome must be measured without error; consistency and positivity must hold. They argue positivity was plausible in this data because treatment initiation occurred across CD4/viral-load strata, but this qualitative argument is not equivalent to a comprehensive empirical sequential-positivity diagnostic.
+
+The 2012 erratum (DOI 10.1093/aje/kws170) corrects notation in the weighted partial-likelihood contribution for the case-cohort expression and the full-cohort expression in Appendix 1. It explicitly says the notation error had no consequences for results or simulations. This is a formula-notation correction with no reported downstream result change, not evidence of a failed analysis.
+
+### Methodological interpretation
+
+This source adds a different diagnostic family from the Cain dynamic-regime example:
+- sampling-design-aware weighted risk sets;
+- joint treatment and ordinary censoring weights;
+- separate case-cohort sampling weights inside the weight-model estimation;
+- sensitivity of effect estimates to weight truncation;
+- explicit no-unmeasured-confounding, censoring, consistency and positivity assumptions.
+
+Do not conflate the case-cohort sampling weights with the inverse-probability treatment/censoring weights. Do not interpret the erratum as changing the substantive result. The paper is a useful positive fixture for a source audit that checks whether a case-cohort MSM has respected the sampling design in both the partial likelihood and the weight models.
+
