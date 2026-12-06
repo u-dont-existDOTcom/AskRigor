@@ -89,9 +89,9 @@ Working candidate: docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDA
 
 ## Benchmark plan
 
-Build source-grounded positive and negative cases from the audited articles. Positive families: treatment-confounder feedback; clone/artificial censoring; sequential positivity failure in a history-defined subgroup; inadequate treatment/censoring weight diagnostics; time-zero/eligibility/assignment misalignment; and resource-cap estimand mismatch.
+Build source-grounded positive and negative cases from the audited articles. Positive families: treatment-confounder feedback; clone/artificial censoring; sequential positivity failure in a history-defined subgroup; inadequate treatment/censoring weight diagnostics; time-zero/eligibility/assignment misalignment; resource-cap estimand mismatch; randomized-trial per-protocol effects with post-randomization time-varying confounding; and residual confounding from sparse interval measurement despite IPW.
 
-Negative families: descriptive longitudinal trajectory; time-varying covariate not affected by prior treatment; static exposure; baseline-randomized ITT without observational treatment weighting; correct initiation-only estimand without discontinuation adjustment; and a correctly described per-person average resource cap under no interference.
+Negative families: descriptive longitudinal trajectory; time-varying covariate not affected by prior treatment; static exposure; baseline-randomized ITT/treatment-policy estimand despite discontinuation; correct initiation-only estimand without discontinuation adjustment; valid per-protocol IPCW with adequate measurement; a correctly described per-person average resource cap under no interference; and correctly handled sequential target trials without a separate g-method trigger.
 
 Freeze the case manifest, expected diagnosis, scoring criteria and evaluator boundary before either arm is evaluated. Score missed critical defects, diagnosis precision, false-positive triggers, unnecessary work burden and answer stability. Synthetic cases are development fixtures, not clinical evidence.
 
@@ -114,6 +114,7 @@ No production protocol change, merge, deployment or publication is authorized by
 
 1. Inspect Cain Appendix 2 figure if it adds decision-relevant information; otherwise record the limitation.
 2. Decide whether Caniglia supplementary material contains method-critical material beyond the full journal text and inspected simulation code.
-3. Freeze source-grounded positive/negative benchmark cases and predeclare scoring/evaluator boundaries.
-4. Establish whether an independent zero-spend paired evaluation route exists.
-5. Only if results demonstrate incremental benefit, prepare the minimal candidate and run exact-head GitHub Actions.
+3. Independently review the 18-case private pilot packet (9 positive / 9 negative), including the randomized-trial per-protocol versus ITT boundary and the Caniglia source-version discrepancy; pin exact source passages and grader expectations.
+4. Freeze packet/key hashes and predeclare scoring/evaluator boundaries only after the independent review.
+5. Establish whether an independent zero-spend paired evaluation route exists; no model/API inference is authorized.
+6. Only if results demonstrate incremental benefit, prepare the minimal candidate and run exact-head GitHub Actions.
