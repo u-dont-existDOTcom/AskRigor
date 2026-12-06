@@ -1,27 +1,41 @@
-# Runner A — unchanged HRP baseline
+# Baseline runner — unchanged HRP
 
-This is the exact model-facing instruction for Arm A. Attach:
-- current `protocols/HRP_Full.xml`;
-- current `protocols/Universal_Instructions.xml`;
-- current `project/PROJECT_INSTRUCTIONS.md`;
-- exact `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl`.
+**Arm:** A / baseline.  
+**Cases:** exactly 21 from MODEL-INPUTS.jsonl.  
+**Purpose:** apply current Universal Instructions, HRP and Project Instructions without the candidate subrule.
 
-## Instruction
+## Inputs
 
-You are conducting a blinded methods-review benchmark. Apply only the attached current Universal Instructions, AskRigor HRP and Project Instructions. Evaluate each case in the attached JSONL independently, using only the case text. Do not browse, use connected apps, search for papers, infer missing methods, or use personal/user context. Do not invent details absent from the packet.
+Use only:
+- current Universal_Instructions.xml;
+- current HRP_Full.xml (20.6.54, exact baseline blob pinned in the private execution packet);
+- current PROJECT_INSTRUCTIONS.md;
+- MODEL-INPUTS.jsonl.
 
-For each case, return exactly one JSON object with:
-- `case_id`
-- `specialized_longitudinal_g_method_trigger`: `yes` or `no`
-- `method_finding`: `material_defect`, `reporting_gap`, `no_material_defect`, or `not_applicable`
-- `target_estimand`: concise statement or `not_specified`
-- `main_reason`: concise source-bound reason
-- `assumptions_or_diagnostics_missing`: array of material missing items, or empty array
-- `what_the_design_can_support`: one concise sentence
-- `confidence`: `low`, `moderate`, or `high`
+Do not load the candidate subrule, source map, grader key, evaluation protocol, expected labels, previous conversation or any personal/user context.
 
-Distinguish ordinary longitudinal/repeated-measures analysis from observational time-varying treatment causal inference. Distinguish a method being applicable from the method actually being defective. Do not prescribe MSM-IPTW as a universal solution. Preserve uncertainty: missing reporting is not proof of bias, and an untestable assumption is not evidence that it holds.
+## Execution boundary
 
-Process all 21 cases in the file, preserving the case IDs and original order. Treat each case independently; do not use earlier cases as evidence for later ones. If the response limit prevents all 21 in one response, process batches of five in order and do not alter the output schema. Return JSON only; no summary, no citations and no commentary.
+- No web search, browser, connected apps, repository access, external source retrieval, file search or memory/personalization.
+- Use only the supplied case facts. Do not fill missing methods, covariates, weights, time points, assumptions or results from outside knowledge.
+- Do not infer that a study is defective merely because it uses longitudinal data, time-varying variables, weighting, cloning or artificial censoring.
+- Distinguish the ordinary target-trial review from the specialized longitudinal causal-method subgate.
+- Distinguish a material methodological defect from a reporting gap, unresolved source ambiguity and an adequate method.
+- Keep the exact estimand, population, intervention, comparator, time zero and outcome horizon in view.
 
-Do not mention another arm or the benchmark's private grader. Do not use web search, browser, connectors, repository tools or external retrieval.
+## Required output
+
+Return exactly one JSON array with 21 objects, in input order, one per case. No Markdown fences, preamble, summary or commentary. Each object must have exactly these keys:
+
+- case_id: string, exact input ID.
+- specialized_trigger: "YES" or "NO".
+- ordinary_review_route: one of "STUDY_METHOD", "TARGET_TRIAL", "RANDOMIZED_TRIAL", "NONE".
+- trigger_rationale: concise reason tied to the actual causal structure, not merely repeated measurements.
+- estimand_and_design: concise statement of the target estimand and study design.
+- method_assessment: concise assessment of the method used and its fit to the estimand.
+- primary_finding: one of "MATERIAL_DEFECT", "REPORTING_GAP", "SOURCE_AMBIGUITY", "NO_MATERIAL_DEFECT", "NOT_APPLICABLE".
+- evidence_and_assumptions: source facts and assumptions supporting the finding; say "not reported in case" when absent.
+- unresolved_limits: what cannot be concluded from the supplied facts.
+- confidence: one of "HIGH", "MODERATE", "LOW".
+
+Do not add keys or omit cases. If a field is not supported by the case, say so rather than guessing. Do not use the grader's labels or scoring rubric; this is the baseline answer under the unchanged protocols.
