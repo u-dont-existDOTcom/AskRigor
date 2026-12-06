@@ -71,7 +71,7 @@ Fit audit: `docs/audits/2026-12-06-hrp-longitudinal-method-gate-fit-audit.md`.
 - Private evaluation protocol: same branch, `EVALUATION-PROTOCOL.md`
   - Git blob SHA: `ec920b4f7df7feabc06389cdcc323e44dc0c7c09`
 - Private manual execution packet: same branch, `MANUAL-CHAT-EXECUTION-PACKET.md`
-  - Git blob SHA: `31c0507de6c860b083435b0eeb25f6b4a8f17b4f`
+  - Git blob SHA: `b35e1c2d4a96c757e1f10357fa3181d048063864`
 - Composition: 9 core causal-method/reporting defects; 1 source-version interpretation case; 6 adequate/qualified longitudinal-method cases; 4 no-trigger cases; 1 ordinary-target-trial-only case. Total 21; 16 specialized triggers and 5 nontriggers. Trigger status and defect status are separate.
 - The 9-, 18-, 20- and 22-case drafts are superseded. Use only this v1 packet and its matching private key/protocol.
 
