@@ -165,8 +165,8 @@ The Appendix 2 figure image itself remains inaccessible through the current web 
 - Public model-input blob: eae3ea84b9944174a9352df4a97a6061223e17bd.
 - Private grader-key blob: 3710a3e1fe6060b6cae41a5a7ae8a98abadcd187.
 - Private evaluation-protocol blob: 0c07cd06011d3c7b73bc280ae698d5d0ceabf082.
-- 20 unique input IDs and 20 unique key IDs match one-to-one; input records expose only case_id and case_text; no answer/grader fields are present.
-- Composition: 9 trigger-defect, 1 trigger-defect/source-interpretation, 5 trigger-adequate, 4 no-trigger and 1 no-trigger-target-trial-only.
+- 20 unique input IDs and 20 unique key IDs match one-to-one; input records expose only case_id and case_text; no answer/grader fields are present. The Caniglia LCM-18 source-version interpretation case is scored separately from the 9 core method defects.
+- Composition: 9 core trigger-defect, 1 trigger-source-interpretation (not a core causal-method defect), 5 trigger-adequate, 4 no-trigger and 1 no-trigger-target-trial-only.
 - The pilot remains not frozen/not run; no model outputs or scores exist.
 
 
