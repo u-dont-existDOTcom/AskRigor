@@ -96,3 +96,16 @@ No production HRP/Universal mutation, paid inference, merge, deployment, publica
 ## Resume instruction
 
 Read tasks/ACTIVE-TASK.json, this checkpoint, the source registry, consolidated source audit, HRP coverage map, fit audit and candidate draft from this branch. Continue with source-grounded positive/negative benchmark case construction. Do not use laptop storage.
+
+
+## Additional source-grounded structure-separation case
+
+Dickerman et al. (2019), “Avoidable flaws in observational analyses: an application to statins and cancer” (DOI 10.1038/s41591-019-0597-x), has now been retrieved as a complete 25-page accepted-version PDF and passed AskRigor's 13-domain source-linked study-method audit. The full audit is saved at `docs/audits/2026-12-06-dickerman-2019-sequential-trial-per-protocol-audit.md`.
+
+This is a particularly useful benchmark case:
+- It emulates 194 sequential monthly trials, with dynamic statin initiation/continuation strategies.
+- Its per-protocol analysis censors deviations and uses time-varying nonstabilized inverse-probability weights, truncated at the 99th percentile.
+- It also demonstrates severe immortal-time/selection bias from classifying people by observed postbaseline treatment duration.
+- But it does **not** demonstrate that prior statin exposure caused the time-varying covariates in the per-protocol weights. It must not be cited as proof of treatment-confounder feedback.
+
+The candidate draft and source registry now include this as a positive case for sequential trial emulation, dynamic strategy/per-protocol weighting and immortal-time-bias detection, and a negative control for unsupported treatment-confounder-feedback claims. This directly tests whether the proposed gate can distinguish related but non-equivalent causal structures.
