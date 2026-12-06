@@ -97,6 +97,13 @@ The correction DOI 10.1093/aje/kws170 corrects notation in the weighted partial-
 
 The first source-audit tranche is saved at `docs/audits/2026-12-06-longitudinal-causal-method-source-audit.md`. It records complete-paper inspection for Robins et al. (2000) and Cole et al. (2007), the Appendix 2 methods excerpt for Cain et al. (2011), the complete 2019 Caniglia preprint plus the 2021 version-of-record record, and the Cole/Hudgens 2012 notation erratum. The Caniglia version comparison remains incomplete.
 
+## Source audit artifacts added
+
+- Cain et al. (2011), including Appendix 2: `docs/audits/2026-12-06-cain-2011-appendix2-longitudinal-method-audit.md`. This records the strategy definitions, eligibility/time origin, copy-per-compatible-threshold design, artificial censoring, treatment/censoring weights, outcome-specific rule and limitations.
+- Cole et al. / Hudgens (2012), including the parent article's Appendix 1 and Appendix 2 plus the erratum: `docs/audits/2026-12-06-cole-hudgens-2012-case-cohort-msm-audit.md`. This distinguishes case-cohort sampling weights from treatment/censoring weights, documents the risk-set construction, and records the erratum's explicit no-consequences statement.
+
+The source registry records these as audited, with the Cain appendix figure still outstanding. These are source-specific method audits, not validation of the underlying datasets or causal assumptions.
+
 ## Benchmark design
 
 Compare two arms on identical, source-grounded cases:
@@ -139,7 +146,7 @@ Task completion requires protected merge and a durable closeout receipt; this pl
 1. Obtain and audit the complete Cole 2007 publisher PDF, including the precise weight formulas, censoring assumptions, sensitivity analyses, and weight diagnostics.
 2. Obtain Cain 2011 PMCID PMC3610527 full text and Appendix 2; audit exact estimand, eligibility, clone/censor/weighting procedures, time-zero and positivity.
 3. Obtain the Cole/Hudgens parent article and Appendix 1; compare the corrected likelihood expressions to the parent paper and assess the correction's limited notation-only scope.
-4. Complete the Caniglia 2019 (both preprint records) versus 2021 version-of-record comparison, including exact changes to equations, tables, footnotes, and assumptions.
+4. Complete the Caniglia 2019 preprint versus 2021 version-of-record comparison, including exact changes to equations, tables, footnotes, and assumptions.
 5. Finish the scholarly prior-work map, identify the exact behavior not already covered by HRP, and decide reuse/adapt/compose/experiment.
 6. Recover and reproduce the failing GitHub test evidence on the new branch; resolve fixture identity, SSH synthetic execution, and HTTP timeout causes without spending on model APIs.
 7. Build the frozen positive/negative case manifest and paired benchmark harness.
