@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "status": "active_source_audit_core_complete_hrp_gap_and_benchmark_open",
+  "status": "active_hrp_gap_mapped_development_pilot_prepared_benchmark_not_run",
   "exclusive": true,
   "requiredBranch": "chat/longitudinal-causal-method-gate-20261206",
   "baselineCommit": "578cc6fd6c15e4b57419dccd81bcf850622a7f76",
@@ -35,5 +35,12 @@
     "No benchmark freeze before source validation and case-definition review.",
     "No PR until exact-head tests, typecheck, build, source audit and benchmark acceptance pass.",
     "No merge or deployment under this task."
-  ]
+  ],
+  "benchmarkPilot": {
+    "repository": "u-dont-existDOTcom/owner-pages",
+    "branch": "research/askrigor-longitudinal-gate-20261206",
+    "modelFacing": "askrigor/longitudinal-causal-gate/model-facing-pilot-v0.1.md",
+    "privateAnswerKey": "askrigor/longitudinal-causal-gate/private-answer-key-v0.1.md",
+    "status": "development_only_not_frozen_not_run"
+  }
 }
