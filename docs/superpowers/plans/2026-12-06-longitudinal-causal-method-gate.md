@@ -124,10 +124,10 @@ No production protocol change, merge, deployment or publication is authorized by
 ## Benchmark pilot prepared — 2026-12-06
 
 The canonical 20-case semisynthetic development pilot is saved:
-- Public model inputs: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl` (current blob SHA `ece225de2e4444f519edaaf6e48ecaf985b9f569`)
+- Public model inputs: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl` (current blob SHA `c46116aa09162d203b893c7b59874b4c0b72a4d9`)
 - Public instructions: `benchmarks/longitudinal-causal-method-gate/v1/README.md`
 - Private grader key and scoring rubric: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, `research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json` (blob SHA `3710a3e1fe6060b6cae41a5a7ae8a98abadcd187`)
-- Private paired-evaluation protocol: same branch, `EVALUATION-PROTOCOL.md` (blob SHA `0c07cd06011d3c7b73bc280ae698d5d0ceabf082`)
+- Private paired-evaluation protocol: same branch, `EVALUATION-PROTOCOL.md` (blob SHA `e190383e76e5c7bfd224d54e46c565a2cb1bebf6`)
 
 The pilot contains 10 source-grounded defect cases, 5 cases where the specialized review should trigger but find no material defect, 4 no-trigger controls, and 1 no-trigger case that still requires the ordinary target-trial audit. The model-facing file contains only case IDs and neutral prompts; it contains no expected labels, rubric or source mappings. The private key is in the private owner-pages repository. The exact public input blob was read back and parsed as 20 unique JSONL cases. The private key contains a one-to-one set of 20 expected classifications; LCM-18 is scored separately as source-version interpretation.
 
