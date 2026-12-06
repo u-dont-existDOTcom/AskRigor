@@ -71,11 +71,12 @@ Each domain finding is currently a generic record containing `domain`, `status`,
 The source audits show that “longitudinal” is not itself the trigger. The proposed conditional review should activate only when the study makes a causal claim about a time-varying exposure/treatment or dynamic strategy and at least one material structure applies:
 
 - **Treatment-confounder feedback:** a post-baseline covariate predicts later treatment and outcome, and prior treatment can affect that covariate.
-- **Dynamic treatment strategy:** a sequence of decisions depends on evolving covariate/treatment history, including thresholds, grace periods, switching, escalation, de-escalation or monitoring.
+- **Dynamic treatment strategy:** a sequence of decisions depends on evolving covariate/treatment history, including thresholds, grace periods, switching, escalation, de-escalation or monitoring, and the causal contrast is estimated from observational treatment decisions or from post-randomization adherence/deviation with time-varying confounding.
 - **Clone/replicate plus artificial censoring:** people are copied across compatible strategies and copies are censored when observed care deviates.
-- **Sequential trial emulation:** repeated target trials use changing eligibility/time origins and treatment assignment.
 
-Do not trigger merely because of repeated measures, prospective follow-up, time-dependent covariates, or a time-dependent Cox model.
+Repeated/sequential target-trial emulation by itself remains within the existing TargetTrialEmulation rule. It activates the longitudinal g-method subgate only if treatment-confounder feedback, a dynamic strategy requiring sequential causal identification, or clone-specific artificial censoring is also present. For randomized trials, an intention-to-treat assignment effect does not require observational treatment weights; a per-protocol/adherence effect may trigger when post-randomization deviations or censoring are confounded by evolving prognosis.
+
+Do not trigger merely because of repeated measures, prospective follow-up, time-dependent covariates, a time-dependent Cox model, or a sequence of nested target trials.
 
 When triggered, require:
 1. the target population, eligibility, exact strategies/comparator, time zero, follow-up, outcome horizon and estimand;
