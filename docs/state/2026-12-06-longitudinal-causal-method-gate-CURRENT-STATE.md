@@ -30,26 +30,42 @@ Determine whether a conditional extension to AskRigor's existing `StudyMethodRel
 
 ## Canonical benchmark v1 — prepared, not frozen or run
 
-- Public inputs: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl`
-  - Git blob SHA: `a6029c42e954fa082a0cfbf45deb1d86fdf51c0b`
+- Public model inputs: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl`
+  - Git blob SHA: `bf69ef4ee66a18d8a4084672bf600709b80a2c44`
   - 21 unique JSONL records; each exposes only `case_id` and `case_text`.
 - Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, `GRADER-KEY.json`
-  - Git blob SHA: `e226b6f48ef5c948c88e08192499c977ad83d16d`
+  - Git blob SHA: `b3600bd3494e658352a884f88f13ab1da5f5a356`
 - Private evaluation protocol: same private branch, `EVALUATION-PROTOCOL.md`
-  - Git blob SHA: `2883e19af4c170874a1fd3b4c7667ac0d86de164`
-- Case composition: 9 core causal-method defects; 1 source-version interpretation case (LCM-18, not a core method defect); 5 adequate/qualified trigger controls; 4 no-trigger controls; 1 target-trial-only control. Total 20; 15 specialized triggers and 5 nontriggers.
-- The active lock binds these exact hashes. Re-fetch and compare them immediately before any evaluation. No model outputs or scores exist; the benchmark is not frozen.
+  - Git blob SHA: `ec920b4f7df7feabc06389cdcc323e44dc0c7c09`
+- Manual execution packet: same private branch, `MANUAL-CHAT-EXECUTION-PACKET.md`
+  - Git blob SHA: `31c0507de6c860b083435b0eeb25f6b4a8f17b4f`
+- Candidate subrule draft: `docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-DRAFT.md`
+  - Git blob SHA: `bde497ec11b2185bc2496d0565965ec6bc8dcc20`
+- Composition: 9 core causal-method defects; 1 source-version interpretation case; 6 adequate-method trigger controls; 4 no-trigger controls; 1 target-trial-only control. Total 21; 16 specialized triggers and 5 nontriggers. Trigger status is distinct from defect status.
+- LCM-18 preserves the source-version ambiguity: all inspected versions retain generic prior-visit (L(t-1)>x); the journal does not correct this to a current-visit below-threshold indicator. The separate two-time-point simulation is not the generic monitoring example.
+- LCM-21 tests sequential trial/per-protocol emulation without evidence of treatment-confounder feedback; it should trigger the conditional review but not invent feedback.
 
-## Execution boundary
+The active task lock binds the exact current hashes above. The private evaluation protocol binds the model-input and grader-key hashes. Re-fetch and compare all hashes immediately before execution. The packet remains draft, not frozen, and not run. No model outputs or scores exist.
 
-No verified zero-cost route is available in this session for two isolated, identical-configuration model contexts with web, browser, repository, connector and file-search access disabled. The connected tools do not expose direct model inference or task launch. Paid model/API inference is prohibited by the task's zero-spend boundary; self-evaluation by the producing model is also prohibited. Therefore the paired baseline/candidate run has **not** been performed and no comparative result is claimed.
+## Execution boundary and owner action
+
+A zero-model-API-spend manual route is prepared using three separate ChatGPT Temporary Chats:
+1. unchanged-HRP baseline;
+2. candidate-HRP;
+3. blinded grader, only after both outputs are frozen.
+
+The exact prompts, artifact identities, model/reasoning matching requirements, no-web/no-connector constraints, private-key handling, output schema and stop conditions are in the private manual packet. This is owner-operated; this chat cannot create or control the separate Temporary Chats. No automated task-launch route is available. Do not self-evaluate, use paid inference or provider spend, or proceed if the UI cannot enforce identical model/reasoning/tool boundaries.
+
+**Minimum owner action:** open the two producing Temporary Chats, attach the exact common artifacts specified in the packet, run both arms without cross-chat contamination, save both outputs unchanged, then open the third blinded grading chat. No laptop/local storage is needed; all artifacts are in GitHub.
 
 ## Next work
 
-1. Finish independent review of the exact 21 model-input cases, private grader key, source mappings and predeclared scoring thresholds; resolve any remaining case/key mismatch before freezing.
-2. Reconfirm the exact three Git blob hashes and 21/21 case-ID match after that review.
-3. Determine whether a genuinely zero-cost, isolated, same-model paired execution route exists. If none exists, preserve the prepared artifacts and report the exact capability boundary; do not substitute self-evaluation or paid inference.
-4. Only if a valid paired run demonstrates incremental benefit, prepare a minimal candidate change and run exact-head GitHub Actions. No production HRP/Universal change, PR, merge or deployment is authorized now.
+1. Owner executes the manual three-Temporary-Chat packet or identifies an authorized zero-cost route that preserves the same isolation.
+2. Re-fetch the exact public input, candidate, private key and evaluation-protocol blobs immediately before execution.
+3. Preserve outputs unchanged and freeze them before blinded grading.
+4. Score only with the private grader key; keep interface failures separate from semantic errors.
+5. Treat results as an exploratory pilot, not general validation. A larger untouched holdout is required before any efficacy claim.
+6. No production HRP/Universal change, MCP schema change, PR, merge or deployment is authorized by this pilot.
 
 ## Superseded artifacts
 
