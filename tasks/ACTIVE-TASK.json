@@ -121,7 +121,7 @@
   "privateGraderKeyGitBlobSha": "acd9e516ca56f12db872bcee11217aa2a3827fe7",
   "evaluationProtocolGitBlobSha": "6b872fe70e39b3375f7d043a9a4ef952903404d4",
   "manualExecutionPacket": "research/askrigor-longitudinal-causal-benchmark-v2/MANUAL-CHAT-EXECUTION-PACKET.md",
-  "manualExecutionPacketBlobSha": "377fd816b9ed9f4819d85001215405461f2bc691",
+  "manualExecutionPacketBlobSha": "4b8e0ed41c56e2cb80d450f73e6d055b2a72e1d3",
   "benchmarkCaseCount": 22,
   "candidateDraftBlobSha": "bde497ec11b2185bc2496d0565965ec6bc8dcc20",
   "candidateRule": "u-dont-existDOTcom/AskRigor:docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md",
@@ -136,7 +136,7 @@
   "supersededBenchmarkVersions": [
     "longitudinal-causal-method-gate-pilot-v1"
   ],
-  "manualExecutionPacketGitBlobSha": "ba457a3234ceddd3a83cd380be584536bdf3e536",
+  "manualExecutionPacketGitBlobSha": "4b8e0ed41c56e2cb80d450f73e6d055b2a72e1d3",
   "caseReviewDirective": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v2/CASE-REVIEW-DIRECTIVE.md",
   "caseReviewDirectiveBlobSha": "d474e4b797662c377b3a7f7adfe5fb5b52cc574b"
 }
