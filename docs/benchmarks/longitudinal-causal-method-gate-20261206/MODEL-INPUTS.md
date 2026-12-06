@@ -85,4 +85,4 @@ An observational study constructs a sequence of nested target trials, each with 
 
 ## Case C18
 
-A paper estimates a dynamic monitoring strategy under an explicitly hypothetical cap on the expected average number of tests per person. It states that individuals may receive more or fewer tests than the average and explicitly excludes competition between patients and queueing for finite appointments. It limits its conclusion to the expected per-person resource-use estimand and does not claim to solve real-world appointment allocation.
+A study evaluates a single baseline treatment decision under a cap on the expected proportion of the population treated. There is no repeated decision sequence, no evolving treatment/covariate history and no dynamic strategy. The paper explicitly defines the estimand as the best point-exposure strategy within a specified class and assumes no interference; it does not claim to solve queueing or appointment allocation.
