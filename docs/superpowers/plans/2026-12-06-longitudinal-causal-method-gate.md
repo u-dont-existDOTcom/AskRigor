@@ -190,3 +190,8 @@ The branch remains research/development only. No production protocol, app code, 
 The first source audit now includes the complete 2019 Research Square Caniglia PDF and the 2021 journal author manuscript, plus the Cole/Hudgens 2012 parent article and its erratum. It distinguishes the two different Robins/Hernán 2000 articles (DOIs 00011 and 00012) rather than conflating their titles. See `docs/audits/2026-12-06-longitudinal-causal-method-source-audit.md` and the separate Cain Appendix 2 audit.
 
 The 2021 Caniglia version adds a stochastic-strategy extension and an illustrative simulation absent from the 2019 Research Square PDF; the applied HIV example and main selected threshold/results are retained. The journal version's strict-versus-nonstrict resource inequality is a specific source-interpretation issue for the benchmark. Cole/Hudgens' erratum is algebraically equivalent notation, consistent with its no-result-impact statement.
+
+
+## Current consolidated status — 2026-12-06
+
+The current authoritative source registry, detailed source audits, candidate draft and exact HRP/MCP coverage map supersede earlier provisional source-status and next-step statements above. The core source audit is complete enough to begin benchmark construction; only the Cain Appendix 2 figure image and any decision-relevant Caniglia supplement material remain optional source refinements. The next step is to freeze source-grounded positive/negative cases and a no-trigger set, then predeclare scoring and evaluation boundaries before running the paired benchmark. The residual gap is a conditional subrule within the existing StudyMethodReliabilityGate; no new MCP tool/schema domain or parallel top-level module is justified.
