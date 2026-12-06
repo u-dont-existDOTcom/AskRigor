@@ -271,3 +271,8 @@ The initial candidate case set is saved but not frozen. No model runs or scoring
 ## Caniglia simulation-code source
 
 The 2021 journal manuscript's illustrative simulation has an author-associated public code repository: `https://github.com/CausalInference/Resource_Constrained_dynMSM_Simulation`. The repository's `rc_sim.R` and README were inspected at the current public `main` tree; the audit is `docs/audits/2026-12-06-caniglia-journal-simulation-code-audit.md`. It is one 25,000-subject illustrative data-generating process plus a one-million-subject Monte Carlo evaluation of the fitted strategies, not a repeated-simulation robustness validation. No private HIV-CAUSAL data are included.
+
+
+## Caniglia source-lineage correction (2026-12-06)
+
+The source packet contains four distinct records: arXiv:1903.06488v1, Research Square rs.2.17008/v1 (8 Nov 2019), Research Square rs.2.18323/v1 (6 Dec 2019), and the 2021 journal article. Direct full-text searches of all three 2019 PDFs show no simulation section or 25,000-subject simulation. The 2021 journal author manuscript contains the illustrative simulation. The two Research Square versions both use the generic indicator `L_{t-1}>x` and non-strict resource cap `<=kappa`; arXiv uses the same indicator but strict `<kappa`; the journal changes the indicator to `L_t<x` and retains `<=kappa`. The strategy indicator remains a source-level inconsistency until the authors' code or clarification establishes implementation impact. See `docs/audits/2026-12-06-caniglia-preprint-version-comparison.md`.
