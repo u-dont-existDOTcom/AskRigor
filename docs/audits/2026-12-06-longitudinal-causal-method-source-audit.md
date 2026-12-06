@@ -205,3 +205,24 @@ Negative / anti-overtrigger cases:
 - correctly specified per-person average resource cap that does not claim to model competition for finite capacity.
 
 These cases are not yet frozen or scored. Synthetic examples will be development fixtures, not evidence of clinical validity.
+
+
+## 6. Caniglia simulation-code readback
+
+The 2021 article links the public repository https://github.com/CausalInference/Resource_Constrained_dynMSM_Simulation. Its README describes the R script as implementing the paper's simulation experiments. The repository's main branch at commit 09c4dc8410aff3e77ab8193118d506f9dd036077 contains README.md, rc_sim.R, and a Word readme.
+
+The R script was inspected. It:
+- generates N=25,000 observational subjects at two treatment decision times;
+- makes treatment at each time more likely when the absolute value of the time-varying covariate is larger;
+- lets first treatment alter the second covariate, which then affects second treatment and the outcome, creating the intended treatment-confounder feedback structure;
+- fits inverse-probability weights from a pooled logistic treatment model;
+- expands subjects over a grid of 61 × 61 candidate threshold strategies (3,721 strategies), retains histories compatible with each strategy, and fits two weighted dynamic MSMs for outcome and resource use;
+- optimizes the outcome subject to the resource-use cap;
+- simulates 1,000,000 counterfactual subjects under the estimated unconstrained strategy, constrained strategy, and a naive policy that follows the unconstrained strategy until resources run out.
+
+**Reproducibility boundary:** the inspected rc_sim.R does not set a random seed and does not loop over repeated independent data-generating runs. The one-million-person runs are Monte Carlo approximations of counterfactual mean outcomes for the fitted policies, not repeated replications of the full estimator. The script therefore demonstrates the paper's illustrative mechanism and policy comparison; it is not a repeated-simulation coverage/robustness validation of the dyn-MSM estimator. The repository has no tests or pinned dependency lock in its three-file tree. Do not describe this code as a comprehensive reproducibility package.
+
+## 7. Cain Appendix Figure status
+
+The Appendix Figure locator is identified as NIHMS411085f1.jpg. Its caption and all six hypothetical-person trajectories are fully described in the Appendix 2 text: the text specifies exactly when each person is cloned, when a strategy-specific copy is artificially censored, when an event contributes to one or multiple strategy copies, and how a person can contribute to weight estimation without entering the outcome analysis. The image itself has not been directly retrieved or visually inspected in this pass. Because the complete six-person logic is available in the source text, the design audit can proceed on that textual evidence; do not claim image inspection.
+
