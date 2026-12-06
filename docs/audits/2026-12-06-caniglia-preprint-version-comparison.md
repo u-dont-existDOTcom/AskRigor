@@ -58,15 +58,17 @@ The explicit identification assumptions are no interference, sequential positivi
 - Adds an illustrative simulation section (25,000 simulated subjects, two decision times) absent from arXiv v1 and both 2019 Research Square versions.
 - Reports 47,635 eligible individuals and 31 copies per person (1,476,685 expanded records), with fuller application details than the earlier versions inspected.
 - Expands practical motivation around test costs, supply interruptions and stock-outs, including examples from Latin America, West Africa and the COVID-19 period.
-- The generic monitoring-strategy example remains 1{L(t-1)>x}; the journal version does **not** change it to 1{L(t)<x}. The separate simulation section uses a different two-time-point strategy class based on |L(t)|>x(t). These should not be conflated.
+- **The generic monitoring-rule example changes in the 2021 journal version.** All three inspected 2019 records (arXiv v1 and the two Research Square v1 records) use the prior-visit rule 1{L(t-1)>x}. The 2021 journal version instead gives 1{L(t)<x}, with the strategy defined over the covariate history through time t and prior monitoring. This reverses the inequality and shifts the index from the prior visit to the current decision-time covariate, aligning the generic rule with the applied below-threshold CD4 monitoring schedule. The journal's illustrative two-time-point simulation uses a separate strategy class based on |L(t)|>x(t); it is not the applied CD4-threshold rule.
 - In the journal version's early formal section, the resource constraint is written with a strict <κ; its later optimization equation uses ≤κ, and the application algorithm explicitly accepts an average of four or fewer tests. This is an internal journal-text inconsistency. The 2019 Research Square versions use ≤κ consistently in the formal definition and optimizer.
 - The 2021 journal article retains the 320-cell threshold and reports 8.27% estimated 24-month virologic-failure risk (95% CI 4.91–11.62) and 3.96 expected measurements (95% CI 3.84–4.08).
 
 ## Source-level ambiguities, not proven implementation defects
 
-### Generic monitoring-rule direction
+### Generic monitoring-rule version change
 
-All inspected versions give the generic example N(t)=1{L(t-1)>x}, while defining N(t) as whether the individual is monitored and describing the applied HIV strategy as more frequent monitoring when CD4 is below the threshold. The generic inequality therefore appears directionally inconsistent with the applied strategy. This is present in all versions; it is not a 2021 correction. Without the authors' implementation code or clarification, it does not prove that the empirical analysis used the wrong rule.
+The three 2019 records give the generic example N(t)=1{L(t-1)>x}: monitor at time t if the prior-visit covariate exceeds x. The 2021 journal version changes this to N(t)=1{L(t)<x}: monitor at time t if the current covariate is below x. In the journal version, L_t is defined as covariates at time t that may influence monitoring decisions, and the general strategy function maps (L̄_t,N̄_{t-1}) to N_t. The journal's generic example is therefore internally coherent with its stated notation and with the applied strategy of more frequent monitoring below the CD4 threshold.
+
+This is a genuine version-level revision, not a discrepancy shared by all versions. The separate two-time-point simulation uses |L_t|>x_t, a distinct strategy family with a different data-generating example and objective; it should not be used to characterize the applied HIV monitoring rule. The source texts alone do not establish that the empirical analysis was implemented incorrectly.
 
 ### Resource-boundary inequality
 
@@ -83,7 +85,7 @@ The arXiv version uses <κ. Both Research Square versions use ≤κ. The 2021 jo
 
 ## Audit conclusion
 
-The central estimand, identification framework, strategy-compatible replication/artificial censoring, weighted dyn-MSM approach, average per-person resource constraint and 320-cell HIV application are shared. The 2021 journal version adds a stochastic-strategy extension, g-formula comparison, illustrative simulation, expanded practical motivation and fuller application reporting. The generic monitoring-rule direction discrepancy is shared across all versions. The strict/non-strict resource-boundary inconsistency is present within the journal version but not in the two Research Square versions.
+The central estimand, identification framework, strategy-compatible replication/artificial censoring, weighted dyn-MSM approach, average per-person resource constraint and 320-cell HIV application are shared. The 2021 journal version adds a stochastic-strategy extension, g-formula comparison, illustrative simulation, expanded practical motivation and fuller application reporting. It also revises the generic monitoring-rule example from the 2019 prior-visit/high-covariate rule to a current-covariate/below-threshold rule, aligning it with the clinical application. The strict/non-strict resource-boundary inconsistency is present within the journal version but not in the two Research Square versions.
 
 This is a main-text/content comparison, not a byte-level diff. It is not an independent reanalysis of HIV-CAUSAL data, a reproduction of the 25,000-subject simulation, or a verification of the private source data.
 
@@ -99,3 +101,20 @@ This is a main-text/content comparison, not a byte-level diff. It is not an inde
 ## Simulation code provenance correction
 
 The public R repository linked by the 2021 manuscript is https://github.com/CausalInference/Resource_Constrained_dynMSM_Simulation. Its README identifies it as the simulation code for the paper; rc_sim.R uses N=25000, two decision times, a time-varying confounding mechanism, weighted strategy-compatible records, constrained/nonconstrained optimization, and one-million-subject Monte Carlo evaluation. The repository was created 22 March 2021. See docs/audits/2026-12-06-caniglia-journal-simulation-code-audit.md. This supports the correction that the simulation is a 2021 journal addition, not part of either inspected 2019 Research Square PDF or the 2019 arXiv PDF.
+
+
+## Correction from direct journal-version recheck — 2026-12-06
+
+The earlier comparison text incorrectly stated that the 2021 journal version retained the 2019 generic indicator and did not change it to the below-threshold current-covariate rule. This was wrong and is superseded by the comparison above.
+
+Direct reading of the 2021 author manuscript in PMC (PMCID PMC9017598; final published form *Statistics in Medicine* 2021;40:4996–5005; DOI 10.1002/sim.9107) shows:
+- Introduction: the generic class is explicitly (g_x(L_t)=1\{L_t<x\}), monitoring at time t iff the current covariate is below x.
+- Notation: (L_t) denotes covariates at time t that may influence monitoring decisions; a strategy maps the history ((\bar L_t,\bar N_{t-1})) to (N_t).
+- Application: monitoring is more frequent when CD4 is below the strategy threshold and less frequent above it.
+- Simulation: a separate two-time-point illustrative strategy uses (|L_t|>x_t), which is not the HIV application strategy.
+
+The 2019 arXiv and both 2019 Research Square PDFs instead use (g_x(\bar L_{t-1},\bar N_{t-1})=1\{L_{t-1}>x\}). Thus the journal version revises both the index and inequality direction. The journal's own notation makes the current-covariate example coherent; no residual timing contradiction is apparent in the inspected journal text. This correction changes the expected answer for benchmark LCM-18 and must be propagated to its private key before the benchmark can be frozen.
+
+## Supplementary-materials status
+
+The journal manuscript states that R code for the illustrative simulation is available with the supplementary materials and links the author-associated GitHub repository `CausalInference/Resource_Constrained_dynMSM_Simulation`. The README and `rc_sim.R` at commit `09c4dc8410aff3e77ab8193118d506f9dd036077` were inspected and audited separately. The accessible PMC Associated Data section lists only the data-availability statement, and the accessible Wiley article record exposes no separate supplementary PDF or web-appendix filename. Therefore the simulation-code repository is the only specifically identified supplementary artifact in the accessible records; no additional standalone supplement has been located. This is a bounded access finding, not proof that no separate file exists elsewhere.
