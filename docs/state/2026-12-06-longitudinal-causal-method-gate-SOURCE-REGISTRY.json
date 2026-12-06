@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "updatedAt": "2026-12-06T21:20:16.152Z",
+  "updatedAt": "2026-12-06T21:25:00Z",
   "sources": [
     {
       "id": "robins-hernan-brumback-2000-theory",
@@ -50,10 +50,11 @@
       "title": "Estimating Optimal Dynamic Treatment Strategies Under Resource Constraints Using Dynamic Marginal Structural Models",
       "doi": "10.21203/rs.2.17008/v1",
       "access": "full_pdf_inspected",
-      "primaryUrl": "https://scispace.com/pdf/estimating-optimal-dynamic-treatment-strategies-under-hsqksl57fm.pdf",
+      "primaryUrl": "https://doi.org/10.21203/rs.2.17008/v1",
       "relatedPreprint": "arXiv:1903.06488",
-      "notes": "Exact Research Square rs.2.17008/v1 posted 8 Nov 2019. The exact PDF has no illustrative simulation section; do not substitute arXiv:1903.06488 or the later rs.2.18323/v1. See the version-comparison audit.",
-      "fullTextUrl": "https://assets-eu.researchsquare.com/files/rs-7644/v1_covered.pdf"
+      "notes": "Exact Research Square rs.2.17008/v1 posted 8 Nov 2019, full PDF inspected. Contains the 25,000-subject illustrative simulation; generic rule uses L(t-1)>x; resource definition uses <=kappa. Distinct from arXiv 1903.06488v1 and later RS rs.2.18323/v1. See the four-record comparison.",
+      "fullTextUrl": "https://assets-eu.researchsquare.com/files/rs-7644/v1_covered.pdf",
+      "auditPath": "docs/audits/2026-12-06-caniglia-2019-2021-dynamic-msm-version-comparison.md"
     },
     {
       "id": "caniglia-et-al-2021-version-of-record",
@@ -64,8 +65,8 @@
       "access": "full_text_inspected_version_comparison_audited",
       "primaryUrl": "https://onlinelibrary.wiley.com/doi/10.1002/sim.9107",
       "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9017598/",
-      "notes": "Full 2021 PMC-indexed main text and table compared with arXiv and both Research Square versions. Journal corrects generic strategy indicator to L_t<x and uses <=kappa; retains the conservative CI-bound rule already present in RS 6 Dec 2019. Same main application results. Application-specific weight-model detail and supplementary/code review remain open.",
-      "auditPath": "docs/audits/2026-12-06-caniglia-preprint-version-comparison.md",
+      "notes": "Compared with RS rs.2.17008/v1, arXiv 1903.06488v1 and RS rs.2.18323/v1. Journal adds stochastic-strategy discussion, g-formula comparison, fuller practical context and sample-size reporting; simulation is also present in RS rs.2.17008/v1, so it was not first added at journal publication. Generic rule changes to L(t)<x; the journal text itself has a strict inequality in one definition and <= in the optimization expression.",
+      "auditPath": "docs/audits/2026-12-06-caniglia-2019-2021-dynamic-msm-version-comparison.md",
       "status": "full_text_inspected_version_comparison_complete_main_text_supplement_pending"
     },
     {
@@ -104,10 +105,21 @@
       "title": "Estimating Optimal Dynamic Treatment Strategies Under Resource Constraints Using Dynamic Marginal Structural Models",
       "identifier": "Research Square DOI 10.21203/rs.2.18323/v1",
       "postedDate": "2019-12-06",
-      "status": "full_text_inspected_journal_comparison_complete_main_text",
+      "status": "full_text_inspected_version_compared",
       "primaryUrl": "https://doi.org/10.21203/rs.2.18323/v1",
       "fullTextUrl": "https://assets-eu.researchsquare.com/files/rs-8947/v1_covered.pdf?c=1631828748",
-      "notes": "6 Dec 2019 Research Square v1 fully inspected and compared with 2021 version. Retains >x generic indicator and <=kappa cap; conservative CI-bound selection rule already present. See four-version lineage audit.",
+      "notes": "Distinct Research Square record posted 6 Dec 2019. No illustrative simulation section; generic rule retains L(t-1)>x; resource definition uses <=kappa. Do not collapse with rs.2.17008/v1.",
+      "auditPath": "docs/audits/2026-12-06-caniglia-preprint-version-comparison.md"
+    },
+    {
+      "id": "caniglia-et-al-2019-arxiv",
+      "title": "A Note on Estimating Optimal Dynamic Treatment Strategies Under Resource Constraints Using Dynamic Marginal Structural Models",
+      "identifier": "arXiv:1903.06488v1",
+      "postedDate": "2019-02-14",
+      "status": "full_text_inspected_version_compared",
+      "primaryUrl": "https://arxiv.org/abs/1903.06488",
+      "fullTextUrl": "https://arxiv.org/pdf/1903.06488",
+      "notes": "Distinct 14 Feb 2019 arXiv version. No illustrative simulation section; generic strategy rule uses L(t-1)>x; strict inequality in the resource definition and <= in the optimizer. Kept separate from two later Research Square records.",
       "auditPath": "docs/audits/2026-12-06-caniglia-preprint-version-comparison.md"
     }
   ]
