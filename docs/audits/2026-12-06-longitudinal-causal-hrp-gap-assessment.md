@@ -71,8 +71,8 @@ This branch may be relevant even when the paper's authors do not use the words �
 
 ## 4. Source-grounded positive cases
 
-- **P1 — feedback + conventional regression:** prior treatment changes CD4/viral load, which then affects later treatment and outcome; paper estimates a total effect but adjusts conventionally for the post-treatment covariate. Expected finding: ordinary adjustment may be biased; identify the feedback and require an appropriate g-method or explain another valid identification strategy.
-- **P2 — extreme IPTC weights:** source-derived fitted weights range 0.03–48 with 1st/99th percentiles 0.19/4.03; no weight diagnostics or truncation sensitivity supplied. Expected finding: method name is not a reliability certificate; require the missing distribution/sensitivity evidence and bound inference.
+- **P1 — feedback + conventional-regression failure mutant:** derive the temporal structure from Hernán/Brumback/Robins 2000: prior zidovudine changes CD4, and CD4 predicts later zidovudine and mortality. The source paper itself uses an MSM and compares it with conventional methods. Create a controlled variant that claims a total effect but adjusts conventionally for post-treatment CD4. Expected finding: identify treatment-confounder feedback and explain why ordinary adjustment may be biased for the total effect; require an appropriate g-method or another valid identification strategy.
+- **P2 — weight-reporting omission mutant:** Cole et al. 2007 actually reports IPTC weights ranging 0.03–48, 1st/99th percentiles 0.19/4.03, trimming sensitivity and dropout sensitivity. The unmodified paper is an adequacy control. Create a controlled variant that removes the weight distribution and truncation-sensitivity reporting. Expected finding: flag the missing diagnostic evidence without treating MSM-IPTW itself as unreliable.
 - **P3 — sequential positivity failure:** one clinically defined history has near-zero/zero probability of one treatment choice at a later time. Expected finding: target contrast may be unidentified or unstable; trimming/dynamic/stochastic interventions change the target estimand and must be disclosed.
 - **P4 — dynamic strategy deviation:** multiple strategies are consistent at baseline, but clones are not created or deviations are not artificially censored/weighted. Expected finding: strategy comparison is not implemented as specified.
 - **P5 — time-zero mismatch:** eligibility, assignment and follow-up start are misaligned; future treatment information determines strategy group. Expected finding: selection/misclassification and immortal-time structure.
@@ -92,6 +92,7 @@ This branch may be relevant even when the paper's authors do not use the words �
 - **N7:** truncation at a declared threshold with weight distribution and sensitivity reported; do not automatically classify truncation as a flaw.
 - **N8:** initiation-only target strategy where post-initiation discontinuation is not adjusted; do not misstate the estimand as a per-protocol effect.
 - **N9:** case-cohort design with correct sampling weights and corrected likelihood notation; do not mistake an algebraically equivalent erratum for changed results.
+- **N10:** repeated nested/sequential target-trial emulation with no treatment-confounder feedback or dynamic strategy requiring sequential causal identification; retain the existing TargetTrialEmulation audit, but do not automatically require the g-method subgate.
 
 ## 6. Reuse/adapt/compose decision
 
@@ -103,7 +104,7 @@ Disposition: **adapt + compose**.
 
 ## 7. What remains before benchmark freeze
 
-- Finish full Caniglia paragraph/table/footnote diff and supplement audit.
+- Complete only any Caniglia supplement/code check that could resolve the generic strategy indicator's time-index/direction discrepancy; the main-text comparison is complete.
 - Inspect Cain Appendix 2 figure image.
 - Reproduce any exact-source equations or simulation claims needed for case construction.
 - Compare the above rules against the full HRP and current implementation; preserve existing clauses and avoid duplicate wording.
