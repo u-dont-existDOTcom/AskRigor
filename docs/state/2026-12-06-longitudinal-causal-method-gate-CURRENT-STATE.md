@@ -114,3 +114,18 @@ The exact HRP read confirms:
 - The existing StudyMethodAudit has thirteen broad domains and generic source-bound findings; it can carry the necessary detail in prose but has no typed longitudinal causal fields.
 
 Preliminary architecture disposition remains ADAPT/COMPOSE: reuse the existing StudyMethodReliabilityGate and StudyMethodAudit, add no parallel protocol or new schema/tool unless the paired benchmark demonstrates a real incremental need. The exact conditional trigger and method-selection checklist are in the fit audit.
+
+
+
+## Caniglia source correction — exact owner-specified DOI
+
+The exact Research Square source requested in the task is confirmed: DOI 10.21203/rs.2.17008/v1, posted 8 November 2019. The DOI and date are visible on the PDF's first page. It is distinct from arXiv:1903.06488v1 and from the later RS rs.2.18323/v1. The 2021 journal paper cites the arXiv version; that does not replace the exact Research Square source.
+
+Correction to earlier state summaries:
+- The exact RS rs.2.17008/v1 has no illustrative simulation section. The journal version adds the 25,000-subject simulation. Earlier claims that RS rs.2.17008/v1 contains the simulation are wrong.
+- RS rs.2.17008/v1 uses <= kappa; arXiv v1 uses < kappa; the journal optimizer uses <= kappa although one prose/formula passage uses < kappa.
+- All pre-journal versions use the generic prior-visit threshold indicator L(t-1)>x; the journal changes to current-visit L(t)<x. The applied strategy in both versions monitors more frequently below the CD4 threshold, so the pre-journal generic indicator appears directionally inconsistent with the applied rule. The journal version's direction matches the application. This remains a source-level discrepancy pending decision-time reconciliation, not a confirmed implementation bug.
+
+The 2021 journal version adds stochastic-strategy discussion/weight numerator, a g-formula comparison, an illustrative simulation, expanded cost/stock-out motivation and more application details. The shared HIV application and selected 320 cells/µL threshold remain aligned.
+
+Detailed comparison: docs/audits/2026-12-06-caniglia-2019-2021-dynamic-msm-version-comparison.md. Main-text comparison is complete; supplement/code review remains open only if method-critical.
