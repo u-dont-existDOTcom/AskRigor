@@ -43,4 +43,4 @@ Development pilot only; not confirmatory validation. No model outputs or scores 
 - Candidate fresh-chat runner: `RUNNER-CANDIDATE.md`
 - Output receipt template: `RUN-RECEIPT-TEMPLATE.md`
 
-The exact model-input Git blob SHA currently verified for the 20 unique case IDs is `ece225de2e4444f519edaaf6e48ecaf985b9f569`. This is a draft pilot packet, not yet frozen or run. Any case edit after model outputs are observed requires a new benchmark version and untouched holdout.
+The exact model-input Git blob SHA currently verified for the 20 unique case IDs is `a6029c42e954fa082a0cfbf45deb1d86fdf51c0b`. The current case mix is 9 core causal-method defects, 1 source-version interpretation case, 5 adequate-method trigger controls, 4 no-trigger cases and 1 target-trial-only control. This is a draft pilot packet, not yet frozen or run. Any case edit after model outputs are observed requires a new benchmark version and untouched holdout.
