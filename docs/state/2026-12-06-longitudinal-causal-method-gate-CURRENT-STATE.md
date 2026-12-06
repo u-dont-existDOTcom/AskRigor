@@ -154,3 +154,17 @@ This is now a named negative-control case: the proposed g-method subgate must no
 Loaded live AskRigor HRP index/core and relevant sections under runtime manifest HRP 20.6.54 (revision 2026-12-03; SHA-256 `68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad`). Confirmed the protocol includes ResearchQuestionAndEstimandGate as well as existing study-method, target-trial, causal-inference and individual-case longitudinal rules. The Dickerman et al. 2019 statin/cancer source audit is a boundary case: it uses sequential trial emulation and per-protocol IP weighting but does not explicitly establish treatment-confounder feedback.
 
 AskRigor's research planner was unavailable for this turn because the account had reached its daily 20-call planning limit; no plan_research action was exposed by the connected tool list. The Atlas search found three unreviewed leads (P-1329 to P-1331) for the Dickerman paper. The paper itself was independently read from the UCL accepted manuscript; the Atlas cards remain marked not checked by supervisors and are not treated as established findings.
+
+
+## Cain figure and Caniglia supplement access decision
+
+The Appendix 2 figure image itself remains inaccessible through the current web route, but the full appendix text enumerates all six hypothetical participant histories and the exact clone/censor consequences. The figure is not method-critical for the gate; the bounded limitation is recorded in docs/audits/2026-12-06-longitudinal-causal-figure-supplement-check.md. The Caniglia 2021 publisher page lists no separate supporting-information file; the public simulation code repository has been audited. No further retrieval is needed unless a new question depends on the missing figure image or supplement.
+
+## Current authoritative benchmark integrity
+
+- Public model-input blob: 9781ba27eb2382fd7fe19b8245a4c24fbad28c9e.
+- Private grader-key blob: 0259e5c8f3ad37c99801e309237a27e4ea910744.
+- Private evaluation-protocol blob: d290f638d23d25f3064f98d01b90f3f2e8edcec7.
+- 20 unique input IDs and 20 unique key IDs match one-to-one; input records expose only case_id and case_text; no answer/grader fields are present.
+- Composition: 9 trigger-defect, 1 trigger-defect/source-interpretation, 5 trigger-adequate, 4 no-trigger and 1 no-trigger-target-trial-only.
+- The pilot remains not frozen/not run; no model outputs or scores exist.
