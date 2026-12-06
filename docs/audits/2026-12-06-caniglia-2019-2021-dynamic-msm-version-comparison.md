@@ -35,14 +35,13 @@ The main applied threshold and 24-month clinical/resource outcome framework rema
 
 ## Material notation discrepancy requiring resolution
 
-The generic strategy definition changes between versions:
+### Shared strategy-rule ambiguity (not a version change)
 
-- Research Square v1: the example uses the prior-visit covariate and the indicator L(t-1)>x.
-- Journal version: the example uses the current covariate and the indicator L(t)<x.
+All three inspected pre-journal/journal texts retain the generic monitoring strategy example N_t=1{L_(t-1)>x}. The applied HIV monitoring strategies instead describe more frequent monitoring when CD4 is below the threshold. Since N_t is defined as whether the person is monitored, the generic indicator appears directionally inconsistent with the applied rule. This ambiguity is present in all versions; the 2021 journal version does not correct it. The simulation section's separate two-time-point rule based on |L_t|>x_t is not a revision of the generic CD4 monitoring rule. The discrepancy may be a notation or example error; without author code/clarification it does not prove that the empirical strategy implementation was reversed.
 
-The application in both versions says monitoring should be more frequent when CD4 is below the threshold. Since N(t) is defined as an indicator that the person is monitored, the preprint's generic inequality appears directionally inconsistent with its applied monitoring rule, while the journal definition is directionally consistent. The change also shifts the time index from t-1 to t. This is a plausible correction, not yet an author-confirmed explanation. It must not be flattened into “same formula” or labelled definitively as a typographical correction without reconciling the timing convention.
+### Resource-boundary inconsistency
 
-A second discrepancy exists within the journal version: one passage writes the resource constraint as E[D(g)]<kappa, while its optimization equation uses <=kappa. The 2019 Research Square version uses <=kappa. The applied example allows four or fewer events. Preserve the textual inconsistency and use the explicit applied/equation context; do not silently rewrite the source.
+The exact 8 November and 6 December 2019 Research Square versions use E[D(g)]≤κ in the formal definition and optimization. The 2021 journal version's early formal definition writes E[D(g)]<κ, while its later optimization equation uses ≤κ and the applied algorithm explicitly accepts an average of four or fewer measurements. This is an internal strict/non-strict inconsistency introduced in the journal text, not a clean change to the implemented estimand. Preserve it and state the applied boundary as the article operationalizes it (≤), while noting the earlier strict inequality.
 
 ## Gate-design implications
 
