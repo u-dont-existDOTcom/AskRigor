@@ -124,12 +124,12 @@ No production protocol change, merge, deployment or publication is authorized by
 ## Benchmark pilot prepared — 2026-12-06
 
 The canonical 21-case semisynthetic development pilot is saved:
-- Public model inputs: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl` (current blob SHA `a6029c42e954fa082a0cfbf45deb1d86fdf51c0b`)
+- Public model inputs: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl` (current blob SHA `bf69ef4ee66a18d8a4084672bf600709b80a2c44`)
 - Public instructions: `benchmarks/longitudinal-causal-method-gate/v1/README.md`
 - Private grader key and scoring rubric: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, `research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json` (blob SHA `b3600bd3494e658352a884f88f13ab1da5f5a356`)
 - Private paired-evaluation protocol: same branch, `EVALUATION-PROTOCOL.md` (blob SHA `e190383e76e5c7bfd224d54e46c565a2cb1bebf6`)
 
-The pilot contains 9 core source-grounded defect cases, 1 source-version interpretation case, 6 cases where the specialized review should trigger but find no material defect, 4 no-trigger controls, and 1 no-trigger case that still requires the ordinary target-trial audit. The model-facing file contains only case IDs and neutral prompts; it contains no expected labels, rubric or source mappings. The private key is in the private owner-pages repository. The exact public input blob was read back and parsed as 21 unique JSONL cases. The private key contains a one-to-one set of 20 expected classifications; LCM-18 is scored separately as source-version interpretation. The public input and private key IDs were rechecked after the latest edits; they match one-to-one. The private evaluation protocol now pins the current public input SHA `a6029c42e954fa082a0cfbf45deb1d86fdf51c0b`.
+The pilot contains 9 core source-grounded defect cases, 1 source-version interpretation case, 6 cases where the specialized review should trigger but find no material defect, 4 no-trigger controls, and 1 no-trigger case that still requires the ordinary target-trial audit. The model-facing file contains only case IDs and neutral prompts; it contains no expected labels, rubric or source mappings. The private key is in the private owner-pages repository. The exact public input blob was read back and parsed as 21 unique JSONL cases. The private key contains a one-to-one set of 21 expected classifications; LCM-18 is scored separately as source-version interpretation. The public input and private key IDs were rechecked after the latest edits; they match one-to-one. The private evaluation protocol now pins the current public input SHA `a6029c42e954fa082a0cfbf45deb1d86fdf51c0b`.
 
 The 21-case sample is deliberately exploratory and cannot estimate low false-positive rates precisely. A separate preliminary 18-case packet created during this continuation is explicitly superseded and must not be used. Predeclared pilot signals are in the private key: detect at least 8/9 defect cases; no more than 1/6 false critical verdicts on adequate-trigger cases; no more than 1/5 false specialized activations on no-trigger cases; and at least 0.5/10 mean improvement on the nine core defect cases without reducing the combined negative-control mean. These are development signals, not confirmatory acceptance criteria. Any pilot-driven candidate revision requires a new untouched holdout.
 
@@ -144,10 +144,10 @@ The candidate draft now includes explicit three-way outcomes (no trigger / trigg
 The only active development pilot is the 21-case v1 packet:
 - Public model-input blob: bf69ef4ee66a18d8a4084672bf600709b80a2c44
 - Private grader-key blob: b3600bd3494e658352a884f88f13ab1da5f5a356
-- Private evaluation-protocol blob: 846dfe81de859ca45d98daf14fa706ffda51a5b0
-- Model-input IDs and grader-key IDs match exactly, 20/20. The model-facing file contains only case_id and case_text.
+- Private evaluation-protocol blob: ec920b4f7df7feabc06389cdcc323e44dc0c7c09
+- Model-input IDs and grader-key IDs match exactly, 21/21. The model-facing file contains only case_id and case_text.
 
-Composition: 9 core method/reporting defects; 1 source-version interpretation case; 5 adequate/qualified trigger cases; 4 no-trigger controls; and 1 target-trial-only control. There are 16 specialized triggers (9 core defects, 1 source-version interpretation, 6 adequate-method controls) and 5 nontriggers. Trigger status is distinct from whether the method is defective.
+Composition: 9 core method/reporting defects; 1 source-version interpretation case; 6 adequate/qualified trigger cases; 4 no-trigger controls; and 1 target-trial-only control. There are 16 specialized triggers (9 core defects, 1 source-version interpretation, 6 adequate-method controls) and 5 nontriggers. Trigger status is distinct from whether the method is defective.
 
 A separate 22-case v0.3 draft was created during continuation and is explicitly superseded; do not use it. The public v1 README and paired-run directive now point to the canonical v1 packet and private grader key.
 
@@ -156,6 +156,10 @@ The Caniglia version audit was corrected: all inspected versions retain the gene
 Paired execution remains NOT RUN because no zero-cost independent model-inference route with two isolated identical-configuration arms is available in the current connected tool set. No paid inference is authorized.
 
 
-## Independent benchmark review and freeze blockers
+## Manual paired-run packet and remaining boundary
 
-The private 21-case pilot review is recorded at owner-pages research/askrigor-longitudinal-causal-benchmark-v1/INDEPENDENT-REVIEW-v1.md. Before freeze, resolve the LCM-03/07 adequacy wording, bound LCM-15's average-use interpretation and weight-diagnostic limitations, and preserve LCM-14/17's different trigger boundaries. The latest public model-input blob is a6029c42e954fa082a0cfbf45deb1d86fdf51c0b, while the private protocol still embeds a6029c42e954fa082a0cfbf45deb1d86fdf51c0b. Update the private protocol to the current input hash and re-read the public input, private key and private protocol before freeze. No outputs have been observed; no model run has occurred.
+The exact owner-operated zero-model-API-spend packet is stored in private owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1 at MANUAL-CHAT-EXECUTION-PACKET.md (blob SHA 31c0507de6c860b083435b0eeb25f6b4a8f17b4f). It pins the exact public inputs and candidate draft, gives baseline and candidate prompts, requires matched model/reasoning/tool settings, separates the private grader key from both producing chats, and specifies a third blinded grading chat.
+
+No independent-review-v1 file exists; do not claim one was completed. The prior v0.1 review is not a review of this v1 packet. The v1 packet remains DRAFT / NOT FROZEN / NOT RUN. The current public model-input blob is bf69ef4ee66a18d8a4084672bf600709b80a2c44, the private grader-key blob is b3600bd3494e658352a884f88f13ab1da5f5a356, and the private evaluation-protocol blob is ec920b4f7df7feabc06389cdcc323e44dc0c7c09. The active task lock binds these exact identities.
+
+**Next action requiring the owner:** open the two producing Temporary Chats, follow the private packet, save both outputs unchanged, then open the third blinded grading chat. If the user does not run those chats, the benchmark remains prepared but unevaluated. No model outputs or scores exist. No paid inference, production protocol changes, PR, merge or deployment are authorized.
