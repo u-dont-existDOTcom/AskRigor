@@ -59,9 +59,9 @@ Fit audit: `docs/audits/2026-12-06-hrp-longitudinal-method-gate-fit-audit.md`.
   - Git blob SHA: `acd9e516ca56f12db872bcee11217aa2a3827fe7`
 - Private evaluation protocol: same private branch, `EVALUATION-PROTOCOL.md`
   - Git blob SHA: `7d7441d6512425b76445e4d1ac4185d4ce961c9f`
-- Private manual execution packet Git blob SHA: `ba457a3234ceddd3a83cd380be584536bdf3e536`
+- Private manual execution packet Git blob SHA: `377fd816b9ed9f4819d85001215405461f2bc691`
 - Private manual execution packet: same private branch, `MANUAL-CHAT-EXECUTION-PACKET.md`
-  - Git blob SHA: `ba457a3234ceddd3a83cd380be584536bdf3e536`
+  - Git blob SHA: `377fd816b9ed9f4819d85001215405461f2bc691`
 - Candidate rule: `docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md`, blob `483d062d8fd875f8792fca89e6d9b4aeac32d420`.
 - Composition: 9 core causal-method defects; 1 source-version interpretation; 7 adequate-method triggers; 4 no-trigger cases; 1 target-trial-only case. Total 22; 17 specialized triggers and 5 nontriggers. Trigger status and defect status are separate.
 - v2 adds LCM-22 from Rochon et al. (2016), which tests the distinction between baseline-randomized ITT and a full-adherence per-protocol estimand with treatment-confounder feedback. v1 remains unchanged as history.
@@ -86,7 +86,7 @@ The earlier v1 pilot and its artifacts are superseded. The active task lock now 
 - Private grader key: owner-pages branch research/askrigor-longitudinal-causal-benchmark-v2, GRADER-KEY.json, blob acd9e516ca56f12db872bcee11217aa2a3827fe7.
 - Private evaluation protocol: same branch, EVALUATION-PROTOCOL.md, blob 6b872fe70e39b3375f7d043a9a4ef952903404d.
 - Private case-review directive: same branch, CASE-REVIEW-DIRECTIVE.md, blob d474e4b797662c377b3a7f7adfe5fb5b52cc574b.
-- Private manual execution packet: same branch, MANUAL-CHAT-EXECUTION-PACKET.md, blob ba457a3234ceddd3a83cd380be584536bdf3e536.
+- Private manual execution packet: same branch, MANUAL-CHAT-EXECUTION-PACKET.md, blob 377fd816b9ed9f4819d85001215405461f2bc691.
 - Candidate rule: public branch docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md, blob 483d062d8fd875f8792fca89e6d9b4aeac32d420.
 
 The v2 pilot has 22 cases: 9 core causal-method defects, 1 source-version interpretation case, 7 adequate-method trigger controls, 4 no-trigger controls and 1 target-trial-only control (17 specialized triggers, 5 nontriggers). The model-input and grader-key case IDs match one-to-one; model-facing records contain only case_id and case_text. The private grader key is not in the public repository.
