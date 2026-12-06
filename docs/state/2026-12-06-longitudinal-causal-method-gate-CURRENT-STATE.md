@@ -76,3 +76,22 @@ No model outputs or scores exist. The manual packet specifies two isolated produ
 4. If the candidate demonstrates incremental benefit without over-triggering, prepare a minimal protocol edit and run exact-head GitHub Actions. Otherwise revise or reject the candidate.
 
 No production protocol change, PR, merge or deployment is authorized now.
+
+
+## Current authoritative benchmark — v2
+
+The earlier v1 pilot and its artifacts are superseded. The active task lock now binds the v2 packet:
+
+- Public model inputs: benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl, blob e6e50d274b0afc78799a090c9f545f310323fb8b.
+- Private grader key: owner-pages branch research/askrigor-longitudinal-causal-benchmark-v2, GRADER-KEY.json, blob acd9e516ca56f12db872bcee11217aa2a3827fe7.
+- Private evaluation protocol: same branch, EVALUATION-PROTOCOL.md, blob 18b09590dda6ea535462ba6cb52375382d3a358d.
+- Private manual execution packet: same branch, MANUAL-CHAT-EXECUTION-PACKET.md, blob 5483c1b578880e15717e30914fd415b4289d62bb.
+- Candidate rule: public branch docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md, blob 483d062d8fd875f8792fca89e6d9b4aeac32d420.
+
+The v2 pilot has 22 cases: 9 core causal-method defects, 1 source-version interpretation case, 7 adequate-method trigger controls, 4 no-trigger controls and 1 target-trial-only control (17 specialized triggers, 5 nontriggers). The model-input and grader-key case IDs match one-to-one; model-facing records contain only case_id and case_text. The private grader key is not in the public repository.
+
+## Execution boundary
+
+The manual zero-model-API-spend route is prepared but not executed. It requires the owner to open two matched Temporary Chats (baseline and candidate) and a third blinded grading Temporary Chat, following the private manual packet. This chat has no verified tool to create or control those separate contexts. No model outputs or scores exist. The packet remains NOT FROZEN / NOT RUN. No paid model/API inference is authorized.
+
+The next required owner action is to run the three Temporary Chats and save raw outputs in private owner-pages. The producing chats must not receive the private grader key. The grading chat receives anonymized outputs and the private key only after both outputs are frozen. Same-model-family grading is a separate context, not an independent model-family replication; disclose that limitation.
