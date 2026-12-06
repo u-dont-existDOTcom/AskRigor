@@ -1,7 +1,7 @@
 # Longitudinal causal-method gate — current state
 
 - Task: askrigor-longitudinal-causal-method-gate-v1
-- Status: INCOMPLETE — source audit / prior-work map
+- Status: INCOMPLETE — core source audits completed; exact HRP gap mapping and benchmark remain
 - Branch: chat/longitudinal-causal-method-gate-20261206
 - Base commit: 578cc6fd6c15e4b57419dccd81bcf850622a7f76
 - Plan: docs/superpowers/plans/2026-12-06-longitudinal-causal-method-gate.md
