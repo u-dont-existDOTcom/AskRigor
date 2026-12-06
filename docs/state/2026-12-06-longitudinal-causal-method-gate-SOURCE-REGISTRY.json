@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "taskId": "askrigor-longitudinal-causal-method-gate-v1",
+  "updatedAt": "2026-12-06",
+  "sources": [
+    {
+      "id": "robins-hernan-brumback-2000",
+      "title": "Marginal structural models to estimate the causal effect of zidovudine on the survival of HIV-positive men",
+      "doi": "10.1097/00001648-200009000-00012",
+      "status": "identified_abstract_only",
+      "primaryUrl": "https://doi.org/10.1097/00001648-200009000-00012",
+      "notes": "SciSpace record verified; complete primary-text audit outstanding."
+    },
+    {
+      "id": "cole-hernan-anastos-jamieson-robins-2007",
+      "title": "Determining the Effect of Highly Active Antiretroviral Therapy on Changes in HIV-1 RNA Viral Load Using a Marginal Structural Left-Censored Mean Model",
+      "doi": "10.1093/aje/kwm047",
+      "pmid": "17478436",
+      "status": "full_pdf_inspected_partial_article",
+      "primaryUrl": "https://doi.org/10.1093/aje/kwm047",
+      "fullTextUrl": "https://citeseerx.ist.psu.edu/document?doi=cdcd300355f35b2a2c6f7b1cbdb2e77a6623e69b&repid=rep1&type=pdf",
+      "notes": "Complete PDF obtained; inspected methods, weight formulas, weight distribution, positivity discussion, sensitivity analyses and main results. Remaining discussion/appendix continuation still to inspect."
+    },
+    {
+      "id": "cain-et-al-2011",
+      "title": "When to Initiate Combined Antiretroviral Therapy to Reduce Mortality and AIDS-Defining Illness in HIV-Infected Persons in Developed Countries: An Observational Study",
+      "doi": "10.7326/0003-4819-154-8-201104190-00001",
+      "pmid": "21502648",
+      "pmcid": "PMC3610527",
+      "status": "main_text_indexed_appendix2_outstanding",
+      "primaryUrl": "https://pubmed.ncbi.nlm.nih.gov/21502648/",
+      "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3610527/",
+      "notes": "Main article full indexed text inspected. Appendix 2 is referenced as detailing the expanded dataset and artificial censoring but has not yet been directly retrieved."
+    },
+    {
+      "id": "caniglia-et-al-2019-preprint",
+      "title": "A Note on Estimating Optimal Dynamic Treatment Strategies Under Resource Constraints Using Dynamic Marginal Structural Models",
+      "identifier": "arXiv:1903.06488",
+      "status": "full_text_inspected",
+      "primaryUrl": "https://arxiv.org/abs/1903.06488",
+      "notes": "Inspected assumptions, dyn-MSM replication, artificial censoring, outcome and resource-use models, 31 candidate strategies, resource constraint and results."
+    },
+    {
+      "id": "caniglia-et-al-2021-journal",
+      "title": "Estimating optimal dynamic treatment strategies under resource constraints using dynamic marginal structural models",
+      "doi": "10.1002/sim.9107",
+      "pmid": "34184763",
+      "pmcid": "PMC9017598",
+      "status": "identified_full_text_located_version_diff_outstanding",
+      "primaryUrl": "https://doi.org/10.1002/sim.9107",
+      "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9017598/",
+      "notes": "Journal full-text copy located; full version comparison against 2019 preprint not yet performed."
+    },
+    {
+      "id": "cole-hudgens-2012-erratum",
+      "title": "Re: Marginal Structural Models for Case-Cohort Study Designs...",
+      "doi": "10.1093/aje/kws170",
+      "status": "identified_not_audited",
+      "primaryUrl": "https://doi.org/10.1093/aje/kws170",
+      "notes": "Exact erratum identity provisionally matched; primary notice and parent paper still need audit."
+    },
+    {
+      "id": "cole-et-al-2012-parent",
+      "title": "Marginal Structural Models for Case-Cohort Study Designs to Estimate the Association of Antiretroviral Therapy Initiation With Incident AIDS or Death",
+      "doi": "10.1093/aje/kwr346",
+      "pmid": "22302074",
+      "status": "identified_not_audited",
+      "primaryUrl": "https://doi.org/10.1093/aje/kwr346",
+      "notes": "Parent paper for the 2012 erratum; primary text audit outstanding."
+    }
+  ]
+}
