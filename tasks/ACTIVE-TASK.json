@@ -48,6 +48,6 @@
   "benchmarkExecution": {
     "status": "not_run",
     "spendBoundary": "zero_model_api_spend",
-    "isloationBoundary": "requires separate fresh contexts and exact output capture; no in-chat multi-session runner verified"
+    "isolationBoundary": "requires separate fresh contexts and exact output capture; no in-chat multi-session runner verified"
   }
 }
