@@ -181,3 +181,10 @@ The current active task lock is authoritative. Benchmark v1 and its artifacts ar
 The v2 composition is 9 core causal-method defects, 1 source-version interpretation case, 7 adequate-method trigger controls, 4 no-trigger controls and 1 target-trial-only control (17 specialized triggers, 5 nontriggers). The private CASE-REVIEW-DIRECTIVE.md (blob d474e4b797662c377b3a7f7adfe5fb5b52cc574b) requires an independent review chat before freezing. The public inputs and private key contain 22 unique matching case IDs. Model-facing records contain only case_id and case_text; expected diagnoses remain private.
 
 The pilot is prepared but NOT FROZEN / NOT RUN. No model outputs or scores exist. The manual packet requires a separate independent case-review Temporary Chat first, then two matched producing Temporary Chats and a fourth blinded grading Temporary Chat. This current chat has no verified tool to create or control those separate contexts; the owner must perform that UI action. Do not use paid model/API inference. Do not attach the private grader key to either producing chat.
+
+
+## Current benchmark v2 disposition
+
+The earlier 21-case v1 pilot has been superseded before any model output. The active v2 packet contains 22 cases: 9 core defects, 1 source-version interpretation challenge, 7 adequate/qualified trigger controls, 4 ordinary no-trigger controls and 1 target-trial-only control. The private model key/protocol/manual packet and independent-review directive are pinned in `tasks/ACTIVE-TASK.json` and the current-state checkpoint.
+
+The next step is not model execution. First obtain an independent fresh-context PASS on every case and key row using the private `CASE-REVIEW-DIRECTIVE.md`. Then freeze the exact blobs. Run the paired pilot only if the UI can enforce and verify that no external retrieval tools are available in the producing chats; otherwise record the platform boundary and do not run. No outputs or scores exist.
