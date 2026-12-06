@@ -210,3 +210,17 @@ There are four distinct records:
 The 2021 journal article cites the arXiv record. The two Research Square uploads are distinct and must not be collapsed. The generic strategy-indicator discrepancy between pre-journal versions and the journal is unresolved as to implementation effect; do not use it as a positive benchmark fixture until authoritative code or author clarification resolves it.
 
 The comparison is substantive but not byte-level; supplements and code remain outstanding.
+
+
+## HRP coverage map and candidate benchmark
+
+- Current HRP coverage is mapped in `docs/audits/2026-12-06-longitudinal-causal-hrp-gap-map.md`. It distinguishes the existing individual-case `LongitudinalCausalConstraintMap` from a study-method audit of time-varying treatment strategies. Do not describe HRP as having no longitudinal causal reasoning.
+- The candidate trigger is narrowed: repeated trial emulation alone invokes the existing target-trial alignment audit, not automatically the full g-method subgate. The latter requires treatment-confounder feedback, a dynamic strategy requiring sequential causal identification, or strategy-specific artificial censoring.
+- A draft positive/negative case set is saved at `docs/state/2026-12-06-longitudinal-causal-method-gate-BENCHMARK-DRAFT.md`. It is not frozen or scored.
+
+## Next execution frontier
+
+1. Complete source-to-claim links for the remaining figure/supplement material only if it can change the diagnostic rubric.
+2. Review the HRP coverage map and candidate trigger against the complete source audit; remove any duplicated requirements and keep the existing individual-case rule separate.
+3. Independently review the draft positive/negative cases for ambiguity, source fidelity and trigger validity.
+4. Only then freeze the manifest and run a paired comparison. No production change or new tool/schema is authorized by this research task.
