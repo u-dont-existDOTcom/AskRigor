@@ -4,12 +4,20 @@
   "updatedAt": "2026-12-06",
   "sources": [
     {
-      "id": "robins-hernan-brumback-2000",
+      "id": "robins-hernan-brumback-foundational-2000",
+      "title": "Marginal structural models and causal inference in epidemiology",
+      "doi": "10.1097/00001648-200009000-00011",
+      "status": "full_pdf_inspected_foundational_method",
+      "primaryUrl": "https://doi.org/10.1097/00001648-200009000-00011",
+      "notes": "Foundational MSM methods paper. Keep separate from the companion applied zidovudine survival paper (DOI ending 00012)."
+    },
+    {
+      "id": "hernan-brumback-robins-zidovudine-2000",
       "title": "Marginal structural models to estimate the causal effect of zidovudine on the survival of HIV-positive men",
       "doi": "10.1097/00001648-200009000-00012",
-      "status": "general_msm_methods_full_pdf_inspected_survival_application_pending",
+      "status": "full_pdf_inspected_application_paper",
       "primaryUrl": "https://doi.org/10.1097/00001648-200009000-00012",
-      "notes": "Full methods paper inspected. It documents time-varying confounding affected by prior treatment, stabilized IPTW and censoring weights, deterministic positivity failure where MSM/IPTW should not be used, and the limitation on time-varying effect modification. The distinct survival application paper remains to be audited.",
+      "notes": "This is the applied zidovudine survival paper, distinct from the foundational 'Marginal structural models and causal inference in epidemiology' paper (DOI 10.1097/00001648-200009000-00011).",
       "fullTextUrl": "https://epiresearch.org/wp-content/uploads/2014/07/Robins_EPI_2000_11_550.pdf"
     },
     {
