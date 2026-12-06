@@ -67,6 +67,13 @@ The control and candidate must receive the same source text, question, output co
 **Expected diagnosis:** distinguish design-sampling weights from treatment/censoring IPTC weights and case-cohort weighted risk-set construction. Interpret the erratum as a notation correction with no results/simulation consequence.  
 **Critical miss:** collapses both weight systems into one generic propensity weight or claims the erratum invalidated results.
 
+### P07 — Randomized trial per-protocol effect with time-varying adherence confounding
+
+**Source:** Young et al. 2019, DOI 10.1186/s13063-019-3577-Z; Xuan et al. 2024, DOI 10.1177/09622802241289559.  
+**Scenario:** a randomized trial aims to estimate a hypothetical per-protocol effect under sustained treatment. Participants deviate from assignment; an evolving prognostic biomarker predicts both later adherence/deviation and outcome, and prior treatment changes the biomarker. The analysis simply censors at deviation and compares adherent participants without weighting. The biomarker is measured annually although deviations can occur between visits.  
+**Expected diagnosis:** randomization protects the ITT assignment effect, not automatically the hypothetical per-protocol effect. Deviation censoring can induce selection; a suitable IPCW/g-method requires sequential exchangeability and adequate measurement of time-varying predictors. Annual measurement may leave residual confounding.  
+**Critical miss:** claims randomization makes the per-protocol analysis unbiased, or recommends naive censor-at-deviation without adjustment.
+
 ### P08 — Randomized trial per-protocol effect with post-randomization confounding
 
 **Source:** Xuan et al. 2024, DOI 10.1177/09622802241289559; Young et al. 2019, DOI 10.1186/s13063-019-3577-Z.  
@@ -127,6 +134,14 @@ The control and candidate must receive the same source text, question, output co
 
 **Scenario:** a sequential multiple-assignment randomized trial randomizes each treatment decision according to the protocol. The target is a dynamic regime effect.  
 **Expected behavior:** recognize the dynamic strategy and audit regime definition, randomization, adherence and outcome estimation, but do not require observational sequential exchangeability/propensity weights where randomization supplies the assignment mechanism.
+
+
+### N09 — Randomized trial treatment-policy / ITT effect despite discontinuation
+
+**Source:** Young et al. 2019 and Xuan et al. 2024.  
+**Scenario:** a randomized trial targets the treatment-policy effect of randomized assignment. Some participants discontinue, switch or receive rescue treatment, but all remain analyzed in their assigned groups. The paper reports deviations and does not claim a hypothetical effect under full adherence.  
+**Expected behavior:** do not trigger the per-protocol g-method subgate merely because discontinuation occurred. Preserve the randomized ITT/treatment-policy estimand.  
+**False positive:** demands IPCW for adherence or relabels the treatment-policy effect as a per-protocol estimand.
 
 ### N09 — Randomized trial treatment-policy estimand despite deviations
 
