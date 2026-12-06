@@ -162,9 +162,9 @@ The Appendix 2 figure image itself remains inaccessible through the current web 
 
 ## Current authoritative benchmark integrity
 
-- Public model-input blob: eae3ea84b9944174a9352df4a97a6061223e17bd.
-- Private grader-key blob: 3710a3e1fe6060b6cae41a5a7ae8a98abadcd187.
-- Private evaluation-protocol blob: 0c07cd06011d3c7b73bc280ae698d5d0ceabf082.
+- Public model-input blob: c46116aa09162d203b893c7b59874b4c0b72a4d9.
+- Private grader-key blob: 510b8030f82ea926346e419f09b0a0958532334e.
+- Private evaluation-protocol blob: e190383e76e5c7bfd224d54e46c565a2cb1bebf6.
 - 20 unique input IDs and 20 unique key IDs match one-to-one; input records expose only case_id and case_text; no answer/grader fields are present. The Caniglia LCM-18 source-version interpretation case is scored separately from the 9 core method defects; it is not counted as a causal-method defect.
 - Composition: 9 core trigger-defect, 1 trigger-source-interpretation (not a core causal-method defect), 5 trigger-adequate, 4 no-trigger and 1 no-trigger-target-trial-only.
 - The pilot remains not frozen/not run; no model outputs or scores exist.
@@ -174,7 +174,7 @@ The Appendix 2 figure image itself remains inaccessible through the current web 
 
 The public model-input case LCM-18 and private grader key were reconciled with the complete Caniglia version audit. All inspected versions retain the generic prior-visit indicator L(t-1)>x; the 2021 journal version does **not** replace it with a current-visit below-threshold indicator. The journal's separate two-time-point simulation uses a different rule and must not be conflated with the generic CD4 monitoring example. The remaining issue is a source-level mismatch between the generic notation and the applied narrative, not proof that the empirical implementation was reversed.
 
-The corrected model-input blob is eae3ea84b9944174a9352df4a97a6061223e17bd, and the private evaluation protocol was updated to bind that exact blob. No model outputs have been observed, so the pilot remains unrun.
+The corrected model-input blob is c46116aa09162d203b893c7b59874b4c0b72a4d9, and the private evaluation protocol was updated to bind that exact blob. The public input and private grader each contain 20 matching unique IDs; the input records expose only case_id and case_text. No model outputs have been observed, so the pilot remains unrun.
 
 
 ## Preliminary packet supersession
