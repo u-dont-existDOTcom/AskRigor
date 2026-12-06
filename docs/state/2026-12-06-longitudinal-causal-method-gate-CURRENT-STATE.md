@@ -75,7 +75,7 @@ The preliminary 18-case and 22-case packets on owner-pages branches `research/lo
 
 ## Manual paired-run packet — owner action required
 
-A zero-model-API-spend route is prepared using the owner's existing ChatGPT UI, but this chat cannot create or control separate Temporary Chats. The exact private packet is stored in owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1 at research/askrigor-longitudinal-causal-benchmark-v1/MANUAL-CHAT-EXECUTION-PACKET.md (blob SHA 31c0507de6c860b083435b0eeb25f6b4a8f17b4f).
+A zero-model-API-spend route is prepared using the owner's existing ChatGPT UI, but this chat cannot create or control separate Temporary Chats. The exact private packet is stored in owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1 at research/askrigor-longitudinal-causal-benchmark-v1/MANUAL-CHAT-EXECUTION-PACKET.md (blob SHA f2c18ba8ca22d372109632de4f18855811289384).
 
 The packet was read back and its batch-size wording specifies 21 cases in both arms. It gives the exact baseline prompt, candidate prompt, isolated Temporary Chat configuration, private blinded grading procedure, and stop conditions. It does not expose the grader key to either producing chat.
 
