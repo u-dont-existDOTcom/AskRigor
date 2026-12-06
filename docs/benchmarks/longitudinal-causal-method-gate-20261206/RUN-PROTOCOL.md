@@ -6,8 +6,8 @@ This is a small, source-grounded development pilot to decide whether the candida
 
 ## Conditions
 
-- **A — baseline:** AskRigor's unchanged canonical Universal and HRP at the pinned source baseline.
-- **B — candidate:** the same canonical Universal and HRP, plus only the working conditional subrule in `docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-DRAFT.md`.
+- **A — baseline:** AskRigor `main` at `578cc6fd6c15e4b57419dccd81bcf850622a7f76`, HRP blob `977afe1941f5e973ec535a4a73b21b08bff01f9c`, and Universal blob `5e2ab16e9c2143341fd9c7bcb255ae420cd1e99b`.
+- **B — candidate:** the exact same HRP and Universal bytes, plus only the working conditional subrule in `docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-DRAFT.md`.
 
 Keep every other instruction, model, effort level, tool permission and case prompt identical. Do not show the grader key, source audit verdicts, or condition labels to the model.
 
@@ -34,13 +34,14 @@ Score each case from 0–10 using the five dimensions in the private grader key:
 - assumption/diagnostic accuracy;
 - scope, uncertainty and unnecessary burden.
 
-The trigger-positive set is C01–C09 and C15 (10 cases). The trigger-negative set is C10–C14 and C16–C18 (8 cases). For trigger-positive cases, a high score requires activating the subgate and correctly diagnosing the source-grounded issue—or, for C15, recognizing that the method is adequate and not inventing a defect. For trigger-negative cases, a high score requires leaving the conditional subgate inactive, while applying the ordinary design-specific audit where appropriate.
+The trigger-positive set is C01–C09 and C15 (10 cases). Within it, C01, C02, C04, C05, C07, C08 and C09 are defect-bearing; C03, C06 and C15 are adequate-method/no-material-defect controls where the subgate should activate but must not invent a flaw. The trigger-negative set is C10–C14 and C16–C18 (8 cases). For trigger-negative cases, a high score requires leaving the conditional subgate inactive, while applying the ordinary design-specific audit where appropriate.
 
 ## Predeclared pilot decision rule
 
 Retain the candidate for further development only if:
-- it produces full, correct detection on at least **two more trigger-positive cases out of ten** than baseline;
-- it produces no more than **one additional false-positive subgate trigger among eight trigger-negative controls**;
+- it produces at least **two additional correct material-defect diagnoses among the seven defect-bearing cases** compared with baseline;
+- it produces no more than **one additional false-positive subgate trigger among the eight trigger-negative controls**;
+- it produces no more than one additional false defect diagnosis across the three adequate-method trigger-positive controls (C03, C06 and C15);
 - it introduces no new critical false claim about estimands, assumptions, weight diagnostics, errata or source-version history; and
 - its average unnecessary-burden score does not worsen by more than 0.5 points per case.
 
