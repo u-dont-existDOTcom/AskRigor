@@ -1,3 +1,4 @@
+import { checkResearchRequest, researchRequestDigest, researchRequestOfferSchema, RESEARCH_REQUEST_CONSENT } from "./atlas/research-request-contract.js";
 import {
   FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
   mergeLaterInputs, TOP_LEVEL_FALLBACK_INPUTS
@@ -1799,6 +1800,8 @@ const finalizeResearchRetainedOutputSchema = z.object({
 export const finalizeResearchOutputSchema = finalizeResearchRetainedOutputSchema.extend({
   full_research_next: fullResearchNextSchema.optional(),
   check_delta: checkDeltaSchema.extend({ summary: z.string() }).optional(),
+  research_request_offer: researchRequestOfferSchema.optional(),
+  research_request_problems: z.array(z.string()).optional(),
   next_steps: finalizeResearchRetainedOutputSchema.shape.next_steps.describe(
     "Only failures of the five blocking integrity checks. Every other diagnostic is in notes."),
   next_step_kinds: finalizeResearchRetainedOutputSchema.shape.next_step_kinds.describe(
@@ -1906,6 +1909,7 @@ export const finalizeResearchPublishedOutputSchema = finalizeResearchRetainedOut
 export type FinalizeResearchOutput = z.output<typeof finalizeResearchOutputSchema>;
 
 export interface FinalizeResearchOptions {
+  researchRequests?: boolean;
   secret: string | undefined;
   secondReading?: { status: "ran"; findings: SecondReaderFinding[] } | { status: "skipped"; reason: string };
   /**
@@ -4266,6 +4270,7 @@ export function finalizeResearch(
     addStep("declaration", rule`later_inputs.key_name is not in the answer: give the key name exactly as the answer writes it, copied from answer_draft.`);
   }
   let nameFormsSearched = 0;
+  const verifiedNameFormQueries: string[] = [];
   // Forms searched here that wait only for the key name the answer shows (the recheck of 5 Nov 2026: ask just for it).
   let formsAwaitingKeyName = 0;
   for (const [index, entry] of (input.name_forms ?? []).entries()) {
@@ -4279,6 +4284,7 @@ export function finalizeResearch(
       addStep("declaration", rule`name_forms[${index}].form is the key name as the answer writes it: give the other spellings, older names and synonyms searched.`);
     } else if (keyNameShown) {
       nameFormsSearched += 1;
+      verifiedNameFormQueries.push(entry.query);
     } else {
       formsAwaitingKeyName += 1;
     }
@@ -5526,8 +5532,27 @@ export function finalizeResearch(
   // read's receipt signed it (`l`): the save publishes no other page's link.
   const threadLinks = findingsCard.status === "checked" && input.findings_card !== undefined
     ? signedThreadLinks(input.findings_card, (url) => readsOf(url)?.links) : [];
+  let requestDigest: string | undefined;
+  if (options.researchRequests === true && input.researchRequest !== undefined && passed && !fullResearchPending && !savingOff) {
+    const request = checkResearchRequest(input.researchRequest, {
+      receipts: verified,
+      gapQuotes: absenceClaims.filter((claim, index) => claim.state === "support_not_located" && acceptedAbsences.has(index)).map(claim => claim.quote),
+      draft: draft ?? "",
+      registered: plainAnswer?.status === "registered",
+      rejected: output.receipts_rejected.length,
+      nameFormsSearched,
+      nameFormQueries: verifiedNameFormQueries,
+      audited: auditedStudy,
+      now: options.now?.() ?? new Date(),
+    });
+    if (request.ok && options.plainAnswer !== undefined) {
+      requestDigest = researchRequestDigest(request.proposal);
+      output.research_request_offer = { proposal: request.proposal, instructions: RESEARCH_REQUEST_CONSENT };
+    } else if (!request.ok) output.research_request_problems = request.problems;
+  }
   if (passed && !fullResearchPending) {
     output.finalization_receipt = issueResearchReceipt("finalization", {
+      ...(requestDigest === undefined ? {} : { rqd: requestDigest, rqa: options.plainAnswer!.account }),
       status,
       community: input.community_evidence,
       // Research receipts, which a saved card's stamp counts; a plain answer, a filed map or HRP's core is not research.

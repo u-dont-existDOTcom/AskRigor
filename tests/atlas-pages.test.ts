@@ -930,9 +930,15 @@ describe("the routes", () => {
       "AskRigor doesn't fund or carry out this research: these are ideas for the research community to take up, with no guarantee that anyone will.</p>");
     expect(body).not.toMatch(/mailto:/iu);
     expect(body).not.toMatch(/[\w.%+-]+@[\w.-]+\.[a-z]{2,}/iu);
+    expect(body).toContain("<p>This is a research design sketch, not an exposure protocol or an invitation to self-experiment. No particular compound, effect or safety claim is assumed to have been established. A qualified team would need to assess feasibility, safety, ethics and statistical power before testing.</p>");
     expect(body).toContain("New research requests will be proposed from checked AskRigor research; that route isn't open yet.");
-    expect(body).toContain("This is a research design sketch, not an exposure protocol or an invitation to self-experiment. No particular compound, effect or safety claim is assumed to have been established. A qualified team would need to assess feasibility, safety, ethics and statistical power before testing.");
-    expect(body).toContain("researchidea.org/share");
+    expect(body).toContain("Other places to take an idea");
+    for (const link of [
+      'href="https://researchidea.org/share">Research Idea</a>',
+      'href="https://psysciacc.org/submit.html">Psychological Science Accelerator</a>',
+      'href="https://www.researchhub.com/fund">ResearchHub</a>',
+      'href="https://experiment.com/">Experiment</a>',
+    ]) expect(body).toContain(link);
     expect(body).not.toContain("PRIVATE_REQUEST_SENTINEL");
     expect(body).not.toContain("<form action=\"/atlas/research-requests");
     expect(atlasPageProblems(body)).toEqual([]);

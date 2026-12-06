@@ -28,6 +28,7 @@ import {
   createAtlasPagesHandler,
   type AtlasPagesDispatchOptions,
   type AtlasPagesHandler,
+  type CreateAtlasPagesHandlerOptions,
   type AtlasParticipationRuntime,
 } from "../../apps/research-mcp/src/atlas/pages-http.js";
 import { planCardPublication } from "../../apps/research-mcp/src/atlas/publication.js";
@@ -166,6 +167,7 @@ export async function fixture(options: {
   /** What the account page lists the signed-in reader's AskRigor features with; none by default. */
   features?: AtlasParticipationRuntime["features"];
   failedSearches?: AtlasParticipationRuntime["failedSearches"];
+  requestPages?: Pick<CreateAtlasPagesHandlerOptions,"researchRequests"|"requestsPlugin"|"requestsReadOnly"|"requestStore"|"requestModeration">;
 } = {}): Promise<Fixture> {
   const published = await publications();
   const store = new InMemoryAtlasParticipation(published);
@@ -180,6 +182,7 @@ export async function fixture(options: {
     settings.publicOrigin = origin;
     return createAtlasPagesHandler({
       enabled: true,
+      ...options.requestPages,
       publicOrigin: origin,
       ...(options.noSource === true ? {} : { source: (options.wrapSource ?? ((inner) => inner))(
         new InMemoryAtlasPageSource({ publications: published, participation: store, placements, reports })) }),

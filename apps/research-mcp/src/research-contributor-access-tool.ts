@@ -1,3 +1,5 @@
+import { submitResearchRequest, type AtlasResearchRequestDoor } from "./atlas/research-request-door.js";
+import { RESEARCH_REQUEST_GUIDANCE } from "./atlas/research-request-contract.js";
 import { createHash } from "node:crypto";
 
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -213,6 +215,8 @@ export const manageResearchAccessInputSchema = z.object({
     "share_answer",
     "delete_shared_answer",
     // Owner answer 229a: a person's report of what worked for them, to the Atlas, and its take-down (runtime only).
+    "submit_research_request",
+    "withdraw_research_request",
     "share_report",
     "take_down_report",
     // Owner answer 279a (9 Nov 2026): the account's research style, and the menu of next tasks (runtime only).
@@ -361,6 +365,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
   sharedAnswerDeleted: z.boolean().optional(),
   // Owner answer 229a: the report sent to the Atlas, or taken down.
   atlasReport: atlasReportResultSchema.optional(),
+  researchRequest: z.object({id:z.string(), page:z.string().nullable(), duplicate:z.boolean().optional()}).optional(),
   // The owner's report of 6 Nov 2026 (runtime only, owner answer 189a): inspect's next step for an account whose research
   // waits on the free-use notice; since 11 Nov, register_plain_answer's and plan_research's too, for an app that hands its
   // model only the structured content.
@@ -711,6 +716,7 @@ export interface ResearchContributorToolOptions {
   sharedAnswers?: SharedAnswers & { versions: () => Promise<SharedAnswerVersions> };
   /** People's reports to the Atlas (owner answer 229a); undefined while the Atlas takes none. */
   atlasReports?: AtlasReportDoor;
+  atlasResearchRequests?: AtlasResearchRequestDoor;
   /** The secret plan_research keys its menu digest with (the review of 12 Nov 2026); undefined: no digest. */
   menuDigestSecret?: () => string | undefined;
   /** AskRigor's own planning call (owner answer 298b), for dev accounts; undefined or not enabled: every account plans as before. */
@@ -1308,6 +1314,28 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         return shareAnswer(options.service, sharing, auth.subject, parsed.sharedAnswer!);
       }
       // Owner answer 229a: a person's report to the Atlas, sent by their own AI on their yes, and its take-down.
+      if ((parsed.action === "submit_research_request") !== (parsed.atlasResearchRequest !== undefined) ||
+          (parsed.action === "withdraw_research_request") !== (parsed.researchRequestNumber !== undefined)) {
+        return accessError("invalid_request", "Use the matching research request action and later_inputs.");
+      }
+      if (parsed.action === "submit_research_request" || parsed.action === "withdraw_research_request") {
+        const door = options.atlasResearchRequests;
+        if (!door) return accessError("sharing_unavailable", "Research requests are unavailable.");
+        const submitting = parsed.action === "submit_research_request";
+        if (submitting) await options.service.activeAccount(auth.subject);
+        const result = submitting
+          ? await submitResearchRequest(door, auth.subject, options.service.accountKeyForSubject(auth.subject), parsed.atlasResearchRequest!)
+          : await door.store.write(door.participantKeyFor(auth.subject), "withdraw", parsed.researchRequestNumber!);
+        if (!result.ok) return accessError("share_refused", "Nothing was changed. A submission needs a current checked gap, exact proposal, explicit consent and an available account; withdrawal needs your own request.");
+        const id = submitting ? result.id! : parsed.researchRequestNumber!;
+        const page = submitting ? door.publicOrigin + "/atlas/research-requests/" + id : null;
+        return {
+          content: [{type:"text",text: submitting ? (result.duplicate ? "Already listed: " : "Published: ") + page +
+            ". This is an idea for independent researchers, not a study conducted or funded by AskRigor. Withdraw it with withdraw_research_request and later_inputs.researchRequestNumber."
+            : id + " was withdrawn."}],
+          structuredContent: manageResearchAccessRuntimeOutputSchema.parse({ok:true,researchRequest:{id,page,duplicate:result.duplicate}}),
+        };
+      }
       if ((parsed.action === "share_report") !== (parsed.atlasReport !== undefined)) {
         return accessError("invalid_request", "later_inputs.atlasReport goes only with action share_report, which needs it.");
       }
@@ -1625,7 +1653,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       const firstLookLine = parsed.action === "inspect" && options.firstLook?.(accountKey, devAccount) === true
         ? FIRST_LOOK_INSPECT : undefined;
       const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, firstLine,
-        correctionReportStep].filter(Boolean).join(" ");
+        correctionReportStep, parsed.action === "inspect" && access.status === "ACTIVE" && options.atlasResearchRequests?.enabled ? RESEARCH_REQUEST_GUIDANCE : undefined].filter(Boolean).join(" ");
       const accessMessage = access.status === "ACTIVE"
         ? `AskRigor research access is active in ${access.mode === "FREE_CONTRIBUTOR" ? "free contributor" : "paid private"} mode.` +
           noticeAcceptanceSentence(access.acceptance)
@@ -1647,6 +1675,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
               ? ""
               : ` ${settings.detailedLessonReports ? DETAILED_REPORTS_ON : DETAILED_REPORTS_OFF}`) +
             (correctionReportStep === undefined ? "" : ` ${correctionReportStep}`) +
+            (parsed.action === "inspect" && access.status === "ACTIVE" && options.atlasResearchRequests?.enabled ? " " + RESEARCH_REQUEST_GUIDANCE : "") +
             (settings === undefined || !devAccount ? "" : ` ${settings.findingsSave ? FINDINGS_SAVE_ON : FINDINGS_SAVE_OFF}`) +
             (settings === undefined ? "" : ` ${steeringInspectText(settings.steering)}`) +
             (learnMode === undefined ? "" : ` ${learnModeInspectSentence(learnMode.on, learnMode.kept)}`) +

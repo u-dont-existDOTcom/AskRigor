@@ -1,3 +1,4 @@
+import { atlasResearchRequestDoorFromEnv } from "./atlas/research-request-door.js";
 import { registerForumTools } from "./forum-tools.js";
 import { noteCrossrefSearchStatus, notePubmedFallbackFailure } from "./research-error-log-attempts.js";
 import { findingsCardReminder } from "./findings/card-reminder.js";
@@ -1330,6 +1331,7 @@ function defineResearchOperations(
     : options.sharedAnswers !== undefined ? options.sharedAnswers ?? undefined : sharedAnswersFromEnv();
   // Owner answer 229a: people's reports to the Atlas, the MCP connector's like sharing.
   const atlasReports = options.mcpSurface === "/mcp/gemini" ? undefined : atlasReportDoorFromEnv();
+  const atlasResearchRequests = options.mcpSurface === "/mcp/gemini" ? undefined : atlasResearchRequestDoorFromEnv();
   registrar.registerTool(
     "get_protocol_manifest",
     {
@@ -2540,6 +2542,7 @@ function defineResearchOperations(
       // Owner answer 457: the first look's trial, for dev accounts only, while ASKRIGOR_FIRST_LOOK is enabled.
       firstLook: (_accountKey, devAccount) => devAccount && firstLookEnabledFromEnv(),
       ...(atlasReports === undefined ? {} : { atlasReports }),
+      ...(atlasResearchRequests === undefined ? {} : { atlasResearchRequests }),
       // Owner answer 200a: sharing is the MCP connector's, like the plain answer.
       ...(sharing === undefined ? {} : { sharedAnswers: { ...sharing, versions: async () =>
         options.runningVersions ?? await versionPayload().then(runningVersionsOf, () => ({})) } }),
@@ -3140,6 +3143,7 @@ function defineResearchOperations(
       const lightLookUp = coreChecked && lane !== undefined ? lane.then((found) => found === "light", () => false) : undefined;
       const finalizeOptions = {
         secret,
+        ...(atlasResearchRequests?.enabled ? {researchRequests:true} : {}),
         ...(quoteEvidence === undefined ? {} : { evidenceExplorer: quoteEvidence }),
         protocolNames: await protocolNames(),
         protocolElements: await currentProtocolElementNames(),
@@ -3752,6 +3756,8 @@ function defineResearchOperations(
                 ? ", the turn's last check. Only if finalize_research is called again in this turn despite that, " +
                   "pass this as round_token: "
                 : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token);
+      const proposalSummary = summary + (result.research_request_offer ? "\n" + result.research_request_offer.instructions : "") +
+        (result.research_request_problems?.length ? "\nResearch request not eligible: " + result.research_request_problems.join(" ") : "");
       const structured = result as unknown as Record<string, unknown>;
       if (explorerEnabled) {
         const evidence = resolvedEvidenceOf(result);
@@ -3759,12 +3765,12 @@ function defineResearchOperations(
           const withPanel = { ...structured, evidence_explorer: evidenceExplorerPanel(evidence) };
           // The Claude text fallback also carries the structured result. Keep it inline when the panel would tip it over.
           if (options.mcpSurface !== "/mcp/claude" ||
-              summary.length + JSON.stringify(withPanel).length <= CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS) {
-            return successfulToolResult(summary, withPanel);
+              proposalSummary.length + JSON.stringify(withPanel).length <= CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS) {
+            return successfulToolResult(proposalSummary, withPanel);
           }
         }
       }
-      return successfulToolResult(summary, structured);
+      return successfulToolResult(proposalSummary, structured);
     }
   );
 
