@@ -118,3 +118,19 @@ This is a particularly useful benchmark case:
 - But it does **not** demonstrate that prior statin exposure caused the time-varying covariates in the per-protocol weights. It must not be cited as proof of treatment-confounder feedback.
 
 The candidate draft and source registry now include this as a positive case for sequential trial emulation, dynamic strategy/per-protocol weighting and immortal-time-bias detection, and a negative control for unsupported treatment-confounder-feedback claims. This directly tests whether the proposed gate can distinguish related but non-equivalent causal structures.
+
+
+
+## Benchmark pilot prepared
+
+- Public model-input file: benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl
+- Public instructions: benchmarks/longitudinal-causal-method-gate/v1/README.md
+- Private grader key: u-dont-existDOTcom/owner-pages, research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json
+- Private evaluation protocol: u-dont-existDOTcom/owner-pages, research/askrigor-longitudinal-causal-benchmark-v1/EVALUATION-PROTOCOL.md
+- Readback verified: 20 unique JSONL case IDs; model-facing fields contain only case_id and case_text, with no expected labels or grader metadata.
+- Composition: 10 trigger-defect cases, 5 trigger-but-adequate cases, 4 no-trigger cases, and 1 sequential-trial case that stays under ordinary target-trial review but does not activate the specialized g-method subgate.
+- The pilot is exploratory only. The scoring and predeclared pilot signals are private. No model outputs have been generated or scored.
+
+## Current run boundary
+
+The available connected tools provide GitHub and AskRigor research/audit actions but no direct model-inference action for running two isolated, identical-configuration HRP arms. The zero-spend boundary remains active. Do not use paid inference or claim a paired evaluation from the current model's self-review. Next step is to obtain a verified zero-cost independent execution route, then run both arms on the frozen model-input file with the private grader withheld.
