@@ -59,7 +59,7 @@ Fit audit: `docs/audits/2026-12-06-hrp-longitudinal-method-gate-fit-audit.md`.
   - Git blob SHA: `acd9e516ca56f12db872bcee11217aa2a3827fe7`
 - Private evaluation protocol: same private branch, `EVALUATION-PROTOCOL.md`
   - Git blob SHA: `18b09590dda6ea535462ba6cb52375382d3a358d`
-- Private manual execution packet Git blob SHA: `5483c1b578880e15717e30914fd415b4289d62bb`
+- Private manual execution packet Git blob SHA: `ba457a3234ceddd3a83cd380be584536bdf3e536`
 - Private manual execution packet: same private branch, `MANUAL-CHAT-EXECUTION-PACKET.md`
   - Git blob SHA: `ba457a3234ceddd3a83cd380be584536bdf3e536`
 - Candidate rule: `docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md`, blob `483d062d8fd875f8792fca89e6d9b4aeac32d420`.
@@ -85,7 +85,7 @@ The earlier v1 pilot and its artifacts are superseded. The active task lock now 
 - Public model inputs: benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl, blob e6e50d274b0afc78799a090c9f545f310323fb8b.
 - Private grader key: owner-pages branch research/askrigor-longitudinal-causal-benchmark-v2, GRADER-KEY.json, blob acd9e516ca56f12db872bcee11217aa2a3827fe7.
 - Private evaluation protocol: same branch, EVALUATION-PROTOCOL.md, blob 18b09590dda6ea535462ba6cb52375382d3a358d.
-- Private manual execution packet: same branch, MANUAL-CHAT-EXECUTION-PACKET.md, blob 5483c1b578880e15717e30914fd415b4289d62bb.
+- Private manual execution packet: same branch, MANUAL-CHAT-EXECUTION-PACKET.md, blob ba457a3234ceddd3a83cd380be584536bdf3e536.
 - Candidate rule: public branch docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md, blob 483d062d8fd875f8792fca89e6d9b4aeac32d420.
 
 The v2 pilot has 22 cases: 9 core causal-method defects, 1 source-version interpretation case, 7 adequate-method trigger controls, 4 no-trigger controls and 1 target-trial-only control (17 specialized triggers, 5 nontriggers). The model-input and grader-key case IDs match one-to-one; model-facing records contain only case_id and case_text. The private grader key is not in the public repository.
