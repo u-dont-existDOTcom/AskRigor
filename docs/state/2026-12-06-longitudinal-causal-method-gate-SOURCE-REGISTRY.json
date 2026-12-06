@@ -39,11 +39,11 @@
       "doi": "10.7326/0003-4819-154-8-201104190-00001",
       "pmid": "21502648",
       "pmcid": "PMC3610527",
-      "access": "main_text_and_appendix2_narrative_inspected_appendix_figure_pending",
+      "access": "main_text_and_appendix2_text_inspected_appendix_figure_image_not_retrieved",
       "primaryUrl": "https://pubmed.ncbi.nlm.nih.gov/21502648/",
       "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3610527/",
       "auditPath": "docs/audits/2026-12-06-cain-2011-appendix2-longitudinal-method-audit.md",
-      "notes": "Main text and Appendix 2 narrative inspected; appendix figure remains pending. See detailed source audit.",
+      "notes": "Main text and Appendix 2 narrative inspected; appendix figure remains pending. See detailed source audit. Appendix Figure locator nihms411085f1.jpg identified; six-person trajectories fully described in Appendix 2 text, image not visually inspected.",
       "status": "main_text_and_appendix2_narrative_inspected_appendix_figure_pending"
     },
     {
@@ -67,9 +67,12 @@
       "access": "full_text_inspected_version_comparison_partial",
       "primaryUrl": "https://onlinelibrary.wiley.com/doi/10.1002/sim.9107",
       "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9017598/",
-      "notes": "2021 journal author manuscript includes the 25,000-subject illustrative simulation (and one-million-subject outcome evaluation), expanded g-formula comparison, sample-size reporting, and changes generic strategy indicator to L_t<x. Neither 2019 Research Square PDF nor arXiv v1 contains the simulation. Main clinical result remains 320 cells/µL. Supplement/code review remains open.",
+      "notes": "2021 journal author manuscript includes the 25,000-subject illustrative simulation (and one-million-subject outcome evaluation), expanded g-formula comparison, sample-size reporting, and changes generic strategy indicator to L_t<x. Neither 2019 Research Square PDF nor arXiv v1 contains the simulation. Main clinical result remains 320 cells/µL. Supplement/code review remains open. Simulation R script has N=25,000 observational subjects and 1,000,000 counterfactual subjects; no seed or repeated full estimator replications, so this is illustrative simulation code rather than repeated estimator validation.",
       "auditPath": "docs/audits/2026-12-06-caniglia-preprint-version-comparison.md",
-      "status": "full_text_inspected_version_comparison_complete_main_text_supplement_pending"
+      "status": "full_text_inspected_version_comparison_complete_main_text_supplement_pending",
+      "simulationCodeRepository": "https://github.com/CausalInference/Resource_Constrained_dynMSM_Simulation",
+      "simulationCodeCommit": "09c4dc8410aff3e77ab8193118d506f9dd036077",
+      "simulationCodeAccess": "README_and_rc_sim.R_inspected"
     },
     {
       "id": "cole-hudgens-2012-parent",
