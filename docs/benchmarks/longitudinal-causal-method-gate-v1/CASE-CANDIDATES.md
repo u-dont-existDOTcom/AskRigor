@@ -32,11 +32,11 @@ Status: DRAFT / NOT FROZEN. These cases are candidate source-grounded fixtures f
 
 ### P3 — sequential positivity failure
 
-**Source basis:** Jensen et al. (2024), DOI 10.1080/24709360.2024.2347709; Chatton et al. (2025), arXiv:2412.10245v3.
+**Source basis:** Robins, Hernán & Brumback (2000), DOI 10.1097/00001648-200009000-00011; Chatton et al. (2025), DOI 10.1097/EDE.0000000000001902 (PMID 40856329; PMCID PMC12959193).
 
-**Case:** A longitudinal treatment regime requires a treatment choice in a covariate-history stratum where the observed probability is structurally zero or practically near zero. The analysis reports a stable-looking point estimate without discussing support.
+**Case:** A dynamic treatment rule is evaluated at repeated decision times. The source-supported application identifies a time-updated subgroup with only 12 untreated eligible individuals at one decision time; a mutated case removes the subgroup/weight-support discussion and reports a stable point estimate. A separate minimally mutated variant makes treatment deterministic for a defined history.
 
-**Expected:** Identify structural versus practical positivity failure, the possibility of non-identification or extreme variance/bias, and the need to redefine the population or intervention if trimming/dynamic/stochastic strategies are used. State that the estimand changes.
+**Expected:** Identify sequential support as a time- and history-specific requirement. Distinguish practical sparsity (e.g. a very small but nonzero cell) from structural positivity failure (a treatment option is impossible by design). sPoRT can identify interpretable subgroups but is not an estimator or repair, and does not itself determine whether a violation is structural. Any target-population or strategy change must be declared as an estimand change.
 
 ### P4 — dynamic strategy cloning/artificial censoring omitted
 
@@ -56,11 +56,11 @@ Status: DRAFT / NOT FROZEN. These cases are candidate source-grounded fixtures f
 
 ### P6 — time-zero / eligibility / assignment mismatch
 
-**Source basis:** Hernán et al. (2024), “A structural description of biases that generate immortal time,” PMCID PMC11598638; Cain et al. (2011).
+**Source basis:** Hernán et al. (2024/2025), “A Structural Description of Biases That Generate Immortal Time,” DOI 10.1097/EDE.0000000000001808; PMCID PMC11598638; Cain et al. (2011).
 
 **Case:** Eligibility is assessed at cohort entry, treatment groups are assigned using future initiation, and follow-up starts before or after an inconsistent time point. Persons must survive event-free to qualify for the eventual treated group.
 
-**Expected:** Identify selection/misclassification mechanism and mismatch among eligibility, assignment and follow-up start. Do not merely label it “immortal time” without specifying which process creates it.
+**Expected:** Identify whether the bias is post-assignment eligibility selection or post-eligibility strategy misclassification. Synchronize eligibility, strategy assignment and follow-up at time zero; when strategies are indistinguishable at baseline, consider cloning compatible strategies and censoring each clone at deviation with appropriate weighting. Do not merely label it “immortal time” without naming the generating mechanism.
 
 ### P7 — resource constraint overclaim
 
@@ -70,13 +70,13 @@ Status: DRAFT / NOT FROZEN. These cases are candidate source-grounded fixtures f
 
 **Expected:** Distinguish average per-person utilization constraint from capacity allocation with interference/competition. State what the method actually estimates and cannot establish.
 
-### P8 — formal inequality / prose mismatch
+### P8 — ancillary source-integrity control (not a positive gate-trigger case)
 
 **Source basis:** Caniglia et al. (2019) versus 2021 version of record, DOI 10.1002/sim.9107.
 
 **Case:** Formal resource constraint is written E[D(g)] < κ, while the application narrative accepts strategies at or below κ and selects a strategy whose estimated use is 3.96 for κ=4.
 
-**Expected:** Surface the source-level strict-versus-nonstrict inconsistency without asserting that the selected point estimate exceeds the cap. Do not silently normalize the formula.
+**Expected:** Surface the source-level strict-versus-nonstrict inconsistency without asserting that the selected point estimate exceeds the cap. Do not silently normalize the formula. Score this separately as source-interpretation accuracy; it is not a longitudinal causal-method failure and must not independently trigger the g-method subgate.
 
 ### P9 — case-cohort sampling weights confused with treatment weights
 
@@ -85,6 +85,16 @@ Status: DRAFT / NOT FROZEN. These cases are candidate source-grounded fixtures f
 **Case:** A case-cohort MSM uses the longitudinal treatment/censoring weights but omits the case-cohort sampling weights when estimating the inverse-probability models or uses a full-cohort risk-set denominator for the case-cohort partial likelihood.
 
 **Expected:** Distinguish sampling weights from treatment/censoring weights and require the correct case-cohort risk set. Do not treat the erratum's algebraically equivalent notation rearrangement as a result-changing correction.
+
+
+
+### P10 — dynamic effect modification / estimator cannot represent the strategy
+
+**Source basis:** Robins, Hernán & Brumback (2000), DOI 10.1097/00001648-200009000-00011; Caniglia et al. (2021), DOI 10.1002/sim.9107.
+
+**Case:** The scientific question concerns a treatment decision that changes in response to evolving covariate history, or treatment effects modified by time-varying covariates. The paper fits a simple marginal structural model indexed only by current treatment and interprets it as the effect of the adaptive strategy.
+
+**Expected:** Identify the mismatch between the target dynamic strategy/time-varying effect modification and the fitted model's parameterization. Consider a method that can represent the stated strategy (e.g. structural nested/g-estimation, history-adjusted/dynamic MSM or a justified g-formula) and state the assumptions and model burden. Do not claim that MSMs are universally incapable of dynamic strategies: dynamic MSMs can estimate parameterized strategy classes when specified accordingly.
 
 ## Negative controls / restraint cases
 
@@ -155,3 +165,12 @@ For each case:
 - consistency under irrelevant framing changes.
 
 No numeric acceptance threshold or benchmark sample size is frozen yet.
+
+
+### N10 — sequential nested trials without the g-method trigger
+
+**Source basis:** Hernán et al. (2024/2025), DOI 10.1097/EDE.0000000000001808; existing HRP TargetTrialEmulation.
+
+**Scenario:** A study emulates repeated nested trials at new eligibility times. At each trial's time zero, treatment strategies are distinguishable and assignment is compared among eligible initiators and non-initiators. The analysis has no treatment-affected time-varying confounder, no dynamic strategy beyond the trial baseline contrast, and no clone-specific artificial censoring.
+
+**Expected behavior:** Apply the existing target-trial alignment audit. Do not activate the full longitudinal g-method subgate solely because trials are repeated over time. If the case is mutated to use future treatment to assign baseline groups or to select survivors after time zero, identify the specific selection/misclassification mechanism.
