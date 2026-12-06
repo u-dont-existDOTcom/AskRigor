@@ -127,7 +127,7 @@ The candidate draft and source registry now include this as a positive case for 
 - Public instructions: benchmarks/longitudinal-causal-method-gate/v1/README.md
 - Private grader key: u-dont-existDOTcom/owner-pages, research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json
 - Private evaluation protocol: u-dont-existDOTcom/owner-pages, research/askrigor-longitudinal-causal-benchmark-v1/EVALUATION-PROTOCOL.md
-- Readback verified: 20 unique JSONL case IDs; model-facing fields contain only case_id and case_text, with no expected labels or grader metadata.
+- Readback verified: 20 unique JSONL case IDs; model-facing fields contain only case_id and case_text, with no expected labels or grader metadata. Corrected a duplicated instruction sentence in LCM-18; current model-input Git blob SHA is `9781ba27eb2382fd7fe19b8245a4c24fbad28c9e`, also bound in the private evaluation protocol.
 - Composition: 10 trigger-defect cases, 5 trigger-but-adequate cases, 4 no-trigger cases, and 1 sequential-trial case that stays under ordinary target-trial review but does not activate the specialized g-method subgate.
 - The pilot is exploratory only. The scoring and predeclared pilot signals are private. No model outputs have been generated or scored.
 
