@@ -85,6 +85,7 @@ The gate should remain inactive for:
 - descriptive longitudinal studies without a causal treatment claim;
 - static exposure studies with repeated observations where the relevant confounding is baseline-only;
 - randomized longitudinal intention-to-treat analyses where randomized assignment is the target and there is no separate per-protocol/adherence estimand with confounded post-randomization deviations (use the existing randomized-trial audit);
+- Coffman et al. 2016's Group Medical Clinics RCT example: baseline-randomized GMC versus usual care, repeated LDL measurements at fixed follow-up times, randomized treatment-policy estimand, analyzed with ANCOVA/LDA/cLDA. Repeated outcomes and follow-up alone do not trigger the g-method subgate. Full text and source-linked audit: `docs/audits/2026-12-06-coffman-2016-longitudinal-rct-negative-control-audit.md`.
 - time-varying Cox models where time-dependent covariates are not treatment-affected confounders and no other dynamic strategy structure applies;
 - randomized per-protocol studies where deviations are handled with appropriate time-varying censoring/weight methods and measurement is adequate;
 - studies that already use a suitable g-method or sequential-trial design and adequately report its assumptions and diagnostics (the gate may verify adequacy but should not demand duplicate analyses).
