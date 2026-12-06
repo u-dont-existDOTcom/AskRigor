@@ -100,3 +100,17 @@ The 2019 source verified is arXiv:1903.06488v1, not a confirmed Research Square 
 - Caniglia version comparison: journal version adds an illustrative simulation and stochastic-strategy extension; retains the core 320 threshold and applied results; formal strict < versus ≤ preprint/application wording is a candidate source-consistency defect.
 - Cole/Hudgens parent paper full PDF inspected. The erratum's formula change is algebraically equivalent; no effect on results/simulations, matching the authors' statement.
 - Created HRP gap assessment with a conditional trigger, audit fields, positive cases and negative controls. It remains a candidate specification pending the remaining source image/supplement work and benchmark.
+
+
+## HRP / StudyMethodAudit fit audit
+
+Saved: `docs/audits/2026-12-06-hrp-longitudinal-method-gate-fit-audit.md`.
+
+The exact HRP read confirms:
+- `StudyMethodReliabilityGate` is broad but does not name longitudinal causal method selection or g-method assumptions/diagnostics.
+- `TargetTrialEmulation` requires eligibility, strategies, time zero, assignment, follow-up, outcomes, censoring and confounders, but does not specify cloning, artificial censoring or strategy-deviation weights.
+- `StudyDesignCapabilityMatrix` and `CausalInferenceDiscipline` supply general design and causal reasoning, not this specialized method check.
+- The similarly named `LongitudinalCausalConstraintMap` is inside the patient-history differential module and applies to individual case histories, not epidemiological study-method audits.
+- The existing StudyMethodAudit has thirteen broad domains and generic source-bound findings; it can carry the necessary detail in prose but has no typed longitudinal causal fields.
+
+Preliminary architecture disposition remains ADAPT/COMPOSE: reuse the existing StudyMethodReliabilityGate and StudyMethodAudit, add no parallel protocol or new schema/tool unless the paired benchmark demonstrates a real incremental need. The exact conditional trigger and method-selection checklist are in the fit audit.
