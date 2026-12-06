@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "updatedAt": "2026-12-06",
+  "updatedAt": "2026-12-06T21:25:48.499Z",
   "sources": [
     {
       "id": "robins-hernan-brumback-2000-theory",
@@ -30,8 +30,9 @@
       "access": "full_pdf_inspected",
       "primaryUrl": "https://doi.org/10.1093/aje/kwm047",
       "fullTextUrl": "https://citeseerx.ist.psu.edu/document?doi=cdcd300355f35b2a2c6f7b1cbdb2e77a6623e69b&repid=rep1&type=pdf",
-      "notes": "Complete article PDF inspected through discussion, limitations, references and robust-variance appendix. Stabilized IPTC weight range 0.03–48; 1st/99th percentiles 0.19/4.03. Full primary text source audit in docs/audits/2026-12-06-longitudinal-causal-method-source-audit.md.",
-      "status": "full_pdf_inspected_complete"
+      "notes": "Complete article audit: stabilized IPTC weights 0.03–48 (1st/99th percentiles 0.19/4.03); explicit trimming at 1/99, 5/95, 10/90, 25/75; best/worst dropout sensitivity shifts −1.91 to −2.30/−0.01; distinguish left-censoring of outcome from right-censoring of follow-up.",
+      "status": "full_pdf_inspected_weight_and_censoring_audit_saved",
+      "auditPath": "docs/audits/2026-12-06-cole-2007-viral-load-application-audit.md"
     },
     {
       "id": "cain-et-al-2011",
