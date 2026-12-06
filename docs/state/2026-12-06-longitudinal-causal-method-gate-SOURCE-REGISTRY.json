@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "updatedAt": "2026-12-06T21:24:00Z",
+  "updatedAt": "2026-12-06",
   "sources": [
     {
       "id": "robins-hernan-brumback-2000-theory",
@@ -186,6 +186,25 @@
       "primaryUrl": "https://github.com/CausalInference/Resource_Constrained_dynMSM_Simulation/blob/main/rc_sim.R",
       "notes": "README and rc_sim.R inspected. The repository implements the 2021 journal's 25,000-subject, two-time-point illustrative simulation; includes time-varying confounding, inverse-probability weights, strategy-compatible filtering, constrained/unconstrained optimization and one-million-subject Monte Carlo evaluation. Not a repeated-simulation robustness study.",
       "auditPath": "docs/audits/2026-12-06-caniglia-journal-simulation-code-audit.md"
+    },
+    {
+      "id": "young-vatsa-murray-hernan-2019-rct-pp",
+      "title": "Interval-cohort designs and bias in the estimation of per-protocol effects: a simulation study",
+      "doi": "10.1186/s13063-019-3577-Z",
+      "pmcid": null,
+      "access": "full_open_access_text_inspected",
+      "primaryUrl": "https://link.springer.com/article/10.1186/s13063-019-3577-z",
+      "auditPath": "docs/audits/2026-12-06-rct-per-protocol-longitudinal-causal-source-audit.md",
+      "notes": "Shows baseline randomization does not protect a sustained per-protocol estimand after nonrandom adherence; time-varying confounding affected by prior treatment and interval measurement cause bias even with IPW. Full article main text inspected."
+    },
+    {
+      "id": "xuan-et-al-2024-rct-pp-ipcw",
+      "title": "Is inverse probability of censoring weighting a safer choice than per-protocol analysis in clinical trials?",
+      "doi": "10.1177/09622802241289559",
+      "access": "full_open_access_text_inspected",
+      "primaryUrl": "https://journals.sagepub.com/doi/10.1177/09622802241289559",
+      "auditPath": "docs/audits/2026-12-06-rct-per-protocol-longitudinal-causal-source-audit.md",
+      "notes": "Distinguishes treatment-policy ITT from hypothetical per-protocol estimands; explains informative intervention-deviation censoring, time-varying confounders affected by treatment, IPCW assumptions and failure under inadequate implementation."
     }
   ]
 }
