@@ -53,7 +53,8 @@
     "zeroSpendRoute": "manual_three_temporary_chats_prepared_owner_operated_not_executed",
     "defectCases": 9,
     "currentBlocker": "The v2 packet is not frozen pending the independent case review. Owner must run CASE-REVIEW-DIRECTIVE.md in a fresh Temporary Chat, save its report privately, and only if PASS run the baseline and candidate chats followed by the blinded grader. No model outputs exist.",
-    "manualExecutionPacketBlobSha": "ba457a3234ceddd3a83cd380be584536bdf3e536"
+    "manualExecutionPacketBlobSha": "ba457a3234ceddd3a83cd380be584536bdf3e536",
+    "evaluationProtocolBlobSha": "18b09590dda6ea535462ba6cb52375382d3a358d"
   },
   "benchmarkInputs": "benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-pilot-v2",
@@ -83,7 +84,7 @@
   },
   "benchmarkInputBlobSha": "e6e50d274b0afc78799a090c9f545f310323fb8b",
   "privateGraderKeyBlobSha": "acd9e516ca56f12db872bcee11217aa2a3827fe7",
-  "evaluationProtocolBlobSha": "6b872fe70e39b3375f7d043a9a4ef952903404d4",
+  "evaluationProtocolBlobSha": "18b09590dda6ea535462ba6cb52375382d3a358d",
   "supersededBenchmarkArtifacts": [
     "owner-pages branch research/longitudinal-causal-method-gate-20261206: preliminary v0.1/v0.2 packet, superseded",
     "owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1: private grader/evaluation protocol only; active",
