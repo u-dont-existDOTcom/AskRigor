@@ -74,7 +74,7 @@ The only active pilot is the 20-case v1 packet:
 - Candidate runner: `benchmarks/longitudinal-causal-method-gate/v1/RUNNER-CANDIDATE.md`
 - Output receipt: `benchmarks/longitudinal-causal-method-gate/v1/RUN-RECEIPT-TEMPLATE.md`
 - Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, file `GRADER-KEY.json`, blob SHA `e226b6f48ef5c948c88e08192499c977ad83d16d`
-- Private evaluation protocol: same branch, `EVALUATION-PROTOCOL.md`, blob SHA `c042b47147570fc077e54ce6558765c75356edd4`
+- Private evaluation protocol: same branch, `EVALUATION-PROTOCOL.md`, blob SHA `ec920b4f7df7feabc06389cdcc323e44dc0c7c09`
 
 Composition: 9 core causal-method/reporting defects, 1 source-version interpretation case, 6 adequate-method trigger controls, 4 no-trigger controls, and 1 no-trigger/ordinary-target-trial-only control. The model-facing JSONL has 20 unique IDs (LCM-01–LCM-20) and exposes only `case_id` and `case_text`; no labels or grader fields are present. The private key and evaluation protocol remain private. Trigger status and defect status are separate.
 
@@ -109,3 +109,15 @@ A private review note is saved in owner-pages at research/askrigor-longitudinal-
 **Hash reconciliation is currently blocking freeze:** the latest public model-input blob is a6029c42e954fa082a0cfbf45deb1d86fdf51c0b, the private grader-key blob is e226b6f48ef5c948c88e08192499c977ad83d16d, and the private evaluation-protocol blob is c042b47147570fc077e54ce6558765c75356edd4. The private protocol still embeds the previous model-input hash c46116aa09162d203b893c7b59874b4c0b72a4d9. The active task lock binds the current blob IDs, but the protocol body must be updated and all three artifacts re-read before freeze.
 
 The private review also notes that LCM-03/07 should either explicitly include the assumptions/model specifications they are intended to test as adequate controls, or the grader should narrow its verdict to the specific clone/censor/weighting feature and mark other assumptions unassessable. LCM-15's method adequacy must be bounded to the average-use estimand; missing empirical weight diagnostics remain a reporting limitation. LCM-19 must distinguish ordinary MSMs for sustained histories from history-adjusted/dynamic MSMs that can represent adaptive rules.
+
+
+## Manual zero-spend paired-run route prepared
+
+A three-Temporary-Chat packet is saved privately at `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, file `MANUAL-CHAT-EXECUTION-PACKET.md` (blob `b046cb515cd8599485b055963076c5338661dc42`). It provides exact prompts for:
+1. unchanged HRP baseline arm;
+2. candidate-subrule arm;
+3. blinded independent grading arm.
+
+No model/API spend is required. The owner must open three Temporary Chats and run the prompts because no connected tool can create and control isolated ChatGPT contexts. The packet specifies identical model/reasoning/tool configuration, no web or external retrieval, fresh contexts, exact output capture, anonymized grading and explicit stop conditions. It is prepared, not executed; no outputs or performance claims exist.
+
+Current v1 composition: 21 cases = 9 core defects + 1 source-interpretation case + 6 adequate-trigger controls + 4 no-trigger controls + 1 target-trial-only control. This is exploratory only, not confirmatory validation. The benchmark remains not frozen until the case packet receives independent review and the exact model-input/key/protocol hashes are read back together.
