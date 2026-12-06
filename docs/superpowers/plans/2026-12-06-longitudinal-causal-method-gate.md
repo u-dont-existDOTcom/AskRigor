@@ -112,6 +112,12 @@ The current HRP already contains StudyMethodReliabilityGate, StudyDesignCapabili
 
 A first source-grounded candidate set is saved at `docs/benchmarks/longitudinal-causal-method-gate-v1/CASE-CANDIDATES.md`. It contains positive cases for treatment-confounder feedback, IPTC diagnostics, positivity, clone/artificial censoring, time-zero mismatch, resource-cap overclaim, formula inequality mismatch and case-cohort sampling weights; negative controls include descriptive longitudinal work, static exposure, valid g-formula/g-estimation, correct clone-censor-weight, initiation-only estimands and sequential randomization. The manifest is explicitly DRAFT and must not be frozen or scored until source gaps are closed and expected diagnoses independently reviewed.
 
+## HRP gap map and private benchmark packet
+
+The exact HRP and existing StudyMethodAudit schema are mapped in `docs/state/2026-12-06-longitudinal-causal-method-gate-HRP-COVERAGE-MAP.md`. The residual is a conditional subrule within the existing `StudyMethodReliabilityGate`; no new MCP tool, schema domain, blocking final check or parallel top-level module is justified at this stage.
+
+A private benchmark packet is staged in `u-dont-existDOTcom/owner-pages`, branch `research/longitudinal-causal-method-gate-20261206`, path `askrigor/longitudinal-causal-method-gate-20261206`. It contains separate model-facing case packets and a private grader key. The initial 16-case set (8 positive, 8 negative/no-trigger or valid-method controls) is draft-only, not frozen and not run. It is a feasibility pilot, not a precise sensitivity/specificity estimate. No paid model/API inference has been performed.
+
 ## Benchmark design
 
 A private, unvalidated 11-case development pilot has been prepared in the owner's private GitHub repository, branch research/askrigor-longitudinal-gate-20261206:
