@@ -92,9 +92,10 @@ The 2019 source packet includes arXiv:1903.06488v1 and two verified Research Squ
 
 1. Decide whether the Cain Appendix figure and Caniglia supplements contain any method-critical information beyond the audited main text.
 2. Finish the prior-work map and identify the precise source-supported behavior that current HRP does not enforce.
-3. Refine the candidate draft against the coverage map, especially limiting method-alternative demands to cases where the choice changes estimand or validity.
-4. Construct source-grounded positive and negative paired benchmark cases and freeze their expected diagnoses before running either arm.
-5. Run the paired benchmark with unchanged HRP as control; assess false-positive burden as carefully as sensitivity.
+3. Refine the candidate draft against the coverage map, including the distinction between randomized ITT and per-protocol estimands.
+4. Independently review the 18-case private packet for ambiguity and source fidelity; freeze hashes and expected diagnoses only after review.
+5. Verify whether a zero-spend paired execution route with separate contexts is available; do not use paid model/API calls.
+6. If a valid route exists, run the paired benchmark with unchanged HRP as control and assess false-positive burden as carefully as sensitivity.
 
 
 ## Latest research update
@@ -137,11 +138,12 @@ Detailed comparison: docs/audits/2026-12-06-caniglia-2019-2021-dynamic-msm-versi
 
 A private benchmark packet now exists in `u-dont-existDOTcom/owner-pages`, branch `research/longitudinal-causal-method-gate-20261206`, path `askrigor/longitudinal-causal-method-gate-20261206`.
 
-- `model-facing-cases-v0.1.md`: 16 source-grounded pilot cases (8 positive, 8 negative/no-trigger or valid-method controls).
-- `grader-key-v0.1.md`: expected diagnoses and source basis, stored separately and never supplied to the evaluated model.
+- `model-facing-cases-v0.2.md`: 18 source-grounded pilot cases (9 positive, 9 negative/no-trigger or valid-method controls), including the randomized-trial per-protocol versus ITT boundary.
+- `grader-key-v0.2.md`: expected diagnoses and source basis, stored separately and never supplied to the evaluated model.
+- `model-facing-cases-v0.1.md` and `grader-key-v0.1.md` remain unchanged historical drafts.
 - `README.md` and `checkpoint.md`: evaluation boundaries and resume instructions.
 
-The packet is draft only: not frozen, not run, and not evidence of model performance. The 16-case set is a feasibility pilot, not a precise sensitivity/specificity validation. No model/API inference has been run and the zero-spend boundary remains active. Refine each case against exact source passages and the HRP coverage map; freeze packet/key hashes and predeclare evaluator configuration before any scoring.
+The packet is draft only: not frozen, not run, and not evidence of model performance. The 18-case set is a feasibility pilot, not a precise sensitivity/specificity validation. No model/API inference has been run and the zero-spend boundary remains active. Refine each case against exact source passages and the HRP coverage map; freeze packet/key hashes and predeclare evaluator configuration before any scoring.
 
 
 ## Caniglia simulation-code correction
