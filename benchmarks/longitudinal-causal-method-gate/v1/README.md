@@ -31,7 +31,7 @@ The exact owner-operated Temporary Chat instructions, prompts, attachment identi
 
 - Branch: `research/askrigor-longitudinal-causal-benchmark-v1`
 - File: `research/askrigor-longitudinal-causal-benchmark-v1/MANUAL-CHAT-EXECUTION-PACKET.md`
-- Blob SHA: `31c0507de6c860b083435b0eeb25f6b4a8f17b4f`
+- Blob SHA: `614e0989bf5f977afea6def206047dad2f65afcd`
 
 The packet uses three separate Temporary Chats: baseline HRP, candidate HRP plus the draft subrule, and a blinded independent grader. This is a manual owner-operated route; this assistant session cannot create or control those isolated chats. No model outputs or scores have been generated.
 
