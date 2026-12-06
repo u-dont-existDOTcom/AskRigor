@@ -149,3 +149,42 @@ Negative:
 - resource constraint phrased as average use per person, where no-interference/no-competition is explicitly assumed and no real capacity-allocation claim is made.
 
 These are candidate development fixtures only. They are not yet frozen, scored, or treated as a validated benchmark.
+
+
+## 6. Corrected source identity and version-comparison audit (2026-12-06)
+
+### Two distinct Robins/Hernán/Brumback 2000 papers
+
+The earlier audit's first section is the foundational companion paper **“Marginal Structural Models and Causal Inference in Epidemiology,”** *Epidemiology* 11(5):550–560, DOI 10.1097/00001648-200009000-00011. It is distinct from the applied survival paper below; do not merge their identities.
+
+**Applied survival paper:** Hernán MA, Brumback B, Robins JM, “Marginal Structural Models to Estimate the Causal Effect of Zidovudine on the Survival of HIV-Positive Men,” *Epidemiology* 11(5):561–570, DOI 10.1097/00001648-200009000-00012, PMID 10955409. Complete 10-page PDF inspected: https://epiresearch.org/wp-content/uploads/2014/07/Hernan_EPI_2000_11_561.pdf
+
+- Population: 2,178 HIV-positive men in MACS, eligible during zidovudine availability; median follow-up 69 months; 1,296 initiated zidovudine and 750 died.
+- Exposure: time-varying zidovudine initiation, with an assumption that treatment continued after initiation.
+- Outcome: mortality, modeled using a marginal structural Cox proportional hazards model.
+- Time-varying confounder feedback: CD4 count predicts subsequent zidovudine and mortality, while prior zidovudine changes subsequent CD4.
+- IPTW: stabilized weights are products over months of the probability of the observed treatment given prior treatment and baseline covariates, divided by the probability given prior treatment and time-varying prognostic history. Pooled logistic regression estimates treatment-initiation probabilities among those not yet treated.
+- Censoring: separate stabilized inverse-probability-of-censoring weights are multiplied by treatment weights. Censoring includes dropout or administrative end alive. Pooled logistic models use prior censoring, treatment history, baseline covariates and time-varying prognostic history.
+- Robust variance: weighted pooled logistic regression/GEE with robust variance accounts for within-person correlation induced by weighting; ordinary model-based variance is explicitly invalid.
+- Results: crude mortality rate ratio 3.6 (95% CI 3.0–4.3); baseline-adjusted 2.3 (1.9–2.8); IPTW MSM 0.74 (valid 95% CI 0.57–0.96; conservative interval 0.6–1.0). The paper compares MSM with g-estimation of structural nested models and g-computation.
+- Limits: no unmeasured confounding and adequate model specification are untestable/required; no stopping after zidovudine initiation is assumed; six-month visits produce coarse exposure timing; censoring weights are needed for dropout/administrative censoring. The source also provides SAS code in its appendix.
+
+This applied paper supplies a concrete positive benchmark for the difference between an unadjusted/baseline-adjusted association and a causal total-effect estimand under treatment-confounder feedback. It must remain distinct from the companion methodological paper's general derivation.
+
+### Caniglia 2019 preprint versus 2021 journal version — corrected and extended comparison
+
+**Correction to the earlier source identity:** the exact preprint directly verified in this pass is arXiv:1903.06488v1, “A Note on Estimating Optimal Dynamic Treatment Strategies Under Resource Constraints Using Dynamic Marginal Structural Models,” dated 14 February 2019: https://arxiv.org/pdf/1903.06488. The 2021 version of record is Caniglia et al., *Statistics in Medicine* 40(23):4996–5005, DOI 10.1002/sim.9107, full indexed text https://pmc.ncbi.nlm.nih.gov/articles/PMC9017598/. A previously mentioned Research Square identifier is not established by the source record used here; do not label arXiv:1903.06488 as a Research Square preprint.
+
+The journal full text is now available in indexed form, permitting comparison beyond its abstract. Findings:
+
+1. **Core method retained:** both versions fit two dynamic MSMs (counterfactual clinical outcome and counterfactual resource use), use a parameterized strategy class, replicate individuals across compatible strategies, and use inverse-probability weighting. In the HIV application, both use 31 CD4 thresholds from 200 to 500 in 10-cell increments, 24-month virologic failure and monitoring use, and identify 320 cells/µL under a cap of four expected measurements per person. The 320 row is 8.27% virologic failure risk (95% CI 4.91–11.62) and 3.96 expected measurements (95% CI 3.84–4.08).
+2. **Added journal simulation:** the 2021 version adds an illustrative two-time-point simulation with 25,000 subjects, a known data-generating process with time-varying confounding, and comparison against the naive policy of following an unconstrained optimal strategy until the resource cap is reached and then stopping treatment. This is methodological illustration, not external empirical validation.
+3. **Expanded motivation and practical context:** the journal version adds discussion of actual test costs, laboratory stock-outs and pandemic-era disruptions, plus a more explicit comparison with the parametric g-formula. It notes that the g-formula may be more statistically precise when all models are correct and can explore broader strategy classes, but requires correct models for outcome and each time-varying covariate and is computationally intensive; dyn-MSM/IPW requires correct treatment-probability and structural outcome models.
+4. **Application reporting expanded:** the journal version reports 47,635 eligible individuals and 1,476,685 expanded person-strategy records (31 copies per eligible person). The core selected threshold and outcome/resource table remain consistent with the 2019 preprint.
+5. **Strategy-definition inconsistency corrected:** the 2019 preprint's generic rule is written as monitoring when (L_{t-1}>x), while its applied HIV example monitors more frequently below the CD4 threshold. The 2021 version writes the generic monitoring rule as (L_t<x), consistent with the application. This is a material notation/index/direction correction that must be recorded; do not silently quote the preprint's generic rule as if it matched the applied strategy.
+6. **Constraint boundary changed:** the 2019 preprint defines the resource constraint with a strict (E[D(g_x)]<\kappa); the journal version writes the optimization constraint as (h(x;\theta)\leq\kappa). This changes whether a strategy exactly on the cap is admissible.
+7. **No-interference limitation unchanged:** both versions define resource use as expected average events per person and assume no interference/no competition between individuals. Neither version models real allocation of a finite appointment stock among competing named patients.
+8. **Uncertainty limitation retained:** the constrained optimum's tuning parameter and its outcome generally lack standard confidence intervals because the constraint itself is estimated. The journal version discusses the practical consequences of the arbitrary cap; at \(\kappa=3\), no candidate strategy qualifies, while at \(\kappa=4.7\), the selected threshold changes to 410.
+
+The current comparison is source-text based for the accessible main articles. A complete byte-level or supplement-by-supplement diff has not been performed; do not claim that no other textual or supplementary changes occurred.
+
