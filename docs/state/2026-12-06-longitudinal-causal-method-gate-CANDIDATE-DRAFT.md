@@ -115,7 +115,7 @@ See `docs/state/2026-12-06-longitudinal-causal-method-gate-HRP-COVERAGE-MAP.md`.
 
 ### Caniglia version-lineage diagnostic case
 
-Use the exact version sequence as a source-reconstruction case. The reviewer should identify the generic rule/applied narrative inconsistency in the 2019 versions, notice the 2021 change from `L_{t-1}>x` to `L_t<x`, and distinguish a demonstrated textual correction from an unproven claim that the earlier analysis implementation reversed the rule. The reviewer should also correctly attribute the 25,000-subject simulation to the 2021 journal author manuscript, not either Research Square preprint or the arXiv precursor. This case tests source/version accuracy and calibrated uncertainty; it is not yet an implementation-error ground truth case.
+Use the exact version sequence as a source-reconstruction case. All inspected versions retain the generic indicator `N(t)=1{L(t-1)>x}`, while the applied HIV narrative says monitoring is more frequent below the CD4 threshold. The 2021 journal version does not correct this generic rule; its separate two-time-point simulation uses a different strategy class based on `|L(t)|>x(t)`. The reviewer should flag the persistent source-level ambiguity, distinguish it from the simulation rule, and not infer that the empirical implementation was reversed without code or author clarification. The 2021 journal text also has an internal strict/non-strict resource-boundary inconsistency. This case tests source/version accuracy and calibrated uncertainty, not proof of an implementation error.
 
 
 ## 9. Trigger calibration and anti-overtrigger rules
