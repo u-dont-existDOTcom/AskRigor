@@ -43,12 +43,17 @@
     "visibility": "private",
     "modelFacingCases": "model-facing-cases-v0.2.md",
     "graderKey": "grader-key-v0.2.md",
-    "status": "draft_not_frozen_not_run_18_cases_9_positive_9_negative"
+    "status": "draft_not_frozen_not_run_20_cases_15_trigger_5_no_trigger_9_defect_11_no_material"
   },
   "benchmarkExecution": {
     "status": "not_run",
     "spendBoundary": "zero_model_api_spend",
-    "isolationBoundary": "requires separate fresh contexts and exact output capture; no in-chat multi-session runner verified"
+    "isolationBoundary": "requires separate fresh contexts and exact output capture; no in-chat multi-session runner verified",
+    "caseCount": 20,
+    "triggerCases": 15,
+    "noTriggerCases": 5,
+    "materialDefectCases": 9,
+    "noMaterialDefectCases": 11
   },
   "benchmarkInputs": "benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-pilot-v1",
