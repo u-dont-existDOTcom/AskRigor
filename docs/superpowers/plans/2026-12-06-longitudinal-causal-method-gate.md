@@ -129,7 +129,7 @@ The canonical 21-case semisynthetic development pilot is saved:
 - Private grader key and scoring rubric: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, `research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json` (blob SHA `b3600bd3494e658352a884f88f13ab1da5f5a356`)
 - Private paired-evaluation protocol: same branch, `EVALUATION-PROTOCOL.md` (blob SHA `e190383e76e5c7bfd224d54e46c565a2cb1bebf6`)
 
-The pilot contains 10 source-grounded defect cases, 5 cases where the specialized review should trigger but find no material defect, 4 no-trigger controls, and 1 no-trigger case that still requires the ordinary target-trial audit. The model-facing file contains only case IDs and neutral prompts; it contains no expected labels, rubric or source mappings. The private key is in the private owner-pages repository. The exact public input blob was read back and parsed as 21 unique JSONL cases. The private key contains a one-to-one set of 20 expected classifications; LCM-18 is scored separately as source-version interpretation. The public input and private key IDs were rechecked after the latest edits; they match one-to-one. The private evaluation protocol now pins the current public input SHA `c46116aa09162d203b893c7b59874b4c0b72a4d9`.
+The pilot contains 9 core source-grounded defect cases, 1 source-version interpretation case, 6 cases where the specialized review should trigger but find no material defect, 4 no-trigger controls, and 1 no-trigger case that still requires the ordinary target-trial audit. The model-facing file contains only case IDs and neutral prompts; it contains no expected labels, rubric or source mappings. The private key is in the private owner-pages repository. The exact public input blob was read back and parsed as 21 unique JSONL cases. The private key contains a one-to-one set of 20 expected classifications; LCM-18 is scored separately as source-version interpretation. The public input and private key IDs were rechecked after the latest edits; they match one-to-one. The private evaluation protocol now pins the current public input SHA `c46116aa09162d203b893c7b59874b4c0b72a4d9`.
 
 The 20-case sample is deliberately exploratory and cannot estimate low false-positive rates precisely. A separate preliminary 18-case packet created during this continuation is explicitly superseded and must not be used. Predeclared pilot signals are in the private key: detect at least 8/10 defect cases; no more than 1/5 false critical verdicts on adequate-trigger cases; no more than 1/5 false specialized activations on no-trigger cases; and at least 0.5/10 mean improvement on defect cases without reducing the combined negative-control mean. These are development signals, not confirmatory acceptance criteria. Any pilot-driven candidate revision requires a new untouched holdout.
 
@@ -142,9 +142,9 @@ The candidate draft now includes explicit three-way outcomes (no trigger / trigg
 ## Canonical benchmark v1 reconciliation — 2026-12-06
 
 The only active development pilot is the 20-case v1 packet:
-- Public model-input blob: ece225de2e4444f519edaaf6e48ecaf985b9f569
-- Private grader-key blob: 510b8030f82ea926346e419f09b0a0958532334e
-- Private evaluation-protocol blob: 0c07cd06011d3c7b73bc280ae698d5d0ceabf082
+- Public model-input blob: bf69ef4ee66a18d8a4084672bf600709b80a2c44
+- Private grader-key blob: b3600bd3494e658352a884f88f13ab1da5f5a356
+- Private evaluation-protocol blob: 846dfe81de859ca45d98daf14fa706ffda51a5b0
 - Model-input IDs and grader-key IDs match exactly, 20/20. The model-facing file contains only case_id and case_text.
 
 Composition: 9 core method/reporting defects; 1 source-version interpretation case; 5 adequate/qualified trigger cases; 4 no-trigger controls; and 1 target-trial-only control. There are 15 specialized triggers and 5 nontriggers. Trigger status is distinct from whether the method is defective.
