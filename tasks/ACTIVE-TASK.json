@@ -115,7 +115,7 @@
   "privateGraderKeyGitBlobSha": "acd9e516ca56f12db872bcee11217aa2a3827fe7",
   "evaluationProtocolGitBlobSha": "e0ecc2dbdbf66a45682a92e93e3ea3bf74567313",
   "manualExecutionPacket": "research/askrigor-longitudinal-causal-benchmark-v2/MANUAL-CHAT-EXECUTION-PACKET.md",
-  "manualExecutionPacketBlobSha": "ba457a3234ceddd3a83cd380be584536bdf3e536",
+  "manualExecutionPacketBlobSha": "5483c1b578880e15717e30914fd415b4289d62bb",
   "benchmarkCaseCount": 22,
   "candidateDraftBlobSha": "bde497ec11b2185bc2496d0565965ec6bc8dcc20",
   "candidateRule": "u-dont-existDOTcom/AskRigor:docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md",
