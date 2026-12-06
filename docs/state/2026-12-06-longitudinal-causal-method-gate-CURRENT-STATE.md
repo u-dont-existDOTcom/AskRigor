@@ -129,3 +129,8 @@ Correction to earlier state summaries:
 The 2021 journal version adds stochastic-strategy discussion/weight numerator, a g-formula comparison, an illustrative simulation, expanded cost/stock-out motivation and more application details. The shared HIV application and selected 320 cells/µL threshold remain aligned.
 
 Detailed comparison: docs/audits/2026-12-06-caniglia-2019-2021-dynamic-msm-version-comparison.md. Main-text comparison is complete; supplement/code review remains open only if method-critical.
+
+
+## New benchmark design artifact
+
+Draft cases are saved but intentionally not frozen. Next: complete the Cain Appendix 2 figure inspection and Caniglia supplement/diff, then refine each fixture against exact source passages and current HRP. Do not score either arm until the case manifest and expected diagnoses are independently frozen.
