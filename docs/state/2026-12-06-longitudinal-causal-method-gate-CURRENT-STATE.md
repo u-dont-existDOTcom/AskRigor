@@ -99,3 +99,12 @@ The next required owner action is the independent review chat. If it returns PAS
 
 
 The mandatory independent case-review directive is pinned at `CASE-REVIEW-DIRECTIVE.md`, private v2 branch blob `d474e4b797662c377b3a7f7adfe5fb5b52cc574b`. The manual sequence is four Temporary Chats: independent case review, baseline arm, candidate arm, blinded grader. No model outputs exist; the reviewer must PASS before the producing arms are run.
+
+
+## Latest authoritative v2 pre-run gate — 2026-12-06
+
+The active benchmark is now the **22-case v2 pilot**, superseding the earlier v1 21-case packet before any model output was generated. The exact public model-input blob is `e6e50d274b0afc78799a090c9f545f310323fb8b`; the private grader key is `acd9e516ca56f12db872bcee11217aa2a3827fe7`; the private evaluation protocol is `7d7441d6512425b76445e4d1ac4185d4ce961c9f`; the private manual execution packet is `377fd816b9ed9f4819d85001215405461f2bc691`; the independent case-review directive is `d474e4b797662c377b3a7f7adfe5fb5b52cc574b`; and the private run-receipt template is `eb6ad17631e2d2f98674a4d7e99510561d514128`. The private benchmark workspace is pinned at commit `145a6c62edb0097687b1ec92054c20fd5489bf18`.
+
+Composition: 22 cases; 17 trigger cases (9 core method defects, 1 source-version interpretation challenge, 7 adequate/qualified trigger controls) and 5 no-trigger controls (4 ordinary no-trigger cases plus 1 target-trial-only control). The 22 input IDs and private key rows have matching counts. The model-input file contains only case IDs and case text; the expected findings remain private.
+
+**Status: DRAFT / NOT FROZEN / NOT RUN.** A separate fresh-context reviewer must first audit every case against the private key and source record using `CASE-REVIEW-DIRECTIVE.md`, and return PASS. Only then may the exact blobs be frozen. After that, the owner may run the three-Temporary-Chat paired pilot only if the interface can disable and verify web, browser, connector, repository, file-search and all other external retrieval in the producing chats. If that boundary cannot be enforced, do not run. This assistant cannot create or control the required separate chats. No model outputs, scores or paired results exist.
