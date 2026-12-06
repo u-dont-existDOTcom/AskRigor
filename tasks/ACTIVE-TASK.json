@@ -74,7 +74,7 @@
   },
   "benchmarkInputBlobSha": "c46116aa09162d203b893c7b59874b4c0b72a4d9",
   "privateGraderKeyBlobSha": "510b8030f82ea926346e419f09b0a0958532334e",
-  "evaluationProtocolBlobSha": "58f97eaa221fef7d0e715023fbcc8defdd7ab5ea",
+  "evaluationProtocolBlobSha": "e190383e76e5c7bfd224d54e46c565a2cb1bebf6",
   "supersededBenchmarkArtifacts": [
     "owner-pages branch research/longitudinal-causal-method-gate-20261206: preliminary v0.1/v0.2 packet, superseded",
     "owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1: private grader/evaluation protocol only; active",
