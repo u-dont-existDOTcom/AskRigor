@@ -63,3 +63,33 @@ Read `tasks/ACTIVE-TASK.json`, this checkpoint, the source registry, HRP coverag
 ## Caniglia version-lineage correction
 
 The exact source packet contains four distinct records: arXiv:1903.06488v1; Research Square rs.2.17008/v1 (8 Nov 2019); Research Square rs.2.18323/v1 (6 Dec 2019); and the 2021 journal article. Their differences are recorded in `docs/audits/2026-12-06-caniglia-preprint-version-comparison.md`. The 2021 journal article includes the illustrative simulation (also present in RS 8 Nov, absent from arXiv and RS 6 Dec), changes the generic strategy indicator/time index, retains the non-strict resource cap, adds g-formula comparison and fuller sample reporting. The earlier claim that the simulation was newly added only in 2021 is superseded. The strategy-indicator discrepancy remains unresolved as to implementation impact.
+
+
+## HRP coverage map completed
+
+Saved: docs/audits/2026-12-06-longitudinal-causal-HRP-coverage-map.md
+
+The audit confirms substantial existing coverage, but a narrower study-level gap:
+- StudyMethodReliabilityGate requires complete study-method auditing, exact intervention/comparator, attrition, missingness, outcomes, uncertainty and source-linked claims.
+- StudyDesignCapabilityMatrix includes TargetTrialEmulation as a named method, requiring eligibility, strategies, time zero, assignment, follow-up, outcomes, censoring and confounders.
+- StatisticalAndClinicalInterpretation/CausalInferenceDiscipline requires causal diagrams, target-trial logic, negative controls, sensitivity and temporality.
+- The separate PatientHistoryAndRecurrenceEvidenceGate has a LongitudinalCausalConstraintMap for an individual's history. It is not a study-level g-method/positivity/weighting gate and must not be counted as one.
+- The current 13-domain study-method audit schema can hold narrative source-linked findings but has no typed fields for sequential positivity, treatment/censoring weight diagnostics, strategy cloning or artificial censoring.
+
+## Current disposition
+
+Adapt/compose is the current best candidate, not invention. Reuse the existing study-method audit and its source-linked findings. A first experiment should add only a conditional review section to StudyMethodReliabilityGate; no new tool, schema, database, blocking final check or production protocol change is currently justified.
+
+The conditional trigger must require a causal question about time-varying treatment/exposure or a dynamic strategy plus a relevant structure (treatment-confounder feedback, strategy cloning/artificial censoring, or repeated trial emulation). Repeated measures alone must remain a negative control.
+
+## Updated Caniglia comparison
+
+The 2019 source verified is arXiv:1903.06488v1, not a confirmed Research Square identifier. The 2021 journal main text adds a 25,000-subject illustrative simulation and expanded practical/g-formula discussion, reports 47,635 eligible people / 1,476,685 strategy copies, and corrects the generic strategy rule's index/direction notation. It also changes the resource cap from strict < κ to ≤ κ. The applied 31-strategy threshold-320 HIV results remain aligned. A supplementary-material/byte-level comparison remains open.
+
+## Remaining work
+
+1. Decide whether the Cain Appendix figure and Caniglia supplements contain any method-critical information beyond the audited main text.
+2. Finish the prior-work map and identify the precise source-supported behavior that current HRP does not enforce.
+3. Refine the candidate draft against the coverage map, especially limiting method-alternative demands to cases where the choice changes estimand or validity.
+4. Construct source-grounded positive and negative paired benchmark cases and freeze their expected diagnoses before running either arm.
+5. Run the paired benchmark with unchanged HRP as control; assess false-positive burden as carefully as sensitivity.
