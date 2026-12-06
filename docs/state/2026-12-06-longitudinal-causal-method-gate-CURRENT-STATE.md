@@ -39,6 +39,7 @@ Detailed audits:
 - docs/audits/2026-12-06-caniglia-2019-2021-dynamic-msm-version-comparison.md
 - docs/audits/2026-12-06-caniglia-journal-simulation-code-audit.md
 - docs/audits/2026-12-06-hrp-longitudinal-method-gate-fit-audit.md
+- docs/audits/2026-12-06-rct-per-protocol-longitudinal-causal-source-audit.md
 
 ## Existing-work and architecture result
 
@@ -57,7 +58,7 @@ Current HRP already covers broad study-method review, design capability, target-
 
 The existing StudyMethodAudit action has thirteen broad evidence-linked domains and free-text findings. It can carry the method-specific details; no new typed schema/domain or tool is presently justified.
 
-The narrow candidate is one conditional subrule within StudyMethodReliabilityGate. It must not activate for repeated measures alone, static exposure, descriptive trajectories, or randomized treatment assignment where observational treatment weights are not needed. Initiation-only estimands do not automatically require discontinuation adjustment. Structural positivity failure is an identification problem, not a weight-truncation inconvenience. A per-person average resource cap is not a finite-capacity competition model.
+The narrow candidate is one conditional subrule within StudyMethodReliabilityGate. It must not activate for repeated measures alone, static exposure, descriptive trajectories, or randomized ITT/treatment-policy assignment where the effect of adherence is not the target. A randomized-trial per-protocol/hypothetical estimand may trigger when post-randomization deviations create time-varying selection/confounding; sparse measurement can leave residual confounding even with IPW. Initiation-only estimands do not automatically require discontinuation adjustment. Structural positivity failure is an identification problem, not a weight-truncation inconvenience. A per-person average resource cap is not a finite-capacity competition model.
 
 ## Benchmark status
 
@@ -79,7 +80,7 @@ Negative cases should cover:
 - correct initiation-only estimand without discontinuation adjustment;
 - a per-person average cap correctly described as no-interference/no-competition.
 
-The next decisive step is to freeze source-grounded positive/negative cases, expected diagnoses, scoring and evaluator boundary before either arm is evaluated. A static text/contract test can establish that the candidate contains the required rules; it cannot establish that a model follows them. No paid inference or provider spend is authorized. Any same-model manual smoke must be labelled exploratory, not independent validation.
+The next decisive step is to independently review the source-grounded pilot packet and freeze the case manifest, expected diagnoses, scoring and evaluator boundary before either arm is evaluated. A private v0.2 packet now contains 18 cases (9 positive, 9 negative) with a separate grader key; v0.1 remains preserved. The public benchmark draft has corresponding positive/negative families and is not frozen. A static text/contract test can establish that the candidate contains the required rules; it cannot establish that a model follows them. No paid inference or provider spend is authorized. Any same-model manual smoke must be labelled exploratory, not independent validation.
 
 ## Remaining work
 
@@ -97,6 +98,14 @@ No production HRP/Universal mutation, paid inference, merge, deployment, publica
 
 Read tasks/ACTIVE-TASK.json, this checkpoint, the source registry, consolidated source audit, HRP coverage map, fit audit and candidate draft from this branch. Continue with source-grounded positive/negative benchmark case construction. Do not use laptop storage.
 
+
+## Randomized-trial per-protocol boundary
+
+Young et al. 2019 and Xuan et al. 2024 are now audited in `docs/audits/2026-12-06-rct-per-protocol-longitudinal-causal-source-audit.md`. They establish the important distinction that baseline randomization protects the ITT/treatment-policy estimand, not automatically a hypothetical per-protocol estimand after nonrandom deviations. When deviations are associated with time-varying prognostic factors that affect outcomes and may be affected by prior treatment, naive censor-at-deviation/per-protocol analyses can be biased; IPCW/g-methods require adequate measurement and an untestable no-unmeasured-confounding assumption. The public candidate and pilot now include a matched per-protocol positive case and ITT negative control.
+
+## Private benchmark pilot
+
+The private `owner-pages` workspace now has model-facing packet v0.2 and a separate grader key v0.2: 18 cases, 9 positive and 9 negative. The v0.1 packet remains unchanged. The packet is still draft, not frozen, and not run. No model/API inference has been performed. The active lock points to v0.2. Next: independent case review, then determine whether a genuinely separate zero-spend paired execution route exists.
 
 ## Additional source-grounded structure-separation case
 
