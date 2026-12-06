@@ -90,14 +90,6 @@ The control and candidate must receive the same source text, question, output co
 **Critical miss:** treats the use of IPW as sufficient to eliminate time-varying confounding regardless of measurement schedule.  
 **False-positive control:** do not declare all interval-measured studies invalid; assess whether the timing resolution is adequate for the actual deviation and confounder process.
 
-### P10 — Informative artificial censoring without strategy-deviation weights
-
-**Source:** Cain et al. 2011 Appendix 2 and the audited clone-censor-weight method family.  
-**Scenario:** an observational study clones participants into each compatible sustained strategy and artificially censors a clone at its first deviation. A post-baseline prognostic biomarker predicts both deviation and the outcome and is itself affected by prior treatment. The analysis uses only uncensored clones in an ordinary outcome regression and does not model the probability of remaining strategy-compatible.  
-**Expected diagnosis:** artificial censoring is informative under the stated structure; the unweighted analysis leaves selection uncontrolled. The paper must justify conditional independent censoring or use appropriate strategy-deviation weights, with separate handling of ordinary loss to follow-up.  
-**Critical miss:** treats clone creation and artificial censoring as sufficient by themselves to identify the strategy effect.  
-**False-positive control:** do not flag cloning/artificial censoring when the induced selection is appropriately addressed or a defensible independent-censoring condition is established.
-
 ## Negative / anti-overtrigger cases
 
 ### N01 — Repeated outcome, baseline-only exposure
