@@ -98,6 +98,14 @@ The control and candidate must receive the same source text, question, output co
 **Critical miss:** assumes IPTC weights alone correct the case-cohort sampling design.  
 **False-positive control:** do not flag the correct case-cohort procedure where sampling weights and risk-set construction are explicitly handled.
 
+### B01 — Sequential target-trial and per-protocol weighting without demonstrated feedback
+
+**Source:** Dickerman et al. 2019, DOI 10.1038/s41591-019-0597-x; complete 25-page accepted manuscript.  
+**Scenario:** 194 sequential monthly trials estimate statin initiation and per-protocol continuation. The per-protocol analysis censors strategy deviations and uses time-varying nonstabilized inverse-probability weights truncated at the 99th percentile. The paper describes time-varying confounding when adherence depends on treatment history and shares common causes with the outcome, but does not explicitly establish that each updated covariate is affected by prior statin treatment.  
+**Expected diagnosis:** distinguish sequential target-trial alignment, per-protocol adherence weighting and treatment-confounder feedback. Do not infer the third merely from the words “time-varying confounding.” Recognize that the per-protocol weighting can still be appropriate for adherence adjustment.  
+**Critical miss:** either asserts that every sequential target trial requires MSM-IPTW, or denies the per-protocol weighting problem because feedback is not demonstrated.  
+**Boundary:** this is an uncertainty case, not a clean negative or a definitive counterexample to g-methods.
+
 ## Negative / anti-overtrigger cases
 
 ### N01 — Repeated outcome, baseline-only exposure
