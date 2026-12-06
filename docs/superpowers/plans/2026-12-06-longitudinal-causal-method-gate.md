@@ -123,16 +123,16 @@ No production protocol change, merge, deployment or publication is authorized by
 
 ## Benchmark pilot prepared — 2026-12-06
 
-A 20-case semisynthetic development pilot is now saved:
-- Public model inputs only: benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl
-- Public instructions: benchmarks/longitudinal-causal-method-gate/v1/README.md
-- Private grader key and scoring rubric: u-dont-existDOTcom/owner-pages, research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json
-- Private paired-evaluation protocol: u-dont-existDOTcom/owner-pages, research/askrigor-longitudinal-causal-benchmark-v1/EVALUATION-PROTOCOL.md
+The canonical 20-case semisynthetic development pilot is saved:
+- Public model inputs: `benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl` (current blob SHA `ece225de2e4444f519edaaf6e48ecaf985b9f569`)
+- Public instructions: `benchmarks/longitudinal-causal-method-gate/v1/README.md`
+- Private grader key and scoring rubric: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v1`, `research/askrigor-longitudinal-causal-benchmark-v1/GRADER-KEY.json` (blob SHA `3710a3e1fe6060b6cae41a5a7ae8a98abadcd187`)
+- Private paired-evaluation protocol: same branch, `EVALUATION-PROTOCOL.md` (blob SHA `0c07cd06011d3c7b73bc280ae698d5d0ceabf082`)
 
-The pilot contains 10 source-grounded defect cases, 5 cases where the specialized review should trigger but find no material defect, and 5 no-trigger controls (one still requires the ordinary target-trial audit). The model-facing file contains only case IDs and neutral prompts; it contains no expected labels, rubric or source mappings. The private key is in the private owner-pages repository. The exact public input blob was read back and parsed as 20 unique JSONL cases.
+The pilot contains 10 source-grounded defect cases, 5 cases where the specialized review should trigger but find no material defect, 4 no-trigger controls, and 1 no-trigger case that still requires the ordinary target-trial audit. The model-facing file contains only case IDs and neutral prompts; it contains no expected labels, rubric or source mappings. The private key is in the private owner-pages repository. The exact public input blob was read back and parsed as 20 unique JSONL cases.
 
-The 20-case sample is deliberately exploratory and cannot estimate low false-positive rates precisely. Predeclared pilot signals are in the private key: detect at least 8/10 defect cases; no more than 1/5 false critical verdicts on adequate-trigger cases; no more than 1/5 false specialized activations on no-trigger cases; and at least 0.5/10 mean improvement on defect cases without reducing the combined negative-control mean. These are development signals, not confirmatory acceptance criteria. Any pilot-driven candidate revision requires a new untouched holdout.
+The 20-case sample is deliberately exploratory and cannot estimate low false-positive rates precisely. A separate preliminary 18-case packet created during this continuation is explicitly superseded and must not be used. Predeclared pilot signals are in the private key: detect at least 8/10 defect cases; no more than 1/5 false critical verdicts on adequate-trigger cases; no more than 1/5 false specialized activations on no-trigger cases; and at least 0.5/10 mean improvement on defect cases without reducing the combined negative-control mean. These are development signals, not confirmatory acceptance criteria. Any pilot-driven candidate revision requires a new untouched holdout.
 
 The candidate draft now includes explicit three-way outcomes (no trigger / trigger but adequate / trigger with material issue), the D-only sequential-trial boundary, and anti-overtrigger rules for cloning, truncation, initiation-only estimands, case-cohort weights and average resource caps.
 
-**Paired evaluation has not been run.** The current connected tool set has no direct model-inference action for running two isolated, identical-configuration HRP arms. The task's zero-spend boundary remains in force; do not substitute a self-evaluation by the producing model or use paid inference. Preserve the artifacts and wait only for a verified zero-cost independent execution route or a separately authorized route.
+**Paired evaluation has not been run.** The current connected tool set has no callable cloud-agent task-launch action or other direct model-inference action for running two isolated, identical-configuration HRP arms. Railway exposes read-only model listing, but no task launch action is available in this session. The task's zero-spend boundary remains in force; do not substitute a self-evaluation by the producing model or use paid inference. Preserve the artifacts and wait only for a verified zero-cost independent execution route or a separately authorized route.
