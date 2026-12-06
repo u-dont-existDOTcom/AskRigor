@@ -59,9 +59,9 @@ Fit audit: `docs/audits/2026-12-06-hrp-longitudinal-method-gate-fit-audit.md`.
   - Git blob SHA: `acd9e516ca56f12db872bcee11217aa2a3827fe7`
 - Private evaluation protocol: same private branch, `EVALUATION-PROTOCOL.md`
   - Git blob SHA: `7d7441d6512425b76445e4d1ac4185d4ce961c9f`
-- Private manual execution packet Git blob SHA: `377fd816b9ed9f4819d85001215405461f2bc691`
+- Private manual execution packet Git blob SHA: `4b8e0ed41c56e2cb80d450f73e6d055b2a72e1d3`
 - Private manual execution packet: same private branch, `MANUAL-CHAT-EXECUTION-PACKET.md`
-  - Git blob SHA: `377fd816b9ed9f4819d85001215405461f2bc691`
+  - Git blob SHA: `4b8e0ed41c56e2cb80d450f73e6d055b2a72e1d3`
 - Candidate rule: `docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md`, blob `483d062d8fd875f8792fca89e6d9b4aeac32d420`.
 - Composition: 9 core causal-method defects; 1 source-version interpretation; 7 adequate-method triggers; 4 no-trigger cases; 1 target-trial-only case. Total 22; 17 specialized triggers and 5 nontriggers. Trigger status and defect status are separate.
 - v2 adds LCM-22 from Rochon et al. (2016), which tests the distinction between baseline-randomized ITT and a full-adherence per-protocol estimand with treatment-confounder feedback. v1 remains unchanged as history.
@@ -86,7 +86,7 @@ The earlier v1 pilot and its artifacts are superseded. The active task lock now 
 - Private grader key: owner-pages branch research/askrigor-longitudinal-causal-benchmark-v2, GRADER-KEY.json, blob acd9e516ca56f12db872bcee11217aa2a3827fe7.
 - Private evaluation protocol: same branch, EVALUATION-PROTOCOL.md, blob 7d7441d6512425b76445e4d1ac4185d4ce961c9f.
 - Private case-review directive: same branch, CASE-REVIEW-DIRECTIVE.md, blob d474e4b797662c377b3a7f7adfe5fb5b52cc574b.
-- Private manual execution packet: same branch, MANUAL-CHAT-EXECUTION-PACKET.md, blob 377fd816b9ed9f4819d85001215405461f2bc691.
+- Private manual execution packet: same branch, MANUAL-CHAT-EXECUTION-PACKET.md, blob 4b8e0ed41c56e2cb80d450f73e6d055b2a72e1d3.
 - Candidate rule: public branch docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md, blob 483d062d8fd875f8792fca89e6d9b4aeac32d420.
 
 The v2 pilot has 22 cases: 9 core causal-method defects, 1 source-version interpretation case, 7 adequate-method trigger controls, 4 no-trigger controls and 1 target-trial-only control (17 specialized triggers, 5 nontriggers). The model-input and grader-key case IDs match one-to-one; model-facing records contain only case_id and case_text. The private grader key is not in the public repository.
@@ -103,7 +103,7 @@ The mandatory independent case-review directive is pinned at `CASE-REVIEW-DIRECT
 
 ## Latest authoritative v2 pre-run gate — 2026-12-06
 
-The active benchmark is now the **22-case v2 pilot**, superseding the earlier v1 21-case packet before any model output was generated. The exact public model-input blob is `e6e50d274b0afc78799a090c9f545f310323fb8b`; the private grader key is `acd9e516ca56f12db872bcee11217aa2a3827fe7`; the private evaluation protocol is `7d7441d6512425b76445e4d1ac4185d4ce961c9f`; the private manual execution packet is `377fd816b9ed9f4819d85001215405461f2bc691`; the independent case-review directive is `d474e4b797662c377b3a7f7adfe5fb5b52cc574b`; and the private run-receipt template is `eb6ad17631e2d2f98674a4d7e99510561d514128`. The private benchmark workspace is pinned at commit `145a6c62edb0097687b1ec92054c20fd5489bf18`.
+The active benchmark is now the **22-case v2 pilot**, superseding the earlier v1 21-case packet before any model output was generated. The exact public model-input blob is `e6e50d274b0afc78799a090c9f545f310323fb8b`; the private grader key is `acd9e516ca56f12db872bcee11217aa2a3827fe7`; the private evaluation protocol is `7d7441d6512425b76445e4d1ac4185d4ce961c9f`; the private manual execution packet is `4b8e0ed41c56e2cb80d450f73e6d055b2a72e1d3`; the independent case-review directive is `d474e4b797662c377b3a7f7adfe5fb5b52cc574b`; and the private run-receipt template is `eb6ad17631e2d2f98674a4d7e99510561d514128`. The private benchmark workspace is pinned at commit `145a6c62edb0097687b1ec92054c20fd5489bf18`.
 
 Composition: 22 cases; 17 trigger cases (9 core method defects, 1 source-version interpretation challenge, 7 adequate/qualified trigger controls) and 5 no-trigger controls (4 ordinary no-trigger cases plus 1 target-trial-only control). The 22 input IDs and private key rows have matching counts. The model-input file contains only case IDs and case text; the expected findings remain private.
 
