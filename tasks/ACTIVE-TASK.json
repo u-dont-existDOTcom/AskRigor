@@ -50,7 +50,8 @@
       "4 no_trigger",
       "1 no_trigger_target_trial_only"
     ],
-    "currentBlocker": "This session cannot create or operate the separate ChatGPT contexts. The owner must run the prepared manual packet in the ChatGPT UI; no outputs have been generated."
+    "currentBlocker": "This session cannot create or operate the separate ChatGPT contexts. The owner must run the prepared manual packet in the ChatGPT UI; no outputs have been generated.",
+    "defectCases": 9
   },
   "benchmarkInputs": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-pilot-v1",
@@ -75,7 +76,7 @@
   },
   "benchmarkInputBlobSha": "a6029c42e954fa082a0cfbf45deb1d86fdf51c0b",
   "privateGraderKeyBlobSha": "e226b6f48ef5c948c88e08192499c977ad83d16d",
-  "evaluationProtocolBlobSha": "c042b47147570fc077e54ce6558765c75356edd4",
+  "evaluationProtocolBlobSha": "2883e19af4c170874a1fd3b4c7667ac0d86de164",
   "supersededBenchmarkArtifacts": [
     "owner-pages branch research/longitudinal-causal-method-gate-20261206: preliminary v0.1/v0.2 packet, superseded",
     "owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1: private grader/evaluation protocol only; active",
@@ -86,6 +87,7 @@
     "Previous model-input blob eae3ea84b9944174a9352df4a97a6061223e17bd",
     "owner-pages branch research/longitudinal-causal-method-gate-v0.3: model-facing-cases-v0.3.md, grader-key-v0.3.md and evaluation-protocol-v0.3.md",
     "Previous model-input blob ece225de2e4444f519edaaf6e48ecaf985b9f569",
+    "Previous model-input blob c46116aa09162d203b893c7b59874b4c0b72a4d9",
     "Previous model-input blob c46116aa09162d203b893c7b59874b4c0b72a4d9"
   ],
   "benchmarkCaseCounts": {
@@ -98,7 +100,7 @@
   },
   "benchmarkInputGitBlobSha": "a6029c42e954fa082a0cfbf45deb1d86fdf51c0b",
   "privateGraderKeyGitBlobSha": "e226b6f48ef5c948c88e08192499c977ad83d16d",
-  "evaluationProtocolGitBlobSha": "c042b47147570fc077e54ce6558765c75356edd4",
+  "evaluationProtocolGitBlobSha": "2883e19af4c170874a1fd3b4c7667ac0d86de164",
   "manualExecutionPacket": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v1/MANUAL-CHAT-EXECUTION-PACKET.md",
   "manualExecutionPacketBlobSha": "f6595e9c80c777700605ae1762f5a990fbec69d7",
   "benchmarkCaseCount": 21
