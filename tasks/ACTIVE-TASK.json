@@ -62,11 +62,18 @@
     "modelFacingCases": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v1/MODEL-INPUTS.jsonl",
     "graderKey": "GRADER-KEY.json",
     "evaluationProtocol": "EVALUATION-PROTOCOL.md",
-    "status": "20_case_pilot_v1_10_defect_5_adequate_5_no_trigger_or_target_trial_only_not_frozen_not_run"
+    "status": "20_case_pilot_v1_9_core_defect_1_source_interpretation_5_adequate_5_no_trigger_or_target_trial_only_not_frozen_not_run",
+    "caseComposition": {
+      "coreMethodDefects": 9,
+      "sourceVersionInterpretation": 1,
+      "adequateMethodTriggers": 5,
+      "noTrigger": 4,
+      "targetTrialOnly": 1
+    }
   },
   "benchmarkInputBlobSha": "eae3ea84b9944174a9352df4a97a6061223e17bd",
-  "privateGraderKeyBlobSha": "3710a3e1fe6060b6cae41a5a7ae8a98abadcd187",
-  "evaluationProtocolBlobSha": "fec399436534100eea2c87e39cd4c1a4daf0ef18",
+  "privateGraderKeyBlobSha": "510b8030f82ea926346e419f09b0a0958532334e",
+  "evaluationProtocolBlobSha": "d622ad81af97a0f3b2f3a3dc54c2b03eaa394412",
   "supersededBenchmarkArtifacts": [
     "owner-pages branch research/askrigor-longitudinal-gate-20261206: 11-case pilot; superseded",
     "owner-pages branch research/longitudinal-causal-method-gate-20261206: 18-case v0.2 pilot; superseded",
