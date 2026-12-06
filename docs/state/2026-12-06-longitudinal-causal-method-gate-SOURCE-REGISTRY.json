@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "updatedAt": "2026-12-06T23:45:00Z",
+  "updatedAt": "2026-12-06T23:55:00Z",
   "sources": [
     {
       "id": "robins-hernan-brumback-2000-theory",
@@ -46,8 +46,8 @@
       "primaryUrl": "https://pubmed.ncbi.nlm.nih.gov/21502648/",
       "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3610527/",
       "auditPath": "docs/audits/2026-12-06-cain-2011-appendix2-longitudinal-method-audit.md",
-      "notes": "Main text and Appendix 2 narrative independently rechecked against the live PMC full-text page, including the six-person strategy-compatibility examples and the endpoint-specific death-only artificial-censoring rule. Appendix Figure page is identified, but its image itself has not been visually inspected; the text provides the full trajectory descriptions.",
-      "status": "main_text_and_appendix2_narrative_inspected_appendix_figure_pending"
+      "notes": "Main article and Appendix 2 narrative rechecked against live PMC full text. All six person trajectories, copy compatibility and strategy-specific artificial-censoring examples are described in text; death-only AIDS-diagnosis grace-period censoring is distinct from the composite endpoint. Weight models use the 20,971-person eligible cohort; outcome analysis uses 8,392. Appendix Figure page opens with caption and source locator nihms411085f1.jpg, but accessible HTML does not expose image pixels and direct image access did not resolve. Do not claim visual inspection.",
+      "status": "main_text_and_appendix2_rechecked_figure_caption_only_image_not_visually_inspected"
     },
     {
       "id": "caniglia-et-al-2019-research-square",
