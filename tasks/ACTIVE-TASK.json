@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "status": "active_benchmark_v1_prepared_owner_manual_run_required",
+  "status": "prepared_v2_manual_zero_spend_owner_temporary_chat_execution_pending",
   "exclusive": true,
   "requiredBranch": "chat/longitudinal-causal-method-gate-20261206",
   "baselineCommit": "578cc6fd6c15e4b57419dccd81bcf850622a7f76",
@@ -54,10 +54,10 @@
     "defectCases": 9,
     "currentBlocker": "Manual three-Temporary-Chat route is documented in private benchmark v2 but not executed. This chat cannot create or operate the separate Temporary Chats; owner must run them in the ChatGPT UI. No model outputs have been generated."
   },
-  "benchmarkInputs": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl",
+  "benchmarkInputs": "benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-pilot-v2",
-  "privateGraderKey": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v2/GRADER-KEY.json",
-  "evaluationProtocol": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v2/EVALUATION-PROTOCOL.md",
+  "privateGraderKey": "research/askrigor-longitudinal-causal-benchmark-v2/GRADER-KEY.json",
+  "evaluationProtocol": "research/askrigor-longitudinal-causal-benchmark-v2/EVALUATION-PROTOCOL.md",
   "privateBenchmarkWorkspace": {
     "repository": "u-dont-existDOTcom/owner-pages",
     "branch": "research/askrigor-longitudinal-causal-benchmark-v2",
@@ -67,7 +67,7 @@
     "graderKey": "GRADER-KEY.json",
     "evaluationProtocol": "EVALUATION-PROTOCOL.md",
     "manualExecutionPacket": "MANUAL-CHAT-EXECUTION-PACKET.md",
-    "status": "22_case_pilot_v1_9_core_defect_1_source_interpretation_7_adequate_4_no_trigger_1_target_trial_only_not_frozen_not_run",
+    "status": "22_case_pilot_v2_prepared_not_frozen_not_run_owner_temp_chat_execution_pending",
     "caseComposition": {
       "coreCausalMethodDefects": 9,
       "sourceVersionInterpretation": 1,
@@ -76,9 +76,9 @@
       "targetTrialOnly": 1
     }
   },
-  "benchmarkInputBlobSha": "fc3cd3845d3878d04f11598933764895edbaef3f",
-  "privateGraderKeyBlobSha": "0c6228d42efba60c5e5c9e32c5c914dcf875b8a5",
-  "evaluationProtocolBlobSha": "b8e7e90d3e541eea7bacb540a64f8244556726e0",
+  "benchmarkInputBlobSha": "e6e50d274b0afc78799a090c9f545f310323fb8b",
+  "privateGraderKeyBlobSha": "acd9e516ca56f12db872bcee11217aa2a3827fe7",
+  "evaluationProtocolBlobSha": "9e3858fe85da054b488c9a5c6265fb527e4e2feb",
   "supersededBenchmarkArtifacts": [
     "owner-pages branch research/longitudinal-causal-method-gate-20261206: preliminary v0.1/v0.2 packet, superseded",
     "owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1: private grader/evaluation protocol only; active",
@@ -113,11 +113,20 @@
   "benchmarkInputGitBlobSha": "fc3cd3845d3878d04f11598933764895edbaef3f",
   "privateGraderKeyGitBlobSha": "0c6228d42efba60c5e5c9e32c5c914dcf875b8a5",
   "evaluationProtocolGitBlobSha": "b8e7e90d3e541eea7bacb540a64f8244556726e0",
-  "manualExecutionPacket": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v2/MANUAL-CHAT-EXECUTION-PACKET.md",
-  "manualExecutionPacketBlobSha": "8364d993b2dd7b0f3bd8c1e480782dcda3427b9d",
+  "manualExecutionPacket": "research/askrigor-longitudinal-causal-benchmark-v2/MANUAL-CHAT-EXECUTION-PACKET.md",
+  "manualExecutionPacketBlobSha": "34967ae491e5ea55b7630079164955bec5327f09",
   "benchmarkCaseCount": 22,
   "candidateDraftBlobSha": "bde497ec11b2185bc2496d0565965ec6bc8dcc20",
   "candidateRule": "u-dont-existDOTcom/AskRigor:docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md",
   "candidateRuleBlobSha": "483d062d8fd875f8792fca89e6d9b4aeac32d420",
-  "ownerActionRequired": "Open two matched Temporary Chats using the private MANUAL-CHAT-EXECUTION-PACKET.md; attach only the exact baseline artifacts to Arm A and add CANDIDATE-RULE.md only to Arm B; save both raw outputs to private owner-pages; then use a third blinded grading chat."
+  "ownerActionRequired": "Use the private v2 MANUAL-CHAT-EXECUTION-PACKET.md to open two matched Temporary Chats for baseline and candidate, save both raw outputs to private owner-pages, then use a third blinded grading Temporary Chat. Do not expose the private grader key to either producing chat.",
+  "privateGraderKeyRepo": "u-dont-existDOTcom/owner-pages",
+  "privateGraderKeyBranch": "research/askrigor-longitudinal-causal-benchmark-v2",
+  "evaluationProtocolRepo": "u-dont-existDOTcom/owner-pages",
+  "evaluationProtocolBranch": "research/askrigor-longitudinal-causal-benchmark-v2",
+  "manualExecutionPacketRepo": "u-dont-existDOTcom/owner-pages",
+  "manualExecutionPacketBranch": "research/askrigor-longitudinal-causal-benchmark-v2",
+  "supersededBenchmarkVersions": [
+    "longitudinal-causal-method-gate-pilot-v1"
+  ]
 }
