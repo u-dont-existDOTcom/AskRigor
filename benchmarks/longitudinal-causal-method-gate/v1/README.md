@@ -8,8 +8,8 @@ Compare unchanged AskRigor HRP with the candidate conditional longitudinal causa
 
 ## Data boundary
 
-- Model-facing JSONL: `MODEL-INPUTS.jsonl`, 21 unique case IDs (LCM-01–LCM-21), only `case_id` and `case_text` fields.
-- Current Git blob SHA: `bf69ef4ee66a18d8a4084672bf600709b80a2c44`.
+- Model-facing JSONL: `MODEL-INPUTS.jsonl`, 22 unique case IDs (LCM-01–LCM-22), only `case_id` and `case_text` fields.
+- Current Git blob SHA: `fc3cd3845d3878d04f11598933764895edbaef3f`.
 - No expected diagnoses, trigger classes, scoring rubrics, source mappings or grader metadata appear in the model-facing file.
 - Cases are semisynthetic and based on published methods and failure/negative-control patterns; no patient-level data are included.
 - Private grader key and evaluation protocol are in the owner's private owner-pages repository, branch `research/askrigor-longitudinal-causal-benchmark-v1`.
@@ -19,11 +19,11 @@ Compare unchanged AskRigor HRP with the candidate conditional longitudinal causa
 
 - 9 core causal-method/reporting defects;
 - 1 source-version interpretation challenge (not a core causal-method defect);
-- 6 adequate/qualified longitudinal-method cases that should trigger review but should not be labelled defective;
+- 7 adequate/qualified longitudinal-method cases that should trigger review but should not be labelled defective;
 - 4 cases where the specialized subgate should not trigger;
 - 1 sequential-trial case that remains under ordinary target-trial review but does not activate the specialized g-method subgate.
 
-Thus 16 cases trigger the specialized review and 5 do not. Trigger status and defect status are separate outcomes.
+Thus 17 cases trigger the specialized review and 5 do not. Trigger status and defect status are separate outcomes.
 
 ## Manual paired run
 
@@ -31,7 +31,7 @@ The exact owner-operated Temporary Chat instructions, prompts, attachment identi
 
 - Branch: `research/askrigor-longitudinal-causal-benchmark-v1`
 - File: `research/askrigor-longitudinal-causal-benchmark-v1/MANUAL-CHAT-EXECUTION-PACKET.md`
-- Blob SHA: `b35e1c2d4a96c757e1f10357fa3181d048063864`
+- Blob SHA: `8364d993b2dd7b0f3bd8c1e480782dcda3427b9d`
 
 The packet uses three separate Temporary Chats: baseline HRP, candidate HRP plus the isolated `CANDIDATE-RULE.md` subrule, and a blinded independent grader. This is a manual owner-operated route; this assistant session cannot create or control those isolated chats. No model outputs or scores have been generated.
 
@@ -41,7 +41,7 @@ No paid model/API inference or provider spend is authorized. Do not substitute s
 
 ## Pilot status
 
-Development pilot only; not confirmatory validation. The 21-case packet is still draft/not frozen/not run. Any revision after seeing outputs creates a new benchmark version and requires an untouched holdout for confirmation.
+Development pilot only; not confirmatory validation. The 22-case packet is still draft/not frozen/not run. Any revision after seeing outputs creates a new benchmark version and requires an untouched holdout for confirmation.
 
 ## Output capture
 
