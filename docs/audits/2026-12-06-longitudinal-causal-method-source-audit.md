@@ -39,10 +39,33 @@ A conditional gate must first determine whether the estimand is a causal effect 
 
 ## 2. Hernán, Brumback & Robins (2000): applied companion paper
 
-**Source:** Miguel A. Hernán, Babette Brumback and James M. Robins, “Marginal Structural Models to Estimate the Causal Effect of Zidovudine on the Survival of HIV-Positive Men,” Epidemiology 11(5):561–570 (2000), DOI 10.1097/00001648-200009000-00012.  
-**Access status:** the separate applied article identity is confirmed through the journal issue contents and bibliographic records; a standalone full-text copy has not been independently audited in this pass.
+**Source:** Miguel A. Hernán, Babette Brumback and James M. Robins, “Marginal Structural Models to Estimate the Causal Effect of Zidovudine on the Survival of HIV-Positive Men,” Epidemiology 11(5):561–570 (2000), DOI 10.1097/00001648-200009000-00012, PMID 10955409.  
+**Full text:** https://epiresearch.org/wp-content/uploads/2014/07/Hernan_EPI_2000_11_561.pdf  
+**Access:** complete 10-page applied article PDF inspected, including weight formulas, empirical weight tables, method comparison, discussion, assumptions and SAS code appendix.
 
-This companion paper is distinct from the theoretical paper in section 1. It is an empirical zidovudine survival analysis. Do not attribute its population, estimates or implementation details to the theoretical article without retrieving its own text.
+### Design and estimand
+
+- Observational Multicenter AIDS Cohort Study; 2,178 HIV-positive men eligible while alive, without prior AIDS-defining illness and not yet receiving antiretroviral therapy.
+- 1,296 initiated zidovudine; 750 died; median follow-up approximately 69 months.
+- The causal target is a marginal structural Cox model comparing sustained zidovudine exposure with no exposure, conditional on baseline covariates. The model assumes, for simplicity, that once started, zidovudine is not stopped and that the hazard depends on treatment history only through current treatment.
+- The key feedback structure is explicit: CD4 count predicts mortality and subsequent zidovudine initiation, while prior zidovudine changes subsequent CD4. This is treatment-confounder feedback.
+
+### Weight construction and diagnostics
+
+- Stabilized inverse-probability-of-treatment weights and stabilized inverse-probability-of-censoring weights are multiplied.
+- Four pooled logistic models estimate treatment numerator/denominator and censoring numerator/denominator. Treatment numerator conditions on past treatment and baseline covariates; denominator additionally conditions on measured time-varying history. Censoring numerator conditions on prior censoring, treatment history and baseline covariates; denominator additionally includes time-varying history.
+- The 2,178 men contribute 143,194 person-months. Flexible time-dependent intercepts are recommended to avoid unstable month-specific estimates. Weighted pooled logistic survival estimation uses robust GEE variance to account for within-person correlation induced by weighting.
+- At 24 months, the estimated probability of observed treatment history conditional on time-varying covariates ranged 0.002–0.939; corresponding unstabilized treatment weights ranged about 1.06–500; stabilized treatment weights ranged 0.14–6.67. Stabilized censoring weights ranged 0.93–1.23.
+- At 84 months, the minimum treatment-history probability was 0.001 and the minimum probability of remaining uncensored was 0.244. Stabilized-weight variance increased over time; unstabilized weights were much more variable.
+- No weight-truncation analysis was performed in this application. The paper compares stabilized and unstabilized weights: point estimates were nearly identical, but the nonstabilized 95% conservative interval was 30% wider. Do not claim truncation was used.
+
+### Results and method-selection boundaries
+
+- Crude mortality rate ratio: 3.6 (95% CI 3.0–4.3).
+- Baseline-covariate adjusted rate ratio: 2.3 (95% CI 1.9–2.8).
+- Stabilized IPTW MSM estimate: approximately 0.74 (95% conservative CI 0.57–0.96); the abstract rounds this to 0.7 (0.6–1.0).
+- The paper compares MSM/IPTW with structural nested models/g-estimation and parametric g-computation. It identifies deterministic positivity failure as a reason not to use MSM/IPTW, and identifies SNM/g-estimation as a useful alternative in certain such settings. It also notes that MSMs are less expressive for time-varying effect modification and dynamic treatment plans based on evolving covariates.
+- The causal interpretation still requires accurate treatment/death data, no unmeasured confounding and informative censoring after conditioning on measured history, and correct treatment/censoring and marginal structural models. The paper explicitly notes that the no-unmeasured-confounding and censoring assumptions cannot be verified from observed data alone.
 
 ## 3. Cole et al. (2007): applied MSM with left-censored repeated outcome
 
@@ -127,13 +150,14 @@ This is not just ordinary treatment IPTW or loss-to-follow-up censoring. It is a
 
 **Research Square v1 → v2 (November 8 → December 6, 2019):**
 - Same authors, core model, assumptions, 31-strategy HIV application, threshold 320, and Table 1 values.
-- V2 makes the population-average resource-cap interpretation more explicit: an individual may have more than four tests, but the population average must be four or fewer. V1 already defines the mathematical constraint as E[D(g)] ≤ κ, but its later prose is less clear and can be read as requiring exactly four.
-- No change to the fundamental dyn-MSM / replication / artificial-censoring method was identified in the inspected text.
+- Both versions use the generic strategy indicator 1{L(t-1)>x} and the non-strict resource cap E[D(g)]≤κ. V1 already states that an individual may have more than four tests while the population average must be four or fewer. No material method difference was identified in the inspected main text.
 
 **Research Square v2 → 2021 journal version:**
-- The journal article adds an illustrative simulation section and makes the comparison with the parametric g-formula explicit. The g-formula can be more statistically precise when all models are correctly specified and can cover a wider strategy class, but it requires correct models for the outcome and each time-varying covariate; the dynamic-MSM approach requires treatment/monitoring and structural-model specification and directly optimizes within the parameterized class.
+- The journal article adds an illustrative simulation section and an explicit stochastic-strategy extension to the weighting discussion. It also expands the comparison with the parametric g-formula.
 - The journal version expands the motivation with health-system resource constraints and stock-outs, including pandemic-era context, and adds explicit application sample-size / expanded-data reporting (47,635 eligible individuals and 1,476,685 person-strategy rows).
-- The journal version retains the core estimand, assumptions, 31 strategy application, threshold 320 and the same reported risk/resource table values. No material change to the causal estimator or empirical HIV conclusion was identified in the compared sections.
+- The generic monitoring strategy indicator 1{L(t-1)>x} remains unchanged in the journal version. The separate simulation uses its own two-time-point strategy class based on |L(t)|>x(t); this is not a revision of the general CD4 monitoring rule.
+- The journal's early formal definition writes E[D(g)]<κ, while its later optimizer uses ≤κ and the applied algorithm explicitly accepts four or fewer measurements. This is an internal journal-text inconsistency; both Research Square versions use ≤κ in the formal definition and optimizer.
+- The journal version retains the 31-strategy HIV application, threshold 320 and the same reported risk/resource table values.
 - The simulation repository uses a stylized two-time-point data-generating process with treatment-confounder feedback, 25,000 observed-data subjects, a 0.25 resource cap, and Monte Carlo evaluation of constrained, unconstrained and naive “resource runs out” strategies. This is useful development evidence, not broad external validation.
 
 ### Audit implication
