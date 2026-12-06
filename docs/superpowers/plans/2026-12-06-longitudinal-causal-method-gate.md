@@ -233,3 +233,21 @@ The comparison is substantive but not byte-level; supplements and code remain ou
 ## Current gap assessment
 
 The first candidate conditional trigger and audit rubric are in `docs/audits/2026-12-06-longitudinal-causal-hrp-gap-assessment.md`. It requires a causal estimand plus time-varying treatment, then treatment-confounder feedback or dynamic strategy emulation; it explicitly excludes descriptive/predictive longitudinal work and accepts valid g-formula/g-estimation alternatives. Positive and negative case families are proposed but not frozen.
+
+
+
+## Exact Caniglia DOI and version-comparison correction — 2026-12-06
+
+This section supersedes conflicting Caniglia lineage statements above.
+
+The user's exact source DOI, **10.21203/rs.2.17008/v1**, is confirmed on the first page of the Research Square PDF itself: posted 8 November 2019, with the 2021 Statistics in Medicine article named as its version of record. It is not an unverified identifier. The separate arXiv:1903.06488v1 (14 February 2019) and later Research Square rs.2.18323/v1 (6 December 2019) are distinct records. The 2021 journal article cites the arXiv record; that does not replace the user's explicitly named Research Square version.
+
+The exact Research Square rs.2.17008/v1 PDF contains **no illustrative simulation section** (full-text search finds no “illustrative simulation” or “25,000” section). The arXiv v1 and later RS rs.2.18323/v1 also do not contain the simulation. The 2021 journal version does add a 25,000-subject illustrative simulation. Earlier plan/state wording that the exact rs.2.17008/v1 contains the simulation is incorrect and is superseded.
+
+The exact rs.2.17008/v1 uses the weak inequality <= kappa in the resource constraint. The related arXiv v1 uses strict < kappa. The later RS rs.2.18323/v1 uses <= kappa. The 2021 journal's optimization equation uses <= kappa, although an introductory prose/formula passage uses < kappa. Do not describe the journal as having globally changed the constraint from strict to weak; the issue is an internal prose/equation inconsistency in the journal relative to the exact RS v1.
+
+All three pre-journal versions (arXiv v1, RS rs.2.17008/v1 and RS rs.2.18323/v1) give the generic threshold strategy with the prior-visit covariate and indicator L(t-1)>x. The 2021 journal changes this to current-visit L(t)<x. Since the applied strategy in all versions is more frequent monitoring when CD4 is below the threshold, the journal's direction is consistent with the applied strategy, while the pre-journal generic indicator appears directionally inconsistent. The time index also changes from t-1 to t. This discrepancy remains a source-level finding; do not treat it as a proven implementation defect without reconciling the decision-time convention or obtaining author clarification.
+
+The 2021 journal version adds stochastic-strategy discussion and its corresponding weighting numerator, a parametric g-formula comparison, the 25,000-subject simulation, expanded costs/stock-outs motivation, and more detailed application reporting. The shared HIV application retains 31 CD4 thresholds, cloning/artificial censoring, weighted outcome and resource-use models, 24-month virologic failure, and the 320 cells/µL threshold. Full text comparison record: `docs/audits/2026-12-06-caniglia-2019-2021-dynamic-msm-version-comparison.md`.
+
+This is a content-level main-text comparison, not a byte-level diff or independent reanalysis. Supplement/code review remains open only if it contains method-critical material.
