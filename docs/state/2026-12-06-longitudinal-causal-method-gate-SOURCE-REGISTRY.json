@@ -1,15 +1,16 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "updatedAt": "2026-12-06T21:14:49.451Z",
+  "updatedAt": "2026-12-06",
   "sources": [
     {
       "id": "robins-hernan-brumback-2000",
       "title": "Marginal structural models to estimate the causal effect of zidovudine on the survival of HIV-positive men",
       "doi": "10.1097/00001648-200009000-00012",
-      "status": "full_pdf_inspected",
+      "status": "general_msm_methods_full_pdf_inspected_survival_application_pending",
       "primaryUrl": "https://doi.org/10.1097/00001648-200009000-00012",
-      "notes": "SciSpace record verified; complete primary-text audit outstanding."
+      "notes": "Full methods paper inspected. It documents time-varying confounding affected by prior treatment, stabilized IPTW and censoring weights, deterministic positivity failure where MSM/IPTW should not be used, and the limitation on time-varying effect modification. The distinct survival application paper remains to be audited.",
+      "fullTextUrl": "https://epiresearch.org/wp-content/uploads/2014/07/Robins_EPI_2000_11_550.pdf"
     },
     {
       "id": "cole-hernan-anastos-jamieson-robins-2007",
@@ -56,20 +57,21 @@
       "id": "cole-hudgens-2012-erratum",
       "title": "Re: Marginal Structural Models for Case-Cohort Study Designs...",
       "doi": "10.1093/aje/kws170",
-      "status": "full_erratum_text_and_pdf_inspected",
+      "status": "full_erratum_text_and_pdf_inspected_parent_paper_scope_verified",
       "primaryUrl": "https://doi.org/10.1093/aje/kws170",
-      "notes": "Notice inspected. Corrects notation for weighted partial-likelihood contributions in case-cohort and full-cohort Appendix 1; authors state no consequences for results or simulations. Parent paper still requires full audit.",
-      "auditPath": "docs/audits/2026-12-06-cole-hudgens-2012-case-cohort-msm-audit.md"
+      "notes": "The erratum corrects notation in the case-cohort and full-cohort weighted partial-likelihood contributions in the parent article and states no consequences for results or simulations. Parent methods and Appendix 1 inspected.",
+      "auditPath": "docs/audits/2026-12-06-robins-2000-cole-hudgens-2012-source-audit.md"
     },
     {
       "id": "cole-et-al-2012-parent",
       "title": "Marginal Structural Models for Case-Cohort Study Designs to Estimate the Association of Antiretroviral Therapy Initiation With Incident AIDS or Death",
       "doi": "10.1093/aje/kwr346",
       "pmid": "22302074",
-      "status": "full_text_and_appendices_audited",
+      "status": "full_parent_pdf_inspected_erratum_scope_verified",
       "primaryUrl": "https://doi.org/10.1093/aje/kwr346",
-      "notes": "Parent full text, Appendix 1 and Appendix 2 simulation text audited; erratum linked and scope assessed.",
-      "auditPath": "docs/audits/2026-12-06-cole-hudgens-2012-case-cohort-msm-audit.md"
+      "notes": "Full parent PDF and Appendix 1 inspected. Case-cohort design weights and IPTC weights are distinct; cases have sampling weight 1, subcohort noncases 5, noncases outside subcohort excluded from weight-model fitting. Parent reports IPTC weight distributions, effect estimates, no-unmeasured-confounding/censoring/model assumptions and an initiation-only ITT-like estimand. Appendix 2 reports Monte Carlo simulation. Erratum is notation-only with no results/simulation consequences.",
+      "auditPath": "docs/audits/2026-12-06-robins-2000-cole-hudgens-2012-source-audit.md",
+      "fullTextUrl": "https://citeseerx.ist.psu.edu/document?doi=132d043c9b2213436f4a237a2660469f274a8f99&repid=rep1&type=pdf"
     }
   ]
 }
