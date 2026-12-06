@@ -9,6 +9,7 @@
 - PMID: 21502648; PMCID: PMC3610527
 - Primary article and Appendix 2 text inspected through the PMC-indexed full text. Appendix 2 is included in the retrieved text, not inferred from the abstract.
 - Primary source: https://pmc.ncbi.nlm.nih.gov/articles/PMC3610527/
+- Appendix Figure page: https://pmc.ncbi.nlm.nih.gov/articles/PMC3610527/figure/F1/ (source image locator: `nihms411085f1.jpg`). The figure page's accessible HTML exposes the caption but not the image pixels; the image itself has not been visually inspected.
 - Bibliographic record: https://pubmed.ncbi.nlm.nih.gov/21502648/
 
 ## Question and target strategies
@@ -95,3 +96,18 @@ Negative-control / anti-overtrigger candidates:
 ## Audit limits
 
 This audit covers the main article and Appendix 2 as retrieved. It does not independently reproduce the underlying dataset, rerun the weighting analysis, verify raw code, or validate the causal assumptions. No claim is made that this single study establishes the general performance of the method.
+
+
+## Recheck of Appendix 2 and figure access — 2026-12-06
+
+The live PMC full-text page was reopened and Appendix 2 re-read. The six person histories in the narrative explicitly cover:
+- person 1: two compatible copies initially; the 0.350-threshold copy is artificially censored when initiation occurs above 0.350 in month four;
+- person 2: cART initiation after the six-month grace period for the 0.500 strategy and after the ten-month point for the 0.350 strategy, so both copies are censored;
+- person 3: a 0.300 measurement in month eight preserves the 0.350 copy after the 0.500 copy is censored;
+- person 4: both copies remain compatible after initiation in month two;
+- person 5: outcome in month one counts under both strategies because both copies were still compatible;
+- person 6: early initiation before the first CD4 decline below 0.500 excludes the person from the outcome analysis but retains their history in weight estimation.
+
+The live text also confirms that the death-only endpoint adds a separate censoring condition for failure to initiate within six months after AIDS diagnosis; that condition is not stated as applying identically to the composite AIDS-or-death endpoint. Weight models use the original 20,971 eligible persons; outcome analysis uses the 8,392-person subset. The article's Appendix 2 narrative is therefore directly inspectable and source-verified.
+
+The Appendix Figure page was opened. It exposes the caption and the locator `nihms411085f1.jpg`, but the accessible HTML view does not expose image pixels, and attempts to open the direct image endpoint did not resolve. The six histories are fully described in the adjacent Appendix 2 text, but the image's visual layout and any graphical labels remain unverified. Do not mark the image as visually inspected.
