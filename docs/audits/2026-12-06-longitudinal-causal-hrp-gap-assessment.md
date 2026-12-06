@@ -78,7 +78,7 @@ This branch may be relevant even when the paper's authors do not use the words �
 - **P5 — time-zero mismatch:** eligibility, assignment and follow-up start are misaligned; future treatment information determines strategy group. Expected finding: selection/misclassification and immortal-time structure.
 - **P6 — censoring/estimand mismatch:** loss to follow-up or artificial censoring is informative but weights omit important time-varying predictors; or the paper claims per-protocol effect while not handling discontinuation.
 - **P7 — resource-cap overclaim:** paper describes an average per-person expected-use cap but claims to solve allocation among competing patients despite a no-interference/no-competition assumption.
-- **P8 — inequality mismatch:** formal resource constraint uses strict < while applied text accepts a point estimate at or below the cap. Expected finding: source inconsistency should be stated, not silently normalized.
+- **P8 — version-specific source reconciliation (not a causal-method failure):** arXiv:1903.06488v1 uses a strict `<κ` cap, while both 2019 Research Square versions and the 2021 journal version use `≤κ`; the earlier versions also use `1{L_(t-1)>x}`, while the journal uses `1{L_t<x}`. Expected finding: pin the exact version, report the changes and unresolved implementation implications; do not transfer a formula from one version to another or claim a within-version inconsistency in the later versions.
 - **P9 — case-cohort sampling:** treatment/censoring weights are not distinguished from case-cohort sampling weights, or weighted risk-set denominator is not appropriate to the sampled design.
 
 ## 5. Negative controls / anti-overtrigger cases
