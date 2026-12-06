@@ -54,4 +54,4 @@ The exact 8 November and 6 December 2019 Research Square versions use E[D(g)]≤
 
 ## Audit limits
 
-This is a text-level comparison of the exact Research Square v1 PDF and the journal's indexed full text. It is not an independent reanalysis of HIV-CAUSAL data, a reproduction of the 25,000-subject simulation, or a verification of the private source data. The time-index/inequality discrepancy is recorded as an unresolved source interpretation pending author-level clarification, not a proven substantive error in the empirical analysis.
+This is a text-level comparison of the exact Research Square v1 PDF and the journal's indexed full text. It is not an independent reanalysis of HIV-CAUSAL data, a reproduction of the 25,000-subject simulation, or a verification of the private source data. The generic strategy-rule direction discrepancy is present in all versions, and the strict/non-strict resource-boundary inconsistency is internal to the journal text. Both are source-level interpretation issues, not proof of an implementation defect in the empirical analysis.
