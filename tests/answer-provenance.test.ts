@@ -4,9 +4,9 @@ import { checkedAnswerProvenance, reportedExecutionSchema } from "../apps/resear
 
 describe("checked answer and comparison provenance", () => {
   it("shows server versions independently from the surface's reported model, setting and runner", () => {
-    const versions = { hrp: "20.6.54", universal: "20.5.46", build: "a".repeat(40) };
+    const versions = { hrp: "20.6.55", universal: "20.5.46", build: "a".repeat(40) };
     expect(checkedAnswerProvenance(versions, "Synthetic Model", { runner_version: "1.2.3", reasoning: "high" }))
-      .toBe("HRP 20.6.54, Universal 20.5.46, server build " + versions.build +
+      .toBe("HRP 20.6.55, Universal 20.5.46, server build " + versions.build +
         ". The surface reported model Synthetic Model, reasoning high and runner 1.2.3.");
   });
 

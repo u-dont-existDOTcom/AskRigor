@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "taskId": "askrigor-genetic-variant-discipline-v1",
+  "status": "active",
+  "exclusive": true,
+  "requiredBranch": "chat/genetic-variant-discipline-20261205",
+  "baselineCommit": "578cc6fd6c15e4b57419dccd81bcf850622a7f76",
+  "ownerObjective": "Continue the existing general DNA protocol review and develop a conservative AskRigor workflow for consumer SNP-array and related genetic data; do not interpret the owner's personal genome.",
+  "boundedOutcome": "Extend the existing HRP GeneticVariantDiscipline rule and tests with source-supported call-validity, provenance, explicit call states, clinical confirmation, and PRS/PGx reporting, validation and utility safeguards plus scope-appropriate AI model reporting, appraisal, early clinical evaluation and lifecycle controls; preserve the one-page HRP core.",
+  "sourceReceipt": {
+    "conversationAttachmentRef": "turn186file0",
+    "filename": "Pasted text(8).txt",
+    "identityStatus": "Exact prior-conversation attachment reference retained; no user genetic data was analyzed."
+  },
+  "plan": "docs/superpowers/plans/2026-12-05-genetic-variant-discipline.md",
+  "currentState": "docs/state/GENETIC-VARIANT-DISCIPLINE-CURRENT-STATE.md",
+  "researchAudits": [
+    "docs/audits/2026-12-05-consumer-snp-array-accuracy-audit.md",
+    "docs/audits/2026-12-05-prs-reporting-and-clinical-validity-audit.md",
+    "docs/audits/2026-12-05-consumer-genetics-and-clinical-ai-validation-audit.md"
+  ],
+  "preflightCommand": "test \"$(git branch --show-current)\" = \"chat/genetic-variant-discipline-20261205\" && git diff --check",
+  "completionCommand": "npm run verify",
+  "mainBranchLock": {
+    "taskId": "askrigor-external-evaluation-contribution-v1",
+    "requiredBranch": "task/mast-four-arm-zero-spend-harness-20260901",
+    "status": "active",
+    "policy": "Keep main-branch lock unchanged; this branch is isolated. Do not merge until the main-branch task releases its lock."
+  },
+  "nonGoals": [
+    "Personal-genome interpretation",
+    "Public collection or upload of genomes",
+    "Clinical service deployment",
+    "A new overlapping genetics runtime module",
+    "New parser or array-QC software in this slice",
+    "PRS calculator implementation",
+    "Claims about current vendor accuracy or AskRigor superiority",
+    "Production deployment or protocol release"
+  ],
+  "mergeAuthorized": false,
+  "deploymentAuthorized": false,
+  "maximumSpendUsd": 0
+}

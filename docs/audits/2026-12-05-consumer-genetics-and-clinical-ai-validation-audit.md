@@ -1,0 +1,112 @@
+# Consumer genetic confirmation and clinical AI validation audit
+
+**Status (5 December 2026; continued 6 December 2026):** Tandy-Connor et al. (2018) was read through the full PMC text and received a source-linked method audit. The Nguyen Dolphyn et al. (2023) patient-experience paper was available only as a PubMed abstract in this pass; the publisher PDF fetch was blocked, so no full-text or method audit is claimed. The two-page 2016 ACMG DTC position statement was read from the official Genome.gov PDF and cross-checked against the publisher record. The TRIPOD+AI, PROBAST+AI, DECIDE-AI and FUTURE-AI main texts were read to exhaustion and received guideline-development method audits. The 2026 CNV/AI review was inspected at abstract level only.
+
+## Consumer and direct-to-consumer genetic results
+
+### ACMG DTC position statement
+
+The American College of Medical Genetics and Genomics (ACMG) Board of Directors, *Direct-to-consumer genetic testing: a revised position statement of the American College of Medical Genetics and Genomics*, Genetics in Medicine 2016; DOI [10.1038/gim.2015.190](https://doi.org/10.1038/gim.2015.190); PMID 26681314. The official two-page PDF is available from the [National Human Genome Research Institute/Genome.gov](https://www.genome.gov/Pages/About/NACHGR/February2016AgendaDocuments/Revised_ACMG_Statement_on_DTC_Genetic_Testing_GIM_Feb2016.pdf).
+
+For health-related DTC testing, the statement calls for appropriate clinical-laboratory accreditation, involvement of a knowledgeable professional in ordering medically consequential tests, interpretation and delivery by a board-certified genetics professional, access to genetic counseling, clear explanation of what the test can and cannot establish, disclosure of the scientific evidence for validity and utility, and transparent privacy/sample/data-sharing terms. This is professional guidance, not a current-vendor accuracy benchmark or a trial of outcomes.
+
+### Genome.gov clinician FAQ and MedlinePlus guidance
+
+The [Genome.gov Direct-to-Consumer Genetic Testing FAQ for Healthcare Professionals](https://www.genome.gov/For-Health-Professionals/Provider-Genomics-Education-Resources/Healthcare-Provider-Direct-to-Consumer-Genetic-Testing-FAQ) adds practical details for clinicians: DTC health tests often use SNP arrays; the number and location of tested SNPs vary by company; many tests do not cover all pathogenic variants for a condition; a potentially actionable result should be confirmed by clinical genetic testing; and a negative result cannot rule out a condition that was not comprehensively tested. The FAQ recommends genetics-professional input for high-risk, actionable or carrier findings. It is professional education guidance, not a comparative accuracy study or clinical-outcome trial.
+
+[MedlinePlus Genetics](https://medlineplus.gov/genetics/understanding/dtcgenetictesting/dtcknow/) similarly says DTC results generally need additional testing ordered through a healthcare provider before they can be considered diagnostic or used for medical decisions. These sources reinforce the protocol's distinction between a consumer-array clue and a clinical result; they do not establish the accuracy of any particular current vendor.
+
+### FDA DTC guidance and product-specific limits
+
+The FDA's current [Direct-to-Consumer Tests](https://www.fda.gov/medical-devices/in-vitro-diagnostics/direct-consumer-tests) page explains that DTC tests differ in evidence and in which variants they examine; some are reviewed by FDA and others are not. FDA review is claim- and risk-specific, not a blanket endorsement of every raw-data export or third-party interpretation. The page advises consumers to discuss results with a qualified health professional, not to make health decisions without that discussion, and not to treat a negative result as excluding risk when not all relevant variants are tested. A positive result is not a diagnosis and should not be used by itself to make treatment decisions; confirmatory testing may be appropriate.
+
+The FDA's 2018 announcement about one authorized DTC pharmacogenetic report states that results should be confirmed by independent clinical pharmacogenetic testing before medical decisions. FDA authorization documents for particular DTC genetic-health-risk products also specify clinical confirmation before medical intervention. These are product-specific labeling and review conditions; they should not be generalized into a single technical rule for every DTC test.
+
+### Raw-data confirmation case series
+
+Tandy-Connor et al., *False-positive results released by direct-to-consumer genetic tests highlight the importance of clinical confirmation testing for appropriate patient care*, Genetics in Medicine 2018; DOI [10.1038/gim.2018.38](https://doi.org/10.1038/gim.2018.38); PMID 29565420; PMCID [PMC6301953](https://pmc.ncbi.nlm.nih.gov/articles/PMC6301953/). The full text describes 49 patients referred to one clinical laboratory after DTC raw-data findings. The authors report that 40% of analyzed variants were not confirmed. They also describe eight variants across five genes that had been classified as increased risk by DTC/third-party interpretation but were classified as benign by the confirming laboratory and several other clinical laboratories.
+
+This is a selected referral series, not a representative sample of DTC customers or all consumer-array calls. The paper reports 26 unique variants submitted, including four outside the laboratory's analytical/reporting range; some patients had overlapping variants. The extracted table does not permit an unambiguous reconstruction of the denominator underlying the rounded 60%/40% summary, so the audit preserves the authors' reported figure without inventing a denominator. The study does not estimate false-negative performance or current vendor-specific error rates. All authors were employees of the confirming laboratory, a relevant disclosed relationship.
+
+The study supports a conservative boundary: consequential rare or actionable consumer-array positives should be confirmed in an appropriately accredited clinical laboratory using a method suitable for the variant class and region before a genetics-dependent medical decision. A negative consumer-array result covers only variants actually and reliably assayed; it does not exclude unassayed pathogenic variants.
+
+### Patient experience after confirmation
+
+Nguyen Dolphyn et al., *Patient experiences with clinical confirmatory genetic testing after using direct-to-consumer raw DNA and third-party genetic interpretation services*, Translational Behavioral Medicine 2023; DOI [10.1093/tbm/ibac083](https://doi.org/10.1093/tbm/ibac083); PMID 36327324. PubMed's abstract describes 12 people recruited through social media who had received a potentially pathogenic raw-DNA interpretation and completed clinical confirmation. Three had the reported finding confirmed and nine did not. Eleven described emotional distress and information-seeking; nine described difficulty finding knowledgeable providers or obtaining insurance coverage; ten remained interested in using the service again.
+
+The sample is small, self-selected and qualitative. These figures are not prevalence estimates for false-positive consumer results or distress among all users. The full article could not be acquired in this pass, so methods beyond the abstract and the paper's full qualitative analysis remain unreviewed.
+
+### Genetic-counselor practice survey
+
+Burke et al., *Genetic counselor approaches to BRCA1/2 direct-to-consumer genetic testing results*, Journal of Genetic Counseling 2021; DOI [10.1002/jgc4.1380](https://doi.org/10.1002/jgc4.1380); PMID 33550665. In an online survey of 80 genetic counselors, 96% said they would recommend clinical-grade confirmation for a positive 23andMe BRCA1/2 result, and 98%-100% for positive third-party interpretation data. The specific follow-up test selected varied substantially. This is a professional-practice survey, not a comparison of testing outcomes or a universal consensus on the optimal confirmatory panel.
+
+## Clinical AI reporting, appraisal, early evaluation and lifecycle governance
+
+### TRIPOD+AI — reporting
+
+Collins et al. (2024), *TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods*, BMJ; DOI [10.1136/bmj-2023-078378](https://doi.org/10.1136/bmj-2023-078378); PMCID [PMC11019967](https://pmc.ncbi.nlm.nih.gov/articles/PMC11019967/). The full text was read to exhaustion. The checklist has 27 main items and 52 subitems, plus an abstract checklist. It calls for transparent reporting of study purpose/type, participants and data sources, predictors and outcomes, missing data, model development and selection, validation, score/model performance, discrimination, calibration, subgroup analyses, limitations, intended use and data/code availability. It covers prediction-model studies using regression or machine learning. It is a reporting guideline, not a risk-of-bias tool, model certificate or proof of clinical utility; generative AI was not the focus of its development.
+
+### PROBAST+AI — model quality, risk of bias and applicability
+
+Moons et al. (2025), *PROBAST+AI: an updated quality, risk of bias, and applicability assessment tool for prediction models using regression or artificial intelligence methods*, BMJ; DOI [10.1136/bmj-2024-082505](https://doi.org/10.1136/bmj-2024-082505); PMCID [PMC11931409](https://pmc.ncbi.nlm.nih.gov/articles/PMC11931409/). The full text was read to exhaustion. The tool separates model-development quality assessment from model-evaluation risk-of-bias assessment and evaluates applicability. Both parts use four domains: participants/data sources, predictors, outcome and analysis. The paper describes 16 signalling questions for development and 18 for evaluation. It helps identify bias and applicability problems; it does not itself validate a model or establish clinical benefit.
+
+### DECIDE-AI — early live clinical evaluation
+
+Vasey et al. (2022), *Reporting guideline for the early-stage clinical evaluation of decision support systems driven by artificial intelligence: DECIDE-AI*, Nature Medicine; DOI [10.1038/s41591-022-01772-9](https://doi.org/10.1038/s41591-022-01772-9); PMID 35585198. The full text was read to exhaustion. Table 2 specifies 17 AI-specific reporting items and 10 generic reporting items; no separate aggregate subitem total is claimed here. Its focus is early-stage evaluation in real clinical settings: intended use, users and setting, workflow integration, system version and changes, user training, human factors, errors, safety and preliminary clinical performance. It is a reporting guideline for early evaluation, not proof that an AI system improves patient outcomes.
+
+### FUTURE-AI — trustworthy lifecycle and deployment
+
+Lekadir et al. (2025), *FUTURE-AI: international consensus guideline for trustworthy and deployable artificial intelligence in healthcare*, BMJ; DOI [10.1136/bmj-2024-081554](https://doi.org/10.1136/bmj-2024-081554); PMCID [PMC11795397](https://pmc.ncbi.nlm.nih.gov/articles/PMC11795397/). The full text was read to exhaustion. The 24-month consensus process involved 117 interdisciplinary experts from 50 countries and produced 30 best practices across six principles: fairness, universality, traceability, usability, robustness and explainability. The recommendations cover design, development, validation, deployment and monitoring, and distinguish research/proof-of-concept systems from deployable tools. It is a consensus lifecycle framework, not regulatory certification or evidence that a particular model is safe or effective.
+
+### Guideline-development method audits: funding, conflicts and limits
+
+All four main guideline texts were read to exhaustion and received source-linked guideline-development method audits. Each audit returned `complete_with_unresolved_fields`: the source identity, full-text coverage, cited evidence blocks and specified appraisal domains were validated, but the receipts explicitly do not certify every interpretation as semantically correct or establish clinical effectiveness.
+
+| Framework | Development evidence and scope | Funding/conflict disclosures and remaining limits |
+|---|---|---|
+| TRIPOD+AI | EQUATOR registration in 2019; OSF development protocol in 2021; modified Delphi rounds (170/292 and 200/395 respondents), a nine-person patient/public meeting, and a 28-person consensus meeting. Final checklist: 27 main items and 52 subitems. | Funding sources and funder non-involvement are reported. ICMJE disclosures list editorial, employment, consultancy, royalty and equity relationships. Search end date and reproducible database search strings are not specified as in a systematic review; panel selection/nonresponse remain limitations. |
+| PROBAST+AI | Update protocol published and available on OSF; three Delphi rounds (95/201, 144/294 and 131/299 responses) and a consensus meeting attended by 26/29 invitees. Four domains; 16 model-development quality questions, 18 model-evaluation risk-of-bias questions and six applicability items. | The guideline project itself is described as unfunded, while author grants and institutional support are disclosed. ICMJE conflicts and relevant editorial/director roles are reported. The paper is a tool-development consensus, not a trial of the tool's effect on clinical outcomes. |
+| DECIDE-AI | International consensus process with 20 stakeholder groups; two Delphi rounds (123/138 and 138/162 responses) across 18 countries. Table 2 lists 17 AI-specific and 10 generic reporting items. | Acknowledgements disclose support from the IDEAL Collaboration, Berrow Foundation, UKRI, Wellcome Trust, AstraZeneca, RCUK, GlaxoSmithKline, NIHR and Cancer Research UK. A separate competing-interest statement was not located in the inspected PDF text; absence of conflicts is not inferred. The panel was skewed toward Europe/UK and the authors acknowledge selection bias. |
+| FUTURE-AI | 24-month international consensus involving 117 experts from 50 countries, with eight rounds and 30 practices under six principles. Patient/public involvement was not directly feasible because the project lacked dedicated funding for it. | European and other grant support is disclosed and the paper states that funders had no role in the work. ICMJE declarations include specific equity, consultancy, employment and patent relationships. The authors describe the framework as dynamic and call for further domain-specific operationalization and regulatory work. |
+
+The four frameworks address different stages and must not be collapsed into a single “validated” label. TRIPOD+AI is reporting; PROBAST+AI is methodological appraisal; DECIDE-AI is early live clinical evaluation; FUTURE-AI is lifecycle governance. None is itself a clinical-effectiveness trial. FUTURE-AI explicitly recommends evaluating clinical utility and safety against standard care; DECIDE-AI positions early evaluation before large-scale efficacy studies. The evidence that the safeguards themselves improve patient outcomes remains unestablished by these guideline-development papers.
+
+### AI for CNV interpretation — domain-specific evidence limit
+
+Zhang et al. (2026), *Predicting and Interpreting the Pathogenicity of Copy Number Variations: Standard Guidelines or AI?*, Genetics Research; DOI [10.1155/genr/6438716](https://doi.org/10.1155/genr/6438716); PMCID [PMC13809751](https://pmc.ncbi.nlm.nih.gov/articles/PMC13809751/); PMID 43094193. Only the PubMed abstract was inspected in this pass. It reports 42 included studies, substantial variation in training data, features and evaluation metrics, limited external validation and evidence traceability, and continued reliance on ACMG-ClinGen guidance as the clinically accepted standard. The abstract concludes that benchmark performance does not establish clinical utility and that prospective validation is needed. Full-text review remains open.
+
+### 6 December 2026 follow-up: validation and calibration details
+
+**PROBAST+AI: what to inspect in a genetic interpretation model.** The four domains translate into a concrete review checklist:
+
+- **Participants/data sources:** ancestry and clinical representativeness; platform, chip, sequencing assay and laboratory; training, tuning and evaluation cohort separation; independent sites and intended-use population.
+- **Predictors:** exact genotype/phenotype inputs, call-quality fields, preprocessing, imputation, missingness and whether all inputs are available at intended use; consistent assessment across participants.
+- **Outcome:** exact variant/gene-condition classification target; current and consistently applied ACMG/AMP/ClinGen adjudication; assessor independence from model outputs; timing and reference-standard reliability.
+- **Analysis:** adequate sample size and variant-class counts; missing/censored data; class imbalance and recalibration; overfitting; leakage across relatives, duplicate variants, sites or database-derived labels; evaluation beyond apparent training performance.
+
+The development assessment has 16 signalling questions; evaluation has 18. Each distinguishes overall quality (development) or risk of bias (evaluation) from applicability. Applicability is assessed for participants/data sources, predictors and outcomes, not the analysis domain. Answers of “no” or “probably no” flag a concern but do not automatically determine the overall domain rating; reviewers must record a reasoned judgment. Fairness cannot be established by exploratory dataset checks alone; the paper says the ultimate assessment occurs in deployment. This is an appraisal framework for prediction/classification models, not a variant-classification standard and not a certificate that a model is safe.
+
+**FUTURE-AI: validation and deployment implications.** The full text was reacquired through Europe PMC on 6 December 2026, read to exhaustion (109 source blocks), and passed a source-linked 13-domain method audit (`complete_with_unresolved_fields`). The audit confirms that FUTURE-AI explicitly names genomics as an intended domain but requires use-case-specific tailoring. Its 30 practices include:
+
+- External evaluation on data distinct from training; multiple sites where the intended scope is broader than one site; local clinical validity and recalibration if local performance declines.
+- Input/output quality control, detection of missing or out-of-distribution inputs and implausible outputs, calibrated uncertainty, periodic audits for drift/performance degradation/new bias, logging and assigned governance responsibilities.
+- Human oversight and override, user training, workflow/usability evaluation, and clinical utility and safety compared with current standard of care, including patient benefit and harm.
+- Fairness evaluation across relevant subgroups, robustness to real-world variation, traceability/documentation and explainability appropriate to the use case.
+
+The framework is generic by design; the authors explicitly reject a one-size-fits-all implementation and call for domain-specific operationalization. It does not report an evaluation of a particular genetic classifier or demonstrate patient benefit. Funding was EU Horizon 2020 grant 952103, with funders reported to have no role. Disclosures include equity, consultancy, employment, sponsored research and patents; direct patient/public involvement was not feasible because the project had no dedicated funding.
+
+**PROBAST+AI access note for this continuation.** The complete BMJ publisher PDF was independently reread through the connected web reader. The current AskRigor acquisition attempt for PROBAST+AI timed out at Europe PMC and the owner-library route, received HTTP 403 from Unpaywall, and was blocked at the direct candidate route. The repository's earlier source-linked guideline-development audit remains the recorded AskRigor audit; this continuation did not create a new full-text acquisition receipt for PROBAST+AI.
+
+## Protocol implications and design decision
+
+Keep the AI safeguards inside the existing `GeneticVariantDiscipline` rule; do not create a parallel genetics module. AI/ML annotation, prioritization or classification is decision support, not a clinical classification. Record the model/tool version, intended use, input data and genome build, training and validation populations, reference labels, performance and limitations. Require independent external validation against clinically adjudicated reference variants and human review; unvalidated output is a triage hypothesis only.
+
+Apply each framework only within its scope: TRIPOD+AI for reporting prediction-model development/evaluation; PROBAST+AI for development quality, evaluation risk of bias and applicability; DECIDE-AI for early live clinical decision-support evaluation; and FUTURE-AI for lifecycle governance of deployable systems. These are reporting, appraisal and governance frameworks; none by itself establishes clinical validity, safety or utility. For consequential rare consumer-array positives, clinical confirmation remains necessary regardless of the AI model's benchmark score.
+
+## Method-audit and access limits
+
+- The 2018 DTC confirmation case series received a source-linked 13-domain study-method audit. Its denominator ambiguity, referral selection, single-laboratory setting, employment disclosures and lack of false-negative ascertainment are retained.
+- TRIPOD+AI, PROBAST+AI, DECIDE-AI and FUTURE-AI each received a source-linked guideline-development review-method audit with unresolved search/panel limitations preserved. The audit receipts validate source linkage and checklist coverage, not every semantic interpretation or clinical effectiveness. These are consensus/reporting/appraisal documents, not clinical-effectiveness trials.
+- The 2022 patient-experience article and 2026 CNV/AI review were available only as PubMed abstracts; no full-text or method audit is claimed for them.
+- The ACMG DTC position statement was read from its official two-page PDF, but AskRigor's full-text acquisition route returned only a partial/lead result. The official PDF is cited above.
+- No personal genome was analyzed; no current consumer vendor or AI model was benchmarked; no clinical utility trial was conducted; no clinical service or production deployment was performed.

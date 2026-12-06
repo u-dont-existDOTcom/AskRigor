@@ -843,3 +843,12 @@ Current owner requirements and verified code/evidence outrank stale plans or sum
 ## Task-mode integration
 
 - `superpowers/plans/2026-09-30-task-mode-integration.md`: portable task/capability routing, exact source preservation, and separate memory, source, and deployment boundaries.
+
+## Genetic variant interpretation
+
+- `docs/audits/2026-12-05-consumer-snp-array-accuracy-audit.md` — source-linked audit of rare consumer SNP-array call accuracy and its limits.
+- `docs/audits/2026-12-05-prs-reporting-and-clinical-validity-audit.md` — PRS-RS, PGS Catalog, ACMG and eMERGE implementation evidence and limits.
+- `docs/audits/2026-12-05-genetic-analysis-software-matrix.md` — input formats, capabilities, defaults and limits of established genetic-analysis tools.
+- `docs/audits/2026-12-05-consumer-genetics-and-clinical-ai-validation-audit.md` — DTC confirmation and clinical-AI reporting, bias and evaluation guidance.
+- `docs/superpowers/plans/2026-12-05-genetic-variant-discipline.md` — implementation plan and acceptance boundary for extending HRP's existing genetics rule.
+- `docs/state/GENETIC-VARIANT-DISCIPLINE-CURRENT-STATE.md` — branch-specific continuation checkpoint.

@@ -19,7 +19,7 @@ import {
 } from "@askrigor/protocol";
 
 const HRP_SHA_256 =
-  "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad";
+  "71949e19df8197a2379d79b0048a96cfdf334288b9065841afce3dc708bc5c90";
 const UNIVERSAL_SHA_256 =
   "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654";
 
@@ -37,9 +37,105 @@ describe("canonical protocol loader", () => {
   it("derives the HRP manifest from its root attributes", async () => {
     await expect(getProtocolManifest("hrp")).resolves.toMatchObject({
       name: "HRP",
-      version: "20.6.54",
-      revisionDate: "2026-12-03"
+      version: "20.6.55",
+      revisionDate: "2026-12-05"
     });
+  });
+
+  it("preserves the HRP genetic variant analytical-validity and clinical-confirmation gate", async () => {
+    const text = await loadProtocol("hrp");
+    const start = text.indexOf('<Rule name="GeneticVariantDiscipline" priority="Critical">');
+    const end = text.indexOf("</Rule>", start);
+    expect(start).toBeGreaterThanOrEqual(0);
+    expect(end).toBeGreaterThan(start);
+    const rule = text.slice(start, end).replace(/\s+/g, " ");
+
+    for (const required of [
+      "analytical validity of this person's genotype call",
+      "clinical validity",
+      "clinical utility",
+      "platform/chip and manifest version",
+      "genome build/reference",
+      "directly measured reference genotype",
+      "no-call",
+      "not assayed/not callable",
+      "imputed/inferred",
+      "Absence from a sparse file is not a reference call",
+      "validated deterministic software",
+      "palindromic A/T or C/G",
+      "probe/cluster quality",
+      "current ACMG/AMP criteria",
+      "ClinGen gene/disease-specific specifications",
+      "variant of uncertain significance (VUS)",
+      "appropriately accredited clinical laboratory",
+      "polygenic scores separate",
+      "all 22 items of the Polygenic Risk Score Reporting Standards (PRS-RS)",
+      "exact score identifier/version",
+      "source GWAS",
+      "training sample size, target population",
+      "effect alleles and weights",
+      "variant overlap",
+      "imputation panel and quality",
+      "repeatability and between-run reproducibility",
+      "actionability category",
+      "Ancestry normalization",
+      "transportability, calibration or predictive performance",
+      "independent, non-overlapping validation samples",
+      "discrimination, calibration, uncertainty and subgroup results",
+      "baseline incidence",
+      "explicit prediction horizon",
+      "clinical utility requires evidence that score-guided care improves outcomes",
+      "low PRS does not rule out risk",
+      "every non-genetic model variable and how it was measured",
+      "missingness and handling for every model variable",
+      "scoring software's missing-genotype defaults",
+      "Describe integrated-model fitting and selection",
+      "For relative risk, define the reference group and",
+      "independent, non-overlapping validation samples",
+      "Report score distribution and predictive ability",
+      "Compare incremental performance with conventional clinical risk models",
+      "provide reproducible score weights and metadata in the PGS Catalog",
+      "AI/ML software annotates, prioritizes or classifies variants",
+      "model/tool version",
+      "training and validation populations",
+      "independent external validation against clinically adjudicated reference variants",
+      "reference-standard and label-adjudication process",
+      "variant-class and intended-",
+      "calibration of probabilistic outputs",
+      "distinguish internal from independent external or multisite evaluation",
+      "guard against leakage",
+      "local clinical validation",
+      "input/output quality control",
+      "periodic audits for drift and performance degradation",
+      "clinical utility and safety compared with current standard",
+      "TRIPOD+AI for reporting",
+      "PROBAST+AI to assess development quality",
+      "DECIDE-AI to structure early-stage reporting",
+      "FUTURE-AI lifecycle principles",
+      "fairness, universality, traceability, usability, robustness, explainability",
+      "These are reporting, appraisal or governance frameworks",
+      "none by itself establishes clinical validity, safety or utility",
+      "Treat unvalidated AI output as a triage hypothesis only",
+      "does not replace ACMG/AMP/ClinGen classification",
+      "A negative consumer-array result covers only variants actually and reliably assayed"
+    ]) {
+      expect(rule).toContain(required);
+    }
+
+    for (const id of [
+      "ConsumerArrayRarePositiveRequiresClinicalConfirmation",
+      "ConsumerArrayNoCallOrUnassayedIsNotReference",
+      "ConsumerArrayImputedCallIsNotMeasured",
+      "ConsumerArrayVUSIsNotActionable",
+      "ConsumerArraySparsePharmacogenomicsIsIndeterminate",
+      "PolygenicScoreWithoutValidationIsNotAbsoluteRisk",
+      "PRSAncestryNormalizationNotPortability",
+      "PRSMeanImputationMustBeExplicit",
+      "AIVariantPredictionIsNotClinicalClassification",
+      "AIModelVersionAndDriftMustBeTracked"
+    ]) {
+      expect(text).toContain(`<Case id="${id}">`);
+    }
   });
 
   it("requires the HRP 20.5.18 premise-integrity and truth-priority gate", async () => {
@@ -254,7 +350,7 @@ describe("canonical protocol loader", () => {
     };
 
     expect(text).toMatch(
-      /<Protocol name="HRP" version="20\.6\.54" revisionDate="2026-12-03"/
+      /<Protocol name="HRP" version="20\.6\.55" revisionDate="2026-12-05"/
     );
     for (const required of [
       '<Revision version="20.5.19" priority="Critical">',
