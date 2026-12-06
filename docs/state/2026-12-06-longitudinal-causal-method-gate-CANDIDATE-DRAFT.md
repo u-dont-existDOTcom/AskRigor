@@ -93,7 +93,7 @@ The gate should remain inactive for:
 - Hernán, Brumback & Robins 2000: CD4 is affected by prior zidovudine and predicts subsequent zidovudine and mortality; ordinary time-dependent Cox adjustment is biased for the total effect. The paper uses stabilized IPTW and separate censoring weights, compares MSM with SNM/g-computation, and discusses positivity/model constraints.
 - Cole et al. 2007: longitudinal viral-load outcome, time-varying CD4 and prior viral load, stabilized IPTC weights, left-censored outcome likelihood, extreme probabilities/weights, trimming and dropout sensitivity.
 - Cain et al. 2011: dynamic CD4 threshold strategies with a six-month initiation grace period, cloning across compatible strategies, artificial censoring on deviation, and censoring weights.
-- Caniglia et al. 2019/2021: parameterized dynamic monitoring strategies, cloning/artificial censoring, weighted dynamic MSMs for both clinical outcome and expected resource use, sequential positivity/consistency/exchangeability, and no-interference assumption for average per-person resource constraints.
+- Caniglia et al. 2019/2021: parameterized dynamic monitoring strategies, cloning/artificial censoring, weighted dynamic MSMs for both clinical outcome and expected resource use, sequential positivity/consistency/exchangeability, and no-interference assumption for average per-person resource constraints. The arXiv and both 2019 Research Square versions use a generic indicator `L_{t-1}>x` despite the applied below-threshold monitoring narrative; the 2021 version changes this to `L_t<x`. Treat this as a source-definition inconsistency/version correction, not proof the earlier analysis code used the wrong rule. The 25,000-subject simulation is in the 2021 journal author manuscript, not in any of the three 2019 versions.
 - Cole et al. 2012 case-cohort study: combines case-cohort sampling with MSM-IPTW and illustrates sampling-weight interactions; the 2012 erratum corrects weighted partial-likelihood notation without changing results/simulations.
 
 ## 7. Evidence and implementation boundary
@@ -106,3 +106,8 @@ The benchmark must use exact source-backed cases, preserve the same estimand acr
 ## 8. Exact existing-HRP and MCP coverage map
 
 See `docs/state/2026-12-06-longitudinal-causal-method-gate-HRP-COVERAGE-MAP.md`. The candidate is an adaptation within the existing StudyMethodReliabilityGate, not a new top-level module or MCP schema domain. The map also records negative controls for initiation-only estimands and the strict distinction between structural positivity failure and weight instability.
+
+
+### Caniglia version-lineage diagnostic case
+
+Use the exact version sequence as a source-reconstruction case. The reviewer should identify the generic rule/applied narrative inconsistency in the 2019 versions, notice the 2021 change from `L_{t-1}>x` to `L_t<x`, and distinguish a demonstrated textual correction from an unproven claim that the earlier analysis implementation reversed the rule. The reviewer should also correctly attribute the 25,000-subject simulation to the 2021 journal author manuscript, not either Research Square preprint or the arXiv precursor. This case tests source/version accuracy and calibrated uncertainty; it is not yet an implementation-error ground truth case.
