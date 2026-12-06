@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "status": "prepared_v2_manual_zero_spend_owner_temporary_chat_execution_pending",
+  "status": "active_benchmark_v2_prepared_owner_manual_run_required",
   "exclusive": true,
   "requiredBranch": "chat/longitudinal-causal-method-gate-20261206",
   "baselineCommit": "578cc6fd6c15e4b57419dccd81bcf850622a7f76",
@@ -54,10 +54,10 @@
     "defectCases": 9,
     "currentBlocker": "Manual three-Temporary-Chat route is documented in private benchmark v2 but not executed. This chat cannot create or operate the separate Temporary Chats; owner must run them in the ChatGPT UI. No model outputs have been generated."
   },
-  "benchmarkInputs": "benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl",
+  "benchmarkInputs": "u-dont-existDOTcom/AskRigor:benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-pilot-v2",
-  "privateGraderKey": "research/askrigor-longitudinal-causal-benchmark-v2/GRADER-KEY.json",
-  "evaluationProtocol": "research/askrigor-longitudinal-causal-benchmark-v2/EVALUATION-PROTOCOL.md",
+  "privateGraderKey": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v2/GRADER-KEY.json",
+  "evaluationProtocol": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v2/EVALUATION-PROTOCOL.md",
   "privateBenchmarkWorkspace": {
     "repository": "u-dont-existDOTcom/owner-pages",
     "branch": "research/askrigor-longitudinal-causal-benchmark-v2",
@@ -67,7 +67,7 @@
     "graderKey": "GRADER-KEY.json",
     "evaluationProtocol": "EVALUATION-PROTOCOL.md",
     "manualExecutionPacket": "MANUAL-CHAT-EXECUTION-PACKET.md",
-    "status": "22_case_pilot_v2_prepared_not_frozen_not_run_owner_temp_chat_execution_pending",
+    "status": "22_case_pilot_v2_9_core_defect_1_source_interpretation_7_adequate_4_no_trigger_1_target_trial_only_not_frozen_not_run",
     "caseComposition": {
       "coreCausalMethodDefects": 9,
       "sourceVersionInterpretation": 1,
@@ -78,7 +78,7 @@
   },
   "benchmarkInputBlobSha": "e6e50d274b0afc78799a090c9f545f310323fb8b",
   "privateGraderKeyBlobSha": "acd9e516ca56f12db872bcee11217aa2a3827fe7",
-  "evaluationProtocolBlobSha": "9e3858fe85da054b488c9a5c6265fb527e4e2feb",
+  "evaluationProtocolBlobSha": "e0ecc2dbdbf66a45682a92e93e3ea3bf74567313",
   "supersededBenchmarkArtifacts": [
     "owner-pages branch research/longitudinal-causal-method-gate-20261206: preliminary v0.1/v0.2 packet, superseded",
     "owner-pages branch research/askrigor-longitudinal-causal-benchmark-v1: private grader/evaluation protocol only; active",
@@ -110,11 +110,11 @@
     "noTrigger": 4,
     "noTriggerTargetTrialOnly": 1
   },
-  "benchmarkInputGitBlobSha": "fc3cd3845d3878d04f11598933764895edbaef3f",
-  "privateGraderKeyGitBlobSha": "0c6228d42efba60c5e5c9e32c5c914dcf875b8a5",
-  "evaluationProtocolGitBlobSha": "b8e7e90d3e541eea7bacb540a64f8244556726e0",
-  "manualExecutionPacket": "research/askrigor-longitudinal-causal-benchmark-v2/MANUAL-CHAT-EXECUTION-PACKET.md",
-  "manualExecutionPacketBlobSha": "34967ae491e5ea55b7630079164955bec5327f09",
+  "benchmarkInputGitBlobSha": "e6e50d274b0afc78799a090c9f545f310323fb8b",
+  "privateGraderKeyGitBlobSha": "acd9e516ca56f12db872bcee11217aa2a3827fe7",
+  "evaluationProtocolGitBlobSha": "e0ecc2dbdbf66a45682a92e93e3ea3bf74567313",
+  "manualExecutionPacket": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v2/MANUAL-CHAT-EXECUTION-PACKET.md",
+  "manualExecutionPacketBlobSha": "5517ee838bccbda39c4fcf07a326d2c2e742b367",
   "benchmarkCaseCount": 22,
   "candidateDraftBlobSha": "bde497ec11b2185bc2496d0565965ec6bc8dcc20",
   "candidateRule": "u-dont-existDOTcom/AskRigor:docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md",
