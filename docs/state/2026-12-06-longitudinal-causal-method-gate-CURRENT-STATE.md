@@ -349,3 +349,19 @@ A fresh Claude Code CLI process is reviewing the exact v4 model-facing inputs, c
 - Working directory: `/tmp/askrigor-v4-stage3c-20261207`.
 - Output: `result.json`; stderr: `stderr.log`.
 - v4 remains DRAFT / NOT FROZEN / NOT RUN. No model arms or grader outputs exist.
+
+
+## Stage 3C blind-first-pass result — 2026-12-07
+
+The fresh Claude Opus 5.5 CLI blind review completed successfully (exit code 0) and returned **REVISE; not ready to freeze**. The full report is saved privately at `u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v4-20261207/research/askrigor-longitudinal-causal-benchmark-v4/STAGE3C-BLIND-REVIEW-2026-12-07.md`, blob `07a3fc99a6284ea2a755aa89c5c4227301a09bf0` (`11984` characters). The reviewer had Read/Grep/Glob only and did not inspect the private grader key, source registry, prior review reports, or producer outputs. No model arms or grading were run.
+
+Four bounded repairs were identified:
+
+1. **LCM-18:** wording in the case/protocol presupposes that the 2019 identification and weight histories were lagged, despite saying those formulas are not supplied. Replace comparative carry-over words ("still", "remains", "remaining") with neutral descriptions of the 2021 formulas. Do not infer 2019 histories.
+2. **Control scoring:** the shared prompt's broad hint about causal problems involving time-varying treatment, treatment strategies or adherence can imply that several negative controls should trigger. Candidate-only exclusions then affect activation scoring asymmetrically. Report activation separately; require the no-worse-controls check to hold on dimensions 2–5 as well as the total. Consider narrowing the shared hint identically for both arms.
+3. **Grader completeness:** define how top-level method-finding aggregation errors are handled. The grader's pilot-signal output must calculate absolute per-output quantities using thresholds included in the prompt; candidate-versus-baseline comparisons wait until the X/Y mapping is revealed.
+4. **Execution/anonymization:** define symmetric, logged normalization of raw outputs and how to handle unscheduled stops. Preserve raw outputs; apply identical anonymization to grader copies; send one exact "Continue." after an unscheduled stop and record missing cases as interface failures.
+
+Advisories (not blockers by themselves): disclose uncertainty about full attachment ingestion for the ~685 KB HRP and capture attachment acceptance/truncation in the run receipt; require an untouched holdout before adoption because several rule clauses mirror cases in this pilot; ask Stage 3D to reconcile acceptable reporting-gap and not-applicable/no-defect labels; correct the LCM-13 biomarker wording, LCM-21's time-zero wording, the LCM-03/11 closing review instructions, and the protocol's analysis-assessments schema if these prove to be real cross-artifact inconsistencies.
+
+**Disposition:** v4 remains DRAFT / NOT FROZEN / NOT RUN. Stage 3D is not launched. First repair and focused re-review; then Stage 3D key/source reconciliation. No producing chats, grader, freeze, PR, merge or production changes.
