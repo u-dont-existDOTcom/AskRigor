@@ -139,7 +139,9 @@ const resultSchema = z.object({
   interval: z.object({
     lower: z.number().finite(),
     upper: z.number().finite(),
-    confidence_level: z.number().positive().max(100).optional(),
+    interval_type: z.enum(["confidence", "credible", "prediction", "compatibility", "other"]),
+    level_percent: z.number().positive().max(100).optional(),
+    note: nonEmptyText(500).optional(),
   }).strict().optional(),
   decision_thresholds: z.array(z.object({
     label: nonEmptyText(200),
@@ -925,7 +927,7 @@ export const analysisDecisionMapSchema = createDecisionMapSchema(
     "other",
   ] as const,
 ).describe(
-  "Optional, descriptive, non-scoring record of material analytical choices in an individual study. Include explicit targets/estimands, defensible and excluded options with reasons, dependencies, timing relative to outcome visibility, only named pipelines, and a separate results matrix for each target. Record what was reported, reconstructed, rerun, hypothetical or unavailable. Do not generate a Cartesian product, average different estimands, assign a universal robustness score, or treat specification counts as probabilities of truth. Omit for routine studies where this decision space is not material.",
+  "Optional, descriptive, non-scoring record of material analytical choices in an individual study. Include explicit targets/estimands, defensible and excluded options with reasons, dependencies, timing relative to outcome visibility, only named pipelines, and a separate results matrix for each target. Record what was reported, reconstructed, rerun, hypothetical or unavailable. Intervals describe uncertainty conditional on their own pipeline; variation between pipeline rows is a sensitivity range, not a probability distribution over specifications. Do not generate a Cartesian product, average different estimands, assign a universal robustness score, or treat specification counts as probabilities of truth. Omit for routine studies where this decision space is not material.",
 );
 
 export const reviewDecisionMapSchema = createDecisionMapSchema(
@@ -943,7 +945,7 @@ export const reviewDecisionMapSchema = createDecisionMapSchema(
     "other",
   ] as const,
 ).describe(
-  "Optional, descriptive, non-scoring record of material evidence-selection and synthesis choices in a systematic review or meta-analysis. Keep target/estimand panels separate, record only explicit pipelines and their result rows, and distinguish evidence selection from synthesis choices. Do not generate a Cartesian product, average different estimands, assign a universal robustness score, or treat specification counts as probabilities of truth. Omit when material synthesis choices are absent.",
+  "Optional, descriptive, non-scoring record of material evidence-selection and synthesis choices in a systematic review or meta-analysis. Keep target/estimand panels separate, record only explicit pipelines and their result rows, and distinguish evidence selection from synthesis choices. Intervals describe uncertainty conditional on their own pipeline; variation between pipeline rows is a sensitivity range, not a probability distribution over specifications. Do not generate a Cartesian product, average different estimands, assign a universal robustness score, or treat specification counts as probabilities of truth. Omit when material synthesis choices are absent.",
 );
 
 export type AnalysisDecisionMap = z.output<typeof analysisDecisionMapSchema>;
