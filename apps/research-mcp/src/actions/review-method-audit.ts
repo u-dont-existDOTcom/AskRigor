@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 
 import {
+  decisionMapEvidenceBlockIds,
+  reviewDecisionMapSchema,
+} from "@askrigor/contracts";
+import {
   auditableDocumentIndexSchema,
   jatsStudyIndexSchema,
   toAuditableDocumentIndex,
@@ -89,7 +93,8 @@ export const reviewMethodAuditSubmissionSchema = z.object({
   included_source_families: z.array(boundedText(500)).min(1).max(50),
   program_fingerprints: z.array(programFingerprintSchema).min(1).max(100),
   domain_findings: z.array(reviewDomainSchema).length(REVIEW_METHOD_AUDIT_DOMAINS.length),
-  claim_capabilities: z.array(reviewCapabilitySchema).min(2).max(50)
+  claim_capabilities: z.array(reviewCapabilitySchema).min(2).max(50),
+  review_decision_map: reviewDecisionMapSchema.optional()
 }).strict().superRefine((audit, context) => {
   const domainCounts = new Map<string, number>();
   for (const finding of audit.domain_findings) {
@@ -158,6 +163,11 @@ export function validateReviewMethodAudit(
   for (const capability of submission.claim_capabilities) {
     verifyBlocks(capability.evidence_block_ids, knownBlockIds, citedBlockIds);
   }
+  verifyBlocks(
+    decisionMapEvidenceBlockIds(submission.review_decision_map),
+    knownBlockIds,
+    citedBlockIds,
+  );
   const unresolved = submission.domain_findings.some((finding) =>
     finding.status === "unclear" || finding.unresolved_fields.length > 0
   );
