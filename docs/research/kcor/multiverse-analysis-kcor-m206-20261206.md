@@ -263,3 +263,19 @@ The next steps are ordered:
 5. Only then freeze a new untouched validation set and run the reviewed multiverse universe.
 
 The work can proceed as research and GitHub documentation now. It should not be described as a confirmatory result until the independent validation boundary is demonstrated.
+
+## 12. Promoted v7.7 source, archived overlay and paired plan (7 Dec 2026)
+
+The current production default is root KCOR v7.7 at `skirsch/KCOR` commit `cd780a1c5df388700f472a22848b3baf7b93bde1`. It includes the full-refit person-history bootstrap. The archived m206 candidate overlay is a distinct historical source snapshot; its `KCOR.py` retains the `v7.6` version label. The root and candidate `KCOR.py` files are not byte-identical, although the five checked core functions and the entire `kcor_early_fit.py` file are identical. The optional `kcor_survivor.py` module differs.
+
+This matters for validation claims:
+
+- S8's 96/100 result uses the archived candidate validation path and 199 draws; it reuses m204 datasets and is not a fresh holdout or a test of the promoted root v7.7 full-refit reporter.
+- The 240-dataset paired replay uses the archived candidate `KCOR.py` hash and matching early fitter, but records a `bootstrap_reporting.py` hash that does not match the promoted root reporter. Its v7.6 comparator source hash is also absent. Keep the paired result as targeted evidence, not a fully reproducible v7.7 validation.
+- The candidate materializer inherits an m185 base labelled “PR6 pre-refresh root” without a commit SHA. The 116-file overlay manifest and key files are checked; complete overlay hashing is pending the new GitHub Actions validator, and the inherited base cannot be reproduced from the current root without recovering its original commit.
+- The new paired validation plan therefore targets promoted root v7.7 versus pinned v7.6 commit `13fea2f962ef7da41b299e45a5c0c58c472f0c31`, using identical newly generated outer datasets and a frozen seed schedule.
+
+The machine-readable artifacts are [decision registry v0.3](multiverse/decision-registry-v0.3.json), [runner contract v0.2](multiverse/runner-contract-v0.2.json), and [paired validation plan v0.1](paired-validation-plan-v0.1.json). The source and manifest checker is [validate_registry.py](../../scripts/kcor/validate_registry.py), invoked by [kcor-registry-validation.yml](../../.github/workflows/kcor-registry-validation.yml). It checks provenance and registry invariants only; it does not run the simulations.
+
+No new simulation was run in this continuation. The full v7.7 paired validation remains planned, pending independent statistical review and successful GitHub CI source checks.
+
