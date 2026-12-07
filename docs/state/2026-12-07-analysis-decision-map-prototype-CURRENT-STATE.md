@@ -2,9 +2,11 @@
 
 Date: 2026-12-07  
 Task ID: `askrigor-analysis-decision-map-prototype-v1`  
-Status: implementation in progress  
+Status: draft PR open; CI pending  
 Branch: `task/analysis-decision-map-prototype-20261207`  
-Base commit: `578cc6fd6c15e4b57419dccd81bcf850622a7f76`
+Base commit: `578cc6fd6c15e4b57419dccd81bcf850622a7f76`  
+Pull request: [#651](https://github.com/u-dont-existDOTcom/AskRigor/pull/651) (open, draft, unmerged)  
+Current head: `b249594527bb84f8dcaa1d9ae78c491bef4f0c79`
 
 ## Owner outcome
 
@@ -29,6 +31,12 @@ Deliver a small optional analysis-decision-map prototype in a draft GitHub PR. D
 - The receipt is already the persisted audit section in the existing source-free contribution. Study reuse revalidates the receipt and should preserve the map.
 - No HRP/Universal XML or runtime deployment changes are included.
 
+## Verification status
+
+- Repository workflow policy: queued for current head.
+- AskRigor deterministic verification: pending for current head.
+- Earlier deterministic run was cancelled when later commits superseded its head; it is not a passing or failing result.
+
 ## Not yet verified
 
 - TypeScript typecheck
@@ -39,7 +47,7 @@ Deliver a small optional analysis-decision-map prototype in a draft GitHub PR. D
 
 ## Next action
 
-Finish documentation, open the draft PR against `main`, inspect the exact changed-file list, and use CI to verify typecheck/tests/build. Repair any failures on this branch. Do not mark complete until those checks and the draft-PR state are verified.
+Inspect the exact changed-file list (14 files), wait for CI on the current head, and repair any typecheck/test/build failures on this branch. Do not mark complete until those checks and the draft-PR state are verified.
 
 ## Suspended work
 
