@@ -86,4 +86,4 @@ The contract is descriptive, non-scoring and strict. It rejects unknown IDs, dup
 
 ## Known protocol/tool limitation
 
-AskRigor's connected research planner was unavailable for this task because the account had reached its daily 20-call limit. The plain answer was registered and the Atlas was screened; the lexical frontier search returned no matching stored record. This does not block bounded implementation work, but no claim is made that AskRigor's own `plan_research` call ran or that a new literature review was completed.
+AskRigor's connected research planner was unavailable for this task because the account had reached its daily 20-call limit. The plain answer was registered and an Atlas screen was attempted. The tool result did not provide a usable frontier disposition in this session. This does not block bounded implementation work, but no claim is made that AskRigor's own `plan_research` call ran or that a new literature review was completed.
