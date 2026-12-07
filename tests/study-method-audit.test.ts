@@ -208,6 +208,14 @@ function analysisDecisionMap(methodsBlock: string, resultsBlock: string): Analys
           disposition: "included" as const,
           evidence_block_ids: [methodsBlock],
         },
+        {
+          option_id: "minimal-adjustment",
+          description: "A minimal adjustment set that may omit relevant baseline confounders.",
+          rationale: "This can be a defensible alternative in some designs but may be incompatible with the imputation specification.",
+          defensibility: "contested_defensible" as const,
+          disposition: "included" as const,
+          evidence_block_ids: [methodsBlock],
+        },
       ],
       evidence_block_ids: [methodsBlock],
     }],
@@ -219,9 +227,9 @@ function analysisDecisionMap(methodsBlock: string, resultsBlock: string): Analys
       rationale: "The illustrative imputation pipeline must use the declared baseline covariate set consistently.",
       evidence_block_ids: [methodsBlock],
     }, {
-      constraint_id: "imputation-incompatible-with-undescribed-adjustment",
+      constraint_id: "imputation-incompatible-with-minimal-adjustment",
       from_option_id: "multiple-imputation",
-      to_option_id: "adjustment-not-described",
+      to_option_id: "minimal-adjustment",
       relation: "incompatible_with" as const,
       rationale: "The illustrative imputation pipeline cannot be combined with an unspecified adjustment model.",
       evidence_block_ids: [methodsBlock],
@@ -751,7 +759,8 @@ describe("optional analysis decision map", () => {
     const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
     const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
     const map = analysisDecisionMap(methodsBlock, resultsBlock);
-    map.pipelines[1]!.option_ids = ["multiple-imputation", "adjustment-not-described"];
+    map.pipelines[1]!.option_ids = ["multiple-imputation", "minimal-adjustment"];
+    map.pipelines[1]!.defensibility = "contested_defensible";
 
     expect(analysisDecisionMapSchema.safeParse(map).success).toBe(false);
   });
