@@ -202,7 +202,7 @@ The latest authoritative execution state is in `tasks/ACTIVE-TASK.json`. Its fir
 
 ## Execution-packet consistency repair — 2026-12-07
 
-A final mechanical readback found stale cross-file pointers in the private execution instructions: the manual packet and evaluation protocol still named the superseded case-review directive hash, and the evaluation protocol still described a three-chat route. Both private files have now been corrected. The route is four Temporary Chats: independent case review, baseline producer, candidate producer, blinded grader. The public active-task lock and this plan now pin the corrected private packet hashes and branch head. The model inputs, private grader key, and case-review directive did not change. The benchmark remains DRAFT / NOT FROZEN / NOT RUN.
+A final mechanical readback found stale cross-file pointers in the private execution instructions: the manual packet and evaluation protocol still named the superseded case-review directive hash, and the evaluation protocol still described a three-chat route. Both private files have now been corrected. The route has four stages, but only three Temporary Chats after the independent Claude CLI review: (1) CLI case-packet review; (2) baseline producer Temporary Chat; (3) candidate producer Temporary Chat; and (4) blinded grader Temporary Chat. The public active-task lock and this plan now pin the corrected private packet hashes and branch head. The model inputs, private grader key, and case-review directive did not change. The benchmark remains DRAFT / NOT FROZEN / NOT RUN.
 
 
 ## 2026-12-07 — v3 repair after independent review
