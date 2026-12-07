@@ -1,0 +1,2952 @@
+{
+  "schemaVersion": 1,
+  "poolId": "autopm3-pm3-bench-eval-candidate-pool",
+  "version": "0.1.0",
+  "phase": "DEVELOPMENT_DISCOVERY",
+  "dataKind": "PUBLIC_METADATA_ONLY_CANDIDATE_INDEX",
+  "upstream": {
+    "repository": "https://github.com/HKU-BAL/AutoPM3",
+    "commit": "44d2fd1ac400460d291d923d1e7bf2d446398b3f",
+    "path": "PM3-Bench/PM3_Bench_data.json",
+    "fileSha256": "77261f23674b0f5b20cc8ff4dd37e25963933890634dd74357dd1a33eb52b4b9",
+    "repositoryLicense": "MIT",
+    "datasetSpecificLicense": "No separate dataset license identified in the PM3-Bench README; verify upstream repository/license terms before redistributing source comments or full-text articles."
+  },
+  "counts": {
+    "upstreamTotalRows": 1027,
+    "upstreamEvalRows": 195,
+    "candidatePairs": 195,
+    "uniquePubMedIds": 100,
+    "uniqueClinGenAlleleIds": 155,
+    "duplicateClinGenAllelePubMedPairs": 0
+  },
+  "scope": "Candidate variant-publication pairs only. This index contains no raw curator comments, patient counts, in-trans variant lists, source article text, evidence spans, or gold adjudications.",
+  "reuseBoundary": "The upstream PM3-Bench evaluation split was already used in a published benchmark. Use this pool for DEVELOPMENT/DISCOVERY and baseline reproduction only, never as independent held-out validation.",
+  "pairs": [
+    {
+      "candidateId": "PM3B-c80c374ec42d05f5",
+      "targetVariant": {
+        "clingenCaid": "CA172240",
+        "reportedHgvs": "NM_004004.5:c.71G>A",
+        "condition": "nonsyndromic genetic deafness"
+      },
+      "publication": {
+        "pmid": "15070423",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/15070423/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-3967041bf53d0248",
+      "targetVariant": {
+        "clingenCaid": "CA387460990",
+        "reportedHgvs": "NM_004004.5:c.516G>C",
+        "condition": "nonsyndromic genetic deafness"
+      },
+      "publication": {
+        "pmid": "15790391",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/15790391/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-b9953fbaa9f9944f",
+      "targetVariant": {
+        "clingenCaid": "CA252228",
+        "reportedHgvs": "NM_007123.5:c.4338_4339delCT",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "18641288",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/18641288/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-d5d55cf8e07bebee",
+      "targetVariant": {
+        "clingenCaid": "CA262109",
+        "reportedHgvs": "NM_206933.3:c.5857+2T>C",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "18641288",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/18641288/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-bcb10b8735224623",
+      "targetVariant": {
+        "clingenCaid": "CA262122",
+        "reportedHgvs": "NM_206933.2:c.8559-2A>G",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "19023448",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/19023448/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-4dbf8163c7810b5c",
+      "targetVariant": {
+        "clingenCaid": "CA253314",
+        "reportedHgvs": "NM_000441.1:c.-103T>C",
+        "condition": "Pendred syndrome"
+      },
+      "publication": {
+        "pmid": "19204907",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/19204907/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-695891ac73eab109",
+      "targetVariant": {
+        "clingenCaid": "CA261400",
+        "reportedHgvs": "NM_000441.2:c.1204G>A",
+        "condition": "Pendred syndrome"
+      },
+      "publication": {
+        "pmid": "19204907",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/19204907/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-a955f25e17102b90",
+      "targetVariant": {
+        "clingenCaid": "CA10605471",
+        "reportedHgvs": "NM_000152.4:c.1754+1G>A",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "19775921",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/19775921/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-b6fd5a7fcbe6ddd6",
+      "targetVariant": {
+        "clingenCaid": "CA658795235",
+        "reportedHgvs": "NM_000152.5:c.722_723del",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "19775921",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/19775921/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-6c8332cda0c64cf0",
+      "targetVariant": {
+        "clingenCaid": "CA261403",
+        "reportedHgvs": "NM_000441.1:c.1229C>T",
+        "condition": "Pendred syndrome"
+      },
+      "publication": {
+        "pmid": "19786220",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/19786220/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-da4cdbb563498940",
+      "targetVariant": {
+        "clingenCaid": "CA387460990",
+        "reportedHgvs": "NM_004004.5:c.516G>C",
+        "condition": "nonsyndromic genetic deafness"
+      },
+      "publication": {
+        "pmid": "20201936",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/20201936/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-f351bf0e14f1bdb0",
+      "targetVariant": {
+        "clingenCaid": "CA262109",
+        "reportedHgvs": "NM_206933.3:c.5857+2T>C",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "20507924",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/20507924/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-2fc1618b32bb135d",
+      "targetVariant": {
+        "clingenCaid": "CA253312",
+        "reportedHgvs": "NM_000441.1:c.412G>T",
+        "condition": "Pendred syndrome"
+      },
+      "publication": {
+        "pmid": "21551164",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/21551164/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-d43a62fdf29e0cfb",
+      "targetVariant": {
+        "clingenCaid": "CA261403",
+        "reportedHgvs": "NM_000441.1:c.1229C>T",
+        "condition": "Pendred syndrome"
+      },
+      "publication": {
+        "pmid": "21961810",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/21961810/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-1b94fa3e910a5969",
+      "targetVariant": {
+        "clingenCaid": "CA143283",
+        "reportedHgvs": "NM_206933.3:c.12295-3T>A",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "22135276",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/22135276/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-2e02a92d470a8524",
+      "targetVariant": {
+        "clingenCaid": "CA180669",
+        "reportedHgvs": "NM_000260.4:c.2476G>A",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "22135276",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/22135276/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-17909214b895728c",
+      "targetVariant": {
+        "clingenCaid": "CA262054",
+        "reportedHgvs": "NM_206933.2:c.1036A>C",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "22135276",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/22135276/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-f7d30d2c3884e105",
+      "targetVariant": {
+        "clingenCaid": "CA273289",
+        "reportedHgvs": "NM_206933.2:c.4510dupA",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "22135276",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/22135276/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-cc998050c16ca751",
+      "targetVariant": {
+        "clingenCaid": "CA274281",
+        "reportedHgvs": "NM_000152.3:c.1548G>A",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "22237443",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/22237443/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-6fd48f731383224a",
+      "targetVariant": {
+        "clingenCaid": "CA274311",
+        "reportedHgvs": "NM_000152.4:c.1128_1129delGGinsC",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "22237443",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/22237443/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-8ccd33a2b8ab581a",
+      "targetVariant": {
+        "clingenCaid": "CA8815664",
+        "reportedHgvs": "NM_000152.4:c.2237G>A",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "22237443",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/22237443/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-267cb736530e7ffb",
+      "targetVariant": {
+        "clingenCaid": "CA658795282",
+        "reportedHgvs": "NM_000152.5:c.2300del",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "22252923",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/22252923/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-bacc43243468560f",
+      "targetVariant": {
+        "clingenCaid": "CA274024",
+        "reportedHgvs": "NM_000152.4:c.1051delG",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "22676651",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/22676651/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-eb517248c93eb73e",
+      "targetVariant": {
+        "clingenCaid": "CA8814791",
+        "reportedHgvs": "NM_000152.3:c.118C>T",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "22676651",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/22676651/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-488d9a672993a26f",
+      "targetVariant": {
+        "clingenCaid": "CA229341",
+        "reportedHgvs": "NM_000277.1:c.1097C>A",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "22841515",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/22841515/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-6337f57d26bc0358",
+      "targetVariant": {
+        "clingenCaid": "CA253338",
+        "reportedHgvs": "NM_022124.5:c.719C>T",
+        "condition": "nonsyndromic genetic deafness"
+      },
+      "publication": {
+        "pmid": "22899989",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/22899989/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-1c3029660ccdf5c4",
+      "targetVariant": {
+        "clingenCaid": "CA261445",
+        "reportedHgvs": "NM_000441.1:c.919-2A>G",
+        "condition": "Pendred syndrome"
+      },
+      "publication": {
+        "pmid": "23151025",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/23151025/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-3da7bbb9a9114f19",
+      "targetVariant": {
+        "clingenCaid": "CA214096",
+        "reportedHgvs": "NM_000215.4:c.678_679del",
+        "condition": "T-B+ severe combined immunodeficiency due to JAK3 deficiency"
+      },
+      "publication": {
+        "pmid": "23384681",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/23384681/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-d192ebc31246778c",
+      "targetVariant": {
+        "clingenCaid": "CA10605404",
+        "reportedHgvs": "NM_000152.3:c.2501_2502delCA",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "23601496",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/23601496/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-460f44c72c10b644",
+      "targetVariant": {
+        "clingenCaid": "CA262105",
+        "reportedHgvs": "NM_206933.2:c.5581G>A",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "23737954",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/23737954/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-ab98bb91863f7d9b",
+      "targetVariant": {
+        "clingenCaid": "CA180669",
+        "reportedHgvs": "NM_000260.4:c.2476G>A",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "23770805",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/23770805/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-f09795c50df25c05",
+      "targetVariant": {
+        "clingenCaid": "CA16020833",
+        "reportedHgvs": "NM_000277.1:c.510-19_667del",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "23842451",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/23842451/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-d2cda661368ee6f5",
+      "targetVariant": {
+        "clingenCaid": "CA16020847",
+        "reportedHgvs": "NM_000277.1:c.712A>G",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "23842451",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/23842451/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-07c0e05c0c212117",
+      "targetVariant": {
+        "clingenCaid": "CA16020997",
+        "reportedHgvs": "NM_001354304.2:c.1318G>T",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "23842451",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/23842451/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-0551e05f32ee3624",
+      "targetVariant": {
+        "clingenCaid": "CA229604",
+        "reportedHgvs": "NM_000277.2:c.521T>C",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "23842451",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/23842451/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-278675628aac0fb6",
+      "targetVariant": {
+        "clingenCaid": "CA229679",
+        "reportedHgvs": "NM_000277.1:c.665A>G",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "23842451",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/23842451/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-53daa8d344c90c7c",
+      "targetVariant": {
+        "clingenCaid": "CA253312",
+        "reportedHgvs": "NM_000441.1:c.412G>T",
+        "condition": "Pendred syndrome"
+      },
+      "publication": {
+        "pmid": "23965030",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/23965030/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-f394fe5fed690fef",
+      "targetVariant": {
+        "clingenCaid": "CA253314",
+        "reportedHgvs": "NM_000441.1:c.-103T>C",
+        "condition": "Pendred syndrome"
+      },
+      "publication": {
+        "pmid": "23965030",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/23965030/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-6e1ace2068b68947",
+      "targetVariant": {
+        "clingenCaid": "CA8814791",
+        "reportedHgvs": "NM_000152.3:c.118C>T",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "24107549",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/24107549/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-3212b7d128510987",
+      "targetVariant": {
+        "clingenCaid": "CA172240",
+        "reportedHgvs": "NM_004004.5:c.71G>A",
+        "condition": "nonsyndromic genetic deafness"
+      },
+      "publication": {
+        "pmid": "24123366",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/24123366/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-42d2d13bbbe4f0e5",
+      "targetVariant": {
+        "clingenCaid": "CA253338",
+        "reportedHgvs": "NM_022124.5:c.719C>T",
+        "condition": "nonsyndromic genetic deafness"
+      },
+      "publication": {
+        "pmid": "24164807",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/24164807/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-8f5eb7db8f588255",
+      "targetVariant": {
+        "clingenCaid": "CA253338",
+        "reportedHgvs": "NM_022124.5:c.719C>T",
+        "condition": "nonsyndromic genetic deafness"
+      },
+      "publication": {
+        "pmid": "24618850",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/24618850/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-7c8a5324bfc810ad",
+      "targetVariant": {
+        "clingenCaid": "CA16020925",
+        "reportedHgvs": "NM_001354304.2:c.1066-13T>G",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "24705691",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/24705691/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-5fd87fcb07cc40de",
+      "targetVariant": {
+        "clingenCaid": "CA229699",
+        "reportedHgvs": "NM_000277.2:c.699C>A",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "24705691",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/24705691/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-0b71dc4c83d4ab74",
+      "targetVariant": {
+        "clingenCaid": "CA229789",
+        "reportedHgvs": "NM_000277.2:c.823C>T",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "24705691",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/24705691/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-725e84a557ff9b2b",
+      "targetVariant": {
+        "clingenCaid": "CA274281",
+        "reportedHgvs": "NM_000152.3:c.1548G>A",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "24715333",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/24715333/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-664548e0be6417c3",
+      "targetVariant": {
+        "clingenCaid": "CA273356",
+        "reportedHgvs": "NM_000277.2:c.745C>T",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "24765287",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/24765287/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-7296fafc3f3f7427",
+      "targetVariant": {
+        "clingenCaid": "CA16020736",
+        "reportedHgvs": "NM_000277.1:c.176A>T",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "25003100",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25003100/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-45947756ead63ab2",
+      "targetVariant": {
+        "clingenCaid": "CA262122",
+        "reportedHgvs": "NM_206933.2:c.8559-2A>G",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "25133613",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25133613/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-f31c401c7ddcdb8b",
+      "targetVariant": {
+        "clingenCaid": "CA143304",
+        "reportedHgvs": "NM_206933.4:c.12874A>G",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "25133751",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25133751/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-a8c36e38e2dad053",
+      "targetVariant": {
+        "clingenCaid": "CA400025816",
+        "reportedHgvs": "NM_000212.3:c.1031A>G",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "25275492",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25275492/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-c11cd447e20f3c0c",
+      "targetVariant": {
+        "clingenCaid": "CA261403",
+        "reportedHgvs": "NM_000441.1:c.1229C>T",
+        "condition": "Pendred syndrome"
+      },
+      "publication": {
+        "pmid": "25372295",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25372295/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-67d1fddbf6dea8f0",
+      "targetVariant": {
+        "clingenCaid": "CA184505",
+        "reportedHgvs": "NM_000260.3:c.3503G>A",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "25404053",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25404053/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-f25a2fe53590103c",
+      "targetVariant": {
+        "clingenCaid": "CA16608466",
+        "reportedHgvs": "NM_000419.4:c.2944G>A",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "25539746",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25539746/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-531a36ba422828d6",
+      "targetVariant": {
+        "clingenCaid": "CA399806384",
+        "reportedHgvs": "NM_000419.5:c.266G>A",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "25539746",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25539746/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-44f67984a660d88e",
+      "targetVariant": {
+        "clingenCaid": "CA8602816",
+        "reportedHgvs": "NM_000419.4:c.2113T>C",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "25539746",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25539746/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-a7ef738bf6f37848",
+      "targetVariant": {
+        "clingenCaid": "CA913189248",
+        "reportedHgvs": "NM_000419.4:c.2965del",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "25539746",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25539746/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-8ea9827c96e427c7",
+      "targetVariant": {
+        "clingenCaid": "CA915940297",
+        "reportedHgvs": "NM_000419.5:c.2637del",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "25539746",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25539746/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-aab5593eeb007f86",
+      "targetVariant": {
+        "clingenCaid": "CA915940788",
+        "reportedHgvs": "NM_000419.5:c.1599_1600del",
+        "condition": "Glanzmann thrombasthenia"
+      },
+      "publication": {
+        "pmid": "25539746",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25539746/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-c38c68e16a229288",
+      "targetVariant": {
+        "clingenCaid": "CA143283",
+        "reportedHgvs": "NM_206933.3:c.12295-3T>A",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "25649381",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25649381/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-bddae05401bd63b9",
+      "targetVariant": {
+        "clingenCaid": "CA229679",
+        "reportedHgvs": "NM_000277.1:c.665A>G",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "25757997",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25757997/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-f8476f213cb225cc",
+      "targetVariant": {
+        "clingenCaid": "CA143283",
+        "reportedHgvs": "NM_206933.3:c.12295-3T>A",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "25910913",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25910913/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-729febdbf0999b7e",
+      "targetVariant": {
+        "clingenCaid": "CA203404964",
+        "reportedHgvs": "NM_001033855.3:c.95C>T",
+        "condition": "severe combined immunodeficiency due to DCLRE1C deficiency"
+      },
+      "publication": {
+        "pmid": "25917813",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25917813/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-065d0dd94dfbc091",
+      "targetVariant": {
+        "clingenCaid": "CA376065726",
+        "reportedHgvs": "NM_001033855.3:c.82G>C",
+        "condition": "severe combined immunodeficiency due to DCLRE1C deficiency"
+      },
+      "publication": {
+        "pmid": "25917813",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25917813/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-b2dc5b81ab1d4f89",
+      "targetVariant": {
+        "clingenCaid": "CA253338",
+        "reportedHgvs": "NM_022124.5:c.719C>T",
+        "condition": "nonsyndromic genetic deafness"
+      },
+      "publication": {
+        "pmid": "25963016",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25963016/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-6b67d5b34d34fd46",
+      "targetVariant": {
+        "clingenCaid": "CA5417032",
+        "reportedHgvs": "NM_001033855.3:c.109+1G>T",
+        "condition": "severe combined immunodeficiency due to DCLRE1C deficiency"
+      },
+      "publication": {
+        "pmid": "25981738",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25981738/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-7e047b5dddf4771f",
+      "targetVariant": {
+        "clingenCaid": "CA132738",
+        "reportedHgvs": "NM_000441.1:c.706C>G",
+        "condition": "Pendred syndrome"
+      },
+      "publication": {
+        "pmid": "25991456",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25991456/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-1152a255ce2fa7ea",
+      "targetVariant": {
+        "clingenCaid": "CA253314",
+        "reportedHgvs": "NM_000441.1:c.-103T>C",
+        "condition": "Pendred syndrome"
+      },
+      "publication": {
+        "pmid": "25991456",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/25991456/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-804c16c4d162af58",
+      "targetVariant": {
+        "clingenCaid": "CA172208",
+        "reportedHgvs": "NM_004004.5:c.107T>C",
+        "condition": "nonsyndromic genetic deafness"
+      },
+      "publication": {
+        "pmid": "26043044",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26043044/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-743efcd7236c919d",
+      "targetVariant": {
+        "clingenCaid": "CA399803781",
+        "reportedHgvs": "NM_000419.5:c.1233C>A",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "26096001",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26096001/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-99d98e985315698f",
+      "targetVariant": {
+        "clingenCaid": "CA399805518",
+        "reportedHgvs": "NM_000419.5:c.641T>G",
+        "condition": "Glanzmann thrombasthenia"
+      },
+      "publication": {
+        "pmid": "26096001",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26096001/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-20975f7191a68d6e",
+      "targetVariant": {
+        "clingenCaid": "CA399805991",
+        "reportedHgvs": "NM_000419.5:c.435C>A",
+        "condition": "Glanzmann thrombasthenia"
+      },
+      "publication": {
+        "pmid": "26096001",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26096001/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-030055b74a33cb83",
+      "targetVariant": {
+        "clingenCaid": "CA400023704",
+        "reportedHgvs": "NM_000212.3:c.774T>A",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "26096001",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26096001/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-b826eb326e92d1d0",
+      "targetVariant": {
+        "clingenCaid": "CA400033218",
+        "reportedHgvs": "NM_000212.3:c.2080C>T",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "26096001",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26096001/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-487933c1706d1f31",
+      "targetVariant": {
+        "clingenCaid": "CA915940296",
+        "reportedHgvs": "NM_000419.5:c.1608del",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "26096001",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26096001/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-c5e885ca756a6299",
+      "targetVariant": {
+        "clingenCaid": "CA915940787",
+        "reportedHgvs": "NM_000419.5:c.1460_1461insAGGT",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "26096001",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26096001/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-de88beaef1aa1787",
+      "targetVariant": {
+        "clingenCaid": "CA253338",
+        "reportedHgvs": "NM_022124.5:c.719C>T",
+        "condition": "nonsyndromic genetic deafness"
+      },
+      "publication": {
+        "pmid": "26264712",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26264712/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-f65f89e171ddff0d",
+      "targetVariant": {
+        "clingenCaid": "CA262105",
+        "reportedHgvs": "NM_206933.2:c.5581G>A",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "26310143",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26310143/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-ee8e4f5260120b84",
+      "targetVariant": {
+        "clingenCaid": "CA262105",
+        "reportedHgvs": "NM_206933.2:c.5581G>A",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "26338283",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26338283/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-040d42f07f946576",
+      "targetVariant": {
+        "clingenCaid": "CA262122",
+        "reportedHgvs": "NM_206933.2:c.8559-2A>G",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "26338283",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26338283/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-3740d72464026549",
+      "targetVariant": {
+        "clingenCaid": "CA229481",
+        "reportedHgvs": "NM_000277.2:c.199T>C",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26351554",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26351554/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-81f0bb425dabc4bb",
+      "targetVariant": {
+        "clingenCaid": "CA229453",
+        "reportedHgvs": "NM_000277.2:c.168+5G>A",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26413448",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26413448/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-3dacf2c1a664bca3",
+      "targetVariant": {
+        "clingenCaid": "CA229667",
+        "reportedHgvs": "NM_000277.2:c.632delC",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26413448",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26413448/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-6ba9b4f2770578f9",
+      "targetVariant": {
+        "clingenCaid": "CA229821",
+        "reportedHgvs": "NM_000277.2:c.848T>A",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26413448",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26413448/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-d556afba5b8059bd",
+      "targetVariant": {
+        "clingenCaid": "CA229845",
+        "reportedHgvs": "NM_000277.2:c.912G>A",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26413448",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26413448/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-9cc2fd0de44c002e",
+      "targetVariant": {
+        "clingenCaid": "CA481331323",
+        "reportedHgvs": "NM_001354304.2:c.843T>A",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26413448",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26413448/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-6c45345f6435e416",
+      "targetVariant": {
+        "clingenCaid": "CA220584",
+        "reportedHgvs": "NM_000277.2:c.500A>T",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-d6857dca751328d6",
+      "targetVariant": {
+        "clingenCaid": "CA220587",
+        "reportedHgvs": "NM_000277.1:c.841C>T",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-38fb87ac58540dfa",
+      "targetVariant": {
+        "clingenCaid": "CA220592",
+        "reportedHgvs": "NM_000277.1:c.926C>T",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-2b129967fef1e098",
+      "targetVariant": {
+        "clingenCaid": "CA229315",
+        "reportedHgvs": "NM_000277.3:c.1065+1G>A",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-f64f289a062c9957",
+      "targetVariant": {
+        "clingenCaid": "CA229527",
+        "reportedHgvs": "NM_000277.2:c.386A>G",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-1fd8428ad6b1a7e9",
+      "targetVariant": {
+        "clingenCaid": "CA229539",
+        "reportedHgvs": "NM_000277.2:c.434A>T",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-27ed1f3c25dcf6fa",
+      "targetVariant": {
+        "clingenCaid": "CA229610",
+        "reportedHgvs": "NM_000277.3:c.529G>C",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-e8f87d845b1c7686",
+      "targetVariant": {
+        "clingenCaid": "CA229632",
+        "reportedHgvs": "NM_000277.3:c.578_579CT[1]",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-a7c316636ab33c6b",
+      "targetVariant": {
+        "clingenCaid": "CA229667",
+        "reportedHgvs": "NM_000277.2:c.632delC",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-eacde38fa5b8fec7",
+      "targetVariant": {
+        "clingenCaid": "CA229669",
+        "reportedHgvs": "NM_000277.3:c.648C>G",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-1e4e7915b61c7062",
+      "targetVariant": {
+        "clingenCaid": "CA229759",
+        "reportedHgvs": "NM_000277.1:c.782G>C",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-637b61bb24c91794",
+      "targetVariant": {
+        "clingenCaid": "CA251535",
+        "reportedHgvs": "NM_000277.3:c.281_283TCA[1]",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-da9cd5d0d0d0ab17",
+      "targetVariant": {
+        "clingenCaid": "CA267632",
+        "reportedHgvs": "NM_000277.1:c.1180G>T",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-5034a8bb7c184bb7",
+      "targetVariant": {
+        "clingenCaid": "CA267639",
+        "reportedHgvs": "NM_000277.2:c.164T>C",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-3c81470e12447537",
+      "targetVariant": {
+        "clingenCaid": "CA267645",
+        "reportedHgvs": "NM_000277.2:c.196G>T",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-395ba50563acf4e2",
+      "targetVariant": {
+        "clingenCaid": "CA267656",
+        "reportedHgvs": "NM_000277.2:c.504C>A",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-297a5150268e0659",
+      "targetVariant": {
+        "clingenCaid": "CA267658",
+        "reportedHgvs": "NM_000277.2:c.547_548delGAinsTT",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-5f35210eea8ae31d",
+      "targetVariant": {
+        "clingenCaid": "CA267669",
+        "reportedHgvs": "NM_000277.2:c.682G>A",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-e14e693806ab3c66",
+      "targetVariant": {
+        "clingenCaid": "CA267671",
+        "reportedHgvs": "NM_000277.2:c.785T>G",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-f9b169adcbcf6c1e",
+      "targetVariant": {
+        "clingenCaid": "CA267677",
+        "reportedHgvs": "NM_000277.2:c.837del",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-031e20e1a9780b1e",
+      "targetVariant": {
+        "clingenCaid": "CA267680",
+        "reportedHgvs": "NM_000277.3:c.869A>T",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-4cda763923cb9c00",
+      "targetVariant": {
+        "clingenCaid": "CA267682",
+        "reportedHgvs": "NM_000277.2:c.887A>G",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-4aa9c040a6fb19e0",
+      "targetVariant": {
+        "clingenCaid": "CA267687",
+        "reportedHgvs": "NM_000277.2:c.913-8A>G",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-682b06a437c6ee1e",
+      "targetVariant": {
+        "clingenCaid": "CA267689",
+        "reportedHgvs": "NM_000277.2:c.931_932del",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-b916e86bcff953b3",
+      "targetVariant": {
+        "clingenCaid": "CA286508",
+        "reportedHgvs": "NM_000277.2:c.812A>G",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "26666653",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26666653/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-76f555d72ce8a892",
+      "targetVariant": {
+        "clingenCaid": "CA658824775",
+        "reportedHgvs": "NM_000152.5:c.437del",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "26693141",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26693141/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-8aff967181dfa8a1",
+      "targetVariant": {
+        "clingenCaid": "CA132727",
+        "reportedHgvs": "NM_000441.1:c.349C>T",
+        "condition": "Pendred syndrome"
+      },
+      "publication": {
+        "pmid": "26969326",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26969326/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-a36e90ef25c38f47",
+      "targetVariant": {
+        "clingenCaid": "CA252231",
+        "reportedHgvs": "NM_206933.4:c.956G>A",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "26969326",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26969326/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-4513b5e17d0f256f",
+      "targetVariant": {
+        "clingenCaid": "CA262054",
+        "reportedHgvs": "NM_206933.2:c.1036A>C",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "26969326",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/26969326/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-fc736d830fdb2694",
+      "targetVariant": {
+        "clingenCaid": "CA624860683",
+        "reportedHgvs": "NM_000018.4:c.253dup",
+        "condition": "very long chain acyl-CoA dehydrogenase deficiency"
+      },
+      "publication": {
+        "pmid": "27209629",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/27209629/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-56f4879b859095de",
+      "targetVariant": {
+        "clingenCaid": "CA274311",
+        "reportedHgvs": "NM_000152.4:c.1128_1129delGGinsC",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "27408821",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/27408821/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-4dfec7ce9d920f73",
+      "targetVariant": {
+        "clingenCaid": "CA229845",
+        "reportedHgvs": "NM_000277.2:c.912G>A",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "27413125",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/27413125/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-0be19ea4730760d1",
+      "targetVariant": {
+        "clingenCaid": "CA180669",
+        "reportedHgvs": "NM_000260.4:c.2476G>A",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "27460420",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/27460420/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-8d80d0f5eb8c4800",
+      "targetVariant": {
+        "clingenCaid": "CA184505",
+        "reportedHgvs": "NM_000260.3:c.3503G>A",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "27460420",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/27460420/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-62da77ad4034228c",
+      "targetVariant": {
+        "clingenCaid": "CA234050",
+        "reportedHgvs": "NM_000152.4:c.1841C>A",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "27708273",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/27708273/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-f2a8b1182e5da161",
+      "targetVariant": {
+        "clingenCaid": "CA023436",
+        "reportedHgvs": "NM_000527.5:c.1216C>A",
+        "condition": "hypercholesterolemia, familial"
+      },
+      "publication": {
+        "pmid": "28028493",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/28028493/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-e847085aba86b523",
+      "targetVariant": {
+        "clingenCaid": "CA10585116",
+        "reportedHgvs": "NM_000527.5:c.760C>T",
+        "condition": "hypercholesterolemia, familial"
+      },
+      "publication": {
+        "pmid": "28028493",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/28028493/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-82faebf18667ab99",
+      "targetVariant": {
+        "clingenCaid": "CA891834518",
+        "reportedHgvs": "NM_001079804.3:c.2799+5G>A",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "28265479",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/28265479/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-adb6756b1d4a92ac",
+      "targetVariant": {
+        "clingenCaid": "CA291225782",
+        "reportedHgvs": "NM_000212.3:c.1639T>G",
+        "condition": "Glanzmann thrombasthenia"
+      },
+      "publication": {
+        "pmid": "28748566",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/28748566/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-a84351a66a981517",
+      "targetVariant": {
+        "clingenCaid": "CA291240306",
+        "reportedHgvs": "NM_000212.2:c.31T>C",
+        "condition": "Glanzmann thrombasthenia"
+      },
+      "publication": {
+        "pmid": "28748566",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/28748566/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-0ddc245b4360c327",
+      "targetVariant": {
+        "clingenCaid": "CA400029664",
+        "reportedHgvs": "NM_000212.3:c.1525C>T",
+        "condition": "Glanzmann thrombasthenia"
+      },
+      "publication": {
+        "pmid": "28748566",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/28748566/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-098132c67dd3a7c1",
+      "targetVariant": {
+        "clingenCaid": "CA1139532590",
+        "reportedHgvs": "NM_001354304.2:c.543_545del",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "28754886",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/28754886/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-dedcdcefc1069a9c",
+      "targetVariant": {
+        "clingenCaid": "CA16020742",
+        "reportedHgvs": "NM_000277.3:c.190_194del",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "28754886",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/28754886/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-21d95238463cd366",
+      "targetVariant": {
+        "clingenCaid": "CA16020794",
+        "reportedHgvs": "NM_000277.3:c.461A>G",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "28754886",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/28754886/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-704a68dd99ad98d3",
+      "targetVariant": {
+        "clingenCaid": "CA229398",
+        "reportedHgvs": "NM_000277.2:c.1217T>C",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "28754886",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/28754886/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-b0a12ede6d3ba28d",
+      "targetVariant": {
+        "clingenCaid": "CA229703",
+        "reportedHgvs": "NM_000277.3:c.707-1G>A",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "28754886",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/28754886/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-252c4db01a8a3a76",
+      "targetVariant": {
+        "clingenCaid": "CA10581303",
+        "reportedHgvs": "NM_000448.3:c.775del",
+        "condition": "recombinase activating gene 1 deficiency"
+      },
+      "publication": {
+        "pmid": "28769923",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/28769923/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-cb8389a5d320d6f9",
+      "targetVariant": {
+        "clingenCaid": "CA16020966",
+        "reportedHgvs": "NM_000277.3:c.1200-1G>C",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "28915855",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/28915855/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-1c331a9984555ce9",
+      "targetVariant": {
+        "clingenCaid": "CA184505",
+        "reportedHgvs": "NM_000260.3:c.3503G>A",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "28944237",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/28944237/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-3aa60a8fda704d26",
+      "targetVariant": {
+        "clingenCaid": "CA275277",
+        "reportedHgvs": "NM_206933.2:c.8682-9A>G",
+        "condition": "Usher syndrome"
+      },
+      "publication": {
+        "pmid": "28944237",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/28944237/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-c8ed35e806c05794",
+      "targetVariant": {
+        "clingenCaid": "CA16608466",
+        "reportedHgvs": "NM_000419.4:c.2944G>A",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "28983057",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/28983057/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-3331a5b7007d66a2",
+      "targetVariant": {
+        "clingenCaid": "CA399799766",
+        "reportedHgvs": "NM_000419.5:c.2063C>T",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "28983057",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/28983057/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-0e113178a58819c8",
+      "targetVariant": {
+        "clingenCaid": "CA913189248",
+        "reportedHgvs": "NM_000419.4:c.2965del",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "28983057",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/28983057/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-d032c336628f7d79",
+      "targetVariant": {
+        "clingenCaid": "CA10605404",
+        "reportedHgvs": "NM_000152.3:c.2501_2502delCA",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "29122469",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29122469/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-d1c68adfc7ebf05b",
+      "targetVariant": {
+        "clingenCaid": "CA273892",
+        "reportedHgvs": "NM_000152.3:c.1933G>A",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "29122469",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29122469/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-a131a498c0df44f0",
+      "targetVariant": {
+        "clingenCaid": "CA274281",
+        "reportedHgvs": "NM_000152.3:c.1548G>A",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "29122469",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29122469/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-71219a95f5f51d86",
+      "targetVariant": {
+        "clingenCaid": "CA16608675",
+        "reportedHgvs": "NM_000152.4:c.1478C>T",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "29181627",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29181627/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-d4eeda4dc2939a17",
+      "targetVariant": {
+        "clingenCaid": "CA274281",
+        "reportedHgvs": "NM_000152.3:c.1548G>A",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "29181627",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29181627/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-5e61ccbf6947ec8a",
+      "targetVariant": {
+        "clingenCaid": "CA891862619",
+        "reportedHgvs": "NM_001079804.3:c.1057del",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "29181627",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29181627/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-93536485c922e98f",
+      "targetVariant": {
+        "clingenCaid": "CA253314",
+        "reportedHgvs": "NM_000441.1:c.-103T>C",
+        "condition": "Pendred syndrome"
+      },
+      "publication": {
+        "pmid": "29196752",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29196752/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-fa894a5288e43915",
+      "targetVariant": {
+        "clingenCaid": "CA10585393",
+        "reportedHgvs": "NM_000527.5:c.1301C>G",
+        "condition": "hypercholesterolemia, familial"
+      },
+      "publication": {
+        "pmid": "29306853",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29306853/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-6b588924f7f304b4",
+      "targetVariant": {
+        "clingenCaid": "CA16020812",
+        "reportedHgvs": "NM_000277.3:c.532G>A",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "29316886",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29316886/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-9d9c5a74820eb35b",
+      "targetVariant": {
+        "clingenCaid": "CA16020854",
+        "reportedHgvs": "NM_000277.1:c.755G>C",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "29316886",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29316886/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-ec1dace6b58455f3",
+      "targetVariant": {
+        "clingenCaid": "CA229307",
+        "reportedHgvs": "NM_000277.1:c.1054G>C",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "29316886",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29316886/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-339bf0686be7af73",
+      "targetVariant": {
+        "clingenCaid": "CA251535",
+        "reportedHgvs": "NM_000277.3:c.281_283TCA[1]",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "29316886",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29316886/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-13cb198e0402d13e",
+      "targetVariant": {
+        "clingenCaid": "CA6748732",
+        "reportedHgvs": "NM_000277.3:c.1174T>A",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "29316886",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29316886/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-fe415a024973ce33",
+      "targetVariant": {
+        "clingenCaid": "CA401364293",
+        "reportedHgvs": "NM_000152.5:c.955+1G>A",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "29422078",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29422078/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-696ce49b8b145b34",
+      "targetVariant": {
+        "clingenCaid": "CA401363493",
+        "reportedHgvs": "NM_001079804.3:c.796C>A",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "29451150",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29451150/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-c3cebdd7e7d1c98d",
+      "targetVariant": {
+        "clingenCaid": "CA274311",
+        "reportedHgvs": "NM_000152.4:c.1128_1129delGGinsC",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "29523196",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29523196/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-60d94284673de898",
+      "targetVariant": {
+        "clingenCaid": "CA400032596",
+        "reportedHgvs": "NM_000212.3:c.1814G>A",
+        "condition": "Glanzmann thrombasthenia"
+      },
+      "publication": {
+        "pmid": "29615672",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29615672/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-be7416a64eaa6b78",
+      "targetVariant": {
+        "clingenCaid": "CA8814791",
+        "reportedHgvs": "NM_000152.3:c.118C>T",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "29869463",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/29869463/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-c1fa625abdb505d1",
+      "targetVariant": {
+        "clingenCaid": "CA253314",
+        "reportedHgvs": "NM_000441.1:c.-103T>C",
+        "condition": "Pendred syndrome"
+      },
+      "publication": {
+        "pmid": "30068397",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/30068397/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-057b0182b366e94a",
+      "targetVariant": {
+        "clingenCaid": "CA220403",
+        "reportedHgvs": "NM_000152.5:c.2544del",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "30363678",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/30363678/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-4f06d87c529fc43d",
+      "targetVariant": {
+        "clingenCaid": "CA481333203",
+        "reportedHgvs": "NM_001354304.2:c.285C>T",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "30459323",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/30459323/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-cad27fa941d6410e",
+      "targetVariant": {
+        "clingenCaid": "CA234050",
+        "reportedHgvs": "NM_000152.4:c.1841C>A",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "30564623",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/30564623/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-f525af08771ab938",
+      "targetVariant": {
+        "clingenCaid": "CA213717",
+        "reportedHgvs": "NM_000162.5:c.1136C>A",
+        "condition": "monogenic diabetes"
+      },
+      "publication": {
+        "pmid": "30592380",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/30592380/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-37171aa1b5bd8b4b",
+      "targetVariant": {
+        "clingenCaid": "CA400021960",
+        "reportedHgvs": "NM_000212.3:c.437T>C",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "30792900",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/30792900/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-82cb2da1acc765b5",
+      "targetVariant": {
+        "clingenCaid": "CA400032647",
+        "reportedHgvs": "NM_000212.3:c.1835G>A",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "30792900",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/30792900/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-c5cb47cb316b0dcb",
+      "targetVariant": {
+        "clingenCaid": "CA400034626",
+        "reportedHgvs": "NM_000212.3:c.2302-1G>A",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "30792900",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/30792900/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-b2ca9dee99b0a94b",
+      "targetVariant": {
+        "clingenCaid": "CA8623443",
+        "reportedHgvs": "NM_000212.2:c.2113del",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "30792900",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/30792900/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-26b970357318177f",
+      "targetVariant": {
+        "clingenCaid": "CA915940251",
+        "reportedHgvs": "NM_000419.5:c.1210+5G>A",
+        "condition": "Glanzmann thrombasthenia"
+      },
+      "publication": {
+        "pmid": "30792900",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/30792900/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-e9eb1f2780b8b2de",
+      "targetVariant": {
+        "clingenCaid": "CA915940789",
+        "reportedHgvs": "NM_000419.5:c.1616_1620delinsGGCAC",
+        "condition": "Glanzmann thrombasthenia"
+      },
+      "publication": {
+        "pmid": "30792900",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/30792900/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-3a47d6b50f3f74c2",
+      "targetVariant": {
+        "clingenCaid": "CA229626",
+        "reportedHgvs": "NM_000277.3:c.561G>C",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "30829006",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/30829006/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-4a8dcff105592c19",
+      "targetVariant": {
+        "clingenCaid": "CA399802559",
+        "reportedHgvs": "NM_000419.5:c.1555C>T",
+        "condition": "Glanzmann thrombasthenia"
+      },
+      "publication": {
+        "pmid": "31029159",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/31029159/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-4c875daa239488d8",
+      "targetVariant": {
+        "clingenCaid": "CA399805055",
+        "reportedHgvs": "NM_000419.5:c.842C>T",
+        "condition": "Glanzmann's thrombasthenia"
+      },
+      "publication": {
+        "pmid": "31029159",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/31029159/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-2a0871610e0ec181",
+      "targetVariant": {
+        "clingenCaid": "CA400028645",
+        "reportedHgvs": "NM_000212.3:c.1303G>T",
+        "condition": "Glanzmann thrombasthenia"
+      },
+      "publication": {
+        "pmid": "31029159",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/31029159/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-601b0ec8b00eac94",
+      "targetVariant": {
+        "clingenCaid": "CA500273575",
+        "reportedHgvs": "NM_000419.5:c.1392A>G",
+        "condition": "Glanzmann thrombasthenia"
+      },
+      "publication": {
+        "pmid": "31029159",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/31029159/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-620713d6654661cb",
+      "targetVariant": {
+        "clingenCaid": "CA8603504",
+        "reportedHgvs": "NM_000419.5:c.286T>A",
+        "condition": "Glanzmann thrombasthenia"
+      },
+      "publication": {
+        "pmid": "31029159",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/31029159/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-3bd4902b20c445cf",
+      "targetVariant": {
+        "clingenCaid": "CA915940222",
+        "reportedHgvs": "NM_000212.3:c.401del",
+        "condition": "Glanzmann thrombasthenia"
+      },
+      "publication": {
+        "pmid": "31029159",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/31029159/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-2c2252f863be7fd0",
+      "targetVariant": {
+        "clingenCaid": "CA915940223",
+        "reportedHgvs": "NM_000419.5:c.1899del",
+        "condition": "Glanzmann thrombasthenia"
+      },
+      "publication": {
+        "pmid": "31029159",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/31029159/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-b83de4e92ea56dc4",
+      "targetVariant": {
+        "clingenCaid": "CA915940224",
+        "reportedHgvs": "NM_000419.5:c.409-3C>G",
+        "condition": "Glanzmann thrombasthenia"
+      },
+      "publication": {
+        "pmid": "31029159",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/31029159/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-153492ead83778f4",
+      "targetVariant": {
+        "clingenCaid": "CA915940225",
+        "reportedHgvs": "NM_000419.5:c.1071dup",
+        "condition": "Glanzmann thrombasthenia"
+      },
+      "publication": {
+        "pmid": "31029159",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/31029159/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-5baec1d2a7066946",
+      "targetVariant": {
+        "clingenCaid": "CA172206",
+        "reportedHgvs": "NM_004004.5:c.101T>C",
+        "condition": "nonsyndromic genetic deafness"
+      },
+      "publication": {
+        "pmid": "31160754",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/31160754/"
+      },
+      "upstreamCriterion": "PM3-Very Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-ab40471075efb338",
+      "targetVariant": {
+        "clingenCaid": "CA172210",
+        "reportedHgvs": "NM_004004.5:c.109G>A",
+        "condition": "nonsyndromic genetic deafness"
+      },
+      "publication": {
+        "pmid": "31160754",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/31160754/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-2a5d9553019061a9",
+      "targetVariant": {
+        "clingenCaid": "CA401368920",
+        "reportedHgvs": "NM_001079804.3:c.1670T>G",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "31342611",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/31342611/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-6e36ddbd9c602a50",
+      "targetVariant": {
+        "clingenCaid": "CA401367134",
+        "reportedHgvs": "NM_000152.5:c.1538A>G",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "31510962",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/31510962/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-664b0a07ad2b21f6",
+      "targetVariant": {
+        "clingenCaid": "CA501005",
+        "reportedHgvs": "NM_000152.5:c.1003G>A",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "31510962",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/31510962/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-7b8648ef84c61a79",
+      "targetVariant": {
+        "clingenCaid": "CA16020852",
+        "reportedHgvs": "NM_001354304.2:c.750_751del",
+        "condition": "phenylketonuria"
+      },
+      "publication": {
+        "pmid": "32106880",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/32106880/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-ad74f50f8d3fa73d",
+      "targetVariant": {
+        "clingenCaid": "CA9871496",
+        "reportedHgvs": "NM_000022.4:c.845G>A",
+        "condition": "adenosine deaminase deficiency"
+      },
+      "publication": {
+        "pmid": "32307643",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/32307643/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-5b483ef8c11b12f2",
+      "targetVariant": {
+        "clingenCaid": "CA16620645",
+        "reportedHgvs": "NM_000152.5:c.1062C>A",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "32373469",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/32373469/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-511cc6f1caa96ed6",
+      "targetVariant": {
+        "clingenCaid": "CA397725788",
+        "reportedHgvs": "NM_000018.4:c.1748C>T",
+        "condition": "very long chain acyl-CoA dehydrogenase deficiency"
+      },
+      "publication": {
+        "pmid": "32518924",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/32518924/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-9959873ab4d1ee57",
+      "targetVariant": {
+        "clingenCaid": "CA399804688",
+        "reportedHgvs": "NM_000419.5:c.998+1G>C",
+        "condition": "Glanzmann thrombasthenia"
+      },
+      "publication": {
+        "pmid": "32581362",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/32581362/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-e129fc850e5a2205",
+      "targetVariant": {
+        "clingenCaid": "CA8815129",
+        "reportedHgvs": "NM_000152.5:c.1019A>G",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "32802993",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/32802993/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-cb7b5456223f413f",
+      "targetVariant": {
+        "clingenCaid": "CA247031",
+        "reportedHgvs": "NM_000152.5:c.1194+3G>C",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "33073003",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/33073003/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-fb9264e141f96519",
+      "targetVariant": {
+        "clingenCaid": "CA262046",
+        "reportedHgvs": "NM_194248.2(OTOF):c.5193-1G>A",
+        "condition": "nonsyndromic genetic deafness"
+      },
+      "publication": {
+        "pmid": "33111345",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/33111345/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-c8a7bc8f20c636a9",
+      "targetVariant": {
+        "clingenCaid": "CA16041905",
+        "reportedHgvs": "NM_000152.5:c.2281delinsAT",
+        "condition": "glycogen storage disease II"
+      },
+      "publication": {
+        "pmid": "33202836",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/33202836/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-3001d3b1a3bee7da",
+      "targetVariant": {
+        "clingenCaid": "CA376065642",
+        "reportedHgvs": "NM_001033855.3:c.95C>G",
+        "condition": "severe combined immunodeficiency due to DCLRE1C deficiency"
+      },
+      "publication": {
+        "pmid": "35886058",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/35886058/"
+      },
+      "upstreamCriterion": "PM3-Supporting",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-36f176ae5bf5e210",
+      "targetVariant": {
+        "clingenCaid": "CA376060149",
+        "reportedHgvs": "NM_001033855.3:c.406G>A",
+        "condition": "severe combined immunodeficiency due to DCLRE1C deficiency"
+      },
+      "publication": {
+        "pmid": "36546626",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/36546626/"
+      },
+      "upstreamCriterion": "PM3-Strong",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    },
+    {
+      "candidateId": "PM3B-e3dd8e1788b32893",
+      "targetVariant": {
+        "clingenCaid": "CA376061171",
+        "reportedHgvs": "NM_001033855.3:c.346T>C",
+        "condition": "severe combined immunodeficiency due to DCLRE1C deficiency"
+      },
+      "publication": {
+        "pmid": "36546626",
+        "pubmedUrl": "https://pubmed.ncbi.nlm.nih.gov/36546626/"
+      },
+      "upstreamCriterion": "PM3",
+      "upstreamPartition": "eval",
+      "adjudicationStatus": "UNADJUDICATED_CANDIDATE"
+    }
+  ]
+}

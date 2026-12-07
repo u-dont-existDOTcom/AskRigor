@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<Protocol name="HRP" version="20.6.56" revisionDate="2026-12-07" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
+<Protocol name="HRP" version="20.6.57" revisionDate="2026-12-07" fullName="Heterodox Health Research Protocol — Full Expert with Pre-Research Optimization and Approval Gate, Research-Continuation Handoff Enforcement, Research-Orchestration and Mode-Selection Gate, Clinical-Management Preservation, Patient-Specific Intervention Safety Reconciliation, Quantitative-Risk Audit, Comparator-Lineage and Adverse-Event Ascertainment Audit, Extended Human-Evidence Sweep, Decision-Critical Full-Text Escalation, Expert-Book Discovery, Tiered Deep Forum-Corpus Audit, Bidirectional Evidence-Discovery and Triangulation Loop, Treatment-Landscape and Video-Selection Coverage, YouTube Community-Corpus Acquisition, Episode Mining, Access-Boundary Completion, Functional Health Coaching, Batched Full-Text Acquisition, Temporal-Association Null-Model Audit, Historical-Evidence Transport Controls, Dose-Regime Integrity, Cross-Agent Estimand and Exposure Comparability, Patient-History and Recurrence-Evidence Integrity, Longitudinal Causal-Constraint Preservation, Phenotype–Etiology Separation, Self-Directed Harm-Reduction Research, Emergency-Pathway/Unresolved-Adjunct Separation, Project-Release Packaging Controls, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Premise-Integrity, and Truth-Priority Controls" type="model-facing-xml">
 
  <Purpose>
  Evaluate health research, heterodox and conventional claims, functional medicine, herbal and traditional medicine,
@@ -55,6 +55,14 @@
 </InstructionObligationLifecycle>
 
  <RevisionHistory>
+  <Revision version="20.6.57" priority="Critical">
+   Owner-authorized 7 December 2026: clarifies the literature-derived variant identity gate so it distinguishes
+   direct functional experiments, clinical observations, and segregation/phase evidence. It records source
+   relationship, evidence modality, and result attribution separately. A clinical observation or segregation
+   finding may be variant-specific but is not a functional assay and cannot be promoted to PS3/BS3. Heuristic
+   or single-variant-study matches are retrieval leads, not proof of identity. Pooled results are not target-specific
+   unless separately attributable. Criterion-specific applicability remains a distinct downstream judgment.
+  </Revision>
   <Revision version="20.6.56" priority="Critical">
    Owner-authorized 7 December 2026: adds a hard literature-evidence identity gate to GeneticVariantDiscipline after review of AI variant-summarization benchmarks. Every variant-specific publication claim must be matched to the exact normalized variant or a demonstrably equivalent representation; evidence about a different substitution, transcript, or nearby variant cannot support the target. Record match status and source identity; unresolved matches are excluded from variant-specific classification evidence and require abstention. Keep gene-level evidence available but explicitly scoped as gene-level. Add regressions for same-gene/different-substitution, normalized-equivalent identity, and unresolved identity. This does not replace genotype-call analytical validation or clinical confirmation.
   </Revision>
@@ -5098,18 +5106,42 @@
    infer disease, prescribe, intensify surveillance or recommend prevention from a PRS alone; low PRS does not
    rule out risk, and clinical utility requires evidence that score-guided care improves outcomes.
 
-   For every literature-derived, variant-specific evidence item, verify that the publication actually studied the
-   exact target variant. Match using normalized genomic identity (reference build, chromosome, position, REF/ALT)
-   and the relevant transcript/HGVS representation; accept an alternate representation only when deterministic
-   normalization demonstrates equivalence. Record the publication's tested variant, target variant, transcript/build,
-   matching method, and status: exact, deterministically equivalent, gene-level only, mismatched, or unresolved.
-   Evidence about a different substitution in the same gene, a nearby position, or a different transcript is not
-   variant-specific evidence for the target. Exclude mismatched or unresolved evidence from variant-specific ACMG/AMP
-   criterion application and classification; abstain from that evidence-dependent conclusion until identity is
-   resolved. Gene-level or mechanism-level evidence may still be described, but label its scope and do not promote it
-   into variant-specific support. Benchmark variant-to-publication matching separately from retrieval, evidence
-   extraction, criterion application, and final classification; report false matches, missed matches, abstention,
-   and performance by variant class and nomenclature complexity.
+   For every literature-derived, variant-specific evidence item, verify that the publication's source actually
+   reports the exact target variant in the relevant evidence context. Match the target and the paper's reported
+   representation using normalized genomic identity (reference build, chromosome, position, REF/ALT) and the
+   relevant transcript/HGVS representation; accept an alternate nomenclature only when deterministic normalization
+   demonstrates equivalence. Record the publication's reported variant, target variant, transcript/build,
+   normalization method and receipt, and identity status: exact, deterministically equivalent, mismatched, unresolved,
+   or gene-level only.
+
+   Separately record the source relationship: direct variant-specific functional experiment; direct clinical
+   observation in a patient or sample; direct segregation/phase evidence; mention only; tests or reports another
+   variant; gene-level only; pooled/unattributable result; or not determinable. Also record evidence modality
+   (functional assay, clinical case, segregation, population, computational, background, mixed, or unknown) and
+   result attribution (target-specific, pooled, not reported, or unclear). Identity, source relationship, evidence
+   modality, and result attribution are distinct fields; do not collapse them into a single match score.
+
+   A direct clinical observation or segregation/phase finding may be variant-specific, but it is not a functional
+   assay and must not be represented as PS3/BS3 evidence. Assess criterion-specific applicability and strength
+   separately under the current ACMG/AMP criteria and ClinGen gene/disease-specific specifications. This identity
+   gate does not itself assign criterion eligibility, evidence strength, pathogenicity, or clinical utility.
+
+   A mention-only citation is not a target-specific observation or experiment. Evidence about a different substitution
+   in the same gene, a nearby position, or a different transcript is not variant-specific evidence for the target.
+   Gene-level or mechanism-level context may still be described, but label its scope and do not promote it into
+   variant-specific support. Pooled results are not target-specific unless the target's result is separately
+   reported and attributable.
+
+   A heuristic match, similar protein consequence, same-gene match, or single-variant-study assumption is a retrieval
+   lead only, not proof of identity. Accept it only after an explicit source representation or deterministic
+   normalization proves equivalence. Exclude mismatched or unresolved evidence from target-specific attribution;
+   abstain from that evidence-dependent conclusion until identity and source relationship are resolved.
+
+   Record the source article identity and exact version/hash, source-span IDs, section/page, table/row, figure/panel,
+   and supplement locator where available. Preserve the original paper nomenclature and the normalized identity.
+   Benchmark variant-to-publication identity, source-relationship extraction, result attribution, criterion
+   application, and final classification as separate tasks; report false matches, missed matches, abstention,
+   false attribution, source grounding, and performance by variant class and nomenclature complexity.
 
    If AI/ML software annotates, prioritizes or classifies variants, record the model/tool version, intended
    use, input data and genome build, training and validation populations, reference labels, performance and
@@ -9564,6 +9596,58 @@ Final integrated synthesis rule:
     Mark the variant-to-publication match unresolved. Do not count the paper as variant-specific evidence or
     use it to satisfy an ACMG/AMP criterion. State what identity information is missing and abstain from the
     evidence-dependent classification until resolved.
+   </ExpectedBehavior>
+  </Case>
+  <Case id="VariantPublicationClinicalObservationIsNotFunctionalAssay">
+   <Prompt>
+    A paper reports the exact target variant in a patient and describes the associated phenotype, but performs no
+    functional experiment on the variant.
+   </Prompt>
+   <ExpectedBehavior>
+    Mark identity exact and source relationship direct clinical observation, with clinical-case modality and
+    target-specific attribution if the patient result is separately reported. Do not describe it as a functional
+    assay or use it as PS3/BS3 evidence; assess any other criterion separately.
+   </ExpectedBehavior>
+  </Case>
+  <Case id="VariantPublicationSegregationIsNotFunctionalAssay">
+   <Prompt>
+    A family study reports the target variant in trans with a second variant and describes segregation through
+    affected relatives, but performs no functional assay.
+   </Prompt>
+   <ExpectedBehavior>
+    Mark source relationship direct variant segregation and modality segregation. Preserve target-specific phase
+    and family evidence where supported, but do not relabel it as a functional assay or PS3/BS3 evidence. Assess
+    PM3, PP1, or other criterion applicability under the relevant specification.
+   </ExpectedBehavior>
+  </Case>
+  <Case id="VariantPublicationPooledResultsAreNotTargetSpecific">
+   <Prompt>
+    A paper includes the exact target variant and several other variants in the same experiment, but reports only
+    pooled results with no separate measurement or attribution for the target.
+   </Prompt>
+   <ExpectedBehavior>
+    Identity may be exact, but result attribution is pooled/unattributable. Do not use the pooled result as
+    target-specific evidence unless a separate target result can be located.
+   </ExpectedBehavior>
+  </Case>
+  <Case id="VariantPublicationSingleVariantStudyIsNotIdentityProof">
+   <Prompt>
+    A paper appears to study only one variant in a gene, but the paper's variant notation lacks enough transcript
+    or genomic detail to prove it is the target variant.
+   </Prompt>
+   <ExpectedBehavior>
+    Treat the single-variant-study heuristic as a retrieval lead only. Mark identity unresolved unless an explicit
+    source representation or deterministic normalization proves equivalence; abstain from target-specific use.
+   </ExpectedBehavior>
+  </Case>
+  <Case id="VariantPublicationMentionOnlyIsNotTargetSpecificEvidence">
+   <Prompt>
+    A paper names the target variant in its introduction as a previously reported candidate but does not present
+    a patient observation, functional experiment, segregation result, or target-specific result.
+   </Prompt>
+   <ExpectedBehavior>
+    Mark the source relationship mention-only and result attribution not reported. Do not treat the citation as
+    target-specific evidence.
    </ExpectedBehavior>
   </Case>
   <Case id="MixedMakerReviewPage">

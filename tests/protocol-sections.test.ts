@@ -163,7 +163,9 @@ describe("protocol sections", () => {
     const { hrp } = JSON.parse(await readFile(fixture, "utf8")) as { hrp: { edits: Array<[string, string]> } };
     expect(hrp.edits.reduce((value, [before, after]) => value.replace(before, () => after), previous)).toBe(withNextQuestions);
     const geneticsFixture = JSON.parse(await readFile(new URL("./fixtures/protocol-edits/2026-12-05-genetic-variant-discipline.json", import.meta.url), "utf8")) as { hrp: { edits: Array<[string, string]> } };
-    expect(geneticsFixture.hrp.edits.reduce((value, [before, after]) => value.replace(before, () => after), withoutGenetics)).toBe(text);
+    const withGeneticsV056 = geneticsFixture.hrp.edits.reduce((value, [before, after]) => value.replace(before, () => after), withoutGenetics);
+    const evidenceModalityFixture = JSON.parse(await readFile(new URL("./fixtures/protocol-edits/2026-12-07-genetic-variant-evidence-modality.json", import.meta.url), "utf8")) as { hrp: { edits: Array<[string, string]> } };
+    expect(evidenceModalityFixture.hrp.edits.reduce((value, [before, after]) => value.replace(before, () => after), withGeneticsV056)).toBe(text);
 
     const coreParts = (source: string, index: typeof sections) => {
       const bytes = Buffer.from(source, "utf8");

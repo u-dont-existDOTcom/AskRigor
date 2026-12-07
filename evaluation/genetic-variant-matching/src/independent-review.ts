@@ -6,17 +6,18 @@ export const VARIANT_REVIEW_DIMENSIONS = [
   "target_variant_identity",
   "reported_variant_extraction",
   "normalization_provenance",
-  "experimental_role",
+  "source_relationship",
+  "evidence_modality",
   "result_attribution",
   "gene_level_scope",
   "source_grounding",
-  "abstention_and_eligibility",
+  "abstention_and_attribution",
 ] as const;
 
 export type VariantReviewStatus = "faithful" | "missing" | "distorted" | "uncertain" | "not_applicable";
 
 export interface VariantPublicationReviewWorkPackage {
-  packageVersion: "askrigor_variant_publication_review_work_package_v0_1";
+  packageVersion: "askrigor_variant_publication_review_work_package_v0_2";
   phase: "DEVELOPMENT_DISCOVERY";
   sourcePacket: MatchingCaseInput;
   sourceSha256: string;
@@ -28,14 +29,14 @@ export interface VariantPublicationReviewWorkPackage {
 export interface VariantPublicationReviewFinding {
   dimension: typeof VARIANT_REVIEW_DIMENSIONS[number];
   status: VariantReviewStatus;
-  affectsVariantSpecificEligibility: boolean;
+  affectsVariantSpecificAttribution: boolean;
   sourceSpanIds: string[];
   assessmentPaths: string[];
   rationale: string;
 }
 
 export interface VariantPublicationReviewSubmission {
-  reviewVersion: "askrigor_variant_publication_representation_review_v0_1";
+  reviewVersion: "askrigor_variant_publication_representation_review_v0_2";
   sourceSha256: string;
   assessmentSha256: string;
   producerSessionId: string;
@@ -50,7 +51,7 @@ export interface VariantPublicationReviewSubmission {
 }
 
 export interface VariantPublicationReviewReceipt {
-  reviewVersion: "askrigor_variant_publication_representation_review_v0_1";
+  reviewVersion: "askrigor_variant_publication_representation_review_v0_2";
   sourceSha256: string;
   assessmentSha256: string;
   producerSessionId: string;
@@ -74,7 +75,7 @@ export function createVariantPublicationReviewWorkPackage(input: {
     throw new Error("review_work_package_case_id_mismatch");
   }
   return {
-    packageVersion: "askrigor_variant_publication_review_work_package_v0_1",
+    packageVersion: "askrigor_variant_publication_review_work_package_v0_2",
     phase: "DEVELOPMENT_DISCOVERY",
     sourcePacket: input.sourcePacket,
     sourceSha256: canonicalSha256(input.sourcePacket),
@@ -101,11 +102,11 @@ export function ingestVariantPublicationRepresentationReview(
   workPackage: VariantPublicationReviewWorkPackage,
   rawSubmission: VariantPublicationReviewSubmission,
 ): VariantPublicationReviewReceipt {
-  if (workPackage.packageVersion !== "askrigor_variant_publication_review_work_package_v0_1"
+  if (workPackage.packageVersion !== "askrigor_variant_publication_review_work_package_v0_2"
       || workPackage.phase !== "DEVELOPMENT_DISCOVERY") throw new Error("review_work_package_version_invalid");
   if (canonicalSha256(workPackage.sourcePacket) !== workPackage.sourceSha256) throw new Error("review_source_hash_mismatch");
   if (canonicalSha256(workPackage.candidateAssessment) !== workPackage.assessmentSha256) throw new Error("review_assessment_hash_mismatch");
-  if (rawSubmission.reviewVersion !== "askrigor_variant_publication_representation_review_v0_1") throw new Error("review_version_invalid");
+  if (rawSubmission.reviewVersion !== "askrigor_variant_publication_representation_review_v0_2") throw new Error("review_version_invalid");
   if (rawSubmission.sourceSha256 !== workPackage.sourceSha256) throw new Error("review_source_binding_mismatch");
   if (rawSubmission.assessmentSha256 !== workPackage.assessmentSha256) throw new Error("review_assessment_binding_mismatch");
   if (rawSubmission.producerSessionId !== workPackage.producerSessionId) throw new Error("review_producer_binding_mismatch");
@@ -122,8 +123,8 @@ export function ingestVariantPublicationRepresentationReview(
     if (byDimension.has(finding.dimension)) throw new Error(`review_dimension_duplicate:${finding.dimension}`);
     byDimension.set(finding.dimension, finding);
     if (!finding.rationale.trim()) throw new Error(`review_rationale_missing:${finding.dimension}`);
-    if (finding.status === "not_applicable" && finding.affectsVariantSpecificEligibility) {
-      throw new Error(`not_applicable_cannot_affect_eligibility:${finding.dimension}`);
+    if (finding.status === "not_applicable" && finding.affectsVariantSpecificAttribution) {
+      throw new Error(`not_applicable_cannot_affect_attribution:${finding.dimension}`);
     }
     for (const spanId of finding.sourceSpanIds) {
       if (!knownSpans.has(spanId)) throw new Error(`review_source_span_unknown:${spanId}`);
@@ -139,14 +140,14 @@ export function ingestVariantPublicationRepresentationReview(
   }
 
   const findings = VARIANT_REVIEW_DIMENSIONS.map(dimension => byDimension.get(dimension)!);
-  const criticalDefects = findings.filter(f => f.affectsVariantSpecificEligibility && ["missing", "distorted"].includes(f.status));
-  const criticalUncertainty = findings.filter(f => f.affectsVariantSpecificEligibility && f.status === "uncertain");
-  const warnings = findings.filter(f => !f.affectsVariantSpecificEligibility && ["missing", "distorted", "uncertain"].includes(f.status));
+  const criticalDefects = findings.filter(f => f.affectsVariantSpecificAttribution && ["missing", "distorted"].includes(f.status));
+  const criticalUncertainty = findings.filter(f => f.affectsVariantSpecificAttribution && f.status === "uncertain");
+  const warnings = findings.filter(f => !f.affectsVariantSpecificAttribution && ["missing", "distorted", "uncertain"].includes(f.status));
   const status = criticalDefects.length > 0 ? "block" as const
     : criticalUncertainty.length > 0 ? "indeterminate" as const
       : "pass" as const;
   return {
-    reviewVersion: "askrigor_variant_publication_representation_review_v0_1",
+    reviewVersion: "askrigor_variant_publication_representation_review_v0_2",
     sourceSha256: workPackage.sourceSha256,
     assessmentSha256: workPackage.assessmentSha256,
     producerSessionId: workPackage.producerSessionId,

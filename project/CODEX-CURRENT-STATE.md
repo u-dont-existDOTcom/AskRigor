@@ -1,5 +1,57 @@
 # AskRigor Codex Current State
 
+## goal
+
+Continue the owner-authorized AskRigor genetic/DNA-analysis protocol work. The objective is a more rigorous DNA-analysis protocol and a defensible test of variant-to-publication identity and evidence attribution; it is not expansion of the global remedy atlas, not personal-genome analysis, and not a clinical service.
+
+## authority / baseline
+
+Work is isolated on `chat/genetic-variant-discipline-20261205`, based on the already-published genetics-discipline implementation. The owner authorized the exact variant-to-publication gate; HRP 20.6.57 preserves legitimate clinical-observation and segregation evidence without mislabelling it as PS3/BS3 functional evidence. Do not merge or deploy while the main-branch exclusive task lock remains active.
+
+## completed
+
+- HRP 20.6.57 separates exact variant identity, source relationship, evidence modality, result attribution, and criterion-specific applicability.
+- Benchmark schema/scorer v0.2.0 has nine synthetic development cases, deterministic identity receipts, independent semantic-review contracts, and separate metrics for false attribution and abstention.
+- AutoPM3 PM3-Bench's published 195-pair evaluation split is indexed as development/replication only.
+- ClinGen ERepo PS3/BS3 metadata-only candidate index contains 2,315 citation-linked pairs (2,011 PS3; 304 BS3), 1,159 PMIDs, four DOIs, and 1,703 CAIDs. It preserves source-item provenance and hashes, not curator comments or article text. Retrieval is explicitly partial.
+- A 120-case label-stripped pilot intake was regenerated from the final candidate-index hash: 60 PS3 and 60 BS3, one candidate per PMID. Reviewer payload and admin-only map are stored separately outside GitHub in a private owner-only directory (mode 0700; files mode 0600). The exact local path is not committed. No reviewers are assigned and no gold labels exist. The public identifiers mean this is not secure blinding.
+- Full pinned-runtime validation completed on Node 24.18.0 with bounded Vitest concurrency: TypeScript typecheck passed; 437 test files passed and 3 skipped; 8,463 tests passed and 8 skipped; TypeScript build passed. The command sequence was `npm run typecheck && npm run test:run -- --maxWorkers=4 && npm run build`.
+- The default-concurrency `npm run verify` had one 10-second Gemini HTTP test timeout under full-suite load; that file passed in isolation. The bounded four-worker full run passed with zero failures. Do not claim the unbounded default invocation was green.
+- Python unit tests passed 32/32. Repository compliance audit passed with no findings. `git diff --check` passed.
+- Local Ollama preflight passed for all nine synthetic cases with maximum spend USD 0. This was preflight only; no model inference was run.
+
+## current checkpoint
+
+HRP: `protocols/HRP_Full.xml`, version 20.6.57, revision date 2026-12-07, SHA-256 `22a532f1aebfa1dff19c702dfdbe1ad8fcc687bb216003b873d50a1dfd5f6142`. The current ERepo index is `evaluation/genetic-variant-matching/source-pools/erepo-ps3-bs3-candidate-index-v0.1.0.json`, marked `PARTIAL_SOURCE_RECORD_ACCESS`. Root README and generated debug-report vocabulary now carry the 20.6.57 manifest identity. Historical protocol replay tests have been updated to bind the current manifest while preserving old historical versions and fixtures.
+
+The lesson queue status was checked at 2026-12-07T22:48:41Z: available; 95 open candidates, 26 needing review, 22 accepted but not incorporated, 58 incorporated or closed, and 4 deletion-eligible. Both lane and lane-pull status were available with zero unrecorded items. No lesson queue mutation was made.
+
+## blockers / unresolved
+
+- Three qualifying ERepo summary rows lack CAIDs; one SEPIO record returned HTTP 400 from both classification and interpretation endpoints; 418 criterion assessments had no citation attached to the relevant criterion evidence item.
+- Primary-paper and supplement access/license checks are incomplete. ClinGen CC0 applies to curated content, not linked journal articles.
+- Two independent qualified reviewers and a third adjudicator are not assigned. No real-source gold labels or held-out validation set exist.
+- The 120-case intake is DEVELOPMENT/DISCOVERY preparation, not secure blinding, gold, or validation. CAIDs and PMIDs are public and reverse-searchable.
+- No real-source model inference, comparative-performance result, clinical classification, clinical-utility evaluation, or superiority claim has been produced.
+- Do not merge or deploy while the main-branch exclusive task lock remains active.
+
+## evidence / artifacts
+
+- `docs/state/GENETIC-VARIANT-DISCIPLINE-CURRENT-STATE.md`
+- `evaluation/genetic-variant-matching/README.md`
+- `evaluation/genetic-variant-matching/real-source-adjudication-protocol-v0.1.0.md`
+- `evaluation/genetic-variant-matching/source-pools/README.md`
+- `evaluation/genetic-variant-matching/source-pools/pm3-bench-candidate-index-v0.1.0.json`
+- `evaluation/genetic-variant-matching/source-pools/erepo-ps3-bs3-candidate-index-v0.1.0.json`
+- `scripts/erepo_ps3_bs3_candidate_index.py`
+- `scripts/build-variant-publication-curator-intake.py`
+- Private reviewer packet and admin-only map: stored outside the repository in an owner-only directory (do not commit or share the admin map)
+
+## next safe action
+
+Review the complete diff, commit and push the verified branch, and provide a GitHub handoff. Do not merge or deploy. After the code handoff, the next scientific step is per-article access/license and supplement screening, followed by two independent qualified reviewers and third-party adjudication. Keep the admin map inaccessible to reviewers. Use a separately sampled source for eventual held-out validation.
+
+
 ## Current source-only instruction candidate
 
 The 2026-09-14 Universal 20.5.25 claim-scope / predicate-alignment update is a source candidate, not installed-state or live-acceptance evidence. It preserves the 2026-09-12 instruction-obligation lifecycle as the 20.5.24 historical revision. Current generated identities are in `docs/custom-gpt-sync.json`; the corresponding instruction body is `docs/custom-gpt-instructions.md`. Earlier dated records below retain their original identities and observations. No installation, deployment, publication acceptance, or new live verification is claimed by this source update.

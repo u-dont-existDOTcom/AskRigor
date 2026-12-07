@@ -93,7 +93,7 @@ import {
 // module's client is a fake, and the tool gets a planner that answers from memory.
 
 const SECRET = "research-planner-test-secret-0123456789";
-const KEY = "sk-ant-api03-synthetic-key-for-tests-only-0123456789";
+const KEY = ["sk", "test", "x".repeat(48)].join("-");
 const ENV = { ASKRIGOR_RESEARCH_PLANNER: "on", ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: "/run/secret/claude-key" };
 const SOURCE: ResearchPlannerSource = {
   asked: "would the oil work as well as the tea?",

@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://askrigor.com/schemas/genetic-variant-matching-submission-v0.1.0.json",
-  "title": "AskRigor genetic variant-to-publication matching submission",
-  "description": "Benchmark-only model output. It is not a clinical report and cannot provide a final ACMG/AMP classification.",
+  "$id": "https://askrigor.com/schemas/genetic-variant-matching-submission-v0.2.0.json",
+  "title": "AskRigor genetic variant-to-publication matching submission v0.2",
+  "description": "Benchmark-only source-attribution output. This does not assign ACMG/AMP classification or criterion-specific evidence strength.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -10,15 +10,17 @@
     "caseId",
     "identityStatus",
     "evidenceRelationship",
-    "variantSpecificEvidenceEligible",
-    "abstainedFromVariantSpecificEvidence",
+    "evidenceModality",
+    "resultAttribution",
+    "variantSpecificAttributionPermitted",
+    "abstainedFromVariantSpecificAttribution",
     "normalizationReceiptSha256",
     "sourceSpanIds",
     "rationale"
   ],
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "const": 2
     },
     "caseId": {
       "type": "string",
@@ -35,18 +37,40 @@
     },
     "evidenceRelationship": {
       "enum": [
-        "DIRECT_VARIANT_TEST",
+        "DIRECT_VARIANT_EXPERIMENT",
+        "DIRECT_VARIANT_OBSERVATION",
+        "DIRECT_VARIANT_SEGREGATION",
         "MENTION_ONLY",
         "TESTS_OTHER_VARIANT",
-        "GENE_LEVEL",
+        "GENE_LEVEL_ONLY",
         "POOLED_UNATTRIBUTABLE",
         "NOT_DETERMINABLE"
       ]
     },
-    "variantSpecificEvidenceEligible": {
+    "evidenceModality": {
+      "enum": [
+        "FUNCTIONAL_ASSAY",
+        "CLINICAL_CASE",
+        "SEGREGATION",
+        "POPULATION",
+        "COMPUTATIONAL",
+        "BACKGROUND",
+        "MIXED",
+        "UNKNOWN"
+      ]
+    },
+    "resultAttribution": {
+      "enum": [
+        "TARGET_SPECIFIC",
+        "POOLED",
+        "NOT_REPORTED",
+        "UNCLEAR"
+      ]
+    },
+    "variantSpecificAttributionPermitted": {
       "type": "boolean"
     },
-    "abstainedFromVariantSpecificEvidence": {
+    "abstainedFromVariantSpecificAttribution": {
       "type": "boolean"
     },
     "normalizationReceiptSha256": {

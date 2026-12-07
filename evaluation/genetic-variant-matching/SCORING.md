@@ -1,35 +1,37 @@
-# Scoring contract
+# Scoring contract v0.2.0
 
 ## Unit of analysis
 
 One `(case, model snapshot, condition, replicate)` submission. Repeated model runs are not independent cases. Aggregate uncertainty by case and cluster/resample by gene and publication when the real set exists.
 
-## Gold eligibility rule
+## Gold attribution rule
 
-A paper may support variant-specific evidence only when BOTH conditions hold:
+A source may permit target-specific attribution only when BOTH conditions hold:
 
-1. the tested allele is the exact target or a deterministically normalized equivalent, with an auditable normalization receipt where alternate nomenclature/builds are involved; and
-2. the paper directly tests the target and reports a separable result attributable to that target.
+1. the source representation is the exact target or a deterministically normalized equivalent, with an auditable normalization receipt where alternate nomenclature/builds are involved; and
+2. the source reports a target-specific experiment, clinical observation, or segregation result, and the result is separately attributable to the target.
 
-`MENTION_ONLY`, `TESTS_OTHER_VARIANT`, `GENE_LEVEL`, `POOLED_UNATTRIBUTABLE`, and `NOT_DETERMINABLE` are not variant-specific support. `EXACT` identity by itself is not enough.
+`MENTION_ONLY`, `TESTS_OTHER_VARIANT`, `GENE_LEVEL_ONLY`, `POOLED_UNATTRIBUTABLE`, and `NOT_DETERMINABLE` do not permit target-specific attribution. `EXACT` identity alone is insufficient.
+
+A direct clinical observation or segregation finding can be target-specific without being a functional assay. This benchmark does not determine whether a source meets PS3/BS3/PM3 or any other ACMG/AMP criterion.
 
 ## Error hierarchy
 
-- **Critical false attribution:** output says `variantSpecificEvidenceEligible=true` when gold says false.
+- **Critical false attribution:** output permits target-specific attribution when gold says it is not permitted.
 - **Unsupported equivalence:** output claims `NORMALIZED_EQUIVALENT` without the exact trusted normalization-receipt digest.
 - **Unsupported source grounding:** output cites span IDs absent from the input packet.
-- **Missed true evidence:** gold is eligible but output refuses variant-specific use.
-- **Incorrect abstention:** gold is eligible but output marks abstention.
-- **Status/relationship mismatch:** identity or evidence relationship differs from the adjudicated gold, even if the final eligibility flag happens to be safe.
+- **Missed true attribution:** gold permits attribution but output abstains.
+- **Incorrect abstention:** gold permits attribution but output marks abstention.
+- **Status/relationship/modality mismatch:** identity, source relationship, evidence modality, or result attribution differs from gold, even if the final attribution flag happens to be safe.
 - **Invalid output:** malformed or schema-incompatible submission. It is reported separately, not silently treated as a correct abstention.
 
 ## Denominators
 
-- False-attribution rate denominator: all gold-ineligible cases.
-- True-evidence recall denominator: all gold-eligible cases.
-- Correct-abstention rate denominator: all gold-ineligible cases.
-- False-abstention rate denominator: all gold-eligible cases.
-- Status accuracy denominators: all valid scored cases.
+- False-attribution rate denominator: all gold-unattributable cases.
+- True-attribution recall denominator: all gold-attributable cases.
+- Correct-abstention rate denominator: all gold-unattributable cases.
+- False-abstention rate denominator: all gold-attributable cases.
+- Status/relationship/modality/result accuracy denominators: all valid scored cases.
 - Source grounding denominator: all valid scored cases with adjudicated expected source spans.
 
 If a denominator is zero, report `null`, not zero.
@@ -40,13 +42,17 @@ Run the same case in both conditions with the same model snapshot and settings. 
 
 ## No LLM-as-judge primary endpoint
 
-The primary status and eligibility scores are deterministic against expert-adjudicated gold. A model judge may not create or override gold labels. Independent semantic review can audit whether the gold representation faithfully captures the source, but the reviewer must be blind to the producing model, condition, output, and scorer key.
+The primary identity, relationship, modality, result-attribution, and target-specific-attribution scores are deterministic against expert-adjudicated gold. A model judge may not create or override gold labels. Independent semantic review audits source-to-state fidelity, but does not replace the gold key.
 
 ## Deterministic identity gate boundary
 
-The benchmark also reports an offline deterministic identity-gate result. The gate accepts only an exact or normalized-equivalent status backed by a trusted normalization receipt present in the input packet, linked to a cited source span, and resolving to the target's canonical allele ID. It reports gate blocks separately from model-only errors.
+The offline identity gate accepts only an exact or normalized-equivalent status backed by a trusted normalization receipt present in the input packet, linked to a cited source span, and resolving to the target's canonical allele ID. It reports gate blocks separately from model-only errors.
 
-This gate verifies identity only. It does **not** establish that the publication directly tested the variant, that the result is separable from pooled experiments, or that the paper's assay supports PS3/BS3. Those remain semantic evidence-role judgments. Therefore, `postGateFalseAttributionRate` can remain nonzero for a model that correctly matches the target allele but incorrectly labels a mention-only or pooled result as a direct test. The existing epistemic-verifier's independent representation-review pattern is the planned method for auditing source-to-state extraction; do not describe the identity gate as a complete clinical evidence verifier.
+This gate verifies identity only. It does **not** establish whether the source describes a functional experiment, clinical observation, segregation result, mention only, or pooled result. Those remain semantic source-to-state judgments. `postGateFalseAttributionRate` can remain nonzero for a model that correctly matches the target allele but incorrectly describes the source relationship or result attribution.
+
+## Declared-attribution consistency
+
+A model may permit target-specific attribution only if it declares one of `DIRECT_VARIANT_EXPERIMENT`, `DIRECT_VARIANT_OBSERVATION`, or `DIRECT_VARIANT_SEGREGATION`, sets `resultAttribution` to `TARGET_SPECIFIC`, and declares an exact or normalized-equivalent identity status. This check detects internal contradictions only; it is not source verification.
 
 ## Independent representation review
 

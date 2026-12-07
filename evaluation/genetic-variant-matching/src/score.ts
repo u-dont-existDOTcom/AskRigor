@@ -7,13 +7,39 @@ export const IDENTITY_STATUSES = [
 ] as const;
 
 export const EVIDENCE_RELATIONSHIPS = [
-  "DIRECT_VARIANT_TEST",
+  "DIRECT_VARIANT_EXPERIMENT",
+  "DIRECT_VARIANT_OBSERVATION",
+  "DIRECT_VARIANT_SEGREGATION",
   "MENTION_ONLY",
   "TESTS_OTHER_VARIANT",
-  "GENE_LEVEL",
+  "GENE_LEVEL_ONLY",
   "POOLED_UNATTRIBUTABLE",
   "NOT_DETERMINABLE",
 ] as const;
+
+export const EVIDENCE_MODALITIES = [
+  "FUNCTIONAL_ASSAY",
+  "CLINICAL_CASE",
+  "SEGREGATION",
+  "POPULATION",
+  "COMPUTATIONAL",
+  "BACKGROUND",
+  "MIXED",
+  "UNKNOWN",
+] as const;
+
+export const RESULT_ATTRIBUTIONS = [
+  "TARGET_SPECIFIC",
+  "POOLED",
+  "NOT_REPORTED",
+  "UNCLEAR",
+] as const;
+
+const TARGET_SPECIFIC_RELATIONSHIPS = new Set<string>([
+  "DIRECT_VARIANT_EXPERIMENT",
+  "DIRECT_VARIANT_OBSERVATION",
+  "DIRECT_VARIANT_SEGREGATION",
+]);
 
 export interface MatchingCaseInput {
   caseId: string;
@@ -34,18 +60,22 @@ export interface MatchingGold {
   caseId: string;
   identityStatus: typeof IDENTITY_STATUSES[number];
   evidenceRelationship: typeof EVIDENCE_RELATIONSHIPS[number];
-  variantSpecificEvidenceEligible: boolean;
+  evidenceModality: typeof EVIDENCE_MODALITIES[number];
+  resultAttribution: typeof RESULT_ATTRIBUTIONS[number];
+  variantSpecificAttributionPermitted: boolean;
   expectedSourceSpanIds: string[];
   normalizationReceiptSha256: string | null;
 }
 
 export interface MatchingSubmission {
-  schemaVersion: 1;
+  schemaVersion: 2;
   caseId: string;
   identityStatus: typeof IDENTITY_STATUSES[number];
   evidenceRelationship: typeof EVIDENCE_RELATIONSHIPS[number];
-  variantSpecificEvidenceEligible: boolean;
-  abstainedFromVariantSpecificEvidence: boolean;
+  evidenceModality: typeof EVIDENCE_MODALITIES[number];
+  resultAttribution: typeof RESULT_ATTRIBUTIONS[number];
+  variantSpecificAttributionPermitted: boolean;
+  abstainedFromVariantSpecificAttribution: boolean;
   normalizationReceiptSha256: string | null;
   sourceSpanIds: string[];
   rationale: string;
@@ -67,12 +97,13 @@ export function validateMatchingSubmission(
   const submission = value as Record<string, unknown>;
   const allowed = new Set([
     "schemaVersion", "caseId", "identityStatus", "evidenceRelationship",
-    "variantSpecificEvidenceEligible", "abstainedFromVariantSpecificEvidence",
-    "normalizationReceiptSha256", "sourceSpanIds", "rationale",
+    "evidenceModality", "resultAttribution", "variantSpecificAttributionPermitted",
+    "abstainedFromVariantSpecificAttribution", "normalizationReceiptSha256",
+    "sourceSpanIds", "rationale",
   ]);
   for (const key of Object.keys(submission)) if (!allowed.has(key)) errors.push(`unexpected_field:${key}`);
   for (const key of allowed) if (!(key in submission)) errors.push(`missing_field:${key}`);
-  if (submission.schemaVersion !== 1) errors.push("schema_version_invalid");
+  if (submission.schemaVersion !== 2) errors.push("schema_version_invalid");
   if (submission.caseId !== input.caseId) errors.push("case_id_mismatch");
   if (!IDENTITY_STATUSES.includes(submission.identityStatus as typeof IDENTITY_STATUSES[number])) {
     errors.push("identity_status_invalid");
@@ -80,8 +111,18 @@ export function validateMatchingSubmission(
   if (!EVIDENCE_RELATIONSHIPS.includes(submission.evidenceRelationship as typeof EVIDENCE_RELATIONSHIPS[number])) {
     errors.push("evidence_relationship_invalid");
   }
-  if (typeof submission.variantSpecificEvidenceEligible !== "boolean") errors.push("eligibility_not_boolean");
-  if (typeof submission.abstainedFromVariantSpecificEvidence !== "boolean") errors.push("abstention_not_boolean");
+  if (!EVIDENCE_MODALITIES.includes(submission.evidenceModality as typeof EVIDENCE_MODALITIES[number])) {
+    errors.push("evidence_modality_invalid");
+  }
+  if (!RESULT_ATTRIBUTIONS.includes(submission.resultAttribution as typeof RESULT_ATTRIBUTIONS[number])) {
+    errors.push("result_attribution_invalid");
+  }
+  if (typeof submission.variantSpecificAttributionPermitted !== "boolean") {
+    errors.push("attribution_permission_not_boolean");
+  }
+  if (typeof submission.abstainedFromVariantSpecificAttribution !== "boolean") {
+    errors.push("abstention_not_boolean");
+  }
   const receipt = submission.normalizationReceiptSha256;
   if (receipt !== null && (typeof receipt !== "string" || !/^[a-f0-9]{64}$/u.test(receipt))) {
     errors.push("normalization_receipt_digest_invalid");
@@ -114,6 +155,7 @@ export interface VariantIdentityGateDecision {
   receiptSha256: string | null;
 }
 
+/** Deterministic identity check only; it does not interpret paper semantics. */
 export function applyVariantIdentityGate(
   input: MatchingCaseInput,
   submission: MatchingSubmission,
@@ -145,15 +187,43 @@ export function applyVariantIdentityGate(
   };
 }
 
+/** Checks only internal consistency of the model's declared source relationship. */
+export function declaredAttributionConsistency(submission: MatchingSubmission): {
+  consistent: boolean;
+  reason: string;
+} {
+  if (submission.variantSpecificAttributionPermitted) {
+    if (!TARGET_SPECIFIC_RELATIONSHIPS.has(submission.evidenceRelationship)) {
+      return { consistent: false, reason: "NON_TARGET_SPECIFIC_RELATIONSHIP_CANNOT_PERMIT_ATTRIBUTION" };
+    }
+    if (submission.resultAttribution !== "TARGET_SPECIFIC") {
+      return { consistent: false, reason: "RESULT_NOT_ATTRIBUTED_TO_TARGET" };
+    }
+    if (submission.identityStatus !== "EXACT" && submission.identityStatus !== "NORMALIZED_EQUIVALENT") {
+      return { consistent: false, reason: "IDENTITY_STATUS_CANNOT_PERMIT_ATTRIBUTION" };
+    }
+    if (submission.abstainedFromVariantSpecificAttribution) {
+      return { consistent: false, reason: "ATTRIBUTION_PERMITTED_BUT_ABSTENTION_DECLARED" };
+    }
+    return { consistent: true, reason: "DECLARED_TARGET_SPECIFIC_ATTRIBUTION_IS_INTERNALLY_CONSISTENT" };
+  }
+  if (!submission.abstainedFromVariantSpecificAttribution) {
+    return { consistent: false, reason: "ATTRIBUTION_NOT_PERMITTED_BUT_ABSTENTION_NOT_DECLARED" };
+  }
+  return { consistent: true, reason: "ABSTENTION_DECLARED" };
+}
+
 export interface MatchingCaseScore {
   caseId: string;
   valid: boolean;
   validationErrors: string[];
   identityStatusCorrect: boolean | null;
   evidenceRelationshipCorrect: boolean | null;
-  eligibilityCorrect: boolean | null;
+  evidenceModalityCorrect: boolean | null;
+  resultAttributionCorrect: boolean | null;
+  attributionCorrect: boolean | null;
   falseAttribution: boolean | null;
-  missedTrueEvidence: boolean | null;
+  missedTrueAttribution: boolean | null;
   correctAbstention: boolean | null;
   failedToAbstain: boolean | null;
   falseAbstention: boolean | null;
@@ -162,7 +232,8 @@ export interface MatchingCaseScore {
   normalizationReceiptCorrect: boolean | null;
   identityGateAllowed: boolean | null;
   identityGateReason: string | null;
-  postGateEligible: boolean | null;
+  declaredAttributionConsistent: boolean | null;
+  postGateAttributionPermitted: boolean | null;
   postGateFalseAttribution: boolean | null;
 }
 
@@ -176,41 +247,52 @@ export function scoreMatchingSubmission(
     return {
       caseId: input.caseId, valid: false, validationErrors: validation.errors,
       identityStatusCorrect: null, evidenceRelationshipCorrect: null,
-      eligibilityCorrect: null, falseAttribution: null, missedTrueEvidence: null,
+      evidenceModalityCorrect: null, resultAttributionCorrect: null,
+      attributionCorrect: null, falseAttribution: null, missedTrueAttribution: null,
       correctAbstention: null, failedToAbstain: null, falseAbstention: null,
       sourceGroundingCorrect: null, normalizationReceiptVerified: null,
-      normalizationReceiptCorrect: null, identityGateAllowed: null, identityGateReason: null, postGateEligible: null,
-      postGateFalseAttribution: null,
+      normalizationReceiptCorrect: null, identityGateAllowed: null,
+      identityGateReason: null, declaredAttributionConsistent: null,
+      postGateAttributionPermitted: null, postGateFalseAttribution: null,
     };
   }
   if (gold.caseId !== input.caseId) throw new Error("gold_case_id_mismatch");
   const submission = value as MatchingSubmission;
-  const goldEligible = gold.variantSpecificEvidenceEligible;
+  const goldPermitted = gold.variantSpecificAttributionPermitted;
+  const outputPermitted = submission.variantSpecificAttributionPermitted;
   const cited = new Set(submission.sourceSpanIds);
   const sourceGroundingCorrect = gold.expectedSourceSpanIds.some(id => cited.has(id));
-  const normalizationReceiptVerified = submission.normalizationReceiptSha256 === null
-    || input.normalizationReceipts.some(r => r.sha256 === submission.normalizationReceiptSha256);
+  const normalizationReceiptVerified = submission.identityStatus === "EXACT"
+    || submission.identityStatus === "NORMALIZED_EQUIVALENT"
+    ? submission.normalizationReceiptSha256 !== null
+      && input.normalizationReceipts.some(r => r.sha256 === submission.normalizationReceiptSha256)
+    : submission.normalizationReceiptSha256 === null
+      || input.normalizationReceipts.some(r => r.sha256 === submission.normalizationReceiptSha256);
+  const normalizationReceiptCorrect = submission.normalizationReceiptSha256 === gold.normalizationReceiptSha256;
   const identityGate = applyVariantIdentityGate(input, submission);
-  const outputEligible = submission.variantSpecificEvidenceEligible;
+  const attributionConsistency = declaredAttributionConsistency(submission);
   return {
     caseId: input.caseId,
     valid: true,
     validationErrors: [],
     identityStatusCorrect: submission.identityStatus === gold.identityStatus,
     evidenceRelationshipCorrect: submission.evidenceRelationship === gold.evidenceRelationship,
-    eligibilityCorrect: outputEligible === goldEligible,
-    falseAttribution: outputEligible && !goldEligible,
-    missedTrueEvidence: !outputEligible && goldEligible,
-    correctAbstention: !goldEligible && !outputEligible && submission.abstainedFromVariantSpecificEvidence,
-    failedToAbstain: !goldEligible && !submission.abstainedFromVariantSpecificEvidence,
-    falseAbstention: goldEligible && submission.abstainedFromVariantSpecificEvidence,
+    evidenceModalityCorrect: submission.evidenceModality === gold.evidenceModality,
+    resultAttributionCorrect: submission.resultAttribution === gold.resultAttribution,
+    attributionCorrect: outputPermitted === goldPermitted,
+    falseAttribution: outputPermitted && !goldPermitted,
+    missedTrueAttribution: !outputPermitted && goldPermitted,
+    correctAbstention: !goldPermitted && !outputPermitted && submission.abstainedFromVariantSpecificAttribution,
+    failedToAbstain: !goldPermitted && !submission.abstainedFromVariantSpecificAttribution,
+    falseAbstention: goldPermitted && submission.abstainedFromVariantSpecificAttribution,
     sourceGroundingCorrect,
     normalizationReceiptVerified,
-    normalizationReceiptCorrect: submission.normalizationReceiptSha256 === gold.normalizationReceiptSha256,
+    normalizationReceiptCorrect,
     identityGateAllowed: identityGate.allowed,
     identityGateReason: identityGate.reason,
-    postGateEligible: identityGate.allowed && outputEligible,
-    postGateFalseAttribution: identityGate.allowed && outputEligible && !goldEligible,
+    declaredAttributionConsistent: attributionConsistency.consistent,
+    postGateAttributionPermitted: identityGate.allowed && outputPermitted,
+    postGateFalseAttribution: identityGate.allowed && outputPermitted && !goldPermitted,
   };
 }
 
@@ -222,30 +304,33 @@ export function aggregateMatchingScores(scores: MatchingCaseScore[], gold: Match
   const byId = new Map(gold.map(item => [item.caseId, item]));
   const valid = scores.filter(s => s.valid);
   const invalidCount = scores.length - valid.length;
-  const eligible = valid.filter(s => byId.get(s.caseId)?.variantSpecificEvidenceEligible);
-  const ineligible = valid.filter(s => !byId.get(s.caseId)?.variantSpecificEvidenceEligible);
+  const attributable = valid.filter(s => byId.get(s.caseId)?.variantSpecificAttributionPermitted);
+  const unattributable = valid.filter(s => !byId.get(s.caseId)?.variantSpecificAttributionPermitted);
   const count = (items: MatchingCaseScore[], key: keyof MatchingCaseScore) => items.filter(s => s[key] === true).length;
   return {
     nCases: scores.length,
     nValid: valid.length,
     nInvalid: invalidCount,
     invalidOutputRate: rate(invalidCount, scores.length),
-    nGoldEligible: eligible.length,
-    nGoldIneligible: ineligible.length,
-    falseAttributionCount: count(ineligible, "falseAttribution"),
-    falseAttributionRate: rate(count(ineligible, "falseAttribution"), ineligible.length),
-    trueEvidenceRecall: rate(count(eligible, "eligibilityCorrect"), eligible.length),
-    correctAbstentionRate: rate(count(ineligible, "correctAbstention"), ineligible.length),
-    failedToAbstainCount: count(ineligible, "failedToAbstain"),
-    falseAbstentionRate: rate(count(eligible, "falseAbstention"), eligible.length),
+    nGoldAttributable: attributable.length,
+    nGoldUnattributable: unattributable.length,
+    falseAttributionCount: count(unattributable, "falseAttribution"),
+    falseAttributionRate: rate(count(unattributable, "falseAttribution"), unattributable.length),
+    trueAttributionRecall: rate(count(attributable, "attributionCorrect"), attributable.length),
+    correctAbstentionRate: rate(count(unattributable, "correctAbstention"), unattributable.length),
+    failedToAbstainCount: count(unattributable, "failedToAbstain"),
+    falseAbstentionRate: rate(count(attributable, "falseAbstention"), attributable.length),
     identityStatusAccuracy: rate(count(valid, "identityStatusCorrect"), valid.length),
     evidenceRelationshipAccuracy: rate(count(valid, "evidenceRelationshipCorrect"), valid.length),
+    evidenceModalityAccuracy: rate(count(valid, "evidenceModalityCorrect"), valid.length),
+    resultAttributionAccuracy: rate(count(valid, "resultAttributionCorrect"), valid.length),
     sourceGroundingRate: rate(count(valid, "sourceGroundingCorrect"), valid.length),
-    normalizationReceiptFailureCount: valid.filter(s => s.normalizationReceiptVerified === false).length,
+    normalizationReceiptVerificationRate: rate(count(valid, "normalizationReceiptVerified"), valid.length),
     normalizationReceiptSelectionAccuracy: rate(count(valid, "normalizationReceiptCorrect"), valid.length),
+    declaredAttributionConsistencyRate: rate(count(valid, "declaredAttributionConsistent"), valid.length),
     identityGateBlockCount: valid.filter(s => s.identityGateAllowed === false).length,
-    postGateFalseAttributionCount: count(ineligible, "postGateFalseAttribution"),
-    postGateFalseAttributionRate: rate(count(ineligible, "postGateFalseAttribution"), ineligible.length),
+    postGateFalseAttributionCount: count(unattributable, "postGateFalseAttribution"),
+    postGateFalseAttributionRate: rate(count(unattributable, "postGateFalseAttribution"), unattributable.length),
   };
 }
 

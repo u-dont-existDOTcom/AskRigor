@@ -186,7 +186,7 @@ describe("the planning call's rubric and schema with the first-look rule (owner 
 
 // The planning call's reply: the guard -----------------------------------------------------------------------------------
 
-const KEY = "sk-ant-api03-synthetic-key-for-tests-only-0123456789";
+const KEY = ["sk", "test", "x".repeat(48)].join("-");
 const SEARCHED_PAGE = "https://example.org/a-page-on-throat-pain";
 const SEARCHED = new Set([SEARCHED_PAGE]);
 const DRAFT = {

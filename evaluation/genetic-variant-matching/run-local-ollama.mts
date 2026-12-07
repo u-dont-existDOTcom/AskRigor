@@ -19,7 +19,7 @@ const BASE = import.meta.dirname;
 const MODEL = "orcarouter/Qwen3.8-27B-Uncensored:latest";
 const OLLAMA = "http://127.0.0.1:11434";
 const RUN_ID = process.argv.find(arg => arg.startsWith("--run-id="))?.slice("--run-id=".length)
-  ?? "20261207-local-qwen27b-synthetic-development-smoke-001";
+  ?? "20261207-local-qwen27b-synthetic-v02-smoke-001";
 if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$/u.test(RUN_ID)) throw new Error("RUN_ID_INVALID");
 const RUN_DIR = join(BASE, "runs", RUN_ID);
 const RAW_DIR = join(RUN_DIR, "raw");
@@ -47,8 +47,8 @@ function parseRawResponse(raw: Record<string, unknown>, caseId: string): unknown
 
 async function main(): Promise<void> {
   const [packetText, goldText, schemaText, scoringSource, benchmarkReadme, scoringReadme] = await Promise.all([
-    fileText(join(BASE, "fixtures", "development-packets-v0.1.0.json")),
-    fileText(join(BASE, "fixtures", "development-gold-v0.1.0.json")),
+    fileText(join(BASE, "fixtures", "development-packets-v0.2.0.json")),
+    fileText(join(BASE, "fixtures", "development-gold-v0.2.0.json")),
     fileText(join(BASE, "schemas", "submission.schema.json")),
     fileText(join(BASE, "src", "score.ts")),
     fileText(join(BASE, "README.md")),
@@ -243,7 +243,7 @@ async function main(): Promise<void> {
     descriptiveDifference_B_minus_A: {
       falseAttributionRate: Number(scoreB.aggregate.falseAttributionRate ?? 0) - Number(scoreA.aggregate.falseAttributionRate ?? 0),
       postGateFalseAttributionRate: Number(scoreB.aggregate.postGateFalseAttributionRate ?? 0) - Number(scoreA.aggregate.postGateFalseAttributionRate ?? 0),
-      trueEvidenceRecall: Number(scoreB.aggregate.trueEvidenceRecall ?? 0) - Number(scoreA.aggregate.trueEvidenceRecall ?? 0),
+      trueAttributionRecall: Number(scoreB.aggregate.trueAttributionRecall ?? 0) - Number(scoreA.aggregate.trueAttributionRecall ?? 0),
       correctAbstentionRate: Number(scoreB.aggregate.correctAbstentionRate ?? 0) - Number(scoreA.aggregate.correctAbstentionRate ?? 0),
     },
     interpretation: "Seven synthetic development cases, one local model snapshot, one run per condition. Descriptive smoke test only; no inferential or clinical claim.",
@@ -262,8 +262,8 @@ async function main(): Promise<void> {
       `${RUN_DIR}/prompts/system-${code}.txt`,
     ]),
     metricsPath,
-    join(BASE, "fixtures", "development-packets-v0.1.0.json"),
-    join(BASE, "fixtures", "development-gold-v0.1.0.json"),
+    join(BASE, "fixtures", "development-packets-v0.2.0.json"),
+    join(BASE, "fixtures", "development-gold-v0.2.0.json"),
     join(BASE, "schemas", "submission.schema.json"),
     runConfigPath,
   ];
@@ -273,8 +273,8 @@ async function main(): Promise<void> {
       role: path.includes("/raw/") ? "raw_model_response"
         : path.includes("/parsed/") ? "parsed_model_submission"
           : path.includes("/prompts/") ? "exact_prompt"
-            : path.endsWith("development-gold-v0.1.0.json") ? "separate_gold_key"
-              : path.endsWith("development-packets-v0.1.0.json") ? "input_dataset"
+            : path.endsWith("development-gold-v0.2.0.json") ? "separate_gold_key"
+              : path.endsWith("development-packets-v0.2.0.json") ? "input_dataset"
                 : path.endsWith("submission.schema.json") ? "output_schema"
                   : path.endsWith("run-config.json") ? "immutable_run_configuration"
                     : "scored_metrics",
@@ -294,14 +294,14 @@ async function main(): Promise<void> {
     createdAt: new Date().toISOString(),
     benchmark: {
       id: "askrigor-genetic-variant-matching",
-      version: "0.1.0",
+      version: "0.2.0",
       sourceIdentity: { kind: "SHA256", value: benchmarkSourceIdentity },
       datasetIdentity: { kind: "SHA256", value: datasetIdentity },
       license: "Synthetic authored development fixtures; repository license applies.",
     },
     evaluator: {
       id: "askrigor-genetic-variant-matching-scorer",
-      version: "0.1.0",
+      version: "0.2.0",
       sourceIdentity: { kind: "SHA256", value: evaluatorIdentity, path: "evaluation/genetic-variant-matching/src/score.ts" },
       scoringMode: "DETERMINISTIC",
     },

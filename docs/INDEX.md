@@ -850,6 +850,11 @@ Current owner requirements and verified code/evidence outrank stale plans or sum
 - `docs/audits/2026-12-05-prs-reporting-and-clinical-validity-audit.md` — PRS-RS, PGS Catalog, ACMG and eMERGE implementation evidence and limits.
 - `docs/audits/2026-12-05-genetic-analysis-software-matrix.md` — input formats, capabilities, defaults and limits of established genetic-analysis tools.
 - `docs/audits/2026-12-05-consumer-genetics-and-clinical-ai-validation-audit.md` — DTC confirmation and clinical-AI reporting, bias and evaluation guidance.
+- `docs/audits/2026-12-06-genetic-variant-discipline-evidence-review.md` — additional AI-assisted variant-literature benchmark and clinical reanalysis evidence review; access and source limitations retained.
 - `docs/superpowers/plans/2026-12-05-genetic-variant-discipline.md` — implementation plan and acceptance boundary for extending HRP's existing genetics rule.
 - `docs/state/GENETIC-VARIANT-DISCIPLINE-CURRENT-STATE.md` — branch-specific continuation checkpoint.
 - `evaluation/genetic-variant-matching/README.md` — development-only paired benchmark for exact variant-to-publication identity and evidence attribution.
+- `evaluation/genetic-variant-matching/real-source-adjudication-protocol-v0.1.0.md` — proposed independent source-to-variant adjudication protocol; no real gold labels assigned yet.
+- `evaluation/genetic-variant-matching/source-pools/README.md` — provenance, counts, license boundaries and reuse limits for PM3-Bench and ClinGen ERepo candidate pools.
+- `scripts/erepo_ps3_bs3_candidate_index.py` — reproducible metadata-only ERepo PS3/BS3 candidate extraction with source hashes.
+- `evaluation/genetic-variant-matching/source-pools/README.md` — provenance and reuse boundaries for public real-source candidate pools.

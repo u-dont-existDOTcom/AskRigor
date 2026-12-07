@@ -23,7 +23,7 @@ import {
 // Owner answer 301a (13 Nov 2026): AskRigor's own review of a draft answer, for dev accounts, as advice only. No test
 // reaches the network: the module's client is a fake.
 
-const KEY = "sk-ant-api03-synthetic-key-for-tests-only-0123456789";
+const KEY = ["sk", "test", "x".repeat(48)].join("-");
 const KEY_FILE = "/run/secret/reviewer-key";
 const PLANNER_KEY_FILE = "/run/secret/planner-key";
 const ENV = { ASKRIGOR_RESEARCH_REVIEWER: "on", ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: KEY_FILE };

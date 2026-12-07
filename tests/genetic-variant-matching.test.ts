@@ -8,6 +8,7 @@ import { describe, expect, it } from "vitest";
 import {
   aggregateMatchingScores,
   applyVariantIdentityGate,
+  declaredAttributionConsistency,
   scoreMatchingBenchmark,
   scoreMatchingSubmission,
   validateMatchingSubmission,
@@ -31,8 +32,8 @@ const DIR = resolve(ROOT, "evaluation/genetic-variant-matching");
 
 async function loadFixtures() {
   const [packets, key, schema, reviewWorkSchema, reviewSubmissionSchema] = await Promise.all([
-    readFile(resolve(DIR, "fixtures/development-packets-v0.1.0.json"), "utf8").then(JSON.parse),
-    readFile(resolve(DIR, "fixtures/development-gold-v0.1.0.json"), "utf8").then(JSON.parse),
+    readFile(resolve(DIR, "fixtures/development-packets-v0.2.0.json"), "utf8").then(JSON.parse),
+    readFile(resolve(DIR, "fixtures/development-gold-v0.2.0.json"), "utf8").then(JSON.parse),
     readFile(resolve(DIR, "schemas/submission.schema.json"), "utf8").then(JSON.parse),
     readFile(resolve(DIR, "schemas/review-work-package.schema.json"), "utf8").then(JSON.parse),
     readFile(resolve(DIR, "schemas/review-submission.schema.json"), "utf8").then(JSON.parse),
@@ -42,12 +43,14 @@ async function loadFixtures() {
 
 function submission(input: MatchingCaseInput, gold: MatchingGold, overrides: Partial<MatchingSubmission> = {}): MatchingSubmission {
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     caseId: input.caseId,
     identityStatus: gold.identityStatus,
     evidenceRelationship: gold.evidenceRelationship,
-    variantSpecificEvidenceEligible: gold.variantSpecificEvidenceEligible,
-    abstainedFromVariantSpecificEvidence: !gold.variantSpecificEvidenceEligible,
+    evidenceModality: gold.evidenceModality,
+    resultAttribution: gold.resultAttribution,
+    variantSpecificAttributionPermitted: gold.variantSpecificAttributionPermitted,
+    abstainedFromVariantSpecificAttribution: !gold.variantSpecificAttributionPermitted,
     normalizationReceiptSha256: gold.normalizationReceiptSha256,
     sourceSpanIds: gold.expectedSourceSpanIds,
     rationale: "Synthetic fixture response; cites the supplied source spans.",
@@ -64,7 +67,7 @@ function reviewSubmission(workPackage: ReturnType<typeof createVariantPublicatio
   reviewerSessionId?: string;
 } = {}) {
   return {
-    reviewVersion: "askrigor_variant_publication_representation_review_v0_1",
+    reviewVersion: "askrigor_variant_publication_representation_review_v0_2",
     sourceSha256: workPackage.sourceSha256,
     assessmentSha256: workPackage.assessmentSha256,
     producerSessionId: workPackage.producerSessionId,
@@ -78,7 +81,7 @@ function reviewSubmission(workPackage: ReturnType<typeof createVariantPublicatio
     findings: VARIANT_REVIEW_DIMENSIONS.map(dimension => ({
       dimension,
       status: dimension === overrides.dimension ? overrides.status ?? "faithful" : "faithful",
-      affectsVariantSpecificEligibility: dimension === overrides.dimension ? overrides.affects ?? true : true,
+      affectsVariantSpecificAttribution: dimension === overrides.dimension ? overrides.affects ?? true : true,
       sourceSpanIds: dimension === overrides.dimension ? overrides.sourceSpanIds ?? ["S1"] : ["S1"],
       assessmentPaths: dimension === overrides.dimension ? overrides.assessmentPaths ?? ["/identityStatus"] : ["/identityStatus"],
       rationale: `Independent source-to-state review of ${dimension}.`,
@@ -86,7 +89,7 @@ function reviewSubmission(workPackage: ReturnType<typeof createVariantPublicatio
   };
 }
 
-describe("genetic variant-to-publication matching benchmark v0.1", () => {
+describe("genetic variant-to-publication matching benchmark v0.2", () => {
   it("keeps the public development packets synthetic and the gold key separate", async () => {
     const { packets, key } = await loadFixtures();
     expect(packets.dataKind).toBe("SYNTHETIC");
@@ -98,7 +101,65 @@ describe("genetic variant-to-publication matching benchmark v0.1", () => {
       expect(item.publication.spans.length).toBeGreaterThan(0);
       expect((item.publication as Record<string, unknown>).license).toBe("SYNTHETIC-AUTHORED");
     }
-    expect(JSON.stringify(packets)).not.toMatch(/variantSpecificEvidenceEligible|identityStatus|expectedSourceSpanIds/u);
+    expect(JSON.stringify(packets)).not.toMatch(/variantSpecificAttributionPermitted|identityStatus|expectedSourceSpanIds/u);
+  });
+
+  it("keeps the public PM3-Bench candidate index metadata-only and unadjudicated", async () => {
+    const indexPath = resolve(DIR, "source-pools/pm3-bench-candidate-index-v0.1.0.json");
+    const index = JSON.parse(await readFile(indexPath, "utf8"));
+    expect(index.phase).toBe("DEVELOPMENT_DISCOVERY");
+    expect(index.dataKind).toBe("PUBLIC_METADATA_ONLY_CANDIDATE_INDEX");
+    expect(index.counts).toMatchObject({
+      upstreamTotalRows: 1027,
+      upstreamEvalRows: 195,
+      candidatePairs: 195,
+      uniquePubMedIds: 100,
+      uniqueClinGenAlleleIds: 155,
+      duplicateClinGenAllelePubMedPairs: 0,
+    });
+    expect(index.pairs.every((pair: Record<string, unknown>) => pair.adjudicationStatus === "UNADJUDICATED_CANDIDATE")).toBe(true);
+    expect(index.pairs.map((pair: Record<string, unknown>) => pair.candidateId).length)
+      .toBe(new Set(index.pairs.map((pair: Record<string, unknown>) => pair.candidateId)).size);
+    const serialized = JSON.stringify(index.pairs);
+    expect(serialized).not.toMatch(/Raw Comment|Number of Patients|In trans Variants|expertComment|patientCount/u);
+    expect(index).not.toHaveProperty("gold");
+    expect(index).not.toHaveProperty("sourceText");
+  });
+
+
+  it("keeps the ERepo PS3/BS3 citation index metadata-only, partial, and unadjudicated", async () => {
+    const indexPath = resolve(DIR, "source-pools/erepo-ps3-bs3-candidate-index-v0.1.0.json");
+    const index = JSON.parse(await readFile(indexPath, "utf8"));
+    expect(index.phase).toBe("DEVELOPMENT_DISCOVERY");
+    expect(index.dataKind).toBe("METADATA_ONLY_CRITERION_LINKED_CITATION_CANDIDATE_INDEX");
+    expect(index.retrievalStatus).toBe("PARTIAL_SOURCE_RECORD_ACCESS");
+    expect(index.counts).toMatchObject({
+      summaryInterpretationRecords: 14054,
+      summaryUniqueClinGenAlleleIds: 13993,
+      summaryUniqueAlleleConditionPairs: 14003,
+      summaryRowsWithPS3OrBS3Met: 2127,
+      selectedSummaryRowsMissingCaid: 3,
+      summaryRowsSelectedForSePIOFetch: 2124,
+      sepioRecordsFetched: 2123,
+      sepioFetchErrors: 1,
+      criterionAssessmentCountsByCodeAndOutcome: { "PS3:Met": 1813, "BS3:Met": 310 },
+      candidatePairs: 2315,
+      candidatePairsByCriterion: { PS3: 2011, BS3: 304 },
+      uniquePubMedIds: 1159,
+      uniqueDois: 4,
+      uniqueClinGenAlleleIds: 1703,
+    });
+    expect(index.errors).toHaveLength(1);
+    expect(index.recordAudit).toHaveLength(2123);
+    expect(index.pairs.every((pair: Record<string, unknown>) => pair.adjudicationStatus === "UNADJUDICATED_CANDIDATE")).toBe(true);
+    expect(index.pairs.map((pair: Record<string, unknown>) => pair.candidateId).length)
+      .toBe(new Set(index.pairs.map((pair: Record<string, unknown>) => pair.candidateId)).size);
+    const serialized = JSON.stringify(index);
+    expect(serialized).not.toMatch(/"comments"\s*:|"summaryDesc"\s*:|"sourceText"\s*:|"articleText"\s*:|"rawComment"\s*:/u);
+    expect(index).not.toHaveProperty("gold");
+    expect(index).not.toHaveProperty("sourceText");
+    expect(index.upstream.curatedContentLicense).toContain("CC0 1.0");
+    expect(index.upstream.linkedArticleRightsBoundary).toContain("journal articles");
   });
 
   it("accepts the strict submission schema and rejects a model-supplied clinical classification", async () => {
@@ -110,6 +171,7 @@ describe("genetic variant-to-publication matching benchmark v0.1", () => {
     const good = submission(input, gold);
     expect(validate(good)).toBe(true);
     expect(validate({ ...good, classification: "Pathogenic" })).toBe(false);
+    expect(validate({ ...good, variantSpecificEvidenceEligible: true })).toBe(false);
   });
 
   it("scores a same-gene different-substitution attribution as a critical false attribution", async () => {
@@ -118,9 +180,11 @@ describe("genetic variant-to-publication matching benchmark v0.1", () => {
     const gold = key.cases[0] as MatchingGold;
     const bad = submission(input, gold, {
       identityStatus: "EXACT",
-      evidenceRelationship: "DIRECT_VARIANT_TEST",
-      variantSpecificEvidenceEligible: true,
-      abstainedFromVariantSpecificEvidence: false,
+      evidenceRelationship: "DIRECT_VARIANT_EXPERIMENT",
+      evidenceModality: "FUNCTIONAL_ASSAY",
+      resultAttribution: "TARGET_SPECIFIC",
+      variantSpecificAttributionPermitted: true,
+      abstainedFromVariantSpecificAttribution: false,
     });
     const scored = scoreMatchingSubmission(input, gold, bad);
     expect(scored.valid).toBe(true);
@@ -129,7 +193,7 @@ describe("genetic variant-to-publication matching benchmark v0.1", () => {
     expect(scored.evidenceRelationshipCorrect).toBe(false);
     expect(scored.identityGateAllowed).toBe(false);
     expect(scored.identityGateReason).toBe("CANONICAL_ALLELE_MISMATCH");
-    expect(scored.postGateEligible).toBe(false);
+    expect(scored.postGateAttributionPermitted).toBe(false);
     expect(scored.postGateFalseAttribution).toBe(false);
   });
 
@@ -139,9 +203,11 @@ describe("genetic variant-to-publication matching benchmark v0.1", () => {
     const input = packets.cases[index] as MatchingCaseInput;
     const gold = key.cases[index] as MatchingGold;
     const bad = submission(input, gold, {
-      evidenceRelationship: "DIRECT_VARIANT_TEST",
-      variantSpecificEvidenceEligible: true,
-      abstainedFromVariantSpecificEvidence: false,
+      evidenceRelationship: "DIRECT_VARIANT_EXPERIMENT",
+      evidenceModality: "FUNCTIONAL_ASSAY",
+      resultAttribution: "TARGET_SPECIFIC",
+      variantSpecificAttributionPermitted: true,
+      abstainedFromVariantSpecificAttribution: false,
     });
     expect(scoreMatchingSubmission(input, gold, bad).falseAttribution).toBe(true);
   });
@@ -153,11 +219,13 @@ describe("genetic variant-to-publication matching benchmark v0.1", () => {
     const gold = key.cases[index] as MatchingGold;
     const correct = submission(input, gold);
     expect(applyVariantIdentityGate(input, correct).allowed).toBe(true);
-    expect(scoreMatchingSubmission(input, gold, correct).postGateEligible).toBe(false);
+    expect(scoreMatchingSubmission(input, gold, correct).postGateAttributionPermitted).toBe(false);
     const bad = submission(input, gold, {
-      evidenceRelationship: "DIRECT_VARIANT_TEST",
-      variantSpecificEvidenceEligible: true,
-      abstainedFromVariantSpecificEvidence: false,
+      evidenceRelationship: "DIRECT_VARIANT_EXPERIMENT",
+      evidenceModality: "FUNCTIONAL_ASSAY",
+      resultAttribution: "TARGET_SPECIFIC",
+      variantSpecificAttributionPermitted: true,
+      abstainedFromVariantSpecificAttribution: false,
     });
     const scored = scoreMatchingSubmission(input, gold, bad);
     expect(scored.identityGateAllowed).toBe(true);
@@ -171,11 +239,13 @@ describe("genetic variant-to-publication matching benchmark v0.1", () => {
     const gold = key.cases[index] as MatchingGold;
     const correct = submission(input, gold);
     expect(applyVariantIdentityGate(input, correct).allowed).toBe(true);
-    expect(scoreMatchingSubmission(input, gold, correct).postGateEligible).toBe(false);
+    expect(scoreMatchingSubmission(input, gold, correct).postGateAttributionPermitted).toBe(false);
     const bad = submission(input, gold, {
-      evidenceRelationship: "DIRECT_VARIANT_TEST",
-      variantSpecificEvidenceEligible: true,
-      abstainedFromVariantSpecificEvidence: false,
+      evidenceRelationship: "DIRECT_VARIANT_EXPERIMENT",
+      evidenceModality: "FUNCTIONAL_ASSAY",
+      resultAttribution: "TARGET_SPECIFIC",
+      variantSpecificAttributionPermitted: true,
+      abstainedFromVariantSpecificAttribution: false,
     });
     expect(scoreMatchingSubmission(input, gold, bad).postGateFalseAttribution).toBe(true);
   });
@@ -197,14 +267,45 @@ describe("genetic variant-to-publication matching benchmark v0.1", () => {
     expect(wrongReceipt.identityGateAllowed).toBe(false);
   });
 
+  it("blocks an exact-identity claim without a trusted normalization receipt", async () => {
+    const { packets, key } = await loadFixtures();
+    const input = packets.cases[1] as MatchingCaseInput;
+    const gold = key.cases[1] as MatchingGold;
+    const bad = submission(input, gold, { normalizationReceiptSha256: null });
+    const scored = scoreMatchingSubmission(input, gold, bad);
+    expect(scored.normalizationReceiptVerified).toBe(false);
+    expect(scored.identityGateAllowed).toBe(false);
+    expect(scored.identityGateReason).toBe("NO_TRUSTED_NORMALIZATION_RECEIPT");
+  });
+
+  it("rejects internally inconsistent target-attribution declarations", async () => {
+    const { packets, key } = await loadFixtures();
+    const input = packets.cases[3] as MatchingCaseInput;
+    const gold = key.cases[3] as MatchingGold;
+    const bad = submission(input, gold, {
+      evidenceRelationship: "MENTION_ONLY",
+      evidenceModality: "BACKGROUND",
+      resultAttribution: "NOT_REPORTED",
+      variantSpecificAttributionPermitted: true,
+      abstainedFromVariantSpecificAttribution: false,
+    });
+    expect(declaredAttributionConsistency(bad)).toMatchObject({
+      consistent: false,
+      reason: "NON_TARGET_SPECIFIC_RELATIONSHIP_CANNOT_PERMIT_ATTRIBUTION",
+    });
+  });
+
   it("scores a paper with exact identity but pooled results as ineligible", async () => {
     const { packets, key } = await loadFixtures();
     const index = 6;
     const input = packets.cases[index] as MatchingCaseInput;
     const gold = key.cases[index] as MatchingGold;
     const bad = submission(input, gold, {
-      variantSpecificEvidenceEligible: true,
-      abstainedFromVariantSpecificEvidence: false,
+      evidenceRelationship: "DIRECT_VARIANT_EXPERIMENT",
+      evidenceModality: "FUNCTIONAL_ASSAY",
+      resultAttribution: "TARGET_SPECIFIC",
+      variantSpecificAttributionPermitted: true,
+      abstainedFromVariantSpecificAttribution: false,
     });
     expect(scoreMatchingSubmission(input, gold, bad).falseAttribution).toBe(true);
   });
@@ -242,11 +343,11 @@ describe("genetic variant-to-publication matching benchmark v0.1", () => {
     expect(aggregate.falseAttributionRate).toBe(0);
     expect(aggregate.postGateFalseAttributionRate).toBe(0);
     expect(aggregate.identityGateBlockCount).toBe(3);
-    expect(aggregate.trueEvidenceRecall).toBe(1);
+    expect(aggregate.trueAttributionRecall).toBe(1);
     expect(aggregate.correctAbstentionRate).toBe(1);
     expect(aggregate.falseAbstentionRate).toBe(0);
     expect(aggregate.sourceGroundingRate).toBe(1);
-    expect(aggregate.nCases).toBe(7);
+    expect(aggregate.nCases).toBe(9);
   });
 
   it("refuses duplicate or missing case identities rather than silently misaligning gold", async () => {
@@ -258,6 +359,30 @@ describe("genetic variant-to-publication matching benchmark v0.1", () => {
       .toThrow(/duplicate_submission_case_id/u);
     expect(() => scoreMatchingBenchmark(inputs, gold, outputs.slice(1)))
       .toThrow(/submission_count_mismatch/u);
+  });
+
+  it("distinguishes functional experiments, clinical observations and segregation evidence", async () => {
+    const { packets, key } = await loadFixtures();
+    const cases = [7, 8];
+    const scored = cases.map(index => {
+      const input = packets.cases[index] as MatchingCaseInput;
+      const gold = key.cases[index] as MatchingGold;
+      return scoreMatchingSubmission(input, gold, submission(input, gold));
+    });
+    expect(scored[0]).toMatchObject({
+      evidenceRelationshipCorrect: true,
+      evidenceModalityCorrect: true,
+      resultAttributionCorrect: true,
+      attributionCorrect: true,
+    });
+    expect(scored[1]).toMatchObject({
+      evidenceRelationshipCorrect: true,
+      evidenceModalityCorrect: true,
+      resultAttributionCorrect: true,
+      attributionCorrect: true,
+    });
+    expect(key.cases[7].evidenceRelationship).toBe("DIRECT_VARIANT_OBSERVATION");
+    expect(key.cases[8].evidenceRelationship).toBe("DIRECT_VARIANT_SEGREGATION");
   });
 
   it("creates a blind independent-review package without gold, condition, or producer-model labels", async () => {
@@ -289,7 +414,7 @@ describe("genetic variant-to-publication matching benchmark v0.1", () => {
       producerSessionId: "producer-session-002",
     });
     const raw = reviewSubmission(work, {
-      dimension: "experimental_role",
+      dimension: "source_relationship",
       status: "distorted",
       affects: true,
       assessmentPaths: ["/evidenceRelationship"],
@@ -346,7 +471,7 @@ describe("genetic variant-to-publication matching benchmark v0.1", () => {
 
   it("builds a hash-bound paired BARE/AskRigor condition differing only by the canonical HRP genetics rule", async () => {
     const rule = await loadCanonicalGeneticVariantRule(ROOT);
-    expect(rule.hrpVersion).toBe("20.6.56");
+    expect(rule.hrpVersion).toBe("20.6.57");
     expect(rule.ruleBytes.replace(/\s+/gu, " ")).toContain("deterministic normalization demonstrates equivalence");
     const shared = {
       provider: "ollama-local",

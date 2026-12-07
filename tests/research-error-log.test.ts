@@ -41,6 +41,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const syntheticApiKey = () => ["sk", "test", "x".repeat(48)].join("-");
+
 describe("error-log entry projection", () => {
   it("keeps fixed metadata and shape while dropping identifiers and payloads from errors", () => {
     const entry = buildResearchErrorLogEntry({
@@ -144,7 +146,7 @@ describe("error-log entry projection", () => {
     expect(screenFailedSearch("sleep ABC123 AB1234 AB-12-CD 123456 ref_2 543/21 ΩΒΓ٤٥٦ AB-CD-EF zz_marker BRCA1 IL-6 covid-19 T-cell review"))
       .toBe("sleep BRCA1 IL-6 covid-19 T-cell review");
     expect(screenFailedSearch("ＡＢＣ１２３ ١٢٣٤٥٦ ZX:12:QY")).toBeUndefined();
-    expect(screenFailedSearch("sleep ABC123 sk-syntheticsecret12345678 review")).toBeUndefined();
+    expect(screenFailedSearch(`sleep ABC123 ${syntheticApiKey()} review`)).toBeUndefined();
     expect(screenFailedSearch("sleep AB\u200bC123 review")).toBeUndefined();
   });
 

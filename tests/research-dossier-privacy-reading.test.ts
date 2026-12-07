@@ -139,7 +139,7 @@ describe("the save with the privacy reading on", () => {
 });
 
 describe("the reading on the research planner's API path", () => {
-  const KEY = "sk-ant-api03-synthetic-key-for-tests-only-0123456789";
+  const KEY = ["sk", "test", "x".repeat(48)].join("-");
   const ENV = { ASKRIGOR_RESEARCH_PLANNER: "on", ASKRIGOR_RESEARCH_PLANNER_KEY_FILE: "/run/secret/claude-key",
     ASKRIGOR_RESEARCH_PLANNER_STATE_FILE: "/var/lib/askrigor/planner-state.json" };
   type Body = Anthropic.Beta.MessageCreateParamsNonStreaming;

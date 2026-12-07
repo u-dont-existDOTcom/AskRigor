@@ -22,6 +22,8 @@ import {
   SOURCE_IDENTIFIER_SENTENCES,
 } from "./helpers/research-identifier-texts.js";
 
+const syntheticApiKey = () => ["sk", "test", "x".repeat(48)].join("-");
+
 describe("findings card", () => {
   it("has one canonical text and digest, whatever the key order, spacing or omitted defaults", () => {
     expect(canonicalJson({ b: [2, { d: 1, c: undefined, a: "x" }], a: null })).toBe('{"a":null,"b":[2,{"a":"x","d":1}]}');
@@ -89,7 +91,7 @@ describe("findings card", () => {
       ["See [the thread](https://www.reddit.com/r/HipOA/comments/abc123/x/).", "control_or_markup"],
       ["See [this](https://doi.org/10.1002/art.41142?utm_source=x).", "control_or_markup"],
       ["Line one\nline two", "control_or_markup"],
-      ["Use sk-abcdefghijklmnopqrstuvwxyz to pay.", "secret_like_data"],
+      [`Use ${syntheticApiKey()} to pay.`, "secret_like_data"],
     ] as const) {
       expect(withLead(lead)).toEqual([{ field: "open_leads[0]", reasonCode }]);
     }
@@ -129,7 +131,7 @@ describe("findings card", () => {
     for (const model of ["Example Model 2026-08-06", "vendor/example-model-20250514", "Example (large) 4.1+"]) {
       expect(isSafeReportedModel(model)).toBe(true);
     }
-    for (const model of ["someone@example.org", "https://example.org/model", "sk-abcdefghijklmnopqrstuvwxyz", "<b>model</b>", " x"]) {
+    for (const model of ["someone@example.org", "https://example.org/model", syntheticApiKey(), "<b>model</b>", " x"]) {
       expect(isSafeReportedModel(model)).toBe(false);
     }
   });

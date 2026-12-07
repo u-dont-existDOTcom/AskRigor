@@ -19,7 +19,7 @@ import {
 } from "@askrigor/protocol";
 
 const HRP_SHA_256 =
-  "5d57f465e43fc142128b8e446e1c7695cac09c63a10b5907adf87c735eae0b29";
+  "22a532f1aebfa1dff19c702dfdbe1ad8fcc687bb216003b873d50a1dfd5f6142";
 const UNIVERSAL_SHA_256 =
   "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654";
 
@@ -37,7 +37,7 @@ describe("canonical protocol loader", () => {
   it("derives the HRP manifest from its root attributes", async () => {
     await expect(getProtocolManifest("hrp")).resolves.toMatchObject({
       name: "HRP",
-      version: "20.6.56",
+      version: "20.6.57",
       revisionDate: "2026-12-07"
     });
   });
@@ -118,13 +118,28 @@ describe("canonical protocol loader", () => {
       "Treat unvalidated AI output as a triage hypothesis only",
       "does not replace ACMG/AMP/ClinGen classification",
       "A negative consumer-array result covers only variants actually and reliably assayed",
+      "source relationship",
+      "evidence modality",
+      "direct clinical observation",
+      "direct segregation/phase evidence",
+      "functional assay",
+      "not a functional assay",
+      "must not be represented as PS3/BS3 evidence",
+      "criterion-specific applicability and strength",
+      "result attribution",
+      "pooled/unattributable",
+      "single-variant-study assumption is a retrieval",
+      "heuristic match",
+      "mention-only citation",
       "every literature-derived, variant-specific evidence item",
       "exact target variant",
+      "source relationship",
+      "evidence modality",
       "deterministic normalization demonstrates equivalence",
       "different substitution in the same gene",
       "Exclude mismatched or unresolved evidence",
       "abstain from that evidence-dependent conclusion",
-      "Benchmark variant-to-publication matching separately",
+      "Benchmark variant-to-publication identity, source-relationship extraction, result attribution, criterion",
       "false matches, missed matches, abstention"
     ]) {
       expect(rule).toContain(required);
@@ -143,7 +158,12 @@ describe("canonical protocol loader", () => {
       "AIModelVersionAndDriftMustBeTracked",
       "VariantPublicationDifferentSubstitutionIsNotEvidence",
       "VariantPublicationDeterministicNormalizationIsEquivalent",
-      "VariantPublicationUnresolvedIdentityRequiresAbstention"
+      "VariantPublicationUnresolvedIdentityRequiresAbstention",
+      "VariantPublicationClinicalObservationIsNotFunctionalAssay",
+      "VariantPublicationSegregationIsNotFunctionalAssay",
+      "VariantPublicationPooledResultsAreNotTargetSpecific",
+      "VariantPublicationSingleVariantStudyIsNotIdentityProof",
+      "VariantPublicationMentionOnlyIsNotTargetSpecificEvidence"
     ]) {
       expect(text).toContain(`<Case id="${id}">`);
     }
@@ -361,7 +381,7 @@ describe("canonical protocol loader", () => {
     };
 
     expect(text).toMatch(
-      /<Protocol name="HRP" version="20\.6\.56" revisionDate="2026-12-07"/
+      /<Protocol name="HRP" version="20\.6\.57" revisionDate="2026-12-07"/
     );
     for (const required of [
       '<Revision version="20.5.19" priority="Critical">',

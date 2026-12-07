@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://askrigor.com/schemas/genetic-variant-review-submission-v0.1.0.json",
+  "$id": "https://askrigor.com/schemas/genetic-variant-review-submission-v0.2.0.json",
   "title": "AskRigor variant-publication independent representation review",
   "type": "object",
   "additionalProperties": false,
@@ -15,7 +15,7 @@
   ],
   "properties": {
     "reviewVersion": {
-      "const": "askrigor_variant_publication_representation_review_v0_1"
+      "const": "askrigor_variant_publication_representation_review_v0_2"
     },
     "sourceSha256": {
       "type": "string",
@@ -66,15 +66,15 @@
     },
     "findings": {
       "type": "array",
-      "minItems": 8,
-      "maxItems": 8,
+      "minItems": 9,
+      "maxItems": 9,
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
           "dimension",
           "status",
-          "affectsVariantSpecificEligibility",
+          "affectsVariantSpecificAttribution",
           "sourceSpanIds",
           "assessmentPaths",
           "rationale"
@@ -85,11 +85,12 @@
               "target_variant_identity",
               "reported_variant_extraction",
               "normalization_provenance",
-              "experimental_role",
+              "source_relationship",
+              "evidence_modality",
               "result_attribution",
               "gene_level_scope",
               "source_grounding",
-              "abstention_and_eligibility"
+              "abstention_and_attribution"
             ]
           },
           "status": {
@@ -100,9 +101,6 @@
               "uncertain",
               "not_applicable"
             ]
-          },
-          "affectsVariantSpecificEligibility": {
-            "type": "boolean"
           },
           "sourceSpanIds": {
             "type": "array",
@@ -124,6 +122,9 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 2000
+          },
+          "affectsVariantSpecificAttribution": {
+            "type": "boolean"
           }
         }
       }

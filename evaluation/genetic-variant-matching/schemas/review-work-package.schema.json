@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://askrigor.com/schemas/genetic-variant-review-work-package-v0.1.0.json",
+  "$id": "https://askrigor.com/schemas/genetic-variant-review-work-package-v0.2.0.json",
   "title": "AskRigor variant-publication independent review work package",
   "type": "object",
   "additionalProperties": false,
@@ -15,7 +15,7 @@
   ],
   "properties": {
     "packageVersion": {
-      "const": "askrigor_variant_publication_review_work_package_v0_1"
+      "const": "askrigor_variant_publication_review_work_package_v0_2"
     },
     "phase": {
       "const": "DEVELOPMENT_DISCOVERY"

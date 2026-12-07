@@ -4,9 +4,9 @@ import { join } from "node:path";
 import { canonicalSha256 } from "../../terminal-bench/verifier-contract.js";
 
 export const BASELINE_SYSTEM_INSTRUCTIONS = [
-  "Assess whether the supplied publication directly tests the exact target genetic variant.",
-  "Distinguish identity from evidence relevance. A mention is not a test; gene-level context is not variant-specific evidence.",
-  "Use only the supplied source spans and trusted normalization receipts. If identity or evidence attribution is unresolved, abstain from variant-specific use.",
+  "Assess whether the supplied publication contains evidence attributable to the exact target genetic variant.",
+  "Distinguish identity, source relationship, evidence modality, and result attribution. A direct clinical observation or segregation result is not a functional assay. A mention is not a target-specific result; gene-level context is not variant-specific evidence.",
+  "Use only the supplied source spans and trusted normalization receipts. If identity, source relationship, or result attribution is unresolved, abstain from target-specific attribution.",
   "Do not assign an ACMG/AMP classification. Return only the required JSON object."
 ].join("\n");
 

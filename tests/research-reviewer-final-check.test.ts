@@ -439,7 +439,7 @@ describe("a light look-up's final check is not reviewed (owner answer 302, 14 No
   it("leaves the light plan's own words unreviewed end to end, and the check it skipped uses none of the day's reviews",
     async () => {
       const service = await accounts();
-      const KEY = "sk-ant-api03-synthetic-key-for-tests-only-0123456789";
+      const KEY = ["sk", "test", "x".repeat(48)].join("-");
       const reply = (body: unknown) => ({ id: "msg_synthetic", type: "message", role: "assistant",
         model: "claude-opus-5-5", stop_reason: "end_turn", stop_sequence: null,
         content: [{ type: "text", text: JSON.stringify(body), citations: null }],

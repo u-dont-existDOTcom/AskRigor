@@ -459,7 +459,7 @@ describe("inspect's request for the claims (owner answer 413a)", () => {
 
 // The planner --------------------------------------------------------------------------------------------------------
 
-const KEY = "sk-ant-api03-synthetic-key-for-tests-only-0123456789";
+const KEY = ["sk", "test", "x".repeat(48)].join("-");
 const SOURCE: ResearchPlannerSource = { asked: "does the leaf rinse stop my feet sweating?", researchTarget: TARGET,
   quickAnswer: TEXT, claims: CLAIMS };
 const REPLY = { about: "A rinse made from walnut leaves, used on the feet.", steering_choice: "none", lane: "research",

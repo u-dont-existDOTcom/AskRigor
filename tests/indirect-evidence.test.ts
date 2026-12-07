@@ -104,7 +104,7 @@ describe("the planner's rubric with evidence one step away (promise P90)", () =>
 
 // The call -----------------------------------------------------------------------------------------------------------
 
-const KEY = "sk-ant-api03-synthetic-key-for-tests-only-0123456789";
+const KEY = ["sk", "test", "x".repeat(48)].join("-");
 const SOURCE: ResearchPlannerSource = { asked: "does the leaf rinse stop my feet sweating?", researchTarget:
   "Whether a walnut-leaf rinse lowers foot sweating in adults", quickAnswer: "It was never tested.", claims: ["It was never tested."] };
 const REPLY = { about: "A rinse made from walnut leaves, used on the feet.", steering_choice: "none", lane: "research",

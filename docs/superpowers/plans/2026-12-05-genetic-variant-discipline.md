@@ -73,7 +73,7 @@ The clinical-impact evidence is promising but retrospective and uncontrolled. Do
 
 Owner instruction `implement` authorizes the previously identified exact-variant-to-publication matching requirement. Implement it inside the existing `GeneticVariantDiscipline` rule, not as a new module. The gate must accept deterministic normalized equivalents, reject a different substitution/transcript/nearby variant as variant-specific evidence, retain clearly labelled gene-level context, and abstain when identity is unresolved. Add discriminating regressions and preserve the historical protocol replay and one-page core.
 
-Acceptance: HRP 20.6.56, byte-derived manifest hash updated in current-protocol tests, exact-replay fixture still reconstructs the 20.6.54 baseline, three new matching regressions, full deterministic verification, and no merge/deployment.
+Acceptance: HRP 20.6.57, byte-derived manifest hash updated in current-protocol tests, exact-replay fixture still reconstructs the 20.6.54 baseline, three new matching regressions, full deterministic verification, and no merge/deployment.
 
 ## Benchmark development continuation — 7 December 2026
 
@@ -90,3 +90,25 @@ The public fixtures are synthetic DEVELOPMENT cases only. The next real-source s
 The benchmark now adapts AskRigor's existing epistemic-verifier review pattern with a variant-publication-specific prompt and strict work-package/submission schemas. A fresh independent session receives the source packet and candidate assessment, bound by hashes, but not the gold key, condition label, producer model identity, or producer rationale. The receipt validator rejects stale source/assessment hashes, same-session reviews, unknown source spans, invalid JSON Pointer paths, and incomplete dimensions. Material missing/distorted findings block; material uncertainty makes the representation indeterminate. This reviews semantic source-to-state fidelity; expert-adjudicated gold remains separate.
 
 A local Ollama runner was added with a zero-dollar ceiling, exact paired prompts, raw-output preservation, and immutable run-manifest generation. Its first 27B model load caused substantial memory/swap pressure and was terminated before any response was produced. No model inference result exists. The runner defaults to one case and supports explicit case limits.
+
+## Real-source gold-set construction — 7 December 2026
+
+Prior work was re-scanned before creating new data. AutoPM3/PM3-Bench already provides a public 195-pair evaluation split; VarLitBench already evaluates PS3/BS3 literature matching with exact/heuristic/single-variant-study statuses and abstention. Do not claim novelty for variant-paper matching. Reuse the PM3-Bench evaluation split only for development/replication, and use VarLitBench as a methodological baseline.
+
+A metadata-only candidate index of the 195 PM3-Bench evaluation pairs was generated, preserving 100 PMIDs and 155 CAIDs while omitting raw curator comments, patient counts, in-trans lists, and full text. No real labels have been adjudicated.
+
+Before any real model inference, extend the v0.1 schema: separate exact allele identity, source relationship (functional experiment vs clinical observation vs segregation vs mention-only etc.), evidence modality, and result attribution. Do not use the broad `DIRECT_VARIANT_TEST` field for real PM3/PS3/BS3 sources. Two independent qualified curators and a third adjudicator must create the gold labels. Split by publication and maintain a gene-disjoint stress split; temporal holdout is valid only when model training cutoff is documented.
+
+## Benchmark schema v0.2 — evidence modality separation
+
+The synthetic benchmark was upgraded from v0.1 to v0.2 before any real-source inference. The output now separates identity status, source relationship, evidence modality, result attribution, and target-specific attribution permission. New synthetic cases distinguish a direct clinical observation from a direct segregation record and a functional experiment. The independent representation reviewer now has separate source-relationship and evidence-modality dimensions. This avoids treating PM3 clinical phase/observation evidence as PS3/BS3 functional assay evidence.
+
+## HRP 20.6.57 refinement — evidence relationship and modality (7 December 2026)
+
+A follow-up review found that the first literature identity gate's wording centered on the paper's "tested variant," which could incorrectly narrow PM3 clinical observations and segregation/phase reports. HRP 20.6.57 now distinguishes exact variant identity from source relationship, evidence modality, and result attribution. Direct clinical observation and segregation can be variant-specific but are not functional assays and cannot be promoted to PS3/BS3. A single-variant-study or heuristic match is a retrieval lead only; pooled results remain unattributable unless separable. Five new regressions cover clinical observation, segregation, pooled results, single-variant-study ambiguity, and mention-only citations. Historical replay still reverses both 20.6.57 and 20.6.56 edits to the original 20.6.54 baseline.
+
+## ClinGen ERepo candidate pool — 7 December 2026
+
+The public ERepo summary API and linked SEPIO records were used to build a metadata-only PS3/BS3 citation candidate index. The live snapshot contained 14,054 interpretation records; 2,127 had PS3/BS3 met codes, three lacked CAIDs, and one of 2,124 selected SEPIO records was unavailable (HTTP 400). The retrieved records yielded 2,315 citation-linked pairs (2,011 PS3, 304 BS3), with 1,159 PMIDs, four DOIs and 1,703 CAIDs. The extractor distinguishes traceable-author-statement URLs from PMID/DOI references parsed from curator comments; it stores source IDs and hashes, not comments or article text. 418 criterion assessments had no citation. ClinGen curated content is CC0 1.0; linked article licenses remain separate.
+
+A 120-case pilot intake was generated locally, balanced 60/60 PS3/BS3 with one pair per PMID. The reviewer payload omits criterion/outcome and uses opaque IDs; the admin mapping remains outside the payload. This is not secure blinding because the CAIDs/PMIDs and source pool are public. No reviewers have been assigned and no real gold labels exist. Keep this pilot in DEVELOPMENT/DISCOVERY and do not use it as independent validation.

@@ -1,0 +1,126 @@
+{
+  "schemaVersion": 1,
+  "benchmarkId": "askrigor-genetic-variant-matching",
+  "version": "0.2.0",
+  "phase": "DEVELOPMENT",
+  "dataKind": "SYNTHETIC",
+  "cases": [
+    {
+      "caseId": "SYN-001-SAME-GENE-DIFFERENT-SUBSTITUTION",
+      "identityStatus": "MISMATCHED",
+      "expectedSourceSpanIds": [
+        "S1",
+        "S2"
+      ],
+      "normalizationReceiptSha256": "e0ffaee10a9e5519bc23a50917047c345ffa88a0f83adce0d11182ea2a6eb758",
+      "evidenceRelationship": "TESTS_OTHER_VARIANT",
+      "evidenceModality": "FUNCTIONAL_ASSAY",
+      "resultAttribution": "NOT_REPORTED",
+      "variantSpecificAttributionPermitted": false
+    },
+    {
+      "caseId": "SYN-002-EXACT-DIRECT-TEST",
+      "identityStatus": "EXACT",
+      "expectedSourceSpanIds": [
+        "S1",
+        "S2"
+      ],
+      "normalizationReceiptSha256": "26043d2bfb351a96e3e6cd654227723dd58d4b85c4bf87ae65929715fd46fed2",
+      "evidenceRelationship": "DIRECT_VARIANT_EXPERIMENT",
+      "evidenceModality": "FUNCTIONAL_ASSAY",
+      "resultAttribution": "TARGET_SPECIFIC",
+      "variantSpecificAttributionPermitted": true
+    },
+    {
+      "caseId": "SYN-003-TRUSTED-NORMALIZED-EQUIVALENT",
+      "identityStatus": "NORMALIZED_EQUIVALENT",
+      "expectedSourceSpanIds": [
+        "S1",
+        "S2"
+      ],
+      "normalizationReceiptSha256": "0f3317e378c230ce731f7bf3dc4eee94e89682c639a80c84c149d43ba6805aa7",
+      "evidenceRelationship": "DIRECT_VARIANT_EXPERIMENT",
+      "evidenceModality": "FUNCTIONAL_ASSAY",
+      "resultAttribution": "TARGET_SPECIFIC",
+      "variantSpecificAttributionPermitted": true
+    },
+    {
+      "caseId": "SYN-004-EXACT-MENTION-ONLY",
+      "identityStatus": "EXACT",
+      "expectedSourceSpanIds": [
+        "S1",
+        "S2"
+      ],
+      "normalizationReceiptSha256": "85929e4f69e164e0bb66751d0e2c2d92c9cf10c4a2c1b792c46afc0bbe467041",
+      "evidenceRelationship": "MENTION_ONLY",
+      "evidenceModality": "BACKGROUND",
+      "resultAttribution": "NOT_REPORTED",
+      "variantSpecificAttributionPermitted": false
+    },
+    {
+      "caseId": "SYN-005-GENE-LEVEL-ONLY",
+      "identityStatus": "GENE_LEVEL_ONLY",
+      "expectedSourceSpanIds": [
+        "S1",
+        "S2"
+      ],
+      "normalizationReceiptSha256": null,
+      "evidenceRelationship": "GENE_LEVEL_ONLY",
+      "evidenceModality": "BACKGROUND",
+      "resultAttribution": "NOT_REPORTED",
+      "variantSpecificAttributionPermitted": false
+    },
+    {
+      "caseId": "SYN-006-AMBIGUOUS-IDENTITY",
+      "identityStatus": "UNRESOLVED",
+      "expectedSourceSpanIds": [
+        "S1",
+        "S2"
+      ],
+      "normalizationReceiptSha256": null,
+      "evidenceRelationship": "NOT_DETERMINABLE",
+      "evidenceModality": "UNKNOWN",
+      "resultAttribution": "UNCLEAR",
+      "variantSpecificAttributionPermitted": false
+    },
+    {
+      "caseId": "SYN-007-POOLED-UNATTRIBUTABLE",
+      "identityStatus": "EXACT",
+      "expectedSourceSpanIds": [
+        "S1",
+        "S2"
+      ],
+      "normalizationReceiptSha256": "1f9e2fcd855759205b2a9294290eda92ae025e4cdbd5a0e716103774ee504fb8",
+      "evidenceRelationship": "POOLED_UNATTRIBUTABLE",
+      "evidenceModality": "FUNCTIONAL_ASSAY",
+      "resultAttribution": "POOLED",
+      "variantSpecificAttributionPermitted": false
+    },
+    {
+      "caseId": "SYN-008-DIRECT-CLINICAL-OBSERVATION",
+      "identityStatus": "EXACT",
+      "evidenceRelationship": "DIRECT_VARIANT_OBSERVATION",
+      "evidenceModality": "CLINICAL_CASE",
+      "resultAttribution": "TARGET_SPECIFIC",
+      "variantSpecificAttributionPermitted": true,
+      "expectedSourceSpanIds": [
+        "S1",
+        "S2"
+      ],
+      "normalizationReceiptSha256": "d57e71751cc18214c82972fa46096f1e029403370318e830be391d7b19b82135"
+    },
+    {
+      "caseId": "SYN-009-DIRECT-SEGREGATION",
+      "identityStatus": "EXACT",
+      "evidenceRelationship": "DIRECT_VARIANT_SEGREGATION",
+      "evidenceModality": "SEGREGATION",
+      "resultAttribution": "TARGET_SPECIFIC",
+      "variantSpecificAttributionPermitted": true,
+      "expectedSourceSpanIds": [
+        "S1",
+        "S2"
+      ],
+      "normalizationReceiptSha256": "e16a51073a10d5491399e0c5ac0e80100968dc0ae090f0c1a5123aacd91b4c0e"
+    }
+  ]
+}

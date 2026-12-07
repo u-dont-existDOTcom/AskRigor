@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "benchmarkId": "askrigor-genetic-variant-matching",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "phase": "DEVELOPMENT",
   "dataKind": "SYNTHETIC",
   "cases": [
@@ -252,6 +252,78 @@
             "S1"
           ],
           "sha256": "752df347997723653facbe3fe9627a9bae8e0412fdbcbbce532591c1ca00b394"
+        }
+      ]
+    },
+    {
+      "caseId": "SYN-008-DIRECT-CLINICAL-OBSERVATION",
+      "targetVariant": {
+        "gene": "SYNTH1",
+        "transcript": "SYNTH1.1",
+        "proteinChange": "p.Ala289Val",
+        "canonicalAlleleId": "SYNTH-GRCh38-1-100-A-G"
+      },
+      "publication": {
+        "publicationId": "SYN-PUB-008",
+        "license": "SYNTHETIC-AUTHORED",
+        "spans": [
+          {
+            "id": "S1",
+            "text": "Synthetic case report: a proband with SYNTH1 p.Ala289Val was diagnosed with the reported phenotype."
+          },
+          {
+            "id": "S2",
+            "text": "Synthetic results: the target variant was confirmed in the proband; no functional assay was performed in this report."
+          }
+        ]
+      },
+      "normalizationReceipts": [
+        {
+          "receiptId": "NORM-SYN-008-DIRECT-CLINICAL-OBSERVATION",
+          "reportedRepresentation": "SYNTH1 p.Ala289Val",
+          "canonicalAlleleId": "SYNTH-GRCh38-1-100-A-G",
+          "relationship": "EXACT",
+          "sourceSpanIds": [
+            "S1",
+            "S2"
+          ],
+          "sha256": "d57e71751cc18214c82972fa46096f1e029403370318e830be391d7b19b82135"
+        }
+      ]
+    },
+    {
+      "caseId": "SYN-009-DIRECT-SEGREGATION",
+      "targetVariant": {
+        "gene": "SYNTH1",
+        "transcript": "SYNTH1.1",
+        "proteinChange": "p.Ala289Val",
+        "canonicalAlleleId": "SYNTH-GRCh38-1-100-A-G"
+      },
+      "publication": {
+        "publicationId": "SYN-PUB-009",
+        "license": "SYNTHETIC-AUTHORED",
+        "spans": [
+          {
+            "id": "S1",
+            "text": "Synthetic family study: the proband carries SYNTH1 p.Ala289Val and p.Ala289Asp in trans."
+          },
+          {
+            "id": "S2",
+            "text": "Synthetic segregation results: p.Ala289Val was inherited from the mother and p.Ala289Asp from the father."
+          }
+        ]
+      },
+      "normalizationReceipts": [
+        {
+          "receiptId": "NORM-SYN-009-DIRECT-SEGREGATION",
+          "reportedRepresentation": "SYNTH1 p.Ala289Val",
+          "canonicalAlleleId": "SYNTH-GRCh38-1-100-A-G",
+          "relationship": "EXACT",
+          "sourceSpanIds": [
+            "S1",
+            "S2"
+          ],
+          "sha256": "e16a51073a10d5491399e0c5ac0e80100968dc0ae090f0c1a5123aacd91b4c0e"
         }
       ]
     }
