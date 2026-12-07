@@ -41,3 +41,10 @@ The independent Claude CLI review returned REVISE. v3 preserves the v2 packet an
 ## Freeze gate
 
 v3 remains draft. Do not run model arms, grade outputs, freeze or modify production HRP/Universal until a fresh focused review of the exact v3 model inputs, candidate rule and private key returns PASS. The 22-case pilot remains exploratory and cannot establish population sensitivity/specificity.
+
+
+## Additional v3 near-miss and scope correction — 2026-12-07
+
+- LCM-01, LCM-13 and LCM-17 were strengthened as harder negative controls while retaining the 22-case count. LCM-13 tests a time-varying biomarker that predicts later treatment and outcome but is not affected by prior treatment; LCM-17 tests sequential-trial emulation with a baseline initiation decision only and no dynamic rule or deviation censoring.
+- The pilot does not include a dedicated g-formula case or a dedicated g-estimation/SNMM case. It therefore does not validate selection among the full g-method family; the benchmark claim is limited to the structures actually represented.
+- The current v3 model-input blob is `b45a8c795a9f8d5d81bff464e68b80020ddf7d8b`. The private key and execution documents were updated to this exact input hash.
