@@ -43,8 +43,9 @@ Continue the KCOR methodological review, determine whether a multiverse-analysis
 - [KCOR multiverse analysis design](multiverse-analysis-kcor-m206-20261206.md)
 - [m206 source, estimand and validation audit](m206-source-and-validation-audit-20261207.md)
 - [Draft machine-readable decision registry v0.1](multiverse/decision-registry-v0.1.json)
+- [Draft machine-readable decision registry v0.2](multiverse/decision-registry-v0.2.json)
 
-The v0.1 registry is explicitly `DRAFT_UNREVIEWED_NOT_EXECUTABLE`. The next revision should add the exact m206 estimand, risk-set and exit assumptions, hazard-increment choice, optional NPH module, and corrected validation provenance.
+The v0.1 registry is retained as the initial design snapshot. The v0.2 registry adds the exact m206 estimand, risk-set/exit assumptions, hazard-increment choices, opening calibration, optional NPH module and corrected validation provenance. Both are explicitly `DRAFT_UNREVIEWED_NOT_EXECUTABLE`. The next revision should add the exact m206 estimand, risk-set and exit assumptions, hazard-increment choice, optional NPH module, and corrected validation provenance.
 
 ## Next actions
 
