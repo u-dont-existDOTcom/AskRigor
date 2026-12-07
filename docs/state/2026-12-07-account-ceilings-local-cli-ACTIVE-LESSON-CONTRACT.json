@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "taskId": "askrigor-account-ceilings-local-cli-v1",
+  "ownerOutcomeEpoch": "2026-12-07",
+  "source": "Current explicit owner correction in the resumed integration-verification conversation; no source-message identity is fabricated.",
+  "hardInvariants": [
+    "Paid model API inference is USD 0. The policy's canceled status remains controlling; historical paid API decisions are not revived.",
+    "Development-account planning and all three final AI readings are caller-owned by default.",
+    "Use authenticated local CLI execution where available; no paid model API fallback. If a local CLI is unavailable, the invoking app uses its own subscription-backed model and tools.",
+    "No per-account daily call ceilings for AskRigor's planner or reviewer. No account_calls enforcement or persistence.",
+    "Legacy account_calls state is read compatibly, ignored, and removed on the next state write.",
+    "Shared USD budget safeguards remain unchanged as defensive limits for any separately authorized future path.",
+    "Provider-owned quotas, subscription limits, and external service rate limits are unchanged.",
+    "Published MCP tool names and published schemas remain unchanged.",
+    "All repository edits use GitHub remote operations; no laptop worktree or local storage.",
+    "The unpublished Runner branch is deferred to Claude; no Runner source is accessed or modified.",
+    "Draft PR only. No merge, deployment, credential change, production environment mutation, or paid operation."
+  ],
+  "acceptance": [
+    "Planner permits more than 20 distinct calls per account/day while preserving shared USD budget refusal.",
+    "Reviewer permits more than 20 distinct calls per account/day while preserving shared USD budget refusal.",
+    "Legacy account_calls files parse, do not block calls, and are rewritten without per-account counts.",
+    "Caller-owned plan is the default for dev accounts and cannot fall back to a paid API call.",
+    "All three final AI readings are caller-owned by default for dev accounts.",
+    "Non-dev caller marker behavior remains supported.",
+    "Atlas/privacy documentation reflects the new data flow.",
+    "Published MCP tool catalog is unchanged.",
+    "Focused task acceptance and full hosted CI pass on exact PR head."
+  ]
+}
