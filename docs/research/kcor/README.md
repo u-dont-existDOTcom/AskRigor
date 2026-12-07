@@ -57,3 +57,4 @@ Precision, calibration, causal identification and decision relevance are distinc
 - [KCOR runner contract v0.2](multiverse/runner-contract-v0.2.json): pinned v7.7/v7.6 source identities and proposed paired-validation rules.
 - [Paired validation plan v0.1](paired-validation-plan-v0.1.json): proposed known-truth DGP matrix, frozen seeds, bootstrap and coverage metrics; not executed.
 - [Registry validator](../../scripts/kcor/validate_registry.py) and [GitHub Actions workflow](../../.github/workflows/kcor-registry-validation.yml): source/manifest checks only; no simulations run.
+- [AskRigor finalization result](askrigor-finalization-attempt-20261207.json): records the finalization tool's returned status/receipt or validation error.
