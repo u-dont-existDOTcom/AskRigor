@@ -213,3 +213,43 @@ The benchmark remains DRAFT / NOT FROZEN / NOT RUN. Independent case review rema
 - Private grader key: 22 records, 22 unique IDs; its case-ID set matches the public input set exactly.
 - The active task lock's current input, key, case-review directive, evaluation protocol, manual packet, run receipt, private branch head and active lesson-contract hashes were all read back and matched to their live GitHub blobs.
 - The independent review remains pending. No model outputs or scores exist.
+
+
+## Authoritative v3 checkpoint — 2026-12-07
+
+**Owner objective remains unchanged:** determine whether a conditional extension to the existing StudyMethodReliabilityGate improves detection and diagnosis of longitudinal causal-method problems without over-triggering, compared with unchanged HRP. This is a bounded benchmark-design and evaluation task, not an expansion of the global remedy atlas. Canonical HRP, Universal and production code have not been changed.
+
+### Review status
+
+- Stage 1 blind Claude Code CLI review completed and saved privately: `owner-pages/research/askrigor-longitudinal-causal-benchmark-v2/BLIND-REVIEW-2026-12-07.md`.
+- Stage 2 private-key reconciliation completed and saved privately: `owner-pages/research/askrigor-longitudinal-causal-benchmark-v2/STAGE2-RECONCILIATION-2026-12-07.md`.
+- Both reviews returned REVISE; neither froze the benchmark. The Stage 2 correction addendum is private at `owner-pages/research/askrigor-longitudinal-causal-benchmark-v3/V2-TO-V3-REPAIR-ADDENDUM.md`.
+- Both reviews used fresh Claude Opus 5.5 CLI contexts. They are cross-family relative to the GPT development context, but not independent-family replications of each other. A fresh focused v3 review is still required.
+
+### v3 artifacts now prepared
+
+- Public model inputs: `benchmarks/longitudinal-causal-method-gate/v3/MODEL-INPUTS.jsonl`, blob `b45a8c795a9f8d5d81bff464e68b80020ddf7d8b` (22 records; unchanged case IDs).
+- Candidate rule: `docs/state/2026-12-07-longitudinal-causal-method-gate-CANDIDATE-RULE-v3.md`, blob `4a04490847b373b1114d4a04c88b0cad03a7262a`.
+- Source registry: `docs/state/2026-12-06-longitudinal-causal-method-gate-SOURCE-REGISTRY.json`, blob `c024de7139411e94d038fc2a5c8552a0e9777506`.
+- HRP coverage map: `docs/state/2026-12-06-longitudinal-causal-method-gate-HRP-COVERAGE-MAP.md`, blob `dbb504eef6c863df81dd708e71ae2ea94754cb2a`.
+- Private grader key, evaluation protocol, manual execution packet, focused-review directive and run receipt are in the private owner-pages branch `research/askrigor-longitudinal-causal-benchmark-v3`. Exact hashes are recorded in `tasks/ACTIVE-TASK.json`.
+
+### Material repairs
+
+- LCM-06 now establishes structural zero support, rather than leaving structural versus sampling zero ambiguous.
+- LCM-10 states the target comparator, common time zero and measured prognostic reasons for discontinuation.
+- LCM-12 tests omission of case-cohort sampling weights in the nuisance models only; the correct subcohort-plus-cases risk set is not treated as an error.
+- LCM-18 supplies the version-specific strategy functions, exchangeability histories and IPTW denominator histories, with a stated decision-time convention. The expected finding is a source-level mismatch, not an inferred empirical implementation error.
+- LCM-21 and LCM-22 require separate analysis-level decisions so ITT, per-protocol and observed-duration findings are not collapsed.
+- The candidate rule now covers randomized-trial hypothetical per-protocol/full-adherence analyses only when the stated post-randomization causal structure is present; ordinary ITT remains outside the specialized trigger.
+- Sequential-trial emulation alone is not an independent trigger.
+- LCM-01, LCM-13 and LCM-17 are harder near-miss negatives. LCM-13 tests a time-varying biomarker that predicts later treatment and outcome but is not affected by prior treatment; LCM-17 tests sequential trials with baseline initiation only and no dynamic rule/deviation censoring.
+- The source registry corrects the misassigned DOI/title pairs for kwy222, nqw104 and nqw206; adds Cole & Hernán 2008 and Keogh et al. 2023; and supplies canonical links for Chatton/Hernán variant records.
+- The Cole/Hudgens risk-set guidance, Cole 2007 abstract attenuation result, Caniglia version comparison and supplement-access boundary have been corrected in public audit files.
+
+### Pilot boundary and status
+
+- The pilot has 22 cases: 9 core causal-method problem cases, 1 source-version interpretation case, 7 trigger-adequate cases and 5 no-trigger/target-trial controls. Three of the five controls are now harder near-misses.
+- The packet does not contain a dedicated g-formula case or a dedicated g-estimation/SNMM case; it cannot validate method selection across the full g-method family.
+- One paired run per arm is exploratory. Five controls do not estimate a general false-positive rate; no population sensitivity/specificity or repeatability claim is permitted.
+- **Current status: DRAFT / NOT FROZEN / NOT RUN.** No model-arm outputs exist. Do not freeze or run arms until a fresh focused Claude Code CLI review of the exact v3 artifacts returns PASS. After PASS, use the private v3 manual packet for two matched producing Temporary Chats and one blinded grading chat, with no external retrieval and no paid API inference.
