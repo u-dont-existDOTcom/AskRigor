@@ -270,7 +270,7 @@ Verified SHA-256 values at the pinned commit:
 | `code/bootstrap_reporting.py` | `7bce3c396a309ceacb046c6b857829ddbc6bd6755e9a0afc8b06f77c341cb7c5` | inherited from the candidate's base, not in the m206 overlay |
 | `code/fixed_cohort_history.py` | `c97cd7d71959fc6a6d6361b1ef50a3ba52bd45a3a9ebb946b1210c14592ed84a` | inherited from the candidate's base, not in the m206 overlay |
 
-The m206 candidate manifest itself has SHA-256 `022c581600bff1949629adc0a949f8775fe8dffeec4aee670bc2b4c3b584d306`. All 116 files listed in its overlay were separately hash-checked against that manifest and matched.
+The m206 candidate manifest itself has SHA-256 `022c581600bff1949629adc0a949f8775fe8dffeec4aee670bc2b4c3b584d306`. The manifest lists 116 overlay files. The manifest and key code files were checked manually; the new GitHub Actions validator is designed to hash-check every overlay entry. Do not claim full overlay integrity until that workflow passes.
 
 ### Candidate materialization is not yet reproducible from the current public root
 
