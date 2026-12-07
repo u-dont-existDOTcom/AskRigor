@@ -1543,8 +1543,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             isError: true,
           };
         }
-        if (parsed.researchTrial?.ownAiPlanner === true && trial.modes.ownAiPlanner !== "trial") {
-          return accessError("invalid_request", "The own-AI planning trial is off on this server.");
+        if (parsed.researchTrial?.ownAiPlanner !== undefined) {
+          return accessError("invalid_request", "Caller-owned planning is permanently on for dev accounts and cannot be toggled in a test window.");
         }
         const window = trial.windows.set(accountKey, parsed.researchTrial!);
         return {
@@ -1982,9 +1982,9 @@ async function registerPlainAnswer(
     : undefined;
   const outlined = plan === undefined;
   const notUsed = notPlanned === undefined ? undefined
-    : plannerNotUsedSentence(notPlanned.reason, planning?.planner.accountDailyCalls);
-  // A day's limit is the person's to know, so it goes to an app that hands its model only next_step too.
-  const limitReached = notPlanned?.reason === "account_limit" || notPlanned?.reason === "daily_budget";
+    : plannerNotUsedSentence(notPlanned.reason);
+  // Only the shared daily USD budget can stop a server-side planner call; there is no per-account call ceiling.
+  const limitReached = notPlanned?.reason === "daily_budget";
   // Owner answer 412a: what becomes of HRP's core here when the result does not carry it. Nothing for a plain look-up (lane
   // aside or light), as without it; a word when the AI says this conversation holds it, or that it comes with the next
   // call's result, plan_research's, when AskRigor planned the research; otherwise the sentence to load it first.
