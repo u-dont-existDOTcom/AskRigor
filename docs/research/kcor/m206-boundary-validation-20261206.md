@@ -77,3 +77,22 @@ Once the original run manifest and rows are recovered, preserve it unchanged and
 ## Bottom line
 
 The fresh 4/0.5 m206 run is compatible with 95% coverage for both percentile and basic intervals. The separate 0/4 boundary suite reports materially lower coverage (90.7% anchored; 92.3% unanchored), with the zero-frailty estimate reaching its boundary in 276/600 datasets. That is the current lead finding, but the full design and replicate-level artifacts are missing from the recoverable record. The next step is to restore those exact artifacts or rerun the boundary suite from a fully specified frozen manifest before making a stronger claim or sending Kirsch a reproducibility package.
+
+## 5. Historical pre-m206 comparison
+
+The same project history contains a prior 600-dataset November-design result for the unequal-frailty case (reported generating variances 4 versus 0.5, with one million people per group):
+
+| Pipeline/report | Interval | Coverage | Provenance status |
+|---|---|---:|---|
+| Pre-m206 production | Percentile | 502/600 (83.7%) | Kirsch explicitly described this as the November study's corrected pre-m206 percentile result in his December 6 email |
+| Pre-m206 production | Basic | 586/600 (97.7%) | Recorded in the earlier analysis summary; raw replicate output not recovered |
+| m206 | Percentile | 567/600 (94.5%) | Recorded in the December 6 m206 run summary; raw replicate output and complete run manifest not recovered |
+| m206 | Basic | 578/600 (96.3%) | Recorded in the December 6 m206 run summary; raw replicate output and complete run manifest not recovered |
+
+The m206 run summary also recorded mean point estimate 1.00405 against target 1.0 (bias +0.00405), RMSE 0.01220, and mean percentile-interval width 0.04794. The earlier pre-m206 summary recorded a mean estimate around 1.00461.
+
+The percentile coverage rises descriptively from 83.7% to 94.5% (+10.8 percentage points). This is encouraging evidence that m206 may have addressed the earlier unequal-frailty undercoverage. It is **not yet a paired comparison or a fully reproduced validation result**: the raw data, seed derivation, exact run manifests, and replicate-level endpoints have not been recovered, so exact seed identity and pairedness are unverified. The basic-interval figures are also prior analysis summaries, not independently reconstructed from raw rows.
+
+This positive-frailty result does not cancel the separate zero-boundary concern. The 0/4 suite still reports 90.7% anchored and 92.3% unanchored coverage, with 276/600 zero-boundary hits. The two results describe different parameter regimes and must remain separate.
+
+Before using this comparison as a definitive m206 improvement claim, recover both versions' raw replicate-level outputs and manifests, verify the exact DGP and interval formulas, and calculate paired coverage differences if the same outer datasets/seeds were used. If the seed sets differ, report independent coverage estimates and their binomial intervals rather than a paired effect.
