@@ -2,15 +2,40 @@
 
 ## Task identity and authority
 
-- Task ID: askrigor-longitudinal-causal-method-gate-v1
-- Branch: chat/longitudinal-causal-method-gate-20261206
+- Task ID: askrigor-longitudinal-causal-method-gate-v4
+- Active branch: research/longitudinal-causal-method-gate-v4-20261207
+- Private benchmark branch: research/askrigor-longitudinal-causal-benchmark-v4-20261207
 - Base: main at 578cc6fd6c15e4b57419dccd81bcf850622a7f76
-- Status: source audit substantially complete; HRP coverage map complete; paired benchmark not started.
+- Status: v4 DRAFT / NOT FROZEN / NOT RUN; Stage 3C blind review pending.
 - Owner outcome: determine whether a conditional extension to StudyMethodReliabilityGate improves detection and diagnosis of longitudinal causal-method problems without over-triggering, compared with unchanged HRP.
 - Boundaries: no production HRP or Universal changes; no paid model/API inference; no publication, merge or deployment; no laptop/local storage.
-- Workspace: GitHub branch and GitHub-hosted artifacts only.
+- Workspace: GitHub public and private branches only.
 
-The prior local branch name was not present on GitHub. This branch is a GitHub reconstruction from current main; it does not claim to preserve unavailable local commits or uncommitted changes.
+v3 received REVISE at Stage 3A and Stage 3B. Its full reports remain preserved in the private v3 folder. v4 is a new immutable benchmark identity with bounded case, rule, key, prompt and scoring repairs. No v3 or v4 model-arm outputs exist.
+
+## v4 artifacts and next gate
+
+Public:
+- Inputs: benchmarks/longitudinal-causal-method-gate/v4/MODEL-INPUTS.jsonl
+- Candidate rule: docs/state/2026-12-07-longitudinal-causal-method-gate-CANDIDATE-RULE-v4.md
+- Source registry: benchmarks/longitudinal-causal-method-gate/v4/SOURCE-REGISTRY.json
+- Coverage: benchmarks/longitudinal-causal-method-gate/v4/COVERAGE-NOTES.md
+
+Private:
+- Grader key: research/askrigor-longitudinal-causal-benchmark-v4/GRADER-KEY.json
+- Evaluation protocol: research/askrigor-longitudinal-causal-benchmark-v4/EVALUATION-PROTOCOL.md
+- Manual packet: research/askrigor-longitudinal-causal-benchmark-v4/MANUAL-CHAT-EXECUTION-PACKET.md
+- Stage 3C directive: research/askrigor-longitudinal-causal-benchmark-v4/CASE-REVIEW-DIRECTIVE.md
+- Stage 3B integration note and v3-to-v4 repair addendum are saved privately.
+
+Next: fresh Stage 3C blind review with no key/prior reports; then separate Stage 3D key/source reconciliation. Freeze only after both PASS. No model arms until then.
+
+## Owner-outcome ledger
+
+- Direct outcome evidence: none yet.
+- Supporting prerequisites: source audits, v3 Stage 3A/3B reviews, v4 packet construction and mechanical validation.
+- Product conclusion: UNCERTAIN / NOT YET TESTED. Do not count commits, audits or reviewer preparation as evidence of gate improvement.
+
 
 ## Independent conception
 
