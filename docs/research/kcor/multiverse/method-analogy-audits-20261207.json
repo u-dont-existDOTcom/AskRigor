@@ -22,8 +22,6 @@
       "document_handle": "aft1_iGLTX2c_dvecKbFzZ2lOmHhplklCznQs",
       "full_text_read_to_exhaustion": true,
       "source_block_count": 11,
-      "cited_source_block_count": 6,
-      "audit_sha256": "8b373f05569540fa4d997b3e9baa6763ee711ed3080e7044c2c5f0b9df8ba5cd",
       "profile": {
         "design": "Ecological mortality time-series multiverse analysis",
         "population": "33 high-income countries with reliable death registration, 2009–2021",
@@ -175,7 +173,8 @@
         "KCOR gamma-frailty correction validity.",
         "Causal vaccine effects or universal transport to other countries and age-bin schemes."
       ],
-      "kcor_relevance": "Use as an analogue for varying reference windows, projection horizons and population aggregation; do not treat it as a test of frailty correction."
+      "kcor_relevance": "Use as an analogue for varying reference windows, projection horizons and population aggregation; do not treat it as a test of frailty correction.",
+      "audit_status": "source_linked_study_method_audit_validated_with_unresolved_protocol_status"
     },
     {
       "id": "WANG_ET_AL_2024",
@@ -186,8 +185,6 @@
       "document_handle": "aft1_jnOGZC-DXMWgNJU2pK35NiM7O0YS77lN",
       "full_text_read_to_exhaustion": true,
       "source_block_count": 13,
-      "cited_source_block_count": 9,
-      "audit_sha256": "30efa6c56a7404405df3be40e357183bffa17e9ce32ba05e1eadf1310f1a7bd3",
       "profile": {
         "design": "Observational mortality reanalysis with specification-curve analysis",
         "population": "10,661 NHANES participants from 2007–2014 linked to NDI mortality through 2019",
@@ -340,7 +337,8 @@
         "Causal red-meat mortality effect.",
         "KCOR validation or invalidation."
       ],
-      "kcor_relevance": "Use as an analogue for enumerating defensible choices in cohort eligibility, covariates, exposure definitions, follow-up windows and estimators; specify the inclusion/exclusion rule before seeing results."
+      "kcor_relevance": "Use as an analogue for enumerating defensible choices in cohort eligibility, covariates, exposure definitions, follow-up windows and estimators; specify the inclusion/exclusion rule before seeing results.",
+      "audit_status": "source_linked_study_method_audit_validated_with_unresolved_protocol_status"
     },
     {
       "id": "KOWALL_ET_AL_2025",
@@ -351,8 +349,6 @@
       "document_handle": "aft1_9K1X_R8Z45Lf-PyU7PTG0UWZojDzkHqw",
       "full_text_read_to_exhaustion": true,
       "source_block_count": 59,
-      "cited_source_block_count": 17,
-      "audit_sha256": "7377191c2fe6737366052d80abf6a01f9e13a0c00967dc23e355fcca5dcca74f",
       "profile": {
         "design": "Multi-analyst observational epidemiology study",
         "population": "SHARE participants aged 50+ from 28 European countries and Israel, waves 1–7",
@@ -508,7 +504,8 @@
         "Every analytic difference is harmless once the estimand is specified.",
         "KCOR validation or causal vaccine effects."
       ],
-      "kcor_relevance": "Make estimand identity the first multiverse dimension. Separate population/time/exposure changes from model/fitting-window/interval-method changes."
+      "kcor_relevance": "Make estimand identity the first multiverse dimension. Separate population/time/exposure changes from model/fitting-window/interval-method changes.",
+      "audit_status": "source_linked_study_method_audit_validated_with_unresolved_protocol_status"
     }
   ]
 }
