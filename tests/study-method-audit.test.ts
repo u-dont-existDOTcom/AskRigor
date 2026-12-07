@@ -821,6 +821,38 @@ describe("optional analysis decision map", () => {
     expect(analysisDecisionMapSchema.safeParse(map).success).toBe(false);
   });
 
+
+  it("distinguishes independent analyst teams from similar pipelines on the same dataset", async () => {
+    const index = await sourceIndex();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+    const relationship = map.dependence_assessment.pipeline_relationships[0]!;
+    relationship.analyst_relationship = "independent_analysts";
+    relationship.analyst_relationship_basis = "The two named pipelines are claimed to come from separate analyst teams.";
+
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(false);
+
+    map.pipelines[0]!.pipeline_kind = "reported";
+    map.pipelines[0]!.coverage_state = "reported_only";
+    map.pipelines[0]!.analyst_provenance = "independent_analyst";
+    map.pipelines[0]!.analyst_group_id = "team-a";
+    map.pipelines[1]!.pipeline_kind = "reported";
+    map.pipelines[1]!.coverage_state = "reported_only";
+    map.pipelines[1]!.analyst_provenance = "independent_analyst";
+    map.pipelines[1]!.analyst_group_id = "team-b";
+    map.results_matrix[0]!.status = "reported";
+    map.results_matrix[0]!.estimate_text = "reported estimate A";
+    map.results_matrix[0]!.evidence_block_ids = [resultsBlock];
+    delete map.results_matrix[0]!.failure_reason;
+    map.results_matrix[1]!.status = "reported";
+    map.results_matrix[1]!.estimate_text = "reported estimate B";
+    map.results_matrix[1]!.evidence_block_ids = [resultsBlock];
+    delete map.results_matrix[1]!.failure_reason;
+
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(true);
+  });
+
   it("requires pairwise dependence references to name real pipelines", async () => {
     const index = await sourceIndex();
     const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
