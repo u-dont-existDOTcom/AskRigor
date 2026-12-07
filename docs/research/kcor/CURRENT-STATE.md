@@ -3,65 +3,91 @@
 **Task ID:** KCOR-M206-BOUNDARY-MULTIVERSE-20261206  
 **Last updated:** 2026-12-07  
 **Working branch:** `chat/kcor-statistical-epistemology-20261204`  
-**Author baseline:** `skirsch/KCOR` commit `cd780a1c5df388700f472a22848b3baf7b93bde1` (m206 candidate / KCOR 7.7)  
-**Status:** OPEN — source audit and multiverse design advanced; untouched validation and boundary recovery remain open.
+**Promoted author baseline:** `skirsch/KCOR` commit `cd780a1c5df388700f472a22848b3baf7b93bde1` — KCOR v7.7 (m206)  
+**Status:** OPEN — source audits finalized, registry validator and GitHub workflow implemented, paired validation planned but not run.
 
 ## Owner outcome
 
-Continue the KCOR methodological review, determine whether a multiverse-analysis lane can improve the work, and preserve reproducible findings for later author discussion. Do not send further email or make a public causal claim without the owner's approval.
+Continue the KCOR methodological review, determine whether a multiverse-analysis lane can improve the work, and preserve reproducible findings for later author discussion. Do not send further email or make a public causal claim without the owner's approval. Do not use local laptop storage.
 
-## Critical source-level findings
+## Completed in this continuation
 
-1. The m206 paper's formal estimand is a **descriptive, depletion-neutralized cumulative cohort contrast**, not a causal ATE/ATT or counterfactual survival effect.
-2. The current m206 source uses a weekly risk-set denominator: weekly deaths divided by the cohort still at risk at the start of the week. It then forms a discrete-time cumulative hazard and applies a gamma-frailty inversion.
-3. The method assumes a fixed cohort and no loss to follow-up other than death. Non-death exits, migration, censoring and informative loss remain important stress cases.
-4. Anchoring divides the unanchored cumulative-hazard ratio by its value at the configured reference week. With four accumulating weeks and a two-week stabilization skip, the effective zero-based reference index is 5.
-5. The paper says a Nelson–Aalen increment sensitivity produced unchanged trajectories. A standalone script, manifest and replicate-level output for that sensitivity have not yet been located.
-6. The m206 candidate code includes `mc_id` in its Monte Carlo time-grouping keys. Open PR #4 fixes a related issue in the main production workflow; the m206 candidate path appears to contain the sample-aware grouping, but production integration of PR #4 remains open.
+1. Completed source-linked full-text method audits for Levitt et al. 2023, Wang et al. 2024 and Kowall et al. 2025. Each source was read to exhaustion and passed a 13-domain study-method audit with three explicit claim-capability determinations. Receipts are stored in [study-method-audit-records-20261207.json](study-method-audit-records-20261207.json).
+2. Corrected the m206 source audit with the exact opening-calibration formula, fixed shared Gompertz slope, separate opening-calibration and reporting-anchor controls, gamma working-model interpretation, and source-version reconciliation.
+3. Created decision registry v0.3 with the promoted v7.7 source hashes, candidate-overlay provenance, corrected validation classifications, new decision nodes and DGP stress scenarios.
+4. Created runner contract v0.2 and paired known-truth validation plan v0.1.
+5. Implemented `scripts/kcor/validate_registry.py`, unit tests and [.github/workflows/kcor-registry-validation.yml](../../.github/workflows/kcor-registry-validation.yml). The workflow verifies pinned source hashes, candidate overlay integrity, code-function parity, preserved paired results and the known candidate-base materialization block. It does not run simulations.
+6. Updated the research README, boundary evidence reconciliation and multiverse design.
+
+## Exact m206 method points
+
+- Weekly risk set: (N_d(t)=N_d(0)-D_d(t-1)), assuming fixed cohort membership and death-only exit.
+- Weekly mortality ratio: (MR_{d,t}=D_{d,t}/N_d(t)).
+- Weekly integrated-hazard increment: (-log(1-MR_{d,t})).
+- Gamma-frailty inversion: (widetilde H_{0,d}(t)=operatorname{expm1}(	heta_d H^{obs}_d(t))/	heta_d), with the zero-variance limit.
+- Default shared Gompertz slope: (gamma=0.085) per year ((0.085/52) per week), fixed within a run; cohort-specific (k_d) is recalibrated for each candidate (	heta_d).
+- Opening calibration: four accumulating weeks after the two-week stabilization skip; (k_d(	heta)=operatorname{expm1}(	heta H_{open,d})/(	heta F_gamma(4))).
+- Reporting anchor: also four accumulating weeks by default, but this is a separate control. With two skipped weeks the effective zero-based anchor index is 5.
+- Anchored and unanchored cumulative-hazard contrasts are distinct estimands. The paper explicitly says KCOR is not an ATE/ATT estimator and does not identify counterfactual outcomes.
+
+## Promoted v7.7 versus archived candidate
+
+- Promoted root v7.7 is the default at commit `cd780a1c5df388700f472a22848b3baf7b93bde1`; it includes full-refit person-history intervals.
+- The archived m206 candidate overlay is not byte-identical to root v7.7. Its `KCOR.py` still carries the `v7.6` version label, while its manifest identifies the m206 candidate.
+- Five checked core functions are identical between candidate and root: `hazard_from_mr`, `invert_gamma_frailty`, `fit_theta0_gompertz`, `_set_kcor_reference` and `get_gompertz_theta_fit_config`. The `kcor_early_fit.py` file is byte-identical. The optional `kcor_survivor.py` module differs.
+- All 116 files in the m206 overlay match its manifest. However, its inherited m185 base is described only as “PR6 pre-refresh root” and has no source commit SHA. Several inherited files differ from the current root. The archived candidate materializer is therefore not fully reproducible from the current public checkout.
+- The 240-dataset paired replay records the candidate `KCOR.py` hash and matching early fitter, but its `bootstrap_reporting.py` hash does not match the promoted root reporter and the v7.6 comparator hash is absent. It remains targeted paired evidence, not a fully reproducible root v7.7 validation.
 
 ## Corrected validation record
 
-- **Pre-m206 600-run unequal-frailty baseline:** 502/600 percentile coverage (83.7%) and 586/600 basic coverage (97.7%). This is the fixed-rate pre-m206 implementation, not m206. The run used 1,000,000 per cohort, gamma variances 4 and 0.5, 999 bootstrap draws, seed namespace 942107, quiet window 6–40, target week 52, and effect window 44–51. Its manifest records the sample-clock correction revision `ab5baf07`.
-- **m206 S8/current validation:** 96/100 coverage (96.0%), Wilson 95% interval 90.1–98.9%. It used 199 bootstrap draws and seed 20261124. The README explicitly says S8 reuses the original 100 no-wave datasets from m204; this is a replay, not an untouched holdout.
-- **m206 four-week paired null replay:** 233/240 m206 intervals covered the null versus 29/240 v7.6 intervals on the same simulated datasets. Among the 208 v7.6-accepted datasets, m206 covered 203/208 and v7.6 27/208. Paired discordances: 204 m206-only, zero v7.6-only, 29 both, seven neither. This is strong targeted paired evidence, but the development/selection history is not sufficiently documented to call it an untouched confirmatory holdout.
-- **m206 seven-week sensitivity:** 113/120 versus 12/120; it reuses the same 120 datasets as the primary subset and is not an independent replication.
-- **Round 9:** 109/120 anchored and 104/120 unanchored; useful targeted evidence, but its independence from all m206 development decisions is not established.
-- **Previously reported 0/4 boundary summary:** earlier notes reported 544/600 anchored, 554/600 unanchored and 276/600 zero-boundary hits. Raw replicate rows and a complete run manifest have not been located in the pinned author repository or current research branch. Keep this as an unverified summary until recovered or rerun.
-- **Correction:** 567/600 belongs to a separate pre-m206 post-quiet-decrease scenario, not m206. 578/600 was not located; the pre-m206 unequal-frailty basic result is 586/600.
+| Evidence | Result | Status |
+|---|---:|---|
+| Pre-m206 unequal-frailty 600-run | 502/600 percentile; 586/600 basic | Archived pre-m206 baseline |
+| m206 S8 | 96/100, 199 draws | Reuses m204 no-wave datasets; candidate/manual bootstrap, not root v7.7 full-refit |
+| m206 paired null replay | 233/240 vs 29/240 on same datasets | Strong targeted paired result; incomplete bootstrap/comparator provenance |
+| m206 seven-week sensitivity | 113/120 vs 12/120 | Reuses primary datasets |
+| Round 9 | 109/120 anchored; 104/120 unanchored | Targeted run; holdout status unknown |
+| Previously reported 0/4 boundary suite | 544/600 anchored; 554/600 unanchored; 276/600 zero hits | Summary-only; raw rows and complete manifest not recovered |
+| Promoted root v7.7 | Source pinned and hashed | No fresh known-truth holdout run yet |
 
-## Independent review status
+Corrections: 567/600 belongs to a separate pre-m206 post-quiet-decrease scenario, not m206. The 578/600 basic figure was not located; the pre-m206 unequal-large basic result is 586/600.
 
-- Public critiques include Paul Fischer's Substack comment-thread critique and a public Kirsch-authored account of the Saar Wilf debate. Neither is a peer-reviewed independent validation. The current m206 source resolves one version-specific point in the Fischer debate (the risk-set denominator is explicit), but causal identification and the no-non-death-loss assumption remain separate questions.
-- The repository's PR #5 and PR #6 are contributor critique/revision work; no external review approvals or review comments are recorded. PR #4, the sample-clock fix, remains open.
-- The repository contains separate reviewer artifacts (an epidemiologist review DOCX and an Risch review PDF); their contents have not yet been audited and they are not counted as reproducible validation.
-- Targeted PubMed/Europe PMC and public-repository searches did not locate a peer-reviewed independent KCOR validation. This is a bounded search result, not proof of absence.
+## Multiverse and paired-validation status
+
+- The multiverse is a defensibility-first, estimand-stratified robustness map, not a vote or a probability distribution over truth.
+- Analysis-specification variation is separate from DGP stress tests. Shared assumptions can create common-mode bias even when every pipeline agrees.
+- The paired plan compares promoted root v7.7 with pinned v7.6 on identical outer datasets, with separate anchored/unanchored targets, full provenance, all failures retained and deterministic seed manifests.
+- Planned scale: smoke 3×10, development 30×99, confirmatory 600×999, with deterministic shards if needed.
+- Primary DGPs include equal and unequal gamma nulls, reciprocal zero-boundary cases, near-zero frailty, non-gamma frailty, baseline misspecification, post-anchor effects, time-varying selection, non-death exits and a zero-gap positive-frailty regression case.
+- The paired plan is **not run**. No new simulation was executed in this continuation.
 
 ## Current GitHub artifacts
 
-- [KCOR research dossier](README.md)
-- [m206 boundary validation](m206-boundary-validation-20261206.md)
-- [KCOR multiverse analysis design](multiverse-analysis-kcor-m206-20261206.md)
+- [Research dossier](README.md)
 - [m206 source, estimand and validation audit](m206-source-and-validation-audit-20261207.md)
-- [Draft machine-readable decision registry v0.1](multiverse/decision-registry-v0.1.json)
-- [Draft machine-readable decision registry v0.2](multiverse/decision-registry-v0.2.json)
-
-The [GitHub-hosted runner contract](multiverse/runner-contract-v0.1.json) now defines immutable source/estimand/pipeline/DGP/bootstrap/run records and aggregation invariants. It is a contract only; no runner has been implemented.
-
-The v0.1 registry is retained as the initial design snapshot. The v0.2 registry adds the exact m206 estimand, risk-set/exit assumptions, hazard-increment choices, opening calibration, optional NPH module and corrected validation provenance. Both are explicitly `DRAFT_UNREVIEWED_NOT_EXECUTABLE`. The next revision should add the exact m206 estimand, risk-set and exit assumptions, hazard-increment choice, optional NPH module, and corrected validation provenance.
+- [Validated study-method audit receipts](study-method-audit-records-20261207.json)
+- [Boundary and coverage evidence reconciliation](m206-boundary-validation-20261206.md)
+- [Multiverse design](multiverse-analysis-kcor-m206-20261206.md)
+- [Decision registry v0.3](multiverse/decision-registry-v0.3.json)
+- [Runner contract v0.2](multiverse/runner-contract-v0.2.json)
+- [Paired validation plan v0.1](paired-validation-plan-v0.1.json)
+- [Registry validator](../../scripts/kcor/validate_registry.py)
+- [GitHub Actions workflow](../../.github/workflows/kcor-registry-validation.yml)
 
 ## Next actions
 
-1. Recover the raw 0/4 boundary experiment and its exact generator, seeds, code hashes and replicate-level outputs. If it cannot be recovered, rerun that exact registered design on a GitHub-hosted runner.
-2. Reproduce the paper's Nelson–Aalen sensitivity with a script, manifest and replicate-level comparison.
-3. Freeze the m206 estimand and decision-node registry before new validation.
-4. Generate fresh outer datasets and seeds not used for m204, m205, m206 or prior tuning. Preserve all failures and boundary hits.
-5. Obtain independent statistical review of risk-set construction, frailty, quiet-window validity and causal-identification assumptions.
-6. Keep empirical Czech-data sensitivity, known-truth simulation calibration, and causal claims in separate reporting lanes.
+1. Run and inspect the GitHub Actions registry/source-provenance check; fix any schema or source-hash mismatch.
+2. Recover the exact PR6 pre-refresh base commit or document that the archived candidate materializer cannot be reproduced; do not guess the base.
+3. Recover the 0/4 600-run raw rows, generator and seed manifest, or replace it with the clearly labelled new v7.7 boundary design in the paired plan.
+4. Obtain independent statistical review of the v7.7 estimand, fixed Gompertz slope, gamma working model, risk-set assumptions and interval procedure.
+5. Freeze the registry, seed schedule and paired method universe.
+6. Run smoke, development and then confirmatory validation on GitHub-hosted infrastructure only.
+7. Reproduce the manuscript's Nelson–Aalen sensitivity with code and replicate-level output.
 
 ## Nonclaims
 
-- No new KCOR simulation was executed in this continuation.
-- No raw 0/4 600-replicate boundary data were recovered.
-- The m206 96/100 S8 result is not an untouched holdout.
-- The 240-replicate paired comparison is not a confirmatory holdout without method-selection provenance.
-- No conclusion about an actual vaccine effect follows from these synthetic method tests.
+- No new simulation was run in this continuation.
+- The promoted root v7.7 pipeline has not yet been validated on a fresh confirmatory holdout.
+- The 240-dataset paired replay is not fully reproducible from the current public source hashes.
+- The 0/4 600-replicate boundary summary remains unverified.
+- No conclusion about any real-world vaccine effect follows from these synthetic method tests.
