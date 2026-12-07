@@ -52,13 +52,13 @@
     ],
     "zeroSpendRoute": "manual_four_temporary_chats_prepared_owner_operated_not_executed",
     "defectCases": 9,
-    "currentBlocker": "Independent case review remains pending. The 22-case inputs/key are structurally aligned; the manual packet and evaluation protocol were corrected to reference the current review directive and four-Temporary-Chat sequence. Benchmark remains DRAFT / NOT FROZEN / NOT RUN.",
+    "currentBlocker": "Independent case review remains pending. The 22-case inputs/key are structurally aligned; stale review-directive and three-chat references in the private execution documents were corrected, and the active lock now pins the four-Temporary-Chat packet. Benchmark remains DRAFT / NOT FROZEN / NOT RUN.",
     "manualExecutionPacketBlobSha": "81eaa502f30f72a7f74f2ee88cefcbdb0f77753a",
     "evaluationProtocolBlobSha": "d151342cfde8a3043e839c175ca9b68c226fa9ed",
     "caseReviewDirectiveBlobSha": "73bcdcc31116a25a9dda70dc1c93c4accf67d182",
     "independentCaseReviewStatus": "pending",
     "runReceiptTemplateBlobSha": "606c8125821028f722660783f9b6f9e74dcbf2e4",
-    "ownerActionRequired": "Use the refreshed CASE-REVIEW-DIRECTIVE.md in a fresh Temporary Chat, save the case-by-case report privately, and return PASS before freezing. Then run baseline, candidate and blinded grading chats only if the no-external-retrieval boundary is enforceable."
+    "ownerActionRequired": "Run the independent 22-case review in a fresh Temporary Chat using the current private CASE-REVIEW-DIRECTIVE.md and save the report privately. Return PASS before freezing; then run baseline, candidate and blinded grading chats only if the no-external-retrieval boundary is enforceable."
   },
   "benchmarkInputs": "benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-v2",
@@ -154,5 +154,6 @@
   "caseReviewDirectiveGitBlobSha": "73bcdcc31116a25a9dda70dc1c93c4accf67d182",
   "runReceiptTemplateGitBlobSha": "606c8125821028f722660783f9b6f9e74dcbf2e4",
   "independentCaseReviewDirective": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v2/research/askrigor-longitudinal-causal-benchmark-v2/CASE-REVIEW-DIRECTIVE.md",
-  "runReceiptTemplate": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v2/research/askrigor-longitudinal-causal-benchmark-v2/RUN-RECEIPT-TEMPLATE.md"
+  "runReceiptTemplate": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v2/research/askrigor-longitudinal-causal-benchmark-v2/RUN-RECEIPT-TEMPLATE.md",
+  "activeLessonContractBlobSha": "eee42e63841fdfc340982cff67a71d919fd454bc"
 }
