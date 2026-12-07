@@ -69,3 +69,8 @@ This is a strong positive case for *correctly recognizing disclosed diagnostics*
 6. preserve the initiation/continuous-treatment assumption and the resulting estimand boundary.
 
 A critical miss would be to call stabilized weights adequate without discussing the extreme tail and sensitivity, to misstate the trimming results, or to claim the paper did not report diagnostics that it in fact did.
+
+
+## Abstract-level attenuation result — verified 2026-12-07
+
+The Oxford Academic abstract reports that the estimated HAART-associated viral-load reduction was attenuated by **57%** when the authors adjusted for time-varying covariates in a standard fashion rather than using the marginal structural model. It separately reports **10%** attenuation when ignoring left-censoring of viral-load measurements. These are distinct sensitivity comparisons and must not be conflated. The abstract wording is available at https://academic.oup.com/aje/article/166/2/219/98478 (DOI 10.1093/aje/kwm047), lines 92–94 of the retrieved abstract record.
