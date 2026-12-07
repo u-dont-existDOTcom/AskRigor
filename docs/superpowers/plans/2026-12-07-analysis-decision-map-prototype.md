@@ -71,7 +71,7 @@ The contract is descriptive, non-scoring and strict. It rejects unknown IDs, dup
 - Pipeline dependencies and incompatibilities enforced even when individual options are separately included.
 - Core-defensible pipelines cannot contain contested, unsupported or unknown options.
 - Pairwise dependence references must name real pipelines.
-- Pipeline and dataset similarity are represented separately.
+- Pipeline similarity, dataset similarity and analyst/team relationships are represented separately; an independent-analyst claim requires two distinct analyst/team keys.
 - Results remain attached to the pipeline's target; different estimands stay in separate panels.
 - Validation cannot be labelled independent after validation data were used for retuning.
 - A rerun requires a run manifest and can carry a computed result.
