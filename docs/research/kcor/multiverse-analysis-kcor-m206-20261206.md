@@ -25,6 +25,8 @@ The most useful design combines four distinct components:
 
 These components must remain distinguishable in both the data model and the final report.
 
+The companion [draft machine-readable decision registry](multiverse/decision-registry-v0.1.json) records candidate estimands, decision nodes, DGP scenarios, compatibility rules, and unresolved classifications. It is deliberately marked unreviewed and non-executable.
+
 ## 1. Current KCOR baseline and validation context
 
 - Author repository: [skirsch/KCOR](https://github.com/skirsch/KCOR).
