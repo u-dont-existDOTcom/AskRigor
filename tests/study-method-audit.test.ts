@@ -790,6 +790,7 @@ describe("optional analysis decision map", () => {
     pipeline.pipeline_kind = "rerun";
     pipeline.coverage_state = "rerunnable_from_data_code";
     pipeline.analyst_provenance = "independent_analyst";
+    pipeline.analyst_group_id = "rerun-team";
     map.results_matrix[1]!.status = "computed";
     map.results_matrix[1]!.estimate_value = 0.25;
     delete map.results_matrix[1]!.failure_reason;
