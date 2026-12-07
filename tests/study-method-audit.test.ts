@@ -776,4 +776,27 @@ describe("optional analysis decision map", () => {
 
     expect(analysisDecisionMapSchema.safeParse(map).success).toBe(false);
   });
+
+  it("source-binds the decision map in external-evidence study audit receipts too", async () => {
+    const index = await sourceIndex();
+    const output = await externalAudit(false);
+    const audit = await externalSubmission(output);
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+    audit.analysis_decision_map = map;
+
+    const validate = () => validateStudyMethodAuditWithExternalEvidence(
+      index,
+      audit,
+      output,
+      { sessionId: EXTERNAL_SESSION_ID, protocolIdentities: output.receipt.protocol_identities },
+      EXTERNAL_SECRET,
+    );
+    expect(validate().analysis_decision_map).toEqual(map);
+
+    audit.analysis_decision_map.targets[0]!.evidence_block_ids = ["jats_999999_aaaaaaaaaaaa"];
+    expect(validate).toThrow("unknown source block");
+  });
+
 });
