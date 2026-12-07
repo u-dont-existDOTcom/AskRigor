@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v3",
-  "status": "active_benchmark_v3_stage3b_reconciliation_running",
+  "status": "active_benchmark_v3_stage3b_report_saved_content_review_pending",
   "exclusive": true,
   "requiredBranch": "chat/longitudinal-causal-method-gate-20261206",
   "baselineCommit": "578cc6fd6c15e4b57419dccd81bcf850622a7f76",
@@ -37,7 +37,7 @@
     "No merge or deployment under this task."
   ],
   "benchmarkExecution": {
-    "status": "stage3b_key_reconciliation_running",
+    "status": "stage3b_report_saved_content_review_pending",
     "spendBoundary": "No paid model/API inference or provider spend. Claude Code CLI is using the owner's existing Claude.ai subscription; later producing/grading chats are manual Temporary Chats only.",
     "isolationBoundary": "Stage 3A is a fresh Claude CLI process with Read/Grep/Glob only, no WebFetch/network/MCP, and no private key. Stage 3B must be a separate fresh CLI process after Stage 3A is saved. After PASS, use separate baseline, candidate and blinded-grader Temporary Chats with matched settings and no external retrieval.",
     "caseCount": 22,
@@ -52,13 +52,13 @@
     ],
     "zeroSpendRoute": "Claude CLI subscription for independent review; after PASS, three manual ChatGPT Temporary Chats for baseline, candidate and blinded grading.",
     "defectCases": 9,
-    "currentBlocker": "Stage 3B fresh Claude CLI key/source reconciliation is running. Coordinator static readback has also found two unadjudicated v3 packet defects: the baseline and candidate manual prompts differ beyond the candidate-rule attachment, and the LCM-22 top-level key says mixed although both keyed analyses currently say no_material_defect. Stage 3B must reconcile these before any repair/version increment. No model arms or freeze permitted.",
+    "currentBlocker": "Stage 3B Claude CLI reconciliation completed and its full report is saved privately. The current context did not expose the report body in tool output, so the next session must read the private report before deciding the verdict or applying repairs. Known mechanical v3 issues remain: baseline/candidate prompt asymmetry and LCM-22 key top-level inconsistency. No model arms or freeze permitted.",
     "manualExecutionPacketBlobSha": "86ab29c1ee9639723c038d2c252cf704dabb808a",
     "evaluationProtocolBlobSha": "952b761bae595fe4963bf2e484689d02be518f8a",
     "caseReviewDirectiveBlobSha": "b811a45c87c94e88c7e23e0c96c8c58470bc901f",
     "independentCaseReviewStatus": "stage3a_blind_revise_stage3b_running",
     "runReceiptTemplateBlobSha": "1e988cf46840cb2d8f8d26e86b57e6781fe468ad",
-    "ownerActionRequired": "No owner action required now. Stage 3B is running. Retrieve and save its report privately, reconcile exact key/source disagreements, then repair only evidenced packet defects. No model arms or freeze until the reviewed packet is internally consistent.",
+    "ownerActionRequired": "No owner action required. Next session: read the private Stage 3B report, resolve its verdict and source findings, then make bounded repairs in a new benchmark version. Do not freeze or run model arms until the packet and grading harness are consistent.",
     "benchmarkVersion": "v3",
     "coreProblemCases": 9,
     "triggerAdequateCases": 7,
@@ -76,8 +76,8 @@
     "stage3AReportBlobSha": "c9fddfa1d275b98f18f63dc55bebc30603295e3a",
     "stage3AReportVerdict": "REVISE",
     "stage3ACompleted": true,
-    "stage3BReportPath": "research/askrigor-longitudinal-causal-benchmark-v3/STAGE3B-KEY-RECONCILIATION-2026-12-07.md",
-    "stage3BStatus": "running",
+    "stage3BReportPath": "research/askrigor-longitudinal-causal-benchmark-v3/STAGE3B-RECONCILIATION-2026-12-07.md",
+    "stage3BStatus": "completed_report_saved",
     "stage3BProcessPid": 2846057,
     "stage3BPromptPath": "/tmp/askrigor-v3-stage3b-reconciliation-20261207/prompt.txt",
     "stage3BPromptSha256": "b6a3c8c4ef6ec6597aec39fefc6a3debd5c3d1e32157a1b81d0b68e8bc6470a5",
@@ -90,7 +90,10 @@
       "lcm22KeyConsistency": false,
       "lcm22Issue": "Top-level expected_method_finding=mixed while analysis A and B both have method_finding=no_material_defect; acceptable_method_findings only includes mixed.",
       "disposition": "Stage 3B reviewer to reconcile; no v3 artifacts changed during the review."
-    }
+    },
+    "stage3BProcessStatus": "completed",
+    "stage3BReportBlobSha": "fbd59b39282d70209432cc4b367a922070cd8bbf",
+    "stage3BReportChars": 35200
   },
   "benchmarkInputs": "benchmarks/longitudinal-causal-method-gate/v3/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-v3",
@@ -105,7 +108,7 @@
     "graderKey": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v3/research/askrigor-longitudinal-causal-benchmark-v3/GRADER-KEY.json",
     "evaluationProtocol": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v3/research/askrigor-longitudinal-causal-benchmark-v3/EVALUATION-PROTOCOL.md",
     "manualExecutionPacket": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v3/research/askrigor-longitudinal-causal-benchmark-v3/MANUAL-CHAT-EXECUTION-PACKET.md",
-    "status": "prepared_not_frozen_not_run_stage3a_revise_stage3b_running",
+    "status": "prepared_not_frozen_not_run_stage3b_report_saved_content_review_pending",
     "caseComposition": {
       "coreCausalMethodProblems": 9,
       "sourceInterpretation": 1,
@@ -117,7 +120,7 @@
     "caseReviewDirectiveBlobSha": "b811a45c87c94e88c7e23e0c96c8c58470bc901f",
     "manualExecutionPacketBlobSha": "86ab29c1ee9639723c038d2c252cf704dabb808a",
     "evaluationProtocolBlobSha": "952b761bae595fe4963bf2e484689d02be518f8a",
-    "commitSha": "697da42e20c37fa07d686a04aa6c8e5136929af5",
+    "commitSha": "4f7aba60c6f01e87447d3c915ad441a4fda519c5",
     "modelInputBlobSha": "ef360f5dddea4cf777b74ed319c3ef8db8328075",
     "graderKeyBlobSha": "51121e5fe17a4b920b7e7c0775349bf66b819942",
     "runReceiptTemplate": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v3/research/askrigor-longitudinal-causal-benchmark-v3/RUN-RECEIPT-TEMPLATE.md",
@@ -143,9 +146,10 @@
     "stage3AReportPath": "research/askrigor-longitudinal-causal-benchmark-v3/STAGE3A-BLIND-REVIEW-2026-12-07.md",
     "stage3AReportBlobSha": "c9fddfa1d275b98f18f63dc55bebc30603295e3a",
     "stage3AReportVerdict": "REVISE",
-    "stage3BReportPath": "research/askrigor-longitudinal-causal-benchmark-v3/STAGE3B-KEY-RECONCILIATION-2026-12-07.md",
+    "stage3BReportPath": "research/askrigor-longitudinal-causal-benchmark-v3/STAGE3B-RECONCILIATION-2026-12-07.md",
     "stage3AReportStatus": "completed",
-    "stage3BReportStatus": "running"
+    "stage3BReportStatus": "completed_saved",
+    "stage3BReportBlobSha": "fbd59b39282d70209432cc4b367a922070cd8bbf"
   },
   "benchmarkInputBlobSha": "b45a8c795a9f8d5d81bff464e68b80020ddf7d8b",
   "privateGraderKeyBlobSha": "51121e5fe17a4b920b7e7c0775349bf66b819942",
