@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "taskId": "askrigor-longitudinal-causal-method-gate-v3",
+  "taskId": "askrigor-longitudinal-causal-method-gate-v4",
   "lessons": [
     {
       "source": "UDA patterns/research-before-reinvention.md",
@@ -26,7 +26,7 @@
     {
       "source": "UDA patterns/external-evaluation-reproducibility.md",
       "trigger": "Paired benchmark results may inform acceptance.",
-      "required": "Freeze exact input, output boundary, evaluator version and baseline; reproduce unchanged controls before causal attribution.",
+      "required": "Freeze exact input, output boundary, evaluator version and baseline; use one byte-identical common producer prompt, with the only treatment difference being the candidate-rule attachment; provide case texts to the grader; predefine multi-analysis scoring and aggregation.",
       "failure": "Using historic pass labels or non-identical evaluation contexts as current benchmark evidence.",
       "enforcement": "Benchmark manifest and exact-head receipts."
     },
@@ -47,7 +47,7 @@
     {
       "source": "UDA patterns/independent-evaluation-separation.md",
       "trigger": "A separate reviewer must validate the 22-case public inputs against the private key before freeze.",
-      "required": "Use a fresh Temporary Chat with no prior conversation context; prefer a different model family. Give the reviewer exact inputs, key, candidate rule, HRP/source context and directive, but no producer outputs or producer rationale. Freeze the review report before reconciliation.",
+      "required": "Use a fresh Stage 3C reviewer with no private key, prior review reports, producer outputs or rationale; then a separate Stage 3D key/source reconciliation with the private key. Do not call development-chat inspection an independent review.",
       "failure": "The development chat calls its own case inspection independent review or the producing model grades its own outputs.",
       "enforcement": "Owner-operated independent review report and exact artifact identities; PASS required before freeze."
     },
