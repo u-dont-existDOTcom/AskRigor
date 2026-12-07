@@ -51,6 +51,7 @@ const resultStatusSchema = z.enum([
 const similaritySchema = z.enum(["high", "moderate", "low", "unknown", "not_assessed"]);
 const decisionBasisSchema = z.enum([
   "protocol_or_registry",
+  "statistical_analysis_plan",
   "methods_or_supplement",
   "code_or_data",
   "auditor_reconstruction",
@@ -645,6 +646,15 @@ function createDecisionMapSchema<
       issue(
         ["dependence_assessment", "pipeline_relationships"],
         "An unassessed dependence declaration cannot contain assessed pipeline relationships.",
+      );
+    }
+    if (
+      dependence.relationship_coverage === "not_assessed" &&
+      dependence.unassessed_pipeline_pairs.length === 0
+    ) {
+      issue(
+        ["dependence_assessment", "unassessed_pipeline_pairs"],
+        "Unassessed dependence coverage must name at least one material pipeline pair that remains unassessed.",
       );
     }
     if (
