@@ -48,7 +48,7 @@ Each map records:
 4. Dependencies and compatibility constraints between options.
 5. Explicit named pipelines, with defensibility, equivalence, data/code availability, execution status and run provenance when actually rerun.
 6. A result row for every pipeline, including not-reported, unavailable and failed cases.
-7. Pairwise pipeline relationships that separately record pipeline similarity and dataset relationship/similarity, plus common-mode risks and untested assumptions.
+7. Pairwise pipeline relationships that separately record pipeline similarity, dataset relationship/similarity and analyst/team relationship, plus common-mode risks and untested assumptions. Pipeline-level analyst provenance is recorded when known.
 8. Development/validation phase, plan freeze status and whether validation data were used for retuning.
 9. A declared analysis-universe coverage status and omitted/unresolved alternatives.
 
