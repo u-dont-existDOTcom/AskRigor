@@ -1,0 +1,514 @@
+{
+  "schema_version": "1.0",
+  "created_at": "2026-12-07",
+  "purpose": "Methodological analogies for KCOR multiverse design; these papers do not validate KCOR or establish vaccine effects.",
+  "validation_framework": {
+    "validator": "AskRigor source-linked study-method audit",
+    "receipt_version": "1.0",
+    "validation_status": "source_linked_study_audit_validated",
+    "audit_status": "complete_with_unresolved_fields",
+    "shared_limits": [
+      "Validation proves source linkage and checklist coverage, not semantic correctness of every interpretation.",
+      "Claims are limited to each paper's population, comparator, outcome and time horizon."
+    ]
+  },
+  "studies": [
+    {
+      "id": "LEVITT_ZONTA_IOANNIDIS_2023",
+      "citation": "Levitt M, Zonta F, Ioannidis JPA. Excess death estimates from multiverse analysis in 2009–2021. Eur J Epidemiol. 2023;38:1129–1139.",
+      "doi": "10.1007/s10654-023-00998-2",
+      "pmcid": "PMC10090741",
+      "source_content_sha256": "d5ea9333e10958f695e7414ada8edd2c302e3568cff3250db3b41ccaa7ebc2a0",
+      "document_handle": "aft1_iGLTX2c_dvecKbFzZ2lOmHhplklCznQs",
+      "full_text_read_to_exhaustion": true,
+      "source_block_count": 11,
+      "cited_source_block_count": 6,
+      "audit_sha256": "8b373f05569540fa4d997b3e9baa6763ee711ed3080e7044c2c5f0b9df8ba5cd",
+      "profile": {
+        "design": "Ecological mortality time-series multiverse analysis",
+        "population": "33 high-income countries with reliable death registration, 2009–2021",
+        "specifications": "66 consecutive-year reference baselines (1–11 years), 1–4-year projection periods, three older-year down-weighting schemes",
+        "outcome": "Relative excess all-cause mortality and country rankings"
+      },
+      "results": [
+        "Absolute excess-mortality magnitudes varied substantially across baseline choices.",
+        "Relative country rankings were comparatively stable for many countries.",
+        "Age-bin and population/time-trend choices remained outside the enumerated multiverse."
+      ],
+      "domains": [
+        {
+          "domain": "source_identity_and_version",
+          "status": "adequate",
+          "finding": "Published article identified by DOI; full text read.",
+          "evidence_block_ids": [
+            "pdf_000001_306ac4cd786b",
+            "pdf_000009_bbffee3baccd",
+            "pdf_000010_1b44b0937bc7"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "registration_protocol_and_analysis_plan",
+          "status": "unclear",
+          "finding": "Prospective registration or a timestamped analysis plan was not established.",
+          "evidence_block_ids": [
+            "pdf_000002_06829633dfcb",
+            "pdf_000009_bbffee3baccd"
+          ],
+          "unresolved_fields": [
+            "Whether an independently timestamped protocol existed."
+          ]
+        },
+        {
+          "domain": "population_selection_and_transport",
+          "status": "limitation_identified",
+          "finding": "The analysis is restricted to 33 high-income countries with reliable death registration.",
+          "evidence_block_ids": [
+            "pdf_000009_bbffee3baccd",
+            "pdf_000001_306ac4cd786b"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "intervention_program_and_fidelity",
+          "status": "not_applicable",
+          "finding": "No clinical intervention was assigned; the exposure is an analytic specification.",
+          "evidence_block_ids": [
+            "pdf_000002_06829633dfcb"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "comparator_program_and_competence",
+          "status": "adequate",
+          "finding": "Alternative baseline and projection windows were explicitly enumerated on the same data.",
+          "evidence_block_ids": [
+            "pdf_000002_06829633dfcb",
+            "pdf_000009_bbffee3baccd"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "allocation_blinding_and_deviations",
+          "status": "not_applicable",
+          "finding": "No randomized allocation or participant-level intervention.",
+          "evidence_block_ids": [
+            "pdf_000002_06829633dfcb"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "denominators_crossover_attrition_and_missing_data",
+          "status": "limitation_identified",
+          "finding": "Country inclusion, age-band harmonization and population-estimate uncertainty constrain coverage.",
+          "evidence_block_ids": [
+            "pdf_000009_bbffee3baccd",
+            "pdf_000010_1b44b0937bc7"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "outcomes_measurement_and_selective_reporting",
+          "status": "limitation_identified",
+          "finding": "Annual all-cause deaths and five harmonized age bands were used; age-bin and trend-model choices remained unvaried.",
+          "evidence_block_ids": [
+            "pdf_000009_bbffee3baccd",
+            "pdf_000002_06829633dfcb"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "results_uncertainty_and_analysis_flexibility",
+          "status": "limitation_identified",
+          "finding": "66 baselines and 1–4-year projections were examined, but other analytic flexibilities were not fully enumerated.",
+          "evidence_block_ids": [
+            "pdf_000003_a9ebc3936e33",
+            "pdf_000004_89f61502c2c7",
+            "pdf_000009_bbffee3baccd"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "harms_capture_and_follow_up",
+          "status": "not_applicable",
+          "finding": "Clinical intervention harms are not applicable.",
+          "evidence_block_ids": [
+            "pdf_000001_306ac4cd786b"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "funding_conflicts_and_analytic_control",
+          "status": "adequate",
+          "finding": "NIH/NIGMS support and no conflict of interest were reported.",
+          "evidence_block_ids": [
+            "pdf_000010_1b44b0937bc7"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "data_code_and_reproducibility",
+          "status": "adequate",
+          "finding": "Human Mortality Database inputs and a Zenodo data deposit were identified.",
+          "evidence_block_ids": [
+            "pdf_000009_bbffee3baccd",
+            "pdf_000010_1b44b0937bc7"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "replication_contradiction_and_evidence_ancestry",
+          "status": "limitation_identified",
+          "finding": "This extends earlier excess-death work; it is not independent validation of KCOR.",
+          "evidence_block_ids": [
+            "pdf_000002_06829633dfcb",
+            "pdf_000010_1b44b0937bc7"
+          ],
+          "unresolved_fields": []
+        }
+      ],
+      "supported": [
+        "Baseline and projection choices can materially change absolute excess-mortality magnitudes.",
+        "Relative rankings can be more stable than absolute magnitudes across the tested baseline windows."
+      ],
+      "unsupported": [
+        "KCOR gamma-frailty correction validity.",
+        "Causal vaccine effects or universal transport to other countries and age-bin schemes."
+      ],
+      "kcor_relevance": "Use as an analogue for varying reference windows, projection horizons and population aggregation; do not treat it as a test of frailty correction."
+    },
+    {
+      "id": "WANG_ET_AL_2024",
+      "citation": "Wang Y et al. Grilling the data: application of specification curve analysis to red meat and all-cause mortality. J Clin Epidemiol. 2024.",
+      "doi": "10.1016/j.jclinepi.2024.111278",
+      "pmcid": "PMC12289182",
+      "source_content_sha256": "b88c51f23b42b0067884ba38c6fd4f659060ecc3f8e091cab7b4c7194df7b48f",
+      "document_handle": "aft1_jnOGZC-DXMWgNJU2pK35NiM7O0YS77lN",
+      "full_text_read_to_exhaustion": true,
+      "source_block_count": 13,
+      "cited_source_block_count": 9,
+      "audit_sha256": "30efa6c56a7404405df3be40e357183bffa17e9ce32ba05e1eadf1310f1a7bd3",
+      "profile": {
+        "design": "Observational mortality reanalysis with specification-curve analysis",
+        "population": "10,661 NHANES participants from 2007–2014 linked to NDI mortality through 2019",
+        "specifications": "Energy adjustment, continuous/quartile/quintile exposure, sex/age subgroups, covariates",
+        "outcome": "All-cause mortality"
+      },
+      "results": [
+        "1,440 specifications implemented; 232 very-wide-CI specifications excluded; 1,208 retained.",
+        "Retained HRs ranged 0.51–1.75; median 0.94, IQR 0.83–1.05.",
+        "Only 20 random optional-covariate combinations were sampled from a vast analytic space.",
+        "The authors describe this as proof of concept; exposure was measured at baseline."
+      ],
+      "domains": [
+        {
+          "domain": "source_identity_and_version",
+          "status": "adequate",
+          "finding": "Published article identified by DOI; full text read.",
+          "evidence_block_ids": [
+            "pdf_000001_0c439dc359bb",
+            "pdf_000005_9825a5afc5e9",
+            "pdf_000012_a80920db0c60"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "registration_protocol_and_analysis_plan",
+          "status": "unclear",
+          "finding": "Prospective registration or a timestamped analysis plan was not established.",
+          "evidence_block_ids": [
+            "pdf_000004_c6d5b9d16bbf",
+            "pdf_000009_d193f011c29b"
+          ],
+          "unresolved_fields": [
+            "Whether a timestamped protocol or plan existed."
+          ]
+        },
+        {
+          "domain": "population_selection_and_transport",
+          "status": "limitation_identified",
+          "finding": "One NHANES survey series, relatively few deaths and a single baseline dietary assessment limit transport.",
+          "evidence_block_ids": [
+            "pdf_000004_c6d5b9d16bbf",
+            "pdf_000005_9825a5afc5e9"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "intervention_program_and_fidelity",
+          "status": "not_applicable",
+          "finding": "Red-meat intake was observed, not assigned.",
+          "evidence_block_ids": [
+            "pdf_000005_9825a5afc5e9"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "comparator_program_and_competence",
+          "status": "limitation_identified",
+          "finding": "Continuous, quartile and quintile contrasts are different exposure estimands; energy adjustment, subgroups and covariates also varied.",
+          "evidence_block_ids": [
+            "pdf_000003_ace78e3f88ce",
+            "pdf_000005_9825a5afc5e9"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "allocation_blinding_and_deviations",
+          "status": "not_applicable",
+          "finding": "No randomized allocation.",
+          "evidence_block_ids": [
+            "pdf_000004_c6d5b9d16bbf"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "denominators_crossover_attrition_and_missing_data",
+          "status": "limitation_identified",
+          "finding": "Complete-case exclusions for missing or implausible data can change the analyzed population.",
+          "evidence_block_ids": [
+            "pdf_000005_9825a5afc5e9",
+            "pdf_000007_9fd8898cfbec"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "outcomes_measurement_and_selective_reporting",
+          "status": "limitation_identified",
+          "finding": "Mortality came from NDI linkage, but diet was measured once with two 24-hour recalls.",
+          "evidence_block_ids": [
+            "pdf_000004_c6d5b9d16bbf",
+            "pdf_000005_9825a5afc5e9"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "results_uncertainty_and_analysis_flexibility",
+          "status": "limitation_identified",
+          "finding": "A random subset of optional covariate combinations was sampled and 232 wide-interval specifications were excluded.",
+          "evidence_block_ids": [
+            "pdf_000005_9825a5afc5e9",
+            "pdf_000006_60108ea72c0d",
+            "pdf_000007_9fd8898cfbec",
+            "pdf_000008_336ab89484e0"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "harms_capture_and_follow_up",
+          "status": "not_applicable",
+          "finding": "Assigned-treatment adverse events are not applicable.",
+          "evidence_block_ids": [
+            "pdf_000001_0c439dc359bb"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "funding_conflicts_and_analytic_control",
+          "status": "adequate",
+          "finding": "No funding was reported; external grants, consulting and an affiliate role were disclosed.",
+          "evidence_block_ids": [
+            "pdf_000001_0c439dc359bb"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "data_code_and_reproducibility",
+          "status": "adequate",
+          "finding": "NHANES data are public and a public code repository is provided.",
+          "evidence_block_ids": [
+            "pdf_000006_60108ea72c0d"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "replication_contradiction_and_evidence_ancestry",
+          "status": "limitation_identified",
+          "finding": "The specification universe was sourced from 15 publications/24 cohorts/70 methods, but the demonstration used one NHANES dataset.",
+          "evidence_block_ids": [
+            "pdf_000004_c6d5b9d16bbf",
+            "pdf_000006_60108ea72c0d"
+          ],
+          "unresolved_fields": []
+        }
+      ],
+      "supported": [
+        "Defensible specifications can produce materially different mortality association estimates in this NHANES example.",
+        "Specification curves expose analytic flexibility but do not remove subjectivity in defining the analytic universe."
+      ],
+      "unsupported": [
+        "Causal red-meat mortality effect.",
+        "KCOR validation or invalidation."
+      ],
+      "kcor_relevance": "Use as an analogue for enumerating defensible choices in cohort eligibility, covariates, exposure definitions, follow-up windows and estimators; specify the inclusion/exclusion rule before seeing results."
+    },
+    {
+      "id": "KOWALL_ET_AL_2025",
+      "citation": "Kowall B et al. Marital status and risk of cardiovascular disease – a multi-analyst study in epidemiology. Eur J Epidemiol. 2025;40:497–509.",
+      "doi": "10.1007/s10654-025-01235-8",
+      "pmcid": "PMC12170710",
+      "source_content_sha256": "59b575b0b3a0a8b3fc9816074c65e8badb23b77916206d4e9fabdc72f63f2f3f",
+      "document_handle": "aft1_9K1X_R8Z45Lf-PyU7PTG0UWZojDzkHqw",
+      "full_text_read_to_exhaustion": true,
+      "source_block_count": 59,
+      "cited_source_block_count": 17,
+      "audit_sha256": "7377191c2fe6737366052d80abf6a01f9e13a0c00967dc23e355fcca5dcca74f",
+      "profile": {
+        "design": "Multi-analyst observational epidemiology study",
+        "population": "SHARE participants aged 50+ from 28 European countries and Israel, waves 1–7",
+        "specifications": "Sixteen independent analyst groups varied population, exposure/outcome definitions, time structure, covariates and regression models",
+        "outcome": "Cardiovascular disease composite"
+      },
+      "results": [
+        "Sixteen groups (24 researchers) produced estimates across different sample sizes and analytic designs.",
+        "Much of the spread came from cross-sectional versus longitudinal analyses answering different estimand questions.",
+        "Within comparable wave-1 longitudinal analyses, adjustment-set choices produced RR 1.10 to 1.16."
+      ],
+      "domains": [
+        {
+          "domain": "source_identity_and_version",
+          "status": "adequate",
+          "finding": "Published article identified by PMCID and DOI; full text read.",
+          "evidence_block_ids": [
+            "jats_000001_2acb97956145",
+            "jats_000006_67d546026c00",
+            "jats_000055_cdcc3b9a482f"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "registration_protocol_and_analysis_plan",
+          "status": "unclear",
+          "finding": "A prospective common protocol or timestamped analysis plan was not established.",
+          "evidence_block_ids": [
+            "jats_000007_70925df02f5b",
+            "jats_000006_67d546026c00"
+          ],
+          "unresolved_fields": [
+            "Whether a prospective protocol was registered."
+          ]
+        },
+        {
+          "domain": "population_selection_and_transport",
+          "status": "limitation_identified",
+          "finding": "Analyst datasets ranged from 15,592 to 336,914 observations due to different inclusion and time structures.",
+          "evidence_block_ids": [
+            "jats_000001_2acb97956145",
+            "jats_000008_6d4deee19fa3"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "intervention_program_and_fidelity",
+          "status": "not_applicable",
+          "finding": "Marital status was observed, not assigned.",
+          "evidence_block_ids": [
+            "jats_000007_70925df02f5b"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "comparator_program_and_competence",
+          "status": "limitation_identified",
+          "finding": "Analysts varied exposure/outcome definitions; some analyses answered different population and time questions.",
+          "evidence_block_ids": [
+            "jats_000007_70925df02f5b",
+            "jats_000042_e3008015a127"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "allocation_blinding_and_deviations",
+          "status": "not_applicable",
+          "finding": "No random allocation or treatment blinding.",
+          "evidence_block_ids": [
+            "jats_000006_67d546026c00"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "denominators_crossover_attrition_and_missing_data",
+          "status": "limitation_identified",
+          "finding": "One group reported age at diagnosis and age at marriage missing for about 50% of subjects; self-report inconsistencies were also reported.",
+          "evidence_block_ids": [
+            "jats_000033_4c346c0b6e96",
+            "jats_000034_52b0f71edecc"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "outcomes_measurement_and_selective_reporting",
+          "status": "limitation_identified",
+          "finding": "CVD and time definitions varied; Cox proportional-hazards assumptions were not checked by the analyst groups.",
+          "evidence_block_ids": [
+            "jats_000032_c0f7c861e7ec",
+            "jats_000033_4c346c0b6e96"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "results_uncertainty_and_analysis_flexibility",
+          "status": "limitation_identified",
+          "finding": "Much spread arose from cross-sectional versus longitudinal analyses answering different estimands; narrower model and covariate choices had smaller effects within comparable longitudinal analyses.",
+          "evidence_block_ids": [
+            "jats_000028_3cc47aa50a05",
+            "jats_000030_1a0e8d379901",
+            "jats_000034_52b0f71edecc",
+            "jats_000036_190ac2df18e3"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "harms_capture_and_follow_up",
+          "status": "not_applicable",
+          "finding": "Clinical intervention harms are not applicable; follow-up varied by analyst design.",
+          "evidence_block_ids": [
+            "jats_000008_6d4deee19fa3"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "funding_conflicts_and_analytic_control",
+          "status": "adequate",
+          "finding": "Volkswagen Foundation support and no relevant competing interests were reported.",
+          "evidence_block_ids": [
+            "jats_000051_a8f0e926b0f5",
+            "jats_000054_5319df061250",
+            "jats_000055_cdcc3b9a482f"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "data_code_and_reproducibility",
+          "status": "limitation_identified",
+          "finding": "SHARE data are available after registration and full syntax was requested, but one complete public repository of all 16 scripts was not established.",
+          "evidence_block_ids": [
+            "jats_000008_6d4deee19fa3",
+            "jats_000007_70925df02f5b"
+          ],
+          "unresolved_fields": []
+        },
+        {
+          "domain": "replication_contradiction_and_evidence_ancestry",
+          "status": "adequate",
+          "finding": "The multi-analyst design directly compares independent analyses on shared data; it is not a replication of KCOR.",
+          "evidence_block_ids": [
+            "jats_000034_52b0f71edecc",
+            "jats_000035_fd5987fe4f19",
+            "jats_000039_9ce6e9ca2e76"
+          ],
+          "unresolved_fields": []
+        }
+      ],
+      "supported": [
+        "Analyst disagreement can be driven by different population and time estimands, especially cross-sectional versus longitudinal analyses.",
+        "Within comparable longitudinal estimands, model and adjustment-set choices can have smaller effects than changing the target population/time structure."
+      ],
+      "unsupported": [
+        "Every analytic difference is harmless once the estimand is specified.",
+        "KCOR validation or causal vaccine effects."
+      ],
+      "kcor_relevance": "Make estimand identity the first multiverse dimension. Separate population/time/exposure changes from model/fitting-window/interval-method changes."
+    }
+  ]
+}
