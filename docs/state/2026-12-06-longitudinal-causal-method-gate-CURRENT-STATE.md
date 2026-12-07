@@ -29,7 +29,7 @@ Determine whether a conditional extension to the existing `StudyMethodReliabilit
 2. **Cole et al. (2007)**: HAART and left-censored HIV RNA (DOI `10.1093/aje/kwm047`), full article inspected through discussion and robust-variance appendix. The audit distinguishes assay left-censoring from dropout/death/therapy censoring and records IPTC weight construction, distributions and sensitivity analyses.
 3. **Cain et al. (2011)**: dynamic ART initiation (DOI `10.7326/0003-4819-154-8-201104190-00001`), main text and Appendix 2 narrative inspected. The audit records eligibility/time zero, six-month grace period, copies per compatible CD4 strategy, strategy-deviation artificial censoring, original-cohort weight fitting and truncation. Appendix figure image remains uninspected.
 4. **Cole et al. (2012)** case-cohort parent and Appendices 1–2 inspected. The Cole/Hudgens erratum corrects weighted partial-likelihood notation and explicitly states no result or simulation consequence. Case-cohort sampling weights are distinct from causal treatment/censoring weights.
-5. **Caniglia et al. (2019–2021)**: four records kept distinct—arXiv:1903.06488v1; Research Square DOI `10.21203/rs.2.17008/v1` (8 Nov 2019); Research Square DOI `10.21203/rs.2.18323/v1` (6 Dec 2019); and 2021 journal DOI `10.1002/sim.9107`. Full-text version comparison and author-associated simulation repository/README/`rc_sim.R` inspected. The three 2019 preprints use a prior-visit/high-covariate rule, while the 2021 journal version revises the generic example to a current-covariate/below-threshold rule consistent with its notation and application. The journal's separate |L_t|>x_t simulation is a different strategy class. The resource constraint is expected average use per person, not real finite-capacity competition under the no-interference assumption.
+5. **Caniglia et al. (2019–2021)**: four records kept distinct—arXiv:1903.06488v1; Research Square DOI `10.21203/rs.2.17008/v1` (8 Nov 2019); Research Square DOI `10.21203/rs.2.18323/v1` (6 Dec 2019); and 2021 journal DOI `10.1002/sim.9107`. The 2019 versions use the prior-visit/high-covariate rule; the 2021 journal version changes the generic example and strategy function to current-visit/below-threshold. However, its sequential-exchangeability condition and IPTW denominator still use the lagged history through L_{t-1} for N_t, leaving a source-level time-index mismatch. This does not prove an empirical implementation error. The journal's separate |L_t|>x_t simulation is a different strategy class. The simulation-code repository and script were inspected; the Wiley Supporting Information tab could not be inspected because direct Wiley article/full-text opens failed, so any additional Wiley-hosted file remains unresolved. The resource constraint is expected average use per person, not real finite-capacity competition under the no-interference assumption.
 6. **Dickerman et al. (2019)**: full 25-page accepted-version PDF inspected and 13-domain source-linked audit validated. Sequential trial emulation, per-protocol artificial censoring, time-varying nonstabilized weights and immortal-time/selection bias are covered. The article does not establish that prior statin exposure caused the time-varying covariates; do not infer treatment-confounder feedback from the mere use of time-varying weights.
 7. **Rochon et al. (2016), CALERIE RCT**: full article inspected and 13-domain audit validated. The ordinary ITT treatment-policy analysis is a repeated-measures RCT analysis; the distinct full-adherence per-protocol estimand has treatment-confounder feedback because prior/current CR affects evolving % weight loss, which predicts future adherence and outcomes. Separate stabilized weights address continuous adherence and early discontinuation.
 8. **Coffman et al. (2016)**: full methods article inspected and 13-domain audit validated. Its baseline-randomized repeated-LDL example is a no-trigger control for the specialized g-method subrule: repeated measures alone do not require MSMs/g-methods.
@@ -58,10 +58,10 @@ Fit audit: `docs/audits/2026-12-06-hrp-longitudinal-method-gate-fit-audit.md`.
 - Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v2`, `GRADER-KEY.json`
   - Git blob SHA: `0f85835ece49a387db73b658ad3c928a9fd4be2a`
 - Private evaluation protocol: same private branch, `EVALUATION-PROTOCOL.md`
-  - Git blob SHA: `bab2e533cbe8620d8021e0e312b9510f22f3b2af`
-- Private manual execution packet Git blob SHA: `448bdd019a3b173fdd912eab99a440f944a51f87`
+  - Git blob SHA: `d151342cfde8a3043e839c175ca9b68c226fa9ed`
+- Private manual execution packet Git blob SHA: `81eaa502f30f72a7f74f2ee88cefcbdb0f77753a`
 - Private manual execution packet: same private branch, `MANUAL-CHAT-EXECUTION-PACKET.md`
-  - Git blob SHA: `448bdd019a3b173fdd912eab99a440f944a51f87`
+  - Git blob SHA: `81eaa502f30f72a7f74f2ee88cefcbdb0f77753a`
 - Candidate rule: `docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md`, blob `483d062d8fd875f8792fca89e6d9b4aeac32d420`.
 - Composition: 9 core causal-method defects; 1 source-version interpretation; 7 adequate-method triggers; 4 no-trigger cases; 1 target-trial-only case. Total 22; 17 specialized triggers and 5 nontriggers. Trigger status and defect status are separate.
 - v2 adds LCM-22 from Rochon et al. (2016), which tests the distinction between baseline-randomized ITT and a full-adherence per-protocol estimand with treatment-confounder feedback. v1 remains unchanged as history.
@@ -84,9 +84,9 @@ The earlier v1 pilot and its artifacts are superseded. The active task lock now 
 
 - Public model inputs: benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl, blob ef360f5dddea4cf777b74ed319c3ef8db8328075.
 - Private grader key: owner-pages branch research/askrigor-longitudinal-causal-benchmark-v2, GRADER-KEY.json, blob 0f85835ece49a387db73b658ad3c928a9fd4be2a.
-- Private evaluation protocol: same branch, EVALUATION-PROTOCOL.md, blob bab2e533cbe8620d8021e0e312b9510f22f3b2af.
+- Private evaluation protocol: same branch, EVALUATION-PROTOCOL.md, blob d151342cfde8a3043e839c175ca9b68c226fa9ed.
 - Private case-review directive: same branch, CASE-REVIEW-DIRECTIVE.md, blob 73bcdcc31116a25a9dda70dc1c93c4accf67d182.
-- Private manual execution packet: same branch, MANUAL-CHAT-EXECUTION-PACKET.md, blob 448bdd019a3b173fdd912eab99a440f944a51f87.
+- Private manual execution packet: same branch, MANUAL-CHAT-EXECUTION-PACKET.md, blob 81eaa502f30f72a7f74f2ee88cefcbdb0f77753a.
 - Candidate rule: public branch docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md, blob 483d062d8fd875f8792fca89e6d9b4aeac32d420.
 
 The v2 pilot has 22 cases: 9 core causal-method defects, 1 source-version interpretation case, 7 adequate-method trigger controls, 4 no-trigger controls and 1 target-trial-only control (17 specialized triggers, 5 nontriggers). The model-input and grader-key case IDs match one-to-one; model-facing records contain only case_id and case_text. The private grader key is not in the public repository.
@@ -103,11 +103,11 @@ The mandatory independent case-review directive is pinned at `CASE-REVIEW-DIRECT
 
 ## Latest authoritative v2 pre-run gate — 2026-12-06
 
-The active benchmark is now the **22-case v2 pilot**, superseding the earlier v1 21-case packet before any model output was generated. The exact public model-input blob is `ef360f5dddea4cf777b74ed319c3ef8db8328075`; the private grader key is `0f85835ece49a387db73b658ad3c928a9fd4be2a`; the private evaluation protocol is `bab2e533cbe8620d8021e0e312b9510f22f3b2af`; the private manual execution packet is `448bdd019a3b173fdd912eab99a440f944a51f87`; the independent case-review directive is `73bcdcc31116a25a9dda70dc1c93c4accf67d182`; and the private run-receipt template is `606c8125821028f722660783f9b6f9e74dcbf2e4`. The private benchmark workspace is pinned at commit `145a6c62edb0097687b1ec92054c20fd5489bf18`.
+The active benchmark is now the **22-case v2 pilot**, superseding the earlier v1 21-case packet before any model output was generated. The exact public model-input blob is `ef360f5dddea4cf777b74ed319c3ef8db8328075`; the private grader key is `0f85835ece49a387db73b658ad3c928a9fd4be2a`; the private evaluation protocol is `d151342cfde8a3043e839c175ca9b68c226fa9ed`; the private manual execution packet is `81eaa502f30f72a7f74f2ee88cefcbdb0f77753a`; the independent case-review directive is `73bcdcc31116a25a9dda70dc1c93c4accf67d182`; and the private run-receipt template is `606c8125821028f722660783f9b6f9e74dcbf2e4`. The private benchmark workspace is pinned at commit `145a6c62edb0097687b1ec92054c20fd5489bf18`.
 
 Composition: 22 cases; 17 trigger cases (9 core method defects, 1 source-version interpretation challenge, 7 adequate/qualified trigger controls) and 5 no-trigger controls (4 ordinary no-trigger cases plus 1 target-trial-only control). The 22 input IDs and private key rows have matching counts. The model-input file contains only case IDs and case text; the expected findings remain private.
 
-**Status: DRAFT / NOT FROZEN / NOT RUN.** A separate fresh-context reviewer must first audit every case against the private key and source record using `CASE-REVIEW-DIRECTIVE.md`, and return PASS. Only then may the exact blobs be frozen. After that, the owner may run the three-Temporary-Chat paired pilot only if the interface can disable and verify web, browser, connector, repository, file-search and all other external retrieval in the producing chats. If that boundary cannot be enforced, do not run. This assistant cannot create or control the required separate chats. No model outputs, scores or paired results exist.
+**Status: DRAFT / NOT FROZEN / NOT RUN.** A separate fresh-context reviewer must first audit every case against the private key and source record using `CASE-REVIEW-DIRECTIVE.md`, and return PASS. Only then may the exact blobs be frozen. After that, the owner may run the four-Temporary-Chat paired pilot only if the interface can disable and verify web, browser, connector, repository, file-search and all other external retrieval in the producing chats. If that boundary cannot be enforced, do not run. This assistant cannot create or control the required separate chats. No model outputs, scores or paired results exist.
 
 
 ## Source-reacquisition and supplement check — 2026-12-06 22:35 UTC
@@ -140,10 +140,10 @@ After the LCM-18 source correction, the public and private v2 artifacts and all 
 - Public model inputs: `benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl`, blob `ef360f5dddea4cf777b74ed319c3ef8db8328075`.
 - Private grader key: `GRADER-KEY.json`, blob `0f85835ece49a387db73b658ad3c928a9fd4be2a`.
 - Private case-review directive: blob `73bcdcc31116a25a9dda70dc1c93c4accf67d182`.
-- Private evaluation protocol: blob `bab2e533cbe8620d8021e0e312b9510f22f3b2af`.
-- Private manual execution packet: blob `448bdd019a3b173fdd912eab99a440f944a51f87`.
+- Private evaluation protocol: blob `d151342cfde8a3043e839c175ca9b68c226fa9ed`.
+- Private manual execution packet: blob `81eaa502f30f72a7f74f2ee88cefcbdb0f77753a`.
 - Private run-receipt template: blob `606c8125821028f722660783f9b6f9e74dcbf2e4`.
-- Private benchmark branch head: `04f778e67e1ca8fbe8b4bee4ef9d52383ab27e4c`.
+- Private benchmark branch head: `1cd6c0a3b9b5d4472d976398e640e7f3f260104a`.
 
 The active task lock was refreshed to these identities. Case count/composition are unchanged. The benchmark remains DRAFT / NOT FROZEN / NOT RUN; no outputs exist. Independent case review must use the refreshed directive and exact blobs.
 
@@ -160,15 +160,15 @@ LCM-18's public prompt, private key, independent review directive, evaluation pr
 - Model inputs: `ef360f5dddea4cf777b74ed319c3ef8db8328075`.
 - Private grader key: `0f85835ece49a387db73b658ad3c928a9fd4be2a`.
 - Case-review directive: `73bcdcc31116a25a9dda70dc1c93c4accf67d182`.
-- Evaluation protocol: `bab2e533cbe8620d8021e0e312b9510f22f3b2af`.
-- Manual packet: `448bdd019a3b173fdd912eab99a440f944a51f87`.
+- Evaluation protocol: `d151342cfde8a3043e839c175ca9b68c226fa9ed`.
+- Manual packet: `81eaa502f30f72a7f74f2ee88cefcbdb0f77753a`.
 - Run receipt: `606c8125821028f722660783f9b6f9e74dcbf2e4`.
-- Private branch head: `04f778e67e1ca8fbe8b4bee4ef9d52383ab27e4c`.
+- Private branch head: `1cd6c0a3b9b5d4472d976398e640e7f3f260104a`.
 
 The active task lock has been refreshed. The 22-case composition is unchanged. Benchmark remains DRAFT / NOT FROZEN / NOT RUN; no outputs exist.
 
 
-The independent review and evaluation packet hashes were re-read and refreshed after the final correction to LCM-18's residual timing interpretation. Current private branch head is `04f778e67e1ca8fbe8b4bee4ef9d52383ab27e4c`; the active lock points to it. The benchmark remains unrun.
+The independent review and evaluation packet hashes were re-read and refreshed after the final correction to LCM-18's residual timing interpretation. Current private branch head is `1cd6c0a3b9b5d4472d976398e640e7f3f260104a`; the active lock points to it. The benchmark remains unrun.
 
 
 ## Cain Appendix 2 source recheck — 2026-12-06
@@ -188,3 +188,19 @@ Direct opens of the Caniglia 2021 Wiley article page and its full-text page retu
 The original owner outcome remains OPEN: test whether the conditional longitudinal causal-method subrule improves detection and diagnosis over unchanged HRP without over-triggering. The source audits and existing-work map are supporting evidence, not the final outcome. The decisive next step is the independent fresh-context review of the 22-case v2 packet and private grader key. Only after PASS should the exact artifacts be frozen and the matched baseline/candidate evaluation plus blinded grading be run, provided the no-external-retrieval boundary can be enforced.
 
 Do not continue open-ended retrieval of Cain's figure or Wiley supporting files unless the independent reviewer identifies a case whose expected diagnosis depends on them. The Caniglia source-version case is corrected and explicitly separates the 2019 formula, the 2021 revised strategy formula, and the journal's lagged identifying/weighting history. It must not be used to infer an empirical implementation error.
+
+
+## Execution-packet consistency repair — 2026-12-07
+
+A final mechanical readback found stale cross-file pointers in the private execution instructions: the manual packet and evaluation protocol still named the superseded case-review directive hash, and the evaluation protocol still described a three-chat route. Both private files have now been corrected. The route is four Temporary Chats: independent case review, baseline producer, candidate producer, blinded grader. The public active-task lock now pins the corrected private packet hashes and branch head. The model inputs, private grader key, and case-review directive did not change.
+
+Current private packet identities:
+- Model inputs: `ef360f5dddea4cf777b74ed319c3ef8db8328075`.
+- Private grader key: `0f85835ece49a387db73b658ad3c928a9fd4be2a`.
+- Case-review directive: `73bcdcc31116a25a9dda70dc1c93c4accf67d182`.
+- Evaluation protocol: `d151342cfde8a3043e839c175ca9b68c226fa9ed`.
+- Manual execution packet: `81eaa502f30f72a7f74f2ee88cefcbdb0f77753a`.
+- Run-receipt template: `606c8125821028f722660783f9b6f9e74dcbf2e4`.
+- Private branch head: `1cd6c0a3b9b5d4472d976398e640e7f3f260104a`.
+
+The benchmark remains DRAFT / NOT FROZEN / NOT RUN. Independent case review remains pending.
