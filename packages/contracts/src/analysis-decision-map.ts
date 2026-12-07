@@ -786,7 +786,7 @@ function createDecisionMapSchema<
         ["dependence_assessment", "pipeline_relationships", relationshipIndex, "pipeline_ids"],
         "pipeline_id",
       );
-      const pairKey = [...relationship.pipeline_ids].sort().join("\\u0000");
+      const pairKey = [...relationship.pipeline_ids].sort().join("|");
       if (assessedPairKeys.has(pairKey)) {
         issue(
           ["dependence_assessment", "pipeline_relationships", relationshipIndex, "pipeline_ids"],
@@ -843,7 +843,7 @@ function createDecisionMapSchema<
         ["dependence_assessment", "unassessed_pipeline_pairs", pairIndex],
         "pipeline_id",
       );
-      const pairKey = [...pair].sort().join("\\u0000");
+      const pairKey = [...pair].sort().join("|");
       if (unassessedPairKeys.has(pairKey) || assessedPairKeys.has(pairKey)) {
         issue(
           ["dependence_assessment", "unassessed_pipeline_pairs", pairIndex],
