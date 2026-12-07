@@ -65,3 +65,34 @@ The v0.1 registry is retained as the initial design snapshot. The v0.2 registry 
 - The m206 96/100 S8 result is not an untouched holdout.
 - The 240-replicate paired comparison is not a confirmatory holdout without method-selection provenance.
 - No conclusion about an actual vaccine effect follows from these synthetic method tests.
+
+
+## 2026-12-07 continuation update
+
+### Completed in this continuation
+
+- Transcribed the m206 paper and implementation formulas: unanchored and anchored KCOR, gamma-frailty inversion, early rate calibration, quiet-window objective, gap-offset formula and effective anchor-index arithmetic.
+- Created decision registry v0.3 with source-transcribed estimands, explicit code-column mapping, corrected validation provenance and the three audited methodological analogies.
+- Completed source-linked 13-domain study-method audits for Levitt et al. (2023), Wang et al. (2024) and Kowall et al. (2025). All three full texts were read to exhaustion and their audit validators accepted the structured audits; protocol/analysis-plan status remains unresolved where the articles do not establish it.
+- Recovered the pre-m206 600-dataset input archive: `datasets.zip` (42,730,127 bytes), manifest, completion audit, replicate-level CSV and summary. The frozen `unequal_large` design has n=1,000,000 total with 50/50 arm weights (approximately 500,000 per cohort), not one million per cohort. Its pre-m206 coverage is 502/600 percentile and 586/600 basic.
+- Resolved the 567/600 provenance collision. It belongs to the pre-m206 `post_quiet_decrease` scenario (truth approximately 0.9513513; 567/600 percentile and 588/600 basic), not an m206 positive-frailty null run. The old m206 attribution is withdrawn; 578/600 is not located.
+- Prepared the GitHub-hosted paired replay specification for running m206 full-refit bootstrap on the exact frozen pre-m206 `unequal_large` populations.
+
+### New artifacts
+
+- [m206 source and validation audit](m206-source-and-validation-audit-20261207.md)
+- [Paired m206 replay design](paired-replay-design-20261207.md)
+- [Decision registry v0.3](multiverse/decision-registry-v0.3.json)
+- [Structured method-analogy audits](multiverse/method-analogy-audits-20261207.json)
+- [Readable method-analogy audit report](multiverse/method-analogy-audits-20261207.md)
+- [KCOR multiverse analysis](multiverse-analysis-kcor-m206-20261206.md)
+
+### Remaining work
+
+1. Implement and smoke-test the GitHub Actions adapter, then run the paired m206 full-refit bootstrap on the frozen 600 `unequal_large` populations. This is a historical paired reanalysis, not a fresh holdout.
+2. Recover or rerun the separate zero-versus-positive-frailty 600-dataset boundary experiment; its 544/600 anchored, 554/600 unanchored and 276/600 zero-boundary-hit figures remain summary-only without raw rows and a run manifest.
+3. Reproduce the Nelson–Aalen increment sensitivity using pinned code, manifest and replicate-level outputs.
+4. Freeze the estimand/specification registry and then create a genuinely untouched holdout for independent validation.
+5. Obtain independent statistical review of the estimator, diagnostic gates and multiverse design.
+
+**No new KCOR simulation was executed in this continuation.** All new numerical corrections above come from archived source files and validated summaries; the paired replay remains pending.
