@@ -29,6 +29,48 @@
       "required": "Freeze exact input, output boundary, evaluator version and baseline; reproduce unchanged controls before causal attribution.",
       "failure": "Using historic pass labels or non-identical evaluation contexts as current benchmark evidence.",
       "enforcement": "Benchmark manifest and exact-head receipts."
+    },
+    {
+      "source": "UDA patterns/owner-outcome-invariant-and-contract-laundering-prevention.md",
+      "trigger": "The owner explicitly re-anchored the original objective after several rounds of supporting source and packet work.",
+      "required": "Keep the parent outcome unchanged: determine whether the conditional StudyMethodReliabilityGate extension improves longitudinal causal-method detection/diagnosis over unchanged HRP without over-triggering. Treat source audits, corrected packet hashes and case review as supporting prerequisites, never as proof of the product improvement.",
+      "failure": "A response or checkpoint treats source completion, benchmark preparation, or reviewer PASS as the final owner outcome without paired baseline/candidate evidence.",
+      "enforcement": "Owner-outcome comparison in every current-state checkpoint and before terminal response."
+    },
+    {
+      "source": "UDA patterns/outcome-advancement-and-strategy-efficacy.md",
+      "trigger": "Substantial supporting work has accumulated while the paired behavioral comparison remains unrun.",
+      "required": "Separate supporting activity from direct outcome advancement. Do not claim the gate improves AskRigor until paired baseline/candidate outputs are scored on the same frozen cases. Keep the strategy state UNCERTAIN/BLOCKED_EXTERNAL while the owner-operated review/run is pending.",
+      "failure": "Commits, audits, hash refreshes, or source retrieval are counted as evidence that AskRigor's research quality improved.",
+      "enforcement": "Current-state outcome/progress statement and paired-result ledger."
+    },
+    {
+      "source": "UDA patterns/independent-evaluation-separation.md",
+      "trigger": "A separate reviewer must validate the 22-case public inputs against the private key before freeze.",
+      "required": "Use a fresh Temporary Chat with no prior conversation context; prefer a different model family. Give the reviewer exact inputs, key, candidate rule, HRP/source context and directive, but no producer outputs or producer rationale. Freeze the review report before reconciliation.",
+      "failure": "The development chat calls its own case inspection independent review or the producing model grades its own outputs.",
+      "enforcement": "Owner-operated independent review report and exact artifact identities; PASS required before freeze."
+    },
+    {
+      "source": "UDA patterns/development-assurance-lanes.md",
+      "trigger": "The current decision is whether the candidate deserves a paired development pilot, not whether to merge or deploy.",
+      "required": "Use only decision-relevant evidence for the paired comparison. Do not escalate to release-grade CI, PR or production changes before evidence shows a candidate benefit and the owner authorizes the next boundary.",
+      "failure": "Release checks or repository cleanliness are made prerequisites to the exploratory paired decision.",
+      "enforcement": "Task plan and active lock; development lane only."
+    },
+    {
+      "source": "UDA patterns/owner-goal-followup-and-requirement-accretion.md",
+      "trigger": "Additional source-access gaps remain for Cain's figure pixels and Wiley's Supporting Information tab.",
+      "required": "Keep these as bounded, nonblocking uncertainties unless the independent reviewer identifies a specific case/key judgment that depends on them. Do not make further retrieval a prerequisite merely to increase assurance.",
+      "failure": "The paired benchmark is delayed for source material that cannot change any case diagnosis or owner decision.",
+      "enforcement": "Current-state open-work list and reviewer finding reconciliation."
+    },
+    {
+      "source": "UDA patterns/owner-says-when-to-check.md",
+      "trigger": "The independent case review and later paired run require owner-operated Temporary Chats.",
+      "required": "Do not poll or check whether the owner has performed those actions until the owner says they have or asks for a check. Continue any independent authorized work; once no such work remains, preserve the exact next owner action and stop.",
+      "failure": "Repeatedly checking or reporting that the owner has not completed the review.",
+      "enforcement": "Continuation behavior at each resumed turn."
     }
   ]
 }
