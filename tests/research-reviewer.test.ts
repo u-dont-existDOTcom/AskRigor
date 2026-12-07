@@ -68,8 +68,8 @@ const CALL_USD = (6_000 * 4 + 900 * 20 + 1_000 * 5 + 15_000 * 0.2) / 1e6 + 2 * 0
 const STATE_FILE = "/run/askrigor-research-planner/reviewer-state.json";
 const TODAY = Date.parse("2026-11-13T10:00:00Z");
 const digest = (accountKey: string): string => createHash("sha256").update(accountKey).digest("hex").slice(0, 16);
-const fileState = (spentUsd: number, accountCalls: Record<string, number>, utcDay = "2026-11-13"): ResearchPlannerState =>
-  ({ schema_version: 1, utc_day: utcDay, spent_usd: spentUsd, account_calls: accountCalls });
+const fileState = (spentUsd: number, _legacyAccountCalls: Record<string, number>, utcDay = "2026-11-13"): ResearchPlannerState =>
+  ({ schema_version: 1, utc_day: utcDay, spent_usd: spentUsd });
 
 /** The key files and the state file in memory, with every read and write. */
 function memoryFiles(state?: string) {
@@ -138,8 +138,6 @@ describe("AskRigor's own review of a draft (owner answer 301a): its settings", (
       [{ ASKRIGOR_RESEARCH_REVIEWER_EFFORT: "max" }, undefined, "settings_invalid"],
       [{ ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "-1" }, undefined, "settings_invalid"],
       [{ ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "three" }, undefined, "settings_invalid"],
-      [{ ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "0" }, undefined, "settings_invalid"],
-      [{ ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "2.5" }, undefined, "settings_invalid"],
       [{ ASKRIGOR_RESEARCH_REVIEWER_TIMEOUT_SECONDS: "121" }, undefined, "settings_invalid"],
       [{ ASKRIGOR_RESEARCH_REVIEWER_TIMEOUT_SECONDS: "0" }, undefined, "settings_invalid"],
       [{ ASKRIGOR_RESEARCH_REVIEWER_WORKSPACE_ID: "not-a-workspace" }, undefined, "settings_invalid"],
@@ -183,7 +181,8 @@ describe("AskRigor's own review of a draft (owner answer 301a): its settings", (
   it("keeps its cap, the meaning judge's and the planner's within the owner's USD 7 a day together", () => {
     expect(OWNER_DAILY_CEILING_WITH_REVIEW_USD).toBe(7);
     // Alone, the default cap of USD 3 is within it; beside the judge's and the planner's, the three must fit.
-    expect(reviewer().reviewer).toMatchObject({ enabled: true, dailyCapUsd: 3, accountDailyCalls: 10 });
+    expect(reviewer().reviewer).toMatchObject({ enabled: true, dailyCapUsd: 3 });
+    expect(reviewer().reviewer).not.toHaveProperty("accountDailyCalls");
     expect(reviewer({ otherDailyCapUsd: 4 }).reviewer).toMatchObject({ enabled: true, dailyCapUsd: 3 });
     expect(reviewer({ otherDailyCapUsd: 3, env: { ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "4" } }).reviewer)
       .toMatchObject({ enabled: true, dailyCapUsd: 4 });
@@ -259,7 +258,7 @@ describe("AskRigor's own review of a draft: the call", () => {
     expect(reviewed.reviewing.status).toBe("reviewed");
     expect(made.bodies).toHaveLength(1);
     expect(JSON.parse(made.bodies[0]!.messages[0]!.content as string)).toMatchObject({ answer: exact, asked: null });
-    expect(made.files.state().account_calls).toEqual({ [digest("account-a")]: 1 });
+    expect(made.files.state()).not.toHaveProperty("account_calls");
     const again = await made.reviewer.review({ researchTarget: SOURCE.researchTarget, answer: draft }, "account-a");
     expect(again.reviewing).toEqual({ status: "skipped", reason: "given_before" });
     expect(made.bodies).toHaveLength(1);
@@ -417,20 +416,22 @@ describe("AskRigor's own review of a draft: the call", () => {
     expect((await next).reviewing.status).toBe("reviewed");
   });
 
-  it("counts each account's new calls a day, and stops at its limit", async () => {
+  it("ignores legacy per-account counters and permits more than 20 reviews per account/day", async () => {
     let at = TODAY;
-    const made = reviewer({ now: () => at, env: { ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "2" } });
-    expect((await made.reviewer.review({ ...SOURCE, asked: "one" }, "account-a")).reviewing.status).toBe("reviewed");
-    expect((await made.reviewer.review({ ...SOURCE, asked: "two" }, "account-a")).reviewing.status).toBe("reviewed");
-    expect(await made.reviewer.review({ ...SOURCE, asked: "three" }, "account-a"))
-      .toEqual({ reviewing: { status: "skipped", reason: "account_limit" }, costUsd: 0, milliseconds: 0 });
-    expect(made.bodies).toHaveLength(2);
-    // Another account has its own; the next UTC day starts the count again.
-    expect((await made.reviewer.review({ ...SOURCE, asked: "three" }, "account-b")).reviewing.status).toBe("reviewed");
-    at = Date.parse("2026-11-14T00:00:05Z");
-    expect((await made.reviewer.review({ ...SOURCE, asked: "three" }, "account-a")).reviewing.status).toBe("reviewed");
-    // A reached limit is not a failure: nothing is logged.
-    expect(made.logs).toEqual([]);
+    const files = memoryFiles(`${JSON.stringify(fileState(0, {}))}\n`);
+    const made = reviewer({ now: () => at, files,
+      env: { ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "1", ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: STATE_FILE } });
+    for (let index = 0; index < 25; index += 1) {
+      const result = await made.reviewer.review({ ...SOURCE, asked: `question ${index}` }, "account-a");
+      expect(result.reviewing.status).toBe("reviewed");
+    }
+    expect(made.bodies).toHaveLength(25);
+    expect(files.state()).not.toHaveProperty("account_calls");
+    at += 60_000;
+    const after = reviewer({ now: () => at, files,
+      env: { ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "1", ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: STATE_FILE } });
+    expect((await after.reviewer.review({ ...SOURCE, asked: "after restart" }, "account-a")).reviewing.status).toBe("reviewed");
+    expect(after.bodies).toHaveLength(1);
   });
 });
 
@@ -544,9 +545,9 @@ describe("AskRigor's own review of a draft: the day's counts in its state file",
     // The restart: a new review on the same file a minute later.
     const after = reviewer(options(files, () => TODAY + 60_000, env));
     expect(after.logs).toEqual([]);
-    expect((await after.reviewer.review({ ...SOURCE, asked: "another question" }, "account-a")).reviewing)
-      .toEqual({ status: "skipped", reason: "account_limit" });
-    expect(after.bodies).toHaveLength(0);
+    expect((await after.reviewer.review({ ...SOURCE, asked: "another question" }, "account-a")).reviewing.status)
+      .toBe("reviewed");
+    expect(after.bodies).toHaveLength(1);
     // A file with the day's cap used up refuses every account.
     const spent = memoryFiles(`${JSON.stringify(fileState(2.9, {}))}\n`);
     const capped = reviewer(options(spent));
@@ -580,8 +581,8 @@ describe("AskRigor's own review of a draft: the day's counts in its state file",
     expect(attempts).toBe(4);
     expect(made.logs).toEqual(["state_write_failed"]);
     expect(files.files.has(STATE_FILE)).toBe(false);
-    expect((await made.reviewer.review({ ...SOURCE, asked: "another question" }, "account-a")).reviewing)
-      .toEqual({ status: "skipped", reason: "account_limit" });
+    expect((await made.reviewer.review({ ...SOURCE, asked: "another question" }, "account-a")).reviewing.status)
+      .toBe("reviewed");
     expect(made.logs).toEqual(["state_write_failed"]);
   });
 
@@ -592,7 +593,7 @@ describe("AskRigor's own review of a draft: the day's counts in its state file",
     expect((await made.reviewer.review(SOURCE, accountKey)).reviewing.status).toBe("reviewed");
     expect(new Set(files.writes.map(({ path }) => path))).toEqual(new Set([STATE_FILE]));
     for (const { text } of files.writes) {
-      expect(Object.keys(JSON.parse(text) as object)).toEqual(["schema_version", "utc_day", "spent_usd", "account_calls"]);
+      expect(Object.keys(JSON.parse(text) as object)).toEqual(["schema_version", "utc_day", "spent_usd"]);
       for (const kept of [accountKey, KEY, SOURCE.asked!, SOURCE.researchTarget, SOURCE.answer, GAP.what, GAP.add]) {
         expect(text).not.toContain(kept);
       }
