@@ -1,6 +1,6 @@
 # Exact HRP and StudyMethodAudit coverage map
 
-Task: `askrigor-longitudinal-causal-method-gate-v1`  
+Task: `askrigor-longitudinal-causal-method-gate-v3`  
 Branch: `chat/longitudinal-causal-method-gate-20261206`  
 Baseline: AskRigor `main` at `578cc6fd6c15e4b57419dccd81bcf850622a7f76`; canonical HRP blob `977afe1941f5e973ec535a4a73b21b08bff01f9c`; study-method action blob `d6c7ee9aa72f987f112f8f9bc7492db250e61d1d`.
 
@@ -41,7 +41,7 @@ Relevant existing domains can carry the findings without a new domain:
 
 The current schema's fixed domain count and strict shape are reasons not to add a new tool/domain merely to encode the candidate gate. A conditional HRP reasoning rule can route findings into existing fields. Only a benchmark-proven need for machine-readable causal-specific fields would justify a later schema proposal; that is outside this task's present authorization.
 
-## Candidate conditional trigger — narrowed
+## Candidate conditional trigger — v3
 
 Trigger only when the paper makes or relies on an observational causal claim about a time-varying exposure/treatment and at least one is true:
 1. **Treatment-confounder feedback:** a post-baseline covariate predicts later treatment and the outcome, and prior treatment can affect that covariate.
@@ -49,7 +49,7 @@ Trigger only when the paper makes or relies on an observational causal claim abo
 3. **Clone/replicate/artificial censoring:** people are copied across compatible strategies and copies are censored at strategy deviation.
 4. **Sequential trial emulation:** repeated nested trials use new time origins and compare initiators with non-initiators, with deviation censoring/weighting.
 
-Do not trigger merely because there are repeated measures, a time-varying outcome, a long follow-up, a time-dependent Cox model, or a changing covariate. Randomized sequential assignment belongs first to the existing trial-design audit unless observational nonadherence/selection creates the specific causal-method problem.
+Do not trigger merely because there are repeated measures, a time-varying outcome, a long follow-up, a time-dependent Cox model, or a changing covariate. Randomized ITT remains in the ordinary trial-design audit; randomized per-protocol/adherence analyses can trigger only when post-randomization adherence/deviation meets the stated causal structure.
 
 ## Method-selection correction
 
