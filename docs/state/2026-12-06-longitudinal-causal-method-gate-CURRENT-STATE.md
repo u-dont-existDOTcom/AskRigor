@@ -208,7 +208,7 @@ The benchmark remains DRAFT / NOT FROZEN / NOT RUN. Independent case review rema
 
 ## Final packet-integrity readback — 2026-12-07
 
-- Active lesson contract: `docs/state/2026-12-06-longitudinal-causal-method-gate-ACTIVE-LESSON-CONTRACT.json`, blob `eee42e63841fdfc340982cff67a71d919fd454bc`.
+- Active lesson contract: `docs/state/2026-12-06-longitudinal-causal-method-gate-ACTIVE-LESSON-CONTRACT.json`, blob `f51f89b77a75f708134c249aee262b80b198dc12` (task ID updated to v3).
 - Public model-input JSONL: 22 records, 22 unique IDs; every record contains exactly `case_id` and `case_text`.
 - Private grader key: 22 records, 22 unique IDs; its case-ID set matches the public input set exactly.
 - The active task lock's current input, key, case-review directive, evaluation protocol, manual packet, run receipt, private branch head and active lesson-contract hashes were all read back and matched to their live GitHub blobs.
