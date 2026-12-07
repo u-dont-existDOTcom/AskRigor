@@ -204,7 +204,7 @@
   "runReceiptTemplateGitBlobSha": "1e988cf46840cb2d8f8d26e86b57e6781fe468ad",
   "independentCaseReviewDirective": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v2/research/askrigor-longitudinal-causal-benchmark-v2/CASE-REVIEW-DIRECTIVE.md",
   "runReceiptTemplate": "u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v3/research/askrigor-longitudinal-causal-benchmark-v3/RUN-RECEIPT-TEMPLATE.md",
-  "activeLessonContractBlobSha": "eee42e63841fdfc340982cff67a71d919fd454bc",
+  "activeLessonContractBlobSha": "f51f89b77a75f708134c249aee262b80b198dc12",
   "branch": "chat/longitudinal-causal-method-gate-20261206",
   "benchmarkInputPath": "benchmarks/longitudinal-causal-method-gate/v3/MODEL-INPUTS.jsonl",
   "candidateRulePath": "docs/state/2026-12-07-longitudinal-causal-method-gate-CANDIDATE-RULE-v3.md",
@@ -214,5 +214,6 @@
   "coverageMapBlobSha": "dbb504eef6c863df81dd708e71ae2ea94754cb2a",
   "publicArtifactHeadSha": "d50cf1997412c42eea6f5b42fb90cdad96b4c49d",
   "benchmarkInputBlobSha256": "b45a8c795a9f8d5d81bff464e68b80020ddf7d8b",
-  "coverageMap": "docs/state/2026-12-06-longitudinal-causal-method-gate-HRP-COVERAGE-MAP.md"
+  "coverageMap": "docs/state/2026-12-06-longitudinal-causal-method-gate-HRP-COVERAGE-MAP.md",
+  "activeLessonContractPath": "docs/state/2026-12-06-longitudinal-causal-method-gate-ACTIVE-LESSON-CONTRACT.json"
 }
