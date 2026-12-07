@@ -280,6 +280,27 @@ function createDecisionMapSchema<
 
     const targetIds = map.targets.map((target) => target.target_id);
     const targetIdSet = new Set(targetIds);
+    const sourceBlockIds = new Set<string>();
+    const collectEvidence = (ids?: string[]) => ids?.forEach((id) => sourceBlockIds.add(id));
+    map.targets.forEach((target) => collectEvidence(target.evidence_block_ids));
+    map.decision_nodes.forEach((node) => {
+      collectEvidence(node.evidence_block_ids);
+      node.options.forEach((option) => collectEvidence(option.evidence_block_ids));
+    });
+    map.constraints.forEach((constraint) => collectEvidence(constraint.evidence_block_ids));
+    map.pipelines.forEach((pipeline) => collectEvidence(pipeline.evidence_block_ids));
+    map.results_matrix.forEach((result) => collectEvidence(result.evidence_block_ids));
+    collectEvidence(map.dependence_assessment.evidence_block_ids);
+    map.dependence_assessment.pipeline_relationships.forEach((relationship) =>
+      collectEvidence(relationship.evidence_block_ids),
+    );
+    map.dependence_assessment.common_mode_bias.forEach((risk) => collectEvidence(risk.evidence_block_ids));
+    map.dependence_assessment.untested_assumptions.forEach((risk) => collectEvidence(risk.evidence_block_ids));
+    collectEvidence(map.validation_manifest.evidence_block_ids);
+    collectEvidence(map.universe_coverage.evidence_block_ids);
+    if (sourceBlockIds.size === 0) {
+      issue(["targets"], "A decision map must cite at least one source block from the acquired document.");
+    }
     ensureUnique(targetIds, ["targets"], "target_id");
 
     type DecisionNode = (typeof map.decision_nodes)[number];
@@ -345,8 +366,27 @@ function createDecisionMapSchema<
           "When the decision basis is not reported, its timing cannot be asserted without another source.",
         );
       }
+      if (
+        ["protocol_or_registry", "statistical_analysis_plan", "methods_or_supplement", "code_or_data"].includes(node.decision_basis) &&
+        !node.evidence_block_ids?.length
+      ) {
+        issue(
+          ["decision_nodes", nodeIndex, "evidence_block_ids"],
+          "A source-reported decision basis must cite the source blocks that establish it.",
+        );
+      }
 
       node.options.forEach((option, optionIndex) => {
+        if (
+          ["core_defensible", "contested_defensible"].includes(option.defensibility) &&
+          !option.evidence_block_ids?.length &&
+          option.source_or_authority === undefined
+        ) {
+          issue(
+            ["decision_nodes", nodeIndex, "options", optionIndex],
+            "A core- or contested-defensible option needs source evidence or a named authority.",
+          );
+        }
         if (optionById.has(option.option_id)) {
           issue(
             ["decision_nodes", nodeIndex, "options", optionIndex, "option_id"],
@@ -398,6 +438,15 @@ function createDecisionMapSchema<
         "decision_id",
       );
 
+      if (
+        ["reported", "reconstructed"].includes(pipeline.pipeline_kind) &&
+        !pipeline.evidence_block_ids?.length
+      ) {
+        issue(
+          ["pipelines", pipelineIndex, "evidence_block_ids"],
+          "Reported and reconstructed pipelines must cite the source blocks that establish their provenance.",
+        );
+      }
       if (!allowedCoverageByKind[pipeline.pipeline_kind]?.includes(pipeline.coverage_state)) {
         issue(
           ["pipelines", pipelineIndex, "coverage_state"],
