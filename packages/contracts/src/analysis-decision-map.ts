@@ -413,6 +413,15 @@ function createDecisionMapSchema<
           "A hypothetical pipeline must identify its analyst provenance as hypothetical.",
         );
       }
+      if (
+        pipeline.analyst_provenance === "independent_analyst" &&
+        pipeline.analyst_group_id === undefined
+      ) {
+        issue(
+          ["pipelines", pipelineIndex, "analyst_group_id"],
+          "An independent analyst pipeline needs a non-identifying analyst or team key so separate teams are not conflated.",
+        );
+      }
       if (pipeline.pipeline_kind === "rerun" && !pipeline.run_manifest) {
         issue(
           ["pipelines", pipelineIndex, "run_manifest"],
@@ -744,6 +753,27 @@ function createDecisionMapSchema<
           );
         }
       });
+      if (relationship.analyst_relationship === "independent_analysts") {
+        const [leftId, rightId] = relationship.pipeline_ids;
+        const left = pipelineById.get(leftId!);
+        const right = pipelineById.get(rightId!);
+        if (
+          left !== undefined &&
+          right !== undefined &&
+          (
+            left.analyst_provenance !== "independent_analyst" ||
+            right.analyst_provenance !== "independent_analyst" ||
+            left.analyst_group_id === undefined ||
+            right.analyst_group_id === undefined ||
+            left.analyst_group_id === right.analyst_group_id
+          )
+        ) {
+          issue(
+            ["dependence_assessment", "pipeline_relationships", relationshipIndex, "analyst_relationship"],
+            "Independent-analyst relationships require two separately identified independent analyst or team groups.",
+          );
+        }
+      }
     });
     const unassessedPairKeys = new Set<string>();
     dependence.unassessed_pipeline_pairs.forEach((pair, pairIndex) => {
