@@ -10,6 +10,7 @@ import {
   type ReviewMethodAuditSubmission
 } from "../apps/research-mcp/src/index.js";
 import { reviewDecisionMapSchema } from "@askrigor/contracts";
+import { createValidatedReviewAuditContribution } from "../apps/research-mcp/src/actions/review-audit-contribution.js";
 import {
   indexJatsStudyDocument,
   type EuropePmcFullTextArticle
@@ -356,4 +357,47 @@ describe("optional review decision map", () => {
 
     expect(reviewDecisionMapSchema.safeParse(map).success).toBe(false);
   });
+  it("persists the review decision map inside the existing hash-bound contribution", async () => {
+    const index = await sourceIndex();
+    const audit = await submission();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = reviewDecisionMap(methodsBlock, resultsBlock);
+    audit.review_decision_map = map;
+    const receipt = validateReviewMethodAudit(index, audit);
+    const digest = createHash("sha256").update("bounded current-source checks").digest("hex");
+
+    const contribution = createValidatedReviewAuditContribution({
+      index,
+      auditReceipt: receipt,
+      protocolManifests: [{
+        name: "Universal",
+        version: "20.5.48",
+        revisionDate: "2026-12-02",
+        sha256: "a".repeat(64),
+      }, {
+        name: "HRP",
+        version: "20.6.54",
+        revisionDate: "2026-12-03",
+        sha256: "b".repeat(64),
+      }],
+      startedAt: "2026-12-07T20:00:00.000Z",
+      completedAt: "2026-12-07T20:01:00.000Z",
+      freshness: {
+        checkedAt: "2026-12-07T20:01:00.000Z",
+        nextDueAt: "2027-01-06T20:01:00.000Z",
+        receiptSha256: digest,
+      },
+    });
+
+    const auditSection = contribution.analysis.sections.find(
+      ({ sectionKey }) => sectionKey === "000-validated-review-method-audit-v1",
+    );
+    expect(auditSection).toBeDefined();
+    const envelope = JSON.parse(auditSection!.content) as {
+      audit_receipt: { review_decision_map?: unknown };
+    };
+    expect(envelope.audit_receipt.review_decision_map).toEqual(map);
+  });
+
 });
