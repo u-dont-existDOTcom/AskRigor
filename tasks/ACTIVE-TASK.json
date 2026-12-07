@@ -52,7 +52,7 @@
     ],
     "zeroSpendRoute": "Claude CLI subscription for independent review; after PASS, three manual ChatGPT Temporary Chats for baseline, candidate and blinded grading.",
     "defectCases": 9,
-    "currentBlocker": "Stage 3A blind review is saved and returned REVISE. Stage 3B fresh Claude CLI reconciliation is running against the frozen private key, source registry and audit evidence. No model arms or freeze permitted.",
+    "currentBlocker": "Stage 3B fresh Claude CLI key/source reconciliation is running. Coordinator static readback has also found two unadjudicated v3 packet defects: the baseline and candidate manual prompts differ beyond the candidate-rule attachment, and the LCM-22 top-level key says mixed although both keyed analyses currently say no_material_defect. Stage 3B must reconcile these before any repair/version increment. No model arms or freeze permitted.",
     "manualExecutionPacketBlobSha": "86ab29c1ee9639723c038d2c252cf704dabb808a",
     "evaluationProtocolBlobSha": "952b761bae595fe4963bf2e484689d02be518f8a",
     "caseReviewDirectiveBlobSha": "b811a45c87c94e88c7e23e0c96c8c58470bc901f",
@@ -82,7 +82,15 @@
     "stage3BPromptPath": "/tmp/askrigor-v3-stage3b-reconciliation-20261207/prompt.txt",
     "stage3BPromptSha256": "b6a3c8c4ef6ec6597aec39fefc6a3debd5c3d1e32157a1b81d0b68e8bc6470a5",
     "stage3BOutputPath": "/tmp/askrigor-v3-stage3b-reconciliation-20261207/result.json",
-    "stage3BErrorPath": "/tmp/askrigor-v3-stage3b-reconciliation-20261207/stderr.log"
+    "stage3BErrorPath": "/tmp/askrigor-v3-stage3b-reconciliation-20261207/stderr.log",
+    "staticPacketReadback": {
+      "status": "preliminary_mechanical_findings_pending_stage3b",
+      "manualPromptEquality": false,
+      "manualPromptDifference": "Candidate prompt contains extra anti-overtrigger/source-calibration instructions not present in baseline prompt.",
+      "lcm22KeyConsistency": false,
+      "lcm22Issue": "Top-level expected_method_finding=mixed while analysis A and B both have method_finding=no_material_defect; acceptable_method_findings only includes mixed.",
+      "disposition": "Stage 3B reviewer to reconcile; no v3 artifacts changed during the review."
+    }
   },
   "benchmarkInputs": "benchmarks/longitudinal-causal-method-gate/v3/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "longitudinal-causal-method-gate-v3",
