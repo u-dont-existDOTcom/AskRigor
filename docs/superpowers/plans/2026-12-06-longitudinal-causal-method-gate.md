@@ -255,3 +255,8 @@ A final mechanical readback found stale cross-file pointers in the private execu
 ## Stage 3B completed — 2026-12-07
 
 The fresh Claude Opus 5.5 CLI key/source reconciliation completed and was saved privately at `u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v3/research/askrigor-longitudinal-causal-benchmark-v3/STAGE3B-RECONCILIATION-2026-12-07.md`, blob `fbd59b39282d70209432cc4b367a922070cd8bbf`. The report body still needs to be read and its verdict/findings reconciled in the next session; do not infer a verdict from the saved artifact alone. Known v3 harness defects remain the unequal baseline/candidate prompts and LCM-22's inconsistent top-level key class. No model arms, grading, freeze, PR, merge or production changes occurred.
+
+
+## Stage 3C result — v4 REVISE, 2026-12-07
+
+The fresh Claude Opus 5.5 blind review completed and is saved privately at `u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v4-20261207/research/askrigor-longitudinal-causal-benchmark-v4/STAGE3C-BLIND-REVIEW-2026-12-07.md`, blob `07a3fc99a6284ea2a755aa89c5c4227301a09bf0`. Verdict **REVISE; not ready to freeze**. Four bounded repairs are required: LCM-18 source-version wording; control activation/scoring calibration; grader aggregation and pilot-signal outputs; symmetric anonymization and unscheduled-stop handling. Advisories include attachment acceptance/truncation receipt fields, untouched holdout before adoption, label reconciliation, LCM-13 and LCM-21 wording, and schema consistency. See the private report for exact findings. No Stage 3D, model arms, grading, freeze or PR yet.
