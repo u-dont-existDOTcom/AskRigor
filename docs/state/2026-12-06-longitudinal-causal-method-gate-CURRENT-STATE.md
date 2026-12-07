@@ -365,3 +365,34 @@ Four bounded repairs were identified:
 Advisories (not blockers by themselves): disclose uncertainty about full attachment ingestion for the ~685 KB HRP and capture attachment acceptance/truncation in the run receipt; require an untouched holdout before adoption because several rule clauses mirror cases in this pilot; ask Stage 3D to reconcile acceptable reporting-gap and not-applicable/no-defect labels; correct the LCM-13 biomarker wording, LCM-21's time-zero wording, the LCM-03/11 closing review instructions, and the protocol's analysis-assessments schema if these prove to be real cross-artifact inconsistencies.
 
 **Disposition:** v4 remains DRAFT / NOT FROZEN / NOT RUN. Stage 3D is not launched. First repair and focused re-review; then Stage 3D key/source reconciliation. No producing chats, grader, freeze, PR, merge or production changes.
+
+
+## Stage 3C repairs prepared — 2026-12-07
+
+The four material Stage 3C findings have been repaired in the unfrozen v4 draft. The original blind report remains immutable and REVISE; a fresh focused review of the changed artifacts is now required before Stage 3D.
+
+**Public v4 artifacts**
+- Branch head at this checkpoint: `9dac4f1585c5064b68a368d16289d46d9d821589`
+- Inputs: `benchmarks/longitudinal-causal-method-gate/v4/MODEL-INPUTS.jsonl`, blob `4936624b547f4240e3cac047b9442ed0f3f17f34`.
+- Candidate rule: blob `0b5f065cabdbcb8b983684b92f414d1abe572c5c` (unchanged).
+- Coverage notes: blob `019986a9ce5c7cd462119c9eeb47966f0588a298`.
+
+**Private v4 artifacts**
+- Evaluation protocol: blob `6d09653f225a62a07859514c4bbcf09dbd7849d0`.
+- Manual execution packet: blob `fad99b05c5f31053986d4c5b05f26f7cbda30c22`.
+- Run receipt template: blob `95ac63b89f68605093a618ff3a376e96713d7353`.
+- Private grader key: blob `a7dc036da81ebc3f5d6d7ab553c7e115d2a1595c` (unchanged pending Stage 3D).
+- Stage 3C blind report: blob `07a3fc99a6284ea2a755aa89c5c4227301a09bf0` (REVISE).
+- Stage 3C repair addendum: `STAGE3C-REPAIR-ADDENDUM.md`, blob `5f49872dd1cd50cfee2e5ca8a7f41930f012508d`.
+- Stage 3C focused-review directive: `STAGE3C-FOCUSED-REVIEW-DIRECTIVE.md`, blob `cc18ac012e5cc9bb87c7068345d1eb3a5c055b41`.
+
+**Repair summary**
+- LCM-18 no longer implies unavailable 2019 identifying/weight histories.
+- LCM-13 biomarker timing and variation are coherent; LCM-21 has per-trial eligibility/time zero.
+- Shared producer prompt uses a narrower neutral hint and avoids the literal product keyword.
+- Protocol and prompt share the `analysis_assessments` schema; control quality checks include both total and normalized dimensions 2–5; activation is reported separately.
+- Grader handles top-level aggregation errors, reports absolute X/Y pilot metrics, and does not infer the mapping.
+- Raw outputs remain unchanged; symmetric normalization, instruction-reference masking, and one-continuation unscheduled-stop handling are specified.
+- Run receipt records attachment acceptance/truncation and ingestion uncertainty; an untouched holdout is required before later adoption, not before this exploratory run.
+
+No key changes, model arms, grader runs, freeze, PR, merge or production changes have occurred. Stage 3C focused re-review is next; Stage 3D follows only after PASS.
