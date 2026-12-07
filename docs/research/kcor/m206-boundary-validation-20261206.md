@@ -91,3 +91,21 @@ The raw replicate rows, generator, seed derivation, exact configuration and comp
 3. Use sufficient outer replicates for precise coverage estimates and preserve all fit failures, boundary hits, residual flags and unavailable intervals.
 4. Reproduce the manuscript's Nelson–Aalen sensitivity with code and replicate-level outputs.
 5. Report S8, Round 9, the 240-replicate paired replay and any new holdout as separate evidence strata.
+
+## 8. Promoted v7.7 source and replay provenance (7 Dec 2026)
+
+The promoted default is root KCOR v7.7 at commit `cd780a1c5df388700f472a22848b3baf7b93bde1`, with the full-refit person-history bootstrap. The archived m206 candidate overlay is a separate earlier snapshot; its `KCOR.py` still declares `VERSION="v7.6"`. The candidate and promoted root are not byte-identical, although five checked core functions and the full `kcor_early_fit.py` file match. The optional `kcor_survivor.py` module differs.
+
+The 240-dataset replay provenance records:
+
+- candidate-overlay `KCOR.py` SHA-256 `6d488bf202267504f57b4920377ffa0aea58eb7531fe9ffef1cf92d6ec2e4d7d`;
+- `kcor_early_fit.py` SHA-256 `11cdd1d3119becf19dad54bc678e04d06ed164a88377899953d1a300ce2620af`, identical to promoted root v7.7;
+- `bootstrap_reporting.py` SHA-256 `7562a8b6a63f1289642b6c98041c7d08b7b841a429c2ea8b785321d19f8e6e99`, which does not match the promoted root reporter and has not been located in the public repository;
+- no v7.6 comparator source hash.
+
+The paired rows and inputs remain preserved and show the reported 233/240 versus 29/240 comparison. But the bootstrap reporter and comparator source are not fully pinned, so this is targeted paired evidence, not a fully reproducible validation of the promoted v7.7 full-refit pipeline.
+
+The archived candidate materializer inherits m201 → m200 → m185. The m185 manifest labels its base only “PR6 pre-refresh root” and supplies no commit SHA. Several inherited source files differ from current root v7.7. The candidate manifest lists 116 overlay files; the manifest and key code files have been checked, while the new GitHub Actions validator is designed to verify all overlay entries. Full overlay integrity remains pending that workflow.
+
+**New validation path:** use promoted root v7.7 at `cd780a1` and the pinned v7.6 comparator at `13fea2f962ef7da41b299e45a5c0c58c472f0c31`, on identical newly generated outer datasets. The design is in [paired-validation-plan-v0.1.json](paired-validation-plan-v0.1.json). It is planned, not run. The registry/source check is implemented in [validate_registry.py](../../scripts/kcor/validate_registry.py) and [the GitHub Actions workflow](../../.github/workflows/kcor-registry-validation.yml); that workflow verifies source and manifest provenance but does not run simulations.
+
