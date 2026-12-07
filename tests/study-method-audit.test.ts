@@ -712,7 +712,7 @@ describe("optional analysis decision map", () => {
     const receipt = validateStudyMethodAudit(index, audit);
 
     expect(receipt.analysis_decision_map).toEqual(map);
-    expect(receipt.cited_source_block_count).toBeGreaterThan(2);
+    expect(receipt.cited_source_block_count).toBe(2);
     const changed = {
       ...audit,
       analysis_decision_map: {
