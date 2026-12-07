@@ -777,7 +777,7 @@ describe("optional analysis decision map", () => {
     pipeline.coverage_state = "rerunnable_from_data_code";
     map.results_matrix[1]!.status = "computed";
     map.results_matrix[1]!.estimate_value = 0.25;
-    map.results_matrix[1]!.failure_reason = undefined;
+    delete map.results_matrix[1]!.failure_reason;
     expect(analysisDecisionMapSchema.safeParse(map).success).toBe(false);
 
     pipeline.run_manifest = {
