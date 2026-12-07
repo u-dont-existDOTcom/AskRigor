@@ -39,10 +39,10 @@ The key lesson is that a large range of estimates can be misleading if the analy
 
 ## Audit receipt summary
 
-| Source | Full text exhausted | Source blocks | Cited blocks | Audit SHA-256 |
-|---|---:|---:|---:|---|
-| Levitt et al. 2023 | Yes | 11 | 6 | `8b373f05569540fa4d997b3e9baa6763ee711ed3080e7044c2c5f0b9df8ba5cd` |
-| Wang et al. 2024 | Yes | 13 | 9 | `30efa6c56a7404405df3be40e357183bffa17e9ce32ba05e1eadf1310f1a7bd3` |
-| Kowall et al. 2025 | Yes | 59 | 17 | `7377191c2fe6737366052d80abf6a01f9e13a0c00967dc23e355fcca5dcca74f` |
+| Source | Full text exhausted | Source blocks | Audit status |
+|---|---:|---:|---|
+| Levitt et al. 2023 | Yes | 11 | Source-linked audit validated; protocol status unresolved |
+| Wang et al. 2024 | Yes | 13 | Source-linked audit validated; protocol status unresolved |
+| Kowall et al. 2025 | Yes | 59 | Source-linked audit validated; protocol status unresolved |
 
-All three validator receipts state that source linkage and checklist coverage were validated, but that this does not prove every interpretation semantically correct. Registration/protocol status remains unresolved where the article did not establish it.
+The structured JSON preserves each source-content hash, document handle, 13-domain findings and supporting evidence-block IDs. The validator's checklist coverage does not establish that every interpretation is semantically correct.
