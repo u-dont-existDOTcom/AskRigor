@@ -1,5 +1,8 @@
 # Reciprocal research access and contribution proposals
 
+
+> **Current status (7 December 2026):** The server-side paid-model-API planner and reviewer described in the historical sections below are retired for development accounts. Caller-owned planning and all three final AI readings are now the default, with no paid API fallback. Prefer authenticated local CLIs where available; otherwise the invoking app uses its own subscription-backed AI. AskRigor no longer applies per-account daily call ceilings to its planner/reviewer. Shared USD safeguards and provider-owned quotas remain unchanged. The published MCP tool list is unchanged.
+
 Status: implementation contract for the 2026-09-01 vertical slice
 
 ## Product rule

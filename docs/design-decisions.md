@@ -623,3 +623,17 @@ Test whether WordsAreNotSizes and the existing effect-size, comparator and readi
 
 **Verify an eligible private save and any approved detailed bug report by readback.**\
 Use the existing private dossier’s record of declared findings. Check the complete stored GitHub body before confirming a detailed report. A failed readback leaves filing unconfirmed. · Decided 1 Dec 2026 in the open issue review.
+
+
+## 2026-12-07 — Caller-owned execution and retirement of per-account call ceilings
+
+**Owner decision:** remove AskRigor's per-account daily call ceilings for its planner and reviewer; make caller-owned planning and all three final AI readings the default for development accounts; prefer authenticated local CLIs where available; and preserve the USD 0 paid-model-API ceiling.
+
+- The production planner and reviewer had each been configured for 20 new calls per account per UTC day (the code defaults were 10). Both ceilings are retired. The legacy `ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS` and `ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS` settings no longer limit calls.
+- The planner/reviewer shared daily USD budget reservation and settlement logic remains as a defensive safeguard. It is not converted into a higher per-account allowance. External provider quotas and subscription limits are unchanged.
+- The existing signed `own_ai_plan` path is permanent for dev accounts rather than a time-limited experiment. AskRigor validates the submitted plan and its receipt; it does not make a paid model API call if the caller cannot provide a plan.
+- Dev-account finalization automatically uses `ai_readings: caller`, leaving the draft review, second reading and meaning-judge reading to the invoking app. Deterministic finalization checks and receipts remain server-side.
+- Prefer authenticated local Claude/Codex/Gemini CLIs when available. The hosted MCP server does not spawn a process on the owner's laptop; local CLI orchestration is the Runner's deferred responsibility. If no local CLI is available, the invoking app may use its own subscription-backed model and search tools, never a paid API fallback.
+- The published MCP tool names and schemas remain unchanged. No merge, deployment, credential change or production environment mutation is authorized by this decision.
+
+This decision supersedes the active use of the historical paid-API planner/reviewer paths recorded in owner answers 221, 298b and 301a. Those records remain unchanged as historical provenance. The repository's existing zero-spend authority policy remains controlling.
