@@ -263,3 +263,48 @@ The next steps are ordered:
 5. Only then freeze a new untouched validation set and run the reviewed multiverse universe.
 
 The work can proceed as research and GitHub documentation now. It should not be described as a confirmatory result until the independent validation boundary is demonstrated.
+
+
+## 10. Source-audited applied analogies (2026-12-07)
+
+Three full-text sources have now undergone source-linked, 13-domain study-method audits. Their structured audits and evidence-block IDs are in `multiverse/method-analogy-audits-20261207.json`; the readable audit report is `multiverse/method-analogy-audits-20261207.md`.
+
+### 10.1 Levitt, Zonta and Ioannidis (2023): baseline and horizon multiverse
+
+The paper enumerated 66 consecutive-year baseline windows (1–11 years) and projected periods of 1–4 years across 33 high-income countries. Absolute excess-mortality magnitudes varied materially across baseline choices, while relative country rankings were comparatively stable for many countries.
+
+**KCOR use:** vary the reference period and projection horizon as explicit design dimensions. Report the stability of magnitude separately from the stability of rank or qualitative classification. Do not infer that this validates KCOR's frailty correction: the paper does not evaluate gamma frailty or KCOR. The authors also acknowledge that age-bin and population/time-trend choices were not fully included.
+
+### 10.2 Wang et al. (2024): specification curve in mortality epidemiology
+
+The paper implemented 1,440 specifications and retained 1,208 after excluding 232 with implausibly wide confidence intervals. The retained hazard ratios ranged from 0.51 to 1.75, with median 0.94 (IQR 0.83–1.05). The optional-covariate universe was sampled rather than exhaustively enumerated, and the authors frame the work as proof of concept.
+
+**KCOR use:** make the defensible analytic universe explicit before inspecting results. Record why each specification is included or excluded. Distinguish a complete enumeration from a sampled subset. Do not treat the fraction of specifications supporting a conclusion as a probability that the conclusion is true.
+
+### 10.3 Kowall et al. (2025): multi-analyst variation and estimand identity
+
+Sixteen analyst groups (24 researchers) independently analyzed a shared epidemiological question. Much of the overall spread arose because cross-sectional and longitudinal analyses answered different questions. Within comparable wave-1 longitudinal analyses, adjustment-set choices produced a narrower RR range of 1.10 to 1.16.
+
+**KCOR use:** establish estimand identity before interpreting between-analysis variation as method sensitivity. A change in target population, time origin, exposure definition or follow-up may change the question itself. It should not be averaged with alternative estimators that preserve the same target.
+
+### 10.4 Three distinct KCOR multiverses
+
+The registry now separates three universes that must not be collapsed:
+
+1. **Estimand multiverse:** changes the target question (population, cohort entry, exposure contrast, outcome, time origin, follow-up horizon, or summary measure). Each estimand gets its own result distribution.
+2. **Analysis/specification multiverse:** holds the estimand and data-generating process fixed while varying defensible analysis choices (quiet-window placement, opening calibration, stabilization skip, frailty fitting/guard rules, gap-offset rules, interval construction, pooling/standardization and optional NPH settings).
+3. **Data-generating-process multiverse:** holds the estimator fixed while varying known truths and failure conditions (frailty variance pairs, group sizes, baseline rates, frailty-distribution misspecification, waves/shocks, time-varying effects, differential selection and sample size).
+
+A fourth, separately labeled **stress-test suite** should contain deliberately misspecified or invalid cases. Those results are diagnostic tests of failure behavior, not candidate specifications to average into the main multiverse.
+
+### 10.5 KCOR-specific reporting rules
+
+- Keep unanchored KCOR and anchored KCOR separate. Unanchored KCOR is the ratio of depletion-neutralized cumulative hazards; anchored KCOR is that ratio divided by its value at the reference week. Anchoring changes the target from a cumulative ratio to relative change since the reference.
+- Keep all-replicate performance primary. Accepted-only performance is secondary and must be accompanied by the number and reasons for excluded or unavailable fits.
+- For every DGP/specification pair, report coverage, bias, RMSE, interval width, fit failures, diagnostic flags, boundary hits and false-positive behavior under null scenarios.
+- Compare methods on identical outer datasets and, where useful, identical bootstrap resamples. Then run a separate untouched holdout after the method and specification universe are frozen.
+- Do not select the best-performing specification on the same validation replicates and then describe its performance on those replicates as independent validation.
+- Do not interpret the proportion of specifications supporting a result as a probability unless a defensible probability distribution over specifications has been specified.
+- Record all plausible but omitted dimensions as open gaps rather than implying the tested universe is exhaustive.
+
+These analogies justify the *design* of a KCOR multiverse. They do not establish the validity, calibration or causal interpretation of KCOR itself.
