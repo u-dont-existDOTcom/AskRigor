@@ -1,0 +1,227 @@
+# A disciplined multiverse for KCOR m206
+
+**Date:** 2026-12-06  
+**Status:** Research design proposal; not an implemented AskRigor runner, not a validated KCOR result, and not a publication-approved assessment.  
+**Parent work:** KCOR 7.7 / m206 review and boundary validation.
+
+## Executive answer
+
+A multiverse-analysis lane is useful for KCOR, but only if it is built as a **defensibility-first, estimand-stratified robustness system**. It should expose which analytical decisions move KCOR's outputs, which assumptions are contested, and which results survive independent known-truth tests.
+
+It should not:
+- enumerate arbitrary Cartesian products of every possible setting;
+- average estimates that target different populations, time horizons, or estimands;
+- interpret the fraction of specifications supporting a result as a probability that the result is true;
+- select the most favorable specification;
+- substitute a large collection of AI-generated analyses for independent validation;
+- turn a descriptive baseline-normalized contrast into a causal effect.
+
+The most useful design combines four distinct components:
+
+1. **A deterministic specification multiverse** for defensible analysis pipelines.
+2. **A causal-assumption multiverse** for rival causal graphs and identification assumptions.
+3. **An AI/many-analyst discovery lane** that exposes analyst-dependent choices and omissions.
+4. **A known-truth simulation lane** that measures bias, calibration, coverage, and failure under independent data-generating processes.
+
+These components must remain distinguishable in both the data model and the final report.
+
+## 1. Current KCOR baseline and validation context
+
+- Author repository: [skirsch/KCOR](https://github.com/skirsch/KCOR).
+- Current default: [m206 / KCOR 7.7 commit cd780a1](https://github.com/skirsch/KCOR/commit/cd780a1c5df388700f472a22848b3baf7b93bde1), merged from PR #6.
+- The default workbook pipeline uses opening-survival calibration, fixed-cohort weekly histories, and full-refit person-history percentile-bootstrap intervals. The documented default is 999 draws, five workers, and seed 33080. See [current executable guide](https://github.com/skirsch/KCOR/blob/cd780a1c5df388700f472a22848b3baf7b93bde1/docs/executables.md).
+- The candidate fitter profiles the opening rate for each candidate frailty variance and searches the bounded frailty-variance domain against the designated quiet weeks. See [kcor_early_fit.py](https://github.com/skirsch/KCOR/blob/cd780a1c5df388700f472a22848b3baf7b93bde1/KCOR%20critique/iterative%20review/candidates/m206/overlay/code/kcor_early_fit.py).
+- The candidate's S8 result is 96/100 coverage, but S8 reuses the 100 original no-wave datasets from m204. It is a useful development/replay result, not automatically an untouched external validation set.
+- Round 9 reports 109/120 anchored and 104/120 unanchored coverage, with true frailty variances 0 and 4, cohort sizes 50,000 and 100,000, and 999 bootstrap resamples. It is a separate targeted experiment; the available record does not establish whether its design was held out from all method-development decisions.
+- Joel's m206 replay reports 233/240 four-week and 113/120 seven-week null coverage. The seven-week sensitivity reuses the primary datasets. These are valuable targeted results, but the independent status of the datasets relative to m206's design decisions has not been documented.
+- The December 6 600-replicate boundary summaries are preserved separately in [m206 boundary validation](m206-boundary-validation-20261206.md). The raw replicate files and full manifest have not been recovered. Treat those numbers as preliminary summaries until the exact generator, seeds, configuration, and replicate-level outputs are restored.
+
+**Key implication:** m206 has encouraging evidence, but the current record does not yet demonstrate a clean separation between method development, targeted regression testing, and independent validation. A multiverse lane can make that separation explicit.
+
+## 2. What the methodological literature contributes
+
+### Foundational frameworks
+
+- [Steegen et al. (2016), Increasing Transparency Through a Multiverse Analysis](https://doi.org/10.1177/1745691616658637): systematically expose analytical choices rather than silently selecting one path.
+- [Simonsohn, Simmons & Nelson (2020), Specification Curve Analysis](https://doi.org/10.1038/s41562-020-0912-z): display estimates across a structured set of specifications and make the decision pattern visible.
+- [Del Giudice & Gangestad (2021), A Traveler's Guide to the Multiverse](https://doi.org/10.1177/2515245920954925): distinguish equivalent, nonequivalent, and uncertain analytical decisions; evaluate the choices rather than treating every pipeline as interchangeable.
+- [Lundberg, Johnson & Stewart (2021), What Is Your Estimand?](https://doi.org/10.1177/00031224211004187): state the theoretical target, link it to an empirical estimand under explicit identification assumptions, then estimate it. This is essential before comparing pipelines.
+- [Short et al. (2026), Multicurious: A Multidisciplinary Guide to Multiverse Analysis](https://doi.org/10.1177/25152459261434881): the most useful current procedural synthesis. It recommends assessing pipeline defensibility first, then equivalence, and documenting valid combinations and decision dependencies rather than mechanically crossing every option.
+
+### The debate over what belongs in the universe
+
+There is a genuine methodological disagreement, not a settled rule that either “few models” or “all models” is always best.
+
+- [Ganslmeier & Vlandas (2025)](https://doi.org/10.1073/pnas.2414926122) found extensive model uncertainty across 3.6 billion estimates, with sampling and measurement choices often contributing more variation than control-set choices.
+- [Auspurg (2025)](https://doi.org/10.1073/pnas.2521917122) argues that mechanical Cartesian products can include temporally invalid, poorly specified, underpowered, or estimand-incompatible models and thereby exaggerate uncertainty.
+- [Ganslmeier & Vlandas's reply (2025)](https://doi.org/10.1073/pnas.2523374122) responds that “justified” is itself contested: narrowing the universe can hide legitimate disagreements about measurement, samples, controls, and theory.
+
+The appropriate KCOR resolution is not to choose one side silently. Record each contested assumption, the candidate worlds or pipelines it licenses, the rationale for inclusion/exclusion, and whether it changes the estimand. Keep results conditional on those alternatives rather than burying them in one pooled distribution.
+
+### AI analyst multiverses
+
+Two 2026 papers are directly relevant:
+
+- [Bertran, Fogliato & Wu (2026), Many AI Analysts, One Dataset](https://doi.org/10.1073/pnas.2606495123), PNAS: approximately 5,000 autonomous analyses across three datasets, four LLMs, and five personas. A separate auditor screened all runs; 3,303/4,946 (67%) passed. Even among compliant runs, model and persona affected results. The authors explicitly state that AI-generated analyst paths need not match human analysts' paths and that LLM auditors require further validation.
+- [Miao, Pritchard & Zou (2026), The Agentic Garden of Forking Paths](https://arxiv.org/abs/2607.01507), preprint: AI agents reproduced much of the variation between human research teams and introduced an “m-value” estimating how extreme a reported claim is within an agent-sampled analysis space. This is an exploratory measure conditional on the agent-generation process, not a p-value or probability that a claim is false.
+
+For KCOR, AI analysts are most useful for **discovering candidate decision nodes and overlooked pipelines**. Their outputs are not votes, independent replications, or probabilities of correctness. A separate deterministic replay and independent statistical review must evaluate each proposed pipeline.
+
+### Causal-graph and distributional extensions
+
+- [Okubo (2026), A Multiverse of Good and Bad Controls](https://arxiv.org/abs/2609.16618), preprint: use rival candidate causal graphs to license adjustment sets, then report robustness conditional on each graph. Its key lesson transfers to KCOR's causal interpretation: assumptions about selection, frailty, and time-varying health changes should be represented explicitly rather than mixed into an undifferentiated model universe. Its regression software is not a KCOR survival/frailty implementation.
+- [Saraceno & Calcagnì (2026), Towards a Geometric Characterization of Multiverse Analysis](https://arxiv.org/abs/2607.11345), preprint: represent each admissible specification by its full inferential distribution on a common target-output space. This could help compare the 999-draw bootstrap distributions across equivalent KCOR pipelines, but the proposed geometric summaries are descriptive; the paper does not yet supply general decision-calibrated error control.
+- [Vesely & Andreella (2026), PIMAX](https://arxiv.org/abs/2607.03225), preprint: develops post-selection inference for multiverse analysis with clustered observations. It is not a drop-in for KCOR's nonlinear full-refit estimator; its score-test and summary-statistic assumptions would need to be established before adaptation.
+- [Li (2026), SEER-based colorectal cancer associational survival research](https://osf.io/hzqj8): a useful survival-research example of freezing a multiverse specification and then evaluating it against a probability-sampled set of published analyses. The available record describes the design; it should not be cited as evidence of a completed result unless the final report is retrieved.
+
+## 3. The proposed KCOR multiverse architecture
+
+### A. Estimand registry — first, not last
+
+Every pipeline must bind to an explicit target record:
+
+- target population and cohort membership;
+- exposure/treatment contrast;
+- outcome definition;
+- time origin and follow-up horizon;
+- reference/anchor period;
+- scale and mathematical definition of the contrast;
+- whether the target is descriptive or causal;
+- identification assumptions required for any causal interpretation.
+
+At minimum, keep these target families separate:
+
+1. **Anchored descriptive KCOR:** the baseline-normalized cumulative contrast for a specified reference period, population, and endpoint.
+2. **Unanchored descriptive contrast:** the corresponding unanchored cumulative quantity. Do not pool it with the anchored target.
+3. **Alternative anchor or horizon targets:** changing the reference period or endpoint changes the target and therefore creates a separate estimand panel.
+4. **Causal intervention effects:** these require a separately justified counterfactual estimand and identification assumptions. KCOR's descriptive output, a good fit, or a stable multiverse does not establish those assumptions.
+
+The exact formulas should be transcribed from the current m206 source and manuscript into the registry. Do not infer an estimand from a label such as “anchored” or “unanchored”.
+
+### B. Decision-node registry
+
+The following are candidate nodes. They are not all automatically interchangeable or all automatically admissible.
+
+| Decision domain | KCOR options to examine | Initial classification |
+|---|---|---|
+| Cohort construction | Fixed cohort, age/dose strata, disjoint versus overlapping pools, all-ages pooling | Often changes target population or dependence structure; separate when it does |
+| Anchor/reference | Four versus seven weeks; alternative reference dates | Changes the anchored target unless the target is held fixed and only the estimator changes |
+| Quiet fitting windows | Window start/end, one versus multiple windows, gap handling | Same target only when each window is defensibly quiet and estimates the same nuisance structure |
+| Stabilization | Skip length and enrollment-time origin | Could alter target population/time origin or nuisance fit; document separately |
+| Baseline hazard | Fixed Gompertz slope, estimated slope, alternative hazard forms | Model-assumption sensitivity; compare on a common target only when outputs are mapped to that target |
+| Frailty | Gamma, lognormal, two-point, bimodal, mixtures; equal versus unequal variance; dependence/correlation | Model-assumption sensitivity; do not treat a misspecified fit as equivalent merely because it converges |
+| Frailty fitting | Opening-rate calibration, theta search bounds, optimizer/tolerances, minimum-death fallback | Estimation-algorithm sensitivity; preserve boundary and failure states |
+| Uncertainty | Full-refit person-history bootstrap; percentile, basic, BCa or other justified intervals; cluster resampling if required | Same target, different uncertainty procedures; compare calibration and width |
+| Diagnostics | Residual screen, fit flags, thresholds, reporting/exclusion rules | Decision-rule multiverse; never silently drop flagged draws after seeing results |
+| Follow-up | Endpoint week and duration | Changes the time-specific target; report as separate horizon panels |
+
+The decision registry must record, for each option: rationale, source or theory, required data, assumptions, compatibility constraints, estimand impact, expected failure modes, and whether the option was proposed before or after results were visible.
+
+### C. Defensibility and equivalence labels
+
+Use two distinct labels; do not collapse them into one yes/no decision.
+
+**Defensibility**
+- DEFENSIBLE: a plausible scientific/statistical route for the stated target.
+- CONTESTED: a credible alternative assumption exists; preserve both conditional analyses.
+- UNSUPPORTED: violates the data structure, temporal ordering, estimator assumptions, or target definition.
+- UNKNOWN: insufficient information to decide.
+
+**Equivalence**
+- E: alternatives target the same construct/estimand and are sufficiently comparable for a shared robustness panel.
+- N: alternatives are defensibly different in estimand, target population, time horizon, measurement, or relevant precision; keep separate.
+- U: equivalence is unresolved; report separately until justified.
+
+The pipeline builder should use a dependency graph and compatibility rules, not a naive Cartesian product. Invalid combinations remain in an exclusion ledger with the exact reason; they are not quietly deleted.
+
+### D. Separate the data-generating-process multiverse
+
+The simulation truth is not an analyst choice. Keep it in a separate DGP registry.
+
+For KCOR, include at least:
+
+- equal and unequal gamma frailty;
+- zero and near-zero variance in either arm;
+- non-gamma frailty (lognormal, two-point, bimodal, mixtures);
+- alternative baseline hazards and slope misspecification;
+- correlated/clustered heterogeneity where scientifically plausible;
+- null, immediate, delayed, transient, and anchor-overlapping intervention effects;
+- unrelated time-varying health selection and rebound;
+- incomplete histories, documented exhaustion, informative exit, and missing weeks.
+
+The existing boundary suite's reported 0/4 undercoverage and high zero-boundary frequency are exactly the kind of failure that should remain visible in this layer. Do not treat the DGP scenarios as interchangeable analysis specifications.
+
+## 4. What the lane should calculate
+
+For every admissible pipeline and DGP scenario, retain replicate-level output and report:
+
+- point-estimate bias and RMSE against the exact target;
+- empirical interval coverage with exact binomial confidence intervals;
+- interval width and distributional shape;
+- false-positive and power behavior under null and non-null truths;
+- zero-boundary frequency by arm, in original fits and bootstrap refits;
+- optimizer convergence, operational fit failures, unavailable intervals, and valid bootstrap draw counts;
+- residual-screen flags separately from fit failures;
+- differences from the reference m206 pipeline on the same generated dataset.
+
+Run every pipeline on the same underlying simulated histories and seeds where the target and data structure permit. This makes pipeline comparisons paired and reduces Monte Carlo noise. Use a separate untouched seed set for validation after the pipeline universe and code are frozen.
+
+A coverage result from 600 independent outer datasets has Monte Carlo standard error about 0.9 percentage points when true coverage is near 95% (roughly ±1.7 percentage points for a 95% interval). A 120-dataset run has materially wider uncertainty (roughly ±3.9 points). Report the coverage interval, not just the percentage.
+
+Do not:
+- condition the primary coverage claim on fit acceptance unless the acceptance rule was fixed in advance; report unconditional and accepted-only results separately;
+- discard boundary hits or failed refits from the denominator without a declared rule;
+- interpret a fraction of specifications with a positive/significant result as a probability of harm or benefit;
+- average across distinct estimands;
+- treat 999 bootstrap draws as 999 independent datasets. Bootstrap draws quantify within-dataset uncertainty; outer DGP replicates estimate repeated-sampling performance.
+
+For equivalent specifications, compare both point outputs and full bootstrap distributions. A distributional-distance or cluster view may identify which pipelines are close, peripheral, or boundary-dominated. Treat these as descriptive summaries until an estimator-specific inferential procedure is validated.
+
+## 5. AI analyst lane: discovery, not adjudication
+
+Use independent AI analysts to discover overlooked analytical choices, not to choose the winning result.
+
+Suggested design:
+1. Give each analyst the same m206 source commit, data, and explicit estimand.
+2. Hide other analysts' outputs and prior conclusions.
+3. Ask for a complete pipeline, code, decision log, rationale, and exact output.
+4. Include neutral and skeptical review roles; optionally include deliberately confirmation-seeking prompts as a separate steering stress test, never as the primary scientific universe.
+5. Have a separate reviewer assess estimand alignment, data integrity, model assumptions, inference, and conclusion discipline.
+6. Re-run every retained pipeline mechanically from its code and source manifest.
+7. Add newly discovered options to the decision registry before they enter the next validation universe.
+
+The 2026 PNAS AI-analyst study found that only 67% of 4,946 runs passed its auditor, and that model/persona effects persisted among compliant runs. Its authors also caution that AI-generated paths may not match human analysts' paths and that LLM auditors require further validation. Therefore, AI votes or agreement rates are not evidence of correctness.
+
+The Agentic Bootstrap m-value may be explored as a measure of how extreme a reported result is within a specified agent-generated analysis space. It is not a p-value, not the probability that the claim is false, and not meaningful without a defensible, transparent agent-sampling design.
+
+## 6. Software reuse
+
+- **SMART** ([Short et al. 2025](https://doi.org/10.31222/osf.io/yfr2d_v1)): useful as a model for the decision registry and preregistration record; it is not the KCOR compute engine.
+- **RobustiPy** ([repository](https://github.com/RobustiPy/robustipy)): a Python multiverse library, but the inspected current documentation centers on OLS and logistic regression. It is not a drop-in for m206's nonlinear survival/frailty fitter or person-history bootstrap. Treat it as a design reference only.
+- **dagmv** ([repository](https://github.com/sokubo/dagmv)): a causal-graph-conditioned multiverse implementation for regression models; useful for the rival-DAG/adjustment-set concept, not a direct KCOR runtime.
+- **PIMAX**: potentially informative for post-selection inference with clustered data, but its score-based assumptions are not established for KCOR. Do not adopt it without a method-specific derivation and validation.
+- **Distributional geometry**: potentially useful for comparing the full bootstrap distributions across same-estimand pipelines; currently descriptive rather than a validated KCOR decision rule.
+
+Do not import a framework merely because it is called a multiverse tool. Reuse its registry/reporting concepts only where they match KCOR's data model, estimand, and inferential requirements.
+
+## 7. Recommended first KCOR pilot
+
+Start with a bounded pilot rather than billions of models:
+
+1. Freeze the m206 source commit and exact primary anchored estimand.
+2. Recover the raw 600-replicate boundary suite and its manifest before reusing its summaries.
+3. Build the decision registry for four high-impact domains: quiet-window selection, frailty distribution, baseline-hazard assumptions, and interval construction. Keep anchor/horizon changes in separate estimand panels.
+4. Have two or more independent statistical reviewers plus several AI analysts propose missing options and challenge the admissibility rules.
+5. Classify all options as defensible/contested/unsupported/unknown and E/N/U; document every exclusion and dependency.
+6. Run a small discovery set to test execution and identify high-impact interactions.
+7. Freeze a finite validation universe and generate fresh independent outer datasets/seeds after the m206 code and pipeline rules are fixed.
+8. Report the full per-pipeline results, not only a pooled summary or selected “best” pipeline.
+9. Keep empirical Czech-data sensitivity separate from known-truth simulation calibration. The empirical data have no known causal truth and cannot validate causal identification.
+
+## 8. Decision
+
+**Use the multiverse lane for KCOR.** Its highest value is to expose analytical degrees of freedom, separate estimands from estimator choices, and identify which assumptions drive instability. Pair it with a distinct independent simulation-validation lane and a causal-assumption register.
+
+Do not implement a general-purpose multiverse engine yet. The next concrete artifact should be a machine-readable KCOR decision-node/estimand registry plus a deterministic runner specification for the m206 source. The existing 600-replicate boundary outputs must be recovered or rerun from a complete manifest before they are used as a validation baseline.
+
+This is a proposed research workflow. It does not change the m206 estimator, establish that any vaccine effect exists, or authorize a public causal claim.
