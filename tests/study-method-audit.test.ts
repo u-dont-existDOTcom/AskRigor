@@ -806,6 +806,34 @@ describe("optional analysis decision map", () => {
     expect(analysisDecisionMapSchema.safeParse(map).success).toBe(true);
   });
 
+
+  it("requires interval type so within-pipeline uncertainty is not mislabeled", async () => {
+    const index = await sourceIndex();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+    const raw = structuredClone(map) as unknown as {
+      pipelines: Array<Record<string, unknown>>;
+      results_matrix: Array<Record<string, unknown>>;
+    };
+    raw.pipelines[1]!.pipeline_kind = "reported";
+    raw.pipelines[1]!.coverage_state = "reported_only";
+    raw.pipelines[1]!.analyst_provenance = "unknown";
+    raw.results_matrix[1]!.status = "reported";
+    raw.results_matrix[1]!.estimate_value = 0.5;
+    raw.results_matrix[1]!.evidence_block_ids = [resultsBlock];
+    delete raw.results_matrix[1]!.failure_reason;
+    raw.results_matrix[1]!.interval = {
+      lower: 0.1,
+      upper: 0.9,
+      level_percent: 95,
+    };
+
+    expect(analysisDecisionMapSchema.safeParse(raw).success).toBe(false);
+    (raw.results_matrix[1]!.interval as Record<string, unknown>).interval_type = "confidence";
+    expect(analysisDecisionMapSchema.safeParse(raw).success).toBe(true);
+  });
+
   it("rejects validation claims when the validation data were used for retuning", async () => {
     const index = await sourceIndex();
     const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
