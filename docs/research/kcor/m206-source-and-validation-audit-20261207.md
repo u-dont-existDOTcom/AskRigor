@@ -209,3 +209,94 @@ The simulation DGP registry must separately vary non-death exits, changing selec
 - [Kowall et al. 2025 epidemiology multi-analyst study](https://doi.org/10.1007/s10654-025-01235-8)
 
 **Nonclaims:** This audit does not establish any vaccine effect, does not independently validate KCOR for real-world causal interpretation, and does not treat the author's public responses or contributor PRs as external peer review.
+
+## 7. Exact m206 early-calibration equations and configuration
+
+The promoted m206 v7.7 source and the archived m206 candidate use the same `kcor_early_fit.py` file and identical implementations of the central fitting and anchoring functions. The current default is a **fixed shared Gompertz slope for each run**, not a freely estimated cohort-specific slope.
+
+Let (w) be the number of post-skip opening weeks reserved for calibration (default (w=4)), and let (H_{open,d}) be the sum of the observed weekly integrated-hazard increments in those opening weeks:
+
+[
+H_{open,d}=sum_{j=0}^{w-1}h^{obs}_d(j).
+]
+
+For the shared Gompertz slope (gamma), define the unit-rate integrated exposure:
+
+[
+F_gamma(w)=rac{exp(gamma w)-1}{gamma},
+quad F_0(w)=w.
+]
+
+For each candidate frailty parameter (	heta_d), the cohort-specific baseline scale is recalibrated analytically from opening survival:
+
+[
+k_d(	heta_d)=
+rac{exp(	heta_d H_{open,d})-1}
+{	heta_d F_gamma(w)},
+]
+
+with the limit (k_d(0)=H_{open,d}/F_gamma(w)).
+
+The default shared slope is (gamma=0.085) per year, or (0.085/52) per week. This is fixed within a run (and may be overridden by dataset configuration); it is not jointly estimated with (	heta_d). The scale (k_d), however, is recalculated for each candidate (	heta_d). This distinction matters: the method does not apply a ±20% bound to (k_d) in the m206 early-calibrated path.
+
+The candidate (	heta_d) is selected by minimizing squared residuals between observed weekly integrated-hazard increments and Gompertz/gamma-frailty-predicted increments over the designated quiet weeks, excluding the opening calibration weeks. The implementation uses a grid over nonnegative (	heta) and bounded local minimization; it reconstructs nonnegative, nondecreasing offsets across gaps between quiet windows. It is not a likelihood or partial-likelihood fit.
+
+Two settings that happen to equal four by default must remain distinct in the registry:
+
+- `k_anchor_weeks=4`: the number of post-skip opening weeks used to calibrate (k_d(	heta_d)).
+- `KCOR_NORMALIZATION_WEEKS=4`: the reporting reference week for anchored KCOR.
+
+With `DYNAMIC_HVE_SKIP_WEEKS=2`, the latter maps to effective zero-based time index (4+2-1=5). They are mathematically aligned in the default configuration, but they are separate controls and must not be collapsed into one multiverse node.
+
+The `k_anchor_tolerance`, `convergence_tol` and `max_iterations` values remain in the configuration object, but the m206 `fit_proportional` early-calibrated fitter does not consume those legacy settings. Its own (	heta)-search grid and scalar optimizer control the fit. This should be treated as a source/configuration audit item, not as evidence of a ±20% (k)-bound.
+
+### Gamma frailty is a working model
+
+The paper uses the mean-one gamma frailty family as a working model for depletion geometry. When the true frailty distribution is not gamma, (hat	heta_d) is an effective parameter describing the observed depletion curvature under that working model; it should not automatically be described as the literal population variance of latent frailty. The zero-variance limit is a mathematical boundary, and the insufficient-quiet-deaths fallback must not be interpreted as proof that a cohort is homogeneous.
+
+## 8. Promoted v7.7 source versus archived m206 candidate overlay
+
+The author's `main` branch at `cd780a1c5df388700f472a22848b3baf7b93bde1` has commit message **“Make m206 default KCOR pipeline with full-refit intervals”** and the root `code/KCOR.py` declares **v7.7 (m206)**. The default root pipeline includes the full-refit person-history bootstrap in `code/bootstrap_reporting.py` and fixed-cohort history handling in `code/fixed_cohort_history.py`.
+
+The archived candidate at `KCOR critique/iterative review/candidates/m206` is a separate, earlier overlay snapshot. Its `overlay/code/KCOR.py` still declares `VERSION="v7.6"`, even though the candidate manifest identifies it as m206. The two files are not byte-identical. The five checked core functions—`hazard_from_mr`, `invert_gamma_frailty`, `fit_theta0_gompertz`, `_set_kcor_reference` and `get_gompertz_theta_fit_config`—are identical between the promoted root v7.7 and the archived candidate overlay; `kcor_early_fit.py` is also byte-identical. The optional `kcor_survivor.py` file differs and must be versioned separately for any NPH/wave analysis.
+
+Verified SHA-256 values at the pinned commit:
+
+| File | Promoted root v7.7 | Archived m206 overlay |
+|---|---|---|
+| `code/KCOR.py` | `29b59adc547223841336bf5e8642f6db34560c7a1da77457f910df7a3e1e9a77` | `8537cacbced96a1dde36328c3d279c43f6e2aa7c508a84fca8745e6f3192bd23` |
+| `code/kcor_early_fit.py` | `5329f80f6fee90c94481f484ec0fd54f6cdcc3b6915cd329b0b1eeb29910338e` | `5329f80f6fee90c94481f484ec0fd54f6cdcc3b6915cd329b0b1eeb29910338e` |
+| `code/kcor_survivor.py` | `dd63c33fa3e19176edfa2b5d962e644ff843503d2d87a0d3640cce9406fc319e` | `20e78058d6adad214615cdc8c85f5dd2b7e462f5e27f2e1e8f8dc8234c30479b` |
+| `code/bootstrap_reporting.py` | `7bce3c396a309ceacb046c6b857829ddbc6bd6755e9a0afc8b06f77c341cb7c5` | inherited from the candidate's base, not in the m206 overlay |
+| `code/fixed_cohort_history.py` | `c97cd7d71959fc6a6d6361b1ef50a3ba52bd45a3a9ebb946b1210c14592ed84a` | inherited from the candidate's base, not in the m206 overlay |
+
+The m206 candidate manifest itself has SHA-256 `022c581600bff1949629adc0a949f8775fe8dffeec4aee670bc2b4c3b584d306`. All 116 files listed in its overlay were separately hash-checked against that manifest and matched.
+
+### Candidate materialization is not yet reproducible from the current public root
+
+The candidate materializer inherits m201 → m200 → m185. The m185 manifest describes its base only as **“PR6 pre-refresh root”** and does not record a source commit SHA. Its expected hashes for inherited files include:
+
+| Inherited base file | m185 expected SHA-256 | Current root v7.7 SHA-256 |
+|---|---|---|
+| `code/KCOR.py` | `0d6217a12000531f1ef45462d60fcd4f15c74d4972af303aa5d38b362fe32e64` | `29b59adc547223841336bf5e8642f6db34560c7a1da77457f910df7a3e1e9a77` |
+| `code/bootstrap_reporting.py` | `2a721dc425553a11bbce00f933c83a0bff2082c34bced92ad5c828b1347aae71` | `7bce3c396a309ceacb046c6b857829ddbc6bd6755e9a0afc8b06f77c341cb7c5` |
+| `code/fixed_cohort_history.py` | `5b45e3a16de91ae095c057dfa6c40028f860ed03b82015aa2b9743b1d00387da` | `c97cd7d71959fc6a6d6361b1ef50a3ba52bd45a3a9ebb946b1210c14592ed84a` |
+| `code/kcor_survivor.py` | `1965c50d56a886928a009c76c4bc848ba39b0e07de2344e3f5b8016bda6de39b` | `dd63c33fa3e19176edfa2b5d962e644ff843503d2d87a0d3640cce9406fc319e` |
+
+These inherited files have drifted from the m185 base snapshot. The m206 overlay hashes are intact, but the materializer chain cannot be considered reproducible from the current root without recovering and pinning the original PR6 pre-refresh base. New validation should therefore use the promoted root v7.7 source directly, not silently materialize the historical candidate overlay.
+
+### Reconciliation of the 240-dataset paired replay
+
+The archived `m206 results/provenance.json` records:
+
+- `KCOR.py` SHA-256 `6d488bf202267504f57b4920377ffa0aea58eb7531fe9ffef1cf92d6ec2e4d7d` (the archived candidate overlay, not the promoted root v7.7 file);
+- `kcor_early_fit.py` SHA-256 `11cdd1d3119becf19dad54bc678e04d06ed164a88377899953d1a300ce2620af` (identical to the promoted root fitter);
+- `bootstrap_reporting.py` SHA-256 `7562a8b6a63f1289642b6c98041c7d08b7b841a429c2ea8b785321d19f8e6e99`, which does not match the current promoted root reporter (`7bce3c396a309ceacb046c6b857829ddbc6bd6755e9a0afc8b06f77c341cb7c5`) or the m185 base expectation (`2a721dc425553a11bbce00f933c83a0bff2082c34bced92ad5c828b1347aae71`) and has not been located as a public GitHub file;
+- 999 draws, seed 33080, fixed-size within-dose-cohort resampling, wave adjustment off, death-only risk history, and 240 matched null aggregate-count inputs.
+
+The paired coverage rows remain useful targeted evidence. However, the bootstrap reporter source and the v7.6 comparator source hash are absent from the run provenance, so the complete 240-run comparison is not independently reproducible from the public repository as currently pinned. It must not be presented as a confirmatory validation of the complete promoted v7.7 pipeline.
+
+### Consequences for the next paired validation
+
+The next clean comparison should run the promoted root v7.7 commit `cd780a1c5df388700f472a22848b3baf7b93bde1` against the official v7.6 baseline commit `13fea2f962ef7da41b299e45a5c0c58c472f0c31`, using identical outer DGP datasets and a frozen seed schedule. Both estimands must be computed separately; the bootstrap reporter, resampling unit, source hashes and interval formulas must be pinned for each pipeline. No new simulation was run while preparing this source reconciliation.
+
