@@ -213,85 +213,75 @@ The simulation DGP registry must separately vary non-death exits, changing selec
 
 ## 7. Exact formula-to-code mapping (source commit `cd780a1c5df388700f472a22848b3baf7b93bde1`)
 
-Let (d\in\{A,B\}) denote the numerator and denominator cohorts. For each accumulating week:
+Let A and B denote numerator and denominator cohorts. For each accumulating week:
 
-[
-MR_d(s)=\frac{D_d(s)}{R_d(s)},\qquad
-\Delta H_{\mathrm{obs},d}(s)=-\log(1-MR_d(s)),\qquad
-H_{\mathrm{obs},d}(t)=\sum_{s\le t}\Delta H_{\mathrm{obs},d}(s).
-]
+```
+MR_d(s)       = D_d(s) / R_d(s)
+delta_Hobs_d  = -log(1 - MR_d(s))
+Hobs_d(t)     = sum_{s <= t} delta_Hobs_d(s)
+```
 
-For gamma frailty variance (\theta_d), the depletion-neutralized cumulative baseline hazard is
+For gamma-frailty variance theta_d, the depletion-neutralized cumulative baseline hazard is:
 
-[
-\widetilde H_{0,d}(t)=
-\begin{cases}
-\dfrac{\exp(\theta_d H_{\mathrm{obs},d}(t))-1}{\theta_d},&\theta_d>0,\\
-H_{\mathrm{obs},d}(t),&\theta_d=0.
-\end{cases}
-]
+```
+H0_tilde_d(t) = expm1(theta_d * Hobs_d(t)) / theta_d,  theta_d > 0
+H0_tilde_d(t) = Hobs_d(t),                              theta_d = 0
+```
 
-The paper's unanchored estimand is
+The paper's unanchored estimand is:
 
-[
-K_U(t)=\frac{\widetilde H_{0,A}(t)}{\widetilde H_{0,B}(t)}.
-]
+```
+K_U(t) = H0_tilde_A(t) / H0_tilde_B(t)
+```
 
-The anchored estimand is
+The anchored estimand is:
 
-[
-K_A(t;t_0)=\frac{K_U(t)}{K_U(t_0)}.
-]
+```
+K_A(t; t0) = K_U(t) / K_U(t0)
+```
 
-The code mapping is explicit in `KCOR.py::_set_kcor_reference`: `KCOR_unanchored` receives the raw cumulative-hazard ratio; `KCOR_anchored` receives that ratio divided by its value at the configured reference index; legacy `KCOR` aliases the anchored column. A zero or non-finite denominator/reference makes the corresponding value unavailable rather than silently clipped.
+The code mapping is explicit in `KCOR.py::_set_kcor_reference`: `KCOR_unanchored` receives the raw cumulative-hazard ratio; `KCOR_anchored` receives that ratio divided by its value at the configured reference index; legacy `KCOR` aliases `KCOR_anchored`. A zero or non-finite denominator/reference makes the corresponding value unavailable rather than silently clipped.
 
 ### Early baseline calibration and quiet-window fit
 
-With fixed Gompertz slope (\gamma), define
+With fixed Gompertz slope gamma, define:
 
-[
-F_\gamma(s)=\frac{e^{\gamma s}-1}{\gamma}.
-]
+```
+F_gamma(s) = (exp(gamma * s) - 1) / gamma
+```
 
-The first four accumulating weeks supply the opening observed hazard (H_{4,d}). For each candidate (\theta), the baseline rate is calibrated analytically:
+The first four accumulating weeks supply the opening observed hazard H4_d. For each candidate theta, the baseline rate is calibrated analytically:
 
-[
-k_d(\theta)=\frac{\operatorname{expm1}(\theta H_{4,d})}{\theta F_\gamma(4)},
-\qquad
-k_d(0)=\frac{H_{4,d}}{F_\gamma(4)}.
-]
+```
+k_d(theta) = expm1(theta * H4_d) / (theta * F_gamma(4)), theta > 0
+k_d(0)     = H4_d / F_gamma(4)
+```
 
-For a quiet week (s) and cumulative proportional gap offset (a), the weekly integrated hazard is
+For quiet week s and cumulative proportional gap offset a, the weekly integrated hazard is:
 
-[
-q(s;k,\theta,a)=\frac{1}{\theta}
-\log\!\left(
-1+\frac{\theta k\,[F_\gamma(s+1)-F_\gamma(s)]}
-{1+\theta[kF_\gamma(s)+a]}
-\right),
-]
+```
+q(s; k, theta, a) =
+  log(1 + theta * k * (F_gamma(s+1)-F_gamma(s))
+        / (1 + theta * (k*F_gamma(s) + a))) / theta
+```
 
-with the continuous (\theta=0) limit. The fitter recomputes nonnegative cumulative gap offsets for every candidate (\theta) and minimizes
+Use the continuous theta=0 limit. The fitter recomputes nonnegative cumulative gap offsets for every candidate theta and minimizes:
 
-[
-\widehat\theta_d=
-\arg\min_{0\le\theta\le\theta_{\max}}
-\sum_{s\in\mathcal Q_d}
-\left[h^{\mathrm{eff}}_d(s)-
-q(s;k_d(\theta),\theta,a_d(s;\theta))\right]^2.
-]
+```
+theta_hat_d = argmin_{0 <= theta <= theta_max}
+              sum_{s in Q_d} [h_eff_d(s) - q(s;k_d(theta),theta,a_d(s;theta))]^2
+```
 
 The source implementation is `KCOR.py::fit_theta0_gompertz` calling `kcor_early_fit.py::fit_proportional`. The latter contains the analytic opening calibration, `expm1(theta * hazard)/theta` continuous-limit inversion, a bounded candidate search and local refinement of detected minima.
 
 ### Reference-index arithmetic
 
-The code sets
+The code sets:
 
-[
-t_0^{\mathrm{index}}=
-\mathrm{KCOR\_NORMALIZATION\_WEEKS}
-+\mathrm{DYNAMIC\_HVE\_SKIP\_WEEKS}-1.
-]
+```
+KCOR_NORMALIZATION_WEEKS_EFFECTIVE =
+    KCOR_NORMALIZATION_WEEKS + DYNAMIC_HVE_SKIP_WEEKS - 1
+```
 
 With four accumulating reference weeks and a two-week stabilization skip, the effective zero-based index is 5. This is distinct from a calendar-week label and must be recorded explicitly in simulations.
 
@@ -301,7 +291,7 @@ The original pre-m206 archive is present in the pinned author repository, includ
 
 `KCOR critique/objections/1.3/objection3_corrected_validation/final_2026-11-10/`
 
-The `unequal_large` scenario has 600 outer datasets, 999 bootstrap draws each, (n=1{,}000{,}000) total with 50/50 arm weights (approximately 500,000 per cohort), frailty variances 4 and 0.5, baseline rate 0.001/week, 100 weeks, quiet weeks 6–40 and target week 52. The exact seed namespace is 942107; the scenario index is 2. Its pre-m206 coverage is 502/600 percentile and 586/600 basic.
+The `unequal_large` scenario has 600 outer datasets, 999 bootstrap draws each, n=1,000,000 total with 50/50 arm weights (approximately 500,000 per cohort), frailty variances 4 and 0.5, baseline rate 0.001/week, 100 weeks, quiet weeks 6–40 and target week 52. The exact seed namespace is 942107; the scenario index is 2. Its pre-m206 coverage is 502/600 percentile and 586/600 basic.
 
 The same pre-m206 archive contains a separate `post_quiet_decrease` scenario with generating target approximately 0.9513513 and coverage 567/600 percentile, 588/600 basic. That is the source of the 567/600 numerical collision. It is **not** an m206 null result. The earlier attribution of 567/600 (and 578/600) to m206 is withdrawn.
 
