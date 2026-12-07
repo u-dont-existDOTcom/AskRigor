@@ -216,3 +216,19 @@ Start with a bounded pilot rather than billions of models:
 Do not implement a general-purpose multiverse engine yet. The next concrete artifact should be a machine-readable KCOR decision-node/estimand registry plus a deterministic runner specification for the m206 source. The existing 600-replicate boundary outputs must be recovered or rerun from a complete manifest before they are used as a validation baseline.
 
 This is a proposed research workflow. It does not change the m206 estimator, establish that any vaccine effect exists, or authorize a public causal claim.
+
+## 9. m206 source and validation corrections (7 Dec 2026)
+
+The companion [source, estimand and validation audit](m206-source-and-validation-audit-20261207.md) now pins the current m206 mathematical definition and reconciles the previously mixed validation summaries. The [v0.2 machine-readable registry](multiverse/decision-registry-v0.2.json) adds risk-set/exit handling, weekly hazard-increment choices, opening calibration and the optional NPH module.
+
+Key corrections:
+
+- The m206 paper explicitly defines a fixed-cohort risk set and disclaims causal ATE/ATT interpretation. Its weekly mortality ratio uses deaths divided by the population at risk at the start of the week, then a discrete-time cumulative-hazard increment.
+- The current m206 code applies gamma-frailty inversion to that cumulative hazard and forms anchored output by dividing the unanchored ratio by its value at the reference week.
+- The pre-m206 600-run unequal-frailty result is 502/600 percentile and 586/600 basic. It is not m206.
+- The m206 S8 result is 96/100, but reuses the original 100 no-wave datasets from m204; it is not an untouched holdout.
+- The m206 240-dataset paired null replay is 233/240 versus 29/240 for v7.6 on the same data; method-selection independence remains unknown.
+- The previously reported 0/4 600-replicate boundary summary remains unverified because its raw replicate rows and manifest have not been recovered.
+- The paper's Nelson–Aalen sensitivity statement still needs a reproducible code/output artifact.
+
+The multiverse must therefore distinguish estimator choices from DGP assumptions, and it must not pool anchored, unanchored, alternative horizons, or the optional NPH module as if they estimated one identical quantity.
