@@ -1201,7 +1201,7 @@ export const ANSWER_REVIEW_ASKED = "At the final check, give later_inputs.asked 
 export const PLANNER_PAUSE_MAX_MINUTES = 120;
 
 /** Why a dev account's registration came back without AskRigor's own plan, when the planning call is on. */
-export const PLANNER_NOT_USED_REASONS = ["daily_budget", "error", "timeout", "refusal",
+export const PLANNER_NOT_USED_REASONS = ["daily_budget", "account_limit", "error", "timeout", "refusal",
   "unreadable"] as const;
 export type PlannerNotUsedReason = (typeof PLANNER_NOT_USED_REASONS)[number];
 

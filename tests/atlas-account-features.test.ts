@@ -453,7 +453,7 @@ describe("the features from the server's settings", () => {
         // No video ledger yet: the whole day is left.
         videoSecondsLeft: 28_800,
         // The process's own judge and shared answers, which these tests' environment leaves off.
-        callerOwnedAi: true, meaningJudge: { on: false, dailyCapUsd: null }, callerOwnedAi: false, researchPlanner: { on: false, dailyCapUsd: null }, ownerLibrary: true, sharedAnswers: false, findingsLibrary: true,
+        callerOwnedAi: true, meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null }, ownerLibrary: true, sharedAnswers: false, findingsLibrary: true,
       });
       for (const value of Object.values(secrets)) expect(JSON.stringify(features)).not.toContain(value);
 
@@ -461,7 +461,7 @@ describe("the features from the server's settings", () => {
       expect(await atlasServerFeaturesFromEnv({ ...env, ASKRIGOR_GEMINI_BILLING: "paid" })()).toMatchObject({
         gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null });
       expect(await atlasServerFeaturesFromEnv({})()).toEqual({ redditReader: false, youtube: false, gemini: false,
-        aiBudgetLeftNanoUsd: null, videoSecondsLeft: null, callerOwnedAi: true, meaningJudge: { on: false, dailyCapUsd: null }, callerOwnedAi: false, researchPlanner: { on: false, dailyCapUsd: null },
+        aiBudgetLeftNanoUsd: null, videoSecondsLeft: null, callerOwnedAi: true, meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner: { on: false, dailyCapUsd: null },
         ownerLibrary: false, sharedAnswers: false, findingsLibrary: false });
       // A ledger in an unsafe place cannot be read: null, and the page says so.
       expect(await atlasServerFeaturesFromEnv({ ...env, ASKRIGOR_AI_BUDGET_LEDGER: "relative/ai-budget.json" })())

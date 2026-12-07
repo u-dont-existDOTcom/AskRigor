@@ -1925,7 +1925,7 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
       devAccount, settings: {} } as unknown as AtlasResearchAccount);
     const server = (researchPlanner: AtlasServerFeatures["researchPlanner"]): AtlasServerFeatures => ({
       redditReader: false, youtube: false, gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null,
-      meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner, ownerLibrary: false, sharedAnswers: false,
+      callerOwnedAi: false, meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner, ownerLibrary: false, sharedAnswers: false,
       findingsLibrary: false });
     const row = (devAccount: boolean, researchPlanner: AtlasServerFeatures["researchPlanner"]) =>
       atlasFeatureRows(account(devAccount), server(researchPlanner), new Date("2026-11-13T12:00:00Z"))

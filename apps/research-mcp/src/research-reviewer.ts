@@ -167,7 +167,7 @@ export interface AnswerReview {
 
 // light_lane (owner answer 302, 14 November 2026): finalize_research makes no review of a light look-up's draft, whose
 // plan gave it one task and one final check; the review is never called, so it counts nothing.
-export type ResearchReviewerSkipReason = "off" | "daily_budget" | "timeout" | "refusal" | "error" |
+export type ResearchReviewerSkipReason = "off" | "daily_budget" | "account_limit" | "timeout" | "refusal" | "error" |
   "unreadable" | "given_before" | "light_lane" | "draft_over_limit";
 export type ResearchReviewing =
   | { status: "reviewed"; review: AnswerReview }
