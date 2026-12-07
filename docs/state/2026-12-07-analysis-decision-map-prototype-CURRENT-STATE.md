@@ -18,7 +18,7 @@ Deliver a small optional analysis-decision-map prototype in a draft GitHub PR. D
 - Bound every decision-map evidence reference to the exact acquired document in both study validators (ordinary and external-evidence) and the review validator.
 - Exported the contract and MCP-facing types/schemas.
 - Updated the MCP audit tool descriptions.
-- Added tests for source binding, hash changes, estimand separation, option compatibility, defensibility, pairwise dependence, validation retuning, rerun provenance and persistence/reuse.
+- Added tests for source binding, hash changes, estimand separation, option compatibility, defensibility, pairwise pipeline/dataset/analyst dependence, validation retuning, rerun provenance and persistence/reuse.
 
 ## Current implementation model
 
@@ -27,7 +27,7 @@ Deliver a small optional analysis-decision-map prototype in a draft GitHub PR. D
 - Both are optional.
 - Each map is part of the existing hash-bound receipt.
 - Pipeline records include analyst provenance when known; pairwise dependence keeps analyst/team, pipeline and dataset relationships distinct.
-- The receipt is already the persisted audit section in the existing source-free contribution. Study reuse revalidates the receipt and should preserve the map.
+- The receipt is already the persisted audit section in the existing source-free contribution. Study reuse revalidates and preserves the map.
 - No HRP/Universal XML or runtime deployment changes are included.
 
 ## Verification status
