@@ -562,6 +562,126 @@
       "truth": "known_null_or_nonnull",
       "frailty": "gamma",
       "status": "CANDIDATE"
+    },
+    {
+      "id": "equal_gamma_null",
+      "truth": 1,
+      "frailty": "gamma equal variance",
+      "role": "primary coverage calibration",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "unequal_gamma_null",
+      "truth": 1,
+      "frailty": [
+        4,
+        0.5
+      ],
+      "role": "positive-frailty control",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "zero_vs_positive_boundary",
+      "truth": 1,
+      "frailty": [
+        0,
+        4
+      ],
+      "role": "zero-boundary coverage",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "positive_vs_zero_boundary",
+      "truth": 1,
+      "frailty": [
+        4,
+        0
+      ],
+      "role": "reciprocal boundary control",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "near_zero_frailty",
+      "truth": 1,
+      "frailty": [
+        [
+          0.1,
+          0.5
+        ],
+        [
+          0.25,
+          0.5
+        ]
+      ],
+      "role": "near-boundary calibration",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "non_gamma_frailty",
+      "truth": "analytic target to be derived before run",
+      "frailty": "lognormal versus gamma",
+      "role": "working-model misspecification",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "baseline_misspecification",
+      "truth": "analytic target to be derived before run",
+      "baseline": [
+        "Weibull",
+        "piecewise"
+      ],
+      "role": "shared baseline assumption stress",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "post_anchor_step_effect",
+      "truth": "anchored cumulative-hazard ratio derived analytically",
+      "frailty": [
+        4,
+        0.5
+      ],
+      "role": "positive and negative controls",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "constant_effect_from_baseline",
+      "truth": {
+        "unanchored": "r",
+        "anchored": 1
+      },
+      "frailty": [
+        4,
+        0.5
+      ],
+      "role": "verify normalization behavior",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "time_varying_selection_rebound",
+      "truth": "causal effect null; observed cohort contrast may differ",
+      "frailty": "specified",
+      "role": "causal-identification stress",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "non_death_exit",
+      "truth": "known underlying cohort target",
+      "frailty": [
+        4,
+        0.5
+      ],
+      "role": "risk-set assumption stress",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "zero_gap_offset_positive_frailty",
+      "truth": 1,
+      "frailty": [
+        4,
+        0.5
+      ],
+      "role": "deterministic regression test",
+      "status": "CANDIDATE"
     }
   ],
   "compatibility_rules": [
@@ -1067,5 +1187,9 @@
   ],
   "runner_contract_version": "0.2",
   "paired_validation_plan": "paired-validation-plan-v0.1.json",
-  "registry_validation_workflow": ".github/workflows/kcor-registry-validation.yml"
+  "registry_validation_workflow": ".github/workflows/kcor-registry-validation.yml",
+  "study_method_audit_record": "study-method-audit-records-20261207.json",
+  "study_method_audit_status": "THREE_FULL_TEXT_SOURCE_LINKED_AUDITS_VALIDATED",
+  "registry_validator": "scripts/kcor/validate_registry.py",
+  "github_actions_workflow": ".github/workflows/kcor-registry-validation.yml"
 }
