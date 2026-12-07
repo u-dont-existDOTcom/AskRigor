@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "taskId": "askrigor-longitudinal-causal-method-gate-v1",
+  "taskId": "askrigor-longitudinal-causal-method-gate-v3",
   "lessons": [
     {
       "source": "UDA patterns/research-before-reinvention.md",
