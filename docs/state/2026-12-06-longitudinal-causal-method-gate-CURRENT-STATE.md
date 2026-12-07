@@ -267,3 +267,14 @@ The fresh Claude Code CLI blind review is complete and saved privately at `owner
 - The blind reviewer had not seen the private key or source registry. It made no edits, commits, freezes or model runs.
 
 Stage 3B key/source reconciliation is **pending**, not running. No producing model arms have been executed.
+
+
+## Stage 3B key/source reconciliation launched — 2026-12-07
+
+A separate fresh Claude Code CLI process has been launched for the key/source reconciliation. It received the frozen Stage 3A report, v3 private key, evaluation protocol, manual execution packet, Stage 1/2 history, v2-to-v3 correction addendum, v3 model inputs, candidate rule, source registry, coverage map, Project Instructions and Forum Signal module. WebFetch is restricted to exact source-registry locators and commit-pinned public audit URLs; no search or connectors.
+
+- Prompt SHA-256: `b6a3c8c4ef6ec6597aec39fefc6a3debd5c3d1e32157a1b81d0b68e8bc6470a5`.
+- Shell process: `2846057`.
+- Stage 3A remains immutable and returned REVISE.
+- Stage 3B has not returned a report yet.
+- No producing model arms, freeze, PR, merge or production changes have occurred.
