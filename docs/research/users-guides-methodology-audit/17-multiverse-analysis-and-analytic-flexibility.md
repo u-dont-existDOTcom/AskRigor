@@ -316,3 +316,158 @@ Do not build a giant general-purpose engine first. Compose the current audits wi
 - Community-corpus multiverse and denominator controls: the existing AskRigor forum-analysis design, especially its neutral-primary versus directional-sensitivity separation and robustness views.
 
 This is a bounded synthesis of the major methodological ideas relevant to AskRigor, not a claim that every multiverse method in every discipline has been exhaustively reviewed.
+
+## 13. Refined scope: not every uncertainty layer is itself a multiverse
+
+The earlier taxonomy is useful as a map of related uncertainties, but it must not imply that all seven spaces should be crossed into one multiverse.
+
+The **core analytical multiverse** is the structured set of defensible pipelines for a specified research target and data set. The workflow includes measurement/operationalization, data collection or cohort construction where alternatives are still available, preprocessing, variable quantification, model structure, and estimation.
+
+Other layers are related but distinct:
+- **Estimand/target variants:** separate question panels when population, outcome construct, exposure contrast, time origin, horizon, or causal contrast changes. They are not automatically alternative specifications of one target.
+- **Causal-assumption scenarios:** explicit rival causal graphs and identification assumptions. Some may be represented as pipeline decision nodes when they preserve a common target; others imply different estimands or identification claims and need separate conditional panels.
+- **DGP simulation:** known-truth tests of estimator operating characteristics. This is a method-validation exercise, not a set of empirical specifications on the observed study dataset.
+- **Many-analyst designs:** a way to discover tacit choices and contextual assumptions. They complement a coded multiverse; they are not votes over truth.
+- **Source/corpus selection:** a separate evidence-synthesis layer, especially for systematic reviews and community corpora. Keep discovery searches distinct from the frozen estimation denominator.
+- **Independent replication/validation:** a separate test of generalization, not another pipeline over the original data.
+
+This distinction avoids over-expanding the word "multiverse" and keeps the estimand fixed where the purpose is robustness to analytical choices.
+
+## 14. The current interdisciplinary procedure
+
+The 2026 interdisciplinary guide *Multicurious* gives a practical sequence that should anchor AskRigor's review logic:
+
+1. **Define scope:** specify the research question, target/estimand, outcome metric and which stages of the workflow are in scope.
+2. **Identify decision nodes and options:** enumerate material choices in measurement, processing, modelling and estimation, including dependencies and compatibility constraints.
+3. **Assess defensibility:** determine whether each option and complete pipeline is justifiable for the stated target and this dataset. Individual options may be defensible in isolation while their combination is not.
+4. **Assess equivalence:** determine whether defensible pipelines can be treated as interchangeable for the stated analytical purpose. Record the criterion, rationale and threshold. Type E/N/U is one pragmatic classification, not a universal law; a continuum may be more appropriate in some domains.
+5. **Preregister the decision process when feasible:** document the selection procedure, options included and excluded, reasons, and planned descriptive/inferential interpretation. If decisions were made after inspecting outcomes, retain them but label the work exploratory.
+6. **Compute transparently:** use modular, traceable pipelines; preserve code, versions, data lineage, errors and failures. If full enumeration is infeasible, sample pipelines using a disclosed method and validate the sampling/approximation; do not call it exhaustive.
+7. **Visualize and interpret:** align estimates with their pipelines; show variation, influential decision nodes, untested paths, uncertainty and the narrative interpretation. Visualization alone is not interpretation.
+
+The guide distinguishes **pipeline similarity** (shared decision nodes, sequences and options) from **dataset similarity** (similarity/correlation of the resulting processed datasets). Both matter: highly overlapping pipelines can be dependent, and different pipelines can yield empirically similar datasets. Either can make apparent consistency look more informative than it is.
+
+Sources: Short et al. (2026), *Multicurious: A Multidisciplinary Guide to Multiverse Analysis*, https://doi.org/10.1177/25152459261434881; Del Giudice & Gangestad (2021), https://doi.org/10.1177/2515245920954925.
+
+## 15. Defensibility is a real dispute, not a solved filtering step
+
+The 2025 exchange between Auspurg and Ganslmeier/Vlandas makes the central methodological tension explicit.
+
+- **Auspurg's critique:** a mechanically crossed model space can include temporally invalid models, inadequate panel-data treatment, underpowered or context-inappropriate subsets, models with omitted confounders or posttreatment controls, and outcome measures that do not represent the same construct. Such a multiverse can mix different estimands and allow clearly inferior models to dominate by count. A fit criterion such as AIC does not guarantee causal or design validity.
+- **Ganslmeier and Vlandas' reply:** what counts as "justified" is itself contested. Fixed effects can amplify bias; there may be no consensus about controls or the appropriate country sample; theory can inform choices but empirical evidence is often used to adjudicate competing theories. Restricting the model space too aggressively can assume away the uncertainty the multiverse is meant to expose.
+- **The practical resolution for AskRigor:** do not choose one side as a universal rule. Keep separate, explicit classes:
+  1. CORE_DEFENSIBLE: methods/pipelines with clear theoretical, design or statistical justification for the same target;
+  2. CONTESTED_DEFENSIBLE: credible alternatives with unresolved expert disagreement; preserve conditional results and explain the disagreement;
+  3. ALTERNATIVE_TARGET: a different population, construct, outcome, horizon or estimand; report in a separate panel;
+  4. UNSUPPORTED: violates temporal order, design structure, measurement validity or an essential estimator assumption; show the reason and, when useful, retain as a failure stress test rather than averaging it into the main universe;
+  5. UNKNOWN: source access or detail is insufficient to judge.
+
+A data-driven quality threshold may help assess whether a pipeline is adequate in context (e.g., measurement reliability or signal quality), but the threshold itself is another decision that must be justified and documented. AIC, statistical significance, effect direction, or a preferred answer must not by itself determine defensibility.
+
+Sources: Auspurg (2025), https://doi.org/10.1073/pnas.2521917122; Ganslmeier & Vlandas (2025), https://doi.org/10.1073/pnas.2523374122; original model-uncertainty study, https://doi.org/10.1073/pnas.2414926122.
+
+## 16. Equivalence, covariates and weighting
+
+**Equivalence is purpose-relative.** It does not mean identical estimates. It means sufficiently interchangeable for a named analytical purpose, such as measuring the same construct or estimating the same target with acceptable differences in validity or precision. Record the criterion and threshold; do not present Type E/N/U as objective facts independent of the chosen purpose.
+
+**Covariate variation is not automatically a same-estimand robustness check.** Alternative adjustment sets can close/open causal paths, introduce collider or posttreatment bias, omit confounding, or change the quantity being estimated. If the question is the robustness of one causal effect, use a causal graph and separate identification assumptions; only combine adjustment paths into one robustness panel when their target and identifying assumptions are genuinely comparable. If the purpose is to compare rival causal estimands, show separate panels.
+
+**Equal pipeline weighting is not neutral truth.** Simonsohn et al.'s specification-curve procedure gives included specifications equal weight by default. The authors note that some specifications might be superior, but meaningful numerical weights are difficult to identify. AskRigor should therefore:
+- report unweighted descriptive distributions as descriptions of the enumerated set, not probabilities;
+- disclose how the enumeration or sampling design gives some decision options more representation than others;
+- not invent weights from analyst frequency, pipeline frequency, p-values, AIC or the desired conclusion;
+- permit alternative weights only when a defensible, explicit target population of pipelines and a justified weighting scheme exist, showing weighted and unweighted views separately;
+- never call the proportion of significant or positive specifications the probability that the hypothesis is true.
+
+## 17. Statistical interpretation: three distinct uncertainties
+
+The 2026 guide distinguishes:
+- **Probabilistic uncertainty within a pipeline:** ordinary sampling/model uncertainty conditional on that pipeline's assumptions; confidence/credible intervals and conventional inference belong here.
+- **Possibilistic uncertainty across pipelines:** the range of possible results arising from different defensible analytical decisions. Frequency in the enumerated universe does not make a result more likely to be true.
+- **Dependence between pipelines:** shared decision nodes and similar processed datasets make pipeline results correlated; treating thousands of pipelines as independent observations is pseudoreplication.
+
+Descriptive summaries (median, range, direction, threshold crossing, proportion significant) can be useful, but the proportions must be read in light of pipeline overlap and unequal representation. Report pipeline similarity and dataset similarity where material.
+
+Inferential specification-curve procedures are not a generic multiverse p-value. Simonsohn et al. propose null-generating resampling and joint test statistics (median effect, share significant in a predicted direction, and aggregate transformed p-values) that preserve the dependence structure under the chosen null. For experimental data, their illustration uses randomization/exchangeability. For observational data, null imposition is more involved and relies on additional assumptions. Other methods now address postselection inference, family-wise error, dependence-aware aggregation and cross-pipeline hypotheses, but these remain specialized and are not interchangeable. AskRigor should not claim inferential validity unless the exact procedure, null, exchangeability/identification assumptions, pipeline dependence and calibration have been established for that design.
+
+Sources: Simonsohn et al. (2020), https://doi.org/10.1038/s41562-020-0912-z; Short et al. (2026), https://doi.org/10.1177/25152459261434881; Girardi et al. (2024), https://doi.org/10.48550/arXiv.2405.13644; Lefort-Besnard et al. (2025), https://doi.org/10.1038/s41562-025-02208-5; Bartoš et al. (2025), https://doi.org/10.48550/arXiv.2502.01809.
+
+## 18. Evidence from many-analyst and replication studies
+
+The full Silberzahn et al. study (2018) involved 29 teams and 61 analysts using the same soccer-referee dataset. Their odds-ratio estimates ranged from 0.89 to 2.93; 20 teams reported a statistically significant positive association and 9 did not. Prior beliefs, expertise and peer-rated analysis quality did not readily explain the variability. The staged design (independent analysis, structured reports, round-robin review, discussion, further analysis and expert review) is useful for AskRigor's analyst-discovery workflow. It is one case, not a universal estimate of researcher variability.
+
+The full Breznau et al. study (2022) involved 73 teams and found that 95.2% of total variance in numerical results remained unexplained by 107 identified decisions and measured researcher characteristics. Their simulation of 2,304 model combinations explained just over 16% of variance, whereas observed human-team variability was far larger. They argue that simulated multiverses may fail to capture tacit, context-dependent decisions in actual research practice. Their own authors also acknowledge limited generalizability beyond their social-science survey-data setting.
+
+Bryan et al. (2019) show why multiverse analysis is also relevant to replication disputes: their specification-curve reanalysis of a prominent replication debate found a positive effect across many defensible model specifications and argued that the replication design itself introduced "replicator degrees of freedom" (e.g., early voters and language proficiency) that could suppress the effect. This is a reminder that a larger sample or nominally independent replication is not sufficient if the replication changes context or misses key boundary conditions. A multiverse can reveal analysis sensitivity, but design/context fidelity needs its own audit.
+
+Sources: Silberzahn et al. (2018), https://doi.org/10.1177/2515245917747646; Breznau et al. (2022), https://doi.org/10.1073/pnas.2203150119; Bryan et al. (2019), https://doi.org/10.1073/pnas.1910951116.
+
+## 19. Preregistration: the plan itself must constrain choices
+
+Do not treat a registry entry or timestamp as evidence that a full analysis plan existed. Brodeur et al. (2024) analyzed 15,992 test statistics from 314 RCT articles in 15 leading economics journals. Of 83 classified as preregistered, 44 had a pre-analysis plan and 39 did not. In that setting, preregistration alone was not associated with evidence of reduced p-hacking/publication bias, whereas a sufficiently detailed PAP was associated with evidence consistent with reductions. The authors explicitly describe their own analysis as exploratory because they could not establish that their PAP preceded every analysis. This is a useful caution, not proof that PAPs eliminate bias in every discipline.
+
+For AskRigor, record separately:
+- registry existence and timestamp;
+- protocol and statistical-analysis-plan existence, version and timestamp;
+- whether the plan specifies estimand, outcomes, time points, exclusions, models, covariates, missing data, multiplicity and decision rules sufficiently to constrain choices;
+- whether unblinded outcomes were visible when each decision or amendment was made;
+- deviations, amendments, rationale and which results they affected;
+- whether a post-hoc discovery was later frozen and tested on genuinely independent data.
+
+RoB 2 domain 5 is a useful design-specific signal for selection of the reported randomized-trial result, but it does not replace the wider analysis-decision map.
+
+Source: Brodeur et al. (2024), https://doi.org/10.1086/730455; RoB 2, https://doi.org/10.1136/bmj.l4898.
+
+## 20. What this changes in the general AskRigor design
+
+The existing main-branch code and HRP already cover important pieces:
+- EpistemicPhaseRouter protects discovery and validation separately and allows post-hoc discovery on development data.
+- HRP Multiplicity and RiskWindowMultiplicityAndAggregation address multiple outcomes, windows, subgroups, interim looks, model choices and aggregation/cancellation.
+- StudyMethodReliabilityGate requires full-text audit of decision-important studies, registration/protocol, outcomes, measurement, missingness, model flexibility, replication and data/code.
+- StatisticalAndClinicalInterpretation covers multiplicity, heterogeneity, model calibration and causal-inference discipline.
+- The study-method audit has 13 narrative domains including registration/analysis plan, outcomes/selective reporting, results uncertainty/analysis flexibility, reproducibility and replication/ancestry.
+- The review-method audit has pooling/models/prediction/sensitivity and missing-results/publication-bias domains.
+- Study Lab has selected influence analyses (leave-one-out, exclude high-concern, reclassify outcome, alternative model, alternative bias assumption).
+
+The actual gap is not the absence of principles. It is the absence of a **structured, inspectable decision-space record**. Current study/review audit inputs require one narrative finding per domain; they do not capture the full menu of candidate options, compatibility constraints, why options were included/excluded, whether choices were outcome-aware, which pipelines were computed or merely reported, pipeline/dataset dependence, or the resulting per-target distribution.
+
+### Smallest defensible implementation
+
+Do not replace the existing audits or make a multiverse mandatory for every paper. Add an optional, nonblocking analysis_decision_map to the study-method-audit runtime input, and a corresponding synthesis-level review_decision_map only when a review/meta-analysis actually performs multiple material analytic choices.
+
+Minimum structures:
+- target_id / estimand definition and explicit target-equivalence class;
+- decision_node_id, workflow stage, options, option rationale, source/authority, outcome-visibility timing and protocol deviation status;
+- compatibility/dependency constraints between options and complete pipelines;
+- pipeline-level defensibility state (CORE_DEFENSIBLE, CONTESTED_DEFENSIBLE, ALTERNATIVE_TARGET, UNSUPPORTED, UNKNOWN);
+- equivalence criterion, threshold, rationale and state (E/N/U or continuous);
+- coverage state (reported_only, reconstructed_from_report, rerunnable_from_data_code, not_reported, inaccessible, sampled_not_exhaustive);
+- pipeline/run manifest with data/code/software versions, seed, output locator, diagnostics and failure state;
+- result matrix per target/pipeline with effect, interval, decision thresholds, diagnostics and failed/unavailable states;
+- pipeline similarity/dataset similarity note and common-mode bias/untested-assumption register;
+- explicit validation manifest and link to EpistemicPhaseRouter.
+
+Keep the first version descriptive and non-scoring. No average across different estimands; no majority-vote truth score; no inferential multiverse p-value unless a design-specific procedure is justified. Do not auto-run a Cartesian product from a paper with no data/code. Report what is actually accessible and what cannot be reconstructed.
+
+### Regression cases added to the general suite
+
+1. Preregistered but inappropriate estimator: plan timing recorded; adequacy still fails.
+2. Registry timestamp without a sufficiently detailed PAP: not treated as a frozen analysis plan.
+3. Post-hoc discovery on development data followed by a frozen independent validation: allowed and correctly labelled.
+4. Validation outcomes used to retune: validation data become development for the revised claim.
+5. Two defensible choices estimate different populations, constructs or horizons: separate target panels.
+6. Individually defensible options form an invalid combination: reject that pipeline with a reason.
+7. Same target, defensible pipelines disagree materially: show the full distribution and influential decision nodes.
+8. Pipeline frequency or significant share: never interpret as probability of truth.
+9. Strongly overlapping pipelines: disclose dependence; do not treat them as independent samples.
+10. Shared data preprocessing makes datasets highly similar: do not overstate robustness.
+11. A "best" pipeline selected by AIC or fit alone conflicts with design/causal validity: retain adequacy warning.
+12. Contested model space: preserve the core and contested panels; do not silently prune or indiscriminately combine.
+13. A multiverse sample is drawn because exhaustive computation is infeasible: label sampled, show sampling method and untested coverage.
+14. Failed fits, convergence problems and boundary hits: preserve in the all-pipeline accounting.
+15. No data/code access: mark reported/reconstructed/inaccessible; do not claim to have computed a multiverse.
+16. Independent analysts propose new options: add to the discovery frontier; no vote or consensus score is scientific authority.
+17. Replication changes timing/context/population: record as a target/design change, not just another analytic specification.
+18. No material analysis flexibility: say why the map is unnecessary; do not create an empty multiverse or block the existing study audit.
+
+This is the general AskRigor final synthesis. It is separate from the design-specific appraisal-profile proposal in the companion memo and does not import any other project as its organizing example.
