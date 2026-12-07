@@ -52,3 +52,8 @@ Precision, calibration, causal identification and decision relevance are distinc
 - [m206 source, estimand and validation audit](m206-source-and-validation-audit-20261207.md): exact risk-set, gamma-frailty, anchoring and fitting formulas; corrected validation provenance; public critique and independent-review status.
 - [Draft machine-readable decision registry v0.2](multiverse/decision-registry-v0.2.json): adds exact m206 estimand mapping, risk-set/hazard choices, optional NPH module and corrected validation provenance.
 - [KCOR multiverse runner contract v0.1](multiverse/runner-contract-v0.1.json): proposed immutable run-manifest and aggregation contract for a future GitHub-hosted pilot; not yet executable.
+- [Validated study-method audit receipts](study-method-audit-records-20261207.json): full-text source-linked 13-domain audits for Levitt et al. 2023, Wang et al. 2024 and Kowall et al. 2025.
+- [KCOR decision registry v0.3](multiverse/decision-registry-v0.3.json): exact m206 early calibration, separate anchor controls, promoted v7.7 source hashes and corrected validation provenance.
+- [KCOR runner contract v0.2](multiverse/runner-contract-v0.2.json): pinned v7.7/v7.6 source identities and proposed paired-validation rules.
+- [Paired validation plan v0.1](paired-validation-plan-v0.1.json): proposed known-truth DGP matrix, frozen seeds, bootstrap and coverage metrics; not executed.
+- [Registry validator](../../scripts/kcor/validate_registry.py) and [GitHub Actions workflow](../../.github/workflows/kcor-registry-validation.yml): source/manifest checks only; no simulations run.
