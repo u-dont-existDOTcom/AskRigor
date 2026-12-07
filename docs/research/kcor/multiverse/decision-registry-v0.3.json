@@ -1,0 +1,1071 @@
+{
+  "schema_version": "0.3",
+  "title": "KCOR m206 multiverse decision registry",
+  "created": "2026-12-07",
+  "status": "DRAFT_UNREVIEWED_NOT_EXECUTABLE",
+  "purpose": "Register candidate analytical decision nodes, estimand boundaries, data-generating scenarios, and validation requirements for a defensibility-first multiverse around KCOR m206.",
+  "baseline": {
+    "repository": "skirsch/KCOR",
+    "commit": "cd780a1c5df388700f472a22848b3baf7b93bde1",
+    "edition": "m206 / KCOR 7.7",
+    "default_interval": "full-refit person-history percentile bootstrap",
+    "default_bootstrap_draws": 999,
+    "default_bootstrap_workers": 5,
+    "default_bootstrap_seed": 33080,
+    "source_documents": [
+      "https://github.com/skirsch/KCOR/blob/cd780a1c5df388700f472a22848b3baf7b93bde1/docs/executables.md",
+      "https://github.com/skirsch/KCOR/blob/cd780a1c5df388700f472a22848b3baf7b93bde1/KCOR%20critique/iterative%20review/candidates/m206/README.md"
+    ]
+  },
+  "governing_principles": [
+    "Define the estimand before comparing specifications.",
+    "Assess pipeline defensibility before equivalence.",
+    "Use E/N/U only after documenting the target and relevant precision.",
+    "Do not combine different populations, anchors, horizons, or estimands into one pooled result.",
+    "Keep analytical specifications separate from data-generating scenarios.",
+    "Do not interpret specification frequencies as probabilities unless a defensible probability model over specifications is supplied.",
+    "Preserve all failures, boundary hits, unavailable intervals, and diagnostic flags.",
+    "Separate discovery/development data and seeds from untouched validation data and seeds.",
+    "AI analysts discover options; they do not vote on correctness or replace independent validation."
+  ],
+  "classification": {
+    "defensibility": [
+      "DEFENSIBLE",
+      "CONTESTED",
+      "UNSUPPORTED",
+      "UNKNOWN"
+    ],
+    "equivalence": [
+      "E",
+      "N",
+      "U"
+    ],
+    "initial_state": "UNKNOWN_PENDING_REVIEW"
+  },
+  "estimands": [
+    {
+      "id": "KCOR_ANCHORED_DESCRIPTIVE",
+      "status": "FORMULA_REQUIRES_SOURCE_TRANSCRIPTION",
+      "description": "Baseline-normalized cumulative descriptive contrast for a fixed population, exposure contrast, reference period, and follow-up endpoint.",
+      "required_fields": [
+        "target_population",
+        "exposure_contrast",
+        "outcome",
+        "time_origin",
+        "reference_period",
+        "followup_horizon",
+        "exact_formula",
+        "aggregation_rule"
+      ],
+      "pooling_rule": "Only pipelines targeting the same declared population, exposure contrast, reference period, horizon, and formula may enter the same equivalence panel."
+    },
+    {
+      "id": "KCOR_UNANCHORED_DESCRIPTIVE",
+      "status": "FORMULA_REQUIRES_SOURCE_TRANSCRIPTION",
+      "description": "Unanchored cumulative descriptive quantity. Keep separate from the anchored target unless an exact transformation establishes equivalence.",
+      "required_fields": [
+        "target_population",
+        "exposure_contrast",
+        "outcome",
+        "time_origin",
+        "followup_horizon",
+        "exact_formula",
+        "aggregation_rule"
+      ],
+      "pooling_rule": "Never pool with KCOR_ANCHORED_DESCRIPTIVE by default."
+    },
+    {
+      "id": "CAUSAL_INTERVENTION_EFFECT",
+      "status": "NOT_IDENTIFIED_BY_KCOR_OUTPUT_ALONE",
+      "description": "A causal intervention effect requires a separately stated counterfactual estimand and defensible identification assumptions.",
+      "required_fields": [
+        "treatment_strategy",
+        "target_population",
+        "outcome",
+        "time_zero",
+        "followup_horizon",
+        "counterfactual_contrast",
+        "candidate_causal_graphs",
+        "identification_assumptions"
+      ],
+      "pooling_rule": "Do not relabel a descriptive KCOR contrast as this estimand."
+    }
+  ],
+  "decision_nodes": [
+    {
+      "id": "cohort_construction",
+      "domain": "data_and_population",
+      "candidate_options": [
+        "fixed_cohort_weekly_histories",
+        "age_by_dose_disjoint_strata",
+        "overlapping_groups_with_reconstructed_totals",
+        "all_ages_pooled",
+        "alternative_age_strata"
+      ],
+      "initial_defensibility": "UNKNOWN",
+      "initial_equivalence": "N_OR_U_PENDING_TARGET",
+      "estimand_impact": "LIKELY_TARGET_POPULATION_OR_DEPENDENCE_CHANGE",
+      "constraints": [
+        "Preserve full person-history accounting.",
+        "Document overlapping versus disjoint dependence.",
+        "Do not silently change the population represented by a pooled row."
+      ]
+    },
+    {
+      "id": "anchor_reference",
+      "domain": "time_and_estimand",
+      "candidate_options": [
+        "four_week_reference",
+        "seven_week_reference",
+        "other_explicit_reference_period"
+      ],
+      "initial_defensibility": "CONTESTED",
+      "initial_equivalence": "N_UNLESS_TARGET_HELD_FIXED",
+      "estimand_impact": "CHANGES_REFERENCE_DEFINED_TARGET_WHEN_REFERENCE_CHANGES",
+      "constraints": [
+        "Store each reference period as a distinct estimand unless the same target is estimated by a different calibration method.",
+        "Report anchored and unanchored targets separately."
+      ]
+    },
+    {
+      "id": "quiet_fitting_windows",
+      "domain": "time_and_nuisance_estimation",
+      "candidate_options": [
+        "current_configured_window",
+        "alternative_predeclared_quiet_window",
+        "multiple_quiet_windows",
+        "window_excluding_known_effect_or_selection_period"
+      ],
+      "initial_defensibility": "UNKNOWN",
+      "initial_equivalence": "U_PENDING_DGP_AND_TARGET",
+      "estimand_impact": "SAME_TARGET_ONLY_IF_WINDOWS_IDENTIFY_SAME_NUISANCE_STRUCTURE",
+      "constraints": [
+        "A quiet window must be justified independently of the observed result.",
+        "Window overlap with intervention effects or time-varying selection is a distinct stress condition.",
+        "Record all window selection provenance."
+      ]
+    },
+    {
+      "id": "stabilization_skip",
+      "domain": "time_and_nuisance_estimation",
+      "candidate_options": [
+        "current_configured_skip",
+        "shorter_skip",
+        "longer_skip"
+      ],
+      "initial_defensibility": "UNKNOWN",
+      "initial_equivalence": "U_PENDING_TARGET",
+      "estimand_impact": "POTENTIAL_TIME_OR_POPULATION_CHANGE",
+      "constraints": [
+        "Record the exact time origin and weeks removed.",
+        "Do not assume a different skip is merely a numerical setting."
+      ]
+    },
+    {
+      "id": "baseline_hazard",
+      "domain": "structural_model",
+      "candidate_options": [
+        "fixed_slope_gompertz",
+        "estimated_slope_gompertz",
+        "weibull",
+        "piecewise_baseline"
+      ],
+      "initial_defensibility": "UNKNOWN",
+      "initial_equivalence": "U_PENDING_COMMON_TARGET_MAP",
+      "estimand_impact": "SAME_TARGET_ONLY_IF_OUTPUTS_MAP_TO_IDENTICAL_DECLARED_QUANTITY",
+      "constraints": [
+        "Separate model fit quality from causal identification.",
+        "Preserve model misspecification scenarios."
+      ]
+    },
+    {
+      "id": "frailty_distribution",
+      "domain": "structural_model",
+      "candidate_options": [
+        "gamma",
+        "lognormal",
+        "two_point",
+        "bimodal",
+        "mixture"
+      ],
+      "initial_defensibility": "CONTESTED",
+      "initial_equivalence": "U_PENDING_TARGET_AND_INFORMATION",
+      "estimand_impact": "MODEL_ASSUMPTION_CHANGE; TARGET_MAPPING_MUST_BE_EXPLICIT",
+      "constraints": [
+        "Do not treat optimizer convergence as evidence that the frailty family is correct.",
+        "Include zero and near-zero variance boundary regimes.",
+        "Record parameter identifiability and boundary pile-up."
+      ]
+    },
+    {
+      "id": "frailty_dependence",
+      "domain": "structural_model",
+      "candidate_options": [
+        "independent_person_frailties",
+        "correlated_group_frailties",
+        "clustered_or_shared_frailty"
+      ],
+      "initial_defensibility": "UNKNOWN",
+      "initial_equivalence": "U_PENDING_DGP",
+      "estimand_impact": "DEPENDENCE_ASSUMPTION_CHANGE",
+      "constraints": [
+        "Match bootstrap resampling unit to the generating dependence structure.",
+        "Preserve within-person longitudinal histories."
+      ]
+    },
+    {
+      "id": "frailty_fitting_algorithm",
+      "domain": "estimation",
+      "candidate_options": [
+        "m206_opening_calibration_and_profile_search",
+        "alternative_optimizer_with_same_objective",
+        "alternative_theta_grid_or_refinement"
+      ],
+      "initial_defensibility": "UNKNOWN",
+      "initial_equivalence": "E_ONLY_IF_OBJECTIVE_AND_TARGET_ARE_IDENTICAL",
+      "estimand_impact": "ESTIMATOR_IMPLEMENTATION_CHANGE",
+      "constraints": [
+        "Record parameter bounds, starting values, tolerances, objective, and fallback behavior.",
+        "Report boundary hits and failed fits rather than replacing them silently."
+      ]
+    },
+    {
+      "id": "interval_method",
+      "domain": "uncertainty",
+      "candidate_options": [
+        "m206_percentile_full_refit_person_history_bootstrap",
+        "basic_full_refit_bootstrap",
+        "bca_full_refit_bootstrap",
+        "cluster_resampling_if_clustered_dgp"
+      ],
+      "initial_defensibility": "UNKNOWN",
+      "initial_equivalence": "E_FOR_POINT_TARGET_N_FOR_UNCERTAINTY_PROCEDURE",
+      "estimand_impact": "SAME_POINT_TARGET_DIFFERENT_UNCERTAINTY_METHOD",
+      "constraints": [
+        "Keep the original-data point estimate distinct from bootstrap draws.",
+        "Use full refits for every bootstrap draw.",
+        "Record the resampling unit and all unavailable or failed draws.",
+        "Do not treat bootstrap draws as independent outer datasets."
+      ]
+    },
+    {
+      "id": "diagnostic_and_acceptance_policy",
+      "domain": "reporting_and_decision_rules",
+      "candidate_options": [
+        "report_all_results_with_fit_and_residual_flags",
+        "predeclared_fit_status_acceptance",
+        "predeclared_residual_screen_acceptance"
+      ],
+      "initial_defensibility": "CONTESTED",
+      "initial_equivalence": "N_FOR_ANALYSIS_SET_IF_FILTERED",
+      "estimand_impact": "CHANGES_REPORTED_ANALYSIS_SET_NOT_THE_POINT_ESTIMAND",
+      "constraints": [
+        "Primary coverage includes all generated datasets and reports failures.",
+        "Accepted-only coverage is secondary and uses a frozen acceptance rule.",
+        "Residual flags are not operational fit failures unless the method specification says so."
+      ]
+    },
+    {
+      "id": "followup_horizon",
+      "domain": "time_and_estimand",
+      "candidate_options": [
+        "four_week_endpoint",
+        "seven_week_endpoint",
+        "longer_followup_endpoint",
+        "multiple_prespecified_endpoints"
+      ],
+      "initial_defensibility": "UNKNOWN",
+      "initial_equivalence": "N_ACROSS_DIFFERENT_HORIZONS",
+      "estimand_impact": "CHANGES_TIME_SPECIFIC_TARGET",
+      "constraints": [
+        "Report each horizon separately.",
+        "Do not count repeated horizons on the same outer datasets as independent replications."
+      ]
+    },
+    {
+      "id": "risk_set_and_exit_handling",
+      "domain": "data_and_population",
+      "candidate_options": [
+        "fixed_cohort_death_only_exit",
+        "nondeath_censoring_recorded",
+        "migration_or_other_exit_recorded",
+        "informative_exit_model",
+        "competing_risk_or_multiple_exit_types"
+      ],
+      "initial_defensibility": "CONTESTED",
+      "initial_equivalence": "U_PENDING_TARGET_AND_DATA",
+      "estimand_impact": "CAN_CHANGE_TARGET_POPULATION_AND_RISK_SET",
+      "constraints": [
+        "The m206 paper's primary risk set assumes no loss to follow-up except death.",
+        "Keep non-death exit, migration, censoring and cohort switching separate from death counts.",
+        "Do not assume the recorded Alive/PT field equals the true risk set without data provenance."
+      ]
+    },
+    {
+      "id": "weekly_hazard_increment",
+      "domain": "estimation",
+      "candidate_options": [
+        "exact_discrete_hazard_minus_log_1_minus_mr",
+        "nelson_aalen_deaths_over_risk_set",
+        "midpoint_corrected_hazard_increment"
+      ],
+      "initial_defensibility": "CONTESTED",
+      "initial_equivalence": "U_PENDING_SAME_TARGET",
+      "estimand_impact": "ESTIMATOR_CONSTRUCTION_CHANGE",
+      "constraints": [
+        "The current m206 code uses -log(1-MR).",
+        "The paper reports a Nelson-Aalen sensitivity as unchanged; independently reproduce it with code, manifest and replicate-level outputs.",
+        "Do not treat the midpoint-corrected alternative as implemented unless its source and outputs are pinned."
+      ]
+    },
+    {
+      "id": "opening_calibration",
+      "domain": "estimation",
+      "candidate_options": [
+        "four_accumulating_weeks",
+        "alternative_predeclared_opening_length",
+        "alternative_opening_survival_calibration"
+      ],
+      "initial_defensibility": "UNKNOWN",
+      "initial_equivalence": "E_OR_U_PENDING_TARGET",
+      "estimand_impact": "NUISANCE_CALIBRATION_CHANGE",
+      "constraints": [
+        "Record stabilization skip separately from accumulating opening weeks.",
+        "Preserve the exact exposure function, starting value, and fitted rate for every cohort."
+      ]
+    },
+    {
+      "id": "optional_nph_wave_module",
+      "domain": "structural_model",
+      "candidate_options": [
+        "core_gompertz_no_nph",
+        "optional_nph_exponent_alpha",
+        "alternative_wave_period_or_exponent"
+      ],
+      "initial_defensibility": "CONTESTED",
+      "initial_equivalence": "N_OR_U_PENDING_TARGET",
+      "estimand_impact": "POTENTIALLY_CHANGES_MODEL_AND_TARGET",
+      "constraints": [
+        "Report core m206 and optional NPH results in separate panels.",
+        "Register wave-period selection and alpha estimation before outcome inspection."
+      ]
+    },
+    {
+      "id": "opening_calibration_weeks",
+      "domain": "estimation",
+      "candidate_options": [
+        "four_post_skip_opening_weeks",
+        "alternative_predeclared_opening_lengths"
+      ],
+      "initial_defensibility": "CONTESTED",
+      "initial_equivalence": "U_PENDING_TARGET",
+      "estimand_impact": "NUISANCE_CALIBRATION",
+      "constraints": [
+        "Separate from reporting anchor week.",
+        "The default four opening weeks are after stabilization skip.",
+        "For each candidate theta, recalibrate k analytically from opening survival."
+      ]
+    },
+    {
+      "id": "reporting_anchor_weeks",
+      "domain": "estimand_presentation",
+      "candidate_options": [
+        "four_accumulating_weeks",
+        "alternative_predeclared_reference_weeks",
+        "unanchored_only"
+      ],
+      "initial_defensibility": "CONTESTED",
+      "initial_equivalence": "N_OR_U_PENDING_TARGET",
+      "estimand_impact": "CHANGES_ANCHORED_PRESENTATION_AND_TARGET",
+      "constraints": [
+        "Keep anchored and unanchored outputs separate.",
+        "With two skipped weeks and four accumulating weeks, effective zero-based index is 5.",
+        "Do not merge with k_anchor_weeks."
+      ]
+    },
+    {
+      "id": "gompertz_shared_slope",
+      "domain": "structural_model",
+      "candidate_options": [
+        "fixed_shared_gamma_0.085_per_year",
+        "alternative_predeclared_fixed_gamma_values",
+        "estimated_gamma",
+        "alternative_baseline_family"
+      ],
+      "initial_defensibility": "CONTESTED",
+      "initial_equivalence": "U_PENDING_TARGET",
+      "estimand_impact": "NUISANCE_MODEL_AND_POSSIBLE_TARGET_CHANGE",
+      "constraints": [
+        "m206 default fixes one shared gamma per run.",
+        "Cohort-specific k is recalibrated for each theta.",
+        "Register slope sensitivity before outcomes are inspected."
+      ]
+    },
+    {
+      "id": "gamma_working_model_interpretation",
+      "domain": "structural_model",
+      "candidate_options": [
+        "gamma_correctly_specified_literal_variance",
+        "gamma_working_model_effective_depletion_parameter",
+        "non_gamma_true_frailty"
+      ],
+      "initial_defensibility": "CONTESTED",
+      "initial_equivalence": "U_PENDING_TARGET",
+      "estimand_impact": "INTERPRETATION_AND_CALIBRATION",
+      "constraints": [
+        "Under non-gamma DGPs, theta_hat is an effective curvature parameter, not necessarily literal frailty variance."
+      ]
+    },
+    {
+      "id": "bootstrap_implementation_version",
+      "domain": "uncertainty",
+      "candidate_options": [
+        "root_v77_full_refit_person_history",
+        "historical_candidate_bootstrap",
+        "legacy_v76_interval"
+      ],
+      "initial_defensibility": "CONTESTED",
+      "initial_equivalence": "U_PENDING_TARGET",
+      "estimand_impact": "UNCERTAINTY_CALIBRATION",
+      "constraints": [
+        "Pin code hash, resampling unit, draws, seed, interval type and failed refits.",
+        "The 240 replay's bootstrap reporter hash is not matched to current root source."
+      ]
+    },
+    {
+      "id": "candidate_materializer_base",
+      "domain": "reproducibility",
+      "candidate_options": [
+        "pinned_public_base_commit",
+        "uncommitted_pr6_pre_refresh_root"
+      ],
+      "initial_defensibility": "UNKNOWN",
+      "initial_equivalence": "N_PENDING_SOURCE_RECOVERY",
+      "estimand_impact": "SOURCE_REPRODUCIBILITY",
+      "constraints": [
+        "m206 overlay contains 116 hash-verified files.",
+        "The m185 base label has no source commit SHA.",
+        "Do not claim full candidate materialization is reproducible until the base is pinned."
+      ]
+    },
+    {
+      "id": "zero_gap_offset_policy",
+      "domain": "estimation",
+      "candidate_options": [
+        "m206_nonnegative_monotone_gap_offsets",
+        "legacy_zero_offset_theta_fallback"
+      ],
+      "initial_defensibility": "CONTESTED",
+      "initial_equivalence": "U_PENDING_REGRESSION_TEST",
+      "estimand_impact": "FIT_STABILITY_AND_BOUNDARY",
+      "constraints": [
+        "m206 early fitter reconstructs nonnegative nondecreasing gap offsets and does not reset theta solely because an offset is zero.",
+        "Add deterministic zero-gap positive-frailty regression test."
+      ]
+    },
+    {
+      "id": "quiet_deaths_threshold",
+      "domain": "fit_diagnostics",
+      "candidate_options": [
+        "minimum_30_quiet_deaths",
+        "alternative_predeclared_thresholds"
+      ],
+      "initial_defensibility": "CONTESTED",
+      "initial_equivalence": "N_PENDING_TARGET",
+      "estimand_impact": "FIT_AVAILABILITY_AND_BOUNDARY",
+      "constraints": [
+        "Below the configured minimum the fitter can return theta=0 with insufficient-deaths status; this is not evidence of homogeneity."
+      ]
+    }
+  ],
+  "dgp_scenarios": [
+    {
+      "id": "NULL_EQUAL_GAMMA",
+      "truth": "null",
+      "frailty": "equal_gamma",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "NULL_UNEQUAL_GAMMA",
+      "truth": "null",
+      "frailty": "unequal_gamma",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "ZERO_VS_POSITIVE_FRAILTY",
+      "truth": "null",
+      "frailty": "one_arm_zero_other_positive",
+      "status": "PRIOR_BOUNDARY_SUITE_SUMMARY_ONLY"
+    },
+    {
+      "id": "NEAR_ZERO_FRAILTY",
+      "truth": "null",
+      "frailty": "one_arm_small_positive_variance",
+      "status": "PRIOR_BOUNDARY_SUITE_SUMMARY_ONLY"
+    },
+    {
+      "id": "NON_GAMMA_FRAILTY",
+      "truth": "null",
+      "frailty": "lognormal_two_point_bimodal_or_mixture",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "BASELINE_HAZARD_MISSPECIFICATION",
+      "truth": "null",
+      "frailty": "alternative_baseline_hazard",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "TIME_VARYING_SELECTION_REBOUND",
+      "truth": "null",
+      "frailty": "time_varying_unrelated_health_selection",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "EFFECT_TIMING",
+      "truth": "known_nonnull",
+      "frailty": "immediate_delayed_transient_or_anchor_overlapping",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "INCOMPLETE_HISTORY_OR_EXIT",
+      "truth": "known_or_null",
+      "frailty": "missingness_exhaustion_or_informative_exit",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "NON_DEATH_EXIT_OR_CENSORING",
+      "truth": "known_null_or_nonnull",
+      "frailty": "fixed_or_gamma",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "MIGRATION_OR_COHORT_SWITCHING",
+      "truth": "known_null_or_nonnull",
+      "frailty": "fixed_or_gamma",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "RISK_SET_MISMEASUREMENT",
+      "truth": "known_null",
+      "frailty": "fixed_or_gamma",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "HAZARD_INCREMENT_ALTERNATIVES",
+      "truth": "known_null_or_nonnull",
+      "frailty": "fixed",
+      "status": "CANDIDATE"
+    },
+    {
+      "id": "NPH_WAVE_MISSPECIFICATION",
+      "truth": "known_null_or_nonnull",
+      "frailty": "gamma",
+      "status": "CANDIDATE"
+    }
+  ],
+  "compatibility_rules": [
+    {
+      "id": "different_estimands_never_pool",
+      "rule": "Different populations, exposure contrasts, reference periods, horizons, or causal targets are separate estimand panels unless an explicit common-target mapping is justified."
+    },
+    {
+      "id": "DGP_is_not_analysis_specification",
+      "rule": "Generating truth scenarios are indexed separately from the analysis pipeline universe."
+    },
+    {
+      "id": "no_posthoc_failure_exclusion",
+      "rule": "Retain all outer replicates; report all operational failures and unavailable intervals. Any accepted-only summary uses a predeclared rule."
+    },
+    {
+      "id": "no_probability_from_spec_frequency",
+      "rule": "Specification counts or proportions are descriptive unless a justified probability distribution over specifications is supplied."
+    },
+    {
+      "id": "no_ai_vote",
+      "rule": "AI analyst agreement, persona counts, or model counts are not evidence of estimator correctness."
+    }
+  ],
+  "metrics": [
+    "bias",
+    "rmse",
+    "coverage_with_exact_binomial_interval",
+    "interval_width",
+    "false_positive_rate",
+    "power_under_known_nonnull",
+    "zero_boundary_frequency_original_fit",
+    "zero_boundary_frequency_bootstrap_refits",
+    "optimizer_convergence_and_fit_failures",
+    "valid_bootstrap_draw_count",
+    "residual_screen_flag_rate",
+    "paired_difference_from_reference_pipeline"
+  ],
+  "validation_stages": [
+    {
+      "id": "DISCOVERY",
+      "purpose": "Generate candidate decision nodes and identify plausible alternatives.",
+      "data_policy": "Exploratory; results may be inspected; no confirmatory claims."
+    },
+    {
+      "id": "DEVELOPMENT",
+      "purpose": "Debug and refine candidate pipelines.",
+      "data_policy": "All outcomes visible; all results remain development evidence."
+    },
+    {
+      "id": "FROZEN_VALIDATION",
+      "purpose": "Evaluate a fixed pipeline universe on independent outer datasets and seeds.",
+      "data_policy": "No pipeline changes after validation outcomes are visible; any change creates a new version and requires a new holdout."
+    },
+    {
+      "id": "EMPIRICAL_SENSITIVITY",
+      "purpose": "Describe how results on real observational data vary across defensible pipelines.",
+      "data_policy": "No known-truth or causal validation claim without an independently justified counterfactual."
+    }
+  ],
+  "ai_analyst_protocol": {
+    "purpose": "Discover candidate decision nodes and pipelines; expose analyst/prompt dependence.",
+    "not_for": "Voting, ranking a best result, probability of truth, or replacing statistical review.",
+    "conditions": [
+      "neutral_methodologist",
+      "skeptical_methodologist",
+      "supportive_methodologist",
+      "confirmation_seeking_as_separate_steering_stress_test"
+    ],
+    "required_controls": [
+      "same data and source commit",
+      "same explicit estimand",
+      "blind to other analysts' outputs",
+      "complete prompt/transcript/code provenance",
+      "independent reviewer",
+      "deterministic code replay"
+    ]
+  },
+  "open_gaps": [
+    "The exact raw 0/4 boundary experiment and complete manifest remain missing.",
+    "The m206 S8 96/100 run reuses m204 no-wave datasets and is not an untouched holdout.",
+    "The 240-dataset paired null replay is promising but its independence from all m206 development decisions is not established.",
+    "Round 9's holdout status is unknown.",
+    "The paper's Nelson-Aalen sensitivity statement needs a pinned script, manifest and replicate-level outputs.",
+    "The exact data provenance and non-death exit handling behind the real-world Alive/PT risk-set fields require independent audit.",
+    "The paper's formal estimand is descriptive and non-causal; causal identification assumptions are not supplied by the multiverse.",
+    "Candidate defensibility and E/N/U classifications remain unreviewed by independent statisticians.",
+    "No executable multiverse runner has been implemented.",
+    "The original 0/4 boundary 600-replicate raw rows, complete DGP, seed list and run manifest remain unrecovered.",
+    "The 240-dataset paired replay does not preserve the v7.6 comparator source hash, and its bootstrap_reporting.py hash 7562a8b6... does not match the promoted root v7.7 reporter; the complete replay pipeline is not reproducible from the public source as pinned.",
+    "The m206 candidate overlay has 116 verified files, but its m185 inherited base is labelled 'PR6 pre-refresh root' without a commit SHA; the candidate materializer cannot be considered reproducible from the current root.",
+    "The promoted root v7.7 pipeline has not yet been run on a fresh, method-frozen known-truth holdout in this continuation.",
+    "The m206 early fitter does not consume legacy k_anchor_tolerance, convergence_tol or max_iterations config values; clarify or remove stale configuration.",
+    "The fixed shared Gompertz slope requires a prespecified sensitivity analysis; all pipelines sharing the same wrong slope can share bias.",
+    "The paper's Nelson-Aalen sensitivity statement still needs a reproducible script, manifest and replicate-level output.",
+    "Independent statistical review of the v7.7 source, registry and causal-identification assumptions remains outstanding."
+  ],
+  "nonclaims": [
+    "This registry does not modify m206.",
+    "This registry does not validate any vaccine effect.",
+    "This registry is not a frozen preregistration.",
+    "This registry does not assert that all listed candidate options are defensible or equivalent.",
+    "The m206 S8 result is not an untouched holdout.",
+    "The 240-dataset paired comparison is not a confirmatory holdout without method-selection provenance.",
+    "The earlier 0/4 600-replicate boundary summary remains unverified without raw data and manifest.",
+    "A stable descriptive KCOR ratio does not establish a causal intervention effect.",
+    "The archived m206 candidate overlay is not byte-identical to promoted root v7.7.",
+    "The 240-dataset paired replay is not a fully reproducible v7.7 production validation because the bootstrap reporter and comparator source hashes are incomplete.",
+    "The 100-dataset S8 result does not validate the promoted root v7.7 full-refit bootstrap pipeline.",
+    "The m206 candidate materializer base is not pinned to a public source commit.",
+    "No new simulation was run in this continuation.",
+    "No causal effect or real-world vaccine effect is established."
+  ],
+  "source_estimand": {
+    "formal_scope": "Descriptive, depletion-neutralized cumulative cohort contrast; not an ATE/ATT estimator and not a counterfactual survival model.",
+    "risk_set": "N_d(t)=N_d(0)-D_d(t-1), under fixed cohort membership and no loss to follow-up except death.",
+    "weekly_mortality_ratio": "MR[d,t]=D[d,t]/N[d,t], where N is the population at risk at the start of the week.",
+    "observed_hazard_increment": "delta_H_obs[d,t]=-log(1-MR[d,t]); observed cumulative hazard is the sum of these weekly integrated-hazard increments.",
+    "gamma_frailty_working_model": "S_d(t)={1+theta_d*H0_d(t)}^(-1/theta_d); H0_tilde[d,t)=expm1(theta_d*H_obs[d,t])/theta_d, with the theta=0 limit H_obs.",
+    "gamma_interpretation": "Gamma frailty is a working depletion-geometry model. Under misspecification, theta_hat is an effective parameter describing observed depletion curvature, not necessarily the literal population variance of latent frailty.",
+    "gompertz_baseline": "A shared fixed slope gamma is used within a run; default gamma=0.085/year (0.085/52 per week). It is not freely estimated per cohort. The cohort-specific baseline scale k_d is recalibrated for each candidate theta_d.",
+    "opening_calibration": {
+      "default_weeks": 4,
+      "time_origin": "First four accumulating weeks after the stabilization skip, not the first four calendar weeks from enrollment.",
+      "formula": "H_open,d=sum_{j=0}^{w-1} h_obs,d(j); F_gamma(w)=expm1(gamma*w)/gamma; k_d(theta)=expm1(theta*H_open,d)/(theta*F_gamma(w)); theta=0 limit k_d=H_open,d/F_gamma(w).",
+      "search": "Profile theta by minimizing squared residuals between observed and predicted marginal weekly hazard increments over designated quiet weeks, excluding opening calibration weeks; nonnegative nondecreasing gap offsets are reconstructed.",
+      "legacy_config_note": "k_anchor_tolerance, convergence_tol and max_iterations remain in the config object but are not consumed by the m206 fit_proportional early-calibrated fitter."
+    },
+    "separate_reporting_anchor": {
+      "default_accumulating_weeks": 4,
+      "setting": "KCOR_NORMALIZATION_WEEKS",
+      "skip": "DYNAMIC_HVE_SKIP_WEEKS=2",
+      "effective_zero_based_index": 5,
+      "note": "This is distinct from k_anchor_weeks, the opening-calibration length. They happen to both default to four weeks."
+    },
+    "unanchored": "K_U(t)=H0_tilde[1,t]/H0_tilde[0,t]",
+    "anchored": "K_A(t;t0)=K_U(t)/K_U(t0)",
+    "estimand_note": "Anchored KCOR is a ratio of cumulative-hazard contrasts relative to a reference week, not an instantaneous hazard ratio. A proportional effect already present at the anchor can be normalized away; post-anchor step effects have an anchored cumulative target, not simply the instantaneous multiplier.",
+    "causal_limit": "The paper explicitly states that KCOR is not a causal effect estimator and does not identify counterfactual outcomes."
+  },
+  "validation_evidence": [
+    {
+      "id": "PRE_M206_UNEQUAL_LARGE_600",
+      "status": "ARCHIVED_PRE_M206_BASELINE",
+      "method": "fixed_rate_pre_m206",
+      "outer_replicates": 600,
+      "bootstrap_draws": 999,
+      "theta": [
+        4,
+        0.5
+      ],
+      "population_per_cohort": 1000000,
+      "percentile_coverage": "502/600",
+      "basic_coverage": "586/600",
+      "seed_namespace": 942107,
+      "quiet_window": [
+        6,
+        40
+      ],
+      "target_week": 52,
+      "effect_window": [
+        44,
+        51
+      ],
+      "production_revision": "ab5baf07",
+      "note": "Pre-m206 baseline; not a paired comparison with m206."
+    },
+    {
+      "id": "M206_S8_100",
+      "status": "CANDIDATE_REPLAY_NOT_HOLDOUT",
+      "method": "archived_m206_candidate_overlay_manual_resampling",
+      "outer_replicates": 100,
+      "bootstrap_draws": 199,
+      "theta": [
+        4,
+        0.5
+      ],
+      "population_per_cohort": 1000000,
+      "coverage": "96/100",
+      "wilson_95": "90.1%–98.9%",
+      "seed": 20261124,
+      "quiet_windows": [
+        [
+          2,
+          26
+        ],
+        [
+          35,
+          52
+        ]
+      ],
+      "note": "Reuses the 100 original no-wave datasets from m204; candidate overlay uses a manual bootstrap path and is not a run of the promoted root v7.7 full-refit reporter."
+    },
+    {
+      "id": "M206_NULL_PAIRED_240",
+      "status": "TARGETED_PAIRED_REPLAY_INCOMPLETE_PROVENANCE",
+      "method": "archived_candidate_core_with_unverified_bootstrap_reporter",
+      "outer_replicates": 240,
+      "bootstrap_draws": 999,
+      "scenarios": [
+        "gamma",
+        "heterogeneous"
+      ],
+      "population_per_arm": 120000,
+      "anchor_4week": {
+        "m206": "233/240",
+        "v76": "29/240",
+        "paired": {
+          "both": 29,
+          "m206_only": 204,
+          "v76_only": 0,
+          "neither": 7
+        }
+      },
+      "v76_accepted_subset": {
+        "n": 208,
+        "m206": "203/208",
+        "v76": "27/208"
+      },
+      "m206_KCOR_sha256": "6d488bf202267504f57b4920377ffa0aea58eb7531fe9ffef1cf92d6ec2e4d7d",
+      "early_fit_sha256": "11cdd1d3119becf19dad54bc678e04d06ed164a88377899953d1a300ce2620af",
+      "bootstrap_reporter_sha256": "7562a8b6a63f1289642b6c98041c7d08b7b841a429c2ea8b785321d19f8e6e99",
+      "current_root_bootstrap_reporter_sha256": "7bce3c396a309ceacb046c6b857829ddbc6bd6755e9a0afc8b06f77c341cb7c5",
+      "v76_comparator_sha256": null,
+      "numpy_generator": "2.5.5",
+      "numpy_analysis": "2.4.4",
+      "seed": 33080,
+      "risk_history": "death_only",
+      "resampling": "fixed-size within each enrollment dose cohort",
+      "wave_adjustment": "off",
+      "matched_null_inputs": 240,
+      "matched_observational_hashes": 38,
+      "note": "Paired on the same 240 datasets; the m206 core code hash maps to the archived candidate overlay and the early fitter matches root v7.7. The bootstrap reporter hash is not the promoted root reporter and the v7.6 comparator hash is absent; do not call this a fully reproducible v7.7 validation."
+    },
+    {
+      "id": "M206_ROUND9_120",
+      "status": "TARGETED_RUN_HOLDOUT_STATUS_UNKNOWN",
+      "outer_replicates": 120,
+      "bootstrap_draws": 999,
+      "anchored": "109/120",
+      "unanchored": "104/120",
+      "note": "Separate smaller-cohort design; independence from development decisions is not established."
+    },
+    {
+      "id": "ZERO_VS_POSITIVE_BOUNDARY_600",
+      "status": "UNVERIFIED_SUMMARY_ONLY",
+      "outer_replicates": 600,
+      "anchored": "544/600",
+      "unanchored": "554/600",
+      "zero_boundary_hits": "276/600",
+      "note": "Raw replicate rows, complete generator, seed and manifest not located in the inspected public repository."
+    },
+    {
+      "id": "ROOT_V77_PROMOTED_DEFAULT",
+      "status": "PINNED_IMPLEMENTATION_NOT_YET_VALIDATED_ON_FRESH_HOLDOUT",
+      "source_commit": "cd780a1c5df388700f472a22848b3baf7b93bde1",
+      "version": "v7.7 (m206)",
+      "root_source_sha256": {
+        "root_kcor": "29b59adc547223841336bf5e8642f6db34560c7a1da77457f910df7a3e1e9a77",
+        "root_early_fit": "5329f80f6fee90c94481f484ec0fd54f6cdcc3b6915cd329b0b1eeb29910338e",
+        "root_bootstrap_reporting": "7bce3c396a309ceacb046c6b857829ddbc6bd6755e9a0afc8b06f77c341cb7c5",
+        "root_fixed_cohort_history": "c97cd7d71959fc6a6d6361b1ef50a3ba52bd45a3a9ebb946b1210c14592ed84a",
+        "root_kcor_survivor": "dd63c33fa3e19176edfa2b5d962e644ff843503d2d87a0d3640cce9406fc319e",
+        "candidate_kcor": "8537cacbced96a1dde36328c3d279c43f6e2aa7c508a84fca8745e6f3192bd23",
+        "candidate_early_fit": "5329f80f6fee90c94481f484ec0fd54f6cdcc3b6915cd329b0b1eeb29910338e",
+        "candidate_kcor_survivor": "20e78058d6adad214615cdc8c85f5dd2b7e462f5e27f2e1e8f8dc8234c30479b",
+        "candidate_manifest": "022c581600bff1949629adc0a949f8775fe8dffeec4aee670bc2b4c3b584d306",
+        "candidate_manifest_data": {
+          "candidate": "m206",
+          "inherits": "m201",
+          "overlay": {
+            "Makefile": "41f88b2d5460e3ef708a8a6330dcc843f510fa4f72766217307c8b7a0ff040b7",
+            "analysis/README.md": "ab69bf91f0aa64f589de2aa7a554f63dd1a776d40b8bda05ba3b4f00ed0d0744",
+            "code/generate_kcor_workflow_figure.py": "f756b963a7949318d6d64042f4466b359d04618c4ad226c7aa6cc19b81c5aa4c",
+            "code/KCOR.py": "6d488bf202267504f57b4920377ffa0aea58eb7531fe9ffef1cf92d6ec2e4d7d",
+            "code/kcor_early_fit.py": "11cdd1d3119becf19dad54bc678e04d06ed164a88377899953d1a300ce2620af",
+            "code/kcor_survivor.py": "f6d9dfe3dc03feaa444a54d31ab78434ff7a4e487847d1f0c609423ee20ed0c7",
+            "test/test_early_calibrated_fit.py": "a69ebc285312b5bd6711ccc315e30a51e5f11a516d3c6a851d538721a3b8ff2d",
+            "test/test_round3_wave_diagnostics.py": "73f4df7e7eda96b1289eded9a43134be192a5e7377f320eff4cbc2280b7af3a3",
+            "test/test_solver_scaling.py": "d331e464043337f84016345cbb22f49c8fa67c62eb85ec5177c73ee8b0db9599",
+            "documentation/preprint/paper.md": "b5866e4b87257d6a34475b93308189583f3298a0a4f81809afb961fd5040510a",
+            "documentation/preprint/paper.pdf": "344587682c2905eaeb187524c57333aa0aaba2e12b7e605678e7296080d42569",
+            "documentation/preprint/paper.tex": "4bfeb10305f2e626a5288b705215263c3434ee18f6072db3d7513e0878d84b06",
+            "documentation/preprint/supplement.md": "a73debaf8552f104dd442419d2431058e6561051fe57eb8abf5fc54fe49912e8",
+            "documentation/preprint/figures/fig2_neg_control_10yr_age_diff.png": "45e19152479f39b605b4c88ff0abcfc7278a68a4805f1bcc20d55e5a14f8227c",
+            "documentation/preprint/figures/fig3_neg_control_20yr_age_diff.png": "24f34bba52509fad0c461949d09c2d0c086fb2eb504af46d4623464a1a8c01dd",
+            "documentation/preprint/figures/fig_kcor_workflow.png": "f2ae6583a543a5b4b2c72ad50822a6cd0cc3849486cdcd7d1242d6e61a32dd64",
+            "documentation/preprint/figures/fig_sensitivity_overview.png": "b0cb9d8553d035ac93842f475868d74ae6bd64510aa4d185519e7fed6e642659",
+            "documentation/preprint/figures/kcor_realdata_allages_enroll2022w26_eval2023.png": "ce3fc4f76f158fed01c20c68fb982907a4fdee94015e914d7766d7bacc4fd8d6",
+            "documentation/preprint/figures/supplement/kcor_realdata_yob1930_enroll2022w26_eval2023.png": "fc1a942d048063e5cbfe1f0960225b1053153ef40076ab517e1e49fbdfef43b0",
+            "documentation/preprint/figures/supplement/kcor_realdata_yob1940_enroll2022w26_eval2023.png": "1030c702a26e65c7b9932f5673376675ca3e4ed0a6bdbcdd2fc02b035eea973b",
+            "documentation/preprint/figures/supplement/kcor_realdata_yob1950_enroll2022w26_eval2023.png": "d55bf0faf91880a133b48062c3ccaff7bffd788d89613a07971ad7cc7cad8d69",
+            "analysis/current_validation/coverage.py": "7ea1b95eb8af8d7be68bc19b8161ecf55495c35b3535113e465fd1ca916d56fc",
+            "analysis/current_validation/draws.npz": "b23c1248b37e8ab75a80e75767a17f0e4399be82152003c196565b273a5e67da",
+            "analysis/current_validation/README.md": "ca0f98e9b20569a82f4ffe12ebd430708e060f8fd2d3de009d6eb80e7938b0ff",
+            "analysis/current_validation/replicates.csv": "0347f01e860f285650a2436c03672e87660ff0b0f97677d17f816168ff0ef9f5",
+            "analysis/current_validation/summary.json": "76b882475e5b893406fbe88199375e782ad1a7c2b0c0c69fbf44498e038e6ede",
+            "analysis/current_validation/two-stage-historical.json": "c47db813591a96da79f330599f8e0a9dd45c5933c239ad8b9cba18b2cd24e9dd",
+            "analysis/current_validation/verify_workbook.py": "9c695a016ad2905b364b65af11f7b4ffaa50c987463311a0614a40ee4a89347d",
+            "analysis/current_validation/workbook-verification.json": "d7dc04a1d7578cd0156cace0500ce7ec69aa3c46042370828ca19eea30bee452",
+            "analysis/czech-fitted-reference/audit_maximum_enrollment_span.py": "80f1707998d43ad39b01906e7d89229606c4b0c4cd77c293c5b6da7df9a4386c",
+            "analysis/czech-fitted-reference/bootstrap_january_enrollment_extension_1950.py": "73ade065f6fdb1aba8d40c3b0306c69aed0d560f63a42a9b47925017e89ae22a",
+            "analysis/czech-fitted-reference/bootstrap_january_references.py": "6997056b23860e7007f831d448116e08718f73d133b99d1f23a6b4c29af32405",
+            "analysis/czech-fitted-reference/bootstrap_january_references_by_age.py": "853ce7bb75a90fb5a82e9456fb2e746cc64b197cb20ccf5fd9d1c8a3b9e6c068",
+            "analysis/czech-fitted-reference/check_enrollment_windows.py": "275ba2f87bb61de5b0362915d9861f60b7e5e2776bdd88f5df2703186aee5b7b",
+            "analysis/czech-fitted-reference/check_fitted_reference.py": "c710fdf66f3db16fbd5e911d109c056ad71e747f2325ea4c5279e6c323c58d5f",
+            "analysis/czech-fitted-reference/check_january_endpoint.py": "60bbdf34b82f59b435fa1152595f7a054dc67ba99d0ba8d6bd2cee18a4071f13",
+            "analysis/czech-fitted-reference/january_2023_endpoint_checks.csv": "0c444ee5cf2b9de0dc4628de594619cce69b58b7117b7fc67db0e8176c5428d5",
+            "analysis/czech-fitted-reference/january_2023_fitted_reference_checks.csv": "1b84706f3c97eb38e6a1677d9ea1d8a51ebae84d17902b9a2e700d09f4e687c4",
+            "analysis/czech-fitted-reference/january_2023_reference_intervals.csv": "5e2b6887036adccf9fa13124ec51b70b02f9b39b231b863298249a426b49998f",
+            "analysis/czech-fitted-reference/january_2023_reference_intervals_by_age_1950.csv": "0c454a3f9d36d69795a70f12fed878328749083a8cacdee94a43958269a3192d",
+            "analysis/czech-fitted-reference/january_2023_reference_intervals_W20_W35_1950.csv": "e6f2e319d4c9dab6bff7360d6ed92d904bd6b3ff2bf3eb189ab86eb0c3ce7658",
+            "analysis/czech-fitted-reference/january_2023_reference_intervals_W20_W35_1950.md": "a8026a48193051d3d7399246879274cde4e0f05450e8fb838fef24cebdd01873",
+            "analysis/czech-fitted-reference/matched_52week_points_all_dates.csv": "a699269ca1fcf5483109b61a19807820a32ae5dcf93fe2e69159e5c8ed7095d7",
+            "analysis/czech-fitted-reference/maximum-enrollment-span-cohort-counts.csv": "9749c8f508db42761f09d93d8bcd47e79d56b02edc1d80933cf19a2c1ccee237",
+            "analysis/czech-fitted-reference/README.md": "d66678bf0e60acb3ecc7f11ab2aedf0cffb5275bc2d508ef491d360e96016226",
+            "analysis/czech-quiet-baseline/2021-w24-dose0-history-counts.npz": "6c1ebbe342ce9b7bae5a9c07796a0913a927b5549df2d19abbce0bbc4d429b86",
+            "analysis/czech-quiet-baseline/czech-dose0-observed-mortality-quiet-windows.png": "bba1470934f4b228415563484ff50d9e031083bcb27b3b9017dccd24234fc285",
+            "analysis/czech-quiet-baseline/extract_w24_age_histories.py": "d9e9a96a7e03636ef0fd9bc59cc39b56410225f1dff9d36e5cd02475ac01c7d2",
+            "analysis/czech-quiet-baseline/kcor-dose0-normalized-hazard.png": "4092868108739cbd284e3985eb14328dce3b545152dc52d3f82d7c690db40742",
+            "analysis/czech-quiet-baseline/plot_observed_quiet_windows.py": "cfc5a07490932601ba5055e3a75d4de146af0519602831deb765552abddeb58e",
+            "analysis/czech-quiet-baseline/plot_slope.py": "1e46b193a54ec2a8a8dd34fb75ea45513fd0bbfb2ace3ff9c6f0e3572aa62774",
+            "analysis/czech-quiet-baseline/README.md": "d11bff8a9c2f63c7d4826d7ec1db3fb5ef318194d603202f386901a07c31e7b8",
+            "analysis/czech-quiet-baseline/results.json": "3a11be4d2bfec9ec5a27fc9af5e0a8bac2850f2d61721df089ce16b32eb14e7d",
+            "analysis/czech-quiet-baseline/slope-draws-2021-24.csv": "a4e8c96083aeb13d5b24ba45307b9cd19a55bfeacad18c90fd19d8ad6afe391a",
+            "analysis/czech-quiet-baseline/slope-draws-2022-47.csv": "b2e47c39a7dd5ab2aeb98b44545daf3feb9827a73413a9baa4051558a8b20582",
+            "analysis/czech-quiet-baseline/summarize_w24_slopes.py": "d44f96a26bbe037e8936c754cd9f4778afb60da8fb88ad5db94ce1bb5d5ca925",
+            "analysis/czech-quiet-baseline/w24-corrected-and-residual-slopes-by-age.csv": "6474d43abb20c9566748c3d72abc241e8cdea2e32fb34c46dad61a84df428a54",
+            "analysis/czech-quiet-baseline/w24-residual-slope-by-age.md": "4d2343c0601eac8f3bf6b89410fc4e710e397165338258f4bce4b4b85e6540d2",
+            "analysis/czech-quiet-baseline/w24-slope-bootstrap-by-age.csv": "469260e6c64b6db39b896a433d5011dafc1591262499a1e47b37c5ea4323cdc8",
+            "analysis/czech-quiet-baseline/w24_slopes_batched.py": "ae88e71322bb407a4ed4bd06d074e1d05aeb9eec69f5dacbcd1410782b6c40a5",
+            "analysis/czech-quiet-baseline/w24_slopes_by_age.py": "8ea466afa0b97b065e29fe7fb246601de2a61c4c78005f9702822d12258ed377",
+            "analysis/czech-quiet-baseline/weekly-2021-24.csv": "a76f70ffe3a147e9aa35e57690d66854c64a5208e321ff5967c2e910853376fa",
+            "analysis/czech-quiet-baseline/weekly-2022-47.csv": "b16be0751100602834a76b2d047a80821e47f9edf5e57588d1c6998f21b10f47",
+            "analysis/early_calibrated_replays/README.md": "8871239952aed7ed6fe6a6d004d1880da978f510dd6442ca69dd94dda0349971",
+            "analysis/fixed_rate_replays/iteration-cap-audit.json": "9c2b8f467ccc50b7d9f0bcfd3e66433e870f7509477141058a2c1282959f2584",
+            "analysis/fixed_rate_replays/iteration_cap_audit.py": "7f182e7fb797532f8011273f3f90de0b92854590de4b0ac24de8d6c3ff8039bb",
+            "analysis/fixed_rate_replays/README.md": "f9fb6f8ade57852daad563632aac2bb4d40ccdabff1f9e4e61ab559f434c735c",
+            "analysis/positive_control/fixed_rate_replay.py": "d59eed339047b6cca467856b7209bcdb8549a73ea27ee48e6893ff1f11c6fe92",
+            "analysis/sensitivity/ranges.csv": "57857bb82790bddc7a1683a1f8b0cf5c0efaef2fc73adea9c68efeb558dc39f3",
+            "analysis/sensitivity/replay.py": "4866188c116bfb612f263448bf2408dac0066c13a04037d8e328a2d7d7de24b7",
+            "analysis/sensitivity/summary.json": "53fb0bf0e044e8eb87b9a8783ccf9829da5bc6fb05f8f70b4c21340a0dc810d9",
+            "analysis/sensitivity/current/KCOR_SA.xlsx": "92b37848fc34ddec423e328506962ea182d4e5614cf457a74216e21501c10edd",
+            "analysis/sensitivity/current/KCOR_SA_cells.csv": "58651320c45348f8c970d7814ad2384d6127d3daaddc5d41fba5f0a5927fe717",
+            "analysis/sensitivity/current/provenance.json": "0e00c7e83fac1b0318b2bec416bb8d106ac5777f01d1b735d2083a5e18656a90",
+            "analysis/positive_control/current/draws.npz": "16a84e6934d590e86991df4acd05e620ebb6c258a2d16b511087f7696f30d822",
+            "analysis/positive_control/current/fitted-benefit.xlsx": "c01cf9978b705c0480727f8c67979aef95ac3e2a8671e1f0a70c14988ddff672",
+            "analysis/positive_control/current/fitted-harm.xlsx": "49a86ff56fa5a753f3b4a25c9af2057cc0df39c6ac26870a8ee695752f2a3c8c",
+            "analysis/positive_control/current/gap-diagnostics.csv": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6",
+            "analysis/positive_control/current/results.json": "a21a96f11ae1c151a88d66816cc1128a141cf8ef34996b9ba900b2008257c4b6",
+            "analysis/early_calibrated_replays/age-shift/curves.csv": "0cff6353cf86fc9ce553c4aae14bd125faba8382c01d07ef148b97dc06b11805",
+            "analysis/early_calibrated_replays/age-shift/diagnostics.json": "5f265d14347b64c2ef917451f723444994fe128e7420a72242b52c2d1ea2cf4e",
+            "analysis/early_calibrated_replays/age-shift/draws.npz": "31e2cd99349f4cf8081eac68c926a66ec209ec2ab3c5875709aecae81aa7f028",
+            "analysis/early_calibrated_replays/s6/s6-all-window-draws.csv": "fce08e4a8404cd5a88d2e03cbe7d7067d56d2cd80ca3e88f2893a122c885d333",
+            "analysis/early_calibrated_replays/s6/s6-all-window.json": "1b88f569b0dc6c275b7a69d9f9cf1c0d9574f8d3ae1fe734646d2a490fbea116",
+            "analysis/early_calibrated_replays/s6/s6-gap-diagnostics.csv": "3f71ad078281726a9963e8c53becb3effba8dcfaf4129bc1a7e34cc21ab190e5",
+            "analysis/early_calibrated_replays/s6/s6-gap-status.json": "b002d58eac9eed197983534cfb9e09e2b4614a02ba1b3ad602f7f8acb53a94df",
+            "analysis/early_calibrated_replays/s6-figures/diagnostics--2.csv": "8f0eddb6c12c847c29321ee9e633acd6124c6e7952a9d9c6b2ebb1a43ef49e41",
+            "analysis/early_calibrated_replays/s6-figures/diagnostics-1930.csv": "fedce13f7798f1a9b14bed6e8fb537a400bcfc493ba9ab8f18a8ae7fe14f200f",
+            "analysis/early_calibrated_replays/s6-figures/diagnostics-1940.csv": "25cfdc8a555db78db77726c4c8fa2a657557bb3e65177b1b48d5fdc64cc34d86",
+            "analysis/early_calibrated_replays/s6-figures/diagnostics-1950.csv": "144a0d34ff0db457f1e75a5078f3be300cfa1ad010b41efb0775e514c9f9f441",
+            "analysis/early_calibrated_replays/s6-figures/draws--2.npz": "0693e8195e52acc5af6e08d83ac2a71c09aed2d19e130462b11b5edd10f92a4a",
+            "analysis/early_calibrated_replays/s6-figures/draws-1930.npz": "5a37b32e205a46cba9f4346323d7d4063081e3112f73925cf8ba9ca1752b0a23",
+            "analysis/early_calibrated_replays/s6-figures/draws-1940.npz": "88cdcdb0e503d205a3a77513fb0ed09db0332d40cd7582153dafb42f8f360237",
+            "analysis/early_calibrated_replays/s6-figures/draws-1950.npz": "00d8e1db52d26098df174dde3de0c4713aaa7e6be116841a18add69fc36093be",
+            "analysis/early_calibrated_replays/s6-figures/summary.json": "a2fe2fd0f827fee76d1033440b4732dc83d31ce807e2013a5a02c402f0ff7494",
+            "analysis/early_calibrated_replays/s6-figures/trajectory--2.csv": "32fa219370d78a4c8a37391bede773ef94fcc35d69f982faba0403a15caa9e93",
+            "analysis/early_calibrated_replays/s6-figures/trajectory-1930.csv": "6603d405097edde1f79504bf35cd0ef2c057d4a1bb42b58113942d2daa25de36",
+            "analysis/early_calibrated_replays/s6-figures/trajectory-1940.csv": "5f5fce1ddd0669d72fc89cd6086ae81b93ad33d33522109f6ea727430845b40c",
+            "analysis/early_calibrated_replays/s6-figures/trajectory-1950.csv": "991d5a2584148e1ccf745998501955d4d2d0ebb2f86562cd938412dac41a76da",
+            "analysis/early_calibrated_replays/table8/identified_only-draws.npz": "cb591a8a59515161868bdcb7a6603ec419b112c38b5aff86bc6a16adafd13dd1",
+            "analysis/early_calibrated_replays/table8/identified_only-provenance.json": "4837f821d7b0b337710693f96cd61b3ea672754bdbdb1754e5ec876dd9feb751",
+            "analysis/early_calibrated_replays/table8/identified_only-table8.json": "d36d3be741e15ef3c22590d2340ae8f524685122729e4747184abe40ffe3788e",
+            "analysis/early_calibrated_replays/table8-gaps/gap-diagnostics.csv": "ba792c5e0eb063feebf82190ead3fcaf8c44122dcfc344e3b066380fab5f2a11",
+            "analysis/early_calibrated_replays/table8-gaps/identified_only-draws.npz": "ac6a06298c9783d4402a7d97a2902d56e4efd3ade09d1979be3cb832b7099c33",
+            "analysis/early_calibrated_replays/table8-gaps/identified_only-table8.json": "d36d3be741e15ef3c22590d2340ae8f524685122729e4747184abe40ffe3788e",
+            "analysis/early_calibrated_replays/table8-gaps/summary.json": "ae0b30a9dfe49e7393bdf34ddaaed80959d082f0a74334784934d3d48b4624c8",
+            "analysis/czech-fitted-reference/january-fixed-rate/january-2023-1950-m201.csv": "2afb615b96c428123e4d3327863a9f8c39f6afc12dfa5bca01213c139ddec9fd",
+            "analysis/czech-fitted-reference/january-fixed-rate/matched-draws.zip": "ec9bffb5845003bf845d917b9b7cac53f9e47762765a53224554f39a14a431af",
+            "analysis/czech-fitted-reference/january-fixed-rate/README.md": "41f1f56084761dd5f83c88795536014fe3d5e8e0bb6900d38baae7e60a1c3f49",
+            "analysis/czech-fitted-reference/january-fixed-rate/replay_m201_january_1950.py": "8b0487eaa07541deabd71ee6cc7fc5c88bc5df50eca1f14ed4b6dfffdd143c78",
+            "analysis/czech-fitted-reference/provenance/1950-extension.json": "66c44f742ca055576c6bb17d083deb16afd26465d9311fc505ab717c5073c90f",
+            "analysis/czech-fitted-reference/provenance/all-ages.json": "0e343a14195e923b8dae1b0d7e2aa0fc603021ff02ca6126b06d329afaa5739a",
+            "analysis/czech-fitted-reference/provenance/by-age.json": "0d34774d282efda9b838e682131dc7a730dc2637d79dd5cf0721802f69ddf862",
+            "analysis/czech-fitted-reference/data/Czech/Czech.yaml": "91d47188f2dc0dadb2b1cfdf313953212684384121cfbf3b63e9acae18b2a797",
+            "analysis/current_validation/round9/coverage.py": "d6c37eaf00d5996faf4b635e83c064be5f0137dbd2d7abafe9ad742b886be95f",
+            "analysis/current_validation/round9/coverage_999.csv": "9a3bcadf1cc1f706b35061fbd844ec5851d6460b7875b30f8068260dc2dc3339"
+          }
+        },
+        "v76_kcor": "3181b74b7d2351f4de3054c54cfa1a5eec1680049900e52f9b324c941b405cd0"
+      },
+      "bootstrap_draws_default": 999,
+      "bootstrap_seed_default": 33080,
+      "workers_default": 5,
+      "note": "Promoted default with full-refit person-history intervals. No new fresh known-truth outer-replicate run was executed in this continuation."
+    },
+    {
+      "id": "M206_CANDIDATE_OVERLAY_INTEGRITY",
+      "status": "OVERLAY_HASHES_VERIFIED_BASE_MATERIALIZATION_BLOCKED",
+      "manifest_sha256": "022c581600bff1949629adc0a949f8775fe8dffeec4aee670bc2b4c3b584d306",
+      "overlay_file_count": 116,
+      "base_label": "PR6 pre-refresh root",
+      "base_commit_sha": null,
+      "note": "All overlay files match their manifest, but the inherited base root is not pinned to a commit."
+    }
+  ],
+  "source_identity": {
+    "repository": "skirsch/KCOR",
+    "pinned_commit": "cd780a1c5df388700f472a22848b3baf7b93bde1",
+    "promoted_root_version": "v7.7 (m206)",
+    "promotion_commit_message": "Make m206 default KCOR pipeline with full-refit intervals",
+    "root_source_sha256": {
+      "code/KCOR.py": "29b59adc547223841336bf5e8642f6db34560c7a1da77457f910df7a3e1e9a77",
+      "code/kcor_early_fit.py": "5329f80f6fee90c94481f484ec0fd54f6cdcc3b6915cd329b0b1eeb29910338e",
+      "code/bootstrap_reporting.py": "7bce3c396a309ceacb046c6b857829ddbc6bd6755e9a0afc8b06f77c341cb7c5",
+      "code/fixed_cohort_history.py": "c97cd7d71959fc6a6d6361b1ef50a3ba52bd45a3a9ebb946b1210c14592ed84a",
+      "code/kcor_survivor.py": "dd63c33fa3e19176edfa2b5d962e644ff843503d2d87a0d3640cce9406fc319e"
+    },
+    "v76_comparator": {
+      "commit": "13fea2f962ef7da41b299e45a5c0c58c472f0c31",
+      "code_KCOR_sha256": "3181b74b7d2351f4de3054c54cfa1a5eec1680049900e52f9b324c941b405cd0",
+      "note": "Pinned historical v7.6 source. The 240-dataset replay's v7.6 comparator hash was not recorded."
+    },
+    "archived_candidate_overlay": {
+      "manifest_path": "KCOR critique/iterative review/candidates/m206/manifest.json",
+      "manifest_sha256": "022c581600bff1949629adc0a949f8775fe8dffeec4aee670bc2b4c3b584d306",
+      "overlay_file_count": 116,
+      "overlay_KCOR_sha256": "8537cacbced96a1dde36328c3d279c43f6e2aa7c508a84fca8745e6f3192bd23",
+      "overlay_early_fit_sha256": "5329f80f6fee90c94481f484ec0fd54f6cdcc3b6915cd329b0b1eeb29910338e",
+      "overlay_survivor_sha256": "20e78058d6adad214615cdc8c85f5dd2b7e462f5e27f2e1e8f8dc8234c30479b",
+      "overlay_version_string": "v7.6",
+      "root_KCOR_byte_identical": false,
+      "early_fit_byte_identical": true,
+      "survivor_byte_identical": false,
+      "identical_core_functions": [
+        "hazard_from_mr",
+        "invert_gamma_frailty",
+        "fit_theta0_gompertz",
+        "_set_kcor_reference",
+        "get_gompertz_theta_fit_config"
+      ],
+      "note": "Historical candidate overlay; do not treat it as byte-identical to the promoted root v7.7 source."
+    },
+    "archived_candidate_base": {
+      "chain": [
+        "m206",
+        "m201",
+        "m200",
+        "m185"
+      ],
+      "base_label": "PR6 pre-refresh root",
+      "base_commit_sha": null,
+      "status": "BLOCKED_UNPINNED_BASE",
+      "reason": "The m185 manifest does not identify a source commit for its PR6 pre-refresh root. Its inherited-file hashes differ from the current root checkout; the 116 m206 overlay hashes are intact, but the full candidate materializer chain is not reproducible from the current pinned root without recovering the original base."
+    },
+    "historical_240_replay_code": {
+      "code_sha256": {
+        "KCOR.py": "6d488bf202267504f57b4920377ffa0aea58eb7531fe9ffef1cf92d6ec2e4d7d",
+        "kcor_early_fit.py": "11cdd1d3119becf19dad54bc678e04d06ed164a88377899953d1a300ce2620af",
+        "bootstrap_reporting.py": "7562a8b6a63f1289642b6c98041c7d08b7b841a429c2ea8b785321d19f8e6e99"
+      },
+      "bootstrap_reporter_sha256": "7562a8b6a63f1289642b6c98041c7d08b7b841a429c2ea8b785321d19f8e6e99",
+      "current_root_bootstrap_reporter_sha256": "7bce3c396a309ceacb046c6b857829ddbc6bd6755e9a0afc8b06f77c341cb7c5",
+      "bootstrap_reporter_hash_matches_current": false,
+      "v76_comparator_sha256": null,
+      "note": "The historical replay's bootstrap reporter hash does not match the promoted root reporter; the v7.6 comparator source hash is absent."
+    }
+  },
+  "study_method_audits": [
+    {
+      "key": "levitt_2023",
+      "doi": "10.1007/s10654-023-00998-2",
+      "pmcid": "PMC10090741",
+      "source_sha256": "d5ea9333e10958f695e7414ada8edd2c302e3568cff3250db3b41ccaa7ebc2a0",
+      "audit_sha256": "d12dbfaec95fc75f0f36f1e750076104c1c4a149ecfb66395482be5a5427afcc",
+      "status": "source_linked_study_audit_validated",
+      "domains": 13,
+      "claims": 3,
+      "full_text_segments": "11/11"
+    },
+    {
+      "key": "wang_2024",
+      "doi": "10.1016/j.jclinepi.2024.111278",
+      "pmcid": "PMC12289182",
+      "source_sha256": "e88a9da0eb92f17340897d9e27ca3bf0eaa3b71d1cbf8fa3da47bb3cff4c16a2",
+      "audit_sha256": "bfb6b47cab98c969c763e04cc6c7b889fa2a68834e7ec3a626f2e2695b4e097a",
+      "status": "source_linked_study_audit_validated",
+      "domains": 13,
+      "claims": 3,
+      "full_text_segments": "39/39"
+    },
+    {
+      "key": "kowall_2025",
+      "doi": "10.1007/s10654-025-01235-8",
+      "pmcid": "PMC12170710",
+      "source_sha256": "473933d91cd2fbc25124c50ad06547d54f3f53a68d9b3085f5b423844f04ce44",
+      "audit_sha256": "f326628fbc0e75d397550f9909124e6e583bdb282eb4116ea497212b056599a0",
+      "status": "source_linked_study_audit_validated",
+      "domains": 13,
+      "claims": 3,
+      "full_text_segments": "13/13"
+    }
+  ],
+  "runner_contract_version": "0.2",
+  "paired_validation_plan": "paired-validation-plan-v0.1.json",
+  "registry_validation_workflow": ".github/workflows/kcor-registry-validation.yml"
+}
