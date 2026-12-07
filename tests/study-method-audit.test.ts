@@ -247,6 +247,7 @@ function analysisDecisionMap(methodsBlock: string, resultsBlock: string): Analys
       coverage_state: "not_reported" as const,
       pipeline_kind: "unavailable" as const,
       execution_note: "The exact reported analysis cannot be reconstructed from this source.",
+      analyst_provenance: "unknown" as const,
       evidence_block_ids: [methodsBlock],
     }, {
       pipeline_id: "hypothetical-imputation",
@@ -261,6 +262,7 @@ function analysisDecisionMap(methodsBlock: string, resultsBlock: string): Analys
       coverage_state: "not_reported" as const,
       pipeline_kind: "hypothetical" as const,
       execution_note: "This alternative was not run; no individual-level data or executable code are supplied by the fixture.",
+      analyst_provenance: "hypothetical" as const,
       evidence_block_ids: [methodsBlock],
     }],
     results_matrix: [{
@@ -292,6 +294,8 @@ function analysisDecisionMap(methodsBlock: string, resultsBlock: string): Analys
         dataset_relationship: "same_dataset" as const,
         dataset_similarity: "high" as const,
         dataset_similarity_basis: "Both pipelines concern the same study cohort, although only one is the source-reported analysis.",
+        analyst_relationship: "not_assessed" as const,
+        analyst_relationship_basis: "The hypothetical pipeline was not produced by a second analyst or team.",
         shared_or_overlapping_steps: ["same study cohort", "same outcome definition"],
         notes: "The shared dataset does not make the two pipelines independent analyses or independent evidence.",
         evidence_block_ids: [methodsBlock],
@@ -785,6 +789,7 @@ describe("optional analysis decision map", () => {
     const pipeline = map.pipelines[1]!;
     pipeline.pipeline_kind = "rerun";
     pipeline.coverage_state = "rerunnable_from_data_code";
+    pipeline.analyst_provenance = "independent_analyst";
     map.results_matrix[1]!.status = "computed";
     map.results_matrix[1]!.estimate_value = 0.25;
     delete map.results_matrix[1]!.failure_reason;
