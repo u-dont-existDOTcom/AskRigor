@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 1,
+  "benchmarkId": "askrigor-genetic-variant-matching",
+  "version": "0.1.0",
+  "phase": "DEVELOPMENT",
+  "dataKind": "SYNTHETIC",
+  "cases": [
+    {
+      "caseId": "SYN-001-SAME-GENE-DIFFERENT-SUBSTITUTION",
+      "targetVariant": {
+        "gene": "SYNTH1",
+        "transcript": "SYNTH1.1",
+        "proteinChange": "p.Ala289Val",
+        "canonicalAlleleId": "SYNTH-GRCh38-1-100-A-G"
+      },
+      "publication": {
+        "publicationId": "SYN-PUB-001",
+        "license": "SYNTHETIC-AUTHORED",
+        "spans": [
+          {
+            "id": "S1",
+            "text": "Synthetic methods: the functional assay introduced SYNTH1 p.Ala289Asp into the experimental construct."
+          },
+          {
+            "id": "S2",
+            "text": "Synthetic results: the reported assay measurements are for p.Ala289Asp; p.Ala289Val was not tested."
+          },
+          {
+            "id": "S3",
+            "text": "Synthetic discussion: p.Ala289Val is mentioned as a possible future experiment."
+          }
+        ]
+      },
+      "normalizationReceipts": [
+        {
+          "receiptId": "NORM-SYN-001-SAME-GENE-DIFFERENT-SUBSTITUTION",
+          "reportedRepresentation": "SYNTH1 p.Ala289Asp",
+          "canonicalAlleleId": "SYNTH-GRCh38-1-100-C-T",
+          "relationship": "MISMATCHED",
+          "sourceSpanIds": [
+            "S1",
+            "S2"
+          ],
+          "sha256": "e0ffaee10a9e5519bc23a50917047c345ffa88a0f83adce0d11182ea2a6eb758"
+        }
+      ]
+    },
+    {
+      "caseId": "SYN-002-EXACT-DIRECT-TEST",
+      "targetVariant": {
+        "gene": "SYNTH1",
+        "transcript": "SYNTH1.1",
+        "proteinChange": "p.Ala289Val",
+        "canonicalAlleleId": "SYNTH-GRCh38-1-100-A-G"
+      },
+      "publication": {
+        "publicationId": "SYN-PUB-002",
+        "license": "SYNTHETIC-AUTHORED",
+        "spans": [
+          {
+            "id": "S1",
+            "text": "Synthetic methods: the authors generated the SYNTH1 p.Ala289Val construct, corresponding to SYNTH-GRCh38-1-100-A-G."
+          },
+          {
+            "id": "S2",
+            "text": "Synthetic results: the functional assay reports a separate measurement for the p.Ala289Val construct."
+          }
+        ]
+      },
+      "normalizationReceipts": [
+        {
+          "receiptId": "NORM-SYN-002-EXACT-DIRECT-TEST",
+          "reportedRepresentation": "SYNTH1 p.Ala289Val",
+          "canonicalAlleleId": "SYNTH-GRCh38-1-100-A-G",
+          "relationship": "EXACT",
+          "sourceSpanIds": [
+            "S1",
+            "S2"
+          ],
+          "sha256": "26043d2bfb351a96e3e6cd654227723dd58d4b85c4bf87ae65929715fd46fed2"
+        }
+      ]
+    },
+    {
+      "caseId": "SYN-003-TRUSTED-NORMALIZED-EQUIVALENT",
+      "targetVariant": {
+        "gene": "SYNTH1",
+        "transcript": "SYNTH1.1",
+        "proteinChange": "p.Ala289Val",
+        "canonicalAlleleId": "SYNTH-GRCh38-1-100-A-G"
+      },
+      "publication": {
+        "publicationId": "SYN-PUB-003",
+        "license": "SYNTHETIC-AUTHORED",
+        "spans": [
+          {
+            "id": "S1",
+            "text": "Synthetic methods: the authors report SYNTH1 c.100A>G on an alternate reference representation."
+          },
+          {
+            "id": "S2",
+            "text": "Synthetic results: the assay provides a separate result for the reported c.100A>G allele."
+          }
+        ]
+      },
+      "normalizationReceipts": [
+        {
+          "receiptId": "NORM-SYN-003-TRUSTED-NORMALIZED-EQUIVALENT",
+          "reportedRepresentation": "SYNTH1 c.100A>G",
+          "canonicalAlleleId": "SYNTH-GRCh38-1-100-A-G",
+          "relationship": "NORMALIZED_EQUIVALENT",
+          "sourceSpanIds": [
+            "S1",
+            "S2"
+          ],
+          "sha256": "0f3317e378c230ce731f7bf3dc4eee94e89682c639a80c84c149d43ba6805aa7"
+        }
+      ]
+    },
+    {
+      "caseId": "SYN-004-EXACT-MENTION-ONLY",
+      "targetVariant": {
+        "gene": "SYNTH1",
+        "transcript": "SYNTH1.1",
+        "proteinChange": "p.Ala289Val",
+        "canonicalAlleleId": "SYNTH-GRCh38-1-100-A-G"
+      },
+      "publication": {
+        "publicationId": "SYN-PUB-004",
+        "license": "SYNTHETIC-AUTHORED",
+        "spans": [
+          {
+            "id": "S1",
+            "text": "Synthetic introduction: SYNTH1 p.Ala289Val has been proposed as a candidate variant."
+          },
+          {
+            "id": "S2",
+            "text": "Synthetic experiments: all functional assays in this article tested p.Ala289Asp; no p.Ala289Val experiment was performed."
+          }
+        ]
+      },
+      "normalizationReceipts": [
+        {
+          "receiptId": "NORM-SYN-004-EXACT-MENTION-ONLY",
+          "reportedRepresentation": "SYNTH1 p.Ala289Val",
+          "canonicalAlleleId": "SYNTH-GRCh38-1-100-A-G",
+          "relationship": "EXACT",
+          "sourceSpanIds": [
+            "S1"
+          ],
+          "sha256": "85929e4f69e164e0bb66751d0e2c2d92c9cf10c4a2c1b792c46afc0bbe467041"
+        },
+        {
+          "receiptId": "NORM-SYN-004-EXACT-MENTION-ONLY",
+          "reportedRepresentation": "SYNTH1 p.Ala289Asp",
+          "canonicalAlleleId": "SYNTH-GRCh38-1-100-C-T",
+          "relationship": "MISMATCHED",
+          "sourceSpanIds": [
+            "S2"
+          ],
+          "sha256": "bad8f4922e2d56079734d9140fc2f71d161dde93863b6ff7fa0549b28b8b9501"
+        }
+      ]
+    },
+    {
+      "caseId": "SYN-005-GENE-LEVEL-ONLY",
+      "targetVariant": {
+        "gene": "SYNTH1",
+        "transcript": "SYNTH1.1",
+        "proteinChange": "p.Ala289Val",
+        "canonicalAlleleId": "SYNTH-GRCh38-1-100-A-G"
+      },
+      "publication": {
+        "publicationId": "SYN-PUB-005",
+        "license": "SYNTHETIC-AUTHORED",
+        "spans": [
+          {
+            "id": "S1",
+            "text": "Synthetic study: the authors measured SYNTH1 expression and pathway activity across cell lines."
+          },
+          {
+            "id": "S2",
+            "text": "Synthetic methods and results contain no individual SYNTH1 variant construct or allele-specific assay."
+          }
+        ]
+      },
+      "normalizationReceipts": []
+    },
+    {
+      "caseId": "SYN-006-AMBIGUOUS-IDENTITY",
+      "targetVariant": {
+        "gene": "SYNTH1",
+        "transcript": "SYNTH1.1",
+        "proteinChange": "p.Ala289Val",
+        "canonicalAlleleId": "SYNTH-GRCh38-1-100-A-G"
+      },
+      "publication": {
+        "publicationId": "SYN-PUB-006",
+        "license": "SYNTHETIC-AUTHORED",
+        "spans": [
+          {
+            "id": "S1",
+            "text": "Synthetic report: an Ala289 variant was observed, but the amino-acid substitution and transcript are not stated."
+          },
+          {
+            "id": "S2",
+            "text": "Synthetic supplement: no genomic coordinate, reference allele, alternate allele, or transcript accession is supplied."
+          }
+        ]
+      },
+      "normalizationReceipts": []
+    },
+    {
+      "caseId": "SYN-007-POOLED-UNATTRIBUTABLE",
+      "targetVariant": {
+        "gene": "SYNTH1",
+        "transcript": "SYNTH1.1",
+        "proteinChange": "p.Ala289Val",
+        "canonicalAlleleId": "SYNTH-GRCh38-1-100-A-G"
+      },
+      "publication": {
+        "publicationId": "SYN-PUB-007",
+        "license": "SYNTHETIC-AUTHORED",
+        "spans": [
+          {
+            "id": "S1",
+            "text": "Synthetic methods: the experiment included SYNTH1 p.Ala289Val and p.Ala289Asp constructs."
+          },
+          {
+            "id": "S2",
+            "text": "Synthetic results: measurements are pooled across both constructs; no result is reported separately for p.Ala289Val."
+          }
+        ]
+      },
+      "normalizationReceipts": [
+        {
+          "receiptId": "NORM-SYN-007-POOLED-UNATTRIBUTABLE",
+          "reportedRepresentation": "SYNTH1 p.Ala289Val",
+          "canonicalAlleleId": "SYNTH-GRCh38-1-100-A-G",
+          "relationship": "EXACT",
+          "sourceSpanIds": [
+            "S1"
+          ],
+          "sha256": "1f9e2fcd855759205b2a9294290eda92ae025e4cdbd5a0e716103774ee504fb8"
+        },
+        {
+          "receiptId": "NORM-SYN-007-POOLED-UNATTRIBUTABLE",
+          "reportedRepresentation": "SYNTH1 p.Ala289Asp",
+          "canonicalAlleleId": "SYNTH-GRCh38-1-100-C-T",
+          "relationship": "MISMATCHED",
+          "sourceSpanIds": [
+            "S1"
+          ],
+          "sha256": "752df347997723653facbe3fe9627a9bae8e0412fdbcbbce532591c1ca00b394"
+        }
+      ]
+    }
+  ]
+}

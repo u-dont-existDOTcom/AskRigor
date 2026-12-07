@@ -5,7 +5,7 @@
 **Branch:** `chat/genetic-variant-discipline-20261205`
 
 **Baseline:** `578cc6fd6c15e4b57419dccd81bcf850622a7f76`
-**Status:** `ACTIVE / IMPLEMENTATION_COMPLETE / FINAL_REVIEW / NO_DEPLOYMENT`
+**Status:** `ACTIVE / BENCHMARK_DEVELOPMENT / NO_DEPLOYMENT`
 
 ## Active task lock
 
@@ -31,9 +31,9 @@ Continue the general DNA protocol review and improve AskRigor's conservative int
 
 ## Current implementation
 
-The branch extends the existing `GeneticVariantDiscipline` rule, adds stress cases and regression tests, and updates HRP to 20.6.55. No new genetics module is created. The full standalone design remains a research source, not a deployed service.
+The branch extends the existing `GeneticVariantDiscipline` rule to HRP 20.6.56, adds exact variant-to-publication matching regressions, and now contains a development-only benchmark harness under `evaluation/genetic-variant-matching/`. No new genetics runtime module, personal-genome workflow, or clinical service is created. The benchmark's committed packets are synthetic and test the scorer only; no model inference or comparative-performance claim has yet been made.
 
-## Verification and remaining work
+## Historical verification before 7 December 2026
 
 - The first unbounded full run at 439 workers produced 8,427 passed, 13 failed and 8 skipped: 12 failures were 10-second timeouts and one was the genuine parent-task-lock mismatch. The parent task record has since been restored; `tasks/ACTIVE-TASK.json` is unchanged, and the DNA task is isolated in `tasks/branch-locks/askrigor-genetic-variant-discipline-v1.json`.
 - A later 439-worker pre-PR run, after task-state restoration, produced 8,429 passed, 11 failed and 8 skipped; inspection of all 11 failure blocks confirmed they were 10-second `TestTimeoutError`s under 439 workers, with no assertion failures.
@@ -41,9 +41,9 @@ The branch extends the existing `GeneticVariantDiscipline` rule, adds stress cas
 - Full verification sequence with four Vitest workers and the default 10-second test timeout passed: `npm run typecheck`, `npm run test:run -- --maxWorkers=4`, and `npm run build`. Vitest: 436 files passed, 3 skipped; 8,440 tests passed, 0 failed. Test duration 329.36 seconds. `git diff --check` passed.
 - A later repeat of the same four-worker suite had one 10-second `TestTimeoutError` in `tests/gemini-sign-in-server.test.ts` (8,439 passed, 1 timed out); it was not an assertion failure. The affected Gemini test file then passed independently, 18/18, in 21.46 seconds. The earlier full verification remains a clean pass; record this as a transient concurrent-load timeout, not as a code assertion defect.
 - The genetic edit fixture reverses the current HRP 20.6.55 changes byte-for-byte to `origin/main` HRP 20.6.54, SHA-256 `68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad`. Current HRP 20.6.55 SHA-256 is `71949e19df8197a2379d79b0048a96cfdf334288b9065841afce3dc708bc5c90`.
-- Remaining: publish the reviewed branch and provide a GitHub handoff; no PR has been opened. AskRigor's deeper evidence tasks are not yet started: (1) direct clinical validation of AI variant classification, (2) audit of leading models for leakage, labels, variant-class/ancestry coverage, external validation and calibration, and (3) prospective impact on diagnostic yield, time to diagnosis, management and patient outcomes. Continue only after the owner chooses the research depth for those lanes.
+- These earlier full-suite passes applied to HRP 20.6.55 before the 7 December matching-gate and benchmark changes. They are historical and do not supersede the current verification record below.
 - Continuation instruction: follow every step of AskRigor's protocol exactly and fix all problems it indicates. Preserve the main task lock, keep work on this branch, and do not merge or deploy while the parent task is active.
-- No personal genome analysis, current-vendor benchmark, AI model benchmark or deployment. Do not merge while the main-branch exclusive task remains active; merge and deployment are unauthorized.
+- No personal genome analysis, current-vendor performance benchmark, model comparison, or deployment has been performed. Do not merge while the main-branch exclusive task remains active; merge and deployment are unauthorized.
 
 ## Suspended competing sources
 
@@ -90,3 +90,28 @@ The owner explicitly authorized implementation of the exact variant-to-publicati
 The new gate requires normalized variant identity matching between the target and the publication's tested variant, records the match state, rejects evidence from a different substitution/transcript/nearby position as variant-specific support, preserves correctly scoped gene-level context, and abstains from evidence-dependent ACMG/AMP application when identity is unresolved. Three stress cases cover same-gene/different-substitution, deterministic normalized equivalence, and unresolved identity.
 
 The canonical HRP SHA-256 is `5d57f465e43fc142128b8e446e1c7695cac09c63a10b5907adf87c735eae0b29`. Focused protocol/replay and preservation tests passed: 7 files, 92 tests. `npm run typecheck` and `npm run build` passed. The full suite was attempted but is not green: four unrelated/historical integration tests remain failing (`finalize-debug-report`, `release-packet`, `action-http` malformed raw-target handling, and the older question-109 HRP replay chain). The bounded-protocol-page test was updated for the new manifest and passes separately. Do not claim a full-suite pass. Implementation commit `4ce98b250072f2d9b8e43ed910d6ae26eea7b07b` was pushed to `chat/genetic-variant-discipline-20261205`. No merge or deployment is authorized. The branch remains isolated; no merge or deployment is authorized.
+
+## 7 December 2026 — benchmark development continuation
+
+The next objective is to test whether the new HRP safeguard actually changes model behaviour relative to ordinary AI, not to expand the global remedy atlas or add a new genetics runtime. Existing work was inspected and reused rather than rebuilt:
+
+- ClawBench provides a constraint-gradient benchmark architecture and separates model reasoning from deterministic execution; its public task focus is variant classification and variant calling, not variant-to-publication attribution.
+- AcmGENTIC / *Large Language Models for Variant-Centric Functional Evidence Mining* provides variant normalization and full-paper PS3/BS3 extraction, but its matching outcomes are not independently scored as a pair-level precision/recall task. It conflates identity relation with `single-variant-study` inference in its match labels.
+- AskRigor's own MAST paired-condition helper and benchmark-governance manifest provide the hash-bound paired-run and immutable-manifest pattern. The epistemic-verifier A/B work provides the crucial separation between semantic source-to-state translation errors and deterministic gate errors.
+
+Implemented under `evaluation/genetic-variant-matching/`:
+
+- A strict model-output schema that prohibits a final ACMG/AMP classification in this matching task.
+- Separate identity statuses and evidence relationships, so an exact mention is not automatically a directly tested variant and pooled results are not treated as separable evidence.
+- A deterministic identity gate that requires a trusted normalization receipt, source-span linkage, and exact canonical-allele agreement. It blocks same-gene/different-substitution and unresolved-identity errors.
+- A separate score for model-only false attribution and false attribution that survives the deterministic identity gate. The gate cannot validate whether a paper only mentions the variant or whether pooled results are attributable; those remain semantic-review tasks.
+- A fresh-session independent representation-review work package, strict review schema, and receipt validator. It verifies source/assessment hashes, reviewer independence, source-span IDs, JSON Pointers, and all required semantic dimensions. It is an audit of source-to-state fidelity, not a substitute for expert gold labels.
+- Seven synthetic DEVELOPMENT cases and eighteen focused regression tests. The packets and gold key are separate. These fixtures validate the contract only; they are not biomedical evidence or model-performance data.
+- A paired `BARE` versus `ASKRIGOR_GENETICS_RULE` condition builder that binds the exact HRP 20.6.56 rule and hashes shared settings. It hard-refuses nonzero spend.
+- A local Ollama adapter and preflight. A first attempt to load the local 27B model caused substantial memory/swap pressure and produced no model response; it was stopped to avoid burdening the owner's machine. No inference or comparison result was generated. The runner now defaults to a one-case smoke test and supports explicit case limits.
+
+**Current verification:** the focused benchmark regression suite passes. Earlier focused protocol/preservation tests passed 92/92; typecheck and build passed after HRP 20.6.56. The full repository suite was attempted and was not green: four unrelated/historical integration test failures remain (finalization debug-report vocabulary, release-packet historical acceptance evidence, Action HTTP malformed raw-target handling, and the older question-109 HRP replay chain). The bounded protocol-page test passes independently. No full-suite pass is claimed.
+
+**Not yet done:** no model inference has been run; no real publication pairs or expert gold labels have been added; no independent semantic representation review has been wired into this benchmark; no clinical classification or clinical-utility test has been run. The next safe step is either a one-case local smoke run on a smaller model / adequately provisioned host or an owner-approved subscription-CLI run, followed by construction of a real-source, independently adjudicated, publication- and gene-disjoint set. The real validation set must remain hidden from model prompts.
+
+The lesson queue was checked at session start: status available; no unrecorded lesson-lane or pull items were reported.

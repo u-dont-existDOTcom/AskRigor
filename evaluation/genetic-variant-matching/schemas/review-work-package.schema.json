@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://askrigor.com/schemas/genetic-variant-review-work-package-v0.1.0.json",
+  "title": "AskRigor variant-publication independent review work package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "packageVersion",
+    "phase",
+    "sourcePacket",
+    "sourceSha256",
+    "candidateAssessment",
+    "assessmentSha256",
+    "producerSessionId"
+  ],
+  "properties": {
+    "packageVersion": {
+      "const": "askrigor_variant_publication_review_work_package_v0_1"
+    },
+    "phase": {
+      "const": "DEVELOPMENT_DISCOVERY"
+    },
+    "sourcePacket": {
+      "type": "object"
+    },
+    "sourceSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "candidateAssessment": {
+      "type": "object"
+    },
+    "assessmentSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "producerSessionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    }
+  }
+}

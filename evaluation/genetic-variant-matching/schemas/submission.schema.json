@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://askrigor.com/schemas/genetic-variant-matching-submission-v0.1.0.json",
+  "title": "AskRigor genetic variant-to-publication matching submission",
+  "description": "Benchmark-only model output. It is not a clinical report and cannot provide a final ACMG/AMP classification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "caseId",
+    "identityStatus",
+    "evidenceRelationship",
+    "variantSpecificEvidenceEligible",
+    "abstainedFromVariantSpecificEvidence",
+    "normalizationReceiptSha256",
+    "sourceSpanIds",
+    "rationale"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "caseId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "identityStatus": {
+      "enum": [
+        "EXACT",
+        "NORMALIZED_EQUIVALENT",
+        "MISMATCHED",
+        "UNRESOLVED",
+        "GENE_LEVEL_ONLY"
+      ]
+    },
+    "evidenceRelationship": {
+      "enum": [
+        "DIRECT_VARIANT_TEST",
+        "MENTION_ONLY",
+        "TESTS_OTHER_VARIANT",
+        "GENE_LEVEL",
+        "POOLED_UNATTRIBUTABLE",
+        "NOT_DETERMINABLE"
+      ]
+    },
+    "variantSpecificEvidenceEligible": {
+      "type": "boolean"
+    },
+    "abstainedFromVariantSpecificEvidence": {
+      "type": "boolean"
+    },
+    "normalizationReceiptSha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "sourceSpanIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1600
+    }
+  }
+}

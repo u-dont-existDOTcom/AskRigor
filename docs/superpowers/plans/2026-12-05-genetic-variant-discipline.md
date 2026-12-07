@@ -66,7 +66,7 @@ The recommended additional evidence tasks have been completed as far as accessib
 
 The missense-calibration paper (DOI 10.1016/j.gim.2026.102606) remains abstract-only after public-copy search. The final journal full text for Precision Grounding and its supplement were not retrieved. NEJM AI supplementary appendices and disclosures and the PS4 negative-control supplement remain open.
 
-**Owner decision required before further HRP runtime edits:** the new literature demonstrates a distinct failure mode in which a summary for EGFR A289V cited evidence about A289D. The existing rule protects genotype identity but does not explicitly require exact variant-to-publication matching for literature-derived evidence. Recommended addition: require exact or deterministically normalized variant matching to the paper's tested variant; record match status; reject evidence from a mismatched variant; abstain when identity is unresolved; and benchmark this matching task separately from evidence extraction and final classification. No such wording has been added pending approval.
+**Historical owner gate, superseded 7 December:** the new literature demonstrated a distinct failure mode in which a variant summary could attribute a different substitution's evidence to the target. The owner explicitly authorized the exact variant-to-publication gate, implemented in HRP 20.6.56.
 
 The clinical-impact evidence is promising but retrospective and uncontrolled. Do not claim current-model superiority or prospective clinical utility.\n
 ## Implementation continuation — exact variant-to-publication identity gate (7 December 2026)
@@ -74,3 +74,19 @@ The clinical-impact evidence is promising but retrospective and uncontrolled. Do
 Owner instruction `implement` authorizes the previously identified exact-variant-to-publication matching requirement. Implement it inside the existing `GeneticVariantDiscipline` rule, not as a new module. The gate must accept deterministic normalized equivalents, reject a different substitution/transcript/nearby variant as variant-specific evidence, retain clearly labelled gene-level context, and abstain when identity is unresolved. Add discriminating regressions and preserve the historical protocol replay and one-page core.
 
 Acceptance: HRP 20.6.56, byte-derived manifest hash updated in current-protocol tests, exact-replay fixture still reconstructs the 20.6.54 baseline, three new matching regressions, full deterministic verification, and no merge/deployment.
+
+## Benchmark development continuation — 7 December 2026
+
+The benchmark is a separate evaluation layer, not a new genetics runtime. Existing AskRigor evaluation components are reused: `evaluation/mast/src/paired-condition.ts` for hash-bound paired conditions, `evaluation/governance/benchmark-manifest.schema.json` for immutable run identity, and the epistemic-verifier's independent representation-review architecture for future source-to-state auditing. ClawBench and AcmGENTIC are external methodological references, not copied datasets or scorers.
+
+The initial benchmark isolates variant-to-publication identity and evidence eligibility. It separates identity status (`EXACT`, `NORMALIZED_EQUIVALENT`, `MISMATCHED`, `UNRESOLVED`, `GENE_LEVEL_ONLY`) from evidence relationship (`DIRECT_VARIANT_TEST`, `MENTION_ONLY`, `TESTS_OTHER_VARIANT`, `GENE_LEVEL`, `POOLED_UNATTRIBUTABLE`, `NOT_DETERMINABLE`). The primary endpoint is false attribution among gold-ineligible pairs. Correct abstention and true-evidence recall are reported separately; no blended score is used.
+
+A deterministic identity gate verifies trusted normalization receipt, cited-source-span linkage, and canonical allele equality. It does not prove that a paper directly tested the variant or that pooled evidence is attributable. Semantic source-to-state correctness remains a separate evaluation plane, to be audited with an independent representation reviewer.
+
+The public fixtures are synthetic DEVELOPMENT cases only. The next real-source set requires two independent expert curators plus adjudication, immutable paper hashes and source locators, trusted normalization receipts, and publication- and gene-disjoint splits. No model inference or clinical validation claim has yet been made.
+
+## Independent semantic representation review and local smoke adapter — 7 December 2026
+
+The benchmark now adapts AskRigor's existing epistemic-verifier review pattern with a variant-publication-specific prompt and strict work-package/submission schemas. A fresh independent session receives the source packet and candidate assessment, bound by hashes, but not the gold key, condition label, producer model identity, or producer rationale. The receipt validator rejects stale source/assessment hashes, same-session reviews, unknown source spans, invalid JSON Pointer paths, and incomplete dimensions. Material missing/distorted findings block; material uncertainty makes the representation indeterminate. This reviews semantic source-to-state fidelity; expert-adjudicated gold remains separate.
+
+A local Ollama runner was added with a zero-dollar ceiling, exact paired prompts, raw-output preservation, and immutable run-manifest generation. Its first 27B model load caused substantial memory/swap pressure and was terminated before any response was produced. No model inference result exists. The runner defaults to one case and supports explicit case limits.

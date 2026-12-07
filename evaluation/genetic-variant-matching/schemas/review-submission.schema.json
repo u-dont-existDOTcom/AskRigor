@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://askrigor.com/schemas/genetic-variant-review-submission-v0.1.0.json",
+  "title": "AskRigor variant-publication independent representation review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "reviewVersion",
+    "sourceSha256",
+    "assessmentSha256",
+    "producerSessionId",
+    "reviewer",
+    "reviewedAt",
+    "findings"
+  ],
+  "properties": {
+    "reviewVersion": {
+      "const": "askrigor_variant_publication_representation_review_v0_1"
+    },
+    "sourceSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "assessmentSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "producerSessionId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+    },
+    "reviewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sessionId",
+        "model",
+        "mode",
+        "freshIndependentSession"
+      ],
+      "properties": {
+        "sessionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "mode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "freshIndependentSession": {
+          "const": true
+        }
+      }
+    },
+    "reviewedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "findings": {
+      "type": "array",
+      "minItems": 8,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "dimension",
+          "status",
+          "affectsVariantSpecificEligibility",
+          "sourceSpanIds",
+          "assessmentPaths",
+          "rationale"
+        ],
+        "properties": {
+          "dimension": {
+            "enum": [
+              "target_variant_identity",
+              "reported_variant_extraction",
+              "normalization_provenance",
+              "experimental_role",
+              "result_attribution",
+              "gene_level_scope",
+              "source_grounding",
+              "abstention_and_eligibility"
+            ]
+          },
+          "status": {
+            "enum": [
+              "faithful",
+              "missing",
+              "distorted",
+              "uncertain",
+              "not_applicable"
+            ]
+          },
+          "affectsVariantSpecificEligibility": {
+            "type": "boolean"
+          },
+          "sourceSpanIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "assessmentPaths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^/"
+            },
+            "uniqueItems": true
+          },
+          "rationale": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        }
+      }
+    }
+  }
+}
