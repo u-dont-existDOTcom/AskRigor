@@ -162,6 +162,7 @@ function reviewDecisionMap(methodsBlock: string, resultsBlock: string): ReviewDe
       coverage_state: "reported_only" as const,
       pipeline_kind: "reported" as const,
       execution_note: "The review reports both randomized trials and prospective cohorts as included source families.",
+      analyst_provenance: "review_authors" as const,
       evidence_block_ids: [methodsBlock],
     }, {
       pipeline_id: "hypothetical-randomized-only",
@@ -176,6 +177,7 @@ function reviewDecisionMap(methodsBlock: string, resultsBlock: string): ReviewDe
       coverage_state: "not_reported" as const,
       pipeline_kind: "hypothetical" as const,
       execution_note: "The fixture does not report a randomized-only sensitivity synthesis and supplies no data or code to rerun it.",
+      analyst_provenance: "hypothetical" as const,
       evidence_block_ids: [methodsBlock],
     }],
     results_matrix: [{
@@ -207,6 +209,8 @@ function reviewDecisionMap(methodsBlock: string, resultsBlock: string): ReviewDe
         dataset_relationship: "overlapping_datasets" as const,
         dataset_similarity: "high" as const,
         dataset_similarity_basis: "The randomized-only target is a subset of the broad review's included study population.",
+        analyst_relationship: "not_assessed" as const,
+        analyst_relationship_basis: "The hypothetical restricted synthesis was not independently produced by another analyst team.",
         shared_or_overlapping_steps: ["same search and eligibility framework", "overlapping randomized-trial corpus"],
         notes: "The overlapping evidence base means the two panels are not independent replications.",
         evidence_block_ids: [methodsBlock],
