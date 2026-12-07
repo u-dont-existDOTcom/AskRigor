@@ -91,7 +91,7 @@ export const researchSteeringInputSchema = z.object({
     .describe("What the answer says about the variables each key observational study adjusted for: flagged (the " +
       "default), only those that look doubtful on a quick check; all, each one with its likely role."),
   // Owner answer 303a (14 Nov 2026): learn mode, which the connector takes from a dev account only, while AskRigor's
-  // own planning call is on; any other account's call is refused whole (LEARN_MODE_UNAVAILABLE).
+  // caller-owned planning is available; any other account's request is refused whole (LEARN_MODE_UNAVAILABLE).
   learnMenuChoices: z.boolean().optional()
     .describe("true: on this account AskRigor remembers the person's own menu choices and their reasons, in their " +
       "own words, to plan their next research better; false: stop, and delete what was kept. Only when the person " +
@@ -1201,8 +1201,7 @@ export const ANSWER_REVIEW_ASKED = "At the final check, give later_inputs.asked 
 export const PLANNER_PAUSE_MAX_MINUTES = 120;
 
 /** Why a dev account's registration came back without AskRigor's own plan, when the planning call is on. */
-export const PLANNER_NOT_USED_REASONS = ["daily_budget", "account_limit", "error", "timeout", "refusal",
-  "unreadable"] as const;
+export const PLANNER_NOT_USED_REASONS = ["daily_budget", "error", "timeout", "refusal", "unreadable"] as const;
 export type PlannerNotUsedReason = (typeof PLANNER_NOT_USED_REASONS)[number];
 
 /** The plan AskRigor's own call made, as register_plain_answer's result words it. */
@@ -1985,11 +1984,11 @@ export const LEARN_MODE_REPLY = "If the reply turns learn mode on or off, set it
   "later_inputs.researchMenu with their allocation.";
 /** set_research_steering's words once learn mode is on, and once it is off. */
 export const LEARN_MODE_ON = "Learn mode is on: AskRigor now keeps this account's menu choices (which tasks, how many " +
-  "minutes, and the person's reason when they give one, in their own words, the last 20) and gives them to its own " +
-  "planning call. Say \"learn mode off\" to stop and delete them.";
+  "minutes, and the person's reason when they give one, in their own words, the last 20) and includes them in the " +
+  "caller-owned planning request. Say \"learn mode off\" to stop and delete them.";
 export const LEARN_MODE_OFF = "Learn mode is off, and what was kept of this account's menu choices is deleted.";
-/** The refusal for any other account, or while the planning call is off: the whole call, its other settings too. */
-export const LEARN_MODE_UNAVAILABLE = "Learn mode is being tried on AskRigor's own test accounts only; nothing was " +
+/** The refusal for any account other than a dev account: the whole call, its other settings too. */
+export const LEARN_MODE_UNAVAILABLE = "Learn mode is available only on AskRigor's development accounts; nothing was " +
   "kept or changed.";
 
 /** What inspect adds for a dev account, where the research style is described: learn mode, and how many are kept. */
@@ -1997,7 +1996,7 @@ export function learnModeInspectSentence(on: boolean, kept: number | undefined):
   return on
     ? `Learn mode is on for this account: AskRigor keeps ${kept === undefined ? "its" : `${kept} of its`} menu ` +
       `choices (the newest ${MENU_CHOICES_KEPT} at most, with the person's reasons in their own words) for its own ` +
-      "planning call, and turning it off, when the person asks (action set_research_steering with " +
+      "caller-owned planning request, and turning it off, when the person asks (action set_research_steering with " +
       "later_inputs.researchSteering.learnMenuChoices false), deletes them."
     : "Learn mode is off for this account, so AskRigor keeps none of its menu choices; only when the person asks, " +
       "action set_research_steering with later_inputs.researchSteering.learnMenuChoices true turns it on.";

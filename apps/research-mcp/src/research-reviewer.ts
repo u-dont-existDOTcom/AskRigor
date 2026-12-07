@@ -31,8 +31,8 @@ import {
  *
  * It is advice only. Owner answers 193a, 195a and 217b allow the final check no new blocking check, so the review never
  * changes the check's status, next steps, receipts or findings card: finalize_research adds one note, which says so
- * (answerReviewNote). It never blocks either: off, over its budget, over the account's calls for the day, timed out,
- * refused, failed or unreadable, the check stands as it is, with a note saying the review did not run.
+ * (answerReviewNote). It never blocks: off, over the shared USD budget, timed out, refused, failed or unreadable, the
+ * check stands as it is, with a note saying the review did not run.
  *
  * Once per question. A review is keyed by the SHA-256 of the model, the effort, the rubric's version, the account key and
  * the person's words (or the research target when the AI did not pass them on). While a call for that key is running, or
@@ -41,13 +41,13 @@ import {
  * frees the key, so the next final check may try again.
  *
  * It is modelled on AskRigor's own planning call (research-planner.ts, owner answer 298b), whose helpers it shares: the
- * key read from a mounted secret file, the official SDK's client with no retries and its logging off, the prices, the
- * day's counts and their state file. Paid from the owner's monthly Claude API credit under
+ * key read from a mounted secret file, the official SDK's client with no retries and its logging off, the prices,
+ * the shared day's spend and its state file. Paid from the owner's monthly Claude API credit under
  * governance/chat-work-authority-policy.json's OWNER_ANSWER_301A, beneath its own daily cap in USD, which with the
- * meaning judge's and the planner's stays within the owner's USD 7 a day (OWNER_DAILY_CEILING_WITH_REVIEW_USD), and a number of
- * calls per account and day. AskRigor stores nothing it sends or receives here: the key's digest and the day's numbers
- * stay in process memory, and the numbers also in the state file when ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE names one
- * (the same format as the planner's, in its own file).
+ * meaning judge's and the planner's stays within the owner's USD 7 a day (OWNER_DAILY_CEILING_WITH_REVIEW_USD).
+ * AskRigor stores nothing it sends or receives here: the key's digest and the day's spend stay in process memory,
+ * and the spend also in the state file when ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE names one (the same format as the
+ * planner's, in its own file).
  */
 
 /**
@@ -167,7 +167,7 @@ export interface AnswerReview {
 
 // light_lane (owner answer 302, 14 November 2026): finalize_research makes no review of a light look-up's draft, whose
 // plan gave it one task and one final check; the review is never called, so it counts nothing.
-export type ResearchReviewerSkipReason = "off" | "daily_budget" | "account_limit" | "timeout" | "refusal" | "error" |
+export type ResearchReviewerSkipReason = "off" | "daily_budget" | "timeout" | "refusal" | "error" |
   "unreadable" | "given_before" | "light_lane" | "draft_over_limit";
 export type ResearchReviewing =
   | { status: "reviewed"; review: AnswerReview }
@@ -258,7 +258,6 @@ export function answerReviewOf(reply: unknown, searches: number, key = "\u0000")
 const NOT_RUN_WORDS: Readonly<Record<Exclude<ResearchReviewerSkipReason, "off" | "given_before" | "light_lane" | "draft_over_limit">,
   string>> = {
   daily_budget: "its budget for today is used up",
-  account_limit: "this account's reviews for today are used up",
   timeout: "it took too long",
   refusal: "the model declined",
   error: "the call failed",
@@ -383,7 +382,6 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   const given = new Map<string, { until: number; call: object }>();
   let day = "";
   let spent = 0;
-  // By each account's digest, as the state file names it, so a count is looked up the same way after a restart.
   const today = () => new Date(now()).toISOString().slice(0, 10);
   const stateFile = env.ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE?.trim() || undefined;
   const writeFile = dependencies.writeFile ?? replaceFile;

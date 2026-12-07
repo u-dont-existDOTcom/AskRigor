@@ -1172,18 +1172,19 @@ function plannedLeftOut(value: unknown, tasks: readonly PlanTask[], count: numbe
 }
 
 /**
- * The day's counts as the state file holds them: the UTC day, the day's spend in USD with what is held for running
- * calls, and each account's new calls that day. An account is named by the first 16 hex characters of the SHA-256 of
- * its account key, never by the key.
+ * The shared day's spend as the state file holds it: the UTC day and the USD held for or charged to running calls.
+ * Legacy account_calls are discarded before validation, so old counters can neither refuse calls nor invalidate spend.
  */
-export const stateSchema = z.strictObject({
+export const stateSchema = z.preprocess((value) => {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return value;
+  const { account_calls: _retired, ...current } = value as Record<string, unknown>;
+  return current;
+}, z.strictObject({
   schema_version: z.literal(1),
   utc_day: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/u),
   // A number is finite here: a figure too large to hold (1e999) parses to infinity, and is not one.
   spent_usd: z.number().nonnegative(),
-  // Legacy per-account counters are accepted on read, ignored, and omitted on the next write.
-  account_calls: z.record(z.string().regex(/^[0-9a-f]{16}$/u), z.number().int().nonnegative()).optional(),
-});
+}));
 export type ResearchPlannerState = z.output<typeof stateSchema>;
 
 /** The counts a state file's text holds, or undefined when it is not a file as the planner writes it. */
@@ -1194,7 +1195,7 @@ export function plannerStateOf(text: string): ResearchPlannerState | undefined {
   return parsed.success ? parsed.data : undefined;
 }
 
-/** An account as the day's counts name it, in memory and in the state file. */
+/** A digest used only for process-local account caches and pause records; never written to the spend state file. */
 export const accountDigest = (accountKey: string): string =>
   createHash("sha256").update(accountKey).digest("hex").slice(0, 16);
 
@@ -1624,7 +1625,6 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
   return {
     enabled: true,
     dailyCapUsd: cap,
-    accountDailyCalls: accountCalls,
     readDossierPrivacy,
     pausedUntil,
     pause(accountKey, minutes) {
