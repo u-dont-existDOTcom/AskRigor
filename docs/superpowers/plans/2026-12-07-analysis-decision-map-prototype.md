@@ -1,7 +1,7 @@
 # Optional analysis decision-map prototype
 
 Date: 2026-12-07  
-Status: implementation in progress; draft pull request only  
+Status: draft pull request open; CI pending; no merge or deployment  
 Branch: `task/analysis-decision-map-prototype-20261207`  
 Base: `main` at `578cc6fd6c15e4b57419dccd81bcf850622a7f76`
 
