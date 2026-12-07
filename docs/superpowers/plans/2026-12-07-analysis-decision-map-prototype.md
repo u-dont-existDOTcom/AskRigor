@@ -1,0 +1,89 @@
+# Optional analysis decision-map prototype
+
+Date: 2026-12-07  
+Status: implementation in progress; draft pull request only  
+Branch: `task/analysis-decision-map-prototype-20261207`  
+Base: `main` at `578cc6fd6c15e4b57419dccd81bcf850622a7f76`
+
+## Owner objective
+
+Implement the optional analysis-decision-map proposal from the general AskRigor multiverse-methodology synthesis. Extend the existing source-linked individual-study and systematic-review audit workflows. Make material analytical choices and their consequences explicit without making multiverse analysis mandatory or turning specification counts into evidence.
+
+The general research synthesis remains in draft PR #640, including memo 17, “Multiverse Analysis and Analytic Flexibility.” This implementation branch is based on main and does not depend on merging that documentation PR.
+
+## Hard boundaries
+
+- Draft PR only. No merge, release, deployment, or production mutation.
+- Do not edit canonical HRP or Universal protocol files.
+- Do not add a new audit workflow, final-check blocker, or universal robustness score.
+- Do not generate a Cartesian product of every possible option.
+- Do not average results across different estimands or interpret pipeline frequency as probability of truth.
+- Keep RoB 2, ROBINS-I/E, QUADAS-3, PROBAST+AI and qualitative appraisal tools separate; their findings can inform the map but are not folded into its score.
+- Omission of the map must preserve the existing study/review audit behavior.
+
+## Existing architecture used
+
+- `studyMethodAuditSubmissionSchema` and `validateStudyMethodAudit`
+- `studyMethodAuditExternalSubmissionSchema` and `validateStudyMethodAuditWithExternalEvidence`
+- `reviewMethodAuditSubmissionSchema` and `validateReviewMethodAudit`
+- Existing hash-bound study/review audit receipts
+- Existing source-free living-evidence contribution and study-audit reuse paths
+
+No second audit route or new scoring layer is introduced.
+
+## Contract design
+
+New contract module: `packages/contracts/src/analysis-decision-map.ts`.
+
+It exports two optional contracts:
+
+- `analysisDecisionMapSchema` for individual studies
+- `reviewDecisionMapSchema` for systematic reviews and meta-analyses
+
+Each map records:
+
+1. Explicit target/estimand panels with population, exposure/program, comparator, outcome, time origin, horizon and setting.
+2. Decision nodes, alternative options, their rationale and defensibility classification.
+3. Decision timing relative to outcome visibility, protocol status and the basis from which the decision is known.
+4. Dependencies and compatibility constraints between options.
+5. Explicit named pipelines, with defensibility, equivalence, data/code availability, execution status and run provenance when actually rerun.
+6. A result row for every pipeline, including not-reported, unavailable and failed cases.
+7. Pairwise pipeline relationships that separately record pipeline similarity and dataset relationship/similarity, plus common-mode risks and untested assumptions.
+8. Development/validation phase, plan freeze status and whether validation data were used for retuning.
+9. A declared analysis-universe coverage status and omitted/unresolved alternatives.
+
+The contract is descriptive, non-scoring and strict. It rejects unknown IDs, duplicate options, invalid combinations, mismatched target/result assignments, unsupported execution-status combinations, invalid source-block formats, and false independent-validation declarations.
+
+## Integration
+
+- Add optional `analysis_decision_map` to the existing individual-study submission shape. The shared shape also carries it through the external-evidence study submission and receipt.
+- Add optional `review_decision_map` to the existing review submission and receipt.
+- Validate every map evidence-block ID against the exact acquired document's known blocks.
+- Include the map in the existing submission hash, audit receipt, source-free contribution and repository reuse path.
+- Preserve the existing 13 study-audit and 12 review-audit domains. The map is not a new appraisal domain or final-check gate.
+- Update MCP tool descriptions to document the optional fields and their source/hash behavior.
+
+## Regression coverage
+
+- Valid optional study and review maps.
+- Existing audit tests remain map-omitted controls.
+- Unknown evidence-block IDs rejected in study, external-evidence study and review routes.
+- Pipeline dependencies and incompatibilities enforced even when individual options are separately included.
+- Core-defensible pipelines cannot contain contested, unsupported or unknown options.
+- Pairwise dependence references must name real pipelines.
+- Pipeline and dataset similarity are represented separately.
+- Results remain attached to the pipeline's target; different estimands stay in separate panels.
+- Validation cannot be labelled independent after validation data were used for retuning.
+- A rerun requires a run manifest and can carry a computed result.
+- Study and review contributions preserve the map inside the existing hash-bound receipt; study repository reuse revalidates and returns it.
+
+## Acceptance
+
+1. All changed files are on this branch and the branch diff contains only this prototype and its documentation.
+2. Typecheck, tests and build pass in CI.
+3. The PR remains draft and unmerged.
+4. No canonical protocol file, production environment or unrelated task state is changed.
+
+## Known protocol/tool limitation
+
+AskRigor's connected research planner was unavailable for this task because the account had reached its daily 20-call limit. The plain answer was registered and the Atlas was screened; the lexical frontier search returned no matching stored record. This does not block bounded implementation work, but no claim is made that AskRigor's own `plan_research` call ran or that a new literature review was completed.
