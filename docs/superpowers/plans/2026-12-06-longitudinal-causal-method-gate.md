@@ -203,3 +203,25 @@ The latest authoritative execution state is in `tasks/ACTIVE-TASK.json`. Its fir
 ## Execution-packet consistency repair — 2026-12-07
 
 A final mechanical readback found stale cross-file pointers in the private execution instructions: the manual packet and evaluation protocol still named the superseded case-review directive hash, and the evaluation protocol still described a three-chat route. Both private files have now been corrected. The route is four Temporary Chats: independent case review, baseline producer, candidate producer, blinded grader. The public active-task lock and this plan now pin the corrected private packet hashes and branch head. The model inputs, private grader key, and case-review directive did not change. The benchmark remains DRAFT / NOT FROZEN / NOT RUN.
+
+
+## 2026-12-07 — v3 repair after independent review
+
+**Original objective preserved:** test whether a conditional extension to StudyMethodReliabilityGate improves detection and diagnosis of longitudinal causal-method problems without over-triggering relative to unchanged HRP. Do not expand the Global Remedy Atlas or change canonical HRP/Universal.
+
+### Completed
+- Ran a blind Claude Opus 5.5 CLI review, then a separate fresh-process key reconciliation. Both reports are saved privately in the owner-pages v2 folder.
+- Preserved v2 as an immutable reviewed packet; created v3 model inputs and candidate rule.
+- Repaired LCM-06, LCM-10, LCM-12, LCM-18, LCM-21 and LCM-22.
+- Added three harder near-miss negative controls by revising LCM-01, LCM-13 and LCM-17 without changing the 22-case count.
+- Added a neutral common review-needed output field and analysis-level assessments for multi-analysis cases.
+- Updated the private key, scoring protocol, manual packet, review directive and run receipt in the private v3 workspace.
+- Corrected source identities, source registry, coverage map and relevant audit notes.
+
+### Remaining gate
+1. Run a fresh focused Claude Code CLI review using the private v3 `CASE-REVIEW-DIRECTIVE.md`, in a new non-persistent process with the v3 key and sources. Preserve the blind-first-pass then key-reconciliation sequence.
+2. If the verdict is REVISE/BLOCK, make only the bounded repairs identified and obtain another fresh review. Do not run producing arms.
+3. Only after PASS, freeze exact v3 input/rule/key/protocol hashes and run the two matched no-retrieval producing chats plus one blinded grader chat. Keep all raw outputs and the grader key private.
+4. Report the paired per-case differences and pilot limitations. No production HRP change, PR, merge or deployment is authorized by this plan.
+
+**Status:** v3 prepared; independent focused review pending; no model arms run; no freeze.
