@@ -40,7 +40,7 @@ const requirementsSchema = z.strictObject({
   reading_depth: z.enum(readingDepths),
 });
 
-// The connector uses this input only for a registration in the caller's development test window.
+// The connector uses this input for every dev-account registration; the caller owns planning and no paid API fallback exists.
 export const ownAiPlanningInputs = { own_ai_plan: z.unknown().optional() };
 
 const receipt = z.string().min(1).max(RESEARCH_RECEIPT_MAX_CHARACTERS);
@@ -59,7 +59,7 @@ export const OWN_AI_REPAIR = "Fix the listed parts and send the whole plan again
   "arguments and receipt. If you cannot make a checked plan after a correction, send status unavailable with that receipt.";
 export const OWN_AI_FALLBACK = "Use the ordinary brief screen and write the research menu yourself. AskRigor made no " +
   "paid planning call. Keep the registered quick answer and follow the normal planning and final-check steps.";
-export const OWN_AI_REGISTER = URGENT_FIRST + " Use own_ai_planner to make the plan. Then call manage_research_access with action " +
+export const OWN_AI_REGISTER = URGENT_FIRST + " Use your authenticated local Claude/Codex/Gemini CLI when available; otherwise use this caller's own subscription-backed AI and web tools. Do not invoke a paid model API. Use own_ai_planner to make the plan. Then call manage_research_access with action " +
   "register_plain_answer again, keeping the original arguments and adding the requested later_inputs.own_ai_plan. " +
   "Wait for the plan check before deep research.";
 
@@ -101,7 +101,9 @@ export function ownAiPlannerRequest(rules: PlannerRules, receipt: string) {
       reply: "Your plan in the reply_schema shape.",
     },
     instruction: [
-      "You are the planner for this question. Use the exact rubric and reply_schema. Build its input from the original " +
+      "You are the planner for this question. Use the exact rubric and reply_schema. Prefer the authenticated local CLI " +
+      "available in this environment; never call a paid model API or fall back to one. If no local CLI is available, " +
+      "use the invoking app's own subscription-backed model and web-search tools. Build its input from the original " +
       "registration and this chat, with today as given and menu_history null. Use your own web search for the initial " +
       "screen and report the actual search count. AskRigor can check your declarations and the plan's structure.",
       REQUIREMENTS_GUIDANCE,

@@ -454,9 +454,9 @@ export function fullProtocolModeFromEnv(value = process.env.ASKRIGOR_FULL_PROTOC
   return researchSwitchMode(value);
 }
 
-/** W13: only an explicitly opened development-account test window can choose the caller's planner. */
-export function ownAiPlannerModeFromEnv(value = process.env.ASKRIGOR_OWN_AI_PLANNER): "off" | "trial" {
-  return value?.trim() === "trial" ? "trial" : "off";
+/** Current owner decision: caller-owned planning is permanent for dev accounts; the old trial/API switch is retired. */
+export function ownAiPlannerModeFromEnv(_value = process.env.ASKRIGOR_OWN_AI_PLANNER): "dev" {
+  return "dev";
 }
 
 /**
