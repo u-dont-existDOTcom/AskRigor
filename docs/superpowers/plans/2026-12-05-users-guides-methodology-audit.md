@@ -425,3 +425,23 @@ The main gap is structural: the current study/review audits record narrative dom
 The multiverse memo is scoped to AskRigor's general scientific research-assessment methodology. It is a bounded synthesis of major methods relevant to that objective, not an exhaustive systematic review of every cited paper.
 
 No canonical HRP/Universal files, runtime code, published tool list, release or deployment were changed.
+
+## Expanded multiverse synthesis and final implementation crosswalk — 2026-12-07
+
+Memo 17 has been expanded with a source-grounded synthesis of the interdisciplinary 2026 guide, the 2025 Auspurg / Ganslmeier-Vlandas exchange, full-text specification-curve and many-analyst studies, a replication-degrees-of-freedom example, and the preregistration/pre-analysis-plan evidence.
+
+The main conceptual refinements are:
+- The core multiverse is a defensible pipeline set for a specified target and dataset. Estimand variants, causal-assumption scenarios, known-truth DGP simulation, analyst discovery, source/corpus selection and independent validation are related layers but should not all be blindly crossed into one Cartesian product.
+- Defensibility is contested. Avoid both mechanical inclusion of every combination and overly narrow pruning that hard-codes one school of theory. Preserve core-defensible, contested-defensible, alternative-target, unsupported and unknown states.
+- Equivalence is purpose-relative and needs an explicit criterion and threshold. Covariate variation may change the estimand or causal identification rather than merely provide a same-estimand robustness check.
+- Pipeline similarity and dataset similarity are distinct; overlapping pipelines are dependent, and similar processed datasets can make consistency appear stronger than it is.
+- Probabilistic uncertainty within a pipeline differs from possibilistic uncertainty across pipelines. Specification frequencies are not probabilities of truth.
+- Specification-curve inference is specialized null-generating resampling with design-specific assumptions, not a generic p-value over a multiverse. No pipeline vote-count or ordinary independent-sample test is appropriate.
+- A multiverse cannot discover every tacit analyst decision; many-analyst work is a useful complementary discovery method. It does not turn analyst frequency into truth.
+- Preregistration timestamps are not enough. The specificity and timing of the protocol/statistical-analysis plan, outcome visibility, amendments and deviations must be checked.
+
+Current main-branch coverage was rechecked. HRP already has an epistemic phase router, multiplicity/risk-window rules, interpretation and method-reliability gates. Study and review audit schemas have relevant narrative domains, and Study Lab has selected influence analyses. The remaining implementation gap is a structured, queryable analysis-decision map and per-target results matrix; this is not a lack of broad principles.
+
+**Recommended final change:** optional, nonblocking, descriptive analysis_decision_map in the study-method-audit runtime input, with a review-level counterpart only when a review has material synthesis choices. Do not make multiverse computation mandatory for every paper, do not add a new final-check blocker, and do not modify canonical HRP/Universal until the owner separately approves a scientific-method change.
+
+No code, canonical protocol, published tool list, release or deployment has been changed in this pass.
