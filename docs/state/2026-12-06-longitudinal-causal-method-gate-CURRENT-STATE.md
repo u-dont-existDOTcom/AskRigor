@@ -338,3 +338,14 @@ Known mechanical v3 issues already confirmed independently:
 - LCM-22's top-level key says `mixed` while both analysis-level key findings currently say `no_material_defect`.
 
 v3 remains DRAFT / NOT FROZEN / NOT RUN. The owner outcome remains open: the paired baseline-versus-candidate behavioral comparison has not happened.
+
+
+## Stage 3C blind review launched — 2026-12-07
+
+A fresh Claude Code CLI process is reviewing the exact v4 model-facing inputs, candidate rule, coverage notes, manual packet, evaluation protocol, HRP and Universal. It has local Read/Grep/Glob only; no WebFetch, network, MCP, private grader key, source registry or prior review reports.
+
+- Process PID: `2995241`.
+- Prompt SHA-256: `7f3290ee931cae007e78add7702e3d68fa64934c9310c6f9dce7c9988c650bea`.
+- Working directory: `/tmp/askrigor-v4-stage3c-20261207`.
+- Output: `result.json`; stderr: `stderr.log`.
+- v4 remains DRAFT / NOT FROZEN / NOT RUN. No model arms or grader outputs exist.
