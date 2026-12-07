@@ -17,6 +17,7 @@ The general research synthesis remains in draft PR #640, including memo 17, “M
 - Do not edit canonical HRP or Universal protocol files.
 - Do not add a new audit workflow, final-check blocker, or universal robustness score.
 - Do not generate a Cartesian product of every possible option.
+- Do not add an automatic multiverse execution engine or data-generating simulation. The prototype records only explicitly named reported, reconstructed, hypothetical, unavailable or actually rerun pipelines.
 - Do not average results across different estimands or interpret pipeline frequency as probability of truth.
 - Keep RoB 2, ROBINS-I/E, QUADAS-3, PROBAST+AI and qualitative appraisal tools separate; their findings can inform the map but are not folded into its score.
 - Omission of the map must preserve the existing study/review audit behavior.
