@@ -132,8 +132,8 @@ The only active development pilot is the 22-case v2 packet. The 9-, 18-, 20-, 21
 
 - Public model inputs: `benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl`, branch `chat/longitudinal-causal-method-gate-20261206`, blob SHA `ef360f5dddea4cf777b74ed319c3ef8db8328075`.
 - Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v2`, blob SHA `0f85835ece49a387db73b658ad3c928a9fd4be2a`.
-- Private evaluation protocol: same private branch, blob SHA `bab2e533cbe8620d8021e0e312b9510f22f3b2af`.
-- Private manual execution packet: same private branch, blob SHA `448bdd019a3b173fdd912eab99a440f944a51f87`.
+- Private evaluation protocol: same private branch, blob SHA `d151342cfde8a3043e839c175ca9b68c226fa9ed`.
+- Private manual execution packet: same private branch, blob SHA `81eaa502f30f72a7f74f2ee88cefcbdb0f77753a`.
 - Candidate rule: `docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md`, blob SHA `483d062d8fd875f8792fca89e6d9b4aeac32d420`.
 - The public model-input JSONL contains exactly 22 unique records with only `case_id` and `case_text`; the private key contains 22 matching IDs. No expected answers, classifications, rubric, or source mapping are in the model-facing file.
 
@@ -158,9 +158,9 @@ The only active paired-evaluation packet is **v2**. The earlier v1 and all preli
 
 - Public model inputs: `benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl`, blob `ef360f5dddea4cf777b74ed319c3ef8db8328075` (22 cases).
 - Private grader key: `u-dont-existDOTcom/owner-pages`, branch `research/askrigor-longitudinal-causal-benchmark-v2`, blob `0f85835ece49a387db73b658ad3c928a9fd4be2a`.
-- Private evaluation protocol: same branch, blob `bab2e533cbe8620d8021e0e312b9510f22f3b2af`.
+- Private evaluation protocol: same branch, blob `d151342cfde8a3043e839c175ca9b68c226fa9ed`.
 - Private case-review directive: same branch, blob `73bcdcc31116a25a9dda70dc1c93c4accf67d182`.
-- Private manual execution packet: same branch, blob `448bdd019a3b173fdd912eab99a440f944a51f87`.
+- Private manual execution packet: same branch, blob `81eaa502f30f72a7f74f2ee88cefcbdb0f77753a`.
 - Composition: 9 core causal-method defects; 1 source-version interpretation case; 7 adequate/qualified trigger controls; 4 no-trigger controls; 1 target-trial-only control. Total 22; 17 specialized triggers and 5 nontriggers.
 - LCM-21 adds Dickerman et al. 2019 as an adequate per-protocol/target-trial method control without treatment-confounder feedback. LCM-22 adds the Rochon et al. 2016 randomized per-protocol MSM control; LCM-05 remains the randomized ITT no-trigger control. This tests the distinction between randomized ITT and a hypothetical per-protocol effect under time-varying adherence confounding.
 - Exact IDs and hashes are bound in `tasks/ACTIVE-TASK.json`. The private protocol and manual packet both pin the public input and private grader-key blobs. No model outputs or scores exist; v2 is prepared but not frozen or run.
@@ -177,8 +177,8 @@ The current active task lock is authoritative. Benchmark v1 and its artifacts ar
 
 - Public model-facing inputs: benchmarks/longitudinal-causal-method-gate/v2/MODEL-INPUTS.jsonl, 22 cases, blob ef360f5dddea4cf777b74ed319c3ef8db8328075.
 - Private grader key: owner-pages branch research/askrigor-longitudinal-causal-benchmark-v2, GRADER-KEY.json, blob 0f85835ece49a387db73b658ad3c928a9fd4be2a.
-- Private evaluation protocol: same branch, EVALUATION-PROTOCOL.md, blob bab2e533cbe8620d8021e0e312b9510f22f3b2af.
-- Private manual execution packet: same branch, MANUAL-CHAT-EXECUTION-PACKET.md, blob 448bdd019a3b173fdd912eab99a440f944a51f87.
+- Private evaluation protocol: same branch, EVALUATION-PROTOCOL.md, blob d151342cfde8a3043e839c175ca9b68c226fa9ed.
+- Private manual execution packet: same branch, MANUAL-CHAT-EXECUTION-PACKET.md, blob 81eaa502f30f72a7f74f2ee88cefcbdb0f77753a.
 - Candidate rule: public branch docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md, blob 483d062d8fd875f8792fca89e6d9b4aeac32d420.
 
 The v2 composition is 9 core causal-method defects, 1 source-version interpretation case, 7 adequate-method trigger controls, 4 no-trigger controls and 1 target-trial-only control (17 specialized triggers, 5 nontriggers). The private CASE-REVIEW-DIRECTIVE.md (blob 73bcdcc31116a25a9dda70dc1c93c4accf67d182) requires an independent review chat before freezing. The public inputs and private key contain 22 unique matching case IDs. Model-facing records contain only case_id and case_text; expected diagnoses remain private.
@@ -198,3 +198,8 @@ The next step is not model execution. First obtain an independent fresh-context 
 This plan is subordinate to the unchanged owner outcome stated in the active task lock: determine whether a conditional extension to StudyMethodReliabilityGate improves detection and diagnosis over unchanged HRP without over-triggering. Source audits, version reconciliation, access receipts, hash refreshes and independent case review are prerequisites/supporting evidence; none substitutes for the paired behavioral comparison.
 
 The latest authoritative execution state is in `tasks/ACTIVE-TASK.json`. Its first remaining gate is the independent 22-case review, not further broad source discovery. The current private packet hashes are pinned there. The Wiley Supporting Information tab and Cain figure pixels are bounded, nonblocking access gaps unless the independent reviewer shows a benchmark case depends on them. The current Caniglia LCM-18 key explicitly flags the journal's residual current-strategy/lagged-identification timing mismatch without alleging an empirical implementation error.
+
+
+## Execution-packet consistency repair — 2026-12-07
+
+A final mechanical readback found stale cross-file pointers in the private execution instructions: the manual packet and evaluation protocol still named the superseded case-review directive hash, and the evaluation protocol still described a three-chat route. Both private files have now been corrected. The route is four Temporary Chats: independent case review, baseline producer, candidate producer, blinded grader. The public active-task lock and this plan now pin the corrected private packet hashes and branch head. The model inputs, private grader key, and case-review directive did not change. The benchmark remains DRAFT / NOT FROZEN / NOT RUN.
