@@ -451,6 +451,7 @@ function singlePipelineDecisionMap(blockId: string) {
       coverage_state: "not_reported",
       pipeline_kind: "unavailable",
       execution_note: "No executable specification is available.",
+      analyst_provenance: "unknown",
       evidence_block_ids: [blockId],
     }],
     results_matrix: [{
