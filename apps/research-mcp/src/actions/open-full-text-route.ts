@@ -683,7 +683,7 @@ export function createOpenFullTextActionRoutes(
   function studyAuditRoute(): ActionRoute {
     return route({
       operationId: "validate_study_method_audit",
-      description: "Validates a source-linked study-method audit only after the exact full text was read to exhaustion. Randomization or publication labels are not reliability verdicts.",
+      description: "Validates a source-linked study-method audit only after the exact full text was read to exhaustion. Optionally accepts a non-scoring analysis_decision_map with source-linked choices, compatibility, timing, pipeline provenance, pairwise dependence and per-estimand results; omission preserves the existing audit behavior. Randomization or publication labels are not reliability verdicts.",
       inputSchema: studyMethodAuditActionInputSchema,
       outputSchema: studyMethodAuditRouteOutputSchema,
       async handle(input) {
@@ -703,7 +703,7 @@ export function createOpenFullTextActionRoutes(
   function reviewAuditRoute(): ActionRoute {
     return route({
       operationId: "validate_review_method_audit",
-      description: "Validates a source-linked systematic-review, meta-analysis, or guideline-method audit only after the exact full text was read to exhaustion. Review labels and pooled estimates are not authority verdicts.",
+      description: "Validates a source-linked systematic-review, meta-analysis, or guideline-method audit only after the exact full text was read to exhaustion. Optionally accepts a non-scoring review_decision_map with source-linked evidence-selection and synthesis choices, compatibility, timing, pipeline provenance, pairwise dependence and separate estimand results; omission preserves the existing audit behavior. Review labels and pooled estimates are not authority verdicts.",
       inputSchema: reviewMethodAuditActionInputSchema,
       outputSchema: reviewMethodAuditActionOutputSchema,
       async handle(input) {
