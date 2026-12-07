@@ -260,3 +260,8 @@ The fresh Claude Opus 5.5 CLI key/source reconciliation completed and was saved 
 ## Stage 3C result — v4 REVISE, 2026-12-07
 
 The fresh Claude Opus 5.5 blind review completed and is saved privately at `u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v4-20261207/research/askrigor-longitudinal-causal-benchmark-v4/STAGE3C-BLIND-REVIEW-2026-12-07.md`, blob `07a3fc99a6284ea2a755aa89c5c4227301a09bf0`. Verdict **REVISE; not ready to freeze**. Four bounded repairs are required: LCM-18 source-version wording; control activation/scoring calibration; grader aggregation and pilot-signal outputs; symmetric anonymization and unscheduled-stop handling. Advisories include attachment acceptance/truncation receipt fields, untouched holdout before adoption, label reconciliation, LCM-13 and LCM-21 wording, and schema consistency. See the private report for exact findings. No Stage 3D, model arms, grading, freeze or PR yet.
+
+
+## Stage 3C repairs prepared — v4 focused re-review next
+
+The four material Stage 3C findings have been repaired in the unfrozen v4 draft. Current public/private artifact identities are recorded in the active task lock and current-state checkpoint. A fresh focused Stage 3C re-review must verify the changed artifacts without seeing the private key. Only after that PASS should a separate Stage 3D process reconcile the private key and source evidence. No model arms, grader, freeze, PR, merge or production changes.
