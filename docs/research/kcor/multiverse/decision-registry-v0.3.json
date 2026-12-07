@@ -808,7 +808,8 @@
       "time_origin": "First four accumulating weeks after the stabilization skip, not the first four calendar weeks from enrollment.",
       "formula": "H_open,d=sum_{j=0}^{w-1} h_obs,d(j); F_gamma(w)=expm1(gamma*w)/gamma; k_d(theta)=expm1(theta*H_open,d)/(theta*F_gamma(w)); theta=0 limit k_d=H_open,d/F_gamma(w).",
       "search": "Profile theta by minimizing squared residuals between observed and predicted marginal weekly hazard increments over designated quiet weeks, excluding opening calibration weeks; nonnegative nondecreasing gap offsets are reconstructed.",
-      "legacy_config_note": "k_anchor_tolerance, convergence_tol and max_iterations remain in the config object but are not consumed by the m206 fit_proportional early-calibrated fitter."
+      "legacy_config_note": "k_anchor_tolerance, convergence_tol and max_iterations remain in the config object but are not consumed by the m206 fit_proportional early-calibrated fitter.",
+      "setting": "k_anchor_weeks"
     },
     "separate_reporting_anchor": {
       "default_accumulating_weeks": 4,
