@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "taskId": "askrigor-longitudinal-causal-method-gate-v1",
-  "updatedAt": "2026-12-06T23:58:00Z",
+  "taskId": "askrigor-longitudinal-causal-method-gate-v3",
+  "updatedAt": "2026-12-07",
   "sources": [
     {
       "id": "robins-hernan-brumback-2000-theory",
@@ -169,14 +169,22 @@
       "identifier": "arXiv:2412.10245v3",
       "access": "full_pdf_located_audit_pending",
       "url": "https://arthurchatton.netlify.app/publication/chatton-sport-2025/chatton-sport-2025.pdf",
-      "notes": "Sequential Positivity Regression Tree method for diagnosing positivity violations across time and subgroups."
+      "notes": "arXiv:2412.10245v3 and author-hosted PDF are locators for the preprint version; the canonical published record is chatton-et-al-2025-sport (DOI 10.1097/EDE.0000000000001902; PMID 40856329; PMCID PMC12959193).",
+      "primaryUrl": "https://arxiv.org/abs/2412.10245",
+      "fullTextUrl": "https://arthurchatton.netlify.app/publication/chatton-sport-2025/chatton-sport-2025.pdf",
+      "canonicalRecordId": "chatton-et-al-2025-sport",
+      "status": "preprint_variant_record; full_pdf_located_audit_pending"
     },
     {
       "id": "hernan-et-al-2024",
       "title": "A structural description of biases that generate immortal time",
       "access": "full_text_record_inspected",
       "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11598638/",
-      "notes": "Explains selection and misclassification mechanisms from eligibility/assignment/follow-up misalignment; target-trial emulation aligns these at time zero."
+      "notes": "The PMC locator is available. The canonical journal record is hernan-et-al-2024-immortal-time (DOI 10.1097/EDE.0000000000001808; PMID 39494894; PMCID PMC11598638).",
+      "primaryUrl": "https://pubmed.ncbi.nlm.nih.gov/39494894/",
+      "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11598638/",
+      "canonicalRecordId": "hernan-et-al-2024-immortal-time",
+      "status": "duplicate_bibliographic_variant_record"
     },
     {
       "id": "caniglia-2021-journal-simulation-code",
@@ -288,34 +296,77 @@
       "researchReceipt": "rr1~study_audit~doi=10.1016%2Fj.conctc.2016.10.005,fig=consistent,figv=6.9+57.7+58.6,handle=aft1_utvoxhcg95GdlEhBAqw6tzKq29Ag8u8W,id=10.1016%2Fj.conctc.2016.10.005,pmcid=PMC5124349,pmid=27900372,status=complete_with_unresolved_fields,t=1796592892081,url=https%3A%2F%2Fdoi.org%2F10.1016%2Fj.conctc.2016.10.005~1796592892~GQRAJCJEw0__6eteeKoF_A"
     },
     {
-      "id": "rochon-et-al-2016-rct-per-protocol",
+      "id": "ravussin-et-al-2015-calorie-restriction-rct",
       "title": "A 2-Year Randomized Controlled Trial of Human Caloric Restriction: Feasibility and Effects on Predictors of Health Span and Longevity",
-      "authors": "Rochon et al.",
-      "year": 2016,
-      "doi": "10.1093/ajcn/nqw104",
-      "status": "full_text_audited",
+      "authors": "Eric Ravussin; Leanne M. Redman; James Rochon; et al.",
+      "year": 2015,
+      "doi": "10.1093/gerona/glv057",
+      "status": "corrected_identifier_and_authorship",
       "auditPath": "docs/audits/2026-12-06-rochon-2016-rct-adherence-msm-audit.md",
-      "notes": "CALERIE randomized trial with ITT and hypothetical full-adherence per-protocol estimands. Time-varying percent weight loss is affected by prior treatment and predicts future adherence and outcome; the per-protocol analysis uses a marginal structural model and stabilized adherence/early-discontinuation weights. The paper does not report a detailed weight distribution or ESS, and its positivity argument is limited."
+      "notes": "CALERIE Phase 2 randomized-trial report underlying the separate Rochon et al. 2016 MSM adherence analysis (DOI 10.1016/j.conctc.2016.10.005). The previous DOI 10.1093/ajcn/nqw104 was misassigned and is not the DOI for this article.",
+      "pmid": "26187233",
+      "pmcid": "PMC4841173",
+      "primaryUrl": "https://doi.org/10.1093/gerona/glv057",
+      "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4841173/",
+      "access": "bibliographic_identity_corrected; full_text_locator_verified"
     },
     {
-      "id": "coffman-et-al-2016-rct-itt",
-      "title": "Effects of Caloric Restriction on Health-Related Quality of Life in Healthy Adults: The CALERIE 2 Randomized Controlled Trial",
-      "authors": "Coffman et al.",
+      "id": "martin-et-al-2016-calorie-restriction-itt",
+      "title": "Effect of Calorie Restriction on Mood, Quality of Life, Sleep, and Sexual Function in Healthy Nonobese Adults: The CALERIE 2 Randomized Clinical Trial",
+      "authors": "Corby K. Martin; Manju Bhapkar; Anastassios G. Pittas; et al.",
       "year": 2016,
-      "doi": "10.1093/ajcn/nqw206",
-      "status": "full_text_audited",
+      "doi": "10.1001/jamainternmed.2016.1189",
+      "status": "corrected_title_authors_and_identifier",
       "auditPath": "docs/audits/2026-12-06-coffman-2016-longitudinal-rct-negative-control-audit.md",
-      "notes": "Randomized assignment and ITT repeated-measures analysis. No per-protocol or sustained-adherence causal estimand is claimed; discontinuation remains within assigned groups. Useful negative control for not demanding per-protocol IPCW merely because follow-up or adherence is imperfect."
+      "notes": "Companion CALERIE Phase 2 randomized ITT report. The previous title/DOI pair (10.1093/ajcn/nqw206) was misassigned. Do not attribute the separate per-protocol MSM analysis to this ITT report.",
+      "pmid": "27136347",
+      "pmcid": "PMC4905696",
+      "primaryUrl": "https://doi.org/10.1001/jamainternmed.2016.1189",
+      "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4905696/",
+      "access": "bibliographic_identity_corrected; full_text_locator_verified"
     },
     {
-      "id": "dickerman-et-al-2019-sequential-trial-per-protocol",
-      "title": "Sequential trial emulation for per-protocol effects with time-varying treatments",
-      "authors": "Dickerman et al.",
+      "id": "galea-keyes-2019-population-health-science",
+      "title": "Epidemiology at the Heart of Population Health Science",
+      "authors": "Sandro Galea; Katherine M. Keyes",
       "year": 2019,
       "doi": "10.1093/aje/kwy222",
-      "status": "full_text_audited",
+      "status": "wrong_identifier_reassigned",
       "auditPath": "docs/audits/2026-12-06-dickerman-2019-sequential-trial-per-protocol-audit.md",
-      "notes": "Target-trial/per-protocol design with sequential eligible cohorts and explicit strategy-specific follow-up. In the case used for benchmark LCM-21, the time-varying covariates are not affected by prior treatment, so treatment-confounder feedback is absent; the specialized method review still triggers because of the per-protocol/dynamic strategy, but the reviewer must not invent a feedback defect."
+      "notes": "This DOI resolves to the Galea and Keyes commentary, not to a Dickerman sequential-trial paper. Do not cite it as a longitudinal causal-method source. LCM-21 is supported by Dickerman et al. 2019, DOI 10.1038/s41591-019-0597-x.",
+      "pmid": "30877307",
+      "pmcid": null,
+      "primaryUrl": "https://pubmed.ncbi.nlm.nih.gov/30877307/",
+      "fullTextUrl": null,
+      "access": "bibliographic_identity_verified; excluded_from_method_case_support"
+    },
+    {
+      "id": "cole-hernan-2008-ipw",
+      "title": "Constructing Inverse Probability Weights for Marginal Structural Models",
+      "authors": "Stephen R. Cole; Miguel A. Hernán",
+      "year": 2008,
+      "doi": "10.1093/aje/kwn164",
+      "pmid": "18682488",
+      "pmcid": "PMC2732954",
+      "primaryUrl": "https://doi.org/10.1093/aje/kwn164",
+      "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2732954/",
+      "access": "publisher_record_and_full_text_locator_verified",
+      "status": "verified_bibliographic_identity",
+      "notes": "Methodological source on consistency, exchangeability, positivity, weight-model specification, and weighting for time-varying confounders affected by prior exposure."
+    },
+    {
+      "id": "keogh-et-al-2023-sequential-trials-msm",
+      "title": "Causal inference in survival analysis using longitudinal observational data: Sequential trials and marginal structural models",
+      "authors": "Ruth H. Keogh; Jon Michael Gran; Shaun R. Seaman; Gwyneth Davies; Stijn Vansteelandt",
+      "year": 2023,
+      "doi": "10.1002/sim.9718",
+      "pmid": "37086186",
+      "pmcid": "PMC7614580",
+      "primaryUrl": "https://doi.org/10.1002/sim.9718",
+      "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7614580/",
+      "access": "publisher_record_and_full_text_locator_verified",
+      "status": "verified_bibliographic_identity",
+      "notes": "Compares sequential trials and MSM-IPTW for sustained treatment regimes; demonstrates when they can target the same estimand and how their assumptions and data use differ. Sequential-trial emulation is related to, but not automatically identical with, a dynamic-strategy trigger."
     }
   ]
 }
