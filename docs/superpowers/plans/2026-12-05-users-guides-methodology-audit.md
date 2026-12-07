@@ -410,7 +410,7 @@ These are synthetic logical tests only; they do not validate a clinical estimate
 
 ## Multiverse synthesis checkpoint — 2026-12-07
 
-Added memo 17, \`docs/research/users-guides-methodology-audit/17-multiverse-analysis-and-analytic-flexibility.md\`, to generalize the multiverse concepts beyond the KCOR case.
+Added memo 17, \`docs/research/users-guides-methodology-audit/17-multiverse-analysis-and-analytic-flexibility.md\`, as a general AskRigor synthesis of multiverse analysis and analytic flexibility.
 
 The synthesis separates target/estimand space, analysis/specification space, causal-assumption space, known-truth DGP space, analyst-discovery space, source/corpus-selection space, and deliberately invalid stress tests. It also clarifies that bootstrap is nested uncertainty estimation, not a separate multiverse; that specification frequency is not probability of truth; that different estimands must not be averaged; and that stable results across specifications can retain common-mode bias.
 
@@ -422,6 +422,6 @@ Current AskRigor coverage was checked against main:
 
 The main gap is structural: the current study/review audits record narrative domain findings, not a versioned, queryable registry binding estimands, decision nodes, admissibility/equivalence, outcome visibility, pipeline runs, DGP scenarios and independent-validation provenance. The proposed next step is an additive, initially nonblocking registry and results matrix, not a universal engine or a seventh final-check blocker.
 
-The KCOR-specific design remains a separate draft research lane. Its registries and runner contract are not a general AskRigor implementation; the runner is not implemented and the proposed independent validation remains pending. The new memo is a bounded synthesis of the major methods relevant to AskRigor, not an exhaustive systematic review of every cited paper.
+The multiverse memo is scoped to AskRigor's general scientific research-assessment methodology. It is a bounded synthesis of major methods relevant to that objective, not an exhaustive systematic review of every cited paper.
 
 No canonical HRP/Universal files, runtime code, published tool list, release or deployment were changed.
