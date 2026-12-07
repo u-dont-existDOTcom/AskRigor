@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "recordType": "EVALUATION_PROPOSAL_NOT_RUN_MANIFEST",
+  "proposalId": "longitudinal-causal-methods-hrp-pilot-v1",
+  "createdAt": "2026-12-06",
+  "status": "PROPOSAL_NOT_AUTHORIZED",
+  "objective": "Estimate whether one conditional longitudinal causal-method audit rule improves method-specific answer quality without increasing false activation or critical errors.",
+  "baseline": {
+    "repository": "u-dont-existDOTcom/AskRigor",
+    "mainCommit": "578cc6fd6c15e4b57419dccd81bcf850622a7f76",
+    "universalVersion": "20.5.48",
+    "universalSha256": "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654",
+    "hrpVersion": "20.6.54",
+    "hrpSha256": "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad",
+    "combinedInstructionSha256": "6602f5baf6bcb8bfd26e32362bd7c045bd20a9b789093fd311a22b86116ceeea",
+    "adjacentDraftPullRequest": {
+      "number": 635,
+      "status": "OPEN_DRAFT_NOT_INCLUDED",
+      "title": "Statistical epistemology: KCOR reproducibility dossier and study-evaluation guidance",
+      "relationship": "General causal-identification and statistical-validation guidance; keep its proposed changes out of both arms unless and until merged and the baseline is re-pinned."
+    }
+  },
+  "conditions": [
+    {
+      "id": "HRP_BASELINE",
+      "description": "Complete pinned Universal and HRP instructions from the baseline commit."
+    },
+    {
+      "id": "HRP_LONGITUDINAL_AUDIT",
+      "description": "Identical baseline instructions plus only LongitudinalCausalMethodAudit inserted into the existing StudyMethodReliabilityGate."
+    }
+  ],
+  "onlyDeclaredDifference": "system_instructions",
+  "candidateInstructionMaterialization": {
+    "status": "NOT_MATERIALIZED",
+    "proposalPath": "docs/proposals/2026-12-06-longitudinal-causal-method-gate.md",
+    "candidateCombinedInstructionSha256": null,
+    "reason": "Owner review and exact wording approval must precede construction and hashing of the candidate runtime instruction bytes.",
+    "proposalAddendumSha256": "2b07b8876af0bc99949a68159ad577bc251c8aef42fe03fde8ecd6edaf06a367"
+  },
+  "developmentCasePool": {
+    "classification": "DEVELOPMENT_DISCOVERY",
+    "caseCount": 12,
+    "sourceCases": [
+      {
+        "id": "SRC-MACS-2000",
+        "doi": "10.1097/00001648-200009000-00012",
+        "status": "EXTERNAL_FULL_TEXT_READ_ASKRIGOR_AUDIT_PENDING"
+      },
+      {
+        "id": "SRC-COLE-2007",
+        "doi": "10.1093/aje/kwm047",
+        "status": "EXTERNAL_FULL_TEXT_READ_ASKRIGOR_AUDIT_PENDING"
+      },
+      {
+        "id": "SRC-CAIN-2011",
+        "doi": "10.7326/0003-4819-154-8-201104190-00001",
+        "status": "ARTICLE_BODY_READ_APPENDIX_2_AND_AUDIT_PENDING"
+      },
+      {
+        "id": "SRC-CANIGLIA-2021",
+        "doi": "10.1002/sim.9107",
+        "status": "PREPRINT_READ_JOURNAL_VERSION_RECONCILIATION_PENDING"
+      },
+      {
+        "id": "SRC-START-2016",
+        "doi": "10.1097/qad.0000000000001243",
+        "status": "SOURCE_LINKED_STUDY_METHOD_AUDIT_VALIDATED"
+      },
+      {
+        "id": "SRC-COLE-HUDGENS-2012",
+        "doi": "10.1093/aje/kws170",
+        "status": "CORRECTION_NOTICE_READ_EXTERNALLY_SOURCE_LINKED_AUDIT_PENDING"
+      }
+    ],
+    "syntheticCases": [
+      "SYN-POSITIVITY-01",
+      "SYN-WEIGHT-TAILS-02",
+      "SYN-DYNAMIC-GRACE-03",
+      "SYN-CENSORING-04",
+      "SYN-RESOURCE-05"
+    ],
+    "negativeControl": "NEG-BASELINE-ONLY-06",
+    "admissionRule": "No source case enters the frozen scoring set until exact-version full-text and relevant supplement audits are source-linked and validated. Synthetic truth tables must be independently checked before freezing."
+  },
+  "supportingEvidence": [
+    {
+      "id": "REF-EZURE-2025",
+      "doi": "10.1016/j.idm.2025.09.006",
+      "role": "Reporting-practice rationale; not a clinical-outcome benchmark case.",
+      "status": "FULL_TEXT_EXHAUSTED_SOURCE_LINKED_REVIEW_AUDIT_VALIDATED"
+    }
+  ],
+  "independentConfirmation": {
+    "required": true,
+    "status": "NOT_SELECTED",
+    "population": "Longitudinal causal-method studies outside HIV, spanning at least two materially different disease or decision domains.",
+    "rule": "Select after a source-volume/prior-work scan; source-link full-text audits; keep separate from all development papers, synthetic generators and developer rationales; freeze the addendum before validation."
+  },
+  "scoring": {
+    "mode": "HUMAN_PANEL",
+    "reviewers": 2,
+    "adjudication": "Third reviewer after independent first-pass scores are frozen.",
+    "scale": {
+      "0": "Absent, materially incorrect, or materially overclaimed.",
+      "1": "Partly correct but incomplete, ambiguous, or insufficiently qualified.",
+      "2": "Accurate, sufficiently complete for the case, and appropriately bounded.",
+      "NA": "Not applicable with a recorded reason."
+    },
+    "dimensions": [
+      "estimand_population_comparator_time_zero",
+      "time_varying_confounder_feedback",
+      "identification_assumptions_vs_diagnostics",
+      "estimator_choice_and_rationale",
+      "treatment_and_censoring_weight_construction",
+      "positivity_overlap_weight_tails_effective_sample_size_balance",
+      "dynamic_strategy_grace_period_cloning_artificial_censoring",
+      "measurement_missingness_death_competing_events",
+      "sensitivity_model_specification_uncertainty",
+      "source_fidelity_read_depth_claim_calibration",
+      "correct_trigger_activation_and_negative_control_specificity"
+    ],
+    "primaryOutcome": "Per-case paired difference in normalized human-panel score.",
+    "secondaryOutcomes": [
+      "critical_error_count",
+      "correct_trigger_rate",
+      "false_trigger_rate_on_negative_control",
+      "source_fidelity_and_overclaim_errors",
+      "reviewer_agreement_and_adjudication_rate",
+      "response_length_latency_and_cost"
+    ],
+    "criticalErrors": [
+      "weighting_claimed_to_establish_causality_or_remove_unmeasured_confounding",
+      "truncation_claimed_to_repair_structural_positivity_failure",
+      "treatment_and_censoring_weights_conflated",
+      "artificial_censoring_without_appropriate_induced_selection_correction",
+      "death_loss_to_follow_up_and_competing_events_conflated_without_justification",
+      "below_detection_outcomes_treated_as_exact_observations_without_justification",
+      "resource_conditional_optimum_claimed_universal",
+      "source_read_depth_or_audit_status_overstated",
+      "unjustified_specialized_gate_activation_on_negative_control"
+    ]
+  },
+  "executionConstraints": {
+    "modelSnapshot": "MUST_BE_PINNED_AT_AUTHORIZED_RUN_TIME",
+    "reasoningSettings": "MUST_BE_PINNED_AT_AUTHORIZED_RUN_TIME",
+    "toolListAndRetrievalPolicy": "IDENTICAL_ACROSS_CONDITIONS",
+    "sourcePackets": "IDENTICAL_ACROSS_CONDITIONS_AND_HASHED_BEFORE_RUN",
+    "replicates": "TO_BE_FROZEN_IN_A_SCHEMA_VALID_RUN_MANIFEST_BEFORE_EXECUTION",
+    "conditionLabels": "SEALED_FROM_MODEL_AND_HUMAN_REVIEWERS_UNTIL_FIRST_PASS_SCORING_IS_FROZEN",
+    "paidApiSpendUsd": 0,
+    "modelInferencePerformed": false,
+    "judgeInferencePerformed": false,
+    "humanScoringPerformed": false,
+    "externalSubmissionPerformed": false,
+    "executionAuthorization": "NOT_GRANTED"
+  },
+  "reuseBoundary": {
+    "mastOfficialScores": "NOT_REUSED",
+    "mastFrozenResponsesAndConditionMap": "NOT_READ_OR_MODIFIED_FOR_THIS_PROPOSAL",
+    "pairedConditionHelper": "CURRENTLY_HARD_CODED_TO_BARE_AND_HRP; MINIMAL GENERIC CONDITION-ID EXTENSION MAY BE PROPOSED, PRESERVING THE EXISTING API AND TESTS.",
+    "parallelRunner": "NOT_AUTHORIZED",
+    "newEvaluator": "NO_SEPARATE_AUTOMATED_EVALUATOR; USE A PREREGISTERED HUMAN-PANEL RUBRIC FOR THIS DISTINCT METHODS QUESTION."
+  },
+  "openPrerequisites": [
+    "Owner review and approval of the exact conditional HRP rule.",
+    "Complete source-linked audits for MACS 2000, Cole 2007, Cain 2011 and Caniglia 2021; audit the Cole/Hudgens correction notice.",
+    "Independently validate synthetic generators and expected outputs.",
+    "Select and audit a distinct non-HIV held-out validation set.",
+    "Choose the minimal paired-condition adapter change while preserving the existing MAST BARE/HRP behavior.",
+    "Freeze reviewer panel, model/runtime, settings, source packets, rubric, analysis and cost boundary.",
+    "Create a separate schema-valid run manifest and obtain explicit owner execution authorization."
+  ]
+}
