@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   analysisDecisionMapSchema,
+  type AnalysisDecisionMap,
   externalStudyRelationshipSchema,
   okEnvelope,
 } from "@askrigor/contracts";
@@ -132,7 +133,7 @@ async function submission(): Promise<StudyMethodAuditSubmission> {
 }
 
 
-function analysisDecisionMap(methodsBlock: string, resultsBlock: string) {
+function analysisDecisionMap(methodsBlock: string, resultsBlock: string): AnalysisDecisionMap {
   const targetId = "function-12-weeks";
   return {
     map_version: "1.0" as const,
