@@ -9,7 +9,7 @@ import {
   validateReviewMethodAudit,
   type ReviewMethodAuditSubmission
 } from "../apps/research-mcp/src/index.js";
-import { reviewDecisionMapSchema } from "@askrigor/contracts";
+import { reviewDecisionMapSchema, type ReviewDecisionMap } from "@askrigor/contracts";
 import { createValidatedReviewAuditContribution } from "../apps/research-mcp/src/actions/review-audit-contribution.js";
 import {
   indexJatsStudyDocument,
@@ -91,7 +91,7 @@ async function submission(): Promise<ReviewMethodAuditSubmission> {
 }
 
 
-function reviewDecisionMap(methodsBlock: string, resultsBlock: string) {
+function reviewDecisionMap(methodsBlock: string, resultsBlock: string): ReviewDecisionMap {
   const broadTarget = "all-eligible-designs";
   const randomizedTarget = "randomized-only";
   return {
