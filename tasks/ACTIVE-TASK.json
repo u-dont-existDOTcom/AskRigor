@@ -52,7 +52,7 @@
     ],
     "zeroSpendRoute": "Claude CLI subscription for independent review; after PASS, three manual ChatGPT Temporary Chats for baseline, candidate and blinded grading.",
     "defectCases": 9,
-    "currentBlocker": "All four material Stage 3C findings have been repaired in the unfrozen v4 draft. A fresh read-only Stage 3C focused re-review is now running without the private key or source registry. Stage 3D key/source reconciliation remains blocked until focused-review PASS. No model arms, grading or freeze.",
+    "currentBlocker": "Stage 3C repairs are prepared and the fresh read-only focused re-review is running. It has no private key or source registry. Stage 3D key/source reconciliation remains blocked until this review returns PASS. No model arms, grading or freeze.",
     "manualExecutionPacketBlobSha": "fad99b05c5f31053986d4c5b05f26f7cbda30c22",
     "evaluationProtocolBlobSha": "6d09653f225a62a07859514c4bbcf09dbd7849d0",
     "caseReviewDirectiveBlobSha": "f7a662f9552412e9badfac2613b19308bf3c21c1",
@@ -151,7 +151,12 @@
     "publicDraftBranchHead": "9dac4f1585c5064b68a368d16289d46d9d821589",
     "modelInputsBlobSha": "4936624b547f4240e3cac047b9442ed0f3f17f34",
     "coverageNotesBlobSha": "019986a9ce5c7cd462119c9eeb47966f0588a298",
-    "candidateRuleBlobSha": "0b5f065cabdbcb8b983684b92f414d1abe572c5c"
+    "candidateRuleBlobSha": "0b5f065cabdbcb8b983684b92f414d1abe572c5c",
+    "stage3CFocusedReviewProcessPid": 3027409,
+    "stage3CFocusedReviewPromptPath": "/tmp/askrigor-v4-stage3c-focused-review-20261207/prompt.txt",
+    "stage3CFocusedReviewPromptSha256": "70c8d18946ce2fa8a3360a020ae2acceefcf5e4ceda5700ce369c3203cdae46b",
+    "stage3CFocusedReviewOutputPath": "/tmp/askrigor-v4-stage3c-focused-review-20261207/result.json",
+    "stage3CFocusedReviewErrorPath": "/tmp/askrigor-v4-stage3c-focused-review-20261207/stderr.log"
   },
   "benchmarkInputs": "benchmarks/longitudinal-causal-method-gate/v3/MODEL-INPUTS.jsonl",
   "benchmarkVersion": "v4",
