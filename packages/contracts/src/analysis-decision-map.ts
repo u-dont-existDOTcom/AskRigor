@@ -151,9 +151,11 @@ const riskSchema = z.object({
   evidence_block_ids: evidenceBlockIdsSchema,
 }).strict();
 
+const pipelinePairSchema = z.array(identifierSchema).length(2);
+
 const pipelineRelationshipSchema = z.object({
   relationship_id: identifierSchema,
-  pipeline_ids: z.array(identifierSchema).min(2).max(100),
+  pipeline_ids: pipelinePairSchema,
   pipeline_similarity: similaritySchema,
   pipeline_similarity_basis: nonEmptyText(1000),
   dataset_relationship: z.enum([
@@ -177,7 +179,9 @@ const dependenceAssessmentSchema = z.object({
     "not_applicable_single_pipeline",
     "unclear",
   ]),
+  relationship_coverage_rationale: nonEmptyText(1000),
   pipeline_relationships: z.array(pipelineRelationshipSchema).max(500),
+  unassessed_pipeline_pairs: z.array(pipelinePairSchema).max(500),
   common_mode_bias: z.array(riskSchema).max(100),
   untested_assumptions: z.array(riskSchema).max(100),
   evidence_block_ids: evidenceBlockIdsSchema,
@@ -649,27 +653,81 @@ function createDecisionMapSchema<
     ) {
       issue(
         ["dependence_assessment", "pipeline_relationships"],
-        "Assessed dependence coverage requires at least one explicit pipeline relationship.",
+        "Assessed dependence coverage requires at least one explicit pipeline pair.",
+      );
+    }
+    if (
+      dependence.relationship_coverage === "selected_pairs_assessed" &&
+      dependence.unassessed_pipeline_pairs.length === 0
+    ) {
+      issue(
+        ["dependence_assessment", "unassessed_pipeline_pairs"],
+        "Selected-pair coverage must name at least one material pair that remains unassessed.",
+      );
+    }
+    if (
+      dependence.relationship_coverage === "all_material_pairs_assessed" &&
+      dependence.unassessed_pipeline_pairs.length > 0
+    ) {
+      issue(
+        ["dependence_assessment", "unassessed_pipeline_pairs"],
+        "All-material-pairs coverage cannot leave a material pair explicitly unassessed.",
+      );
+    }
+    if (
+      dependence.relationship_coverage === "not_applicable_single_pipeline" &&
+      (dependence.pipeline_relationships.length > 0 || dependence.unassessed_pipeline_pairs.length > 0)
+    ) {
+      issue(
+        ["dependence_assessment"],
+        "Single-pipeline maps cannot declare pipeline pairs.",
       );
     }
     const relationshipIds = dependence.pipeline_relationships.map((item) => item.relationship_id);
     ensureUnique(relationshipIds, ["dependence_assessment", "pipeline_relationships"], "relationship_id");
+    const assessedPairKeys = new Set<string>();
     dependence.pipeline_relationships.forEach((relationship, relationshipIndex) => {
       ensureUnique(
         relationship.pipeline_ids,
         ["dependence_assessment", "pipeline_relationships", relationshipIndex, "pipeline_ids"],
         "pipeline_id",
       );
-      if (relationship.pipeline_ids.length > pipelineIds.length) {
+      const pairKey = [...relationship.pipeline_ids].sort().join("\\u0000");
+      if (assessedPairKeys.has(pairKey)) {
         issue(
           ["dependence_assessment", "pipeline_relationships", relationshipIndex, "pipeline_ids"],
-          "A pipeline relationship cannot name more pipelines than the map contains.",
+          "A pipeline pair may be assessed only once.",
         );
       }
+      assessedPairKeys.add(pairKey);
       relationship.pipeline_ids.forEach((pipelineId, pipelineIndex) => {
         if (!pipelineIdSet.has(pipelineId)) {
           issue(
             ["dependence_assessment", "pipeline_relationships", relationshipIndex, "pipeline_ids", pipelineIndex],
+            `Unknown pipeline_id: ${pipelineId}`,
+          );
+        }
+      });
+    });
+    const unassessedPairKeys = new Set<string>();
+    dependence.unassessed_pipeline_pairs.forEach((pair, pairIndex) => {
+      ensureUnique(
+        pair,
+        ["dependence_assessment", "unassessed_pipeline_pairs", pairIndex],
+        "pipeline_id",
+      );
+      const pairKey = [...pair].sort().join("\\u0000");
+      if (unassessedPairKeys.has(pairKey) || assessedPairKeys.has(pairKey)) {
+        issue(
+          ["dependence_assessment", "unassessed_pipeline_pairs", pairIndex],
+          "A pipeline pair cannot be duplicated or both assessed and unassessed.",
+        );
+      }
+      unassessedPairKeys.add(pairKey);
+      pair.forEach((pipelineId, pipelineIndex) => {
+        if (!pipelineIdSet.has(pipelineId)) {
+          issue(
+            ["dependence_assessment", "unassessed_pipeline_pairs", pairIndex, pipelineIndex],
             `Unknown pipeline_id: ${pipelineId}`,
           );
         }
