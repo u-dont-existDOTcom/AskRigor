@@ -1,3 +1,5 @@
+> **SUPERSEDED — 2026-12-07.** This earlier comparison contains a prior incorrect statement about the 2021 journal version's generic monitoring rule. Do not use it as the current source interpretation. The corrected version comparison is `docs/audits/2026-12-06-caniglia-preprint-version-comparison.md`, whose current text distinguishes the 2019 lagged/high-covariate rule from the 2021 current-covariate/below-threshold rule and identifies the remaining lagged exchangeability/weight-denominator mismatch.
+
 # Version audit: Caniglia et al. Research Square 2019 preprint vs 2021 journal article
 
 ## Exact source identities
