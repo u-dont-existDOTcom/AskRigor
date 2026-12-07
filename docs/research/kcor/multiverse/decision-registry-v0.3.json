@@ -1081,7 +1081,7 @@
     },
     {
       "id": "M206_CANDIDATE_OVERLAY_INTEGRITY",
-      "status": "OVERLAY_HASHES_VERIFIED_BASE_MATERIALIZATION_BLOCKED",
+      "status": "MANIFEST_PRESENT_KEY_FILES_CHECKED_FULL_OVERLAY_CI_PENDING",
       "manifest_sha256": "022c581600bff1949629adc0a949f8775fe8dffeec4aee670bc2b4c3b584d306",
       "overlay_file_count": 116,
       "base_label": "PR6 pre-refresh root",
@@ -1124,7 +1124,14 @@
         "_set_kcor_reference",
         "get_gompertz_theta_fit_config"
       ],
-      "note": "Historical candidate overlay; do not treat it as byte-identical to the promoted root v7.7 source."
+      "note": "Historical candidate overlay; do not treat it as byte-identical to the promoted root v7.7 source.",
+      "full_overlay_hash_check_status": "PENDING_GITHUB_ACTIONS",
+      "manually_checked_paths": [
+        "manifest.json",
+        "overlay/code/KCOR.py",
+        "overlay/code/kcor_early_fit.py",
+        "overlay/code/kcor_survivor.py"
+      ]
     },
     "archived_candidate_base": {
       "chain": [
