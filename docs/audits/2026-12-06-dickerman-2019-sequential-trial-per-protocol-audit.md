@@ -1,4 +1,6 @@
-# Dickerman et al. (2019): sequential trial emulation and per-protocol weighting audit
+# Dickerman et al. (2019): avoidable flaws, sequential trial emulation and per-protocol weighting audit
+
+> **Identifier correction — 2026-12-07:** this audit concerns *Avoidable flaws in observational analyses: an application to statins and cancer*, DOI 10.1038/s41591-019-0597-x (PMID 31591592; PMCID PMC7076561). DOI 10.1093/aje/kwy222 is not this paper; it resolves to Galea and Keyes, *Epidemiology at the Heart of Population Health Science* (PMID 30877307). The source registry now records that misassigned identifier separately.
 
 **Source:** Dickerman BA, García-Albéniz X, Logan RW, Denaxas S, Hernán MA. “Avoidable flaws in observational analyses: an application to statins and cancer.” *Nature Medicine* 25:1601–1606 (2019). DOI 10.1038/s41591-019-0597-x; PMID 31591592; PMCID PMC7076561.
 
