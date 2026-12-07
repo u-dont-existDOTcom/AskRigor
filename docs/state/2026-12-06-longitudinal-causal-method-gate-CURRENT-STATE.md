@@ -181,3 +181,10 @@ The Appendix Figure page itself opens and gives caption plus source locator `nih
 ## Wiley supporting-information access boundary — 2026-12-06
 
 Direct opens of the Caniglia 2021 Wiley article page and its full-text page returned access errors. The Wiley Supporting Information tab itself was therefore not inspected. The accessible search-index result showed article metadata and abstract but no separate file listing; the article text does identify the simulation-code repository as supplementary material. The existence of any additional Wiley-hosted supplement remains unresolved. The audit and registry now preserve this limitation explicitly.
+
+
+## Owner-outcome priority clarification — 2026-12-07
+
+The original owner outcome remains OPEN: test whether the conditional longitudinal causal-method subrule improves detection and diagnosis over unchanged HRP without over-triggering. The source audits and existing-work map are supporting evidence, not the final outcome. The decisive next step is the independent fresh-context review of the 22-case v2 packet and private grader key. Only after PASS should the exact artifacts be frozen and the matched baseline/candidate evaluation plus blinded grading be run, provided the no-external-retrieval boundary can be enforced.
+
+Do not continue open-ended retrieval of Cain's figure or Wiley supporting files unless the independent reviewer identifies a case whose expected diagnosis depends on them. The Caniglia source-version case is corrected and explicitly separates the 2019 formula, the 2021 revised strategy formula, and the journal's lagged identifying/weighting history. It must not be used to infer an empirical implementation error.
