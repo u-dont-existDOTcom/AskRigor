@@ -44,8 +44,8 @@ The companion [draft machine-readable decision registry](multiverse/decision-reg
 
 ### Foundational frameworks
 
-- [Steegen et al. (2016), Increasing Transparency Through a Multiverse Analysis](https://doi.org/10.1177/1745691616658637): systematically expose analytical choices rather than silently selecting one path.
-- [Simonsohn, Simmons & Nelson (2020), Specification Curve Analysis](https://doi.org/10.1038/s41562-020-0912-z): display estimates across a structured set of specifications and make the decision pattern visible.
+- [Steegen et al. (2016), Increasing Transparency Through a Multiverse Analysis](https://www.psychologicalscience.org/journals/perspectives/1745691616658637/): systematically expose analytical choices rather than silently selecting one path.
+- [Simonsohn, Simmons & Nelson (2020), Specification Curve Analysis](https://www.nature.com/articles/s41562-020-0912-z): display estimates across a structured set of specifications and make the decision pattern visible.
 - [Del Giudice & Gangestad (2021), A Traveler's Guide to the Multiverse](https://doi.org/10.1177/2515245920954925): distinguish equivalent, nonequivalent, and uncertain analytical decisions; evaluate the choices rather than treating every pipeline as interchangeable.
 - [Lundberg, Johnson & Stewart (2021), What Is Your Estimand?](https://doi.org/10.1177/00031224211004187): state the theoretical target, link it to an empirical estimand under explicit identification assumptions, then estimate it. This is essential before comparing pipelines.
 - [Short et al. (2026), Multicurious: A Multidisciplinary Guide to Multiverse Analysis](https://doi.org/10.1177/25152459261434881): the most useful current procedural synthesis. It recommends assessing pipeline defensibility first, then equivalence, and documenting valid combinations and decision dependencies rather than mechanically crossing every option.
@@ -54,9 +54,9 @@ The companion [draft machine-readable decision registry](multiverse/decision-reg
 
 There is a genuine methodological disagreement, not a settled rule that either “few models” or “all models” is always best.
 
-- [Ganslmeier & Vlandas (2025)](https://doi.org/10.1073/pnas.2414926122) found extensive model uncertainty across 3.6 billion estimates, with sampling and measurement choices often contributing more variation than control-set choices.
-- [Auspurg (2025)](https://doi.org/10.1073/pnas.2521917122) argues that mechanical Cartesian products can include temporally invalid, poorly specified, underpowered, or estimand-incompatible models and thereby exaggerate uncertainty.
-- [Ganslmeier & Vlandas's reply (2025)](https://doi.org/10.1073/pnas.2523374122) responds that “justified” is itself contested: narrowing the universe can hide legitimate disagreements about measurement, samples, controls, and theory.
+- [Ganslmeier & Vlandas (2025)](https://pubmed.ncbi.nlm.nih.gov/40526713/) found extensive model uncertainty across 3.6 billion estimates, with sampling and measurement choices often contributing more variation than control-set choices.
+- [Auspurg (2025)](https://pubmed.ncbi.nlm.nih.gov/41115196/) argues that mechanical Cartesian products can include temporally invalid, poorly specified, underpowered, or estimand-incompatible models and thereby exaggerate uncertainty.
+- [Ganslmeier & Vlandas's reply (2025)](https://pubmed.ncbi.nlm.nih.gov/41115202/) responds that “justified” is itself contested: narrowing the universe can hide legitimate disagreements about measurement, samples, controls, and theory.
 
 The appropriate KCOR resolution is not to choose one side silently. Record each contested assumption, the candidate worlds or pipelines it licenses, the rationale for inclusion/exclusion, and whether it changes the estimand. Keep results conditional on those alternatives rather than burying them in one pooled distribution.
 
@@ -65,16 +65,7 @@ The appropriate KCOR resolution is not to choose one side silently. Record each 
 Two 2026 papers are directly relevant:
 
 - [Bertran, Fogliato & Wu (2026), Many AI Analysts, One Dataset](https://doi.org/10.1073/pnas.2606495123), PNAS: approximately 5,000 autonomous analyses across three datasets, four LLMs, and five personas. A separate auditor screened all runs; 3,303/4,946 (67%) passed. Even among compliant runs, model and persona affected results. The authors explicitly state that AI-generated analyst paths need not match human analysts' paths and that LLM auditors require further validation.
-- [Miao, Pritchard & Zou (2026), The Agentic Garden of Forking Paths](https://arxiv.org/abs/2607.01507), preprint: AI agents reproduced much of the variation between human research teams and introduced an “m-value” estimating how extreme a reported claim is within an agent-sampled analysis space. This is an exploratory measure conditional on the agent-generation process, not a p-value or probability that a claim is false.
-
 For KCOR, AI analysts are most useful for **discovering candidate decision nodes and overlooked pipelines**. Their outputs are not votes, independent replications, or probabilities of correctness. A separate deterministic replay and independent statistical review must evaluate each proposed pipeline.
-
-### Causal-graph and distributional extensions
-
-- [Okubo (2026), A Multiverse of Good and Bad Controls](https://arxiv.org/abs/2609.16618), preprint: use rival candidate causal graphs to license adjustment sets, then report robustness conditional on each graph. Its key lesson transfers to KCOR's causal interpretation: assumptions about selection, frailty, and time-varying health changes should be represented explicitly rather than mixed into an undifferentiated model universe. Its regression software is not a KCOR survival/frailty implementation.
-- [Saraceno & Calcagnì (2026), Towards a Geometric Characterization of Multiverse Analysis](https://arxiv.org/abs/2607.11345), preprint: represent each admissible specification by its full inferential distribution on a common target-output space. This could help compare the 999-draw bootstrap distributions across equivalent KCOR pipelines, but the proposed geometric summaries are descriptive; the paper does not yet supply general decision-calibrated error control.
-- [Vesely & Andreella (2026), PIMAX](https://arxiv.org/abs/2607.03225), preprint: develops post-selection inference for multiverse analysis with clustered observations. It is not a drop-in for KCOR's nonlinear full-refit estimator; its score-test and summary-statistic assumptions would need to be established before adaptation.
-- [Li (2026), SEER-based colorectal cancer associational survival research](https://osf.io/hzqj8): a useful survival-research example of freezing a multiverse specification and then evaluating it against a probability-sampled set of published analyses. The available record describes the design; it should not be cited as evidence of a completed result unless the final report is retrieved.
 
 ## 3. The proposed KCOR multiverse architecture
 
@@ -198,11 +189,9 @@ The Agentic Bootstrap m-value may be explored as a measure of how extreme a repo
 
 ## 6. Software reuse
 
-- **SMART** ([Short et al. 2025](https://doi.org/10.31222/osf.io/yfr2d_v1)): useful as a model for the decision registry and preregistration record; it is not the KCOR compute engine.
+- **SMART** ([Short et al. 2025 paper](https://pubmed.ncbi.nlm.nih.gov/41164340/); [official SMART app](https://www.apps.meta-rep.lmu.de/SMART/)): useful as a model for the decision registry and preregistration record. The app guides and documents defensibility/equivalence decisions but explicitly does not decide which options are defensible; it does not execute KCOR analyses.
 - **RobustiPy** ([repository](https://github.com/RobustiPy/robustipy)): a Python multiverse library, but the inspected current documentation centers on OLS and logistic regression. It is not a drop-in for m206's nonlinear survival/frailty fitter or person-history bootstrap. Treat it as a design reference only.
 - **dagmv** ([repository](https://github.com/sokubo/dagmv)): a causal-graph-conditioned multiverse implementation for regression models; useful for the rival-DAG/adjustment-set concept, not a direct KCOR runtime.
-- **PIMAX**: potentially informative for post-selection inference with clustered data, but its score-based assumptions are not established for KCOR. Do not adopt it without a method-specific derivation and validation.
-- **Distributional geometry**: potentially useful for comparing the full bootstrap distributions across same-estimand pipelines; currently descriptive rather than a validated KCOR decision rule.
 
 Do not import a framework merely because it is called a multiverse tool. Reuse its registry/reporting concepts only where they match KCOR's data model, estimand, and inferential requirements.
 
