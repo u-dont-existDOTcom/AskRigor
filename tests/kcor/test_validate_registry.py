@@ -53,9 +53,14 @@ class RegistryValidatorTests(unittest.TestCase):
         self.assertEqual(
             estimand["separate_reporting_anchor"]["default_accumulating_weeks"], 4
         )
+        self.assertEqual(estimand["opening_calibration"]["setting"], "k_anchor_weeks")
+        self.assertEqual(
+            estimand["separate_reporting_anchor"]["setting"],
+            "KCOR_NORMALIZATION_WEEKS",
+        )
         self.assertNotEqual(
-            estimand["opening_calibration"].get("setting"),
-            estimand["separate_reporting_anchor"].get("setting"),
+            estimand["opening_calibration"]["setting"],
+            estimand["separate_reporting_anchor"]["setting"],
         )
 
 
