@@ -253,3 +253,17 @@ The benchmark remains DRAFT / NOT FROZEN / NOT RUN. Independent case review rema
 - The packet does not contain a dedicated g-formula case or a dedicated g-estimation/SNMM case; it cannot validate method selection across the full g-method family.
 - One paired run per arm is exploratory. Five controls do not estimate a general false-positive rate; no population sensitivity/specificity or repeatability claim is permitted.
 - **Current status: DRAFT / NOT FROZEN / NOT RUN.** No model-arm outputs exist. Do not freeze or run arms until a fresh focused Claude Code CLI review of the exact v3 artifacts returns PASS. After PASS, use the private v3 manual packet for two matched producing Temporary Chats and one blinded grading chat, with no external retrieval and no paid API inference.
+
+
+## Stage 3A blind review result — 2026-12-07
+
+The fresh Claude Code CLI blind review is complete and saved privately at `owner-pages/research/askrigor-longitudinal-causal-benchmark-v3/STAGE3A-BLIND-REVIEW-2026-12-07.md`, blob `c9fddfa1d275b98f18f63dc55bebc30603295e3a`.
+
+- Verdict: **REVISE**; no BLOCK-level issue.
+- It found six case repairs/clarifications: LCM-01, LCM-03, LCM-11, LCM-13, LCM-18 and LCM-22.
+- It flagged trigger-logic ambiguity around LCM-14 and LCM-21C.
+- It also raised a harness issue: Project Instructions may route cases mentioning adherence/discontinuation into FORUM_SIGNAL and prohibit a final verdict while required research is incomplete. This must be resolved as a scope question, not bypassed.
+- It judged the pilot's five no-trigger cases too small to support population false-positive claims; the existing protocol already limits those claims.
+- The blind reviewer had not seen the private key or source registry. It made no edits, commits, freezes or model runs.
+
+Stage 3B key/source reconciliation is **pending**, not running. No producing model arms have been executed.
