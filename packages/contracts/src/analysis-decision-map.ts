@@ -115,6 +115,15 @@ const pipelineSchema = z.object({
   coverage_state: coverageStateSchema,
   pipeline_kind: pipelineKindSchema,
   execution_note: nonEmptyText(1000),
+  analyst_provenance: z.enum([
+    "study_authors",
+    "review_authors",
+    "independent_analyst",
+    "auditor_reconstruction",
+    "hypothetical",
+    "unknown",
+  ]).default("unknown"),
+  analyst_group_id: identifierSchema.optional(),
   run_manifest: runManifestSchema.optional(),
   evidence_block_ids: evidenceBlockIdsSchema,
 }).strict();
@@ -167,6 +176,14 @@ const pipelineRelationshipSchema = z.object({
   ]),
   dataset_similarity: similaritySchema,
   dataset_similarity_basis: nonEmptyText(1000),
+  analyst_relationship: z.enum([
+    "same_analyst_or_team",
+    "independent_analysts",
+    "partially_overlapping_team",
+    "unknown",
+    "not_assessed",
+  ]),
+  analyst_relationship_basis: nonEmptyText(1000),
   shared_or_overlapping_steps: z.array(nonEmptyText(300)).max(30),
   notes: nonEmptyText(1000),
   evidence_block_ids: evidenceBlockIdsSchema,
@@ -385,6 +402,15 @@ function createDecisionMapSchema<
         issue(
           ["pipelines", pipelineIndex, "coverage_state"],
           `coverage_state is incompatible with pipeline_kind ${pipeline.pipeline_kind}.`,
+        );
+      }
+      if (
+        pipeline.pipeline_kind === "hypothetical" &&
+        pipeline.analyst_provenance !== "hypothetical"
+      ) {
+        issue(
+          ["pipelines", pipelineIndex, "analyst_provenance"],
+          "A hypothetical pipeline must identify its analyst provenance as hypothetical.",
         );
       }
       if (pipeline.pipeline_kind === "rerun" && !pipeline.run_manifest) {
