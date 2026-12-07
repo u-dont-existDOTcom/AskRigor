@@ -232,3 +232,34 @@ Key corrections:
 - The paper's Nelson–Aalen sensitivity statement still needs a reproducible code/output artifact.
 
 The multiverse must therefore distinguish estimator choices from DGP assumptions, and it must not pool anchored, unanchored, alternative horizons, or the optional NPH module as if they estimated one identical quantity.
+
+## 10. Shared-assumption bias and multiplicity
+
+A multiverse can show that conclusions survive the analytical choices it varies. It cannot show that all specifications are unbiased when they share the same wrong assumption. If every pipeline uses the same fixed-cohort risk set, assumes no non-death loss to follow-up, fits gamma frailty, and treats the same selected cohort comparison as valid, all pipelines can agree and still share the same bias. This is common-mode bias, not robustness evidence.
+
+The DGP suite must therefore vary assumptions that the analysis pipelines may share:
+
+- non-gamma and near-zero frailty;
+- time-varying healthy-vaccinee-type selection and rebound;
+- non-death exits, migration, censoring and cohort switching;
+- risk-set mismeasurement;
+- baseline-hazard misspecification;
+- negative-control outcomes or periods where the generated truth is exactly 1.
+
+Report these DGP stress tests separately from the analysis-specification multiverse. A result that is robust across pipelines but fails under one plausible DGP is not validated.
+
+**Multiplicity policy for the first KCOR pilot:** choose and document one primary pipeline for each declared estimand, but do not treat that choice as proof of objectivity or as a substitute for an untouched holdout. Use the multiverse primarily as a transparent descriptive robustness map. Do not select the most favorable pipeline or interpret the fraction of specifications with a positive/significant result as a probability of truth. If the project wants a global inferential statement across specifications, derive and validate an estimator-specific joint procedure under the null before using it. Until that exists, report per-pipeline intervals and the full result distribution without a pooled multiverse p-value.
+
+## 11. Boundary pile-up and ordered validation recovery
+
+The earlier working summary reported 276/600 zero-boundary hits in the 0/4 frailty case. If that summary is correct, it corresponds to 46% of outer fits reaching the zero-variance boundary. That is not a cosmetic optimizer detail: it indicates a substantial portion of the estimator is operating at a parameter boundary, where ordinary interval approximations and bootstrap distributions may be nonregular. The raw rows and manifest have not been recovered, so the 46% figure remains conditional on an unverified summary and must not be presented as a confirmed m206 result.
+
+The next steps are ordered:
+
+1. Recover the raw boundary replicate rows, exact generator, seeds, configuration and source hashes.
+2. If recovery fails, rerun the exact registered boundary DGP on GitHub-hosted infrastructure, preserving every fit failure and boundary hit.
+3. Reproduce the paired comparison using identical outer datasets and seeds where possible.
+4. Establish the method-selection history for S8, Round 9 and the 240-dataset replay before assigning any confirmatory status.
+5. Only then freeze a new untouched validation set and run the reviewed multiverse universe.
+
+The work can proceed as research and GitHub documentation now. It should not be described as a confirmatory result until the independent validation boundary is demonstrated.
