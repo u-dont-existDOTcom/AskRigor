@@ -185,8 +185,6 @@ describe("AskRigor's own planning call (owner answer 298b): the call", () => {
       [{ ASKRIGOR_RESEARCH_PLANNER_MODEL: "some-other-model" }, undefined, "settings_invalid"],
       [{ ASKRIGOR_RESEARCH_PLANNER_EFFORT: "max" }, undefined, "settings_invalid"],
       [{ ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "-1" }, undefined, "settings_invalid"],
-      [{ ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS: "0" }, undefined, "settings_invalid"],
-      [{ ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS: "2.5" }, undefined, "settings_invalid"],
       [{ ASKRIGOR_RESEARCH_PLANNER_TIMEOUT_SECONDS: "500" }, undefined, "settings_invalid"],
       [{ ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID: "not-a-workspace" }, undefined, "settings_invalid"],
       [{ ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "3.5" }, undefined, "daily_caps_exceed_owner_ceiling"],
@@ -203,7 +201,8 @@ describe("AskRigor's own planning call (owner answer 298b): the call", () => {
   it("keeps its cap and the meaning judge's within the owner's USD 3 a day together", () => {
     expect(OWNER_DAILY_CEILING_USD).toBe(3);
     // Alone, the default cap of USD 3 is the ceiling; beside a judge with its own USD 3, the planner stays off.
-    expect(planner().planner).toMatchObject({ enabled: true, dailyCapUsd: 3, accountDailyCalls: 10 });
+    expect(planner().planner).toMatchObject({ enabled: true, dailyCapUsd: 3 });
+    expect(planner().planner).not.toHaveProperty("accountDailyCalls");
     const beside = planner({ otherDailyCapUsd: 3 });
     expect(beside.planner.enabled).toBe(false);
     expect(beside.logs).toEqual(["daily_caps_exceed_owner_ceiling"]);
@@ -417,16 +416,16 @@ describe("AskRigor's own planning call (owner answer 298b): the call", () => {
     expect((await made.planner.plan(SOURCE, "account-b")).cached).toBe(false);
     expect((await made.planner.plan({ ...SOURCE, asked: "and by mouth?" }, "account-a")).cached).toBe(false);
     expect(made.bodies).toHaveLength(3);
-    expect((await made.planner.plan({ ...SOURCE, asked: "a third question" }, "account-a")).planning)
-      .toEqual({ status: "skipped", reason: "account_limit" });
-    expect(made.bodies).toHaveLength(3);
+    expect((await made.planner.plan({ ...SOURCE, asked: "a third question" }, "account-a")).planning.status)
+      .toBe("planned");
+    expect(made.bodies).toHaveLength(4);
     // Without the person's words the plan is keyed by the research target and the framing's question.
     const bare = { researchTarget: "T", quickAnswer: "Q.", claims: ["Q."] };
     expect((await made.planner.plan(bare, "account-b")).cached).toBe(false);
     expect((await made.planner.plan({ ...bare, quickAnswer: "Other." }, "account-b")).cached).toBe(true);
     // After the hour the plan is made anew, and the next UTC day starts the count again.
     at += 61 * 60 * 1_000;
-    expect((await made.planner.plan(SOURCE, "account-a")).planning).toEqual({ status: "skipped", reason: "account_limit" });
+    expect((await made.planner.plan(SOURCE, "account-a")).planning.status).toBe("planned");
     at = Date.parse("2026-11-14T00:00:05Z");
     expect(await made.planner.plan(SOURCE, "account-a")).toMatchObject({ cached: false, planning: { status: "planned" } });
   });
@@ -531,9 +530,9 @@ describe("AskRigor's own planning call: a plan made without a web search is aske
     // The hour keeps the plan that searched, and the account's day counted the registration once.
     expect(await made.planner.plan(SOURCE, "account-a")).toMatchObject({ cached: true,
       planning: { plan: { about: SEARCHED.about } } });
-    expect((await made.planner.plan({ ...SOURCE, asked: "and by mouth?" }, "account-a")).planning)
-      .toEqual({ status: "skipped", reason: "account_limit" });
-    expect(made.bodies).toHaveLength(2);
+    expect((await made.planner.plan({ ...SOURCE, asked: "and by mouth?" }, "account-a")).planning.status)
+      .toBe("planned");
+    expect(made.bodies).toHaveLength(3);
   });
 
   it("sends one request for a plan that searched, as before", async () => {
@@ -760,7 +759,7 @@ describe("AskRigor's own planning call: the three lanes (owner answer 302)", () 
       plan: { lane: "light" } });
     const writes = files.writes.length;
     const state = files.state();
-    expect(state.account_calls).toEqual({ [digest(accountKey)]: 1 });
+    expect(state).not.toHaveProperty("account_calls");
     // The same words, whatever research target the registration gave them (plan()'s own key).
     expect(await made.planner.lane(SOURCE.asked, accountKey)).toBe("light");
     expect((await made.planner.plan({ ...SOURCE, researchTarget: "Reworded" }, accountKey)).cached).toBe(true);
@@ -778,7 +777,7 @@ describe("AskRigor's own planning call: the three lanes (owner answer 302)", () 
     expect((await made.planner.plan(bare, accountKey)).planning.status).toBe("planned");
     expect(await made.planner.lane("T", accountKey)).toBeUndefined();
     expect(made.bodies).toHaveLength(2);
-    expect(files.state().account_calls).toEqual({ [digest(accountKey)]: 2 });
+    expect(files.state()).not.toHaveProperty("account_calls");
     // After the hour, no lane, and still nothing sent or written by asking.
     const later = files.writes.length;
     at += 61 * 60 * 1_000;
@@ -940,8 +939,8 @@ const TODAY = Date.parse("2026-11-13T10:00:00Z");
 const CALL_USD = (300 * 4 + 600 * 20 + 8_000 * 5 + 15_000 * 0.2) / 1e6 + 0.01;
 const digest = (accountKey: string): string => createHash("sha256").update(accountKey).digest("hex").slice(0, 16);
 /** The file's contents as the planner writes them. */
-const fileState = (spentUsd: number, accountCalls: Record<string, number>, utcDay = "2026-11-13") =>
-  ({ schema_version: 1, utc_day: utcDay, spent_usd: spentUsd, account_calls: accountCalls });
+const fileState = (spentUsd: number, _legacyAccountCalls: Record<string, number>, utcDay = "2026-11-13") =>
+  ({ schema_version: 1, utc_day: utcDay, spent_usd: spentUsd });
 const fileText = (changes: Record<string, unknown> = {}): string =>
   `${JSON.stringify({ ...fileState(0, {}), ...changes })}\n`;
 
@@ -996,25 +995,20 @@ describe("AskRigor's own planning call: the day's counts across a restart", () =
     expect(files.state()).toEqual(fileState(expect.closeTo(CALL_USD, 10), { [digest("account-a")]: 1 }));
   });
 
-  it("counts an account's plans across a restart, so the account's limit still refuses", async () => {
-    const files = memoryFiles();
-    const env = { ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS: "2" };
+  it("ignores legacy per-account counters across a restart and permits more than 20 calls", async () => {
+    const files = memoryFiles(fileText({ account_calls: { [digest("account-a")]: 20 } }));
+    const env = { ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS: "1" };
     const before = onFiles(files, { env });
-    for (const [asked, account] of [["one", "account-a"], ["two", "account-a"], ["one", "account-b"]] as const) {
-      expect((await before.planner.plan({ ...SOURCE, asked }, account)).planning.status).toBe("planned");
+    for (let index = 0; index < 25; index += 1) {
+      const result = await before.planner.plan({ ...SOURCE, asked: `question ${index}` }, "account-a");
+      expect(result.planning.status).toBe("planned");
     }
-    expect(files.state().account_calls).toEqual({ [digest("account-a")]: 2, [digest("account-b")]: 1 });
-    // After the restart account-a has had its two, and account-b has one left.
+    expect(before.bodies).toHaveLength(25);
+    expect(files.state()).not.toHaveProperty("account_calls");
     const after = onFiles(files, { env, now: () => TODAY + 60_000 });
-    expect((await after.planner.plan({ ...SOURCE, asked: "three" }, "account-a")).planning)
-      .toEqual({ status: "skipped", reason: "account_limit" });
-    expect(after.bodies).toHaveLength(0);
-    expect((await after.planner.plan({ ...SOURCE, asked: "two" }, "account-b")).planning.status).toBe("planned");
-    expect((await after.planner.plan({ ...SOURCE, asked: "three" }, "account-b")).planning)
-      .toEqual({ status: "skipped", reason: "account_limit" });
+    expect((await after.planner.plan({ ...SOURCE, asked: "after restart" }, "account-a")).planning.status)
+      .toBe("planned");
     expect(after.bodies).toHaveLength(1);
-    expect(files.state()).toEqual(fileState(expect.closeTo(4 * CALL_USD, 10),
-      { [digest("account-a")]: 2, [digest("account-b")]: 2 }));
   });
 
   it("starts a new day from zero: yesterday's file counts for nothing, and midnight starts it again", async () => {
@@ -1122,16 +1116,16 @@ describe("AskRigor's own planning call: the day's counts across a restart", () =
     expect(made.logs).toEqual(["state_write_failed"]);
     expect(files.files.has(STATE_FILE)).toBe(false);
     // The counts go on in memory: the account has had its one plan.
-    expect((await made.planner.plan({ ...SOURCE, asked: "a second question" }, "account-a")).planning)
-      .toEqual({ status: "skipped", reason: "account_limit" });
+    expect((await made.planner.plan({ ...SOURCE, asked: "a second question" }, "account-a")).planning.status)
+      .toBe("planned");
     expect((await made.planner.plan(SOURCE, "account-b")).planning.status).toBe("planned");
-    expect(attempts).toBe(7);
+    expect(attempts).toBe(10);
     expect(made.logs).toEqual(["state_write_failed"]);
     // Each change tries the file again, so once it can be written it holds the whole day.
     broken = false;
     expect((await made.planner.plan(SOURCE, "account-c")).planning.status).toBe("planned");
-    expect(files.state()).toEqual(fileState(expect.closeTo(3 * CALL_USD, 10),
-      { [digest("account-a")]: 1, [digest("account-b")]: 1, [digest("account-c")]: 1 }));
+    expect(files.state().spent_usd).toBeCloseTo(4 * CALL_USD, 10);
+    expect(files.state()).not.toHaveProperty("account_calls");
     expect(made.logs).toEqual(["state_write_failed"]);
   });
 
@@ -1218,7 +1212,7 @@ describe("AskRigor's own planning call: the day's counts across a restart", () =
       // A day, a spend figure and counts: no account key, no API key, and no word of what was asked, answered or
       // planned.
       expect(Object.keys(JSON.parse(text) as object))
-        .toEqual(["schema_version", "utc_day", "spent_usd", "account_calls"]);
+        .toEqual(["schema_version", "utc_day", "spent_usd"]);
       for (const kept of [accountKey, KEY, SOURCE.asked!, SOURCE.researchTarget, SOURCE.quickAnswer,
         "Does the oil work like the tea?", "That the oil holds the compounds", REPLY.about, REPLY.steering_choice,
         REPLY.tasks[0]!.task]) {
@@ -1229,8 +1223,7 @@ describe("AskRigor's own planning call: the day's counts across a restart", () =
     // and another account's are not.
     const full = memoryFiles(fileText({ account_calls: { [named]: 10 } }));
     const after = onFiles(full);
-    expect((await after.planner.plan(SOURCE, accountKey)).planning)
-      .toEqual({ status: "skipped", reason: "account_limit" });
+    expect((await after.planner.plan(SOURCE, accountKey)).planning.status).toBe("planned");
     expect((await after.planner.plan(SOURCE, "account-b")).planning.status).toBe("planned");
   });
 
@@ -1397,7 +1390,7 @@ function memoryPlanner(answer: (source: ResearchPlannerSource, accountKey: strin
   () => ({ status: "planned", plan: researchPlanOf(REPLY, 1)! })) {
   const seen: Array<{ source: ResearchPlannerSource; accountKey: string }> = [];
   const made: ResearchPlanner = {
-    enabled: true, dailyCapUsd: 3, accountDailyCalls: 10,
+    enabled: true, dailyCapUsd: 3,
     plan: async (source, accountKey) => {
       seen.push({ source, accountKey });
       return { planning: answer(source, accountKey), cached: false, costUsd: 0.05, milliseconds: 12 };
@@ -1724,7 +1717,7 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
   });
 
   it("says why there is no plan, and tells the person only when a day's limit is reached", async () => {
-    for (const [reason, forPerson] of [["account_limit", true], ["daily_budget", true], ["error", false],
+    for (const [reason, forPerson] of [["daily_budget", true], ["error", false],
       ["timeout", false], ["refusal", false], ["unreadable", false]] as const) {
       const { call } = await tool(memoryPlanner(() => ({ status: "skipped", reason })).planner);
       const registered = await call({ action: "register_plain_answer", plainAnswer: PLAIN,
@@ -1742,8 +1735,7 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
       expect(registered.structuredContent, reason).not.toHaveProperty("research_plan");
       expect(sentence.includes("Tell the person so in one line"), reason).toBe(forPerson);
     }
-    expect(plannerNotUsedSentence("account_limit", 10)).toContain("this account has had today's 10 calls, and they " +
-      "start again at 00:00 UTC");
+    expect(plannerNotUsedSentence("error")).toContain("no paid model API call");
     // A planner that reports off, or throws, changes nothing or counts as a failure: the registration still stands.
     const off = await tool(memoryPlanner(() => ({ status: "skipped", reason: "off" })).planner);
     const plain = await off.call({ action: "register_plain_answer", plainAnswer: PLAIN });
@@ -1794,7 +1786,7 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
   });
 
   // Owner answer 302 (14 Nov 2026): the lane of AskRigor's own plan, at the registration.
-  const reviewing: ResearchReviewer = { enabled: true, dailyCapUsd: 3, accountDailyCalls: 10,
+  const reviewing: ResearchReviewer = { enabled: true, dailyCapUsd: 3,
     review: async () => ({ reviewing: { status: "skipped", reason: "off" }, costUsd: 0, milliseconds: 0 }) };
 
   it("steps aside for an aside plan: its opening, the receipt kept, and no menu, reminder or request for research",
@@ -1938,13 +1930,13 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
     const row = (devAccount: boolean, researchPlanner: AtlasServerFeatures["researchPlanner"]) =>
       atlasFeatureRows(account(devAccount), server(researchPlanner), new Date("2026-11-13T12:00:00Z"))
         .find(({ id }) => id === "research-planner")!;
-    const on = { on: true, dailyCapUsd: 3, accountDailyCalls: 10 };
+    const on = { on: true, dailyCapUsd: 3 };
     expect(row(true, on)).toMatchObject({ on: true, name: "AskRigor's own research plan",
       whoPays: "AskRigor's owner, from their monthly Claude API credits." });
     expect(row(true, on).forYou).toContain("go to Anthropic for this; AskRigor keeps none of them");
-    expect(row(true, on).limit).toContain("10 plans a day for your account");
+    expect(row(true, on).limit).toContain("no per-account call ceiling");
     expect(row(false, on)).toMatchObject({ on: false, forYou: "It runs only for the owner's dev accounts." });
-    expect(row(true, { on: false, dailyCapUsd: null, accountDailyCalls: null })).toMatchObject({ on: false,
+    expect(row(true, { on: false, dailyCapUsd: null })).toMatchObject({ on: false,
       limit: "Nothing is spent while it is off." });
   });
 });
@@ -2651,7 +2643,7 @@ describe("a test round's pause of the planning call (owner answer 395b)", () => 
     const key = service.accountKeyForSubject("auth0|dev");
     const serverOn: AtlasServerFeatures = { redditReader: false, youtube: false, gemini: false,
       aiBudgetLeftNanoUsd: null, videoSecondsLeft: null, meaningJudge: { on: false, dailyCapUsd: null },
-      researchPlanner: { on: true, dailyCapUsd: 3, accountDailyCalls: 10 }, ownerLibrary: false, sharedAnswers: false,
+      callerOwnedAi: false, researchPlanner: { on: true, dailyCapUsd: 3 }, ownerLibrary: false, sharedAnswers: false,
       findingsLibrary: false };
     const asked: string[] = [];
     const row = async (paused: number | undefined, dev = true) => {
@@ -2901,13 +2893,16 @@ describe("the development trial for planning in the caller", () => {
   const registration = { action: "register_plain_answer", plainAnswer: PLAIN,
     later_inputs: { asked: ["What might help with this persistent symptom?", "Please continue."] } };
   const window = { claimAccounting: false, hrpCore: false, indirectEvidence: false, minutes: 30 };
-  const openWindow = (ownAiPlanner: boolean) => ({
-    action: "set_research_trial", later_inputs: { researchTrial: { ...window, ownAiPlanner } },
+  const openWindow = (ownAiPlanner?: boolean) => ({
+    action: "set_research_trial", later_inputs: { researchTrial: {
+      ...window, ...(ownAiPlanner === undefined ? {} : { ownAiPlanner }),
+    } },
   });
 
   async function fixture(mode?: string, devAccounts = ["auth0|dev", "auth0|other-dev"],
     options: Partial<RegisterToolsOptions> = {}) {
     vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", mode);
+    vi.stubEnv("ASKRIGOR_CLAIM_ACCOUNTING", "trial");
     let now = Date.now();
     const windows = createResearchTrialWindows(() => now);
     const { planner, seen } = memoryPlanner();
@@ -2947,52 +2942,42 @@ describe("the development trial for planning in the caller", () => {
       discovery_searches: [] },
   };
 
-  it.each([undefined, "off", "on", "dev"])("leaves the paid/dev behavior alone with the switch %s", async (mode) => {
+  it.each([undefined, "off", "on", "trial", "dev"])("keeps caller-owned planning on regardless of legacy switch %s", async (mode) => {
     const { call, seen } = await fixture(mode);
-    const config = await call(openWindow(true));
-    expect(config.isError).toBe(true);
     const result = await call(registration);
-    expect(result.structuredContent?.research_plan).toMatchObject({ source: "askrigor_planning_call" });
-    expect(result.structuredContent).not.toHaveProperty("planner_trial");
-    expect(result.structuredContent).not.toHaveProperty("own_ai_planner");
-    expect(seen).toHaveLength(1);
-    expect((await call(submit(from(result)))).isError).toBe(true);
-    expect(seen).toHaveLength(1);
-  });
-
-  it("requires an account's own dev window, with the paid control selected separately", async () => {
-    const { call, seen } = await fixture("trial", ["auth0|dev", "auth0|person"]);
-    expect((await call(openWindow(true), "auth0|ordinary")).isError).toBe(true);
-    const otherBefore = await call(registration, "auth0|person");
-    const on = await call(openWindow(true));
-    expect(on.structuredContent?.researchTrial).toMatchObject({ ownAiPlanner: true });
-    const challenged = await call(registration);
-    expect(challenged.structuredContent).toMatchObject({
-      planner_trial: { status: "pending", cost_usd: 0 },
+    expect(result.structuredContent).toMatchObject({
+      planner_trial: { source: "caller", status: "pending", cost_usd: 0 },
       own_ai_planner: { rubric: RESEARCH_PLANNER_RUBRIC, version: RESEARCH_PLANNER_RUBRIC_VERSION,
         reply_schema: RESEARCH_PLANNER_OUTPUT_SCHEMA },
     });
-    expect(challenged.structuredContent).not.toHaveProperty("research_plan");
-    expect(seen).toHaveLength(1);
-    const otherAfter = await call(registration, "auth0|person");
-    expect(otherAfter.structuredContent?.research_plan).toEqual(otherBefore.structuredContent?.research_plan);
-    expect(otherAfter.structuredContent).not.toHaveProperty("planner_trial");
+    expect(result.structuredContent).not.toHaveProperty("research_plan");
+    expect(seen).toHaveLength(0);
+    const accepted = await call(submit(from(result)));
+    expect(accepted.structuredContent?.research_plan).toMatchObject({ source: "caller" });
+    expect(seen).toHaveLength(0);
+  });
 
-    await call(openWindow(false));
-    const control = await call(registration);
-    expect(control.structuredContent?.research_plan).toMatchObject({ source: "askrigor_planning_call" });
-    expect(control.structuredContent?.planner_trial).toMatchObject({
-      source: "askrigor_planning_call", status: "accepted", cost_usd: expect.any(Number), planner_milliseconds: expect.any(Number), cached: false,
+  it("does not require a test window and cannot toggle caller-owned planning off", async () => {
+    const { call, seen } = await fixture("off", ["auth0|dev", "auth0|person"]);
+    const challenged = await call(registration);
+    expect(challenged.structuredContent).toMatchObject({
+      planner_trial: { source: "caller", status: "pending", cost_usd: 0 },
+      own_ai_planner: { rubric: RESEARCH_PLANNER_RUBRIC, version: RESEARCH_PLANNER_RUBRIC_VERSION,
+        reply_schema: RESEARCH_PLANNER_OUTPUT_SCHEMA },
     });
-    expect(seen).toHaveLength(3);
-    expect((await call(submit(from(challenged)))).isError).toBe(true);
-    expect(seen).toHaveLength(3);
+    expect(seen).toHaveLength(0);
+    const ordinary = await call(registration, "auth0|person");
+    expect(ordinary.structuredContent).not.toHaveProperty("own_ai_planner");
+    expect((await call(openWindow(true))).isError).toBe(true);
+    const accepted = await call(submit(from(challenged)));
+    expect(accepted.structuredContent?.research_plan).toMatchObject({ source: "caller" });
+    expect(seen).toHaveLength(0);
   });
 
   it("keeps the ordinary signed-in account on its previous planning path", async () => {
     const { call, seen } = await fixture("trial");
-    expect((await call(openWindow(true), "auth0|person")).isError).toBe(true);
-    await call(openWindow(true));
+    expect((await call(openWindow(), "auth0|person")).isError).toBe(true);
+    await call(openWindow());
     const ordinary = await call(registration, "auth0|person");
     expect(ordinary.structuredContent).toMatchObject({ ok: true, menu_outline: expect.any(Object) });
     expect(ordinary.structuredContent).not.toHaveProperty("own_ai_planner");
@@ -3004,7 +2989,7 @@ describe("the development trial for planning in the caller", () => {
   it("uses the ordinary caller planning request and only accepts plans for its existing lanes", async () => {
     vi.stubEnv("ASKRIGOR_FIRST_LOOK", "enabled");
     const { call, seen } = await fixture("trial");
-    await call(openWindow(true));
+    await call(openWindow());
     const challenged = await call(registration);
     expect(challenged.isError).not.toBe(true);
     const texts = challenged.content.map((block) => block.type === "text" ? block.text : "");
@@ -3030,7 +3015,7 @@ describe("the development trial for planning in the caller", () => {
 
   it("names missing discovery, checklist and reading work, then gives the repaired plan to the usual menu", async () => {
     const { call, seen } = await fixture("trial");
-    await call(openWindow(true));
+    await call(openWindow());
     const draft = await call(registration);
     const token = from(draft);
     const incomplete = structuredClone(submitted);
@@ -3061,8 +3046,8 @@ describe("the development trial for planning in the caller", () => {
 
   it("checks the signed account, original registration and expiry without charging a fallback", async () => {
     const { call, seen, expire } = await fixture("trial", ["auth0|dev", "auth0|person"]);
-    await call(openWindow(true));
-    await call(openWindow(true), "auth0|person");
+    await call(openWindow());
+    await call(openWindow(), "auth0|person");
     const token = from(await call(registration));
     expect((await call(submit(token), "auth0|person")).isError).toBe(true);
     expect((await call({ ...submit(token), plainAnswer: { ...PLAIN, researchTarget: "A different question" } })).isError)
@@ -3075,7 +3060,7 @@ describe("the development trial for planning in the caller", () => {
 
   it.each([1, 4, 5])("rejects a checklist attached to task %i in place of an eligible, ordered checklist task", async (task) => {
     const { call } = await fixture("trial");
-    await call(openWindow(true));
+    await call(openWindow());
     const token = from(await call(registration));
     const unchecked = await call(submit(token, { ...submitted,
       reply: { ...submitted.reply, tasks: [...submitted.reply.tasks, { ...submitted.reply.tasks[2]!,
@@ -3087,7 +3072,7 @@ describe("the development trial for planning in the caller", () => {
 
   it("asks for the reasons before accepting a declaration that neither discovery nor the checklist applies", async () => {
     const { call } = await fixture("trial");
-    await call(openWindow(true));
+    await call(openWindow());
     const token = from(await call(registration));
     const shallow = { ...lookup, reply: { ...lookup.reply, lane: "research" } };
     const unchecked = await call(submit(token, { ...shallow, requirements: { ...shallow.requirements,
@@ -3103,7 +3088,7 @@ describe("the development trial for planning in the caller", () => {
 
   it("routes a checked named-source lookup through the menu and declines an unchecked answer", async () => {
     const { call, seen } = await fixture("trial");
-    await call(openWindow(true));
+    await call(openWindow());
     const token = from(await call(lookupRegistration));
     const light = await call(submit(token, lookup, lookupRegistration));
     expect(light.structuredContent).toMatchObject({ research_plan: { source: "caller", lane: "light" } });
@@ -3126,7 +3111,7 @@ describe("the development trial for planning in the caller", () => {
     const { call, finalize, seen } = await fixture("trial", ["auth0|dev", "auth0|person"], {
       findingsLibrary: false, researchReviewer: { enabled: true, review },
     });
-    await call(openWindow(true));
+    await call(openWindow());
     const token = from(await call(lookupRegistration));
     const light = await call(submit(token, lookup, lookupRegistration));
     expect(light.structuredContent).toMatchObject({ research_plan: { lane: "light" }, hrp_core_status: "not_for_this" });
@@ -3155,7 +3140,7 @@ describe("the development trial for planning in the caller", () => {
     expect.soft(review).not.toHaveBeenCalled();
     expect.soft(checked.structuredContent?.notes).not.toContain(HRP_CORE_NOT_SHOWN);
 
-    await call(openWindow(true), "auth0|person");
+    await call(openWindow(), "auth0|person");
     const newer = from(await call(lookupRegistration));
     for (const [label, subject, input] of [
       ["different account", "auth0|person", request],
@@ -3174,7 +3159,7 @@ describe("the development trial for planning in the caller", () => {
 
   it("reports a missing initial search and falls back to an ordinary menu when the caller cannot plan", async () => {
     const { call, seen } = await fixture("trial");
-    await call(openWindow(true));
+    await call(openWindow());
     const token = from(await call(registration));
     const searchless = await call(submit(token, { ...submitted, screen_searches: 0 }));
     expect(searchless.structuredContent).toMatchObject({ ok: false, planner_trial: { status: "not_ready" } });
