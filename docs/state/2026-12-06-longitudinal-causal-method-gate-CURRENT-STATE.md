@@ -396,3 +396,15 @@ The four material Stage 3C findings have been repaired in the unfrozen v4 draft.
 - Run receipt records attachment acceptance/truncation and ingestion uncertainty; an untouched holdout is required before later adoption, not before this exploratory run.
 
 No key changes, model arms, grader runs, freeze, PR, merge or production changes have occurred. Stage 3C focused re-review is next; Stage 3D follows only after PASS.
+
+
+## Stage 3C focused re-review launched — 2026-12-07
+
+A fresh Claude Code CLI process is now reviewing the repaired v4 draft using Read/Grep/Glob only. It has the Stage 3C blind report and repair addendum, but no private grader key, source registry, Stage 3D directive, network, MCP, or prior Stage 1/2/3A/3B reports.
+
+- Process PID: `3027409`.
+- Prompt SHA-256: `70c8d18946ce2fa8a3360a020ae2acceefcf5e4ceda5700ce369c3203cdae46b`.
+- Working directory: `/tmp/askrigor-v4-stage3c-focused-review-20261207`.
+- Output: `result.json`; stderr: `stderr.log`; exit marker: `exit_code.txt`.
+- This is a focused repair re-review, not a new blind first-pass review.
+- v4 remains DRAFT / NOT FROZEN / NOT RUN. Stage 3D has not started; no model arms or grader exist.
