@@ -89,7 +89,7 @@ export interface AtlasParticipationStore {
    * their row, or, when the owner stopped them, everything of it but the stop; and ends every session they signed in
    * with.
    */
-  forgetParticipant(participantKey: string, at: string): Promise<AtlasForgetResult>;
+  forgetParticipant(participantKey: string, at: string, bugVoterKey?: string): Promise<AtlasForgetResult>;
   /**
    * Signing out everywhere: every session of the participant signed in up to now is over. PostgreSQL takes the time
    * from its own clock; `at` is the in-memory store's.
@@ -745,14 +745,18 @@ export class PostgresAtlasParticipationStore implements AtlasParticipationStore 
     return z.enum(["reported", "already_reported", "not_found"]).parse(row!.report_outcome);
   }
 
-  async forgetParticipant(participantKey: string, at: string): Promise<AtlasForgetResult> {
+  async forgetParticipant(participantKey: string, at: string, bugVoterKey?: string): Promise<AtlasForgetResult> {
     checkParticipant(participantKey);
     checkAt(at);
+    if (bugVoterKey !== undefined) checkParticipant(bugVoterKey);
+    const erase = bugVoterKey === undefined
+      ? `${this.schema}.forget_atlas_participant($1::text, $2::timestamptz)`
+      : `${this.schema}.forget_atlas_participant_with_bug_votes($1::text, $2::timestamptz, $3::text)`;
+    const args = bugVoterKey === undefined ? [participantKey, at] : [participantKey, at, bugVoterKey];
     const [row] = await callFunction<{ votes_deleted: string | number; comments_deleted: string | number;
       reports_deleted: string | number }>(this.pool,
       `SELECT votes_deleted, comments_deleted, reports_deleted
-         FROM ${this.schema}.forget_atlas_participant($1::text, $2::timestamptz)`,
-      [participantKey, at]);
+         FROM ${erase}`, args);
     return { votes: Number(row!.votes_deleted), comments: Number(row!.comments_deleted), reports: Number(row!.reports_deleted) };
   }
 

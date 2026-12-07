@@ -131,6 +131,8 @@ import {
   type AtlasPageReader,
 } from "./pages.js";
 import { atlasSearchQuery } from "./search.js";
+import { bugIndexFromEnv, bugIndexPreviewAllowed, bugIndexResponse, type BugIndexRuntime } from "../bug-index/http.js";
+import { BUG_INDEX_PATH, BUG_INDEX_REVIEW_PATH, bugIndexOrders, bugVoterKey } from "../bug-index/service.js";
 import {
   USER_COUNTS_IMAGE_PATH,
   USER_COUNTS_PATH,
@@ -590,6 +592,7 @@ export interface CreateAtlasPagesHandlerOptions {
   now?: () => number;
   /** Votes, comments and sign-in (ASKRIGOR_ATLAS_PARTICIPATION=enabled); without them only GET search forms show. */
   participation?: AtlasParticipationRuntime;
+  bugIndex?: BugIndexRuntime;
   /** The public user count (ASKRIGOR_PUBLIC_USER_COUNTS); without it, as when it is off. */
   userCounts?: PublicUserCounts;
   /**
@@ -743,6 +746,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     });
   }
   const participation = options.participation;
+  const bugIndex = options.bugIndex;
   const limiter = (name: keyof typeof ATLAS_PARTICIPATION_LIMITS) => participation?.limiters?.[name] ??
     createTokenBucketLimiter({ ...ATLAS_PARTICIPATION_LIMITS[name], maxKeys: 10_000, idleTtlMs: 2 * 60 * 60_000 });
   const limits = {
@@ -1203,6 +1207,10 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       tokens: session === undefined ? null : { name: token("name"), signOut: token("sign-out"),
         signOutEverywhere: token("sign-out-everywhere"), forget: token("forget") },
       features,
+      ...(bugIndex !== undefined && session?.accountKey != null &&
+          (bugIndex.publicAccess !== undefined || bugIndexPreviewAllowed(bugIndex, session)) ? {
+        bugIndexLink: { href: BUG_INDEX_PATH, label: bugIndex.publicAccess === undefined ? "Bug reports and priorities preview" : "Bug reports and priorities" },
+      } : {}),
       failedSearches: preference === undefined ? undefined : { enabled: preference, csrf: token("keep-failed-searches") },
     }) });
     write(response, page.status, HTML, page.html, { "cache-control": PRIVATE, vary: "Cookie" }, clear);
@@ -1234,9 +1242,17 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     const reader = await readerFor(runtime, PRIVATE_PAGES_PATH, session);
     const readOn = now.toISOString().slice(0, 10);
     const maps = await readPrivateCommentMaps(runtime.owner?.commentMapsFile);
-    let rendered = renderAtlasOwnerPages({ maps, readOn }, reader);
+    const bugPriorities = bugIndex !== undefined && session.accountKey !== null &&
+        (bugIndex.publicAccess !== undefined || bugIndexPreviewAllowed(bugIndex, session)) ? {
+      href: BUG_INDEX_PATH,
+      disagreement: await bugIndex.service.store.readPrioritySignal(bugIndex.publicAccess !== undefined)
+        .then(({ current, issues }) => bugIndexOrders(issues).disagreement === undefined ? undefined
+          : current ? "current" as const : "last-checked" as const)
+        .catch(() => undefined),
+    } : undefined;
+    let rendered = renderAtlasOwnerPages({ maps, readOn, bugPriorities }, reader);
     if (ownerPageProblems(rendered).length > 0) {
-      rendered = checked({ status: 200, html: renderAtlasOwnerPages({ maps: { state: "unreadable" }, readOn }, reader) }).html;
+      rendered = checked({ status: 200, html: renderAtlasOwnerPages({ maps: { state: "unreadable" }, readOn, bugPriorities }, reader) }).html;
     }
     write(response, 200, HTML, rendered, ownerHeaders, clear);
   };
@@ -1529,7 +1545,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           // Deleting everything also ends every session signed in with: this browser's included. Reports go first, so
           // a failure leaves the votes and comments to delete again rather than reports nobody can take down.
           await runtime.reports?.forgetReports(key);
-          await runtime.store.forgetParticipant(key, at);
+          await runtime.store.forgetParticipant(key, at, bugVoterKey(key));
           return done("forgotten", "comments", [clearSession]);
         }
       }
@@ -1597,6 +1613,42 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       if (!rateLimiter.consume(addressKey)) {
         // Over the limit or unavailable: the plain header, with no session or database read.
         plainFailure(response, 429, renderAtlasTooManyRequests(), { "retry-after": "60" });
+        return true;
+      }
+      if (pathname === BUG_INDEX_PATH || pathname === BUG_INDEX_REVIEW_PATH) {
+        const review = pathname === BUG_INDEX_REVIEW_PATH;
+        const publicIndex = !review && bugIndex?.publicAccess !== undefined;
+        const headers = { "cache-control": PRIVATE, vary: "Cookie",
+          ...(publicIndex ? {} : { "x-robots-tag": "noindex, nofollow" }), "referrer-policy": "no-referrer" };
+        const notFound = (cookies: string[] = []) => write(response, 404, TEXT, "Not found\n", headers, cookies);
+        if (bugIndex === undefined || participation === undefined || request.headers.host !== publicHost) {
+          notFound();
+          return true;
+        }
+        try {
+          const { session, clear } = await currentSession(request, participation, clock(),
+            method === "GET" || method === "HEAD" ? "read-as-signed-out" : "fail");
+          const account = session?.accountKey == null ? undefined : session;
+          const owner = isOwner(account);
+          const previewAllowed = bugIndexPreviewAllowed(bugIndex, account);
+          if (review ? !owner || (bugIndex.publicAccess === undefined && !previewAllowed) : !publicIndex && !previewAllowed) {
+            notFound(clear);
+          } else if (method !== "GET" && method !== "HEAD" && method !== "POST") {
+            write(response, 405, TEXT, "Method not allowed\n", { ...headers, allow: "GET, HEAD, POST", connection: "close" });
+          } else if (method !== "POST" && declaresBody(request)) {
+            write(response, 400, TEXT, "Bad request\n", { ...headers, connection: "close" });
+          } else {
+            const result = await bugIndexResponse({ request, pathname, query: queryOf(request), runtime: bugIndex,
+              settings: participation.settings, session: account, owner,
+              reader: { signInHref: signInHref(participation.settings, pathname),
+                viewer: account === undefined ? null : { displayName: null, owner } },
+              allowWrite: () => account !== undefined && limits.votes.consume(`bug-index:${account.participantKey}`) });
+            write(response, result.status, HTML, result.html, result.location === undefined ? headers
+              : { ...headers, location: result.location }, clear);
+          }
+        } catch {
+          if (!response.headersSent) write(response, 503, HTML, renderAtlasUnavailable(), headers);
+        }
         return true;
       }
       if (route === undefined) {
@@ -1948,6 +2000,7 @@ export function createAtlasPagesHandlerFromEnv(env: NodeJS.ProcessEnv = process.
   const personClaims: { store?: AtlasPersonClaimStore } | undefined = personSince === undefined || source === undefined
     ? undefined : started.store === undefined ? {} : { store: started.store };
   const participation = atlasParticipationFromEnv(env, shared);
+  const bugIndex = participation === undefined ? undefined : bugIndexFromEnv(env, participation.settings);
   // The proxy's secret, as the other secrets: 32 random bytes in canonical base64url, else none.
   const proxySecret = secretFromBase64Url(env.ASKRIGOR_ATLAS_PROXY_SECRET) === undefined ? null
     : env.ASKRIGOR_ATLAS_PROXY_SECRET!.trim();
@@ -1958,6 +2011,7 @@ export function createAtlasPagesHandlerFromEnv(env: NodeJS.ProcessEnv = process.
     proxySecret,
     source,
     ...(participation === undefined ? {} : { participation }),
+    ...(bugIndex === undefined ? {} : { bugIndex }),
     userCounts: publicUserCountsFromEnv(env, shared.userCounts),
     ...(dossiers === undefined ? {} : { dossiers }),
     ...(personClaims === undefined ? {} : { personClaims }),

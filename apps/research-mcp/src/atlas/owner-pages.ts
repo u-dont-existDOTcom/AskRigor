@@ -89,6 +89,7 @@ export interface AtlasOwnerPagesView {
   maps: PrivateCommentMaps;
   /** The day the page was read (YYYY-MM-DD). */
   readOn: string;
+  bugPriorities?: { href: string; disagreement?: "current" | "last-checked" };
 }
 
 /** The owner's private page: the links to the owner's pages on GitHub, then the comment maps or why there are none. */
@@ -106,6 +107,14 @@ export function renderAtlasOwnerPages(view: AtlasOwnerPagesView, reader: AtlasPa
 <p class="eyebrow">Private: for AskRigor’s owner only</p>
 <h1>Your private pages</h1>
 <p class="lede">Only you can open this page. It isn’t published or linked for anyone else, and search engines are asked to leave it out.</p>
+${view.bugPriorities === undefined ? "" : html`<section aria-labelledby="bug-priorities">
+<h2 id="bug-priorities">Bug priorities</h2>
+${view.bugPriorities.disagreement === "current"
+  ? html`<p class="notice-line">The order by votes differs from your pinned bug priorities.</p>`
+  : view.bugPriorities.disagreement === "last-checked"
+    ? html`<p class="notice-line">At the last GitHub check, the order by votes differed from your pinned bug priorities.</p>` : ""}
+<p><a href="${view.bugPriorities.href}">Open the bug priority list</a></p>
+</section>`}
 <section aria-labelledby="on-github">
 <h2 id="on-github">Your pages on GitHub</h2>
 <p>These are in AskRigor’s private owner-pages repository, so GitHub shows them when you are signed in there.</p>

@@ -77,6 +77,21 @@ BEGIN
   END IF;
 END
 \$error_log_grants\$;
+-- Bug index preview (migration 0049). Grant only what the website writes.
+DO \$bug_index_grants\$
+BEGIN
+  IF to_regclass('living_evidence.bug_index_source') IS NOT NULL THEN
+    GRANT SELECT, UPDATE ON living_evidence.bug_index_source TO askrigor_research_access;
+    GRANT SELECT, INSERT, UPDATE, DELETE ON living_evidence.bug_index_issues, living_evidence.bug_index_fixes,
+      living_evidence.bug_index_votes TO askrigor_research_access;
+    GRANT SELECT, INSERT ON living_evidence.bug_index_withdrawals TO askrigor_research_access;
+  END IF;
+  IF to_regprocedure('living_evidence.forget_atlas_participant_with_bug_votes(text,timestamptz,text)') IS NOT NULL THEN
+    GRANT EXECUTE ON FUNCTION living_evidence.forget_atlas_participant_with_bug_votes(text, timestamptz, text)
+      TO askrigor_research_access;
+  END IF;
+END
+\$bug_index_grants\$;
 -- Owner answer 303a (migration 0035): a dev account's own menu choices, while its learn mode is on.
 GRANT INSERT, SELECT, DELETE ON TABLE living_evidence.research_menu_choices
   TO askrigor_research_access;

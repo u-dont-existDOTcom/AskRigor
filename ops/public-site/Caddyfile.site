@@ -94,6 +94,9 @@ askrigor.com {
 
 	# The public Atlas pages (decision 171, sections 4C to 4E), rendered by the research server. Their policy lets forms
 	# post to this origin (form-action 'self') where the site's allows none, and still allows no script.
+	# Search words in the bug index are only used to answer the current request.
+	@bug_index_requests path /atlas/bugs /atlas/bugs/*
+	log_skip @bug_index_requests
 	@atlas path /atlas /atlas/*
 	handle @atlas {
 		header {

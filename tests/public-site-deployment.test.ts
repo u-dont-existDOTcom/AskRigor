@@ -74,6 +74,11 @@ describe("public-site deployment packet", () => {
     expect(caddy).not.toContain("preload");
   });
 
+  it("excludes bug index searches from the apex access log", () => {
+    expect(caddy).toContain("@bug_index_requests path /atlas/bugs /atlas/bugs/*");
+    expect(caddy).toContain("log_skip @bug_index_requests");
+  });
+
   it("permanently redirects the support aliases without matching other paths", () => {
     const aliases = caddy.match(/^\s*@support_aliases path ([^\n]+)$/mu)?.[1].split(/\s+/u);
     expect(aliases).toEqual([
