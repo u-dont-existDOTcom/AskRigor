@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { IncomingMessage } from "node:http";
 
-import { okEnvelope } from "@askrigor/contracts";
+import { analysisDecisionMapSchema, okEnvelope } from "@askrigor/contracts";
 import {
   assertNoProhibitedPersistentKeys,
   sha256,
@@ -94,6 +94,45 @@ describe("study audit repository reuse", () => {
       current_source_revalidation_required: true,
     });
     expect(resolved.audit).toEqual(studyAudit(index));
+  });
+
+
+  it("persists and revalidates an optional decision map inside the existing study-audit receipt", async () => {
+    const index = documentIndex("Complete methods and results text.");
+    const audit = studyAudit(index);
+    const map = singlePipelineDecisionMap(index.blocks[0]!.block_id);
+    audit.analysis_decision_map = map;
+    const receipt = validateStudyMethodAudit(index, audit);
+    const contribution = createValidatedStudyAuditContribution({
+      index,
+      auditReceipt: receipt,
+      protocolManifests: PROTOCOLS,
+      startedAt: "2026-08-29T20:00:00.000Z",
+      completedAt: "2026-08-29T20:01:00.000Z",
+      freshness: {
+        checkedAt: "2026-08-29T20:00:00.000Z",
+        nextDueAt: "2026-09-28T20:00:00.000Z",
+        receiptSha256: sha256("current source and integrity checks"),
+      },
+    });
+
+    const auditSection = contribution.analysis.sections.find(
+      ({ sectionKey }) => sectionKey === "000-validated-study-method-audit-v1",
+    );
+    expect(auditSection).toBeDefined();
+    const envelope = JSON.parse(auditSection!.content) as {
+      audit_receipt: { analysis_decision_map?: unknown };
+    };
+    expect(envelope.audit_receipt.analysis_decision_map).toEqual(map);
+
+    const candidate = reusableCandidate(index, audit);
+    const resolved = await resolveStudyAuditReuse({
+      reader: reader([candidate]),
+      index,
+      requestedDoi: DOI,
+      protocolManifests: PROTOCOLS,
+    });
+    expect(resolved.audit?.analysis_decision_map).toEqual(map);
   });
 
   it.each([
@@ -353,8 +392,105 @@ describe("study audit repository reuse", () => {
   });
 });
 
-function reusableCandidate(index: AuditableDocumentIndex): AnalysisReuseCandidate {
-  const receipt = validateStudyMethodAudit(index, studyAudit(index));
+
+function singlePipelineDecisionMap(blockId: string) {
+  return analysisDecisionMapSchema.parse({
+    map_version: "1.0",
+    scope: "individual_study",
+    targets: [{
+      target_id: "target-a",
+      estimand: "Difference in the recorded outcome at the recorded horizon.",
+      population: "The enrolled population.",
+      exposure_or_program: "The specified intervention.",
+      comparator: "The specified comparator.",
+      outcome: "The recorded outcome.",
+      time_origin: "Baseline.",
+      time_horizon: "As reported.",
+      setting: "Study sites.",
+      evidence_block_ids: [blockId],
+    }],
+    decision_nodes: [{
+      decision_id: "model-choice",
+      layer: "model",
+      target_ids: ["target-a"],
+      question: "Which model specification was used?",
+      rationale: "The source does not give enough detail to identify the exact model.",
+      selection_mode: "single",
+      decision_timing: "unclear",
+      protocol_status: "unclear",
+      decision_basis: "auditor_reconstruction",
+      decision_basis_note: "This is an explicit reporting gap, not an assertion about the authors' choice.",
+      options: [{
+        option_id: "model-not-described",
+        description: "Model not described.",
+        rationale: "Retain the source's reporting gap.",
+        defensibility: "unknown",
+        disposition: "included",
+        evidence_block_ids: [blockId],
+      }, {
+        option_id: "candidate-model",
+        description: "Candidate alternative model.",
+        rationale: "A possible sensitivity analysis if data and assumptions permit.",
+        defensibility: "contested_defensible",
+        disposition: "included",
+        evidence_block_ids: [blockId],
+      }],
+      evidence_block_ids: [blockId],
+    }],
+    constraints: [],
+    pipelines: [{
+      pipeline_id: "pipeline-a",
+      target_id: "target-a",
+      role: "primary",
+      option_ids: ["model-not-described"],
+      unresolved_decision_ids: [],
+      defensibility: "unknown",
+      defensibility_rationale: "The actual model is not described.",
+      equivalence_status: "uncertain",
+      equivalence_rationale: "The estimand implementation cannot be verified from the available text.",
+      coverage_state: "not_reported",
+      pipeline_kind: "unavailable",
+      execution_note: "No executable specification is available.",
+      evidence_block_ids: [blockId],
+    }],
+    results_matrix: [{
+      result_id: "result-a",
+      target_id: "target-a",
+      pipeline_id: "pipeline-a",
+      outcome: "Recorded outcome",
+      effect_measure: "not established",
+      status: "unavailable",
+      failure_reason: "The exact model and numerical result are unavailable in this test fixture.",
+    }],
+    dependence_assessment: {
+      relationship_coverage: "not_applicable_single_pipeline",
+      relationship_coverage_rationale: "Only one pipeline is recorded.",
+      pipeline_relationships: [],
+      unassessed_pipeline_pairs: [],
+      common_mode_bias: [],
+      untested_assumptions: [],
+      evidence_block_ids: [blockId],
+    },
+    validation_manifest: {
+      epistemic_phase: "DEVELOPMENT",
+      phase_router_reference: "HRP EpistemicPhaseRouter",
+      analysis_plan_status: "unclear",
+      validation_data_independence: "not_applicable",
+      validation_used_for_retuning: "not_applicable",
+      notes: "No independent validation data are recorded.",
+      evidence_block_ids: [blockId],
+    },
+    universe_coverage: {
+      status: "partial",
+      rationale: "The available source does not enumerate the full decision universe.",
+      omitted_or_unresolved_alternatives: ["Alternative model specifications remain unenumerated."],
+      evidence_block_ids: [blockId],
+    },
+  });
+}
+
+function reusableCandidate(index: AuditableDocumentIndex, audit: StudyMethodAuditSubmission = studyAudit(index)): AnalysisReuseCandidate {
+  const receipt = validateStudyMethodAudit(index, audit);
   const contribution = createValidatedStudyAuditContribution({
     index,
     auditReceipt: receipt,
