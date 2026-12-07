@@ -278,3 +278,12 @@ A separate fresh Claude Code CLI process has been launched for the key/source re
 - Stage 3A remains immutable and returned REVISE.
 - Stage 3B has not returned a report yet.
 - No producing model arms, freeze, PR, merge or production changes have occurred.
+
+
+## Preliminary mechanical packet checks while Stage 3B runs — 2026-12-07
+
+A separate coordinator readback (not the independent Claude verdict) found two deterministic v3 harness/key inconsistencies:
+1. The baseline and candidate producing prompts are not identical apart from the candidate-rule attachment. The candidate prompt has additional anti-overtrigger/source-calibration instructions absent from the baseline prompt. This is a paired-treatment confound.
+2. LCM-22's private key sets the top-level method finding to `mixed`, while its analysis A and B both currently expect `no_material_defect`; the key's acceptable top-level class does not include `no_material_defect`.
+
+These are preliminary mechanical findings, not a revised independent verdict. They are included in the Stage 3B reconciliation prompt. No v3 model-facing inputs, candidate rule or private key have been changed while Stage 3B is running.
