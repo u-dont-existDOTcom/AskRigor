@@ -5,7 +5,7 @@
 
 ## Executive answer
 
-The multiverse work is substantially developed for the KCOR m206 case, but it has not yet been generalized into a complete AskRigor-wide method. This memo closes that conceptual gap at the research-design level and identifies what is already covered by AskRigor versus what remains unstructured.
+This memo synthesizes multiverse analysis and analytic-flexibility methods for AskRigor's general scientific research-assessment workflow. Its purpose is to identify how AskRigor should expose defensible analytical choices, distinguish discovery from confirmation, and evaluate whether study conclusions depend on those choices.
 
 The governing idea is:
 
@@ -313,7 +313,6 @@ Do not build a giant general-purpose engine first. Compose the current audits wi
 - Auspurg (2025), critique of indiscriminate Cartesian multiverses: https://pubmed.ncbi.nlm.nih.gov/41115196/
 - Ganslmeier & Vlandas (2025), reply: https://www.pnas.org/doi/full/10.1073/pnas.2523374122
 - Bertran, Fogliato & Wu (2026), Many AI Analysts, One Dataset: https://doi.org/10.1073/pnas.2606495123
-- KCOR-specific applied design, registries and validation limitations: docs/research/kcor/multiverse-analysis-kcor-m206-20261206.md on chat/kcor-multiverse-audit-20261207; this is a case-specific research proposal, not a general AskRigor implementation.
 - Community-corpus multiverse and denominator controls: the existing AskRigor forum-analysis design, especially its neutral-primary versus directional-sensitivity separation and robustness views.
 
 This is a bounded synthesis of the major methodological ideas relevant to AskRigor, not a claim that every multiverse method in every discipline has been exhaustively reviewed.
