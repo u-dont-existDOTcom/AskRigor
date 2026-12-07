@@ -44,3 +44,8 @@ The archived files preserve the execution inputs and results of the official pro
 ## Epistemological conclusions and next steps
 
 Precision, calibration, causal identification and decision relevance are distinct. Assess trial and observational evidence on the same basis whether it favors benefit or harm; assess overall mortality separately from disease-specific and nonfatal endpoints. Prefer independent validation on frozen methods with known targets and full uncertainty propagation, explicit failure counts and realistic alternate assumptions. Request the author's review of the exact test and offer to reproduce any suggested corrected configuration, including a full-refit bootstrap. Preserve the original archive, any corrections and any author response explicitly authorized for publication. No claim of independent peer review, actual vaccine effect, or universal estimator ranking is made.
+
+## December 6 continuation
+
+- [m206 boundary validation](m206-boundary-validation-20261206.md): preliminary 600-replicate coverage summaries, boundary-hit frequencies, and the missing reproducibility artifacts.
+- [KCOR multiverse analysis design](multiverse-analysis-kcor-m206-20261206.md): literature review and proposed estimand-stratified, defensibility-first multiverse architecture, including an AI analyst discovery lane.
