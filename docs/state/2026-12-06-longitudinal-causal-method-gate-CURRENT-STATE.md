@@ -1,14 +1,17 @@
 # Longitudinal causal-method gate — current state
 
-- Task ID: `askrigor-longitudinal-causal-method-gate-v1`
-- Status: `INCOMPLETE — source audits and candidate rule prepared; 22-case pilot v2 ready but not frozen or run`
-- Branch: `chat/longitudinal-causal-method-gate-20261206`
+- Task ID: `askrigor-longitudinal-causal-method-gate-v4`
+- Status: `ACTIVE — v4 DRAFT / NOT FROZEN / NOT RUN; Stage 3C blind review pending`
+- Branch: `research/longitudinal-causal-method-gate-v4-20261207`
 - Base: `main` at `578cc6fd6c15e4b57419dccd81bcf850622a7f76`
 - Active lock: `tasks/ACTIVE-TASK.json`
 - Plan: `docs/superpowers/plans/2026-12-06-longitudinal-causal-method-gate.md`
-- Source registry: `docs/state/2026-12-06-longitudinal-causal-method-gate-SOURCE-REGISTRY.json`
-- Candidate rule: `docs/state/2026-12-06-longitudinal-causal-method-gate-CANDIDATE-RULE.md`
-- Workspace: GitHub only; no laptop storage or local worktrees.
+- v4 model inputs: `benchmarks/longitudinal-causal-method-gate/v4/MODEL-INPUTS.jsonl`
+- v4 candidate rule: `docs/state/2026-12-07-longitudinal-causal-method-gate-CANDIDATE-RULE-v4.md`
+- v4 source registry: `benchmarks/longitudinal-causal-method-gate/v4/SOURCE-REGISTRY.json`
+- v4 coverage notes: `benchmarks/longitudinal-causal-method-gate/v4/COVERAGE-NOTES.md`
+- Private v4 workspace: `u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v4-20261207/research/askrigor-longitudinal-causal-benchmark-v4/`
+- Workspace: GitHub artifacts only; no laptop worktree or local storage.
 
 ## Owner outcome
 
@@ -19,9 +22,44 @@ Determine whether a conditional extension to the existing `StudyMethodReliabilit
 - No production HRP or Universal changes.
 - No paid model/API inference or provider spend.
 - No MCP schema/tool changes, PR, merge, deployment or publication under this task.
-- The independent semantic-review DEVELOPMENT evaluation on its separate branch remains untouched.
-- The prior local-only branch was not present on GitHub. This is a GitHub reconstruction from current `main`; no claim is made that local-only commits or uncommitted files were recovered.
-- Only benchmark v2 is active. The 9-, 18-, 20-, 21-case and prior 22-case drafts are historical/superseded.
+- v3 remains preserved as historical and received REVISE at Stage 3A and Stage 3B.
+- v4 is a new immutable benchmark identity; any changes after review/freeze require a new version.
+- No model-arm outputs or grader outputs exist. The product outcome remains UNCERTAIN / NOT YET TESTED.
+
+
+
+## Current v4 status — 2026-12-07
+
+**Active benchmark: v4, DRAFT / NOT FROZEN / NOT RUN.** The owner outcome is unchanged: determine whether a conditional addition to the existing StudyMethodReliabilityGate improves longitudinal causal-method detection and diagnosis without over-triggering, compared with unchanged HRP.
+
+### v3 review result
+
+- Stage 3A blind review: REVISE.
+- Stage 3B private key/source reconciliation: **REVISE; not ready to freeze**. Report saved privately at `owner-pages/research/askrigor-longitudinal-causal-benchmark-v3/STAGE3B-RECONCILIATION-2026-12-07.md`, blob `fbd59b39282d70209432cc4b367a922070cd8bbf`.
+- Main defects: baseline/candidate prompt asymmetry; Project Instructions widened the tested object and created a router/Forum Signal interaction; LCM-14 trigger ambiguity; LCM-22 key aggregation contradiction; LCM-13 weak no-trigger; LCM-01/18 key tolerance; incomplete grader prompt and case-text access.
+- v3 is preserved as historical and remains unfit for freeze. No v3 model outputs exist.
+
+### v4 repairs completed
+
+- New public branch: `research/longitudinal-causal-method-gate-v4-20261207`.
+- New private branch: `research/askrigor-longitudinal-causal-benchmark-v4-20261207`.
+- 22 unique model-input cases retained.
+- LCM-01, 13, 14, 18 and 22 revised as recorded in the private v3-to-v4 addendum.
+- Candidate rule now states scope AND material structure explicitly; feedback requires all three links; target-estimand-required structures trigger even when misimplemented; method selection remains open.
+- Baseline and candidate share one byte-identical producer prompt; only the additional rule attachment differs.
+- Project Instructions are excluded from both arms. The benchmark is explicitly closed-book and gate-level; HRP AccessibleFullTextFirst retrieval behavior and full-router behavior are outside this test.
+- Grader now receives case texts, has an exact prompt and model/settings, and uses analysis-level averaging for LCM-21/22 with consistent top-level aggregation.
+- Source registry taskId corrected to v4; Martin audit misreference removed; Ravussin correction DOI recorded; Dickerman variance-method audit omission disclosed.
+- Public input/rule/source/coverage blobs: `a1e4dc15753d51863b30a2a353a62c0aeaabf9a8`, `0b5f065cabdbcb8b983684b92f414d1abe572c5c`, `55b093a23c019c30e97c7f3a4c0214d5155d5a19`, `76d7b914836290fba404fb9e5a70bab4e7f53f18`.
+- Private key/protocol/manual packet/receipt/directive blobs are pinned in the active task lock.
+
+### Next gate
+
+Run a fresh Stage 3C blind review using only the v4 inputs, rule, coverage notes, manual packet, evaluation protocol, HRP and Universal. The reviewer must not see the private key or Stage 1/2/3A/3B reports. If Stage 3C passes, run a separate Stage 3D key/source reconciliation with the private key. No model arms, freeze, PR, merge or production changes until both return PASS.
+
+### Owner outcome progress
+
+No paired baseline/candidate evidence exists. Benchmark preparation and independent review are prerequisites, not evidence that the gate improves AskRigor. The product outcome remains UNCERTAIN / NOT YET TESTED.
 
 ## Source audit completed to date
 
