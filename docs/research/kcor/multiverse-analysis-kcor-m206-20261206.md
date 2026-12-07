@@ -45,7 +45,7 @@ The companion [draft machine-readable decision registry](multiverse/decision-reg
 ### Foundational frameworks
 
 - [Steegen et al. (2016), Increasing Transparency Through a Multiverse Analysis](https://www.psychologicalscience.org/journals/perspectives/1745691616658637/): systematically expose analytical choices rather than silently selecting one path.
-- [Simonsohn, Simmons & Nelson (2020), Specification Curve Analysis](https://www.nature.com/articles/s41562-020-0912-z): display estimates across a structured set of specifications and make the decision pattern visible.
+- Simonsohn, Simmons & Nelson (2020), *Specification Curve Analysis*, Nature Human Behaviour 4, 1208–1214: display estimates across a structured set of specifications and make the decision pattern visible.
 - [Del Giudice & Gangestad (2021), A Traveler's Guide to the Multiverse](https://doi.org/10.1177/2515245920954925): distinguish equivalent, nonequivalent, and uncertain analytical decisions; evaluate the choices rather than treating every pipeline as interchangeable.
 - [Lundberg, Johnson & Stewart (2021), What Is Your Estimand?](https://doi.org/10.1177/00031224211004187): state the theoretical target, link it to an empirical estimand under explicit identification assumptions, then estimate it. This is essential before comparing pipelines.
 - [Short et al. (2026), Multicurious: A Multidisciplinary Guide to Multiverse Analysis](https://doi.org/10.1177/25152459261434881): the most useful current procedural synthesis. It recommends assessing pipeline defensibility first, then equivalence, and documenting valid combinations and decision dependencies rather than mechanically crossing every option.
@@ -54,9 +54,9 @@ The companion [draft machine-readable decision registry](multiverse/decision-reg
 
 There is a genuine methodological disagreement, not a settled rule that either “few models” or “all models” is always best.
 
-- [Ganslmeier & Vlandas (2025)](https://pubmed.ncbi.nlm.nih.gov/40526713/) found extensive model uncertainty across 3.6 billion estimates, with sampling and measurement choices often contributing more variation than control-set choices.
+- [Ganslmeier & Vlandas (2025)](https://pmc.ncbi.nlm.nih.gov/articles/PMC12207428/) found extensive model uncertainty across 3.6 billion estimates, with sampling and measurement choices often contributing more variation than control-set choices.
 - [Auspurg (2025)](https://pubmed.ncbi.nlm.nih.gov/41115196/) argues that mechanical Cartesian products can include temporally invalid, poorly specified, underpowered, or estimand-incompatible models and thereby exaggerate uncertainty.
-- [Ganslmeier & Vlandas's reply (2025)](https://pubmed.ncbi.nlm.nih.gov/41115202/) responds that “justified” is itself contested: narrowing the universe can hide legitimate disagreements about measurement, samples, controls, and theory.
+- [Ganslmeier & Vlandas's reply (2025)](https://www.pnas.org/doi/full/10.1073/pnas.2523374122) responds that “justified” is itself contested: narrowing the universe can hide legitimate disagreements about measurement, samples, controls, and theory.
 
 The appropriate KCOR resolution is not to choose one side silently. Record each contested assumption, the candidate worlds or pipelines it licenses, the rationale for inclusion/exclusion, and whether it changes the estimand. Keep results conditional on those alternatives rather than burying them in one pooled distribution.
 
@@ -189,7 +189,7 @@ The Agentic Bootstrap m-value may be explored as a measure of how extreme a repo
 
 ## 6. Software reuse
 
-- **SMART** ([Short et al. 2025 paper](https://pubmed.ncbi.nlm.nih.gov/41164340/); [official SMART app](https://www.apps.meta-rep.lmu.de/SMART/)): useful as a model for the decision registry and preregistration record. The app guides and documents defensibility/equivalence decisions but explicitly does not decide which options are defensible; it does not execute KCOR analyses.
+- **SMART** ([official app](https://www.apps.meta-rep.lmu.de/SMART/)): useful as a model for the decision registry and preregistration record. The app guides and documents defensibility/equivalence decisions but explicitly does not decide which options are defensible; it does not execute KCOR analyses.
 - **RobustiPy** ([repository](https://github.com/RobustiPy/robustipy)): a Python multiverse library, but the inspected current documentation centers on OLS and logistic regression. It is not a drop-in for m206's nonlinear survival/frailty fitter or person-history bootstrap. Treat it as a design reference only.
 - **dagmv** ([repository](https://github.com/sokubo/dagmv)): a causal-graph-conditioned multiverse implementation for regression models; useful for the rival-DAG/adjustment-set concept, not a direct KCOR runtime.
 
