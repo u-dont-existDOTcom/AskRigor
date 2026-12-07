@@ -49,6 +49,14 @@ const resultStatusSchema = z.enum([
   "unavailable",
 ]);
 const similaritySchema = z.enum(["high", "moderate", "low", "unknown", "not_assessed"]);
+const decisionBasisSchema = z.enum([
+  "protocol_or_registry",
+  "methods_or_supplement",
+  "code_or_data",
+  "auditor_reconstruction",
+  "not_reported",
+  "unclear",
+]);
 const epistemicPhaseSchema = z.enum(["DEVELOPMENT", "VALIDATION", "MIXED", "UNCLEAR"]);
 const phaseAnswerSchema = z.enum(["yes", "no", "unclear", "not_applicable"]);
 
@@ -143,11 +151,33 @@ const riskSchema = z.object({
   evidence_block_ids: evidenceBlockIdsSchema,
 }).strict();
 
-const dependenceAssessmentSchema = z.object({
+const pipelineRelationshipSchema = z.object({
+  relationship_id: identifierSchema,
+  pipeline_ids: z.array(identifierSchema).min(2).max(100),
   pipeline_similarity: similaritySchema,
   pipeline_similarity_basis: nonEmptyText(1000),
+  dataset_relationship: z.enum([
+    "same_dataset",
+    "overlapping_datasets",
+    "independent_datasets",
+    "unknown",
+  ]),
   dataset_similarity: similaritySchema,
   dataset_similarity_basis: nonEmptyText(1000),
+  shared_or_overlapping_steps: z.array(nonEmptyText(300)).max(30),
+  notes: nonEmptyText(1000),
+  evidence_block_ids: evidenceBlockIdsSchema,
+}).strict();
+
+const dependenceAssessmentSchema = z.object({
+  relationship_coverage: z.enum([
+    "all_material_pairs_assessed",
+    "selected_pairs_assessed",
+    "not_assessed",
+    "not_applicable_single_pipeline",
+    "unclear",
+  ]),
+  pipeline_relationships: z.array(pipelineRelationshipSchema).max(500),
   common_mode_bias: z.array(riskSchema).max(100),
   untested_assumptions: z.array(riskSchema).max(100),
   evidence_block_ids: evidenceBlockIdsSchema,
@@ -193,6 +223,8 @@ function createDecisionMapSchema<
     selection_mode: z.enum(["single", "multiple"]),
     decision_timing: decisionTimingSchema,
     protocol_status: protocolStatusSchema,
+    decision_basis: decisionBasisSchema,
+    decision_basis_note: nonEmptyText(1000),
     options: z.array(optionSchema).min(2).max(30),
     evidence_block_ids: evidenceBlockIdsSchema,
   }).strict();
@@ -281,6 +313,16 @@ function createDecisionMapSchema<
           "A not-applicable decision timing must use a not-applicable or unclear protocol status.",
         );
       }
+      if (
+        node.decision_basis === "not_reported" &&
+        node.decision_timing !== "unclear" &&
+        node.decision_timing !== "not_applicable"
+      ) {
+        issue(
+          ["decision_nodes", nodeIndex, "decision_timing"],
+          "When the decision basis is not reported, its timing cannot be asserted without another source.",
+        );
+      }
 
       node.options.forEach((option, optionIndex) => {
         if (optionById.has(option.option_id)) {
@@ -355,6 +397,7 @@ function createDecisionMapSchema<
 
       const selectedByNode = new Map<string, string[]>();
       const selectedOptionIds = new Set<string>();
+      const selectedOptions: DecisionOption[] = [];
       pipeline.option_ids.forEach((optionId, optionIndex) => {
         selectedOptionIds.add(optionId);
         const reference = optionById.get(optionId);
@@ -377,6 +420,7 @@ function createDecisionMapSchema<
             `Option ${optionId} belongs to a decision node that does not apply to target ${pipeline.target_id}.`,
           );
         }
+        selectedOptions.push(reference.option);
         const selected = selectedByNode.get(reference.node.decision_id) ?? [];
         selected.push(optionId);
         selectedByNode.set(reference.node.decision_id, selected);
@@ -427,6 +471,25 @@ function createDecisionMapSchema<
           );
         }
       });
+
+      if (
+        pipeline.defensibility === "core_defensible" &&
+        selectedOptions.some((option) => option.defensibility !== "core_defensible")
+      ) {
+        issue(
+          ["pipelines", pipelineIndex, "defensibility"],
+          "A core-defensible pipeline cannot include an option classified as contested, unsupported or unknown.",
+        );
+      }
+      if (
+        pipeline.defensibility === "contested_defensible" &&
+        selectedOptions.some((option) => ["unsupported", "unknown"].includes(option.defensibility))
+      ) {
+        issue(
+          ["pipelines", pipelineIndex, "defensibility"],
+          "A contested-defensible pipeline cannot include an unsupported or unknown option.",
+        );
+      }
 
       map.constraints.forEach((constraint, constraintIndex) => {
         const hasFrom = selectedOptionIds.has(constraint.from_option_id);
@@ -558,14 +621,96 @@ function createDecisionMapSchema<
         });
       });
     };
+    const dependence = map.dependence_assessment;
+    if (pipelineIds.length === 1 && dependence.relationship_coverage !== "not_applicable_single_pipeline") {
+      issue(
+        ["dependence_assessment", "relationship_coverage"],
+        "A single-pipeline map must mark pairwise dependence as not applicable.",
+      );
+    }
+    if (pipelineIds.length > 1 && dependence.relationship_coverage === "not_applicable_single_pipeline") {
+      issue(
+        ["dependence_assessment", "relationship_coverage"],
+        "Pairwise dependence is applicable when multiple pipelines are present.",
+      );
+    }
+    if (
+      dependence.relationship_coverage === "not_assessed" &&
+      dependence.pipeline_relationships.length > 0
+    ) {
+      issue(
+        ["dependence_assessment", "pipeline_relationships"],
+        "An unassessed dependence declaration cannot contain assessed pipeline relationships.",
+      );
+    }
+    if (
+      ["all_material_pairs_assessed", "selected_pairs_assessed"].includes(dependence.relationship_coverage) &&
+      dependence.pipeline_relationships.length === 0
+    ) {
+      issue(
+        ["dependence_assessment", "pipeline_relationships"],
+        "Assessed dependence coverage requires at least one explicit pipeline relationship.",
+      );
+    }
+    const relationshipIds = dependence.pipeline_relationships.map((item) => item.relationship_id);
+    ensureUnique(relationshipIds, ["dependence_assessment", "pipeline_relationships"], "relationship_id");
+    dependence.pipeline_relationships.forEach((relationship, relationshipIndex) => {
+      ensureUnique(
+        relationship.pipeline_ids,
+        ["dependence_assessment", "pipeline_relationships", relationshipIndex, "pipeline_ids"],
+        "pipeline_id",
+      );
+      if (relationship.pipeline_ids.length > pipelineIds.length) {
+        issue(
+          ["dependence_assessment", "pipeline_relationships", relationshipIndex, "pipeline_ids"],
+          "A pipeline relationship cannot name more pipelines than the map contains.",
+        );
+      }
+      relationship.pipeline_ids.forEach((pipelineId, pipelineIndex) => {
+        if (!pipelineIdSet.has(pipelineId)) {
+          issue(
+            ["dependence_assessment", "pipeline_relationships", relationshipIndex, "pipeline_ids", pipelineIndex],
+            `Unknown pipeline_id: ${pipelineId}`,
+          );
+        }
+      });
+    });
     validateRiskPipelineReferences(
-      map.dependence_assessment.common_mode_bias,
+      dependence.common_mode_bias,
       ["dependence_assessment", "common_mode_bias"],
     );
     validateRiskPipelineReferences(
-      map.dependence_assessment.untested_assumptions,
+      dependence.untested_assumptions,
       ["dependence_assessment", "untested_assumptions"],
     );
+
+    if (
+      map.validation_manifest.epistemic_phase === "VALIDATION" &&
+      map.validation_manifest.validation_data_independence !== "independent"
+    ) {
+      issue(
+        ["validation_manifest", "validation_data_independence"],
+        "A VALIDATION phase requires data independent of development.",
+      );
+    }
+    if (
+      map.validation_manifest.epistemic_phase === "VALIDATION" &&
+      map.validation_manifest.validation_used_for_retuning !== "no"
+    ) {
+      issue(
+        ["validation_manifest", "validation_used_for_retuning"],
+        "Data used for retuning cannot remain an independent VALIDATION phase.",
+      );
+    }
+    if (
+      map.validation_manifest.epistemic_phase === "VALIDATION" &&
+      map.validation_manifest.analysis_plan_status !== "frozen_before_validation"
+    ) {
+      issue(
+        ["validation_manifest", "analysis_plan_status"],
+        "A VALIDATION phase requires a frozen analysis plan before validation.",
+      );
+    }
   });
 }
 
@@ -624,6 +769,9 @@ export function decisionMapEvidenceBlockIds(
   map.constraints.forEach((constraint) => add(constraint.evidence_block_ids));
   map.pipelines.forEach((pipeline) => add(pipeline.evidence_block_ids));
   map.results_matrix.forEach((result) => add(result.evidence_block_ids));
+  map.dependence_assessment.pipeline_relationships.forEach((relationship) =>
+    add(relationship.evidence_block_ids),
+  );
   add(map.dependence_assessment.evidence_block_ids);
   map.dependence_assessment.common_mode_bias.forEach((risk) => add(risk.evidence_block_ids));
   map.dependence_assessment.untested_assumptions.forEach((risk) => add(risk.evidence_block_ids));
