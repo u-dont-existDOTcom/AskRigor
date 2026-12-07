@@ -715,7 +715,7 @@
       "percentile_coverage": "567/600",
       "basic_coverage": "588/600",
       "source_file": "KCOR critique/iterative review/candidates/m185/overlay/validation/person_bootstrap/replicates.csv",
-      "note": "The 567/600 figure previously attributed to m206 is the pre-m206 post_quiet_decrease scenario. It is not an m206 null-coverage result."
+      "note": "Pre-m206 post_quiet_decrease scenario; target approximately 0.9513513. The 567/600 percentile count was mistakenly attributed to m206 in an older summary."
     },
     {
       "id": "M206_567_600_CLAIM",
