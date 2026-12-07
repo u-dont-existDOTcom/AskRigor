@@ -297,7 +297,7 @@ function analysisDecisionMap(methodsBlock: string, resultsBlock: string): Analys
         analyst_relationship: "not_assessed" as const,
         analyst_relationship_basis: "The hypothetical pipeline was not produced by a second analyst or team.",
         shared_or_overlapping_steps: ["same study cohort", "same outcome definition"],
-        notes: "The shared dataset does not make the two pipelines independent analyses or independent evidence.",
+        notes: "Separate analyst teams can make analyst decisions independent, but the shared dataset means their outputs are not independent evidence or replications.",
         evidence_block_ids: [methodsBlock],
       }],
       unassessed_pipeline_pairs: [],
