@@ -6,7 +6,6 @@ Status: draft PR open; CI pending
 Branch: `task/analysis-decision-map-prototype-20261207`  
 Base commit: `578cc6fd6c15e4b57419dccd81bcf850622a7f76`  
 Pull request: [#651](https://github.com/u-dont-existDOTcom/AskRigor/pull/651) (open, draft, unmerged)  
-Current head: `b249594527bb84f8dcaa1d9ae78c491bef4f0c79`
 
 ## Owner outcome
 
@@ -42,7 +41,7 @@ Deliver a small optional analysis-decision-map prototype in a draft GitHub PR. D
 - TypeScript typecheck
 - Full Vitest suite
 - Build
-- GitHub Actions results for the draft PR
+- GitHub Actions results for the current head of draft PR #651
 - Final diff and branch scope review
 
 ## Next action
