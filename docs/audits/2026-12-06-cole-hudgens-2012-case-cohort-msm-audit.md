@@ -71,10 +71,11 @@ Appendix 2 describes 5,000 simulations per scenario. Unadjusted and conventional
 
 Positive case candidates:
 1. Confusing case-cohort sampling weights with treatment/censoring inverse-probability weights.
-2. Estimating case-cohort treatment/censoring models without the correct case/subcohort sampling contributions.
-3. Using a full-cohort risk-set denominator for a case-cohort weighted partial likelihood without the case-cohort-specific construction.
-4. Treating a case-cohort sample as a simple random subcohort and discarding cases outside it.
-5. Treating a notation-only correction as evidence that estimates or simulations changed, contrary to the erratum's explicit statement.
+2. Estimating case-cohort treatment/censoring nuisance models without the correct case/subcohort sampling contributions.
+3. Treating the assembled case-cohort sample as a simple random sample when fitting the treatment/censoring probability models.
+4. Treating a notation-only correction as evidence that estimates or simulations changed, contrary to the erratum's explicit statement.
+
+**Correction for benchmark LCM-12:** the case-cohort partial likelihood uses its design-specific risk set (subcohort members plus all cases). A full-cohort risk-set denominator is not a defect established by this source and must not be included as a second key error. LCM-12 v3 tests omission of inverse sampling weights in the treatment/censoring nuisance models only. The erratum is a notation correction and the authors state it did not affect results or simulations.
 
 Negative-control / anti-overtrigger candidates:
 - Do not flag the 2012 erratum as invalidating the study: the authors explicitly say no results or simulation consequences.
