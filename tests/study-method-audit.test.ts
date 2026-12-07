@@ -217,6 +217,13 @@ function analysisDecisionMap(methodsBlock: string, resultsBlock: string) {
       relation: "requires" as const,
       rationale: "The illustrative imputation pipeline must use the declared baseline covariate set consistently.",
       evidence_block_ids: [methodsBlock],
+    }, {
+      constraint_id: "imputation-incompatible-with-undescribed-adjustment",
+      from_option_id: "multiple-imputation",
+      to_option_id: "adjustment-not-described",
+      relation: "incompatible_with" as const,
+      rationale: "The illustrative imputation pipeline cannot be combined with an unspecified adjustment model.",
+      evidence_block_ids: [methodsBlock],
     }],
     pipelines: [{
       pipeline_id: "reported-analysis-unavailable",
@@ -738,7 +745,7 @@ describe("optional analysis decision map", () => {
     expect(() => validateStudyMethodAudit(index, audit)).toThrow("unknown source block");
   });
 
-  it("rejects a pipeline that violates a declared decision dependency", async () => {
+  it("rejects individually available options whose combination violates declared dependencies", async () => {
     const index = await sourceIndex();
     const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
     const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
@@ -746,6 +753,41 @@ describe("optional analysis decision map", () => {
     map.pipelines[1]!.option_ids = ["multiple-imputation", "adjustment-not-described"];
 
     expect(analysisDecisionMapSchema.safeParse(map).success).toBe(false);
+  });
+
+
+  it("does not classify a pipeline as core-defensible when a selected option is contested", async () => {
+    const index = await sourceIndex();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+    map.decision_nodes[1]!.options[1]!.defensibility = "contested_defensible";
+    map.pipelines[1]!.defensibility = "core_defensible";
+
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(false);
+  });
+
+  it("requires execution provenance before a pipeline can be classified as rerun", async () => {
+    const index = await sourceIndex();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+    const pipeline = map.pipelines[1]!;
+    pipeline.pipeline_kind = "rerun";
+    pipeline.coverage_state = "rerunnable_from_data_code";
+    map.results_matrix[1]!.status = "computed";
+    map.results_matrix[1]!.estimate_value = 0.25;
+    map.results_matrix[1]!.failure_reason = undefined;
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(false);
+
+    pipeline.run_manifest = {
+      data_version: "data-sha256:example",
+      code_version: "commit:example",
+      software_environment: "R 4.x with declared packages",
+      executed_at: "2026-12-07T20:00:00.000Z",
+      output_locator: "test-output/result.json",
+    };
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(true);
   });
 
   it("rejects validation claims when the validation data were used for retuning", async () => {
