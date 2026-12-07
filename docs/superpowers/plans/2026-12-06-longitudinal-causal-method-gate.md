@@ -225,3 +225,8 @@ A final mechanical readback found stale cross-file pointers in the private execu
 4. Report the paired per-case differences and pilot limitations. No production HRP change, PR, merge or deployment is authorized by this plan.
 
 **Status:** v3 prepared; independent focused review pending; no model arms run; no freeze.
+
+
+## Stage 3B completed — 2026-12-07
+
+The fresh Claude Opus 5.5 CLI key/source reconciliation completed and was saved privately at `u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v3/research/askrigor-longitudinal-causal-benchmark-v3/STAGE3B-RECONCILIATION-2026-12-07.md`, blob `fbd59b39282d70209432cc4b367a922070cd8bbf`. The report body still needs to be read and its verdict/findings reconciled in the next session; do not infer a verdict from the saved artifact alone. Known v3 harness defects remain the unequal baseline/candidate prompts and LCM-22's inconsistent top-level key class. No model arms, grading, freeze, PR, merge or production changes occurred.
