@@ -287,3 +287,16 @@ A separate coordinator readback (not the independent Claude verdict) found two d
 2. LCM-22's private key sets the top-level method finding to `mixed`, while its analysis A and B both currently expect `no_material_defect`; the key's acceptable top-level class does not include `no_material_defect`.
 
 These are preliminary mechanical findings, not a revised independent verdict. They are included in the Stage 3B reconciliation prompt. No v3 model-facing inputs, candidate rule or private key have been changed while Stage 3B is running.
+
+
+## Stage 3B key/source reconciliation completed — 2026-12-07
+
+The fresh Claude Opus 5.5 CLI reconciliation completed successfully. Its full report is saved privately at `u-dont-existDOTcom/owner-pages:research/askrigor-longitudinal-causal-benchmark-v3/research/askrigor-longitudinal-causal-benchmark-v3/STAGE3B-RECONCILIATION-2026-12-07.md`, blob `fbd59b39282d70209432cc4b367a922070cd8bbf` (`35200` characters). The CLI process completed; no model arms, grading, freeze, PR or production changes occurred.
+
+**Important handoff:** the current session's tool-result channel stopped exposing the report body after the long CLI run. The report was saved and read back successfully, but its verdict and detailed findings have not been reviewed in this chat. The next session must read the private report before deciding the v3 verdict or making v4 repairs. Do not infer a PASS/REVISE/BLOCK result from the existence of the report.
+
+Known mechanical v3 issues already confirmed independently:
+- The baseline and candidate manual prompts differ beyond the candidate-rule attachment.
+- LCM-22's top-level key says `mixed` while both analysis-level key findings currently say `no_material_defect`.
+
+v3 remains DRAFT / NOT FROZEN / NOT RUN. The owner outcome remains open: the paired baseline-versus-candidate behavioral comparison has not happened.
