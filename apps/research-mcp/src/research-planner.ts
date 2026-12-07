@@ -743,8 +743,6 @@ export interface ResearchPlanner {
   readonly enabled: boolean;
   /** The day's cap in USD while it is on (ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD). */
   readonly dailyCapUsd?: number;
-  /** How many new calls one account gets a day (ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS). */
-  readonly accountDailyCalls?: number;
   plan(source: ResearchPlannerSource, accountKey: string): Promise<ResearchPlannerCall>;
   /**
    * The lane of the plan the hour's cache holds for this account's same words (owner answer 302); or, when the words
@@ -903,7 +901,6 @@ type Attempt = PlannedAttempt | { kind: "skipped"; reason: "timeout" | "error" |
 export const HOUR = 60 * 60 * 1_000;
 const DEFAULT_TIMEOUT_SECONDS = 45;
 const DEFAULT_DAILY_CAP_USD = 3;
-const DEFAULT_ACCOUNT_DAILY_CALLS = 10;
 // Eight times the longest reply measured (1,006 output tokens, thinking included): room to think, and a bound on
 // what one call can cost.
 const MAX_OUTPUT_TOKENS = 8_000;
@@ -1184,7 +1181,8 @@ export const stateSchema = z.strictObject({
   utc_day: z.string().regex(/^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])$/u),
   // A number is finite here: a figure too large to hold (1e999) parses to infinity, and is not one.
   spent_usd: z.number().nonnegative(),
-  account_calls: z.record(z.string().regex(/^[0-9a-f]{16}$/u), z.number().int().nonnegative()),
+  // Legacy per-account counters are accepted on read, ignored, and omitted on the next write.
+  account_calls: z.record(z.string().regex(/^[0-9a-f]{16}$/u), z.number().int().nonnegative()).optional(),
 });
 export type ResearchPlannerState = z.output<typeof stateSchema>;
 
@@ -1268,11 +1266,9 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
   const model = env.ASKRIGOR_RESEARCH_PLANNER_MODEL?.trim() || "claude-opus-5-5";
   const workspace = env.ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID?.trim() || undefined;
   const cap = Number(env.ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD ?? DEFAULT_DAILY_CAP_USD);
-  const accountCalls = Number(env.ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS ?? DEFAULT_ACCOUNT_DAILY_CALLS);
   const effort = env.ASKRIGOR_RESEARCH_PLANNER_EFFORT?.trim() || "low";
   const timeoutSeconds = Number(env.ASKRIGOR_RESEARCH_PLANNER_TIMEOUT_SECONDS ?? DEFAULT_TIMEOUT_SECONDS);
   if (PRICES[model] === undefined || !Number.isFinite(cap) || cap < 0 || !EFFORTS.has(effort) ||
-    !Number.isInteger(accountCalls) || accountCalls < 1 || accountCalls > 1_000 ||
     !Number.isFinite(timeoutSeconds) || timeoutSeconds <= 0 || timeoutSeconds > 120 ||
     (workspace !== undefined && !WORKSPACE_ID.test(workspace))) {
     log("settings_invalid");
@@ -1351,12 +1347,11 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       .digest("hex");
   let day = "";
   let spent = 0;
-  // By each account's digest, as the state file names it, so a count is looked up the same way after a restart.
-  let calls = new Map<string, number>();
+  // Per-account call counts were retired; only the shared daily spend is persisted.
   const today = () => new Date(now()).toISOString().slice(0, 10);
   const stateFile = env.ASKRIGOR_RESEARCH_PLANNER_STATE_FILE?.trim() || undefined;
   const writeFile = dependencies.writeFile ?? replaceFile;
-  // The state file is read once, here. Today's counts are taken up. Another day's, and no file that can be read, leave
+  // The state file is read once, here. Today's shared spend is taken up. Another day's, and no file that can be read, leave
   // the day to start at zero. So does a file that is not as save() writes it or that names a day still to come, with
   // a line in the log, since the next change replaces it.
   if (stateFile !== undefined) {
@@ -1368,25 +1363,23 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       else if (kept.utc_day === today()) {
         day = kept.utc_day;
         spent = kept.spent_usd;
-        calls = new Map(Object.entries(kept.account_calls));
       }
     }
   }
-  // After every change to the day's counts. A write that fails is logged once for the process, as a class and never
-  // with the path or the error's words, and never reaches a registration: the counts are right in memory, and the
+  // After every change to the shared daily spend. A write that fails is logged once for the process, as a class and never
+  // with the path or the error's words, and never reaches a registration: the spend is right in memory, and the
   // next change tries the file again.
   let writeFailed = false;
   const save = () => {
     if (stateFile === undefined) return;
-    const state: ResearchPlannerState = { schema_version: 1, utc_day: day, spent_usd: spent,
-      account_calls: Object.fromEntries(calls) };
+    const state: ResearchPlannerState = { schema_version: 1, utc_day: day, spent_usd: spent };
     try {
       writeFile(stateFile, `${JSON.stringify(state)}\n`);
     } catch {
       if (!writeFailed) { writeFailed = true; log("state_write_failed"); }
     }
   };
-  const turnDay = () => { if (today() !== day) { day = today(); spent = 0; calls = new Map(); save(); } };
+  const turnDay = () => { if (today() !== day) { day = today(); spent = 0; save(); } };
 
   /**
    * One request for a plan, answered by the deadline (milliseconds since the epoch, the call's own): the rubric and the
@@ -1690,9 +1683,6 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       // costs more than that.
       if (spent + RESERVED_USD > cap) return skipped("daily_budget");
       const account = accountDigest(accountKey);
-      const used = calls.get(account) ?? 0;
-      if (used >= accountCalls) return skipped("account_limit");
-      calls.set(account, used + 1);
       save();
       if (cache.size >= 200) cache.delete(cache.keys().next().value!);
       const call = request(source);

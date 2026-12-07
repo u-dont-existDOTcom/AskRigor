@@ -11,7 +11,6 @@ import {
   HOUR,
   PRICES,
   WORKSPACE_ID,
-  accountDigest,
   plainLine,
   plannerStateOf,
   fallbackModelOf,
@@ -168,7 +167,7 @@ export interface AnswerReview {
 
 // light_lane (owner answer 302, 14 November 2026): finalize_research makes no review of a light look-up's draft, whose
 // plan gave it one task and one final check; the review is never called, so it counts nothing.
-export type ResearchReviewerSkipReason = "off" | "daily_budget" | "account_limit" | "timeout" | "refusal" | "error" |
+export type ResearchReviewerSkipReason = "off" | "daily_budget" | "timeout" | "refusal" | "error" |
   "unreadable" | "given_before" | "light_lane" | "draft_over_limit";
 export type ResearchReviewing =
   | { status: "reviewed"; review: AnswerReview }
@@ -196,8 +195,6 @@ export interface ResearchReviewer {
   readonly enabled: boolean;
   /** The day's cap in USD while it is on (ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD). */
   readonly dailyCapUsd?: number;
-  /** How many new calls one account gets a day (ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS). */
-  readonly accountDailyCalls?: number;
   review(source: ResearchReviewerSource, accountKey: string): Promise<ResearchReviewerCall>;
 }
 
@@ -317,7 +314,6 @@ const RESERVED_USD = 0.5;
 // Measured on the API on 13 November 2026 at medium effort: 23 to 39 seconds with one or two searches.
 const DEFAULT_TIMEOUT_SECONDS = 60;
 const DEFAULT_DAILY_CAP_USD = 3;
-const DEFAULT_ACCOUNT_DAILY_CALLS = 10;
 // As the planner's: room to think, and a bound on what one call can cost.
 const MAX_OUTPUT_TOKENS = 8_000;
 
@@ -362,14 +358,12 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   const workspace = env.ASKRIGOR_RESEARCH_REVIEWER_WORKSPACE_ID?.trim() ||
     env.ASKRIGOR_RESEARCH_PLANNER_WORKSPACE_ID?.trim() || undefined;
   const cap = Number(env.ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD ?? DEFAULT_DAILY_CAP_USD);
-  const accountCalls = Number(env.ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS ?? DEFAULT_ACCOUNT_DAILY_CALLS);
   // Medium, not the planner's low: at low effort the review ran no search for two of three drafts on the API (13 November
   // 2026), judged from the draft and from memory, and named a trial with the wrong comparison. At medium it searched
   // every time (3 calls), in 23 to 39 seconds, for 7 to 10 US cents.
   const effort = env.ASKRIGOR_RESEARCH_REVIEWER_EFFORT?.trim() || "medium";
   const timeoutSeconds = Number(env.ASKRIGOR_RESEARCH_REVIEWER_TIMEOUT_SECONDS ?? DEFAULT_TIMEOUT_SECONDS);
   if (PRICES[model] === undefined || !Number.isFinite(cap) || cap < 0 || !EFFORTS.has(effort) ||
-    !Number.isInteger(accountCalls) || accountCalls < 1 || accountCalls > 1_000 ||
     !Number.isFinite(timeoutSeconds) || timeoutSeconds <= 0 || timeoutSeconds > 120 ||
     (workspace !== undefined && !WORKSPACE_ID.test(workspace))) {
     log("settings_invalid");
@@ -390,11 +384,10 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   let day = "";
   let spent = 0;
   // By each account's digest, as the state file names it, so a count is looked up the same way after a restart.
-  let calls = new Map<string, number>();
   const today = () => new Date(now()).toISOString().slice(0, 10);
   const stateFile = env.ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE?.trim() || undefined;
   const writeFile = dependencies.writeFile ?? replaceFile;
-  // The state file is read once, here, as the planner reads its own: today's counts are taken up; another day's, and no
+  // The state file is read once, here, as the planner reads its own: today's shared spend is taken up; another day's, and no
   // file that can be read, leave the day to start at zero; so does a file that is not as save() writes it or that names
   // a day still to come, with a line in the log, since the next change replaces it.
   if (stateFile !== undefined) {
@@ -406,24 +399,22 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
       else if (kept.utc_day === today()) {
         day = kept.utc_day;
         spent = kept.spent_usd;
-        calls = new Map(Object.entries(kept.account_calls));
       }
     }
   }
-  // After every change to the day's counts. A write that fails is logged once for the process, as a class, and never
-  // reaches a final check: the counts are right in memory, and the next change tries the file again.
+  // After every change to the shared daily spend. A write that fails is logged once for the process, as a class, and never
+  // reaches a final check: the spend is right in memory, and the next change tries the file again.
   let writeFailed = false;
   const save = () => {
     if (stateFile === undefined) return;
-    const state: ResearchPlannerState = { schema_version: 1, utc_day: day, spent_usd: spent,
-      account_calls: Object.fromEntries(calls) };
+    const state: ResearchPlannerState = { schema_version: 1, utc_day: day, spent_usd: spent };
     try {
       writeFile(stateFile, `${JSON.stringify(state)}\n`);
     } catch {
       if (!writeFailed) { writeFailed = true; log("state_write_failed"); }
     }
   };
-  const turnDay = () => { if (today() !== day) { day = today(); spent = 0; calls = new Map(); save(); } };
+  const turnDay = () => { if (today() !== day) { day = today(); spent = 0; save(); } };
 
   async function request(source: ResearchReviewerSource): Promise<ResearchReviewerCall> {
     const started = now();
@@ -500,7 +491,6 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   return {
     enabled: true,
     dailyCapUsd: cap,
-    accountDailyCalls: accountCalls,
     async review(source, accountKey) {
       const current = now();
       // Keyed by the account and the question: the person's words when given, otherwise the research target.
@@ -519,10 +509,6 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
       if (given.has(hash)) return skipped("given_before");
       // A call is sent only while the cap has room for what is held for it.
       if (spent + RESERVED_USD > cap) return skipped("daily_budget");
-      const account = accountDigest(accountKey);
-      const used = calls.get(account) ?? 0;
-      if (used >= accountCalls) return skipped("account_limit");
-      calls.set(account, used + 1);
       save();
       // The oldest question whose review has been given leaves when 200 are held; one whose review is running stays, or
       // its next final check would start a second call (the review of 13 Nov 2026).

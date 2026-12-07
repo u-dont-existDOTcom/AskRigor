@@ -1201,7 +1201,7 @@ export const ANSWER_REVIEW_ASKED = "At the final check, give later_inputs.asked 
 export const PLANNER_PAUSE_MAX_MINUTES = 120;
 
 /** Why a dev account's registration came back without AskRigor's own plan, when the planning call is on. */
-export const PLANNER_NOT_USED_REASONS = ["daily_budget", "account_limit", "error", "timeout", "refusal",
+export const PLANNER_NOT_USED_REASONS = ["daily_budget", "error", "timeout", "refusal",
   "unreadable"] as const;
 export type PlannerNotUsedReason = (typeof PLANNER_NOT_USED_REASONS)[number];
 
@@ -1329,21 +1329,14 @@ export function asideNextStep(held = false): string {
 }
 
 /**
- * One sentence for a dev account's registration that came back without AskRigor's plan. A day's limit is the person's
- * to know (the owner, 13 Nov 2026: "let them know once they are not using the api calls on their questions anymore
- * until limit resets"); a call that failed is not, and the AI plans as it does on every account.
+ * One sentence for a dev account's registration that came back without a caller-owned plan or a server-side result.
+ * A shared budget refusal is disclosed; other failures are described without suggesting a per-account quota.
  */
-export function plannerNotUsedSentence(reason: PlannerNotUsedReason, accountDailyCalls: number | undefined): string {
-  if (reason === "account_limit") {
-    return "AskRigor's own planning call was not used for this question: this account has had today's " +
-      `${accountDailyCalls === undefined ? "" : `${accountDailyCalls} `}calls, and they start again at 00:00 UTC. ` +
-      "Tell the person so in one line; you screen and plan yourself, as this result says.";
-  }
+export function plannerNotUsedSentence(reason: PlannerNotUsedReason): string {
   if (reason === "daily_budget") {
-    return "AskRigor's own planning call was not used for this question: its budget for today is spent, and it " +
-      "starts again at 00:00 UTC. Tell the person so in one line; you screen and plan yourself, as this result says.";
+    return "AskRigor's server-side planning budget for today is spent. No paid API fallback was made; you screen and plan yourself, as this result says.";
   }
-  return "AskRigor's own planning call did not answer this time, so you screen and plan yourself, as this result says.";
+  return "The caller-owned plan was unavailable this time, and AskRigor made no paid model API call. You screen and plan yourself, as this result says.";
 }
 
 /**
