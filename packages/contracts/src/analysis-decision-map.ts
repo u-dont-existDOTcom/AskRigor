@@ -753,26 +753,38 @@ function createDecisionMapSchema<
           );
         }
       });
-      if (relationship.analyst_relationship === "independent_analysts") {
-        const [leftId, rightId] = relationship.pipeline_ids;
-        const left = pipelineById.get(leftId!);
-        const right = pipelineById.get(rightId!);
-        if (
-          left !== undefined &&
-          right !== undefined &&
-          (
-            left.analyst_provenance !== "independent_analyst" ||
-            right.analyst_provenance !== "independent_analyst" ||
-            left.analyst_group_id === undefined ||
-            right.analyst_group_id === undefined ||
-            left.analyst_group_id === right.analyst_group_id
-          )
-        ) {
-          issue(
-            ["dependence_assessment", "pipeline_relationships", relationshipIndex, "analyst_relationship"],
-            "Independent-analyst relationships require two separately identified independent analyst or team groups.",
-          );
-        }
+      const [leftId, rightId] = relationship.pipeline_ids;
+      const left = pipelineById.get(leftId!);
+      const right = pipelineById.get(rightId!);
+      if (
+        relationship.analyst_relationship === "independent_analysts" &&
+        left !== undefined &&
+        right !== undefined &&
+        (
+          left.analyst_provenance !== "independent_analyst" ||
+          right.analyst_provenance !== "independent_analyst" ||
+          left.analyst_group_id === undefined ||
+          right.analyst_group_id === undefined ||
+          left.analyst_group_id === right.analyst_group_id
+        )
+      ) {
+        issue(
+          ["dependence_assessment", "pipeline_relationships", relationshipIndex, "analyst_relationship"],
+          "Independent-analyst relationships require two separately identified independent analyst or team groups.",
+        );
+      }
+      if (
+        relationship.analyst_relationship === "same_analyst_or_team" &&
+        left !== undefined &&
+        right !== undefined &&
+        left.analyst_group_id !== undefined &&
+        right.analyst_group_id !== undefined &&
+        left.analyst_group_id !== right.analyst_group_id
+      ) {
+        issue(
+          ["dependence_assessment", "pipeline_relationships", relationshipIndex, "analyst_relationship"],
+          "A same-analyst-or-team relationship cannot name two different analyst group IDs.",
+        );
       }
     });
     const unassessedPairKeys = new Set<string>();
@@ -807,6 +819,16 @@ function createDecisionMapSchema<
       dependence.untested_assumptions,
       ["dependence_assessment", "untested_assumptions"],
     );
+
+    if (
+      map.universe_coverage.status === "declared_complete" &&
+      map.universe_coverage.omitted_or_unresolved_alternatives.length > 0
+    ) {
+      issue(
+        ["universe_coverage", "omitted_or_unresolved_alternatives"],
+        "A declared-complete analysis universe cannot list omitted or unresolved alternatives.",
+      );
+    }
 
     if (
       map.validation_manifest.epistemic_phase === "VALIDATION" &&
