@@ -1,0 +1,519 @@
+{
+  "schema_version": "0.3",
+  "title": "KCOR v7.7 GitHub-hosted multiverse runner contract",
+  "created": "2026-12-07",
+  "status": "PROPOSED_NOT_EXECUTABLE_DESIGN_FROZEN",
+  "purpose": "Specify immutable source validation and a future GitHub-hosted paired known-truth validation. This contract does not execute simulations or modify the author's estimator.",
+  "source_identity": {
+    "repository": "skirsch/KCOR",
+    "promoted_root": {
+      "commit": "cd780a1c5df388700f472a22848b3baf7b93bde1",
+      "version": "v7.7 (m206)",
+      "source_sha256": {
+        "code/KCOR.py": "29b59adc547223841336bf5e8642f6db34560c7a1da77457f910df7a3e1e9a77",
+        "code/kcor_early_fit.py": "5329f80f6fee90c94481f484ec0fd54f6cdcc3b6915cd329b0b1eeb29910338e",
+        "code/bootstrap_reporting.py": "7bce3c396a309ceacb046c6b857829ddbc6bd6755e9a0afc8b06f77c341cb7c5",
+        "code/fixed_cohort_history.py": "c97cd7d71959fc6a6d6361b1ef50a3ba52bd45a3a9ebb946b1210c14592ed84a",
+        "code/kcor_survivor.py": "dd63c33fa3e19176edfa2b5d962e644ff843503d2d87a0d3640cce9406fc319e"
+      },
+      "bootstrap_defaults": {
+        "draws": 999,
+        "seed": 33080,
+        "workers": 5,
+        "method": "full-refit person-history bootstrap"
+      }
+    },
+    "comparator": {
+      "repository": "skirsch/KCOR",
+      "commit": "13fea2f962ef7da41b299e45a5c0c58c472f0c31",
+      "version": "v7.6",
+      "code_KCOR_sha256": "3181b74b7d2351f4de3054c54cfa1a5eec1680049900e52f9b324c941b405cd0",
+      "note": "The 240-dataset replay did not record this comparator source hash; the new paired run must pin it."
+    },
+    "archived_candidate_overlay": {
+      "manifest_path": "KCOR critique/iterative review/candidates/m206/manifest.json",
+      "manifest_sha256": "022c581600bff1949629adc0a949f8775fe8dffeec4aee670bc2b4c3b584d306",
+      "overlay_file_count": 116,
+      "overlay_KCOR_sha256": "8537cacbced96a1dde36328c3d279c43f6e2aa7c508a84fca8745e6f3192bd23",
+      "overlay_early_fit_sha256": "5329f80f6fee90c94481f484ec0fd54f6cdcc3b6915cd329b0b1eeb29910338e",
+      "overlay_version_string": "v7.6",
+      "root_overlay_core_function_parity": [
+        "hazard_from_mr",
+        "invert_gamma_frailty",
+        "fit_theta0_gompertz",
+        "_set_kcor_reference",
+        "get_gompertz_theta_fit_config"
+      ],
+      "materializer_base_status": "BLOCKED_UNPINNED_BASE",
+      "materializer_base_commit": null
+    },
+    "rule": "New validation must run promoted root v7.7 at its pinned commit. Do not use the archived candidate overlay as a substitute for root v7.7. Historical candidate results remain separate evidence strata."
+  },
+  "registry_inputs": {
+    "decision_registry": "docs/research/kcor/multiverse/decision-registry-v0.3.json",
+    "paired_validation_plan": "docs/research/kcor/paired-validation-plan-v0.1.json",
+    "registry_validation_script": "scripts/kcor/validate_registry.py"
+  },
+  "run_record": {
+    "run_id": "unique immutable identifier",
+    "created_utc": "ISO-8601 timestamp",
+    "estimand": {
+      "estimand_id": "KCOR_V77_PER_STRATUM_UNANCHORED",
+      "scope": "descriptive_noncausal_per_birth_year_band",
+      "population": "Each fixed enrollment date, YAML-declared dose pair and five-year YearOfBirth band; direct all-age and ASMR pooled outputs are separate targets.",
+      "contrast": "explicit cohort/exposure contrast",
+      "outcome": "all-cause mortality or explicitly defined endpoint",
+      "time_origin": "explicit time origin and stabilization skip",
+      "anchor": "Not part of the primary estimand. If reported, use separate estimand KCOR_V77_PER_STRATUM_ANCHORED_POINT with code-defined single-week reference at effective index 5.",
+      "horizon": "exact endpoint week",
+      "formula_version": "K_U,y(t)=H0_tilde_A,y(t)/H0_tilde_B,y(t), using v7.7 per-YearOfBirth-by-Dose frailty fits.",
+      "target_value": "known simulation truth when applicable"
+    },
+    "pipeline": {
+      "pipeline_id": "deterministic identifier for a unique analytical pipeline",
+      "decision_registry_version": "decision-registry-v0.2",
+      "selected_options": "one explicit value for every decision node used",
+      "defensibility": "DEFENSIBLE|CONTESTED|UNSUPPORTED|UNKNOWN",
+      "equivalence": "E|N|U",
+      "rationale_by_node": "source/theory justification for every option",
+      "visibility_status": "proposed_before_outcome|proposed_after_outcome",
+      "exclusions": "all incompatible options and reasons"
+    },
+    "dgp": {
+      "dgp_id": "unique DGP identifier",
+      "generator_path": "repository path",
+      "generator_sha256": "exact content hash",
+      "parameters": "complete machine-readable DGP parameters",
+      "outer_seed": "integer or recorded seed derivation",
+      "replicate_index": "integer",
+      "latent_truth": "exact target value or target-generating function",
+      "data_hash": "hash of the generated outer dataset"
+    },
+    "bootstrap": {
+      "method": "full_refit_person_history or other explicitly named method",
+      "resampling_unit": "individual_history|cluster|other",
+      "draw_count": "integer",
+      "seed": "integer or recorded seed derivation",
+      "interval_type": "percentile|basic|BCa|other",
+      "refit_complete": "boolean",
+      "valid_draw_count": "integer",
+      "failed_draw_count": "integer",
+      "failure_reasons": "all failed draw reasons"
+    },
+    "execution": {
+      "host": "github_actions",
+      "workflow_run_id": "GitHub Actions run id",
+      "commit_sha": "runner repository commit",
+      "python_version": "exact version",
+      "dependencies_lock_hash": "hash",
+      "command": "exact command line",
+      "exit_code": "integer",
+      "stdout_artifact": "path or URL",
+      "stderr_artifact": "path or URL"
+    },
+    "outputs": {
+      "estimate": "numeric",
+      "true_value": "numeric or null for empirical data",
+      "bias": "numeric or null",
+      "lower_bound": "numeric or null",
+      "upper_bound": "numeric or null",
+      "interval_covers_truth": "boolean or null",
+      "interval_width": "numeric or null",
+      "fit_status": "exact model status",
+      "zero_boundary_by_cohort": "array of cohort-specific boundary flags",
+      "residual_screen_flag": "boolean",
+      "valid_bootstrap_draws": "integer",
+      "failed_bootstrap_draws": "integer",
+      "diagnostic_flags": "all flags, never silently filtered",
+      "error": "null or complete error record"
+    },
+    "validation": {
+      "stage": "discovery|development|frozen_validation|empirical_sensitivity",
+      "holdout_id": "required for frozen_validation",
+      "method_frozen_commit": "required for frozen_validation",
+      "registry_frozen_commit": "required for frozen_validation",
+      "holdout_accessed_during_development": "boolean",
+      "independence_attestation": "explicit explanation; never inferred from a new seed alone"
+    }
+  },
+  "paired_validation": {
+    "status": "PLANNED_NOT_RUN",
+    "primary_question": "Does promoted root v7.7 provide calibrated anchored and unanchored cumulative-hazard intervals under prespecified known-truth DGPs, and how does it compare with pinned v7.6 on identical outer datasets?",
+    "primary_estimands": [
+      {
+        "id": "KCOR_UNANCHORED",
+        "formula": "K_U(t)=H0_tilde[1,t]/H0_tilde[0,t]",
+        "target": "Known truth for the unanchored depletion-neutralized cumulative-hazard ratio"
+      },
+      {
+        "id": "KCOR_ANCHORED",
+        "formula": "K_A(t;t0)=K_U(t)/K_U(t0)",
+        "target": "Known truth for the cumulative-hazard contrast relative to the prespecified reference week"
+      }
+    ],
+    "methods": [
+      {
+        "id": "v7_6",
+        "commit": "13fea2f962ef7da41b299e45a5c0c58c472f0c31",
+        "role": "historical comparator"
+      },
+      {
+        "id": "v7_7_m206",
+        "commit": "cd780a1c5df388700f472a22848b3baf7b93bde1",
+        "role": "primary promoted implementation"
+      }
+    ],
+    "pairing": {
+      "unit": "outer generated dataset",
+      "rule": "Generate each outer dataset once and apply both pinned methods to the identical data; preserve a shared dataset ID and content hash.",
+      "bootstrap": "Use common resampling indices where the resampling units and algorithms permit. If the methods require different resampling procedures, pair only at the outer-dataset level and report the bootstrap methods separately.",
+      "reporting": [
+        "paired coverage discordance table",
+        "paired absolute-error difference",
+        "method-specific bias and RMSE",
+        "method-specific coverage with exact binomial intervals",
+        "interval width",
+        "operational failure rate",
+        "zero-boundary hit rate"
+      ]
+    },
+    "seed_policy": {
+      "master_seed": "precommitted integer in the plan before execution",
+      "derivation": "Deterministic SeedSequence(master_seed, dgp_id, outer_replicate, stage, method_id, draw_id)",
+      "holdout": "Generate the confirmatory outer seed list only after estimator source, registry, DGP equations, pipeline universe and analysis script are frozen; hash and commit the seed manifest before results are opened.",
+      "rule": "A new seed is not an independent holdout if its results inform method development."
+    },
+    "bootstrap": {
+      "method": "full-refit person-history bootstrap for v7.7",
+      "draws": 999,
+      "interval_types": [
+        "percentile",
+        "basic"
+      ],
+      "resampling_unit": "fixed-size within each enrollment dose cohort",
+      "seed": "precommitted and recorded per outer dataset",
+      "report": "all draws, failed refits, undefined references, boundary hits and diagnostic flags"
+    },
+    "stages": [
+      {
+        "id": "smoke",
+        "outer_replicates": 3,
+        "bootstrap_draws": 10,
+        "role": "verify execution and output schema only; not coverage evidence"
+      },
+      {
+        "id": "development_pilot",
+        "outer_replicates": 30,
+        "bootstrap_draws": 99,
+        "role": "debug only; never report as confirmatory"
+      },
+      {
+        "id": "confirmatory",
+        "outer_replicates": 600,
+        "bootstrap_draws": 999,
+        "role": "known-truth validation after method and registry freeze"
+      }
+    ],
+    "dgp_families": [
+      {
+        "id": "equal_gamma_null",
+        "frailty": [
+          1,
+          1
+        ],
+        "causal_effect": "none",
+        "target": 1,
+        "role": "basic null calibration"
+      },
+      {
+        "id": "unequal_gamma_null",
+        "frailty": [
+          4,
+          0.5
+        ],
+        "causal_effect": "none",
+        "target": 1,
+        "role": "positive-frailty control"
+      },
+      {
+        "id": "zero_vs_positive_boundary",
+        "frailty": [
+          0,
+          4
+        ],
+        "causal_effect": "none",
+        "target": 1,
+        "role": "boundary calibration"
+      },
+      {
+        "id": "positive_vs_zero_boundary",
+        "frailty": [
+          4,
+          0
+        ],
+        "causal_effect": "none",
+        "target": 1,
+        "role": "reciprocal boundary calibration"
+      },
+      {
+        "id": "near_zero_frailty",
+        "frailty": [
+          [
+            0.1,
+            0.5
+          ],
+          [
+            0.25,
+            0.5
+          ]
+        ],
+        "causal_effect": "none",
+        "target": 1,
+        "role": "near-boundary calibration"
+      },
+      {
+        "id": "non_gamma_frailty",
+        "frailty": [
+          "lognormal",
+          "gamma"
+        ],
+        "causal_effect": "none",
+        "target": "derive from DGP and declared estimand",
+        "role": "working-model misspecification"
+      },
+      {
+        "id": "baseline_misspecification",
+        "baseline": [
+          "Gompertz",
+          "Weibull",
+          "piecewise"
+        ],
+        "causal_effect": "none",
+        "target": "derive from DGP and declared estimand",
+        "role": "shared baseline-model assumption"
+      },
+      {
+        "id": "post_anchor_step_effect",
+        "frailty": [
+          4,
+          0.5
+        ],
+        "causal_effect": "known multiplier r after anchor",
+        "target": "(H0(t0)+r*DeltaH0(t))/(H0(t0)+DeltaH0(t))",
+        "role": "anchored positive/negative control"
+      },
+      {
+        "id": "constant_effect_from_baseline",
+        "frailty": [
+          4,
+          0.5
+        ],
+        "causal_effect": "known multiplier r from time zero",
+        "target": {
+          "unanchored": "r",
+          "anchored": 1
+        },
+        "role": "verify what anchoring intentionally removes"
+      },
+      {
+        "id": "time_varying_selection_rebound",
+        "frailty": [
+          1,
+          1
+        ],
+        "causal_effect": "none; group health changes independently",
+        "target": "causal truth 1, but observed cohort contrast may differ",
+        "role": "causal-identification stress, not estimator-coverage pass/fail"
+      },
+      {
+        "id": "non_death_exit",
+        "frailty": [
+          4,
+          0.5
+        ],
+        "causal_effect": "none; independent and informative non-death exits",
+        "target": "known underlying cohort target",
+        "role": "risk-set assumption stress"
+      },
+      {
+        "id": "zero_gap_offset_positive_frailty",
+        "frailty": [
+          4,
+          0.5
+        ],
+        "causal_effect": "none",
+        "target": 1,
+        "role": "deterministic regression test for legacy zero-gap fallback"
+      }
+    ],
+    "primary_dgp_parameters": {
+      "baseline_hazard": "h0(t)=k*exp(gamma*t), with k=0.0013 per week and gamma=0.085/52 per week",
+      "follow_up_weeks": 260,
+      "population_per_cohort": 1000000,
+      "quiet_windows_after_skip": [
+        [
+          0,
+          24
+        ],
+        [
+          33,
+          50
+        ]
+      ],
+      "stabilization_skip_weeks": 2,
+      "opening_calibration_weeks": 4,
+      "reporting_anchor_accumulating_weeks": 4,
+      "note": "These are proposed new DGP parameters, not a claim to have recovered the missing historical 0/4 run."
+    },
+    "metrics": {
+      "primary": [
+        "bias",
+        "RMSE",
+        "percentile coverage",
+        "basic coverage",
+        "exact binomial confidence interval for coverage",
+        "mean interval width",
+        "zero-boundary frequency",
+        "operational failure rate",
+        "valid bootstrap draw rate"
+      ],
+      "secondary": [
+        "accepted-only coverage using frozen diagnostic rules",
+        "paired coverage discordance",
+        "paired absolute-error differences",
+        "bootstrap distribution skewness and boundary mass"
+      ],
+      "denominator": "All outer datasets. An unavailable or failed interval does not silently disappear; report it as unavailable and count it in the primary operational denominator.",
+      "estimand_separation": "Never pool anchored and unanchored outputs, different horizons, or the optional NPH module."
+    },
+    "execution": {
+      "host": "GitHub Actions",
+      "source_checkout": "Pinned author repository commit for each method",
+      "output": "immutable per-shard artifacts with DGP, seed, source and dependency hashes",
+      "sharding": "Deterministic non-overlapping outer-replicate ranges; merge only after every shard manifest is verified",
+      "local_laptop_storage": "prohibited",
+      "note": "The 600x999 full-refit job may require a larger GitHub-hosted runner or multiple deterministic shards; do not promise runtime before a measured smoke/pilot run."
+    },
+    "freeze_gate": [
+      "Independent statistical reviewer signs off the estimand and DGP registry.",
+      "Root v7.7 and v7.6 source hashes are verified.",
+      "All DGP equations and analytic targets are checked independently.",
+      "Seed derivation and seed manifest are committed before confirmatory execution.",
+      "All pipeline choices and diagnostic acceptance rules are frozen.",
+      "The runner and merge scripts pass deterministic smoke tests."
+    ]
+  },
+  "invariants": [
+    "The estimand is fixed before pipelines are compared.",
+    "Different populations, anchors, endpoints or estimands are never pooled without a justified common-target mapping.",
+    "A DGP scenario is not an analytical specification and lives in a separate registry.",
+    "Every pipeline is run on the same outer datasets when paired comparison is intended.",
+    "Outer replicates, not inner bootstrap draws, determine repeated-sampling coverage.",
+    "All generated outer replicates remain in the primary denominator.",
+    "Accepted-only coverage is secondary and uses a frozen acceptance rule.",
+    "Every fit failure, bootstrap failure, boundary hit and residual flag is retained.",
+    "Specification frequencies are descriptive, not probabilities of truth.",
+    "AI analyst outputs discover candidate choices; they do not vote on correctness.",
+    "A fresh seed is not automatically an independent holdout if its outcomes informed method development.",
+    "No causal interpretation is permitted from the descriptive KCOR estimand alone.",
+    "The promoted root v7.7 source and archived candidate overlay are distinct code identities.",
+    "The archived m206 candidate materializer base must be pinned before it can be used for reproduction.",
+    "The 240-dataset replay's bootstrap reporter hash and v7.6 comparator hash must be recovered or replaced by a new fully pinned run.",
+    "The opening calibration length and reporting anchor week are separate decision nodes.",
+    "The Gompertz slope is fixed within a run; do not treat it as an estimated cohort-specific parameter.",
+    "Under non-gamma frailty, theta is an effective working-model parameter, not necessarily the literal frailty variance.",
+    "Constant effects present before the reporting anchor can be normalized away; positive controls must use the correct anchored cumulative target."
+  ],
+  "minimum_first_pilot": {
+    "status": "NOT_RUN",
+    "source": "promoted root v7.7",
+    "comparator": "pinned v7.6",
+    "smoke": {
+      "outer_replicates": 3,
+      "bootstrap_draws": 10
+    },
+    "development": {
+      "outer_replicates": 30,
+      "bootstrap_draws": 99
+    },
+    "confirmatory": {
+      "outer_replicates": 600,
+      "bootstrap_draws": 999
+    },
+    "primary_dgps": [
+      "equal_gamma_null",
+      "unequal_gamma_null",
+      "zero_vs_positive_boundary",
+      "positive_vs_zero_boundary",
+      "post_anchor_step_effect"
+    ],
+    "regression_tests": [
+      "zero_gap_offset_positive_frailty",
+      "zero_theta_limit",
+      "anchor_index_after_skip"
+    ],
+    "rule": "Do not start confirmatory validation until the freeze gate is satisfied.",
+    "primary_estimand": "KCOR_V77_PER_STRATUM_UNANCHORED",
+    "secondary_estimands": [
+      "KCOR_V77_PER_STRATUM_ANCHORED_POINT"
+    ],
+    "pipeline_universe_version": "1.0",
+    "pipeline_ids": [
+      "V77-P0-DEFAULT-UNION",
+      "V77-P1-QW-2023-POSTCOVID",
+      "V77-P2-QW-2022-POSTBOOSTER",
+      "V77-P3-QW-2021-POSTPRIMARY",
+      "V77-P4-QW-2024-POST"
+    ],
+    "bootstrap": {
+      "method": "full_refit_multinomial_fixed_cohort_history",
+      "draws": 999,
+      "seed": 33080,
+      "layout": "disjoint",
+      "risk_history_policy": "death_only",
+      "interval": "percentile"
+    }
+  },
+  "nonclaims": [
+    "This contract does not implement or run the simulation engine.",
+    "No new simulation was run in this continuation.",
+    "The 240-dataset paired replay is not a fully reproducible validation of root v7.7.",
+    "The candidate overlay is not byte-identical to the promoted root v7.7 source.",
+    "The 0/4 600-replicate boundary summary remains unverified.",
+    "No causal or real-world vaccine effect is established.",
+    "The paper's cohort-level frailty target is not established as equivalent to root v7.7 per-stratum fitting.",
+    "The root paper's anchored-window and bootstrap descriptions differ from the executable v7.7 implementation.",
+    "This contract freezes design only; it does not implement or run a simulation engine."
+  ],
+  "pipeline_universe_version": "1.0",
+  "source_document_discrepancies": [
+    {
+      "id": "STRATUM_FRAILTY_FIT",
+      "manuscript": "Root paper §2.9.1 says age/sex strata are used for aggregation and frailty parameters are not estimated separately by stratum.",
+      "executable": "Root v7.7 build_kcor_rows groups by YearOfBirth and Dose and calls fit_theta0_gompertz separately for each group.",
+      "impact": "The executable per-stratum target is not identical to the manuscript's cohort-level shared-frailty description.",
+      "freeze_rule": "Freeze the code-defined per-birth-year-band target for execution; do not claim manuscript equivalence until reconciled."
+    },
+    {
+      "id": "THETA_FIT_ALGORITHM",
+      "manuscript": "Root paper §2.5 and §2.10 describe a four-step delta-iteration/offset-alignment procedure.",
+      "executable": "Root v7.7 fit_theta0_gompertz calls _fit_early_calibrated_gamma and kcor_early_fit.fit_proportional: k is calibrated analytically from the opening four post-skip weeks for each candidate theta, followed by quiet-window theta profile search.",
+      "impact": "The fitting algorithm described in the root manuscript is not a faithful description of the active v7.7 code path.",
+      "freeze_rule": "Freeze the executable opening-calibrated profile-search algorithm; paper synchronization is a prerequisite for publication claims."
+    },
+    {
+      "id": "ANCHOR_FORMULA",
+      "manuscript": "§2.1.1 gives a point-reference formula; §2.8 describes normalization to a mean over a short reference window.",
+      "executable": "_set_kcor_reference selects the single row at KCOR_NORMALIZATION_WEEKS_EFFECTIVE and divides the unanchored ratio by that point.",
+      "impact": "The anchored secondary presentation is internally inconsistent in the manuscript; executable rule is a single-week point anchor.",
+      "freeze_rule": "Freeze code-defined point anchor only as a secondary output; unanchored remains primary."
+    },
+    {
+      "id": "BOOTSTRAP_METHOD",
+      "manuscript": "Root paper §2.9.1 describes contiguous block-preserving aggregated event-time resampling.",
+      "executable": "Root bootstrap_reporting.py samples multinomial fixed-cohort event-time history cells, reconstructs weekly histories and calls process_workbook for a full refit; default percentile interval uses 999 draws, seed 33080, five workers.",
+      "impact": "The uncertainty procedure in the manuscript differs from the promoted root executable.",
+      "freeze_rule": "Freeze executable full-refit history bootstrap for the code-defined v7.7 interval; retain the manuscript mismatch as unresolved."
+    }
+  ]
+}
