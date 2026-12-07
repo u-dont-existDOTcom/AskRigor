@@ -9,6 +9,7 @@ import {
   validateReviewMethodAudit,
   type ReviewMethodAuditSubmission
 } from "../apps/research-mcp/src/index.js";
+import { reviewDecisionMapSchema } from "@askrigor/contracts";
 import {
   indexJatsStudyDocument,
   type EuropePmcFullTextArticle
@@ -88,6 +89,156 @@ async function submission(): Promise<ReviewMethodAuditSubmission> {
   };
 }
 
+
+function reviewDecisionMap(methodsBlock: string, resultsBlock: string) {
+  const broadTarget = "all-eligible-designs";
+  const randomizedTarget = "randomized-only";
+  return {
+    map_version: "1.0" as const,
+    scope: "review_synthesis" as const,
+    targets: [{
+      target_id: broadTarget,
+      estimand: "Effect across the populations represented by all eligible randomized trials and prospective cohorts.",
+      population: "Populations represented by all eligible included study designs.",
+      exposure_or_program: "The review's fingerprinted program.",
+      comparator: "The comparators represented by the included studies.",
+      outcome: "Function.",
+      time_origin: "As defined by each included study.",
+      time_horizon: "Reported follow-up horizons, retained separately.",
+      setting: "Settings represented by included studies.",
+      evidence_block_ids: [methodsBlock],
+    }, {
+      target_id: randomizedTarget,
+      estimand: "Effect across populations represented by eligible randomized trials only.",
+      population: "Populations represented by eligible randomized trials.",
+      exposure_or_program: "The review's fingerprinted program.",
+      comparator: "Comparators represented by eligible randomized trials.",
+      outcome: "Function.",
+      time_origin: "As defined by each randomized trial.",
+      time_horizon: "Reported follow-up horizons, retained separately.",
+      setting: "Settings represented by eligible randomized trials.",
+      evidence_block_ids: [methodsBlock],
+    }],
+    decision_nodes: [{
+      decision_id: "eligible-designs",
+      layer: "evidence_selection" as const,
+      target_ids: [broadTarget, randomizedTarget],
+      question: "Which eligible study-design families are included in the synthesis?",
+      rationale: "Including prospective cohorts as well as randomized trials changes the source population and assumptions represented by the synthesis.",
+      selection_mode: "single" as const,
+      decision_timing: "unclear" as const,
+      protocol_status: "unclear" as const,
+      decision_basis: "methods_or_supplement" as const,
+      decision_basis_note: "The review reports randomized trials and prospective cohorts among included source families; the timing and full implications of any design restriction are not established by this fixture.",
+      options: [{
+        option_id: "all-eligible-designs",
+        description: "Retain the eligible randomized trials and prospective cohorts.",
+        rationale: "This represents the source families reported as included by the review.",
+        defensibility: "contested_defensible" as const,
+        disposition: "included" as const,
+        evidence_block_ids: [methodsBlock],
+      }, {
+        option_id: "randomized-only",
+        description: "Restrict the synthesis to eligible randomized trials.",
+        rationale: "This is a defensible alternative target when the question is restricted to randomized evidence, but it changes the evidence population.",
+        defensibility: "contested_defensible" as const,
+        disposition: "included" as const,
+        evidence_block_ids: [methodsBlock],
+      }],
+      evidence_block_ids: [methodsBlock],
+    }],
+    constraints: [],
+    pipelines: [{
+      pipeline_id: "reported-broad-review",
+      target_id: broadTarget,
+      role: "primary" as const,
+      option_ids: ["all-eligible-designs"],
+      unresolved_decision_ids: [],
+      defensibility: "contested_defensible" as const,
+      defensibility_rationale: "The reported inclusion of different designs may be defensible for a broad review question but requires design-specific interpretation.",
+      equivalence_status: "equivalent" as const,
+      equivalence_rationale: "This pipeline represents the broad target defined for this panel.",
+      coverage_state: "reported_only" as const,
+      pipeline_kind: "reported" as const,
+      execution_note: "The review reports both randomized trials and prospective cohorts as included source families.",
+      evidence_block_ids: [methodsBlock],
+    }, {
+      pipeline_id: "hypothetical-randomized-only",
+      target_id: randomizedTarget,
+      role: "sensitivity" as const,
+      option_ids: ["randomized-only"],
+      unresolved_decision_ids: [],
+      defensibility: "contested_defensible" as const,
+      defensibility_rationale: "A randomized-only synthesis is a defensible but narrower target.",
+      equivalence_status: "equivalent" as const,
+      equivalence_rationale: "This pipeline is assigned to its own randomized-only target panel rather than treated as the same estimand as the broad review.",
+      coverage_state: "not_reported" as const,
+      pipeline_kind: "hypothetical" as const,
+      execution_note: "The fixture does not report a randomized-only sensitivity synthesis and supplies no data or code to rerun it.",
+      evidence_block_ids: [methodsBlock],
+    }],
+    results_matrix: [{
+      result_id: "broad-review-result-unavailable",
+      target_id: broadTarget,
+      pipeline_id: "reported-broad-review",
+      outcome: "Function at the reported follow-up horizons",
+      effect_measure: "review-level synthesis",
+      status: "unavailable" as const,
+      failure_reason: "The fixture does not contain a numerical synthesis result.",
+      evidence_block_ids: [resultsBlock],
+    }, {
+      result_id: "randomized-only-result-not-reported",
+      target_id: randomizedTarget,
+      pipeline_id: "hypothetical-randomized-only",
+      outcome: "Function at the reported follow-up horizons",
+      effect_measure: "review-level synthesis",
+      status: "not_reported" as const,
+      failure_reason: "No randomized-only synthesis is reported or computed in this fixture.",
+    }],
+    dependence_assessment: {
+      relationship_coverage: "all_material_pairs_assessed" as const,
+      relationship_coverage_rationale: "The only material pipeline pair is compared below; the evidence corpus overlaps by design.",
+      pipeline_relationships: [{
+        relationship_id: "broad-vs-randomized-only",
+        pipeline_ids: ["reported-broad-review", "hypothetical-randomized-only"],
+        pipeline_similarity: "not_assessed" as const,
+        pipeline_similarity_basis: "The hypothetical restricted synthesis was not run, so implementation-level similarity is not measured.",
+        dataset_relationship: "overlapping_datasets" as const,
+        dataset_similarity: "high" as const,
+        dataset_similarity_basis: "The randomized-only target is a subset of the broad review's included study population.",
+        shared_or_overlapping_steps: ["same search and eligibility framework", "overlapping randomized-trial corpus"],
+        notes: "The overlapping evidence base means the two panels are not independent replications.",
+        evidence_block_ids: [methodsBlock],
+      }],
+      unassessed_pipeline_pairs: [],
+      common_mode_bias: [],
+      untested_assumptions: [{
+        risk_id: "design-confounding",
+        description: "Differences between randomized trials and prospective cohorts may be associated with differences in population, intervention implementation and confounding control.",
+        affected_pipeline_ids: ["reported-broad-review", "hypothetical-randomized-only"],
+        status: "possible" as const,
+        evidence_block_ids: [methodsBlock],
+      }],
+      evidence_block_ids: [methodsBlock],
+    },
+    validation_manifest: {
+      epistemic_phase: "DEVELOPMENT" as const,
+      phase_router_reference: "HRP EpistemicPhaseRouter",
+      analysis_plan_status: "unclear" as const,
+      validation_data_independence: "not_applicable" as const,
+      validation_used_for_retuning: "not_applicable" as const,
+      notes: "This source-level review audit does not claim an independent validation dataset.",
+      evidence_block_ids: [methodsBlock],
+    },
+    universe_coverage: {
+      status: "partial" as const,
+      rationale: "The fixture records two study-design families but does not enumerate every eligible source or synthesis decision.",
+      omitted_or_unresolved_alternatives: ["Other eligible source families and design-specific sensitivity analyses remain unenumerated."],
+      evidence_block_ids: [methodsBlock],
+    },
+  };
+}
+
 describe("review-method audit receipts", () => {
   it("binds every review domain and claim capability to one exact full text", async () => {
     const index = await sourceIndex();
@@ -148,5 +299,61 @@ describe("review-method audit receipts", () => {
         "must state at least one explicit review non-capability"
       );
     }
+  });
+});
+
+
+describe("optional review decision map", () => {
+  it("preserves separate estimand panels and source-links the map in the review receipt", async () => {
+    const index = await sourceIndex();
+    const audit = await submission();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = reviewDecisionMap(methodsBlock, resultsBlock);
+
+    expect(reviewDecisionMapSchema.safeParse(map).success).toBe(true);
+    expect(map.targets[0]!.target_id).not.toBe(map.targets[1]!.target_id);
+    expect(map.results_matrix[0]!.target_id).not.toBe(map.results_matrix[1]!.target_id);
+    audit.review_decision_map = map;
+
+    const receipt = validateReviewMethodAudit(index, audit);
+
+    expect(receipt.review_decision_map).toEqual(map);
+    expect(receipt.cited_source_block_count).toBe(2);
+    const changed = {
+      ...audit,
+      review_decision_map: {
+        ...map,
+        universe_coverage: {
+          ...map.universe_coverage,
+          rationale: "A materially different coverage declaration.",
+        },
+      },
+    };
+    expect(validateReviewMethodAudit(index, changed).audit_sha256).not.toBe(receipt.audit_sha256);
+  });
+
+  it("rejects review-map evidence blocks that are not in the acquired source", async () => {
+    const index = await sourceIndex();
+    const audit = await submission();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = reviewDecisionMap(methodsBlock, resultsBlock);
+    map.targets[0]!.evidence_block_ids = ["jats_999999_aaaaaaaaaaaa"];
+    audit.review_decision_map = map;
+
+    expect(() => validateReviewMethodAudit(index, audit)).toThrow(
+      "Review audit cited an unknown source block"
+    );
+  });
+
+  it("rejects a result row assigned to a different estimand than its pipeline", async () => {
+    const index = await sourceIndex();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = reviewDecisionMap(methodsBlock, resultsBlock);
+    map.results_matrix[0]!.target_id = map.targets[1]!.target_id;
+
+    expect(reviewDecisionMapSchema.safeParse(map).success).toBe(false);
   });
 });
