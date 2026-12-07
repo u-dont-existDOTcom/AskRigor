@@ -43,13 +43,15 @@ The current schema's fixed domain count and strict shape are reasons not to add 
 
 ## Candidate conditional trigger — v3
 
-Trigger only when the paper makes or relies on an observational causal claim about a time-varying exposure/treatment and at least one is true:
-1. **Treatment-confounder feedback:** a post-baseline covariate predicts later treatment and the outcome, and prior treatment can affect that covariate.
-2. **Dynamic strategy emulation:** the causal intervention is a sequence of treatment decisions based on evolving history and is estimated from observational data.
-3. **Clone/replicate/artificial censoring:** people are copied across compatible strategies and copies are censored at strategy deviation.
-4. **Sequential trial emulation:** repeated nested trials use new time origins and compare initiators with non-initiators, with deviation censoring/weighting.
+Activate only when a study makes a causal claim about a time-varying treatment/exposure or dynamic treatment strategy using observational longitudinal data, or estimates a hypothetical per-protocol/full-adherence effect in a randomized trial, and at least one of the following structures is material:
 
-Do not trigger merely because there are repeated measures, a time-varying outcome, a long follow-up, a time-dependent Cox model, or a changing covariate. Randomized ITT remains in the ordinary trial-design audit; randomized per-protocol/adherence analyses can trigger only when post-randomization adherence/deviation meets the stated causal structure.
+1. **Treatment-confounder feedback:** a time-varying covariate predicts later treatment/adherence and the outcome, and prior treatment can affect that covariate.
+2. **Dynamic strategy emulation:** the causal intervention is a sequence of treatment decisions based on evolving treatment/covariate history, and the analysis estimates the effect of following that strategy.
+3. **Strategy-deviation censoring:** participants are cloned/replicated across compatible strategies and copies are artificially censored at deviation, or adherence/deviation censoring is used to identify a sustained/per-protocol strategy.
+
+Sequential-trial emulation is not an independent trigger by name alone; it must instantiate one of these structures. A randomized ITT/treatment-policy analysis is not triggered merely because it has repeated outcomes or follow-up. A randomized per-protocol/full-adherence analysis can trigger when post-randomization adherence/deviation meets the feedback, dynamic-strategy or strategy-deviation conditions.
+
+Do not trigger merely because there are repeated measures, a time-varying outcome, long follow-up, a time-dependent Cox model, or a changing prognostic covariate without the required causal structure.
 
 ## Method-selection correction
 
@@ -62,6 +64,12 @@ The gate must not present g-methods as interchangeable or as a fixed menu:
 - Sequential trial emulation can target the same parameter as a specified MSM in some settings, but this must be demonstrated, not assumed.
 - Clone-censor-weight and ordinary loss-to-follow-up weighting are not synonymous; record the exact censoring event and its causal role.
 - An initiation estimand does not automatically require adjustment for treatment discontinuation; adjustment must follow the intervention definition (Cain 2011 and Cole et al. 2012 are explicit negative controls).
+
+## Benchmark scope boundary — v3
+
+The 22-case v3 pilot tests a defined subset of the candidate rule: treatment-confounder feedback, dynamic strategies, artificial strategy-deviation censoring, positivity, case-cohort sampling, sequential-trial near-misses, resource constraints, source-version interpretation, and randomized ITT versus per-protocol boundaries. It does **not** include a dedicated g-formula case or a dedicated g-estimation/SNMM case. Therefore it cannot validate selection among the full family of g-methods; the rule's estimator discussion remains a methodological guardrail, not a tested benchmark claim.
+
+Three harder no-trigger/near-miss controls are LCM-01 (fixed baseline exposure with repeated outcomes/prognostic measurements), LCM-13 (time-varying biomarker predicts later treatment and outcome but is not affected by prior treatment), and LCM-17 (sequential trial emulation with baseline initiation only and no dynamic strategy/deviation censoring). Together with the randomized ITT and descriptive controls, these are a targeted check only; five controls do not estimate a general false-positive rate.
 
 ## Disposition
 
