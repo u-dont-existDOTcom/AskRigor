@@ -45,6 +45,8 @@ Continue the KCOR methodological review, determine whether a multiverse-analysis
 - [Draft machine-readable decision registry v0.1](multiverse/decision-registry-v0.1.json)
 - [Draft machine-readable decision registry v0.2](multiverse/decision-registry-v0.2.json)
 
+The [GitHub-hosted runner contract](multiverse/runner-contract-v0.1.json) now defines immutable source/estimand/pipeline/DGP/bootstrap/run records and aggregation invariants. It is a contract only; no runner has been implemented.
+
 The v0.1 registry is retained as the initial design snapshot. The v0.2 registry adds the exact m206 estimand, risk-set/exit assumptions, hazard-increment choices, opening calibration, optional NPH module and corrected validation provenance. Both are explicitly `DRAFT_UNREVIEWED_NOT_EXECUTABLE`. The next revision should add the exact m206 estimand, risk-set and exit assumptions, hazard-increment choice, optional NPH module, and corrected validation provenance.
 
 ## Next actions
