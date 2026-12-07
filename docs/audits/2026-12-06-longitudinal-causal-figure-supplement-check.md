@@ -18,19 +18,17 @@ The figure is captioned as follow-up for six hypothetical people whose observed 
 
 The figure image itself was not retrievable through the current web route; its source locator is nihms411085f1.jpg. This is not a substantive blocker: the complete appendix text describes every one of the six figure trajectories, and no method-critical rule remains dependent on visual interpretation. The image is not claimed to have been inspected.
 
-## Caniglia et al. 2021 supplement check
+## Caniglia et al. 2021 supplement and publisher-access check — corrected 2026-12-07
 
-The publisher's article page and PDF were inspected:
-- https://onlinelibrary.wiley.com/doi/10.1002/sim.9107
-- https://onlinelibrary.wiley.com/doi/pdf/10.1002/sim.9107
-
-The publisher page exposes the Data Availability Statement (HIV-CAUSAL data access is controlled by participating institutions) and the article's references, but no separate Supporting Information / supplementary appendix link is listed. The author-associated simulation code repository is separately audited in:
-- docs/audits/2026-12-06-caniglia-journal-simulation-code-audit.md
+The 2021 journal article's full text is available as the PMC author manuscript (PMCID PMC9017598), and the version-comparison audit above records the relevant equations and the separate simulation code. Direct requests to the Wiley article and PDF endpoints returned access errors in the current retrieval route; the Wiley Supporting Information tab was not inspected. The accessible PMC Associated Data record exposes the data-availability statement but no separate supplementary PDF or web-appendix filename. The author-associated simulation code repository is separately audited in:
+- `docs/audits/2026-12-06-caniglia-journal-simulation-code-audit.md`
 
 That code audit finds a 25,000-subject illustrative data-generating example plus a one-million-subject Monte Carlo evaluation of the fitted strategies. It is not a repeated-simulation robustness validation. The code is useful for reproducing the journal's illustration, but does not establish general method performance.
+
+**Access boundary:** no additional standalone Wiley supplement has been independently located. This is a bounded access finding, not proof that no separate file exists elsewhere.
 
 ## Decision
 
 - Cain Appendix Figure: no further retrieval required for the current gate-design question; Appendix 2 prose is complete enough to source the clone/censor/weight case.
-- Caniglia supplement: none separately listed on the publisher page; the relevant public simulation code is already audited.
+- Caniglia supplement: the simulation code repository is the identified supplementary artifact; Wiley Supporting Information remains uninspected.
 - Remaining work should focus on the HRP residual, candidate-trigger adequacy and the paired benchmark execution route, not further searching for these same materials.
