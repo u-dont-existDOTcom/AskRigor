@@ -52,3 +52,16 @@ Precision, calibration, causal identification and decision relevance are distinc
 - [m206 source, estimand and validation audit](m206-source-and-validation-audit-20261207.md): exact risk-set, gamma-frailty, anchoring and fitting formulas; corrected validation provenance; public critique and independent-review status.
 - [Draft machine-readable decision registry v0.2](multiverse/decision-registry-v0.2.json): adds exact m206 estimand mapping, risk-set/hazard choices, optional NPH module and corrected validation provenance.
 - [KCOR multiverse runner contract v0.1](multiverse/runner-contract-v0.1.json): proposed immutable run-manifest and aggregation contract for a future GitHub-hosted pilot; not yet executable.
+
+
+## 2026-12-07 continuation artifacts
+
+- [Current state](CURRENT-STATE.md)
+- [m206 source and validation audit](m206-source-and-validation-audit-20261207.md)
+- [Paired m206 replay design on the frozen pre-m206 600-dataset archive](paired-replay-design-20261207.md)
+- [Decision registry v0.3](multiverse/decision-registry-v0.3.json)
+- [Structured source-linked method-analogy audits](multiverse/method-analogy-audits-20261207.json)
+- [Readable method-analogy audit report](multiverse/method-analogy-audits-20261207.md)
+- [KCOR multiverse analysis](multiverse-analysis-kcor-m206-20261206.md)
+
+The source-audited analogies are methodological inputs, not evidence that KCOR is valid. The next simulation is the paired m206 replay on the frozen pre-m206 `unequal_large` populations; it has not yet been run.
