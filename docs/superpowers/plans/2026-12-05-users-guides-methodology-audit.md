@@ -406,3 +406,22 @@ These are synthetic logical tests only; they do not validate a clinical estimate
 - The later full Chapters 19–22 still could not be retrieved: the PDF extraction available to the browser ends before those pages, and screenshot access to the printed Chapter 20 page failed. The remaining source task is specifically the detailed current-edition longitudinal chapters, not the identification concepts already verified.
 - Regression test count reconciled: 10 assertions total = 2 individual-response cases, 3 noninferiority cases (margin/preservation combined, assay sensitivity, ITT/PP discordance), and 5 dependence cases (shared control, repeated measures, clustering, independent subgroups, crossover). All 10 passed.
 - PR #640 latest verified head: 1174b6d968a38ba949ab3883fe74032d197b6a16. Compare endpoint: 98 commits ahead, 0 behind, merge base equals main e158cbb6b430ed963e3fa1d926d4f2e5d5175183. No review threads and no commit status checks are reported. PR metadata still says mergeable=false but provides no reason. This does not block review of the open draft; any rebase/merge is deferred. No rebase, merge, release or deployment was performed.
+
+
+## Multiverse synthesis checkpoint — 2026-12-07
+
+Added memo 17, \`docs/research/users-guides-methodology-audit/17-multiverse-analysis-and-analytic-flexibility.md\`, to generalize the multiverse concepts beyond the KCOR case.
+
+The synthesis separates target/estimand space, analysis/specification space, causal-assumption space, known-truth DGP space, analyst-discovery space, source/corpus-selection space, and deliberately invalid stress tests. It also clarifies that bootstrap is nested uncertainty estimation, not a separate multiverse; that specification frequency is not probability of truth; that different estimands must not be averaged; and that stable results across specifications can retain common-mode bias.
+
+Current AskRigor coverage was checked against main:
+- HRP already has the development/validation phase router and validation firewall, plus multiplicity, risk-window aggregation and model-flexibility checks.
+- The 13-domain study audit includes results uncertainty/analysis flexibility; the review audit includes pooling/models/prediction/sensitivity.
+- Study Lab includes selected influence analyses (leave-one-out, exclusion of high-concern studies, outcome reclassification, alternative model and alternative bias assumption).
+- The forum-analysis design already separates the neutral primary denominator from directional sensitivity/discovery searches.
+
+The main gap is structural: the current study/review audits record narrative domain findings, not a versioned, queryable registry binding estimands, decision nodes, admissibility/equivalence, outcome visibility, pipeline runs, DGP scenarios and independent-validation provenance. The proposed next step is an additive, initially nonblocking registry and results matrix, not a universal engine or a seventh final-check blocker.
+
+The KCOR-specific design remains a separate draft research lane. Its registries and runner contract are not a general AskRigor implementation; the runner is not implemented and the proposed independent validation remains pending. The new memo is a bounded synthesis of the major methods relevant to AskRigor, not an exhaustive systematic review of every cited paper.
+
+No canonical HRP/Universal files, runtime code, published tool list, release or deployment were changed.
