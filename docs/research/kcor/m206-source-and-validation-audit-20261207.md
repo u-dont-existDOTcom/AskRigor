@@ -209,3 +209,104 @@ The simulation DGP registry must separately vary non-death exits, changing selec
 - [Kowall et al. 2025 epidemiology multi-analyst study](https://doi.org/10.1007/s10654-025-01235-8)
 
 **Nonclaims:** This audit does not establish any vaccine effect, does not independently validate KCOR for real-world causal interpretation, and does not treat the author's public responses or contributor PRs as external peer review.
+
+
+## 7. Exact formula-to-code mapping (source commit `cd780a1c5df388700f472a22848b3baf7b93bde1`)
+
+Let (d\in\{A,B\}) denote the numerator and denominator cohorts. For each accumulating week:
+
+[
+MR_d(s)=\frac{D_d(s)}{R_d(s)},\qquad
+\Delta H_{\mathrm{obs},d}(s)=-\log(1-MR_d(s)),\qquad
+H_{\mathrm{obs},d}(t)=\sum_{s\le t}\Delta H_{\mathrm{obs},d}(s).
+]
+
+For gamma frailty variance (\theta_d), the depletion-neutralized cumulative baseline hazard is
+
+[
+\widetilde H_{0,d}(t)=
+\begin{cases}
+\dfrac{\exp(\theta_d H_{\mathrm{obs},d}(t))-1}{\theta_d},&\theta_d>0,\\
+H_{\mathrm{obs},d}(t),&\theta_d=0.
+\end{cases}
+]
+
+The paper's unanchored estimand is
+
+[
+K_U(t)=\frac{\widetilde H_{0,A}(t)}{\widetilde H_{0,B}(t)}.
+]
+
+The anchored estimand is
+
+[
+K_A(t;t_0)=\frac{K_U(t)}{K_U(t_0)}.
+]
+
+The code mapping is explicit in `KCOR.py::_set_kcor_reference`: `KCOR_unanchored` receives the raw cumulative-hazard ratio; `KCOR_anchored` receives that ratio divided by its value at the configured reference index; legacy `KCOR` aliases the anchored column. A zero or non-finite denominator/reference makes the corresponding value unavailable rather than silently clipped.
+
+### Early baseline calibration and quiet-window fit
+
+With fixed Gompertz slope (\gamma), define
+
+[
+F_\gamma(s)=\frac{e^{\gamma s}-1}{\gamma}.
+]
+
+The first four accumulating weeks supply the opening observed hazard (H_{4,d}). For each candidate (\theta), the baseline rate is calibrated analytically:
+
+[
+k_d(\theta)=\frac{\operatorname{expm1}(\theta H_{4,d})}{\theta F_\gamma(4)},
+\qquad
+k_d(0)=\frac{H_{4,d}}{F_\gamma(4)}.
+]
+
+For a quiet week (s) and cumulative proportional gap offset (a), the weekly integrated hazard is
+
+[
+q(s;k,\theta,a)=\frac{1}{\theta}
+\log\!\left(
+1+\frac{\theta k\,[F_\gamma(s+1)-F_\gamma(s)]}
+{1+\theta[kF_\gamma(s)+a]}
+\right),
+]
+
+with the continuous (\theta=0) limit. The fitter recomputes nonnegative cumulative gap offsets for every candidate (\theta) and minimizes
+
+[
+\widehat\theta_d=
+\arg\min_{0\le\theta\le\theta_{\max}}
+\sum_{s\in\mathcal Q_d}
+\left[h^{\mathrm{eff}}_d(s)-
+q(s;k_d(\theta),\theta,a_d(s;\theta))\right]^2.
+]
+
+The source implementation is `KCOR.py::fit_theta0_gompertz` calling `kcor_early_fit.py::fit_proportional`. The latter contains the analytic opening calibration, `expm1(theta * hazard)/theta` continuous-limit inversion, a bounded candidate search and local refinement of detected minima.
+
+### Reference-index arithmetic
+
+The code sets
+
+[
+t_0^{\mathrm{index}}=
+\mathrm{KCOR\_NORMALIZATION\_WEEKS}
++\mathrm{DYNAMIC\_HVE\_SKIP\_WEEKS}-1.
+]
+
+With four accumulating reference weeks and a two-week stabilization skip, the effective zero-based index is 5. This is distinct from a calendar-week label and must be recorded explicitly in simulations.
+
+## 8. Pre-m206 archive recovery and correction of the 567/600 attribution
+
+The original pre-m206 archive is present in the pinned author repository, including the 42,730,127-byte `datasets.zip`, the run manifest, the assessment CSV/summary and a completion audit:
+
+`KCOR critique/objections/1.3/objection3_corrected_validation/final_2026-11-10/`
+
+The `unequal_large` scenario has 600 outer datasets, 999 bootstrap draws each, (n=1{,}000{,}000) total with 50/50 arm weights (approximately 500,000 per cohort), frailty variances 4 and 0.5, baseline rate 0.001/week, 100 weeks, quiet weeks 6–40 and target week 52. The exact seed namespace is 942107; the scenario index is 2. Its pre-m206 coverage is 502/600 percentile and 586/600 basic.
+
+The same pre-m206 archive contains a separate `post_quiet_decrease` scenario with generating target approximately 0.9513513 and coverage 567/600 percentile, 588/600 basic. That is the source of the 567/600 numerical collision. It is **not** an m206 null result. The earlier attribution of 567/600 (and 578/600) to m206 is withdrawn.
+
+The m206 zero-versus-positive-frailty 600-dataset boundary figures (544/600 anchored, 554/600 unanchored, 276/600 zero-boundary hits) remain summary-only until their original raw rows and run manifest are recovered. The separate 100-dataset m206 S8 validation, 120-dataset Round 9 validation and 240-dataset paired null replay remain distinct experiments.
+
+## 9. Next execution step
+
+Run the pinned m206 full-refit/bootstrap pipeline on the exact frozen pre-m206 `unequal_large` populations, reusing the archived bootstrap seed components for a paired historical comparison. This is not an independent holdout. The detailed GitHub-hosted execution specification is in [paired-replay-design-20261207.md](paired-replay-design-20261207.md).
