@@ -48,3 +48,45 @@ The branch extends the existing `GeneticVariantDiscipline` rule, adds stress cas
 ## Suspended competing sources
 
 The main-branch active task lock remains unchanged. This branch is a separate task worktree; no main-branch task lock, other worktree, global roadmap or unrelated lesson/release queue is modified. Do not merge this branch while another main-branch exclusive task remains active.
+
+## 6 December 2026 — evidence review continuation
+
+The bounded evidence tasks are covered by the tracked consumer-genetics, clinical-AI-validation, and PRS/clinical-validity audits. A more detailed 6 December evidence review was prepared locally but is not included in this GitHub change.
+
+- Full-text acquisition and 13-domain method audit completed for Weedon et al. (2021), the large paired SNP-chip/sequencing evaluation.
+- Full-text acquisition and 13-domain method audit completed for Tandy-Connor et al. (2018), the clinical referral series. Its 40% non-confirmation figure is restricted to 43 referred variant findings; all authors were employees of the confirming laboratory, a direct conflict that materially downgrades the study.
+- Full text acquired for the Blout Zawatsky et al. (2021) research-biobank study, and the ACMG/AMP 2015 and ClinGen SVI PVS1 and PS3/BS3 guidance.
+- FDA pharmacogenetic-association and direct-to-consumer testing resources, and CPIC guidance, were included in the PGx review.
+- PubMed/Europe PMC searches for array no-calls and DTC missing-genotype rates did not identify a representative vendor-wide estimate. The protocol consequence is explicit: no-call/missing/low-confidence means unknown, never negative.
+- A limited ForumSignal sweep was attempted through YouTube scouting/community review and Reddit thread search. Forum material is qualitative only and is not used to estimate prevalence or analytical validity.
+- The evidence review keeps array- and cohort-specific estimates separate; no universal DTC false-positive rate is claimed.
+- The protocol's clinical boundary remains: confirm potentially pathogenic/actionable findings with a validated clinical assay before action; VUS is non-actionable; consumer PGx raw data must not independently trigger medication changes.
+
+The targeted protocol test file was run under Node 24.18.0 with a time limit. Full GitHub-hosted checks were not run because this branch remains local and has not been pushed to a draft PR. No merge, deployment, release, or external communication was performed.
+
+Still owner-gated: the separate deeper AI-model validation/calibration and prospective clinical-impact lanes. They should not be represented as completed by this bounded protocol/evidence review.
+
+## 6 December 2026 — continued AI-assisted genetic interpretation evidence review
+
+The tracked source audits remain the repository references; the expanded evidence review remains local and was not pushed.
+
+Five additional full-text study-method audits were submitted and validated in this continuation: the 2026 Genome Biology benchmark of generative-AI variant summarization; the 2026 medRxiv PS4 evidence-extraction benchmark; the Precision Grounding submitted manuscript; the 2026 NEJM AI clinical reanalysis study; and the VUS.Life embedding classifier. The 2026 missense-calibration paper remains abstract-only. The final journal full text for Precision Grounding was not retrieved; the audit is of its submitted manuscript.
+
+The strongest clinical-impact signal is the NEJM AI retrospective study: 18/376 new local diagnoses (4.8%), including seven rediscoveries; all returned diagnoses required expert adjudication and CLIA confirmation. There was no contemporary human-only comparator or prospective controlled evaluation.
+
+The strongest task-specific evidence-extraction benchmark is the PS4 preprint: 281 publication-variant pairs, five reasoning models, 93.6–97.9% variant-detection accuracy and 73.0–91.1% exact PS4-count concordance. It is one ACMG criterion, not full classification. The preprint contains a numerical inconsistency: 22/28 negative controls is 78.57%, not its printed 75.56%; the supplement remains unread.
+
+A new literature-matching failure mode was identified in the Genome Biology benchmark: an EGFR A289V summary cited A289D literature. This supports a proposed explicit exact-variant-to-publication matching gate with fail-closed abstention. The current HRP GeneticVariantDiscipline rule already covers genotype-call identity, provenance, external validation and human review, but does not explicitly require this literature evidence-matching gate. This is an owner decision, not implemented.
+
+VUS.Life is an embedding/k-NN classifier, not a generative LLM. Its strong leave-one-out MCC did not transport uniformly to held-out ClinGen sets; the authors also filed a patent directly related to the method despite declaring no competing interests. The missense-calibration paper's abstract suggests REVEL, AlphaMissense and PrimateAI-3D can be complementary under gene-specific PP3/BP4 rules, but full methods and calibration remain unverified.
+
+Community evidence remains anecdotal: Reddit threads describe AI disagreement, VUS uncertainty and raw-DNA interpretation risks; no prevalence estimate is made. YouTube comment retrieval was incomplete.
+
+Next: complete the AskRigor final research check; retrieve the PS4 and NEJM AI supplements and final Precision Grounding paper if accessible; then ask the owner whether to add the exact-variant-to-publication matching and abstention requirement to the existing HRP rule. Do not modify runtime protocol wording without owner approval.\n
+## 7 December 2026 — implementation continuation
+
+The owner explicitly authorized implementation of the exact variant-to-publication evidence-matching gate identified in the 6 December AI-assisted genetic interpretation review. HRP was advanced to 20.6.56 (revision date 2026-12-07) by extending the existing `GeneticVariantDiscipline` rule; no parallel genetics module or DNA parser was added.
+
+The new gate requires normalized variant identity matching between the target and the publication's tested variant, records the match state, rejects evidence from a different substitution/transcript/nearby position as variant-specific support, preserves correctly scoped gene-level context, and abstains from evidence-dependent ACMG/AMP application when identity is unresolved. Three stress cases cover same-gene/different-substitution, deterministic normalized equivalence, and unresolved identity.
+
+The canonical HRP SHA-256 is `5d57f465e43fc142128b8e446e1c7695cac09c63a10b5907adf87c735eae0b29`. Focused protocol/replay and preservation tests passed: 7 files, 92 tests. `npm run typecheck` and `npm run build` passed. The full suite was attempted but is not green: four unrelated/historical integration tests remain failing (`finalize-debug-report`, `release-packet`, `action-http` malformed raw-target handling, and the older question-109 HRP replay chain). The bounded-protocol-page test was updated for the new manifest and passes separately. Do not claim a full-suite pass. GitHub publication remains pending. The branch remains isolated; no merge or deployment is authorized.

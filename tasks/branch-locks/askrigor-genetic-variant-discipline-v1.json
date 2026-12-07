@@ -6,7 +6,7 @@
   "requiredBranch": "chat/genetic-variant-discipline-20261205",
   "baselineCommit": "578cc6fd6c15e4b57419dccd81bcf850622a7f76",
   "ownerObjective": "Continue the existing general DNA protocol review and develop a conservative AskRigor workflow for consumer SNP-array and related genetic data; do not interpret the owner's personal genome.",
-  "boundedOutcome": "Extend the existing HRP GeneticVariantDiscipline rule and tests with source-supported call-validity, provenance, explicit call states, clinical confirmation, and PRS/PGx reporting, validation and utility safeguards plus scope-appropriate AI model reporting, appraisal, early clinical evaluation and lifecycle controls; preserve the one-page HRP core.",
+  "boundedOutcome": "Extend the existing HRP GeneticVariantDiscipline rule and tests with source-supported call-validity, provenance, explicit call states, clinical confirmation, and PRS/PGx reporting, validation and utility safeguards plus scope-appropriate AI model reporting, appraisal, early clinical evaluation and lifecycle controls; preserve the one-page HRP core. Owner-authorized 2026-12-07 extension: exact variant-to-publication evidence identity matching, including deterministic normalization equivalence, explicit gene-level-only scope, mismatch rejection, unresolved-identity abstention, and three regressions.",
   "sourceReceipt": {
     "conversationAttachmentRef": "turn186file0",
     "filename": "Pasted text(8).txt",

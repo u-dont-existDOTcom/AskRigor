@@ -48,3 +48,29 @@ The standalone `askrigor_dna_protocol_v0_2.md` design covers broader privacy, da
 ## Out of scope
 
 Personal genetic interpretation; public upload or collection of genomes; clinical service deployment; new parser or QC software; PRS calculation; claims about any current vendor's performance; production deployment or protocol release.
+
+## Evidence-task completion note — 6 December 2026
+
+The five bounded evidence tasks were reviewed against the tracked consumer-genetics, clinical-AI-validation, and PRS/clinical-validity audits: direct confirmation studies; rare-variant frequency and array dependence; no-call/missing-result handling; ACMG/AMP and ClinGen classification guidance; and CPIC/FDA pharmacogenomic limits. A more detailed local evidence review was not included in the GitHub change. The full-text method audits for Weedon et al. (2021) and Tandy-Connor et al. (2018) were recorded in AskRigor research receipts. Tandy-Connor's direct laboratory-employment conflict and referral-selection bias are explicitly retained.
+
+The separate AI-model benchmark/calibration and prospective clinical-impact work remains deferred pending the owner's choice of research depth.
+
+## Evidence-review continuation — 6 December 2026
+
+The recommended additional evidence tasks have been completed as far as accessible sources permit. New full-text audits cover:
+- Genome Biology 2026 variant literature summarization benchmark (40 variants, five platforms, six blinded expert reviewers);
+- medRxiv 2026 reasoning-LLM PS4 evidence extraction benchmark (281 publication-variant pairs, five models);
+- Precision Grounding submitted manuscript (50 variants, GPT-4o with curated database grounding versus web search);
+- NEJM AI 2026 retrospective clinical reanalysis (376 cases, 18 new local diagnoses, seven rediscoveries);
+- VUS.Life 2026 embedding/k-NN predictor (18,551 ClinVar training variants and 649 held-out ClinGen variants).
+
+The missense-calibration paper (DOI 10.1016/j.gim.2026.102606) remains abstract-only after public-copy search. The final journal full text for Precision Grounding and its supplement were not retrieved. NEJM AI supplementary appendices and disclosures and the PS4 negative-control supplement remain open.
+
+**Owner decision required before further HRP runtime edits:** the new literature demonstrates a distinct failure mode in which a summary for EGFR A289V cited evidence about A289D. The existing rule protects genotype identity but does not explicitly require exact variant-to-publication matching for literature-derived evidence. Recommended addition: require exact or deterministically normalized variant matching to the paper's tested variant; record match status; reject evidence from a mismatched variant; abstain when identity is unresolved; and benchmark this matching task separately from evidence extraction and final classification. No such wording has been added pending approval.
+
+The clinical-impact evidence is promising but retrospective and uncontrolled. Do not claim current-model superiority or prospective clinical utility.\n
+## Implementation continuation — exact variant-to-publication identity gate (7 December 2026)
+
+Owner instruction `implement` authorizes the previously identified exact-variant-to-publication matching requirement. Implement it inside the existing `GeneticVariantDiscipline` rule, not as a new module. The gate must accept deterministic normalized equivalents, reject a different substitution/transcript/nearby variant as variant-specific evidence, retain clearly labelled gene-level context, and abstain when identity is unresolved. Add discriminating regressions and preserve the historical protocol replay and one-page core.
+
+Acceptance: HRP 20.6.56, byte-derived manifest hash updated in current-protocol tests, exact-replay fixture still reconstructs the 20.6.54 baseline, three new matching regressions, full deterministic verification, and no merge/deployment.

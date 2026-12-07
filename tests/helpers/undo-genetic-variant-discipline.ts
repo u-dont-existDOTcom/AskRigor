@@ -5,7 +5,7 @@ export function undoGeneticVariantDiscipline(text: string): string {
     new URL("../fixtures/protocol-edits/2026-12-05-genetic-variant-discipline.json", import.meta.url),
     "utf8"
   )) as { hrp: { edits: Array<[string, string]> } };
-  const currentRoot = '<Protocol name="HRP" version="20.6.55" revisionDate="2026-12-05"';
+  const currentRoot = '<Protocol name="HRP" version="20.6.56" revisionDate="2026-12-07"';
   if (!text.includes(currentRoot)) return text;
   let result = text;
   for (const [before, after] of [...fixture.hrp.edits].reverse()) {
