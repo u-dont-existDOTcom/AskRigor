@@ -6,6 +6,7 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, it } from "vitest";
 
 import {
+  analysisDecisionMapSchema,
   externalStudyRelationshipSchema,
   okEnvelope,
 } from "@askrigor/contracts";
@@ -127,6 +128,184 @@ async function submission(): Promise<StudyMethodAuditSubmission> {
         evidence_block_ids: []
       }
     ]
+  };
+}
+
+
+function analysisDecisionMap(methodsBlock: string, resultsBlock: string) {
+  const targetId = "function-12-weeks";
+  return {
+    map_version: "1.0" as const,
+    scope: "individual_study" as const,
+    targets: [{
+      target_id: targetId,
+      estimand: "Difference in mean function score at twelve weeks under assignment to the recorded program versus comparator.",
+      population: "Adults meeting the study eligibility criteria.",
+      exposure_or_program: "Supervised progressive resistance program.",
+      comparator: "Specified comparator program.",
+      outcome: "Function score.",
+      time_origin: "Randomization.",
+      time_horizon: "Twelve weeks.",
+      setting: "Study sites.",
+      evidence_block_ids: [methodsBlock],
+    }],
+    decision_nodes: [{
+      decision_id: "missing-data",
+      layer: "missing_data" as const,
+      target_ids: [targetId],
+      question: "Which missing-outcome strategy was used?",
+      rationale: "Different defensible missing-data choices can alter the analyzed population and estimate.",
+      selection_mode: "single" as const,
+      decision_timing: "unclear" as const,
+      protocol_status: "unclear" as const,
+      decision_basis: "auditor_reconstruction" as const,
+      decision_basis_note: "The fixture does not identify the study's missing-data decision; these alternatives are recorded as questions, not as claims about what the authors did.",
+      options: [
+        {
+          option_id: "analysis-not-described",
+          description: "The source does not describe the missing-data analysis.",
+          rationale: "Preserve the actual reporting gap rather than infer an analysis.",
+          defensibility: "unknown" as const,
+          disposition: "included" as const,
+          evidence_block_ids: [methodsBlock],
+        },
+        {
+          option_id: "multiple-imputation",
+          description: "A multiple-imputation sensitivity pipeline.",
+          rationale: "A plausible alternative to evaluate if suitable data and assumptions are available.",
+          defensibility: "core_defensible" as const,
+          disposition: "included" as const,
+          evidence_block_ids: [methodsBlock],
+        },
+      ],
+      evidence_block_ids: [methodsBlock],
+    }, {
+      decision_id: "adjustment-set",
+      layer: "model" as const,
+      target_ids: [targetId],
+      question: "Which covariates belong in the outcome model?",
+      rationale: "The adjustment set must be justified by the design and causal target, not selected solely by fit.",
+      selection_mode: "single" as const,
+      decision_timing: "unclear" as const,
+      protocol_status: "unclear" as const,
+      decision_basis: "auditor_reconstruction" as const,
+      decision_basis_note: "The fixture does not specify the adjustment set.",
+      options: [
+        {
+          option_id: "adjustment-not-described",
+          description: "The source does not describe the adjustment set.",
+          rationale: "Do not infer an unreported covariate set.",
+          defensibility: "unknown" as const,
+          disposition: "included" as const,
+          evidence_block_ids: [methodsBlock],
+        },
+        {
+          option_id: "baseline-covariates",
+          description: "A prespecified baseline covariate set.",
+          rationale: "A defensible candidate if specified without conditioning on post-assignment variables.",
+          defensibility: "core_defensible" as const,
+          disposition: "included" as const,
+          evidence_block_ids: [methodsBlock],
+        },
+      ],
+      evidence_block_ids: [methodsBlock],
+    }],
+    constraints: [{
+      constraint_id: "imputation-requires-baseline-model",
+      from_option_id: "multiple-imputation",
+      to_option_id: "baseline-covariates",
+      relation: "requires" as const,
+      rationale: "The illustrative imputation pipeline must use the declared baseline covariate set consistently.",
+      evidence_block_ids: [methodsBlock],
+    }],
+    pipelines: [{
+      pipeline_id: "reported-analysis-unavailable",
+      target_id: targetId,
+      role: "primary" as const,
+      option_ids: ["analysis-not-described", "adjustment-not-described"],
+      unresolved_decision_ids: [],
+      defensibility: "unknown" as const,
+      defensibility_rationale: "The exact analysis choices are not described in the fixture.",
+      equivalence_status: "uncertain" as const,
+      equivalence_rationale: "The source does not provide enough detail to establish the exact estimand implementation.",
+      coverage_state: "not_reported" as const,
+      pipeline_kind: "unavailable" as const,
+      execution_note: "The exact reported analysis cannot be reconstructed from this source.",
+      evidence_block_ids: [methodsBlock],
+    }, {
+      pipeline_id: "hypothetical-imputation",
+      target_id: targetId,
+      role: "sensitivity" as const,
+      option_ids: ["multiple-imputation", "baseline-covariates"],
+      unresolved_decision_ids: [],
+      defensibility: "core_defensible" as const,
+      defensibility_rationale: "The proposed combination is methodologically coherent, conditional on its assumptions and available data.",
+      equivalence_status: "uncertain" as const,
+      equivalence_rationale: "The estimand depends on the missingness assumptions and implementation details, which are not available here.",
+      coverage_state: "not_reported" as const,
+      pipeline_kind: "hypothetical" as const,
+      execution_note: "This alternative was not run; no individual-level data or executable code are supplied by the fixture.",
+      evidence_block_ids: [methodsBlock],
+    }],
+    results_matrix: [{
+      result_id: "reported-result-unavailable",
+      target_id: targetId,
+      pipeline_id: "reported-analysis-unavailable",
+      outcome: "Function score at twelve weeks",
+      effect_measure: "mean_difference",
+      status: "unavailable" as const,
+      failure_reason: "The fixture contains no numerical effect estimate for this outcome.",
+      evidence_block_ids: [resultsBlock],
+    }, {
+      result_id: "imputation-result-not-reported",
+      target_id: targetId,
+      pipeline_id: "hypothetical-imputation",
+      outcome: "Function score at twelve weeks",
+      effect_measure: "mean_difference",
+      status: "not_reported" as const,
+      failure_reason: "The hypothetical pipeline was not executed and no result is reported.",
+    }],
+    dependence_assessment: {
+      relationship_coverage: "all_material_pairs_assessed" as const,
+      relationship_coverage_rationale: "There is one material pair in this illustrative map; its dependence is described below.",
+      pipeline_relationships: [{
+        relationship_id: "reported-vs-imputation",
+        pipeline_ids: ["reported-analysis-unavailable", "hypothetical-imputation"],
+        pipeline_similarity: "not_assessed" as const,
+        pipeline_similarity_basis: "The alternative was not run, so implementation-level similarity cannot be measured.",
+        dataset_relationship: "same_dataset" as const,
+        dataset_similarity: "high" as const,
+        dataset_similarity_basis: "Both pipelines concern the same study cohort, although only one is the source-reported analysis.",
+        shared_or_overlapping_steps: ["same study cohort", "same outcome definition"],
+        notes: "The shared dataset does not make the two pipelines independent analyses or independent evidence.",
+        evidence_block_ids: [methodsBlock],
+      }],
+      unassessed_pipeline_pairs: [],
+      common_mode_bias: [],
+      untested_assumptions: [{
+        risk_id: "missingness-mechanism",
+        description: "The missingness mechanism is not established by the available fixture.",
+        affected_pipeline_ids: ["hypothetical-imputation"],
+        status: "unknown" as const,
+        evidence_block_ids: [methodsBlock],
+      }],
+      evidence_block_ids: [methodsBlock],
+    },
+    validation_manifest: {
+      epistemic_phase: "DEVELOPMENT" as const,
+      phase_router_reference: "HRP EpistemicPhaseRouter",
+      analysis_plan_status: "not_frozen" as const,
+      validation_data_independence: "not_applicable" as const,
+      validation_used_for_retuning: "not_applicable" as const,
+      notes: "This fixture contains no independent validation dataset.",
+      evidence_block_ids: [methodsBlock],
+    },
+    universe_coverage: {
+      status: "partial" as const,
+      rationale: "The map records one unreported source pipeline and one hypothetical alternative; it does not claim an exhaustive analysis universe.",
+      omitted_or_unresolved_alternatives: ["Other missing-data strategies and outcome-model choices were not enumerated."],
+      evidence_block_ids: [methodsBlock],
+    },
   };
 }
 
@@ -515,5 +694,86 @@ describe("partial outcome integrity disposition (ARL-0107)", () => {
     expect(publicationIntegrityDisposition(audit)).toEqual({ allUnusable: false, boundedIntegrity: true });
     audit.claim_capabilities[0]!.capability = "cannot_support";
     expect(publicationIntegrityDisposition(audit)).toEqual({ allUnusable: true, boundedIntegrity: true });
+  });
+});
+
+
+describe("optional analysis decision map", () => {
+  it("validates, source-binds and hashes an explicit per-estimand decision map", async () => {
+    const index = await sourceIndex();
+    const audit = await submission();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(true);
+    audit.analysis_decision_map = map;
+
+    const receipt = validateStudyMethodAudit(index, audit);
+
+    expect(receipt.analysis_decision_map).toEqual(map);
+    expect(receipt.cited_source_block_count).toBeGreaterThan(2);
+    const changed = {
+      ...audit,
+      analysis_decision_map: {
+        ...map,
+        universe_coverage: {
+          ...map.universe_coverage,
+          rationale: "A materially different coverage declaration.",
+        },
+      },
+    };
+    expect(validateStudyMethodAudit(index, changed).audit_sha256).not.toBe(receipt.audit_sha256);
+  });
+
+  it("rejects decision-map evidence blocks that are not in the acquired source", async () => {
+    const index = await sourceIndex();
+    const audit = await submission();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+    map.targets[0]!.evidence_block_ids = ["jats_999999_aaaaaaaaaaaa"];
+    audit.analysis_decision_map = map;
+
+    expect(() => validateStudyMethodAudit(index, audit)).toThrow("unknown source block");
+  });
+
+  it("rejects a pipeline that violates a declared decision dependency", async () => {
+    const index = await sourceIndex();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+    map.pipelines[1]!.option_ids = ["multiple-imputation", "adjustment-not-described"];
+
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(false);
+  });
+
+  it("rejects validation claims when the validation data were used for retuning", async () => {
+    const index = await sourceIndex();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+    map.validation_manifest = {
+      ...map.validation_manifest,
+      epistemic_phase: "VALIDATION",
+      analysis_plan_status: "frozen_before_validation",
+      validation_data_independence: "independent",
+      validation_used_for_retuning: "yes",
+    };
+
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(false);
+  });
+
+  it("requires pairwise dependence references to name real pipelines", async () => {
+    const index = await sourceIndex();
+    const methodsBlock = index.blocks.find(({ section_path }) => section_path.includes("Methods"))!.block_id;
+    const resultsBlock = index.blocks.find(({ section_path }) => section_path.includes("Results"))!.block_id;
+    const map = analysisDecisionMap(methodsBlock, resultsBlock);
+    map.dependence_assessment.pipeline_relationships[0]!.pipeline_ids = [
+      "reported-analysis-unavailable",
+      "missing-pipeline",
+    ];
+
+    expect(analysisDecisionMapSchema.safeParse(map).success).toBe(false);
   });
 });
