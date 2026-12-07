@@ -25,7 +25,7 @@ Not done: a new database or public write API, automated contact, accounts, votin
 
 ## Research and sources
 
-**Prototype an optional analysis-decision map inside the existing study and review audits; do not make multiverse analysis mandatory or score robustness.**\\
+**Prototype an optional analysis-decision map inside the existing study and review audits; do not make multiverse analysis mandatory or score robustness.**\
 Why: the general methodology synthesis in draft PR #640 found that the main implementation gap is a structured record of material analytical choices, compatibility/dependencies, decision timing, explicit pipelines, pipeline dependence and results separated by estimand. The prototype uses optional `analysis_decision_map` and `review_decision_map` fields in the existing hash-bound receipts, with evidence blocks validated against the acquired source. It records reported, reconstructed, rerun, hypothetical and unavailable pipelines distinctly; pairwise pipeline similarity is separate from dataset similarity. Existing appraisal tools remain separate and can inform the map.\\
 Not done: a new audit workflow, mandatory multiverse, Cartesian product, universal robustness score, cross-estimand average, seventh final-check blocker, canonical HRP/Universal edit, merge or deployment. This is a draft prototype pending CI and owner review. · Owner-authorized: 7 Dec 2026.
 
