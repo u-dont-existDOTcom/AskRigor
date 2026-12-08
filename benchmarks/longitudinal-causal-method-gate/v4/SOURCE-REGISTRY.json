@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "taskId": "askrigor-longitudinal-causal-method-gate-v4",
-  "updatedAt": "2026-12-07",
+  "updatedAt": "2026-12-08",
   "sources": [
     {
       "id": "robins-hernan-brumback-2000-theory",
@@ -303,14 +303,14 @@
       "year": 2015,
       "doi": "10.1093/gerona/glv057",
       "status": "corrected_identifier_and_authorship",
-      "auditPath": "docs/audits/2026-12-06-rochon-2016-rct-adherence-msm-audit.md",
-      "notes": "CALERIE Phase 2 randomized-trial report underlying the separate Rochon et al. 2016 MSM adherence analysis (DOI 10.1016/j.conctc.2016.10.005). The previous DOI 10.1093/ajcn/nqw104 was misassigned and is not the DOI for this article. The correction DOI is 10.1093/gerona/glw056.",
+      "notes": "CALERIE Phase 2 randomized-trial report underlying the separate Rochon et al. 2016 MSM adherence analysis (DOI 10.1016/j.conctc.2016.10.005). This 2015 report has no separate audit in this lane; do not link it to the Rochon 2016 audit. The previous DOI 10.1093/ajcn/nqw104 was misassigned and is not the DOI for this article. The correction DOI is 10.1093/gerona/glw056.",
       "pmid": "26187233",
       "pmcid": "PMC4841173",
       "primaryUrl": "https://doi.org/10.1093/gerona/glv057",
       "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4841173/",
       "access": "bibliographic_identity_corrected; full_text_locator_verified",
-      "correctionDoi": "10.1093/gerona/glw056"
+      "correctionDoi": "10.1093/gerona/glw056",
+      "auditStatus": "no_ravussin_specific_audit_in_this_lane"
     },
     {
       "id": "martin-et-al-2016-calorie-restriction-itt",
