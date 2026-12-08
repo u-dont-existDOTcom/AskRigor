@@ -108,9 +108,9 @@ The contract is descriptive, non-scoring and strict. It rejects unknown IDs, dup
 - `git diff HEAD --check`: passed.
 - Private-map publication check: passed on `origin/main..HEAD`; 55 commits checked against 40 map records from two local files; nothing to refuse.
 - Task-lock preflight: passed on the clean, published branch.
-- Published remote head: `ef221f0cd368c8e91ae388c8acf2f6037fc78223`; the remote branch matches.
+- Source implementation commit: `ef221f0cd368c8e91ae388c8acf2f6037fc78223`; handoff documentation commit: `5931534e687d4f4832fb5e28dd7784f3fddd3598`. The branch is pushed; GitHub PR metadata is the authoritative current-head readback.
 - Full local verification: Node 24.18.0; typecheck and build passed; Vitest 8,455 passed, 8 skipped across 436 passing test files and 3 skipped.
-- A default 12-worker local test run hit a 10-second timeout under parallel load; the affected tests passed individually and the full suite passed with six workers. GitHub Actions on the pushed head are in progress; the repository workflow-policy check has passed.
+- A default 12-worker local test run hit a 10-second timeout under parallel load; the affected tests passed individually and the full suite passed with six workers. GitHub Actions on the current pushed PR head are in progress; the repository workflow-policy check has passed.
 
 ## Known protocol/tool limitation
 

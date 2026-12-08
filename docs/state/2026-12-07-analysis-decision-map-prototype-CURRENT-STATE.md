@@ -56,17 +56,17 @@ Deliver a small optional analysis-decision-map prototype in a draft GitHub PR. D
 - `scripts/generate-check-report-vocabulary.mts` output exactly matches `apps/research-mcp/src/check-report-vocabulary.ts`.
 - `git diff HEAD --check`: passed.
 - Default 12-worker local full-suite runs hit 10-second test timeouts under parallel load. The affected tests passed individually; the final full suite passed with six workers. The Gemini integration test now has a 30-second per-test allowance for full-suite contention.
-- Published branch head: `ef221f0cd368c8e91ae388c8acf2f6037fc78223` (remote `origin/task/analysis-decision-map-prototype-20261207` matches).
-- PR #651 remains open and draft; repository workflow policy passed and AskRigor deterministic verification is in progress on this pushed head. The owner will arrange Claude review and merge.
+- Source implementation commit: `ef221f0cd368c8e91ae388c8acf2f6037fc78223`; handoff documentation commit: `5931534e687d4f4832fb5e28dd7784f3fddd3598`. The branch is pushed; GitHub PR metadata is the authoritative current-head readback.
+- PR #651 remains open and draft; repository workflow policy passed and AskRigor deterministic verification is in progress on the current pushed head. The owner will arrange Claude review and merge.
 
 ## Not yet verified
 
-- Completion of AskRigor deterministic GitHub Actions for pushed head `ef221f0cd368c8e91ae388c8acf2f6037fc78223`
+- Completion of AskRigor deterministic GitHub Actions for the current pushed PR head
 - Claude review and the owner’s merge decision
 
 ## Next action
 
-Check the hosted CI result for the pushed head. The owner will arrange Claude review and merge; this worker must leave PR #651 in draft and must not merge, release or deploy.
+Check completion of the hosted CI result for the current pushed PR head. The owner will arrange Claude review and merge; this worker must leave PR #651 in draft and must not merge, release or deploy.
 
 ## Suspended work
 

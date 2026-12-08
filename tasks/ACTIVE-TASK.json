@@ -23,11 +23,10 @@
     "Do not change canonical HRP or Universal protocol files.",
     "Do not add an automatic multiverse execution engine, Cartesian-product enumeration, universal score, or new final-check blocker."
   ],
-  "nextAction": "Check completion of AskRigor deterministic GitHub Actions on published head ef221f0cd368c8e91ae388c8acf2f6037fc78223. Then hand off PR #651 for owner/Claude review and merge; do not mark ready, merge, release or deploy.",
+  "nextAction": "Check completion of hosted AskRigor deterministic verification on the current pushed PR head. Then hand off PR #651 for owner/Claude review and merge; do not mark ready, merge, release or deploy.",
   "queuedFollowups": [
     "AskRigor issue #652: contributor Atlas save/write authorization is routed through owner-only review; preserve the vaccination → Steve Kirsch filing path. This is separate and deferred until PR #651 is handed to the owner."
   ],
-  "publishedHead": "ef221f0cd368c8e91ae388c8acf2f6037fc78223",
   "hostedCiStatus": "IN_PROGRESS",
   "localVerification": {
     "runtime": "Node v24.18.0",
@@ -38,5 +37,7 @@
     "toolInventoryAndVocabulary": "Exact generator matches",
     "privateMapPublicationCheck": "PASS; 55 commits checked against 40 map records from two files; nothing to refuse",
     "taskLockPreflight": "PASS"
-  }
+  },
+  "implementationCommit": "ef221f0cd368c8e91ae388c8acf2f6037fc78223",
+  "handoffDocumentationCommit": "5931534e687d4f4832fb5e28dd7784f3fddd3598"
 }
