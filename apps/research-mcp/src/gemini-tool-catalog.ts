@@ -13,6 +13,7 @@ const GEMINI_DESCRIPTION_MAX_CHARACTERS = 170;
 // Leave room below the transport's 25,000-byte limit.
 const GEMINI_CATALOG_MAX_BYTES = 24_500;
 const GEMINI_DESCRIPTION_MIN_CHARACTERS = 64;
+const GEMINI_FINAL_CHECK_DESCRIPTION_MIN_CHARACTERS = 40;
 const LESSON_TOOL = "submit_lesson_candidate";
 const LESSON_DESCRIPTION = "Report an AskRigor bug, preference, or feature request. Show the de-identified report first " +
   "and submit only after the user agrees. Send one report per incident.";
@@ -41,6 +42,14 @@ const RUN_FIELD_DESCRIPTIONS: Readonly<Record<string, string>> = {
   cursor: "From prior result.", page_token: "From prior result.", document_handle: "From acquisition.",
   continuation_token: "From prior result.", video_id_or_url: "YouTube ID or URL.", pmid: "", nct_id: "",
 };
+const GEMINI_SHORT_TOOL_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  validate_study_method_audit: "Study map.",
+  validate_review_method_audit: "Review map.",
+};
+const GEMINI_LEGACY_TOOL_DESCRIPTIONS: Readonly<Record<string, string>> = {
+  validate_study_method_audit: "Validates a full-text, source-linked individual-study audit on the exact exhausted document_handle. Accepts a newly performed audit or the repository_analysis_version_id advertised by the same acquisition. Repository reuse repeats exact source/protocol/rubric/freshness/impact checks and runs the same validator; fresh_study_audit_required records the need for a newly performed audit. Validated coverage binds the acquisition handle and content hash. Audits of client_supplied copies sign search-index provenance for the required finalization caveat. Validation checks that the findings cite the document's own blocks and that every domain is covered, not that each interpretation is right.",
+  validate_review_method_audit: "Validates a full-text, source-linked review or guideline audit on the exact exhausted acquisition document_handle, including search coverage, study ancestry, heterogeneity, bias, conflicts, and claim scope. Coverage binds the acquisition handle and source_content_sha256; mismatches block synthesis. Audits of client_supplied copies sign search-index provenance for the required finalization caveat. Validation checks that the findings cite the document's own blocks and that every domain is covered, not that each interpretation is right.",
+};
 
 // The longest schemas can leave routine bounds and format checks to the shared runtime validator.
 // Keep array sizes when they specify a fixed count, and keep numeric ranges and defaults.
@@ -62,6 +71,12 @@ const FINALIZATION_ONLY_INPUTS: Readonly<Record<string, readonly string[]>> = {
     "audit.intervention_program.route",
     "audit.comparator_program.route"
   ]
+};
+// MCP and Claude publish the full strict map schema. Gemini gets a compact projection only with final check on;
+// the switch-off catalog remains byte-for-byte stable for cached clients.
+const GEMINI_DECISION_MAP_INPUTS: Readonly<Record<string, readonly string[]>> = {
+  validate_study_method_audit: ["audit.analysis_decision_map"],
+  validate_review_method_audit: ["audit.review_decision_map"],
 };
 
 const GEMINI_FUNCTION_SCHEMA_KEYS = new Set([
@@ -94,10 +109,22 @@ export function installGeminiCompatibleToolCatalog(server: McpServer, finalCheck
       "read_forum_thread",
       "search_reddit_threads",
     ].includes(name));
+  const minimumDescriptionCharacters = finalCheck
+    ? GEMINI_FINAL_CHECK_DESCRIPTION_MIN_CHARACTERS
+    : GEMINI_DESCRIPTION_MIN_CHARACTERS;
   const fullTools = operations.map(({ name, description, publishedInputSchema, annotations }) => {
     const inputSchema = withoutInputs(geminiCompatibleInputSchema(name, publishedInputSchema, finalCheck), [
-      ...(FINALIZATION_ONLY_INPUTS[name] ?? []), ...(finalCheck ? ["later_inputs"] : []),
+      ...(FINALIZATION_ONLY_INPUTS[name] ?? []),
+      ...(GEMINI_DECISION_MAP_INPUTS[name] ?? []),
+      ...(finalCheck ? ["later_inputs"] : []),
     ]);
+    if (Object.hasOwn(GEMINI_DECISION_MAP_INPUTS, name)) pruneUnusedDefinitions(inputSchema);
+    if (finalCheck && name === "validate_study_method_audit") {
+      attachCompactDecisionMap(inputSchema, "analysis_decision_map", compactDecisionMapSchema("individual_study"));
+    }
+    if (finalCheck && name === "validate_review_method_audit") {
+      attachCompactDecisionMap(inputSchema, "review_decision_map", compactDecisionMapSchema("review_synthesis"));
+    }
     if (finalCheck && isGeminiRunTool(name)) {
       inputSchema.properties = { ...(inputSchema.properties as Record<string, unknown>), run: { type: "string" } };
     }
@@ -115,11 +142,11 @@ export function installGeminiCompatibleToolCatalog(server: McpServer, finalCheck
   // Owner answer 189a permits Gemini-only envelope omissions if every envelope cannot fit. Preserve every
   // existing tool/input; at the minimum tool-description length, omit envelopes from the end of this fixed order.
   // The served-list fixture records the exact omissions, so a release cannot silently change them.
-  while (Buffer.byteLength(JSON.stringify({ tools: compactTools(GEMINI_DESCRIPTION_MIN_CHARACTERS) }), "utf8") >= GEMINI_CATALOG_MAX_BYTES) {
+  while (Buffer.byteLength(JSON.stringify({ tools: compactTools(minimumDescriptionCharacters) }), "utf8") >= GEMINI_CATALOG_MAX_BYTES) {
     const tool = fullTools.findLast(({ inputSchema }) =>
       Object.hasOwn(inputSchema.properties as Record<string, unknown>, "later_inputs"));
     if (tool === undefined) {
-      const bytes = Buffer.byteLength(JSON.stringify({ tools: compactTools(GEMINI_DESCRIPTION_MIN_CHARACTERS) }), "utf8");
+      const bytes = Buffer.byteLength(JSON.stringify({ tools: compactTools(minimumDescriptionCharacters) }), "utf8");
       throw new Error(`Gemini tool catalog is ${bytes} bytes at its minimum description length`);
     }
     tool.inputSchema = withoutInputs(tool.inputSchema, ["later_inputs"]);
@@ -131,7 +158,7 @@ export function installGeminiCompatibleToolCatalog(server: McpServer, finalCheck
   let tools = compactTools(descriptionLimit);
   while (Buffer.byteLength(JSON.stringify({ tools }), "utf8") >= GEMINI_CATALOG_MAX_BYTES) {
     descriptionLimit -= 5;
-    if (descriptionLimit < GEMINI_DESCRIPTION_MIN_CHARACTERS) {
+    if (descriptionLimit < minimumDescriptionCharacters) {
       throw new Error("Gemini tool catalog exceeds its byte budget with complete inputs");
     }
     tools = compactTools(descriptionLimit);
@@ -143,9 +170,79 @@ export function installGeminiCompatibleToolCatalog(server: McpServer, finalCheck
     return fullTools.map((tool) => ({
       ...tool,
       description: tool.name === LESSON_TOOL ? LESSON_DESCRIPTION : tool.name === "finalize_research"
-        ? tool.description : compactGeminiDescription(tool.description, maximumCharacters)
+        ? tool.description : finalCheck && Object.hasOwn(GEMINI_SHORT_TOOL_DESCRIPTIONS, tool.name)
+          ? GEMINI_SHORT_TOOL_DESCRIPTIONS[tool.name]!
+          : compactGeminiDescription(
+            !finalCheck && Object.hasOwn(GEMINI_LEGACY_TOOL_DESCRIPTIONS, tool.name)
+              ? GEMINI_LEGACY_TOOL_DESCRIPTIONS[tool.name]! : tool.description,
+            maximumCharacters,
+          )
     }));
   }
+}
+
+function pruneUnusedDefinitions(schema: Record<string, unknown>): void {
+  const visit = (value: unknown): void => {
+    if (Array.isArray(value)) {
+      value.forEach(visit);
+      return;
+    }
+    if (typeof value !== "object" || value === null) return;
+    const record = value as Record<string, unknown>;
+    const definitions = record.$defs as Record<string, unknown> | undefined;
+    if (definitions !== undefined) {
+      const pending: string[] = [];
+      const collect = (candidate: unknown): void => {
+        if (Array.isArray(candidate)) {
+          candidate.forEach(collect);
+          return;
+        }
+        if (typeof candidate !== "object" || candidate === null) return;
+        const item = candidate as Record<string, unknown>;
+        if (typeof item.$ref === "string") {
+          const match = item.$ref.match(/^#\/\$defs\/(.+)$/u);
+          if (match !== null) pending.push(match[1]!.replace(/~1/g, "/").replace(/~0/g, "~"));
+        }
+        for (const [key, child] of Object.entries(item)) if (key !== "$defs") collect(child);
+      };
+      collect(record);
+      const retained = new Set<string>();
+      while (pending.length > 0) {
+        const name = pending.pop()!;
+        if (retained.has(name) || !(name in definitions)) continue;
+        retained.add(name);
+        collect(definitions[name]);
+      }
+      const next = Object.fromEntries(Object.entries(definitions).filter(([name]) => retained.has(name)));
+      if (Object.keys(next).length === 0) delete record.$defs;
+      else record.$defs = next;
+    }
+    for (const [key, child] of Object.entries(record)) if (key !== "$defs") visit(child);
+  };
+  visit(schema);
+}
+
+function attachCompactDecisionMap(
+  inputSchema: Record<string, unknown>,
+  field: "analysis_decision_map" | "review_decision_map",
+  mapSchema: Record<string, unknown>,
+): void {
+  const properties = inputSchema.properties as Record<string, unknown> | undefined;
+  const audit = properties?.audit as Record<string, unknown> | undefined;
+  const auditProperties = audit?.properties as Record<string, unknown> | undefined;
+  if (auditProperties === undefined) throw new Error(`Gemini audit schema is missing audit.${field}`);
+  auditProperties[field] = mapSchema;
+}
+
+function compactDecisionMapSchema(
+  scope: "individual_study" | "review_synthesis",
+): Record<string, unknown> {
+  return {
+    type: "object",
+    description: scope === "individual_study"
+      ? "scope=individual_study; required: map_version=1.0, targets, decision_nodes, constraints, pipelines, results_matrix, dependence_assessment, validation_manifest, universe_coverage. Keep estimands separate; source-linked choices and results."
+      : "scope=review_synthesis; required: map_version=1.0, targets, decision_nodes, constraints, pipelines, results_matrix, dependence_assessment, validation_manifest, universe_coverage. Keep estimands separate; distinguish evidence selection from synthesis.",
+  };
 }
 
 function withoutInputs(

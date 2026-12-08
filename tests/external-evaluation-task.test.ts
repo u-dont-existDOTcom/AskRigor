@@ -5,114 +5,43 @@ import { describe, expect, it } from "vitest";
 const rootFile = (path: string) => new URL(`../${path}`, import.meta.url);
 
 describe("external evaluation current-slice contract", () => {
-  it("preserves the canonical parent program during the bounded upload-menu diagnostic", async () => {
+  it("preserves the suspended canonical parent program while the owner-prioritized draft task holds the active lock", async () => {
     const task = JSON.parse(
       await readFile(rootFile("tasks/ACTIVE-TASK.json"), "utf8"),
     ) as Record<string, unknown>;
+    const suspended = JSON.parse(
+      await readFile(rootFile("tasks/suspended/2026-09-01-askrigor-external-evaluation-contribution-v1.json"), "utf8"),
+    ) as Record<string, unknown>;
+    const checkpoint = await readFile(
+      rootFile("docs/state/MAST-FOUR-ARM-BASE-BLINDED-EVALUATION-CURRENT-STATE.md"),
+      "utf8",
+    );
 
     expect(task).toMatchObject({
-      taskId: "askrigor-external-evaluation-contribution-v1",
-      status: expect.stringContaining("private_upload_menu_diagnostic"),
+      taskId: "askrigor-analysis-decision-map-prototype-v1",
+      status: "active",
       exclusive: true,
+      requiredBranch: "task/analysis-decision-map-prototype-20261207",
+      pullRequest: 651,
+      baselineCommit: "578cc6fd6c15e4b57419dccd81bcf850622a7f76",
+    });
+    expect(suspended).toMatchObject({
+      taskId: "askrigor-external-evaluation-contribution-v1",
+      status: "suspended_by_owner_priority",
+      exclusive: false,
       requiredBranch: "task/mast-four-arm-zero-spend-harness-20260901",
       baselineCommit: "88eb6d252d7b7547d3a2039872bddc96707fee9e",
-      boundedOutcome: expect.stringContaining("zero-spend 96-response four-arm base-generation pilot"),
-      authorityPolicy: "governance/chat-work-authority-policy.json",
-      activeDirective: "docs/directives/2026-09-01-zero-spend-chatgpt-mast-four-arm-eight-family-base-pilot.json",
-      activeDirectiveAmendment:
-        "docs/directives/2026-09-01-zero-spend-chatgpt-mast-consumer-tool-transport-amendment.json",
-      activeEvaluatorDirective:
-        "docs/directives/2026-09-05-zero-spend-chatgpt-mast-j3-latest-restart.json",
-      supersededJ3EvaluatorDirective:
-        "docs/directives/2026-09-02-zero-spend-chatgpt-mast-blinded-evaluator-v2-retry-extension.json",
-      latestRestartSourceReceipt:
-        "docs/audits/2026-09-05-mast-j3-latest-restart-source-receipt.json",
-      activeLessonContract:
-        "docs/state/MAST-FOUR-ARM-BASE-EVALUATION-ACTIVE-LESSON-CONTRACT.json",
-      runtimeAdmissionBlocker:
-        "docs/audits/2026-09-02-mast-runtime-admission-unavailable.json",
-      activeRecoveryDirective:
-        "docs/directives/2026-09-02-mast-runtime-admission-recovery.json",
-      activeLiveLineageDirective:
-        "docs/directives/2026-09-02-mast-live-lineage-admission-narrow-port.json",
-      activeCredentialBootstrapDirective:
-        "docs/directives/2026-09-02-mast-live-admission-credential-bootstrap.json",
-      liveRuntimeAdmissionReceipt:
-        "docs/audits/2026-09-02-mast-live-runtime-admission-accepted.json",
-      evaluatorRuntimeAdmissionReceipt:
-        "docs/audits/2026-09-02-mast-blinded-evaluator-v2-retry-extension-runtime-admission-accepted.json",
-      currentState: "docs/state/MAST-FOUR-ARM-BASE-BLINDED-EVALUATION-CURRENT-STATE.md",
-      codexCurrentState: "docs/state/MAST-FOUR-ARM-BASE-BLINDED-EVALUATION-CURRENT-STATE.md",
-      currentSlice: {
-        sliceId: "askrigor-synthetic-preflight-upload-menu-diagnostic-v1",
-        status: expect.stringContaining("upload_menu_diagnostic"),
-        maximumEstimatedCostUsdBeforeAbort: 0,
-        attemptCeiling: {
-          emptyComposerMenuOpeningCalls: 1,
-          boundedStateSamples: 3,
-          chooserWaitRegistrations: 0,
-          chooserTriggerCalls: 0,
-          fileAssignmentCalls: 0,
-          fileUploads: 0,
-          composerPromptFills: 0,
-          newProbeModelRequests: 0,
-          priorProbeAttemptCeilingsReset: false,
-        },
-        ownerDecisionRequired: false,
+      previousLock: {
+        repository: "u-dont-existDOTcom/AskRigor",
+        ref: "578cc6fd6c15e4b57419dccd81bcf850622a7f76",
+        path: "tasks/ACTIVE-TASK.json",
+        sha256: "b90af39f238488689100dabfcbaaa337992295dd4b70c436117cbed827a0cd18",
       },
-      completedSourceReferenceCensusSlice: {
-        sliceId: "askrigor-post-delivery-source-reference-census-v1",
-        status: "census_received_byte_identity_verified_followup_directive_received_parent_open",
-        maximumEstimatedCostUsdBeforeAbort: 0,
-        fixedTargetCount: 96,
-        carriedForwardCount: 3,
-        maximumNewBrowserVisits: 93,
-        browserVisitsRemaining: 0,
-        newTargetMessages: 0,
-        newUploads: 0,
-        citationTargetFetches: 0,
-        ownerDecisionRequired: false,
-      },
-      completedEvidenceExportSlice: {
-        sliceId: "mast-four-arm-base-post-gate-evidence-export-v1",
-        status: "private_archive_and_receipt_delivered_byte_identity_verified_slice_complete_parent_open",
-        maximumEstimatedCostUsdBeforeAbort: 0,
-        conditionMapSealed: false,
-        delivery: {
-          attempted: true,
-          delivered: true,
-          blockerCode: null,
-          providerAttachmentCount: 2,
-          persistedAfterNavigation: true,
-          recipientByteIdentityVerified: true,
-          additionalUploadAttemptsAuthorized: false,
-          ownerRelayPermitted: false,
-        },
-        priorDeliveryBlocker: {
-          delivered: false,
-          blockerCode: "CUA_FILE_CHOOSER_SET_FILES_NOT_ALLOWED",
-          additionalUploadAttemptsAuthorized: false,
-        },
-      },
-      preflightCommand: expect.stringContaining("prepare-zero-spend-mast-four-arm-base-evaluation-v2.mts"),
-      completionCommand: "npx tsx scripts/accept-zero-spend-mast-four-arm-base-evaluation-v2.mts --mast-root <PINNED_MAST_ROOT> --artifact-root <PRIVATE_ARTIFACT_ROOT>",
-      completedGenerationSlice: {
-        status: "accepted_and_source_bound_evaluator_directive_received",
-        checkpoint: "a4ee25f8332d24e5a1b2ef37788def1daf854b40",
-        primaryResponseCount: 96,
-      },
-      lastCompletedSlice: {
-        sliceId: "zero-spend-chatgpt-mast-card001-calibration-v1",
-        status: "protected_merge_complete",
-        pullRequest: 180,
-        mergeCommit: "88eb6d252d7b7547d3a2039872bddc96707fee9e",
-      },
-      supervision: {
-        completionClaim: expect.stringContaining("UPLOAD_MENU_DIAGNOSTIC"),
-        scientificAdequacy: "reserved for Project Manager; the private determinate disposition is accepted without public outcome disclosure or worker-authored interpretation",
-        releaseAdequacy: "unaffected; no paid run, external submission, protocol mutation, or production release",
-      },
+      parentOutcomeStatus: "OPEN",
     });
+    expect(suspended.suspensionReason).toContain("parent outcome remains open");
+    expect(suspended.resumeCondition).toContain("owner explicitly reprioritizes");
+    expect(checkpoint).toContain("Suspension note — 2026-12-08");
   });
 
   it("provides branch-bound preflight, authority, and fail-closed acceptance commands", async () => {

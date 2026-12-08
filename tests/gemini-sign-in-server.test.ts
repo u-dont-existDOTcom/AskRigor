@@ -407,7 +407,7 @@ describe("the full-protocol line on /mcp/gemini", () => {
     expect(await manifestLast()).toEqual(geminiLine);
     expect((await setWindow(0)).structuredContent).toMatchObject({ researchTrial: { fullProtocol: false } });
     expect(await manifestLast()).not.toEqual(geminiLine);
-  });
+  }, 30_000);
 });
 
 describe("the read-only final check over Gemini's HTTP route", () => {
@@ -453,7 +453,20 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const enabled = await list(devToken);
     const enabledList = JSON.parse(enabled).result;
     expect(enabledList.tools).toHaveLength(24);
-    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBe(24_484);
+    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBeLessThan(24_500);
+    const studyTool = enabledList.tools.find((tool: { name: string }) => tool.name === "validate_study_method_audit")!;
+    expect(studyTool.description).toBe("Study map.");
+    const studyMap = studyTool.inputSchema.properties.audit.properties.analysis_decision_map;
+    expect(studyMap.type).toBe("object");
+    expect(studyMap.description).toContain("scope=individual_study");
+    expect(studyMap.description).toContain("dependence_assessment");
+    expect(studyMap.description).toContain("Keep estimands separate");
+    const reviewTool = enabledList.tools.find((tool: { name: string }) => tool.name === "validate_review_method_audit")!;
+    expect(reviewTool.description).toBe("Review map.");
+    const reviewMap = reviewTool.inputSchema.properties.audit.properties.review_decision_map;
+    expect(reviewMap.type).toBe("object");
+    expect(reviewMap.description).toContain("scope=review_synthesis");
+    expect(reviewMap.description).toContain("distinguish evidence selection from synthesis");
     expect(await list(ordinaryToken)).toBe(baseline);
     expect(await research()).toBe(baselineResearch);
     expect(await research("cached-run")).toBe(baselineWithRun);

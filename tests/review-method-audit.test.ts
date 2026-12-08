@@ -13,6 +13,7 @@ import { reviewDecisionMapSchema, type ReviewDecisionMap } from "@askrigor/contr
 import { createValidatedReviewAuditContribution } from "../apps/research-mcp/src/actions/review-audit-contribution.js";
 import {
   indexJatsStudyDocument,
+  toAuditableDocumentIndex,
   type EuropePmcFullTextArticle
 } from "../packages/sources/src/index.js";
 
@@ -372,7 +373,7 @@ describe("optional review decision map", () => {
     const digest = createHash("sha256").update("bounded current-source checks").digest("hex");
 
     const contribution = createValidatedReviewAuditContribution({
-      index,
+      index: toAuditableDocumentIndex(index),
       auditReceipt: receipt,
       protocolManifests: [{
         name: "Universal",

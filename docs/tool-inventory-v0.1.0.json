@@ -2296,7 +2296,7 @@
     },
     {
       "name": "validate_study_method_audit",
-      "description": "Validates a full-text, source-linked individual-study audit on the exact exhausted document_handle. Accepts a newly performed audit or the repository_analysis_version_id advertised by the same acquisition. Repository reuse repeats exact source/protocol/rubric/freshness/impact checks and runs the same validator; fresh_study_audit_required records the need for a newly performed audit. Validated coverage binds the acquisition handle and content hash. Audits of client_supplied copies sign search-index provenance for the required finalization caveat. Validation checks that the findings cite the document's own blocks and that every domain is covered, not that each interpretation is right.",
+      "description": "Validates a full-text, source-linked individual-study audit on the exact exhausted document_handle. Accepts a newly performed audit or the repository_analysis_version_id advertised by the same acquisition. Repository reuse repeats exact source/protocol/rubric/freshness/impact checks and runs the same validator; fresh_study_audit_required records the need for a newly performed audit. Validated coverage binds the acquisition handle and content hash. Optionally accepts analysis_decision_map, a descriptive non-scoring record of material decisions, alternatives, compatibility constraints, decision timing, explicit pipelines, analyst provenance, pairwise analyst/pipeline/dataset dependence and per-estimand results. Every decision-map evidence block is checked against this exact document, and the map is included in the hash-bound audit receipt; omission preserves the existing audit behavior. Audits of client_supplied copies sign search-index provenance for the required finalization caveat. Validation checks that the findings cite the document's own blocks and that every domain is covered, not that each interpretation is right.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2734,6 +2734,1042 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 500
+              },
+              "analysis_decision_map": {
+                "type": "object",
+                "properties": {
+                  "map_version": {
+                    "type": "string",
+                    "const": "1.0"
+                  },
+                  "scope": {
+                    "type": "string",
+                    "const": "individual_study"
+                  },
+                  "targets": {
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "target_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "estimand": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "population": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "exposure_or_program": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "comparator": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "outcome": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "time_origin": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 240
+                        },
+                        "time_horizon": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 240
+                        },
+                        "setting": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 240
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "target_id",
+                        "estimand",
+                        "population",
+                        "exposure_or_program",
+                        "comparator",
+                        "outcome",
+                        "time_origin",
+                        "time_horizon",
+                        "setting"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "decision_nodes": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "decision_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "layer": {
+                          "type": "string",
+                          "enum": [
+                            "measurement",
+                            "population_selection",
+                            "cohort_construction",
+                            "variable_definition",
+                            "data_processing",
+                            "missing_data",
+                            "model",
+                            "estimation",
+                            "multiplicity",
+                            "causal_assumption",
+                            "other"
+                          ]
+                        },
+                        "target_ids": {
+                          "minItems": 1,
+                          "maxItems": 30,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                          }
+                        },
+                        "question": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "rationale": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "selection_mode": {
+                          "type": "string",
+                          "enum": [
+                            "single",
+                            "multiple"
+                          ]
+                        },
+                        "decision_timing": {
+                          "type": "string",
+                          "enum": [
+                            "before_outcome_visibility",
+                            "after_outcome_visibility",
+                            "unclear",
+                            "not_applicable"
+                          ]
+                        },
+                        "protocol_status": {
+                          "type": "string",
+                          "enum": [
+                            "prespecified",
+                            "amended_before_outcome_visibility",
+                            "post_hoc_after_outcome_visibility",
+                            "not_applicable",
+                            "unclear"
+                          ]
+                        },
+                        "decision_basis": {
+                          "type": "string",
+                          "enum": [
+                            "protocol_or_registry",
+                            "statistical_analysis_plan",
+                            "methods_or_supplement",
+                            "code_or_data",
+                            "auditor_reconstruction",
+                            "not_reported",
+                            "unclear"
+                          ]
+                        },
+                        "decision_basis_note": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "options": {
+                          "minItems": 2,
+                          "maxItems": 30,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "option_id": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                              },
+                              "description": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "rationale": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 1000
+                              },
+                              "defensibility": {
+                                "type": "string",
+                                "enum": [
+                                  "core_defensible",
+                                  "contested_defensible",
+                                  "unsupported",
+                                  "unknown"
+                                ]
+                              },
+                              "disposition": {
+                                "type": "string",
+                                "enum": [
+                                  "included",
+                                  "excluded",
+                                  "deferred",
+                                  "unresolved"
+                                ]
+                              },
+                              "source_or_authority": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "evidence_block_ids": {
+                                "maxItems": 100,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                                }
+                              }
+                            },
+                            "required": [
+                              "option_id",
+                              "description",
+                              "rationale",
+                              "defensibility",
+                              "disposition"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "decision_id",
+                        "layer",
+                        "target_ids",
+                        "question",
+                        "rationale",
+                        "selection_mode",
+                        "decision_timing",
+                        "protocol_status",
+                        "decision_basis",
+                        "decision_basis_note",
+                        "options"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "constraints": {
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "constraint_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "from_option_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "to_option_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "relation": {
+                          "type": "string",
+                          "enum": [
+                            "requires",
+                            "excludes",
+                            "compatible_with",
+                            "incompatible_with"
+                          ]
+                        },
+                        "rationale": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "constraint_id",
+                        "from_option_id",
+                        "to_option_id",
+                        "relation",
+                        "rationale"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "pipelines": {
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "pipeline_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "target_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "primary",
+                            "sensitivity",
+                            "alternative",
+                            "other"
+                          ]
+                        },
+                        "option_ids": {
+                          "minItems": 1,
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                          }
+                        },
+                        "unresolved_decision_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                          }
+                        },
+                        "defensibility": {
+                          "type": "string",
+                          "enum": [
+                            "core_defensible",
+                            "contested_defensible",
+                            "unsupported",
+                            "unknown"
+                          ]
+                        },
+                        "defensibility_rationale": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "equivalence_status": {
+                          "type": "string",
+                          "enum": [
+                            "equivalent",
+                            "non_equivalent",
+                            "uncertain"
+                          ]
+                        },
+                        "equivalence_rationale": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "coverage_state": {
+                          "type": "string",
+                          "enum": [
+                            "reported_only",
+                            "reconstructed_from_report",
+                            "rerunnable_from_data_code",
+                            "not_reported",
+                            "inaccessible",
+                            "sampled_not_exhaustive"
+                          ]
+                        },
+                        "pipeline_kind": {
+                          "type": "string",
+                          "enum": [
+                            "reported",
+                            "reconstructed",
+                            "rerun",
+                            "hypothetical",
+                            "unavailable"
+                          ]
+                        },
+                        "execution_note": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "analyst_provenance": {
+                          "default": "unknown",
+                          "type": "string",
+                          "enum": [
+                            "study_authors",
+                            "review_authors",
+                            "independent_analyst",
+                            "auditor_reconstruction",
+                            "hypothetical",
+                            "unknown"
+                          ]
+                        },
+                        "analyst_group_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "run_manifest": {
+                          "type": "object",
+                          "properties": {
+                            "data_version": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 240
+                            },
+                            "code_version": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 240
+                            },
+                            "software_environment": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            },
+                            "executed_at": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            },
+                            "random_seed": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 120
+                            },
+                            "output_locator": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            }
+                          },
+                          "required": [
+                            "data_version",
+                            "code_version",
+                            "software_environment",
+                            "executed_at"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "pipeline_id",
+                        "target_id",
+                        "role",
+                        "option_ids",
+                        "unresolved_decision_ids",
+                        "defensibility",
+                        "defensibility_rationale",
+                        "equivalence_status",
+                        "equivalence_rationale",
+                        "coverage_state",
+                        "pipeline_kind",
+                        "execution_note"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "results_matrix": {
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "result_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "target_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "pipeline_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "outcome": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        },
+                        "effect_measure": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "estimate_value": {
+                          "type": "number"
+                        },
+                        "estimate_text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        },
+                        "interval": {
+                          "type": "object",
+                          "properties": {
+                            "lower": {
+                              "type": "number"
+                            },
+                            "upper": {
+                              "type": "number"
+                            },
+                            "interval_type": {
+                              "type": "string",
+                              "enum": [
+                                "confidence",
+                                "credible",
+                                "prediction",
+                                "compatibility",
+                                "other"
+                              ]
+                            },
+                            "level_percent": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 100
+                            },
+                            "note": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            }
+                          },
+                          "required": [
+                            "lower",
+                            "upper",
+                            "interval_type"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "decision_thresholds": {
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "value": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "unit": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              "interpretation": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "interpretation"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "diagnostics": {
+                          "maxItems": 30,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          }
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "reported",
+                            "reconstructed",
+                            "computed",
+                            "not_reported",
+                            "failed",
+                            "unavailable"
+                          ]
+                        },
+                        "failure_reason": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "result_id",
+                        "target_id",
+                        "pipeline_id",
+                        "outcome",
+                        "effect_measure",
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "dependence_assessment": {
+                    "type": "object",
+                    "properties": {
+                      "relationship_coverage": {
+                        "type": "string",
+                        "enum": [
+                          "all_material_pairs_assessed",
+                          "selected_pairs_assessed",
+                          "not_assessed",
+                          "not_applicable_single_pipeline",
+                          "unclear"
+                        ]
+                      },
+                      "relationship_coverage_rationale": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1000
+                      },
+                      "pipeline_relationships": {
+                        "maxItems": 500,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "relationship_id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                            },
+                            "pipeline_ids": {
+                              "minItems": 2,
+                              "maxItems": 2,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                              }
+                            },
+                            "pipeline_similarity": {
+                              "type": "string",
+                              "enum": [
+                                "high",
+                                "moderate",
+                                "low",
+                                "unknown",
+                                "not_assessed"
+                              ]
+                            },
+                            "pipeline_similarity_basis": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "dataset_relationship": {
+                              "type": "string",
+                              "enum": [
+                                "same_dataset",
+                                "overlapping_datasets",
+                                "independent_datasets",
+                                "unknown"
+                              ]
+                            },
+                            "dataset_similarity": {
+                              "type": "string",
+                              "enum": [
+                                "high",
+                                "moderate",
+                                "low",
+                                "unknown",
+                                "not_assessed"
+                              ]
+                            },
+                            "dataset_similarity_basis": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "analyst_relationship": {
+                              "type": "string",
+                              "enum": [
+                                "same_analyst_or_team",
+                                "independent_analysts",
+                                "partially_overlapping_team",
+                                "unknown",
+                                "not_assessed"
+                              ]
+                            },
+                            "analyst_relationship_basis": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "shared_or_overlapping_steps": {
+                              "maxItems": 30,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 300
+                              }
+                            },
+                            "notes": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "evidence_block_ids": {
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                              }
+                            }
+                          },
+                          "required": [
+                            "relationship_id",
+                            "pipeline_ids",
+                            "pipeline_similarity",
+                            "pipeline_similarity_basis",
+                            "dataset_relationship",
+                            "dataset_similarity",
+                            "dataset_similarity_basis",
+                            "analyst_relationship",
+                            "analyst_relationship_basis",
+                            "shared_or_overlapping_steps",
+                            "notes"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "unassessed_pipeline_pairs": {
+                        "maxItems": 500,
+                        "type": "array",
+                        "items": {
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                          }
+                        }
+                      },
+                      "common_mode_bias": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "risk_id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                            },
+                            "description": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "affected_pipeline_ids": {
+                              "minItems": 1,
+                              "maxItems": 200,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                              }
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "identified",
+                                "possible",
+                                "not_identified",
+                                "unknown"
+                              ]
+                            },
+                            "evidence_block_ids": {
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                              }
+                            }
+                          },
+                          "required": [
+                            "risk_id",
+                            "description",
+                            "affected_pipeline_ids",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "untested_assumptions": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "risk_id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                            },
+                            "description": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "affected_pipeline_ids": {
+                              "minItems": 1,
+                              "maxItems": 200,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                              }
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "identified",
+                                "possible",
+                                "not_identified",
+                                "unknown"
+                              ]
+                            },
+                            "evidence_block_ids": {
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                              }
+                            }
+                          },
+                          "required": [
+                            "risk_id",
+                            "description",
+                            "affected_pipeline_ids",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "evidence_block_ids": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                        }
+                      }
+                    },
+                    "required": [
+                      "relationship_coverage",
+                      "relationship_coverage_rationale",
+                      "pipeline_relationships",
+                      "unassessed_pipeline_pairs",
+                      "common_mode_bias",
+                      "untested_assumptions"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "validation_manifest": {
+                    "type": "object",
+                    "properties": {
+                      "epistemic_phase": {
+                        "type": "string",
+                        "enum": [
+                          "DEVELOPMENT",
+                          "VALIDATION",
+                          "MIXED",
+                          "UNCLEAR"
+                        ]
+                      },
+                      "phase_router_reference": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "analysis_plan_status": {
+                        "type": "string",
+                        "enum": [
+                          "frozen_before_validation",
+                          "not_frozen",
+                          "unclear",
+                          "not_applicable"
+                        ]
+                      },
+                      "validation_data_independence": {
+                        "type": "string",
+                        "enum": [
+                          "independent",
+                          "reused_development",
+                          "unclear",
+                          "not_applicable"
+                        ]
+                      },
+                      "validation_used_for_retuning": {
+                        "type": "string",
+                        "enum": [
+                          "yes",
+                          "no",
+                          "unclear",
+                          "not_applicable"
+                        ]
+                      },
+                      "notes": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1000
+                      },
+                      "evidence_block_ids": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                        }
+                      }
+                    },
+                    "required": [
+                      "epistemic_phase",
+                      "phase_router_reference",
+                      "analysis_plan_status",
+                      "validation_data_independence",
+                      "validation_used_for_retuning",
+                      "notes"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "universe_coverage": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "declared_complete",
+                          "partial",
+                          "sampled",
+                          "not_attempted",
+                          "blocked"
+                        ]
+                      },
+                      "rationale": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1000
+                      },
+                      "omitted_or_unresolved_alternatives": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        }
+                      },
+                      "evidence_block_ids": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                        }
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "rationale",
+                      "omitted_or_unresolved_alternatives"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "map_version",
+                  "scope",
+                  "targets",
+                  "decision_nodes",
+                  "constraints",
+                  "pipelines",
+                  "results_matrix",
+                  "dependence_assessment",
+                  "validation_manifest",
+                  "universe_coverage"
+                ],
+                "additionalProperties": false,
+                "description": "Optional, descriptive, non-scoring record of material analytical choices in an individual study. Include explicit targets/estimands, defensible and excluded options with reasons, dependencies, timing relative to outcome visibility, only named pipelines, and a separate results matrix for each target. Record what was reported, reconstructed, rerun, hypothetical or unavailable. Intervals describe uncertainty conditional on their own pipeline; variation between pipeline rows is a sensitivity range, not a probability distribution over specifications. Do not generate a Cartesian product, average different estimands, assign a universal robustness score, or treat specification counts as probabilities of truth. Omit for routine studies where this decision space is not material."
               }
             },
             "required": [
@@ -3128,6 +4164,852 @@
                 "minLength": 1,
                 "maxLength": 500
               },
+              "analysis_decision_map": {
+                "type": "object",
+                "properties": {
+                  "map_version": {
+                    "type": "string"
+                  },
+                  "scope": {
+                    "type": "string"
+                  },
+                  "targets": {
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "target_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "estimand": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "population": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "exposure_or_program": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "comparator": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "outcome": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "time_origin": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 240
+                        },
+                        "time_horizon": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 240
+                        },
+                        "setting": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 240
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "target_id",
+                        "estimand",
+                        "population",
+                        "exposure_or_program",
+                        "comparator",
+                        "outcome",
+                        "time_origin",
+                        "time_horizon",
+                        "setting"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "decision_nodes": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "decision_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "layer": {
+                          "type": "string"
+                        },
+                        "target_ids": {
+                          "minItems": 1,
+                          "maxItems": 30,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                          }
+                        },
+                        "question": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "rationale": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "selection_mode": {
+                          "type": "string"
+                        },
+                        "decision_timing": {
+                          "type": "string"
+                        },
+                        "protocol_status": {
+                          "type": "string"
+                        },
+                        "decision_basis": {
+                          "type": "string"
+                        },
+                        "decision_basis_note": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "options": {
+                          "minItems": 2,
+                          "maxItems": 30,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "option_id": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                              },
+                              "description": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "rationale": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 1000
+                              },
+                              "defensibility": {
+                                "type": "string"
+                              },
+                              "disposition": {
+                                "type": "string"
+                              },
+                              "source_or_authority": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "evidence_block_ids": {
+                                "maxItems": 100,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                                }
+                              }
+                            },
+                            "required": [
+                              "option_id",
+                              "description",
+                              "rationale",
+                              "defensibility",
+                              "disposition"
+                            ],
+                            "additionalProperties": true
+                          }
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "decision_id",
+                        "layer",
+                        "target_ids",
+                        "question",
+                        "rationale",
+                        "selection_mode",
+                        "decision_timing",
+                        "protocol_status",
+                        "decision_basis",
+                        "decision_basis_note",
+                        "options"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "constraints": {
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "constraint_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "from_option_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "to_option_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "relation": {
+                          "type": "string"
+                        },
+                        "rationale": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "constraint_id",
+                        "from_option_id",
+                        "to_option_id",
+                        "relation",
+                        "rationale"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "pipelines": {
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "pipeline_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "target_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "role": {
+                          "type": "string"
+                        },
+                        "option_ids": {
+                          "minItems": 1,
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                          }
+                        },
+                        "unresolved_decision_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                          }
+                        },
+                        "defensibility": {
+                          "type": "string"
+                        },
+                        "defensibility_rationale": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "equivalence_status": {
+                          "type": "string"
+                        },
+                        "equivalence_rationale": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "coverage_state": {
+                          "type": "string"
+                        },
+                        "pipeline_kind": {
+                          "type": "string"
+                        },
+                        "execution_note": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "analyst_provenance": {
+                          "default": "unknown",
+                          "type": "string"
+                        },
+                        "analyst_group_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "run_manifest": {
+                          "type": "object",
+                          "properties": {
+                            "data_version": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 240
+                            },
+                            "code_version": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 240
+                            },
+                            "software_environment": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            },
+                            "executed_at": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            },
+                            "random_seed": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 120
+                            },
+                            "output_locator": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            }
+                          },
+                          "required": [
+                            "data_version",
+                            "code_version",
+                            "software_environment",
+                            "executed_at"
+                          ],
+                          "additionalProperties": true
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "pipeline_id",
+                        "target_id",
+                        "role",
+                        "option_ids",
+                        "unresolved_decision_ids",
+                        "defensibility",
+                        "defensibility_rationale",
+                        "equivalence_status",
+                        "equivalence_rationale",
+                        "coverage_state",
+                        "pipeline_kind",
+                        "execution_note",
+                        "analyst_provenance"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "results_matrix": {
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "result_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "target_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "pipeline_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "outcome": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        },
+                        "effect_measure": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "estimate_value": {
+                          "type": "number"
+                        },
+                        "estimate_text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        },
+                        "interval": {
+                          "type": "object",
+                          "properties": {
+                            "lower": {
+                              "type": "number"
+                            },
+                            "upper": {
+                              "type": "number"
+                            },
+                            "interval_type": {
+                              "type": "string"
+                            },
+                            "level_percent": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 100
+                            },
+                            "note": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            }
+                          },
+                          "required": [
+                            "lower",
+                            "upper",
+                            "interval_type"
+                          ],
+                          "additionalProperties": true
+                        },
+                        "decision_thresholds": {
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "value": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "unit": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              "interpretation": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "interpretation"
+                            ],
+                            "additionalProperties": true
+                          }
+                        },
+                        "diagnostics": {
+                          "maxItems": 30,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          }
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "failure_reason": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "result_id",
+                        "target_id",
+                        "pipeline_id",
+                        "outcome",
+                        "effect_measure",
+                        "status"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "dependence_assessment": {
+                    "type": "object",
+                    "properties": {
+                      "relationship_coverage": {
+                        "type": "string"
+                      },
+                      "relationship_coverage_rationale": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1000
+                      },
+                      "pipeline_relationships": {
+                        "maxItems": 500,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "relationship_id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                            },
+                            "pipeline_ids": {
+                              "minItems": 2,
+                              "maxItems": 2,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                              }
+                            },
+                            "pipeline_similarity": {
+                              "type": "string"
+                            },
+                            "pipeline_similarity_basis": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "dataset_relationship": {
+                              "type": "string"
+                            },
+                            "dataset_similarity": {
+                              "type": "string"
+                            },
+                            "dataset_similarity_basis": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "analyst_relationship": {
+                              "type": "string"
+                            },
+                            "analyst_relationship_basis": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "shared_or_overlapping_steps": {
+                              "maxItems": 30,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 300
+                              }
+                            },
+                            "notes": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "evidence_block_ids": {
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                              }
+                            }
+                          },
+                          "required": [
+                            "relationship_id",
+                            "pipeline_ids",
+                            "pipeline_similarity",
+                            "pipeline_similarity_basis",
+                            "dataset_relationship",
+                            "dataset_similarity",
+                            "dataset_similarity_basis",
+                            "analyst_relationship",
+                            "analyst_relationship_basis",
+                            "shared_or_overlapping_steps",
+                            "notes"
+                          ],
+                          "additionalProperties": true
+                        }
+                      },
+                      "unassessed_pipeline_pairs": {
+                        "maxItems": 500,
+                        "type": "array",
+                        "items": {
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                          }
+                        }
+                      },
+                      "common_mode_bias": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "risk_id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                            },
+                            "description": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "affected_pipeline_ids": {
+                              "minItems": 1,
+                              "maxItems": 200,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                              }
+                            },
+                            "status": {
+                              "type": "string"
+                            },
+                            "evidence_block_ids": {
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                              }
+                            }
+                          },
+                          "required": [
+                            "risk_id",
+                            "description",
+                            "affected_pipeline_ids",
+                            "status"
+                          ],
+                          "additionalProperties": true
+                        }
+                      },
+                      "untested_assumptions": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "risk_id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                            },
+                            "description": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "affected_pipeline_ids": {
+                              "minItems": 1,
+                              "maxItems": 200,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                              }
+                            },
+                            "status": {
+                              "type": "string"
+                            },
+                            "evidence_block_ids": {
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                              }
+                            }
+                          },
+                          "required": [
+                            "risk_id",
+                            "description",
+                            "affected_pipeline_ids",
+                            "status"
+                          ],
+                          "additionalProperties": true
+                        }
+                      },
+                      "evidence_block_ids": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                        }
+                      }
+                    },
+                    "required": [
+                      "relationship_coverage",
+                      "relationship_coverage_rationale",
+                      "pipeline_relationships",
+                      "unassessed_pipeline_pairs",
+                      "common_mode_bias",
+                      "untested_assumptions"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "validation_manifest": {
+                    "type": "object",
+                    "properties": {
+                      "epistemic_phase": {
+                        "type": "string"
+                      },
+                      "phase_router_reference": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "analysis_plan_status": {
+                        "type": "string"
+                      },
+                      "validation_data_independence": {
+                        "type": "string"
+                      },
+                      "validation_used_for_retuning": {
+                        "type": "string"
+                      },
+                      "notes": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1000
+                      },
+                      "evidence_block_ids": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                        }
+                      }
+                    },
+                    "required": [
+                      "epistemic_phase",
+                      "phase_router_reference",
+                      "analysis_plan_status",
+                      "validation_data_independence",
+                      "validation_used_for_retuning",
+                      "notes"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "universe_coverage": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      },
+                      "rationale": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1000
+                      },
+                      "omitted_or_unresolved_alternatives": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        }
+                      },
+                      "evidence_block_ids": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                        }
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "rationale",
+                      "omitted_or_unresolved_alternatives"
+                    ],
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "map_version",
+                  "scope",
+                  "targets",
+                  "decision_nodes",
+                  "constraints",
+                  "pipelines",
+                  "results_matrix",
+                  "dependence_assessment",
+                  "validation_manifest",
+                  "universe_coverage"
+                ],
+                "additionalProperties": true,
+                "description": "Optional, descriptive, non-scoring record of material analytical choices in an individual study. Include explicit targets/estimands, defensible and excluded options with reasons, dependencies, timing relative to outcome visibility, only named pipelines, and a separate results matrix for each target. Record what was reported, reconstructed, rerun, hypothetical or unavailable. Intervals describe uncertainty conditional on their own pipeline; variation between pipeline rows is a sensitivity range, not a probability distribution over specifications. Do not generate a Cartesian product, average different estimands, assign a universal robustness score, or treat specification counts as probabilities of truth. Omit for routine studies where this decision space is not material."
+              },
               "receipt_name": {
                 "type": "string"
               },
@@ -3402,7 +5284,7 @@
     },
     {
       "name": "validate_review_method_audit",
-      "description": "Validates a full-text, source-linked review or guideline audit on the exact exhausted acquisition document_handle, including search coverage, study ancestry, heterogeneity, bias, conflicts, and claim scope. Coverage binds the acquisition handle and source_content_sha256; mismatches block synthesis. Audits of client_supplied copies sign search-index provenance for the required finalization caveat. Validation checks that the findings cite the document's own blocks and that every domain is covered, not that each interpretation is right.",
+      "description": "Validates a full-text, source-linked review or guideline audit on the exact exhausted acquisition document_handle, including search coverage, study ancestry, heterogeneity, bias, conflicts, and claim scope. Coverage binds the acquisition handle and source_content_sha256; mismatches block synthesis. Optionally accepts review_decision_map, a descriptive non-scoring record of material evidence-selection and synthesis choices, compatibility constraints, decision timing, explicit pipelines, analyst provenance, pairwise analyst/pipeline/dataset dependence and separate estimand results. Every decision-map evidence block is checked against this exact document, and the map is included in the hash-bound audit receipt; omission preserves the existing audit behavior. Audits of client_supplied copies sign search-index provenance for the required finalization caveat. Validation checks that the findings cite the document's own blocks and that every domain is covered, not that each interpretation is right.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -3638,6 +5520,1041 @@
                   ],
                   "additionalProperties": false
                 }
+              },
+              "review_decision_map": {
+                "type": "object",
+                "properties": {
+                  "map_version": {
+                    "type": "string",
+                    "const": "1.0"
+                  },
+                  "scope": {
+                    "type": "string",
+                    "const": "review_synthesis"
+                  },
+                  "targets": {
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "target_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "estimand": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "population": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "exposure_or_program": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "comparator": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "outcome": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "time_origin": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 240
+                        },
+                        "time_horizon": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 240
+                        },
+                        "setting": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 240
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "target_id",
+                        "estimand",
+                        "population",
+                        "exposure_or_program",
+                        "comparator",
+                        "outcome",
+                        "time_origin",
+                        "time_horizon",
+                        "setting"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "decision_nodes": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "decision_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "layer": {
+                          "type": "string",
+                          "enum": [
+                            "evidence_selection",
+                            "source_ancestry",
+                            "program_compatibility",
+                            "outcome_and_horizon",
+                            "pooling_model",
+                            "prediction",
+                            "sensitivity",
+                            "missing_results",
+                            "publication_bias",
+                            "other"
+                          ]
+                        },
+                        "target_ids": {
+                          "minItems": 1,
+                          "maxItems": 30,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                          }
+                        },
+                        "question": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "rationale": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "selection_mode": {
+                          "type": "string",
+                          "enum": [
+                            "single",
+                            "multiple"
+                          ]
+                        },
+                        "decision_timing": {
+                          "type": "string",
+                          "enum": [
+                            "before_outcome_visibility",
+                            "after_outcome_visibility",
+                            "unclear",
+                            "not_applicable"
+                          ]
+                        },
+                        "protocol_status": {
+                          "type": "string",
+                          "enum": [
+                            "prespecified",
+                            "amended_before_outcome_visibility",
+                            "post_hoc_after_outcome_visibility",
+                            "not_applicable",
+                            "unclear"
+                          ]
+                        },
+                        "decision_basis": {
+                          "type": "string",
+                          "enum": [
+                            "protocol_or_registry",
+                            "statistical_analysis_plan",
+                            "methods_or_supplement",
+                            "code_or_data",
+                            "auditor_reconstruction",
+                            "not_reported",
+                            "unclear"
+                          ]
+                        },
+                        "decision_basis_note": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "options": {
+                          "minItems": 2,
+                          "maxItems": 30,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "option_id": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                              },
+                              "description": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "rationale": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 1000
+                              },
+                              "defensibility": {
+                                "type": "string",
+                                "enum": [
+                                  "core_defensible",
+                                  "contested_defensible",
+                                  "unsupported",
+                                  "unknown"
+                                ]
+                              },
+                              "disposition": {
+                                "type": "string",
+                                "enum": [
+                                  "included",
+                                  "excluded",
+                                  "deferred",
+                                  "unresolved"
+                                ]
+                              },
+                              "source_or_authority": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "evidence_block_ids": {
+                                "maxItems": 100,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                                }
+                              }
+                            },
+                            "required": [
+                              "option_id",
+                              "description",
+                              "rationale",
+                              "defensibility",
+                              "disposition"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "decision_id",
+                        "layer",
+                        "target_ids",
+                        "question",
+                        "rationale",
+                        "selection_mode",
+                        "decision_timing",
+                        "protocol_status",
+                        "decision_basis",
+                        "decision_basis_note",
+                        "options"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "constraints": {
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "constraint_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "from_option_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "to_option_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "relation": {
+                          "type": "string",
+                          "enum": [
+                            "requires",
+                            "excludes",
+                            "compatible_with",
+                            "incompatible_with"
+                          ]
+                        },
+                        "rationale": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "constraint_id",
+                        "from_option_id",
+                        "to_option_id",
+                        "relation",
+                        "rationale"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "pipelines": {
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "pipeline_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "target_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "primary",
+                            "sensitivity",
+                            "alternative",
+                            "other"
+                          ]
+                        },
+                        "option_ids": {
+                          "minItems": 1,
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                          }
+                        },
+                        "unresolved_decision_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                          }
+                        },
+                        "defensibility": {
+                          "type": "string",
+                          "enum": [
+                            "core_defensible",
+                            "contested_defensible",
+                            "unsupported",
+                            "unknown"
+                          ]
+                        },
+                        "defensibility_rationale": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "equivalence_status": {
+                          "type": "string",
+                          "enum": [
+                            "equivalent",
+                            "non_equivalent",
+                            "uncertain"
+                          ]
+                        },
+                        "equivalence_rationale": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "coverage_state": {
+                          "type": "string",
+                          "enum": [
+                            "reported_only",
+                            "reconstructed_from_report",
+                            "rerunnable_from_data_code",
+                            "not_reported",
+                            "inaccessible",
+                            "sampled_not_exhaustive"
+                          ]
+                        },
+                        "pipeline_kind": {
+                          "type": "string",
+                          "enum": [
+                            "reported",
+                            "reconstructed",
+                            "rerun",
+                            "hypothetical",
+                            "unavailable"
+                          ]
+                        },
+                        "execution_note": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "analyst_provenance": {
+                          "default": "unknown",
+                          "type": "string",
+                          "enum": [
+                            "study_authors",
+                            "review_authors",
+                            "independent_analyst",
+                            "auditor_reconstruction",
+                            "hypothetical",
+                            "unknown"
+                          ]
+                        },
+                        "analyst_group_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "run_manifest": {
+                          "type": "object",
+                          "properties": {
+                            "data_version": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 240
+                            },
+                            "code_version": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 240
+                            },
+                            "software_environment": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            },
+                            "executed_at": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            },
+                            "random_seed": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 120
+                            },
+                            "output_locator": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            }
+                          },
+                          "required": [
+                            "data_version",
+                            "code_version",
+                            "software_environment",
+                            "executed_at"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "pipeline_id",
+                        "target_id",
+                        "role",
+                        "option_ids",
+                        "unresolved_decision_ids",
+                        "defensibility",
+                        "defensibility_rationale",
+                        "equivalence_status",
+                        "equivalence_rationale",
+                        "coverage_state",
+                        "pipeline_kind",
+                        "execution_note"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "results_matrix": {
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "result_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "target_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "pipeline_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "outcome": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        },
+                        "effect_measure": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "estimate_value": {
+                          "type": "number"
+                        },
+                        "estimate_text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        },
+                        "interval": {
+                          "type": "object",
+                          "properties": {
+                            "lower": {
+                              "type": "number"
+                            },
+                            "upper": {
+                              "type": "number"
+                            },
+                            "interval_type": {
+                              "type": "string",
+                              "enum": [
+                                "confidence",
+                                "credible",
+                                "prediction",
+                                "compatibility",
+                                "other"
+                              ]
+                            },
+                            "level_percent": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 100
+                            },
+                            "note": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            }
+                          },
+                          "required": [
+                            "lower",
+                            "upper",
+                            "interval_type"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "decision_thresholds": {
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "value": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "unit": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              "interpretation": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "interpretation"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "diagnostics": {
+                          "maxItems": 30,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          }
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "reported",
+                            "reconstructed",
+                            "computed",
+                            "not_reported",
+                            "failed",
+                            "unavailable"
+                          ]
+                        },
+                        "failure_reason": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "result_id",
+                        "target_id",
+                        "pipeline_id",
+                        "outcome",
+                        "effect_measure",
+                        "status"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "dependence_assessment": {
+                    "type": "object",
+                    "properties": {
+                      "relationship_coverage": {
+                        "type": "string",
+                        "enum": [
+                          "all_material_pairs_assessed",
+                          "selected_pairs_assessed",
+                          "not_assessed",
+                          "not_applicable_single_pipeline",
+                          "unclear"
+                        ]
+                      },
+                      "relationship_coverage_rationale": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1000
+                      },
+                      "pipeline_relationships": {
+                        "maxItems": 500,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "relationship_id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                            },
+                            "pipeline_ids": {
+                              "minItems": 2,
+                              "maxItems": 2,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                              }
+                            },
+                            "pipeline_similarity": {
+                              "type": "string",
+                              "enum": [
+                                "high",
+                                "moderate",
+                                "low",
+                                "unknown",
+                                "not_assessed"
+                              ]
+                            },
+                            "pipeline_similarity_basis": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "dataset_relationship": {
+                              "type": "string",
+                              "enum": [
+                                "same_dataset",
+                                "overlapping_datasets",
+                                "independent_datasets",
+                                "unknown"
+                              ]
+                            },
+                            "dataset_similarity": {
+                              "type": "string",
+                              "enum": [
+                                "high",
+                                "moderate",
+                                "low",
+                                "unknown",
+                                "not_assessed"
+                              ]
+                            },
+                            "dataset_similarity_basis": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "analyst_relationship": {
+                              "type": "string",
+                              "enum": [
+                                "same_analyst_or_team",
+                                "independent_analysts",
+                                "partially_overlapping_team",
+                                "unknown",
+                                "not_assessed"
+                              ]
+                            },
+                            "analyst_relationship_basis": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "shared_or_overlapping_steps": {
+                              "maxItems": 30,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 300
+                              }
+                            },
+                            "notes": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "evidence_block_ids": {
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                              }
+                            }
+                          },
+                          "required": [
+                            "relationship_id",
+                            "pipeline_ids",
+                            "pipeline_similarity",
+                            "pipeline_similarity_basis",
+                            "dataset_relationship",
+                            "dataset_similarity",
+                            "dataset_similarity_basis",
+                            "analyst_relationship",
+                            "analyst_relationship_basis",
+                            "shared_or_overlapping_steps",
+                            "notes"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "unassessed_pipeline_pairs": {
+                        "maxItems": 500,
+                        "type": "array",
+                        "items": {
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                          }
+                        }
+                      },
+                      "common_mode_bias": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "risk_id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                            },
+                            "description": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "affected_pipeline_ids": {
+                              "minItems": 1,
+                              "maxItems": 200,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                              }
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "identified",
+                                "possible",
+                                "not_identified",
+                                "unknown"
+                              ]
+                            },
+                            "evidence_block_ids": {
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                              }
+                            }
+                          },
+                          "required": [
+                            "risk_id",
+                            "description",
+                            "affected_pipeline_ids",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "untested_assumptions": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "risk_id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                            },
+                            "description": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "affected_pipeline_ids": {
+                              "minItems": 1,
+                              "maxItems": 200,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                              }
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "identified",
+                                "possible",
+                                "not_identified",
+                                "unknown"
+                              ]
+                            },
+                            "evidence_block_ids": {
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                              }
+                            }
+                          },
+                          "required": [
+                            "risk_id",
+                            "description",
+                            "affected_pipeline_ids",
+                            "status"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "evidence_block_ids": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                        }
+                      }
+                    },
+                    "required": [
+                      "relationship_coverage",
+                      "relationship_coverage_rationale",
+                      "pipeline_relationships",
+                      "unassessed_pipeline_pairs",
+                      "common_mode_bias",
+                      "untested_assumptions"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "validation_manifest": {
+                    "type": "object",
+                    "properties": {
+                      "epistemic_phase": {
+                        "type": "string",
+                        "enum": [
+                          "DEVELOPMENT",
+                          "VALIDATION",
+                          "MIXED",
+                          "UNCLEAR"
+                        ]
+                      },
+                      "phase_router_reference": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "analysis_plan_status": {
+                        "type": "string",
+                        "enum": [
+                          "frozen_before_validation",
+                          "not_frozen",
+                          "unclear",
+                          "not_applicable"
+                        ]
+                      },
+                      "validation_data_independence": {
+                        "type": "string",
+                        "enum": [
+                          "independent",
+                          "reused_development",
+                          "unclear",
+                          "not_applicable"
+                        ]
+                      },
+                      "validation_used_for_retuning": {
+                        "type": "string",
+                        "enum": [
+                          "yes",
+                          "no",
+                          "unclear",
+                          "not_applicable"
+                        ]
+                      },
+                      "notes": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1000
+                      },
+                      "evidence_block_ids": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                        }
+                      }
+                    },
+                    "required": [
+                      "epistemic_phase",
+                      "phase_router_reference",
+                      "analysis_plan_status",
+                      "validation_data_independence",
+                      "validation_used_for_retuning",
+                      "notes"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "universe_coverage": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "declared_complete",
+                          "partial",
+                          "sampled",
+                          "not_attempted",
+                          "blocked"
+                        ]
+                      },
+                      "rationale": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1000
+                      },
+                      "omitted_or_unresolved_alternatives": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        }
+                      },
+                      "evidence_block_ids": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                        }
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "rationale",
+                      "omitted_or_unresolved_alternatives"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "map_version",
+                  "scope",
+                  "targets",
+                  "decision_nodes",
+                  "constraints",
+                  "pipelines",
+                  "results_matrix",
+                  "dependence_assessment",
+                  "validation_manifest",
+                  "universe_coverage"
+                ],
+                "additionalProperties": false,
+                "description": "Optional, descriptive, non-scoring record of material evidence-selection and synthesis choices in a systematic review or meta-analysis. Keep target/estimand panels separate, record only explicit pipelines and their result rows, and distinguish evidence selection from synthesis choices. Intervals describe uncertainty conditional on their own pipeline; variation between pipeline rows is a sensitivity range, not a probability distribution over specifications. Do not generate a Cartesian product, average different estimands, assign a universal robustness score, or treat specification counts as probabilities of truth. Omit when material synthesis choices are absent."
               }
             },
             "required": [
@@ -3870,6 +6787,852 @@
                   ],
                   "additionalProperties": true
                 }
+              },
+              "review_decision_map": {
+                "type": "object",
+                "properties": {
+                  "map_version": {
+                    "type": "string"
+                  },
+                  "scope": {
+                    "type": "string"
+                  },
+                  "targets": {
+                    "minItems": 1,
+                    "maxItems": 30,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "target_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "estimand": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "population": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "exposure_or_program": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "comparator": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "outcome": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "time_origin": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 240
+                        },
+                        "time_horizon": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 240
+                        },
+                        "setting": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 240
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "target_id",
+                        "estimand",
+                        "population",
+                        "exposure_or_program",
+                        "comparator",
+                        "outcome",
+                        "time_origin",
+                        "time_horizon",
+                        "setting"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "decision_nodes": {
+                    "minItems": 1,
+                    "maxItems": 100,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "decision_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "layer": {
+                          "type": "string"
+                        },
+                        "target_ids": {
+                          "minItems": 1,
+                          "maxItems": 30,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                          }
+                        },
+                        "question": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        },
+                        "rationale": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "selection_mode": {
+                          "type": "string"
+                        },
+                        "decision_timing": {
+                          "type": "string"
+                        },
+                        "protocol_status": {
+                          "type": "string"
+                        },
+                        "decision_basis": {
+                          "type": "string"
+                        },
+                        "decision_basis_note": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "options": {
+                          "minItems": 2,
+                          "maxItems": 30,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "option_id": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                              },
+                              "description": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "rationale": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 1000
+                              },
+                              "defensibility": {
+                                "type": "string"
+                              },
+                              "disposition": {
+                                "type": "string"
+                              },
+                              "source_or_authority": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              },
+                              "evidence_block_ids": {
+                                "maxItems": 100,
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                                }
+                              }
+                            },
+                            "required": [
+                              "option_id",
+                              "description",
+                              "rationale",
+                              "defensibility",
+                              "disposition"
+                            ],
+                            "additionalProperties": true
+                          }
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "decision_id",
+                        "layer",
+                        "target_ids",
+                        "question",
+                        "rationale",
+                        "selection_mode",
+                        "decision_timing",
+                        "protocol_status",
+                        "decision_basis",
+                        "decision_basis_note",
+                        "options"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "constraints": {
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "constraint_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "from_option_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "to_option_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "relation": {
+                          "type": "string"
+                        },
+                        "rationale": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "constraint_id",
+                        "from_option_id",
+                        "to_option_id",
+                        "relation",
+                        "rationale"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "pipelines": {
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "pipeline_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "target_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "role": {
+                          "type": "string"
+                        },
+                        "option_ids": {
+                          "minItems": 1,
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                          }
+                        },
+                        "unresolved_decision_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                          }
+                        },
+                        "defensibility": {
+                          "type": "string"
+                        },
+                        "defensibility_rationale": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "equivalence_status": {
+                          "type": "string"
+                        },
+                        "equivalence_rationale": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "coverage_state": {
+                          "type": "string"
+                        },
+                        "pipeline_kind": {
+                          "type": "string"
+                        },
+                        "execution_note": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "analyst_provenance": {
+                          "default": "unknown",
+                          "type": "string"
+                        },
+                        "analyst_group_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "run_manifest": {
+                          "type": "object",
+                          "properties": {
+                            "data_version": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 240
+                            },
+                            "code_version": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 240
+                            },
+                            "software_environment": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            },
+                            "executed_at": {
+                              "type": "string",
+                              "format": "date-time",
+                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                            },
+                            "random_seed": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 120
+                            },
+                            "output_locator": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            }
+                          },
+                          "required": [
+                            "data_version",
+                            "code_version",
+                            "software_environment",
+                            "executed_at"
+                          ],
+                          "additionalProperties": true
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "pipeline_id",
+                        "target_id",
+                        "role",
+                        "option_ids",
+                        "unresolved_decision_ids",
+                        "defensibility",
+                        "defensibility_rationale",
+                        "equivalence_status",
+                        "equivalence_rationale",
+                        "coverage_state",
+                        "pipeline_kind",
+                        "execution_note",
+                        "analyst_provenance"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "results_matrix": {
+                    "minItems": 1,
+                    "maxItems": 500,
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "result_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "target_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "pipeline_id": {
+                          "type": "string",
+                          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                        },
+                        "outcome": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        },
+                        "effect_measure": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 120
+                        },
+                        "estimate_value": {
+                          "type": "number"
+                        },
+                        "estimate_text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        },
+                        "interval": {
+                          "type": "object",
+                          "properties": {
+                            "lower": {
+                              "type": "number"
+                            },
+                            "upper": {
+                              "type": "number"
+                            },
+                            "interval_type": {
+                              "type": "string"
+                            },
+                            "level_percent": {
+                              "type": "number",
+                              "exclusiveMinimum": 0,
+                              "maximum": 100
+                            },
+                            "note": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 500
+                            }
+                          },
+                          "required": [
+                            "lower",
+                            "upper",
+                            "interval_type"
+                          ],
+                          "additionalProperties": true
+                        },
+                        "decision_thresholds": {
+                          "maxItems": 20,
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                              },
+                              "value": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "unit": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              "interpretation": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "interpretation"
+                            ],
+                            "additionalProperties": true
+                          }
+                        },
+                        "diagnostics": {
+                          "maxItems": 30,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          }
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "failure_reason": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1000
+                        },
+                        "evidence_block_ids": {
+                          "maxItems": 100,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                          }
+                        }
+                      },
+                      "required": [
+                        "result_id",
+                        "target_id",
+                        "pipeline_id",
+                        "outcome",
+                        "effect_measure",
+                        "status"
+                      ],
+                      "additionalProperties": true
+                    }
+                  },
+                  "dependence_assessment": {
+                    "type": "object",
+                    "properties": {
+                      "relationship_coverage": {
+                        "type": "string"
+                      },
+                      "relationship_coverage_rationale": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1000
+                      },
+                      "pipeline_relationships": {
+                        "maxItems": 500,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "relationship_id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                            },
+                            "pipeline_ids": {
+                              "minItems": 2,
+                              "maxItems": 2,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                              }
+                            },
+                            "pipeline_similarity": {
+                              "type": "string"
+                            },
+                            "pipeline_similarity_basis": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "dataset_relationship": {
+                              "type": "string"
+                            },
+                            "dataset_similarity": {
+                              "type": "string"
+                            },
+                            "dataset_similarity_basis": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "analyst_relationship": {
+                              "type": "string"
+                            },
+                            "analyst_relationship_basis": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "shared_or_overlapping_steps": {
+                              "maxItems": 30,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 300
+                              }
+                            },
+                            "notes": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "evidence_block_ids": {
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                              }
+                            }
+                          },
+                          "required": [
+                            "relationship_id",
+                            "pipeline_ids",
+                            "pipeline_similarity",
+                            "pipeline_similarity_basis",
+                            "dataset_relationship",
+                            "dataset_similarity",
+                            "dataset_similarity_basis",
+                            "analyst_relationship",
+                            "analyst_relationship_basis",
+                            "shared_or_overlapping_steps",
+                            "notes"
+                          ],
+                          "additionalProperties": true
+                        }
+                      },
+                      "unassessed_pipeline_pairs": {
+                        "maxItems": 500,
+                        "type": "array",
+                        "items": {
+                          "minItems": 2,
+                          "maxItems": 2,
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                          }
+                        }
+                      },
+                      "common_mode_bias": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "risk_id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                            },
+                            "description": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "affected_pipeline_ids": {
+                              "minItems": 1,
+                              "maxItems": 200,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                              }
+                            },
+                            "status": {
+                              "type": "string"
+                            },
+                            "evidence_block_ids": {
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                              }
+                            }
+                          },
+                          "required": [
+                            "risk_id",
+                            "description",
+                            "affected_pipeline_ids",
+                            "status"
+                          ],
+                          "additionalProperties": true
+                        }
+                      },
+                      "untested_assumptions": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "risk_id": {
+                              "type": "string",
+                              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                            },
+                            "description": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 1000
+                            },
+                            "affected_pipeline_ids": {
+                              "minItems": 1,
+                              "maxItems": 200,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$"
+                              }
+                            },
+                            "status": {
+                              "type": "string"
+                            },
+                            "evidence_block_ids": {
+                              "maxItems": 100,
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                              }
+                            }
+                          },
+                          "required": [
+                            "risk_id",
+                            "description",
+                            "affected_pipeline_ids",
+                            "status"
+                          ],
+                          "additionalProperties": true
+                        }
+                      },
+                      "evidence_block_ids": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                        }
+                      }
+                    },
+                    "required": [
+                      "relationship_coverage",
+                      "relationship_coverage_rationale",
+                      "pipeline_relationships",
+                      "unassessed_pipeline_pairs",
+                      "common_mode_bias",
+                      "untested_assumptions"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "validation_manifest": {
+                    "type": "object",
+                    "properties": {
+                      "epistemic_phase": {
+                        "type": "string"
+                      },
+                      "phase_router_reference": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      },
+                      "analysis_plan_status": {
+                        "type": "string"
+                      },
+                      "validation_data_independence": {
+                        "type": "string"
+                      },
+                      "validation_used_for_retuning": {
+                        "type": "string"
+                      },
+                      "notes": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1000
+                      },
+                      "evidence_block_ids": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                        }
+                      }
+                    },
+                    "required": [
+                      "epistemic_phase",
+                      "phase_router_reference",
+                      "analysis_plan_status",
+                      "validation_data_independence",
+                      "validation_used_for_retuning",
+                      "notes"
+                    ],
+                    "additionalProperties": true
+                  },
+                  "universe_coverage": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      },
+                      "rationale": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 1000
+                      },
+                      "omitted_or_unresolved_alternatives": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        }
+                      },
+                      "evidence_block_ids": {
+                        "maxItems": 100,
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "pattern": "^(?:jats|pdf|direct)_[0-9]{6}_[a-f0-9]{12}$"
+                        }
+                      }
+                    },
+                    "required": [
+                      "status",
+                      "rationale",
+                      "omitted_or_unresolved_alternatives"
+                    ],
+                    "additionalProperties": true
+                  }
+                },
+                "required": [
+                  "map_version",
+                  "scope",
+                  "targets",
+                  "decision_nodes",
+                  "constraints",
+                  "pipelines",
+                  "results_matrix",
+                  "dependence_assessment",
+                  "validation_manifest",
+                  "universe_coverage"
+                ],
+                "additionalProperties": true,
+                "description": "Optional, descriptive, non-scoring record of material evidence-selection and synthesis choices in a systematic review or meta-analysis. Keep target/estimand panels separate, record only explicit pipelines and their result rows, and distinguish evidence selection from synthesis choices. Intervals describe uncertainty conditional on their own pipeline; variation between pipeline rows is a sensitivity range, not a probability distribution over specifications. Do not generate a Cartesian product, average different estimands, assign a universal robustness score, or treat specification counts as probabilities of truth. Omit when material synthesis choices are absent."
               },
               "receipt_name": {
                 "type": "string"

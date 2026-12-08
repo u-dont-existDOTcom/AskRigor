@@ -9,6 +9,7 @@ import { laterUserObservationSchema, openLeadsSchema, researchPlanSchema } from 
 import { communityLeadsSchema } from "./community-leads.js";
 import { runtimeActionDoiSchema } from "./actions/open-full-text-route.js";
 import { studyMethodAuditSubmissionSchema } from "./actions/study-method-audit.js";
+import { reviewMethodAuditSubmissionSchema } from "./actions/review-method-audit.js";
 import { laterFindingsCardSchema } from "./findings/card.js";
 import type { ResearchOperationHandler } from "./research-operation.js";
 import { shareCodeSchema, sharedAnswerIdSchema, sharedAnswerInputSchema } from "./shared-answers.js";
@@ -295,12 +296,15 @@ const LATER_INPUT_SHAPES = Object.freeze({
   // The recheck of 5 Nov 2026: a test run's audits leave nothing in the review inbox, so a marked check of the method is
   // never held for it.
   validate_study_method_audit: {
-    audit: studyMethodAuditSubmissionSchema.optional(),
+    audit: studyMethodAuditSubmissionSchema.optional()
+      .describe("With validate_study_method_audit: the complete source-linked study audit, including optional analysis_decision_map."),
     findings_save: findingsSaveMarkerSchema
       .describe("off: hold nothing from this audit for AskRigor's review inbox, as a test run does. It changes " +
         "nothing else.")
   },
   validate_review_method_audit: {
+    audit: reviewMethodAuditSubmissionSchema.optional()
+      .describe("With validate_review_method_audit: the complete source-linked review audit, including optional review_decision_map."),
     findings_save: findingsSaveMarkerSchema
       .describe("off: hold nothing from this audit for AskRigor's review inbox, as a test run does. It changes " +
         "nothing else.")

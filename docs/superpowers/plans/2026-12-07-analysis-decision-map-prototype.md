@@ -1,9 +1,17 @@
 # Optional analysis decision-map prototype
 
-Date: 2026-12-07  
-Status: draft pull request open; CI pending; no merge or deployment  
+Date: 2026-12-08
+
+Status: local verification passed; draft pull request open; GitHub Actions pending; no merge or deployment
+
 Branch: `task/analysis-decision-map-prototype-20261207`  
 Base: `main` at `578cc6fd6c15e4b57419dccd81bcf850622a7f76`
+
+## Owner decision — 2026-12-08
+
+The owner confirmed: “yes draft branch is good then i will have claude review and merge”. Implementation/runtime source changes are therefore permitted on this draft branch. This worker may publish the branch and keep PR #651 in draft; Claude review and merge remain with the owner. No merge, release or deployment is authorized here.
+
+The branch-bound active-task lock is `tasks/ACTIVE-TASK.json`. The previous MAST task lock is preserved as suspended, not canceled, at `tasks/suspended/2026-09-01-askrigor-external-evaluation-contribution-v1.json`.
 
 ## Owner objective
 
@@ -59,6 +67,10 @@ The contract is descriptive, non-scoring and strict. It rejects unknown IDs, dup
 
 - Add optional `analysis_decision_map` to the existing individual-study submission shape. The shared shape also carries it through the external-evidence study submission and receipt.
 - Add optional `review_decision_map` to the existing review submission and receipt.
+- Publish the full strict map schemas to MCP and Claude. Older MCP/Claude clients can submit the complete study or review audit through `later_inputs.audit`.
+- Keep the Gemini slim/on catalog within its 24,500-byte transport limit by exposing a compact object description for each map while retaining the complete strict runtime validator. The current 24-tool slim/on catalog is 24,498 bytes; Gemini does not publish `later_inputs` (unchanged from the prior fixture), and cached Gemini clients need one Refresh per app.
+- Preserve the Gemini switch-off catalog byte-for-byte; omission preserves the prior behavior on every surface.
+- Regenerate the check-report vocabulary and frozen MCP/Claude/Gemini tool-list fixtures using the repository scripts; no new tool is added.
 - Validate every map evidence-block ID against the exact acquired document's known blocks.
 - Include the map in the existing submission hash, audit receipt, source-free contribution and repository reuse path.
 - Preserve the existing 13 study-audit and 12 review-audit domains. The map is not a new appraisal domain or final-check gate.
@@ -80,10 +92,21 @@ The contract is descriptive, non-scoring and strict. It rejects unknown IDs, dup
 
 ## Acceptance
 
-1. All changed files are on this branch and the branch diff contains only this prototype and its documentation.
+1. All changed files are on this branch and the branch diff contains only this prototype, its documentation, and the branch-bound task-lock transition preserving the suspended prior task.
 2. Typecheck, tests and build pass in CI.
 3. The PR remains draft and unmerged.
 4. No canonical protocol file, production environment or unrelated task state is changed.
+
+## Verification — 2026-12-08
+
+- Node `v24.18.0` (`.nvmrc`).
+- `npm run typecheck`: passed.
+- `npm run test:run -- --maxWorkers=6`: 8,455 passed, 8 skipped; 436 test files passed, 3 skipped.
+- `npm run build`: passed.
+- Read-only `scripts/freeze-tool-lists.mts`: passed; MCP 35 tools, Claude 35 tools, Gemini 24 tools and 24,498 bytes (below the 24,500-byte limit).
+- Generated tool inventory and report vocabulary each match their checked-in files byte-for-byte.
+- `git diff HEAD --check`: passed.
+- A default 12-worker local test run hit a 10-second timeout under parallel load; the affected tests passed individually and the full suite passed with six workers. GitHub Actions on the pushed head remain pending.
 
 ## Known protocol/tool limitation
 
