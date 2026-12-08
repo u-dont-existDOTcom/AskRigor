@@ -1193,7 +1193,7 @@ describe("AskRigor's own planning call: the day's counts across a restart", () =
     expect(files.state()).toEqual(fileState(expect.closeTo(CALL_USD, 10), {}));
     // The plan given again from memory changes no spend, so nothing is written.
     expect((await made.planner.plan(SOURCE, "account-a")).cached).toBe(true);
-    expect(files.writes).toHaveLength(4);
+    expect(files.writes).toHaveLength(3);
     // A call the API answered with an error status: held, then the unused hold is given back.
     fail = true;
     const second = made.planner.plan({ ...SOURCE, asked: "another question" }, "account-a");

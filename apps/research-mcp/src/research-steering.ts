@@ -1995,8 +1995,9 @@ export const LEARN_MODE_UNAVAILABLE = "Learn mode is available only on AskRigor'
 export function learnModeInspectSentence(on: boolean, kept: number | undefined): string {
   return on
     ? `Learn mode is on for this account: AskRigor keeps ${kept === undefined ? "its" : `${kept} of its`} menu ` +
-      `choices (the newest ${MENU_CHOICES_KEPT} at most, with the person's reasons in their own words) for its own ` +
-      "caller-owned planning request, and turning it off, when the person asks (action set_research_steering with " +
+      `choices (the newest ${MENU_CHOICES_KEPT} at most, with the person's reasons in their own words); the ` +
+      "next caller-owned planning request includes them, and turning learn mode off, when the person asks (action " +
+      "set_research_steering with " +
       "later_inputs.researchSteering.learnMenuChoices false), deletes them."
     : "Learn mode is off for this account, so AskRigor keeps none of its menu choices; only when the person asks, " +
       "action set_research_steering with later_inputs.researchSteering.learnMenuChoices true turns it on.";
