@@ -1,3 +1,4 @@
+import { withoutResearchRecordNote } from "./research-record-note.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { fullResearchWorkSchema } from "./full-research.js";
@@ -697,7 +698,8 @@ export function withLaterInputs(
     inputSchema: input,
     publishedInputSchema: publication,
     runtimeSchema,
-    execute: async (raw, extra) => {
+    execute: async (supplied, extra) => {
+      const raw = withoutResearchRecordNote(supplied);
       if (runtime.handler === "merges") return execute(raw, extra);
       if (tool === "manage_research_access" && Object.hasOwn(raw, "keepFailedSearches")) {
         return inputError(["keepFailedSearches: give this input only in later_inputs."]);

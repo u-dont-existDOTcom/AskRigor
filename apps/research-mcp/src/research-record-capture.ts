@@ -1,3 +1,4 @@
+import { RESEARCH_NOTE_GUIDANCE, researchRecordMessage, researchRecordNote, withoutResearchRecordNote } from "./research-record-note.js";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { mkdir, open, opendir, unlink } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -181,16 +182,23 @@ export class ResearchRecordCapture {
       if (!await this.wait(this.store.preference(accountKey, dev))) return;
       const hint = chatHint(call.app, meta);
       const scrub = hint === undefined ? secrets : [...secrets, hint];
-      const clean = { ...call, arguments: JSON.parse(scrubResearchJson(call.arguments, scrub)) as unknown,
-        result: JSON.parse(scrubResearchJson(call.result, scrub)) as unknown };
+      const supportsNotes = call.route !== "/mcp/gemini";
+      const argumentsToKeep = supportsNotes ? call.arguments : withoutResearchRecordNote(call.arguments);
+      const repair = researchRecordNote(argumentsToKeep).invalid
+        ? "The submitted value is in the complete arguments; use plain text of up to 8,000 characters for a note. " : "";
+      const guidance = supportsNotes ? repair + RESEARCH_NOTE_GUIDANCE : undefined;
+      const result = guidance && call.result && typeof call.result === "object" && !Array.isArray(call.result)
+        ? researchRecordMessage(call.result as Record<string, unknown>, guidance) : call.result;
+      const clean = { ...call, arguments: JSON.parse(scrubResearchJson(argumentsToKeep, scrub)) as unknown,
+        result: JSON.parse(scrubResearchJson(result, scrub)) as unknown };
       const grouping = researchRecordGrouping(clean, meta, this.options.env?.ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL);
-      await this.wait(this.store.append({ ...clean, callId, grouping }, dev));
+      const saved = await this.wait(this.store.append({ ...clean, callId, grouping }, dev));
+      return saved ? guidance : undefined;
     } catch {
       try { await this.wait(this.store.noteFailure(accountKey, dev, receivedAt, callId)); } catch {
         try { await this.wait(this.journal(accountKey, receivedAt, callId)); } catch { /* The caller still gets the warning. */ }
       }
       return RESEARCH_RECORD_WRITE_WARNING;
     }
-    return;
   }
 }

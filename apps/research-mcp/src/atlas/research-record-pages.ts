@@ -52,7 +52,8 @@ export function recordSection(enabled: boolean, groups: ResearchRecordGroup[], n
 <p>Save what your app sends to each AskRigor tool and what the tool returns, including private details. AskRigor keeps it
 for your account until you delete it or revoke research access. Turning this off deletes your saved record.</p>
 <p>AskRigor cannot see your AI's own reasoning, the text it writes between calls, pages it reads with its own browser,
-or an answer it never sends to the final check (<code>finalize_research</code>).</p>
+or an answer it never sends to the final check (<code>finalize_research</code>). ChatGPT and Claude can include a note
+with a step about a conclusion, a next step, or something read outside AskRigor.</p>
 <form method="post" action="${RECORD_PATH}/preference">
 ${hiddenFields(token("record-preference"), ACCOUNT_PATH)}
 <label for="record-choice">Keep my research record</label>

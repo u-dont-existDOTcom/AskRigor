@@ -165,6 +165,8 @@ separate from live checks. Run the complete applicable gate, inspect results,
 review the final diff, update release/privacy documentation when affected, and
 complete lesson closeout before reporting completion.
 
+For owner-assigned draft work, save each completed point to its task branch on GitHub before starting another. An intermediate commit awaiting the full gate starts with `WIP`. Keep a checklist on the task's pull request. After each push, tick the point and post its commit and next step. Before pausing, push the current work and post the blocker or question on that pull request first. Keep design findings, measurements and verification results there as well. Use synthetic examples for checkpoints that would otherwise expose private material. The owner's merge and release instructions still apply.
+
 Before redesigning anything, read `docs/design-decisions.md`: what was chosen,
 why, what wasn't, and when. When the owner decides something a later change
 could undo, add or edit its entry. Every production release record in

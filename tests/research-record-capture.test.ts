@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ResearchRecordEntry } from "@askrigor/evidence-repository";
 import { ResearchRecordCapture, RESEARCH_RECORD_WRITE_WARNING, researchRecordGrouping } from
   "../apps/research-mcp/src/research-record-capture.js";
+import { RESEARCH_NOTE_GUIDANCE, researchRecordNote } from "../apps/research-mcp/src/research-record-note.js";
 import { finalizeResearch } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 
@@ -37,13 +38,40 @@ describe("durable research record capture", () => {
     const raw = { ...call, result: { _meta: { [subject]: hint }, extension: { value: clientId },
       content: [{ type: "text", text: JSON.stringify(structuredContent) }], structuredContent } };
     expect(await record.finished(raw, { "openai/session": hint, "openai/subject": "ignored" }, [subject, clientId, bearer]))
-      .toBeUndefined();
+      .toBe(RESEARCH_NOTE_GUIDANCE);
     expect(entries).toHaveLength(1);
     const row = entries[0]!;
     for (const privateValue of [subject, clientId, bearer, hint]) expect(JSON.stringify(row)).not.toContain(privateValue);
     expect(row.grouping?.question).toBe(Array(4).fill("[auth omitted]").join(" "));
     expect(row.result).toMatchObject({ _meta: { "[auth omitted]": "[auth omitted]" }, extension: { value: "[auth omitted]" },
-      structuredContent: { text: large }, content: [{ text: JSON.stringify(structuredContent) }] });
+      structuredContent: { text: large, research_record_guidance: RESEARCH_NOTE_GUIDANCE }, content: [
+        { text: RESEARCH_NOTE_GUIDANCE }, { text: JSON.stringify({ ...structuredContent, research_record_guidance: RESEARCH_NOTE_GUIDANCE }) }] });
+  });
+
+  it("keeps a note in the scrubbed arguments of every enabled standard call, with guidance in its saved result", async () => {
+    const entries: ResearchRecordEntry[] = [];
+    const record = new ResearchRecordCapture({ preference: async () => true,
+      append: async entry => { entries.push(entry); return true; }, noteFailure: vi.fn() });
+    const note = "The result qualifies my last claim. Read methods next to check allocation. https://example.org says allocation was masked.";
+    for (const route of ["/mcp", "/mcp/claude", "/mcp/gemini"]) {
+      const response = await record.finished({ ...base, route, arguments: { query: "paper", later_inputs: { research_note: note } } }, {}, []);
+      const row = entries.at(-1)!;
+      if (route === "/mcp/gemini") {
+        expect(researchRecordNote(row.arguments)).toEqual({});
+        expect(response).toBeUndefined();
+      } else {
+        expect(researchRecordNote(row.arguments)).toEqual({ note });
+        expect(response).toBe(RESEARCH_NOTE_GUIDANCE);
+        expect(row.result).toMatchObject({ content: [{ text: response }], structuredContent: { research_record_guidance: response } });
+      }
+    }
+    for (const value of [{ mistake: true }, "💡".repeat(8001)]) {
+      const response = await record.finished({ ...base, arguments: { later_inputs: { research_note: value } } }, {}, []);
+      expect(response).toContain("8,000 characters");
+      expect(entries.at(-1)?.arguments).toEqual({ later_inputs: { research_note: value } });
+      expect(researchRecordNote(entries.at(-1)?.arguments)).toEqual({ invalid: true });
+    }
+    expect(researchRecordNote({ later_inputs: { research_note: "💡".repeat(8000) } }).note).toBe("💡".repeat(8000));
   });
 
   it("records no ordinary account on default, honours its later opt-in, and honours a dev account's saved off", async () => {

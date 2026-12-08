@@ -1,3 +1,4 @@
+import { researchRecordMessage, withoutResearchRecordNote } from "./research-record-note.js";
 import type {
   ResearchContributorAccessService, ResearchErrorLogKind, ResearchErrorLogStore, ResearchFullCallLogEntry,
   ResearchFullCallLogStore, SignInChallenge, SignInLogFacts,
@@ -108,8 +109,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
         if (isJSONRPCResponse(message)) {
           const warning = await complete?.(message.result);
           if (warning !== undefined) {
-            const content = Array.isArray(message.result.content) ? message.result.content : [];
-            message = { ...message, result: { ...message.result, content: [...content, { type: "text", text: warning }] } };
+            message = { ...message, result: researchRecordMessage(message.result, warning) };
           }
         } else {
           const warning = await complete?.(undefined, message.error.code === ErrorCode.InvalidParams ? "validation_error" : "internal_error",
@@ -193,7 +193,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
             ...(response.isError === undefined ? {} : { isError: response.isError }),
           });
           if (fullLog !== undefined && service !== undefined) {
-            void recordFullResearchCall(service, fullLog, fullEntry, params.arguments, payloadResult,
+            void recordFullResearchCall(service, fullLog, fullEntry, withoutResearchRecordNote(params.arguments), payloadResult,
               this.identity.scrub ?? []).catch(() => undefined);
           }
           saved = this.researchRecord?.finished({ accountKey: fullAccountKey, receivedAt: fullEntry.received_at,

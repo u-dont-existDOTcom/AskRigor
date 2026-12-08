@@ -18,7 +18,7 @@ OpenAI documents the optional tool-call key `openai/session` as a conversation I
 - [Claude Code HTTP wire observations](https://github.com/anthropics/claude-code/issues/41836)
 - [Gemini CLI MCP client](https://github.com/google-gemini/gemini-cli/blob/main/packages/core/src/tools/mcp-client.ts)
 
-AskRigor never receives the AI's reasoning, text it writes between calls, pages it opens in its own browser or a final answer it never passes to `finalize_research`.
+AskRigor sees what a research app sends to its tools. With recording on, ChatGPT and Claude can send a short optional note about a previous result, the next step and reason, or an external source and what it said. The app decides what to relay. AskRigor cannot independently retrieve its private reasoning, intervening chat text, browser pages or an unsubmitted answer. Gemini's notes wait for its next catalog refresh. Its calls and results are eligible under the same account preference.
 
 ## Verification and release
 

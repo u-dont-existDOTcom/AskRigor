@@ -34,6 +34,17 @@ async function connected<T>(server: McpServer, use: (client: Client) => Promise<
   } finally { await client.close(); await server.close(); }
 }
 
+it("keeps record-only notes out of the tool, its provider and the final check on all three handler paths", async () => {
+  for (const handler of [undefined, "validates", "merges"] as const) {
+    const execute = vi.fn(async () => ({ content: [] }));
+    const wrapped = withLaterInputs("synthetic", z.object({ query: z.string() }), execute, {}, { handler });
+    for (const note of ["A conclusion from my prior call", "x".repeat(8001), { malformed: true }]) {
+      await wrapped.execute({ query: "test", later_inputs: { research_note: note } });
+      expect(execute.mock.lastCall).toEqual([{ query: "test" }, undefined]);
+    }
+  }
+});
+
 // The review of 5 Nov 2026: one bad key in later_inputs (a misspelt name, or a published input placed there) dropped
 // every later input of a final check, so an honest answer's source_reading went and the answer was held back, and a test
 // run's marker went and its card was saved. finalize_research now keeps the usable keys and drops only the bad ones.
