@@ -25,13 +25,13 @@ Remove AskRigor's own per-account daily call ceilings and route development-acco
 
 ## Hosted verification — current failure and next repair
 
-**Hosted GitHub verification is the remaining gate.** The latest inspected deterministic run on `691e732d6cc03a528b6aa900d0f8d672e2f12215` passed the branch and current-state preflight checks, then failed on one exact lesson-contract wording check:
+**Hosted GitHub verification is the remaining gate.** The latest deterministic run on `d74697a16f63cee93688d6d9c69496894e726fdf` passed branch/current-state validation, then failed at `npm run account-cli:preflight` with:
 
-`ACTIVE_LESSON_INVARIANT_MISSING All three final AI readings are caller-owned by default`
+`ACTIVE_LESSON_INVARIANT_MISSING Learn mode remains available for caller-owned development-account planning`
 
-The contract already expressed this decision as part of a longer sentence beginning "Development-account planning and all three final AI readings...". The preflight requires the exact invariant as a separate entry. This is a task-contract wording mismatch, not a test result. The focused task acceptance and full deterministic suite were skipped; no test result can be claimed from that run.
+The active lesson contract already recorded learn mode as opt-in and caller-owned, but its wording did not contain the exact invariant required by the preflight. The focused task acceptance and full deterministic suite were skipped; no test result can be claimed from this run. The exact invariant wording is now being aligned without weakening the gate.
 
-The exact invariant wording is now being added without weakening the preflight. Next: rerun hosted verification and repair any actual focused-test or full-suite failures from their exact logs.
+Earlier preflight checks for the branch, baseline ancestry and current-state checkpoint have passed. The hosted repository workflow-policy check also passes.
 
 ## Execution boundaries
 

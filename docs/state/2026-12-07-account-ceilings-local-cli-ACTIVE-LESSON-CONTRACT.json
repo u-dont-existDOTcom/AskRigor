@@ -15,7 +15,7 @@
     "All repository edits use GitHub remote operations; no laptop worktree or local storage.",
     "The unpublished Runner branch is deferred to Claude; no Runner source is accessed or modified.",
     "Draft PR only. No merge, deployment, credential change, production environment mutation, or paid operation.",
-    "Opt-in learn mode remains available for caller-owned planning: when enabled, the newest 20 structured menu choices and reasons are included in the caller request and bound into the signed registration digest; when disabled, history is not read or sent and stored choices are deleted.",
+    "Learn mode remains available for caller-owned development-account planning: when enabled, the newest 20 structured menu choices and reasons are included in the caller request and bound into the signed registration digest; when disabled, history is not read or sent and stored choices are deleted.",
     "All three final AI readings are caller-owned by default for development accounts; deterministic finalization checks remain server-side."
   ],
   "acceptance": [

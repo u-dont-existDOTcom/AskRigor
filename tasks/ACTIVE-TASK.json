@@ -43,26 +43,26 @@
     "Unpublished askrigor-runner-deep/deep-research local branch; deferred to Claude handoff."
   ],
   "lastCompletedSlice": {
-    "sliceId": "task-checkpoint-and-caller-owned-learn-mode-privacy-reconciled",
+    "sliceId": "caller-owned-server-path-and-regression-repair-commits",
     "status": "complete",
-    "exactCommit": "18da6dc7fbf76ffc79c7fa6a65ae46ec7201654d",
-    "completedAt": "2026-12-08T01:27:05.545Z"
+    "exactCommit": "d74697a16f63cee93688d6d9c69496894e726fdf",
+    "completedAt": "2026-12-08T01:30:03.470Z"
   },
   "currentSlice": {
     "sliceId": "focused-regression-repair-and-hosted-verification",
     "status": "in_progress",
     "startedAt": "2026-12-08T01:17:54.681Z",
-    "nextAction": "Correct the active lesson contract's exact preflight phrase, then rerun focused task acceptance and deterministic hosted verification on the exact PR head. Repair any real test failures from their exact logs."
+    "nextAction": "Add the exact learn-mode hard invariant required by the task preflight, then rerun hosted acceptance and full deterministic verification. Repair any real test failures from their exact logs."
   },
-  "updatedAt": "2026-12-08T01:27:05.545Z",
+  "updatedAt": "2026-12-08T01:30:03.470Z",
   "stopAdmission": {
     "parentOutcome": "OPEN",
-    "remainingOwnerGap": "Hosted preflight has passed the branch/current-state checks but failed one exact-text lesson-contract invariant; focused tests have not run yet.",
-    "nextAction": "Add the required exact invariant wording to the active lesson contract and rerun hosted verification.",
+    "remainingOwnerGap": "Hosted preflight passed the branch and current-state checks but stopped on a second exact-text hard-invariant mismatch for caller-owned learn mode. Focused tests still have not run.",
+    "nextAction": "Use the exact required learn-mode invariant wording in the active lesson contract and rerun the hosted workflow.",
     "responsibleActor": "current GitHub-connected implementation agent",
-    "authority": "Current owner task lock; GitHub remote edits only; no paid inference; draft PR only.",
-    "executableEvidence": "Hosted run 47962455061 on commit 691e732d6cc03a528b6aa900d0f8d672e2f12215 failed at account-cli:preflight with ACTIVE_LESSON_INVARIANT_MISSING All three final AI readings are caller-owned by default. The contract already states the same owner decision with a longer phrase, but the preflight intentionally requires this exact invariant.",
-    "actionPerformed": "Re-read the exact failed hosted job log; confirmed the current-state and branch preflight checks passed; identified the missing exact invariant phrase.",
+    "authority": "Current owner task lock; GitHub remote operations only; no paid inference; draft PR only.",
+    "executableEvidence": "Hosted run 47962924445 on commit d74697a16f63cee93688d6d9c69496894e726fdf failed at account-cli:preflight with ACTIVE_LESSON_INVARIANT_MISSING Learn mode remains available for caller-owned development-account planning. The contract contains the same decision as 'Opt-in learn mode remains available for caller-owned planning' but does not include the exact required phrase.",
+    "actionPerformed": "Read the current hosted job log and isolated the exact missing lesson-contract invariant; the prior missing final-readings invariant has been fixed.",
     "stopReason": null
   }
 }
