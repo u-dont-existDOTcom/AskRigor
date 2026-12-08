@@ -505,9 +505,9 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
       for (const [entry, kept] of given) if (kept.until <= current) given.delete(entry);
       // Running, or reviewed within the hour: no call and no count.
       if (given.has(hash)) return skipped("given_before");
-      // A call is sent only while the cap has room for what is held for it.
+      // A call is sent only while the cap has room for what is held for it. No state changes until the request
+      // reserves its USD amount below; a redundant save here would rewrite the same day/spend without changing it.
       if (spent + RESERVED_USD > cap) return skipped("daily_budget");
-      save();
       // The oldest question whose review has been given leaves when 200 are held; one whose review is running stays, or
       // its next final check would start a second call (the review of 13 Nov 2026).
       if (given.size >= 200) {
