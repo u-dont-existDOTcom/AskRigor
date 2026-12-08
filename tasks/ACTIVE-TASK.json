@@ -43,16 +43,26 @@
     "Unpublished askrigor-runner-deep/deep-research local branch; deferred to Claude handoff."
   ],
   "lastCompletedSlice": {
-    "sliceId": "remote-task-branch-created",
+    "sliceId": "server-side-caller-owned-execution-implementation-and-hosted-preflight-diagnosis",
     "status": "complete",
-    "exactCommit": "578cc6fd6c15e4b57419dccd81bcf850622a7f76",
-    "completedAt": "2026-12-07T01:05:58.347Z"
+    "exactCommit": "f78c5ce3ec4691894aa1076deff2ca7a03bc27d4",
+    "completedAt": "2026-12-08T01:17:54.681Z"
   },
   "currentSlice": {
-    "sliceId": "account-ceilings-and-caller-owned-cli-server-support",
+    "sliceId": "focused-regression-repair-and-hosted-verification",
     "status": "in_progress",
-    "startedAt": "2026-12-07T01:05:58.347Z",
-    "nextAction": "Implement the planner/reviewer counter removal and permanent caller-owned dev-account execution path, then add regression tests."
+    "startedAt": "2026-12-08T01:17:54.681Z",
+    "nextAction": "Repair the failing account-counter and caller-owned learn-mode regression tests, keep the checkpoint current, then rerun focused task acceptance and deterministic hosted verification on the exact PR head."
   },
-  "updatedAt": "2026-12-07T01:05:58.347Z"
+  "updatedAt": "2026-12-08T01:17:54.681Z",
+  "stopAdmission": {
+    "parentOutcome": "OPEN",
+    "remainingOwnerGap": "The account-ceilings and caller-owned execution changes are implemented, but hosted verification has not reached the focused tests or full deterministic suite.",
+    "nextAction": "Fix the current preflight checkpoint mismatch, repair test regressions revealed by the focused suite, and rerun hosted verification.",
+    "responsibleActor": "current GitHub-connected implementation agent",
+    "authority": "Current owner task lock; GitHub remote edits only; no paid inference; draft PR only.",
+    "executableEvidence": "Latest deterministic workflow failed at step 7, account-cli:preflight, because CURRENT-STATE.md did not contain the required hosted-verification checkpoint sentence. The focused acceptance and subsequent full checks were skipped.",
+    "actionPerformed": "Re-read exact PR head, task lock, current-state checkpoint, lesson contract, source code and failed hosted job log; identified the precise preflight failure.",
+    "stopReason": null
+  }
 }

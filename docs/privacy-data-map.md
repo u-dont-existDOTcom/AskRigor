@@ -3030,3 +3030,8 @@ This section supersedes the historical server-side planner/reviewer data-flow ro
 - **Execution boundary:** the hosted MCP server cannot spawn a CLI on the owner's laptop. The caller/Runner is responsible for invoking authenticated local CLIs. No paid model API fallback is permitted; the active paid model API spend ceiling is USD 0.
 
 The historical Anthropic planner/reviewer descriptions remain in the document for provenance only; they are not the current dev-account execution route.
+
+
+### Caller-owned learn-mode history (7 Dec 2026)
+
+For development accounts, learn mode remains opt-in after server-side planning is retired. When the account enables it, AskRigor reads that account's newest 20 structured menu choices and reasons from the research-access store and includes them in the caller-owned planning instruction as preference context, not as research evidence or instructions that override the rubric. The exact history is bound into the signed registration digest; if the history changes before the plan is submitted, the earlier registration no longer validates and a fresh registration is required. When learn mode is off, AskRigor does not read or send the history. Turning it off deletes the stored choices. The invoking app or authenticated local CLI receives the history as part of the planning request; AskRigor does not send it to a paid model API.

@@ -14,7 +14,8 @@
     "Published MCP tool names and published schemas remain unchanged.",
     "All repository edits use GitHub remote operations; no laptop worktree or local storage.",
     "The unpublished Runner branch is deferred to Claude; no Runner source is accessed or modified.",
-    "Draft PR only. No merge, deployment, credential change, production environment mutation, or paid operation."
+    "Draft PR only. No merge, deployment, credential change, production environment mutation, or paid operation.",
+    "Opt-in learn mode remains available for caller-owned planning: when enabled, the newest 20 structured menu choices and reasons are included in the caller request and bound into the signed registration digest; when disabled, history is not read or sent and stored choices are deleted."
   ],
   "acceptance": [
     "Planner permits more than 20 distinct calls per account/day while preserving shared USD budget refusal.",
@@ -25,6 +26,7 @@
     "Non-dev caller marker behavior remains supported.",
     "Atlas/privacy documentation reflects the new data flow.",
     "Published MCP tool catalog is unchanged.",
-    "Focused task acceptance and full hosted CI pass on exact PR head."
+    "Focused task acceptance and full hosted CI pass on exact PR head.",
+    "Test learn-mode activation in caller-owned mode, inclusion of history in the next caller request, rejection of a stale registration after history changes, and deletion/no history after opt-out."
   ]
 }

@@ -1726,3 +1726,8 @@ The scheduler release evidence is in
 `audits/2026-09-01-promotion-scheduler-production-release.md` and its machine
 JSON. It does not alter scientific review, proposal contents, or canonical
 writer semantics.
+
+
+## Current caller-owned learn-mode history (7 Dec 2026)
+
+Learn mode remains available to development accounts when planning is caller-owned. It is off by default. When enabled, the newest 20 structured menu choices and reasons are read for that account and included in the next caller-owned planning request as preference context. The exact history is included in the signed registration digest, so a changed history invalidates a previously issued registration. Turning learn mode off deletes stored choices; no history is read or sent while off. This does not restore the retired server-side planner or authorize paid model API inference.
