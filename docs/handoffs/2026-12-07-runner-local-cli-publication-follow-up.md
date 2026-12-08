@@ -44,3 +44,17 @@ Publish the existing unpublished `askrigor-runner-deep` repository/branch `deep-
 - Regression test results and exact commit SHA.
 - P47 receipt/answer-binding verification, including cold-reader disposition.
 - Explicit record that no merge or deployment occurred.
+
+
+## Server-side prerequisite — account ceilings and caller-owned AI
+
+The server-side AskRigor branch now establishes the caller-owned contract that the Runner work must consume:
+
+- Development-account planning is caller-owned by default. The invoking app should prefer an authenticated local Claude, Codex or Gemini CLI where available; otherwise it uses its own subscription-backed AI and tools.
+- The server must not make paid model API inference calls or fall back to one. The current owner authority is USD 0 for paid model inference.
+- All three final AI readings (draft review, second reading and meaning judge) are caller-owned by default for development accounts. Deterministic finalization checks and signed receipts remain server-side.
+- There are no AskRigor per-account daily planner/reviewer call ceilings. Provider-owned quotas and subscription allowances remain unchanged.
+- If learn mode is enabled, the server includes the latest 20 structured menu choices and reasons in the caller-owned planning instruction and binds that exact history into the registration digest. A changed history invalidates the old registration; turning learn mode off deletes stored choices and sends no history.
+- Keep the published MCP tool names and schemas unchanged. Do not add a paid API fallback.
+
+Claude's follow-up should publish/integrate the existing Runner branch, implement authenticated local-CLI orchestration and P47 receipt binding against this contract, add fake-runner tests, and return the exact commit/PR handoff. Do not merge, deploy or spend without the owner's separate authorization.
