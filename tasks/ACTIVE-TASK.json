@@ -52,17 +52,17 @@
     "sliceId": "focused-regression-repair-and-hosted-verification",
     "status": "in_progress",
     "startedAt": "2026-12-08T01:17:54.681Z",
-    "nextAction": "Rerun focused acceptance after its new workspace typecheck prerequisite; repair any actual failing tests, then complete full npm run verify and the remaining PostgreSQL/contract acceptances."
+    "nextAction": "Verify the latest regression-repair commit on the task branch, rerun account-cli:preflight and account-cli:acceptance, repair any remaining failures from their exact assertions, then complete full npm run verify."
   },
-  "updatedAt": "2026-12-08T01:31:55.569Z",
+  "updatedAt": "2026-12-08T01:49:12.799Z",
   "stopAdmission": {
     "parentOutcome": "OPEN",
-    "remainingOwnerGap": "The task preflight now passes, but focused acceptance initially failed before test collection because the workspace evidence-repository package had not been built.",
-    "nextAction": "Rerun the focused suite with the added typecheck prerequisite; then fix any real assertion or type failures and continue full hosted verification.",
+    "remainingOwnerGap": "The task preflight and workspace typecheck pass, but the first executable focused regression run found 15 assertion failures, primarily stale expectations from retired per-account limits and the permanent caller-owned path. The focused suite is not yet green.",
+    "nextAction": "Confirm the latest repair commit is present, rerun focused hosted acceptance, then run full verification. Do not mark the PR ready or merge.",
     "responsibleActor": "current GitHub-connected implementation agent",
     "authority": "Current owner task lock; GitHub remote operations only; no paid inference; draft PR only.",
-    "executableEvidence": "Hosted run 47963094498 on commit 3a4bb6f1e7c355657ca587c77bf184757ea0a3f8 passed account-cli:preflight but account-cli:acceptance failed before collecting tests: Vitest could not resolve @askrigor/evidence-repository because its dist entrypoint had not been built. Six suites failed with the same package-resolution error; zero test cases ran.",
-    "actionPerformed": "Updated scripts/accept-account-cli.mts to run the repository's timeout-bounded npm run typecheck before the focused Vitest files, building the workspace packages using the same normal TypeScript project references as the main verification gate.",
+    "executableEvidence": "Hosted deterministic run 47963370390 passed account-cli:preflight and the typecheck prerequisite, then ran six focused test files and failed with 15 assertions. Failures include old account-call-cap expectations, server-owned final-reading expectations, caller-owned fixture-mode leakage, obsolete trial-expiry assumptions, and Atlas legacy wording. A redundant planner state write was also identified and targeted for removal; the reviewer equivalent was removed earlier.",
+    "actionPerformed": "Classified the focused failures by cause. Prepared repairs to use an explicit legacy-vs-caller-owned test seam, test shared USD-budget refusal instead of account limits, align final-reading expectations with caller ownership, restore accurate legacy Atlas copy, and remove redundant state writes.",
     "stopReason": null
   }
 }
