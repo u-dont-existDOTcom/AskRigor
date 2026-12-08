@@ -77,6 +77,8 @@ afterEach(() => {
 
 /** Two free contributor accounts, one listed as a dev account, with the receipts' secret set. */
 async function accounts() {
+  vi.stubEnv("NODE_ENV", "test");
+  vi.stubEnv("ASKRIGOR_TEST_LEGACY_SERVER_PLANNER", "0");
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
   const store = new InMemoryResearchContributorAccessStore();
   const service = new ResearchContributorAccessService({ store, identitySecret: IDENTITY_SECRET });
