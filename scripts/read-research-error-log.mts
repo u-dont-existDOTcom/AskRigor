@@ -55,26 +55,33 @@ export async function printResearchLogs(client: Pick<PoolClient, "query">, schem
 
   if (!accountPattern.test(account)) throw new Error("Invalid account reference.");
   const table = schema + ".research_full_call_log";
+  // A clipped time window may contain none of the rows saved before the cap was reached.
+  const fullDays = "received_at >= (date_trunc('day', $1::timestamptz AT TIME ZONE 'UTC') AT TIME ZONE 'UTC')" +
+    " AND received_at < ((date_trunc('day', ($2::timestamptz AT TIME ZONE 'UTC') - interval '1 microsecond')" +
+    " + interval '1 day') AT TIME ZONE 'UTC')" +
+    " AND received_at > transaction_timestamp() - interval '720 hours'";
   let key = account;
   if (account.length === 12) {
     const matches = await client.query<{ account_key: string }>(
-      "SELECT DISTINCT account_key FROM " + table + " WHERE " + inWindow +
+      "SELECT DISTINCT account_key FROM " + table + " WHERE " + fullDays +
       " AND account_key BETWEEN $3::char(64) AND $4::char(64) LIMIT 2",
       [from, to, account.padEnd(64, "0"), account.padEnd(64, "f")]);
     if (matches.rows.length === 0) return;
     if (matches.rows.length !== 1) throw new Error("This reference matches multiple accounts. Use the full account key.");
     key = matches.rows[0]!.account_key;
   }
-  // Count the whole UTC day even when the requested window shows only some of its rows.
   const day = "(received_at AT TIME ZONE 'UTC')::date";
   const caps = await client.query<{ day: string }>(
-    "SELECT " + day + "::text AS day FROM " + table + " WHERE account_key = $3::char(64)" +
-    " AND received_at >= (date_trunc('day', $1::timestamptz AT TIME ZONE 'UTC') AT TIME ZONE 'UTC')" +
-    " AND received_at < ((date_trunc('day', $2::timestamptz AT TIME ZONE 'UTC') + interval '1 day') AT TIME ZONE 'UTC')" +
-    " AND received_at > transaction_timestamp() - interval '720 hours'" +
-    " GROUP BY 1 HAVING count(*) = max(daily_cap) AND count(*) FILTER (WHERE received_at >= $1 AND received_at < $2) > 0",
+    "SELECT " + day + "::text AS day FROM " + table + " WHERE " + fullDays +
+    " AND account_key = $3::char(64) GROUP BY 1 HAVING count(*) = max(daily_cap) ORDER BY 1",
     [from, to, key]);
-  const cappedDays = new Set(caps.rows.map((row) => row.day));
+  let nextCap = 0;
+  const printCapsThrough = (utcDay?: string) => {
+    while (nextCap < caps.rows.length && (utcDay === undefined || caps.rows[nextCap]!.day <= utcDay)) {
+      print("This day reached the daily cap; later calls were not kept.");
+      nextCap++;
+    }
+  };
   let lastTime: string | null = null;
   let lastId: string | null = null;
   // At most 4 MiB of payload per page. The repeatable-read transaction keeps the
@@ -86,10 +93,13 @@ export async function printResearchLogs(client: Pick<PoolClient, "query">, schem
       "sign_in, payload FROM " + table + " WHERE " + inWindow + " AND account_key = $3::char(64) " +
       "AND ($4::timestamptz IS NULL OR (received_at,id) > ($4::timestamptz,$5::bigint)) " +
       "ORDER BY received_at, id LIMIT 16", [from, to, key, lastTime, lastId]);
-    if (page.rows.length === 0) return;
+    if (page.rows.length === 0) {
+      printCapsThrough();
+      return;
+    }
     for (const row of page.rows) {
       const { cursor_time, id, utc_day, ...entry } = row;
-      if (cappedDays.delete(utc_day)) print("This day reached the daily cap; later calls were not kept.");
+      printCapsThrough(utc_day);
       print(JSON.stringify(entry)); // JSON escapes control characters before they reach a terminal.
       lastTime = cursor_time;
       lastId = id;

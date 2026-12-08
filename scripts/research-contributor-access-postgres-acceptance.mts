@@ -1025,6 +1025,10 @@ async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; chec
         (line) => printed.push(line));
       assert(printed.length === FULL_CALL_LOG_DEV_DAILY_CALLS + 1 && printed[0] === capMessage &&
         printed.slice(1).every((line) => JSON.parse(line).received_at === devRow.received_at), "FULL_LOG_READER_DEV_CAP_NOTICE");
+      printed.length = 0;
+      await printResearchLogs(reader, SCHEMA, { from: new Date(fresh.getTime() + 1), to: window.to, account: key.slice(0, 12) },
+        (line) => printed.push(line));
+      assert(isDeepStrictEqual(printed, [capMessage]), "FULL_LOG_READER_CAP_NOTICE_WITHOUT_DISPLAYED_ROWS");
       await reader.query("COMMIT");
     } finally { reader.release(); }
 
