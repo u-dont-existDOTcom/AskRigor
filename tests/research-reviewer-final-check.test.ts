@@ -86,6 +86,8 @@ afterEach(() => {
 
 /** Two free contributor accounts, one listed as a dev account, with the receipts' secret set. */
 async function accounts() {
+  vi.stubEnv("NODE_ENV", "test");
+  vi.stubEnv("ASKRIGOR_TEST_LEGACY_SERVER_PLANNER", "1");
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
   const store = new InMemoryResearchContributorAccessStore();
   const service = new ResearchContributorAccessService({ store, identitySecret: IDENTITY_SECRET });
@@ -118,7 +120,7 @@ function memoryReviewer(answer: (source: ResearchReviewerSource) => ResearchRevi
   ResearchReviewerCall["reviewing"]> = () => ({ status: "reviewed", review: { gaps: GAPS, searches: 2 } })) {
   const seen: Array<{ source: ResearchReviewerSource; accountKey: string }> = [];
   const reviewer: ResearchReviewer = {
-    enabled: true, dailyCapUsd: 3, accountDailyCalls: 10,
+    enabled: true, dailyCapUsd: 3, 
     review: async (source, accountKey) => {
       seen.push({ source, accountKey });
       return { reviewing: await answer(source), costUsd: 0.07, milliseconds: 15 };
@@ -311,7 +313,7 @@ describe("the registration of a dev account asks for the person's words at the f
     claims: ["Vitamin D supplements prevent colds in most adults."],
   };
   const planner = (): ResearchPlanner => ({
-    enabled: true, dailyCapUsd: 3, accountDailyCalls: 10,
+    enabled: true, dailyCapUsd: 3, 
     plan: async () => ({ planning: { status: "planned", plan: researchPlanOf({
       about: "The question is about vitamin D tablets and colds in adults.", steering_choice: "none",
       tasks: [{ task: "Search the trials of vitamin D against colds", kind: "study_search", could_change: "conclusion" }],
@@ -366,7 +368,7 @@ describe("a light look-up's final check is not reviewed (owner answer 302, 14 No
   /** A planner that answers only the lane, as the test says. */
   const lanePlanner = (lane: (asked: string | undefined, accountKey: string) => Promise<ResearchLane | undefined>):
     ResearchPlanner => ({
-    enabled: true, dailyCapUsd: 3, accountDailyCalls: 10,
+    enabled: true, dailyCapUsd: 3, 
     plan: async () => { throw new Error("never called here"); },
     lane,
   });
@@ -480,18 +482,18 @@ describe("a light look-up's final check is not reviewed (owner answer 302, 14 No
       expect(reviews).toHaveLength(0);
       expect(text(added)).not.toContain("AskRigor's own review");
       expect(text(bare)).not.toContain("AskRigor's own review");
-      // Other words for another research target have no plan, so their draft is reviewed: the account's one review of
-      // the day is still there.
+      // Other words for another research target have no plan, so their draft is reviewed.
       const OTHER_TARGET = "Whether vitamin D supplements prevent colds in children";
       const other = await finalize(withAsked(request({ research_target: OTHER_TARGET }),
         "and what about vitamin D in winter?"));
       expect(reviews).toHaveLength(1);
       expect(notesOf(other).at(-1)).toBe("AskRigor's own review of this draft found nothing this person would have to " +
         "ask next.");
-      // And now it is used.
+      // A second distinct question is still reviewed: the retired per-account daily call ceiling is ignored.
       const third = await finalize(withAsked(request({ research_target: OTHER_TARGET }), "and for children?"));
-      expect(notesOf(third).at(-1)).toBe("AskRigor's own review of this draft did not run (this account's reviews for " +
-        "today are used up); the check's result stands.");
+      expect(reviews).toHaveLength(2);
+      expect(notesOf(third).at(-1)).toBe("AskRigor's own review of this draft found nothing this person would have to " +
+        "ask next.");
       // Asking for the lane made no planning call.
       expect(planned).toHaveLength(1);
     });

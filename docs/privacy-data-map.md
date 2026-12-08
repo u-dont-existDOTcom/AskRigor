@@ -3017,3 +3017,21 @@ The research MCP server saves one row for a failed tool call or a successful cal
 The research-access role inserts and expires rows in the unlogged PostgreSQL table `research_error_log`. A dedicated maintainer role can read those rows through a read-only operator script. The hourly call-record sweep expires them within 30 days, with a sweep at startup. Logical backups exclude the table's data, and physical backups exclude unlogged row contents. Use operator output only for immediate diagnosis. See the production runbook for deployment and rollback checks.
 
 When a person accepts the free-use notice, ticking the notice page's box, which starts unticked, or an explicit yes in chat sets the account preference to true. Accepting without opting in preserves the stored preference, including a null that uses the server default. The Atlas account page can turn it on or off.
+
+
+## Current caller-owned development-account path (2026-12-07)
+
+This section supersedes the historical server-side planner/reviewer data-flow rows above for development accounts.
+
+- **Planning:** the invoking app or authenticated local CLI receives the planning rubric and schema, performs the screen/search itself, and submits `own_ai_plan` with the signed registration receipt. AskRigor validates the structure, declarations and receipt. The server does not send the quick answer, research target or plan request to Anthropic, does not invoke a paid model API, and does not persist the caller's raw plan text as an account-call record.
+- **Final AI readings:** dev-account finalization defaults to caller-owned readings for the draft review, second reader and meaning judge. The invoking app performs them, preferably with the authenticated local CLI where available. AskRigor still receives the answer draft and the declared reading metadata because it must run deterministic finalization checks and issue receipts, but it does not forward that draft to a server-side model API for those readings.
+- **Server-side controls:** deterministic evidence, safety, applicability, receipt and finalization checks remain in AskRigor. No new MCP tool or published schema is introduced.
+- **Limits:** AskRigor no longer enforces per-account daily call ceilings for the planner or reviewer. Shared USD budget safeguards remain for any separately authorized server-side path. Provider-owned subscription limits and external API quotas are unchanged.
+- **Execution boundary:** the hosted MCP server cannot spawn a CLI on the owner's laptop. The caller/Runner is responsible for invoking authenticated local CLIs. No paid model API fallback is permitted; the active paid model API spend ceiling is USD 0.
+
+The historical Anthropic planner/reviewer descriptions remain in the document for provenance only; they are not the current dev-account execution route.
+
+
+### Caller-owned learn-mode history (7 Dec 2026)
+
+For development accounts, learn mode remains opt-in after server-side planning is retired. When the account enables it, AskRigor reads that account's newest 20 structured menu choices and reasons from the research-access store and includes them in the caller-owned planning instruction as preference context, not as research evidence or instructions that override the rubric. The exact history is bound into the signed registration digest; if the history changes before the plan is submitted, the earlier registration no longer validates and a fresh registration is required. When learn mode is off, AskRigor does not read or send the history. Turning it off deletes the stored choices. The invoking app or authenticated local CLI receives the history as part of the planning request; AskRigor does not send it to a paid model API.

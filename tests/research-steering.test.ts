@@ -123,6 +123,8 @@ const agreement = {
 } as const;
 
 async function start() {
+  vi.stubEnv("NODE_ENV", "test");
+  vi.stubEnv("ASKRIGOR_TEST_LEGACY_SERVER_PLANNER", "1");
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
   const { publicKey, privateKey } = await generateKeyPair("RS256");
   const jwk: JWK = { ...(await exportJWK(publicKey)), kid: "research-steering-test-key" };
@@ -3188,10 +3190,10 @@ describe("learn mode's words and record (owner answer 303a)", () => {
       "says why they chose as they did, give their reason, word for word and at most 300 characters, as person_reason " +
       "in later_inputs.researchMenu with their allocation.");
     expect(LEARN_MODE_ON).toBe("Learn mode is on: AskRigor now keeps this account's menu choices (which tasks, how " +
-      "many minutes, and the person's reason when they give one, in their own words, the last 20) and gives them to " +
-      "its own planning call. Say \"learn mode off\" to stop and delete them.");
+      "many minutes, and the person's reason when they give one, in their own words, the last 20) and includes them in the " +
+      "caller-owned planning request. Say \"learn mode off\" to stop and delete them.");
     expect(LEARN_MODE_OFF).toBe("Learn mode is off, and what was kept of this account's menu choices is deleted.");
-    expect(LEARN_MODE_UNAVAILABLE).toBe("Learn mode is being tried on AskRigor's own test accounts only; nothing was " +
+    expect(LEARN_MODE_UNAVAILABLE).toBe("Learn mode is available only on AskRigor's development accounts; nothing was " +
       "kept or changed.");
     expect(learnModeInspectSentence(true, 3)).toContain("AskRigor keeps 3 of its menu choices (the newest 20 at most");
     expect(learnModeInspectSentence(true, undefined)).toContain("AskRigor keeps its menu choices");

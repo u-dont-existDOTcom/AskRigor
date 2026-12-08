@@ -1,0 +1,76 @@
+# AskRigor account ceilings and caller-owned CLI execution
+
+**Task ID:** `askrigor-account-ceilings-local-cli-v1`  
+**Branch:** `task/askrigor-account-ceilings-local-cli-20261207`  
+**Base:** `578cc6fd6c15e4b57419dccd81bcf850622a7f76`  
+**Started:** 2026-12-07T01:05:58.347Z
+
+## Owner outcome
+
+Remove the daily per-account call ceilings that restrict the owner's AskRigor development account, and use authenticated caller-owned AI execution instead of AskRigor-paid model API inference. Prefer the owner's local Claude, Codex and Gemini CLIs when the execution environment has them. Preserve the USD 0 paid-model-API ceiling.
+
+The server cannot directly spawn a CLI on the owner's laptop. The supported server-side seam is therefore caller-owned planning plus caller-owned final readings. The unpublished Runner is a separate follow-up for Claude and is not part of this implementation.
+
+## Confirmed baseline
+
+1. Production release records show **20 new plans per account per day** for the planner and **20 reviews per account per day** for the reviewer. The source defaults are 10, but production overrides both to 20:
+   - `docs/audits/2026-11-13-research-planner-production-release.md`
+   - `docs/audits/2026-11-13-answer-review-production-release.md`
+2. The planner and reviewer enforce these limits through `ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS`, `ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS`, and persisted `account_calls` counters. Their shared USD budgets are separate safeguards and must remain.
+3. `own_ai_plan` and server-side plan validation already exist, but caller-owned planning is currently limited to a development-account test window.
+4. `later_inputs.ai_readings: "caller"` already leaves all three final AI readings to the invoking app: the draft review, second reading and meaning judge. The caller marker is currently opt-in.
+5. The current policy already records `paidModelInferenceAllowed: false`, `maximumModelApiSpendUsd: 0`, and `paidModelApiPathStatus: CANCELED_BY_OWNER`. Historical owner answers 221, 298b and 301a are retained as history, not permission to spend under the current zero-spend decision.
+6. The published MCP tool list must remain unchanged. Hidden runtime later-input support may be extended without changing published tool names or schemas.
+
+## Implementation sequence
+
+### A. Remove per-account call ceilings
+
+- Remove planner and reviewer account-call defaults, environment parsing, counter checks and account-limit skip reasons.
+- Stop writing per-account counters to the planner/reviewer state files.
+- Keep the state parser backward-compatible with legacy `account_calls` fields, ignore those fields, and omit them from subsequent writes.
+- Preserve the planner/reviewer shared daily USD budgets, reservation/settlement logic, cache behavior, one-review-per-question behavior, and account-specific pause semantics.
+- Remove account-limit language from runtime messages and the Atlas account page.
+- Preserve external provider rate limits and subscription quotas; this change only removes AskRigor's own per-account call ceiling.
+
+### B. Make caller-owned execution the dev-account default
+
+- Make the existing signed `own_ai_plan` submission and server-side structural checks available for every dev-account registration, not only a test window.
+- Do not provide a paid-API fallback when the caller plan is unavailable. Keep the existing no-paid-call ordinary-screen fallback.
+- Make `ai_readings: caller` the default for dev-account final checks, while retaining the explicit marker for any other account.
+- Ensure the server skips all three model-based readings for a dev account in this mode. The deterministic finalization rules and receipt checks continue to run unchanged.
+- Disable the server-side paid planner/reviewer/meaning-judge route for the dev-account workflow, including dossier reads that reuse the planner client.
+- Tell the caller to prefer an authenticated local CLI when available, never to invoke a paid model API, and otherwise use the caller's own subscription-backed AI/search tools.
+
+### C. Documentation and governance
+
+- Update the Atlas feature description to show caller-owned planning/readings, no AskRigor per-account call cap, and no AskRigor-paid model API spend.
+- Update the privacy/data-flow documentation: the server validates the caller's plan and finalization declarations but does not send dev-account questions/drafts to Anthropic for these readings.
+- Update `AGENTS.md` so its summary reflects the current canceled paid-API path; keep the existing policy JSON's USD 0 ceiling and historical decision records intact.
+- Add a dated design decision that supersedes the historical paid API implementation for the dev-account path.
+- Preserve the published MCP tool catalog byte-for-byte.
+
+### D. Regression and verification
+
+Required regression cases:
+
+1. More than 20 distinct planner registrations by one account in a UTC day are not refused for an account-call limit.
+2. More than 20 distinct reviewer calls by one account in a UTC day are not refused for an account-call limit.
+3. The shared USD budget still refuses calls when exhausted, across accounts.
+4. A legacy state file containing `account_calls` is accepted, ignored, and rewritten without those counters.
+5. Caller-owned planning is available to a dev account without opening a trial window; a non-dev account does not receive the hidden plan-submission path.
+6. Caller-owned plan unavailability never falls back to a paid server planner.
+7. A dev-account final check automatically leaves the reviewer, second reader and meaning judge to the caller, while deterministic rule checks and receipts remain unchanged.
+8. Explicit `ai_readings: caller` continues to work for non-dev accounts.
+9. The Atlas and privacy documentation no longer describe the 20-per-account caps as active.
+10. The published MCP tool names and schemas are unchanged.
+
+Run the focused task acceptance command and the full `npm run verify` on the exact PR head through GitHub Actions. No paid API inference or live-provider calls are authorized.
+
+## Deferred Claude handoff
+
+After this server-side PR is complete, Claude should publish and integrate the existing unpublished Runner branch, then implement local CLI orchestration and P47 receipt binding. The exact deferred work is in [the Runner follow-up handoff](../../handoffs/2026-12-07-runner-local-cli-publication-follow-up.md). Do not access a laptop worktree in this task.
+
+## Completion boundary
+
+A passing source/test change and green hosted CI can make the PR ready for owner review. This task does **not** authorize merging, deployment, credential changes, production environment edits, or any paid model API inference.

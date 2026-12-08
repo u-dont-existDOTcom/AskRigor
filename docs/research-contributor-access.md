@@ -1,5 +1,8 @@
 # Reciprocal research access and contribution proposals
 
+
+> **Current status (7 December 2026):** The server-side paid-model-API planner and reviewer described in the historical sections below are retired for development accounts. Caller-owned planning and all three final AI readings are now the default, with no paid API fallback. Prefer authenticated local CLIs where available; otherwise the invoking app uses its own subscription-backed AI. AskRigor no longer applies per-account daily call ceilings to its planner/reviewer. Shared USD safeguards and provider-owned quotas remain unchanged. The published MCP tool list is unchanged.
+
 Status: implementation contract for the 2026-09-01 vertical slice
 
 ## Product rule
@@ -1723,3 +1726,8 @@ The scheduler release evidence is in
 `audits/2026-09-01-promotion-scheduler-production-release.md` and its machine
 JSON. It does not alter scientific review, proposal contents, or canonical
 writer semantics.
+
+
+## Current caller-owned learn-mode history (7 Dec 2026)
+
+Learn mode remains available to development accounts when planning is caller-owned. It is off by default. When enabled, the newest 20 structured menu choices and reasons are read for that account and included in the next caller-owned planning request as preference context. The exact history is included in the signed registration digest, so a changed history invalidates a previously issued registration. Turning learn mode off deletes stored choices; no history is read or sent while off. This does not restore the retired server-side planner or authorize paid model API inference.

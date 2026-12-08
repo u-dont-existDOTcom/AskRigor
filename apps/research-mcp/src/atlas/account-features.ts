@@ -10,7 +10,7 @@ import {
   geminiKeyDeclaredUnbilled,
   geminiScoutBudgetLeftNanoUsd,
 } from "../actions/gemini-scout-route.js";
-import { findingsLibraryEnabledFromEnv } from "../config.js";
+import { findingsLibraryEnabledFromEnv, ownAiPlannerModeFromEnv } from "../config.js";
 import { GEMINI_VIDEO_DAILY_LIMIT_SECONDS, productionGeminiVideoLedger } from "../gemini-video-ledger.js";
 import { GEMINI_VIDEO_MAX_SECONDS } from "../gemini-video-tool.js";
 import { infoAccessClientFromEnv } from "../infoaccess-client.js";
@@ -45,10 +45,12 @@ export interface AtlasServerFeatures {
   aiBudgetLeftNanoUsd: number | null;
   /** The seconds of video Gemini may still read today, Pacific time; null when they cannot be read. */
   videoSecondsLeft: number | null;
-  /** The meaning judge (owner answer 221), and its daily cap in USD while it is on. */
+  /** Caller-owned model planning and final readings are the default for development accounts. */
+  callerOwnedAi: boolean;
+  /** Historical server-side meaning judge, off for the current caller-owned dev-account mode. */
   meaningJudge: { on: boolean; dailyCapUsd: number | null };
-  /** AskRigor's own planning call (owner answer 298b), with its daily cap in USD and its calls per account while on. */
-  researchPlanner: { on: boolean; dailyCapUsd: number | null; accountDailyCalls: number | null };
+  /** Historical server-side planner, off for the current caller-owned dev-account mode. */
+  researchPlanner: { on: boolean; dailyCapUsd: number | null };
   /** The owner's library (InfoAccess) is set up. */
   ownerLibrary: boolean;
   /** Shared answers (owner answer 200a) are kept. */
@@ -114,6 +116,7 @@ export interface AtlasFeaturesRuntime {
 
 /** When a test round's pause of this account's planning call ends (owner answer 395b): the process's own planner's. */
 function plannerPausedUntilFromEnv(accountKey: string): number | undefined {
+  if (ownAiPlannerModeFromEnv() === "dev") return undefined;
   const judge = meaningJudgeFromEnv();
   return researchPlannerFromEnv(judge.enabled ? judge.dailyCapUsd : undefined).pausedUntil?.(accountKey);
 }
@@ -402,42 +405,48 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
     },
     {
       id: "meaning-judge",
-      name: "The meaning judge",
-      on: server.meaningJudge.on && account.devAccount && usable,
-      forYou: !server.meaningJudge.on
-        ? "Switched off on this server. When it is on, it runs only for the owner's dev accounts."
-        : !account.devAccount ? "It runs only for the owner's dev accounts."
+      name: server.callerOwnedAi ? "Caller-owned final AI readings" : "The meaning judge",
+      on: server.callerOwnedAi ? account.devAccount && usable : server.meaningJudge.on && account.devAccount && usable,
+      forYou: server.callerOwnedAi
+        ? !account.devAccount ? "Caller-owned final readings are enabled only on the owner's dev accounts."
           : !usable ? NEEDS_ACCESS
-            : "Your account is one of the owner's dev accounts: once a final check passes, Claude, Anthropic's AI, " +
-              "reads the answer and its findings card for what exact checks can't judge, such as whether each limit " +
-              "applies to the answer.",
-      whoPays: "AskRigor's owner, from their monthly Claude API credits.",
-      limit: server.meaningJudge.on && cap !== null ? `At most ${dollars(cap)} a day.` : "Nothing is spent while it is off.",
+            : "Your invoking AI performs the draft review, second reading and meaning-judge reading. Prefer your authenticated local CLI where available. AskRigor's deterministic checks still run, and its server makes no paid model API call."
+        : !server.meaningJudge.on ? "Switched off on this server."
+          : !account.devAccount ? "It runs only for the owner's dev accounts."
+            : !usable ? NEEDS_ACCESS
+              : "The historical server-side meaning judge is not used in caller-owned mode.",
+      whoPays: server.callerOwnedAi
+        ? "Your authenticated local CLI or the invoking app's own subscription-backed AI; not AskRigor's API credits."
+        : "AskRigor's owner, from their monthly Claude API credits.",
+      limit: server.callerOwnedAi
+        ? "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply; AskRigor paid model API spend is USD 0."
+        : server.meaningJudge.on && cap !== null ? `At most ${dollars(cap)} a day.` : "Nothing is spent while it is off.",
     },
     {
       id: "research-planner",
-      name: "AskRigor's own research plan",
-      on: server.researchPlanner.on && account.devAccount && usable && account.plannerPausedUntil === undefined,
-      forYou: !server.researchPlanner.on
-        ? "Switched off on this server. When it is on, it runs only for the owner's dev accounts."
-        : !account.devAccount ? "It runs only for the owner's dev accounts."
+      name: server.callerOwnedAi ? "Caller-owned research plan" : "AskRigor's own research plan",
+      on: server.callerOwnedAi ? account.devAccount && usable
+        : server.researchPlanner.on && account.devAccount && usable && account.plannerPausedUntil === undefined,
+      forYou: server.callerOwnedAi
+        ? !account.devAccount ? "Caller-owned planning is enabled only on the owner's dev accounts."
           : !usable ? NEEDS_ACCESS
-            : account.plannerPausedUntil !== undefined
-              ? `Paused until ${new Date(account.plannerPausedUntil).toISOString().slice(11, 16)} UTC for a test round, ` +
-                "which compares research with and without it: until then your AI plans the research itself, as when " +
-                "it is off. It turns back on by itself."
-            : "Your account is one of the owner's dev accounts: right after your AI's quick answer, Claude, " +
-              "Anthropic's AI, looks up what your question is about with up to two web searches, then names the " +
-              "one question to put to you before the research, or none, and the research tasks. Your question as " +
-              "you wrote it, your AI's quick answer and the search words go to Anthropic for this; AskRigor keeps " +
-              "none of them.",
-      whoPays: "AskRigor's owner, from their monthly Claude API credits.",
-      limit: server.researchPlanner.on && server.researchPlanner.dailyCapUsd !== null &&
-          server.researchPlanner.accountDailyCalls !== null
-        ? `At most ${dollars(server.researchPlanner.dailyCapUsd)} a day from everyone together, and ` +
-          `${server.researchPlanner.accountDailyCalls} plans a day for your account; after that your AI plans the ` +
-          "research itself until 00:00 UTC, and tells you so."
-        : "Nothing is spent while it is off.",
+            : "Your authenticated local CLI makes the plan when available; otherwise the invoking app's own subscription-backed AI does. AskRigor validates the submitted plan and makes no paid model API call."
+        : !server.researchPlanner.on ? "Switched off on this server."
+          : !account.devAccount ? "It runs only for the owner's dev accounts."
+            : !usable ? NEEDS_ACCESS
+              : account.plannerPausedUntil !== undefined
+                ? `Paused until ${new Date(account.plannerPausedUntil).toISOString().slice(11, 16)} UTC for a test round, ` +
+                  "which compares research with and without it: until then your AI plans the research itself, as when " +
+                  "it is off. It turns back on by itself."
+                : "The historical server-side planner is not used in caller-owned mode.",
+      whoPays: server.callerOwnedAi
+        ? "Your authenticated local CLI or the invoking app's own subscription-backed AI; not AskRigor's API credits."
+        : "AskRigor's owner, from their monthly Claude API credits.",
+      limit: server.callerOwnedAi
+        ? "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply; AskRigor paid model API spend is USD 0."
+        : server.researchPlanner.on && server.researchPlanner.dailyCapUsd !== null
+          ? `At most ${dollars(server.researchPlanner.dailyCapUsd)} a day from everyone together; no per-account call ceiling.`
+          : "Nothing is spent while it is off.",
     },
   ];
 }
@@ -473,17 +482,19 @@ export function atlasServerFeaturesFromEnv(env: NodeJS.ProcessEnv = process.env)
         Promise.resolve().then(() => productionGeminiVideoLedger(env).remaining()).catch(() => null),
       ])
       : [null, null];
-    const judge = meaningJudgeFromEnv();
-    const planner = researchPlannerFromEnv(judge.enabled ? judge.dailyCapUsd : undefined);
+    const callerOwnedAi = ownAiPlannerModeFromEnv(env.ASKRIGOR_OWN_AI_PLANNER) === "dev";
+    const judge = callerOwnedAi ? { enabled: false, dailyCapUsd: undefined } : meaningJudgeFromEnv();
+    const planner = callerOwnedAi ? { enabled: false, dailyCapUsd: undefined }
+      : researchPlannerFromEnv(judge.enabled ? judge.dailyCapUsd : undefined);
     return {
       redditReader,
       youtube,
       gemini,
       aiBudgetLeftNanoUsd,
       videoSecondsLeft,
+      callerOwnedAi,
       meaningJudge: { on: judge.enabled, dailyCapUsd: judge.enabled ? judge.dailyCapUsd ?? null : null },
-      researchPlanner: { on: planner.enabled, dailyCapUsd: planner.enabled ? planner.dailyCapUsd ?? null : null,
-        accountDailyCalls: planner.enabled ? planner.accountDailyCalls ?? null : null },
+      researchPlanner: { on: planner.enabled, dailyCapUsd: planner.enabled ? planner.dailyCapUsd ?? null : null },
       ownerLibrary,
       sharedAnswers: configured(() => sharedAnswersFromEnv()),
       findingsLibrary,

@@ -454,9 +454,13 @@ export function fullProtocolModeFromEnv(value = process.env.ASKRIGOR_FULL_PROTOC
   return researchSwitchMode(value);
 }
 
-/** W13: only an explicitly opened development-account test window can choose the caller's planner. */
-export function ownAiPlannerModeFromEnv(value = process.env.ASKRIGOR_OWN_AI_PLANNER): "off" | "trial" {
-  return value?.trim() === "trial" ? "trial" : "off";
+/** Current owner decision: caller-owned planning is permanent for dev accounts; the old trial/API switch is retired.
+ * A test-only escape preserves deterministic coverage of the retired server planner with injected fake clients. It
+ * cannot select that path outside NODE_ENV=test and is not a runtime setting.
+ */
+export function ownAiPlannerModeFromEnv(_value = process.env.ASKRIGOR_OWN_AI_PLANNER): "dev" | undefined {
+  if (process.env.NODE_ENV === "test" && process.env.ASKRIGOR_TEST_LEGACY_SERVER_PLANNER === "1") return undefined;
+  return "dev";
 }
 
 /**
