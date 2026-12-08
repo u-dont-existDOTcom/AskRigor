@@ -1,0 +1,272 @@
+SET search_path TO __SCHEMA__, public;
+
+ALTER TABLE research_use_accounts
+  ADD COLUMN IF NOT EXISTS keep_research_record boolean,
+  ADD COLUMN IF NOT EXISTS research_record_changed_at timestamptz;
+
+-- Ordinary WAL-logged tables, included in logical backups. PostgreSQL's extended
+-- storage compresses large text values and moves them to TOAST as needed.
+CREATE TABLE IF NOT EXISTS research_record_results (
+  account_key char(64) NOT NULL REFERENCES research_use_accounts ON DELETE CASCADE,
+  result_hash bytea NOT NULL CHECK (octet_length(result_hash) = 32),
+  result_text text COMPRESSION pglz NOT NULL,
+  PRIMARY KEY (account_key, result_hash)
+);
+CREATE TABLE IF NOT EXISTS research_record_steps (
+  id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+  account_key char(64) NOT NULL REFERENCES research_use_accounts ON DELETE CASCADE,
+  call_id text NOT NULL CHECK (length(call_id) BETWEEN 1 AND 128),
+  received_at timestamptz NOT NULL,
+  route text NOT NULL CHECK (route IN ('/mcp', '/mcp/claude', '/mcp/gemini')),
+  app text NOT NULL CHECK (app IN ('chatgpt','claude','gemini','other','unknown')),
+  tool text NOT NULL CHECK (tool ~ '^[a-z][a-z0-9_]{0,63}$'),
+  outcome text NOT NULL CHECK (outcome IN ('answered','refused','failed')),
+  arguments_text text COMPRESSION pglz NOT NULL,
+  result_hash bytea NOT NULL,
+  cut boolean NOT NULL DEFAULT false,
+  conversation_digest text CHECK (conversation_digest ~ '^[a-f0-9]{64}$'),
+  registration text CHECK (registration ~ '^[a-f0-9]{64}$'),
+  receipts text[] NOT NULL,
+  verified_receipts text[] NOT NULL,
+  question text,
+  finalized boolean NOT NULL,
+  findings_saved boolean NOT NULL,
+  UNIQUE (account_key, call_id),
+  FOREIGN KEY (account_key, result_hash) REFERENCES research_record_results
+);
+CREATE INDEX IF NOT EXISTS research_record_steps_account_time ON research_record_steps(account_key,received_at,id);
+CREATE INDEX IF NOT EXISTS research_record_steps_result ON research_record_steps(account_key,result_hash);
+CREATE TABLE IF NOT EXISTS research_record_failures (
+  account_key char(64) NOT NULL REFERENCES research_use_accounts ON DELETE CASCADE,
+  day date NOT NULL,
+  call_id text NOT NULL CHECK (length(call_id) BETWEEN 1 AND 128),
+  PRIMARY KEY (account_key, call_id)
+);
+
+CREATE OR REPLACE FUNCTION purge_research_record_on_change() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
+BEGIN
+  IF NEW.keep_research_record IS DISTINCT FROM OLD.keep_research_record OR NEW.status IS DISTINCT FROM OLD.status THEN
+    NEW.research_record_changed_at := clock_timestamp();
+    IF OLD.status = 'ACTIVE' AND NEW.status <> 'ACTIVE' AND NEW.keep_research_record IS TRUE THEN
+      NEW.keep_research_record := NULL;
+    END IF;
+    IF NEW.keep_research_record IS FALSE OR NEW.status <> 'ACTIVE' THEN
+      DELETE FROM __SCHEMA__.research_record_steps WHERE account_key = NEW.account_key;
+      DELETE FROM __SCHEMA__.research_record_results WHERE account_key = NEW.account_key;
+      DELETE FROM __SCHEMA__.research_record_failures WHERE account_key = NEW.account_key;
+    END IF;
+  END IF;
+  RETURN NEW;
+END
+$body$;
+DROP TRIGGER IF EXISTS research_record_changed ON research_use_accounts;
+CREATE TRIGGER research_record_changed BEFORE UPDATE OF keep_research_record, status ON research_use_accounts
+FOR EACH ROW EXECUTE FUNCTION purge_research_record_on_change();
+
+-- Every append and failure count serializes with consent, revoke, and deletion.
+CREATE OR REPLACE FUNCTION research_record_writable(p_key text, p_default boolean, p_time timestamptz)
+RETURNS boolean LANGUAGE sql VOLATILE SET search_path TO pg_catalog, pg_temp AS $body$
+  SELECT status = 'ACTIVE' AND coalesce(keep_research_record, p_default) AND
+    (research_record_changed_at IS NULL OR p_time >= research_record_changed_at)
+  FROM __SCHEMA__.research_use_accounts
+  WHERE p_key ~ '^[a-f0-9]{64}$' AND account_key = p_key::char(64) FOR UPDATE
+$body$;
+
+CREATE OR REPLACE FUNCTION append_research_record(p_key text,p_default boolean,p_call_id text,p_time timestamptz,
+  p_route text,p_app text,p_tool text,p_outcome text,p_args text,p_result text,p_grouping jsonb,p_cut boolean)
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
+DECLARE digest bytea;
+  issued text[];
+  verified text[];
+BEGIN
+  IF __SCHEMA__.research_record_writable(p_key,p_default,p_time) IS DISTINCT FROM true THEN RETURN false; END IF;
+  IF EXISTS (SELECT FROM __SCHEMA__.research_record_steps WHERE account_key = p_key::char(64) AND call_id = p_call_id)
+    THEN RETURN true; END IF;
+  SELECT ARRAY(SELECT DISTINCT value FROM jsonb_array_elements_text(coalesce(p_grouping->'receipts','[]'))
+    UNION SELECT p_grouping->>'receipt' WHERE p_grouping->>'receipt' IS NOT NULL) INTO issued;
+  SELECT ARRAY(SELECT DISTINCT value FROM jsonb_array_elements_text(coalesce(p_grouping->'verifiedReceipts','[]'))) INTO verified;
+  IF EXISTS (SELECT FROM unnest(issued || verified) AS r(digest) WHERE r.digest IS NULL OR r.digest !~ '^[a-f0-9]{64}$')
+    THEN RAISE EXCEPTION 'INVALID_RESEARCH_RECORD_RECEIPT_DIGEST'; END IF;
+  digest := sha256(convert_to(p_result,'UTF8'));
+  INSERT INTO __SCHEMA__.research_record_results(account_key,result_hash,result_text)
+    VALUES (p_key,digest,p_result) ON CONFLICT (account_key,result_hash) DO NOTHING;
+  INSERT INTO __SCHEMA__.research_record_steps(account_key,call_id,received_at,route,app,tool,outcome,
+    arguments_text,result_hash,cut,conversation_digest,registration,receipts,verified_receipts,question,finalized,findings_saved)
+    VALUES (p_key,p_call_id,p_time,p_route,p_app,p_tool,p_outcome,p_args,digest,p_cut,p_grouping->>'conversationDigest',
+      p_grouping->>'registration',issued,verified,left(p_grouping->>'question',160),
+      coalesce((p_grouping->>'finalized')::boolean,false),coalesce((p_grouping->>'findingsSaved')::boolean,false));
+  DELETE FROM __SCHEMA__.research_record_failures WHERE account_key = p_key::char(64) AND call_id = p_call_id;
+  RETURN true;
+END
+$body$;
+
+CREATE OR REPLACE FUNCTION note_research_record_failure(p_key text,p_default boolean,p_time timestamptz,p_call_id text)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
+BEGIN
+  IF __SCHEMA__.research_record_writable(p_key,p_default,p_time) IS TRUE AND NOT EXISTS (
+      SELECT FROM __SCHEMA__.research_record_steps WHERE account_key = p_key::char(64) AND call_id = p_call_id) THEN
+    INSERT INTO __SCHEMA__.research_record_failures(account_key,day,call_id)
+      VALUES(p_key,(p_time AT TIME ZONE 'UTC')::date,p_call_id) ON CONFLICT DO NOTHING;
+  END IF;
+END
+$body$;
+
+-- Compute membership from metadata only, so late writes can supply a missing
+-- receipt without mutating content. A receipt with multiple issuers is ambiguous.
+-- The same paper read may legitimately be verified by two different researches.
+CREATE OR REPLACE FUNCTION research_record_memberships(p_key text)
+RETURNS TABLE(step_id bigint, group_id text) LANGUAGE sql STABLE SET search_path TO pg_catalog, pg_temp AS $body$
+  WITH steps AS MATERIALIZED (
+    SELECT id, received_at, app, conversation_digest, registration, receipts, verified_receipts, finalized, findings_saved,
+      registration IS NOT NULL AND registration = ANY(receipts) AS starts,
+      encode(sha256(convert_to('call:' || call_id,'UTF8')),'hex') AS own_group
+    FROM __SCHEMA__.research_record_steps
+    WHERE p_key ~ '^[a-f0-9]{64}$' AND account_key = p_key::char(64)
+  ), issuers AS (
+    SELECT receipt, min(id) AS issuer FROM steps CROSS JOIN LATERAL unnest(receipts) AS r(receipt)
+    GROUP BY receipt HAVING count(*) = 1
+  ), sequence AS (
+    SELECT s.*, count(*) FILTER (WHERE starts) OVER (
+      PARTITION BY conversation_digest ORDER BY received_at,id ROWS UNBOUNDED PRECEDING
+    ) AS run FROM steps s
+  ), conversation AS (
+    SELECT s.*, max(own_group) FILTER (WHERE starts) OVER (PARTITION BY conversation_digest,run) AS registration_group
+    FROM sequence s
+  ), draft AS (
+    SELECT s.*, CASE
+      WHEN s.app = 'gemini' AND s.registration IS NOT NULL THEN
+        encode(sha256(convert_to('gemini-run:' || s.registration,'UTF8')),'hex')
+      WHEN s.starts THEN s.own_group
+      WHEN explicit.starts THEN explicit.own_group
+      WHEN s.conversation_digest IS NOT NULL THEN coalesce(s.registration_group,
+        encode(sha256(convert_to('conversation:' || s.conversation_digest,'UTF8')),'hex'))
+    END AS provisional
+    FROM conversation s LEFT JOIN issuers i ON i.receipt = s.registration
+    LEFT JOIN steps explicit ON explicit.id = i.issuer
+  ), checked AS (
+    SELECT s.id AS checker, i.issuer
+    FROM steps s CROSS JOIN LATERAL unnest(s.verified_receipts) AS v(receipt)
+    JOIN issuers i ON i.receipt = v.receipt
+  ), finals AS (
+    SELECT d.id, coalesce(
+      CASE WHEN count(DISTINCT reg.id) = 1 THEN min(reg.own_group) END,
+      d.provisional, d.own_group
+    ) AS group_id
+    FROM draft d LEFT JOIN checked c ON c.checker = d.id
+    LEFT JOIN steps reg ON reg.id = c.issuer AND reg.starts
+    WHERE d.finalized GROUP BY d.id,d.provisional,d.own_group
+  ), exact AS (
+    SELECT id AS step_id, group_id FROM finals
+    UNION
+    SELECT c.issuer, f.group_id FROM finals f JOIN checked c ON c.checker = f.id
+    UNION
+    SELECT c.checker, f.group_id FROM checked c JOIN finals f ON c.issuer = f.id
+      JOIN steps s ON s.id = c.checker AND s.findings_saved
+  )
+  SELECT step_id, group_id FROM exact
+  UNION ALL
+  SELECT d.id, coalesce(d.provisional,'ungrouped') FROM draft d
+    WHERE NOT EXISTS (SELECT FROM exact e WHERE e.step_id = d.id)
+$body$;
+
+CREATE OR REPLACE FUNCTION list_research_record(p_key text)
+RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
+  WITH summaries AS (
+    SELECT m.group_id AS id, (min(s.received_at) AT TIME ZONE 'UTC')::date AS day,
+      (array_agg(s.question ORDER BY s.received_at,s.id) FILTER (WHERE s.question IS NOT NULL))[1] AS question,
+      (array_agg(s.app ORDER BY s.received_at,s.id))[1] AS app, count(*) AS "stepCount",
+      bool_or(s.finalized) AS finalized, bool_or(s.findings_saved) AS "findingsSaved", max(s.received_at) AS latest
+    FROM __SCHEMA__.research_record_memberships(p_key) m JOIN __SCHEMA__.research_record_steps s ON s.id = m.step_id
+    GROUP BY m.group_id
+  ), notices AS (
+    SELECT day, 'failed' AS kind, count(*) AS count FROM __SCHEMA__.research_record_failures
+      WHERE p_key ~ '^[a-f0-9]{64}$' AND account_key = p_key::char(64) GROUP BY day
+    UNION ALL
+    SELECT (received_at AT TIME ZONE 'UTC')::date,'cut',count(*) FROM __SCHEMA__.research_record_steps
+      WHERE p_key ~ '^[a-f0-9]{64}$' AND account_key = p_key::char(64) AND cut GROUP BY 1
+  )
+  SELECT jsonb_build_object(
+    'groups',coalesce((SELECT jsonb_agg(to_jsonb(s) - 'latest' ORDER BY latest DESC,id) FROM summaries s),'[]'),
+    'notices',coalesce((SELECT jsonb_agg(to_jsonb(n) ORDER BY day DESC,kind) FROM notices n),'[]'))
+$body$;
+
+CREATE OR REPLACE FUNCTION read_research_record_steps(p_key text,p_group text,p_from timestamptz,p_to timestamptz,
+  p_after timestamptz,p_after_id bigint,p_limit integer,p_offset integer)
+RETURNS TABLE(id text,"receivedAt" text,route text,app text,tool text,outcome text,arguments_text text,result_text text,cut boolean)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
+  SELECT s.id::text,to_char(s.received_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
+    s.route,s.app,s.tool,s.outcome,s.arguments_text,r.result_text,s.cut
+  FROM __SCHEMA__.research_record_steps s JOIN __SCHEMA__.research_record_results r USING (account_key,result_hash)
+  WHERE p_key ~ '^[a-f0-9]{64}$' AND s.account_key = p_key::char(64)
+    AND (p_group = 'all' OR s.id IN (
+      SELECT m.step_id FROM __SCHEMA__.research_record_memberships(p_key) m WHERE m.group_id = p_group))
+    AND (p_from IS NULL OR s.received_at >= p_from) AND (p_to IS NULL OR s.received_at < p_to)
+    AND (p_after IS NULL OR (s.received_at,s.id) > (p_after,p_after_id))
+  ORDER BY s.received_at,s.id LIMIT p_limit OFFSET p_offset
+$body$;
+
+CREATE OR REPLACE FUNCTION delete_research_record(p_key text,p_group text)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
+BEGIN
+  IF p_key IS NULL OR p_key !~ '^[a-f0-9]{64}$' THEN RETURN; END IF;
+  PERFORM FROM __SCHEMA__.research_use_accounts WHERE account_key = p_key::char(64) FOR UPDATE;
+  IF p_group = 'all' THEN
+    -- Retain the setting; a call already in flight cannot repopulate the cleared history.
+    UPDATE __SCHEMA__.research_use_accounts SET research_record_changed_at = clock_timestamp() WHERE account_key = p_key::char(64);
+    DELETE FROM __SCHEMA__.research_record_steps WHERE account_key = p_key::char(64);
+    DELETE FROM __SCHEMA__.research_record_failures WHERE account_key = p_key::char(64);
+  ELSIF p_group = 'ungrouped' OR p_group ~ '^[a-f0-9]{64}$' THEN
+    WITH belonging AS MATERIALIZED (SELECT * FROM __SCHEMA__.research_record_memberships(p_key))
+    DELETE FROM __SCHEMA__.research_record_steps s WHERE s.account_key = p_key::char(64) AND s.id IN (
+      SELECT step_id FROM belonging GROUP BY step_id HAVING bool_and(group_id = p_group)
+    );
+  ELSE RETURN;
+  END IF;
+  DELETE FROM __SCHEMA__.research_record_results r WHERE account_key = p_key::char(64)
+    AND NOT EXISTS (SELECT FROM __SCHEMA__.research_record_steps s
+      WHERE s.account_key = r.account_key AND s.result_hash = r.result_hash);
+END
+$body$;
+
+-- The account page gives the person a short reference. The terminal reader may
+-- resolve it only among records, and must reject the rare two-match prefix.
+CREATE OR REPLACE FUNCTION resolve_research_record_account(p_reference text)
+RETURNS SETOF text LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
+  SELECT a.account_key::text FROM __SCHEMA__.research_use_accounts a
+  WHERE p_reference ~ '^[a-f0-9]{12}$'
+    AND a.account_key BETWEEN rpad(p_reference,64,'0')::char(64) AND rpad(p_reference,64,'f')::char(64)
+    AND left(a.account_key,12) = p_reference
+    AND (EXISTS (SELECT FROM __SCHEMA__.research_record_steps s WHERE s.account_key = a.account_key)
+      OR EXISTS (SELECT FROM __SCHEMA__.research_record_failures f WHERE f.account_key = a.account_key))
+  ORDER BY a.account_key LIMIT 2
+$body$;
+
+REVOKE ALL ON TABLE research_record_steps,research_record_results,research_record_failures FROM PUBLIC;
+REVOKE ALL ON FUNCTION purge_research_record_on_change(),research_record_writable(text,boolean,timestamptz),
+  research_record_memberships(text),append_research_record(text,boolean,text,timestamptz,text,text,text,text,text,text,jsonb,boolean),
+  note_research_record_failure(text,boolean,timestamptz,text),list_research_record(text),
+  read_research_record_steps(text,text,timestamptz,timestamptz,timestamptz,bigint,integer,integer),
+  delete_research_record(text,text),resolve_research_record_account(text) FROM PUBLIC;
+DO $grants$
+BEGIN
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'askrigor_reader') THEN
+    REVOKE ALL ON TABLE research_record_steps,research_record_results,research_record_failures FROM askrigor_reader;
+    REVOKE ALL ON SEQUENCE research_record_steps_id_seq FROM askrigor_reader;
+  END IF;
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'askrigor_research_access') THEN
+    GRANT SELECT (keep_research_record), UPDATE (keep_research_record) ON research_use_accounts TO askrigor_research_access;
+    GRANT EXECUTE ON FUNCTION __SCHEMA__.append_research_record(text,boolean,text,timestamptz,text,text,text,text,text,text,jsonb,boolean),
+      __SCHEMA__.note_research_record_failure(text,boolean,timestamptz,text),
+      __SCHEMA__.list_research_record(text),
+      __SCHEMA__.read_research_record_steps(text,text,timestamptz,timestamptz,timestamptz,bigint,integer,integer),
+      __SCHEMA__.delete_research_record(text,text) TO askrigor_research_access;
+  END IF;
+  IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'askrigor_error_log_reader') THEN
+    GRANT USAGE ON SCHEMA __SCHEMA__ TO askrigor_error_log_reader;
+    GRANT EXECUTE ON FUNCTION resolve_research_record_account(text), list_research_record(text),
+      read_research_record_steps(text,text,timestamptz,timestamptz,timestamptz,bigint,integer,integer)
+      TO askrigor_error_log_reader;
+  END IF;
+END
+$grants$;

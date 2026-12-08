@@ -1,0 +1,136 @@
+import { randomUUID } from "node:crypto";
+import type { Pool } from "pg";
+
+export interface ResearchRecordGrouping {
+  conversationDigest?: string;
+  registration?: string;
+  receipts?: string[];
+  verifiedReceipts?: string[];
+  question?: string;
+  finalized?: boolean;
+  findingsSaved?: boolean;
+}
+
+export interface ResearchRecordEntry {
+  accountKey: string;
+  callId: string;
+  receivedAt: string;
+  route: string;
+  app: string;
+  tool: string;
+  outcome: string;
+  arguments: unknown;
+  result: unknown;
+  grouping?: ResearchRecordGrouping;
+}
+
+export interface ResearchRecordStep {
+  id: string;
+  receivedAt: string;
+  route: string;
+  app: string;
+  tool: string;
+  outcome: string;
+  arguments: unknown;
+  result: unknown;
+  cut: boolean;
+}
+
+export interface ResearchRecordGroup {
+  id: string;
+  day: string;
+  question: string | null;
+  app: string;
+  stepCount: number;
+  finalized: boolean;
+  findingsSaved: boolean;
+}
+
+export interface ResearchRecordNotice {
+  day: string;
+  kind: "failed" | "cut";
+  count: number;
+}
+
+export interface ResearchRecordList {
+  groups: ResearchRecordGroup[];
+  notices: ResearchRecordNotice[];
+}
+
+export interface ResearchRecordPage {
+  from?: string;
+  to?: string;
+  limit?: number;
+  offset?: number;
+  after?: { receivedAt: string; id: string };
+}
+
+export interface ResearchRecordStore {
+  preference(accountKey: string, devDefault: boolean): Promise<boolean>;
+  setPreference(accountKey: string, enabled: boolean): Promise<boolean>;
+  append(entry: ResearchRecordEntry, devDefault: boolean): Promise<boolean>;
+  noteFailure(accountKey: string, devDefault: boolean, receivedAt: string, callId: string): Promise<void>;
+  list(accountKey: string): Promise<ResearchRecordList>;
+  steps(accountKey: string, groupId: string, page?: ResearchRecordPage): Promise<ResearchRecordStep[]>;
+  deleteGroup(accountKey: string, groupId: string): Promise<void>;
+  deleteAll(accountKey: string): Promise<void>;
+}
+
+export class PostgresResearchRecordStore implements ResearchRecordStore {
+  constructor(private readonly pool: Pick<Pool, "query">, private readonly schema = "living_evidence") {
+    if (!/^[a-z][a-z0-9_]{0,62}$/u.test(schema)) throw new Error("INVALID_SCHEMA");
+  }
+
+  async preference(accountKey: string, devDefault: boolean): Promise<boolean> {
+    const { rows } = await this.pool.query<{ enabled: boolean }>(
+      "SELECT coalesce(keep_research_record,$2) AS enabled FROM " + this.schema +
+      ".research_use_accounts WHERE account_key = $1 AND status = 'ACTIVE'", [accountKey, devDefault]);
+    return rows[0]?.enabled === true;
+  }
+
+  async setPreference(accountKey: string, enabled: boolean): Promise<boolean> {
+    const result = await this.pool.query(
+      "UPDATE " + this.schema + ".research_use_accounts SET keep_research_record = $2 WHERE account_key = $1 AND status = 'ACTIVE'",
+      [accountKey, enabled]);
+    return result.rowCount === 1;
+  }
+
+  async append(entry: ResearchRecordEntry, devDefault: boolean): Promise<boolean> {
+    const { rows } = await this.pool.query<{ saved: boolean }>(
+      "SELECT " + this.schema + ".append_research_record($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,false) AS saved",
+      [entry.accountKey, devDefault, entry.callId, entry.receivedAt, entry.route, entry.app, entry.tool, entry.outcome,
+        JSON.stringify(entry.arguments ?? null), JSON.stringify(entry.result ?? null), entry.grouping ?? {}]);
+    return rows[0]!.saved;
+  }
+
+  async noteFailure(accountKey: string, devDefault: boolean, receivedAt: string, callId: string = randomUUID()): Promise<void> {
+    await this.pool.query("SELECT " + this.schema + ".note_research_record_failure($1,$2,$3,$4)",
+      [accountKey, devDefault, receivedAt, callId]);
+  }
+
+  async list(accountKey: string): Promise<ResearchRecordList> {
+    const { rows } = await this.pool.query<{ record: ResearchRecordList }>(
+      "SELECT " + this.schema + ".list_research_record($1) AS record", [accountKey]);
+    return rows[0]!.record;
+  }
+
+  async steps(accountKey: string, groupId: string, page: ResearchRecordPage = {}): Promise<ResearchRecordStep[]> {
+    type StoredStep = Omit<ResearchRecordStep, "arguments" | "result"> & { arguments_text: string; result_text: string };
+    const { rows } = await this.pool.query<StoredStep>(
+      "SELECT * FROM " + this.schema + ".read_research_record_steps($1,$2,$3,$4,$5,$6,$7,$8)",
+      [accountKey, groupId, page.from ?? null, page.to ?? null, page.after?.receivedAt ?? null, page.after?.id ?? null,
+        page.limit ?? null, page.offset ?? 0]);
+    return rows.map(({ arguments_text, result_text, ...step }) => ({
+      ...step, arguments: JSON.parse(arguments_text) as unknown, result: JSON.parse(result_text) as unknown,
+    }));
+  }
+
+  async deleteGroup(accountKey: string, groupId: string): Promise<void> {
+    if (groupId !== "ungrouped" && !/^[0-9a-f]{64}$/u.test(groupId)) throw new Error("INVALID_RESEARCH_RECORD_GROUP");
+    await this.pool.query("SELECT " + this.schema + ".delete_research_record($1,$2)", [accountKey, groupId]);
+  }
+
+  async deleteAll(accountKey: string): Promise<void> {
+    await this.pool.query("SELECT " + this.schema + ".delete_research_record($1,'all')", [accountKey]);
+  }
+}

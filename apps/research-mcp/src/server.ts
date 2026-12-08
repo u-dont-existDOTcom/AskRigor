@@ -6,6 +6,7 @@ import {
   type ServerResponse
 } from "node:http";
 import type { SharedAnswers } from "./shared-answers.js";
+import { ResearchRecordCapture } from "./research-record-capture.js";
 import { ResearchErrorLogTransport, type CallLogIdentity } from "./research-error-log-transport.js";
 import { RESEARCH_CALL_RECORD_SWEEP_INTERVAL_MS, startResearchCallRecordSweep } from "./research-call-recording.js";
 
@@ -25,6 +26,7 @@ import {
   type ResearchCallRecordStore,
   type ResearchErrorLogStore,
   type ResearchFullCallLogStore,
+  type ResearchRecordStore,
   type ResearchDossierPublisher,
   type ResearchDossierStore,
   type TermsPageAnswerStore,
@@ -261,6 +263,7 @@ function semverBuildMetadata(running: RunningVersions): string {
 export interface AskRigorHttpServerOptions {
   researchErrorLog?: ResearchErrorLogStore;
   researchFullCallLog?: ResearchFullCallLogStore;
+  researchRecord?: ResearchRecordStore;
   /** Replaces Atlas news's mode and stores, for tests; otherwise ASKRIGOR_ATLAS_NEWS decides. */
   atlasNews?: AtlasNewsOptions;
   researchCallRecord?: ResearchCallRecordStore;
@@ -518,6 +521,10 @@ export function createAskRigorHttpServer(
   const researchCallRecord = options.researchCallRecord ?? researchAccessStore?.callRecordStore();
   const researchErrorLog = options.researchErrorLog ?? researchAccessStore?.errorLogStore();
   const researchFullCallLog = options.researchFullCallLog ?? researchAccessStore?.fullCallLogStore();
+  const researchRecord = options.researchRecord ?? researchAccessStore?.researchRecordStore();
+  const recordCapture = researchRecord === undefined ? undefined : new ResearchRecordCapture(researchRecord, {
+    failureDirectory: "/run/askrigor-research-planner/research-record-notices",
+  });
   // AskRigor#477 stage 1 (owner answer 329a): research dossiers, on the research-access database and pool, once enabled.
   const researchDossiers = options.researchDossiers ??
     (researchDossiersEnabledFromEnv() ? researchAccessStore?.dossierStore() : undefined);
@@ -578,6 +585,8 @@ export function createAskRigorHttpServer(
   // signed-in reader's research account through the connector's own service, and knows the owner as its review does.
   const atlasPagesHandler = options.atlasPagesHandler ?? createAtlasPagesHandlerFromEnv(process.env, {
     ...(researchContributorAccessService === undefined ? {} : { researchAccess: researchContributorAccessService }),
+    ...(researchRecord === undefined ? {} : { researchRecord }),
+    ...(recordCapture === undefined ? {} : { flushResearchRecordFailures: (key: string) => recordCapture.flushFailures(key) }),
     // The public user count's two aggregates, on the research-access pool (ASKRIGOR_PUBLIC_USER_COUNTS; off by default).
     ...(researchAccessStore === undefined ? {} : { userCounts: researchAccessStore.userCounts() }),
     ...(oauthResourceServer === undefined ? {} : { ownerSubjects: oauthResourceServer.reviewerSubjects }),
@@ -870,7 +879,7 @@ export function createAskRigorHttpServer(
     }
 
     try {
-      const logCalls = researchErrorLog !== undefined || researchFullCallLog !== undefined;
+      const logCalls = researchErrorLog !== undefined || researchFullCallLog !== undefined || recordCapture !== undefined;
       const httpTiming = logCalls ? { receivedAt: new Date(), started: performance.now() } : undefined;
       let parsedBody: unknown;
       if (request.method === "POST" && sdkAcceptsPostBody(request)) {
@@ -897,6 +906,10 @@ export function createAskRigorHttpServer(
       let server: McpServer | undefined;
       let logTransport: ResearchErrorLogTransport | undefined;
       let dispatchStarted = false;
+      const recordRefusal = async (kind?: "internal_error") => {
+        const warning = await logTransport?.refuse(parsedBody, kind);
+        if (warning !== undefined && !response.headersSent) response.setHeader("X-AskRigor-Research-Record", warning);
+      };
       try {
         const geminiSurface = pathname === GEMINI_COMPATIBLE_MCP_PATH;
         const signIn: SignInState | undefined = claudeSurface
@@ -910,7 +923,7 @@ export function createAskRigorHttpServer(
           identity.verified = proof?.facts;
           const auth = (request as IncomingMessage & { auth?: AuthInfo }).auth;
           const claim = auth?.extra?.subject ?? proof?.trustedSubject;
-          if (typeof claim === "string" && researchFullCallLog !== undefined) {
+          if (typeof claim === "string" && (researchFullCallLog !== undefined || recordCapture !== undefined)) {
             try {
               identity.accountKey = researchContributorAccessService?.accountKeyForSubject(claim);
             } catch { /* Keep the anonymous diagnostic for a subject that cannot identify an account. */ }
@@ -921,16 +934,16 @@ export function createAskRigorHttpServer(
               .filter((value): value is string => typeof value === "string");
           }
           logTransport = new ResearchErrorLogTransport(researchErrorLog, pathname, researchContributorAccessService,
-            httpTiming, researchFullCallLog, identity);
+            httpTiming, researchFullCallLog, identity, recordCapture);
         }
         if (claudeSurface && signIn?.state !== "accepted") {
-          logTransport?.refuse(parsedBody);
+          await recordRefusal();
           writeOAuthChallenge(response, claudeOAuthResourceServer!);
           return;
         }
         if (geminiSurface && geminiSignIn !== undefined) geminiSignIn.noteResourceCheck(signIn, parsedBody);
         if (geminiSurface && geminiSignIn !== undefined && signIn?.state === "refused") {
-          logTransport?.refuse(parsedBody);
+          await recordRefusal();
           writeGeminiChallenge(response, geminiSignIn.routes.resourceMetadataUrl);
           return;
         }
@@ -956,7 +969,7 @@ export function createAskRigorHttpServer(
         dispatchStarted = true;
         await transport.handleRequest(request, response, parsedBody);
       } catch {
-        if (!dispatchStarted) logTransport?.refuse(parsedBody, "internal_error");
+        if (!dispatchStarted) await recordRefusal("internal_error");
         if (!response.headersSent) {
           writeJsonRpcError(response, 500, -32603, "Internal server error");
         }
@@ -983,6 +996,12 @@ export function createAskRigorHttpServer(
   if (researchFullCallLog !== undefined) {
     void Promise.resolve().then(() => researchFullCallLog.sweep()).catch(() => undefined);
     const timer = startResearchCallRecordSweep(researchFullCallLog);
+    httpServer.once("close", () => clearInterval(timer));
+  }
+  if (recordCapture !== undefined) {
+    const replay = async () => { await recordCapture.flushFailures(); return 0; };
+    void replay().catch(() => undefined);
+    const timer = startResearchCallRecordSweep({ sweep: replay });
     httpServer.once("close", () => clearInterval(timer));
   }
   if (geminiSignIn !== undefined && options.geminiSignIn === undefined) {

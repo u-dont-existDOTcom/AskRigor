@@ -1,0 +1,122 @@
+import type {
+  ResearchRecordGroup, ResearchRecordNotice, ResearchRecordStep, ResearchRecordStore,
+} from "@askrigor/evidence-repository";
+import { atlasPageProblems } from "./page-guard.js";
+import { ACCOUNT_PATH, hiddenFields, html, page, type AtlasPageReader, type SafeHtml } from "./pages.js";
+
+export const RECORD_PATH = "/atlas/account/research-record";
+export const RECORD_PAGE_SIZE = 5;
+
+export type AtlasResearchRecord = Pick<ResearchRecordStore, "setPreference" | "list" | "steps" | "deleteGroup" | "deleteAll"> & {
+  enabled(accountKey: string): Promise<boolean>;
+};
+
+const groupPath = (id: string) => `${RECORD_PATH}/${id}`;
+
+const appNames: Record<string, string> = {
+  chatgpt: "ChatGPT", claude: "Claude", gemini: "Gemini", other: "Other app", unknown: "Unknown app",
+};
+
+// In a private record a paper reference or a video address is part of the person's own data.
+// Keep it as escaped, inert text. Check the rest of the page, including all links, in the usual way.
+// The pattern cannot skip a tag: only plain character data inside our fixed elements is set aside.
+export function privateRecordPageProblems(rendered: string) {
+  return atlasPageProblems(rendered.replace(/<(bdi|pre) class="record-text">[^<]*<\/\1>/gu, ""));
+}
+
+function firstWords(value: string, length = 100): string {
+  const trimmed = value.trim().replace(/\s+/gu, " ");
+  if (trimmed.length <= length) return trimmed;
+  const prefix = trimmed.slice(0, length);
+  return `${prefix.slice(0, prefix.lastIndexOf(" ") > 0 ? prefix.lastIndexOf(" ") : length)}…`;
+}
+
+function groupTitle(group: ResearchRecordGroup) {
+  if (group.id === "ungrouped") return "Ungrouped steps";
+  return group.question ? firstWords(group.question) : "Research without a recorded question";
+}
+
+function deleteForm(path: string, token: string, label: string) {
+  return html`<form method="post" action="${path}">
+${hiddenFields(token, ACCOUNT_PATH)}
+<label><input type="checkbox" name="confirm" value="yes" required> Confirm deletion</label>
+<button type="submit" class="quiet">${label}</button>
+</form>`;
+}
+
+export function recordSection(enabled: boolean, groups: ResearchRecordGroup[], notices: ResearchRecordNotice[],
+  token: (purpose: string) => string): SafeHtml {
+  return html`<section aria-labelledby="my-research-record">
+<h2 id="my-research-record">My research record</h2>
+<p>Save what your app sends to each AskRigor tool and what the tool returns, including private details. AskRigor keeps it
+for your account until you delete it or revoke research access. Turning this off deletes your saved record.</p>
+<p>AskRigor cannot see your AI's own reasoning, the text it writes between calls, pages it reads with its own browser,
+or an answer it never sends to the final check (<code>finalize_research</code>).</p>
+<form method="post" action="${RECORD_PATH}/preference">
+${hiddenFields(token("record-preference"), ACCOUNT_PATH)}
+<label for="record-choice">Keep my research record</label>
+<select name="keep" id="record-choice">
+${enabled ? html`<option value="on" selected>On</option><option value="off">Off</option>` :
+    html`<option value="on">On</option><option value="off" selected>Off</option>`}
+</select><button type="submit" class="quiet">Save preference</button>
+</form>
+${notices.length ? html`<h3>Incomplete steps</h3><ul>${notices.map((notice) =>
+    html`<li>${notice.day} (UTC) · ${notice.count} ${notice.count === 1 ? "step" : "steps"} ${notice.kind === "cut"
+      ? "with only part of the call saved" : "that could not be saved"}</li>`)}</ul>` : ""}
+${groups.length ? html`<ul class="finding-list">${groups.map((group) => html`<li class="finding">
+<a href="${groupPath(group.id)}"><bdi class="record-text">${groupTitle(group)}</bdi></a>
+<p>${group.day} (UTC) · ${appNames[group.app] ?? group.app} · ${group.stepCount} ${group.stepCount === 1 ? "step" : "steps"}${
+    group.id === "ungrouped" ? " · No exact research link" :
+      ` · ${group.finalized ? "Reached final check" : "No final check recorded"} · ${group.findingsSaved
+        ? "Findings saved" : "No saved findings recorded"}`}</p></li>`)}</ul>` : html`<p>No steps saved.</p>`}
+${groups.length || notices.length
+    ? deleteForm(`${RECORD_PATH}/delete-all`, token("record-delete-all"), "Delete my entire research record") : ""}
+</section>`;
+}
+
+function object(value: unknown): Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {};
+}
+
+function stepSummary(step: ResearchRecordStep): string {
+  const args = object(step.arguments);
+  const result = object(object(step.result).structuredContent);
+  const data = object(result.data);
+  const source = object(result.source);
+  const paperOrQuery = [args.query, data.title, source.title, source.primary_identifier, result.primary_identifier,
+    args.pmid, args.pmcid, args.doi, args.identifier, args.action]
+    .find((value): value is string => typeof value === "string" && value.trim().length > 0);
+  const pagination = object(result.pagination);
+  const rawCount = object(result.raw_metadata).total_count;
+  const returned = pagination.returned ?? (Array.isArray(result.data) ? result.data.length : undefined);
+  const counts = [typeof returned === "number" ? `${returned} returned` : null,
+    typeof rawCount === "number" ? `${rawCount} found` : null,
+    Array.isArray(result.blocks) ? `${result.blocks.length} text blocks` : null];
+  return [step.tool, paperOrQuery && firstWords(paperOrQuery), ...counts, step.outcome, step.cut ? "Partly saved" : null]
+    .filter(Boolean).join(" · ");
+}
+
+export function renderResearchRecord(groupId: string, steps: ResearchRecordStep[], offset: number, more: boolean,
+  deleteToken: string, reader: AtlasPageReader): string {
+  const path = groupPath(groupId);
+  const title = groupId === "ungrouped" ? "Ungrouped steps" : "Research steps";
+  return page({
+    path: null, noindex: true, noReferrer: true, current: "account", reader,
+    title: `${title} | AskRigor Atlas`, description: "Steps in your private AskRigor research record.",
+    body: html`<p><a href="${ACCOUNT_PATH}#my-research-record">My research record</a></p>
+<h1>${title}</h1>
+<p><a href="${path}/download" download>Download ${groupId === "ungrouped" ? "these steps" : "this research"} as JSON</a></p>
+<ol start="${offset + 1}">${steps.map((step) => html`<li><details>
+<summary><bdi class="record-text">${stepSummary(step)}</bdi></summary>
+<p>${step.receivedAt} · ${appNames[step.app] ?? step.app} · ${step.route}</p>
+${step.cut ? html`<p>Only part of this call was saved.</p>` : ""}
+<h2>Arguments</h2><pre class="record-text">${JSON.stringify(step.arguments, null, 2)}</pre>
+<h2>Result</h2><pre class="record-text">${JSON.stringify(step.result, null, 2)}</pre>
+</details></li>`)}</ol>
+<nav aria-label="Research steps">${offset === 0 ? "" :
+  html`<a href="${path}?offset=${Math.max(0, offset - RECORD_PAGE_SIZE)}">Previous steps</a> `}
+${more ? html`<a href="${path}?offset=${offset + steps.length}">Next steps</a>` : ""}</nav>
+${groupId === "ungrouped" ? "" : html`<p>Deleting this research keeps any steps also used by another saved research.</p>`}
+${deleteForm(`${path}/delete`, deleteToken, groupId === "ungrouped" ? "Delete the ungrouped steps" : "Delete this research")}`,
+  });
+}

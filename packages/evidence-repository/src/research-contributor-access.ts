@@ -43,6 +43,7 @@ import {
 } from "./research-contribution-check.js";
 
 import { RESEARCH_USE_NOTICE_CHANGES, type ResearchUseNoticeChange } from "./research-use-notice-changes.js";
+import { PostgresResearchRecordStore } from "./research-record.js";
 import { PostgresResearchFullCallLogStore } from "./research-full-call-log.js";
 import { PostgresResearchCallRecordStore } from "./research-call-record.js";
 import { PostgresResearchErrorLogStore } from "./research-error-log.js";
@@ -1322,6 +1323,10 @@ implements ResearchContributorAccessStore {
    */
   callRecordStore(): PostgresResearchCallRecordStore {
     return new PostgresResearchCallRecordStore(this.pool, this.schema);
+  }
+
+  researchRecordStore(): PostgresResearchRecordStore {
+    return new PostgresResearchRecordStore(this.pool, this.schema);
   }
 
   fullCallLogStore(): PostgresResearchFullCallLogStore {

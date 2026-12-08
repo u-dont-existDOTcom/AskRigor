@@ -1319,7 +1319,7 @@ ${entry.certainty === null ? "" : html`<p class="meta">How sure: ${CERTAINTY_WOR
 const COMMENT_RULES = "Comments in the Atlas must be about the finding. Your own experiences are welcome, and comments " +
   "are not medical advice. Don't post contact details, personal information about anyone else, advertising or harassment.";
 
-function hiddenFields(token: string, returnPath: string): SafeHtml {
+export function hiddenFields(token: string, returnPath: string): SafeHtml {
   return html`<input type="hidden" name="csrf" value="${token}"><input type="hidden" name="return" value="${returnPath}">`;
 }
 
@@ -1609,6 +1609,7 @@ export interface AtlasAccountView {
   features?: AtlasAccountFeatures | null;
   failedSearches?: { enabled: boolean; csrf: string };
   fullCallLog?: { enabled: boolean; csrf: string };
+  researchRecord?: SafeHtml;
 }
 
 /**
@@ -1691,6 +1692,7 @@ ${view.fullCallLog.enabled ? html`<option value="on" selected>On</option><option
 </select>
 <button type="submit" class="quiet">Save preference</button>
 </form>`}
+${view.researchRecord}
 <div class="account">
 <form method="post" action="/atlas/auth/logout">
 ${hiddenFields(tokens.signOut, ACCOUNT_PATH)}
@@ -1703,7 +1705,8 @@ ${hiddenFields(tokens.signOutEverywhere, ACCOUNT_PATH)}
 <form method="post" action="/atlas/account/delete" class="forget-form">
 ${hiddenFields(tokens.forget, ACCOUNT_PATH)}
 <p><input type="checkbox" id="forget-confirm" name="confirm" value="yes" required>
-<label for="forget-confirm">Delete everything I hold in the Atlas: my votes, my comments and my reports</label></p>
+<label for="forget-confirm">Delete everything I hold in the Atlas: my votes, my comments${view.researchRecord
+  ? ", my reports and my saved research record" : " and my reports"}</label></p>
 <button type="submit" class="quiet">Delete them all</button>
 </form>
 </div>
@@ -2078,6 +2081,7 @@ code {
   border: 1px solid var(--line);
   border-radius: 0.5rem;
 }
+pre.record-text { white-space: pre-wrap; overflow-wrap: anywhere; }
 .comment-body { white-space: pre-wrap; margin: 0.4rem 0; }
 .marker { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 .comment-actions, .vote-form, .account { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }

@@ -1,4 +1,6 @@
-import { fullCallLogPreference } from "../research-full-call-log.js";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+import { fullCallLogByDefault, fullCallLogPreference } from "../research-full-call-log.js";
 import { keepFailedSearches } from "../failed-search-preference.js";
 import { timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
@@ -19,6 +21,7 @@ import {
   type AtlasParticipationStore,
   type AtlasReportStore,
   type ResearchUserCountsSource,
+  type ResearchRecordStore,
   type PublicDossierPageSource,
 } from "@askrigor/evidence-repository";
 
@@ -100,6 +103,10 @@ import {
 } from "./page-data.js";
 import { escapeHtml, passesPageGuard } from "./page-guard.js";
 import { renderAtlasCommentMaps } from "./comment-maps-page.js";
+import {
+  RECORD_PATH, RECORD_PAGE_SIZE, privateRecordPageProblems, recordSection, renderResearchRecord,
+  type AtlasResearchRecord,
+} from "./research-record-pages.js";
 import { renderAtlasResearchRequests } from "./research-requests-page.js";
 import { ownerPageProblems, readPrivateCommentMaps, renderAtlasOwnerPages } from "./owner-pages.js";
 import {
@@ -114,6 +121,7 @@ import {
   atlasResearchRequests,
   findingPath,
   renderAtlasAccount,
+  html,
   renderAtlasChanges,
   renderAtlasFinding,
   renderAtlasChallenges,
@@ -302,6 +310,9 @@ export type AtlasRoute =
   | { kind: "rename" }
   | { kind: "keep-failed-searches" }
   | { kind: "keep-full-call-log" }
+  | { kind: "record-preference" | "record-delete-all" }
+  | { kind: "record-steps" | "record-download"; groupId: string }
+  | { kind: "record-delete"; groupId: string }
   | { kind: "forget" }
   | { kind: "account" }
   | { kind: "own-comments" }
@@ -317,9 +328,11 @@ export type AtlasRoute =
   | { kind: "person-claim"; publicationNumber: string };
 
 type FormRoute = Extract<AtlasRoute, { kind: "sign-out" | "sign-out-everywhere" | "vote" | "comment" |
-  "delete-comment" | "report-comment" | "rename" | "forget" | "keep-failed-searches" | "keep-full-call-log" | "report-answer" | "take-down-report" }>;
+  "delete-comment" | "report-comment" | "rename" | "forget" | "keep-failed-searches" | "keep-full-call-log" | "record-preference" | "record-delete-all" |
+  "record-delete" | "report-answer" | "take-down-report" }>;
 const FORM_KINDS: ReadonlySet<string> = new Set(["sign-out", "sign-out-everywhere", "vote", "comment", "delete-comment",
-  "report-comment", "rename", "forget", "keep-failed-searches", "keep-full-call-log", "report-answer", "take-down-report"]);
+  "report-comment", "rename", "forget", "keep-failed-searches", "keep-full-call-log", "record-preference", "record-delete-all",
+  "record-delete", "report-answer", "take-down-report"]);
 const SIGN_IN_KINDS: ReadonlySet<string> = new Set(["sign-in", "callback"]);
 
 /** Whether a path is the Atlas's: /atlas or below it. */
@@ -370,6 +383,13 @@ export function atlasRouteOf(pathname: string, participation = false, researchRe
   if (pathname === "/atlas/auth/logout-everywhere") return { kind: "sign-out-everywhere" };
   if (pathname === "/atlas/account/keep-failed-searches") return { kind: "keep-failed-searches" };
   if (pathname === "/atlas/account/keep-full-call-log") return { kind: "keep-full-call-log" };
+  if (pathname === `${RECORD_PATH}/preference`) return { kind: "record-preference" };
+  if (pathname === `${RECORD_PATH}/delete-all`) return { kind: "record-delete-all" };
+  const record = /^\/atlas\/account\/research-record\/([a-f0-9]{64}|ungrouped)(?:\/(download|delete))?$/u.exec(pathname);
+  if (record) {
+    const kind = record[2] === "download" ? "record-download" : record[2] === "delete" ? "record-delete" : "record-steps";
+    return { kind, groupId: record[1]! };
+  }
   if (pathname === "/atlas/account/name") return { kind: "rename" };
   if (pathname === "/atlas/account/delete") return { kind: "forget" };
   if (pathname === ACCOUNT_PATH) return { kind: "account" };
@@ -551,6 +571,7 @@ export interface AtlasParticipationRuntime {
     write(accountKey: string, enabled: boolean): Promise<boolean>;
   };
   fullCallLog?: AtlasParticipationRuntime["failedSearches"];
+  researchRecord?: AtlasResearchRecord;
   /** The owner's private page; without it, no one is the owner, and the page answers every signed-in reader 404. */
   owner?: AtlasOwnerRuntime;
 }
@@ -658,8 +679,12 @@ const NOTICES: Readonly<Record<string, string>> = {
   reported: "Thank you: the comment is reported to AskRigor's owner.",
   renamed: "Your display name is saved.",
   "failed-searches-saved": "Your failed-search preference is saved.",
+  "record-saved": "Your research record preference is saved.",
+  "record-deleted": "The selected research steps have been deleted.",
+  "record-cleared": "Your saved research record has been deleted.",
   "full-call-log-saved": "Your full call log preference is saved.",
   forgotten: "Everything you held in the Atlas is deleted: your votes, your comments and your reports.",
+  "forgotten-with-record": "Your votes, comments, reports and saved research record have been deleted.",
   answered: "Your answer is saved.",
   "answer-cleared": "Your answer is taken back.",
   "taken-down": "Your report is taken down and deleted.",
@@ -1202,19 +1227,85 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     const features = session === undefined || runtime.features === undefined ? null
       : await loadAtlasAccountFeatures(runtime.features, session.accountKey, now);
     const key = session?.accountKey;
-    const [preference, fullLog] = typeof key !== "string" ? [] : await Promise.all([
+    const [preference, fullLog, researchRecord] = typeof key !== "string" ? [] : await Promise.all([
       runtime.failedSearches?.read(key).catch(() => undefined),
       runtime.fullCallLog?.read(key).catch(() => undefined),
+      runtime.researchRecord === undefined ? undefined : Promise.all([
+        runtime.researchRecord.enabled(key), runtime.researchRecord.list(key),
+      ]).then(([enabled, { groups, notices }]) => recordSection(enabled, groups, notices, token))
+        .catch(() => html`<h2 id="my-research-record">My research record</h2>
+<p>AskRigor could not read your research record. Reload this page to try again.</p>`),
     ]);
-    const page = checked({ status: 200, html: renderAtlasAccount({
+    const rendered = renderAtlasAccount({
       reader,
       tokens: session === undefined ? null : { name: token("name"), signOut: token("sign-out"),
         signOutEverywhere: token("sign-out-everywhere"), forget: token("forget") },
       features,
       failedSearches: preference === undefined ? undefined : { enabled: preference, csrf: token("keep-failed-searches") },
       fullCallLog: fullLog === undefined ? undefined : { enabled: fullLog, csrf: token("keep-full-call-log") },
-    }) });
-    write(response, page.status, HTML, page.html, { "cache-control": PRIVATE, vary: "Cookie" }, clear);
+      researchRecord,
+    });
+    if (privateRecordPageProblems(rendered).length) throw new Error("ATLAS_PAGE_REFUSED");
+    write(response, 200, HTML, rendered, { "cache-control": PRIVATE, vary: "Cookie" }, clear);
+  };
+
+  const recordRoute = async (route: Extract<AtlasRoute, { kind: "record-steps" | "record-download" }>,
+    request: IncomingMessage, response: ServerResponse, runtime: AtlasParticipationRuntime, now: Date) => {
+    const { session, clear } = await currentSession(request, runtime, now);
+    const store = runtime.researchRecord;
+    const key = session?.accountKey;
+    const privateHeaders = { "cache-control": PRIVATE, vary: "Cookie", "x-robots-tag": "noindex, nofollow",
+      "referrer-policy": "no-referrer" };
+    if (session === undefined) return signInFirst(response, runtime, ACCOUNT_PATH, clear);
+    if (typeof key !== "string" || !store) {
+      write(response, 404, HTML, renderAtlasNotFound(), privateHeaders, clear);
+      return;
+    }
+    const offsetArg = queryOf(request).get("offset");
+    const offset = offsetArg === null ? 0 : /^[0-9]{1,9}$/u.test(offsetArg) ? Number(offsetArg) : NaN;
+    if (!Number.isSafeInteger(offset) || (route.kind === "record-download" && offset !== 0)) {
+      write(response, 400, TEXT, "Invalid step number\n", privateHeaders, clear);
+      return;
+    }
+    const download = route.kind === "record-download";
+    const group = route.groupId;
+    const to = now.toISOString();
+    const rows = await store.steps(key, group, download ? { limit: RECORD_PAGE_SIZE, to }
+      : { offset, limit: RECORD_PAGE_SIZE + 1 });
+    if (rows.length === 0) {
+      write(response, 404, HTML, renderAtlasNotFound(), privateHeaders, clear);
+      return;
+    }
+    if (download) {
+      setPageHeaders(response);
+      response.writeHead(200, { ...privateHeaders, "content-type": "application/json; charset=utf-8",
+        "content-disposition": 'attachment; filename="askrigor-research.json"' });
+      if (request.method === "HEAD") { response.end(); return; }
+      // Keyset batches bound memory to a few steps. A failed read or a disconnect closes the
+      // download; only a completed transfer contains the closing JSON array and object.
+      async function* chunks() {
+        yield `{"research":${JSON.stringify(group)},"steps":[`;
+        let page = rows;
+        let separator = "";
+        while (page.length) {
+          for (const row of page) {
+            yield separator + JSON.stringify(row);
+            separator = ",\n";
+          }
+          if (page.length < RECORD_PAGE_SIZE) break;
+          const { receivedAt, id } = page.at(-1)!;
+          page = await store!.steps(key!, group, { limit: RECORD_PAGE_SIZE, to, after: { receivedAt, id } });
+        }
+        yield "]}\n";
+      }
+      await pipeline(Readable.from(chunks()), response);
+      return;
+    }
+    const rendered = renderResearchRecord(group, rows.slice(0, RECORD_PAGE_SIZE), offset,
+      rows.length > RECORD_PAGE_SIZE, csrfToken(runtime.settings, session, `record-delete:${group}`),
+      await readerFor(runtime, ACCOUNT_PATH, session));
+    if (privateRecordPageProblems(rendered).length) throw new Error("ATLAS_PAGE_REFUSED");
+    write(response, 200, HTML, rendered, privateHeaders, clear);
   };
 
   /**
@@ -1385,7 +1476,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     }
     const { session, clear } = await currentSession(request, runtime, now);
     // A vote withdrawn from the reader's own page goes back there; every other vote and comment to its finding.
-    const back = route.kind === "keep-failed-searches" || route.kind === "keep-full-call-log" ? ACCOUNT_PATH
+    const back = route.kind === "keep-failed-searches" || route.kind === "keep-full-call-log" ||
+      route.kind === "record-preference" || route.kind === "record-delete" || route.kind === "record-delete-all" ? ACCOUNT_PATH
       : route.kind === "vote" && route.publicationNumber !== undefined &&
         safeReturnPath(form.get("return")) === OWN_COMMENTS_PATH ? OWN_COMMENTS_PATH
       : route.kind === "vote" || route.kind === "comment" ? findingPath(route.publicationNumber)
@@ -1425,7 +1517,9 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       }
       return signInFirst(response, runtime, back, clear);
     }
-    const purpose = route.kind === "vote" ? `vote:${route.publicationNumber}`
+    const purpose = route.kind === "record-delete" ? `record-delete:${route.groupId}`
+      : route.kind === "record-preference" || route.kind === "record-delete-all" ? route.kind
+      : route.kind === "vote" ? `vote:${route.publicationNumber}`
       : route.kind === "comment" ? `comment:${route.publicationNumber}`
         : route.kind === "delete-comment" ? `delete:${route.publicId}`
           : route.kind === "report-answer" ? `answer:${route.publicId}`
@@ -1505,6 +1599,37 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           }
           return done("deleted", "comments");
         }
+        case "record-preference":
+        case "record-delete":
+        case "record-delete-all": {
+          const record = runtime.researchRecord;
+          if (!record || session.accountKey === null) {
+            await message(response, 404, "Research record unavailable", "Sign in with your research account.", back);
+            return;
+          }
+          if (route.kind === "record-preference") {
+            const keep = form.get("keep");
+            if (keep !== "on" && keep !== "off") {
+              await message(response, 400, "Preference not saved", "Choose on or off.", back);
+              return;
+            }
+            if (!await record.setPreference(session.accountKey, keep === "on")) {
+              await message(response, 404, "Preference not saved", "An active research account is needed.", back);
+              return;
+            }
+            return done("record-saved", "my-research-record");
+          }
+          if (form.get("confirm") !== "yes") {
+            await message(response, 422, "Nothing was deleted", "Confirm which research steps to delete.", back);
+            return;
+          }
+          if (route.kind === "record-delete") {
+            await record.deleteGroup(session.accountKey, route.groupId);
+            return done("record-deleted", "my-research-record");
+          }
+          await record.deleteAll(session.accountKey);
+          return done("record-cleared", "my-research-record");
+        }
         case "keep-failed-searches":
         case "keep-full-call-log": {
           const full = route.kind === "keep-full-call-log";
@@ -1537,11 +1662,18 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
               "the Atlas deleted.", back);
             return;
           }
+          if (runtime.researchRecord) {
+            if (session.accountKey === null) {
+              await message(response, 403, "Sign in again", "Sign in again to delete your research record with the rest of your Atlas data.", back);
+              return;
+            }
+            await runtime.researchRecord.deleteAll(session.accountKey);
+          }
           // Deleting everything also ends every session signed in with: this browser's included. Reports go first, so
           // a failure leaves the votes and comments to delete again rather than reports nobody can take down.
           await runtime.reports?.forgetReports(key);
           await runtime.store.forgetParticipant(key, at);
-          return done("forgotten", "comments", [clearSession]);
+          return done(runtime.researchRecord ? "forgotten-with-record" : "forgotten", "comments", [clearSession]);
         }
       }
     } catch (error) {
@@ -1694,6 +1826,10 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           await formRoute(route as FormRoute, request, response, participation, source, addressKey, now);
           return true;
         }
+        if (participation !== undefined && (route.kind === "record-steps" || route.kind === "record-download")) {
+          await recordRoute(route, request, response, participation, now);
+          return true;
+        }
         if (participation !== undefined && route.kind === "account") {
           await accountRoute(request, response, participation, now);
           return true;
@@ -1800,6 +1936,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
 /** What the research server shares with the pages, so they read as its connector does. */
 export interface AtlasPagesSharedParts {
   /** The connector's research access service; without it the pages make their own, on the same access role. */
+  researchRecord?: ResearchRecordStore;
+  flushResearchRecordFailures?: (accountKey: string) => Promise<void>;
   researchAccess?: AtlasFeaturesRuntime["research"] &
     Partial<Pick<ResearchContributorAccessService, "failedSearchPreference" | "setKeepFailedSearches" |
       "fullCallLogPreference" | "setKeepFullCallLog">>;
@@ -1880,6 +2018,19 @@ export function atlasParticipationFromEnv(env: NodeJS.ProcessEnv = process.env, 
           read: (accountKey: string) => keepFailedSearches({ failedSearchPreference: research.failedSearchPreference!.bind(research) },
             accountKey, env),
           write: research.setKeepFailedSearches.bind(research),
+        },
+      }),
+      ...(shared.researchRecord === undefined ? {} : {
+        researchRecord: {
+          enabled: (key: string) => shared.researchRecord!.preference(key, fullCallLogByDefault(key, env)),
+          setPreference: shared.researchRecord.setPreference.bind(shared.researchRecord),
+          list: async (key: string) => {
+            await shared.flushResearchRecordFailures?.(key);
+            return shared.researchRecord!.list(key);
+          },
+          steps: shared.researchRecord.steps.bind(shared.researchRecord),
+          deleteGroup: shared.researchRecord.deleteGroup.bind(shared.researchRecord),
+          deleteAll: shared.researchRecord.deleteAll.bind(shared.researchRecord),
         },
       }),
       ...(research.fullCallLogPreference === undefined || research.setKeepFullCallLog === undefined ? {} : {

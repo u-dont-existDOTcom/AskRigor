@@ -3,7 +3,7 @@ import type { Server } from "node:http";
 import {
   FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, InMemoryResearchContributorAccessStore,
   RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService, SIGN_IN_REFUSALS,
-  type ResearchErrorLogEntry, type ResearchFullCallLogEntry,
+  type ResearchErrorLogEntry, type ResearchFullCallLogEntry, type ResearchRecordEntry, type ResearchRecordStore, type ResearchRecordEntry, type ResearchRecordStore,
 } from "@askrigor/evidence-repository";
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair } from "jose";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -22,7 +22,7 @@ afterEach(async () => {
   await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => server.close(() => resolve()))));
 });
 
-async function setup(toolChallenge = true, afterVerification?: () => void) {
+async function setup(toolChallenge = true, afterVerification?: () => void, record?: ResearchRecordStore) {
   const signing = await generateKeyPair("RS256");
   const other = await generateKeyPair("RS256");
   const jwk = { ...await exportJWK(signing.publicKey), kid: "log-fixture" };
@@ -48,13 +48,15 @@ async function setup(toolChallenge = true, afterVerification?: () => void) {
   const fullWrites = vi.fn(async (entry: ResearchFullCallLogEntry) => { fullRows.push(structuredClone(entry)); return true; });
   const http = createAskRigorHttpServer({
     publicServerEnabled: true, researchContributorAccessService: service, oauthResourceServer: signedIn,
-    claudeOAuthResourceServer: signedIn,
+    claudeOAuthResourceServer: signedIn, researchRecord,
     ...(toolChallenge ? {} : { createMcpServer: (_profile, signIn) => {
       afterVerification?.();
       return createAskRigorServer("standard", { researchContributorAccessService: service, signIn, researchAccessRequired: true });
     } }),
-    researchErrorLog: { async record(entry) { errorRows.push(structuredClone(entry)); }, async sweep() { return 0; } },
-    researchFullCallLog: { record: fullWrites, async sweep() { return 0; } },
+    ...(record ? { researchRecord: record } : {
+      researchErrorLog: { async record(entry: ResearchErrorLogEntry) { errorRows.push(structuredClone(entry)); }, async sweep() { return 0; } },
+      researchFullCallLog: { record: fullWrites, async sweep() { return 0; } },
+    }),
   });
   servers.push(http);
   await new Promise<void>((resolve) => http.listen(0, "127.0.0.1", resolve));
@@ -86,6 +88,23 @@ async function setup(toolChallenge = true, afterVerification?: () => void) {
   };
   return { service, key, endpoint, call, tokenFor, errorRows, fullRows, fullWrites };
 }
+
+it("captures a finished signed-in call when only the private research record is configured", async () => {
+  const rows: ResearchRecordEntry[] = [];
+  const store: ResearchRecordStore = {
+    async preference() { return true; }, async append(entry) { rows.push(entry); return true; },
+    async setPreference() { return false; }, async noteFailure() {},
+    async list() { return { groups: [], notices: [] }; }, async steps() { return []; },
+    async deleteGroup() {}, async deleteAll() {},
+  };
+  const { call, tokenFor, key } = await setup(true, undefined, store);
+  await call(await tokenFor());
+  expect(rows).toHaveLength(1);
+  expect(rows[0]).toMatchObject({
+    accountKey: key, tool: "manage_research_access", arguments: { action: "inspect" }, route: "/mcp",
+    app: "chatgpt", outcome: "answered", result: { structuredContent: { ok: true } },
+  });
+});
 
 describe("sign-in facts", () => {
   it("keeps every reason in the stored anonymous row and distinguishes signature verification", async () => {
@@ -178,6 +197,33 @@ describe("sign-in facts", () => {
         claims: ["The synthetic client is [auth omitted]."],
       });
     }
+  });
+
+  it("persists a completed tool call before its reply, with a scrubbed title, and records a trusted HTTP refusal", async () => {
+    vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", "synthetic-full-call-log-receipt-signing-secret");
+    const entries: ResearchRecordEntry[] = [];
+    const store: ResearchRecordStore = {
+      preference: async () => true, append: async (entry) => { entries.push(entry); return true; }, noteFailure: async () => {},
+      setPreference: vi.fn(), deleteAll: vi.fn(), deleteGroup: vi.fn(), list: vi.fn(), steps: vi.fn(),
+    };
+    const { call, tokenFor, endpoint } = await setup(true, undefined, store);
+    const bearer = await tokenFor();
+    const plainAnswer = { researchTarget: subject + " " + clientId, text: "A synthetic claim.", claims: ["A synthetic claim."] };
+    await call(bearer, "manage_research_access", { action: "register_plain_answer", plainAnswer });
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({ tool: "manage_research_access", outcome: "answered",
+      grouping: { question: "[auth omitted] [auth omitted]" }, arguments: { plainAnswer: { researchTarget: "[auth omitted] [auth omitted]" } } });
+    const expired = await tokenFor("expired");
+    const refusal = await fetch(endpoint + "/claude", {
+      method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream",
+        authorization: "Bearer " + expired },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "search_pubmed",
+        arguments: { query: [subject, clientId, expired].join(" ") } } }),
+    });
+    expect(refusal.status).toBe(401);
+    expect(entries[1]).toMatchObject({ route: "/mcp/claude", tool: "search_pubmed", outcome: "refused",
+      arguments: { query: "[auth omitted] [auth omitted] [auth omitted]" }, result: { error: "invalid_token" } });
+    for (const secret of [subject, clientId, bearer, expired]) expect(JSON.stringify(entries)).not.toContain(secret);
   });
 
   it("keeps opted-in content including expired trusted JWTs, and an explicit off overrides a dev default", async () => {

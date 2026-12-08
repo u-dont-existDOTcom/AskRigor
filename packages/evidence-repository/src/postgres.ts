@@ -15,6 +15,7 @@ import type {
   TopicLinkContribution,
 } from "./contracts.js";
 import { deterministicUuid, sha256, stableJson } from "./hash.js";
+import { backfillResearchRecord, type ResearchRecordBackfillOptions } from "./research-record-backfill.js";
 import {
   prepareContribution,
   prepareFrontierContribution,
@@ -23,7 +24,7 @@ import {
   type PreparedFrontierContribution,
 } from "./prepare.js";
 
-export interface EvidenceRepositoryOptions {
+export interface EvidenceRepositoryOptions extends ResearchRecordBackfillOptions {
   connectionString: string;
   schema?: string;
   ssl?: PoolConfig["ssl"];
@@ -198,7 +199,7 @@ export class PostgresEvidenceRepository {
   readonly schema: string;
   private readonly pool: Pool;
 
-  constructor(options: EvidenceRepositoryOptions) {
+  constructor(private readonly options: EvidenceRepositoryOptions) {
     this.schema = assertSafeSchema(options.schema ?? "living_evidence");
     this.pool = new Pool(evidencePoolConfig(options));
   }
@@ -259,6 +260,7 @@ export class PostgresEvidenceRepository {
       "0048_atlas_caller_topic_review",
       "0053_research_sign_in_diagnostics",
       "0054_research_full_call_log",
+      "0055_research_record",
     ].map(async (migrationId) => ({
       migrationId,
       sql: await readFile(new URL(`../migrations/${migrationId}.sql`, import.meta.url), "utf8"),
@@ -274,6 +276,7 @@ export class PostgresEvidenceRepository {
           [migration.migrationId],
         );
         if (prior.rowCount === 0) {
+          if (migration.migrationId === "0055_research_record") await backfillResearchRecord(client, this.options);
           await client.query(
             "INSERT INTO schema_migrations (migration_id, migration_sha256) VALUES ($1, $2)",
             [migration.migrationId, migrationSha256],

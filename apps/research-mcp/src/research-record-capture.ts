@@ -1,0 +1,196 @@
+import { createHash, createHmac, randomUUID } from "node:crypto";
+import { mkdir, open, opendir, unlink } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import type { ResearchRecordEntry, ResearchRecordStore } from "@askrigor/evidence-repository";
+import { withinDeadline } from "./deadline.js";
+import { fullCallLogByDefault, scrubResearchJson } from "./research-full-call-log.js";
+import { FINALIZE_RESEARCH_CONTRACT, parseFinalizeResearchInput } from "./research-finalization-gate.js";
+import { researchReceiptSecretFromEnv } from "./research-receipts.js";
+import { readResearchMenu } from "./research-steering.js";
+
+type FinishedCall = Pick<ResearchRecordEntry, "tool" | "app" | "accountKey" | "receivedAt" | "arguments" | "result">;
+export type ResearchRecordGrouping = NonNullable<ResearchRecordEntry["grouping"]>;
+const object = (value: unknown): Record<string, unknown> => value !== null && typeof value === "object" && !Array.isArray(value)
+  ? value as Record<string, unknown> : {};
+const digest = (value: string) => createHash("sha256").update(value).digest("hex");
+const token = (value: unknown, prefix: string): value is string => typeof value === "string" && value.startsWith(prefix);
+
+function chatHint(app: string, meta: unknown): string | undefined {
+  const hint = object(meta)["openai/session"];
+  return app === "chatgpt" && typeof hint === "string" && hint.length > 0 ? hint : undefined;
+}
+
+/** Receipt fields are server outputs. Never index receipt-like words in user prose, questions or search results. */
+export function researchRecordGrouping(call: FinishedCall, meta?: unknown,
+  secret = process.env.ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL ?? researchReceiptSecretFromEnv()): ResearchRecordGrouping {
+  const group: ResearchRecordGrouping = {};
+  const args = object(call.arguments);
+  const reply = object(call.result);
+  const body = object(reply.structuredContent);
+  const hint = chatHint(call.app, meta);
+  if (secret && hint !== undefined) {
+    group.conversationDigest = createHmac("sha256", secret)
+      .update(JSON.stringify(["research-record/chatgpt/v1", call.accountKey, hint])).digest("hex");
+  }
+
+  // Gemini returns a receipt only after verifying the signed run for this account. The final check reports rejected
+  // places starting at one, including copies of an already presented receipt.
+  if (call.app === "gemini") {
+    const checked = call.tool === "finalize_research" && (body.status === "passed" || body.status === "blocked") &&
+      Array.isArray(body.refused_receipts);
+    if (token(body.gemini_receipt, "ar-ge1.")) group.receipts = [digest(body.gemini_receipt)];
+    if (group.receipts !== undefined || checked) {
+      const run = body.run ?? args.run;
+      if (token(run, "ar-gr1.")) group.registration = digest(run);
+    }
+    if (checked) {
+      group.finalized = true;
+      if (Array.isArray(args.receipts) && Array.isArray(body.refused_receipts)) {
+        const refused = new Set(body.refused_receipts);
+        group.verifiedReceipts = args.receipts.flatMap((item, index) =>
+          !refused.has(index + 1) && token(item, "ar-ge1.") ? [digest(item)] : []);
+      }
+    }
+    return group;
+  }
+
+  const issued = new Set<string>();
+  for (const receipt of [body.research_receipt, body.finalization_receipt]) {
+    if (token(receipt, "rr1~")) issued.add(digest(receipt));
+  }
+  // HRP core and some signed error results carry their receipt in a dedicated text block alone.
+  if (Array.isArray(reply.content)) for (const block of reply.content) {
+    const item = object(block);
+    if (item.type !== "text" || typeof item.text !== "string" || !item.text.startsWith("research_receipt: rr1~")) continue;
+    const receipt = /^research_receipt: (rr1~[^\s]+)(?:\s|$)/u.exec(item.text)?.[1];
+    if (receipt !== undefined) issued.add(digest(receipt));
+  }
+  if (issued.size > 0) group.receipts = [...issued];
+  if (call.tool === "manage_research_access" && body.ok === true) {
+    if (args.action === "register_plain_answer" && token(body.research_receipt, "rr1~plain_answer~")) {
+      group.registration = digest(body.research_receipt);
+      const question = object(args.plainAnswer).researchTarget;
+      if (typeof question === "string") group.question = question;
+    } else if (args.action === "plan_research" && body.researchMenu !== undefined) {
+      const menu = readResearchMenu(object(args.later_inputs));
+      const plain = object(menu.menu).plain_answer_receipt;
+      if (token(plain, "rr1~plain_answer~")) group.registration = digest(plain);
+    }
+  }
+  if (call.tool === "save_research_findings" && (body.status === "saved" || body.status === "existing_card") &&
+    token(args.finalization_receipt, "rr1~finalization~")) {
+    group.findingsSaved = true;
+    group.verifiedReceipts = [digest(args.finalization_receipt)];
+  }
+  if (call.tool !== "finalize_research" || body.contract !== FINALIZE_RESEARCH_CONTRACT) return group;
+  group.finalized = true;
+  const saved = object(object(body.findings_card).saved).status;
+  group.findingsSaved = saved === "saved" || saved === "already_saved";
+  const input = parseFinalizeResearchInput(args);
+  if (!input.success) return group;
+  group.question = input.data.research_target;
+  if (!Array.isArray(body.receipts_rejected) || typeof body.receipts_verified !== "number" || !body.receipts_verified) return group;
+  const rejected = new Set(body.receipts_rejected.map((r) => object(r).index));
+  const seen = new Set<string>();
+  const verified = input.data.receipts.filter((receipt, index) => {
+    if (seen.has(receipt)) return false;
+    seen.add(receipt);
+    return !rejected.has(index);
+  });
+  // The gate counts a valid but off-target discovery receipt as verified and also explicitly rejects it.
+  const offTarget = body.receipts_rejected.filter((r) =>
+    ["other_research_target", "no_research_target"].includes(String(object(r).reason))).length;
+  if (verified.length + offTarget !== body.receipts_verified) return group;
+  const plain = verified.filter((receipt) => token(receipt, "rr1~plain_answer~"));
+  const plainStatus = object(body.plain_answer).status;
+  // With multiple candidates, the public verdict doesn't identify the chosen registration. Leave that link open.
+  const validPlain = plain.length === 1 && (plainStatus === "registered" || plainStatus === "note_off") ? plain[0] : undefined;
+  group.verifiedReceipts = verified.filter((r) => !token(r, "rr1~plain_answer~") || r === validPlain).map(digest);
+  if (validPlain !== undefined) group.registration = digest(validPlain);
+  return group;
+}
+
+export const RESEARCH_RECORD_WRITE_WARNING =
+  "AskRigor could not confirm that this step was saved in your research record. Keep a copy of this result.";
+
+const LATE = Symbol("research record deadline");
+
+/** The underlying write may still commit. Both outcomes use the same event ID and reconcile in PostgreSQL. */
+async function bounded<T>(work: Promise<T>, milliseconds: number): Promise<T> {
+  const result = await withinDeadline<T | typeof LATE>(work, milliseconds, LATE);
+  if (result === LATE) throw new Error("Research record operation timed out");
+  return result;
+}
+
+/** Empty notice files identify just a pseudonymous account, time and event. Even an outage at the first preference
+ * read need not lose the day count. PostgreSQL checks eligibility at the original time before counting any notice. */
+export class ResearchRecordCapture {
+  private sweep?: Promise<void>;
+
+  constructor(private readonly store: Pick<ResearchRecordStore, "preference" | "append" | "noteFailure">,
+    private readonly options: { failureDirectory?: string; env?: NodeJS.ProcessEnv; deadlineMs?: number } = {}) {}
+
+  private wait<T>(work: Promise<T>): Promise<T> {
+    return bounded(work, this.options.deadlineMs ?? 2_000);
+  }
+
+  async flushFailures(accountKey?: string): Promise<void> {
+    if (accountKey !== undefined) return this.replay(accountKey);
+    this.sweep ??= this.replay().finally(() => { this.sweep = undefined; });
+    return this.sweep;
+  }
+
+  private async replay(only?: string): Promise<void> {
+    const directory = this.options.failureDirectory;
+    if (!directory) return;
+    const files = await opendir(directory).catch((error: NodeJS.ErrnoException) => {
+      if (error.code !== "ENOENT") throw error;
+    });
+    if (!files) return;
+    for await (const file of files) {
+      const parts = /^([a-f0-9]{64})-(\d{13})-([a-f0-9-]{36})$/u.exec(file.name);
+      if (!file.isFile() || !parts || (only !== undefined && parts[1] !== only)) continue;
+      const key = parts[1]!;
+      const dev = fullCallLogByDefault(key, this.options.env);
+      await this.wait(this.store.noteFailure(key, dev, new Date(Number(parts[2])).toISOString(), parts[3]!));
+      await unlink(join(directory, file.name)).catch((error: NodeJS.ErrnoException) => {
+        if (error.code !== "ENOENT") throw error;
+      });
+    }
+  }
+
+  private async journal(accountKey: string, receivedAt: string, callId: string): Promise<void> {
+    const directory = this.options.failureDirectory;
+    if (!directory || !/^[0-9a-f]{64}$/u.test(accountKey)) throw new Error("Research record notice directory unavailable");
+    await mkdir(directory, { mode: 0o700, recursive: true });
+    const file = await open(join(directory, [accountKey, Date.parse(receivedAt), callId].join("-")), "a", 0o600);
+    try { await file.sync(); } finally { await file.close(); }
+    for (const folder of [directory, dirname(directory)]) {
+      const handle = await open(folder, "r");
+      try { await handle.sync(); } finally { await handle.close(); }
+    }
+  }
+
+  /** Resolve before the reply is sent. The store repeats eligibility under the account lock at insert. */
+  async finished(call: Omit<ResearchRecordEntry, "callId" | "grouping">, meta: unknown,
+    secrets: readonly string[]): Promise<string | undefined> {
+    const { accountKey, receivedAt } = call;
+    const dev = fullCallLogByDefault(accountKey, this.options.env);
+    const callId = randomUUID();
+    try {
+      if (!await this.wait(this.store.preference(accountKey, dev))) return;
+      const hint = chatHint(call.app, meta);
+      const scrub = hint === undefined ? secrets : [...secrets, hint];
+      const clean = { ...call, arguments: JSON.parse(scrubResearchJson(call.arguments, scrub)) as unknown,
+        result: JSON.parse(scrubResearchJson(call.result, scrub)) as unknown };
+      const grouping = researchRecordGrouping(clean, meta, this.options.env?.ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL);
+      await this.wait(this.store.append({ ...clean, callId, grouping }, dev));
+    } catch {
+      try { await this.wait(this.store.noteFailure(accountKey, dev, receivedAt, callId)); } catch {
+        try { await this.wait(this.journal(accountKey, receivedAt, callId)); } catch { /* The caller still gets the warning. */ }
+      }
+      return RESEARCH_RECORD_WRITE_WARNING;
+    }
+    return;
+  }
+}

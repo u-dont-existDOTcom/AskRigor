@@ -1,3 +1,4 @@
+import { verifyResearchRecord } from "./research-record-postgres-acceptance.mts";
 import { printResearchLogs } from "./read-research-error-log.mts";
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
@@ -766,6 +767,7 @@ async function verify(
       "WITHDRAWAL_REVIEW_RACE_BROKE_ATOMICITY",
     );
     checks.push("withdrawal_review_race_has_atomic_terminal_state");
+    await verifyResearchRecord({ admin, restricted, checks, adminUrl, schema: SCHEMA });
 
     process.stdout.write(`${JSON.stringify({
       status: "PASS",
@@ -5324,6 +5326,8 @@ export async function verifyAtlasParticipation(context: {
         ...ATLAS_REPORT_ACCESS_FUNCTIONS, "withdraw_pending_research_contribution_proposals",
         "research_contribution_identity_keys", "append_research_full_call_log",
         "expire_research_full_call_log", "valid_research_sign_in_facts",
+        "append_research_record", "note_research_record_failure", "list_research_record",
+        "read_research_record_steps", "delete_research_record",
         ...DOSSIER_ACCESS_FUNCTIONS, ...ATLAS_NEWS_ACCESS_FUNCTIONS, ...DOSSIER_PUBLICATION_ACCESS_FUNCTIONS].sort().join(),
       `ATLAS_ACCESS_ROLE_FUNCTIONS_MISMATCH ${accessFunctions.join()}`,
     );

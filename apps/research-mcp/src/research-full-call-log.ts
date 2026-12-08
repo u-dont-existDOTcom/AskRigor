@@ -16,10 +16,22 @@ export async function fullCallLogPreference(service: Pick<ResearchContributorAcc
   return preference === null ? undefined : preference.enabled ?? fullCallLogByDefault(accountKey, env);
 }
 
-/** Shape the finished tool result without the transport envelope, then cap it at a UTF-8 boundary. */
-export function fullCallLogPayload(args: unknown, result: unknown, scrub: readonly string[]): string {
+/** Both private records use the same scrubber, including secrets appearing in JSON keys. */
+export function scrubResearchJson(input: unknown, scrub: readonly string[]): string {
   const omitAuth = (text: string) => scrub.reduce(
     (clean, secret) => secret.length === 0 ? clean : clean.replaceAll(secret, "[auth omitted]"), text);
+  return JSON.stringify(input ?? null, (_key, value: unknown) => {
+    if (typeof value === "string") return omitAuth(value);
+    if (value === null || typeof value !== "object" || Array.isArray(value)) return value;
+    const fields = Object.keys(value);
+    return fields.some((field) => omitAuth(field) !== field)
+      ? Object.fromEntries(Object.entries(value).map(([field, data]) => [omitAuth(field), data]))
+      : value;
+  });
+}
+
+/** Shape the finished tool result without the transport envelope, then cap it at a UTF-8 boundary. */
+export function fullCallLogPayload(args: unknown, result: unknown, scrub: readonly string[]): string {
   const response = result as Partial<CallToolResult> | null | undefined;
   const content = response?.content;
   const lastTextIndex = Array.isArray(content) ? content.findLastIndex((block) => block.type === "text") : -1;
@@ -29,14 +41,7 @@ export function fullCallLogPayload(args: unknown, result: unknown, scrub: readon
     result = { ...response, content: content.map((block, index) =>
       index === lastTextIndex ? { ...last, text: "[same as structuredContent]" } : block) };
   }
-  const text = JSON.stringify({ arguments: args ?? null, result: result ?? null }, (_key, value: unknown) => {
-    if (typeof value === "string") return omitAuth(value);
-    if (value === null || typeof value !== "object" || Array.isArray(value)) return value;
-    const fields = Object.keys(value);
-    return fields.some((field) => omitAuth(field) !== field)
-      ? Object.fromEntries(Object.entries(value).map(([field, data]) => [omitAuth(field), data]))
-      : value;
-  });
+  const text = scrubResearchJson({ arguments: args ?? null, result: result ?? null }, scrub);
   const bytes = Buffer.from(text);
   if (bytes.length <= FULL_CALL_LOG_PAYLOAD_BYTES) return text;
   let end = FULL_CALL_LOG_PAYLOAD_BYTES - Buffer.byteLength(FULL_CALL_LOG_TRUNCATED);

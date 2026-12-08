@@ -1,0 +1,152 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { researchAccountKeyForSubject, type ResearchRecordGroup, type ResearchRecordStep } from "@askrigor/evidence-repository";
+import {
+  privateRecordPageProblems, RECORD_PATH, type AtlasResearchRecord,
+} from "../apps/research-mcp/src/atlas/research-record-pages.js";
+import {
+  closeAtlasServers, fixture, OTHER_SUBJECT, SUBJECT, tokenFor,
+} from "./helpers/atlas-participation-fixture.js";
+
+afterEach(closeAtlasServers);
+
+const grouped = "a".repeat(64);
+const otherGroup = "b".repeat(64);
+const stamp = "2026-10-26T00:00:00.000000Z";
+const privateWords = "ARF-1000 <script>youtube.com</script>";
+
+function group(id: string, stepCount: number): ResearchRecordGroup {
+  return { id, day: stamp.slice(0, 10), question: `Which paper covers ${privateWords}?`, app: "chatgpt",
+    stepCount, finalized: true, findingsSaved: true };
+}
+
+function step(number: number): ResearchRecordStep {
+  return { id: String(number), receivedAt: stamp, app: "chatgpt", route: "/mcp", outcome: "answered",
+    tool: "search_pubmed", arguments: { query: `Private words ${number}` },
+    result: { content: [{ type: "text", text: privateWords }], structuredContent: {
+      pagination: { returned: 2 }, raw_metadata: { total_count: 54 }, data: [1, 2],
+    } }, cut: number === 3 };
+}
+
+async function researchFixture() {
+  let key = "";
+  let enabled = false;
+  const rows = new Map([[grouped, Array.from({ length: 7 }, (_, i) => step(i + 1))], ["ungrouped", [step(8)]]]);
+  const record: AtlasResearchRecord = {
+    async enabled(account) { return account === key && enabled; },
+    async setPreference(account, choice) {
+      if (account !== key) return false;
+      enabled = choice;
+      if (!choice) rows.clear();
+      return true;
+    },
+    async list(account) {
+      return account !== key ? { groups: [], notices: [] } : {
+        groups: [...rows].map(([id, steps]) => group(id, steps.length)),
+        notices: [{ day: "2026-10-26", kind: "failed", count: 3 }, { day: "2026-10-25", kind: "cut", count: 1 }],
+      };
+    },
+    async steps(account, id, options = {}) {
+      const own = account === key ? rows.get(id) ?? [] : [];
+      const start = options.after ? own.findIndex((row) => row.id === options.after!.id) + 1 : options.offset ?? 0;
+      return own.slice(start, start + (options.limit ?? own.length));
+    },
+    deleteGroup: vi.fn(async (account, id) => { if (account === key) rows.delete(id); }),
+    deleteAll: vi.fn(async (account) => { if (account === key) rows.clear(); }),
+  };
+  const f = await fixture({ researchRecord: record });
+  key = researchAccountKeyForSubject(f.settings.identitySecret, SUBJECT);
+  return { ...f, rows, key, record, cookie: await f.signIn(), other: await f.signIn(OTHER_SUBJECT) };
+}
+
+describe("the signed-in Atlas research record", () => {
+  it("shows groups, losses by UTC day, and what AskRigor never sees, on the owning account alone", async () => {
+    const f = await researchFixture();
+    const account = await f.get("/atlas/account", f.cookie);
+    expect(account.response.status).toBe(200);
+    expect(account.response.headers.get("cache-control")).toBe("private, no-store");
+    expect(account.body).toContain("My research record");
+    expect(account.body).toContain("Which paper covers ARF-1000 &lt;script&gt;youtube.com&lt;/script&gt;?");
+    expect(account.body).toContain("2026-10-26 (UTC) · ChatGPT · 7 steps · Reached final check · Findings saved");
+    expect(account.body).toContain("Ungrouped steps");
+    expect(account.body).toContain("2026-10-26 (UTC) · 3 steps that could not be saved");
+    expect(account.body).toContain("2026-10-25 (UTC) · 1 step with only part of the call saved");
+    expect(account.body).toContain("AI's own reasoning, the text it writes between calls, pages it reads with its own browser,");
+    expect(account.body).toContain("an answer it never sends to the final check");
+    expect(account.body).not.toContain("<script>");
+    expect((await f.get("/atlas/account", f.other)).body).not.toContain("Which paper");
+    expect((await f.get("/atlas/account")).body).not.toContain("Keep my research record");
+    for (const suffix of ["", "/download"]) {
+      const path = `${RECORD_PATH}/${grouped}${suffix}`;
+      expect((await f.get(path, f.other)).response.status).toBe(404);
+      expect((await f.get(path)).response.status).toBe(403);
+    }
+    expect(privateRecordPageProblems('<pre class="record-text"><script>alert(1)</script></pre>')).toContain("script");
+    expect(privateRecordPageProblems('<a href="https://youtube.com">paper</a>')).toContain("youtube_link");
+  });
+
+  it("shows paged, folded steps and downloads the complete research in order with no HTML interpretation", async () => {
+    const f = await researchFixture();
+    const path = `${RECORD_PATH}/${grouped}`;
+    f.rows.get(grouped)![0] = { ...step(1), tool: "continue_open_full_text", arguments: { document_handle: "example" },
+      result: { structuredContent: { source: { primary_identifier: "PMC12345" }, blocks: ["text", "more text"] } } };
+    const page = await f.get(path, f.cookie);
+    expect(page.response.status).toBe(200);
+    expect(page.response.headers.get("referrer-policy")).toBe("no-referrer");
+    expect(page.body.match(/<details>/gu)).toHaveLength(5);
+    expect(page.body).toContain("continue_open_full_text · PMC12345 · 2 text blocks · answered");
+    expect(page.body).toContain("search_pubmed · Private words 2 · 2 returned · 54 found · answered");
+    expect(page.body).toContain("Only part of this call was saved.");
+    expect(page.body).toContain("&lt;script&gt;youtube.com&lt;/script&gt;");
+    expect(page.body).toContain("Next steps");
+    expect((await f.get(`${path}?offset=5`, f.cookie)).body.match(/<details>/gu)).toHaveLength(2);
+    expect((await f.get(`${path}?offset=-1`, f.cookie)).response.status).toBe(400);
+    const download = await f.get(`${path}/download`, f.cookie);
+    expect(download.response.headers.get("cache-control")).toBe("private, no-store");
+    expect(download.response.headers.get("content-disposition")).toContain("attachment");
+    expect(download.response.headers.get("content-type")).toContain("application/json");
+    expect(JSON.parse(download.body)).toEqual({ research: grouped, steps: f.rows.get(grouped) });
+    expect((await f.get(`${RECORD_PATH}/ungrouped`, f.cookie)).body).toContain("Private words 8");
+  });
+
+  it("also erases the record using Delete everything and lets the person retry a failed deletion", async () => {
+    const f = await researchFixture();
+    const action = "/atlas/account/delete";
+    const page = await f.get("/atlas/account", f.cookie);
+    expect(page.body).toContain("my reports and my saved research record");
+    const fields = { csrf: tokenFor(page.body, action), confirm: "yes", return: "/atlas/account" };
+    vi.mocked(f.record.deleteAll).mockRejectedValueOnce(new Error("store unavailable"));
+    expect((await f.post(action, fields, { cookie: f.cookie })).status).toBe(503);
+    expect(f.rows.size).toBe(2);
+    const erased = await f.post(action, fields, { cookie: f.cookie });
+    expect(erased.status).toBe(303);
+    expect(erased.headers.get("location")).toContain("forgotten-with-record");
+    expect(f.rows.size).toBe(0);
+  });
+
+  it("binds consent and confirmed deletion to the session, action and research, ignoring supplied account keys", async () => {
+    const f = await researchFixture();
+    const body = (await f.get("/atlas/account", f.cookie)).body;
+    const pref = `${RECORD_PATH}/preference`;
+    const prefToken = tokenFor(body, pref);
+    expect((await f.post(pref, { keep: "on", csrf: prefToken }, { cookie: f.other })).status).toBe(403);
+    expect((await f.post(pref, { keep: "on", csrf: prefToken }, { cookie: f.cookie, origin: "https://elsewhere.example" })).status).toBe(403);
+    expect((await f.post(pref, { keep: "on", csrf: prefToken }, { cookie: f.cookie })).status).toBe(303);
+    expect((await f.get("/atlas/account", f.cookie)).body).toContain('<option value="on" selected>On</option>');
+    const path = `${RECORD_PATH}/${grouped}`;
+    const del = `${path}/delete`;
+    const csrf = tokenFor((await f.get(path, f.cookie)).body, del);
+    expect((await f.post(del, { csrf }, { cookie: f.cookie })).status).toBe(422);
+    expect((await f.post(`${RECORD_PATH}/${otherGroup}/delete`, { csrf, confirm: "yes" }, { cookie: f.cookie })).status).toBe(403);
+    expect((await f.post(del, { csrf, confirm: "yes", accountKey: f.key }, { cookie: f.other })).status).toBe(403);
+    expect((await f.post(del, { csrf, confirm: "yes" }, { cookie: f.cookie })).status).toBe(303);
+    expect(f.record.deleteGroup).toHaveBeenCalledWith(f.key, grouped);
+    expect([...f.rows.keys()]).toEqual(["ungrouped"]);
+    const all = `${RECORD_PATH}/delete-all`;
+    expect((await f.post(all, { csrf, confirm: "yes" }, { cookie: f.cookie })).status).toBe(403);
+    expect((await f.post(all, { csrf: tokenFor(body, all), confirm: "yes" }, { cookie: f.cookie })).status).toBe(303);
+    expect(f.record.deleteAll).toHaveBeenCalledWith(f.key);
+    expect(f.rows.size).toBe(0);
+    expect((await f.post(pref, { keep: "off", csrf: prefToken }, { cookie: f.cookie })).status).toBe(303);
+    expect(await f.record.enabled(f.key)).toBe(false);
+  });
+});

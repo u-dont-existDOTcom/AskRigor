@@ -32,7 +32,7 @@ docker run --detach --name "$container_name" \
 
 ready=false
 for _ in $(seq 1 45); do
-  if docker exec "$container_name" pg_isready \
+  if docker exec "$container_name" pg_isready --host 127.0.0.1 \
     --username askrigor_migrator --dbname askrigor_living_evidence >/dev/null 2>&1; then
     ready=true
     break

@@ -1,0 +1,46 @@
+# W34 · Saving research steps for the person who ran them
+
+On 2 December the owner asked to be able to reconstruct research and start later work from it. On 8 December he reported losing work and made saving steps the first priority. This draft stacks on W33. It covers collection and private readback. It does not require refreshing an app.
+
+## What a person can recover
+
+Save both halves of a finished MCP tool call, including errors and full-text reads, after removing known sign-in values. PostgreSQL holds the account's steps in ordinary backed-up tables. Store each identical result only once per account. Do not discard another day's steps because an account is busy. Import surviving W33 rows for eligible accounts once. Preserve the fact that an old row was cut. A prior call that neither record captured cannot be reconstructed.
+
+An active dev account starts on and other accounts start off. The person's saved choice wins. Turning off or revoking access deletes the record. Deleting just one research leaves other researches alone. The private Atlas account page offers folded steps, a file for each research, and dated counts of incomplete or missing writes. The maintainer can inspect an exact account in a terminal. Everyone else's default is an open decision for the owner.
+
+## Which steps belong together
+
+Use verified receipts to connect a final check with the recorded calls they identify. A plain-answer registration can start a research. An exact conversation hint, when present, lets later work follow the registration in that conversation. Keep only an account-bound keyed digest of the hint. A question's words, access token, account, route or nearness in time cannot identify a conversation.
+
+OpenAI documents the optional tool-call key `openai/session` as a conversation ID. Claude Code HTTP captures show a tool-use identifier and progress tokens that change between calls. Gemini CLI constructs a progress token for each call. Neither value is a conversation link. Gemini can still supply AskRigor’s own signed research-run handle on the supported final-check path. There was no private production capture and there is no verified stable hint for Claude or Gemini's consumer web apps. Ambiguous calls remain readable under Ungrouped steps.
+
+- [ChatGPT client metadata](https://developers.openai.com/plugins/reference)
+- [Claude Code HTTP wire observations](https://github.com/anthropics/claude-code/issues/41836)
+- [Gemini CLI MCP client](https://github.com/google-gemini/gemini-cli/blob/main/packages/core/src/tools/mcp-client.ts)
+
+AskRigor never receives the AI's reasoning, text it writes between calls, pages it opens in its own browser or a final answer it never passes to `finalize_research`.
+
+## Verification and release
+
+Exercise the ordinary account default, saved choices, simultaneous chats, ambiguous calls, secret removal, full payloads, failed writes, inherited cuts, deletion, terminal and signed-in access, and PostgreSQL role permissions. Replay public synthetic data through the local database, including long reads, repeated results and varied calls. Report the uncompressed payload, actual stored bytes, and extrapolation at 2,000 calls per day. Relation and index space, backups and write-ahead logging must be distinguished from a payload-only measurement.
+
+### Local PostgreSQL replay
+
+`npm run contributor-access:postgres-acceptance` runs a 150-call research through the restricted write role, using only synthetic identifiers and tracked public prose. It includes 98 search pages, 50 full-text reads (40 distinct, 24,000 to 47,400 characters), registration and a final check. There were 140 distinct results. The projection scales this particular mix by 2,000/150, rounded up to whole bytes.
+
+| What was measured | 150 calls | Projection per 2,000 calls |
+| --- | ---: | ---: |
+| Arguments and results before deduplication or compression | 2,437,743 B | 32,503,240 B |
+| After deduplication, before compression | 2,164,947 B | 28,865,960 B |
+| Compressed stored payload | 1,256,501 B | 16,753,347 B |
+| Growth of tables, indexes and TOAST, in allocated pages | 1,769,472 B | 23,592,960 B |
+
+Physical growth includes the record's metadata and allocated database pages. It excludes WAL, backups and other database traffic. Research with PDFs, large images or unusually repetitive reads can have a different footprint. The release capacity decision should use free space and actual traffic.
+
+The release operator checks free space for the database, write-ahead log and backups first, drains old writers, pauses the diagnostic sweeper, applies the migration with the configured dev account list, verifies migration counts, applies narrow role grants and checks backup and restore on a private scratch database. The owner approves accurate public privacy wording before release. A rollback to an older writer stops durable capture. Preserve the tables and verify deletions when returning to service.
+
+## Next stages
+
+**Stage 2.** Let `askrigor_holds` show previously completed searches on the same question for this signed-in account, with dates, result counts and sources already read. Let a chat request pages of its own earlier steps by opaque record ID and bounded cursor. ChatGPT and Claude can use the existing account tool's later-inputs paging pattern. Gemini lacks that account tool and its regular catalog omits later inputs. For a reader available in all three apps, batch the smallest shared list change with the entries waiting for refresh. Reading an old record must respect deletions and the account boundary.
+
+**Stage 3.** Use the owner's 453 3b layers on Atlas pages, with a short answer, expandable study results and source details. Design consent and review for any material offered to the public Atlas. Keep the originating account's private record private. Stage 1 copies no step to public Atlas.

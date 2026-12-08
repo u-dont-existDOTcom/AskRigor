@@ -1,0 +1,253 @@
+import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
+import { readdir, readFile } from "node:fs/promises";
+import { printResearchRecord } from "./read-research-record.mts";
+import { Pool } from "pg";
+import {
+  FULL_CALL_LOG_TRUNCATED, PostgresEvidenceRepository, PostgresResearchRecordStore,
+} from "@askrigor/evidence-repository";
+
+const digest = (text: string) => createHash("sha256").update(text).digest("hex");
+const dev = digest("synthetic-research-record-acceptance-dev");
+const ordinary = digest("synthetic-research-record-acceptance-ordinary");
+
+type Entry = Parameters<PostgresResearchRecordStore["append"]>[0];
+type Context = { admin: Pool; restricted: Pool; schema: string; adminUrl: string; checks: string[] };
+
+function call(key: string, number: number, time: number): Entry {
+  const id = String(number).padStart(12, "0");
+  return {
+    callId: `dcfa4200-d0d3-407d-83e7-${id}`, accountKey: key, receivedAt: new Date(time + number).toISOString(),
+    route: "/mcp", app: "chatgpt", tool: "search_pubmed", outcome: "answered",
+    arguments: { query: "Synthetic research", page: number }, result: { content: [{ type: "text", text: "Synthetic result" }] },
+  };
+}
+
+async function seedAccounts(admin: Pool, schema: string) {
+  await admin.query(`INSERT INTO ${schema}.research_use_accounts
+    (account_key, status, mode, activated_at, created_at, updated_at)
+    VALUES ($1, 'ACTIVE', 'PAID_PRIVATE', now(), now(), now()), ($2, 'ACTIVE', 'PAID_PRIVATE', now(), now(), now())`,
+  [dev, ordinary]);
+}
+
+/** All of the prose is from tracked public documentation. Use different real paragraphs, identifiers and result pages
+ * instead of repeating filler or using random bytes. This workload represents sizes and redundancy, not a real person's calls. */
+async function replayEntries(time: number): Promise<Entry[]> {
+  const files = [
+    "external-study-evidence-sources", "optional-external-study-evidence-adapters", "treatment-landscape-workflow",
+    "forum-outlier-and-reddit-retrieval-playbook", "public-review-checklist", "public-evidence-gap-intake",
+    "synthetic-evidence-gap-lab", "retraction-watch-snapshot",
+  ];
+  const corpus = (await Promise.all(files.map((name) =>
+    readFile(new URL(`../docs/${name}.md`, import.meta.url), "utf8")))).join("\n");
+  const corpusLoop = corpus + corpus;
+  const excerpt = (seed: number, size: number) => {
+    const start = (7919 * seed) % corpus.length;
+    return corpusLoop.slice(start, start + size);
+  };
+  const conversationDigest = digest("synthetic research conversation");
+  const question = "How comparable are the reported findings across the included studies?";
+  const entries: Entry[] = [];
+  for (let i = 0; i < 150; i++) {
+    const base = call(dev, i, time);
+    const grouping = { conversationDigest, receipts: [digest(`synthetic receipt ${i}`)] };
+    if (i === 0) {
+      entries.push({ ...base, tool: "manage_research_access", arguments: { action: "register_plain_answer", plainAnswer: { researchTarget: question,
+        text: "The included studies may differ in design and reporting." } }, result: { content: [{ type: "text", text: "Plain answer registered." }] },
+        grouping: { ...grouping, registration: grouping.receipts[0]!, question } });
+    } else if (i <= 98) {
+      const records = Array.from({ length: 12 }, (_, j) => ({
+        id: `synthetic-study-${i}-${j}`, title: excerpt(i * 12 + j, 64), abstract: excerpt(i * 12 + j + 37, 400 + 11 * j),
+      }));
+      entries.push({ ...base, grouping, arguments: { query: `synthetic comparison ${i}`, limit: 12 },
+        result: { content: [{ type: "text", text: "Found 12 records." }], structuredContent: { records } } });
+    } else if (i < 149) {
+      // Forty different reads (24–48k characters) and ten reads of precisely the same paper, as in a repeated lookup.
+      const paper = (i - 99) % 40;
+      const id = `synthetic-study-${paper}`;
+      const body = excerpt(paper + 5, 24_000 + 600 * paper);
+      entries.push({ ...base, grouping, tool: "acquire_open_full_text", arguments: { locator: id },
+        result: { content: [{ type: "text", text: "Full text follows." }], structuredContent: { id, text: body } } });
+    } else {
+      entries.push({ ...base, tool: "finalize_research", arguments: { researchTarget: question },
+        grouping: { ...grouping, verifiedReceipts: entries.flatMap((item) => item.grouping!.receipts!), finalized: true, question },
+        result: { content: [{ type: "text", text: "Synthetic final check complete." }] } });
+    }
+  }
+  return entries;
+}
+
+async function measureReplay(context: Context, store: PostgresResearchRecordStore) {
+  const { admin, schema } = context;
+  const size = async () => Number((await admin.query(`SELECT SUM(pg_total_relation_size(oid)) AS bytes FROM pg_class
+    WHERE relnamespace = $1::regnamespace AND relkind = 'r' AND relname LIKE 'research_record_%'`, [schema])).rows[0].bytes);
+  const before = await size();
+  for (const entry of await replayEntries(Date.now() + 1000)) assert.equal(await store.append(entry, true), true);
+  const { rows: [stats] } = await admin.query(`WITH arguments AS (
+      SELECT COUNT(*) AS calls, SUM(octet_length(s.arguments_text)) AS raw, SUM(pg_column_size(s.arguments_text)) AS stored,
+             SUM(octet_length(r.result_text)) AS all_results
+        FROM ${schema}.research_record_steps s JOIN ${schema}.research_record_results r
+          ON (r.account_key, r.result_hash) = (s.account_key, s.result_hash) WHERE s.account_key = $1),
+    results AS (SELECT COUNT(*) AS distinct_results, SUM(octet_length(result_text)) AS raw,
+                       SUM(pg_column_size(result_text)) AS stored FROM ${schema}.research_record_results WHERE account_key = $1)
+    SELECT calls::integer, distinct_results::integer, (arguments.raw + all_results)::integer AS logical_bytes,
+           (arguments.raw + results.raw)::integer AS deduplicated_bytes, (arguments.stored + results.stored)::integer AS compressed_bytes
+      FROM arguments, results`, [dev]);
+  assert.equal(stats.calls, 150);
+  assert.equal(stats.distinct_results, 140);
+  assert.ok(stats.logical_bytes > stats.deduplicated_bytes && stats.deduplicated_bytes > stats.compressed_bytes);
+  const relationGrowth = await size() - before;
+  process.stdout.write(JSON.stringify({ research_record_replay: { ...stats, relation_growth_bytes: relationGrowth,
+    at_2000_calls: { logical_bytes: Math.ceil(stats.logical_bytes * 2000 / 150),
+      compressed_bytes: Math.ceil(stats.compressed_bytes * 2000 / 150), relation_growth_bytes: Math.ceil(relationGrowth * 2000 / 150) } } }) + "\n");
+}
+
+/** Upgrade an actual pre-0055 schema, including W33's cut and text-only-app markers. */
+async function verifyBackfill({ adminUrl, checks }: Context): Promise<void> {
+  const admin = new Pool({ connectionString: adminUrl, max: 1 });
+  const schema = "w34_record_upgrade";
+  const migrator = new PostgresEvidenceRepository({ connectionString: adminUrl, schema, devAccountReferences: new Set([dev.slice(0, 12)]) });
+  const migrations = new URL("../packages/evidence-repository/migrations/", import.meta.url);
+  const structuredContent = { matches: 4 };
+  const oldPayload = JSON.stringify({ arguments: { query: "public synthetic fixture" },
+    result: { content: [{ type: "text", text: "[same as structuredContent]" }], structuredContent } });
+  const fragment = '{"arguments":{"query":"synthetic"},"result":"' + "x".repeat(240_000) + FULL_CALL_LOG_TRUNCATED;
+  await admin.query(`CREATE SCHEMA ${schema}`);
+  try {
+    const client = await admin.connect();
+    try {
+      await client.query("BEGIN");
+      const names = (await readdir(migrations)).filter((name) =>
+        /^\d{4}_.*\.sql$/u.test(name) && !name.endsWith("_down.sql") && name < "0055_").sort();
+      assert.equal(names.at(-1), "0054_research_full_call_log.sql");
+      for (const filename of names) {
+        const sql = await readFile(new URL(filename, migrations), "utf8");
+        await client.query(sql.replaceAll("__SCHEMA__", schema));
+        await client.query(`INSERT INTO ${schema}.schema_migrations(migration_id, migration_sha256) VALUES ($1,$2)`,
+          [filename.slice(0, -4), digest(sql)]);
+      }
+      await client.query("COMMIT");
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally { client.release(); }
+
+    await seedAccounts(admin, schema);
+    await admin.query(`INSERT INTO ${schema}.research_full_call_log
+      (account_key,received_at,duration_ms,route,app,tool,outcome,payload,daily_cap)
+      SELECT key, clock_timestamp(), 2, '/mcp', 'chatgpt', 'search_pubmed','answered',payload,200 FROM
+        (VALUES ($1::text,$3::text), ($1,$4), ($2,$3)) AS fixture(key,payload)`, [dev, ordinary, oldPayload, fragment]);
+    await migrator.migrate();
+    const reader = await admin.connect();
+    try {
+      await reader.query("BEGIN READ ONLY");
+      await reader.query("SET LOCAL ROLE askrigor_error_log_reader");
+      const found = await reader.query(`SELECT ${schema}.resolve_research_record_account($1) AS key`, [dev.slice(0, 12)]);
+      assert.deepEqual(found.rows, [{ key: dev }]);
+      for (const role of ["askrigor_reader", "askrigor_research_access"]) {
+        const access = await reader.query("SELECT has_function_privilege($1,$2,'EXECUTE') AS allowed",
+          [role, schema + ".resolve_research_record_account(text)"]);
+        assert.equal(access.rows[0].allowed, false);
+      }
+      const store = new PostgresResearchRecordStore(reader, schema);
+      const day = new Date();
+      const printed: string[] = [];
+      await printResearchRecord(store, { mode: "list", accountKey: dev }, async (line) => { printed.push(line); });
+      assert.ok(printed.length > 0, "maintainer can see the imported record");
+      printed.length = 0;
+      await printResearchRecord(store, { mode: "steps", accountKey: dev, groupId: "all",
+        from: new Date(day.getTime() - 60_000).toISOString(), to: new Date(day.getTime() + 60_000).toISOString() },
+      async (line) => { printed.push(line); });
+      assert.equal(printed.length, 2);
+      const imported = printed.map((line) => JSON.parse(line));
+      assert.ok(imported.some((step) => step.result?.content?.[0]?.text === JSON.stringify(structuredContent)));
+      assert.ok(imported.some((step) => step.cut === true && step.result === fragment));
+      assert.deepEqual(await store.steps(ordinary, "all"), []);
+      const rights = await reader.query(`SELECT has_table_privilege(current_user, $1, 'INSERT,UPDATE,DELETE') AS mutate`,
+        [schema + ".research_record_steps"]);
+      assert.equal(rights.rows[0].mutate, false);
+      await reader.query("ROLLBACK");
+    } finally { reader.release(true); }
+
+    const store = new PostgresResearchRecordStore(admin, schema);
+    await store.deleteAll(dev);
+    await migrator.migrate();
+    assert.deepEqual(await store.steps(dev, "all"), [], "re-running migrate must not resurrect deleted history");
+    checks.push("w33_upgrade_keeps_only_consenting_history_restores_text_marks_cuts_and_never_restores_erased_rows");
+  } finally {
+    await migrator.close();
+    await admin.query(`DROP SCHEMA ${schema} CASCADE`);
+    await admin.end();
+  }
+}
+
+export async function verifyResearchRecord(context: Context): Promise<void> {
+  await verifyBackfill(context);
+  const { admin, restricted, schema, checks } = context;
+  const store = new PostgresResearchRecordStore(restricted, schema);
+  await seedAccounts(admin, schema);
+  try {
+    await measureReplay(context, store);
+    assert.equal(await store.append(call(ordinary, 1, Date.now()), false), false, "ordinary accounts default off");
+    assert.equal(await store.setPreference(ordinary, true), true);
+    const time = Date.now() + 1000;
+    const threadA = digest("synthetic chat A");
+    const threadB = digest("synthetic chat B");
+    const paperReceipt = digest("synthetic shared paper");
+    // Both chats run on one account at the same time. Only A's final explicitly verifies the paper from B.
+    const concurrent = [
+      { ...call(ordinary, 1, time), grouping: { conversationDigest: threadA } },
+      { ...call(ordinary, 2, time), grouping: { conversationDigest: threadB } },
+      { ...call(ordinary, 3, time), grouping: { conversationDigest: threadB, receipts: [paperReceipt] } },
+      call(ordinary, 4, time),
+      { ...call(ordinary, 5, time), tool: "finalize_research",
+        grouping: { conversationDigest: threadA, verifiedReceipts: [paperReceipt], finalized: true } },
+    ];
+    assert.deepEqual(await Promise.all(concurrent.map((entry) => store.append(entry, false))), concurrent.map(() => true));
+    const groups = (await store.list(ordinary)).groups;
+    assert.equal(groups.length, 3);
+    const finished = groups.find((group) => group.finalized)!;
+    assert.equal(finished.stepCount, 3);
+    assert.deepEqual((await store.steps(ordinary, finished.id)).map((step) => (step.arguments as { page: number }).page), [1, 3, 5]);
+    assert.equal((await store.steps(dev, finished.id)).length, 0, "group cannot cross account");
+    await store.deleteGroup(ordinary, finished.id);
+    assert.deepEqual((await store.steps(ordinary, "all")).map((step) => (step.arguments as { page: number }).page), [2, 4]);
+
+    const runDigest = digest("synthetic validated Gemini run");
+    for (const i of [300, 301]) assert.equal(await store.append({ ...call(ordinary, i, time),
+      route: "/mcp/gemini", app: "gemini", grouping: { registration: runDigest } }, false), true);
+    const run = (await store.list(ordinary)).groups.find((item) => item.app === "gemini");
+    assert.ok(run?.stepCount === 2 && run.id !== "ungrouped", "signed Gemini run groups without a chat hint");
+
+    // Pass the ordinary W33 quota and byte limit on this same UTC day, retaining the complete old-limit-plus payload.
+    for (let i = 6; i <= 206; i++) assert.equal(await store.append(call(ordinary, i, time), false), true);
+    const large = { ...call(ordinary, 207, time), result: { text: "synthetic ☕".repeat(30_000) } };
+    assert.equal(await store.append(large, false), true);
+    assert.deepEqual((await store.steps(ordinary, "all", { from: large.receivedAt }))[0]?.result, large.result);
+    const failed = call(ordinary, 208, time);
+    await assert.rejects(store.append({ ...failed, outcome: "invalid-for-test" }, false), { code: "23514" });
+    await store.noteFailure(ordinary, false, failed.receivedAt, failed.callId);
+    await store.noteFailure(ordinary, false, failed.receivedAt, failed.callId);
+    assert.deepEqual((await store.list(ordinary)).notices, [{ kind: "failed", day: failed.receivedAt.slice(0, 10), count: 1 }]);
+    assert.equal(await store.append(failed, false), true);
+    assert.deepEqual((await store.list(ordinary)).notices, [], "successful retry cleared its one failure");
+    checks.push("concurrent_chats_receipts_ungrouped_scoped_delete_uncapped_payload_and_dated_write_failure");
+    assert.equal(await store.setPreference(ordinary, false), true);
+    const count = async (table: string, key: string) => Number((await admin.query(
+      `SELECT count(*) AS count FROM ${schema}.${table} WHERE account_key = $1`, [key])).rows[0].count);
+    for (const table of ["research_record_steps", "research_record_results"]) {
+      assert.equal(await count(table, ordinary), 0, "opt-out erased the steps and their content");
+      const relation = `${schema}.${table}`;
+      assert.equal((await admin.query("SELECT relpersistence FROM pg_class WHERE oid = $1::regclass", [relation])).rows[0].relpersistence, "p");
+      const { rows: [grants] } = await admin.query(`SELECT has_table_privilege('askrigor_reader', $1, 'SELECT') AS atlas,
+        has_table_privilege('askrigor_research_access', $1, 'SELECT') AS runtime`, [relation]);
+      assert.deepEqual(grants, { atlas: false, runtime: false });
+    }
+    await admin.query(`UPDATE ${schema}.research_use_accounts SET status = 'REVOKED', mode = NULL, activated_at = NULL, revoked_at = now() WHERE account_key = $1`, [dev]);
+    assert.equal(await count("research_record_steps", dev), 0, "revoke erased steps");
+    assert.equal(await count("research_record_results", dev), 0, "revoke erased contents");
+    checks.push("durable_private_research_record_default_consent_content_hash_compression_and_revocation");
+  } finally {
+    await admin.query(`DELETE FROM ${schema}.research_use_accounts WHERE account_key IN ($1,$2)`, [dev, ordinary]);
+  }
+}
