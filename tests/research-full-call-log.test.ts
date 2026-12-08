@@ -95,6 +95,7 @@ it("captures a finished signed-in call when only the private research record is 
     async preference() { return true; }, async append(entry) { rows.push(entry); return true; },
     async setPreference() { return false; }, async noteFailure() {},
     async list() { return { groups: [], notices: [] }; }, async steps() { return []; },
+    async exportIds() { return []; }, async stepsById() { return []; },
     async deleteGroup() {}, async deleteAll() {},
   };
   const { call, tokenFor, key } = await setup(true, undefined, store);
@@ -201,15 +202,19 @@ describe("sign-in facts", () => {
 
   it("persists a completed tool call before its reply, with a scrubbed title, and records a trusted HTTP refusal", async () => {
     vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", "synthetic-full-call-log-receipt-signing-secret");
+    let enabled = true;
     const entries: ResearchRecordEntry[] = [];
     const store: ResearchRecordStore = {
-      preference: async () => true, append: async (entry) => { entries.push(entry); return true; }, noteFailure: async () => {},
+      preference: async () => enabled, append: async (entry) => { entries.push(entry); return true; }, noteFailure: async () => {},
       setPreference: vi.fn(), deleteAll: vi.fn(), deleteGroup: vi.fn(), list: vi.fn(), steps: vi.fn(),
+      exportIds: vi.fn(), stepsById: vi.fn(),
     };
     const { call, tokenFor, endpoint } = await setup(true, undefined, store);
     const bearer = await tokenFor();
     const plainAnswer = { researchTarget: subject + " " + clientId, text: "A synthetic claim.", claims: ["A synthetic claim."] };
-    await call(bearer, "manage_research_access", { action: "register_plain_answer", plainAnswer });
+    const register = () => call(bearer, "manage_research_access", { action: "register_plain_answer", plainAnswer });
+    const on = await register();
+    expect(on).toMatch(/record is on/i);
     expect(entries).toHaveLength(1);
     expect(entries[0]).toMatchObject({ tool: "manage_research_access", outcome: "answered",
       grouping: { question: "[auth omitted] [auth omitted]" }, arguments: { plainAnswer: { researchTarget: "[auth omitted] [auth omitted]" } } });
@@ -223,6 +228,10 @@ describe("sign-in facts", () => {
     expect(refusal.status).toBe(401);
     expect(entries[1]).toMatchObject({ route: "/mcp/claude", tool: "search_pubmed", outcome: "refused",
       arguments: { query: "[auth omitted] [auth omitted] [auth omitted]" }, result: { error: "invalid_token" } });
+    expect(refusal.headers.get("x-askrigor-research-record")).toMatch(/kept|saved/i);
+    enabled = false;
+    expect(await register()).toMatch(/record is off/i);
+    expect(entries).toHaveLength(2);
     for (const secret of [subject, clientId, bearer, expired]) expect(JSON.stringify(entries)).not.toContain(secret);
   });
 

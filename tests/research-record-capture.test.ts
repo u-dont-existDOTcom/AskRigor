@@ -37,15 +37,16 @@ describe("durable research record capture", () => {
     const structuredContent = { ...call.result.structuredContent, text: large };
     const raw = { ...call, result: { _meta: { [subject]: hint }, extension: { value: clientId },
       content: [{ type: "text", text: JSON.stringify(structuredContent) }], structuredContent } };
+    const notice = "Your research record is on and this step was kept.\n" + RESEARCH_NOTE_GUIDANCE;
     expect(await record.finished(raw, { "openai/session": hint, "openai/subject": "ignored" }, [subject, clientId, bearer]))
-      .toBe(RESEARCH_NOTE_GUIDANCE);
+      .toBe(notice);
     expect(entries).toHaveLength(1);
     const row = entries[0]!;
     for (const privateValue of [subject, clientId, bearer, hint]) expect(JSON.stringify(row)).not.toContain(privateValue);
     expect(row.grouping?.question).toBe(Array(4).fill("[auth omitted]").join(" "));
     expect(row.result).toMatchObject({ _meta: { "[auth omitted]": "[auth omitted]" }, extension: { value: "[auth omitted]" },
-      structuredContent: { text: large, research_record_guidance: RESEARCH_NOTE_GUIDANCE }, content: [
-        { text: RESEARCH_NOTE_GUIDANCE }, { text: JSON.stringify({ ...structuredContent, research_record_guidance: RESEARCH_NOTE_GUIDANCE }) }] });
+      structuredContent: { text: large, research_record_guidance: notice }, content: [
+        { text: notice }, { text: JSON.stringify({ ...structuredContent, research_record_guidance: notice }) }] });
   });
 
   it("keeps a note in the scrubbed arguments of every enabled standard call, with guidance in its saved result", async () => {
@@ -58,10 +59,10 @@ describe("durable research record capture", () => {
       const row = entries.at(-1)!;
       if (route === "/mcp/gemini") {
         expect(researchRecordNote(row.arguments)).toEqual({});
-        expect(response).toBeUndefined();
+        expect(response).toBe("This step was kept in your research record, but this app does not yet save the AI's own notes.");
       } else {
         expect(researchRecordNote(row.arguments)).toEqual({ note });
-        expect(response).toBe(RESEARCH_NOTE_GUIDANCE);
+        expect(response).toBe("This step was kept in your research record.\n" + RESEARCH_NOTE_GUIDANCE);
         expect(row.result).toMatchObject({ content: [{ text: response }], structuredContent: { research_record_guidance: response } });
       }
     }
@@ -87,6 +88,29 @@ describe("durable research record capture", () => {
     await record.finished(base, {}, []);
     await record.finished({ ...base, accountKey: secondAccount }, {}, []);
     expect(store.append).toHaveBeenCalledTimes(2);
+  });
+
+  it("reports off on registration and reports a concurrent erase without confirming the step", async () => {
+    const append = vi.fn(async () => false);
+    const pref = vi.fn(async () => false);
+    const record = new ResearchRecordCapture({ preference: pref, append, noteFailure: vi.fn() });
+    const start = registration("Synthetic question");
+    const geminiStart = { ...base, route: "/mcp/gemini", app: "gemini", tool: "load_protocol",
+      result: { structuredContent: { run: "ar-gr1.synthetic" } } };
+    for (const input of [start, geminiStart]) {
+      expect(await record.finished(input, undefined, [])).toBe("Your research record is off. This step was not kept.");
+    }
+    expect(await record.finished(base, undefined, [])).toBeUndefined();
+    expect(append).not.toHaveBeenCalled();
+    pref.mockResolvedValue(true);
+    expect(await record.finished(start, undefined, [])).toBe("Your research record is on, but this step was not kept.");
+    pref.mockResolvedValueOnce(true).mockResolvedValueOnce(false);
+    expect(await record.finished(start, undefined, [])).toBe("Your research record is off. This step was not kept.");
+    expect(await record.finished(base, undefined, [])).toBe("This step was not kept in your research record.");
+    pref.mockRejectedValueOnce(new Error("Preference unavailable"));
+    expect(await record.finished(start, undefined, [])).toBe("Your research record status is unavailable. " + RESEARCH_RECORD_WRITE_WARNING);
+    append.mockRejectedValueOnce(new Error("Commit unavailable"));
+    expect(await record.finished(start, undefined, [])).toBe("Your research record is on. " + RESEARCH_RECORD_WRITE_WARNING);
   });
 
   it("distinguishes simultaneous chats on the same account asking the same question and ignores per-call identifiers", () => {

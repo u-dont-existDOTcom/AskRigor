@@ -908,7 +908,7 @@ export function createAskRigorHttpServer(
       let dispatchStarted = false;
       const recordRefusal = async (kind?: "internal_error") => {
         const warning = await logTransport?.refuse(parsedBody, kind);
-        if (warning !== undefined && !response.headersSent) response.setHeader("X-AskRigor-Research-Record", warning);
+        if (warning !== undefined && !response.headersSent) response.setHeader("X-AskRigor-Research-Record", warning.replaceAll("\n", " "));
       };
       try {
         const geminiSurface = pathname === GEMINI_COMPATIBLE_MCP_PATH;

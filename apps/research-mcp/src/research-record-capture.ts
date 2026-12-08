@@ -178,27 +178,39 @@ export class ResearchRecordCapture {
     const { accountKey, receivedAt } = call;
     const dev = fullCallLogByDefault(accountKey, this.options.env);
     const callId = randomUUID();
+    const gemini = call.route === "/mcp/gemini";
+    const registering = (call.tool === "manage_research_access" && object(call.arguments).action === "register_plain_answer") ||
+      (gemini && call.tool === "load_protocol" && token(object(object(call.result).structuredContent).run, "ar-gr1."));
+    const off = "Your research record is off. This step was not kept.";
+    let recordingOn = false;
     try {
-      if (!await this.wait(this.store.preference(accountKey, dev))) return;
+      recordingOn = await this.wait(this.store.preference(accountKey, dev));
+      if (!recordingOn) return registering ? off : undefined;
       const hint = chatHint(call.app, meta);
       const scrub = hint === undefined ? secrets : [...secrets, hint];
-      const supportsNotes = call.route !== "/mcp/gemini";
-      const argumentsToKeep = supportsNotes ? call.arguments : withoutResearchRecordNote(call.arguments);
+      const argumentsToKeep = gemini ? withoutResearchRecordNote(call.arguments) : call.arguments;
       const repair = researchRecordNote(argumentsToKeep).invalid
         ? "The submitted value is in the complete arguments; use plain text of up to 8,000 characters for a note. " : "";
-      const guidance = supportsNotes ? repair + RESEARCH_NOTE_GUIDANCE : undefined;
-      const result = guidance && call.result && typeof call.result === "object" && !Array.isArray(call.result)
-        ? researchRecordMessage(call.result as Record<string, unknown>, guidance) : call.result;
+      const kept = registering ? "Your research record is on and this step was kept" : "This step was kept in your research record";
+      const notice = gemini ? kept + ", but this app does not yet save the AI's own notes."
+        : kept + ".\n" + repair + RESEARCH_NOTE_GUIDANCE;
+      const result = call.result && typeof call.result === "object" && !Array.isArray(call.result)
+        ? researchRecordMessage(call.result as Record<string, unknown>, notice) : call.result;
       const clean = { ...call, arguments: JSON.parse(scrubResearchJson(argumentsToKeep, scrub)) as unknown,
         result: JSON.parse(scrubResearchJson(result, scrub)) as unknown };
       const grouping = researchRecordGrouping(clean, meta, this.options.env?.ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL);
       const saved = await this.wait(this.store.append({ ...clean, callId, grouping }, dev));
-      return saved ? guidance : undefined;
+      if (saved) return notice;
+      // The locked write can decline after the first read (pause, erase, revoke).
+      if (!registering) return "This step was not kept in your research record.";
+      return await this.wait(this.store.preference(accountKey, dev))
+        ? "Your research record is on, but this step was not kept." : off;
     } catch {
       try { await this.wait(this.store.noteFailure(accountKey, dev, receivedAt, callId)); } catch {
         try { await this.wait(this.journal(accountKey, receivedAt, callId)); } catch { /* The caller still gets the warning. */ }
       }
-      return RESEARCH_RECORD_WRITE_WARNING;
+      const status = registering ? (recordingOn ? "Your research record is on. " : "Your research record status is unavailable. ") : "";
+      return status + RESEARCH_RECORD_WRITE_WARNING;
     }
   }
 }

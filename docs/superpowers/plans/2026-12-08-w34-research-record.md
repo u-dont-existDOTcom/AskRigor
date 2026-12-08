@@ -8,6 +8,8 @@ Save both halves of a finished MCP tool call, including errors and full-text rea
 
 An active dev account starts on and other accounts start off. The person's saved choice wins. Turning off or revoking access deletes the record. Deleting just one research leaves other researches alone. The private Atlas account page offers folded steps, a file for each research, and dated counts of incomplete or missing writes. The maintainer can inspect an exact account in a terminal. Everyone else's default is an open decision for the owner.
 
+An eligible finished call reports whether its step was kept. A registration reports the account's recording status. A failed or uncertain write must leave a visible warning, including when PostgreSQL cannot confirm it in time. The tool's normal answer still reaches the caller. Gemini's acknowledgement also explains that its AI's own notes are unavailable until its next refresh.
+
 ## Which steps belong together
 
 Use verified receipts to connect a final check with the recorded calls they identify. A plain-answer registration can start a research. An exact conversation hint, when present, lets later work follow the registration in that conversation. Keep only an account-bound keyed digest of the hint. A question's words, access token, account, route or nearness in time cannot identify a conversation.
