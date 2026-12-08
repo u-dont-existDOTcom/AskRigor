@@ -4,7 +4,7 @@ On 2 December the owner asked to be able to reconstruct research and start later
 
 ## What a person can recover
 
-Save both halves of a finished MCP tool call, including errors and full-text reads, after removing known sign-in values. PostgreSQL holds the account's steps in ordinary backed-up tables. Store each identical result only once per account. Do not discard another day's steps because an account is busy. Import surviving W33 rows for eligible accounts once. Preserve the fact that an old row was cut. A prior call that neither record captured cannot be reconstructed.
+Save both halves of a finished MCP tool call, including errors and full-text reads, after removing known sign-in values. PostgreSQL holds the account's steps in ordinary backed-up tables. Store each identical result only once per account. Do not discard another day's steps because an account is busy. Import surviving W33 rows for eligible accounts once. Preserve the fact that an old row was cut. A prior call that neither record captured cannot be reconstructed. Downloads take a snapshot of the ordered step IDs and fetch the payloads in small account-scoped batches. A deletion during the download aborts the file; slow clients do not hold a database transaction open.
 
 An active dev account starts on and other accounts start off. The person's saved choice wins. Turning off or revoking access deletes the record. Deleting just one research leaves other researches alone. The private Atlas account page offers folded steps, a file for each research, and dated counts of incomplete or missing writes. The maintainer can inspect an exact account in a terminal. Everyone else's default is an open decision for the owner.
 

@@ -3,7 +3,7 @@ import type { Server } from "node:http";
 import {
   FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, InMemoryResearchContributorAccessStore,
   RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService, SIGN_IN_REFUSALS,
-  type ResearchErrorLogEntry, type ResearchFullCallLogEntry, type ResearchRecordEntry, type ResearchRecordStore, type ResearchRecordEntry, type ResearchRecordStore,
+  type ResearchErrorLogEntry, type ResearchFullCallLogEntry, type ResearchRecordEntry, type ResearchRecordStore,
 } from "@askrigor/evidence-repository";
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair } from "jose";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -48,7 +48,7 @@ async function setup(toolChallenge = true, afterVerification?: () => void, recor
   const fullWrites = vi.fn(async (entry: ResearchFullCallLogEntry) => { fullRows.push(structuredClone(entry)); return true; });
   const http = createAskRigorHttpServer({
     publicServerEnabled: true, researchContributorAccessService: service, oauthResourceServer: signedIn,
-    claudeOAuthResourceServer: signedIn, researchRecord,
+    claudeOAuthResourceServer: signedIn,
     ...(toolChallenge ? {} : { createMcpServer: (_profile, signIn) => {
       afterVerification?.();
       return createAskRigorServer("standard", { researchContributorAccessService: service, signIn, researchAccessRequired: true });

@@ -16,7 +16,7 @@ const receivedAt = "2026-12-08T18:00:00.000Z";
 const base = { accountKey, receivedAt, route: "/mcp", app: "chatgpt", tool: "search_pubmed", outcome: "answered",
   arguments: { query: "synthetic" }, result: { content: [], structuredContent: {} } };
 const sha = (value: string) => createHash("sha256").update(value).digest("hex");
-const receipt = (kind: "plain_answer" | "pubmed_search", name: string) =>
+const receipt = (kind: "plain_answer" | "literature_search", name: string) =>
   issueResearchReceipt(kind, { target: researchTargetDigest(name) }, { secret: signing, now: () => new Date(receivedAt) });
 const registration = (question: string) => ({ ...base, tool: "manage_research_access",
   arguments: { action: "register_plain_answer", plainAnswer: { researchTarget: question } },
@@ -79,7 +79,7 @@ describe("durable research record capture", () => {
   });
 
   it("takes receipt membership from the actual final check and keeps a directly linked save with that check", () => {
-    const good = receipt("pubmed_search", "a synthetic question");
+    const good = receipt("literature_search", "a synthetic question");
     const args = { receipts: [good, good, "bad-signature"], research_target: "a synthetic question",
       answer_draft: "This is a synthetic answer, with no private content." };
     const checked = finalizeResearch(args, { secret: signing, now: () => new Date(receivedAt) });
@@ -98,7 +98,7 @@ describe("durable research record capture", () => {
 
   it("links signed error receipts even when emitted in text alone, and a checked plan to its plain-answer registration", () => {
     const plain = receipt("plain_answer", "the plan");
-    const source = receipt("pubmed_search", "the plan");
+    const source = receipt("literature_search", "the plan");
     expect(researchRecordGrouping({ ...base, result: { isError: true, content: [{ type: "text",
       text: "research_receipt: " + source }] } }).receipts).toEqual([sha(source)]);
     const plan = { ...base, tool: "manage_research_access", arguments: { action: "plan_research",

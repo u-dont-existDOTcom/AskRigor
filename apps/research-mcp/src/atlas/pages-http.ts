@@ -1267,40 +1267,39 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       write(response, 400, TEXT, "Invalid step number\n", privateHeaders, clear);
       return;
     }
-    const download = route.kind === "record-download";
     const group = route.groupId;
-    const to = now.toISOString();
-    const rows = await store.steps(key, group, download ? { limit: RECORD_PAGE_SIZE, to }
-      : { offset, limit: RECORD_PAGE_SIZE + 1 });
-    if (rows.length === 0) {
-      write(response, 404, HTML, renderAtlasNotFound(), privateHeaders, clear);
-      return;
-    }
-    if (download) {
+    const notFound = () => write(response, 404, HTML, renderAtlasNotFound(), privateHeaders, clear);
+    if (route.kind === "record-download") {
+      const ids = await store.exportIds(key, group);
+      if (!ids.length) return notFound();
       setPageHeaders(response);
       response.writeHead(200, { ...privateHeaders, "content-type": "application/json; charset=utf-8",
         "content-disposition": 'attachment; filename="askrigor-research.json"' });
       if (request.method === "HEAD") { response.end(); return; }
-      // Keyset batches bound memory to a few steps. A failed read or a disconnect closes the
-      // download; only a completed transfer contains the closing JSON array and object.
+      // Capture the exact group membership once. Re-read each batch under this account so deletion
+      // takes effect immediately, without holding a database transaction while a browser downloads.
+      const read = (batch: string[]) => store.stepsById(key, batch);
       async function* chunks() {
-        yield `{"research":${JSON.stringify(group)},"steps":[`;
-        let page = rows;
+        yield `{"research":${JSON.stringify(group)},"stepCount":${ids.length},"steps":[`;
         let separator = "";
-        while (page.length) {
+        for (let start = 0; start < ids.length; start += RECORD_PAGE_SIZE) {
+          const batch = ids.slice(start, start + RECORD_PAGE_SIZE);
+          const page = await read(batch);
+          if (page.length !== batch.length || page.some((row, i) => row.id !== batch[i])) {
+            throw new Error("RESEARCH_RECORD_DOWNLOAD_CHANGED");
+          }
           for (const row of page) {
             yield separator + JSON.stringify(row);
             separator = ",\n";
           }
-          if (page.length < RECORD_PAGE_SIZE) break;
-          const { receivedAt, id } = page.at(-1)!;
-          page = await store!.steps(key!, group, { limit: RECORD_PAGE_SIZE, to, after: { receivedAt, id } });
         }
         yield "]}\n";
       }
       await pipeline(Readable.from(chunks()), response);
       return;
     }
+    const rows = await store.steps(key, group, { offset, limit: RECORD_PAGE_SIZE + 1 });
+    if (!rows.length) return notFound();
     const rendered = renderResearchRecord(group, rows.slice(0, RECORD_PAGE_SIZE), offset,
       rows.length > RECORD_PAGE_SIZE, csrfToken(runtime.settings, session, `record-delete:${group}`),
       await readerFor(runtime, ACCOUNT_PATH, session));
@@ -2029,6 +2028,8 @@ export function atlasParticipationFromEnv(env: NodeJS.ProcessEnv = process.env, 
             return shared.researchRecord!.list(key);
           },
           steps: shared.researchRecord.steps.bind(shared.researchRecord),
+          exportIds: shared.researchRecord.exportIds.bind(shared.researchRecord),
+          stepsById: shared.researchRecord.stepsById.bind(shared.researchRecord),
           deleteGroup: shared.researchRecord.deleteGroup.bind(shared.researchRecord),
           deleteAll: shared.researchRecord.deleteAll.bind(shared.researchRecord),
         },

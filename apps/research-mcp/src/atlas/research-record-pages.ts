@@ -7,7 +7,8 @@ import { ACCOUNT_PATH, hiddenFields, html, page, type AtlasPageReader, type Safe
 export const RECORD_PATH = "/atlas/account/research-record";
 export const RECORD_PAGE_SIZE = 5;
 
-export type AtlasResearchRecord = Pick<ResearchRecordStore, "setPreference" | "list" | "steps" | "deleteGroup" | "deleteAll"> & {
+export type AtlasResearchRecord = Pick<ResearchRecordStore, "setPreference" | "list" | "steps" | "exportIds" | "stepsById" |
+  "deleteGroup" | "deleteAll"> & {
   enabled(accountKey: string): Promise<boolean>;
 };
 

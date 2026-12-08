@@ -50,6 +50,11 @@ async function researchFixture() {
       const start = options.after ? own.findIndex((row) => row.id === options.after!.id) + 1 : options.offset ?? 0;
       return own.slice(start, start + (options.limit ?? own.length));
     },
+    async exportIds(account, groupId) { return account === key ? (rows.get(groupId) ?? []).map((row) => row.id) : []; },
+    async stepsById(account, ids) {
+      const all = [...rows.values()].flat();
+      return account === key ? ids.flatMap((id) => all.filter((row) => row.id === id)) : [];
+    },
     deleteGroup: vi.fn(async (account, id) => { if (account === key) rows.delete(id); }),
     deleteAll: vi.fn(async (account) => { if (account === key) rows.clear(); }),
   };
@@ -104,8 +109,16 @@ describe("the signed-in Atlas research record", () => {
     expect(download.response.headers.get("cache-control")).toBe("private, no-store");
     expect(download.response.headers.get("content-disposition")).toContain("attachment");
     expect(download.response.headers.get("content-type")).toContain("application/json");
-    expect(JSON.parse(download.body)).toEqual({ research: grouped, steps: f.rows.get(grouped) });
+    expect(JSON.parse(download.body)).toEqual({ research: grouped, stepCount: 7, steps: f.rows.get(grouped) });
     expect((await f.get(`${RECORD_PATH}/ungrouped`, f.cookie)).body).toContain("Private words 8");
+  });
+
+  it("refuses to finish a download when a step is deleted mid-transfer", async () => {
+    const f = await researchFixture();
+    const read = vi.spyOn(f.record, "stepsById");
+    read.mockResolvedValueOnce(f.rows.get(grouped)!.slice(0, 5)).mockResolvedValueOnce([]);
+    await expect(f.get(`${RECORD_PATH}/${grouped}/download`, f.cookie)).rejects.toThrow();
+    expect(read).toHaveBeenNthCalledWith(2, f.key, ["6", "7"]);
   });
 
   it("also erases the record using Delete everything and lets the person retry a failed deletion", async () => {

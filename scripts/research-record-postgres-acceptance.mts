@@ -208,7 +208,12 @@ export async function verifyResearchRecord(context: Context): Promise<void> {
     assert.equal(groups.length, 3);
     const finished = groups.find((group) => group.finalized)!;
     assert.equal(finished.stepCount, 3);
-    assert.deepEqual((await store.steps(ordinary, finished.id)).map((step) => (step.arguments as { page: number }).page), [1, 3, 5]);
+    const finishedSteps = await store.steps(ordinary, finished.id);
+    assert.deepEqual(finishedSteps.map((step) => (step.arguments as { page: number }).page), [1, 3, 5]);
+    const exportIds = await store.exportIds(ordinary, finished.id);
+    assert.deepEqual(exportIds, finishedSteps.map((step) => step.id));
+    assert.deepEqual(await store.stepsById(ordinary, exportIds), finishedSteps);
+    assert.deepEqual(await store.stepsById(dev, exportIds), [], "exports cannot cross account");
     assert.equal((await store.steps(dev, finished.id)).length, 0, "group cannot cross account");
     await store.deleteGroup(ordinary, finished.id);
     assert.deepEqual((await store.steps(ordinary, "all")).map((step) => (step.arguments as { page: number }).page), [2, 4]);

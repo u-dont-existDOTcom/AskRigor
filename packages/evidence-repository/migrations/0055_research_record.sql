@@ -192,15 +192,18 @@ RETURNS jsonb LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO pg_catalog
 $body$;
 
 CREATE OR REPLACE FUNCTION read_research_record_steps(p_key text,p_group text,p_from timestamptz,p_to timestamptz,
-  p_after timestamptz,p_after_id bigint,p_limit integer,p_offset integer)
+  p_after timestamptz,p_after_id bigint,p_limit integer,p_offset integer,
+  p_ids bigint[] DEFAULT NULL,p_ids_only boolean DEFAULT false)
 RETURNS TABLE(id text,"receivedAt" text,route text,app text,tool text,outcome text,arguments_text text,result_text text,cut boolean)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
   SELECT s.id::text,to_char(s.received_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
-    s.route,s.app,s.tool,s.outcome,s.arguments_text,r.result_text,s.cut
+    s.route,s.app,s.tool,s.outcome,
+    CASE WHEN NOT p_ids_only THEN s.arguments_text END, CASE WHEN NOT p_ids_only THEN r.result_text END,s.cut
   FROM __SCHEMA__.research_record_steps s JOIN __SCHEMA__.research_record_results r USING (account_key,result_hash)
   WHERE p_key ~ '^[a-f0-9]{64}$' AND s.account_key = p_key::char(64)
     AND (p_group = 'all' OR s.id IN (
       SELECT m.step_id FROM __SCHEMA__.research_record_memberships(p_key) m WHERE m.group_id = p_group))
+    AND (p_ids IS NULL OR s.id = ANY(p_ids))
     AND (p_from IS NULL OR s.received_at >= p_from) AND (p_to IS NULL OR s.received_at < p_to)
     AND (p_after IS NULL OR (s.received_at,s.id) > (p_after,p_after_id))
   ORDER BY s.received_at,s.id LIMIT p_limit OFFSET p_offset
@@ -246,7 +249,7 @@ REVOKE ALL ON TABLE research_record_steps,research_record_results,research_recor
 REVOKE ALL ON FUNCTION purge_research_record_on_change(),research_record_writable(text,boolean,timestamptz),
   research_record_memberships(text),append_research_record(text,boolean,text,timestamptz,text,text,text,text,text,text,jsonb,boolean),
   note_research_record_failure(text,boolean,timestamptz,text),list_research_record(text),
-  read_research_record_steps(text,text,timestamptz,timestamptz,timestamptz,bigint,integer,integer),
+  read_research_record_steps(text,text,timestamptz,timestamptz,timestamptz,bigint,integer,integer,bigint[],boolean),
   delete_research_record(text,text),resolve_research_record_account(text) FROM PUBLIC;
 DO $grants$
 BEGIN
@@ -259,13 +262,13 @@ BEGIN
     GRANT EXECUTE ON FUNCTION __SCHEMA__.append_research_record(text,boolean,text,timestamptz,text,text,text,text,text,text,jsonb,boolean),
       __SCHEMA__.note_research_record_failure(text,boolean,timestamptz,text),
       __SCHEMA__.list_research_record(text),
-      __SCHEMA__.read_research_record_steps(text,text,timestamptz,timestamptz,timestamptz,bigint,integer,integer),
+      __SCHEMA__.read_research_record_steps(text,text,timestamptz,timestamptz,timestamptz,bigint,integer,integer,bigint[],boolean),
       __SCHEMA__.delete_research_record(text,text) TO askrigor_research_access;
   END IF;
   IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'askrigor_error_log_reader') THEN
     GRANT USAGE ON SCHEMA __SCHEMA__ TO askrigor_error_log_reader;
     GRANT EXECUTE ON FUNCTION resolve_research_record_account(text), list_research_record(text),
-      read_research_record_steps(text,text,timestamptz,timestamptz,timestamptz,bigint,integer,integer)
+      read_research_record_steps(text,text,timestamptz,timestamptz,timestamptz,bigint,integer,integer,bigint[],boolean)
       TO askrigor_error_log_reader;
   END IF;
 END

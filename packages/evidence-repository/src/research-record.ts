@@ -1,4 +1,3 @@
-import { randomUUID } from "node:crypto";
 import type { Pool } from "pg";
 
 export interface ResearchRecordGrouping {
@@ -72,6 +71,8 @@ export interface ResearchRecordStore {
   noteFailure(accountKey: string, devDefault: boolean, receivedAt: string, callId: string): Promise<void>;
   list(accountKey: string): Promise<ResearchRecordList>;
   steps(accountKey: string, groupId: string, page?: ResearchRecordPage): Promise<ResearchRecordStep[]>;
+  exportIds(accountKey: string, groupId: string): Promise<string[]>;
+  stepsById(accountKey: string, ids: string[]): Promise<ResearchRecordStep[]>;
   deleteGroup(accountKey: string, groupId: string): Promise<void>;
   deleteAll(accountKey: string): Promise<void>;
 }
@@ -96,14 +97,20 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
   }
 
   async append(entry: ResearchRecordEntry, devDefault: boolean): Promise<boolean> {
+    // The short title goes through jsonb, which rejects NUL and lone surrogates.
+    // Keep the original escaped string in the complete arguments and result.
+    const grouping = { ...entry.grouping };
+    if (grouping.question !== undefined) {
+      grouping.question = grouping.question.slice(0, 320).toWellFormed().replaceAll("\u0000", "\uFFFD");
+    }
     const { rows } = await this.pool.query<{ saved: boolean }>(
       "SELECT " + this.schema + ".append_research_record($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,false) AS saved",
       [entry.accountKey, devDefault, entry.callId, entry.receivedAt, entry.route, entry.app, entry.tool, entry.outcome,
-        JSON.stringify(entry.arguments ?? null), JSON.stringify(entry.result ?? null), entry.grouping ?? {}]);
+        JSON.stringify(entry.arguments ?? null), JSON.stringify(entry.result ?? null), grouping]);
     return rows[0]!.saved;
   }
 
-  async noteFailure(accountKey: string, devDefault: boolean, receivedAt: string, callId: string = randomUUID()): Promise<void> {
+  async noteFailure(accountKey: string, devDefault: boolean, receivedAt: string, callId: string): Promise<void> {
     await this.pool.query("SELECT " + this.schema + ".note_research_record_failure($1,$2,$3,$4)",
       [accountKey, devDefault, receivedAt, callId]);
   }
@@ -115,11 +122,27 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
   }
 
   async steps(accountKey: string, groupId: string, page: ResearchRecordPage = {}): Promise<ResearchRecordStep[]> {
+    return this.readSteps(accountKey, groupId, page);
+  }
+
+  async exportIds(accountKey: string, groupId: string): Promise<string[]> {
+    const { rows } = await this.pool.query<{ id: string }>(
+      "SELECT id FROM " + this.schema + ".read_research_record_steps($1,$2,null,null,null,null,null,0,null,true)",
+      [accountKey, groupId]);
+    return rows.map(({ id }) => id);
+  }
+
+  async stepsById(accountKey: string, ids: string[]): Promise<ResearchRecordStep[]> {
+    return this.readSteps(accountKey, "all", {}, ids);
+  }
+
+  private async readSteps(accountKey: string, groupId: string, page: ResearchRecordPage,
+    ids?: string[]): Promise<ResearchRecordStep[]> {
     type StoredStep = Omit<ResearchRecordStep, "arguments" | "result"> & { arguments_text: string; result_text: string };
     const { rows } = await this.pool.query<StoredStep>(
-      "SELECT * FROM " + this.schema + ".read_research_record_steps($1,$2,$3,$4,$5,$6,$7,$8)",
+      "SELECT * FROM " + this.schema + ".read_research_record_steps($1,$2,$3,$4,$5,$6,$7,$8,$9,false)",
       [accountKey, groupId, page.from ?? null, page.to ?? null, page.after?.receivedAt ?? null, page.after?.id ?? null,
-        page.limit ?? null, page.offset ?? 0]);
+        page.limit ?? null, page.offset ?? 0, ids ?? null]);
     return rows.map(({ arguments_text, result_text, ...step }) => ({
       ...step, arguments: JSON.parse(arguments_text) as unknown, result: JSON.parse(result_text) as unknown,
     }));
