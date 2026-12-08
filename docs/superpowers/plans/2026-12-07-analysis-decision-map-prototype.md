@@ -2,7 +2,7 @@
 
 Date: 2026-12-08
 
-Status: local verification passed; draft pull request open; GitHub Actions pending; no merge or deployment
+Status: branch published; draft pull request open; local verification passed; hosted deterministic CI in progress; no merge or deployment
 
 Branch: `task/analysis-decision-map-prototype-20261207`  
 Base: `main` at `578cc6fd6c15e4b57419dccd81bcf850622a7f76`
@@ -106,7 +106,11 @@ The contract is descriptive, non-scoring and strict. It rejects unknown IDs, dup
 - Read-only `scripts/freeze-tool-lists.mts`: passed; MCP 35 tools, Claude 35 tools, Gemini 24 tools and 24,498 bytes (below the 24,500-byte limit).
 - Generated tool inventory and report vocabulary each match their checked-in files byte-for-byte.
 - `git diff HEAD --check`: passed.
-- A default 12-worker local test run hit a 10-second timeout under parallel load; the affected tests passed individually and the full suite passed with six workers. GitHub Actions on the pushed head remain pending.
+- Private-map publication check: passed on `origin/main..HEAD`; 55 commits checked against 40 map records from two local files; nothing to refuse.
+- Task-lock preflight: passed on the clean, published branch.
+- Published remote head: `ef221f0cd368c8e91ae388c8acf2f6037fc78223`; the remote branch matches.
+- Full local verification: Node 24.18.0; typecheck and build passed; Vitest 8,455 passed, 8 skipped across 436 passing test files and 3 skipped.
+- A default 12-worker local test run hit a 10-second timeout under parallel load; the affected tests passed individually and the full suite passed with six workers. GitHub Actions on the pushed head are in progress; the repository workflow-policy check has passed.
 
 ## Known protocol/tool limitation
 

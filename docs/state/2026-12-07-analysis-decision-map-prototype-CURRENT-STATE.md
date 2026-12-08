@@ -4,7 +4,7 @@ Date: 2026-12-08
 
 Task ID: `askrigor-analysis-decision-map-prototype-v1`
 
-Status: local verification passed; draft PR open; active task lock set; GitHub Actions pending
+Status: branch published; PR #651 remains draft; local verification passed; hosted deterministic CI in progress
 
 Branch: `task/analysis-decision-map-prototype-20261207`  
 Base commit: `578cc6fd6c15e4b57419dccd81bcf850622a7f76`  
@@ -56,17 +56,17 @@ Deliver a small optional analysis-decision-map prototype in a draft GitHub PR. D
 - `scripts/generate-check-report-vocabulary.mts` output exactly matches `apps/research-mcp/src/check-report-vocabulary.ts`.
 - `git diff HEAD --check`: passed.
 - Default 12-worker local full-suite runs hit 10-second test timeouts under parallel load. The affected tests passed individually; the final full suite passed with six workers. The Gemini integration test now has a 30-second per-test allowance for full-suite contention.
-- GitHub Actions for the new pushed head remain pending; changes have not yet been committed or pushed.
+- Published branch head: `ef221f0cd368c8e91ae388c8acf2f6037fc78223` (remote `origin/task/analysis-decision-map-prototype-20261207` matches).
+- PR #651 remains open and draft; repository workflow policy passed and AskRigor deterministic verification is in progress on this pushed head. The owner will arrange Claude review and merge.
 
 ## Not yet verified
 
-- Final staged diff and branch-scope review
-- Private-map leak check on the exact commit range before push
-- GitHub Actions results on the pushed head of draft PR #651
+- Completion of AskRigor deterministic GitHub Actions for pushed head `ef221f0cd368c8e91ae388c8acf2f6037fc78223`
+- Claude review and the owner’s merge decision
 
 ## Next action
 
-Reconcile the staged index to the reviewed working tree, review the complete diff and changed-file list, run the private-map check on the committed range, commit and push the verified changes, then inspect GitHub Actions. Do not merge or deploy; leave PR #651 in draft.
+Check the hosted CI result for the pushed head. The owner will arrange Claude review and merge; this worker must leave PR #651 in draft and must not merge, release or deploy.
 
 ## Suspended work
 
