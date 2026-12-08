@@ -11,6 +11,7 @@ import {
 } from "@askrigor/evidence-repository";
 
 import { CALLER_READINGS_NOTE } from "../apps/research-mcp/src/final-check-messages.js";
+import type { MeaningJudge } from "../apps/research-mcp/src/meaning-judge.js";
 import { aiReadingsMarker, laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import {
@@ -103,7 +104,7 @@ function finalizeTool(options: RegisterToolsOptions) {
 
 /** A reviewer and a second reader that answer from memory and count their calls. */
 function readers() {
-  const calls = { review: 0, second: 0 };
+  const calls = { review: 0, second: 0, judge: 0 };
   const researchReviewer: ResearchReviewer = {
     enabled: true, dailyCapUsd: 3,
     review: async () => {
@@ -118,14 +119,22 @@ function readers() {
       return { status: "ran", findings: [] };
     },
   };
-  return { calls, researchReviewer, secondReader };
+  const meaningJudge: MeaningJudge = {
+    enabled: true,
+    dailyCapUsd: 3,
+    judge: async () => {
+      calls.judge += 1;
+      return { judgment: { status: "skipped", reason: "off" }, cached: false, costUsd: 0, milliseconds: 10 };
+    },
+  };
+  return { calls, researchReviewer, secondReader, meaningJudge };
 }
 
 describe("a final check whose AI readings its caller makes (owner answer 310a)", () => {
   it("defaults dev-account final readings to the caller and preserves the explicit marker for other accounts", async () => {
     const service = await accounts();
-    const { calls, researchReviewer, secondReader } = readers();
-    const finalize = finalizeTool({ researchContributorAccessService: service, researchReviewer, secondReader });
+    const { calls, researchReviewer, secondReader, meaningJudge } = readers();
+    const finalize = finalizeTool({ researchContributorAccessService: service, researchReviewer, secondReader, meaningJudge });
     // The dev account is caller-owned without a marker: no server reviewer or second reader is called.
     const dev = await finalize(request());
     expect(dev.structuredContent).toMatchObject({
@@ -134,7 +143,7 @@ describe("a final check whose AI readings its caller makes (owner answer 310a)",
       ai_readings: { by: "caller" },
     });
     expect(notesOf(dev)).toContain(CALLER_READINGS_NOTE);
-    expect(calls).toEqual({ review: 0, second: 0 });
+    expect(calls).toEqual({ review: 0, second: 0, judge: 0 });
     // A non-dev account retains the server's existing behavior unless it explicitly asks for caller-owned readings.
     const ordinary = await finalize(request(), "auth0|person");
     expect(ordinary.structuredContent?.second_reading).toMatchObject({ status: "ran" });
@@ -159,8 +168,8 @@ describe("a final check whose AI readings its caller makes (owner answer 310a)",
 
   it("runs the same rule checks, and says in the check line and the receipt who made the readings", async () => {
     const service = await accounts();
-    const { researchReviewer, secondReader } = readers();
-    const finalize = finalizeTool({ researchContributorAccessService: service, researchReviewer, secondReader });
+    const { researchReviewer, secondReader, meaningJudge } = readers();
+    const finalize = finalizeTool({ researchContributorAccessService: service, researchReviewer, secondReader, meaningJudge });
     const plain = (await finalize(request(), "auth0|person")).structuredContent!;
     const caller = (await finalize(marked())).structuredContent!;
     // Everything the rules decide is the same.
@@ -184,7 +193,7 @@ describe("a final check whose AI readings its caller makes (owner answer 310a)",
     expect(open.structuredContent).not.toHaveProperty("check_line");
     expect(open.structuredContent).not.toHaveProperty("second_reading");
     expect(open.structuredContent).not.toHaveProperty("finalization_receipt");
-    const openPlain = (await finalizeTool({ researchContributorAccessService: service, researchReviewer, secondReader })(
+    const openPlain = (await finalizeTool({ researchContributorAccessService: service, researchReviewer, secondReader, meaningJudge })(
       request({ receipts: [] }))).structuredContent!;
     expect(openPlain.status).toBe("not_ready");
     for (const part of ["next_steps", "next_step_kinds", "receipts_verified", "limits", "caveats", "unchecked_line"]) {
@@ -206,8 +215,8 @@ describe("a final check whose AI readings its caller makes (owner answer 310a)",
 
   it("counts what the call declared, since a pass tests only that", async () => {
     const service = await accounts();
-    const { researchReviewer, secondReader } = readers();
-    const finalize = finalizeTool({ researchContributorAccessService: service, researchReviewer, secondReader });
+    const { researchReviewer, secondReader, meaningJudge } = readers();
+    const finalize = finalizeTool({ researchContributorAccessService: service, researchReviewer, secondReader, meaningJudge });
     const declared = (result: Result) =>
       (result.structuredContent!.ai_readings as { declared: Record<string, unknown> }).declared;
     // One specialized term, declared with the sentence that explains it.
@@ -253,8 +262,8 @@ describe("a final check whose AI readings its caller makes (owner answer 310a)",
     expect(laterInputNames("finalize_research")).toContain("ai_readings");
     // Through the tool: another value leaves the readings to AskRigor, with the note.
     const service = await accounts();
-    const { calls, researchReviewer, secondReader } = readers();
-    const finalize = finalizeTool({ researchContributorAccessService: service, researchReviewer, secondReader });
+    const { calls, researchReviewer, secondReader, meaningJudge } = readers();
+    const finalize = finalizeTool({ researchContributorAccessService: service, researchReviewer, secondReader, meaningJudge });
     const result = await finalize(withLater(request(), { ai_readings: "server" }), "auth0|person");
     expect(calls).toEqual({ review: 0, second: 2, judge: 0 });
     expect(result.structuredContent).not.toHaveProperty("ai_readings");
