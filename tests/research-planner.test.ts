@@ -1165,7 +1165,6 @@ describe("AskRigor's own planning call: the day's counts across a restart", () =
     }) });
     expect(files.reads).toEqual([KEY_FILE, STATE_FILE]);
     expect(files.writes).toHaveLength(0);
-    const account = digest("account-a");
     const first = made.planner.plan(SOURCE, "account-a");
     // Before the call is answered: the day's turn, the account's call, and what is held for it.
     expect(files.writes.map(({ text }) => JSON.parse(text))).toEqual([
