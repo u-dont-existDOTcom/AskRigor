@@ -9,12 +9,14 @@ const searchDestinations = new Map<string, ResearchErrorLogSource>([
   ["https://api.crossref.org/works", "crossref"],
   ["https://api.openalex.org/works", "openalex"],
 ]);
+type ToolSignInRefusal = { summary: string; scopeMissing: boolean; expiredMinutes?: number };
+
 export interface SearchDiagnostics {
   attemptedSources: Set<ResearchErrorLogSource>;
   crossrefStatus?: number;
   pubmedFallbackStatus?: number | "unknown";
   fullTextDeclaredDoi?: string;
-  signInRefusalText?: string;
+  signInRefusal?: ToolSignInRefusal;
 }
 const searchDiagnostics = new AsyncLocalStorage<SearchDiagnostics>();
 
@@ -45,7 +47,7 @@ export function noteAdmittedDocument(index: AuditableDocumentIndex): void {
 }
 
 /** Only match the returned error's summary. The SDK can clone the result before dispatching it to the transport. */
-export function noteToolSignInRefusal(summary: string): void {
+export function noteToolSignInRefusal(refusal: ToolSignInRefusal): void {
   const diagnostics = searchDiagnostics.getStore();
-  if (diagnostics !== undefined) diagnostics.signInRefusalText = summary;
+  if (diagnostics !== undefined) diagnostics.signInRefusal = refusal;
 }

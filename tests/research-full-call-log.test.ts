@@ -22,7 +22,7 @@ afterEach(async () => {
   await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => server.close(() => resolve()))));
 });
 
-async function setup(toolChallenge = true) {
+async function setup(toolChallenge = true, afterVerification?: () => void) {
   const signing = await generateKeyPair("RS256");
   const other = await generateKeyPair("RS256");
   const jwk = { ...await exportJWK(signing.publicKey), kid: "log-fixture" };
@@ -48,9 +48,11 @@ async function setup(toolChallenge = true) {
   const fullWrites = vi.fn(async (entry: ResearchFullCallLogEntry) => { fullRows.push(structuredClone(entry)); return true; });
   const http = createAskRigorHttpServer({
     publicServerEnabled: true, researchContributorAccessService: service, oauthResourceServer: signedIn,
-    ...(toolChallenge ? {} : { createMcpServer: (_profile, signIn) => createAskRigorServer("standard", {
-      researchContributorAccessService: service, signIn, researchAccessRequired: true,
-    }) }),
+    claudeOAuthResourceServer: signedIn,
+    ...(toolChallenge ? {} : { createMcpServer: (_profile, signIn) => {
+      afterVerification?.();
+      return createAskRigorServer("standard", { researchContributorAccessService: service, signIn, researchAccessRequired: true });
+    } }),
     researchErrorLog: { async record(entry) { errorRows.push(structuredClone(entry)); }, async sweep() { return 0; } },
     researchFullCallLog: { record: fullWrites, async sweep() { return 0; } },
   });
@@ -82,7 +84,7 @@ async function setup(toolChallenge = true) {
     });
     return await response.text();
   };
-  return { service, key, call, tokenFor, errorRows, fullRows, fullWrites };
+  return { service, key, endpoint, call, tokenFor, errorRows, fullRows, fullWrites };
 }
 
 describe("sign-in facts", () => {
@@ -91,11 +93,11 @@ describe("sign-in facts", () => {
     for (const [index, reason] of [...SIGN_IN_REFUSALS, "absent", "insufficient_scope"].entries()) {
       const token = reason === "absent" ? undefined : await fixture.tokenFor(
         reason as typeof SIGN_IN_REFUSALS[number] | "insufficient_scope");
-      await fixture.call(token);
+      const wire = await fixture.call(token);
       await vi.waitFor(() => expect(fixture.errorRows).toHaveLength(index + 1));
       const stored = fixture.errorRows[index]!;
       expect(stored).toMatchObject({ route: "/mcp", app: "chatgpt", kind: "auth_refused", sign_in: {
-        reason: reason === "insufficient_scope" ? "invalid_claims" : reason,
+        reason: reason === "insufficient_scope" ? "scope_missing" : reason,
         challenge: reason === "insufficient_scope" ? "insufficient_scope" : "invalid_token",
       } });
       const encoded = JSON.stringify(stored);
@@ -107,6 +109,8 @@ describe("sign-in facts", () => {
         expect(stored.sign_in?.verified).toEqual({ expired: true, expiredMinutes: 2, researchUse: true, offlineAccess: true });
       }
       if (reason === "insufficient_scope") {
+        expect(wire).toContain("insufficient_scope");
+        expect(wire).not.toContain("scope_missing");
         expect(stored.sign_in?.verified).toEqual({ expired: false, researchUse: false, offlineAccess: true });
       }
       if (["absent", "not_a_signed_token", "unverifiable", "bad_signature"].includes(reason)) {
@@ -124,6 +128,56 @@ describe("sign-in facts", () => {
     await fixture.call(undefined, "search_pubmed", { query: "synthetic" });
     await vi.waitFor(() => expect(fixture.errorRows).toHaveLength(1));
     expect(fixture.errorRows[0]?.sign_in).toEqual({ reason: "absent" });
+  });
+
+  it("logs expiry at the tool even when the transport already accepted the token", async () => {
+    const realNow = Date.now.bind(Date);
+    const clock = vi.spyOn(Date, "now");
+    try {
+      const fixture = await setup(false, () => clock.mockImplementation(() => realNow() + 301_000));
+      const wire = await fixture.call(await fixture.tokenFor());
+      expect(wire).toContain("This call carried no AskRigor sign-in.");
+      await vi.waitFor(() => expect(fixture.errorRows).toHaveLength(1));
+      expect(fixture.errorRows[0]?.sign_in).toEqual({
+        reason: "expired", verified: { expired: true, expiredMinutes: 0, researchUse: true, offlineAccess: true },
+      });
+    } finally { clock.mockRestore(); }
+  });
+
+  it("labels a sign-in refusal for an unknown tool", async () => {
+    const fixture = await setup();
+    // Claude's transport challenges the signed-out request before the tool catalog is consulted.
+    const { endpoint } = fixture;
+    const response = await fetch(endpoint + "/claude", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json, text/event-stream" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "synthetic_unknown_tool" } }),
+    });
+    expect(response.status).toBe(401);
+    await vi.waitFor(() => expect(fixture.errorRows).toHaveLength(1));
+    expect(fixture.errorRows[0]).toMatchObject({ route: "/mcp/claude", tool: "unknown_tool",
+      sign_in: { reason: "absent", challenge: "invalid_token" } });
+  });
+
+  it("removes the bearer, subject and client ID from the stored accepted and refused rows", async () => {
+    vi.stubEnv("ASKRIGOR_YOUTUBE_CONTINUATION_SECRET", "synthetic-full-call-log-receipt-signing-secret");
+    const { service, key, call, tokenFor, fullRows } = await setup();
+    expect(await service.setKeepFullCallLog(key, true)).toBe(true);
+    for (const [index, reason] of [undefined, "expired" as const].entries()) {
+      const token = await tokenFor(reason);
+      const text = `The synthetic client is ${clientId}.`;
+      const plainAnswer = { researchTarget: `${subject} ${token}`, text, claims: [text] };
+      await call(token, "manage_research_access", { action: "register_plain_answer", plainAnswer });
+      await vi.waitFor(() => expect(fullRows).toHaveLength(index + 1));
+      const stored = fullRows[index]!;
+      expect(stored.outcome).toBe(reason === "expired" ? "refused" : "answered");
+      const encoded = JSON.stringify(stored);
+      for (const secret of [subject, clientId, token]) expect(encoded).not.toContain(secret);
+      expect(JSON.parse(stored.payload).arguments.plainAnswer).toEqual({
+        researchTarget: "[auth omitted] [auth omitted]", text: "The synthetic client is [auth omitted].",
+        claims: ["The synthetic client is [auth omitted]."],
+      });
+    }
   });
 
   it("keeps opted-in content including expired trusted JWTs, and an explicit off overrides a dev default", async () => {
@@ -167,17 +221,33 @@ it("clips a multibyte payload at the byte cap and visibly marks the cut", () => 
   expect(clipped).not.toContain("\uFFFD");
 });
 
+it("keeps structured content once when the final text block is its exact JSON copy", () => {
+  const structuredContent = { words: "x".repeat(150 * 1024) };
+  const summary = { type: "text", text: "Summary." };
+  const copy = { type: "text", text: JSON.stringify(structuredContent) };
+  const image = { type: "image", data: "Zml4dHVyZQ==", mimeType: "image/png" };
+  const compact = fullCallLogPayload({}, { content: [summary, copy, image], structuredContent }, []);
+  expect(JSON.parse(compact).result).toEqual({
+    structuredContent, content: [summary, { ...copy, text: "[same as structuredContent]" }, image],
+  });
+  const other = { ...copy, text: "Different text." };
+  expect(JSON.parse(fullCallLogPayload({}, { content: [other], structuredContent }, [])).result.content).toEqual([other]);
+});
+
 describe("operator reader", () => {
   const stamps = ["2026-12-05T00:00:00Z", "2026-12-06T00:00:00Z"];
   it("counts anonymous facts by UTC day, route and app", async () => {
     const query = vi.fn().mockResolvedValueOnce({ rows: [{ day: "2026-12-05", route: "/mcp", app: "chatgpt",
-      sign_in: { reason: "absent" }, calls: "1" }] }).mockResolvedValueOnce({ rows: [{ challenge_sent: false }] });
+      reason: "expired", challenge: "invalid_token", expired: true, researchUse: true, offlineAccess: false,
+      calls: "2", expired_minutes_min: 2, expired_minutes_median: 5, expired_minutes_max: 8 }] })
+      .mockResolvedValueOnce({ rows: [{ challenge_sent: true }] });
     const print = vi.fn();
     await printResearchLogs({ query }, "living_evidence", errorLogReaderWindow(stamps, false), print);
-    expect(query.mock.calls[0]?.[0]).toMatch(/GROUP BY 1, route, tool, kind, source, app, outcome, sign_in/u);
+    expect(query.mock.calls[0]?.[0]).toContain("GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12");
     expect(JSON.parse(print.mock.calls[0]![0])).toMatchObject({
-      counts: [{ route: "/mcp", app: "chatgpt", sign_in: { reason: "absent" } }],
-      entries: [{ challenge_sent: false }],
+      counts: [{ route: "/mcp", app: "chatgpt", reason: "expired", calls: "2",
+        expired_minutes_min: 2, expired_minutes_median: 5, expired_minutes_max: 8 }],
+      entries: [{ challenge_sent: true }],
     });
   });
 
@@ -185,13 +255,21 @@ describe("operator reader", () => {
     const ref = "f123e456d789";
     const key = ref.padEnd(64, "a");
     expect(() => errorLogReaderWindow(["full", ref, ...stamps], false)).toThrow("interactive terminal");
-    const query = vi.fn().mockResolvedValueOnce({ rows: [{ account_key: key }] }).mockResolvedValueOnce({
-      rows: [{ id: "12", cursor_time: stamps[0], payload: "synthetic row" }],
-    }).mockResolvedValueOnce({ rows: [] });
+    const cappedDay = "2026-12-05";
+    const query = vi.fn().mockResolvedValueOnce({ rows: [{ account_key: key }] })
+      .mockResolvedValueOnce({ rows: [{ day: cappedDay }] }).mockResolvedValueOnce({
+        rows: [{ id: "12", cursor_time: stamps[0], utc_day: cappedDay, payload: "synthetic row" }],
+      }).mockResolvedValueOnce({
+        rows: [{ id: "13", cursor_time: stamps[0], utc_day: cappedDay, payload: "synthetic row 2" }],
+      }).mockResolvedValueOnce({ rows: [] });
     const print = vi.fn();
     await printResearchLogs({ query }, "living_evidence", errorLogReaderWindow(["full", ref, ...stamps], true), print);
     expect(query.mock.calls[1]?.[1][2]).toBe(key);
-    expect(query.mock.calls[2]?.[1].slice(3)).toEqual([stamps[0], "12"]);
-    expect(print).toHaveBeenCalledExactlyOnceWith('{"payload":"synthetic row"}');
+    expect(query.mock.calls[3]?.[1].slice(3)).toEqual([stamps[0], "12"]);
+    expect(print.mock.calls.map(([line]) => line)).toEqual([
+      "This day reached the daily cap; later calls were not kept.",
+      '{"payload":"synthetic row"}',
+      '{"payload":"synthetic row 2"}',
+    ]);
   });
 });

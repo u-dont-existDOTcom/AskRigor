@@ -33,7 +33,8 @@ import {
   PostgresResearchCallRecordStore,
   PostgresResearchErrorLogStore,
   PostgresResearchFullCallLogStore,
-  FULL_CALL_LOG_DAILY_CALLS,
+  FULL_CALL_LOG_DEV_DAILY_CALLS,
+  FULL_CALL_LOG_OPT_IN_DAILY_CALLS,
   FULL_CALL_LOG_PAYLOAD_BYTES,
   SIGN_IN_REFUSALS,
   type ResearchFullCallLogEntry,
@@ -927,7 +928,8 @@ async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; chec
   const service = new ResearchContributorAccessService({ store: accountStore, identitySecret: Buffer.alloc(32, 72) });
   const subject = "auth0|synthetic-log-db-fixture";
   const key = service.accountKeyForSubject(subject);
-  const dev = createHash("sha256").update("synthetic-log-db-dev").digest("hex");
+  const devSubject = "auth0|synthetic-log-db-dev";
+  const dev = service.accountKeyForSubject(devSubject);
   const now = async () => (await admin.query<{ t: Date }>("SELECT clock_timestamp() AS t")).rows[0]!.t;
   const entry = (account_key: string, t: Date): ResearchFullCallLogEntry => ({
     account_key, received_at: t.toISOString(), duration_ms: 71, route: "/mcp", app: "chatgpt", tool: "search_pubmed",
@@ -959,9 +961,14 @@ async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; chec
       rejectedOversize = (error as { code?: string }).code === "23514";
     }
     assert(rejectedOversize, "FULL_LOG_SQL_BYTE_CAP");
-    const accepted = await Promise.all(Array.from({ length: FULL_CALL_LOG_DAILY_CALLS + 2 }, () => store.record(row, false)));
-    assert(accepted.filter(Boolean).length === FULL_CALL_LOG_DAILY_CALLS &&
-      await count(key) === FULL_CALL_LOG_DAILY_CALLS, "FULL_LOG_UTC_DAY_CAP");
+    const accepted = await Promise.all(Array.from({ length: FULL_CALL_LOG_OPT_IN_DAILY_CALLS + 2 }, () => store.record(row, false)));
+    assert(accepted.filter(Boolean).length === FULL_CALL_LOG_OPT_IN_DAILY_CALLS &&
+      await count(key) === FULL_CALL_LOG_OPT_IN_DAILY_CALLS, "FULL_LOG_OPT_IN_UTC_DAY_CAP");
+    assert(await service.setKeepFullCallLog(dev, true), "FULL_LOG_DEV_REENABLE");
+    const devRow = entry(dev, new Date(Math.max(fresh.getTime() + 100, (await now()).getTime() + 1)));
+    const devAccepted = await Promise.all(Array.from({ length: FULL_CALL_LOG_DEV_DAILY_CALLS + 2 }, () => store.record(devRow, true)));
+    assert(devAccepted.filter(Boolean).length === FULL_CALL_LOG_DEV_DAILY_CALLS &&
+      await count(dev) === FULL_CALL_LOG_DEV_DAILY_CALLS, "FULL_LOG_DEV_UTC_DAY_CAP");
     await expectPermissionDenied(() => restricted.query("SELECT payload FROM " + table));
     await expectPermissionDenied(() => restricted.query("DELETE FROM " + table));
     assert((await admin.query("SELECT relpersistence FROM pg_class WHERE oid = $1::regclass", [table]))
@@ -969,24 +976,27 @@ async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; chec
     assert((await admin.query("SELECT has_table_privilege('askrigor_reader', $1, 'SELECT') AS allowed", [table]))
       .rows[0]?.allowed === false, "FULL_LOG_CANONICAL_READER_EXCLUDED");
     // Insert an old row as the administrator to exercise retention independent of append's time guard.
-    await admin.query("INSERT INTO " + table + " (account_key,received_at,duration_ms,route,app,tool,outcome,payload)" +
-      " VALUES ($1,clock_timestamp()-interval '720 hours',0,'/mcp','chatgpt','search_pubmed','answered','{}')", [key]);
-    assert(await store.sweep() === 1 && await count(key) === FULL_CALL_LOG_DAILY_CALLS, "FULL_LOG_EXPIRY");
+    await admin.query("INSERT INTO " + table + " (account_key,received_at,duration_ms,route,app,tool,outcome,payload,daily_cap)" +
+      " VALUES ($1,clock_timestamp()-interval '720 hours',0,'/mcp','chatgpt','search_pubmed','answered','{}',$2)",
+      [key, FULL_CALL_LOG_OPT_IN_DAILY_CALLS]);
+    assert(await store.sweep() === 1 && await count(key) === FULL_CALL_LOG_OPT_IN_DAILY_CALLS, "FULL_LOG_EXPIRY");
 
-    for (const [index, reason] of [...SIGN_IN_REFUSALS, "absent" as const].entries()) {
+    const reasons = [...SIGN_IN_REFUSALS, "absent", "scope_missing", "expired"] as const;
+    for (const [index, reason] of reasons.entries()) {
       const stamp = new Date(fresh.getTime() + index);
       errorTimes.push(stamp);
       await errorStore.record({
         received_at: stamp.toISOString(), duration_ms: 20, tool: "manage_research_access", app: "chatgpt", route: "/mcp",
         outcome: "error", kind: "auth_refused", source: "server", paper_identifiers: [],
         shape: { fields: [], word_counts: {}, options: {} },
-        sign_in: { reason, challenge: "invalid_token",
-          ...(reason === "expired" ? { verified: { expired: true, expiredMinutes: 2, researchUse: true, offlineAccess: false } } : {}) },
+        sign_in: { reason, challenge: reason === "scope_missing" ? "insufficient_scope" : "invalid_token",
+          ...(reason === "expired" ? { verified: { expired: true, expiredMinutes: index === 0 ? 2 : 8,
+            researchUse: true, offlineAccess: false } } : {}) },
       });
     }
     const stored = (await admin.query("SELECT * FROM " + errorTable + " WHERE received_at = ANY($1::timestamptz[]) " +
       "AND tool = 'manage_research_access' ORDER BY received_at", [errorTimes])).rows;
-    assert(isDeepStrictEqual(stored.map(({ sign_in }) => sign_in.reason), [...SIGN_IN_REFUSALS, "absent"]), "SIGN_IN_LOG_REASONS");
+    assert(isDeepStrictEqual(stored.map(({ sign_in }) => sign_in.reason), [...reasons]), "SIGN_IN_LOG_REASONS");
     const storedText = JSON.stringify(stored);
     assert(!/synthetic-log-db-fixture|account_key|client_id|authorization|access_token/.test(storedText), "SIGN_IN_LOG_PRIVATE_FIELDS");
 
@@ -999,19 +1009,43 @@ async function verifyFullCallLogs(context: { admin: Pool; restricted: Pool; chec
       await reader.query("BEGIN READ ONLY");
       await reader.query("SET LOCAL ROLE askrigor_error_log_reader");
       const printed: string[] = [];
-      const window = { from: earlier, to: new Date(fresh.getTime() + 1000) };
+      const window = { from: earlier, to: new Date(Date.parse(devRow.received_at) + 1_000) };
       await printResearchLogs(reader, SCHEMA, window, (line) => printed.push(line));
-      assert(JSON.parse(printed[0]!).counts.some(({ sign_in }: { sign_in?: { reason?: string } }) =>
-        sign_in?.reason === "expired"), "ERROR_LOG_READER_GROUPS_SIGN_IN");
+      const expiredGroups = JSON.parse(printed[0]!).counts.filter(({ reason }: { reason?: string }) => reason === "expired");
+      assert(expiredGroups.length === 1 && expiredGroups[0].calls === "2" &&
+        expiredGroups[0].expired_minutes_min === 2 && expiredGroups[0].expired_minutes_median === 5 &&
+        expiredGroups[0].expired_minutes_max === 8, "ERROR_LOG_READER_GROUPS_DIFFERENT_EXPIRY_MINUTES");
       printed.length = 0;
       await printResearchLogs(reader, SCHEMA, { ...window, account: key.slice(0, 12) }, (line) => printed.push(line));
-      assert(printed.length === FULL_CALL_LOG_DAILY_CALLS &&
-        printed.every((line) => JSON.parse(line).payload === row.payload), "FULL_LOG_READER_SINGLE_ACCOUNT_PAGINATION");
+      const capMessage = "This day reached the daily cap; later calls were not kept.";
+      assert(printed.length === FULL_CALL_LOG_OPT_IN_DAILY_CALLS + 1 && printed[0] === capMessage &&
+        printed.slice(1).every((line) => JSON.parse(line).payload === row.payload), "FULL_LOG_READER_SINGLE_ACCOUNT_PAGINATION");
+      printed.length = 0;
+      await printResearchLogs(reader, SCHEMA, { from: new Date(devRow.received_at), to: window.to, account: dev },
+        (line) => printed.push(line));
+      assert(printed.length === FULL_CALL_LOG_DEV_DAILY_CALLS + 1 && printed[0] === capMessage &&
+        printed.slice(1).every((line) => JSON.parse(line).received_at === devRow.received_at), "FULL_LOG_READER_DEV_CAP_NOTICE");
       await reader.query("COMMIT");
     } finally { reader.release(); }
 
     await service.revoke(subject);
-    assert(await count(key) === 0 && !await store.record(entry(key, await now()), true), "FULL_LOG_REVOKE_DELETES");
+    assert(await count(key) === 0 && !await store.record(entry(key, await now()), false), "FULL_LOG_REVOKE_DELETES");
+    await service.acceptFreeContributor(subject, FREE_AGREEMENT);
+    assert(!await store.record(entry(key, await now()), false), "FULL_LOG_REACCEPT_STARTS_OFF");
+    assert(await service.setKeepFullCallLog(key, true) &&
+      await store.record(entry(key, new Date((await now()).getTime() + 1)), false), "FULL_LOG_REACCEPT_CAN_OPT_IN_AGAIN");
+    assert(await service.setKeepFullCallLog(dev, false), "FULL_LOG_DEV_EXPLICIT_OPT_OUT");
+    await service.revoke(devSubject);
+    await service.acceptFreeContributor(devSubject, FREE_AGREEMENT);
+    assert(!await store.record(entry(dev, await now()), true), "FULL_LOG_DEV_OPT_OUT_SURVIVES_REVOKE");
+
+    const bounded = await restricted.query<{ saved: boolean }>(
+      "SELECT " + SCHEMA + ".append_research_full_call_log($1,false,clock_timestamp(),0," +
+      "'/mcp','chatgpt','search_pubmed','answered',NULL,NULL,'{}',9999) AS saved", [key]);
+    const caps = (await admin.query<{ daily_cap: number }>("SELECT daily_cap FROM " + table +
+      " WHERE account_key = $1 ORDER BY id", [key])).rows.map((row) => row.daily_cap);
+    assert(bounded.rows[0]?.saved === true && isDeepStrictEqual(caps, [FULL_CALL_LOG_OPT_IN_DAILY_CALLS, 5000]),
+      "FULL_LOG_CAP_BOUNDED_IN_POSTGRES");
     checks.push("full_call_log_consent_utc_quota_payload_cap_expiry_revoke_and_scoped_reader");
   } finally {
     await admin.query("DELETE FROM " + errorTable + " WHERE received_at = ANY($1::timestamptz[])", [errorTimes]);

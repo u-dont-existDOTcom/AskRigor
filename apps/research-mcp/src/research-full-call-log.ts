@@ -2,6 +2,7 @@ import {
   FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED,
   type ResearchContributorAccessService, type ResearchFullCallLogEntry, type ResearchFullCallLogStore,
 } from "@askrigor/evidence-repository";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { devAccountKeysFromEnv } from "./config.js";
 import { isDevAccount } from "./research-contributor-access-tool.js";
 
@@ -19,6 +20,15 @@ export async function fullCallLogPreference(service: Pick<ResearchContributorAcc
 export function fullCallLogPayload(args: unknown, result: unknown, scrub: readonly string[]): string {
   const omitAuth = (text: string) => scrub.reduce(
     (clean, secret) => secret.length === 0 ? clean : clean.replaceAll(secret, "[auth omitted]"), text);
+  const response = result as Partial<CallToolResult> | null | undefined;
+  const content = response?.content;
+  const lastTextIndex = Array.isArray(content) ? content.findLastIndex((block) => block.type === "text") : -1;
+  const last = content?.[lastTextIndex];
+  if (content !== undefined && response?.structuredContent != null && last?.type === "text" &&
+    last.text === JSON.stringify(response.structuredContent)) {
+    result = { ...response, content: content.map((block, index) =>
+      index === lastTextIndex ? { ...last, text: "[same as structuredContent]" } : block) };
+  }
   const text = JSON.stringify({ arguments: args ?? null, result: result ?? null }, (_key, value: unknown) => {
     if (typeof value === "string") return omitAuth(value);
     if (value === null || typeof value !== "object" || Array.isArray(value)) return value;

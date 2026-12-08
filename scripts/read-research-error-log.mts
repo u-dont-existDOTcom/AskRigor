@@ -34,10 +34,17 @@ export async function printResearchLogs(client: Pick<PoolClient, "query">, schem
   const inWindow = "received_at >= $1 AND received_at < $2 AND received_at > transaction_timestamp() - interval '720 hours'";
   if (account === undefined) {
     const window = " FROM " + schema + ".research_error_log WHERE " + inWindow;
+    const minutes = "(sign_in #>> '{verified,expiredMinutes}')::double precision";
     const counts = await client.query("SELECT (received_at AT TIME ZONE 'UTC')::date::text AS day, " +
-      "route, tool, kind, source, app, outcome, sign_in, count(*) AS calls" + window +
-      " GROUP BY 1, route, tool, kind, source, app, outcome, sign_in" +
-      " ORDER BY 1, route, tool, kind, source, app, outcome, sign_in", [from, to]);
+      "route, tool, kind, source, app, outcome, sign_in->>'reason' AS reason, sign_in->>'challenge' AS challenge, " +
+      "(sign_in #>> '{verified,expired}')::boolean AS expired, " +
+      "(sign_in #>> '{verified,researchUse}')::boolean AS \"researchUse\", " +
+      "(sign_in #>> '{verified,offlineAccess}')::boolean AS \"offlineAccess\", count(*) AS calls, " +
+      "min(" + minutes + ") AS expired_minutes_min, " +
+      "percentile_cont(0.5) WITHIN GROUP (ORDER BY " + minutes + ") AS expired_minutes_median, " +
+      "max(" + minutes + ") AS expired_minutes_max" + window +
+      " GROUP BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12" +
+      " ORDER BY 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12", [from, to]);
     const entries = await client.query("SELECT received_at, duration_ms, route, tool, outcome, app, " +
       "paper_identifiers, kind, source, http_status_class, shape, search_words, sign_in, " +
       "CASE WHEN sign_in IS NULL THEN NULL ELSE sign_in ? 'challenge' END AS challenge_sent" +
@@ -58,19 +65,31 @@ export async function printResearchLogs(client: Pick<PoolClient, "query">, schem
     if (matches.rows.length !== 1) throw new Error("This reference matches multiple accounts. Use the full account key.");
     key = matches.rows[0]!.account_key;
   }
+  // Count the whole UTC day even when the requested window shows only some of its rows.
+  const day = "(received_at AT TIME ZONE 'UTC')::date";
+  const caps = await client.query<{ day: string }>(
+    "SELECT " + day + "::text AS day FROM " + table + " WHERE account_key = $3::char(64)" +
+    " AND received_at >= (date_trunc('day', $1::timestamptz AT TIME ZONE 'UTC') AT TIME ZONE 'UTC')" +
+    " AND received_at < ((date_trunc('day', $2::timestamptz AT TIME ZONE 'UTC') + interval '1 day') AT TIME ZONE 'UTC')" +
+    " AND received_at > transaction_timestamp() - interval '720 hours'" +
+    " GROUP BY 1 HAVING count(*) = max(daily_cap) AND count(*) FILTER (WHERE received_at >= $1 AND received_at < $2) > 0",
+    [from, to, key]);
+  const cappedDays = new Set(caps.rows.map((row) => row.day));
   let lastTime: string | null = null;
   let lastId: string | null = null;
   // At most 4 MiB of payload per page. The repeatable-read transaction keeps the
   // window fixed, and the row id disambiguates calls received in the same millisecond.
   for (;;) {
-    const page = await client.query<{ id: string; cursor_time: string } & Record<string, unknown>>(
-      "SELECT id, received_at::text AS cursor_time, received_at, duration_ms, route, tool, outcome, app, error_code, " +
+    const page = await client.query<{ id: string; cursor_time: string; utc_day: string } & Record<string, unknown>>(
+      "SELECT id, received_at::text AS cursor_time, " + day + "::text AS utc_day, " +
+      "received_at, duration_ms, route, tool, outcome, app, error_code, " +
       "sign_in, payload FROM " + table + " WHERE " + inWindow + " AND account_key = $3::char(64) " +
       "AND ($4::timestamptz IS NULL OR (received_at,id) > ($4::timestamptz,$5::bigint)) " +
       "ORDER BY received_at, id LIMIT 16", [from, to, key, lastTime, lastId]);
     if (page.rows.length === 0) return;
     for (const row of page.rows) {
-      const { cursor_time, id, ...entry } = row;
+      const { cursor_time, id, utc_day, ...entry } = row;
+      if (cappedDays.delete(utc_day)) print("This day reached the daily cap; later calls were not kept.");
       print(JSON.stringify(entry)); // JSON escapes control characters before they reach a terminal.
       lastTime = cursor_time;
       lastId = id;

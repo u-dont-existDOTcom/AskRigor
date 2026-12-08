@@ -1271,7 +1271,10 @@ implements ResearchContributorAccessStore {
       });
       withdrawn += 1;
     }
-    this.accounts.set(accountRecord.accountKey, this.keepingSettings(accountRecord));
+    const key = accountRecord.accountKey;
+    if (this.accounts.get(key)?.status === "ACTIVE" && accountRecord.status !== "ACTIVE" &&
+      this.fullCallLogPreferences.get(key) === true) this.fullCallLogPreferences.delete(key);
+    this.accounts.set(key, this.keepingSettings(accountRecord));
     return withdrawn;
   }
 

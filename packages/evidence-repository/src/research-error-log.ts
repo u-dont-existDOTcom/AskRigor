@@ -17,8 +17,9 @@ export const SIGN_IN_REFUSALS = [
 ] as const;
 export type SignInRefusal = typeof SIGN_IN_REFUSALS[number];
 export type SignInChallenge = "invalid_token" | "insufficient_scope";
+export type SignInLogReason = "absent" | "scope_missing" | SignInRefusal;
 export interface SignInLogFacts {
-  reason?: "absent" | SignInRefusal;
+  reason?: SignInLogReason;
   challenge?: SignInChallenge;
   verified?: {
     expired?: boolean;

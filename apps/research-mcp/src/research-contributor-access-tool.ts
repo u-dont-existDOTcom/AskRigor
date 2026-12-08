@@ -3009,6 +3009,8 @@ export function authorizedSubject(
 ): { subject: string } | { error: CallToolResult } {
   const problem = signInProblem(extra, signIn);
   if ("subject" in problem) return problem;
+  noteToolSignInRefusal({ summary: problem.message, scopeMissing: problem.code === "insufficient_scope",
+    expiredMinutes: problem.expiredMinutes });
   return {
     error: oauthError(
       problem.code,
@@ -3022,14 +3024,13 @@ export function authorizedSubject(
 function signInProblem(
   extra: ResearchOperationExtra | undefined,
   signIn: SignInState | undefined,
-): { subject: string } | { code: "authorization_required" | "insufficient_scope"; message: string } {
+): { subject: string } | { code: "authorization_required" | "insufficient_scope"; message: string; expiredMinutes?: number } {
   const authInfo = extra?.authInfo;
-  if (
-    authInfo === undefined ||
-    authInfo.expiresAt === undefined ||
-    authInfo.expiresAt <= Date.now() / 1_000
-  ) {
-    return { code: "authorization_required", message: missingSignInMessage(signIn) };
+  const now = Date.now() / 1_000;
+  if (authInfo === undefined || authInfo.expiresAt === undefined || authInfo.expiresAt <= now) {
+    const expiredMinutes = authInfo?.expiresAt === undefined ? undefined
+      : Math.min(Number.MAX_SAFE_INTEGER, Math.floor((now - authInfo.expiresAt) / 60));
+    return { code: "authorization_required", message: missingSignInMessage(signIn), expiredMinutes };
   }
   if (!authInfo.scopes.includes(RESEARCH_USE_SCOPE)) {
     return {
@@ -3070,7 +3071,6 @@ function oauthError(
   oauthCode: "invalid_token" | "insufficient_scope",
 ): CallToolResult {
   const result = accessError(code, message);
-  noteToolSignInRefusal(message);
   if (resourceMetadataUrl !== undefined) {
     result._meta = {
       "mcp/www_authenticate": [

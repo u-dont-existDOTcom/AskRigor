@@ -1579,7 +1579,8 @@ Before starting the writer, run migrations 0053_research_sign_in_diagnostics and
 and rerun the reviewed /usr/local/bin/provision-research-access-role in the database service after migration.
 It enables the runtime's restricted append and expiry functions and the account preference. The runtime must
 have no direct SELECT, INSERT or DELETE grant on research_full_call_log. The trigger clears rows when a person
-turns the preference off or research access is revoked.
+turns the preference off or research access is revoked. Revocation clears a saved on choice and preserves a saved off
+choice. An ordinary account must opt in again after accepting research access again.
 
 PR #556's dedicated maintainer-login provisioning is not in this draft. If that provisioning is still absent, the
 database administrator must create the NOLOGIN role askrigor_error_log_reader if needed and the separate LOGIN
@@ -1591,9 +1592,12 @@ roles, or access to account tables. If the roles are made after migration, apply
 Check these privileges before allowing a reader session.
 
 Run the reviewed reader on the authorized host terminal with ASKRIGOR_ERROR_LOG_READER_DATABASE_URL for that
-login. Its original FROM_UTC TO_UTC mode includes anonymous sign-in facts and counts. For the private log, pass
+login. Its original FROM_UTC TO_UTC mode includes anonymous sign-in facts and counts. Each group reports the smallest,
+median and largest whole minutes past expiry when available. For the private log, pass
 full ACCOUNT_KEY_OR_REFERENCE FROM_UTC TO_UTC, using the exact 64-digit account key or its unique 12-digit
-reference. Full rows require an interactive terminal. If a future #556 wrapper is installed, leave its weekly
+reference. Full rows require an interactive terminal. The reader marks days that reached the cap before those rows.
+The cap is 200 rows per ordinary opted-in account per UTC day and 2,000 per developer account per UTC day.
+Each payload is at most 256 KiB. If a future #556 wrapper is installed, leave its weekly
 output anonymous and use the terminal mode for the full log. Never redirect or forward full rows.
 
 Verify logical backups exclude table data for both tables. PostgreSQL physical backups omit unlogged contents.

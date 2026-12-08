@@ -41,17 +41,25 @@ function reconnectChallenge(result: Record<string, unknown>): SignInChallenge | 
   return undefined;
 }
 
-function signInFacts(identity: CallLogIdentity, refused: boolean, challenge?: SignInChallenge): SignInLogFacts | undefined {
+function signInFacts(identity: CallLogIdentity, refused: boolean, challenge?: SignInChallenge,
+  toolRefusal?: SearchDiagnostics["signInRefusal"]): SignInLogFacts | undefined {
   if (!refused && identity.verified === undefined) return undefined;
   const signIn = identity.signIn;
+  const expiredMinutes = signIn?.state === "accepted" ? toolRefusal?.expiredMinutes : undefined;
+  let reason: SignInLogFacts["reason"];
+  if (signIn?.state === "refused") reason = signIn.refusal;
+  else if (signIn?.state !== "accepted") reason = "absent";
+  else if (expiredMinutes !== undefined) reason = "expired";
+  else if (challenge === "insufficient_scope" || toolRefusal?.scopeMissing) reason = "scope_missing";
+  else reason = "invalid_claims";
+  const verified = identity.verified === undefined || expiredMinutes === undefined ? identity.verified
+    : { ...identity.verified, expired: true, expiredMinutes };
   return {
-    ...(refused ? { reason: signIn?.state === "refused" ? signIn.refusal
-      : signIn?.state === "accepted" ? "invalid_claims" : "absent" } : {}),
+    ...(refused ? { reason } : {}),
     ...(challenge === undefined ? {} : { challenge }),
-    ...(identity.verified === undefined ? {} : { verified: identity.verified }),
+    ...(verified === undefined ? {} : { verified }),
   };
 }
-
 
 const inputSchemas = new Map(RESEARCH_OPERATIONS.map((operation) => [operation.name, operation.runtimeInputSchema]));
 
@@ -145,11 +153,12 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
         const resultCode = recordObject(structured.error).code ?? structured.code ?? recordObject(response._meta)["askrigor/errorCode"];
         const challenge = httpChallenge ?? reconnectChallenge(response);
         const summary = Array.isArray(response.content) ? recordObject(response.content[0]).text : undefined;
-        const authSummary = diagnostics?.signInRefusalText;
+        const observedRefusal = diagnostics?.signInRefusal;
+        const toolRefusal = observedRefusal !== undefined && summary === observedRefusal.summary ? observedRefusal : undefined;
         const signInRefused = challenge !== undefined || rpcKind === "auth_refused" || (
           response.isError === true && (resultCode === "authorization_required" || resultCode === "insufficient_scope" ||
-            authSummary !== undefined && summary === authSummary));
-        const facts = signInFacts(this.identity, signInRefused, challenge);
+            toolRefusal !== undefined));
+        const facts = signInFacts(this.identity, signInRefused, challenge, toolRefusal);
         const durationMs = performance.now() - started;
         if (service !== undefined && fullLog !== undefined && fullAccountKey !== undefined) {
           const err = challenge ?? resultCode ?? recordObject(rpcError).code;

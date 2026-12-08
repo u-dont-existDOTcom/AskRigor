@@ -86,7 +86,7 @@ BEGIN
     REVOKE ALL ON TABLE living_evidence.research_full_call_log FROM askrigor_research_access;
     GRANT SELECT (keep_full_call_log), UPDATE (keep_full_call_log) ON TABLE living_evidence.research_use_accounts TO askrigor_research_access;
     GRANT EXECUTE ON FUNCTION living_evidence.append_research_full_call_log(
-      text, boolean, timestamptz, integer, text, text, text, text, text, jsonb, text
+      text, boolean, timestamptz, integer, text, text, text, text, text, jsonb, text, integer
     ) TO askrigor_research_access;
     GRANT EXECUTE ON FUNCTION living_evidence.expire_research_full_call_log() TO askrigor_research_access;
   END IF;
