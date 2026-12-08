@@ -27,16 +27,24 @@ function step(number: number): ResearchRecordStep {
     } }, cut: number === 3 };
 }
 
-async function researchFixture() {
+function deleteFields(body: string, action: string) {
+  const form = body.split(`action="${action}"`)[1]?.split("</form>")[0] ?? "";
+  const snapshot = form.match(/name="snapshot" value="([a-f0-9]{64})"/u)?.[1];
+  if (!snapshot) throw new Error("Missing deletion snapshot");
+  return { csrf: tokenFor(body, action), snapshot };
+}
+
+async function researchFixture(dev = false) {
   let key = "";
-  let enabled = false;
+  let active = true;
+  let enabled = dev;
   const rows = new Map([[grouped, Array.from({ length: 7 }, (_, i) => step(i + 1))], ["ungrouped", [step(8)]]]);
   const record: AtlasResearchRecord = {
-    async enabled(account) { return account === key && enabled; },
+    isDevAccount: (account) => dev && account === key,
+    async enabled(account) { return active && account === key && enabled; },
     async setPreference(account, choice) {
-      if (account !== key) return false;
+      if (!active || account !== key) return false;
       enabled = choice;
-      if (!choice) rows.clear();
       return true;
     },
     async list(account) {
@@ -55,12 +63,18 @@ async function researchFixture() {
       const all = [...rows.values()].flat();
       return account === key ? ids.flatMap((id) => all.filter((row) => row.id === id)) : [];
     },
-    deleteGroup: vi.fn(async (account, id) => { if (account === key) rows.delete(id); }),
+    deleteConfirmed: vi.fn(async (account, scope, expected) => {
+      const current = [...rows].filter(([id]) => scope === "all" || id === scope)
+        .map(([id, steps]) => ({ id, stepCount: steps.length })).sort((a, b) => a.id.localeCompare(b.id));
+      if (account !== key || JSON.stringify(current) !== JSON.stringify(expected)) return false;
+      for (const group of expected) rows.delete(group.id);
+      return true;
+    }),
     deleteAll: vi.fn(async (account) => { if (account === key) rows.clear(); }),
   };
   const f = await fixture({ researchRecord: record });
   key = researchAccountKeyForSubject(f.settings.identitySecret, SUBJECT);
-  return { ...f, rows, key, record, cookie: await f.signIn(), other: await f.signIn(OTHER_SUBJECT) };
+  return { ...f, rows, key, record, revoke() { active = false; if (!dev) rows.clear(); }, cookie: await f.signIn(), other: await f.signIn(OTHER_SUBJECT) };
 }
 
 describe("the signed-in Atlas research record", () => {
@@ -136,6 +150,44 @@ describe("the signed-in Atlas research record", () => {
     expect(f.rows.size).toBe(0);
   });
 
+  it("pauses recording without erasing saved steps and keeps a developer's record accessible after revoke", async () => {
+    const f = await researchFixture(true);
+    const account = (await f.get("/atlas/account", f.cookie)).body;
+    expect(account).toContain("Revoking research access stops recording and keeps your saved steps.");
+    const pref = `${RECORD_PATH}/preference`;
+    const saved = await f.post(pref, { keep: "off", csrf: tokenFor(account, pref) }, { cookie: f.cookie });
+    expect(saved.status).toBe(303);
+    expect(saved.headers.get("location")).toContain("record-paused");
+    expect(await f.record.enabled(f.key)).toBe(false);
+    expect(f.rows.size).toBe(2);
+    f.revoke();
+    const cookie = await f.signIn();
+    const page = (await f.get("/atlas/account", cookie)).body;
+    expect(page).toContain("Which paper covers");
+    expect((await f.get(`${RECORD_PATH}/${grouped}/download`, cookie)).response.status).toBe(200);
+    const all = `${RECORD_PATH}/delete-all`;
+    expect((await f.post(all, { ...deleteFields(page, all), confirm: "yes" }, { cookie })).status).toBe(303);
+    expect(f.rows.size).toBe(0);
+  });
+
+  it("preserves a newly arrived research and asks again when the confirmed record changes", async () => {
+    const f = await researchFixture();
+    const page = (await f.get("/atlas/account", f.cookie)).body;
+    expect(page).toContain("Revoking research access deletes your saved steps.");
+    const all = `${RECORD_PATH}/delete-all`;
+    const fields = { ...deleteFields(page, all), confirm: "yes" };
+    f.rows.set(otherGroup, [step(9)]);
+    expect((await f.post(all, fields, { cookie: f.cookie })).status).toBe(409);
+    expect(f.rows.size).toBe(3);
+    expect(f.record.deleteConfirmed).not.toHaveBeenCalled();
+    const changed = (await f.get("/atlas/account", f.cookie)).body;
+    expect(changed).toContain("Delete 2 researches and 1 ungrouped step");
+    // Another write after the page's check but before the locked deletion also requires a fresh confirmation.
+    vi.mocked(f.record.deleteConfirmed).mockResolvedValueOnce(false);
+    expect((await f.post(all, { ...deleteFields(changed, all), confirm: "yes" }, { cookie: f.cookie })).status).toBe(409);
+    expect(f.rows.size).toBe(3);
+  });
+
   it("binds consent and confirmed deletion to the session, action and research, ignoring supplied account keys", async () => {
     const f = await researchFixture();
     const body = (await f.get("/atlas/account", f.cookie)).body;
@@ -147,17 +199,23 @@ describe("the signed-in Atlas research record", () => {
     expect((await f.get("/atlas/account", f.cookie)).body).toContain('<option value="on" selected>On</option>');
     const path = `${RECORD_PATH}/${grouped}`;
     const del = `${path}/delete`;
-    const csrf = tokenFor((await f.get(path, f.cookie)).body, del);
-    expect((await f.post(del, { csrf }, { cookie: f.cookie })).status).toBe(422);
-    expect((await f.post(`${RECORD_PATH}/${otherGroup}/delete`, { csrf, confirm: "yes" }, { cookie: f.cookie })).status).toBe(403);
-    expect((await f.post(del, { csrf, confirm: "yes", accountKey: f.key }, { cookie: f.other })).status).toBe(403);
-    expect((await f.post(del, { csrf, confirm: "yes" }, { cookie: f.cookie })).status).toBe(303);
-    expect(f.record.deleteGroup).toHaveBeenCalledWith(f.key, grouped);
+    const detail = (await f.get(path, f.cookie)).body;
+    expect(detail).toContain("Delete 1 research.");
+    expect(body).toContain("Delete 1 research and 1 ungrouped step and any incomplete-step notices.");
+    const fields = deleteFields(detail, del);
+    expect((await f.post(del, fields, { cookie: f.cookie })).status).toBe(422);
+    expect((await f.post(`${RECORD_PATH}/${otherGroup}/delete`, { ...fields, confirm: "yes" }, { cookie: f.cookie })).status).toBe(403);
+    expect((await f.post(del, { ...fields, confirm: "yes", accountKey: f.key }, { cookie: f.other })).status).toBe(403);
+    expect((await f.post(del, { ...fields, confirm: "yes" }, { cookie: f.cookie })).status).toBe(303);
+    expect(f.record.deleteConfirmed).toHaveBeenCalledWith(f.key, grouped, [{ id: grouped, stepCount: 7 }]);
     expect([...f.rows.keys()]).toEqual(["ungrouped"]);
     const all = `${RECORD_PATH}/delete-all`;
-    expect((await f.post(all, { csrf, confirm: "yes" }, { cookie: f.cookie })).status).toBe(403);
-    expect((await f.post(all, { csrf: tokenFor(body, all), confirm: "yes" }, { cookie: f.cookie })).status).toBe(303);
-    expect(f.record.deleteAll).toHaveBeenCalledWith(f.key);
+    expect((await f.post(all, { ...fields, confirm: "yes" }, { cookie: f.cookie })).status).toBe(403);
+    expect((await f.post(all, { ...deleteFields(body, all), confirm: "yes" }, { cookie: f.cookie })).status).toBe(409);
+    const current = (await f.get("/atlas/account", f.cookie)).body;
+    expect(current).toContain("Delete 0 researches and 1 ungrouped step and any incomplete-step notices.");
+    expect((await f.post(all, { ...deleteFields(current, all), confirm: "yes" }, { cookie: f.cookie })).status).toBe(303);
+    expect(f.record.deleteConfirmed).toHaveBeenCalledWith(f.key, "all", [{ id: "ungrouped", stepCount: 1 }]);
     expect(f.rows.size).toBe(0);
     expect((await f.post(pref, { keep: "off", csrf: prefToken }, { cookie: f.cookie })).status).toBe(303);
     expect(await f.record.enabled(f.key)).toBe(false);

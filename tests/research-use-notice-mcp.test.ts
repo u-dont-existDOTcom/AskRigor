@@ -9,6 +9,7 @@ import {
   RESEARCH_USE_NOTICE,
   RESEARCH_USE_NOTICE_VERSION,
   ResearchContributorAccessService,
+  ResearchAccessError,
 } from "@askrigor/evidence-repository";
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from "jose";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -297,6 +298,51 @@ describe("inspect's next step for an account whose research waits on the notice"
       expect(JSON.stringify(result)).not.toContain(OPT_IN_LABEL);
       await expect(service.failedSearchPreference(accountKey)).resolves.toEqual({ enabled });
     }
+  });
+
+  it.each(SURFACES)("on %s, offers a download before an ordinary revoke erases research, even after pausing", async (surface) => {
+    const { service, connect } = await start();
+    const firstSubject = "paused-research";
+    const secondSubject = "other-research";
+    const connectActive = async (subject: string) => {
+      await service.acceptFreeContributor(subject, agreement(V6), "PERSON");
+      return connect(surface, subject);
+    };
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("developer-research"));
+    // Stand in for the SQL trigger that checks retained steps / the saved preference under the account lock.
+    // The PostgreSQL acceptance exercises that check and deletion against real rows.
+    const revoke = service.revoke.bind(service);
+    const requests = vi.spyOn(service, "revoke").mockImplementation(async (subject, options) => {
+      if (!options?.developer && !options?.confirmRecordDeletion) {
+        throw new ResearchAccessError("RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED", "Confirmation required.");
+      }
+      return revoke(subject, options);
+    });
+    const [first, second, developer] = await Promise.all([
+      connectActive(firstSubject), connectActive(secondSubject), connectActive("developer-research"),
+    ]);
+    const call = (client: Client, args: Record<string, unknown>) =>
+      client.callTool({ name: "manage_research_access", arguments: args });
+    const warning = await call(first, { action: "revoke" });
+    expect(warning.structuredContent).toMatchObject({ ok: false, error: {
+      message: expect.stringContaining("You can download your research first at https://askrigor.com/atlas/account"),
+    } });
+    const words = textOf(warning);
+    expect(words).toContain("Ask the person whether they want to revoke access and delete the record.");
+    const code = words.match(/"confirmRecordDeletion":"([a-f0-9]{32})"/u)?.[1];
+    expect(code).toBeDefined();
+    expect(await service.inspect(firstSubject)).toMatchObject({ status: "ACTIVE" });
+    const confirm = { action: "revoke", later_inputs: { confirmRecordDeletion: code } };
+    expect((await call(first, { action: "revoke", confirmRecordDeletion: code })).isError).toBe(true);
+    expect((await call(first, { ...confirm, action: "inspect" })).isError).toBe(true);
+    expect((await call(second, confirm)).isError).toBe(true);
+    expect(await service.inspect(secondSubject)).toMatchObject({ status: "ACTIVE" });
+    expect((await call(first, confirm)).structuredContent).toMatchObject({ access: { status: "REVOKED" } });
+    await service.acceptFreeContributor(firstSubject, agreement(V6), "PERSON");
+    expect((await call(first, confirm)).isError).toBe(true);
+    expect(await service.inspect(firstSubject)).toMatchObject({ status: "ACTIVE" });
+    expect((await call(developer, { action: "revoke" })).structuredContent).toMatchObject({ access: { status: "REVOKED" } });
+    expect(requests).toHaveBeenCalledWith("developer-research", { developer: true, confirmRecordDeletion: false });
   });
 
   it("gives a revoked account the step too, and none to the revoke itself", async () => {

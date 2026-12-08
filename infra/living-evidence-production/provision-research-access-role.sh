@@ -100,7 +100,7 @@ BEGIN
     GRANT EXECUTE ON FUNCTION living_evidence.note_research_record_failure(text,boolean,timestamptz,text) TO askrigor_research_access;
     GRANT EXECUTE ON FUNCTION living_evidence.list_research_record(text) TO askrigor_research_access;
     GRANT EXECUTE ON FUNCTION living_evidence.read_research_record_steps(text,text,timestamptz,timestamptz,timestamptz,bigint,integer,integer,bigint[],boolean) TO askrigor_research_access;
-    GRANT EXECUTE ON FUNCTION living_evidence.delete_research_record(text,text) TO askrigor_research_access;
+    GRANT EXECUTE ON FUNCTION living_evidence.delete_research_record(text,text,jsonb) TO askrigor_research_access;
   END IF;
 END
 \$research_record_grants\$;

@@ -80,6 +80,7 @@ export interface ResearchRecordStore {
   steps(accountKey: string, groupId: string, page?: ResearchRecordPage): Promise<ResearchRecordStep[]>;
   exportIds(accountKey: string, groupId: string): Promise<string[]>;
   stepsById(accountKey: string, ids: string[]): Promise<ResearchRecordStep[]>;
+  deleteConfirmed(accountKey: string, groupId: string, expectedGroups: { id: string; stepCount: number }[]): Promise<boolean>;
   deleteGroup(accountKey: string, groupId: string): Promise<void>;
   deleteAll(accountKey: string): Promise<void>;
 }
@@ -147,6 +148,13 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
     return rows.map(({ arguments_text, result_text, ...step }) => ({
       ...step, arguments: JSON.parse(arguments_text) as unknown, result: JSON.parse(result_text) as unknown,
     }));
+  }
+
+  async deleteConfirmed(accountKey: string, groupId: string, expectedGroups: { id: string; stepCount: number }[]): Promise<boolean> {
+    const { rows } = await this.pool.query<{ deleted: boolean }>(
+      "SELECT " + this.schema + ".delete_research_record($1,$2,$3::jsonb) AS deleted",
+      [accountKey, groupId, JSON.stringify(expectedGroups)]);
+    return rows[0]?.deleted === true;
   }
 
   async deleteGroup(accountKey: string, groupId: string): Promise<void> {

@@ -40,7 +40,7 @@ describe("W33 research record backfill", () => {
     const row = { id: "10", account_key: key, received_at: "2026-12-08T01:02:03Z", app: "chatgpt", route: "/mcp",
       tool: "read_source", outcome: "answered", dev_default: true, payload: '{"arguments":{"id":"a"},"result":null}' };
     const cut = { ...row, id: "11", payload: '{"arguments":' + FULL_CALL_LOG_TRUNCATED };
-    const query = vi.fn().mockResolvedValueOnce({}).mockResolvedValueOnce({ rows: [row, cut] })
+    const query = vi.fn().mockResolvedValueOnce({}).mockResolvedValueOnce({}).mockResolvedValueOnce({ rows: [row, cut] })
       .mockResolvedValueOnce({ rows: [{ saved: true }] }).mockResolvedValueOnce({ rows: [{ saved: true }] })
       .mockResolvedValueOnce({ rows: [] });
     const grouping = vi.fn(() => ({ receipts: ["b".repeat(64)], question: "Paper \u0000\uD800" }));
@@ -48,21 +48,23 @@ describe("W33 research record backfill", () => {
     await backfillResearchRecord({ query } as unknown as PoolClient, {
       devAccountReferences: new Set(devReferences), groupHistoricalResearchCall: grouping,
     });
-    expect(query.mock.calls[1][0]).toContain("a.status = 'ACTIVE'");
-    expect(query.mock.calls[1][0]).toContain("coalesce(a.keep_research_record, left(a.account_key, 12) = ANY(");
-    expect(query.mock.calls[1][1]).toEqual(["0", devReferences]);
-    expect(query.mock.calls[4][1]).toEqual(["11", devReferences]);
+    expect(query.mock.calls[1][0]).toContain("SET research_record_dev_account = true");
+    expect(query.mock.calls[1][1]).toEqual([devReferences]);
+    expect(query.mock.calls[2][0]).toContain("a.status = 'ACTIVE'");
+    expect(query.mock.calls[2][0]).toContain("coalesce(a.keep_research_record, left(a.account_key, 12) = ANY(");
+    expect(query.mock.calls[2][1]).toEqual(["0", devReferences]);
+    expect(query.mock.calls[5][1]).toEqual(["11", devReferences]);
     expect(grouping).toHaveBeenCalledExactlyOnceWith({
       accountKey: key, receivedAt: row.received_at, app: row.app, tool: row.tool, arguments: { id: "a" }, result: null,
     });
-    expect(query.mock.calls[2][1]).toEqual([key, true, "log:10", row.received_at, row.route, row.app, row.tool,
+    expect(query.mock.calls[3][1]).toEqual([key, true, "log:10", row.received_at, row.route, row.app, row.tool,
       row.outcome, '{"id":"a"}', 'null', { receipts: ["b".repeat(64)], question: "Paper ��" }, false]);
-    expect(query.mock.calls[3][1]).toEqual([key, true, "log:11", row.received_at, row.route, row.app, row.tool,
+    expect(query.mock.calls[4][1]).toEqual([key, true, "log:11", row.received_at, row.route, row.app, row.tool,
       row.outcome, "null", JSON.stringify(cut.payload), {}, true]);
   });
 
   it("aborts the transaction if an eligible row could not be copied", async () => {
-    const query = vi.fn().mockResolvedValueOnce({}).mockResolvedValueOnce({ rows: [
+    const query = vi.fn().mockResolvedValueOnce({}).mockResolvedValueOnce({}).mockResolvedValueOnce({ rows: [
       { id: "7", payload: '{"arguments":null,"result":null}' },
     ] }).mockResolvedValueOnce({ rows: [{ saved: false }] });
     await expect(backfillResearchRecord({ query } as unknown as PoolClient, { devAccountReferences: new Set() }))

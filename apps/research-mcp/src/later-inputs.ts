@@ -310,6 +310,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
     full_research_authorization: z.string().trim().min(1).max(2_000).optional(),
     // Owner answer 434a: true only on an explicit yes to the question shown with the notice.
     keepFailedSearches: z.boolean().optional(),
+    // The one-use code offered only when revoking access would delete this person's research record.
+    confirmRecordDeletion: z.string().regex(/^[0-9a-f]{32}$/u).optional(),
     // Owner answer 200a: the person's confirmed, de-identified copy, and the code that deletes it.
     sharedAnswer: sharedAnswerInputSchema.optional()
       .describe("With share_answer: the de-identified copy the person saw and confirmed."),
@@ -701,8 +703,10 @@ export function withLaterInputs(
     execute: async (supplied, extra) => {
       const raw = withoutResearchRecordNote(supplied);
       if (runtime.handler === "merges") return execute(raw, extra);
-      if (tool === "manage_research_access" && Object.hasOwn(raw, "keepFailedSearches")) {
-        return inputError(["keepFailedSearches: give this input only in later_inputs."]);
+      if (tool === "manage_research_access") {
+        for (const field of ["keepFailedSearches", "confirmRecordDeletion"]) {
+          if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
+        }
       }
       const { input, problems } = mergeLaterInputs(tool, raw, topLevel, laterShape);
       if (problems.length > 0) {

@@ -1,5 +1,5 @@
 import { noteToolSignInRefusal } from "./research-error-log-attempts.js";
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
@@ -1202,6 +1202,33 @@ function withMenuReadingSentence(result: CallToolResult, sentence: string): Call
   };
 }
 
+// The revoke confirmation is specific to one signed-in account and one attempt. A restart or an expired
+// code simply asks again. Keep a bounded number in memory across the connector's per-request handlers.
+const pendingRecordRevokes = new Map<string, { code: string; expires: number }>();
+const recordDownloadUrl = "https://askrigor.com/atlas/account#my-research-record";
+
+function confirmRecordRevoke(accountKey: string, code: string | undefined): boolean {
+  const pending = pendingRecordRevokes.get(accountKey);
+  if (!pending || pending.expires <= Date.now() || pending.code !== code) return false;
+  pendingRecordRevokes.delete(accountKey);
+  return true;
+}
+
+function recordRevokeWarning(accountKey: string): CallToolResult {
+  let pending = pendingRecordRevokes.get(accountKey);
+  if (!pending || pending.expires <= Date.now()) {
+    pendingRecordRevokes.delete(accountKey);
+    if (pendingRecordRevokes.size >= 1_024) pendingRecordRevokes.delete(pendingRecordRevokes.keys().next().value!);
+    pending = { code: randomBytes(16).toString("hex"), expires: Date.now() + 15 * 60_000 };
+    pendingRecordRevokes.set(accountKey, pending);
+  }
+  return accessError("invalid_request", "Your research access is still active. Revoking it permanently deletes " +
+    `your research record. You can download your research first at ${recordDownloadUrl}. ` +
+    "Ask the person whether they want to revoke access and delete the record. Only if they confirm, call " +
+    `manage_research_access with action revoke and later_inputs: {"confirmRecordDeletion":"${pending.code}"}. ` +
+    "This confirmation lasts 15 minutes.");
+}
+
 function manageResearchAccess(options: ResearchContributorToolOptions) {
   return async (
     input: Record<string, unknown>,
@@ -1220,6 +1247,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
     if ((input.action === "pause_research_planner") !== (input.pauseMinutes !== undefined)) {
       return accessError("invalid_request",
         "later_inputs.pauseMinutes goes only with action pause_research_planner, which needs it.");
+    }
+    if (input.action !== "revoke" && input.confirmRecordDeletion !== undefined) {
+      return accessError("invalid_request", "later_inputs.confirmRecordDeletion goes only with action revoke.");
     }
     if (input.action !== "accept_free_contributor" && input.keepFailedSearches !== undefined) {
       return accessError("invalid_request", "later_inputs.keepFailedSearches goes only with action accept_free_contributor.");
@@ -1566,6 +1596,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             "start a new chat, or refresh or reconnect AskRigor in the app's settings.",
         );
       }
+      const accountKey = options.service.accountKeyForSubject(auth.subject);
+      const devAccount = isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set());
       const { outdatedNoticeVersion, ...access } = parsed.action === "inspect"
         ? await options.service.inspect(auth.subject)
         : parsed.action === "accept_free_contributor"
@@ -1577,11 +1609,12 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             )
           : parsed.action === "activate_paid_private"
             ? await options.service.activatePaidPrivate(auth.subject)
-            : await options.service.revoke(auth.subject);
+            : await options.service.revoke(auth.subject, {
+              developer: devAccount, confirmRecordDeletion: confirmRecordRevoke(accountKey, parsed.confirmRecordDeletion),
+            });
+      if (parsed.action === "revoke") pendingRecordRevokes.delete(accountKey);
       // The account's reference, which the user can give the owner (for example to mark a dev account).
-      const accountKey = options.service.accountKeyForSubject(auth.subject);
       const accountReference = researchAccountReference(accountKey);
-      const devAccount = isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set());
       // An active account's settings, read once: every active account is asked for its plain answer
       // before research (owner answer 190a), and any active account's lessons carry a detailed report only when it
       // turned detailed lesson reports on (owner question 154).
@@ -1690,6 +1723,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         }),
       };
     } catch (error) {
+      if (error instanceof ResearchAccessError && error.code === "RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED") {
+        return recordRevokeWarning(options.service.accountKeyForSubject(auth.subject));
+      }
       return mappedAccessError(error);
     }
   };

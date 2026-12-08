@@ -405,6 +405,11 @@ interface AccountSaveOptions {
   keepFailedSearches?: true;
 }
 
+export interface ResearchRecordRevokeOptions {
+  developer: boolean;
+  confirmRecordDeletion: boolean;
+}
+
 export interface ResearchContributorAccessStore {
   getAccount(accountKey: string, includeFailedSearchPreference?: boolean): Promise<ResearchUseAccountRecord | null>;
   saveAccount(record: ResearchUseAccountRecord, options?: AccountSaveOptions): Promise<void>;
@@ -424,7 +429,7 @@ export interface ResearchContributorAccessStore {
     proposalKind: ResearchContributionProposalKind,
     idempotencyKey: string,
   ): Promise<ResearchContributionProposalRecord | null>;
-  revokeAccount(record: ResearchUseAccountRecord): Promise<number>;
+  revokeAccount(record: ResearchUseAccountRecord, options?: ResearchRecordRevokeOptions): Promise<number>;
   /** Sets the account's plain-answer note; false when the account has no row. */
   setPlainAnswerNote(accountKey: string, enabled: boolean): Promise<boolean>;
   /** Sets the account's detailed lesson reports; false when the account has no row. */
@@ -497,6 +502,7 @@ export class ResearchAccessError extends Error {
     readonly code:
       | "RESEARCH_ACCESS_REQUIRED"
       | "RESEARCH_ACCESS_REVOKED"
+      | "RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED"
       | "PAID_PRIVATE_ENTITLEMENT_REQUIRED"
       | "PAID_PRIVATE_DOES_NOT_CONTRIBUTE"
       | "FREE_CONTRIBUTOR_REQUIRED"
@@ -689,7 +695,7 @@ export class ResearchContributorAccessService {
     return accessView("ACTIVE", "PAID_PRIVATE", at, at);
   }
 
-  async revoke(subject: string): Promise<ResearchAccessView> {
+  async revoke(subject: string, options?: ResearchRecordRevokeOptions): Promise<ResearchAccessView> {
     const accountKey = this.accountKeyForSubject(subject);
     const prior = await this.store.getAccount(accountKey);
     const at = this.now();
@@ -704,7 +710,7 @@ export class ResearchContributorAccessService {
       createdAt: prior?.createdAt ?? at,
       updatedAt: at,
       noticeAcceptedBy: null,
-    });
+    }, options);
     return accessView("REVOKED", null, null, at);
   }
 
@@ -1713,10 +1719,16 @@ implements ResearchContributorAccessStore {
     return result.rowCount === 0 ? null : proposalFromRow(result.rows[0]!);
   }
 
-  async revokeAccount(record: ResearchUseAccountRecord): Promise<number> {
+  async revokeAccount(record: ResearchUseAccountRecord, options?: ResearchRecordRevokeOptions): Promise<number> {
     const client = await this.pool.connect();
     try {
       await client.query("BEGIN");
+      if (options) {
+        // LOCAL settings last only for this transaction. The trigger checks under the account's row lock.
+        await client.query(`SELECT set_config('askrigor.record_developer_on_revoke', $1, true),
+          set_config('askrigor.confirm_research_record_deletion', $2, true)`,
+          [options.developer ? "on" : "off", options.confirmRecordDeletion ? "on" : "off"]);
+      }
       await client.query(
         `INSERT INTO ${this.schema}.research_use_accounts
           (account_key, status, mode, notice_version, agreement_json,
@@ -1754,6 +1766,9 @@ implements ResearchContributorAccessStore {
       return result.rows[0]?.withdrawn_count ?? 0;
     } catch (error) {
       await client.query("ROLLBACK");
+      if (error instanceof Error && error.message === "RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED") {
+        throw new ResearchAccessError("RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED", "Confirm deletion of the research record before revoking access.");
+      }
       throw error;
     } finally {
       client.release();

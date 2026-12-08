@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import type {
   ResearchRecordGroup, ResearchRecordNotice, ResearchRecordStep, ResearchRecordStore,
 } from "@askrigor/evidence-repository";
@@ -8,7 +9,8 @@ export const RECORD_PATH = "/atlas/account/research-record";
 export const RECORD_PAGE_SIZE = 5;
 
 export type AtlasResearchRecord = Pick<ResearchRecordStore, "setPreference" | "list" | "steps" | "exportIds" | "stepsById" |
-  "deleteGroup" | "deleteAll"> & {
+  "deleteConfirmed" | "deleteAll"> & {
+  isDevAccount(accountKey: string): boolean;
   enabled(accountKey: string): Promise<boolean>;
 };
 
@@ -37,20 +39,36 @@ function groupTitle(group: ResearchRecordGroup) {
   return group.question ? firstWords(group.question) : "Research without a recorded question";
 }
 
-function deleteForm(path: string, token: string, label: string) {
+export function recordDeletion(groups: ResearchRecordGroup[], scope: string) {
+  const expected = groups.filter((group) => scope === "all" || group.id === scope)
+    .map(({ id, stepCount }) => ({ id, stepCount })).sort((a, b) => a.id.localeCompare(b.id));
+  const researches = expected.filter(({ id }) => id !== "ungrouped").length;
+  const ungrouped = expected.find(({ id }) => id === "ungrouped")?.stepCount ?? 0;
+  const summary = `${researches} ${researches === 1 ? "research" : "researches"}` +
+    (ungrouped ? ` and ${ungrouped} ungrouped ${ungrouped === 1 ? "step" : "steps"}` : "");
+  const snapshot = createHash("sha256").update(JSON.stringify(expected)).digest("hex");
+  return { expected, summary, snapshot, purpose: `record-delete:${scope}:${snapshot}` };
+}
+
+function deleteForm(path: string, token: string, deletion: ReturnType<typeof recordDeletion>, label: string,
+  includesNotices = false) {
   return html`<form method="post" action="${path}">
 ${hiddenFields(token, ACCOUNT_PATH)}
-<label><input type="checkbox" name="confirm" value="yes" required> Confirm deletion</label>
+<input type="hidden" name="snapshot" value="${deletion.snapshot}">
+<label><input type="checkbox" name="confirm" value="yes" required> Delete ${deletion.summary}${includesNotices ? " and any incomplete-step notices" : ""}.</label>
 <button type="submit" class="quiet">${label}</button>
 </form>`;
 }
 
 export function recordSection(enabled: boolean, groups: ResearchRecordGroup[], notices: ResearchRecordNotice[],
-  token: (purpose: string) => string): SafeHtml {
+  isDevAccount: boolean, token: (purpose: string) => string): SafeHtml {
+  const deletion = recordDeletion(groups, "all");
   return html`<section aria-labelledby="my-research-record">
 <h2 id="my-research-record">My research record</h2>
 <p>Save what your app sends to each AskRigor tool and what the tool returns, including private details. AskRigor keeps it
-for your account until you delete it or revoke research access. Turning this off deletes your saved record.</p>
+until you delete it${isDevAccount ? ". Revoking research access stops recording and keeps your saved steps."
+      : " or revoke research access. Revoking research access deletes your saved steps."}
+Turning this off stops recording. You can keep the steps already saved or delete them separately below.</p>
 <p>AskRigor cannot see your AI's own reasoning, the text it writes between calls, pages it reads with its own browser,
 or an answer it never sends to the final check (<code>finalize_research</code>). ChatGPT and Claude can include a note
 with a step about a conclusion, a next step, or something read outside AskRigor.</p>
@@ -72,7 +90,7 @@ ${groups.length ? html`<ul class="finding-list">${groups.map((group) => html`<li
       ` · ${group.finalized ? "Reached final check" : "No final check recorded"} · ${group.findingsSaved
         ? "Findings saved" : "No saved findings recorded"}`}</p></li>`)}</ul>` : html`<p>No steps saved.</p>`}
 ${groups.length || notices.length
-    ? deleteForm(`${RECORD_PATH}/delete-all`, token("record-delete-all"), "Delete my entire research record") : ""}
+    ? deleteForm(`${RECORD_PATH}/delete-all`, token(deletion.purpose), deletion, "Delete my entire research record", true) : ""}
 </section>`;
 }
 
@@ -99,7 +117,7 @@ function stepSummary(step: ResearchRecordStep): string {
 }
 
 export function renderResearchRecord(groupId: string, steps: ResearchRecordStep[], offset: number, more: boolean,
-  deleteToken: string, reader: AtlasPageReader): string {
+  deletion: ReturnType<typeof recordDeletion>, deleteToken: string, reader: AtlasPageReader): string {
   const path = groupPath(groupId);
   const title = groupId === "ungrouped" ? "Ungrouped steps" : "Research steps";
   return page({
@@ -119,6 +137,6 @@ ${step.cut ? html`<p>Only part of this call was saved.</p>` : ""}
   html`<a href="${path}?offset=${Math.max(0, offset - RECORD_PAGE_SIZE)}">Previous steps</a> `}
 ${more ? html`<a href="${path}?offset=${offset + steps.length}">Next steps</a>` : ""}</nav>
 ${groupId === "ungrouped" ? "" : html`<p>Deleting this research keeps any steps also used by another saved research.</p>`}
-${deleteForm(`${path}/delete`, deleteToken, groupId === "ungrouped" ? "Delete the ungrouped steps" : "Delete this research")}`,
+${deleteForm(`${path}/delete`, deleteToken, deletion, groupId === "ungrouped" ? "Delete the ungrouped steps" : "Delete this research")}`,
   });
 }

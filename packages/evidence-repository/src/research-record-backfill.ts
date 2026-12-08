@@ -60,6 +60,8 @@ export async function backfillResearchRecord(client: PoolClient, options: Resear
   }
   // Bound node memory to sixteen 256-KiB W33 payloads per page. Return only eligible content to the migrator.
   const devReferences = [...options.devAccountReferences];
+  await client.query(`UPDATE research_use_accounts SET research_record_dev_account = true
+    WHERE NOT research_record_dev_account AND left(account_key, 12) = ANY($1::text[])`, [devReferences]);
   let lastId = "0";
   for (;;) {
     const { rows } = await client.query<HistoricalRow>(`

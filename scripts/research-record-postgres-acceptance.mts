@@ -4,7 +4,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { printResearchRecord } from "./read-research-record.mts";
 import { Pool } from "pg";
 import {
-  FULL_CALL_LOG_TRUNCATED, PostgresEvidenceRepository, PostgresResearchRecordStore,
+  FULL_CALL_LOG_TRUNCATED, PostgresEvidenceRepository, PostgresResearchRecordStore, type PostgresResearchContributorAccessStore,
 } from "@askrigor/evidence-repository";
 
 const digest = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -12,7 +12,7 @@ const dev = digest("synthetic-research-record-acceptance-dev");
 const ordinary = digest("synthetic-research-record-acceptance-ordinary");
 
 type Entry = Parameters<PostgresResearchRecordStore["append"]>[0];
-type Context = { admin: Pool; restricted: Pool; schema: string; adminUrl: string; checks: string[] };
+type Context = { admin: Pool; restricted: Pool; accessStore: PostgresResearchContributorAccessStore; schema: string; adminUrl: string; checks: string[] };
 
 function call(key: string, number: number, time: number): Entry {
   const id = String(number).padStart(12, "0");
@@ -170,6 +170,9 @@ async function verifyBackfill({ adminUrl, checks }: Context): Promise<void> {
     } finally { reader.release(true); }
 
     const store = new PostgresResearchRecordStore(admin, schema);
+    await admin.query(`UPDATE ${schema}.research_use_accounts SET status = 'REVOKED', mode = NULL,
+      activated_at = NULL, revoked_at = now() WHERE account_key = $1`, [dev]);
+    assert.equal((await store.steps(dev, "all")).length, 2, "migration protected the imported developer record before its first new call");
     await store.deleteAll(dev);
     await migrator.migrate();
     assert.deepEqual(await store.steps(dev, "all"), [], "re-running migrate must not resurrect deleted history");
@@ -237,20 +240,61 @@ export async function verifyResearchRecord(context: Context): Promise<void> {
     assert.equal(await store.append(failed, false), true);
     assert.deepEqual((await store.list(ordinary)).notices, [], "successful retry cleared its one failure");
     checks.push("concurrent_chats_receipts_ungrouped_scoped_delete_uncapped_payload_and_dated_write_failure");
-    assert.equal(await store.setPreference(ordinary, false), true);
-    const count = async (table: string, key: string) => Number((await admin.query(
-      `SELECT count(*) AS count FROM ${schema}.${table} WHERE account_key = $1`, [key])).rows[0].count);
-    for (const table of ["research_record_steps", "research_record_results"]) {
-      assert.equal(await count(table, ordinary), 0, "opt-out erased the steps and their content");
+    const tables = ["research_record_steps", "research_record_results", "research_record_failures"];
+    const counts = (key: string) => Promise.all(tables.map(async (table) => Number((await admin.query(
+      `SELECT count(*) AS count FROM ${schema}.${table} WHERE account_key = $1`, [key])).rows[0].count)));
+    for (const table of tables) {
       const relation = `${schema}.${table}`;
       assert.equal((await admin.query("SELECT relpersistence FROM pg_class WHERE oid = $1::regclass", [relation])).rows[0].relpersistence, "p");
       const { rows: [grants] } = await admin.query(`SELECT has_table_privilege('askrigor_reader', $1, 'SELECT') AS atlas,
         has_table_privilege('askrigor_research_access', $1, 'SELECT') AS runtime`, [relation]);
       assert.deepEqual(grants, { atlas: false, runtime: false });
     }
-    await admin.query(`UPDATE ${schema}.research_use_accounts SET status = 'REVOKED', mode = NULL, activated_at = NULL, revoked_at = now() WHERE account_key = $1`, [dev]);
-    assert.equal(await count("research_record_steps", dev), 0, "revoke erased steps");
-    assert.equal(await count("research_record_results", dev), 0, "revoke erased contents");
+    const revoke = async (key: string, developer: boolean, confirmed = false) => {
+      const account = await context.accessStore.getAccount(key);
+      assert.ok(account);
+      const now = new Date().toISOString();
+      return context.accessStore.revokeAccount({ ...account, status: "REVOKED", mode: null, noticeVersion: null,
+        agreement: null, activatedAt: null, revokedAt: now, updatedAt: now }, { developer, confirmRecordDeletion: confirmed });
+    };
+    const summary = async (key: string) => (await store.list(key)).groups.map(({ id, stepCount }) => ({ id, stepCount }));
+    const oldView = await summary(ordinary);
+    assert.equal(await store.append(call(ordinary, 209, time), false), true);
+    assert.equal(await store.deleteConfirmed(ordinary, "all", oldView), false, "a new step requires a fresh confirmation");
+    await store.noteFailure(ordinary, false, failed.receivedAt, "synthetic-unfinished-write");
+    const beforePause = await counts(ordinary);
+    assert.ok(beforePause.every((n) => n > 0));
+    assert.equal(await store.setPreference(ordinary, false), true);
+    assert.deepEqual(await counts(ordinary), beforePause, "off preserves all steps, results and dated notices");
+    assert.equal(await store.append(call(ordinary, 210, time), false), false, "off stops new steps");
+    await assert.rejects(revoke(ordinary, false), { code: "RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED" });
+    assert.equal((await context.accessStore.getAccount(ordinary))?.status, "ACTIVE");
+    assert.deepEqual(await counts(ordinary), beforePause, "unconfirmed revoke is atomic even after recording was paused");
+    await revoke(ordinary, false, true);
+    assert.deepEqual(await counts(ordinary), [0, 0, 0], "confirmed ordinary revoke deletes the paused history and notices");
+
+    await store.noteFailure(dev, true, failed.receivedAt, "synthetic-dev-unfinished-write");
+    const devCounts = await counts(dev);
+    assert.ok(devCounts.every((n) => n > 0));
+    assert.equal(await store.setPreference(dev, false), true);
+    // A direct status change has no current MCP request; the database remembers the allowlist decision.
+    await admin.query(`UPDATE ${schema}.research_use_accounts SET status = 'REVOKED', mode = NULL, activated_at = NULL,
+      revoked_at = now() WHERE account_key = $1`, [dev]);
+    assert.deepEqual(await counts(dev), devCounts, "developer status change keeps paused steps, results and notices");
+    assert.equal(await store.append(call(dev, 211, time), true), false, "revoked developer cannot append");
+    const devView = await summary(dev);
+    assert.equal(await store.deleteConfirmed(dev, "all", devView), true);
+    assert.deepEqual(await counts(dev), [0, 0, 0], "explicit counted deletion still works after developer revocation");
+
+    await admin.query(`UPDATE ${schema}.research_use_accounts SET status = 'ACTIVE', mode = 'PAID_PRIVATE',
+      activated_at = now(), revoked_at = NULL WHERE account_key = $1`, [ordinary]);
+    assert.equal(await store.setPreference(ordinary, true), true);
+    await assert.rejects(revoke(ordinary, false), { code: "RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED" },
+      "an opted-in account gets advance notice even before its first step");
+    await revoke(ordinary, false, true);
+    assert.equal((await admin.query(`SELECT keep_research_record FROM ${schema}.research_use_accounts WHERE account_key = $1`,
+      [ordinary])).rows[0].keep_research_record, null, "ordinary re-enrolment starts from the default");
+    checks.push("pause_preserves_record_counted_deletion_and_guarded_revoke_for_developer_and_ordinary_accounts");
     checks.push("durable_private_research_record_default_consent_content_hash_compression_and_revocation");
   } finally {
     await admin.query(`DELETE FROM ${schema}.research_use_accounts WHERE account_key IN ($1,$2)`, [dev, ordinary]);

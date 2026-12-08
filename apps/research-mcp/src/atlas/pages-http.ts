@@ -104,7 +104,7 @@ import {
 import { escapeHtml, passesPageGuard } from "./page-guard.js";
 import { renderAtlasCommentMaps } from "./comment-maps-page.js";
 import {
-  RECORD_PATH, RECORD_PAGE_SIZE, privateRecordPageProblems, recordSection, renderResearchRecord,
+  RECORD_PATH, RECORD_PAGE_SIZE, privateRecordPageProblems, recordDeletion, recordSection, renderResearchRecord,
   type AtlasResearchRecord,
 } from "./research-record-pages.js";
 import { renderAtlasResearchRequests } from "./research-requests-page.js";
@@ -679,6 +679,7 @@ const NOTICES: Readonly<Record<string, string>> = {
   reported: "Thank you: the comment is reported to AskRigor's owner.",
   renamed: "Your display name is saved.",
   "failed-searches-saved": "Your failed-search preference is saved.",
+  "record-paused": "Recording is off. You can keep your saved steps or delete them below.",
   "record-saved": "Your research record preference is saved.",
   "record-deleted": "The selected research steps have been deleted.",
   "record-cleared": "Your saved research record has been deleted.",
@@ -1232,7 +1233,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       runtime.fullCallLog?.read(key).catch(() => undefined),
       runtime.researchRecord === undefined ? undefined : Promise.all([
         runtime.researchRecord.enabled(key), runtime.researchRecord.list(key),
-      ]).then(([enabled, { groups, notices }]) => recordSection(enabled, groups, notices, token))
+      ]).then(([enabled, { groups, notices }]) => recordSection(enabled, groups, notices, runtime.researchRecord!.isDevAccount(key), token))
         .catch(() => html`<h2 id="my-research-record">My research record</h2>
 <p>AskRigor could not read your research record. Reload this page to try again.</p>`),
     ]);
@@ -1298,10 +1299,13 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       await pipeline(Readable.from(chunks()), response);
       return;
     }
-    const rows = await store.steps(key, group, { offset, limit: RECORD_PAGE_SIZE + 1 });
-    if (!rows.length) return notFound();
+    const [rows, { groups }] = await Promise.all([
+      store.steps(key, group, { offset, limit: RECORD_PAGE_SIZE + 1 }), store.list(key),
+    ]);
+    const deletion = recordDeletion(groups, group);
+    if (!rows.length || !deletion.expected.length) return notFound();
     const rendered = renderResearchRecord(group, rows.slice(0, RECORD_PAGE_SIZE), offset,
-      rows.length > RECORD_PAGE_SIZE, csrfToken(runtime.settings, session, `record-delete:${group}`),
+      rows.length > RECORD_PAGE_SIZE, deletion, csrfToken(runtime.settings, session, deletion.purpose),
       await readerFor(runtime, ACCOUNT_PATH, session));
     if (privateRecordPageProblems(rendered).length) throw new Error("ATLAS_PAGE_REFUSED");
     write(response, 200, HTML, rendered, privateHeaders, clear);
@@ -1516,8 +1520,9 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       }
       return signInFirst(response, runtime, back, clear);
     }
-    const purpose = route.kind === "record-delete" ? `record-delete:${route.groupId}`
-      : route.kind === "record-preference" || route.kind === "record-delete-all" ? route.kind
+    const purpose = route.kind === "record-delete" || route.kind === "record-delete-all"
+      ? `record-delete:${route.kind === "record-delete" ? route.groupId : "all"}:${form.get("snapshot")}`
+      : route.kind === "record-preference" ? route.kind
       : route.kind === "vote" ? `vote:${route.publicationNumber}`
       : route.kind === "comment" ? `comment:${route.publicationNumber}`
         : route.kind === "delete-comment" ? `delete:${route.publicId}`
@@ -1616,18 +1621,20 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
               await message(response, 404, "Preference not saved", "An active research account is needed.", back);
               return;
             }
-            return done("record-saved", "my-research-record");
+            return done(keep === "off" ? "record-paused" : "record-saved", "my-research-record");
           }
           if (form.get("confirm") !== "yes") {
             await message(response, 422, "Nothing was deleted", "Confirm which research steps to delete.", back);
             return;
           }
-          if (route.kind === "record-delete") {
-            await record.deleteGroup(session.accountKey, route.groupId);
-            return done("record-deleted", "my-research-record");
+          const scope = route.kind === "record-delete" ? route.groupId : "all";
+          const deletion = recordDeletion((await record.list(session.accountKey)).groups, scope);
+          if (deletion.snapshot !== form.get("snapshot") ||
+              !await record.deleteConfirmed(session.accountKey, scope, deletion.expected)) {
+            await message(response, 409, "Your record changed", "Review the updated counts before confirming deletion.", back);
+            return;
           }
-          await record.deleteAll(session.accountKey);
-          return done("record-cleared", "my-research-record");
+          return done(route.kind === "record-delete" ? "record-deleted" : "record-cleared", "my-research-record");
         }
         case "keep-failed-searches":
         case "keep-full-call-log": {
@@ -2021,6 +2028,7 @@ export function atlasParticipationFromEnv(env: NodeJS.ProcessEnv = process.env, 
       }),
       ...(shared.researchRecord === undefined ? {} : {
         researchRecord: {
+          isDevAccount: (key: string) => fullCallLogByDefault(key, env),
           enabled: (key: string) => shared.researchRecord!.preference(key, fullCallLogByDefault(key, env)),
           setPreference: shared.researchRecord.setPreference.bind(shared.researchRecord),
           list: async (key: string) => {
@@ -2030,7 +2038,7 @@ export function atlasParticipationFromEnv(env: NodeJS.ProcessEnv = process.env, 
           steps: shared.researchRecord.steps.bind(shared.researchRecord),
           exportIds: shared.researchRecord.exportIds.bind(shared.researchRecord),
           stepsById: shared.researchRecord.stepsById.bind(shared.researchRecord),
-          deleteGroup: shared.researchRecord.deleteGroup.bind(shared.researchRecord),
+          deleteConfirmed: shared.researchRecord.deleteConfirmed.bind(shared.researchRecord),
           deleteAll: shared.researchRecord.deleteAll.bind(shared.researchRecord),
         },
       }),

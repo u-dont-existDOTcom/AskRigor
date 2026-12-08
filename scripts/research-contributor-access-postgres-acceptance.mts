@@ -767,7 +767,7 @@ async function verify(
       "WITHDRAWAL_REVIEW_RACE_BROKE_ATOMICITY",
     );
     checks.push("withdrawal_review_race_has_atomic_terminal_state");
-    await verifyResearchRecord({ admin, restricted, checks, adminUrl, schema: SCHEMA });
+    await verifyResearchRecord({ admin, restricted, accessStore: store, checks, adminUrl, schema: SCHEMA });
 
     process.stdout.write(`${JSON.stringify({
       status: "PASS",
