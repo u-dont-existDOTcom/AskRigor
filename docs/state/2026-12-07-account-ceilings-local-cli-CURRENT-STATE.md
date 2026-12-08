@@ -25,13 +25,9 @@ Remove AskRigor's own per-account daily call ceilings and route development-acco
 
 ## Hosted verification — current failure and next repair
 
-**Hosted GitHub verification is the remaining gate.** The latest deterministic run on `d74697a16f63cee93688d6d9c69496894e726fdf` passed branch/current-state validation, then failed at `npm run account-cli:preflight` with:
+**Hosted GitHub verification is the remaining gate.** The task preflight now passes. The latest focused acceptance run on `3a4bb6f1e7c355657ca587c77bf184757ea0a3f8` failed before test collection because the workspace package `@askrigor/evidence-repository` exposes its built `dist` entrypoint and the focused test step ran before the TypeScript workspace build. All six selected suites reported the same module-resolution error; zero test cases ran, so this was not an application assertion failure.
 
-`ACTIVE_LESSON_INVARIANT_MISSING Learn mode remains available for caller-owned development-account planning`
-
-The active lesson contract already recorded learn mode as opt-in and caller-owned, but its wording did not contain the exact invariant required by the preflight. The focused task acceptance and full deterministic suite were skipped; no test result can be claimed from this run. The exact invariant wording is now being aligned without weakening the gate.
-
-Earlier preflight checks for the branch, baseline ancestry and current-state checkpoint have passed. The hosted repository workflow-policy check also passes.
+The acceptance script now runs the repository's timeout-bounded `npm run typecheck` before the focused Vitest files, building the workspace packages through the normal project-reference graph. The full `npm run verify` remains the later authoritative gate.
 
 ## Execution boundaries
 
@@ -44,4 +40,4 @@ Earlier preflight checks for the branch, baseline ancestry and current-state che
 
 ## Next action
 
-Correct the exact active lesson-contract invariant wording, then rerun `npm run account-cli:preflight`, `npm run account-cli:acceptance` and full deterministic hosted verification on the exact updated PR head.
+Rerun `npm run account-cli:preflight`, `npm run account-cli:acceptance` (now with the workspace typecheck prerequisite) and full deterministic hosted verification on the exact updated PR head.

@@ -43,26 +43,26 @@
     "Unpublished askrigor-runner-deep/deep-research local branch; deferred to Claude handoff."
   ],
   "lastCompletedSlice": {
-    "sliceId": "caller-owned-server-path-and-regression-repair-commits",
+    "sliceId": "hosted-preflight-and-focused-test-harness-repair",
     "status": "complete",
-    "exactCommit": "d74697a16f63cee93688d6d9c69496894e726fdf",
-    "completedAt": "2026-12-08T01:30:03.470Z"
+    "exactCommit": "4520243254b6f01cc733c6b0452b5b5600302573",
+    "completedAt": "2026-12-08T01:31:55.569Z"
   },
   "currentSlice": {
     "sliceId": "focused-regression-repair-and-hosted-verification",
     "status": "in_progress",
     "startedAt": "2026-12-08T01:17:54.681Z",
-    "nextAction": "Add the exact learn-mode hard invariant required by the task preflight, then rerun hosted acceptance and full deterministic verification. Repair any real test failures from their exact logs."
+    "nextAction": "Rerun focused acceptance after its new workspace typecheck prerequisite; repair any actual failing tests, then complete full npm run verify and the remaining PostgreSQL/contract acceptances."
   },
-  "updatedAt": "2026-12-08T01:30:03.470Z",
+  "updatedAt": "2026-12-08T01:31:55.569Z",
   "stopAdmission": {
     "parentOutcome": "OPEN",
-    "remainingOwnerGap": "Hosted preflight passed the branch and current-state checks but stopped on a second exact-text hard-invariant mismatch for caller-owned learn mode. Focused tests still have not run.",
-    "nextAction": "Use the exact required learn-mode invariant wording in the active lesson contract and rerun the hosted workflow.",
+    "remainingOwnerGap": "The task preflight now passes, but focused acceptance initially failed before test collection because the workspace evidence-repository package had not been built.",
+    "nextAction": "Rerun the focused suite with the added typecheck prerequisite; then fix any real assertion or type failures and continue full hosted verification.",
     "responsibleActor": "current GitHub-connected implementation agent",
     "authority": "Current owner task lock; GitHub remote operations only; no paid inference; draft PR only.",
-    "executableEvidence": "Hosted run 47962924445 on commit d74697a16f63cee93688d6d9c69496894e726fdf failed at account-cli:preflight with ACTIVE_LESSON_INVARIANT_MISSING Learn mode remains available for caller-owned development-account planning. The contract contains the same decision as 'Opt-in learn mode remains available for caller-owned planning' but does not include the exact required phrase.",
-    "actionPerformed": "Read the current hosted job log and isolated the exact missing lesson-contract invariant; the prior missing final-readings invariant has been fixed.",
+    "executableEvidence": "Hosted run 47963094498 on commit 3a4bb6f1e7c355657ca587c77bf184757ea0a3f8 passed account-cli:preflight but account-cli:acceptance failed before collecting tests: Vitest could not resolve @askrigor/evidence-repository because its dist entrypoint had not been built. Six suites failed with the same package-resolution error; zero test cases ran.",
+    "actionPerformed": "Updated scripts/accept-account-cli.mts to run the repository's timeout-bounded npm run typecheck before the focused Vitest files, building the workspace packages using the same normal TypeScript project references as the main verification gate.",
     "stopReason": null
   }
 }
