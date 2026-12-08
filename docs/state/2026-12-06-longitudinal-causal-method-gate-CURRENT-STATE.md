@@ -408,3 +408,32 @@ A fresh Claude Code CLI process is now reviewing the repaired v4 draft using Rea
 - Output: `result.json`; stderr: `stderr.log`; exit marker: `exit_code.txt`.
 - This is a focused repair re-review, not a new blind first-pass review.
 - v4 remains DRAFT / NOT FROZEN / NOT RUN. Stage 3D has not started; no model arms or grader exist.
+
+
+## Stage 3D key/source reconciliation — 2026-12-08
+
+The independent Stage 3D review completed and returned **REVISE; not ready to freeze**. It agreed with all 22 case-level trigger decisions and all 25 analysis-level trigger decisions. The remaining material issues were confined to private scoring tolerances: LCM-22's top-level aggregation did not allow a shared reporting-gap finding, and LCM-09 rejected a bounded ordinary reporting-gap finding despite inviting ordinary missingness review.
+
+A public source-registry metadata crosslink was also corrected: the Ravussin 2015 CALERIE record no longer points to the separate Rochon 2016 adherence-MSM audit. The article DOI and correction DOI remain recorded.
+
+**Bounded repairs now applied (still unfrozen):**
+- Private v4 grader key updated for LCM-09 and all LCM-22 analysis-finding combinations.
+- Evaluation protocol and manual grader prompt aligned with those rules.
+- Additional wording clarified LCM-21C partial credit, LCM-14 strategy-misclassification terminology, LCM-18's source-only time-index mismatch, and the normalized control-quality comparison.
+- Public source registry corrected to remove the Ravussin-to-Rochon crosslink.
+
+**Current public v4 artifacts:**
+- Inputs: `4936624b547f4240e3cac047b9442ed0f3f17f34` (unchanged).
+- Candidate rule: `0b5f065cabdbcb8b983684b92f414d1abe572c5c` (unchanged).
+- Source registry: `1c6255752715fc5425f38494a635c905ca8e1330` (updated).
+
+**Private evidence and next review:**
+- Original Stage 3D report: `owner-pages:research/askrigor-longitudinal-causal-benchmark-v4/STAGE3D-KEY-SOURCE-RECONCILIATION-2026-12-08.md`, blob `61bb40cc0536b74ab12e64432ca8a935d60be789` (REVISE; preserved unchanged).
+- Focused Stage 3D repair re-review directive: private blob `b43160563098995fc223f2a6568dd5cf15e7ef10`.
+- The exact private grader key and its scoring details remain private; no key content has been copied here.
+
+The Stage 3C hash-only inconsistency is recorded as closed by the post-review exact-artifact reconciliation, but the historical independent Stage 3C verdict remains REVISE. The new focused review must verify the current hash chain and Stage 3D repairs before freeze.
+
+No producing model arms, grader outputs, paired evaluation, benchmark freeze, merge or production HRP changes have occurred.
+
+**Scope reminder:** this longitudinal gate is one validation component of the broader AskRigor multiverse-analysis work. The general analysis-decision-map prototype remains separate in draft PR #651; it is not merged or deployed.
