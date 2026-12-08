@@ -536,8 +536,8 @@ describe("AskRigor's own review of a draft: the day's counts in its state file",
   const options = (files: ReturnType<typeof memoryFiles>, now = () => TODAY, env: Record<string, string> = {}) =>
     ({ files, now, env: { ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: STATE_FILE, ...env } });
 
-  it("takes up today's counts after a restart, so the account's limit and the cap still refuse", async () => {
-    const files = memoryFiles();
+  it("ignores legacy account counters after a restart while preserving the shared USD cap", async () => {
+    const files = memoryFiles(`${JSON.stringify({ ...fileState(0, {}), account_calls: { [digest("account-a")]: 20 } })}\n`);
     const env = { ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "1" };
     const before = reviewer(options(files, () => TODAY, env));
     expect((await before.reviewer.review(SOURCE, "account-a")).reviewing.status).toBe("reviewed");
@@ -555,7 +555,7 @@ describe("AskRigor's own review of a draft: the day's counts in its state file",
     expect(capped.bodies).toHaveLength(0);
   });
 
-  it("starts from zero on another day's file, and on a file that is not as it writes it", async () => {
+  it("starts from zero on another day's file, and rejects other malformed state", async () => {
     const yesterday = memoryFiles(`${JSON.stringify(fileState(2.95, { [digest("account-a")]: 10 }, "2026-11-12"))}\n`);
     const made = reviewer(options(yesterday));
     expect(made.logs).toEqual([]);
@@ -563,7 +563,7 @@ describe("AskRigor's own review of a draft: the day's counts in its state file",
     expect((await made.reviewer.review(SOURCE, "account-a")).reviewing.status).toBe("reviewed");
     expect(yesterday.state()).toEqual(fileState(expect.closeTo(CALL_USD, 10), { [digest("account-a")]: 1 }));
     for (const text of ["not json", "", JSON.stringify({ ...fileState(2.95, {}), question: "never kept" }),
-      JSON.stringify(fileState(2.95, {}, "2026-11-14")), JSON.stringify(fileState(2.95, { "account-a": 10 }))]) {
+      JSON.stringify(fileState(2.95, {}, "2026-11-14"))]) {
       const files = memoryFiles(text);
       const odd = reviewer(options(files));
       expect(odd.logs, text).toEqual(["state_file_malformed"]);
@@ -577,8 +577,8 @@ describe("AskRigor's own review of a draft: the day's counts in its state file",
     const made = reviewer({ ...options(files, () => TODAY, { ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "1" }),
       writeFile: (path) => { attempts += 1; throw new Error(`EACCES: permission denied, open '${path}'`); } });
     expect((await made.reviewer.review(SOURCE, "account-a")).reviewing.status).toBe("reviewed");
-    // The day's turn, the account's call, what is held, what the call cost: four tries, one line, a class.
-    expect(attempts).toBe(4);
+    // The day's turn, the hold, and settlement: three tries, one line, a class.
+    expect(attempts).toBe(3);
     expect(made.logs).toEqual(["state_write_failed"]);
     expect(files.files.has(STATE_FILE)).toBe(false);
     expect((await made.reviewer.review({ ...SOURCE, asked: "another question" }, "account-a")).reviewing.status)
@@ -586,7 +586,7 @@ describe("AskRigor's own review of a draft: the day's counts in its state file",
     expect(made.logs).toEqual(["state_write_failed"]);
   });
 
-  it("keeps a day, a spend and counts by digest in its own file, and nothing of the question, draft or review", async () => {
+  it("keeps only the day and shared spend in its own file, and nothing of the question, draft or review", async () => {
     const files = memoryFiles();
     const accountKey = "synthetic-account-key-of-a-dev-account-0123456789";
     const made = reviewer(options(files));
@@ -637,7 +637,6 @@ describe("the note the final check adds (answerReviewNote)", () => {
     expect(skipped("given_before")).toBeUndefined();
     for (const [reason, words] of [
       ["daily_budget", "its budget for today is used up"],
-      ["account_limit", "this account's reviews for today are used up"],
       ["timeout", "it took too long"],
       ["refusal", "the model declined"],
       ["error", "the call failed"],
