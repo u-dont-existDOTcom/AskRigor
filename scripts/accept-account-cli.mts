@@ -16,6 +16,12 @@ async function main(): Promise<void> {
     cwd: process.cwd(), encoding: "utf8",
   }).trim();
 
+  // Build the workspace packages first: Vitest resolves @askrigor/evidence-repository through its dist entrypoint.
+  // Typechecking is deterministic and uses no provider; the full verify job repeats it as part of its normal gate.
+  execFileSync("timeout", ["1800", "npm", "run", "typecheck"], {
+    cwd: root, stdio: "inherit",
+  });
+
   // Fake clients only. This task never authorizes live or paid model inference.
   execFileSync("timeout", ["1800", "npm", "run", "test:run", "--", ...FOCUSED_TESTS], {
     cwd: root, stdio: "inherit",
@@ -77,6 +83,7 @@ async function main(): Promise<void> {
 
   process.stdout.write(`${JSON.stringify({
     status: "PASS",
+    typecheck: "PASS",
     focused_test_files: FOCUSED_TESTS.length,
     static_gates: [
       "no planner/reviewer per-account call ceiling",
