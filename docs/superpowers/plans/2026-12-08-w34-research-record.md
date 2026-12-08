@@ -41,6 +41,10 @@ Physical growth includes the record's metadata and allocated database pages. It 
 
 The release operator checks free space for the database, write-ahead log and backups first, drains old writers, pauses the diagnostic sweeper, applies the migration with the configured dev account list, verifies migration counts, applies narrow role grants and checks backup and restore on a private scratch database. The owner approves accurate public privacy wording before release. A rollback to an older writer stops durable capture. Preserve the tables and verify deletions when returning to service.
 
+### Scheduled recovery copy
+
+The 28 November host audit found no scheduled PostgreSQL dump. Release kits make individual rollback dumps in /opt/askrigor/rollbacks; they establish no recurring schedule or retention period. Provider snapshots are unverified. Stage 1 supplies a daily root-only export of the three durable record tables and their identity sequence. It keeps 14 UTC days in /var/lib/askrigor-research-record-exports on the database host. This protects against some database mistakes. Recovery after losing that host requires a separate copy off-host. Restore privately against corresponding account rows and review any later deletions before reconnecting readers.
+
 ## Next stages
 
 **Stage 2.** Let `askrigor_holds` show previously completed searches on the same question for this signed-in account, with dates, result counts and sources already read. Let a chat request pages of its own earlier steps by opaque record ID and bounded cursor. ChatGPT and Claude can use the existing account tool's later-inputs paging pattern. Gemini lacks that account tool and its regular catalog omits later inputs. For a reader available in all three apps, batch the smallest shared list change with the entries waiting for refresh. Reading an old record must respect deletions and the account boundary.

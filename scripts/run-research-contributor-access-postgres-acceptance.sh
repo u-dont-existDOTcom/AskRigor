@@ -63,6 +63,11 @@ docker exec \
 DATABASE_URL="$admin_url" npx tsx \
   scripts/research-contributor-access-postgres-acceptance.mts migrate
 
+# Verify the production export against real migrated tables and a second, isolated restore database.
+docker cp infra/living-evidence-production/export-research-record.sh "$container_name:/tmp/export-research-record.sh"
+docker cp scripts/check-research-record-export.sh "$container_name:/tmp/check-research-record-export.sh"
+docker exec "$container_name" bash /tmp/check-research-record-export.sh
+
 docker cp infra/living-evidence-production/provision-research-access-role.sh \
   "$container_name:/tmp/provision-research-access-role"
 docker cp "$temporary_dir/migrator-password" "$container_name:/tmp/migrator-password"
