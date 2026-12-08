@@ -4,8 +4,8 @@
 **Branch:** `task/askrigor-account-ceilings-local-cli-20261207`
 **Draft PR:** [#650](https://github.com/u-dont-existDOTcom/AskRigor/pull/650)
 **Baseline:** `578cc6fd6c15e4b57419dccd81bcf850622a7f76`
-**First repair commit, pre-follow-up verification:** `200f358007f1465f52d604ae28af95c51e6b90bf`
-**Checkpoint reconciled:** 2026-12-08T14:55:51.034Z
+**Latest verified PR head before this full-suite repair:** `c4955127b838426d80d027ac266b71895d20f8bf`
+**Checkpoint reconciled:** 2026-12-08T16:32:00Z
 
 ## Owner objective
 
@@ -26,18 +26,21 @@ Remove AskRigor's own per-account daily call ceilings and route development-acco
 
 Hosted GitHub verification is the remaining gate.
 
-- **Repository workflow policy:** passed on PR head `200f358007f1465f52d604ae28af95c51e6b90bf`.
-- **Account CLI task preflight:** passed on run `48090364998`; the required baseline and hosted-gate markers were present.
-- **Workspace typecheck prerequisite:** passed on run `48090364998`.
-- **Focused regression suite:** run `48090364998` executed the six focused test files and reduced the previous 15 assertion failures to three. The remaining failures were: the planner test checked the failure sentence in the wrong field; a no-words planning test expected retired wording; and the finalization test expected the paid server reviewer to run when caller-owned readings are the default. This checkpoint repairs those expectations and strengthens the no-paid-fallback assertion.
-- **Full `npm run verify`:** not yet passed. The workflow stopped after the focused acceptance failures; PostgreSQL and Community Forum acceptance were not run.
+- **Repository workflow policy:** passed on run `48091568387` for PR head `c4955127b838426d80d027ac266b71895d20f8bf`.
+- **Account CLI preflight and focused acceptance:** passed on run `48091568264`. Workspace typecheck passed; all six focused files passed, with 364 tests passing.
+- **Full deterministic verification:** `npm run verify` passed typecheck, then the full Vitest suite failed: 62 failed, 8,380 passed, 9 skipped (8,451 total), across 16 failing test files. The failures cluster into two causes:
+  1. Historical server-planner fixtures inherited the new caller-owned dev default. The suite needs an explicit test-only legacy default, with tests of the new caller-owned default opting out.
+  2. Historical MAST/release continuity tests still read the active task lock or current short pointer after those records were intentionally archived. They must read the archive and separately assert the new active pointer/lock.
+- **Full-suite failing files:** `findings-save.test.ts`, `final-check-panel.test.ts`, `finalize-plain-answer.test.ts`, `claim-accounting.test.ts`, `first-look.test.ts`, `release-packet.test.ts`, `gemini-sign-in-server.test.ts`, `hrp-core.test.ts`, `finalize-hrp-core.test.ts`, `research-trial.test.ts`, `indirect-evidence.test.ts`, `full-protocol.test.ts`, `finalize-debug-report.test.ts`, `external-evaluation-task.test.ts`, `deployment-installation-continuity.test.ts`, and `treatment-landscape-lesson-closeout.test.ts`.
+- **Build:** not reached because `test:run` failed. PostgreSQL living-evidence acceptance and Community Forum acceptance were skipped.
+- No paid model API inference or live provider call occurred.
 
 ## Next actions
 
-1. Rerun `npm run account-cli:preflight` and `npm run account-cli:acceptance` on the exact new PR head.
-2. Repair any remaining focused failures from their exact hosted logs.
-3. Complete the full deterministic `npm run verify` and the workflow's PostgreSQL and Community Forum acceptance gates.
-4. Update PR #650 with exact hosted results; keep it draft, open, unmerged and undeployed.
+1. Run `npm run account-cli:preflight` and `npm run account-cli:acceptance` on the exact repair head.
+2. Run the full deterministic `npm run verify`; repair any remaining failures from their exact hosted logs.
+3. Confirm the build, PostgreSQL living-evidence acceptance/pilot, and synthetic Community Forum acceptance all pass.
+4. Keep PR #650 draft, open, unmerged and undeployed.
 
 ## Execution boundaries
 

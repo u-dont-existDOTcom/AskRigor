@@ -2,7 +2,7 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   EARLIER_RESEARCH_USE_NOTICE_VERSIONS,
@@ -47,7 +47,10 @@ import {
 // signed-in reader's AskRigor features on /atlas/account: their research account, read by the key their session carries
 // through the research access service, and the server's features from a fixed snapshot. Everything is synthetic.
 
-afterEach(closeAtlasServers);
+afterEach(() => {
+  vi.unstubAllEnvs();
+  closeAtlasServers();
+});
 
 const NOW = "2026-11-05T09:00:00.000Z";
 const IDS = ["research-access", "plain-answer-note", "findings-cards", "detailed-lesson-reports", "forums", "video-search",
@@ -455,6 +458,7 @@ describe("the features from the server's settings", () => {
       await writeFile(join(directory, "ai-budget.json"), `${JSON.stringify({ schema_version: 1, utc_month: month,
         monthly_limit_nano_usd: 50_000_000_000, charged_nano_usd: 49_250_000_000, updated_at: new Date().toISOString() })}\n`,
       { mode: 0o600 });
+      vi.stubEnv("ASKRIGOR_TEST_LEGACY_SERVER_PLANNER", "0");
       const features = await atlasServerFeaturesFromEnv(env)();
       expect(features).toEqual({
         redditReader: true, youtube: true, gemini: true, aiBudgetLeftNanoUsd: 750_000_000,

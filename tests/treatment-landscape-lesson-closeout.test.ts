@@ -14,7 +14,7 @@ const SOURCE_AUDIT_SHA256 =
 
 describe("treatment-landscape lesson closeout", () => {
   it("preserves the immutable source receipt while closing Universal promotion", async () => {
-    const [source, closeout, index, plan, state] = await Promise.all([
+    const [source, closeout, index, plan, state, pointer] = await Promise.all([
       readFile(rootFile(SOURCE_AUDIT)),
       readFile(rootFile(CLOSEOUT_AUDIT), "utf8"),
       readFile(rootFile("docs/INDEX.md"), "utf8"),
@@ -24,6 +24,7 @@ describe("treatment-landscape lesson closeout", () => {
         ),
         "utf8",
       ),
+      readFile(rootFile("docs/state/archive/2026-12-07-CODEX-CURRENT-STATE-before-account-ceilings.md"), "utf8"),
       readFile(rootFile("project/CODEX-CURRENT-STATE.md"), "utf8"),
     ]);
 
@@ -50,6 +51,8 @@ describe("treatment-landscape lesson closeout", () => {
     expect(state).not.toContain(
       "staged in `universal-dev-architecture` pending exact AskRigor merge provenance",
     );
+    expect(pointer).toContain("askrigor-account-ceilings-local-cli-v1");
+    expect(pointer).toContain("docs/state/archive/2026-12-07-CODEX-CURRENT-STATE-before-account-ceilings.md");
   });
 
   it("keeps source completion separate from deployment and editor state", async () => {

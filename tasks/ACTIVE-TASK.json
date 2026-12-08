@@ -52,17 +52,17 @@
     "sliceId": "focused-regression-repair-and-hosted-verification",
     "status": "in_progress",
     "startedAt": "2026-12-08T01:17:54.681Z",
-    "nextAction": "Rerun account-cli:preflight and account-cli:acceptance after correcting the three remaining assertions from run 48090364998; then complete full npm run verify and PostgreSQL/Community Forum acceptance."
+    "nextAction": "Commit the legacy test-mode setup and historical pointer/lock test repairs, rerun preflight and focused acceptance, then full npm run verify and the PostgreSQL/Community Forum gates."
   },
-  "updatedAt": "2026-12-08T14:55:51.034Z",
+  "updatedAt": "2026-12-08T16:32:00Z",
   "stopAdmission": {
     "parentOutcome": "OPEN",
-    "remainingOwnerGap": "Run 48090364998 passed repository policy, account-cli preflight and workspace typecheck, then ran six focused test files with three assertion failures. The first repair reduced the previous 15 failures; this follow-up corrects the planner next_step assertion, caller-owned no-words wording, and the obsolete expectation of a paid server-reviewer fallback for development accounts. Full verification remains pending.",
-    "nextAction": "Commit the three focused test repairs, rerun the hosted acceptance, repair any remaining exact failures, and complete full verification. Keep PR #650 draft; do not merge or deploy.",
+    "remainingOwnerGap": "Hosted run 48091568264 passed repository policy, task preflight, workspace typecheck and all six focused files (364 tests). The full npm run verify typecheck passed, but Vitest reported 62 failures, 8,380 passes and 9 skips across 16 files. Most failures come from legacy tests inheriting the permanent caller-owned dev default; the remainder come from historical MAST/release continuity tests reading the new active lock/current pointer instead of their archived records. This commit isolates the historical test path and updates those continuity tests; hosted confirmation is pending.",
+    "nextAction": "Run preflight and focused acceptance on the new head, then the full deterministic verification. Repair any exact remaining failures and complete build, PostgreSQL and Community Forum gates. Keep PR #650 draft; do not merge or deploy.",
     "responsibleActor": "current GitHub-connected implementation agent",
     "authority": "Current owner task lock; GitHub remote operations only; no paid inference; draft PR only.",
-    "executableEvidence": "Hosted run 48090364998 on PR head 200f358007f1465f52d604ae28af95c51e6b90bf passed repository workflow policy, account-cli:preflight and the workspace typecheck prerequisite. The six focused test files ran and failed three assertions: tests/research-planner.test.ts line 1757, tests/research-planner.test.ts line 1869, and tests/research-planner.test.ts line 3230. Full verify, PostgreSQL and Community Forum gates were skipped.",
-    "actionPerformed": "Reviewed all three remaining hosted assertion failures. Corrected the planner test to inspect next_step rather than the sentence itself, aligned the no-words test with the caller-owned no-paid-fallback wording, and changed the finalization test to assert that mismatched/expired receipts never reactivate the server reviewer for dev accounts.",
+    "executableEvidence": "Hosted run 48091568387 passed repository workflow policy on head c4955127b838426d80d027ac266b71895d20f8bf. Run 48091568264 passed account-cli:preflight and account-cli:acceptance (six files, 364 tests), then npm run verify typecheck; Vitest failed 62, passed 8,380 and skipped 9 across 16 files. Build, PostgreSQL and Community Forum gates were skipped.",
+    "actionPerformed": "Added a Vitest setup default for the guarded historical server-planner test path, explicitly opted the Atlas caller-owned-default test out, changed historical MAST continuity tests to read the archived MAST lock while asserting the current account-ceilings lock, changed historical release tests to read the archived long-form Codex pointer, and documented the archive in the current pointer.",
     "stopReason": null
   }
 }
