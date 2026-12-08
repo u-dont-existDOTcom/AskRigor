@@ -35,13 +35,18 @@ async function main(): Promise<void> {
     throw new Error(`ACTIVE_TASK_BRANCH_MISMATCH expected=${task.requiredBranch} actual=${branch || "detached"}`);
   }
 
-  // GitHub's pull_request checkout is shallow. Fetch only the exact recorded task baseline before checking ancestry.
-  try {
-    git(root, ["cat-file", "-e", `${task.baselineCommit}^{commit}`]);
-  } catch {
-    execFileSync("git", ["-C", root, "fetch", "--no-tags", "--depth=1", "origin", task.baselineCommit], {
-      stdio: ["ignore", "pipe", "pipe"],
-    });
+  // GitHub's pull_request checkout is shallow. Fetch the full task branch history so the baseline ancestry
+  // assertion is meaningful; fetching the baseline commit alone would leave the intervening graph unavailable.
+  if (git(root, ["rev-parse", "--is-shallow-repository"]) === "true") {
+    try {
+      execFileSync("git", ["-C", root, "fetch", "--no-tags", "--unshallow", "origin", branch], {
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    } catch {
+      execFileSync("git", ["-C", root, "fetch", "--no-tags", "origin", branch], {
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+    }
   }
   execFileSync("git", ["-C", root, "merge-base", "--is-ancestor", task.baselineCommit, "HEAD"], {
     stdio: "ignore",
