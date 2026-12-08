@@ -1754,7 +1754,7 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
           "Tell the person in one line that the plan will take a few minutes more: you are taking a first look yourself. " +
           "Fill in menu_outline for your plan_research call." });
       expect(registered.structuredContent, reason).not.toHaveProperty("research_plan");
-      expect(sentence.includes("Tell the person in one line"), reason).toBe(forPerson);
+      expect(String(registered.structuredContent?.next_step ?? "").includes(sentence), reason).toBe(forPerson);
     }
     expect(plannerNotUsedSentence("error")).toContain("no paid model API call");
     // A planner that reports off, or throws, changes nothing or counts as a failure: the registration still stands.
@@ -1872,7 +1872,8 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
       expect(typeof structured.research_receipt).toBe("string");
       expect(words(registered)).not.toContain(ASIDE_OPENING);
       expect(words(registered)).toContain(FINALIZE_REMINDER);
-      expect(words(registered)).toContain("AskRigor's own planning call did not answer this time");
+      expect(words(registered)).toContain("The caller-owned plan was unavailable this time");
+      expect(words(registered)).toContain("no paid model API call");
     });
 
   it("does not step aside on a plan made without a web search", async () => {
@@ -3184,12 +3185,12 @@ describe("the development trial for planning in the caller", () => {
     expect(seen).toHaveLength(0);
   });
 
-  it("uses the accepted light plan at finalization even without the caller-reading marker", async () => {
+  it("keeps caller-owned readings on when an accepted light plan does not match", async () => {
     vi.stubEnv("ASKRIGOR_HRP_CORE", "dev");
     const review = vi.fn<ResearchReviewer["review"]>().mockResolvedValue({
       reviewing: { status: "skipped", reason: "off" }, costUsd: 0, milliseconds: 0,
     });
-    const { call, finalize, seen } = await fixture("trial", ["auth0|dev"], {
+    const { call, finalize, seen } = await fixture("trial", ["auth0|dev", "auth0|person"], {
       findingsLibrary: false, researchReviewer: { enabled: true, review },
     });
     const token = from(await call(lookupRegistration));
@@ -3221,6 +3222,7 @@ describe("the development trial for planning in the caller", () => {
     expect.soft(checked.structuredContent?.notes).not.toContain(HRP_CORE_NOT_SHOWN);
 
     const newer = from(await call(lookupRegistration));
+    // Invalid, expired or mismatched plan receipts do not reactivate a paid server reviewer for a dev account.
     for (const [label, subject, input] of [
       ["different account", "auth0|person", request],
       ["different target", "auth0|dev", { ...request, research_target: "A different trial article" }],
@@ -3231,7 +3233,7 @@ describe("the development trial for planning in the caller", () => {
       review.mockClear();
       const normal = await finalize(input, subject);
       expect(normal.isError, label).not.toBe(true);
-      expect(review, label).toHaveBeenCalledOnce();
+      expect(review, label).not.toHaveBeenCalled();
     }
     expect(seen).toHaveLength(0);
   });

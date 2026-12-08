@@ -52,17 +52,17 @@
     "sliceId": "focused-regression-repair-and-hosted-verification",
     "status": "in_progress",
     "startedAt": "2026-12-08T01:17:54.681Z",
-    "nextAction": "Run account-cli:preflight and account-cli:acceptance on the repaired exact PR head; fix any remaining assertions, then complete full npm run verify and the workflow's PostgreSQL and Community Forum acceptance gates."
+    "nextAction": "Rerun account-cli:preflight and account-cli:acceptance after correcting the three remaining assertions from run 48090364998; then complete full npm run verify and PostgreSQL/Community Forum acceptance."
   },
   "updatedAt": "2026-12-08T14:55:51.034Z",
   "stopAdmission": {
     "parentOutcome": "OPEN",
-    "remainingOwnerGap": "Hosted run 47963370390 passed preflight and workspace typecheck but failed 15 focused assertions. Hosted run 47965780861 failed preflight because the state-only checkpoint omitted the required baseline and hosted-gate markers; focused and full verification were skipped. The regression repairs are now committed for a fresh hosted run, but no passing acceptance or full verification is yet confirmed.",
-    "nextAction": "Verify the new branch head, rerun the focused hosted acceptance, repair any remaining exact failures, and then complete full verification. Keep the PR draft and do not merge or deploy.",
+    "remainingOwnerGap": "Run 48090364998 passed repository policy, account-cli preflight and workspace typecheck, then ran six focused test files with three assertion failures. The first repair reduced the previous 15 failures; this follow-up corrects the planner next_step assertion, caller-owned no-words wording, and the obsolete expectation of a paid server-reviewer fallback for development accounts. Full verification remains pending.",
+    "nextAction": "Commit the three focused test repairs, rerun the hosted acceptance, repair any remaining exact failures, and complete full verification. Keep PR #650 draft; do not merge or deploy.",
     "responsibleActor": "current GitHub-connected implementation agent",
     "authority": "Current owner task lock; GitHub remote operations only; no paid inference; draft PR only.",
-    "executableEvidence": "Run 47963370390 on implementation head 8603e444 passed account-cli:preflight and the workspace typecheck prerequisite, then ran six focused test files and failed 15 assertions. Run 47965780861 on state-only head b7fadc7d passed repository workflow policy but failed account-cli:preflight with ACTIVE_TASK_CURRENT_STATE_MISMATCH missing=578cc6fd6c15e4b57419dccd81bcf850622a7f76; acceptance, full verify and PostgreSQL/Community Forum gates were skipped.",
-    "actionPerformed": "Applied the focused source/test repairs: removed the redundant planner state write without changing USD reservation/settlement, made legacy test mode explicit, corrected caller-owned/non-dev fixtures and receipt-expiry coverage, restored the Atlas pause explanation, corrected final-reading/reviewer expectations, and restored preflight-required current-state markers. Fresh hosted verification remains pending.",
+    "executableEvidence": "Hosted run 48090364998 on PR head 200f358007f1465f52d604ae28af95c51e6b90bf passed repository workflow policy, account-cli:preflight and the workspace typecheck prerequisite. The six focused test files ran and failed three assertions: tests/research-planner.test.ts line 1757, tests/research-planner.test.ts line 1869, and tests/research-planner.test.ts line 3230. Full verify, PostgreSQL and Community Forum gates were skipped.",
+    "actionPerformed": "Reviewed all three remaining hosted assertion failures. Corrected the planner test to inspect next_step rather than the sentence itself, aligned the no-words test with the caller-owned no-paid-fallback wording, and changed the finalization test to assert that mismatched/expired receipts never reactivate the server reviewer for dev accounts.",
     "stopReason": null
   }
 }

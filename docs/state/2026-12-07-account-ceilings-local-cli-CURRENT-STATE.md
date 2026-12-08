@@ -4,7 +4,7 @@
 **Branch:** `task/askrigor-account-ceilings-local-cli-20261207`
 **Draft PR:** [#650](https://github.com/u-dont-existDOTcom/AskRigor/pull/650)
 **Baseline:** `578cc6fd6c15e4b57419dccd81bcf850622a7f76`
-**Latest PR head before this repair:** `b7fadc7d4cc40e05655d8e4b642e74a9be9bfccc`
+**First repair commit, pre-follow-up verification:** `200f358007f1465f52d604ae28af95c51e6b90bf`
 **Checkpoint reconciled:** 2026-12-08T14:55:51.034Z
 
 ## Owner objective
@@ -26,16 +26,15 @@ Remove AskRigor's own per-account daily call ceilings and route development-acco
 
 Hosted GitHub verification is the remaining gate.
 
-- **Repository workflow policy:** passed on the latest inspected PR head.
-- **Account CLI task preflight:** run `47963370390` passed. Later run `47965780861` stopped before acceptance because the state-only checkpoint omitted the required baseline marker and hosted-gate sentence. Both markers are restored in this checkpoint.
-- **Workspace typecheck prerequisite:** passed on run `47963370390`; the focused test files were then collected.
-- **Focused regression suite:** run `47963370390` executed six focused test files and failed with 15 assertions. Repairs in this commit address the redundant planner state write, legacy/caller-owned test-mode leakage, stale state-schema and wording expectations, non-dev test-account fixtures, invalid-marker reader count, reviewer per-account expectation, and Atlas caller-owned/pause descriptions.
-- **Latest preflight failure:** run `47965780861` failed at the task-state marker check; focused acceptance, full verification, PostgreSQL acceptance and Community Forum acceptance were skipped.
-- **Full `npm run verify`:** not yet passed on the current task head.
+- **Repository workflow policy:** passed on PR head `200f358007f1465f52d604ae28af95c51e6b90bf`.
+- **Account CLI task preflight:** passed on run `48090364998`; the required baseline and hosted-gate markers were present.
+- **Workspace typecheck prerequisite:** passed on run `48090364998`.
+- **Focused regression suite:** run `48090364998` executed the six focused test files and reduced the previous 15 assertion failures to three. The remaining failures were: the planner test checked the failure sentence in the wrong field; a no-words planning test expected retired wording; and the finalization test expected the paid server reviewer to run when caller-owned readings are the default. This checkpoint repairs those expectations and strengthens the no-paid-fallback assertion.
+- **Full `npm run verify`:** not yet passed. The workflow stopped after the focused acceptance failures; PostgreSQL and Community Forum acceptance were not run.
 
 ## Next actions
 
-1. Run `npm run account-cli:preflight` and `npm run account-cli:acceptance` on the exact repaired PR head.
+1. Rerun `npm run account-cli:preflight` and `npm run account-cli:acceptance` on the exact new PR head.
 2. Repair any remaining focused failures from their exact hosted logs.
 3. Complete the full deterministic `npm run verify` and the workflow's PostgreSQL and Community Forum acceptance gates.
 4. Update PR #650 with exact hosted results; keep it draft, open, unmerged and undeployed.
