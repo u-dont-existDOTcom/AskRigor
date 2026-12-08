@@ -1,6 +1,6 @@
 import type { PoolClient } from "pg";
 import { FULL_CALL_LOG_TRUNCATED } from "./research-full-call-log.js";
-import type { ResearchRecordEntry, ResearchRecordGrouping } from "./research-record.js";
+import { storedResearchRecordGrouping, type ResearchRecordEntry, type ResearchRecordGrouping } from "./research-record.js";
 
 type HistoricalCall = Pick<ResearchRecordEntry, "accountKey" | "tool" | "app" | "receivedAt" | "arguments" | "result">;
 
@@ -81,7 +81,8 @@ export async function backfillResearchRecord(client: PoolClient, options: Resear
       const { rows: appended } = await client.query<{ saved: boolean }>(
         "SELECT append_research_record($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) AS saved",
         [row.account_key, row.dev_default, "log:" + row.id, row.received_at, row.route, row.app, row.tool,
-          row.outcome, JSON.stringify(payload.arguments), JSON.stringify(payload.result), grouping, payload.cut]);
+          row.outcome, JSON.stringify(payload.arguments), JSON.stringify(payload.result),
+          storedResearchRecordGrouping(grouping), payload.cut]);
       if (!appended[0]?.saved) throw new Error("RESEARCH_RECORD_BACKFILL_WRITE_FAILED");
     }
     lastId = rows[rows.length - 1]!.id;

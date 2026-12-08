@@ -10,6 +10,13 @@ export interface ResearchRecordGrouping {
   findingsSaved?: boolean;
 }
 
+/** Only the display title goes through jsonb. The complete payload keeps its escaped JSON. */
+export function storedResearchRecordGrouping(grouping: ResearchRecordGrouping = {}): ResearchRecordGrouping {
+  if (grouping.question === undefined) return grouping;
+  const question = grouping.question.slice(0, 320).toWellFormed().replaceAll("\u0000", "\uFFFD");
+  return { ...grouping, question };
+}
+
 export interface ResearchRecordEntry {
   accountKey: string;
   callId: string;
@@ -97,16 +104,10 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
   }
 
   async append(entry: ResearchRecordEntry, devDefault: boolean): Promise<boolean> {
-    // The short title goes through jsonb, which rejects NUL and lone surrogates.
-    // Keep the original escaped string in the complete arguments and result.
-    const grouping = { ...entry.grouping };
-    if (grouping.question !== undefined) {
-      grouping.question = grouping.question.slice(0, 320).toWellFormed().replaceAll("\u0000", "\uFFFD");
-    }
     const { rows } = await this.pool.query<{ saved: boolean }>(
       "SELECT " + this.schema + ".append_research_record($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,false) AS saved",
       [entry.accountKey, devDefault, entry.callId, entry.receivedAt, entry.route, entry.app, entry.tool, entry.outcome,
-        JSON.stringify(entry.arguments ?? null), JSON.stringify(entry.result ?? null), grouping]);
+        JSON.stringify(entry.arguments ?? null), JSON.stringify(entry.result ?? null), storedResearchRecordGrouping(entry.grouping)]);
     return rows[0]!.saved;
   }
 
