@@ -139,7 +139,7 @@ describe("a final check whose AI readings its caller makes (owner answer 310a)",
     const ordinary = await finalize(request(), "auth0|person");
     expect(ordinary.structuredContent?.second_reading).toMatchObject({ status: "ran" });
     expect(ordinary.structuredContent).not.toHaveProperty("ai_readings");
-    expect(calls).toEqual({ review: 0, second: 1 });
+    expect(calls).toEqual({ review: 0, second: 1, judge: 0 });
     for (const subject of ["auth0|dev", "auth0|person"]) {
       const result = await finalize(marked(), subject);
       expect(result.isError, subject).not.toBe(true);
@@ -153,7 +153,7 @@ describe("a final check whose AI readings its caller makes (owner answer 310a)",
       expect(text(result), subject).toContain(`- ${CALLER_READINGS_NOTE}`);
       expect(text(result), subject).not.toContain("AskRigor's own review");
     }
-    expect(calls).toEqual({ review: 0, second: 1 });
+    expect(calls).toEqual({ review: 0, second: 1, judge: 0 });
     expect(SECOND_READING_LEFT_TO_CALLER).toBe("left_to_caller");
   });
 
@@ -256,12 +256,12 @@ describe("a final check whose AI readings its caller makes (owner answer 310a)",
     const { calls, researchReviewer, secondReader } = readers();
     const finalize = finalizeTool({ researchContributorAccessService: service, researchReviewer, secondReader });
     const result = await finalize(withLater(request(), { ai_readings: "server" }), "auth0|person");
-    expect(calls).toEqual({ review: 0, second: 2 });
+    expect(calls).toEqual({ review: 0, second: 2, judge: 0 });
     expect(result.structuredContent).not.toHaveProperty("ai_readings");
     // A mark at the top level is the mark for a non-dev account too.
     const top = await finalize({ ...request(), ai_readings: "caller" }, "auth0|person");
     expect(top.structuredContent).toMatchObject({ status: "ready_with_limits", ai_readings: { by: "caller" } });
-    expect(calls).toEqual({ review: 0, second: 2 });
+    expect(calls).toEqual({ review: 0, second: 2, judge: 0 });
     expect(notesOf(result).some((note) => note.startsWith("ai_readings: not read as caller."))).toBe(true);
     expect(result.structuredContent!.check_line).toBe("Checked with AskRigor's final check, with the limits it found.");
   });
