@@ -185,7 +185,7 @@ function fixture(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResear
     intervention_identity: { status: "not_applicable", reason: "Synthetic fixture contains no study intervention." },
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the research behind a finding." },
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
-    key_sources: [{ id: STUDY, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "[Smith 2021]" }],
+    key_sources: [{ id: STUDY, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Smith 2021]" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: `[Smith 2021] [Étude](https://doi.org/10.1000/depth): "${SENTENCE}" "${CONCLUSION}"\n\n` +

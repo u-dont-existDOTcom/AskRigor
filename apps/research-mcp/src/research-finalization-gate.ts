@@ -1,6 +1,7 @@
 import { keySourcesSchema, READ_DEPTH_VALUES, TARGET_MATCHES } from "./key-source.js";
 export { OTHER_ROUTE_VALUES, READ_DEPTH_VALUES, TARGET_MATCHES } from "./key-source.js";
-import { checkStudyFunding, FUNDING_STATUSES, isFundingLimit, signedFundingFlags } from "./study-funding.js";
+import { checkStudyFunding, FUNDING_STATUSES, isFundingLimit, needsFullFundingRead,
+  signedFundingFlags, trialRegistryQueryDigest } from "./study-funding.js";
 import {
   FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
   mergeLaterInputs, TOP_LEVEL_FALLBACK_INPUTS
@@ -3339,11 +3340,12 @@ export function finalizeResearch(
     if (source.read_depth === "atlas_checked" && !checkedInAtlas(source.id)) {
       addBlockingStep("read_depth", "declaration", rule`Key source ${source.id} has no checked Atlas finding used in atlas_reuse whose lookup receipt names it; pass that lookup and declaration, or give the depth read here.`);
     }
-    if (source.funding === undefined || (source.funding === "paper_doesnt_say" &&
-        source.read_depth !== "full_text_read" && source.read_depth !== "full_text_audited")) {
+    const fundingNeedsFullRead = needsFullFundingRead(source.funding) &&
+      source.read_depth !== "full_text_read" && source.read_depth !== "full_text_audited";
+    if (source.funding === undefined || fundingNeedsFullRead) {
       const guidance = rule`Give key_sources.funding for ${source.id}: ${FUNDING_STATUSES.join(", ")}.`;
-      addBlockingStep("funding", "declaration", source.funding === "paper_doesnt_say"
-        ? joinRules(guidance, " paper_doesnt_say requires read_depth full_text_read or full_text_audited.") : guidance);
+      addBlockingStep("funding", "declaration", fundingNeedsFullRead
+        ? joinRules(guidance, rule` ${source.funding} requires read_depth full_text_read or full_text_audited.`) : guidance);
     }
     if (source.read_depth === undefined) {
       requireDeclaration(rule`Give key_sources.read_depth for ${source.id}: ${READ_DEPTH_VALUES.join(", ")}.`);
@@ -5046,6 +5048,11 @@ export function finalizeResearch(
     recommendations: input.funding_recommendations,
     normalizeId: normalizeIdentifier,
     textOf: options.fundingText,
+    registrySearchPassed: (registry, query) => {
+      const digest = trialRegistryQueryDigest(query);
+      return verified.some(({ kind, claims }) =>
+        kind === "literature_search" && claims.src === registry && claims.qe === digest);
+    },
   });
   for (const note of funding.notes) notes.push(inputNote(note));
   for (const limit of funding.limits) requireLimit(limit);
@@ -5511,7 +5518,7 @@ export function finalizeResearch(
   const threadLinks = findingsCard.status === "checked" && input.findings_card !== undefined
     ? signedThreadLinks(input.findings_card, (url) => readsOf(url)?.links) : [];
   const fundingFlags = findingsCard.status === "checked" && input.findings_card !== undefined
-    ? signedFundingFlags(input.findings_card.findings, funding.statusesFor) : [];
+    ? signedFundingFlags(input.findings_card.findings, funding.statusesFor, funding.hasAgainstInterest) : [];
   if (passed && !fullResearchPending) {
     output.finalization_receipt = issueResearchReceipt("finalization", {
       status,

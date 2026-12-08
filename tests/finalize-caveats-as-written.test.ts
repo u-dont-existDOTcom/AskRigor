@@ -37,7 +37,7 @@ const base = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchI
   not_relevant_reason: "Synthetic emergency fixture.",
   commercial_review_applicability: declaration, intervention_identity: declaration, lab_preparation: declaration,
   full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates answer caveats." },
-  key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Study" }],
+  key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Study" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [],
   safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
   answer_draft: LINKS, ...overrides

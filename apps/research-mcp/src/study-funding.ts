@@ -1,34 +1,84 @@
+import { createHash } from "node:crypto";
 import { atlasFundingFlagSchema } from "@askrigor/evidence-repository";
 import { z } from "zod";
 
 import type { SourceLineDocument } from "./source-lines.js";
 
-export const FUNDING_STATUSES = ["interested_party", "independent", "mixed", "paper_doesnt_say", "not_checked"] as const;
+export const FUNDING_STATUSES = ["interested_party", "lesser_tie", "no_stake_found", "paper_doesnt_say", "not_checked"] as const;
 type FundingStatus = typeof FUNDING_STATUSES[number];
 const sourceId = z.string().trim().min(1).max(600);
+const trialCount = z.number().int().nonnegative();
+const registryCount = z.object({
+  registry: z.literal("ctgov").describe("ClinicalTrials.gov, the registry with search receipts in AskRigor."),
+  search_query: z.string().min(1).max(5000).describe("Exact query signed by a successful registry search passed in receipts."),
+  party: z.string().trim().min(1).max(300),
+  found: trialCount,
+  with_results: trialCount,
+  ended_without_results: trialCount.describe("Ended over two years ago with no posted results or paper."),
+  set_aside: trialCount,
+}).strict();
+
+export function needsFullFundingRead(status: FundingStatus | undefined): boolean {
+  return status === "paper_doesnt_say" || status === "no_stake_found";
+}
+
+export function trialRegistryQueryDigest(query: string): string {
+  return createHash("sha256").update(query, "utf8").digest("hex");
+}
 
 export const fundingQuoteSchema = z.string().min(1).max(1500).refine((value) => value.trim() !== "");
 
 export const fundingRecommendationsSchema = z.array(z.object({
   recommendation: z.string().trim().min(1).max(400),
   sources: z.array(sourceId).max(30),
-  independent_search: z.enum(["none_found", "not_searched"]).optional()
-}).strict()).max(20).describe("Each recommendation, the key source IDs it rests on, and whether an independent study was searched for.");
+  against_interest: z.array(sourceId).max(30)
+    .describe("Those of its sources whose result goes against the stake of the party behind the study."),
+  independent_search: z.enum(["found", "none_found", "not_searched"]),
+  registry_count: z.union([z.literal("not_counted"), registryCount]),
+}).strict()).max(20).describe("Each recommendation or main conclusion, its key sources, and search and registry declarations.");
 
 export const FUNDING_DECLARATION_GUIDANCE = "On the first finalize_research call give the key_sources list in " +
   "later_inputs.key_sources, with each source's read_depth and funding: " + FUNDING_STATUSES.join(", ") +
-  ". Use paper_doesnt_say only with a full read, and include funding_quote with the paper's exact words when available.";
+  ". Use paper_doesnt_say or no_stake_found only with a full read, and include funding_quote with the paper's exact words when available.";
 
 export const FUNDING_INPUT_GUIDANCE = FUNDING_DECLARATION_GUIDANCE +
-  " Use independent only for evidence independently obtained on the same claim. A re-analysis or pooled review " +
-  "does not turn the underlying studies into independent studies. Give later_inputs.funding_recommendations with " +
-  "{recommendation: short label in the answer's language, sources: the supporting key_sources ids, independent_search: " +
-  "none_found if searched and none found, or not_searched}. Give an empty list if there are no recommendations. " +
+  " A re-analysis or pooled review does not change who had a stake in the underlying studies. For each recommendation " +
+  "or main conclusion give later_inputs.funding_recommendations with {recommendation: short label in the answer's " +
+  "language, sources: supporting key_sources ids, against_interest: ids from sources whose results go against their " +
+  "backers' stake, independent_search: found, none_found or not_searched, registry_count: not_counted or " +
+  "{registry: ctgov, search_query: exact query, party, found, with_results, ended_without_results, set_aside}}. " +
+  "Count ended_without_results only for trials ended over two years ago with neither posted results nor a paper. " +
+  "Pass the registry search receipt in receipts. Give an empty list if there are no recommendations or main conclusions. " +
   "Funding quote notes and evidence limits need no further call.";
 
 type Source = { id: string; name: string; handles: string[]; fullRead: boolean;
   status: FundingStatus | undefined; quote: string | undefined };
 type Recommendations = z.output<typeof fundingRecommendationsSchema>;
+
+type RegistryCount = z.output<typeof registryCount>;
+type RegistrySearchPassed = (registry: RegistryCount["registry"], query: string) => boolean;
+
+const ONLY_INTERESTED_SUPPORT = "Only studies by parties who gain from the result support ";
+const TRIALS_NOT_COUNTED = "The other trials ";
+const TRIALS_COUNTED = "The reported trial count for ";
+const TRIAL_COUNTS_DONT_ADD_UP = "The four trial counts don't add up for ";
+const TRIAL_SEARCH_UNMATCHED = "No verified registry search receipt matched the exact query for ";
+
+function describeRegistryCount(count: RegistryCount | "not_counted", label: string, searchPassed: RegistrySearchPassed): string[] {
+  if (count === "not_counted") return [TRIALS_NOT_COUNTED + "by parties who gain from the result weren't counted."];
+  const { registry, search_query, party, found, with_results, ended_without_results, set_aside } = count;
+  const arithmetic = found === with_results + ended_without_results + set_aside ? []
+    : [TRIAL_COUNTS_DONT_ADD_UP + label + "."];
+  if (!searchPassed(registry, search_query)) return [
+    TRIALS_NOT_COUNTED + party + " ran weren't counted.",
+    TRIAL_SEARCH_UNMATCHED + label + ".",
+    ...arithmetic,
+  ];
+  const report = TRIALS_COUNTED + party + " in ClinicalTrials.gov is " +
+    found + " found, " + with_results + " with posted results or a paper, " +
+    ended_without_results + " ended over two years ago with neither, and " + set_aside + " set aside.";
+  return [report, ...arithmetic];
+}
 
 function containsFundingQuote({ blocks }: SourceLineDocument, quote: string): boolean {
   const foldSpace = (text: string) => text.replace(/\s+/gu, " ").trim();
@@ -43,19 +93,20 @@ function containsFundingQuote({ blocks }: SourceLineDocument, quote: string): bo
 }
 
 export function checkStudyFunding({
-  sources, recommendations, normalizeId, textOf
+  sources, recommendations, normalizeId, textOf, registrySearchPassed
 }: {
   sources: Source[];
   recommendations: Recommendations | undefined;
   normalizeId: (id: string) => string;
   textOf: ((handle: string) => SourceLineDocument | undefined) | undefined;
+  registrySearchPassed: RegistrySearchPassed;
 }) {
   const entries = new Map<string, FundingStatus>();
   const notes: string[] = [];
   const limits: string[] = [];
   for (const source of sources) {
     const { status, quote } = source;
-    if (status === undefined || (status === "paper_doesnt_say" && !source.fullRead)) continue;
+    if (status === undefined || (needsFullFundingRead(status) && !source.fullRead)) continue;
     entries.set(normalizeId(source.id), status);
     if (status === "not_checked") limits.push(`Who paid wasn't checked for ${source.name}.`);
     if (status === "paper_doesnt_say") limits.push(`The paper didn't say who paid for ${source.name}.`);
@@ -73,41 +124,52 @@ export function checkStudyFunding({
     }
   }
   const statusesFor = (ids: readonly string[]) => ids.map((id) => entries.get(normalizeId(id)) ?? "not_checked");
+  const againstInterest = new Set<string>();
 
   for (const recommendation of recommendations ?? []) {
-    const statuses = recommendation.sources.length === 0 ? ["not_checked"] : statusesFor(recommendation.sources);
-    if (statuses.includes("independent")) continue;
-    const label = recommendation.recommendation;
-    if (statuses.includes("not_checked")) {
+    const { recommendation: label, sources, against_interest, independent_search, registry_count } = recommendation;
+    const sourceIds = new Set(sources.map(normalizeId));
+    const againstIds = new Set(against_interest.map(normalizeId).filter((id) => sourceIds.has(id)));
+    if (against_interest.some((id) => !sourceIds.has(normalizeId(id)))) {
+      notes.push("The against_interest IDs must also appear in sources for " + label + ".");
+    }
+    for (const id of againstIds) if (entries.get(id) === "interested_party") againstInterest.add(id);
+    const statuses = sources.length === 0 ? ["not_checked"] : statusesFor(sources);
+    const noStakeFound = statuses.includes("no_stake_found");
+    if (!noStakeFound && statuses.includes("not_checked")) {
       limits.push(`Who paid for the studies behind ${label} wasn't checked.`);
     }
-    if (statuses.includes("paper_doesnt_say")) {
+    if (!noStakeFound && statuses.includes("paper_doesnt_say")) {
       limits.push(`Some of the papers behind ${label} didn't say who paid.`);
     }
-    if (recommendation.independent_search === "none_found") {
-      limits.push(`No study independent of the maker was found for ${label}.`);
-    } else if (!statuses.includes("not_checked")) {
-      limits.push(recommendation.independent_search === "not_searched"
-        ? `No search for an independent study was done for ${label}.`
-        : `The check has no independent study search for ${label}.`);
+    const onlyInterestedInFavor = againstIds.size === 0 && statuses.every((status) => status === "interested_party");
+    if (onlyInterestedInFavor) {
+      const search = independent_search === "none_found" ? " No study without that stake was found."
+        : independent_search === "not_searched" ? " No search for one was done." : "";
+      limits.push(ONLY_INTERESTED_SUPPORT + label + "." + search);
+    }
+    if (onlyInterestedInFavor || registry_count !== "not_counted") {
+      limits.push(...describeRegistryCount(registry_count, label, registrySearchPassed));
     }
   }
-  return { notes, limits, statusesFor };
+  return { notes, limits, statusesFor, hasAgainstInterest: (ids: readonly string[]) => ids.some((id) => againstInterest.has(normalizeId(id))) };
 }
 
 export const isFundingLimit = (limit: string): boolean =>
-  ["Who paid wasn't checked for ", "The paper didn't say who paid for ", "Who paid for the studies behind ", "Some of the papers behind ", "No study independent of the maker was found for ",
-    "No search for an independent study was done for ", "The check has no independent study search for "].some((prefix) => limit.startsWith(prefix));
+  ["Who paid wasn't checked for ", "The paper didn't say who paid for ", "Who paid for the studies behind ",
+    "Some of the papers behind ", ONLY_INTERESTED_SUPPORT, TRIALS_NOT_COUNTED, TRIALS_COUNTED, TRIAL_COUNTS_DONT_ADD_UP,
+    TRIAL_SEARCH_UNMATCHED].some((prefix) => limit.startsWith(prefix));
 
 type FundingFlag = z.output<typeof atlasFundingFlagSchema>;
 
 export function signedFundingFlags(
   findings: ReadonlyArray<{ sources: readonly string[] }>,
-  statusesFor: (ids: readonly string[]) => FundingStatus[]
+  statusesFor: (ids: readonly string[]) => FundingStatus[],
+  hasAgainstInterest: (ids: readonly string[]) => boolean
 ): string[] {
   return findings.flatMap(({ sources }, index) => {
     const flag = fundingFlag(statusesFor(sources));
-    return flag === undefined ? [] : [`${index + 1}:${flag}`];
+    return flag === undefined || (flag === "interested_party_only" && hasAgainstInterest(sources)) ? [] : [`${index + 1}:${flag}`];
   });
 }
 
@@ -127,7 +189,7 @@ export function fundingFlagsFromReceipt(claim: unknown, findings: number): Map<n
 }
 
 function fundingFlag(statuses: readonly FundingStatus[]): FundingFlag | undefined {
-  if (statuses.length === 0 || statuses.includes("independent")) return undefined;
+  if (statuses.length === 0 || statuses.includes("no_stake_found")) return undefined;
   if (statuses.every((status) => status === "interested_party")) return "interested_party_only";
   if (statuses.includes("not_checked")) return "funding_not_checked";
   if (statuses.includes("paper_doesnt_say")) return "funding_not_reported";

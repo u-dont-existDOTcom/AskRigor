@@ -53,7 +53,7 @@ const STUDY = "10.1000/unchecked";
 // Owner 195: use an actual read-depth mismatch to exercise unchecked state and continuation.
 const DEPTH_GAP: Partial<FinalizeResearchInput> = {
   receipts: [issueResearchReceipt("pubmed_record", { pmid: "12345", doi: STUDY }, { secret: SECRET, now: NOW })],
-  key_sources: [{ id: STUDY, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Study" }],
+  key_sources: [{ id: STUDY, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Study" }],
   answer_draft: `[Study](https://doi.org/${STUDY}) is available as a record.`
 };
 
@@ -69,7 +69,7 @@ describe("an answer given before the final check passes (AskRigor#354)", () => {
     ]);
 
     // A validated key study with no audit receipt is research still to do; with no visible link it is the draft's too.
-    const unread = check(base({ key_sources: [{ id: STUDY, status: "validated", funding: "independent" as const, read_depth: "partial_text", answer_marker: "Study" }] }));
+    const unread = check(base({ key_sources: [{ id: STUDY, status: "validated", funding: "lesser_tie" as const, read_depth: "partial_text", answer_marker: "Study" }] }));
     expect(kindsOf(unread)).toEqual(expect.arrayContaining([
       ["research", expect.stringContaining(`Key source ${STUDY} has no receipt`)],
       ["answer_draft", expect.stringContaining(`Key study ${STUDY} has no link in the answer`)]
@@ -88,7 +88,7 @@ describe("an answer given before the final check passes (AskRigor#354)", () => {
     expect(check({ research_target: 7 }).unchecked_line).toBe("AskRigor's final check has not passed: the check could not run.");
     expect(check(base({ ...DEPTH_GAP })).unchecked_line)
       .toBe("AskRigor's final check has not passed: some of its statements were not checked.");
-    expect(check(base({ key_sources: [{ id: STUDY, status: "validated", funding: "independent" as const, read_depth: "partial_text", answer_marker: "Study" }] }))
+    expect(check(base({ key_sources: [{ id: STUDY, status: "validated", funding: "lesser_tie" as const, read_depth: "partial_text", answer_marker: "Study" }] }))
       .unchecked_line).toBe("AskRigor's final check has not passed: research this answer needs is unfinished and some of " +
       "its statements were not checked.");
     expect(check(base({ receipts: ["rr1~not-a-receipt~x"] })).unchecked_line)

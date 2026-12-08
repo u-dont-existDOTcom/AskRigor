@@ -50,7 +50,7 @@ describe("finalize_research keeps the usable later inputs beside a bad one", () 
     community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
     not_relevant_reason: "Synthetic fixture isolates the later inputs.", commercial_review_applicability: NA,
     intervention_identity: NA, full_text_search: { status: "not_needed", reason: NA.reason }, lab_preparation: NA,
-    key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
+    key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
     safety_claims: [], safety_question: false, mechanism_claims: [], recommendations: [],
     answer_draft: `[Trial](https://doi.org/${DOI}) (${AUDITED}) gave rats the leaves' extract.`,
@@ -485,7 +485,7 @@ describe("later_inputs (owner answer 189a)", () => {
       answer_draft: "[Study](https://doi.org/10.1000/later) (full text read, methods audited by AskRigor) describes a " +
         "synthetic mechanism.",
       later_inputs: { safety_question: false, future_probe: "checked", key_sources: [{ id: "10.1000/later",
-        status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Study", future_nested: "reached gate" }],
+        status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Study", future_nested: "reached gate" }],
         source_reading: [{ source: "10.1000/later", reading: "full_text_audited",
           quote: "full text read, methods audited by AskRigor" }] },
     }), { secret });

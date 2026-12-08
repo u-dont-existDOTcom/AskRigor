@@ -110,7 +110,7 @@ function fixture(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResear
     intervention_identity: { status: "not_applicable", reason: "Synthetic fixture contains no study intervention." },
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates reading-depth checks." },
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
-    key_sources: [{ id: "10.1000/depth", status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
+    key_sources: [{ id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: "[Texte lu] [Étude](https://doi.org/10.1000/depth).\n\n" +
       communitySkipCaveat("Synthetic fixture isolates structural reading-depth checks."),
@@ -244,7 +244,7 @@ describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpS
       await server.connect(b); await client.connect(a);
       const input = fixture({
         receipts: [issueResearchReceipt("full_text_lead", { doi: "10.1000/depth", state: "ABSTRACT_ONLY" }, { secret: SECRET })],
-        key_sources: [{ id: "10.1000/depth", status: "lead_only", funding: "independent" as const, read_depth: "abstract_only", answer_marker: "Study", other_route }],
+        key_sources: [{ id: "10.1000/depth", status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Study", other_route }],
         answer_draft: "[Study](https://doi.org/10.1000/depth) is a lead."
       });
       const result = await client.callTool({ name: "finalize_research", arguments: withSourceReading({ ...input }) });
@@ -541,7 +541,7 @@ describe("evidence explorer replay", () => {
       ...seed,
       receipts: [RECEIPTS.abstract],
       key_sources: [...seed.key_sources as FinalizeResearchInput["key_sources"], {
-        id: ABSTRACT_DOI, status: "lead_only", funding: "independent" as const, read_depth: "metadata_only", answer_marker: "DOI citation",
+        id: ABSTRACT_DOI, status: "lead_only", funding: "lesser_tie" as const, read_depth: "metadata_only", answer_marker: "DOI citation",
       }],
       answer_draft: `${seed.answer_draft}\n\n[DOI citation](https://doi.org/${ABSTRACT_DOI}). ${metadata}`,
       later_inputs: { ...(seed.later_inputs as object), source_reading: [
@@ -626,7 +626,7 @@ describe("evidence explorer replay", () => {
       ...seed,
       receipts: [abstract, search],
       key_sources: [...seed.key_sources as FinalizeResearchInput["key_sources"], {
-        id: ABSTRACT_DOI, status: "lead_only", funding: "independent" as const, read_depth: "found_in_search", answer_marker: "DOI citation",
+        id: ABSTRACT_DOI, status: "lead_only", funding: "lesser_tie" as const, read_depth: "found_in_search", answer_marker: "DOI citation",
       }],
       answer_draft: `${seed.answer_draft}\n\n${doiLink} The search listed it.`,
       later_inputs: { ...(seed.later_inputs as object), source_reading: [

@@ -134,7 +134,7 @@ const base = (overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchI
   not_relevant_reason: "Synthetic fixture isolates link checks.",
   commercial_review_applicability: declaration, intervention_identity: declaration, lab_preparation: declaration,
   full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates link checks." },
-  key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
   answer_draft: `[Trial](https://doi.org/${DOI}) was read.`, ...overrides
 });
@@ -202,7 +202,7 @@ describe("key-study links AskRigor's receipts tie (#336, 2026-10-16)", () => {
     const missing = `Key study ${DOI} has no link in the answer; link it to the page AskRigor's tools returned, such as https://doi.org/${DOI}.`;
     expect(linkSteps(`https://doi.org/${OTHER}`, [audit])).toEqual([missing]);
     const other = sign("doi_resolution", { doi: OTHER, url: "https://journal.example/other" });
-    const sources = [...base().key_sources, { id: OTHER, status: "validated" as const, funding: "independent" as const, read_depth: "full_text_audited" as const,
+    const sources = [...base().key_sources, { id: OTHER, status: "validated" as const, funding: "no_stake_found" as const, read_depth: "full_text_audited" as const,
       answer_marker: "Other" }];
     const result = check({
       receipts: [audit, sign("study_audit", { id: OTHER, status: "complete_no_unresolved_fields" }), other],
@@ -214,7 +214,7 @@ describe("key-study links AskRigor's receipts tie (#336, 2026-10-16)", () => {
   });
 
   it("names the untied link for a PMID or PMCID source without offering resolve_doi", () => {
-    const pmidSource = [{ id: PMID, status: "validated" as const, funding: "independent" as const, read_depth: "full_text_audited" as const, answer_marker: "Trial" }];
+    const pmidSource = [{ id: PMID, status: "validated" as const, funding: "no_stake_found" as const, read_depth: "full_text_audited" as const, answer_marker: "Trial" }];
     const pubmed = sign("pubmed_record", { pmid: PMID, doi: "" });
     const record = sign("study_audit", { id: PMID, status: "complete_no_unresolved_fields" });
     expect(linkSteps(PUBLISHER, [pubmed, record], pmidSource)).toEqual([
@@ -240,7 +240,7 @@ describe("key-study links written inside parentheses (the 30 Oct rerun)", () => 
 
   it("keeps a DOI's own balanced parentheses", () => {
     const lancet = "10.1016/s0140-6736(20)30183-5";
-    const sources = [{ id: lancet, status: "validated" as const, funding: "independent" as const, read_depth: "full_text_audited" as const, answer_marker: "Trial" }];
+    const sources = [{ id: lancet, status: "validated" as const, funding: "no_stake_found" as const, read_depth: "full_text_audited" as const, answer_marker: "Trial" }];
     const read = sign("study_audit", { id: lancet, status: "complete_no_unresolved_fields" });
     expect(inParentheses(`https://doi.org/${lancet}`, [read], sources)).toEqual([]);
   });
@@ -248,7 +248,7 @@ describe("key-study links written inside parentheses (the 30 Oct rerun)", () => 
   it("asks a web-address source without a receipt only for its receipt, offering no doi.org page", () => {
     const label = "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=fda754f6-d0f3-4dce-a17a-927d64f912f7";
     const steps = inParentheses(label, [audit],
-      [{ id: label, status: "validated" as const, funding: "independent" as const, read_depth: "partial_text" as const, answer_marker: "Trial" }]);
+      [{ id: label, status: "validated" as const, funding: "lesser_tie" as const, read_depth: "partial_text" as const, answer_marker: "Trial" }]);
     expect(steps).toHaveLength(1);
     expect(steps[0]).toMatch(/^Key source https:\/\/dailymed\S+ has no receipt showing it was found/u);
     expect(steps.join(" ")).not.toContain("doi.org/https");
@@ -256,7 +256,7 @@ describe("key-study links written inside parentheses (the 30 Oct rerun)", () => 
 
   it("offers no doi.org page for an identifier of no kind AskRigor links", () => {
     const steps = linkSteps(PUBLISHER, [audit],
-      [{ id: "Tiwari2008", status: "validated" as const, funding: "independent" as const, read_depth: "partial_text" as const, answer_marker: "Trial" }]);
+      [{ id: "Tiwari2008", status: "validated" as const, funding: "lesser_tie" as const, read_depth: "partial_text" as const, answer_marker: "Trial" }]);
     expect(steps.join(" ")).toContain("Key study Tiwari2008 has no link in the answer; link it to the page AskRigor's tools returned.");
     expect(steps.join(" ").toLowerCase()).not.toContain("doi.org/tiwari2008");
   });

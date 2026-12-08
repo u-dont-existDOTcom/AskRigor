@@ -980,7 +980,7 @@ describe("AskRigor MCP tools", () => {
           research_target: "Adults with hip osteoarthritis comparing treatment programs",
           answer_draft: "Synthetic answer awaiting receipt verification.",
           intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded or multi-ingredient product." },
-          key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1000/forged", status: "validated", funding: "independent" as const }]
+          key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "10.1000/forged", status: "validated", funding: "lesser_tie" as const }]
         }
       });
       expect(unsupported.isError).not.toBe(true);
@@ -3067,6 +3067,8 @@ describe("AskRigor MCP tools", () => {
   });
 
   it("returns a deterministic normalized ClinicalTrials.gov search result without provider URLs or bodies", async () => {
+    const secret = "synthetic-registry-search-signing-test-secret";
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", secret);
     const { client, server } = await createInMemoryClient();
     const [searchBody, versionBody] = await Promise.all([
       clinicalFixture("search-page-1.json"),
@@ -3086,10 +3088,10 @@ describe("AskRigor MCP tools", () => {
       });
 
       expect(result.isError).not.toBe(true);
-      expect(builtContent(result)).toEqual([{
+      expect(builtContent(result)).toEqual(expect.arrayContaining([{
         type: "text",
         text: "ClinicalTrials.gov search returned 1 study record(s); access status complete."
-      }]);
+      }]));
       expect(result.structuredContent).toMatchObject({
         provider: "clinicaltrials_gov",
         record_type: "clinical_trial_search_result",
@@ -3098,6 +3100,11 @@ describe("AskRigor MCP tools", () => {
         data: [{ nct_id: "NCT01234567" }]
       });
       expect(JSON.stringify(result)).not.toContain("https://clinicaltrials.gov");
+      expect(verifyResearchReceipt(result.structuredContent!.research_receipt as string, { secret })).toMatchObject({
+        ok: true, kind: "literature_search", claims: {
+          src: "ctgov", qe: createHash("sha256").update("example intervention").digest("hex"),
+        },
+      });
     } finally {
       await server.close();
     }
@@ -3229,15 +3236,15 @@ describe("AskRigor MCP tools", () => {
         protocol: "hrp",
         manifest: {
           name: "HRP",
-          version: "20.6.54",
-          revisionDate: "2026-12-03",
-          sha256: "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad"
+          version: "20.6.55",
+          revisionDate: "2026-12-05",
+          sha256: "0ad75ce70ab52347167844c4a92eedb4b1c577e29d12d7aaee27e4e5e35864a9"
         },
         scope: "full",
         page: 1,
         next_page: 2,
         complete: false,
-        scope_sha256: "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad"
+        scope_sha256: "0ad75ce70ab52347167844c4a92eedb4b1c577e29d12d7aaee27e4e5e35864a9"
       });
       const pageCount = (first.structuredContent as { page_count: number }).page_count;
       expect(builtContent(first, "load_protocol")).toEqual([

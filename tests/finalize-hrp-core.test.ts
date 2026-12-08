@@ -57,7 +57,7 @@ const input = (receipts: string[], overrides: Partial<FinalizeResearchInput> = {
     not_relevant_reason: "Synthetic fixture isolates HRP's core.",
     commercial_review_applicability: declaration, intervention_identity: declaration, lab_preparation: declaration,
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates HRP's core." },
-    key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
+    key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: `[Trial](https://doi.org/${DOI}) was read in full.\n\n${ANSWER}`,

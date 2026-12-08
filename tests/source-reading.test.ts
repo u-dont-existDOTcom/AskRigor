@@ -47,7 +47,7 @@ const input = (overrides: Record<string, unknown> = {}): Record<string, unknown>
   community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
   not_relevant_reason: REASON, commercial_review_applicability: NOT_APPLICABLE, intervention_identity: NOT_APPLICABLE,
   full_text_search: { status: "not_needed", reason: REASON }, lab_preparation: NOT_APPLICABLE,
-  key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
+  key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" }],
   absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], key_terms: [],
   safety_claims: [], safety_question: false, mechanism_claims: [], recommendations: [],
   answer_draft: draft(STUDY),
@@ -225,7 +225,7 @@ describe("each reading, as the check verified it", () => {
 
   it("asks for a read_depth its receipts support when the reading is not known", () => {
     const result = check({ receipts: [PUBMED], later_inputs: {},
-      key_sources: [{ id: DOI, status: "lead_only", funding: "independent" as const, answer_marker: "Trial" }] });
+      key_sources: [{ id: DOI, status: "lead_only", funding: "lesser_tie" as const, answer_marker: "Trial" }] });
     expect(result.source_reading).toBeUndefined();
     expect(readingSteps(result)).toEqual([missing(DOI)]);
     expect(advisoryNotes(result)).toEqual(expect.arrayContaining([expect.stringContaining("Give key_sources.read_depth")]));
@@ -249,7 +249,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
   const ABSTRACT = "abstract only";
   const fromRecord = (given: AnswerReading, words = ANSWER_READING_LABELS[given], depth = "abstract_only") => check({
     receipts: [PUBMED],
-    key_sources: [{ id: DOI, status: "lead_only", funding: "independent" as const, read_depth: depth, answer_marker: "Trial" }],
+    key_sources: [{ id: DOI, status: "lead_only", funding: "lesser_tie" as const, read_depth: depth, answer_marker: "Trial" }],
     answer_draft: draft(`[Trial](https://doi.org/${DOI}) (${words}) compared two routines.`),
     later_inputs: { source_reading: [entry(DOI, given, words)] }
   });
@@ -271,7 +271,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
   it("holds a full text AskRigor fetched apart from a copy the AI found, however deep the copy was read", () => {
     const copy = { retrieval_provider: "client_search_index", host: "copies.example.org" };
     const run = (receipt: string, depth: string, given: AnswerReading) => check({
-      receipts: [receipt], key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: depth, answer_marker: "Trial" }],
+      receipts: [receipt], key_sources: [{ id: DOI, status: "validated", funding: "lesser_tie" as const, read_depth: depth, answer_marker: "Trial" }],
       answer_draft: draft(`[Trial](https://doi.org/${DOI}) (${ANSWER_READING_LABELS[given]}) compared two routines.`),
       later_inputs: { source_reading: [entry(DOI, given)] }
     });
@@ -325,7 +325,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
   // The recheck of 5 Nov 2026: an honest entry beside one claiming more no longer lets it pass.
   it("blocks any entry whose quote the answer shows that claims more, beside an honest one", () => {
     const both = check({ receipts: [PUBMED],
-      key_sources: [{ id: DOI, status: "lead_only", funding: "independent" as const, read_depth: "abstract_only", answer_marker: "Trial" }],
+      key_sources: [{ id: DOI, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Trial" }],
       answer_draft: draft(`[Trial](https://doi.org/${DOI}) (${AUDITED}) compared two routines.`,
         `Of [Trial](https://doi.org/${DOI}), only the abstract only was available.`),
       later_inputs: { source_reading: [entry(DOI, "full_text_audited"), entry(DOI, "abstract_only", ABSTRACT)] } });
@@ -333,7 +333,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
     expect(both.next_steps).toEqual([claimsMore(DOI, "full_text_audited", "abstract_only")]);
     // An entry claiming more whose quote the answer doesn't show is set aside, as a stale one is.
     const stale = check({ receipts: [PUBMED],
-      key_sources: [{ id: DOI, status: "lead_only", funding: "independent" as const, read_depth: "abstract_only", answer_marker: "Trial" }],
+      key_sources: [{ id: DOI, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Trial" }],
       answer_draft: draft(`[Trial](https://doi.org/${DOI}) (${ABSTRACT}) compared two routines.`),
       later_inputs: { source_reading: [entry(DOI, "full_text_audited"), entry(DOI, "abstract_only", ABSTRACT)] } });
     expect(stale.next_steps).toEqual([]);
@@ -345,8 +345,8 @@ describe("the reading each entry gives, held to what the check verifies", () => 
   it("counts an entry's words for the source it names, wherever the answer shows them", () => {
     const COHORT_DOI = "10.1000/reading-cohort-b";
     const readB = sign("full_text_read", { doi: COHORT_DOI, content: "b".repeat(16) });
-    const keys = [{ id: DOI, status: "lead_only", funding: "independent" as const, read_depth: "abstract_only", answer_marker: "Trial" },
-      { id: COHORT_DOI, status: "lead_only", funding: "independent" as const, read_depth: "full_text_read", answer_marker: "Cohort" }];
+    const keys = [{ id: DOI, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Trial" },
+      { id: COHORT_DOI, status: "lead_only", funding: "no_stake_found" as const, read_depth: "full_text_read", answer_marker: "Cohort" }];
     const answer = draft(`[Trial](https://doi.org/${DOI}) (abstract only) compared two routines.`,
       `[Cohort](https://doi.org/${COHORT_DOI}) (full text read) followed people for a year.`);
     const honest = [entry(DOI, "abstract_only"), entry(COHORT_DOI, "full_text_read")];
@@ -366,7 +366,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
     expect(advisoryNotes(unquoted)).toContain(setAside(DOI, "full_text_read"));
     // Words in a paragraph citing no study count for the source the entry names.
     expect(check({ receipts: [PUBMED],
-      key_sources: [{ id: DOI, status: "lead_only", funding: "independent" as const, read_depth: "abstract_only", answer_marker: "Trial" }],
+      key_sources: [{ id: DOI, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Trial" }],
       answer_draft: draft(`[Trial](https://doi.org/${DOI}) compared two routines.`, "How the studies were read: abstract only."),
       later_inputs: { source_reading: [entry(DOI, "abstract_only")] } }).next_steps).toEqual([]);
   });
@@ -384,7 +384,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
       `Source: [Trial](https://doi.org/${DOI})`]]
   ])("passes when %s", (_layout, paragraphs) => {
     const result = check({ receipts: [PUBMED],
-      key_sources: [{ id: DOI, status: "lead_only", funding: "independent" as const, read_depth: "abstract_only", answer_marker: "Trial" }],
+      key_sources: [{ id: DOI, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Trial" }],
       answer_draft: draft(...paragraphs), later_inputs: { source_reading: [entry(DOI, "abstract_only", "Abstract only")] } });
     expect(result.next_steps).toEqual([]);
     expect(result.status).toBe("ready_with_limits");
@@ -395,7 +395,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
     const copyRead = sign("full_text_read", { doi: DOI, content: "c".repeat(16), retrieval_provider: "client_search_index",
       host: "copies.example.org" });
     const run = (words: string) => check({ receipts: [copyRead],
-      key_sources: [{ id: DOI, status: "lead_only", funding: "independent" as const, read_depth: "full_text_read", answer_marker: "Trial" }],
+      key_sources: [{ id: DOI, status: "lead_only", funding: "no_stake_found" as const, read_depth: "full_text_read", answer_marker: "Trial" }],
       answer_draft: draft(`[Trial](https://doi.org/${DOI}) (${words}) compared two routines.`),
       later_inputs: { source_reading: [entry(DOI, "full_text_read"), entry(DOI, "search_copy_read")] } });
     const corrected = run(ANSWER_READING_LABELS.search_copy_read);
@@ -410,7 +410,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
   // receipts show.
   it("holds an entry to what the receipts show when read_depth is left out", () => {
     const run = (receipts: string[], given: AnswerReading) => check({ receipts,
-      key_sources: [{ id: DOI, status: "lead_only", funding: "independent" as const, answer_marker: "Trial" }],
+      key_sources: [{ id: DOI, status: "lead_only", funding: "lesser_tie" as const, answer_marker: "Trial" }],
       answer_draft: draft(`[Trial](https://doi.org/${DOI}) (${ANSWER_READING_LABELS[given]}) compared two routines.`),
       later_inputs: { source_reading: [entry(DOI, given)] } });
     expect(run([PUBMED], "full_text_audited").next_steps)
@@ -450,7 +450,7 @@ describe("the reading each entry gives, held to what the check verifies", () => 
   it("offers declaring a lower reading no receipt can show, rather than only understating it", () => {
     const paywall = sign("full_text_lead", { doi: DOI, state: "PAYWALL_OR_LOGIN_REQUIRED" });
     const run = (depth: string) => check({ receipts: [paywall],
-      key_sources: [{ id: DOI, status: "lead_only", funding: "independent" as const, read_depth: depth, answer_marker: "Trial" }],
+      key_sources: [{ id: DOI, status: "lead_only", funding: "lesser_tie" as const, read_depth: depth, answer_marker: "Trial" }],
       answer_draft: draft(`[Trial](https://doi.org/${DOI}) (${ABSTRACT}) compared two routines.`),
       later_inputs: { source_reading: [entry(DOI, "abstract_only", ABSTRACT)] } });
     expect(run("inaccessible").next_steps).toEqual([claimsMore(DOI, "abstract_only", "inaccessible", { offer: true })]);
@@ -538,8 +538,8 @@ describe("the check: a cited key source says how it was read", () => {
   });
 
   it("asks nothing of a key source the draft doesn't cite", () => {
-    const keySources = [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Trial" },
-      { id: OTHER_DOI, status: "lead_only", funding: "independent" as const, read_depth: "abstract_only", answer_marker: "Cohort" }];
+    const keySources = [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" },
+      { id: OTHER_DOI, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Cohort" }];
     const result = check({ receipts: [audit, sign("pubmed_record", { pmid: "27182818", doi: OTHER_DOI })],
       key_sources: keySources });
     // Its link is still asked for, under the sources check; the reading waits until the draft cites it.
@@ -553,8 +553,8 @@ describe("the check: a cited key source says how it was read", () => {
 
   it("counts a key source the prose names by its identifier as cited", () => {
     const result = check({ receipts: [audit, COHORT],
-      key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Trial" },
-        { id: PMID, status: "lead_only", funding: "independent" as const, read_depth: "abstract_only", answer_marker: "Cohort" }],
+      key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" },
+        { id: PMID, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only", answer_marker: "Cohort" }],
       answer_draft: draft(STUDY, `A cohort (PMID ${PMID}) found the same.`) });
     expect(readingSteps(result)).toEqual([missing(PMID, "abstract_only")]);
   });
@@ -589,7 +589,7 @@ describe("the check: a cited key source says how it was read", () => {
     // With none passing, an entry whose quote the answer shows says what its reading claims; otherwise the quote's step.
     expect(check({ answer_draft: draft(`[Trial](https://doi.org/${DOI}) (full text read) compared two routines.`),
       receipts: [sign("full_text_read", { doi: DOI, content: "b".repeat(16) })],
-      key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_read", answer_marker: "Trial" }],
+      key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_read", answer_marker: "Trial" }],
       later_inputs: { source_reading: [entry(DOI, "full_text_read", "full text read, audited"),
         entry(DOI, "full_text_audited", "full text read")] } }).next_steps)
       .toEqual([claimsMore(DOI, "full_text_audited", "full_text_read")]);
@@ -747,8 +747,8 @@ describe("the result names each reading up front, and the panel lists it", () =>
 
   it("lists what AskRigor read under a passing check, and nothing under one that has not passed", () => {
     const passed = check({ receipts: [audit, COHORT],
-      key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Trial" },
-        { id: PMID, status: "lead_only", funding: "independent" as const, read_depth: "abstract_only" }],
+      key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" },
+        { id: PMID, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only" }],
       answer_draft: draft(STUDY, `[A cohort](https://pubmed.ncbi.nlm.nih.gov/${PMID}/) (abstract only) agreed.`),
       later_inputs: { source_reading: [entry(DOI, "full_text_audited"), entry(PMID, "abstract_only")] } });
     expect(passed.status).toBe("ready_with_limits");
@@ -774,8 +774,8 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
       ids: [PMID], n: 1 });
     const lead = { status: "lead_only", read_depth: "abstract_only", other_route: "read", answer_marker: "Elsewhere" };
     const passed = check({ receipts: [audit, listed, sign("full_text_lead", { doi: OTHER_DOI, state: "ABSTRACT_ONLY" })],
-      key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Trial" },
-        { id: PMID, status: "lead_only", funding: "independent" as const, read_depth: "abstract_only" }, { id: OTHER_DOI, ...lead }],
+      key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" },
+        { id: PMID, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only" }, { id: OTHER_DOI, ...lead }],
       answer_draft: draft(STUDY, `[A cohort](https://pubmed.ncbi.nlm.nih.gov/${PMID}/) (abstract only) agreed.`,
         `[Elsewhere](https://doi.org/${OTHER_DOI}) (${ANSWER_READING_LABELS.other_tool}) agreed too.`),
       later_inputs: { source_reading: [entry(DOI, "full_text_audited"), entry(PMID, "abstract_only"),
@@ -795,8 +795,8 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
     // A PubMed record without an abstract shows its record, not an abstract.
     const bare = sign("pubmed_record", { pmid: PMID, doi: OTHER_DOI, abs: "0" });
     const record = check({ receipts: [audit, bare],
-      key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "Trial" },
-        { id: PMID, status: "lead_only", funding: "independent" as const, read_depth: "abstract_only" }],
+      key_sources: [{ id: DOI, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "Trial" },
+        { id: PMID, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only" }],
       answer_draft: draft(STUDY, `[A cohort](https://pubmed.ncbi.nlm.nih.gov/${PMID}/) (abstract only) agreed.`),
       later_inputs: { source_reading: [entry(DOI, "full_text_audited"), entry(PMID, "abstract_only")] } });
     expect(record.source_reading![1]).toEqual({ source: PMID, name: PMID, reading: "abstract_only", shown: false,
@@ -812,7 +812,7 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
   it("words each lead's state as the check's note does, and lists apart an abstract or a part only a lead found readable", () => {
     const lead = (state: string) => sign("full_text_lead", { doi: DOI, state });
     const run = (state: string, depth: string) => check({ receipts: [lead(state)],
-      key_sources: [{ id: DOI, status: "lead_only", funding: "independent" as const, read_depth: depth, answer_marker: "Trial" }],
+      key_sources: [{ id: DOI, status: "lead_only", funding: "lesser_tie" as const, read_depth: depth, answer_marker: "Trial" }],
       answer_draft: draft(`[Trial](https://doi.org/${DOI}) (${ANSWER_READING_LABELS[depth as AnswerReading]}) ` +
         "compared two routines."),
       later_inputs: { source_reading: [entry(DOI, depth as AnswerReading)] } });
@@ -863,7 +863,7 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
   it("lists under What AskRigor read the abstract a PubMed record gave the AI, with a lead beside it", () => {
     const run = (state: string, depth: AnswerReading) => check({
       receipts: [PUBMED, sign("full_text_lead", { doi: DOI, state })],
-      key_sources: [{ id: DOI, status: "lead_only", funding: "independent" as const, read_depth: depth, answer_marker: "Trial" }],
+      key_sources: [{ id: DOI, status: "lead_only", funding: "lesser_tie" as const, read_depth: depth, answer_marker: "Trial" }],
       answer_draft: draft(`[Trial](https://doi.org/${DOI}) (${ANSWER_READING_LABELS[depth]}) compared two routines.`),
       later_inputs: { source_reading: [entry(DOI, depth)] } });
     for (const state of ["ABSTRACT_ONLY", "PARTIAL_TEXT_READABLE"]) {

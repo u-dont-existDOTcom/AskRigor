@@ -72,7 +72,7 @@ const finalization = (claims: Record<string, string | number | string[]> = {}) =
 
 const RECEIPTS = [
   receipt("pubmed_record", { pmid: "11111111", doi: "10.1000/myo.trial", abs: "1" }),
-  receipt("study_audit", { id: "PMC2222222", doi: "10.1000/dci.pilot", pmid: "22222222", status: "validated", funding: "independent" as const }),
+  receipt("study_audit", { id: "PMC2222222", doi: "10.1000/dci.pilot", pmid: "22222222", status: "validated", funding: "lesser_tie" as const }),
   receipt("pubmed_record", { pmid: "33333333", abs: "1" }),
   receipt("pubmed_record", { pmid: "44444444", abs: "1" }),
   receipt("pubmed_record", { pmid: "55555555", abs: "1" }),
@@ -658,7 +658,7 @@ describe("finalize_research saves the dossier of a free contributor's research",
       research_target: "How the body clears a drug in adults",
       research_depth: "deep",
       intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded product." },
-      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated", funding: "independent" as const }],
+      key_sources: [{ read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated", funding: "lesser_tie" as const }],
       absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
       safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
       findings_card: { ...CARD, findings: [{ ...CARD.findings[0], answer_quote: QUOTE, sources: ["PMC10518852"], tags: ["full_text_read"] }] },

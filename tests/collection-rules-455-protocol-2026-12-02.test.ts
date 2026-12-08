@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { XMLValidator } from "fast-xml-parser";
 import { describe, expect, it } from "vitest";
 import { getProtocolManifest, loadProtocol, protocolNamedElements } from "@askrigor/protocol";
+import { undoFundingRule471 } from "./helpers/undo-funding-rule-471.js";
 import { undoApprovedLessonRules } from "./helpers/undo-approved-lesson-rules.js";
 import { undoW14EvidenceAndContact } from "./helpers/undo-w14-evidence-and-contact.js";
 import { undoAnswerQuality } from "./helpers/undo-answer-quality.js";
@@ -30,14 +31,14 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
       edits.reduce((value, [before, after]) => value.replace(before, () => after), text);
     expect(replay(undoCollectionRules455Hrp(currentHrp), hrp.edits)).toBe(currentHrp);
     expect(replay(undoCollectionRules455Universal(currentUniversal), universal.edits)).toBe(currentUniversal);
-    expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", version: "20.6.54", revisionDate: "2026-12-03",
+    expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", version: "20.6.55", revisionDate: "2026-12-05",
       sha256: hash(runningHrp) });
     expect(await getProtocolManifest("universal")).toEqual({ name: "AskRigor.com universal saved instructions",
       version: "20.5.48", revisionDate: "2026-12-02", sha256: universal.to.sha256 });
   });
 
   it("adds the gauge-first rule once in HRP, after SourceBudget, with the strict core only beside the wider collection", async () => {
-    const text = undoMakerStudyWeight(await loadProtocol("hrp"));
+    const text = undoFundingRule471(await loadProtocol("hrp"));
     const rule = element(text, "CollectionStrategyAfterGaugingVolume");
     expect(rule).toHaveLength(1);
     const body = flat(rule[0]!);
@@ -54,7 +55,7 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
   });
 
   it("makes a prompt for another tool carry the collection rules and name no option for an open request", async () => {
-    const text = undoMakerStudyWeight(await loadProtocol("hrp"));
+    const text = undoFundingRule471(await loadProtocol("hrp"));
     const handoff = flat(element(text, "ModeSpecificPromptAndHandoff")[0]!);
     for (const words of ["load the rules it hands off before writing it, not from memory",
       "it names no option to look for, not as an example either", "to be checked but not used as discovery seeds",
@@ -63,7 +64,7 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
   });
 
   it("gives the forum audit prompt an open form, a gauge, ceilings that are not quotas and commercial bias", async () => {
-    const text = undoMakerStudyWeight(await loadProtocol("hrp"));
+    const text = undoFundingRule471(await loadProtocol("hrp"));
     const template = flat(element(text, "DeepForumAuditActivationPrompt")[0]!);
     for (const words of ["For an open request, where no option is named, the prompt instead opens",
       "First gauge how many relevant threads your searches show", "read it whole, replies included",
@@ -77,7 +78,7 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
   });
 
   it("adds no causes-first lane (458 4a) and leaves the shared mechanism rule as it was", async () => {
-    const text = undoMakerStudyWeight(await loadProtocol("hrp"));
+    const text = undoFundingRule471(await loadProtocol("hrp"));
     const previous = undoCollectionRules455Hrp(text);
     for (const name of ["SharedMechanismSearch", "OpenDiscoveryBeforeShortlist", "TieredInclusionInsteadOfPrematureExclusion",
       "CommercialAndCommunityBias", "ResearchHandoffTargetFidelity"]) {

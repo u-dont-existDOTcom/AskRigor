@@ -11,6 +11,7 @@ import {
   protocolSections,
   protocolTextPage
 } from "../packages/protocol/src/index.js";
+import { undoFundingRule471 } from "./helpers/undo-funding-rule-471.js";
 import { undoApprovedLessonRules } from "./helpers/undo-approved-lesson-rules.js";
 import { undoW14EvidenceAndContact } from "./helpers/undo-w14-evidence-and-contact.js";
 import { undoAnswerQuality } from "./helpers/undo-answer-quality.js";
@@ -166,7 +167,8 @@ describe("protocol sections", () => {
       return index.filter(({ core }) => core)
         .map(({ byte_start, byte_end_exclusive }) => bytes.subarray(byte_start, byte_end_exclusive).toString("utf8"));
     };
-    const parts = coreParts(text, sections);
+    const beforeFunding = undoFundingRule471(text);
+    const parts = coreParts(beforeFunding, protocolSections("hrp", beforeFunding));
     expect(parts).toEqual(coreParts(previous, protocolSections("hrp", previous)));
     expect(Buffer.byteLength(parts.join(""))).toBe(39_983);
     const served = parts.join("\n\n");

@@ -53,7 +53,7 @@ function base(overrides: Partial<FinalizeResearchInput> = {}): FinalizeResearchI
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
     commercial_review_applicability: { status: "not_applicable", reason: "Synthetic comparisons do not concern a commercial product." },
     intervention_identity: { status: "not_applicable", reason: "No coded or multi-ingredient study intervention." },
-    key_sources: [{ id: DOI, status: "validated", funding: "independent" as const, read_depth: "partial_text", answer_marker: "Study" }],
+    key_sources: [{ id: DOI, status: "validated", funding: "lesser_tie" as const, read_depth: "partial_text", answer_marker: "Study" }],
     principal_communities: searches.map(({ community: name, platform }) => ({ name, platform })),
     community_searches: searches, absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [], safety_question: false, key_terms: [],
     mechanism_claims: [], recommendations: [],

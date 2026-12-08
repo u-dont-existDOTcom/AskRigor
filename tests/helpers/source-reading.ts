@@ -25,7 +25,7 @@ export function withFixtureFunding<T>(input: T): T {
   const raw = input as Record<string, unknown>;
   const later = raw.later_inputs as Record<string, unknown> | undefined;
   const funded = (keys: unknown[]) => keys.map((entry) =>
-    entry !== null && typeof entry === "object" ? { funding: "independent", ...entry } : entry);
+    entry !== null && typeof entry === "object" ? { funding: "lesser_tie", ...entry } : entry);
   if (Array.isArray(later?.key_sources)) {
     return { ...raw, later_inputs: { ...later, key_sources: funded(later.key_sources) } } as T;
   }

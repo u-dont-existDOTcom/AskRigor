@@ -142,13 +142,17 @@ describe("HRP's core, as load_protocol serves it (owner answer 412a)", () => {
     for (const section of index.index.filter(({ runtime }) => !runtime)) expect(core.furtherSections).not.toContain(section.name);
   });
 
-  it("includes the maker-only sentence in a single 40,000-byte page", async () => {
+  it("keeps the draft core on one page while the exact 471 sentence exceeds the limit", async () => {
     const { call } = await server("off");
     const core = (await currentHrpCore())!;
     const result = await call("load_protocol", { protocol: "hrp", section: "core" });
     expect(result.structuredContent).toMatchObject({ complete: true, page_count: 1, text: core.text });
-    expect(Buffer.byteLength(core.text)).toBeLessThanOrEqual(40_000);
-    expect(core.text).toContain("A result only its maker's studies show is not independently confirmed: say so beside it and weigh it less.");
+    const previous = "A result only its maker's studies show is not independently confirmed: say so beside it and weigh it less.";
+    const approved = "A result found only by those it favours is a lead: less than confirmed, more than none. Say so beside it. " +
+      "A fair test against its backers counts more than a neutral one.";
+    expect(core.text).toContain(previous);
+    expect(Buffer.byteLength(core.text)).toBe(39_991);
+    expect(Buffer.byteLength(core.text.replace(previous, approved))).toBe(40_054);
   });
 
   it("is said to be held by its digest or its whole SHA-256, and by nothing else", async () => {

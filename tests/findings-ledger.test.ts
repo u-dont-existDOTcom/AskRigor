@@ -53,7 +53,7 @@ function fixture(sentence: string | undefined = WARNING, overrides: Partial<Fina
     intervention_identity: { status: "not_applicable", reason: "Synthetic fixture contains no study intervention." },
     full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the findings ledger." },
     lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
-    key_sources: [{ id: "10.1000/depth", status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
+    key_sources: [{ id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" }],
     absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [], safety_claims: [],
     safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],
     answer_draft: "[Texte lu] [Étude](https://doi.org/10.1000/depth).\n\n" + (sentence === undefined ? "" : `${sentence}\n\n`) +
@@ -351,7 +351,7 @@ describe("the final check with the ledger on", () => {
   });
 
   it("lists the stops of a check that has not passed as stops", () => {
-    const input = fixture(WARNING, { key_sources: [{ id: "10.1000/unknown", status: "validated", funding: "independent" as const,
+    const input = fixture(WARNING, { key_sources: [{ id: "10.1000/unknown", status: "validated", funding: "lesser_tie" as const,
       read_depth: "full_text_audited", answer_marker: "[Texte lu]" }] });
     const result = finalizeResearch(input, options(WARNING));
     expect(result.status).toBe("not_ready");
@@ -594,8 +594,8 @@ describe("the re-review of 17 Nov 2026", () => {
       issueResearchReceipt("study_audit", { doi: "10.1000/depth", content: "a".repeat(16) }, { secret: SECRET }),
       issueResearchReceipt("study_audit", { doi: "10.1000/other", content: "b".repeat(16) }, { secret: SECRET })],
     key_sources: [
-      { id: "10.1000/depth", status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" },
-      { id: "10.1000/other", status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "[Autre]" }] } as
+      { id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" },
+      { id: "10.1000/other", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Autre]" }] } as
       Partial<FinalizeResearchInput>;
     const first = finalizeResearch(fixture(quoted, { ...twoSources,
       source_lines: [sourceLine("10.1000/depth"), sourceLine("10.1000/other")] } as Partial<FinalizeResearchInput>),
@@ -748,8 +748,8 @@ describe("the third review of 17 Nov 2026", () => {
     issueResearchReceipt("study_audit", { doi: "10.1000/depth", content: "a".repeat(16) }, { secret: SECRET }),
     issueResearchReceipt("study_audit", { doi: "10.1000/other", content: "b".repeat(16) }, { secret: SECRET })],
   key_sources: [
-    { id: "10.1000/depth", status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" },
-    { id: "10.1000/other", status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: "[Autre]" }] } as
+    { id: "10.1000/depth", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Texte lu]" },
+    { id: "10.1000/other", status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: "[Autre]" }] } as
     Partial<FinalizeResearchInput>;
   const quoted = `[Autre] [Autre étude](https://doi.org/10.1000/other). "${SENTENCE}" "${OTHER}" "${CONCLUSION}"`;
   const linked = "[Autre] [Autre étude](https://doi.org/10.1000/other).";

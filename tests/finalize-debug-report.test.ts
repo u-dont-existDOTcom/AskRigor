@@ -91,7 +91,7 @@ describe("the final check's private debug report", () => {
   });
 
   it("records a no-DOI source's acquisition boundary and masks the source identifier", () => {
-    const result = stopped(base({ key_sources: [{ id: "PMC5640576", status: "lead_only", funding: "independent" as const, read_depth: "partial_text", answer_marker: "Source" }],
+    const result = stopped(base({ key_sources: [{ id: "PMC5640576", status: "lead_only", funding: "lesser_tie" as const, read_depth: "partial_text", answer_marker: "Source" }],
       full_text_search: { status: "not_needed", reason: "Synthetic source fixture." },
       lab_preparation: { status: "not_applicable", reason: "Synthetic source fixture." },
       intervention_identity: { status: "not_applicable", reason: "Synthetic source fixture." },

@@ -45,9 +45,9 @@ Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to fiv
    registered for other words or after the research began, or one from another account), unless the person turned the
    note off.
 
-7. Every key source declares who paid in `later_inputs.key_sources[].funding`. Use `interested_party`, `independent`,
-   `mixed`, `paper_doesnt_say` or `not_checked`. The last two show a limit, and `paper_doesnt_say` requires
-   `read_depth` of `full_text_read` or `full_text_audited`.
+7. Every key source declares who paid in `later_inputs.key_sources[].funding`. Use `interested_party`, `lesser_tie`,
+   `no_stake_found`, `paper_doesnt_say` or `not_checked`. The last two show a limit. Both `paper_doesnt_say` and
+   `no_stake_found` require `read_depth` of `full_text_read` or `full_text_audited`.
 
 `FINAL_CHECK_BLOCKING_RULES` in `research-finalization-gate.ts` names this set. A single admission point checks
 every proposed step against it. All other diagnostics return once in `notes`, worded for the AI to act on:
@@ -157,9 +157,16 @@ For each entry in `later_inputs.key_sources`, give its normal source details, it
 verbatim `funding_quote`. The server compares copied wording with stored text for that paper in any language.
 The AI declares the funding relationship. A quote mismatch is a note.
 
-In `later_inputs.funding_recommendations`, name each `recommendation`, its key `sources` and
-`independent_search` as `none_found` or `not_searched` when applicable. The panel lists any limits
-for recommendations without declared independent support. Those limits need no extra check.
+In `later_inputs.funding_recommendations`, give each recommendation or main conclusion as `recommendation` and
+list its key `sources`. Name any of those sources whose result goes against its backer's stake in `against_interest`.
+Set `independent_search` to `found`, `none_found` or `not_searched`. Give `registry_count` as `not_counted` or
+an entry with `registry` (`ctgov`), `search_query` (exactly as searched), `party`, `found`, `with_results`,
+`ended_without_results` (ended over two years ago) and `set_aside`. Include the successful registry search receipt
+in `receipts`. The panel reports when only interested parties' favourable studies support the conclusion, what was
+declared about the search for work without that stake, and the trial count or its limit. It reports when the count
+lacks a matching receipt or its numbers do not add up. The model judges the stake and declares the counts.
+These limits need no extra check. An Atlas finding that cites an interested party's result declared against its
+interest does not receive the `interested_party_only` flag.
 
 A pass is the turn's last check unless the draft itself changes (11 November 2026; released 12 November). In the 10 November
 timing runs, 49 of 88 final-check calls came after the check had passed in the same turn, invited by "to change anything

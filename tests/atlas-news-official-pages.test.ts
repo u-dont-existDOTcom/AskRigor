@@ -327,8 +327,8 @@ describe("finalize_research looks an official notice's quotes up in the page its
           research_depth: "deep",
           intervention_identity: { status: "not_applicable", reason: "These key studies do not concern a coded product." },
           key_sources: [
-            { read_depth: "full_text_read" as const, answer_marker: "Notice", id: source, status: "validated", funding: "independent" as const },
-            { read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated", funding: "independent" as const },
+            { read_depth: "full_text_read" as const, answer_marker: "Notice", id: source, status: "validated", funding: "no_stake_found" as const },
+            { read_depth: "partial_text" as const, answer_marker: "Study", id: "PMC10518852", status: "validated", funding: "lesser_tie" as const },
           ],
           absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [],
           safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: [],

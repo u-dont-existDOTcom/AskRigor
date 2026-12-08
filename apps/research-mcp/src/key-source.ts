@@ -50,7 +50,7 @@ export const keySourcesSchema = z.array(keySourceSchema).max(60)
 
 export const laterKeySourcesSchema = z.array(keySourceSchema.extend({
   funding: z.enum(FUNDING_STATUSES).optional()
-    .describe("Required with every key source. paper_doesnt_say requires full_text_read or full_text_audited."),
+    .describe("Required with every key source. paper_doesnt_say and no_stake_found require full_text_read or full_text_audited."),
   funding_quote: fundingQuoteSchema.optional()
     .describe("The paper's funding words copied exactly when they are available."),
 })).max(60).describe("The same key sources, with funding and any funding_quote. Give this list in later_inputs.");

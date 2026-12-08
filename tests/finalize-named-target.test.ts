@@ -83,7 +83,7 @@ const matches = (match: (typeof TARGET_MATCHES)[number]) => ({
   target_population: match, target_outcome: match, target_time_horizon: match
 });
 const source = (id: string, marker: string, overrides: Partial<KeySource> = {}): KeySource => ({
-  id, status: "validated", funding: "independent" as const, read_depth: "full_text_audited", answer_marker: marker, ...overrides
+  id, status: "validated", funding: "no_stake_found" as const, read_depth: "full_text_audited", answer_marker: marker, ...overrides
 });
 // (D) ten maximal countermovement jumps three times a week for eight months, measuring heel bone: different throughout.
 const jumpTrial = source(JUMPS, "Jump trial", matches("different"));
