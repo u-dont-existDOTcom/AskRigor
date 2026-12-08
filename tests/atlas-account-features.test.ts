@@ -204,7 +204,10 @@ describe("Your AskRigor features on the account page", () => {
   });
 
   it("shows nothing about another account, and the other account its own", async () => {
-    const { f, service, reads, grant } = await atlas({ dev: [OTHER_SUBJECT] });
+    const { f, service, reads, grant } = await atlas({ dev: [OTHER_SUBJECT], server: {
+      ...SERVER, callerOwnedAi: true, meaningJudge: { on: false, dailyCapUsd: null },
+      researchPlanner: { on: false, dailyCapUsd: null },
+    } });
     await service.acceptFreeContributor(SUBJECT, agreement());
     grant(OTHER_SUBJECT, "2026-12-01T00:00:00.000Z");
     await service.activatePaidPrivate(OTHER_SUBJECT);
@@ -214,7 +217,8 @@ describe("Your AskRigor features on the account page", () => {
     expect(new Set(reads)).toEqual(new Set([service.accountKeyForSubject(SUBJECT)]));
     expect(textOf(section(mine))).not.toMatch(/Paid private use:|Your account is one of the owner's dev accounts/u);
     expect(featureOf(mine, "detailed-lesson-reports").on).toBe("Off");
-    expect(featureOf(mine, "meaning-judge").forYou).toBe("It runs only for the owner's dev accounts.");
+    expect(featureOf(mine, "meaning-judge").forYou).toBe(
+      "Caller-owned final readings are enabled only on the owner's dev accounts.");
 
     reads.length = 0;
     const theirs = (await f.get("/atlas/account", await f.signIn(OTHER_SUBJECT))).body;
@@ -225,8 +229,12 @@ describe("Your AskRigor features on the account page", () => {
     expect(featureOf(theirs, "findings-cards").forYou).toBe("Only with your yes: after the final check, your AI asks you " +
       "before an answer's findings card is saved.");
     expect(featureOf(theirs, "detailed-lesson-reports").on).toBe("On");
-    expect(featureOf(theirs, "meaning-judge")).toMatchObject({ on: "On", forYou: expect.stringContaining(
-      "Your account is one of the owner's dev accounts: once a final check passes, Claude") });
+    expect(featureOf(theirs, "meaning-judge")).toMatchObject({
+      on: "On",
+      forYou: expect.stringContaining("Your invoking AI performs the draft review, second reading and meaning-judge reading."),
+      whoPays: "Your authenticated local CLI or the invoking app's own subscription-backed AI; not AskRigor's API credits.",
+      limit: "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply; AskRigor paid model API spend is USD 0.",
+    });
     expect(theirs).not.toContain("Free contributor use, under");
   });
 
@@ -336,12 +344,12 @@ describe("the features' words", () => {
     expect(row(dev, "meaning-judge")).toMatchObject({
       on: true, name: "Caller-owned final AI readings",
       whoPays: expect.stringContaining("authenticated local CLI"),
-      limit: expect.stringContaining("no AskRigor per-account call cap"),
+      limit: expect.stringContaining("No AskRigor per-account call cap"),
     });
     expect(row(dev, "research-planner")).toMatchObject({
       on: true, name: "Caller-owned research plan",
       whoPays: expect.stringContaining("authenticated local CLI"),
-      limit: expect.stringContaining("no AskRigor per-account call cap"),
+      limit: expect.stringContaining("No AskRigor per-account call cap"),
     });
   });
 
@@ -361,8 +369,8 @@ describe("the features' words", () => {
     }
     expect(row(off, "findings-cards")).toMatchObject({ on: false, forYou: "AskRigor's findings library is closed on this " +
       "server, so no findings card is saved." });
-    expect(row(off, "meaning-judge")).toMatchObject({ on: false, forYou: "Switched off on this server. When it is on, it " +
-      "runs only for the owner's dev accounts.", limit: "Nothing is spent while it is off." });
+    expect(row(off, "meaning-judge")).toMatchObject({ on: false, forYou: "Switched off on this server.",
+      limit: "Nothing is spent while it is off." });
 
     // A scout sets aside $1: less than that left is the month used up, until the first of the next UTC month.
     const spent = rows({}, { aiBudgetLeftNanoUsd: 999_999_999, videoSecondsLeft: 0 });

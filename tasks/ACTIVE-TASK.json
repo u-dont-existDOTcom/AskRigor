@@ -52,17 +52,17 @@
     "sliceId": "focused-regression-repair-and-hosted-verification",
     "status": "in_progress",
     "startedAt": "2026-12-08T01:17:54.681Z",
-    "nextAction": "Verify the latest regression-repair commit on the task branch, rerun account-cli:preflight and account-cli:acceptance, repair any remaining failures from their exact assertions, then complete full npm run verify."
+    "nextAction": "Run account-cli:preflight and account-cli:acceptance on the repaired exact PR head; fix any remaining assertions, then complete full npm run verify and the workflow's PostgreSQL and Community Forum acceptance gates."
   },
-  "updatedAt": "2026-12-08T01:49:12.799Z",
+  "updatedAt": "2026-12-08T14:55:51.034Z",
   "stopAdmission": {
     "parentOutcome": "OPEN",
-    "remainingOwnerGap": "The task preflight and workspace typecheck pass, but the first executable focused regression run found 15 assertion failures, primarily stale expectations from retired per-account limits and the permanent caller-owned path. The focused suite is not yet green.",
-    "nextAction": "Confirm the latest repair commit is present, rerun focused hosted acceptance, then run full verification. Do not mark the PR ready or merge.",
+    "remainingOwnerGap": "Hosted run 47963370390 passed preflight and workspace typecheck but failed 15 focused assertions. Hosted run 47965780861 failed preflight because the state-only checkpoint omitted the required baseline and hosted-gate markers; focused and full verification were skipped. The regression repairs are now committed for a fresh hosted run, but no passing acceptance or full verification is yet confirmed.",
+    "nextAction": "Verify the new branch head, rerun the focused hosted acceptance, repair any remaining exact failures, and then complete full verification. Keep the PR draft and do not merge or deploy.",
     "responsibleActor": "current GitHub-connected implementation agent",
     "authority": "Current owner task lock; GitHub remote operations only; no paid inference; draft PR only.",
-    "executableEvidence": "Hosted deterministic run 47963370390 passed account-cli:preflight and the typecheck prerequisite, then ran six focused test files and failed with 15 assertions. Failures include old account-call-cap expectations, server-owned final-reading expectations, caller-owned fixture-mode leakage, obsolete trial-expiry assumptions, and Atlas legacy wording. A redundant planner state write was also identified and targeted for removal; the reviewer equivalent was removed earlier.",
-    "actionPerformed": "Classified the focused failures by cause. Prepared repairs to use an explicit legacy-vs-caller-owned test seam, test shared USD-budget refusal instead of account limits, align final-reading expectations with caller ownership, restore accurate legacy Atlas copy, and remove redundant state writes.",
+    "executableEvidence": "Run 47963370390 on implementation head 8603e444 passed account-cli:preflight and the workspace typecheck prerequisite, then ran six focused test files and failed 15 assertions. Run 47965780861 on state-only head b7fadc7d passed repository workflow policy but failed account-cli:preflight with ACTIVE_TASK_CURRENT_STATE_MISMATCH missing=578cc6fd6c15e4b57419dccd81bcf850622a7f76; acceptance, full verify and PostgreSQL/Community Forum gates were skipped.",
+    "actionPerformed": "Applied the focused source/test repairs: removed the redundant planner state write without changing USD reservation/settlement, made legacy test mode explicit, corrected caller-owned/non-dev fixtures and receipt-expiry coverage, restored the Atlas pause explanation, corrected final-reading/reviewer expectations, and restored preflight-required current-state markers. Fresh hosted verification remains pending.",
     "stopReason": null
   }
 }

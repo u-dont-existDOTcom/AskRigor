@@ -3,8 +3,9 @@
 **Active task:** `askrigor-account-ceilings-local-cli-v1`
 **Branch:** `task/askrigor-account-ceilings-local-cli-20261207`
 **Draft PR:** [#650](https://github.com/u-dont-existDOTcom/AskRigor/pull/650)
-**Current branch head at checkpoint:** `8603e444b39557912ce9fc5b46b22e2ed9035d8f`
-**Updated:** 2026-12-08T01:49:12.799Z
+**Baseline:** `578cc6fd6c15e4b57419dccd81bcf850622a7f76`
+**Latest PR head before this repair:** `b7fadc7d4cc40e05655d8e4b642e74a9be9bfccc`
+**Checkpoint reconciled:** 2026-12-08T14:55:51.034Z
 
 ## Owner objective
 
@@ -23,19 +24,21 @@ Remove AskRigor's own per-account daily call ceilings and route development-acco
 
 ## Hosted verification — latest results
 
-- **Repository workflow policy:** passed on prior PR heads.
-- **Account CLI task preflight:** passed after aligning the exact active lesson-contract invariants.
-- **Workspace typecheck prerequisite:** passed on the latest inspected focused run; the workspace package entrypoints were then available to Vitest.
-- **Focused regression suite:** hosted run `47963370390` executed six focused test files and failed with 15 assertions. The failures were primarily stale expectations from the removed account ceilings and permanent caller-owned execution: tests still expected account-limit refusals, old server-review behavior, temporary own-AI trial expiry, or legacy Atlas descriptions. One genuine redundant planner state write was also identified. These are being repaired; the focused suite is not yet green.
+Hosted GitHub verification is the remaining gate.
+
+- **Repository workflow policy:** passed on the latest inspected PR head.
+- **Account CLI task preflight:** run `47963370390` passed. Later run `47965780861` stopped before acceptance because the state-only checkpoint omitted the required baseline marker and hosted-gate sentence. Both markers are restored in this checkpoint.
+- **Workspace typecheck prerequisite:** passed on run `47963370390`; the focused test files were then collected.
+- **Focused regression suite:** run `47963370390` executed six focused test files and failed with 15 assertions. Repairs in this commit address the redundant planner state write, legacy/caller-owned test-mode leakage, stale state-schema and wording expectations, non-dev test-account fixtures, invalid-marker reader count, reviewer per-account expectation, and Atlas caller-owned/pause descriptions.
+- **Latest preflight failure:** run `47965780861` failed at the task-state marker check; focused acceptance, full verification, PostgreSQL acceptance and Community Forum acceptance were skipped.
 - **Full `npm run verify`:** not yet passed on the current task head.
 
 ## Next actions
 
-1. Verify the latest repair commit on this branch, especially explicit legacy-vs-caller-owned test-mode selection and the shared-USD-budget regressions.
-2. Rerun `npm run account-cli:preflight` and `npm run account-cli:acceptance` on the exact PR head.
-3. Repair any remaining failures from their exact logs.
-4. Complete the full deterministic `npm run verify` and any PostgreSQL/contract gates.
-5. Update PR #650 with exact passing hosted results; keep it draft, open, unmerged and undeployed.
+1. Run `npm run account-cli:preflight` and `npm run account-cli:acceptance` on the exact repaired PR head.
+2. Repair any remaining focused failures from their exact hosted logs.
+3. Complete the full deterministic `npm run verify` and the workflow's PostgreSQL and Community Forum acceptance gates.
+4. Update PR #650 with exact hosted results; keep it draft, open, unmerged and undeployed.
 
 ## Execution boundaries
 

@@ -267,12 +267,12 @@ describe("a final check whose AI readings its caller makes (owner answer 310a)",
     const { calls, researchReviewer, secondReader, meaningJudge } = readers();
     const finalize = finalizeTool({ researchContributorAccessService: service, researchReviewer, secondReader, meaningJudge });
     const result = await finalize(withLater(request(), { ai_readings: "server" }), "auth0|person");
-    expect(calls).toEqual({ review: 0, second: 2, judge: 0 });
+    expect(calls).toEqual({ review: 0, second: 1, judge: 0 });
     expect(result.structuredContent).not.toHaveProperty("ai_readings");
     // A mark at the top level is the mark for a non-dev account too.
     const top = await finalize({ ...request(), ai_readings: "caller" }, "auth0|person");
     expect(top.structuredContent).toMatchObject({ status: "ready_with_limits", ai_readings: { by: "caller" } });
-    expect(calls).toEqual({ review: 0, second: 2, judge: 0 });
+    expect(calls).toEqual({ review: 0, second: 1, judge: 0 });
     expect(notesOf(result).some((note) => note.startsWith("ai_readings: not read as caller."))).toBe(true);
     expect(result.structuredContent!.check_line).toBe("Checked with AskRigor's final check, with the limits it found.");
   });

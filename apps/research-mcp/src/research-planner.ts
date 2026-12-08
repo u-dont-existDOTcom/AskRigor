@@ -157,20 +157,18 @@ import { FIRST_LOOK_LANE_DESCRIPTION, FIRST_LOOK_LIMITS, FIRST_LOOK_OUTPUT_PROPE
  * ran no search, sends the same request once more with one system message after the bundle
  * (RESEARCH_PLANNER_SEARCH_RETRY), while the call's time and the day's cap have room for it. The plan that searched is
  * the one used; when the second reply searched nothing either, or failed, the first plan stands, as it did before: the
- * second call can only add a search, never take a plan away. Both calls count toward the day's spend; the account's
- * calls for the day count the registration once.
+ * second call can only add a search, never take a plan away. Both calls count toward the shared day's USD spend.
  *
- * It never blocks: off, over its budget, over the account's calls for the day, timed out, refused, failed or unreadable,
- * register_plain_answer gives the words it gives every account and the AI screens and plans as before, with one
- * sentence saying the call was not used.
+ * It never blocks: off, over the shared USD budget, timed out, refused, failed or unreadable, register_plain_answer
+ * gives the words it gives every account and the AI screens and plans as before, with one sentence saying the call was
+ * not used. Per-account daily call counters and ceilings have been retired.
  *
- * It is off unless ASKRIGOR_RESEARCH_PLANNER is `on`, with the key read from the file ASKRIGOR_RESEARCH_PLANNER_KEY_FILE
- * names (a read-only mounted secret, never the runtime environment). Paid from the owner's monthly Claude API credit
- * under governance/chat-work-authority-policy.json's OWNER_ANSWER_298B, beneath a daily cap in USD and a number of
- * calls per account and day. AskRigor stores nothing it sends or receives here: a plan lives for an hour in process
- * memory, for the same account's same words, and the day's spend and counts are numbers in process memory. With learn
- * mode (owner answer 303a) the call also reads the account's own earlier menu choices; the hour's plan stays the plan
- * for the same words whatever is chosen meanwhile, so a research under way keeps its menu.
+ * This historical server-side planner and its shared USD safeguards remain in place for separately authorized use.
+ * The owner's development accounts use caller-owned authenticated AI by default; no paid model API fallback is made
+ * for them. The key is read from ASKRIGOR_RESEARCH_PLANNER_KEY_FILE (a read-only mounted secret, never the runtime
+ * environment). Shared USD spend is persisted in the state file; the same account's same words reuse a plan for an
+ * hour. With learn mode (owner answer 303a) the call also reads the account's own earlier menu choices; the hour's plan
+ * stays the plan for the same words whatever is chosen meanwhile, so a research under way keeps its menu.
  *
  * The first look (owner answer 457, 2 December 2026; first-look.ts). On an account ASKRIGOR_FIRST_LOOK holds for, the
  * rubric's step 4 gains a fourth lane, first_look, for a person who must be asked before research can help, and the reply
@@ -1683,7 +1681,6 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       // costs more than that.
       if (spent + RESERVED_USD > cap) return skipped("daily_budget");
       const account = accountDigest(accountKey);
-      save();
       if (cache.size >= 200) cache.delete(cache.keys().next().value!);
       const call = request(source);
       cache.set(hash, { until: current + HOUR, call, account, seq });

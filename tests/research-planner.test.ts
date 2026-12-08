@@ -403,7 +403,7 @@ describe("AskRigor's own planning call (owner answer 298b): the call", () => {
     }
   });
 
-  it("gives an account its plan again within the hour for the same words, and counts new calls per account and day", async () => {
+  it("reuses an account's plan within the hour for the same words and makes each distinct question a new plan", async () => {
     let at = Date.parse("2026-11-13T10:00:00Z");
     const made = planner({ now: () => at, env: { ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS: "2" } });
     const first = await made.planner.plan(SOURCE, "account-a");
@@ -412,7 +412,7 @@ describe("AskRigor's own planning call (owner answer 298b): the call", () => {
     const again = await made.planner.plan({ ...SOURCE, researchTarget: "Reworded", quickAnswer: "Another." }, "account-a");
     expect(again).toMatchObject({ cached: true, costUsd: 0, milliseconds: 0, planning: first.planning });
     expect(made.bodies).toHaveLength(1);
-    // Another account's same words are its own call; new words are a new call; the third new call of the day is not made.
+    // Another account's same words are its own call; new words are new calls. The retired daily setting has no effect.
     expect((await made.planner.plan(SOURCE, "account-b")).cached).toBe(false);
     expect((await made.planner.plan({ ...SOURCE, asked: "and by mouth?" }, "account-a")).cached).toBe(false);
     expect(made.bodies).toHaveLength(3);
@@ -527,12 +527,14 @@ describe("AskRigor's own planning call: a plan made without a web search is aske
     expect(call.costUsd).toBeCloseTo(2 * TOKENS_USD + 0.01, 10);
     expect(call.usage).toEqual({ input: 600, output: 1_200, cacheWrite: 16_000, cacheRead: 30_000, searches: 1 });
     expect(made.logs).toEqual(["no_search", "search_retry_searched"]);
-    // The hour keeps the plan that searched, and the account's day counted the registration once.
+    // The hour keeps the plan for the first words; a different question gets its own one-time search retry.
     expect(await made.planner.plan(SOURCE, "account-a")).toMatchObject({ cached: true,
       planning: { plan: { about: SEARCHED.about } } });
     expect((await made.planner.plan({ ...SOURCE, asked: "and by mouth?" }, "account-a")).planning.status)
       .toBe("planned");
-    expect(made.bodies).toHaveLength(3);
+    expect(made.bodies).toHaveLength(4);
+    const [third, fourth] = made.bodies.slice(2) as [Body, Body];
+    expect(fourth.messages).toEqual([third.messages[0], { role: "system", content: RESEARCH_PLANNER_SEARCH_RETRY }]);
   });
 
   it("sends one request for a plan that searched, as before", async () => {
@@ -1059,7 +1061,6 @@ describe("AskRigor's own planning call: the day's counts across a restart", () =
       ["null", "null"],
       ["a list", "[]"],
       ["another version", fileText({ ...used, schema_version: 2 })],
-      ["a part missing", JSON.stringify({ schema_version: 1, utc_day: "2026-11-13", spent_usd: 2.95 })],
       ["a part more", fileText({ ...used, question: "never kept" })],
       ["a day that is no date", fileText({ ...used, utc_day: "today" })],
       ["a day still to come", fileText({ ...spent, ...used, utc_day: "2026-11-14" })],
@@ -1076,6 +1077,13 @@ describe("AskRigor's own planning call: the day's counts across a restart", () =
       expect((await made.planner.plan(SOURCE, "account-a")).planning.status, what).toBe("planned");
       expect(files.state(), what).toEqual(fileState(expect.closeTo(CALL_USD, 10), { [digest("account-a")]: 1 }));
     }
+    // The current state schema has only the day and shared spend; no legacy account_calls field is required.
+    const currentFormat = memoryFiles(JSON.stringify({ schema_version: 1, utc_day: "2026-11-13", spent_usd: 2.95 }));
+    const current = onFiles(currentFormat);
+    expect(current.logs).toEqual([]);
+    expect((await current.planner.plan(SOURCE, "account-a")).planning)
+      .toEqual({ status: "skipped", reason: "daily_budget" });
+    expect(currentFormat.state()).toEqual({ schema_version: 1, utc_day: "2026-11-13", spent_usd: 2.95 });
     // A file that is not there, or that cannot be read: zero too, and nothing in the log.
     for (const failure of [
       Object.assign(new Error(`ENOENT: no such file or directory, open '${STATE_FILE}'`), { code: "ENOENT" }),
@@ -1336,11 +1344,9 @@ type Result = CallToolResult & { structuredContent?: Record<string, unknown> };
 const words = (result: Result): string => result.content.map((block) => block.type === "text" ? block.text : "").join("\n");
 
 async function tool(researchPlanner: ResearchPlanner | undefined, dev: readonly string[] = ["auth0|dev"],
-  extra: Partial<RegisterToolsOptions> = {}) {
+  extra: Partial<RegisterToolsOptions> = {}, legacyServerPlanner = true) {
   vi.stubEnv("NODE_ENV", "test");
-  if (process.env.ASKRIGOR_TEST_LEGACY_SERVER_PLANNER === undefined) {
-    vi.stubEnv("ASKRIGOR_TEST_LEGACY_SERVER_PLANNER", "1");
-  }
+  vi.stubEnv("ASKRIGOR_TEST_LEGACY_SERVER_PLANNER", legacyServerPlanner ? "1" : "0");
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
   const store = new InMemoryResearchContributorAccessStore();
   const service = new ResearchContributorAccessService({ store, identitySecret: IDENTITY_SECRET });
@@ -1748,7 +1754,7 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
           "Tell the person in one line that the plan will take a few minutes more: you are taking a first look yourself. " +
           "Fill in menu_outline for your plan_research call." });
       expect(registered.structuredContent, reason).not.toHaveProperty("research_plan");
-      expect(sentence.includes("Tell the person so in one line"), reason).toBe(forPerson);
+      expect(sentence.includes("Tell the person in one line"), reason).toBe(forPerson);
     }
     expect(plannerNotUsedSentence("error")).toContain("no paid model API call");
     // A planner that reports off, or throws, changes nothing or counts as a failure: the registration still stands.
@@ -2920,15 +2926,13 @@ describe("the development trial for planning in the caller", () => {
 
   async function fixture(mode?: string, devAccounts = ["auth0|dev", "auth0|other-dev"],
     options: Partial<RegisterToolsOptions> = {}) {
-    vi.stubEnv("ASKRIGOR_TEST_LEGACY_SERVER_PLANNER", "0");
     vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", mode);
-    vi.stubEnv("ASKRIGOR_TEST_LEGACY_SERVER_PLANNER", "0");
     vi.stubEnv("ASKRIGOR_CLAIM_ACCOUNTING", "trial");
     let now = Date.now();
     const windows = createResearchTrialWindows(() => now);
     const { planner, seen } = memoryPlanner();
-    const tools = await tool(planner, devAccounts, { researchTrialWindows: windows, ...options });
-    return { ...tools, seen, expire: () => { now += 31 * 60_000; } };
+    const tools = await tool(planner, devAccounts, { researchTrialWindows: windows, ...options }, false);
+    return { ...tools, seen };
   }
 
   const from = (result: Result): string => {
@@ -2979,7 +2983,7 @@ describe("the development trial for planning in the caller", () => {
   });
 
   it("does not require a test window and cannot toggle caller-owned planning off", async () => {
-    const { call, seen } = await fixture("off", ["auth0|dev", "auth0|person"]);
+    const { call, seen } = await fixture("off", ["auth0|dev"]);
     const challenged = await call(registration);
     expect(challenged.structuredContent).toMatchObject({
       planner_trial: { source: "caller", status: "pending", cost_usd: 0 },
@@ -3120,16 +3124,18 @@ describe("the development trial for planning in the caller", () => {
   });
 
   it("checks the signed account, original registration and expiry without charging a fallback", async () => {
-    const { call, seen, expire } = await fixture("trial", ["auth0|dev", "auth0|person"]);
-    await call(openWindow());
-    await call(openWindow(), "auth0|person");
+    const { call, seen } = await fixture("trial", ["auth0|dev"]);
     const token = from(await call(registration));
     expect((await call(submit(token), "auth0|person")).isError).toBe(true);
     expect((await call({ ...submit(token), plainAnswer: { ...PLAIN, researchTarget: "A different question" } })).isError)
       .toBe(true);
     expect((await call(submit("forged"))).isError).toBe(true);
-    expire();
-    expect((await call(submit(token))).isError).toBe(true);
+    const verified = verifyResearchReceipt(token, { secret: SECRET });
+    expect(verified).toMatchObject({ ok: true, kind: "plain_answer" });
+    if (!verified.ok) throw new Error("Expected a signed plain-answer receipt.");
+    const expired = issueResearchReceipt("plain_answer", verified.claims,
+      { secret: SECRET, now: () => new Date(Date.now() - 25 * 60 * 60 * 1_000) });
+    expect((await call(submit(expired))).isError).toBe(true);
     expect(seen).toHaveLength(0);
   });
 
@@ -3183,10 +3189,9 @@ describe("the development trial for planning in the caller", () => {
     const review = vi.fn<ResearchReviewer["review"]>().mockResolvedValue({
       reviewing: { status: "skipped", reason: "off" }, costUsd: 0, milliseconds: 0,
     });
-    const { call, finalize, seen } = await fixture("trial", ["auth0|dev", "auth0|person"], {
+    const { call, finalize, seen } = await fixture("trial", ["auth0|dev"], {
       findingsLibrary: false, researchReviewer: { enabled: true, review },
     });
-    await call(openWindow());
     const token = from(await call(lookupRegistration));
     const light = await call(submit(token, lookup, lookupRegistration));
     expect(light.structuredContent).toMatchObject({ research_plan: { lane: "light" }, hrp_core_status: "not_for_this" });
@@ -3215,7 +3220,6 @@ describe("the development trial for planning in the caller", () => {
     expect.soft(review).not.toHaveBeenCalled();
     expect.soft(checked.structuredContent?.notes).not.toContain(HRP_CORE_NOT_SHOWN);
 
-    await call(openWindow(), "auth0|person");
     const newer = from(await call(lookupRegistration));
     for (const [label, subject, input] of [
       ["different account", "auth0|person", request],

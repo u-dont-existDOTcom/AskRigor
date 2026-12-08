@@ -434,7 +434,11 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
         : !server.researchPlanner.on ? "Switched off on this server."
           : !account.devAccount ? "It runs only for the owner's dev accounts."
             : !usable ? NEEDS_ACCESS
-              : "The historical server-side planner is not used in caller-owned mode.",
+              : account.plannerPausedUntil !== undefined
+                ? `Paused until ${new Date(account.plannerPausedUntil).toISOString().slice(11, 16)} UTC for a test round, ` +
+                  "which compares research with and without it: until then your AI plans the research itself, as when " +
+                  "it is off. It turns back on by itself."
+                : "The historical server-side planner is not used in caller-owned mode.",
       whoPays: server.callerOwnedAi
         ? "Your authenticated local CLI or the invoking app's own subscription-backed AI; not AskRigor's API credits."
         : "AskRigor's owner, from their monthly Claude API credits.",
