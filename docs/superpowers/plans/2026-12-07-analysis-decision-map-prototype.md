@@ -2,7 +2,7 @@
 
 Date: 2026-12-08
 
-Status: branch published; draft pull request open; local verification passed; hosted deterministic CI in progress; no merge or deployment
+Status: branch published; draft pull request open; local verification passed; hosted CI passed on the implementation head; owner/Claude review pending; no merge or deployment
 
 Branch: `task/analysis-decision-map-prototype-20261207`  
 Base: `main` at `578cc6fd6c15e4b57419dccd81bcf850622a7f76`
@@ -110,7 +110,7 @@ The contract is descriptive, non-scoring and strict. It rejects unknown IDs, dup
 - Task-lock preflight: passed on the clean, published branch.
 - Source implementation commit: `ef221f0cd368c8e91ae388c8acf2f6037fc78223`; handoff documentation commit: `5931534e687d4f4832fb5e28dd7784f3fddd3598`. The branch is pushed; GitHub PR metadata is the authoritative current-head readback.
 - Full local verification: Node 24.18.0; typecheck and build passed; Vitest 8,455 passed, 8 skipped across 436 passing test files and 3 skipped.
-- A default 12-worker local test run hit a 10-second timeout under parallel load; the affected tests passed individually and the full suite passed with six workers. GitHub Actions on the current pushed PR head are in progress; the repository workflow-policy check has passed.
+- A default 12-worker local test run hit a 10-second timeout under parallel load; the affected tests passed individually and the full suite passed with six workers. Hosted repository workflow policy and AskRigor deterministic verification both passed on implementation head `976838526fc49081401b000d84ffa7fb33a28c4b` (runs `48068655940` and `48068655811`); all steps completed successfully. Live GitHub checks are authoritative after any later branch-head change.
 
 ## Known protocol/tool limitation
 

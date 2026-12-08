@@ -4,7 +4,7 @@ Date: 2026-12-08
 
 Task ID: `askrigor-analysis-decision-map-prototype-v1`
 
-Status: branch published; PR #651 remains draft; local verification passed; hosted deterministic CI in progress
+Status: branch published; PR #651 remains draft; local verification passed; hosted CI passed on the implementation head; owner/Claude review remains
 
 Branch: `task/analysis-decision-map-prototype-20261207`  
 Base commit: `578cc6fd6c15e4b57419dccd81bcf850622a7f76`  
@@ -57,16 +57,15 @@ Deliver a small optional analysis-decision-map prototype in a draft GitHub PR. D
 - `git diff HEAD --check`: passed.
 - Default 12-worker local full-suite runs hit 10-second test timeouts under parallel load. The affected tests passed individually; the final full suite passed with six workers. The Gemini integration test now has a 30-second per-test allowance for full-suite contention.
 - Source implementation commit: `ef221f0cd368c8e91ae388c8acf2f6037fc78223`; handoff documentation commit: `5931534e687d4f4832fb5e28dd7784f3fddd3598`. The branch is pushed; GitHub PR metadata is the authoritative current-head readback.
-- PR #651 remains open and draft; repository workflow policy passed and AskRigor deterministic verification is in progress on the current pushed head. The owner will arrange Claude review and merge.
+- Hosted repository workflow policy and AskRigor deterministic verification both passed on implementation head `976838526fc49081401b000d84ffa7fb33a28c4b`. Run IDs: repository workflow policy `48068655940`; deterministic verification `48068655811`. Both jobs and all steps completed successfully. Live GitHub checks are authoritative after any later branch-head change.
 
 ## Not yet verified
 
-- Completion of AskRigor deterministic GitHub Actions for the current pushed PR head
 - Claude review and the owner’s merge decision
 
 ## Next action
 
-Check completion of the hosted CI result for the current pushed PR head. The owner will arrange Claude review and merge; this worker must leave PR #651 in draft and must not merge, release or deploy.
+Owner arranges Claude review of PR #651. Keep it in draft; this worker must not mark it ready, merge, release or deploy. If the branch head changes, verify the live GitHub checks for that exact head before owner review.
 
 ## Suspended work
 
