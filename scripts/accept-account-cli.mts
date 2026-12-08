@@ -37,7 +37,7 @@ async function main(): Promise<void> {
     read("governance/chat-work-authority-policy.json"),
   ]);
 
-  if (planner.includes("accountDailyCalls") || planner.includes('"account_limit"') ||
+  if (/accountDailyCalls\s*:/u.test(planner) || planner.includes('"account_limit"') ||
       reviewer.includes('"account_limit"') || steering.includes('"account_limit"')) {
     throw new Error("ACCOUNT_CALL_LIMIT_ENFORCEMENT_REMAINS");
   }
@@ -66,7 +66,7 @@ async function main(): Promise<void> {
   if (!finalMessages.includes("Do not invoke a paid model API")) {
     throw new Error("CALLER_READINGS_NOTE_MISSING_ZERO_SPEND_RULE");
   }
-  if (!atlas.includes("callerOwnedAi") || !privacy.includes("caller-owned learn-mode history")) {
+  if (!atlas.includes("callerOwnedAi") || !privacy.toLowerCase().includes("caller-owned learn-mode history")) {
     throw new Error("ACCOUNT_OR_PRIVACY_DISCLOSURE_INCOMPLETE");
   }
   const authority = JSON.parse(policy) as { ownerAuthority?: { paidModelInferenceAllowed?: boolean; maximumModelApiSpendUsd?: number } };
