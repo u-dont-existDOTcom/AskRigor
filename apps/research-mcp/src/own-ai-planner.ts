@@ -18,7 +18,6 @@ import {
   researchPlannerReplySchema,
   researchPlannerRubric,
   researchPlanOf,
-  type MenuHistoryEntry,
   type PlannerRules,
   type ResearchPlan,
 } from "./research-planner.js";
@@ -77,7 +76,7 @@ const REQUIREMENTS_GUIDANCE = "Use the rubric to declare open_discovery true whe
   "(none, abstract_screen, full_text, or method_audit). Plan full text and a method audit where HRP calls for them, " +
   "and disclose actual reading depths at the final check with receipts for the work done.";
 
-export function ownAiPlannerRequest(rules: PlannerRules, receipt: string, menuHistory: readonly MenuHistoryEntry[] = []) {
+export function ownAiPlannerRequest(rules: PlannerRules, receipt: string, menuHistory: readonly unknown[] = []) {
   const rubric = researchPlannerRubric(rules);
   return {
     rubric: rubric.text,
