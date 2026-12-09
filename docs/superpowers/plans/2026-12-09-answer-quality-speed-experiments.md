@@ -334,3 +334,23 @@ Treat these as design/implementation references, not merge-ready candidates. Any
 PR #591 also has an unresolved CodeQL review thread on tests/sense-check-repair.test.ts:153. The fixture currently contains one newline, so the single-replacement expression may be sufficient for that exact fixture, but the static finding has not been dispositioned. Fix it or document a grounded false-positive rationale before treating #591 as ready.
 
 The #591 sense-check is not a magic post-output editor. It still depends on the caller holding the answer draft until the check/repair is complete and submitting the revised draft. It provides a structured, one-time review of the actual repair; it does not guarantee that a connector's final visible text exactly equals the checked draft. The local strict runner has the stronger exact-output boundary, but it is a separate owner workflow and remains last in priority.
+
+## 14. Stroke fixture and reviewer-gating finding
+
+The exact three-page ordinary-answer PDF was reopened. It has two mechanism illustrations (one ischemic, one hemorrhagic), separate symptom lists, and a comparison table only after the second subtype section. This confirms the user's first-screen criticism: the opening says the patterns differ but does not show the actual differences. The table later distinguishes headache, vomiting and loss of consciousness as more common with hemorrhage; the two illustrations explain the mechanisms.
+
+A deidentified development fixture has now been saved at:
+- evaluation/answer-quality/stroke-subtype-comparison.json
+
+The fixture requires the direct answer to be “yes, patterns differ statistically, but symptoms overlap and cannot reliably identify subtype in an individual”; shared features versus clues more associated with hemorrhage; immediate imaging/emergency guidance; and two paired mechanism schematics. It makes the five patient-specific questions conditional on an individual-case context, rather than a generic mandatory questionnaire. JSON was fetched back from GitHub and parsed successfully. It is development data, not a held-out case.
+
+A further implementation comparison found a concrete difference between the current 301a reviewer and W17 sense-check:
+
+- The current 301a reviewer is started before the ordinary final check's other waits and its existing test explicitly expects a reviewer note even when the ordinary check is not_ready. The reviewer is once per question/hour, keyed to the person's words rather than the draft. Therefore, when a draft is not_ready or later materially revised, the review may have examined a draft that is not the final ready draft, and it will not independently review the revised version. This behavior is verified in current source/tests; whether it caused this stroke result is still unproven.
+- W17 sense-check in #591 runs only after authorized research is complete and the ordinary final check is ready/ready_with_limits. Its tests explicitly cover research_pending and ordinary_not_ready as unavailable without consuming the review attempt. It then supports one focused repair check on the revised answer, with writer dispositions and no repeat loop.
+
+This makes W17 a more promising candidate for a controlled comparison than simply changing the wording of 301a. It does not prove it will improve the answer or solve visible-output timing; it remains a draft, switches off, and its exact delivery boundary depends on the calling AI.
+
+The stroke AskRigor run is **not a valid paired benchmark**: its final check was not_ready, its findings card was rejected, and the plain-answer baseline was registered after research rather than before it. Treat it as a DEVELOPMENT regression only. Do not report it as a successful AskRigor-vs-plain-AI comparison. A new paired run must register the plain answer before research and pass the ordinary gate.
+
+Still unverified: whether the 301a reviewer actually ran on this stroke draft, what gaps it returned, whether the model followed the note, and whether the final visible answer exactly matched the checked answer_draft. The current conversation record does not expose those underlying call-record details. Do not infer them from the answer alone.
