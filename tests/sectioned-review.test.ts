@@ -84,3 +84,28 @@ describe("missing claims checked against full parts", () => {
     expect(orderedReviewGaps(reading, covered).map(g => g.index)).toEqual([3, 4]);
   });
 });
+
+describe("sectioned advisory note", () => {
+  it("shows cross points first, all surviving part points in order, and incomplete coverage", async () => {
+    const { answerReviewNote } = await import("../apps/research-mcp/src/research-reviewer.js");
+    const { runSectionedReview, CROSS_PASS_PROMPT } = await import("../apps/research-mcp/src/sectioned-review.js");
+    const gap = { kind: "wrong", what: "Omitted result", next_question: "Which result?", add: "Give the result." };
+    const result = await runSectionedReview(source, today, async request => {
+      if (request.prompt === CROSS_PASS_PROMPT) return { json: { gaps: [gap], duplicates: [] }, searches: 1 };
+      if ("part" in request.bundle && request.bundle.part === 2) return undefined;
+      return { json: { gaps: [gap, gap, gap] }, searches: 1 };
+    }, key);
+    const note = answerReviewNote(result)!;
+    expect(note).toContain("sectioned review of this long draft");
+    expect(note).toContain("advice: the check's result stands");
+    expect(note.match(/\d+\. \[[^\]]+\]/gu)).toEqual(["1. [whole answer]", "2. [part 1 (A)]", "3. [part 1 (A)]",
+      "4. [part 1 (A)]", "5. [part 3 (C)]", "6. [part 3 (C)]", "7. [part 3 (C)]", "8. [part 4 (D)]",
+      "9. [part 4 (D)]", "10. [part 4 (D)]"]);
+    expect(note).toContain("Parts not reviewed: part 2 (B)");
+    expect(result).toMatchObject({ parts: 4, calls: 5, partGaps: 9, crossGaps: 1, covered: [] });
+    const allFailed = await runSectionedReview(source, today, async () => undefined, key);
+    expect(answerReviewNote(allFailed)).toContain("did not run");
+    expect(answerReviewNote(allFailed)).toContain("part 1 (A), part 2 (B), part 3 (C), part 4 (D)");
+    expect(allFailed.calls).toBe(4);
+  });
+});

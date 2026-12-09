@@ -160,8 +160,9 @@ export interface AnswerGap {
 
 /** The review as finalize_research hands it on. */
 export interface AnswerReview {
-  /** At most three, most important first; none is a review too. */
+  /** At most three per reading. Empty is a completed review too. */
   gaps: AnswerGap[];
+  sectioned?: { pointLabels: string[]; unreviewedParts: string[]; crossReviewed: boolean };
   /** The web searches the call ran. */
   searches: number;
 }
@@ -172,7 +173,7 @@ export type ResearchReviewerSkipReason = "off" | "daily_budget" | "account_limit
   "unreadable" | "given_before" | "light_lane" | "draft_over_limit";
 export type ResearchReviewing =
   | { status: "reviewed"; review: AnswerReview }
-  | { status: "skipped"; reason: ResearchReviewerSkipReason };
+  | { status: "skipped"; reason: ResearchReviewerSkipReason; unreviewedParts?: string[] };
 
 /** What one review cost and took, for the owner's measurement; never stored. */
 export interface ResearchReviewerCall {
@@ -291,7 +292,22 @@ const NOTHING_FOUND = "AskRigor's own review of this draft found nothing this pe
 export function answerReviewNote(call: Pick<ResearchReviewerCall, "reviewing">): string | undefined {
   const { reviewing } = call;
   if (reviewing.status === "reviewed") {
-    const { gaps } = reviewing.review;
+    const { gaps, sectioned } = reviewing.review;
+    if (sectioned) {
+      const lines = ["AskRigor’s sectioned review of this long draft."];
+      if (gaps.length) {
+        lines.push(REVIEW_HEAD);
+        for (const [i, gap] of gaps.entries()) {
+          lines.push(`${i + 1}. [${sectioned.pointLabels[i]}] "${gap.next_question}" ${gap.what} To fix: ${gap.add}`);
+        }
+        lines.push(REVIEW_TAIL);
+      } else {
+        lines.push("The completed readings found no points to raise. This is advice and the check’s result stands.");
+      }
+      if (sectioned.unreviewedParts.length) lines.push("Parts not reviewed: " + sectioned.unreviewedParts.join(", ") + ".");
+      if (!sectioned.crossReviewed) lines.push("The review across parts did not finish.");
+      return lines.join("\n");
+    }
     if (gaps.length === 0) return NOTHING_FOUND;
     return `${REVIEW_HEAD}${gaps.map((gap, index) =>
       ` ${index + 1}. "${gap.next_question}" ${gap.what} To fix: ${gap.add}`).join("")} ${REVIEW_TAIL}`;
@@ -301,6 +317,10 @@ export function answerReviewNote(call: Pick<ResearchReviewerCall, "reviewing">):
   }
   if (reviewing.reason === "draft_over_limit") {
     return "The optional whole-answer review was skipped because the full draft exceeds its input limit. The ordinary final check still applies.";
+  }
+  if (reviewing.unreviewedParts?.length) {
+    return "AskRigor's own review of this draft did not run; the check's result stands. Parts not reviewed: " +
+      reviewing.unreviewedParts.join(", ") + ".";
   }
   return `AskRigor's own review of this draft did not run (${NOT_RUN_WORDS[reviewing.reason]}); the check's result stands.`;
 }

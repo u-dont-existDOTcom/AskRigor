@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { replyCost, replyTextOf } from "./research-planner.js";
+import { plainLine, replyCost, replyTextOf } from "./research-planner.js";
 import {
   answerReviewOf, RESEARCH_REVIEWER_LIMITS, RESEARCH_REVIEWER_OUTPUT_SCHEMA, RESEARCH_REVIEWER_RUBRIC,
-  type AnswerGap, type AnswerReview, type ResearchReviewerClient, type ResearchReviewerSource,
+  type AnswerGap, type AnswerReview, type ResearchReviewing, type ResearchReviewerClient, type ResearchReviewerSource,
 } from "./research-reviewer.js";
 import { reviewRequest } from "./review-request.js";
-import type { ReviewPart } from "./review-sections.js";
+import { cutReviewParts, type ReviewPart } from "./review-sections.js";
 
 export const PART_ADDENDUM = "Review only this part. Its position and the outline show what the other parts cover. " +
   "For a gap of kind missing, name exactly what is missing so it can be looked for elsewhere.";
@@ -224,4 +224,35 @@ export async function checkPresence(parts: ReviewPart[], reading: CrossReading, 
   const first = new Map<number, CoveredGap>();
   for (const entry of byPart.flat()) if (!first.has(entry.index)) first.set(entry.index, entry);
   return [...first.values()];
+}
+
+export async function runSectionedReview(source: ResearchReviewerSource, today: string, call: SectionCall, key: string) {
+  const parts = cutReviewParts(source.answer);
+  const labels = parts.map((part, i) => {
+    const title = part.heading && plainLine(part.heading.replace(/[<>]/gu, ""), key, 120);
+    return title ? `part ${i + 1} (${title})` : `part ${i + 1}`;
+  });
+  let searches = 0, calls = 0;
+  const counted: SectionCall = async request => {
+    calls++;
+    const reply = await call(request);
+    searches += reply?.searches ?? 0;
+    return reply;
+  };
+  const reviews = await reviewParts(source, today, parts, counted, key);
+  const unreviewedParts = labels.filter((_, i) => reviews[i] === undefined);
+  if (!reviews.some(review => review !== undefined)) {
+    const reviewing: ResearchReviewing = { status: "skipped", reason: "error", unreviewedParts };
+    return { reviewing, parts: parts.length, calls, partGaps: 0, crossGaps: 0, covered: [] };
+  }
+  const reading = await reviewAcrossParts(source, parts, reviews, counted, key);
+  const covered = await checkPresence(parts, reading, counted);
+  const points = orderedReviewGaps(reading, covered);
+  const reviewing: ResearchReviewing = { status: "reviewed", review: {
+    gaps: points.map(p => p.gap), searches,
+    sectioned: { pointLabels: points.map(p => p.part === 0 ? "whole answer" : labels[p.part - 1]),
+      unreviewedParts, crossReviewed: reading.reviewed },
+  } };
+  return { reviewing, parts: parts.length, calls, partGaps: reading.partGaps.length, crossGaps: reading.crossGaps.length,
+    covered };
 }
