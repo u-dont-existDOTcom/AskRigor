@@ -4192,6 +4192,11 @@
    CannotAutomaticallySupport: clinical utility, causal attribution, or improved outcomes.
   </Design>
 
+  <Design id="earlier_detection_comparison">
+   CanSupport: with randomized invitation, the intended outcome among everyone offered detection, counted from the offer; overdiagnosis and harms from unnecessary investigation or treatment.
+   CannotAutomaticallySupport: real improvement inferred from longer survival after detection, more cases found or found early, or better outcomes within a stage or severity class, whether across screened and unscreened groups, places or periods: earlier timing, preferential detection of slow-progressing conditions, detection of conditions that would never matter, or changed classification can produce each.
+  </Design>
+
   <Design id="cross_sectional">
    CanSupport: prevalence and contemporaneous association.
    CannotAutomaticallySupport: temporal order or incidence.
