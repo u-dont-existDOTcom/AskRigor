@@ -354,3 +354,27 @@ This makes W17 a more promising candidate for a controlled comparison than simpl
 The stroke AskRigor run is **not a valid paired benchmark**: its final check was not_ready, its findings card was rejected, and the plain-answer baseline was registered after research rather than before it. Treat it as a DEVELOPMENT regression only. Do not report it as a successful AskRigor-vs-plain-AI comparison. A new paired run must register the plain answer before research and pass the ordinary gate.
 
 Still unverified: whether the 301a reviewer actually ran on this stroke draft, what gaps it returned, whether the model followed the note, and whether the final visible answer exactly matched the checked answer_draft. The current conversation record does not expose those underlying call-record details. Do not infer them from the answer alone.
+
+## 15. Reuse the existing W18 answer-quality trial and benchmark harness
+
+PR #594's underlying plan (30 November, W18) already tested planner/writer guidance intended to improve answer structure, contested-question balance and likely follow-up handling. Its first blinded comparison used three fictional questions with fixed source records:
+- On two contested questions, the trial answer supplied useful follow-up information, but the blind reviewer preferred the existing guidance because it produced stronger tests of competing explanations.
+- On a simple lookup, the answers tied.
+- This was a small development comparison, not evidence of general superiority. The owner's single-account live trial remains pending.
+
+This result matters for the current task: do not assume that another planner menu or more explicit "strongest case" wording will improve answers. The owner already rejected unnecessary clarification menus. Use the approved W18 planner/writer guidance trial as one candidate and measure whether it improves the exact first-screen comparison and context-preservation failures. Do not rebuild it or present the small fictional comparison as validation.
+
+PR #594's plan also records the owner's approval of three decisions: planner/writer guidance, a separate HRP follow-up rule, and caller-AI review for one selected trial account. The separate HRP follow-up rule is tracked in PR #619. This does not authorize a new general-purpose menu, all-account rollout or a new protocol rule.
+
+### Existing benchmark tooling
+
+Reuse, rather than rebuild, the existing evaluation harness:
+- evaluation/instruction-optimization/questions.json already separates DEVELOPMENT from HELD_OUT cases.
+- evaluation/instruction-optimization/runner/run-claude.mjs runs a chosen git ref against a local AskRigor server and records the final answer, transcript, wall time, turn count, tool calls/order/timings, tokens, protocol loads and finalizer receipts.
+- evaluation/instruction-optimization/judge/judge-claude.mjs provides blinded paired answer grading, with a clean judge session and optional citation spot-checks.
+
+These tools are Claude Code based, so they establish a Claude-surface benchmark, not the exact ChatGPT app behavior in the supplied PDF. The existing harness can be extended only if needed; first check whether its current metrics and judge criteria already cover the outcome. Add first-screen relation fidelity, visual accuracy/accessibility and personalization only as explicit separate grading dimensions; do not collapse them into a single overall winner.
+
+The stroke fixture created in this task is DEVELOPMENT-only because it directly shaped the changes. It must not be moved into HELD_OUT. Use unrelated held-out comparisons for confirmation after the candidate design is frozen. If a GPT/Codex runner is used, report it as a distinct surface and do not pool its timing with Claude's.
+
+For speed analysis, derive the model/turn portion from the existing runner's wall time and observed tool-call timings where the timestamps permit. Treat the difference as an estimate, not exact model-thinking time. Do not add persistent telemetry to the production call record for this experiment.
