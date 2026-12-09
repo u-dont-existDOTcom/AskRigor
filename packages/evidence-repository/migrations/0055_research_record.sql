@@ -3,7 +3,8 @@ SET search_path TO __SCHEMA__, public;
 ALTER TABLE research_use_accounts
   ADD COLUMN IF NOT EXISTS keep_research_record boolean,
   ADD COLUMN IF NOT EXISTS research_record_dev_account boolean NOT NULL DEFAULT false,
-  ADD COLUMN IF NOT EXISTS research_record_changed_at timestamptz;
+  ADD COLUMN IF NOT EXISTS research_record_changed_at timestamptz,
+  ADD COLUMN IF NOT EXISTS research_record_notice_reset_at timestamptz;
 
 -- Ordinary WAL-logged tables, included in logical backups. PostgreSQL's extended
 -- storage compresses large text values and moves them to TOAST as needed.
@@ -57,10 +58,10 @@ CREATE TABLE IF NOT EXISTS research_record_failures (
 CREATE OR REPLACE FUNCTION purge_research_record_on_change() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
 DECLARE delete_confirmation text := current_setting('askrigor.confirm_research_record_deletion', true);
+  was_on boolean;
+  is_on boolean;
+  changed timestamptz := clock_timestamp();
 BEGIN
-  IF NEW.keep_research_record IS DISTINCT FROM OLD.keep_research_record OR NEW.status IS DISTINCT FROM OLD.status THEN
-    NEW.research_record_changed_at := clock_timestamp();
-  END IF;
   IF OLD.status = 'ACTIVE' AND NEW.status <> 'ACTIVE' THEN
     -- The MCP revoke path supplies the current server allowlist decision inside this transaction.
     -- Other status updates use the membership saved by migration or a trusted record writer.
@@ -83,12 +84,30 @@ BEGIN
       END IF;
     END IF;
   END IF;
+  -- The preference writer supplies the current allowlist, even on a developer's first Atlas visit.
+  was_on := OLD.status = 'ACTIVE' AND coalesce(OLD.keep_research_record, NEW.research_record_dev_account);
+  is_on := NEW.status = 'ACTIVE' AND coalesce(NEW.keep_research_record, NEW.research_record_dev_account);
+  IF was_on <> is_on THEN NEW.research_record_changed_at := changed; END IF;
+  IF (was_on AND NOT is_on) OR (OLD.status = 'ACTIVE' AND NEW.status <> 'ACTIVE') THEN
+    NEW.research_record_notice_reset_at := changed;
+  END IF;
   RETURN NEW;
 END
 $body$;
 DROP TRIGGER IF EXISTS research_record_changed ON research_use_accounts;
 CREATE TRIGGER research_record_changed BEFORE UPDATE OF keep_research_record, status ON research_use_accounts
 FOR EACH ROW EXECUTE FUNCTION purge_research_record_on_change();
+
+CREATE OR REPLACE FUNCTION set_research_record_preference(p_key text,p_enabled boolean,p_default boolean)
+RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
+BEGIN
+  IF p_enabled IS NULL THEN RETURN false; END IF;
+  UPDATE __SCHEMA__.research_use_accounts SET keep_research_record = p_enabled,
+    research_record_dev_account = coalesce(p_default, research_record_dev_account)
+    WHERE p_key ~ '^[a-f0-9]{64}$' AND account_key = p_key::char(64) AND status = 'ACTIVE';
+  RETURN FOUND;
+END
+$body$;
 
 -- Every append and failure count serializes with consent, revoke, and deletion.
 CREATE OR REPLACE FUNCTION research_record_writable(p_key text, p_default boolean, p_time timestamptz)
@@ -120,7 +139,10 @@ DECLARE digest bytea;
   bound_id bigint;
   ambiguous boolean := false;
 BEGIN
-  IF __SCHEMA__.research_record_writable(p_key,p_default,p_time) IS DISTINCT FROM true THEN RETURN false; END IF;
+  IF __SCHEMA__.research_record_writable(p_key,p_default,p_time) IS DISTINCT FROM true THEN
+    PERFORM __SCHEMA__.note_research_record_failure(p_key,p_default,p_time,p_call_id,true);
+    RETURN false;
+  END IF;
   IF EXISTS (SELECT FROM __SCHEMA__.research_record_steps WHERE account_key = p_key::char(64) AND call_id = p_call_id)
     THEN RETURN true; END IF;
   SELECT ARRAY(SELECT DISTINCT value FROM jsonb_array_elements_text(coalesce(p_grouping->'receipts','[]'))
@@ -160,10 +182,23 @@ BEGIN
 END
 $body$;
 
-CREATE OR REPLACE FUNCTION note_research_record_failure(p_key text,p_default boolean,p_time timestamptz,p_call_id text)
+CREATE OR REPLACE FUNCTION note_research_record_failure(p_key text,p_default boolean,p_time timestamptz,
+  p_call_id text,p_declined boolean DEFAULT false)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
+DECLARE keep_notice boolean;
 BEGIN
-  IF __SCHEMA__.research_record_writable(p_key,p_default,p_time) IS TRUE AND NOT EXISTS (
+  IF p_declined THEN
+    -- A call spanning an opt-in can leave its day and event ID, never its pre-consent content.
+    -- Even a late retry must respect a pause, revocation or erasure since that call began.
+    SELECT status = 'ACTIVE' AND coalesce(keep_research_record,p_default) AND
+        (research_record_notice_reset_at IS NULL OR p_time >= research_record_notice_reset_at)
+      INTO keep_notice FROM __SCHEMA__.research_use_accounts
+      WHERE p_key ~ '^[a-f0-9]{64}$' AND account_key = p_key::char(64) FOR UPDATE;
+  ELSE
+    -- A failed lookup or timeout provides no proof the record was on.
+    keep_notice := __SCHEMA__.research_record_writable(p_key,p_default,p_time);
+  END IF;
+  IF keep_notice IS TRUE AND NOT EXISTS (
       SELECT FROM __SCHEMA__.research_record_steps WHERE account_key = p_key::char(64) AND call_id = p_call_id) THEN
     INSERT INTO __SCHEMA__.research_record_failures(account_key,day,call_id)
       VALUES(p_key,(p_time AT TIME ZONE 'UTC')::date,p_call_id) ON CONFLICT DO NOTHING;
@@ -294,7 +329,8 @@ BEGIN
   END IF;
   IF p_group = 'all' THEN
     -- Retain the setting; a call already in flight cannot repopulate the cleared history.
-    UPDATE __SCHEMA__.research_use_accounts SET research_record_changed_at = clock_timestamp() WHERE account_key = p_key::char(64);
+    UPDATE __SCHEMA__.research_use_accounts SET research_record_changed_at = clock_timestamp(),
+      research_record_notice_reset_at = clock_timestamp() WHERE account_key = p_key::char(64);
     DELETE FROM __SCHEMA__.research_record_steps WHERE account_key = p_key::char(64);
     DELETE FROM __SCHEMA__.research_record_failures WHERE account_key = p_key::char(64);
   ELSIF p_group = 'ungrouped' OR p_group ~ '^[a-f0-9]{64}$' THEN
@@ -344,7 +380,8 @@ REVOKE ALL ON FUNCTION research_record_hint_counts(text,timestamptz,timestamptz)
 REVOKE ALL ON TABLE research_record_steps,research_record_results,research_record_failures FROM PUBLIC;
 REVOKE ALL ON FUNCTION purge_research_record_on_change(),research_record_writable(text,boolean,timestamptz),
   research_record_memberships(text),append_research_record(text,boolean,text,timestamptz,text,text,text,text,text,text,jsonb,boolean),
-  note_research_record_failure(text,boolean,timestamptz,text),list_research_record(text),
+  set_research_record_preference(text,boolean,boolean),
+  note_research_record_failure(text,boolean,timestamptz,text,boolean),list_research_record(text),
   read_research_record_steps(text,text,timestamptz,timestamptz,timestamptz,bigint,integer,integer,bigint[],boolean),
   delete_research_record(text,text,jsonb),resolve_research_record_account(text) FROM PUBLIC;
 DO $grants$
@@ -354,9 +391,10 @@ BEGIN
     REVOKE ALL ON SEQUENCE research_record_steps_id_seq FROM askrigor_reader;
   END IF;
   IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'askrigor_research_access') THEN
-    GRANT SELECT (keep_research_record), UPDATE (keep_research_record) ON research_use_accounts TO askrigor_research_access;
+    GRANT SELECT (keep_research_record) ON research_use_accounts TO askrigor_research_access;
     GRANT EXECUTE ON FUNCTION __SCHEMA__.append_research_record(text,boolean,text,timestamptz,text,text,text,text,text,text,jsonb,boolean),
-      __SCHEMA__.note_research_record_failure(text,boolean,timestamptz,text),
+      __SCHEMA__.set_research_record_preference(text,boolean,boolean),
+      __SCHEMA__.note_research_record_failure(text,boolean,timestamptz,text,boolean),
       __SCHEMA__.list_research_record(text),
       __SCHEMA__.read_research_record_steps(text,text,timestamptz,timestamptz,timestamptz,bigint,integer,integer,bigint[],boolean),
       __SCHEMA__.delete_research_record(text,text,jsonb) TO askrigor_research_access;

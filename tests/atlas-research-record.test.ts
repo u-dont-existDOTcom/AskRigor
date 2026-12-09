@@ -442,7 +442,9 @@ describe("the signed-in Atlas research record", () => {
     const account = (await f.get("/atlas/account", f.cookie)).body;
     expect(account).toContain("Revoking research access stops recording and keeps your saved steps.");
     const pref = `${RECORD_PATH}/preference`;
+    const setPreference = vi.spyOn(f.record, "setPreference");
     const saved = await f.post(pref, { keep: "off", csrf: tokenFor(account, pref) }, { cookie: f.cookie });
+    expect(setPreference).toHaveBeenCalledWith(f.key, false, true);
     expect(saved.status).toBe(303);
     expect(saved.headers.get("location")).toContain("record-paused");
     expect(await f.record.enabled(f.key)).toBe(false);

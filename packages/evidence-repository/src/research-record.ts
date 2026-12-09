@@ -75,9 +75,9 @@ export interface ResearchRecordPage {
 
 export interface ResearchRecordStore {
   preference(accountKey: string, devDefault: boolean): Promise<boolean>;
-  setPreference(accountKey: string, enabled: boolean): Promise<boolean>;
+  setPreference(accountKey: string, enabled: boolean, devDefault?: boolean): Promise<boolean>;
   append(entry: ResearchRecordEntry, devDefault: boolean): Promise<boolean>;
-  noteFailure(accountKey: string, devDefault: boolean, receivedAt: string, callId: string): Promise<void>;
+  noteFailure(accountKey: string, devDefault: boolean, receivedAt: string, callId: string, declined?: boolean): Promise<void>;
   list(accountKey: string): Promise<ResearchRecordList>;
   steps(accountKey: string, groupId: string, page?: ResearchRecordPage): Promise<ResearchRecordStep[]>;
   ungroupedTimelineIds(accountKey: string, page?: Pick<ResearchRecordPage, "offset" | "limit"> & { allSteps?: boolean }):
@@ -101,11 +101,10 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
     return rows[0]?.enabled === true;
   }
 
-  async setPreference(accountKey: string, enabled: boolean): Promise<boolean> {
-    const result = await this.pool.query(
-      "UPDATE " + this.schema + ".research_use_accounts SET keep_research_record = $2 WHERE account_key = $1 AND status = 'ACTIVE'",
-      [accountKey, enabled]);
-    return result.rowCount === 1;
+  async setPreference(accountKey: string, enabled: boolean, devDefault?: boolean): Promise<boolean> {
+    const { rows } = await this.pool.query<{ updated: boolean }>(
+      "SELECT " + this.schema + ".set_research_record_preference($1,$2,$3) AS updated", [accountKey, enabled, devDefault ?? null]);
+    return rows[0]?.updated === true;
   }
 
   async append(entry: ResearchRecordEntry, devDefault: boolean): Promise<boolean> {
@@ -116,9 +115,9 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
     return rows[0]!.saved;
   }
 
-  async noteFailure(accountKey: string, devDefault: boolean, receivedAt: string, callId: string): Promise<void> {
-    await this.pool.query("SELECT " + this.schema + ".note_research_record_failure($1,$2,$3,$4)",
-      [accountKey, devDefault, receivedAt, callId]);
+  async noteFailure(accountKey: string, devDefault: boolean, receivedAt: string, callId: string, declined?: boolean): Promise<void> {
+    await this.pool.query("SELECT " + this.schema + ".note_research_record_failure($1,$2,$3,$4,$5)",
+      [accountKey, devDefault, receivedAt, callId, declined ?? false]);
   }
 
   async list(accountKey: string): Promise<ResearchRecordList> {

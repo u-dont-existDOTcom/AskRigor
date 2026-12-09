@@ -1,3 +1,4 @@
+import { ResearchRecordCapture } from "../apps/research-mcp/src/research-record-capture.js";
 import { verifyReconstruction } from "./research-record-reconstruction-acceptance.mts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -294,6 +295,70 @@ async function verifySignedTargetBindings({ admin, schema, checks }: Context, st
   }
 }
 
+/** An actual in-flight call spans the preference write. All comparisons use the database clock. */
+async function verifyPreferenceBoundaries({ admin, schema, checks }: Context, store: PostgresResearchRecordStore) {
+  const developerKey = digest("preference boundary developer");
+  const ordinaryKey = digest("preference boundary ordinary");
+  const started = async () => (await admin.query(
+    `SELECT to_char(clock_timestamp() AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS at`)).rows[0].at as string;
+  const boundary = async (key: string) => (await admin.query(
+    `SELECT research_record_changed_at::text AS at FROM ${schema}.research_use_accounts WHERE account_key = $1`, [key])).rows[0].at;
+  await admin.query(`INSERT INTO ${schema}.research_use_accounts
+    (account_key,status,mode,activated_at,created_at,updated_at)
+    SELECT key,'ACTIVE','PAID_PRIVATE',now(),now(),now() FROM unnest($1::text[]) AS key`, [[developerKey, ordinaryKey]]);
+  try {
+    const capture = new ResearchRecordCapture(store, { env: { ASKRIGOR_DEV_ACCOUNT_KEYS: developerKey } });
+    const finish = (key: string, at: string) => capture.finished({ ...call(key, 1, 0), receivedAt: at }, undefined, []);
+    const oldDevSave = await boundary(developerKey);
+    const firstDevStep = await started();
+    assert.equal(await store.setPreference(developerKey, true, true), true);
+    assert.equal(await boundary(developerKey), oldDevSave, "saving On for the first time leaves a developer's effective On boundary alone");
+    assert.match(String(await finish(developerKey, firstDevStep)), /step was kept/u);
+    assert.equal((await store.steps(developerKey, "all")).length, 1);
+
+    const oldOrdinarySave = await boundary(ordinaryKey);
+    assert.equal(await store.setPreference(ordinaryKey, false, false), true);
+    assert.equal(await boundary(ordinaryKey), oldOrdinarySave, "saving Off for the first time leaves an ordinary account's default alone");
+    const beforeFirstOptIn = await started();
+    assert.equal(await store.setPreference(ordinaryKey, true, false), true);
+    const optedIn = await boundary(ordinaryKey);
+    assert.notEqual(optedIn, oldOrdinarySave);
+    assert.match(String(await finish(ordinaryKey, beforeFirstOptIn)), /not kept/u);
+    const oneMiss = [{ kind: "failed", day: beforeFirstOptIn.slice(0, 10), count: 1 }];
+    assert.deepEqual((await store.list(ordinaryKey)).notices, oneMiss, "an actual locked decline while On appears once on its UTC day");
+    assert.deepEqual(await store.steps(ordinaryKey, "all"), [], "the declined call leaves no arguments or result");
+    const ordinaryInFlight = await started();
+    assert.equal(await store.setPreference(ordinaryKey, true, false), true);
+    assert.equal(await boundary(ordinaryKey), optedIn);
+    assert.match(String(await finish(ordinaryKey, ordinaryInFlight)), /step was kept/u);
+
+    const earlier = await started();
+    assert.equal(await store.setPreference(ordinaryKey, false, false), true);
+    assert.notEqual(await boundary(ordinaryKey), optedIn);
+    await store.noteFailure(ordinaryKey, false, earlier, "paused-miss", true);
+    assert.deepEqual((await store.list(ordinaryKey)).notices, oneMiss);
+    assert.equal(await store.setPreference(ordinaryKey, true, false), true);
+    assert.match(String(await finish(ordinaryKey, earlier)), /not kept/u);
+    assert.deepEqual((await store.list(ordinaryKey)).notices, oneMiss, "a pre-pause write cannot create a new failure after re-enabling");
+    assert.equal((await store.steps(ordinaryKey, "all")).length, 1, "re-enabling never saves a call across the consent boundary");
+
+    const beforeErase = await started();
+    await store.deleteAll(ordinaryKey);
+    assert.match(String(await finish(ordinaryKey, beforeErase)), /not kept/u);
+    await store.noteFailure(ordinaryKey, false, beforeErase, "pre-erasure-miss", true);
+    await store.noteFailure(ordinaryKey, false, beforeErase, "pre-erasure-outage");
+    assert.deepEqual(await store.list(ordinaryKey), { groups: [], notices: [] }, "neither a declined call nor an outage retry revives erased data");
+    const beforeRevoke = await started();
+    await admin.query(`UPDATE ${schema}.research_use_accounts SET status='REVOKED', mode=NULL,
+      activated_at=NULL, revoked_at=now() WHERE account_key=$1`, [ordinaryKey]);
+    await store.noteFailure(ordinaryKey, false, beforeRevoke, "revoked-miss", true);
+    assert.deepEqual(await store.list(ordinaryKey), { groups: [], notices: [] });
+    checks.push("unchanged_effective_preference_keeps_inflight_steps_active_declines_count_once_and_pre_pause_revoke_or_erase_stays_private");
+  } finally {
+    await admin.query(`DELETE FROM ${schema}.research_use_accounts WHERE account_key=ANY($1::text[])`, [[developerKey, ordinaryKey]]);
+  }
+}
+
 export async function verifyResearchRecord(context: Context): Promise<void> {
   await verifyBackfill(context, true);
   await verifyBackfill(context);
@@ -309,6 +374,7 @@ export async function verifyResearchRecord(context: Context): Promise<void> {
     checks.push("research_access_login_cannot_delete_or_truncate_parent_accounts");
     await measureReplay(context, store);
     await verifySignedTargetBindings(context, store);
+    await verifyPreferenceBoundaries(context, store);
     await verifyReconstruction(admin, schema, store);
     checks.push("private_http_download_reconstructs_single_and_interleaved_interrupted_researches",
       "checked_source_stays_in_earlier_interrupted_download_after_later_research_is_erased");

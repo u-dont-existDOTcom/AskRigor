@@ -196,26 +196,32 @@ export class ResearchRecordCapture {
     });
     if (!files) return;
     for await (const file of files) {
-      const parts = /^([a-f0-9]{64})-(\d{13})-([a-f0-9-]{36})$/u.exec(file.name);
+      const parts = /^([a-f0-9]{64})-(\d{13})-([a-f0-9-]{36})(\.declined)?$/u.exec(file.name);
       if (!file.isFile() || !parts || (only !== undefined && parts[1] !== only)) continue;
       const key = parts[1]!;
       const dev = fullCallLogByDefault(key, this.options.env);
-      await this.wait(this.store.noteFailure(key, dev, new Date(Number(parts[2])).toISOString(), parts[3]!));
+      await this.wait(this.store.noteFailure(key, dev, new Date(Number(parts[2])).toISOString(), parts[3]!, parts[4] !== undefined));
       await unlink(join(directory, file.name)).catch((error: NodeJS.ErrnoException) => {
         if (error.code !== "ENOENT") throw error;
       });
     }
   }
 
-  private async journal(accountKey: string, receivedAt: string, callId: string): Promise<void> {
+  private async journal(accountKey: string, receivedAt: string, callId: string, declined: boolean): Promise<void> {
     const directory = this.options.failureDirectory;
     if (!directory || !/^[0-9a-f]{64}$/u.test(accountKey)) throw new Error("Research record notice directory unavailable");
     await mkdir(directory, { mode: 0o700, recursive: true });
-    const file = await open(join(directory, [accountKey, Date.parse(receivedAt), callId].join("-")), "a", 0o600);
+    const file = await open(join(directory, [accountKey, Date.parse(receivedAt), callId].join("-") + (declined ? ".declined" : "")), "a", 0o600);
     try { await file.sync(); } finally { await file.close(); }
     for (const folder of [directory, dirname(directory)]) {
       const handle = await open(folder, "r");
       try { await handle.sync(); } finally { await handle.close(); }
+    }
+  }
+
+  private async noteMissing(accountKey: string, dev: boolean, receivedAt: string, callId: string, declined: boolean) {
+    try { await this.wait(this.store.noteFailure(accountKey, dev, receivedAt, callId, declined)); } catch {
+      try { await this.wait(this.journal(accountKey, receivedAt, callId, declined)); } catch { /* Always warn the caller. */ }
     }
   }
 
@@ -257,14 +263,13 @@ export class ResearchRecordCapture {
       }
       const saved = await this.wait(this.store.append({ ...clean, callId, grouping }, dev));
       if (saved) return notice;
-      // The locked write can decline after the first read (pause, erase, revoke).
+      // Reconcile the same event if the store declined a write after the first consent read.
+      await this.noteMissing(accountKey, dev, receivedAt, callId, true);
       if (!registering) return "This step was not kept in your research record.";
       return await this.wait(this.store.preference(accountKey, dev))
         ? "Your research record is on, but this step was not kept." : off;
     } catch {
-      try { await this.wait(this.store.noteFailure(accountKey, dev, receivedAt, callId)); } catch {
-        try { await this.wait(this.journal(accountKey, receivedAt, callId)); } catch { /* The caller still gets the warning. */ }
-      }
+      await this.noteMissing(accountKey, dev, receivedAt, callId, false);
       const status = registering ? (recordingOn ? "Your research record is on. " : "Your research record status is unavailable. ") : "";
       return status + RESEARCH_RECORD_WRITE_WARNING;
     }

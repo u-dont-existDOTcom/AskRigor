@@ -1643,7 +1643,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
               await message(response, 400, "Preference not saved", "Choose on or off.", back);
               return;
             }
-            if (!await record.setPreference(session.accountKey, keep === "on")) {
+            if (!await record.setPreference(session.accountKey, keep === "on", record.isDevAccount(session.accountKey))) {
               await message(response, 404, "Preference not saved", "An active research account is needed.", back);
               return;
             }

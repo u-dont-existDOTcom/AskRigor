@@ -290,13 +290,35 @@ describe("durable research record capture", () => {
     } finally { await rm(directory, { recursive: true, force: true }); }
   });
 
+  it("replays a declined write as one dated notice, keeping the same event ID and no content", async () => {
+    const directory = await mkdtemp(join(tmpdir(), "synthetic-w34-declined-"));
+    try {
+      const append = vi.fn(async (_entry: ResearchRecordEntry) => false);
+      const unavailable = vi.fn(async () => { throw new Error("Notices unavailable"); });
+      const capture = new ResearchRecordCapture({ preference: async () => true, append, noteFailure: unavailable },
+        { failureDirectory: directory });
+      expect(await capture.finished(base, {}, [])).toBe("This step was not kept in your research record.");
+      const event = append.mock.calls[0]![0].callId;
+      expect(unavailable).toHaveBeenCalledExactlyOnceWith(accountKey, false, receivedAt, event, true);
+      const name = accountKey + "-" + Date.parse(receivedAt) + "-" + event + ".declined";
+      expect(await readdir(directory)).toEqual([name]);
+      expect(await readFile(join(directory, name), "utf8")).toBe("");
+      const noteFailure = vi.fn(async () => {});
+      const recovered = new ResearchRecordCapture({ preference: async () => true, append, noteFailure },
+        { failureDirectory: directory });
+      await recovered.flushFailures();
+      await recovered.flushFailures();
+      expect(noteFailure).toHaveBeenCalledExactlyOnceWith(accountKey, false, receivedAt, event, true);
+    } finally { await rm(directory, { recursive: true, force: true }); }
+  });
+
   it("marks an uncertain write with the same call ID when an insert takes longer than the reply can wait", async () => {
     let commit!: () => void;
     const append = vi.fn((_entry: ResearchRecordEntry) => new Promise<boolean>((resolve) => { commit = () => resolve(true); }));
     const noteFailure = vi.fn(async () => {});
     const record = new ResearchRecordCapture({ preference: async () => true, append, noteFailure }, { deadlineMs: 20 });
     expect(await record.finished(base, {}, [])).toBe(RESEARCH_RECORD_WRITE_WARNING);
-    expect(noteFailure).toHaveBeenCalledWith(accountKey, false, receivedAt, append.mock.calls[0]![0].callId);
+    expect(noteFailure).toHaveBeenCalledWith(accountKey, false, receivedAt, append.mock.calls[0]![0].callId, false);
     commit();
   });
 });

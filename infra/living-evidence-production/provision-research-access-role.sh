@@ -95,9 +95,10 @@ END
 DO \$research_record_grants\$
 BEGIN
   IF to_regclass('living_evidence.research_record_steps') IS NOT NULL THEN
-    GRANT SELECT (keep_research_record), UPDATE (keep_research_record) ON living_evidence.research_use_accounts TO askrigor_research_access;
+    GRANT SELECT (keep_research_record) ON living_evidence.research_use_accounts TO askrigor_research_access;
     GRANT EXECUTE ON FUNCTION living_evidence.append_research_record(text,boolean,text,timestamptz,text,text,text,text,text,text,jsonb,boolean) TO askrigor_research_access;
-    GRANT EXECUTE ON FUNCTION living_evidence.note_research_record_failure(text,boolean,timestamptz,text) TO askrigor_research_access;
+    GRANT EXECUTE ON FUNCTION living_evidence.set_research_record_preference(text,boolean,boolean) TO askrigor_research_access;
+    GRANT EXECUTE ON FUNCTION living_evidence.note_research_record_failure(text,boolean,timestamptz,text,boolean) TO askrigor_research_access;
     GRANT EXECUTE ON FUNCTION living_evidence.list_research_record(text) TO askrigor_research_access;
     GRANT EXECUTE ON FUNCTION living_evidence.read_research_record_steps(text,text,timestamptz,timestamptz,timestamptz,bigint,integer,integer,bigint[],boolean) TO askrigor_research_access;
     GRANT EXECUTE ON FUNCTION living_evidence.delete_research_record(text,text,jsonb) TO askrigor_research_access;
