@@ -268,3 +268,56 @@ The independent review's main findings are adopted:
 - **Defer:** any blocking reviewer, all-account rollout, canonical HRP change, new persistent data, new tool list or user-visible visual release pending the relevant owner decision.
 
 Claude's review was diagnostic only: it made no changes and ran no tests. The revised plan is not implementation validation.
+
+## 13. Existing parallel work discovered after the first revision
+
+A further source/PR inventory found several directly relevant existing owner-approved or owner-requested work items that the original and first revised plan did not account for. This plan must use them as existing candidates and avoid building duplicates.
+
+### First-screen visuals and graphics
+
+- **Issue #489 — Adaptive answer-first visual summaries** is the existing umbrella for substantive answers whose most decision-relevant findings should be understandable in the first viewport. It already names the relevant HRP rules and proposes choosing a visualization per question, preserving absolute effects, comparators, uncertainty, population/time horizon and causal symmetry. It explicitly says no decorative fixed graph template, no hover-only essential facts, and accessible text alternatives.
+- **PR #490 — Evidence graphics regression fixtures** is an open draft containing source-bound and synthetic graph manifests, a structural checker and eight tests. Its own description correctly limits the evidence: deterministic fixtures do not prove autonomous retrieval quality, rendered accessibility or independent visual review. It has not changed runtime or been deployed.
+- **Owner's 19 November first-screen design v2** proposes a two-tier answer-first summary. For comparison questions, Tier 1 states which option wins for what and by how much; Tier 2 uses a table and marks whether the evidence is directly comparable. The design was for the local runner's page; the chat mock was explicitly unfinished and chat/plugin output was described as text. It is not proof that inline graphics are available in connector answers.
+
+For the current stroke case, the user's explicit visual preference is a paired mechanism illustration (ischemic blockage and hemorrhagic bleeding) alongside a first-screen comparison. This is a case-specific design target, not an instruction to put a generic graphic in every answer. Use #489 as the owner-requested product scope and #490 as the existing test work. Do not open another visual issue or create a parallel visual contract. Verify each surface separately; the final-check panel's data-image capability is not proof that an image can be shown inline beside a connector answer.
+
+### Whole-answer review and repair
+
+- **PR #591 — Owner-first sense check** is an open draft with a substantial implementation of the W17 sense-check pilot. It includes a first reader, independent second reader, exact input binding, a single focused repair check, writer dispositions, explicit partial/unavailable states, no raw draft retention in history, and tests. Both pilot switches remain off by default; the PR has not been merged or deployed. Its stated boundary is advisory and does not add a seventh ordinary stopping check.
+- Its repair protocol is materially different from the existing 301a draft reviewer. It requires the previous full draft, previous result and per-finding writer responses; it can prepare the exact repair packet without consuming the repair attempt; then one reader checks whether earlier findings were resolved/disputed/unresolved and whether edits created new material issues. It expressly prohibits another review loop. This is the closest existing implementation candidate for the user's concern that a reviewer should not merely criticize but should help the writer correct the answer before it is shown.
+- **PR #594 — Draft structure trial** is also open and draft. It adds an owner-approved single-account trial of planner/writer guidance and caller-provided review of likely follow-up questions. It is relevant to answer structure and reader questions, but does not replace the evidence reviewer or establish that the comparison is first-screened correctly.
+
+Do not invent R1/R2 from scratch. Compare at least:
+- existing 301a reviewer as currently implemented;
+- the W17 sense-check in #591 (as a development candidate, not live capability);
+- the structure guidance trial in #594;
+- a compact first-screen answer contract grounded in #489 and existing HRP OutputFormatting.
+
+The exact failure must be diagnosed before choosing among them. In particular, distinguish: reviewer not run; review run on an incomplete draft; correct gap found but not followed; a conflict between pass guidance and reviewer advice; the final answer shown before review; or the answer changed after check. These are different defects and require different fixes.
+
+### Existing diagnosis-before-new-rule issue
+
+AskRigor issue #366 already records the owner's requirement to inventory existing controls and locate the first failed boundary before proposing a new rule. Its December 6 comment documents a second regression where a new generic rule was proposed before checking existing HRP controls and prior issues. Treat #366 as an active meta-regression: no duplicate reviewer, planner, first-screen or visual rule is to be proposed until existing implementation, open PRs and owner decisions have been inspected.
+
+### Revised experimental comparison
+
+Use a small, non-stacked set rather than the earlier six-arm proposal:
+
+- **P — Plain AI:** reference answer at the same model/effort/context.
+- **A — Current AskRigor:** pin the actual account, planner/reviewer switches, caches, caps, trial/learn/pause state, HRP/Universal versions and surface.
+- **B — A + existing 301a reviewer:** current reviewer path, with the instruction-precedence replay isolated offline first.
+- **C — A + W17 sense-check candidate (#591):** only on the existing authorized development account and within the branch's declared switch/cost/privacy boundary; compare the actual first/second/repair flow, not a newly invented reviewer.
+- **D — A + structure/first-screen guidance candidate (#594 / #489):** compare with and without the structure guidance, measuring whether the answer begins with the requested relation and preserves context.
+- **Visual feasibility — separate:** test #490's source-bound graphic criteria and paired stroke schematic on each surface. Do not combine this with the reviewer arms until image rendering and user-visible approval are established.
+
+A combined candidate is tested only after its components independently show value and pass the hard quality floors. Keep the stroke case as development data; use held-out comparisons and unrelated question types for confirmation.
+
+### New safe next steps
+
+1. Read and reconcile #591's implementation/design against the actual main-branch reviewer and finalizer; note the branch is based on an older main and cannot be merged blindly.
+2. Recover the exact current stroke run if an authorized transcript/call-record route exists. If it does not, mark that evidence unavailable and use a synthetic replay; do not confuse the November stroke-emergency case in owner-pages with this December ischemic-versus-hemorrhagic comparison.
+3. Replay the exact 301a review note together with first-pass and repeat-pass finalizer messages, testing whether GPT and Claude revise, whether the revision is resubmitted, and whether any changed draft is checked. This is the lowest-cost discriminating test for the precedence hypothesis.
+4. Inspect #594's structure trial and #489/#490 visual work before authoring any additional tests or prompts.
+5. Use the existing evaluation tooling and local/frozen synthetic inputs first. Do not run new paid API calls, use extra ChatGPT quota, change switches, expand account eligibility, add stored telemetry or expose visuals to users without the relevant explicit approval.
+6. Only after these steps choose the smallest implementation slice. Prefer fixing the exact failing instruction or invocation boundary over adding a new model call or rewriting the entire answer.
+
