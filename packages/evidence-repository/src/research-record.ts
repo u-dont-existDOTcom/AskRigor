@@ -92,6 +92,12 @@ export interface ResearchRecordStore {
   deleteAll(accountKey: string): Promise<void>;
 }
 
+// Migration 0057 bounds a save's database lock wait. Leave room within the recording caller's
+// two-second wait for checkout, serialization and a successful write after ordinary contention.
+const SAVE_LOCK_WAIT_MS = 200;
+const SAVE_RETRY_WINDOW_MS = 1_200;
+const SAVE_RETRY_DELAYS_MS = [40, 80, 160] as const;
+
 export class PostgresResearchRecordStore implements ResearchRecordStore {
   constructor(private readonly pool: Pick<Pool, "query">, private readonly schema = "living_evidence",
     private readonly reads: Pick<Pool, "query"> = pool) {
@@ -112,11 +118,24 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
   }
 
   async append(entry: ResearchRecordEntry, devDefault: boolean): Promise<boolean> {
-    const { rows } = await this.pool.query<{ saved: boolean }>(
-      "SELECT " + this.schema + ".append_research_record($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,false) AS saved",
-      [entry.accountKey, devDefault, entry.callId, entry.receivedAt, entry.route, entry.app, entry.tool, entry.outcome,
-        JSON.stringify(entry.arguments ?? null), JSON.stringify(entry.result ?? null), storedResearchRecordGrouping(entry.grouping)]);
-    return rows[0]!.saved;
+    const deadline = performance.now() + SAVE_RETRY_WINDOW_MS;
+    const sql = "SELECT " + this.schema + ".append_research_record($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,false) AS saved";
+    const values = [entry.accountKey, devDefault, entry.callId, entry.receivedAt, entry.route, entry.app, entry.tool,
+      entry.outcome, JSON.stringify(entry.arguments ?? null), JSON.stringify(entry.result ?? null), storedResearchRecordGrouping(entry.grouping)];
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const { rows } = await this.pool.query<{ saved: boolean }>(sql, values);
+        return rows[0]!.saved;
+      } catch (error) {
+        // 55P03 rolled back this statement. A lost connection has an unknown outcome.
+        if (typeof error !== "object" || error === null || !("code" in error) || error.code !== "55P03") throw error;
+        const delay = SAVE_RETRY_DELAYS_MS[attempt];
+        if (delay === undefined || performance.now() + delay + SAVE_LOCK_WAIT_MS > deadline) throw error;
+        // pool.query has released the connection. Every retry rechecks consent and erasure in PostgreSQL.
+        await new Promise<void>(resolve => setTimeout(resolve, delay));
+        if (performance.now() + SAVE_LOCK_WAIT_MS > deadline) throw error;
+      }
+    }
   }
 
   async noteFailure(accountKey: string, devDefault: boolean, receivedAt: string, callId: string, declined?: boolean, resultOnly?: boolean): Promise<void> {
