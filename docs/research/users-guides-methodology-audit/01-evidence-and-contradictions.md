@@ -136,7 +136,7 @@ Searches of PubMed and web results have not yet located a primary passage in whi
 ## 5. Access and execution limitations
 
 - AskRigor manage_research_access inspection was performed; plain answer registered.
-- AskRigor's returned instruction required plan_research next. The connected tool catalog did not expose that function; this is recorded as an unresolved protocol execution blocker. Do not claim full HRP completion.
+- The initial planning-tool blocker is superseded. The required planning action later succeeded through `manage_research_access(action="plan_research")`, as recorded in [memo 09](09-decision-log-and-open-questions.md#4-askrigor-protocol-execution). Finalization remains unverified.
 - Atlas lexical lookup returned no matching stored finding/frontier; this does not establish absence of relevant research.
 - PubMed searches returned primary records for GRADE Guideline 18 and related studies. PubMed does not index the exact phrase “wildly unfeasible.”
 - The full text of GRADE Guideline 18 and Igelström et al. is openly accessible through PMC. Core GRADE 4 is available through BMJ and its PMC record, with an erratum.
