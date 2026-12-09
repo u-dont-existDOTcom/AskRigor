@@ -79,28 +79,42 @@ const WORD_FOR_WORD_IS_NOT_A_CHANGE = "adding the sentences this result gives wo
   "draft";
 // A note that asks for an input waits for a later answer; a note that says the answer itself is wrong (a quote not in the
 // paper, two studies that may be one dataset) is fixed now, which changes the draft (11 Nov 2026, the review).
-export const FIRST_PASS_GUIDANCE = `This check passed (${PASS_SCOPE}): give the user the checked answer_draft now, ` +
-  `word for word, followed only by the lines this result gives for its end; ${WORD_FOR_WORD_IS_NOT_A_CHANGE}. A ` +
-  "note asking you to add or resend an input (study_map, findings_card, source_lines or community_leads) is for a " +
-  "later answer: send none of them again in this turn. Change the draft only to fix the answer itself (something a " +
-  "note here says is wrong in it, a limit listed here that changes what this person should believe or do, limits it " +
-  "repeats word for word, or an error you found in it) or to add the closing questions this result asks for; then " +
-  "call finalize_research once more with the changed draft, the turn's last check.";
+const REVIEW_GAP_IN_NOTES = ", or a gap AskRigor's own review names,";
+
+export function firstPassMessages(hasReviewGaps: boolean) {
+  const guidance = `This check passed (${PASS_SCOPE}): give the user the checked answer_draft now, ` +
+    `word for word, followed only by the lines this result gives for its end; ${WORD_FOR_WORD_IS_NOT_A_CHANGE}. A ` +
+    "note asking you to add or resend an input (study_map, findings_card, source_lines or community_leads) is for a " +
+    "later answer: send none of them again in this turn. Change the draft only to fix the answer itself (something a " +
+    "note here says is wrong in it, " +
+    (hasReviewGaps ? "a gap AskRigor's own review names, a missing or buried comparison included, " : "") +
+    "a limit listed here that changes what this person should believe or do, limits it repeats word for word, or an " +
+    "error you found in it) or to add the closing questions this result asks for; then call finalize_research once " +
+    "more with the changed draft, the turn's last check.";
+  const notesHeading = "Notes about the call (the check passed: a note asking you to add or resend an input is for " +
+    "a later answer and needs no new check in this turn; a note saying something in the answer is wrong" +
+    (hasReviewGaps ? REVIEW_GAP_IN_NOTES : "") + " is fixed in the draft now, and the changed draft is checked once more):";
+  return { guidance, notesHeading };
+}
+
 // A pass after a pass in the same turn (finalize_research's turn_already_passed), known from the carried state and the
 // round token without stored state.
-export const REPEAT_PASS_GUIDANCE = `This turn's check had already passed before this call (${PASS_SCOPE}), so this ` +
-  "result is the turn's last check: give this checked answer_draft now, word for word, followed only by the lines " +
-  "this result gives for its end, and don't call finalize_research again in this turn; make in the answer, with no " +
-  "further check, any fix its notes and limits call for, and add no closing questions the checked draft doesn't " +
-  `have. ${WORD_FOR_WORD_IS_NOT_A_CHANGE.charAt(0).toUpperCase()}${WORD_FOR_WORD_IS_NOT_A_CHANGE.slice(1)}.`;
-// The notes' heading under a passing check: a note asking for an input is for a later answer, and one saying the answer
-// is wrong is fixed now, checked once more after a first pass, and with no further check after a repeat pass.
-export const PASSING_NOTES_HEADING = "Notes about the call (the check passed: a note asking you to add or resend an " +
-  "input is for a later answer and needs no new check in this turn; a note saying something in the answer is wrong is " +
-  "fixed in the draft now, and the changed draft is checked once more):";
-export const REPEAT_PASS_NOTES_HEADING = "Notes about the call (this turn's check had already passed: a note asking " +
-  "you to add or resend an input is for a later answer; a note saying something in the answer is wrong is fixed in " +
-  "the answer, with no further check in this turn):";
+export function repeatPassMessages(hasReviewGaps: boolean) {
+  const guidance = `This turn's check had already passed before this call (${PASS_SCOPE}), so this ` +
+    "result is the turn's last check: give this checked answer_draft now, word for word, followed only by the lines " +
+    "this result gives for its end, and don't call finalize_research again in this turn; make in the answer, with no " +
+    "further check, any fix its notes and limits call for, " +
+    (hasReviewGaps ? "the gaps AskRigor's own review names included, " : "") +
+    "and add no closing questions the checked draft doesn't have. " +
+    `${WORD_FOR_WORD_IS_NOT_A_CHANGE.charAt(0).toUpperCase()}${WORD_FOR_WORD_IS_NOT_A_CHANGE.slice(1)}.`;
+  const notesHeading = "Notes about the call (this turn's check had already passed: a note asking you to add or " +
+    "resend an input is for a later answer; a note saying something in the answer is wrong" +
+    (hasReviewGaps ? REVIEW_GAP_IN_NOTES : "") + " is fixed in the answer, with no further check in this turn):";
+  return { guidance, notesHeading };
+}
+
+export const { guidance: FIRST_PASS_GUIDANCE, notesHeading: PASSING_NOTES_HEADING } = firstPassMessages(false);
+export const { guidance: REPEAT_PASS_GUIDANCE, notesHeading: REPEAT_PASS_NOTES_HEADING } = repeatPassMessages(false);
 // Greptile's review of 12 Nov 2026 (P2): REPEAT_PASS_GUIDANCE says not to call finalize_research again, while the notes
 // of the same result could still end "check the answer again" (on a dev account a new concern from the meaning judge
 // adds such a note after an earlier pass), and the result still asked for closing questions, which the guidance says
