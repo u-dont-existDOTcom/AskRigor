@@ -65,6 +65,7 @@ DATABASE_URL="$admin_url" npx tsx \
 
 # Verify the production export against real migrated tables and a second, isolated restore database.
 docker cp infra/living-evidence-production/export-research-record.sh "$container_name:/tmp/export-research-record.sh"
+docker cp infra/living-evidence-production/restore-research-record.sh "$container_name:/tmp/restore-research-record.sh"
 docker cp scripts/check-research-record-export.sh "$container_name:/tmp/check-research-record-export.sh"
 docker exec "$container_name" bash /tmp/check-research-record-export.sh
 

@@ -2,6 +2,7 @@
 Description=Export the private AskRigor research record to a root-only daily archive
 After=docker.service
 Requires=docker.service
+OnFailure=askrigor-research-record-export-alert.service
 
 [Service]
 Type=oneshot

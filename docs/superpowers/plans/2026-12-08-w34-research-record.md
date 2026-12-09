@@ -55,7 +55,7 @@ The release operator checks free space for the database, write-ahead log and bac
 
 ### Scheduled recovery copy
 
-The 28 November host audit found no scheduled PostgreSQL dump. Release kits make individual rollback dumps in /opt/askrigor/rollbacks; they establish no recurring schedule or retention period. Provider snapshots are unverified. Stage 1 supplies a daily root-only export of the three durable record tables and their identity sequence. It keeps 14 UTC days in /var/lib/askrigor-research-record-exports on the database host. This protects against some database mistakes. Recovery after losing that host requires a separate copy off-host. Restore privately against corresponding account rows and review any later deletions before reconnecting readers.
+The 28 November host audit found no scheduled PostgreSQL dump. Release kits make individual rollback dumps in /opt/askrigor/rollbacks; they establish no recurring schedule or retention period. Provider snapshots are unverified. Stage 1 supplies a daily root-only export of the three durable record tables, their identity sequence and the minimum parent account fields for an independent restore. All come from one database snapshot. It keeps 14 UTC days in /var/lib/askrigor-research-record-exports on the database host. This protects against some database mistakes. Recovery after losing that host requires a separate copy off-host. Restore privately into an empty, migrated database. The archive supplies inactive parent rows. Review any later erasures and separately re-establish account identity and access before reconnecting readers. Moving a copy off this disk is a later decision for the owner.
 
 ## Next stages
 
