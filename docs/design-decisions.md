@@ -278,6 +278,20 @@ Not done: changing the six checks; dropping the 22 Oct rule that a draft changed
 Why: a word list can't judge paraphrase, negation or relevance, works only in the languages it lists, and such fixes kept letting the same failure back in.\
 Not done: fixing a meaning check by adding words (the scout's English group-word list was dropped, 30 Oct, 201a). · Decided: 29 Sep 2026 (AskRigor's agent rules, from the shared development rules); refined 20 Oct.
 
+**Research declared outside health and safety gets no health-only declarations from the final check; the declaration
+never removes a blocking check, the safety question or the harm screen.**\
+Why: on 8 Dec 2026 the final check asked a theoretical-physics research for biomedical declarations, among them which
+product each study tested and how a lab prepared samples (lesson 128). On 9 Dec the owner chose to improve the general
+core (owner answer 482c) and wrote "i don't see why universal would have health stuff in there". The AI declares, with a
+reason, whether the research target touches health or safety, at registration and again at the final check, which goes
+only by its own call's declaration; where a key study comes from a biomedical index, the check still asks how full texts
+were searched and what each study tested.\
+Not done: a word list or model call deciding the scope (the AI declares it, in any language); a seventh blocking check;
+going by the registration's declaration when the final check has none (research can turn out to touch health); a limit
+in every such answer (the panel shows it instead); any protocol change, which waits for the owner's decisions on the
+core's redesign. · Decided: 9 Dec 2026, under owner answer 482c; built behind `ASKRIGOR_HEALTH_DECLARATION`, off, not
+released.
+
 **A second model, the meaning judge, reads what exact checks can't, but only adds notes and never stops an answer; it is for the owner's own test accounts and stays off until measured.**\
 Why: in tests, model checkers found about a third to a half of what the regression judges found, with false alarms, so they fit as a second opinion, not a gate.\
 Not done: a model check on other people's answers before payments and a privacy change (their health details would go to the model's company). · Decided: 2 Nov 2026 (owner answer 221); models measured 30 Oct (198a).

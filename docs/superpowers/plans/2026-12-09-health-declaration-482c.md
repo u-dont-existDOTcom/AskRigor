@@ -35,4 +35,8 @@ Use Node 24.18.0 and npm ci. Verify both protocol digests and source anchors. Ru
 
 Release together with W36 after the owner's approval. For whichever branch merges second, merge main into it, regenerate the vocabulary with `--write` if different, run `tests/finalize-debug-report.test.ts` and run the full gate on that merged head. The first rollout uses trial mode on the owner's dev account. The tool-list wording and the core redesign remain separate release decisions.
 
-Status · Plan and base checks complete. Implementation and verification tracked in the draft.
+Status · Implementation, panel and documentation complete on the draft. The twenty-six final-check cases
+and ten registration tests exercise the real receipt and gate paths. The largest measured receipt was 534 characters.
+With HRP’s core, the ChatGPT result measured 57,767 bytes without a declaration, 58,650 with a 300-character ASCII
+reason and 59,250 with a 300-character three-byte reason. All three carried the core. The final verification run and
+release gates are tracked on the draft.
