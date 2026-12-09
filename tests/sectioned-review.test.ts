@@ -36,3 +36,23 @@ describe("sectioned review packets", () => {
     }
   });
 });
+
+describe("cross-pass review", () => {
+  it("sends indexed part readings after the parts, and keeps one copy of a repeated gap", async () => {
+    const { reviewAcrossParts, orderedReviewGaps } = await import("../apps/research-mcp/src/sectioned-review.js");
+    const gap = { kind: "wrong" as const, what: "wrong date", add: "Correct the date.", next_question: "Which year?" };
+    const reviews = [{ gaps: [gap, gap], searches: 0 }, undefined, { gaps: [gap], searches: 1 }, undefined];
+    const long = { ...source, answer: source.answer + "z".repeat(2_000) };
+    const actual = await reviewAcrossParts(long, cutReviewParts(long.answer), reviews, async request => {
+      expect(request.bundle).toMatchObject({ opening: long.answer.slice(0, 1_500), first_cross_index: 4,
+        part_reviews: [{ part: 1, reviewed: true, gaps: [{ index: 1 }, { index: 2 }] },
+          { part: 2, reviewed: false, gaps: [] }, { part: 3, reviewed: true, gaps: [{ index: 3 }] },
+          { part: 4, reviewed: false, gaps: [] }] });
+      return { json: { gaps: [gap], duplicates: [
+        { drop: 2, keep: 1 }, { drop: 1, keep: 2 }, { drop: 3, keep: 4 }, { drop: 4, keep: 1 }, { drop: 1, keep: 8 },
+      ] }, searches: 0 };
+    }, key);
+    expect(actual.reviewed).toBe(true);
+    expect(orderedReviewGaps(actual).map(p => p.index)).toEqual([4, 1]);
+  });
+});
