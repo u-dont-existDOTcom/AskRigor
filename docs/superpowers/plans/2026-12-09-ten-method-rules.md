@@ -31,4 +31,4 @@ When the second of the two drafts merges, keep both QA9 additions in order. Plac
 - Run `npm run check:private-maps -- range origin/research/users-guides-methodology-audit-20261205..HEAD`. Keep the frozen tool list and final-check blocking scope unchanged.
 - Verify the five worked cases and include them in the next release's acceptance. The owner's approval is required before release.
 
-Status: Plan committed. The draft checklist records each subsequent checkpoint.
+Status: All ten insertions, manifest pins, edit history, rewind and protocol tests, release acceptance cases, and the design decision are committed. The targeted suite passed 941 tests in 89 files, and typecheck passed. The prepublication private-map check passed. The draft #656 checklist and description record final-head verification and the remaining release acceptance work.
