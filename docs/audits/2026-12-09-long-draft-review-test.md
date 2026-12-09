@@ -12,6 +12,9 @@ answer 485b).
   and 2 web searches a call, Opus 5.5 at medium effort, and a 60-second limit a call.
 - **Where the calls ran:** a Claude Code session on the owner's Claude plan, with
   `claude -p --model claude-opus-5-5 --effort medium`. All 94 calls reported no API key. Nothing was billed to one.
+- **The model that actually read:** on the two answers that share one topic, every call's record lists Anthropic's
+  older model, `claude-opus-5`, beside Opus 5.5: Opus 5.5 passed those reviews to it, as its safety settings do on some
+  topics. This was found on 9 December 2026, after the test; the figures include those reviews.
 - **Answers:** six saved long answers from the owner's own research, of 33,000 to 55,000 units. They are not
   published, and neither are their topics. Their faults were already known: audits written before this test had
   listed 30 core faults in them.
@@ -80,6 +83,8 @@ scaled by each way's measured cost:
 
 ## Limits
 
+- **Two answers read by an older model.** On one topic (two of the six answers) Opus 5.5 passed every review to
+  Claude Opus 5, so those answers test the older model.
 - **Small sample.** Six answers (two topics appear twice) and one reconstruction, each run twice. Differences under
   about 0.3 faults per run are noise.
 - **A lower bound.** The known faults are those the earlier audits found, so they set a lower bound. The reviews also
