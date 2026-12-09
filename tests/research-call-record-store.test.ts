@@ -106,6 +106,7 @@ describe("content-free call record store", () => {
     expect(inserts.map(({ values }) => values.slice(9))).toEqual([[null, "aside"], [null, null]]);
     const rows = await store.list("synthetic-account-a", now);
     expect(statements.at(-1)!.sql).toContain("duration_ms, plan_next, plan_lane FROM living_evidence.research_call_record");
+    expect(statements.at(-1)!.sql).toContain("ORDER BY received_at DESC, insertion_id DESC LIMIT 500");
     expect(rows[0]).toMatchObject({ action: "register_plain_answer", planLane: "light" });
     expect(rows[0]).not.toHaveProperty("planNext");
     expect(rows[1]).toMatchObject({ action: "plan_research", planNext: "ask" });
@@ -150,6 +151,21 @@ describe("content-free call record store", () => {
     expect(rows).toHaveLength(500);
     expect(rows.map((row) => row.receivedAt.getTime()))
       .toEqual(Array.from({ length: 500 }, (_, index) => now.getTime() - index));
+  });
+
+  it("keeps the newest insertions when the 500-call limit cuts through identical timestamps", async () => {
+    const store = new InMemoryResearchCallRecordStore();
+    const sameTime = entry();
+    for (let durationMs = 0; durationMs <= 500; durationMs++) await store.record({ ...sameTime, durationMs });
+    // Inserting an older call last must not put it ahead of a more recently received one.
+    const earlier = { ...entry(new Date(now.getTime() - 1)), durationMs: 999 };
+    await store.record(earlier);
+    const expected = Array.from({ length: 500 }, (_, index) => 500 - index);
+    for (let read = 0; read < 2; read++) {
+      const rows = await store.list(sameTime.accountKey, now);
+      expect(rows.map(row => row.durationMs)).toEqual(expected);
+    }
+    expect(await store.list(sameTime.accountKey, now, now)).toEqual([earlier]);
   });
 
   // The server builds the production record from the research-access store, on its pool and schema (no second pool);

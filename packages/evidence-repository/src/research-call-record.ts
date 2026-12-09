@@ -80,7 +80,8 @@ export class InMemoryResearchCallRecordStore implements ResearchCallRecordStore 
   async record(entry: ResearchCallRecordEntry): Promise<void> {
     const before = cutoff(entry.receivedAt);
     this.entries = this.entries.filter((row) => row.accountKey !== entry.accountKey || row.receivedAt >= before);
-    this.entries.push(copy(entry));
+    // Stable sorting by receivedAt then leaves equal timestamps in newest insertion order.
+    this.entries.unshift(copy(entry));
   }
 
   async list(accountKey: string, now: Date, before?: Date): Promise<ResearchCallRecordEntry[]> {
@@ -131,7 +132,7 @@ export class PostgresResearchCallRecordStore implements ResearchCallRecordStore 
       plan_lane: ResearchPlanLane | null;
     }>(`SELECT account_key, received_at, tool, action, route, chatgpt, outcome, code, duration_ms, plan_next, plan_lane
       FROM ${this.table} WHERE account_key = $1 AND received_at > $2 AND ($3::timestamptz IS NULL OR received_at < $3)
-      ORDER BY received_at DESC LIMIT 500`,
+      ORDER BY received_at DESC, insertion_id DESC LIMIT 500`,
     [accountKey, cutoff(now), before ?? null]);
     return result.rows.map((row) => ({ accountKey: row.account_key, receivedAt: row.received_at,
       tool: row.tool, action: row.action, route: row.route, chatgpt: row.chatgpt, outcome: row.outcome,

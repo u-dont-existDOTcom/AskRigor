@@ -1158,6 +1158,14 @@ async function verifyCallRecord(context: { admin: Pool; restricted: Pool; checks
   const planRows = await record.list(planKey, at);
   assert(planRows.length === 2 && planRows[0]?.planNext === "ask" && !Object.hasOwn(planRows[1]!, "planNext"),
     "CALL_RECORD_PLAN_DECISION_WRONG");
+  // The tool can complete two plans in the same millisecond. The second write must lead that tie,
+  // and the inspect inserted between them still sorts last because it has an earlier timestamp.
+  await record.record({ ...entry, accountKey: planKey, action: "plan_research", planNext: "go_on" });
+  const tied = await record.list(planKey, at);
+  assert(isDeepStrictEqual(tied.map((row) => [row.action, row.planNext]), [
+    ["plan_research", "go_on"], ["plan_research", "ask"], ["inspect", undefined],
+  ]), "CALL_RECORD_EQUAL_TIMESTAMPS_NOT_NEWEST_INSERTION_FIRST");
+  checks.push("list_calls_equal_timestamps_order_by_newest_insertion_under_restricted_role");
   await restricted.query(`DELETE FROM ${SCHEMA}.research_call_record WHERE account_key IN ($1, $2, $3)`,
     [accountKey, otherKey, planKey]);
   checks.push("call_record_kept_7_days_own_account_only");

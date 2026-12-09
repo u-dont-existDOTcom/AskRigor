@@ -272,7 +272,11 @@ describe("list_calls", () => {
 
   // Owner answer 289a: list_calls shows plan_research's decision beside its action, taken from the menu AskRigor made,
   // through the real access handler and the real recording.
-  it("shows plan_research's decision, ask or go on, beside its action", async () => {
+  it("shows plan_research's decision, ask or go on, beside its action", async ({ onTestFinished }) => {
+    const receivedAt = new Date();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(receivedAt);
+    onTestFinished(() => { vi.useRealTimers(); });
     const store = new InMemoryResearchCallRecordStore();
     const planner = "synthetic-call-record-planner";
     await service.acceptFreeContributor(planner, { noticeVersion: RESEARCH_USE_NOTICE_VERSION,
@@ -292,10 +296,13 @@ describe("list_calls", () => {
       person_answered: true } }, signedIn);
     expect(asked.structuredContent).toMatchObject({ researchMenu: { next: "ask" } });
     expect(goneOn.structuredContent).toMatchObject({ researchMenu: { next: "go_on" } });
+    // Both plans arrived in one millisecond. Keep inspect later so the tie under test is exactly the two decisions.
+    vi.setSystemTime(receivedAt.getTime() + 1);
     await handler({ action: "inspect" }, signedIn);
     await waitForPendingCallRecords(store);
     const listed = await createManageResearchAccessHandler({ service, callRecord: store })({ action: "list_calls" }, signedIn);
     const calls = (listed.structuredContent as { calls: Array<Record<string, unknown>> }).calls;
+    expect(calls.slice(1).map(call => call.received_at)).toEqual([receivedAt.toISOString(), receivedAt.toISOString()]);
     expect(calls.map(({ action, plan_next }) => [action, plan_next])).toEqual([["inspect", undefined],
       ["plan_research", "go_on"], ["plan_research", "ask"]]);
     expect(calls[0]).not.toHaveProperty("plan_next");
@@ -389,10 +396,10 @@ describe("list_calls", () => {
     // A limit of 2 would end inside the three calls at the same time: the page ends before them.
     const first = (await handler({ action: "list_calls", callsPage: { limit: 2 } }, auth)).structuredContent as Listed;
     expect(first.calls.map(({ duration_ms }) => duration_ms)).toEqual([100]);
-    // The next page starts with them and, since they start it, shows all three.
+    // The next page starts with the tied calls and shows all three, most recently inserted first.
     const second = (await handler({ action: "list_calls", callsPage: { before: first.calls_page.next_before, limit: 2 } },
       auth)).structuredContent as Listed;
-    expect(second.calls.map(({ duration_ms }) => duration_ms).sort()).toEqual([101, 102, 103]);
+    expect(second.calls.map(({ duration_ms }) => duration_ms)).toEqual([103, 102, 101]);
     const third = (await handler({ action: "list_calls", callsPage: { before: second.calls_page.next_before, limit: 2 } },
       auth)).structuredContent as Listed;
     expect(third.calls.map(({ duration_ms }) => duration_ms)).toEqual([104]);
