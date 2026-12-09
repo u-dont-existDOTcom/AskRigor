@@ -431,3 +431,15 @@ Candidate sequence using existing tools and current policy:
 ### Time evidence from this run
 
 The signed receipt timestamps span 20 minutes 45 seconds between the first research receipt (2026-12-09 00:39:38 UTC) and the late plain-answer registration (01:00:23 UTC). This is a verified receipt span, not total end-to-end answer latency and not a clean research-time measurement, because the plain answer should have been registered before the first search. There is no reliable per-stage timing for this run. Use the existing local benchmark runner's wall-time, turn, token and tool-call timing metrics to measure the next runs; do not invent a speedup estimate.
+
+### Benchmark harness smoke test
+
+The existing Claude evaluation runner was exercised in setup-only mode against current main (commit 48919464). The first attempt correctly refused to create a worktree in system temporary storage. After checking the authorized HDD mount (/mnt/hdd, 55 GB free at the time), the runner was directed to its approved workspace under /mnt/hdd/storage/joel/development-worktrees/AskRigor/answer-quality-speed-runner. It then:
+- created a linked worktree on the HDD;
+- installed dependencies because the worktree's package lock differed;
+- built successfully;
+- started the AskRigor server on localhost;
+- passed the health check and returned 35 tools from MCP tools/list;
+- stopped the server and confirmed the port closed.
+
+No Claude model call, API inference, research run, deployment or production change occurred. This verifies the harness can be prepared on the authorized workspace; it does not validate answer quality or benchmark timing.
