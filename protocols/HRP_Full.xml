@@ -4163,6 +4163,11 @@
    CannotAutomaticallySupport: absolute incidence without external denominator data.
   </Design>
 
+  <Design id="test_negative_or_care_seeking_sample">
+   CanSupport: associations with the tested-for outcome under the stated eligibility criteria, including medically attended or hospitalised illness; causal effects when confounding, comparable exposure opportunity, test accuracy, effects on comparison illnesses and differential selection between positive and negative groups are adequately addressed.
+   CannotAutomaticallySupport: effects on untested populations, milder or silent infection, or estimates combining different testing reasons without accounting for their selection mechanisms; comparability across clinical definitions, settings or tests.
+  </Design>
+
   <Design id="case_only">
    CanSupport: characteristics or subtype differences among selected cases.
    CannotAutomaticallySupport: overall exposure-related event risk or population incidence.
