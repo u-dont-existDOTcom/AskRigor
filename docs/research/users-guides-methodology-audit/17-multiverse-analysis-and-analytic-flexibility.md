@@ -98,12 +98,12 @@ This is especially important in systematic reviews and community evidence. Searc
 
 Do not mix corpus discovery with prevalence estimation. A directional search for benefit, harm or failure is useful for finding phenotypes and missing hypotheses, but it cannot define the denominator for estimating how common those outcomes are.
 
-AskRigor's existing forum-analysis design already separates:
+The forum-analysis design drafted in [closed, unmerged PR #210](https://github.com/u-dont-existDOTcom/AskRigor/pull/210) (September 2026) would separate:
 - a frozen, directionally neutral primary corpus and explicit denominator;
 - outcome-directed sensitivity/discovery searches outside that denominator;
 - robustness checks across neutral-query variants, providers, leave-one-query-out, thread versus user units, strict versus inclusive attribution, anonymous reports, time strata and complete-only retrieval.
 
-Those sensitivity cases may change the qualitative interpretation, but they do not silently alter the primary prevalence denominator. Forum reports are not random population samples, so ordinary population confidence intervals are not justified without a sampling model.
+Under that proposal, sensitivity cases may change the qualitative interpretation while leaving the primary prevalence denominator fixed. On main, HRP separates the strict-core corpus from broader discovery or sensitivity corpora and reports results with and without low-quality or snippet-only items. Forum reports are not random population samples, so ordinary population confidence intervals are not justified without a sampling model.
 
 ### 1.7 Invalid / deliberately misspecified stress tests
 
@@ -237,7 +237,8 @@ These issues are partly documented in the existing Users' Guides/Borenstein/Coch
 - study-method-audit.ts has a 13-domain study audit, including registration_protocol_and_analysis_plan, outcomes_measurement_and_selective_reporting, results_uncertainty_and_analysis_flexibility, data_code_and_reproducibility, and replication_contradiction_and_evidence_ancestry.
 - review-method-audit.ts has pooling_models_prediction_and_sensitivity and missing_results_small_study_and_publication_bias.
 - study-lab.ts already has influence analyses such as leave-one-out, exclusion of high-concern studies, outcome reclassification, alternative models and alternative bias assumptions.
-- The forum-analysis design has a frozen neutral primary corpus, separate directional sensitivity/discovery corpus, denominator controls and corpus-robustness views.
+
+The frozen neutral denominator, separate directional discovery searches and corpus-robustness views were proposed in closed, unmerged PR #210. Main provides HRP's strict-core and broader forum corpora with low-quality-item sensitivity reporting.
 
 These are meaningful partial controls. However, the study/review audits currently record one narrative finding per domain; they do not create a structured, queryable registry of all candidate analytical choices, dependencies, equivalence classes, result-level outputs, DGP scenarios and validation provenance.
 
@@ -297,7 +298,7 @@ Do not build a giant general-purpose engine first. Compose the current audits wi
 9. Bootstrap resamples versus independent outer simulations: denominators and uncertainty roles remain distinct.
 10. Failed fits, boundary hits and unavailable intervals: retained in the all-run denominator and reported separately from accepted-only results.
 11. Analyst/LLM disagreement: proposals enter discovery only; no vote or consensus score becomes scientific authority.
-12. Forum directional searches: may discover cases but cannot enter the frozen neutral primary denominator.
+12. Forum directional searches (proposed in closed, unmerged PR #210, absent from main): may discover cases outside the frozen neutral primary denominator.
 13. Meta-analysis with shared controls/repeated outcomes: dependent estimates are modeled or separated, not counted as independent.
 14. Study audit with only abstract/partial text: report reported_only/partial/inaccessible; do not claim the full multiverse was enumerated.
 15. No material analysis flexibility or no data/code access: explain why a full multiverse is not possible; do not force an empty multiverse or block a bounded appraisal.
@@ -313,7 +314,7 @@ Do not build a giant general-purpose engine first. Compose the current audits wi
 - Auspurg (2025), critique of indiscriminate Cartesian multiverses: https://pubmed.ncbi.nlm.nih.gov/41115196/
 - Ganslmeier & Vlandas (2025), reply: https://www.pnas.org/doi/full/10.1073/pnas.2523374122
 - Bertran, Fogliato & Wu (2026), Many AI Analysts, One Dataset: https://doi.org/10.1073/pnas.2606495123
-- Community-corpus multiverse and denominator controls: the existing AskRigor forum-analysis design, especially its neutral-primary versus directional-sensitivity separation and robustness views.
+- Community-corpus multiverse and denominator controls: [closed, unmerged PR #210](https://github.com/u-dont-existDOTcom/AskRigor/pull/210) proposed separating the neutral primary corpus from directional sensitivity searches and reporting corpus robustness. Those proposed controls are absent from main.
 
 This is a bounded synthesis of the major methodological ideas relevant to AskRigor, not a claim that every multiverse method in every discipline has been exhaustively reviewed.
 
