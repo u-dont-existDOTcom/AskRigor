@@ -61,22 +61,23 @@ describe("durable research record capture", () => {
     for (const route of ["/mcp", "/mcp/claude", "/mcp/gemini"]) {
       const response = await record.finished({ ...base, route, arguments: { query: "paper", later_inputs: { research_note: note } } }, {}, []);
       const row = entries.at(-1)!;
-      if (route === "/mcp/gemini") {
-        expect(researchRecordNote(row.arguments)).toEqual({});
-        expect(response).toBe("This step was kept in your research record, but this app does not yet save the AI's own notes.");
-      } else {
-        expect(researchRecordNote(row.arguments)).toEqual({ note });
-        expect(response).toBe("This step was kept in your research record.\n" + RESEARCH_NOTE_GUIDANCE);
-        expect(row.result).toMatchObject({ content: [{ text: response }], structuredContent: { research_record_guidance: response } });
+      expect(researchRecordNote(row.arguments)).toEqual({ note });
+      expect(response).toBe(route === "/mcp/gemini" ? "This step was kept in your research record with the AI's note."
+        : "This step was kept in your research record.\n" + RESEARCH_NOTE_GUIDANCE);
+      expect(row.result).toMatchObject({ content: [{ text: response }], structuredContent: { research_record_guidance: response } });
+    }
+    expect(await record.finished({ ...base, route: "/mcp/gemini" }, {}, [])).toContain("without an AI note");
+    for (const route of ["/mcp", "/mcp/gemini"]) {
+      for (const value of [{ mistake: true }, "💡".repeat(8001)]) {
+        const response = await record.finished({ ...base, route, arguments: { later_inputs: { research_note: value } } }, {}, []);
+        expect(response).toContain(typeof value === "string" ? "8,000 characters" : "complete arguments");
+        expect(entries.at(-1)?.arguments).toEqual({ later_inputs: { research_note: value } });
+        expect(researchRecordNote(entries.at(-1)?.arguments)).toEqual(typeof value === "string" ?
+          { note: value, previewEnd: 16_000 } : { invalid: true });
       }
     }
-    for (const value of [{ mistake: true }, "💡".repeat(8001)]) {
-      const response = await record.finished({ ...base, arguments: { later_inputs: { research_note: value } } }, {}, []);
-      expect(response).toContain("8,000 characters");
-      expect(entries.at(-1)?.arguments).toEqual({ later_inputs: { research_note: value } });
-      expect(researchRecordNote(entries.at(-1)?.arguments)).toEqual({ invalid: true });
-    }
-    expect(researchRecordNote({ later_inputs: { research_note: "💡".repeat(8000) } }).note).toBe("💡".repeat(8000));
+    const limit = "💡".repeat(8000);
+    expect(researchRecordNote({ later_inputs: { research_note: limit } })).toEqual({ note: limit });
   });
 
   it("records no ordinary account on default, honours its later opt-in, and honours a dev account's saved off", async () => {

@@ -27,8 +27,9 @@ function words(value: unknown): string | null {
 /** A note may label an actual draft. Its unlabelled conclusions and plans are never treated as an answer draft. */
 function noteDraft(note: string | undefined): string | null {
   if (!note) return null;
-  const label = [...note.matchAll(/^Draft:[ \t]*/gimu)].at(-1);
-  return label ? words(note.slice(label.index + label[0].length)) : null;
+  let start: number | undefined;
+  for (const label of note.matchAll(/^Draft:[ \t]*/gimu)) start = label.index + label[0].length;
+  return start === undefined ? null : words(note.slice(start));
 }
 
 export function reconstructResearchStep(step: ResearchRecordStep) {
@@ -62,7 +63,7 @@ export function reconstructResearchStep(step: ResearchRecordStep) {
     source = { ...stamp, tool: step.tool, source: identity, read: step.result };
   }
 
-  const { note } = researchRecordNote(args);
+  const { note, previewEnd } = researchRecordNote(args);
   const registration = step.tool === "manage_research_access" && args.action === "register_plain_answer";
   const plain = registration ? object(args.plainAnswer) : {};
   const researchId = registration && body.ok === true ? words(body.research_record_id) : null;
@@ -72,7 +73,7 @@ export function reconstructResearchStep(step: ResearchRecordStep) {
   const draft = submitted ?? noteDraft(note) ?? words(plain.text);
   const question = words(plain.researchTarget) ?? (final ? words(args.research_target) ?? words(later.research_target) : null);
   return {
-    searches, source, question, researchId,
+    searches, source, question, researchId, notePreviewEnd: previewEnd,
     note: note === undefined ? null : { ...stamp, text: note },
     draft: draft === null ? null : { ...stamp, text: draft },
   };
@@ -133,7 +134,11 @@ export function renderResearchRecordStep(step: ResearchRecordStep, ordinal: numb
     lines.push(counts.filter((value) => value !== null).join(" · ") || "No count reported");
   }
   if (report.source !== null) lines.push(...sourceLines(report.source));
-  if (report.note !== null) lines.push(quoted("Note", report.note.text));
+  if (report.note !== null) {
+    const preview = report.note.text.slice(0, report.notePreviewEnd);
+    lines.push(quoted("Note", preview));
+    if (report.notePreviewEnd !== undefined) lines.push("[Note cut at 8,000 characters in this preview. The complete note is in the arguments below.]");
+  }
   if (report.draft !== null && report.draft.text !== noteDraft(report.note?.text)) lines.push(quoted("Draft", report.draft.text));
   return lines.join("\n") + "\n\n";
 }

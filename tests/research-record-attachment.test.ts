@@ -45,6 +45,24 @@ describe("the research-record attachment", () => {
     expect(() => reconstructResearchRecord(file.slice(0, -4))).toThrow();
   });
 
+  it("marks the Unicode note excerpt in the readable file and reconstructs the full note and draft from the data", async () => {
+    const prefix = "a".repeat(7_999) + "💡";
+    const note = prefix + "\nDraft: A whole answer written after the preview limit.";
+    const example = { ...step, route: "/mcp/gemini", app: "gemini", arguments: { later_inputs: { research_note: note } } };
+    const parts = [];
+    for await (const part of researchRecordAttachment("test-group", 1, "What came next?", async function* () { yield example; })) {
+      parts.push(part);
+    }
+    const file = parts.join("");
+    const preview = file.slice(0, file.indexOf("Complete data (JSON)"));
+    expect(preview).toContain(prefix + "\n[Note cut at 8,000 characters in this preview.");
+    expect(preview).not.toContain("A whole answer");
+    const rebuilt = reconstructResearchRecord(file);
+    expect(rebuilt.notes[0]?.text).toBe(note);
+    expect(rebuilt.steps[0]?.arguments).toEqual(example.arguments);
+    expect(rebuilt.lastDraft?.text).toBe("A whole answer written after the preview limit.");
+  });
+
   it("puts the registration's continuation ID in the readable part and offline reconstruction", async () => {
     const researchId = "synthetic-record-id";
     const registration = { ...step, tool: "manage_research_access", arguments: { action: "register_plain_answer" },

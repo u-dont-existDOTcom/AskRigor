@@ -1,4 +1,4 @@
-import { RESEARCH_NOTE_GUIDANCE, researchRecordMessage, researchRecordNote, type ResearchRecordReply, withoutResearchRecordInputs } from "./research-record-note.js";
+import { RESEARCH_NOTE_GUIDANCE, researchRecordMessage, researchRecordNote, type ResearchRecordReply } from "./research-record-note.js";
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { mkdir, open, opendir, unlink } from "node:fs/promises";
 import { dirname, join } from "node:path";
@@ -241,15 +241,20 @@ export class ResearchRecordCapture {
       if (!recordingOn) return registering ? off : undefined;
       const hint = chatHint(call.app, meta);
       const scrub = hint === undefined ? secrets : [...secrets, hint];
-      const argumentsToKeep = gemini ? withoutResearchRecordInputs(call.arguments) : call.arguments;
-      const repair = researchRecordNote(argumentsToKeep).invalid
-        ? "The submitted value is in the complete arguments; use plain text of up to 8,000 characters for a note. " : "";
+      const note = researchRecordNote(call.arguments);
+      const repair = note.invalid ? "The submitted value is in the complete arguments. Use plain text for a research note. "
+        : note.previewEnd !== undefined ? "The complete note was kept. The readable download shows its first 8,000 characters. " : "";
       const kept = registering ? "Your research record is on and this step was kept" : "This step was kept in your research record";
-      const clean = { ...call, arguments: JSON.parse(scrubResearchJson(argumentsToKeep, scrub)) as unknown,
+      const clean = { ...call, arguments: JSON.parse(scrubResearchJson(call.arguments, scrub)) as unknown,
         result: JSON.parse(scrubResearchJson(call.result, scrub)) as unknown };
       const grouping = researchRecordGrouping(clean, meta, this.options.env);
-      let notice: ResearchRecordReply = gemini ? kept + ", but this app does not yet save the AI's own notes."
-        : kept + ".\n" + repair + RESEARCH_NOTE_GUIDANCE;
+      let notice: ResearchRecordReply = kept + ".\n" + repair + RESEARCH_NOTE_GUIDANCE;
+      if (gemini) {
+        if (note.invalid) notice = kept + " with the submitted non-text note value in the complete arguments.";
+        else if (note.previewEnd !== undefined) notice = kept + " with the complete AI note, shown up to 8,000 characters in the readable download.";
+        else if (note.note !== undefined) notice = kept + " with the AI's note.";
+        else notice = kept + " without an AI note, which this app does not yet request.";
+      }
       if (registering && !gemini && grouping.registration) {
         const signing = researchReceiptSecretFromEnv(this.options.env);
         if (signing) {

@@ -46,7 +46,7 @@ function forgetRecordFields(page: string) {
   return { form, fields: { csrf: tokenFor(page, forgetAction), confirm: "yes", return: "/atlas/account", recordCsrf, recordSnapshot } };
 }
 
-async function researchFixture(dev = false) {
+async function researchFixture(dev = false, subject = SUBJECT) {
   let key = "";
   let active = true;
   let enabled = dev;
@@ -100,8 +100,8 @@ async function researchFixture(dev = false) {
     }),
   };
   const f = await fixture({ researchRecord: record });
-  key = researchAccountKeyForSubject(f.settings.identitySecret, SUBJECT);
-  return { ...f, rows, key, record, registrationIds, revoke() { active = false; if (!dev) rows.clear(); }, cookie: await f.signIn(), other: await f.signIn(OTHER_SUBJECT) };
+  key = researchAccountKeyForSubject(f.settings.identitySecret, subject);
+  return { ...f, rows, key, record, registrationIds, revoke() { active = false; if (!dev) rows.clear(); }, cookie: await f.signIn(subject), other: await f.signIn(subject === SUBJECT ? OTHER_SUBJECT : SUBJECT) };
 }
 
 describe("the signed-in Atlas research record", () => {
@@ -167,11 +167,31 @@ describe("the signed-in Atlas research record", () => {
     expect(download.response.headers.get("cache-control")).toBe("private, no-store");
     expect(download.response.headers.get("content-disposition")).toContain("attachment");
     expect(download.response.headers.get("content-type")).toMatch(/^text\/plain; charset=utf-8$/u);
-    expect(download.response.headers.get("content-disposition")).toContain('filename="askrigor-research.txt"');
     const data = decodeResearchRecordAttachment(download.body);
     verifyResearchRecordDownload(data);
     expect(data).toMatchObject({ research: grouped, stepCount: 150, steps: f.rows.get(grouped) });
     expect((await f.get(`${RECORD_PATH}/ungrouped`, f.cookie)).body).toContain("Private words 151");
+  });
+
+  it("gives every signed-in download a unique portable name without account, question or group identifiers", async () => {
+    const first = await researchFixture();
+    const second = await researchFixture(false, OTHER_SUBJECT);
+    first.rows.set(otherGroup, [step(9)]);
+    const nameFor = async (account: typeof first, id: string, label: string) => {
+      const download = await account.get(`${RECORD_PATH}/${id}/download`, account.cookie);
+      expect(download.response.status).toBe(200);
+      const name = download.response.headers.get("content-disposition");
+      const utc = String.raw`\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}\.\d{3}Z`;
+      const uuid = "[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}";
+      expect(name).toMatch(new RegExp(`^attachment; filename="askrigor-${label}-${utc}-${uuid}\\.txt"$`, "u"));
+      return name;
+    };
+    const names = [await nameFor(first, grouped, "research"), await nameFor(first, grouped, "research")];
+    first.rows.get(grouped)!.push(step(10));
+    names.push(await nameFor(first, grouped, "research"), await nameFor(first, otherGroup, "research"),
+      await nameFor(second, grouped, "research"), await nameFor(first, "all", "whole-record"),
+      await nameFor(first, "ungrouped", "ungrouped-steps"));
+    expect(new Set(names).size).toBe(names.length);
   });
 
   it("inserts registration dividers in time order without claiming or erasing nearby steps", async () => {

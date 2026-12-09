@@ -6,11 +6,15 @@ function object(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** The complete arguments stay in the private record. Only a bounded plain-text value is a note. */
-export function researchRecordNote(args: unknown): { note?: string; invalid?: true } {
+/** Keep the whole submitted string; limit only the readable preview, on a Unicode code-point boundary. */
+export function researchRecordNote(args: unknown): { note?: string; previewEnd?: number; invalid?: true } {
   if (!object(args) || !object(args.later_inputs) || !Object.hasOwn(args.later_inputs, "research_note")) return {};
   const note = args.later_inputs.research_note;
-  return typeof note === "string" && [...note].length <= NOTE_LIMIT ? { note } : { invalid: true };
+  if (typeof note !== "string") return { invalid: true };
+  if (note.length <= NOTE_LIMIT) return { note };
+  let end = 0;
+  for (let count = 0; count < NOTE_LIMIT && end < note.length; count++) end += note.codePointAt(end)! > 0xffff ? 2 : 1;
+  return end < note.length ? { note, previewEnd: end } : { note };
 }
 
 /** Keep private record metadata out of tool execution and the independent diagnostic log. */

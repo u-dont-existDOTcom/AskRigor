@@ -85,13 +85,19 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
     const dispatch = this.onmessage;
     this.onmessage = (message, extra) => {
       if (isJSONRPCRequest(message) && message.method === "tools/call") {
+        const requestId = message.id;
         const diagnostics: SearchDiagnostics = { attemptedSources: new Set() };
         let complete: ReturnType<typeof this.observe> = undefined;
         try {
           complete = this.observe(message.params, extra, diagnostics);
         } catch { /* Diagnostics must leave the call unchanged. */ }
+        // Gemini has strict, app-specific validators. Observe the original request, then hand the SDK only tool inputs.
+        if (this.route === "/mcp/gemini" && message.params) {
+          const args = withoutResearchRecordInputs(message.params.arguments);
+          if (args !== message.params.arguments) message = { ...message, params: { ...message.params, arguments: args } };
+        }
         if (complete !== undefined) {
-          this.calls.set(message.id, complete);
+          this.calls.set(requestId, complete);
           observeSearchAttempts(diagnostics, () => dispatch?.(message, extra));
           return;
         }

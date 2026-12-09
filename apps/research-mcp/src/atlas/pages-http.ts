@@ -2,7 +2,7 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { fullCallLogByDefault, fullCallLogPreference } from "../research-full-call-log.js";
 import { keepFailedSearches } from "../failed-search-preference.js";
-import { timingSafeEqual } from "node:crypto";
+import { randomUUID, timingSafeEqual } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { createRemoteJWKSet } from "jose";
@@ -1293,9 +1293,12 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       if (!ids.length && (notices === undefined || (!notices.length && !await store.enabled(key)))) return notFound();
       const question = whole || group === "ungrouped" || request.method === "HEAD" ? null :
         (await store.list(key)).groups.find((entry) => entry.id === group)?.question ?? null;
+      const scope = whole ? "whole-record" : group === "ungrouped" ? "ungrouped-steps" : "research";
+      const utc = now.toISOString().replaceAll(":", "-");
+      const filename = `askrigor-${scope}-${utc}-${randomUUID()}.txt`;
       setPageHeaders(response);
       response.writeHead(200, { ...privateHeaders, "content-type": "text/plain; charset=utf-8",
-        "content-disposition": 'attachment; filename="askrigor-research.txt"' });
+        "content-disposition": `attachment; filename="${filename}"` });
       if (request.method === "HEAD") { response.end(); return; }
       // Freeze membership, then re-read each batch under this account; deletion takes effect during either pass.
       const read = (batch: string[]) => store.stepsById(key, batch);

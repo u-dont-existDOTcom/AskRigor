@@ -8,7 +8,7 @@ Save both halves of a finished MCP tool call, including errors and full-text rea
 
 An active dev account starts on and other accounts start off. The person's saved choice wins. Turning off pauses new steps. An ordinary account's revocation deletes its saved record only after a warning, a download offer and explicit confirmation. A status change without confirmation preserves the record. A developer account that leaves active status retains its existing record until the person explicitly confirms deletion on Atlas. Deleting just one research leaves other researches alone. The private Atlas account page shows 25 initially closed steps per page, so a 150-step research takes six pages. It offers a file for each research, a whole-record download that includes every shared or ungrouped step once in time and step-ID order, and dated counts of incomplete or missing writes. The maintainer can inspect an exact account in a terminal. Everyone else's default is an open decision for the owner.
 
-An eligible finished call reports whether its step was kept. A registration reports the account's recording status. A failed or uncertain write must leave a visible warning, including when PostgreSQL cannot confirm it in time. The tool's normal answer still reaches the caller. Gemini's acknowledgement also explains that its AI's own notes are unavailable until its next refresh.
+An eligible finished call reports whether its step was kept. A registration reports the account's recording status. A failed or uncertain write must leave a visible warning, including when PostgreSQL cannot confirm it in time. The tool's normal answer still reaches the caller. Gemini’s acknowledgement says whether this call supplied a note. Its next catalog refresh can advertise notes.
 
 ### Parent account lifetime
 
@@ -26,7 +26,7 @@ OpenAI documents the optional tool-call key `openai/session` as a conversation I
 - [Claude Code HTTP wire observations](https://github.com/anthropics/claude-code/issues/41836)
 - [Gemini CLI MCP client](https://github.com/google-gemini/gemini-cli/blob/main/packages/core/src/tools/mcp-client.ts)
 
-AskRigor sees what a research app sends to its tools. With recording on, ChatGPT and Claude can send a short optional note about a previous result, the next step and reason, or an external source and what it said. The app decides what to relay. AskRigor cannot independently retrieve its private reasoning, intervening chat text, browser pages or an unsubmitted answer. Gemini's notes wait for its next catalog refresh. Its calls and results are eligible under the same account preference.
+AskRigor sees what a research app sends to its tools. With recording on, ChatGPT and Claude can send a short optional note about a previous result, the next step and reason, or an external source and what it said. The app decides what to relay. AskRigor cannot independently retrieve its private reasoning, intervening chat text, browser pages or an unsubmitted answer. Gemini keeps voluntarily supplied notes now. Advertising them waits for its next catalog refresh. Its calls and results are eligible under the same account preference.
 
 ## Verification and release
 
