@@ -1,6 +1,6 @@
 # Browser pilot for the ChatGPT answering arm
 
-**Planned, unrun.** Twelve fresh chats, six R0 and six R1, on one ChatGPT browser surface. Each arm gets one draw for each of three cases × two passes. Stroke is development; EV and paper are validation for the frozen prompt comparison. This pilot checks whether the procedure works on this surface and describes individual outputs. With one draw per cell it cannot estimate repeatability within a cell.
+**Ran on 9 December 2026.** [Pilot record and blind grades](chatgpt-pilot/). The original plan called for twelve fresh chats, six R0 and six R1, on one ChatGPT browser surface. Each arm gets one draw for each of three cases × two passes. Stroke is development; EV and paper are validation for the frozen prompt comparison. This pilot checks whether the procedure works on this surface and describes individual outputs. With one draw per cell it cannot estimate repeatability within a cell.
 
 ## Frozen inputs
 
