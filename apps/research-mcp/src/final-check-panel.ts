@@ -1,3 +1,4 @@
+import { HEALTH_SCOPE_PANEL } from "./health-declaration.js";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import {
@@ -74,6 +75,7 @@ export function inlineFinalCheckAppBundle(bundle: string): string {
 // reader sees they were not shown as fixed (Codex's re-review of 17 Nov 2026), even when none is listed above. A check
 // that did not run (the meaning judge timed out, say) is no problem of the answer: one line names those apart (Fable's
 // check of 17 Nov 2026).
+// Owner answer 482c: research the AI declared outside health and safety says so above the fold, with its reason.
 export const FINAL_CHECK_PANEL_RENDER_SOURCE = String.raw`
 const COMPLETE_CHECKS_TIP = ${JSON.stringify(COMPLETE_CHECKS_TIP)};
 const CHECK_SCOPE = ${JSON.stringify(FINAL_CHECK_PANEL_SCOPE)};
@@ -91,6 +93,7 @@ const EVIDENCE_BASIS = ${JSON.stringify(EVIDENCE_EXPLORER_BASIS)};
 const EVIDENCE_EMPTY = ${JSON.stringify(EVIDENCE_EXPLORER_EMPTY)};
 const EVIDENCE_REPORT_ABSENT = ${JSON.stringify(EVIDENCE_REPORT_ABSENT)};
 const EVIDENCE_AMBIGUOUS_PAGE = ${JSON.stringify(EVIDENCE_AMBIGUOUS_PAGE)};
+const HEALTH_SCOPE = ${JSON.stringify(HEALTH_SCOPE_PANEL)};
 function sourceLineOutcome(line) {
   const place = line.text === "abstract" ? "the paper's abstract"
     : line.text === "search_copy" ? "a copy the AI supplied, not one AskRigor fetched itself" : "the paper's full text";
@@ -201,6 +204,13 @@ function renderFinalCheck(doc, structuredContent) {
     appendText("p", "As reported, a model's safety rules limited " + (safety === 1 ? "one research step" : safety + " research steps") +
       (listed ? "; the limits below say which, and who reports it." : "."));
   }
+  const healthScope = result.health_scope && typeof result.health_scope === "object" ? result.health_scope : undefined;
+  if (healthScope && healthScope.touches_health_or_safety === false &&
+      (result.status === "ready" || result.status === "ready_with_limits" || result.status === "not_ready")) {
+    const reason = typeof healthScope.reason === "string" ? healthScope.reason.trim() : "";
+    appendText("p", (healthScope.registered === true ? HEALTH_SCOPE.changedToOutside : HEALTH_SCOPE.outside) +
+      (reason === "" ? "" : " " + HEALTH_SCOPE.reasonLead + reason + "."));
+  }
   if (result.status === "ready" || result.status === "ready_with_limits") {
     const noted = typeof result.plain_answer_note === "string" && result.plain_answer_note.trim() !== "";
     if (noted) {
@@ -216,6 +226,9 @@ function renderFinalCheck(doc, structuredContent) {
     const checked = fold("What AskRigor checked" +
       (limits > 0 ? ", and this answer's " + limits + (limits === 1 ? " limit" : " limits") : ""));
     appendText("p", CHECK_SCOPE, checked);
+    if (healthScope && healthScope.touches_health_or_safety === true && healthScope.registered === false) {
+      appendText("p", HEALTH_SCOPE.changedToHealth, checked);
+    }
     appendText("p", "Key studies whose methods were audited: " + strings(sources.validated).length +
       ". Used only as leads: " + strings(sources.lead_only).length +
       ". Communities searched: " + strings(community.communities_searched).length + ".", checked);
