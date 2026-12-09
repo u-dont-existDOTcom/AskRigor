@@ -1,3 +1,4 @@
+import { ANY_FIELD_RUBRIC_CHANGES, ANY_FIELD_RUBRIC_VERSION } from "./health-declaration.js";
 import { createHash, randomUUID } from "node:crypto";
 import { closeSync, fsyncSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
@@ -454,11 +455,14 @@ export interface PlannerRules {
   indirect: boolean;
   /** Owner answer 457 (first-look.ts): lane first_look in step 4. Left out, it is off. */
   firstLook?: boolean;
+  /** Owner answer 482c (health-declaration.ts): the rubric's opening for questions in any field. Left out, it is off. */
+  anyField?: boolean;
 }
 const PLANNER_RULES: readonly PlannerRules[] = [false, true].flatMap((accounting) =>
-  [false, true].flatMap((indirect) => [false, true].map((firstLook) => ({ accounting, indirect, firstLook }))));
+  [false, true].flatMap((indirect) => [false, true].flatMap((firstLook) =>
+    [false, true].map((anyField) => ({ accounting, indirect, firstLook, anyField })))));
 
-function rubricWith({ accounting, indirect, firstLook }: PlannerRules): { text: string; version: string } {
+function rubricWith({ accounting, indirect, firstLook, anyField }: PlannerRules): { text: string; version: string } {
   // Owner answer 413a (24 November 2026): one paragraph at the end of step 3.
   let text = accounting
     ? RESEARCH_PLANNER_RUBRIC.replace(CLAIMS_RUBRIC_AFTER, () => `${CLAIMS_RUBRIC_AFTER}\n${CLAIMS_RUBRIC}`)
@@ -466,12 +470,14 @@ function rubricWith({ accounting, indirect, firstLook }: PlannerRules): { text: 
   if (indirect) for (const { from, to } of INDIRECT_RUBRIC_CHANGES) text = text.replace(from, () => to);
   // Owner answer 457 (2 December 2026): step 4's sentence on lane research, and text A after the paragraph on lane light.
   if (firstLook === true) for (const { from, to } of FIRST_LOOK_RUBRIC_CHANGES) text = text.replace(from, () => to);
+  // Owner answer 482c (9 December 2026): the rubric's opening sentence, for questions in any field.
+  if (anyField === true) for (const { from, to } of ANY_FIELD_RUBRIC_CHANGES) text = text.replace(from, () => to);
   return { text, version: `${RESEARCH_PLANNER_RUBRIC_VERSION}${accounting ? "+claims.2" : ""}${indirect ? "+indirect.1" : ""}` +
-    (firstLook === true ? FIRST_LOOK_RUBRIC_VERSION : "") };
+    (firstLook === true ? FIRST_LOOK_RUBRIC_VERSION : "") + (anyField === true ? ANY_FIELD_RUBRIC_VERSION : "") };
 }
 const RUBRICS = new Map(PLANNER_RULES.map((rules) => [rulesName(rules), Object.freeze(rubricWith(rules))]));
-function rulesName({ accounting, indirect, firstLook }: PlannerRules): string {
-  return `${accounting}:${indirect}${firstLook === true ? ":first_look" : ""}`;
+function rulesName({ accounting, indirect, firstLook, anyField }: PlannerRules): string {
+  return `${accounting}:${indirect}${firstLook === true ? ":first_look" : ""}${anyField === true ? ":any_field" : ""}`;
 }
 
 /** The rubric a plan with these rules is made with, and its version; with none, the rubric and version as they are. */
@@ -528,11 +534,14 @@ export interface ResearchPlannerSource {
   indirect?: boolean | undefined;
   /** Owner answer 457: lane first_look (first-look.ts), where ASKRIGOR_FIRST_LOOK holds for the account. */
   firstLook?: boolean | undefined;
+  /** Owner answer 482c: the rubric's opening for questions in any field, where ASKRIGOR_HEALTH_DECLARATION holds. */
+  anyField?: boolean | undefined;
 }
 
 /** The rules a registration's plan is made with. */
-const rulesOf = ({ accounting, indirect, firstLook }: ResearchPlannerSource): PlannerRules =>
-  ({ accounting: accounting === true, indirect: indirect === true, firstLook: firstLook === true });
+const rulesOf = ({ accounting, indirect, firstLook, anyField }: ResearchPlannerSource): PlannerRules =>
+  ({ accounting: accounting === true, indirect: indirect === true, firstLook: firstLook === true,
+    anyField: anyField === true });
 
 /** The JSON the planner reads. */
 export interface ResearchPlannerBundle {

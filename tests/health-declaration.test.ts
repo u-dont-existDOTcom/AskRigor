@@ -1,3 +1,4 @@
+import { RESEARCH_PLANNER_RUBRIC, RESEARCH_PLANNER_RUBRIC_VERSION, researchPlannerRubric } from "../apps/research-mcp/src/research-planner.js";
 import { laterInputShape, LATER_INPUTS_DESCRIPTION } from "../apps/research-mcp/src/later-inputs.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -231,4 +232,25 @@ describe("the later input", () => {
       expect(JSON.stringify(result.content)).toContain(health.HEALTH_QUESTION_ONLY_WITH_REGISTRATION);
     }
   });
+});
+
+describe("the server planner opening", () => {
+  const { from, to } = health.ANY_FIELD_RUBRIC_CHANGES[0]!;
+  it("preserves the base rubric and version", () => {
+    expect(RESEARCH_PLANNER_RUBRIC_VERSION).toBe("2026-11-27.3");
+    expect(RESEARCH_PLANNER_RUBRIC.split(from)).toHaveLength(2);
+    expect(RESEARCH_PLANNER_RUBRIC).not.toContain(to);
+  });
+  for (const accounting of [false, true]) for (const indirect of [false, true]) for (const firstLook of [false, true]) {
+    it(`only replaces the opening for accounting=${accounting}, indirect=${indirect}, firstLook=${firstLook}`, () => {
+      const rules = { accounting, indirect, firstLook };
+      const original = researchPlannerRubric(rules);
+      expect(researchPlannerRubric({ ...rules, anyField: false })).toBe(original);
+      const rubric = researchPlannerRubric({ ...rules, anyField: true });
+      expect(rubric).toEqual({ text: original.text.replace(from, to), version: original.version + "+any_field.1" });
+      expect(rubric.text.startsWith(to)).toBe(true);
+      expect(rubric.text.split(to)).toHaveLength(2);
+      expect(rubric.text).not.toContain(from);
+    });
+  }
 });
