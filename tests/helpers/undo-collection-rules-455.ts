@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { undoApprovedLessonRules } from "./undo-approved-lesson-rules.js";
 import { undoW14EvidenceAndContact } from "./undo-w14-evidence-and-contact.js";
 import { undoAnswerQuality } from "./undo-answer-quality.js";
+import { undoTenMethodsUniversal } from "./undo-ten-methods.js";
 
 type Delta = { from: { sha256: string }; to: { sha256: string }; edits: Array<[string, string]> };
 const record = (): { hrp: Delta; universal: Delta } => JSON.parse(readFileSync(new URL(
@@ -29,6 +30,7 @@ export function undoCollectionRules455Hrp(text: string): string {
 
 /** Universal 20.5.48 (owner answer 458 1a) back to 20.5.47, byte for byte; other versions pass through. */
 export function undoCollectionRules455Universal(text: string): string {
+  text = undoTenMethodsUniversal(text);
   if (!text.includes('version="20.5.48" revisionDate="2026-12-02"')) return text;
   return rewind(text, record().universal, "COLLECTION_RULES_455_UNIVERSAL");
 }

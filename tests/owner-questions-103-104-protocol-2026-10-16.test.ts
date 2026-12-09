@@ -31,7 +31,7 @@ const APPROVED = {
 // This rule already existed in 20.6.25; its wording is locked independently of the fixture and prior bytes.
 const RULE_ID = "ProposeDiscriminatingTest";
 const APPROVED_RULE = "When the evidence found cannot answer the question but methods that exist could, describe the test that would answer it as soon as those methods come up, without being asked: what is compared, the control condition, and what each result would show. Say it appears not to have been done only after an adequate search; a narrow search does not show that nobody has done it, and supposed barriers are not documented reasons.";
-const CURRENT_HRP = {"version": "20.6.54", "sha256": "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad"};
+const CURRENT_HRP = {"version": "20.6.55", "sha256": "a5b1850653177a9858f33f33a0129172a4cc09f8f85394beeeb002912472faed"};
 const PINS = {
   from: { version: "20.6.25", sha256: "f3f1d9d2f60eb0dd376d93a09910a7a26e3543b4cdb8f540298a977315d4beb5" },
   to: { version: "20.6.26", sha256: "e681ed981471a38ac93c1eb6c13fb86e70fc6e8cb55e07d517bfc715d97c6cfa" },
@@ -39,7 +39,7 @@ const PINS = {
   hrp20623: "6623056eab84a60a0a82ac33a5aa0145cb84725d1be60aedfa77faf3d69899bd",
   hrp20622: "da82943f56614783d9316bd9a7d87a3233bf8c03255f20c88cc7bfefa39d73e9",
   hrp20621: "e43fcb2174645f30fc7d8e7f143e2d17403c69d39d5824efc1d6a0d764bf68d7",
-  universal: { version: "20.5.48", sha256: "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654" },
+  universal: { version: "20.5.49", sha256: "84b0ac09bbbbbbe232cd5222ae91e8725deaeb53cfd73afac0716666e6073fbe" },
 } as const;
 const CASE_ID = "FormSpecificForumReports";
 const CASE_XML = `  <Case id="FormSpecificForumReports">
@@ -121,12 +121,12 @@ describe("owner-approved questions 103 and 104: 103 a, 104a (2026-10-16)", () =>
     ), "utf8")).hrp as Edits;
     expect(hash(await undoReadDepth(await loadCurrent(), "hrp"))).toBe(readDepth.from.sha256);
     await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: CURRENT_HRP.version, revisionDate: "2026-12-03", sha256: CURRENT_HRP.sha256,
+      name: "HRP", version: CURRENT_HRP.version, revisionDate: "2026-12-09", sha256: CURRENT_HRP.sha256,
     });
     const universal = await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8");
     expect(hash(universal)).toBe(PINS.universal.sha256);
     await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: PINS.universal.version, revisionDate: "2026-12-02",
+      name: "AskRigor.com universal saved instructions", version: PINS.universal.version, revisionDate: "2026-12-09",
       sha256: PINS.universal.sha256,
     });
   });
@@ -159,7 +159,7 @@ describe("owner-approved questions 103 and 104: 103 a, 104a (2026-10-16)", () =>
     const bytes = await readFile(new URL("protocols/HRP_Full.xml", ROOT));
     const { manifest, sections, text } = await loadProtocolSectionSnapshot("hrp");
     expect(text).toBe(bytes.toString("utf8"));
-    expect(manifest).toEqual({ name: "HRP", version: CURRENT_HRP.version, revisionDate: "2026-12-03", sha256: CURRENT_HRP.sha256 });
+    expect(manifest).toEqual({ name: "HRP", version: CURRENT_HRP.version, revisionDate: "2026-12-09", sha256: CURRENT_HRP.sha256 });
     const [found, ...others] = protocolNamedElements(text, CASE_ID);
     expect(others).toEqual([]);
     expect(found).toMatchObject({ tag: "Case", section: "StressTestExpectations" });

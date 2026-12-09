@@ -91,11 +91,11 @@ describe("owner-approved lab preparation, question 70: 70a (2026-10-11)", () => 
     expect(prior).toContain('<Protocol name="HRP" version="20.6.15" revisionDate="2026-10-10"');
     expect(fixture.edits.reduce((text, [before, after]) => replaceOnce(text, before, after), prior)).toBe(onDisk);
     await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: "20.6.54", revisionDate: "2026-12-03", sha256: sha256(current),
+      name: "HRP", version: "20.6.55", revisionDate: "2026-12-09", sha256: sha256(current),
     });
     await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: "20.5.48", revisionDate: "2026-12-02",
-      sha256: "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654",
+      name: "AskRigor.com universal saved instructions", version: "20.5.49", revisionDate: "2026-12-09",
+      sha256: "84b0ac09bbbbbbe232cd5222ae91e8725deaeb53cfd73afac0716666e6073fbe",
     });
   });
 

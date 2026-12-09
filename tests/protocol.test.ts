@@ -19,9 +19,9 @@ import {
 } from "@askrigor/protocol";
 
 const HRP_SHA_256 =
-  "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad";
+  "a5b1850653177a9858f33f33a0129172a4cc09f8f85394beeeb002912472faed";
 const UNIVERSAL_SHA_256 =
-  "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654";
+  "84b0ac09bbbbbbe232cd5222ae91e8725deaeb53cfd73afac0716666e6073fbe";
 
 describe("canonical protocol loader", () => {
   let actualReadFile: typeof import("node:fs/promises").readFile;
@@ -37,8 +37,8 @@ describe("canonical protocol loader", () => {
   it("derives the HRP manifest from its root attributes", async () => {
     await expect(getProtocolManifest("hrp")).resolves.toMatchObject({
       name: "HRP",
-      version: "20.6.54",
-      revisionDate: "2026-12-03"
+      version: "20.6.55",
+      revisionDate: "2026-12-09"
     });
   });
 
@@ -254,7 +254,7 @@ describe("canonical protocol loader", () => {
     };
 
     expect(text).toMatch(
-      /<Protocol name="HRP" version="20\.6\.54" revisionDate="2026-12-03"/
+      /<Protocol name="HRP" version="20\.6\.55" revisionDate="2026-12-09"/
     );
     for (const required of [
       '<Revision version="20.5.19" priority="Critical">',
@@ -496,8 +496,8 @@ describe("canonical protocol loader", () => {
   it("derives the Universal manifest from its root attributes", async () => {
     await expect(getProtocolManifest("universal")).resolves.toMatchObject({
       name: "AskRigor.com universal saved instructions",
-      version: "20.5.48",
-      revisionDate: "2026-12-02"
+      version: "20.5.49",
+      revisionDate: "2026-12-09"
     });
   });
 
