@@ -59,14 +59,14 @@ describe("questions 82 and 83: review provenance versus product efficacy", () =>
     expect(hash(beforeCorrectionReport)).toBe(previous.from.sha256);
     await expect(undoCorrectionReport(await loadCurrent())).resolves.toBe(beforeCorrectionReport);
     await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: "20.5.48",
-      revisionDate: "2026-12-02", sha256: hash(await loadCurrent()),
+      name: "AskRigor.com universal saved instructions", version: "20.5.49",
+      revisionDate: "2026-12-09", sha256: hash(await loadCurrent()),
     });
     const hrp = await readFile(new URL("protocols/HRP_Full.xml", ROOT), "utf8");
     expect(hash(await undoContestedEvidence(hrp))).toBe("48e0e80ab412a3bce84ed834159664975933c3446b28bfcb5fea2964075f268e");
     await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: "20.6.54", revisionDate: "2026-12-03",
-      sha256: "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad",
+      name: "HRP", version: "20.6.55", revisionDate: "2026-12-09",
+      sha256: "a5b1850653177a9858f33f33a0129172a4cc09f8f85394beeeb002912472faed",
     });
   });
 
