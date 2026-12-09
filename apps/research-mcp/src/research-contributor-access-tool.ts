@@ -1205,7 +1205,7 @@ function withMenuReadingSentence(result: CallToolResult, sentence: string): Call
 // The revoke confirmation is specific to one signed-in account and one attempt. A restart or an expired
 // code simply asks again. Keep a bounded number in memory across the connector's per-request handlers.
 const pendingRecordRevokes = new Map<string, { code: string; expires: number }>();
-const recordDownloadUrl = "https://askrigor.com/atlas/account#my-research-record";
+const recordDownloadUrl = "https://askrigor.com/atlas/account/research-record/all/download";
 
 function confirmRecordRevoke(accountKey: string, code: string | undefined): boolean {
   const pending = pendingRecordRevokes.get(accountKey);

@@ -23,7 +23,8 @@ export function reconstructResearchRecord(bytes: string | Uint8Array) {
     if (step.cut) cutStepIds.push(step.id);
   }
   const question = questions.size === 1 ? [...questions][0]! : null;
-  return { research: file.research, question, steps: file.steps, searches, sources, notes, lastDraft, cutStepIds };
+  return { research: file.research, question, steps: file.steps, searches, sources, notes, lastDraft, cutStepIds,
+    ...(file.notices === undefined ? {} : { notices: file.notices }) };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {

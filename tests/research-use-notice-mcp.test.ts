@@ -325,7 +325,7 @@ describe("inspect's next step for an account whose research waits on the notice"
       client.callTool({ name: "manage_research_access", arguments: args });
     const warning = await call(first, { action: "revoke" });
     expect(warning.structuredContent).toMatchObject({ ok: false, error: {
-      message: expect.stringContaining("You can download your research first at https://askrigor.com/atlas/account"),
+      message: expect.stringContaining("You can download your research first at https://askrigor.com/atlas/account/research-record/all/download"),
     } });
     const words = textOf(warning);
     expect(words).toContain("Ask the person whether they want to revoke access and delete the record.");

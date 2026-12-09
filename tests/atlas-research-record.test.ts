@@ -51,6 +51,8 @@ async function researchFixture(dev = false) {
   let active = true;
   let enabled = dev;
   const rows = new Map([[grouped, Array.from({ length: 7 }, (_, i) => step(i + 1))], ["ungrouped", [step(8)]]]);
+  // One stored step can belong to two researches when two final checks verify the same receipt.
+  const allById = () => new Map([...rows.values()].flat().map((step) => [step.id, step]));
   const record: AtlasResearchRecord = {
     isDevAccount: (account) => dev && account === key,
     async enabled(account) { return active && account === key && enabled; },
@@ -70,10 +72,15 @@ async function researchFixture(dev = false) {
       const start = options.after ? own.findIndex((row) => row.id === options.after!.id) + 1 : options.offset ?? 0;
       return own.slice(start, start + (options.limit ?? own.length));
     },
-    async exportIds(account, groupId) { return account === key ? (rows.get(groupId) ?? []).map((row) => row.id) : []; },
+    async exportIds(account, groupId) {
+      if (account !== key) return [];
+      const scope = groupId === "all" ? [...allById().values()] : rows.get(groupId) ?? [];
+      return [...scope].sort((a, b) => a.receivedAt.localeCompare(b.receivedAt) || Number(BigInt(a.id) - BigInt(b.id)))
+        .map((step) => step.id);
+    },
     async stepsById(account, ids) {
-      const all = [...rows.values()].flat();
-      return account === key ? ids.flatMap((id) => all.filter((row) => row.id === id)) : [];
+      const all = allById();
+      return account === key ? ids.flatMap((id) => all.has(id) ? [all.get(id)!] : []) : [];
     },
     deleteConfirmed: vi.fn(async (account, scope, expected) => {
       const current = [...rows].filter(([id]) => scope === "all" || id === scope)
@@ -147,6 +154,41 @@ describe("the signed-in Atlas research record", () => {
     expect(data).toMatchObject({ research: grouped, stepCount: 7, steps: f.rows.get(grouped) });
     expect((await f.get(`${RECORD_PATH}/ungrouped`, f.cookie)).body).toContain("Private words 8");
   });
+
+  it.each([false, true])("downloads all the account's steps in time order once, including ungrouped steps (revoked developer: %s)",
+    async (developer) => {
+      const f = await researchFixture(developer);
+      if (developer) f.revoke();
+      const shared = f.rows.get(grouped)![2]!;
+      f.rows.set(otherGroup, [step(11), shared, { ...step(9), receivedAt: "2026-10-25T12:00:00.000000Z" }]);
+      const path = `${RECORD_PATH}/all/download`;
+      const account = await f.get("/atlas/account", f.cookie);
+      expect(account.body).toContain(`href="${path}"`);
+      expect(account.body).toContain("Download my entire research record");
+      const { response, body } = await f.get(path, f.cookie);
+      expect(response.status).toBe(200);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(response.headers.get("content-disposition")).toContain("attachment");
+      const data = decodeResearchRecordAttachment(body);
+      expect(data.steps.map((row) => row.id)).toEqual(["9", "1", "2", "3", "4", "5", "6", "7", "8", "11"]);
+      expect(data.steps[3]).toEqual(shared);
+      expect(data).toMatchObject({ research: "all", stepCount: 10, notices: [
+        { day: "2026-10-26", kind: "failed", count: 3 }, { day: "2026-10-25", kind: "cut", count: 1 },
+      ] });
+      const tampered = JSON.parse(JSON.stringify(data));
+      tampered.notices[0].count++;
+      expect(() => verifyResearchRecordDownload(tampered)).toThrow("RESEARCH_RECORD_DOWNLOAD_INCOMPLETE_OR_CHANGED");
+      const other = await f.get(path, f.other);
+      const signedOut = await f.get(path);
+      expect(other.response.status).toBe(404);
+      expect(signedOut.response.status).toBe(403);
+      expect(signedOut.body).toContain(encodeURIComponent(path));
+      for (const denied of [other, signedOut]) {
+        expect(denied.response.headers.get("content-disposition")).toBeNull();
+        expect(denied.body).not.toContain(privateWords);
+        expect(denied.body).not.toContain(RESEARCH_RECORD_DATA_HEADING);
+      }
+    });
 
   it("places the question and ordered, readable steps before one complete data block in the private attachment", async () => {
     const f = await researchFixture();

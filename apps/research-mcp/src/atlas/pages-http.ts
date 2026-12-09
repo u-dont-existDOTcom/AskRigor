@@ -104,7 +104,7 @@ import {
 import { escapeHtml, passesPageGuard } from "./page-guard.js";
 import { renderAtlasCommentMaps } from "./comment-maps-page.js";
 import {
-  RECORD_PATH, RECORD_PAGE_SIZE, privateRecordPageProblems, recordDeletion, recordSection, renderResearchRecord,
+  RECORD_PATH, RECORD_ALL_DOWNLOAD_PATH, RECORD_PAGE_SIZE, privateRecordPageProblems, recordDeletion, recordSection, renderResearchRecord,
   type AtlasResearchRecord,
 } from "./research-record-pages.js";
 import { researchRecordAttachment } from "./research-record-download.js";
@@ -385,6 +385,7 @@ export function atlasRouteOf(pathname: string, participation = false, researchRe
   if (pathname === "/atlas/account/keep-failed-searches") return { kind: "keep-failed-searches" };
   if (pathname === "/atlas/account/keep-full-call-log") return { kind: "keep-full-call-log" };
   if (pathname === `${RECORD_PATH}/preference`) return { kind: "record-preference" };
+  if (pathname === RECORD_ALL_DOWNLOAD_PATH) return { kind: "record-download", groupId: "all" };
   if (pathname === `${RECORD_PATH}/delete-all`) return { kind: "record-delete-all" };
   const record = /^\/atlas\/account\/research-record\/([a-f0-9]{64}|ungrouped)(?:\/(download|delete))?$/u.exec(pathname);
   if (record) {
@@ -1264,7 +1265,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     const key = session?.accountKey;
     const privateHeaders = { "cache-control": PRIVATE, vary: "Cookie", "x-robots-tag": "noindex, nofollow",
       "referrer-policy": "no-referrer" };
-    if (session === undefined) return signInFirst(response, runtime, ACCOUNT_PATH, clear);
+    const whole = route.kind === "record-download" && route.groupId === "all";
+    if (session === undefined) return signInFirst(response, runtime, whole ? RECORD_ALL_DOWNLOAD_PATH : ACCOUNT_PATH, clear);
     if (typeof key !== "string" || !store) {
       write(response, 404, HTML, renderAtlasNotFound(), privateHeaders, clear);
       return;
@@ -1279,8 +1281,9 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     const notFound = () => write(response, 404, HTML, renderAtlasNotFound(), privateHeaders, clear);
     if (route.kind === "record-download") {
       const ids = await store.exportIds(key, group);
-      if (!ids.length) return notFound();
-      const question = group === "all" || group === "ungrouped" || request.method === "HEAD" ? null :
+      const notices = whole ? (await store.list(key)).notices : undefined;
+      if (!ids.length && (notices === undefined || (!notices.length && !await store.enabled(key)))) return notFound();
+      const question = whole || group === "ungrouped" || request.method === "HEAD" ? null :
         (await store.list(key)).groups.find((entry) => entry.id === group)?.question ?? null;
       setPageHeaders(response);
       response.writeHead(200, { ...privateHeaders, "content-type": "text/plain; charset=utf-8",
@@ -1298,7 +1301,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           yield* page;
         }
       }
-      await pipeline(Readable.from(researchRecordAttachment(group, ids.length, question, snapshot)), response);
+      await pipeline(Readable.from(researchRecordAttachment(group, ids.length, question, snapshot, notices)), response);
       return;
     }
     const [rows, { groups }] = await Promise.all([

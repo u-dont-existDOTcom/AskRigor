@@ -6,6 +6,7 @@ import { atlasPageProblems } from "./page-guard.js";
 import { ACCOUNT_PATH, hiddenFields, html, page, type AtlasPageReader, type SafeHtml } from "./pages.js";
 
 export const RECORD_PATH = "/atlas/account/research-record";
+export const RECORD_ALL_DOWNLOAD_PATH = `${RECORD_PATH}/all/download`;
 export const RECORD_PAGE_SIZE = 5;
 
 export type AtlasResearchRecord = Pick<ResearchRecordStore, "setPreference" | "list" | "steps" | "exportIds" | "stepsById" |
@@ -79,6 +80,8 @@ ${enabled ? html`<option value="on" selected>On</option><option value="off">Off<
     html`<option value="on">On</option><option value="off" selected>Off</option>`}
 </select><button type="submit" class="quiet">Save preference</button>
 </form>
+${enabled || groups.length || notices.length
+    ? html`<p><a href="${RECORD_ALL_DOWNLOAD_PATH}" download>Download my entire research record</a></p>` : ""}
 ${notices.length ? html`<h3>Incomplete steps</h3><ul>${notices.map((notice) =>
     html`<li>${notice.day} (UTC) · ${notice.count} ${notice.count === 1 ? "step" : "steps"} ${notice.kind === "cut"
       ? "with only part of the call saved" : "that could not be saved"}</li>`)}</ul>` : ""}

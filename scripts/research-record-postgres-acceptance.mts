@@ -227,8 +227,22 @@ export async function verifyResearchRecord(context: Context): Promise<void> {
     assert.deepEqual(await store.stepsById(ordinary, exportIds), finishedSteps);
     assert.deepEqual(await store.stepsById(dev, exportIds), [], "exports cannot cross account");
     assert.equal((await store.steps(dev, finished.id)).length, 0, "group cannot cross account");
+    // A second final check verifies the same paper. Whole-account export reads the physical step once;
+    // the late write deliberately ties the timestamp of step 2, testing the numeric ID tiebreaker.
+    const secondFinal = { ...call(ordinary, 900, time), tool: "finalize_research", receivedAt: concurrent[1]!.receivedAt,
+      grouping: { conversationDigest: threadB, verifiedReceipts: [paperReceipt], finalized: true } };
+    assert.equal(await store.append(secondFinal, false), true);
+    const otherFinal = (await store.list(ordinary)).groups.find((g) => g.finalized && g.id !== finished.id);
+    assert.ok(otherFinal);
+    assert.ok((await store.steps(ordinary, otherFinal.id)).some((step) => step.id === finishedSteps[1]!.id));
+    const allIds = await store.exportIds(ordinary, "all");
+    assert.equal(new Set(allIds).size, 6);
+    assert.deepEqual((await store.stepsById(ordinary, allIds)).map((step) => (step.arguments as { page: number }).page),
+      [1, 2, 900, 3, 4, 5], "whole record includes both groups and the ungrouped call once, by time and then ID");
+    checks.push("whole_account_download_preserves_ungrouped_and_shared_steps_once_in_time_and_id_order");
     await store.deleteGroup(ordinary, finished.id);
-    assert.deepEqual((await store.steps(ordinary, "all")).map((step) => (step.arguments as { page: number }).page), [2, 4]);
+    assert.deepEqual((await store.steps(ordinary, "all")).map((step) => (step.arguments as { page: number }).page),
+      [2, 900, 3, 4], "deleting one research preserves the paper another final check verified");
 
     const runDigest = digest("synthetic validated Gemini run");
     for (const i of [300, 301]) assert.equal(await store.append({ ...call(ordinary, i, time),
