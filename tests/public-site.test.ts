@@ -14,16 +14,17 @@ const pages = [
   ["site/terms/index.html", "Terms | AskRigor", "https://askrigor.com/terms"],
   ["site/support/index.html", "Support | AskRigor", "https://askrigor.com/support"],
   ["site/sign-in-help/index.html", "Sign-in help | AskRigor", "https://askrigor.com/sign-in-help"],
-  ["site/how-to-research/index.html", "How to research | AskRigor", "https://askrigor.com/how-to-research"]
+  ["site/how-to-research/index.html", "How to research | AskRigor", "https://askrigor.com/how-to-research"],
+  ["site/how-well-it-works/index.html", "How well AskRigor catches errors | AskRigor", "https://askrigor.com/how-well-it-works"]
 ] as const;
 
 const pageHtml = async (file: string) => readFile(rootFile(file), "utf8");
 
 describe("AskRigor public site", () => {
-  it("ships exactly ten complete public pages", async () => {
+  it("ships exactly eleven complete public pages", async () => {
     const result = await validatePublicSite(rootFile("site/"));
     expect(result.errors).toEqual([]);
-    expect(result.pages).toBe(10);
+    expect(result.pages).toBe(11);
     expect(result.internalLinks).toBeGreaterThanOrEqual(16);
   });
 
@@ -58,7 +59,8 @@ describe("AskRigor public site", () => {
     // The sign-in help page has 15 links, and Add AskRigor links to it once.
     // How to research links directly to the ChatGPT permissions on Add AskRigor.
     // The homepage links to the Atlas in its primary navigation.
-    expect(result.internalLinks).toBe(150);
+    // The tests page, its menu item on the other ten pages and both links in the home-page trust section.
+    expect(result.internalLinks).toBe(176);
   });
 
   it.each(["README.md", "site/add/index.html", "site/how-to-research/index.html", "skills/askrigor/SKILL.md"])(
