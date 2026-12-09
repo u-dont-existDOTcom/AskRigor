@@ -7,6 +7,8 @@ const sentences = new Intl.Segmenter(undefined, { granularity: "sentence" });
 export interface ReviewPart {
   heading: string | null;
   text: string;
+  /** Where the body starts in this part, after its heading line if present. */
+  bodyStart: number;
 }
 
 function splitOffset(text: string, start: number, end: number): number {
@@ -37,12 +39,13 @@ function splitOffset(text: string, start: number, end: number): number {
 export function cutReviewParts(text: string): ReviewPart[] {
   const parts: ReviewPart[] = [];
   let start = 0;
+  let bodyStart = 0;
   let heading: string | null = null;
   let fence: ReturnType<typeof fenceOpening>;
   function finish(end: number) {
     while (start < end) {
       const stop = end - start <= MAX_PART ? end : splitOffset(text, start, end);
-      parts.push({ heading, text: text.slice(start, stop) });
+      parts.push({ heading, text: text.slice(start, stop), bodyStart: Math.max(0, Math.min(stop, bodyStart) - start) });
       start = stop;
     }
   }
@@ -61,6 +64,7 @@ export function cutReviewParts(text: string): ReviewPart[] {
     if (title === undefined) continue;
     finish(match.index);
     heading = title || null;
+    bodyStart = match.index + match[0].length;
   }
   finish(text.length);
   return parts;

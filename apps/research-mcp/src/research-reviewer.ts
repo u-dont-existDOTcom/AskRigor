@@ -4,10 +4,10 @@ import { readFileSync } from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
 
+import { reviewRequest } from "./review-request.js";
 import { keyFromSecretFile } from "./meaning-judge.js";
 import {
   EFFORTS,
-  FALLBACK_BETA,
   HOUR,
   PRICES,
   WORKSPACE_ID,
@@ -318,8 +318,6 @@ const RESERVED_USD = 0.5;
 const DEFAULT_TIMEOUT_SECONDS = 60;
 const DEFAULT_DAILY_CAP_USD = 3;
 const DEFAULT_ACCOUNT_DAILY_CALLS = 10;
-// As the planner's: room to think, and a bound on what one call can cost.
-const MAX_OUTPUT_TOKENS = 8_000;
 
 export interface ResearchReviewerDependencies {
   env?: NodeJS.ProcessEnv;
@@ -447,22 +445,10 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
       const timedOut = new Promise<never>((_, reject) => {
         timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); }, timeoutMs);
       });
-      const message = await Promise.race([Promise.resolve(client.beta.messages.create({
-        model,
-        max_tokens: MAX_OUTPUT_TOKENS,
-        // A request the model's safety classifiers decline is answered by Anthropic's default fallback model for that
-        // decline, in the same call; a decline of the whole chain is a refusal, and the check stands as it is.
-        betas: [FALLBACK_BETA],
-        fallbacks: "default",
-        // The model's thinking is always on; effort is the only control (no thinking or temperature setting).
-        output_config: {
-          effort: effort as "low" | "medium" | "high",
-          format: { type: "json_schema", schema: RESEARCH_REVIEWER_OUTPUT_SCHEMA as unknown as Record<string, unknown> },
-        },
-        tools: [{ type: "web_search_20260209", name: "web_search", max_uses: RESEARCH_REVIEWER_LIMITS.searches }],
-        system: [{ type: "text", text: RESEARCH_REVIEWER_RUBRIC, cache_control: { type: "ephemeral" } }],
-        messages: [{ role: "user", content: JSON.stringify(researchReviewerBundle(source, today())) }],
-      }, { signal: controller.signal, timeout: timeoutMs, maxRetries: 0 })), timedOut]);
+      const message = await Promise.race([Promise.resolve(client.beta.messages.create(reviewRequest({
+        model, effort, prompt: RESEARCH_REVIEWER_RUBRIC, schema: RESEARCH_REVIEWER_OUTPUT_SCHEMA,
+        bundle: researchReviewerBundle(source, today()), searches: RESEARCH_REVIEWER_LIMITS.searches,
+      }), { signal: controller.signal, timeout: timeoutMs, maxRetries: 0 })), timedOut]);
       // Each sampling iteration at its own model's price, and each search at USD 0.01 (replyCost).
       const { costUsd, tokens, searches } = replyCost(message);
       settle(costUsd);
