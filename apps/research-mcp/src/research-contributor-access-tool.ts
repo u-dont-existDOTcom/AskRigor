@@ -1,3 +1,4 @@
+import { HEALTH_QUESTION_ONLY_WITH_REGISTRATION } from "./health-declaration.js";
 import { createHash } from "node:crypto";
 
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
@@ -1144,7 +1145,8 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
 }): ResearchOperationHandler {
   return async (input, extra) => {
     const later = input.later_inputs;
-    if (input.action !== "plan_research" || later === null || typeof later !== "object" || Array.isArray(later)) {
+    if (input.action !== "plan_research" || later === null || typeof later !== "object" || Array.isArray(later) ||
+        "health_question" in later) {
       return await execute(input, extra);
     }
     const accounting = options.claimAccounting?.(extra) === true;
@@ -1209,6 +1211,10 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
   ): Promise<CallToolResult> => {
     const auth = authorizedSubject(extra, options.resourceMetadataUrl, options.signIn);
     if ("error" in auth) return auth.error;
+    // Owner answer 482c: the health-and-safety declaration goes with the registration alone, whatever the switch says.
+    if (input.health_question !== undefined && input.action !== "register_plain_answer") {
+      return accessError("invalid_request", HEALTH_QUESTION_ONLY_WITH_REGISTRATION);
+    }
     // The owner, 14 Nov 2026: later_inputs.ownerPointer goes with owner_pointer alone. Checked here, before any action
     // runs: Codex's review found a call that deleted a shared answer, and one that listed the calls, carrying it
     // unnoticed, since those actions answer before the other inputs are checked.

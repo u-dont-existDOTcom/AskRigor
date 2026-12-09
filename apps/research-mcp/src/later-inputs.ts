@@ -1,3 +1,4 @@
+import { HEALTH_QUESTION_DESCRIPTION } from "./health-declaration.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { fullResearchWorkSchema } from "./full-research.js";
@@ -256,6 +257,10 @@ const LATER_INPUT_SHAPES = Object.freeze({
     // turned up. Read from the raw call (open-discovery.ts, reviewOpenDiscovery), so any value parses here and every
     // problem is a note: it never holds back the answer.
     open_discovery: z.unknown().optional().describe(OPEN_DISCOVERY_DESCRIPTION),
+    // Owner answer 482c: whether the research target touches health or safety, as the AI declares it at this check.
+    // Read with usableHealthQuestion (health-declaration.ts), so any value parses here, and one that can't be used is
+    // not used, with a note: it never holds back the answer.
+    health_question: z.unknown().optional().describe(HEALTH_QUESTION_DESCRIPTION),
   },
   // Owner answer 219b: the card exactly as finalize_research checked it, its findings' declarations included.
   save_research_findings: {
@@ -367,6 +372,9 @@ const LATER_INPUT_SHAPES = Object.freeze({
     hrpCoreHeld: z.unknown().optional()
       .describe("With register_plain_answer, when an earlier result of this conversation gave HRP's core: the first 16 " +
         "characters of its scope_sha256, as that result gave them, so the core is not sent again."),
+    // Owner answer 482c: the same declaration with register_plain_answer. One that can't be used is not signed, and
+    // never refuses a registration.
+    health_question: z.unknown().optional().describe(HEALTH_QUESTION_DESCRIPTION),
   },
   review_research_contribution: {
     topicPrivacyReview: topicPrivacyReviewSchema.optional()

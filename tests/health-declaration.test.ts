@@ -1,3 +1,4 @@
+import { laterInputShape, LATER_INPUTS_DESCRIPTION } from "../apps/research-mcp/src/later-inputs.js";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION,
@@ -211,6 +212,23 @@ describe("the account switch", () => {
     }
     for (const healthDeclaration of ["yes", 1, null]) {
       expect((await set({ ...window, healthDeclaration }))._meta?.["askrigor/errorCode"]).toBe("invalid_input");
+    }
+  });
+});
+
+describe("the later input", () => {
+  it("accepts health_question through the two runtime shapes", () => {
+    for (const name of ["manage_research_access", "finalize_research"] as const) {
+      expect(laterInputShape(name).health_question.description).toBe(health.HEALTH_QUESTION_DESCRIPTION);
+    }
+    expect(LATER_INPUTS_DESCRIPTION).toBe("Inputs added since this app loaded its tools, named by AskRigor results or the loaded protocol; omitted otherwise.");
+  });
+  it.each(["off", "on"])("refuses other actions even when the switch is %s", async mode => {
+    const { call } = await tool({ health: mode });
+    for (const action of ["inspect", "plan_research", "set_research_trial", "list_calls"]) {
+      const result = await call({ action, later_inputs: { health_question: { touches_health_or_safety: true } } });
+      expect(result.structuredContent).toMatchObject({ ok: false, error: { code: "invalid_request" } });
+      expect(JSON.stringify(result.content)).toContain(health.HEALTH_QUESTION_ONLY_WITH_REGISTRATION);
     }
   });
 });

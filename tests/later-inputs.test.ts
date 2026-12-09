@@ -262,7 +262,9 @@ describe("later_inputs (owner answer 189a)", () => {
           // Atlas news, stage 1: the owner's news check's card, staged privately for the day's call.
           "news_card",
           // AskRigor#527 (owner answer 424a): whether the question was open, and what its discovery search turned up.
-          "open_discovery"]
+          "open_discovery",
+          // Owner answer 482c: the health-and-safety declaration.
+          "health_question"]
           : operation.name === "save_research_findings" ? ["findings_card"]
           // The recheck of 5 Nov 2026: a test run's audits are marked, so nothing of them is held for the review inbox.
           : operation.name === "validate_study_method_audit" ? ["audit", "findings_save"]
@@ -274,7 +276,9 @@ describe("later_inputs (owner answer 189a)", () => {
               "pauseMinutes",
               // Owner answers 413a and 412a: a dev account's test window for the two switches, and the AI's word that it
               // holds HRP's core.
-              "researchTrial", "hrpCoreHeld"]
+              "researchTrial", "hrpCoreHeld",
+              // Owner answer 482c: the health-and-safety declaration, with register_plain_answer.
+              "health_question"]
               : operation.name === "review_research_contribution" ? ["topicPrivacyReview", "integrityReviews", "sharedAnswerId", "items", "placements", "reportState", "report", "verdict", "glanceRow", "glanceRowId", "glanceState",
                 // The owner, 6 Nov 2026: a challenge mark's usual view, its source and the quick-answer verdict.
                 "usual_view", "usual_view_source_url", "usual_view_source_label", "quick_answer_verdict",
