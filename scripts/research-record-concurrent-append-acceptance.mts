@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { readdir, stat } from "node:fs/promises";
 import type { AddressInfo } from "node:net";
+import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import type { Pool } from "pg";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
@@ -86,7 +88,22 @@ export async function verifySaveDuringErasure(admin: Pool, schema: string, acces
           if (settled.status === "rejected") throw settled.reason;
           assert.match(String(settled.value.structuredContent?.research_record_guidance), /could not confirm/i);
         }
-        return { saveMs, missed: answered };
+        // The deletion still holds A's row, so even the database notice has to wait for replay.
+        const files = (await readdir(failureDirectory)).sort();
+        assert.equal(files.length, answered);
+        const missedIds: string[] = [];
+        for (const name of files) {
+          assert.equal(name.slice(0, 64), deleting);
+          const notice = /^-(\d{13})-([a-f0-9-]{36})$/u.exec(name.slice(64));
+          assert.ok(notice, "the private journal uses only the account, time and event ID");
+          const file = await stat(join(failureDirectory, name));
+          assert.ok(file.isFile() && file.size === 0 && (file.mode & 0o777) === 0o600);
+          missedIds.push(notice[2]!);
+        }
+        assert.equal(new Set(missedIds).size, answered);
+        const notices = await admin.query(`SELECT call_id FROM ${schema}.research_record_failures WHERE account_key=$1`, [deleting]);
+        assert.equal(notices.rowCount, 0);
+        return { saveMs, missed: answered, files, missedIds };
       } finally {
         await contenders;
       }

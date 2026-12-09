@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -118,11 +118,16 @@ export async function verifyLargeRecordDeletion(admin: Pool, accessUrl: string, 
     const concurrentGroup = digest("synthetic-concurrent-erasure");
     await seedResearch(admin, schema, key, concurrentGroup, 20_000);
     const concurrentPath = path + "/" + digest("conversation:" + concurrentGroup);
-    const { saveMs, missed } = await verifySaveDuringErasure(admin, schema, access, atlas.settings.identitySecret,
+    const { saveMs, missed, files, missedIds } = await verifySaveDuringErasure(admin, schema, access, atlas.settings.identitySecret,
       failureDirectory, [subject, independentSubject], () => eraseForm(concurrentPath, concurrentPath + "/delete"));
     assert.deepEqual(await counts(key), empty);
+    assert.deepEqual((await readdir(failureDirectory)).sort(), files, "all notices survive the completed deletion");
     const account = await atlas.get("/atlas/account", cookie);
     assert.equal(account.response.status, 200);
+    const replayed = await admin.query(`SELECT call_id FROM ${schema}.research_record_failures
+      WHERE account_key=$1 ORDER BY call_id`, [key]);
+    assert.deepEqual(replayed.rows.map(row => row.call_id), missedIds.sort());
+    assert.deepEqual(await readdir(failureDirectory), [], "successful replay removes the journal files");
     const failures = (await store.list(key)).notices.filter(notice => notice.kind === "failed");
     assert.equal(failures.reduce((total, notice) => total + notice.count, 0), missed);
     for (const { day, count } of failures) {
@@ -133,6 +138,7 @@ export async function verifyLargeRecordDeletion(admin: Pool, accessUrl: string, 
     checks.push("concurrent_account_saves_before_20000_step_erasure_finishes_and_contending_calls_show_as_unsaved");
     console.log(JSON.stringify({ concurrent_research_save: { deleted_steps: 20_000, other_account_saved_ms: saveMs,
       deleting_account_unsaved_steps: missed } }));
+    checks.push("missed_step_journal_survives_entire_group_erasure_and_replays_each_event_once");
     await verifySaveLockPolicy(admin, schema);
     checks.push("short_save_lock_wait_is_scoped_to_three_save_operations_and_restores_the_callers_limit");
 
