@@ -27,7 +27,7 @@ const REQUESTED = {
   paragraph: "When the context or the person shows that the response will be read in a mobile app or a phone's browser, start each substantive response with this notice, as its own sentence and in the response's language: “Mobile responses may be shorter and less intelligent than desktop web/app, even with the same model and thinking level selected.” When nothing shows a phone, leave it out.",
   revision: "Owner request (2026-10-15): when the context or the person shows a phone, each substantive response starts with the owner's notice that mobile responses may be shorter and less intelligent than desktop web/app, even with the same model and thinking level selected.",
 } as const;
-const CURRENT_UNIVERSAL = {"version": "20.5.48", "sha256": "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654"};
+const CURRENT_UNIVERSAL = {"version": "20.5.49", "sha256": "86d616c401b60f3c57c363e9a8a481e6868dc28b1d3002082ead53437ec5df31"};
 const PINS = {
   from: { version: "20.5.42", sha256: "0401335ed4b1f0ec44d4d7351ecb369828dd1c7f362b5c4e0234df22c7f10173" },
   to: { version: "20.5.43", sha256: "7f03ddbd280a9906860f5a34b022b95931f61da87377b3c6e33afcdbaf9a1bdd" },
@@ -90,7 +90,7 @@ describe("owner request: the mobile notice (2026-10-15)", () => {
     expect(hash(beforePrevious)).toBe(PINS.universal20541);
     await expect(undoOwnerQuestions86To89Universal(await loadCurrent())).resolves.toBe(beforePrevious);
     await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: CURRENT_UNIVERSAL.version, revisionDate: "2026-12-02",
+      name: "AskRigor.com universal saved instructions", version: CURRENT_UNIVERSAL.version, revisionDate: "2026-12-09",
       sha256: hash(await loadCurrent()),
     });
     // HRP does not change.
@@ -150,7 +150,7 @@ describe("owner request: the mobile notice (2026-10-15)", () => {
     const { manifest, sections, text } = await loadProtocolSectionSnapshot("universal");
     expect(text).toBe(bytes.toString("utf8"));
     expect(manifest).toEqual({
-      name: "AskRigor.com universal saved instructions", version: CURRENT_UNIVERSAL.version, revisionDate: "2026-12-02",
+      name: "AskRigor.com universal saved instructions", version: CURRENT_UNIVERSAL.version, revisionDate: "2026-12-09",
       sha256: CURRENT_UNIVERSAL.sha256,
     });
     expect(coreSectionNames("universal")).toContain("output_style");

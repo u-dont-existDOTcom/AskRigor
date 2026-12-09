@@ -21,7 +21,7 @@ import {
 const HRP_SHA_256 =
   "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad";
 const UNIVERSAL_SHA_256 =
-  "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654";
+  "86d616c401b60f3c57c363e9a8a481e6868dc28b1d3002082ead53437ec5df31";
 
 describe("canonical protocol loader", () => {
   let actualReadFile: typeof import("node:fs/promises").readFile;
@@ -496,8 +496,8 @@ describe("canonical protocol loader", () => {
   it("derives the Universal manifest from its root attributes", async () => {
     await expect(getProtocolManifest("universal")).resolves.toMatchObject({
       name: "AskRigor.com universal saved instructions",
-      version: "20.5.48",
-      revisionDate: "2026-12-02"
+      version: "20.5.49",
+      revisionDate: "2026-12-09"
     });
   });
 
