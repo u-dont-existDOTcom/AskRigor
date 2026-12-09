@@ -692,7 +692,6 @@ records decisions and their sources; it adds no authority to the list above.
 - [Evidence memo 06 — Hernán & Robins causal inference crosswalk](research/users-guides-methodology-audit/06-hernan-robins-causal-inference-and-hrp-crosswalk.md): source/version limitations, identification assumptions, target trials, and HRP comparison.
 - [Evidence memo 07 — ROBINS-I, Core GRADE and pragmatic pathways](research/users-guides-methodology-audit/07-robins-i-core-grade-and-pragmatic-pathways.md): Guyatt's exact position, current GRADE dual pathway, ROBINS-I V2 draft and Penn CEP adaptation.
 - [Evidence memo 08 — noninferiority appraisal gap](research/users-guides-methodology-audit/08-noninferiority-and-estimand-appraisal-gap.md): HRP gap analysis against Users' Guides Chapter 7, ICH E10, FDA guidance, ICH E9(R1) and CONSORT extension.
-
 - [Evidence memo 09 — decision log and open questions](research/users-guides-methodology-audit/09-decision-log-and-open-questions.md): provisional retain/adapt/reject/defer decisions, cross-resource contradictions, source-access limits, and the AskRigor planning action that cleared the earlier blocker.
 - [Recovery note 00 — prior review persistence](research/users-guides-methodology-audit/00-prior-review-recovery-and-persistence.md): records that the earlier Users' Guides review had no verifiable GitHub artifact and documents the reconstruction.
 - [Evidence memo 09a — design-specific risk-of-bias tool map](research/users-guides-methodology-audit/09-design-specific-risk-of-bias-tool-map.md): routes intervention effects, exposure effects, diagnosis and prognosis to appropriate tools; compares ROBINS-I, ROBINS-E, Newcastle-Ottawa and QUADAS versions.
@@ -702,6 +701,9 @@ records decisions and their sources; it adds no authority to the list above.
 - [Evidence memo 13 — synthesis, Simpson's paradox and further methods](research/users-guides-methodology-audit/13-effect-size-synthesis-simpsons-paradox-and-further-methods.md): Chapters 36–43, p-value methods, rare events, Bayesian synthesis and psychometric methods.
 - [Evidence memo 14 — reporting, cumulative analysis and software COI](research/users-guides-methodology-audit/14-reporting-cumulative-analysis-criticisms-and-software-coi.md): Chapters 44–49, synthesis purpose, reporting, cumulative evidence, meta-analysis criticisms and CMA financial disclosure.
 - [Evidence memo 15 — synthesis without meta-analysis (SWiM)](research/users-guides-methodology-audit/15-synthesis-without-meta-analysis-SWiM.md): distinguishes unstructured narrative/vote counting from rigorous structured synthesis when quantitative pooling is inappropriate.
+- [Evidence memo 16 — synthetic regression tests and current causal-inference crosswalk](research/users-guides-methodology-audit/16-synthetic-regression-tests-and-current-causal-inference-crosswalk.md): ten worked assertions, the current What If source boundary and the HRP causal-method crosswalk.
+- [Evidence memo 17 — multiverse analysis and analytic flexibility](research/users-guides-methodology-audit/17-multiverse-analysis-and-analytic-flexibility.md): maps defensible analysis choices, dependence and inference, and AskRigor's current coverage and remaining gaps.
+
 ## Privacy
 
 - `living-evidence-source-storage-policy.md`: approved isolated-pilot and
