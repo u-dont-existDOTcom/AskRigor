@@ -140,18 +140,27 @@ describe("the signed-in Atlas research record", () => {
   it("shows paged, folded steps and downloads the complete research in order with no HTML interpretation", async () => {
     const f = await researchFixture();
     const path = `${RECORD_PATH}/${grouped}`;
+    f.rows.set(grouped, Array.from({ length: 150 }, (_, i) => step(i + 1)));
+    f.rows.set("ungrouped", [step(151)]);
     f.rows.get(grouped)![0] = { ...step(1), tool: "continue_open_full_text", arguments: { document_handle: "example" },
       result: { structuredContent: { source: { primary_identifier: "PMC12345" }, blocks: ["text", "more text"] } } };
     const page = await f.get(path, f.cookie);
     expect(page.response.status).toBe(200);
     expect(page.response.headers.get("referrer-policy")).toBe("no-referrer");
-    expect(page.body.match(/<details>/gu)).toHaveLength(5);
+    expect(page.body.match(/<details>/gu)).toHaveLength(25);
     expect(page.body).toContain("continue_open_full_text · PMC12345 · 2 text blocks · answered");
     expect(page.body).toContain("search_pubmed · Private words 2 · 2 returned · 54 found · answered");
     expect(page.body).toContain("Only part of this call was saved.");
     expect(page.body).toContain("&lt;script&gt;youtube.com&lt;/script&gt;");
     expect(page.body).toContain("Next steps");
-    expect((await f.get(`${path}?offset=5`, f.cookie)).body.match(/<details>/gu)).toHaveLength(2);
+    for (const offset of [0, 25, 50, 75, 100, 125]) {
+      const body = offset === 0 ? page.body : (await f.get(`${path}?offset=${offset}`, f.cookie)).body;
+      expect(body.match(/<details>/gu)).toHaveLength(25);
+      expect(body).not.toMatch(/<details[^>]*\bopen\b/u);
+      expect(body).toContain(`<ol start="${offset + 1}">`);
+      if (offset < 125) expect(body).toContain(`href="${path}?offset=${offset + 25}">Next steps`);
+      else expect(body).not.toContain("Next steps");
+    }
     expect((await f.get(`${path}?offset=-1`, f.cookie)).response.status).toBe(400);
     const download = await f.get(`${path}/download`, f.cookie);
     expect(download.response.headers.get("cache-control")).toBe("private, no-store");
@@ -160,8 +169,8 @@ describe("the signed-in Atlas research record", () => {
     expect(download.response.headers.get("content-disposition")).toContain('filename="askrigor-research.txt"');
     const data = decodeResearchRecordAttachment(download.body);
     verifyResearchRecordDownload(data);
-    expect(data).toMatchObject({ research: grouped, stepCount: 7, steps: f.rows.get(grouped) });
-    expect((await f.get(`${RECORD_PATH}/ungrouped`, f.cookie)).body).toContain("Private words 8");
+    expect(data).toMatchObject({ research: grouped, stepCount: 150, steps: f.rows.get(grouped) });
+    expect((await f.get(`${RECORD_PATH}/ungrouped`, f.cookie)).body).toContain("Private words 151");
   });
 
   it("inserts registration dividers in time order without claiming or erasing nearby steps", async () => {

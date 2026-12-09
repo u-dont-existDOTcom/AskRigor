@@ -8,7 +8,7 @@ import { ACCOUNT_PATH, hiddenFields, html, page, type AtlasPageReader, type Safe
 
 export const RECORD_PATH = "/atlas/account/research-record";
 export const RECORD_ALL_DOWNLOAD_PATH = `${RECORD_PATH}/all/download`;
-export const RECORD_PAGE_SIZE = 5;
+export const RECORD_PAGE_SIZE = 25;
 
 export type AtlasResearchRecord = Pick<ResearchRecordStore, "setPreference" | "list" | "steps" | "exportIds" | "stepsById" |
   "deleteConfirmed" | "ungroupedTimelineIds"> & {

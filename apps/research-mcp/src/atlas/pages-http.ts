@@ -264,6 +264,8 @@ export const ATLAS_PARTICIPATION_LIMITS = {
   names: { capacity: 5, refillTokensPerMinute: 5 / 60 },
 } as const;
 
+// Downloads stream complete payloads, including full-text results. Bound each read independently of the UI page size.
+const RECORD_DOWNLOAD_BATCH_SIZE = 5;
 const PUBLICATION_ROUTE = /^\/atlas\/findings\/(P-[1-9][0-9]{3,11})$/u;
 const TOPIC_ROUTE = /^\/atlas\/topics\/([a-z0-9][a-z0-9._-]{0,199})$/u;
 // AskRigor#477 stage 2: a research dossier's page, by its public number.
@@ -1298,8 +1300,8 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       // Freeze membership, then re-read each batch under this account; deletion takes effect during either pass.
       const read = (batch: string[]) => store.stepsById(key, batch);
       async function* snapshot() {
-        for (let start = 0; start < ids.length; start += RECORD_PAGE_SIZE) {
-          const batch = ids.slice(start, start + RECORD_PAGE_SIZE);
+        for (let start = 0; start < ids.length; start += RECORD_DOWNLOAD_BATCH_SIZE) {
+          const batch = ids.slice(start, start + RECORD_DOWNLOAD_BATCH_SIZE);
           const page = await read(batch);
           if (page.length !== batch.length || page.some((row, i) => row.id !== batch[i])) {
             throw new Error("RESEARCH_RECORD_DOWNLOAD_CHANGED");
