@@ -15,7 +15,7 @@ import type {
   TopicLinkContribution,
 } from "./contracts.js";
 import { deterministicUuid, sha256, stableJson } from "./hash.js";
-import { backfillResearchRecord, type ResearchRecordBackfillOptions } from "./research-record-backfill.js";
+import { backfillResearchRecord, prepareResearchRecordBackfill, type ResearchRecordBackfillOptions } from "./research-record-backfill.js";
 import {
   prepareContribution,
   prepareFrontierContribution,
@@ -267,6 +267,8 @@ export class PostgresEvidenceRepository {
     })));
     const client = await this.pool.connect();
     try {
+      // Keep concurrent migrators out across the independently committed import pages.
+      await client.query("SELECT pg_advisory_lock(hashtextextended($1,0))", ["askrigor:migrate:" + this.schema]);
       await client.query("BEGIN");
       for (const migration of migrations) {
         const migrationSha256 = sha256(migration.sql);
@@ -276,7 +278,12 @@ export class PostgresEvidenceRepository {
           [migration.migrationId],
         );
         if (prior.rowCount === 0) {
-          if (migration.migrationId === "0055_research_record") await backfillResearchRecord(client, this.options);
+          if (migration.migrationId === "0055_research_record") {
+            await prepareResearchRecordBackfill(client, migrationSha256, this.options);
+            await client.query("COMMIT"); // Release the exclusive ALTER TABLE lock before reading historical payloads.
+            await backfillResearchRecord(client, this.options);
+            // The final page leaves its transaction open for the ledger entry below.
+          }
           await client.query(
             "INSERT INTO schema_migrations (migration_id, migration_sha256) VALUES ($1, $2)",
             [migration.migrationId, migrationSha256],
@@ -290,7 +297,8 @@ export class PostgresEvidenceRepository {
       await client.query("ROLLBACK");
       throw error;
     } finally {
-      client.release();
+      // Closing this migration-only session also releases its advisory lock after connection/rollback failures.
+      client.release(true);
     }
   }
 

@@ -1,4 +1,5 @@
 import type { PoolClient } from "pg";
+import { sha256 } from "./hash.js";
 import { FULL_CALL_LOG_TRUNCATED } from "./research-full-call-log.js";
 import { storedResearchRecordGrouping, type ResearchRecordEntry, type ResearchRecordGrouping } from "./research-record.js";
 
@@ -49,33 +50,45 @@ interface HistoricalRow {
   dev_default: boolean;
 }
 
-/** Called once inside the transaction which records 0055 in schema_migrations. */
+/** Persist the source high-water mark with the schema. The release drains W33 writes and pauses expiry first. */
+export async function prepareResearchRecordBackfill(client: PoolClient, migrationSha256: string,
+  options: ResearchRecordBackfillOptions): Promise<void> {
+  // The caller provides normalized references. Bind the checkpoint to the same set, independent of its order.
+  const devListSha256 = sha256(JSON.stringify([...(options.devAccountReferences ?? [])].sort()));
+  await client.query(`INSERT INTO research_record_import_progress(migration_sha256,dev_list_sha256,upper_id)
+    SELECT $1,$2,coalesce(max(id),0) FROM research_full_call_log ON CONFLICT (singleton) DO NOTHING`, [migrationSha256, devListSha256]);
+  const { rows: [state] } = await client.query<{ migration_sha256: string; dev_list_sha256: string; has_history: boolean }>(
+    "SELECT migration_sha256,dev_list_sha256,upper_id > 0 AS has_history FROM research_record_import_progress WHERE singleton");
+  if (state?.migration_sha256 !== migrationSha256) throw new Error("MIGRATION_SHA256_MISMATCH migration=0055_research_record");
+  if (state.has_history && options.devAccountReferences === undefined) throw new Error("RESEARCH_RECORD_BACKFILL_NEEDS_DEV_ACCOUNT_KEYS");
+  if (state.dev_list_sha256 !== devListSha256) throw new Error("RESEARCH_RECORD_BACKFILL_DEV_ACCOUNT_KEYS_CHANGED");
+}
+
+/** The caller holds the session migration lock. Leave the ledger and checkpoint deletion in the same final transaction. */
 export async function backfillResearchRecord(client: PoolClient, options: ResearchRecordBackfillOptions): Promise<void> {
-  // The release drains the old writer first. Keep the sweep and any in-flight inserts outside the snapshot.
-  await client.query("LOCK TABLE research_full_call_log IN SHARE MODE");
-  if (options.devAccountReferences === undefined) {
-    const { rowCount } = await client.query("SELECT 1 FROM research_full_call_log LIMIT 1");
-    if (rowCount) throw new Error("RESEARCH_RECORD_BACKFILL_NEEDS_DEV_ACCOUNT_KEYS");
-    return;
-  }
-  // Mark every matching account, including accounts with no diagnostic rows.
-  const devReferences = [...options.devAccountReferences];
+  const devReferences = [...(options.devAccountReferences ?? [])];
+  await client.query("BEGIN");
+  // Mark every matching account, including accounts with no diagnostic rows. Release these locks before copying.
   await client.query(`UPDATE research_use_accounts SET research_record_dev_account = true
     WHERE NOT research_record_dev_account AND left(account_key, 12) = ANY($1::text[])`, [devReferences]);
-  // Copy only eligible calls in receipt order, with at most sixteen 256-KiB W33 payloads per page.
-  let lastTime = "-infinity";
-  let lastId = "0";
+  await client.query("COMMIT");
   for (;;) {
+    await client.query("BEGIN");
+    // Each page holds at most sixteen 256-KiB W33 payloads. Read the durable cursor at full PostgreSQL precision.
     const { rows } = await client.query<HistoricalRow>(`
       SELECT l.id::text AS id, l.account_key::text AS account_key,
         to_char(l.received_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS received_at,
-        l.route, l.app, l.tool, l.outcome, l.payload, left(l.account_key, 12) = ANY($2::text[]) AS dev_default
+        l.route, l.app, l.tool, l.outcome, l.payload, left(l.account_key, 12) = ANY($1::text[]) AS dev_default
       FROM research_full_call_log l JOIN research_use_accounts a USING (account_key)
-      WHERE (l.received_at,l.id) > ($3::timestamptz,$1::bigint) AND a.status = 'ACTIVE'
-        AND coalesce(a.keep_research_record, left(a.account_key, 12) = ANY($2::text[]))
+      JOIN research_record_import_progress p ON p.singleton
+      WHERE l.id <= p.upper_id AND (l.received_at,l.id) > (p.last_received_at,p.last_id) AND a.status = 'ACTIVE'
+        AND coalesce(a.keep_research_record, left(a.account_key, 12) = ANY($1::text[]))
         AND (a.research_record_changed_at IS NULL OR l.received_at >= a.research_record_changed_at)
-      ORDER BY l.received_at,l.id LIMIT 16`, [lastId, devReferences, lastTime]);
-    if (rows.length === 0) return;
+      ORDER BY l.received_at,l.id LIMIT 16`, [devReferences]);
+    if (rows.length === 0) {
+      await client.query("DELETE FROM research_record_import_progress WHERE singleton");
+      return;
+    }
     for (const row of rows) {
       const payload = recoverFullCallPayload(row.payload);
       const grouping = !payload.cut && options.groupHistoricalResearchCall
@@ -87,10 +100,16 @@ export async function backfillResearchRecord(client: PoolClient, options: Resear
         [row.account_key, row.dev_default, "log:" + row.id, row.received_at, row.route, row.app, row.tool,
           row.outcome, JSON.stringify(payload.arguments), JSON.stringify(payload.result),
           storedResearchRecordGrouping(grouping), payload.cut]);
-      if (!appended[0]?.saved) throw new Error("RESEARCH_RECORD_BACKFILL_WRITE_FAILED");
+      if (!appended[0]?.saved) {
+        // The append locked this account. A pause, erasure or revocation since the page read can disqualify the row.
+        const { rows: [check] } = await client.query<{ eligible: boolean }>(
+          "SELECT research_record_writable($1,$2,$3) AS eligible", [row.account_key, row.dev_default, row.received_at]);
+        if (check?.eligible !== false) throw new Error("RESEARCH_RECORD_BACKFILL_WRITE_FAILED");
+      }
     }
     const tail = rows[rows.length - 1]!;
-    lastId = tail.id;
-    lastTime = tail.received_at;
+    await client.query("UPDATE research_record_import_progress SET last_received_at = $1, last_id = $2 WHERE singleton",
+      [tail.received_at, tail.id]);
+    await client.query("COMMIT");
   }
 }

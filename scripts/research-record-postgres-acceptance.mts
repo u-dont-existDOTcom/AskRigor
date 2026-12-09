@@ -2,6 +2,7 @@ import { ResearchRecordCapture } from "../apps/research-mcp/src/research-record-
 import { verifyReconstruction } from "./research-record-reconstruction-acceptance.mts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { readdir, readFile } from "node:fs/promises";
 import { printResearchRecord } from "./read-research-record.mts";
 import { Pool } from "pg";
@@ -143,8 +144,86 @@ async function verifyConversationHintCounts(admin: Pool, schema: string) {
   }
 }
 
+/** The historical grouping callback is synchronous. A separate Node process uses its own PG connection while
+ * the real migrator is stopped at row 17, so visibility and locks can be checked without sleeps or a test hook. */
+function checkLiveImport(adminUrl: string, schema: string) {
+  const run = `import pg from "pg"; import { text } from "node:stream/consumers";
+    const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
+    try { await client.connect(); await client.query(await text(process.stdin)); } finally { await client.end(); }`;
+  execFileSync(process.execPath, ["--input-type=module", "--eval", run], {
+    env: { ...process.env, DATABASE_URL: adminUrl }, timeout: 10_000,
+    input: `BEGIN;
+      SET LOCAL search_path TO ${schema}, public;
+      SET LOCAL lock_timeout = '2s';
+      DO $proof$ BEGIN
+        IF (SELECT count(*) FROM research_record_steps) <> 16 OR
+          NOT EXISTS (SELECT FROM research_record_import_progress p JOIN research_full_call_log l
+            ON l.id=p.last_id AND l.received_at=p.last_received_at WHERE p.last_id=16 AND p.upper_id=34) OR
+          EXISTS (SELECT FROM schema_migrations WHERE migration_id='0055_research_record')
+        THEN RAISE EXCEPTION 'first page, resume cursor, or completion ledger incorrect during import'; END IF;
+      END $proof$;
+      LOCK TABLE research_use_accounts, research_full_call_log IN ROW EXCLUSIVE MODE NOWAIT;
+      UPDATE research_use_accounts SET updated_at=clock_timestamp() WHERE account_key='${ordinary}';
+      INSERT INTO research_full_call_log(account_key,received_at,duration_ms,route,app,tool,outcome,payload,daily_cap)
+        VALUES('${dev}',clock_timestamp(),1,'/mcp','chatgpt','search_pubmed','answered','{"arguments":{},"result":null}',200);
+      COMMIT;`,
+  });
+}
+
+async function verifyInterruptedImport(admin: Pool, adminUrl: string, schema: string, fragment: string) {
+  // All 34 eligible rows have the same timestamp, including both sides of each 16-row batch boundary.
+  await admin.query(`INSERT INTO ${schema}.research_full_call_log
+    (account_key,received_at,duration_ms,route,app,tool,outcome,payload,daily_cap)
+    SELECT $1, statement_timestamp(), 1, '/mcp','chatgpt','search_pubmed','answered',
+      CASE WHEN n=34 THEN $2 ELSE json_build_object('arguments',json_build_object('step',n),
+        'result',json_build_object('content',json_build_array(json_build_object('type','text','text','[same as structuredContent]')),
+          'structuredContent',json_build_object('step',n)))::text END, 200
+    FROM generate_series(1,34) AS seq(n) ORDER BY n`, [dev, fragment]);
+  const interrupted = new Error("test interrupt between committed import batches");
+  let stop = true;
+  const migrator = new PostgresEvidenceRepository({ connectionString: adminUrl, schema,
+    devAccountReferences: new Set([dev.slice(0, 12)]), groupHistoricalResearchCall(call) {
+      const n = (call.arguments as { step: number }).step;
+      if (stop && n === 17) {
+        checkLiveImport(adminUrl, schema);
+        throw interrupted;
+      }
+      return { conversationDigest: digest(n <= 2 ? "erase before retry" : "keep across retry") };
+    } });
+  const store = new PostgresResearchRecordStore(admin, schema);
+  try {
+    await assert.rejects(migrator.migrate(), error => error === interrupted);
+    const groups = (await store.list(dev)).groups;
+    const erase = groups.find(group => group.stepCount === 2);
+    assert.ok(erase && groups.some(group => group.stepCount === 14));
+    assert.equal(await store.deleteConfirmed(dev, erase.id, [{ id: erase.id, stepCount: 2 }]), true);
+    const alteredList = new PostgresEvidenceRepository({ connectionString: adminUrl, schema,
+      devAccountReferences: new Set([dev.slice(0, 12), ordinary.slice(0, 12)]) });
+    try {
+      await assert.rejects(alteredList.migrate(), /RESEARCH_RECORD_BACKFILL_DEV_ACCOUNT_KEYS_CHANGED/u);
+    } finally { await alteredList.close(); }
+    stop = false;
+    await migrator.migrate();
+    const restored = await store.steps(dev, "all");
+    assert.equal(restored.length, 32, "neither the two explicitly deleted steps nor the later W33 insert is imported");
+    const expected = Array.from({ length: 31 }, (_, i) => i + 3);
+    assert.deepEqual(restored.slice(0, -1).map(step => (step.arguments as { step: number }).step), expected);
+    for (const [index, row] of restored.slice(0, -1).entries()) {
+      const structuredContent = { step: expected[index] };
+      assert.deepEqual(row.result, { content: [{ type: "text", text: JSON.stringify(structuredContent) }], structuredContent });
+    }
+    assert.ok(restored.at(-1)?.cut);
+    assert.equal(restored.at(-1)?.result, fragment);
+    assert.equal((await admin.query(`SELECT FROM ${schema}.research_record_import_progress`)).rowCount, 0);
+    assert.equal((await admin.query(`SELECT FROM ${schema}.schema_migrations WHERE migration_id='0055_research_record'`)).rowCount, 1);
+    await store.deleteAll(dev);
+    await migrator.migrate();
+    assert.deepEqual(await store.steps(dev, "all"), []);
+  } finally { await migrator.close(); }
+}
+
 /** Upgrade an actual pre-0055 schema, including W33's cut and text-only-app markers. */
-async function verifyBackfill({ adminUrl, checks }: Context, emptyLog = false): Promise<void> {
+async function verifyBackfill({ adminUrl, checks }: Context, scenario: "empty" | "interrupted" | "populated" = "populated"): Promise<void> {
   const admin = new Pool({ connectionString: adminUrl, max: 1 });
   const schema = "w34_record_upgrade";
   const migrator = new PostgresEvidenceRepository({ connectionString: adminUrl, schema, devAccountReferences: new Set([dev.slice(0, 12)]) });
@@ -174,7 +253,12 @@ async function verifyBackfill({ adminUrl, checks }: Context, emptyLog = false): 
     } finally { client.release(); }
 
     await seedAccounts(admin, schema);
-    if (emptyLog) {
+    if (scenario === "interrupted") {
+      await verifyInterruptedImport(admin, adminUrl, schema, fragment);
+      checks.push("w33_import_commits_each_batch_allows_live_account_and_log_writes_and_resumes_without_recreating_erased_steps");
+      return;
+    }
+    if (scenario === "empty") {
       assert.equal((await admin.query(`SELECT count(*)::integer AS n FROM ${schema}.research_full_call_log`)).rows[0].n, 0);
       await migrator.migrate();
       const flags = await admin.query(`SELECT account_key, research_record_dev_account FROM ${schema}.research_use_accounts`);
@@ -360,7 +444,8 @@ async function verifyPreferenceBoundaries({ admin, schema, checks }: Context, st
 }
 
 export async function verifyResearchRecord(context: Context): Promise<void> {
-  await verifyBackfill(context, true);
+  await verifyBackfill(context, "empty");
+  await verifyBackfill(context, "interrupted");
   await verifyBackfill(context);
   const { admin, restricted, schema, checks } = context;
   const store = new PostgresResearchRecordStore(restricted, schema);

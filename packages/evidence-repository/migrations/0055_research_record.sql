@@ -6,6 +6,17 @@ ALTER TABLE research_use_accounts
   ADD COLUMN IF NOT EXISTS research_record_changed_at timestamptz,
   ADD COLUMN IF NOT EXISTS research_record_notice_reset_at timestamptz;
 
+-- Migrator-only checkpoint; the applied-migrations ledger is written after the last page.
+CREATE TABLE IF NOT EXISTS research_record_import_progress (
+  singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton),
+  migration_sha256 char(64) NOT NULL CHECK (migration_sha256 ~ '^[0-9a-f]{64}$'),
+  dev_list_sha256 char(64) NOT NULL CHECK (dev_list_sha256 ~ '^[0-9a-f]{64}$'),
+  upper_id bigint NOT NULL,
+  last_received_at timestamptz NOT NULL DEFAULT '-infinity',
+  last_id bigint NOT NULL DEFAULT 0
+);
+REVOKE ALL ON TABLE research_record_import_progress FROM PUBLIC;
+
 -- Ordinary WAL-logged tables, included in logical backups. PostgreSQL's extended
 -- storage compresses large text values and moves them to TOAST as needed.
 CREATE TABLE IF NOT EXISTS research_record_results (
@@ -387,7 +398,7 @@ REVOKE ALL ON FUNCTION purge_research_record_on_change(),research_record_writabl
 DO $grants$
 BEGIN
   IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'askrigor_reader') THEN
-    REVOKE ALL ON TABLE research_record_steps,research_record_results,research_record_failures FROM askrigor_reader;
+    REVOKE ALL ON TABLE research_record_steps,research_record_results,research_record_failures,research_record_import_progress FROM askrigor_reader;
     REVOKE ALL ON SEQUENCE research_record_steps_id_seq FROM askrigor_reader;
   END IF;
   IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'askrigor_research_access') THEN
