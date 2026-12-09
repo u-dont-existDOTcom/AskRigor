@@ -1,7 +1,7 @@
-import { 
+import {
   HEALTH_QUESTION_AGAIN_NOTE, HEALTH_QUESTION_NOT_USED, OUTSIDE_HEALTH_BIOMEDICAL_NOTE, OUTSIDE_HEALTH_CHANGED_NOTE,
   OUTSIDE_HEALTH_SAFETY_NOTE_END, OUTSIDE_HEALTH_SAFETY_NOTE_START, usableHealthQuestion,
- } from "./health-declaration.js";
+} from "./health-declaration.js";
 import {
   FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
   mergeLaterInputs, TOP_LEVEL_FALLBACK_INPUTS
