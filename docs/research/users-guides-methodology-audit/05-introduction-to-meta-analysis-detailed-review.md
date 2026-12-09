@@ -165,15 +165,15 @@ Chapter 47 treats cumulative meta-analysis as a display of evidence accumulation
 
 ## 4. Internal inconsistencies or overstatements within the attached book
 
-### BORENSTEIN-01 — Chapter 35 versus Chapter 50 on publication bias
+### BORENSTEIN-01 — Chapter 35 versus Chapter 49 on publication bias
 
-Chapter 35 carefully says small-study effects may have causes other than publication bias, and adjustment methods cannot identify the correct effect. Chapter 50, in the statin example, says it is “likely” that studies are missing due to publication bias “since this is typically the case,” then uses trim-and-fill to estimate two missing studies.
+Chapter 35 carefully says small-study effects may have causes other than publication bias, and adjustment methods cannot identify the correct effect. Chapter 49, in the statin example, says it is “likely” that studies are missing due to publication bias “since this is typically the case,” then uses trim-and-fill to estimate two missing studies.
 
 This is stronger than the Chapter 35 caution and is not established merely by funnel asymmetry or trim-and-fill. The authors should have described missing evidence as a possibility and distinguished publication bias from other small-study effects. Classification: tension/overstatement in an illustrative reporting example.
 
-### BORENSTEIN-02 — Chapter 23 versus Chapter 50 on causal-sounding meta-regression language
+### BORENSTEIN-02 — Chapter 23 versus Chapter 49 on causal-sounding meta-regression language
 
-Chapter 23 explicitly says study-level meta-regression is observational and cannot establish causality, even if all studies are randomized. Chapter 50's ADHD example says each 1 mg dose increase “increases” effect size and SUD status “increases” or lowers predicted effect size, without foregrounding the ecological nature of the relationship.
+Chapter 23 explicitly says study-level meta-regression is observational and cannot establish causality, even if all studies are randomized. Chapter 49's ADHD example says each 1 mg dose increase “increases” effect size and SUD status “increases” or lowers predicted effect size, without foregrounding the ecological nature of the relationship.
 
 This wording risks causal interpretation. It should say “was associated with” and explain that study-level dose and SUD differences may be confounded. Classification: inconsistent communication/interpretation, not necessarily a contradiction in the underlying model.
 
