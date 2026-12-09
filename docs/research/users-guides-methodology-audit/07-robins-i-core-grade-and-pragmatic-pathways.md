@@ -82,7 +82,7 @@ This adaptation demonstrates a practical middle ground: retain structured domain
 
 ## 5B. Version caveat: the current GRADE Book does not explicitly endorse ROBINS-I V2
 
-The October 2026 GRADE Book describes an advanced high-start pathway using a structured tool “such as ROBINS-I”, but the page does not clearly identify V1 or the November 2025 V2 draft. Because the official V2 page still labels the current V2 as a draft and restricts it to follow-up cohort intervention studies, do not describe the GRADE Book as endorsing ROBINS-I V2 specifically. For each use, record:
+The October 2026 GRADE Book describes an advanced high-start pathway using a structured tool such as ROBINS-I, but the page does not clearly identify V1 or the November 2025 V2 draft. Because the official V2 page still labels the current V2 as a draft and restricts it to follow-up cohort intervention studies, do not describe the GRADE Book as endorsing ROBINS-I V2 specifically. For each use, record:
 - the exact ROBINS-I version/date;
 - the study design and effect of interest;
 - whether the tool is final or draft;
