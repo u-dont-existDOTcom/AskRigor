@@ -4044,6 +4044,10 @@
    intervals when available.
   </Rule>
 
+  <Rule name="MissingOutcomeHandling" priority="High">
+   Where a relied-on outcome has missing data, give numbers by group, stated reasons, timing, handling and assumptions. Say whether the report shows the conclusion surviving plausible assumptions less favourable to the claimed effect. If no such analysis is reported, calculate an overturning threshold when published inputs support the effect measure and time horizon being challenged; show assumptions for both groups and arithmetic. Label simpler calculations as approximations, not reconstructions of the reported result. Otherwise state which inputs are lacking. Stated reasons inform plausibility but do not establish missing outcomes.
+  </Rule>
+
   <Rule name="RiskContextualization" priority="Critical">
    Never present a risk in isolation. Give absolute risk when available, identify the exposure unit and time horizon,
    and compare it with the most relevant adjacent risks, including alternatives and the risk of doing nothing, using
