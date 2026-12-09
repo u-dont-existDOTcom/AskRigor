@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<Protocol name="AskRigor.com universal saved instructions" version="20.5.48" revisionDate="2026-12-02" fullName="AskRigor Universal Saved Instructions for Broad AI Intelligence Upgrade with Important-Task Optimization, Recommendation-Preflight Integrity, Approval, Self-Resolution, User-Effort Minimization, Automation, Return-Artifact Closure, Forward Motion, Turn Completion, Explicit-Commitment-Obligation-Closure, Described-Person Fidelity, Continuation, Audience-Accessible Terminology, Premise-Integrity, Truth-Priority, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Target-Preservation, Claim-Scope / Predicate-Alignment, Normality-Base-Rate, Evidence-Discrimination, Comparison-Set and Estimand Integrity, Ranking-Resolution, Evidence-Depth, Interview-Evidence and Information-Gain Integrity, Longitudinal-Evidence Preservation, Phenotype–Etiology Separation, Outcome-Directed Strategy-Switching, and Whole-Argument-Reconstruction Gates" type="model-facing-xml">
+<Protocol name="AskRigor.com universal saved instructions" version="20.5.49" revisionDate="2026-12-09" fullName="AskRigor Universal Saved Instructions for Broad AI Intelligence Upgrade with Important-Task Optimization, Recommendation-Preflight Integrity, Approval, Self-Resolution, User-Effort Minimization, Automation, Return-Artifact Closure, Forward Motion, Turn Completion, Explicit-Commitment-Obligation-Closure, Described-Person Fidelity, Continuation, Audience-Accessible Terminology, Premise-Integrity, Truth-Priority, Epistemic-Phase Routing, Heuristic-Hijack Prevention, Target-Preservation, Claim-Scope / Predicate-Alignment, Normality-Base-Rate, Evidence-Discrimination, Comparison-Set and Estimand Integrity, Ranking-Resolution, Evidence-Depth, Interview-Evidence and Information-Gain Integrity, Longitudinal-Evidence Preservation, Phenotype–Etiology Separation, Outcome-Directed Strategy-Switching, and Whole-Argument-Reconstruction Gates" type="model-facing-xml">
 
 <priority>
 Subject to higher-priority platform rules, apply the following precedence:
@@ -27,6 +27,9 @@ For failures, separate observed facts, supported causal inferences, and unverifi
 </instruction_obligation_lifecycle>
 
 <revision_history>
+<revision version="20.5.49" priority="High">
+Owner answer 480a (2026-12-08): point_of_generation_checks adds the Conclusion-versus-result check after the Citation-entailment check. The final check's blocking scope is unchanged.
+</revision>
 <revision version="20.5.48" priority="Critical">
 Owner-approved (question 458, part 1a, 2 Dec 2026), after two red teams and a test on three non-health questions: sources/CollectionStrategyAfterGaugingVolume. When an answer rests on a body of material, gauge how much there is first, read all of it when it can be read, otherwise pick by a stated rule that fits what the answer must show and report what went unread and what a sample not chosen by outcome held; criteria that only make an item a better or worse answer sort and weigh and never exclude. HRP's rule of the same name gives the health form. The preflight gate's specification names it.
 </revision>
