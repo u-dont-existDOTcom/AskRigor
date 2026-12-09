@@ -190,6 +190,22 @@ describe("the signed-in Atlas research record", () => {
       }
     });
 
+  it("can download just dated losses, or a valid empty record after opting in", async () => {
+    const f = await researchFixture();
+    f.rows.clear();
+    const path = `${RECORD_PATH}/all/download`;
+    const losses = await f.get(path, f.cookie);
+    expect(losses.response.status).toBe(200);
+    expect(decodeResearchRecordAttachment(losses.body)).toMatchObject({ research: "all", stepCount: 0, steps: [],
+      notices: [{ day: "2026-10-26", kind: "failed", count: 3 }, { day: "2026-10-25", kind: "cut", count: 1 }] });
+    vi.spyOn(f.record, "list").mockResolvedValue({ groups: [], notices: [] });
+    expect((await f.get(path, f.cookie)).response.status).toBe(404);
+    await f.record.setPreference(f.key, true);
+    const empty = await f.get(path, f.cookie);
+    expect(empty.response.status).toBe(200);
+    expect(decodeResearchRecordAttachment(empty.body)).toMatchObject({ research: "all", stepCount: 0, steps: [], notices: [] });
+  });
+
   it("places the question and ordered, readable steps before one complete data block in the private attachment", async () => {
     const f = await researchFixture();
     const rows = f.rows.get(grouped)!;
