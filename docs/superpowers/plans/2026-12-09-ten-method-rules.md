@@ -17,7 +17,7 @@ Add the ten method rules approved in owner answer 480a to the canonical HRP and 
 
 Draft versions are HRP `20.6.55` and Universal `20.5.49`. Use the UTC date of the version commit and re-pin at merge.
 
-This draft is stacked on the documentation-only draft #640, starting at `2cafd743`. Its methods audit supplies the background while a separate branch keeps the rule diff reviewable. If #640 merges, move the base to `main` if GitHub has not already done so. If it closes unmerged, record a `NEEDS ANSWER` comment.
+This draft is stacked on the documentation-only draft #640 at `5dc70719`, including the Chapter 49 correction from the independent review of `664ae452`. Its methods audit supplies the background while a separate branch keeps the rule diff reviewable. If #640 merges, move the base to `main` if GitHub has not already done so. If it closes unmerged, record a `NEEDS ANSWER` comment.
 
 ## Merge order with draft 635
 
@@ -31,4 +31,4 @@ When the second of the two drafts merges, keep both QA9 additions in order. Plac
 - Run `npm run check:private-maps -- range origin/research/users-guides-methodology-audit-20261205..HEAD`. Keep the frozen tool list and final-check blocking scope unchanged.
 - Verify the five worked cases and include them in the next release's acceptance. The owner's approval is required before release.
 
-Status: All ten insertions, manifest pins, edit history, rewind and protocol tests, release acceptance cases, and the design decision are committed. The targeted suite passed 941 tests in 89 files, and typecheck passed. The prepublication private-map check passed. The draft #656 checklist and description record final-head verification and the remaining release acceptance work.
+Status: All ten insertions, manifest pins, edit history, rewind and protocol tests, release acceptance cases, and the design decision are committed. The targeted suite passed 941 tests in 89 files, and typecheck passed. The prepublication private-map check passed. The [draft #656 checklist and description](https://github.com/u-dont-existDOTcom/AskRigor/pull/656) record the current head, its verification and the remaining release acceptance work.
