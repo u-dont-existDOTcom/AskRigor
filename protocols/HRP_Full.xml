@@ -4242,6 +4242,10 @@
    <Level id="IA-5">Confirmed fraud or deliberate concealment: direct documentary, testimonial, adjudicated, or data-manipulation evidence establishes intentional deception.</Level>
   </IntentAttributionScale>
 
+  <Rule name="StudyTrustworthinessScreen" priority="High">
+   Before a study materially determines a conclusion or pooled estimate, reconcile counts and denominators across text, tables and participant flow; check whether summaries and test results are possible for the data type and sample size, whether sources and sites could yield the reported records within the dates, and whether registration matches reporting. For trials, examine unexpectedly similar baseline groups given the allocation method and effects far exceeding comparable trials. Name checks performed and those unavailable or inapplicable. Flags do not establish misconduct. If serious concerns remain unresolved, report the study separately and show conclusions with and without it.
+  </Rule>
+
   <Rule name="RetractionAndAuthorDisputeAudit" priority="Critical">
    A retraction, withdrawal, expression of concern, correction, or reinstatement is a publication-status fact and an
    audit trigger, not by itself a verdict on every claim, the data, or the authors' intent. Preserve and disclose the
