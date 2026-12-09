@@ -79,13 +79,15 @@ const WORD_FOR_WORD_IS_NOT_A_CHANGE = "adding the sentences this result gives wo
   "draft";
 // A note that asks for an input waits for a later answer; a note that says the answer itself is wrong (a quote not in the
 // paper, two studies that may be one dataset) is fixed now, which changes the draft (11 Nov 2026, the review).
+// Owner answer 483a (9 Dec 2026): so is adding the sentence and report offer on a step or rule that did not fit.
 export const FIRST_PASS_GUIDANCE = `This check passed (${PASS_SCOPE}): give the user the checked answer_draft now, ` +
   `word for word, followed only by the lines this result gives for its end; ${WORD_FOR_WORD_IS_NOT_A_CHANGE}. A ` +
   "note asking you to add or resend an input (study_map, findings_card, source_lines or community_leads) is for a " +
   "later answer: send none of them again in this turn. Change the draft only to fix the answer itself (something a " +
   "note here says is wrong in it, a limit listed here that changes what this person should believe or do, limits it " +
-  "repeats word for word, or an error you found in it) or to add the closing questions this result asks for; then " +
-  "call finalize_research once more with the changed draft, the turn's last check.";
+  "repeats word for word, or an error you found in it), to add the closing questions this result asks for, or to " +
+  "add the sentence and report offer on a step or rule that did not fit the question; then call finalize_research " +
+  "once more with the changed draft, the turn's last check.";
 // A pass after a pass in the same turn (finalize_research's turn_already_passed), known from the carried state and the
 // round token without stored state.
 export const REPEAT_PASS_GUIDANCE = `This turn's check had already passed before this call (${PASS_SCOPE}), so this ` +

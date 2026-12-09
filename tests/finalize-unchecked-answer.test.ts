@@ -320,8 +320,9 @@ describe("the unchecked line and the previous check in finalize_research's resul
       "source_lines or community_leads) is for a later answer");
     expect(FIRST_PASS_GUIDANCE).toContain("Change the draft only to fix the answer itself (something a note here says " +
       "is wrong in it,");
-    expect(FIRST_PASS_GUIDANCE).toContain("or an error you found in it) or to add the closing questions this result " +
-      "asks for; then call finalize_research once more with the changed draft, the turn's last check.");
+    expect(FIRST_PASS_GUIDANCE).toContain("or an error you found in it), to add the closing questions this result " +
+      "asks for, or to add the sentence and report offer on a step or rule that did not fit the question; then call " +
+      "finalize_research once more with the changed draft, the turn's last check.");
     expect(REPEAT_PASS_GUIDANCE).toContain("don't call finalize_research again in this turn; make in the answer, with " +
       "no further check, any fix its notes and limits call for, and add no closing questions the checked draft " +
       "doesn't have. Adding the sentences this result gives word for word is not a change to the draft.");

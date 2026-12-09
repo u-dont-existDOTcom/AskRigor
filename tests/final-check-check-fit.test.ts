@@ -3,7 +3,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE } from "../apps/research-mcp/src/final-check-messages.js";
+import { CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, FIRST_PASS_GUIDANCE } from "../apps/research-mcp/src/final-check-messages.js";
 import { communitySkipCaveat, type FinalizeResearchOutput } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
@@ -49,6 +49,17 @@ describe("guidance on a check that does not fit the question", () => {
     );
     expect(createHash("sha256").update(CHECK_FIT_GUIDANCE).digest("hex"))
       .toBe("57c3c061e8b6ea1241ac886379acb2f461747939ff03a7c36c06e3b95466c1c6");
+  });
+
+  it("pins the new ending and the complete first-pass instruction", () => {
+    const ending = "or an error you found in it), to add the closing questions this result asks for, or to add the " +
+      "sentence and report offer on a step or rule that did not fit the question; then call " +
+      "finalize_research once more with the changed draft, the turn's last check.";
+    expect(FIRST_PASS_GUIDANCE.endsWith(ending)).toBe(true);
+    expect(createHash("sha256").update(ending).digest("hex"))
+      .toBe("b0d6e7adae7a29ad5efc799edc4460c5bbcb506f8dc4f09854304105c5a37485");
+    expect(createHash("sha256").update(FIRST_PASS_GUIDANCE).digest("hex"))
+      .toBe("6b92534b5a08be256ff0b80e396ec7e0d95df00794ac595fcae0bff1efaeb463");
   });
 
   it.each(["/mcp", "/mcp/claude"] as const)("places the guidance beside the closing questions on %s and omits both on a repeat pass", async (mcpSurface) => {
