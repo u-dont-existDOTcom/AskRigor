@@ -4034,6 +4034,7 @@
    risk, rate, or hazard ratio, self-controlled relative incidence, correlation coefficient, or causal attribution.
    Audit loss to follow-up, missing baseline measurements, exclusions after enrollment, complete-case analysis, and
    differential reporting, and compare event counts with the analysis denominator, not an inappropriate enrolled one.
+   Where a comparison between groups rests on exposure recalled after the outcome was known, by participants or people answering for them, establish from the report when and how it was collected, whether those answering or asking knew the outcome or the hypothesis, and whether it was checked against records made beforehand; look for studies that used such records. Forgetting that affects the compared groups alike is a different error. Where recall could differ between groups and was not checked, say the association may partly reflect reporting, without assuming its direction.
    When aggregate and subgroup findings differ, inspect stratification by geography, treatment round, burden, age, sex,
    severity, and surveillance method before declaring contradiction. Conditioning on hospitalization, referral, testing,
    survival, treatment receipt, or having an adverse event can create associations absent from the source population.
