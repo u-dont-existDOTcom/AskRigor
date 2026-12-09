@@ -163,6 +163,36 @@ describe("research contribution owner review", () => {
   });
 });
 
+describe("a refused owner-review call says that saving a finding never needs this tool", () => {
+  // An assistant with an ordinary contributor account called the owner's review tool to look for duplicates, was
+  // refused, and told the person their findings could not be saved. No save had been tried.
+  it("names the contributor's own path in every refusal, and keeps the sign-in challenge as it was", async () => {
+    const { service } = fixture();
+    const handler = createResearchContributionReviewHandler({
+      service,
+      resourceMetadataUrl: new URL("https://mcp.askrigor.test/.well-known/oauth-protected-resource"),
+      allowedReviewerSubjects: new Set([OWNER]),
+    });
+    const refusals = [
+      await handler({ action: "list_findings" }),
+      await handler({ action: "list_findings" }, { authInfo: { ...auth(OWNER).authInfo, scopes: [] } }),
+      await handler({ action: "list_findings" }, auth("auth0|synthetic-contributor")),
+    ];
+    for (const refused of refusals) {
+      expect(refused.isError).toBe(true);
+      const text = (refused.content as { text: string }[])[0]!.text;
+      expect(text).toContain("finalize_research");
+      expect(text).toContain("save_research_findings");
+      expect(text).toContain("search_research_frontiers");
+      expect(text).toContain("says nothing about whether a finding can be saved");
+      // The challenge an app reads to offer the owner's sign-in stays one short sentence.
+      const challenge = (refused._meta as Record<string, string[]>)["mcp/www_authenticate"]![0]!;
+      expect(challenge).not.toContain("finalize_research");
+      expect(challenge).toContain('scope="cases:review"');
+    }
+  });
+});
+
 describe("a promotion that conflicts ends FAILED with its code (owner answer 138b)", () => {
   const pgError = (code: string, message: string) => Object.assign(new Error(message), { code });
 

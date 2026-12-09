@@ -670,13 +670,24 @@ function successfulResult(
   };
 }
 
+/**
+ * What every refused call adds for the model (AskRigor#652): an assistant on a contributor's account called this tool
+ * to look for duplicates, was refused, and told the person their findings could not be saved, with no save tried.
+ */
+const SAVING_NEEDS_NO_REVIEW =
+  "This tool is the owner's review only, and saving a finding never needs it: finalize_research takes the findings " +
+  "card and a free contributor's card is saved once that check passes (save_research_findings, after the user's " +
+  "yes, on a paid-private account), and search_research_frontiers looks up what the Atlas already holds. A refusal " +
+  "here says nothing about whether a finding can be saved.";
+
 function oauthError(
   code: "authorization_required" | "insufficient_scope",
   message: string,
   resourceMetadataUrl: URL | undefined,
   oauthCode: "invalid_token" | "insufficient_scope",
 ): CallToolResult {
-  const result = reviewError(code, message);
+  // The model reads this text; the sign-in challenge below keeps the one short sentence an app shows.
+  const result = reviewError(code, `${message} ${SAVING_NEEDS_NO_REVIEW}`);
   if (resourceMetadataUrl !== undefined) {
     result._meta = {
       "mcp/www_authenticate": [
