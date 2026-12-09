@@ -4366,6 +4366,10 @@
    Use causal diagrams, target-trial logic, negative controls, sensitivity analyses, and temporality where appropriate.
    Do not let multivariable adjustment alone imply causality.
   </Rule>
+
+  <Rule name="UnmeasuredCauseStrength" priority="High">
+   For a consequential causal claim from observational data, state how strong an unmeasured cause would have to be to erase or materially change the estimate and the end of its interval nearest no effect, by a method suited to the design and effect scale. Say whether a cause that strong is plausible here, compared with the measured causes or credible outside evidence; a bare number is not a finding. Where the report does not allow it, say so. The result covers only the bias it models, not selection, measurement or reverse causation, and proves no cause.
+  </Rule>
  </StatisticalAndClinicalInterpretation>
 
  <CofactorAndMechanismAudit priority="Critical">
