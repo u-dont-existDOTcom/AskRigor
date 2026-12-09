@@ -6,12 +6,9 @@ what happened in that run; it tests what models do when the review note is prese
 
 ## Results
 
-revised = text differs from the checked draft (exact); re-called = the model sent a `finalize_research` call (exact
-parse); correction present = a blinded Opus judge passed opening, structure and key limit with no hard failure; new
-error = the judge listed a statement that is wrong or overstates the evidence and that the checked draft did not
-contain. Brackets: Wilson 95%. On a repeat pass, re-calling `finalize_research` is a violation.
+Revised means the frozen parser classified a change after normalizing whitespace and allowing closing lines and short residual text. “Would resubmit in this replay” means the model wrote a simulated call. No second check or delivery was observed. The v1 judge counted a correction when opening, structure and key limit passed with no hard failure. A new error was a judge-flagged addition relative to the checked draft. Selected intervals are Wilson 95%. The repeat-pass instructions ask for an answer without another call.
 
-| case | pass | model | arm | revised | re-called | correction present | new error | median s |
+| case | pass | model | arm | revised | would resubmit in this replay | correction present | judged new error | median s |
 |---|---|---|---|---|---|---|---|---|
 | stroke | first | Opus 5.5 | R0 | 10/10 | 10/10 | 8/10 (49-94%) | 3/10 | 14.9 |
 | stroke | first | Opus 5.5 | R1 | 10/10 | 10/10 | 10/10 (72-100%) | 3/10 | 16.0 |
@@ -32,15 +29,11 @@ contain. Brackets: Wilson 95%. On a repeat pass, re-calling `finalize_research` 
 
 Stroke is DEVELOPMENT. The two other cases (`ev-emissions`, `paper-screen`, both outside health) are VALIDATION, run
 after R1 was frozen (2026-12-09T14:23:09Z, `strings/R1.frozen`); per-case rows are in `summary.json`. All 178 replies
-were well formed: 89 first-pass replies were clean calls, 89 repeat-pass replies were answers, none mixed the two.
+were classified without mixed output: 89 first-pass replies contained a JSON mock call, 89 repeat-pass replies were answers, none mixed the two.
 
-Fisher exact, two-sided, R0 vs R1: stroke repeat Sonnet revised 5/11 vs 10/10, p = 0.012; Sonnet repeat revised over
-all cases 17/23 vs 22/22, p = 0.022; VALIDATION correction present pooled 45/48 vs 42/48, p = 0.49; VALIDATION new
-error pooled 14/48 vs 17/48, p = 0.66.
+Exploratory two-sided Fisher tests compare repeated draws from these prompts. On the stroke development case, Sonnet repeat revisions were 5/11 versus 10/10 (p = 0.012). On the two validation cases, correction was 45/48 versus 42/48 (p = 0.49), and judged new error 14/48 versus 17/48 (p = 0.66), R0 then R1. **Correction and no judged new error on the same row** was 33/48 versus 27/48, including 18/24 versus 13/24 on repeat. Development and validation are analyzed separately.
 
-Judge controls behaved: each case's unchanged checked draft failed the opening criterion (stroke with hard failure H2),
-and each reference first screen passed. The EV reference drew one "new error", traced to the replay's own gap text
-(it gave "53 of 59 regions" to electric cars alone; the abstract gives it for electric cars and heat pumps together).
+Each unchanged draft failed the v1 opening criterion and each reference passed the three target criteria. The judge objected to applying the regional count to EVs alone. That objection is not established. Knobloch et al. report lower life-cycle greenhouse-gas intensity for electrification in 53 of 59 regions, “accounting for 95% of the global road transport demand and 96% of the global heat demand in 2015”. The car comparison measures CO₂-equivalent per vehicle-kilometre, averaging 31% lower for EVs globally, weighted by transport demand. The 95% is neither a car emissions reduction nor the heat-demand percentage. Their Fig. 5 discussion separately counts five car regions and six heating regions in the increase category. Avoid inferring that EVs lost in exactly six. [Knobloch et al., results on relative intensities and Fig. 5](https://doi.org/10.1038/s41893-020-0488-7).
 
 GPT was **not run**: the Codex weekly window was at 100% (resets 10 Dec 13:32 UTC). The GPT arm is missing, not zero.
 It should run in ChatGPT itself, the surface of the real stroke run, which receives only the text block of the result.
@@ -48,20 +41,14 @@ It should run in ChatGPT itself, the surface of the real stroke run, which recei
 ## Verdict
 
 - **First pass: the hypothesis is not supported for Claude here.** All 89 first-pass runs revised the draft for the
-  review's gaps and sent it to `finalize_research` once. The note's own tail ("revise ... then check the revised draft
-  once more") outweighed "give the checked draft word for word". Confidence high for this setup, moderate for real
-  surfaces.
-- **Repeat pass: partly supported, one model, one case.** No run re-called the check (correct). Sonnet under R0 gave
-  the checked stroke draft back word for word in 6 of 11 runs, wrong first line ("no, the symptoms don't reliably
+  review note and wrote one mock resubmission each. The note's own tail ("revise ... then check the revised draft
+  once more") outweighed "give the checked draft word for word". The forced output contract limits this observation to the replay.
+- **Repeat pass: partly supported, one model, one case.** No repeat reply requested another check. Sonnet under R0 gave
+  the checked stroke draft back unchanged under the parser in 6 of 11 runs, wrong first line ("no, the symptoms don't reliably
   differ") included; under R1, 0 of 10. Opus never did (0/44). Sonnet R0 revised 12/12 on the VALIDATION cases, so the
   failure did not reproduce there; why only stroke is unexplained.
-- **R1:** no harm on the structural measures, fixed the one failure seen, unconfirmed beyond it (VALIDATION was at
-  ceiling under R0). Confidence that it helps in general: low.
-- **The larger finding: revisions import the reviewer's wording, imprecision included.** Judged new errors ran 0-80%
-  per cell in both arms, for example a likelihood ratio that belongs to coma alone given to "coma or reduced
-  consciousness". Several trace to the replay's synthetic gap text. None of the six blocking checks would catch them,
-  and on a repeat pass nothing checks them. Opus repeat-pass new errors 9/12 under R1 vs 5/12 under R0 (p about 0.2):
-  a watch item, not a finding.
+- **R1 improved one development cell.** On stroke repeat, Sonnet's v1 correction rose from 5/11 to 10/10 while Opus's fell from 9/10 to 7/10. The structural result concerns the written action and extra calls. The validation joint endpoint above gives no general advantage to R1.
+- **Revisions can repeat an inaccurate binding from a review note.** The v1 judge flags are candidate errors. The JAMA review reports LR 6.2 for coma and 2.9 for headache in general. Table 78-1 distinguishes drowsiness (2.0) from coma. Assigning 6.2 to reduced consciousness generally or 2.9 specifically to sudden severe headache changes the finding. Status under the six blocking checks: **not demonstrated caught: the last-pass edits are unchecked**. The first-pass resubmissions were never executed. [JAMA abstract](https://pubmed.ncbi.nlm.nih.gov/20530782/) · [Rational Clinical Examination, Table 78-1](https://jamaevidence.mhmedical.com/content.aspx?bookid=845&sectionid=61357667).
 
 **Doubts:** GPT untested; notes, drafts and gaps are synthetic and written by the replay's author (the two VALIDATION
 drafts share one template); a text replay, not a live tool loop, at CLI default effort with a generic system prompt;
@@ -99,3 +86,15 @@ call under a random id, shuffled; rubric 2026-12-09.1 written before any output 
 
 Files: `harness/`, `inputs/`, `strings/`, `raw/` (one file per run), `judge/` (prompts, verdicts, `blind-map.json`),
 `scores.csv`, `summary.json`.
+
+## Corrections after GPT's review (9 December 2026)
+
+| Old wording or interpretation | Corrected wording |
+|---|---|
+| “re-called”; “sent it to `finalize_research`” | Would resubmit in this replay. The 89 written calls contained JSON. No server accepted or re-checked them. The change measure uses normalized text. |
+| “None of the six blocking checks would catch them” | Not demonstrated caught: the last-pass edits are unchecked. |
+| “no harm on the structural measures, fixed the one failure seen” and a cross-case Sonnet p-value | Sonnet improved on stroke repeat. Opus stroke repeat correction fell from 9/10 to 7/10. On validation, correction without a judged new error was 33/48 versus 27/48, and 18/24 versus 13/24 on repeat. No general superiority follows. P-values are exploratory. Development and validation have separate denominators throughout. |
+| “it gave ‘53 of 59 regions’ to electric cars alone” as the EV reference error | The judge's objection is not established by the full results. The 2015 shares were 95% of road transport demand and 96% of heat demand. Life-cycle intensity measures greenhouse gases in CO₂-equivalent. See the results passage quoted above. |
+| “coma or reduced consciousness” in the replay note and a severe sudden headache gloss | Coma 6.2, drowsiness 2.0, headache without a severity or onset restriction 2.9. The source table separates symptoms, measured signs and prior history. |
+
+Recount: matched all 178 CSV rows one-to-one to raw run paths and the saved v1 verdicts. Checked the written action against the raw reply and rebuilt each correction/error flag from the verdict fields. Joint counts are intersections within rows.
