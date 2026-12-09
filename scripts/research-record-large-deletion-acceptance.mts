@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import type { Pool } from "pg";
 import { PostgresResearchContributorAccessStore, researchAccountKeyForSubject } from "@askrigor/evidence-repository";
 import { researchAccessPoolOptions } from "../apps/research-mcp/src/config.js";
+import { ResearchRecordCapture } from "../apps/research-mcp/src/research-record-capture.js";
 import { closeAtlasServers, fixture, tokenFor } from "../tests/helpers/atlas-participation-fixture.js";
+import { verifySaveDuringErasure, verifySaveLockPolicy } from "./research-record-concurrent-append-acceptance.mts";
 
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
 const stepsPerResearch = 10_000;
@@ -41,13 +46,18 @@ export async function verifyLargeRecordDeletion(admin: Pool, accessUrl: string, 
     connectionString: accessUrl, schema, ssl: false, identitySecret: Buffer.alloc(32, 19),
   }));
   const store = access.researchRecordStore();
+  const failureDirectory = await mkdtemp(join(tmpdir(), "askrigor-contended-saves-"));
+  const capture = new ResearchRecordCapture(store, { failureDirectory });
   const atlas = await fixture({ researchRecord: {
     isDevAccount: () => false, enabled: key => store.preference(key, false), setPreference: store.setPreference.bind(store),
-    list: store.list.bind(store), ungroupedTimelineIds: store.ungroupedTimelineIds.bind(store), steps: store.steps.bind(store),
+    async list(key) { await capture.flushFailures(key); return store.list(key); },
+    ungroupedTimelineIds: store.ungroupedTimelineIds.bind(store), steps: store.steps.bind(store),
     stepsById: store.stepsById.bind(store), exportIds: store.exportIds.bind(store), deleteConfirmed: store.deleteConfirmed.bind(store),
   } });
   const subject = "synthetic-bulk-deletion";
   const key = researchAccountKeyForSubject(atlas.settings.identitySecret, subject);
+  const independentSubject = "synthetic-independent-account";
+  const independent = researchAccountKeyForSubject(atlas.settings.identitySecret, independentSubject);
   const other = digest("synthetic-bulk-revocation");
   const first = digest("synthetic-first-bulk-research");
   const second = digest("synthetic-second-bulk-research");
@@ -61,7 +71,7 @@ export async function verifyLargeRecordDeletion(admin: Pool, accessUrl: string, 
     await admin.query(`INSERT INTO ${schema}.research_use_accounts
       (account_key,status,mode,activated_at,created_at,updated_at,keep_research_record,keep_full_call_log)
       SELECT key,'ACTIVE','PAID_PRIVATE',now()-interval '29 days',now()-interval '29 days',now(),true,true
-      FROM unnest($1::text[]) AS key`, [[key, other]]);
+      FROM unnest($1::text[]) AS key`, [[key, other, independent]]);
     await seedResearch(admin, schema, key, first, stepsPerResearch);
     await seedResearch(admin, schema, key, keep, 1);
     await seedResearch(admin, schema, other, first, stepsPerResearch);
@@ -105,6 +115,27 @@ export async function verifyLargeRecordDeletion(admin: Pool, accessUrl: string, 
     console.log(JSON.stringify({ large_research_record: { group_steps: stepsPerResearch, group_ms: groupMs,
       whole_record_steps: stepsPerResearch + 1, whole_record_ms: allMs, revoked_steps: stepsPerResearch, revoke_ms: revokeMs } }));
 
+    const concurrentGroup = digest("synthetic-concurrent-erasure");
+    await seedResearch(admin, schema, key, concurrentGroup, 20_000);
+    const concurrentPath = path + "/" + digest("conversation:" + concurrentGroup);
+    const { saveMs, missed } = await verifySaveDuringErasure(admin, schema, access, atlas.settings.identitySecret,
+      failureDirectory, [subject, independentSubject], () => eraseForm(concurrentPath, concurrentPath + "/delete"));
+    assert.deepEqual(await counts(key), empty);
+    const account = await atlas.get("/atlas/account", cookie);
+    assert.equal(account.response.status, 200);
+    const failures = (await store.list(key)).notices.filter(notice => notice.kind === "failed");
+    assert.equal(failures.reduce((total, notice) => total + notice.count, 0), missed);
+    for (const { day, count } of failures) {
+      assert.ok(account.body.includes(`${day} (UTC) · ${count} ${count === 1 ? "step" : "steps"} that could not be saved`),
+        "the signed-in account page reports each missed call against its UTC day");
+    }
+    assert.equal((await store.list(independent)).notices.length, 0);
+    checks.push("concurrent_account_saves_before_20000_step_erasure_finishes_and_contending_calls_show_as_unsaved");
+    console.log(JSON.stringify({ concurrent_research_save: { deleted_steps: 20_000, other_account_saved_ms: saveMs,
+      deleting_account_unsaved_steps: missed } }));
+    await verifySaveLockPolicy(admin, schema);
+    checks.push("short_save_lock_wait_is_scoped_to_three_save_operations_and_restores_the_callers_limit");
+
     // Make the sweep wait longer than a foreground query even on the fastest DB. Observe it waiting on
     // our exact blocker before timing the pause. A short pool timeout would cancel it and leave the row behind.
     await admin.query(`INSERT INTO ${schema}.research_full_call_log
@@ -133,7 +164,8 @@ export async function verifyLargeRecordDeletion(admin: Pool, accessUrl: string, 
   } finally {
     await closeAtlasServers();
     await access.close();
-    await admin.query(`DELETE FROM ${schema}.research_full_call_log WHERE account_key=ANY($1::text[])`, [[key, other]]);
-    await admin.query(`DELETE FROM ${schema}.research_use_accounts WHERE account_key=ANY($1::text[])`, [[key, other]]);
+    await rm(failureDirectory, { recursive: true, force: true });
+    await admin.query(`DELETE FROM ${schema}.research_full_call_log WHERE account_key=ANY($1::text[])`, [[key, other, independent]]);
+    await admin.query(`DELETE FROM ${schema}.research_use_accounts WHERE account_key=ANY($1::text[])`, [[key, other, independent]]);
   }
 }
