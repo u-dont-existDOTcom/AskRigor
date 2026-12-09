@@ -11,7 +11,6 @@ import {
   researchAccountReference,
 } from "@askrigor/evidence-repository";
 
-import { PASSING_NOTES_HEADING } from "../apps/research-mcp/src/final-check-messages.js";
 import { createFindingsLedgerMemory, type CheckFindings } from "../apps/research-mcp/src/findings-ledger.js";
 import { finalCheckAsked, laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
@@ -29,6 +28,7 @@ import {
   type ResearchReviewerSource,
 } from "../apps/research-mcp/src/research-reviewer.js";
 import { ANSWER_REVIEW_ASKED, ASKED_LIMIT, type ResearchLane } from "../apps/research-mcp/src/research-steering.js";
+import passWording from "./fixtures/final-check-pass-guidance.json" with { type: "json" };
 import { withCommunitySkip } from "./helpers/community-skip.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 
@@ -154,16 +154,52 @@ describe("AskRigor's own review at the final check (owner answer 301a)", () => {
       // The note comes last among the notes, and the result's words list it under the notes' heading.
       expect(notesOf(after), status).toEqual([...notesOf(before), note]);
       expect(text(after)).toContain(`- ${note}`);
+      if (status === "not_ready") {
+        expect(text(after)).toContain("\nNotes about the call:\n");
+        expect(text(after)).not.toContain("gap AskRigor's own review names");
+      }
       expect(text(before)).not.toContain("AskRigor's own review");
     }
     // A passing check's notes are introduced by the passing heading.
     const passed = await reviewed(request());
-    expect(text(passed)).toContain(`${PASSING_NOTES_HEADING}\n`);
-    expect(text(passed).indexOf(`- ${note}`)).toBeGreaterThan(text(passed).indexOf(PASSING_NOTES_HEADING));
+    const heading = passWording.R1.first.notesHeading;
+    expect(text(passed)).toContain(`${heading}\n`);
+    expect(text(passed).indexOf(`- ${note}`)).toBeGreaterThan(text(passed).indexOf(heading));
     // The review read the research target and the draft as given, for this account, with no words passed on.
     expect(memory.seen[0]).toEqual({ accountKey: service.accountKeyForSubject("auth0|dev"),
       source: { asked: undefined, researchTarget: TARGET, answer: request().answer_draft } });
     expect(memory.seen).toHaveLength(3);
+  });
+
+  // The fixture holds the four complete R0 and R1 strings from the frozen replay on #655.
+  it.each([
+    { state: "one gap", reviewer: memoryReviewer(() => ({
+      status: "reviewed", review: { gaps: GAPS.slice(0, 1), searches: 1 },
+    })).reviewer, expected: passWording.R1 },
+    { state: "no review", reviewer: OFF, expected: passWording.R0 },
+    { state: "no gaps", reviewer: memoryReviewer(() => ({
+      status: "reviewed", review: { gaps: [], searches: 1 },
+    })).reviewer, expected: passWording.R0 },
+    { state: "did not run", reviewer: memoryReviewer(() => ({
+      status: "skipped", reason: "timeout",
+    })).reviewer, expected: passWording.R0 },
+  ])("uses the exact first- and repeat-pass wording with $state", async ({ reviewer, expected }) => {
+    const service = await accounts();
+    const finalize = tool("finalize_research", { researchContributorAccessService: service, researchReviewer: reviewer });
+    // Keep a separate receipt note so both headings are visible even with the reviewer off.
+    const input = request({ receipts: [audit(), "rr1~not-a-receipt~x"] });
+    const first = await finalize(input);
+    const repeat = await finalize({ ...input, carried_state: first.structuredContent?.carry_forward,
+      round_token: first.structuredContent?.round_token });
+    expect(first.structuredContent?.turn_already_passed).toBeUndefined();
+    expect(repeat.structuredContent?.turn_already_passed).toBe(true);
+    for (const [result, words] of [[first, expected.first], [repeat, expected.repeat]] as const) {
+      expect(result.structuredContent?.status).toBe("ready_with_limits");
+      const lines = text(result).split("\n");
+      expect(lines.filter((line) => line.startsWith("Notes about the call"))).toEqual([words.notesHeading]);
+      expect(lines.filter((line) => line.startsWith("This check passed (") ||
+        line.startsWith("This turn's check had already passed before this call ("))).toEqual([words.guidance]);
+    }
   });
 
   it("makes no call for another account, nor while it is off", async () => {
