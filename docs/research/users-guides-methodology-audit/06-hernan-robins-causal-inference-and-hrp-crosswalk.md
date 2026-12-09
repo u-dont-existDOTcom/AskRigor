@@ -191,7 +191,7 @@ Contents cover asking answerable clinical questions, acquiring evidence, apprais
 HRP 20.6.54 `EvidenceQualityBiasAndCOI` currently routes all observational studies to “ROBINS-I or Newcastle-Ottawa Scale,” and diagnostic studies to QUADAS-2; certainty is “GRADE or a transparent modified GRADE.” It does not distinguish intervention from exposure effects or specify the NRSI starting pathway. The October 2026 GRADE Book explicitly presents both start-low and advanced ROBINS-I/high-start routes. The protocol therefore needs a declared route and a safeguard against double-counting confounding/selection, not merely a longer list of tools.
 
 
-## 7. Updated source access and causal-identification crosswalk — 2026-12-05
+## 11. Updated source access and causal-identification crosswalk — 2026-12-05
 
 The current official author page (https://miguelhernan.org/whatifbook) links the latest 19 August 2026 PDF and warns that the online text may be revised without a detailed change log. The current PDF's indexed contents confirm the same longitudinal structure: Chapter 19 time-varying treatments and sequential exchangeability; Chapter 20 treatment-confounder feedback; Chapter 21 g-methods; Chapter 22 target-trial emulation, ITT/per-protocol effects and time zero.
 
@@ -215,7 +215,7 @@ The current 2026 PDF text accessible in this pass includes the Part I identifica
 Memo 16 records seven executed assertions across individual treatment effects, noninferiority and meta-analysis dependence. These tests do not validate the causal estimators in What If. The next source-dependent step is to retrieve the complete 19 August 2026 Chapters 19–22 and compare their exact language with HRP before finalizing any longitudinal-causal wording.
 
 
-## 8. Exact canonical XML scan — 2026-12-05
+## 12. Exact canonical XML scan — 2026-12-05
 
 The full canonical XML files on main were fetched directly and searched, in addition to the section-level protocol-loader checks. This is a term-location audit, not a substitute for semantic reading.
 
@@ -238,7 +238,7 @@ The exact XML scan confirms the distinction between terminology and semantic cov
 - A proposed change should not simply add vocabulary. It should add a triggered check for the target causal contrast, the relevant covariate strata, treatment availability/overlap, well-defined intervention versions, and—when treatment varies over time—past treatment, time-varying confounders and whether conventional adjustment remains valid.
 
 
-## 9. Additional direct text from the current 19 August 2026 PDF
+## 13. Additional direct text from the current 19 August 2026 PDF
 
 The current PDF is not limited to its table of contents. Its accessible early-chapter text directly states:
 - Chapter 1: only one of an individual's two potential outcomes is observed; individual causal effects are generally not identifiable from observed data.
@@ -248,7 +248,7 @@ The current PDF is not limited to its table of contents. Its accessible early-ch
 This current-edition text strengthens the identification and treatment-feedback conclusions. However, the full text of Chapters 19–22 themselves still was not accessible: the PDF extraction ends before those pages, and an attempted screenshot of the printed Chapter 20 page failed. The detailed longitudinal chapter exposition remains unverified in the 2026 version.
 
 
-## 10. Additional peer-reviewed methodological sources — 2026-12-05
+## 14. Additional peer-reviewed methodological sources — 2026-12-05
 
 Two additional sources were located through OpenAlex's all-journals index and their PubMed abstracts were read:
 

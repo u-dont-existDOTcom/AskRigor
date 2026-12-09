@@ -80,7 +80,7 @@ Useful points:
 
 This adaptation demonstrates a practical middle ground: retain structured domains and graded judgments while reducing the workload. However, it is a local adaptation, not the official ROBINS-I V2 tool. Its questions and thresholds should not be presented as the canonical instrument without saying it is the CEP version.
 
-## 5B. Version caveat: the current GRADE Book does not explicitly endorse ROBINS-I V2
+### Version caveat: the current GRADE Book does not explicitly endorse ROBINS-I V2
 
 The October 2026 GRADE Book describes an advanced high-start pathway using a structured tool such as ROBINS-I, but the page does not clearly identify V1 or the November 2025 V2 draft. Because the official V2 page still labels the current V2 as a draft and restricts it to follow-up cohort intervention studies, do not describe the GRADE Book as endorsing ROBINS-I V2 specifically. For each use, record:
 - the exact ROBINS-I version/date;
@@ -91,7 +91,7 @@ The October 2026 GRADE Book describes an advanced high-start pathway using a str
 
 The 2019 GRADE Guideline 18 and the current GRADE Book support the advanced high-start/structured-appraisal approach in principle, but that is not blanket validation of every version or local adaptation. The 2025 Core GRADE low-start pathway remains a valid alternative.
 
-## 5A. Critical reading of the Penn CEP adaptation (primary PDF, pp. 1–5)
+### Critical reading of the Penn CEP adaptation (primary PDF, pp. 1–5)
 
 The actual five-page PDF has now been read, not just its abstract or description.
 
@@ -120,7 +120,7 @@ Disposition: treat the Penn document as an example of a local, time-saving adapt
 
 
 
-## 5A. Critical appraisal of the Penn CEP pragmatic adaptation
+### Critical appraisal of the Penn CEP pragmatic adaptation
 
 The PDF was opened and read in full (5 pages). It is useful as an example of reducing reviewer workload, but it should not be adopted as a drop-in equivalent to ROBINS-I V2.
 
@@ -184,7 +184,7 @@ Potentially better approach:
 - Penn CEP pragmatic adaptation: https://www.med.upenn.edu/CEP/assets/user-content/documents/pragmatic-robins-i-for-appraising-risk-of-bias-in-non-randomized-studies-of-interventions-09-2025.pdf
 
 
-## 5B. Full-text recheck of the ROBINS-E primary paper
+## 10. Full-text recheck of the ROBINS-E primary paper
 
 The full text of Higgins et al. 2024 was acquired and read to exhaustion through Europe PMC (PMCID PMC11098530; DOI 10.1016/j.envint.2024.108602). This confirms and sharpens the tool-scope map:
 
@@ -200,7 +200,7 @@ Important version nuance: PubMed's metadata record was revised in November 2026,
 This source directly supports the recommendation to separate intervention-effect appraisal (ROBINS-I) from exposure-effect appraisal (ROBINS-E), and to keep COI and study sensitivity visible outside the core risk-of-bias judgment.
 
 
-## 5C. Exact HRP 20.6.54 routing versus current tool scope
+## 11. Exact HRP 20.6.54 routing versus current tool scope
 
 The canonical `EvidenceQualityBiasAndCOI` tool list currently states:
 - RCT → Cochrane RoB 2

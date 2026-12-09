@@ -2,7 +2,7 @@
 
 Date: 2026-12-05
 Status: interim; full technical review still in progress
-Source: attached Borenstein, Hedges, Higgins & Rothstein, *Introduction to Meta-Analysis*, 2nd ed. (2021), PDF ref turn104file3
+Source: attached Borenstein, Hedges, Higgins & Rothstein, *Introduction to Meta-Analysis*, 2nd ed. (2021).
 Branch: research/users-guides-methodology-audit-20261205
 
 ## 1. Correction to earlier chapter count

@@ -94,7 +94,7 @@ Borenstein et al., Introduction to Meta-Analysis, 2nd ed. (2021): Chapter 17 dis
 
 Caveat: the 2026 Atkinson letter and Caldwell reply are short correspondence, not definitive resolution. Their arguments should be checked against the full cited methodological papers and supplements before final adjudication.
 
-## 7. Synthetic regression tests added
+## 9. Synthetic regression tests added
 
 Memo 16 records executed tests of:
 1. identical arm marginals paired with homogeneous versus heterogeneous individual effects;

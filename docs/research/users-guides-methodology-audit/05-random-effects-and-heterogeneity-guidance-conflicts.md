@@ -38,13 +38,13 @@ It recognizes the argument for random-effects because identical true effects acr
 - Random-effects does not remove heterogeneity; the mean and its confidence interval do not describe the width of the effect distribution.
 - Prediction intervals are useful but depend on assumptions and can be unstable with few studies.
 
-### Classification
+### Classification of model-choice guidance
 
 This is a real difference in prescriptiveness, not a disagreement about the mathematical definition of the models. Borenstein gives a strong general preference for random-effects when the literature is the sampling frame; Cochrane's current intervention-review guidance deliberately avoids a universal recommendation and puts greater emphasis on bias from small studies and funnel asymmetry.
 
 Neither source says that random-effects automatically fixes heterogeneity or that model choice can be delegated to a heterogeneity p-value.
 
-### AskRigor implication
+### Implications for AskRigor model choice
 
 AskRigor should not encode “always random effects” or “random effects whenever I² is nonzero.” It should require:
 1. The target estimand: common effect among included studies, mean effect across a defined distribution, or another target.
@@ -71,11 +71,11 @@ Cochrane states that thresholds for interpreting I² can be misleading and that 
 
 Cochrane explicitly says these ranges overlap, and interpretation depends on magnitude and direction of effects and strength of evidence; uncertainty in I² is substantial with few studies. It warns that χ² has low power with few/small studies, so a nonsignificant result is not evidence of no heterogeneity, while many studies can make the test detect clinically unimportant variation.
 
-### Classification
+### Classification of I² guidance
 
 Borenstein's categorical rejection is stronger than Cochrane's qualified use of rough ranges. This is a genuine difference in how to communicate I², though Cochrane's own warning substantially narrows the apparent disagreement. It would be inaccurate to say Cochrane endorses rigid cutoffs.
 
-### AskRigor implication
+### Implications for AskRigor heterogeneity reporting
 
 The HRP does not currently use I² cutoffs in its heterogeneity rule. This is a strength. Its instruction to inspect heterogeneity and prediction intervals before pooling is compatible with both sources. A future change should preserve this and explicitly avoid treating the Cochrane ranges as hard decision thresholds.
 
