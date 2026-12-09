@@ -371,13 +371,13 @@ After the latest plan commit, GitHub reports PR #640 still open, draft and unmer
 ### Synthetic regression results
 
 Created `16-synthetic-regression-tests-and-current-causal-inference-crosswalk.md`. Seven deterministic assertions passed:
-1. same arm marginals can conceal individual-effect SD 0 or 2;
-2. randomization can create a wider treated-arm sample SD despite a constant individual effect;
-3. two-sided SD_D bounds reveal that greater control-arm variance also matters and equal variances do not prove homogeneity;
-4. NI result changes with margin and preservation requirement;
-5. a nominal NI pass can occur without assay sensitivity;
-6. ITT/PP disagreement requires estimand-aligned interpretation;
-7. shared-control and repeated-measure dependence can materially understate SE if ignored.
+- same arm marginals can conceal individual-effect SD 0 or 2;
+- randomization can create a wider treated-arm sample SD despite a constant individual effect;
+- two-sided SD_D bounds reveal that greater control-arm variance also matters and equal variances do not prove homogeneity;
+- NI result changes with margin and preservation requirement;
+- a nominal NI pass can occur without assay sensitivity;
+- ITT/PP disagreement requires estimand-aligned interpretation;
+- shared-control and repeated-measure dependence can materially understate SE if ignored.
 
 These are synthetic logical tests only; they do not validate a clinical estimate or a statistical package.
 
