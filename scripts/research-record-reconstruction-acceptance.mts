@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import type { Pool } from "pg";
-import { researchAccountKeyForSubject, type PostgresResearchRecordStore } from "@askrigor/evidence-repository";
+import { researchAccountKeyForSubject, type PostgresResearchRecordStore, type ResearchRecordGrouping } from "@askrigor/evidence-repository";
 import { ResearchRecordCapture } from "../apps/research-mcp/src/research-record-capture.js";
 import { availableOpenFullTextActionOutputSchema } from "../apps/research-mcp/src/actions/open-full-text-route.js";
 import { plainAnswerClaimDigest } from "../apps/research-mcp/src/research-finalization-gate.js";
@@ -146,6 +146,46 @@ async function checkCutoff(lanes: string[], atlas: Awaited<ReturnType<typeof fix
   assert.equal(seen.size, lanes.length);
 }
 
+/** SQL membership plus the signed-in export: a later final adds a home for the source, without taking the first away. */
+async function verifyReusedSource(atlas: Awaited<ReturnType<typeof fixture>>, cookie: string,
+  store: PostgresResearchRecordStore, key: string) {
+  const conversationDigest = sha("one synthetic chat");
+  const first = sha("first registration"), second = sha("second registration"), paper = sha("source receipt");
+  const time = Date.now() + 1000;
+  const append = async (number: number, tool: string, args: object, result: object, grouping: ResearchRecordGrouping) =>
+    assert.equal(await store.append({ accountKey: key, callId: `shared-source-${number}`, app: "chatgpt",
+      route: "/mcp", tool, arguments: args, result, outcome: "answered", receivedAt: new Date(time + number).toISOString(),
+      grouping: { ...grouping, conversationDigest } }, false), true);
+  const register = (n: number, receipt: string, title: string) => append(n, "manage_research_access",
+    { action: "register_plain_answer", plainAnswer: { researchTarget: title } }, { ok: true },
+    { receipts: [receipt], registration: receipt, question: title });
+
+  await register(0, first, "First synthetic question");
+  await append(1, "acquire_open_full_text", { pmcid: "PMC9811" },
+    { content: [{ type: "text", text: "Synthetic source passage" }] }, { receipts: [paper] });
+  const [r0] = (await store.list(key)).groups;
+  assert.ok(r0 && r0.question === "First synthetic question");
+  const original = await store.steps(key, r0.id);
+  assert.deepEqual(original.map(row => row.tool), ["manage_research_access", "acquire_open_full_text"]);
+  const download = async (group: string) => {
+    const file = await atlas.get(`/atlas/account/research-record/${group}/download`, cookie);
+    assert.equal(file.response.status, 200);
+    return reconstructResearchRecord(file.body).steps;
+  };
+  await register(2, second, "Second synthetic question");
+  await append(3, "finalize_research", { receipts: [second, paper] }, { status: "passed" },
+    { registration: second, finalized: true, verifiedReceipts: [second, paper] });
+  const r1 = (await store.list(key)).groups.find(row => row.question === "Second synthetic question");
+  assert.ok(r1 && r1.finalized);
+  assert.deepEqual(await store.steps(key, r0.id), original);
+  assert.deepEqual(await download(r0.id), original, "final verification leaves the first download complete");
+  const secondFile = await download(r1.id);
+  assert.deepEqual(secondFile.find(row => row.tool === "acquire_open_full_text"), original[1]);
+  assert.equal(await store.deleteConfirmed(key, r1.id, [{ id: r1.id, stepCount: r1.stepCount }]), true);
+  assert.deepEqual(await store.steps(key, r0.id), original);
+  assert.deepEqual(await download(r0.id), original, "deleting the later research leaves the first download complete");
+}
+
 /** The fake identity tenant stays on loopback. Production capture, the restricted PostgreSQL login, Atlas session,
  * grouping, streamed HTTP response and offline reader are exercised together. All content is invented here. */
 export async function verifyReconstruction(admin: Pool, schema: string, store: PostgresResearchRecordStore) {
@@ -164,6 +204,8 @@ export async function verifyReconstruction(admin: Pool, schema: string, store: P
     await checkCutoff(["East"], atlas, cookie, capture, key);
     await store.deleteAll(key);
     await checkCutoff(["East", "West"], atlas, cookie, capture, key);
+    await store.deleteAll(key);
+    await verifyReusedSource(atlas, cookie, store, key);
   } finally {
     await closeAtlasServers();
     await admin.query(`DELETE FROM ${schema}.research_use_accounts WHERE account_key=$1`, [key]);

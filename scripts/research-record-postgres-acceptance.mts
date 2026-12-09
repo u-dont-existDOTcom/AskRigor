@@ -294,7 +294,8 @@ export async function verifyResearchRecord(context: Context): Promise<void> {
     await measureReplay(context, store);
     await verifySignedTargetBindings(context, store);
     await verifyReconstruction(admin, schema, store);
-    checks.push("private_http_download_reconstructs_single_and_interleaved_interrupted_researches");
+    checks.push("private_http_download_reconstructs_single_and_interleaved_interrupted_researches",
+      "checked_source_stays_in_earlier_interrupted_download_after_later_research_is_erased");
     assert.equal(await store.append(call(ordinary, 1, Date.now()), false), false, "ordinary accounts default off");
     assert.equal(await store.setPreference(ordinary, true), true);
     const time = Date.now() + 1000;
@@ -317,6 +318,10 @@ export async function verifyResearchRecord(context: Context): Promise<void> {
     assert.equal(finished.stepCount, 3);
     const finishedSteps = await store.steps(ordinary, finished.id);
     assert.deepEqual(finishedSteps.map((step) => (step.arguments as { page: number }).page), [1, 3, 5]);
+    const originalChat = groups.find(group => group.id !== "ungrouped" && !group.finalized);
+    assert.ok(originalChat);
+    assert.deepEqual((await store.steps(ordinary, originalChat.id)).map(step => (step.arguments as { page: number }).page),
+      [2, 3], "the source keeps its interrupted chat as well as the later checked research");
     const exportIds = await store.exportIds(ordinary, finished.id);
     assert.deepEqual(exportIds, finishedSteps.map((step) => step.id));
     assert.deepEqual(await store.stepsById(ordinary, exportIds), finishedSteps);

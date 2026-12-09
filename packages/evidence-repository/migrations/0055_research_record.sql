@@ -197,7 +197,7 @@ RETURNS TABLE(step_id bigint, group_id text) LANGUAGE sql STABLE SET search_path
       WHEN bound.starts THEN bound.own_group
       WHEN s.conversation_digest IS NOT NULL THEN coalesce(s.registration_group,
         encode(sha256(convert_to('conversation:' || s.conversation_digest,'UTF8')),'hex'))
-    END AS provisional, bound.own_group AS bound_group
+    END AS provisional
     FROM conversation s LEFT JOIN issuers i ON i.receipt = s.registration
     LEFT JOIN steps explicit ON explicit.id = i.issuer
     LEFT JOIN steps bound ON bound.id = s.target_registration_id
@@ -213,21 +213,21 @@ RETURNS TABLE(step_id bigint, group_id text) LANGUAGE sql STABLE SET search_path
     FROM draft d LEFT JOIN checked c ON c.checker = d.id
     LEFT JOIN steps reg ON reg.id = c.issuer AND reg.starts
     WHERE d.finalized GROUP BY d.id,d.provisional,d.own_group
-  ), exact AS (
-    SELECT id AS step_id, group_id FROM finals
+  ), memberships AS (
+    -- Verifying a step elsewhere adds a membership. Keep the research in which it was done.
+    SELECT id AS step_id, provisional AS group_id FROM draft WHERE provisional IS NOT NULL
     UNION
-    -- A later final may reuse a source from another registration. Both researches retain that step.
-    SELECT id, bound_group FROM draft WHERE bound_group IS NOT NULL AND NOT finalized
+    SELECT id, group_id FROM finals
     UNION
     SELECT c.issuer, f.group_id FROM finals f JOIN checked c ON c.checker = f.id
     UNION
     SELECT c.checker, f.group_id FROM checked c JOIN finals f ON c.issuer = f.id
       JOIN steps s ON s.id = c.checker AND s.findings_saved
   )
-  SELECT step_id, group_id FROM exact
+  SELECT step_id, group_id FROM memberships
   UNION ALL
-  SELECT d.id, coalesce(d.provisional,'ungrouped') FROM draft d
-    WHERE NOT EXISTS (SELECT FROM exact e WHERE e.step_id = d.id)
+  SELECT d.id, 'ungrouped' FROM draft d
+    WHERE NOT EXISTS (SELECT FROM memberships m WHERE m.step_id = d.id)
 $body$;
 
 CREATE OR REPLACE FUNCTION list_research_record(p_key text)
