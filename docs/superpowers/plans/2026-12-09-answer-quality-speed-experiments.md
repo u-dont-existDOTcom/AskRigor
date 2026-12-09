@@ -443,3 +443,16 @@ The existing Claude evaluation runner was exercised in setup-only mode against c
 - stopped the server and confirmed the port closed.
 
 No Claude model call, API inference, research run, deployment or production change occurred. This verifies the harness can be prepared on the authorized workspace; it does not validate answer quality or benchmark timing.
+
+## 19. Benchmark harness boundary and trial enablement
+
+The existing runner's setup-only smoke test is successful on current main, but its default server environment is deliberately allowlisted. It does not currently pass the W17 sense-check pilot switches or the W18 answer-quality trial switch. Therefore setup-only success does not mean those trials are enabled or runnable.
+
+Before using the runner for candidate comparisons:
+- extend only the local runner's explicit server-environment allowlist for the exact already-approved trial flags, or use a separate local server configuration with the same allowlist; do not pass arbitrary environment variables or secrets;
+- verify the selected account is eligible for the specific trial and that its switch is actually active in the server process;
+- keep the W17 Venice/server reader off unless the existing owner-approved credit and privacy conditions are satisfied; a no-API caller-only simulation is not equivalent to the independent two-company W17 design;
+- W18's caller review can be tested only on the selected developer account and only with its approved trial flag;
+- label run surfaces correctly: run-claude's claude-app surface is a Claude connector-like test, not the ChatGPT/GPT-6.2 app. The local strict runner is a separate Codex surface and enforces a different delivery boundary. Never pool their quality or latency results as though they were the same client.
+
+A small local-runner flag/allowlist change is a candidate implementation task, but it must be reviewed and tested before using it for live benchmark runs. It changes no public MCP tool list and must not enable a pilot outside the already approved account/switch boundary.
