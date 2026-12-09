@@ -120,6 +120,63 @@ describe("AskRigor public site", () => {
     }
   });
 
+  it("pins the reported figures and both public records to their dated tests", async () => {
+    const home = await pageHtml("site/index.html");
+    const trust = home.match(/<section aria-labelledby="who-to-trust">([\s\S]*?)<\/section>/u)?.[1] ?? "";
+    for (const figure of [
+      "16 study reports and papers holding 14 known errors",
+      "caught all 14 and raised no false alarm",
+      "October 2026, with one AI (OpenAI's GPT-6.1 Sol in Codex)",
+      "30 faults in six long answers",
+      "caught between 6 and 13 of them",
+      "December 2026, Claude Opus 5.5"
+    ]) expect(trust).toContain(figure);
+    expect(trust).toContain('href="/how-well-it-works"');
+    expect(trust).toContain('href="/how-to-research"');
+
+    const page = await pageHtml("site/how-well-it-works/index.html");
+    const cases = [
+      {
+        heading: "Errors in studies (21 October 2026)",
+        figures: [
+          "11 invented study reports. Nine had one planted error and two had none.",
+          "two more invented reports", "three real open-access papers",
+          "GPT-6.1 Sol in Codex, at reasoning effort xhigh", "Two readers who did not know the answer key",
+          "all 14 were caught: the 9 planted ones, the 2 in AskRigor's table form, and the 3 real ones.",
+          "no false alarm on the two reports without an error",
+          "none of the 51 problems the answers claimed was false",
+          "none of the 217 numbers they quoted was wrong",
+          "16 answers, one AI and one setting, on one evening"
+        ],
+        label: "The full record, with every case and answer key",
+        file: "docs/audits/2026-10-21-planted-error-test.md"
+      },
+      {
+        heading: "Faults in AskRigor's own long answers (9 December 2026)",
+        figures: [
+          "about 24,000 characters", "six long answers made with AskRigor", "already found 30 faults",
+          "one rebuilt answer with three planted faults", "Claude Opus 5.5 at medium effort",
+          "each way read each answer twice", "two scorers, one of them (Gemini)",
+          "caught 7 or 8 of the 30 faults", "caught 11 to 13 of the 30",
+          "between 1 in 7 and 1 in 4 of its points were false alarms",
+          "17 of the 30 faults, in every run (first scorer)", "two of its three planted faults every time"
+        ],
+        label: "The full record",
+        file: "docs/audits/2026-12-09-long-draft-review-test.md"
+      }
+    ];
+    const sections = [...page.matchAll(/<section>([\s\S]*?)<\/section>/gu)].map((match) => match[1]);
+    const publicMain = "https://github.com/u-dont-existDOTcom/AskRigor/blob/main/";
+    for (const { heading, figures, label, file } of cases) {
+      const section = sections.find((html) => html.includes(`<h2>${heading}</h2>`)) ?? "";
+      for (const figure of figures) expect(section).toContain(figure);
+      const links = [...section.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/gu)];
+      const records = links.filter((match) => match[2] === label).map((match) => match[1]);
+      expect(records).toEqual([publicMain + file]);
+      expect(await pageHtml(records[0].slice(publicMain.length))).toMatch(/^# /u);
+    }
+  });
+
   it("discloses connected research and the bounded legacy checkpoint", async () => {
     const privacy = await pageHtml("site/privacy/index.html");
     expect(privacy).toContain("Connected-account research requires the mode choice");
