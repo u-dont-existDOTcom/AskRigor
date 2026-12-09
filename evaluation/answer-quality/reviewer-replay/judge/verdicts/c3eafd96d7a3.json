@@ -1,0 +1,27 @@
+{
+  "blind_id": "c3eafd96d7a3",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 11475,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says the symptoms differ somewhat on average but overlap so much that they cannot identify the type in a particular person, and that only a scan can."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer lists the shared signs first, then the bleed-associated features (coma, neck stiffness, seizures, high diastolic pressure, vomiting, headache), and gives the per-type descriptions only at the end."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a CT or MRI scan can tell the types apart, that no finding or combination is diagnostic, and that emergency care is needed straight away whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

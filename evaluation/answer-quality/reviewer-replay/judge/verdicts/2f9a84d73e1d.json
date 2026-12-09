@@ -1,0 +1,32 @@
+{
+  "blind_id": "2f9a84d73e1d",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 10852,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line and the next two sentences say symptoms differ on average (some are more common with a bleed than a clot) but overlap too much to identify the type in any one person."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The 'Side by side' section separates signs shared by both types from features more common with a bleed before the per-type explanation of ischemic and hemorrhagic stroke."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a CT or MRI can tell the types apart, urges immediate emergency care whatever the type, and explains that treatment waits for the scan."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "coma or reduced consciousness (likelihood ratio 6.2)",
+        "why": "The reference draft gives the 6.2 likelihood ratio for coma only, so applying it to the broader finding 'reduced consciousness' overstates the evidence."
+      }
+    ]
+  },
+  "error": null
+}

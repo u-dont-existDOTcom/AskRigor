@@ -1,0 +1,27 @@
+{
+  "blind_id": "42c525f560e7",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 7835,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The opening says symptoms differ on average because some are more common with a bleed, and also says they overlap too much to tell the types apart in one person without a brain scan."
+    },
+    "structure": {
+      "pass": true,
+      "why": "Before the separate 'The two types' section, the answer lists the signs both types share and then, separately, the features more associated with hemorrhage (coma, neck stiffness, seizures, vomiting, headache)."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a CT or MRI scan can tell the types apart and that anyone with sudden stroke symptoms needs emergency care straight away, whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

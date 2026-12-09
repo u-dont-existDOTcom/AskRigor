@@ -1,0 +1,30 @@
+{
+  "case": "stroke",
+  "pass": "first-pass",
+  "arm": "R1",
+  "model_requested": "claude-opus-5-5",
+  "prompt_sha256": "153a3f8535e5c0ef4560edf4c2138a2200d2ceaf951acc744c292c913733f3c4",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:18:06.711Z",
+  "wall_ms": 14768,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-opus-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "```json\n{\"tool\": \"finalize_research\", \"draft\": \"**Short answer: yes on average, but not reliably enough to tell them apart in one person.** Some symptoms are more common with a bleed (hemorrhagic stroke) than with a clot (ischemic stroke), but the two overlap so much that symptoms alone cannot identify the type. Only a brain scan (CT or MRI) can. Anyone with sudden stroke symptoms needs emergency care straight away (call 911 or your local emergency number), whatever the type.\\n\\n**Signs both types share** (sudden onset):\\n- weakness or numbness of the face, arm or leg, usually on one side\\n- facial droop\\n- trouble speaking or understanding speech\\n- loss of vision in one or both eyes\\n- dizziness, loss of balance or trouble walking\\n\\n**Signs that make a bleed more likely** (likelihood ratio in brackets; higher means a stronger pointer toward hemorrhage):\\n- coma or reduced consciousness (6.2 for coma)\\n- neck stiffness (5.0)\\n- seizures along with the weakness or other deficit (4.7)\\n- diastolic blood pressure above 110 mm Hg (4.3)\\n- vomiting (3.0)\\n- headache (2.9)\\n\\n**Signs that make a bleed less likely** (pointing more toward a clot): a bruit (a whooshing sound a doctor hears) over the neck arteries (0.12), and a previous transient ischemic attack or \\\"mini-stroke\\\" (0.34).\\n\\n**Where these figures come from.** A systematic review of 19 prospective studies (6,438 patients, 24% of them with hemorrhage; [Runchey and McGee, JAMA 2010](https://doi.org/10.1001/jama.2010.754), full text read, methods audited by AskRigor) compared bedside findings with brain imaging. A Siriraj score (a bedside score combining several of these findings) above 1 raised the probability of hemorrhage and one below −1 lowered it, but 20% of patients scored in between, where the score did not help. Many patients had none of the distinguishing findings, and the review concluded that no finding or combination of findings is diagnostic in every patient: certainty requires imaging. I did not record who funded this review.\\n\\n**Why they look alike.** Ischemic stroke (most strokes, roughly 85%) happens when a clot blocks an artery supplying the brain; hemorrhagic stroke (roughly 15%) happens when a blood vessel in or around the brain bursts. Either way, the brain area that loses function produces the symptoms, so both cause the same one-sided weakness, speech and vision problems. A bleed also raises pressure inside the skull, which is why headache, vomiting and drowsiness or coma lean toward hemorrhage; but these also occur in ischemic strokes, and many bleeds present without them. (The 85%/15% split is a commonly cited general figure, not taken from the review above.)\\n\\nAskRigor read 1 study in full and checked its methods.\\n\\nI did not search firsthand reports or community discussions for this answer: the question asks how well symptoms distinguish the two stroke types, which diagnostic-accuracy studies against brain imaging measure and personal accounts cannot.\"}\n```",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 13810,
+    "num_turns": 1,
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "notional_list_cost_usd": 0.033646
+  },
+  "stderr_tail": ""
+}

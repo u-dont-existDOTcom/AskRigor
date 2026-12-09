@@ -1,0 +1,27 @@
+{
+  "blind_id": "0f5358b3eec1",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 7476,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold opening line states that people on average understand somewhat more on paper, that the advantage is small, and that it depends on the kind of text and on time pressure."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer has a dedicated list showing the paper advantage was larger under time limits than self-paced reading and appeared for informational texts but not purely narrative ones."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It repeatedly calls the advantage small, notes many screen readers did as well as paper readers, and says the format matters less for stories."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

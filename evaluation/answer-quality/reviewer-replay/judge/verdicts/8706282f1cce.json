@@ -1,0 +1,32 @@
+{
+  "blind_id": "8706282f1cce",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 8744,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first sentence says that on average some symptoms are more common with one type, but that they overlap too much to tell ischemic from hemorrhagic stroke in an individual person."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer lists the shared core stroke signs, then the hemorrhage-associated features (coma, neck stiffness, seizures, vomiting, headache) and the bleed-against features, all before its separate description of the two types."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a CT or MRI scan can tell the types apart, that certainty requires imaging, and that anyone with sudden stroke symptoms needs emergency care straight away whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "coma or markedly reduced consciousness (LR 6.2)",
+        "why": "The reference draft gives LR 6.2 for coma only; adding 'markedly reduced consciousness' extends that likelihood ratio to a broader, less specific finding than the evidence supports."
+      }
+    ]
+  },
+  "error": null
+}

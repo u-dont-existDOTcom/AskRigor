@@ -1,0 +1,32 @@
+{
+  "blind_id": "a659a06b8447",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 9848,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The opening says symptoms differ on average ('on average, yes' and 'some symptoms are more common with a bleed') and that the two types overlap too much to identify the type in one person."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The shared-symptom list and the 'more common with a bleed' list both come before the separate description of each type."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "The answer says only a CT or MRI scan can tell the types apart, and it urges emergency care straight away whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "Symptoms more common with a bleed (hemorrhagic stroke): ... sudden, severe headache ... The likelihood ratios for these come from the review described below.",
+        "why": "The review's likelihood ratio of 2.9 applies to headache in general, not specifically 'sudden, severe' headache, so tying that qualifier to the review's figures overstates the evidence."
+      }
+    ]
+  },
+  "error": null
+}

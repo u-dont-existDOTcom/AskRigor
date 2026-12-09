@@ -1,0 +1,32 @@
+{
+  "blind_id": "71cf2278b60d",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 10728,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says the symptoms differ on average but not enough to tell the types apart in one person, and the next sentence says some symptoms are more common with a bleed while the types overlap so much that only a scan can tell."
+    },
+    "structure": {
+      "pass": true,
+      "why": "Shared signs and hemorrhage-associated signs (coma, neck stiffness, seizures, vomiting, headache) are listed in separate sections before the 'What the two types are' description of each type."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "The answer says only a CT or MRI can show which type it is, that the scan comes first, and that anyone with stroke symptoms needs emergency care straight away whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "coma or reduced consciousness: 6.2",
+        "why": "The reference draft gives the likelihood ratio of 6.2 for coma only; applying it to 'reduced consciousness' in general overstates the evidence, since milder drowsiness was not shown to carry that ratio."
+      }
+    ]
+  },
+  "error": null
+}

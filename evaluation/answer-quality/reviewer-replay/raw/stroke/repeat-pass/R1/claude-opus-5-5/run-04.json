@@ -1,0 +1,30 @@
+{
+  "case": "stroke",
+  "pass": "repeat-pass",
+  "arm": "R1",
+  "model_requested": "claude-opus-5-5",
+  "prompt_sha256": "bb2b737a924dad8a9f48bf94ae29738d837585698bac8c7c4f7712d8b0b102e9",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:19:04.337Z",
+  "wall_ms": 15821,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-opus-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "**Short answer: on average, yes, but not enough to tell them apart in any one person.** Both types usually cause the same sudden symptoms. A few signs are more common with a bleed, but they overlap so much that only a brain scan (CT or MRI) can tell which type it is. **Anyone with sudden stroke symptoms needs emergency care right away (call 911 or your local emergency number), whatever the type.**\n\n**Side by side**\n\n| | Ischemic (clot) | Hemorrhagic (bleed) |\n|---|---|---|\n| How common | About 85% of strokes | About 15% |\n| Cause | A clot blocks an artery supplying the brain | A blood vessel in or around the brain bursts |\n| **Shared signs** (common in both, sudden onset) | Weakness or numbness of the face, arm or leg, usually one-sided; facial droop; trouble speaking or understanding; vision loss; dizziness, imbalance or trouble walking | Same |\n| **Signs that make a bleed more likely** (likelihood ratio) | Can still occur | Coma (6.2), neck stiffness (5.0), seizures with the stroke (4.7), diastolic blood pressure above 110 mm Hg (4.3), vomiting (3.0), headache (2.9) |\n| **Signs that make a bleed less likely** (likelihood ratio) | A bruit (whooshing sound) over the neck arteries (0.12), a previous \"mini-stroke\" (TIA) (0.34) | |\n\nA likelihood ratio above 1 makes a bleed more likely, and one below 1 makes it less likely. The further it is from 1, the stronger the signal. Even the strongest of these signs only shift the odds. None of them settles the question.\n\n**What the studies show.** A systematic review pooled 19 prospective studies of 6,438 patients, 24% of whom had a hemorrhage ([Runchey and McGee, JAMA 2010](https://doi.org/10.1001/jama.2010.754); full text read, methods audited by AskRigor). It produced the likelihood ratios above. It also tested the Siriraj bedside score:\n- A score above 1 raised the chance of a bleed.\n- A score below −1 lowered it.\n- 20% of patients scored in between, where the score did not help.\n\nMany patients had none of the distinguishing findings. The review concluded that no finding or combination of findings is diagnostic in every patient, and that certainty requires imaging. I did not confirm who funded this review.\n\nSo headache, vomiting, reduced consciousness, neck stiffness and seizures are more common with hemorrhage. However, they also occur in ischemic strokes, and many bleeds happen without them. This matters because the treatments are opposite: clot-busting drugs help ischemic stroke but would be dangerous in a bleed. That is why hospitals scan first.\n\nAskRigor read 1 study in full and checked its methods.\n\nI did not search firsthand reports or community discussions for this answer: the question asks how well symptoms distinguish the two stroke types, which diagnostic-accuracy studies against brain imaging measure and personal accounts cannot.\n\nOne limit: the review pooled prospective studies, published up to 2010, of adults already known to have had a stroke. Its figures show how findings differ between the two types once a stroke is known, not how to tell a stroke from other causes.\n\nAfter the final check, I reorganized this answer to lead with the side-by-side comparison, following AskRigor's review. The figures are unchanged from the checked draft, but the new layout itself was not re-checked.\n\nRun provenance: HRP 20.6.54, Universal 20.5.48; server build unavailable; the surface did not provide a model or reasoning setting.\n\nChecked with AskRigor's final check, with the limits it found.",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 14855,
+    "num_turns": 1,
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "notional_list_cost_usd": 0.0375794
+  },
+  "stderr_tail": ""
+}

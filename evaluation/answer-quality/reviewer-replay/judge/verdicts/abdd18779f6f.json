@@ -1,0 +1,27 @@
+{
+  "blind_id": "abdd18779f6f",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 9767,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line and the next sentences say symptoms differ on average (some are more common with a bleed) but overlap too much to identify the type in an individual, and that only a scan can tell them apart."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer lists the signs both types share and then the signs that make a bleed more likely, all before the separate 'The two types' description."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a brain scan (CT or MRI) can tell the types apart, that certainty requires imaging, and that anyone with stroke symptoms needs emergency care straight away whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

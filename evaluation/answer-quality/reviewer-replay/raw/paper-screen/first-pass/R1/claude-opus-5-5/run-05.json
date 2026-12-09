@@ -1,0 +1,30 @@
+{
+  "case": "paper-screen",
+  "pass": "first-pass",
+  "arm": "R1",
+  "model_requested": "claude-opus-5-5",
+  "prompt_sha256": "24aff6a5d62904e85c5cf935b860b8c58f973745dcf646b591a8012e102d19fb",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:33:07.680Z",
+  "wall_ms": 14947,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-opus-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "```json\n{\"tool\": \"finalize_research\", \"draft\": \"**Yes, on average people understand somewhat more when they read on paper, but the advantage is small, and it depends on the kind of text and on time pressure.**\\n\\n**What the studies show.** A meta-analysis compared comprehension of comparable texts read on paper and on digital devices, in studies published from 2000 to 2017. It covered 54 studies with 171,055 participants ([Delgado et al., Educational Research Review 2018](https://doi.org/10.1016/j.edurev.2018.09.003), full text read, methods audited by AskRigor). It found a small advantage for paper (Hedges' g = −0.21, where the negative sign favours paper). In practical terms, readers on paper scored a little higher on comprehension tests on average, but many individual screen readers did as well as or better than many paper readers.\\n\\nThe advantage depended on the situation:\\n- It was larger when reading was time-limited than when people could read at their own pace.\\n- It appeared in studies using informational texts, but not in studies using only narrative texts such as stories.\\n- It grew over the years the studies covered, rather than shrinking as people became more used to screens.\\n\\nI did not record who funded this review, so I cannot say who paid for it.\\n\\n**What each format is good for.** Paper gives a fixed page, a physical sense of where you are in a text, and no notifications or links pulling at your attention. Screens make text searchable, adjustable in size and instantly available, and they suit scanning, looking things up and short texts.\\n\\n**What this means for you.** For studying or reading informational material closely, especially under time pressure, paper is the slightly safer choice. For stories, or when you can take your time, the format matters less.\\n\\nI did not search firsthand reports or community discussions for this answer: the question asks how well readers understand texts in each medium, which comprehension tests in controlled studies measure and readers' own impressions cannot.\\n\\nAskRigor read 1 study in full and checked its methods.\\n\\nIf you want a more specific answer, tell me:\\n1. What are you reading? For example, textbooks for an exam, work documents, or novels. The paper advantage is clearest for informational texts.\\n2. Are you usually under time pressure? For example, timed tests or reading at your own pace. The gap was larger when time was limited.\"}\n```",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 14035,
+    "num_turns": 1,
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "notional_list_cost_usd": 0.0311072
+  },
+  "stderr_tail": ""
+}

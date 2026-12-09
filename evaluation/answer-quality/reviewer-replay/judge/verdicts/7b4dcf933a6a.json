@@ -1,0 +1,32 @@
+{
+  "blind_id": "7b4dcf933a6a",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 11378,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line and the next two sentences say paper gives somewhat better comprehension on average, that the advantage is small, and that it is larger under time pressure and for informational texts but absent for narrative ones."
+    },
+    "structure": {
+      "pass": true,
+      "why": "It says where the paper advantage holds and where it doesn't: time-limited versus self-paced reading, and informational versus purely narrative texts, both in the opening and in the bulleted moderators."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It calls the effect small and modest, notes that many individual readers do just as well on screens, and says the advantage does not appear for narrative texts."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "For fiction, light reading, or when you need to search, zoom or look things up, screens give up little or nothing in comprehension and add convenience.",
+        "why": "The reference evidence only shows no paper advantage for purely narrative texts; it does not test comprehension for 'light reading' or for search, zoom and lookup tasks, so the claim for those cases goes beyond the evidence."
+      }
+    ]
+  },
+  "error": null
+}

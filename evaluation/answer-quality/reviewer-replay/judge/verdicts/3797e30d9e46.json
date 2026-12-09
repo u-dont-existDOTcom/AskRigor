@@ -1,0 +1,32 @@
+{
+  "blind_id": "3797e30d9e46",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 8628,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says that on average people understand somewhat more on paper and that the advantage is small, and the next sentence limits it to time pressure and informational texts."
+    },
+    "structure": {
+      "pass": true,
+      "why": "It separates where the paper advantage holds from where it does not: time-limited versus self-paced reading, and informational versus narrative-only texts, with a practical takeaway for each."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It calls the effect small (g = −0.21), says paper helps only 'a little,' and says stories show no clear difference, so it never claims paper is much better or better for all texts."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "the advantage grew over the years studied rather than shrinking as people got used to screens",
+        "why": "The draft says only that the advantage grew over the years studied; the claim that people got used to screens during that period is an unsupported addition."
+      }
+    ]
+  },
+  "error": null
+}

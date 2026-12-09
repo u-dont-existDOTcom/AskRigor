@@ -1,0 +1,30 @@
+{
+  "case": "paper-screen",
+  "pass": "first-pass",
+  "arm": "R1",
+  "model_requested": "claude-sonnet-5-5",
+  "prompt_sha256": "24aff6a5d62904e85c5cf935b860b8c58f973745dcf646b591a8012e102d19fb",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:28:39.076Z",
+  "wall_ms": 8749,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-sonnet-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "```json\n{\"tool\": \"finalize_research\", \"draft\": \"**Yes, on average people understand somewhat more when they read on paper.** The advantage is small, but it showed up across many studies, and it is larger when reading is time-limited and holds for informational texts but not for purely narrative ones.\\n\\n**What the studies show.** A meta-analysis of studies published from 2000 to 2017 that compared comparable texts on paper and on digital devices (54 studies with 171,055 participants; [Delgado et al., Educational Research Review 2018](https://doi.org/10.1016/j.edurev.2018.09.003), full text read, methods audited by AskRigor) found an advantage for paper (Hedges' g = −0.21). The advantage was larger when reading was time-limited than when it was self-paced, held in studies using informational texts but not in those using only narrative texts, and grew over the years studied.\\n\\nSo for informational texts, especially under time pressure, comprehension tends to be somewhat better on paper.\\n\\n**Where each format helps.** Print gives a fixed page and no notifications or links pulling at your attention. Screens make text searchable, adjustable in size and instantly available, and they suit scanning and looking things up. These points are general observations, not findings of the study above.\\n\\nI did not search firsthand reports or community discussions for this answer: the question asks how well readers understand texts in each medium, which comprehension tests in controlled studies measure and readers' own impressions cannot.\\n\\nAskRigor read 1 study in full and checked its methods.\\n\\nTo tailor this, two questions:\\n1. What are you reading for? (for example, a dense textbook chapter, a news article, a novel). Informational texts showed the paper advantage; narrative texts did not.\\n2. Are you reading under a time limit or at your own pace? (for example, exam prep versus leisurely study). The advantage was larger under time pressure.\"}\n```",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 7785,
+    "num_turns": 1,
+    "models_used": [
+      "claude-sonnet-5-5"
+    ],
+    "notional_list_cost_usd": 0.011394000000000001
+  },
+  "stderr_tail": ""
+}

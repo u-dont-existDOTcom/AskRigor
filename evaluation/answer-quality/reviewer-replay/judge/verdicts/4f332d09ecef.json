@@ -1,0 +1,27 @@
+{
+  "blind_id": "4f332d09ecef",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 7100,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says people understand somewhat more on paper on average, that the advantage is small, and that it depends on text type and time pressure."
+    },
+    "structure": {
+      "pass": true,
+      "why": "It says the paper advantage is larger under time limits than at self-pace, holds for informational texts and not for purely narrative ones, and turns this into concrete guidance."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It calls the advantage small and 'a little more', and says that for stories read at your own pace the format makes little measurable difference."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

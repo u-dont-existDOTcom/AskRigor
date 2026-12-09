@@ -1,0 +1,30 @@
+{
+  "case": "ev-emissions",
+  "pass": "first-pass",
+  "arm": "R0",
+  "model_requested": "claude-opus-5-5",
+  "prompt_sha256": "433e8f90c1731f59e0dbd511938a1eedfba09bbec9e373f77ff532631dcde600",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:28:43.613Z",
+  "wall_ms": 13123,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-opus-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "```json\n{\"tool\": \"finalize_research\", \"draft\": \"**Yes, in most of the world. Over its whole life, an electric car usually produces less CO2 than a comparable petrol car, even though building it releases more. The advantage is smaller where electricity comes mainly from coal.**\\n\\n**What the studies show.** A life-cycle analysis of 59 world regions ([Knobloch et al., Nature Sustainability 2020](https://doi.org/10.1038/s41893-020-0488-7), full text read, methods audited by AskRigor) found that electric cars and heat pumps were less emission-intensive than fossil-fuel alternatives in 53 of the 59 regions at current carbon intensities of electricity generation. Those 53 regions represent 95% of global transport and heating demand. The study also found that electrification likely avoids emissions in almost all regions even if the power sector decarbonises slowly. I did not check who funded this study.\\n\\n**Why electric cars start behind.** Much of an electric car's footprint comes before it is driven. Mining and refining battery materials and making the cells mean it usually starts life with larger manufacturing emissions than a petrol car. After that, its emissions depend on how the electricity it charges with is generated. They are low where power comes mainly from hydro, nuclear, wind or solar, and much higher where it comes mainly from coal.\\n\\n**Why petrol cars fall behind over time.** A petrol car's manufacturing footprint is smaller. But every litre of petrol burned releases CO2 from the exhaust, and extracting, refining and transporting the fuel adds more. These emissions continue for as long as the car is driven.\\n\\n**What would change this for you:** Where would you mainly charge? A country or region whose electricity comes mostly from coal makes the advantage smaller. One with mostly hydro, nuclear, wind or solar makes it larger.\\n\\nAskRigor read 1 study in full and checked its methods.\\n\\nI did not search firsthand reports or community discussions for this answer: the question asks for life-cycle emissions, which life-cycle assessments measure and drivers' own reports cannot.\"}\n```",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 12121,
+    "num_turns": 1,
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "notional_list_cost_usd": 0.0949334
+  },
+  "stderr_tail": ""
+}
