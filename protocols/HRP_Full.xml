@@ -4143,6 +4143,11 @@
    CannotAutomaticallySupport: freedom from time-varying confounding, event-dependent exposure, carryover, seasonality, disease fluctuation, or informative observation.
   </Design>
 
+  <Design id="instrumental_variable_or_natural_assignment">
+   CanSupport: causal estimates when assignment strongly changes exposure and the report justifies, for this assignment, independence from outcome causes, absence of other causal routes, and the assumptions identifying the effect size. An effect among those whose exposure the assignment changed requires that it moved no one the opposite way; other readings require their own justification. Cutoff estimates require continuity of otherwise expected outcomes. Inherited variants may represent lifelong exposure differences.
+   CannotAutomaticallySupport: effects in everyone, effects of starting an intervention, or equivalence to randomized treatment. Tests finding no violation do not establish the assumptions. Randomizing an offer establishes a randomized comparison of offers, not necessarily of uptake.
+  </Design>
+
   <Design id="bundle_or_program_evaluation">
    CanSupport: the effect of the tested bundle, schedule, implementation package, or program in the observed context.
    CannotAutomaticallySupport: the isolated contribution of each component, a different sequence or cumulative exposure, or transport to a materially different implementation system.
