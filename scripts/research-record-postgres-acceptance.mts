@@ -191,6 +191,12 @@ export async function verifyResearchRecord(context: Context): Promise<void> {
   const store = new PostgresResearchRecordStore(restricted, schema);
   await seedAccounts(admin, schema);
   try {
+    const parentTable = schema + ".research_use_accounts";
+    const { rows: [parentRights] } = await restricted.query(
+      "SELECT has_table_privilege(current_user, $1, 'DELETE') AS erase, has_table_privilege(current_user, $1, 'TRUNCATE') AS clear",
+      [parentTable]);
+    assert.deepEqual(parentRights, { erase: false, clear: false }, "the runtime cannot cascade-delete account history");
+    checks.push("research_access_login_cannot_delete_or_truncate_parent_accounts");
     await measureReplay(context, store);
     await verifyReconstruction(admin, schema, store);
     checks.push("private_http_download_reconstructs_single_and_interleaved_interrupted_researches");

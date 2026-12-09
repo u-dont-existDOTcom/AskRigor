@@ -10,6 +10,10 @@ An active dev account starts on and other accounts start off. The person's saved
 
 An eligible finished call reports whether its step was kept. A registration reports the account's recording status. A failed or uncertain write must leave a visible warning, including when PostgreSQL cannot confirm it in time. The tool's normal answer still reaches the caller. Gemini's acknowledgement also explains that its AI's own notes are unavailable until its next refresh.
 
+### Parent account lifetime
+
+The three record tables reference `research_use_accounts` with `ON DELETE CASCADE`. An audit of the application, repository SQL, migrations and deployed role scripts found no runtime path that deletes or truncates that parent. Revocation updates the existing row’s status. Atlas erasure deletes authorized child data. Direct parent deletes in the repository clean up synthetic accounts in disposable PostgreSQL acceptance databases. The PostgreSQL gate checks that the research-access login has neither DELETE nor TRUNCATE on the parent. An administrator deliberately deleting a parent row would still cause the documented cascade.
+
 ## Which steps belong together
 
 Use verified receipts to connect a final check with the recorded calls they identify. A plain-answer registration can start a research. An exact conversation hint, when present, lets later work follow the registration in that conversation. Keep only an account-bound keyed digest of the hint. A question's words, access token, account, route or nearness in time cannot identify a conversation.
