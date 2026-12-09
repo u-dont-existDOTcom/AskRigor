@@ -18,7 +18,7 @@ const draftFor = (lane: string) => `In ${lane}, the recorded survey answers are 
 
 // Two chats may ask the identical question. The chat hint and signed registration differ. A plausible dispatch time,
 // unique note and paper text for each step make a missing or reordered call observable independently of its ID.
-function syntheticStep(lane: string, i: number, time: number, accountKey: string) {
+function syntheticStep(lane: string, i: number, time: number, accountKey: string, researchId?: string) {
   const receivedAt = new Date(time).toISOString();
   const paper = Math.floor((i - 1) / 3) + 1;
   const identifier = `PMC${lane === "West" ? 9800000 : 9700000}${paper}`;
@@ -62,33 +62,62 @@ function syntheticStep(lane: string, i: number, time: number, accountKey: string
         source_segment_count: 2, source_segments_retrieved_cumulative: first ? 1 : 2, exhausted: !first,
         method_audit_required: true, synthesis_lock: first ? "fail" : "pass" } });
   }
-  const argsWithNote = { ...args, later_inputs: { research_note: note } };
+  const argsWithNote = { ...args, later_inputs: { research_note: note, ...(researchId ? { research_id: researchId } : {}) } };
   const result = { content: [{ type: "text", text: `${lane} step ${i}, ${tool}.` },
     { type: "text", text: JSON.stringify(data) }], structuredContent: data };
   return { receivedAt, tool, args: argsWithNote, result, data, session, note, query, paper, source };
 }
 
 // Independent of the server's result decorator: every input field, original text and structured block must survive.
-function expectedResult(before: ReturnType<typeof syntheticStep> & { notice: string }) {
-  const structuredContent = { ...before.data, research_record_guidance: before.notice };
+type CompletedStep = ReturnType<typeof syntheticStep> & { notice: string; issuedId?: string };
+function expectedResult(before: CompletedStep) {
+  const structuredContent = { ...before.data, research_record_guidance: before.notice,
+    ...(before.issuedId ? { research_record_id: before.issuedId } : {}) };
   return { content: [before.result.content[0], { type: "text", text: before.notice },
     { type: "text", text: JSON.stringify(structuredContent) }], structuredContent };
 }
 
 async function checkCutoff(lanes: string[], atlas: Awaited<ReturnType<typeof fixture>>, cookie: string,
-  capture: ResearchRecordCapture, accountKey: string) {
-  const expected = new Map<string, Array<ReturnType<typeof syntheticStep> & { notice: string }>>();
+  capture: ResearchRecordCapture, accountKey: string, app: "chatgpt" | "claude" = "chatgpt") {
+  const expected = new Map<string, CompletedStep[]>();
+  const ids = new Map<string, string>();
+  const route = app === "claude" ? "/mcp/claude" : "/mcp";
   for (const lane of lanes) expected.set(lane, []);
   // Start ten minutes before a UTC midnight that is still ahead of the preference change, even at 23:59.
   const day = 86_400_000;
   const start = Math.ceil((Date.now() + 11 * 60_000) / day) * day - 10 * 60_000;
   for (let i = 0; i < 40; i++) {
+    if (app === "claude" && i === 20) {
+      // Two new chats get only their own downloaded files. Neither Claude conversation provides a transport hint.
+      ids.clear();
+      const account = await atlas.get("/atlas/account", cookie);
+      const links = [...account.body.matchAll(/href="(\/atlas\/account\/research-record\/[a-f0-9]{64})"/gu)].map(m => m[1]!);
+      assert.equal(links.length, lanes.length);
+      for (const link of links) {
+        const file = await atlas.get(`${link}/download`, cookie);
+        assert.equal(file.response.status, 200);
+        const restored = reconstructResearchRecord(file.body);
+        assert.equal(restored.steps.length, 20);
+        const lane = lanes.find(name => restored.notes[0]?.text === noteFor(name, 0));
+        assert.ok(lane && restored.researchId);
+        ids.set(lane, restored.researchId);
+      }
+      assert.equal(new Set(ids.values()).size, lanes.length);
+    }
     for (const [j, lane] of lanes.entries()) {
-      const s = syntheticStep(lane, i, start + (i * lanes.length + j) * 30_000, accountKey);
-      const notice = await capture.finished({ accountKey, app: "chatgpt", route: "/mcp", outcome: "answered",
-        receivedAt: s.receivedAt, tool: s.tool, arguments: s.args, result: s.result }, { "openai/session": s.session }, []);
-      assert.ok(notice && notice.includes("step was kept"), `could not save ${lane} call ${i}`);
-      expected.get(lane)!.push({ ...s, notice });
+      const s = syntheticStep(lane, i, start + (i * lanes.length + j) * 30_000, accountKey,
+        app === "claude" ? ids.get(lane) : undefined);
+      const notice = await capture.finished({ accountKey, app, route, outcome: "answered",
+        receivedAt: s.receivedAt, tool: s.tool, arguments: s.args, result: s.result },
+        app === "chatgpt" ? { "openai/session": s.session } : undefined, []);
+      const message = typeof notice === "string" ? notice : notice?.message;
+      assert.ok(message && message.includes("step was kept"), `could not save ${lane} call ${i}`);
+      const issuedId = typeof notice === "object" ? notice.researchId : undefined;
+      if (i === 0) {
+        assert.ok(issuedId, "each recorded registration returns its continuation ID");
+        ids.set(lane, issuedId);
+      }
+      expected.get(lane)!.push({ ...s, notice: message, ...(issuedId ? { issuedId } : {}) });
     }
   }
   const registrations = [...expected.values()].map(calls => calls[0]!.data.research_receipt);
@@ -116,6 +145,7 @@ async function checkCutoff(lanes: string[], atlas: Awaited<ReturnType<typeof fix
     const calls = expected.get(lane)!;
     assert.equal(rebuilt.question, question);
     assert.equal(rebuilt.steps.length, 40);
+    assert.equal(rebuilt.researchId, calls[0]!.issuedId);
     assert.equal(new Set(rebuilt.steps.map(step => step.id)).size, 40);
     assert.deepEqual(rebuilt.cutStepIds, []);
     assert.deepEqual(rebuilt.notes.map(note => note.text), calls.map(call => call.note));
@@ -140,6 +170,7 @@ async function checkCutoff(lanes: string[], atlas: Awaited<ReturnType<typeof fix
     assert.deepEqual(rebuilt.sources.map(s => s.read), reads.map(expectedResult));
     assert.equal(rebuilt.steps.some(s => s.tool === "finalize_research"), false);
     process.stdout.write(JSON.stringify({ interrupted_research_reconstructed: { simultaneous_chats: lanes.length, lane,
+      app, conversation_hints: app === "chatgpt" ? 40 : 0, resumed_from_attachment: app === "claude",
       calls: rebuilt.steps.length, searches_with_dates_and_counts: searches.length, source_reads: reads.length,
       notes: rebuilt.notes.length, last_draft: "recovered", cut_steps: rebuilt.cutStepIds.length, final_checks: 0 } }) + "\n");
   }
@@ -206,6 +237,8 @@ export async function verifyReconstruction(admin: Pool, schema: string, store: P
     await checkCutoff(["East", "West"], atlas, cookie, capture, key);
     await store.deleteAll(key);
     await verifyReusedSource(atlas, cookie, store, key);
+    await store.deleteAll(key);
+    await checkCutoff(["East", "West"], atlas, cookie, capture, key, "claude");
   } finally {
     await closeAtlasServers();
     await admin.query(`DELETE FROM ${schema}.research_use_accounts WHERE account_key=$1`, [key]);

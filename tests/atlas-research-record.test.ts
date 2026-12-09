@@ -111,6 +111,7 @@ describe("the signed-in Atlas research record", () => {
     expect(account.response.status).toBe(200);
     expect(account.response.headers.get("cache-control")).toBe("private, no-store");
     expect(account.body).toContain("My research record");
+    expect(account.body).toContain("Without it, AskRigor cannot tell two parallel Gemini chats apart.");
     expect(account.body).toContain("Which paper covers ARF-1000 &lt;script&gt;youtube.com&lt;/script&gt;?");
     expect(account.body).toContain("2026-10-26 (UTC) · ChatGPT · 7 steps · Reached final check · Findings saved");
     expect(account.body).toContain("Ungrouped steps");

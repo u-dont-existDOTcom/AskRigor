@@ -1,4 +1,4 @@
-import { researchRecordMessage, withoutResearchRecordNote } from "./research-record-note.js";
+import { researchRecordMessage, researchRecordReplyText, type ResearchRecordReply, withoutResearchRecordInputs } from "./research-record-note.js";
 import type {
   ResearchContributorAccessService, ResearchErrorLogKind, ResearchErrorLogStore, ResearchFullCallLogEntry,
   ResearchFullCallLogStore, SignInChallenge, SignInLogFacts,
@@ -114,7 +114,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
         } else {
           const warning = await complete?.(undefined, message.error.code === ErrorCode.InvalidParams ? "validation_error" : "internal_error",
             message.error);
-          if (warning !== undefined) message = { ...message, error: { ...message.error, message: message.error.message + " " + warning } };
+          if (warning !== undefined) message = { ...message, error: { ...message.error, message: message.error.message + " " + researchRecordReplyText(warning) } };
         }
       }
     }
@@ -135,10 +135,10 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
         if (kind === "auth_refused") {
           const failed = await this.observe(message.params)?.(undefined, kind,
             { error: "invalid_token", error_description: "Authentication required" }, "invalid_token");
-          warning ??= failed;
+          if (failed !== undefined) warning ??= researchRecordReplyText(failed);
         } else {
           const failed = await this.observe(message.params)?.(undefined, kind, { code: -32603, message: "Internal server error" });
-          warning ??= failed;
+          if (failed !== undefined) warning ??= researchRecordReplyText(failed);
         }
       } catch { /* Keep the original HTTP response. */ }
     }
@@ -161,7 +161,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
     const fullLog = this.fullLog;
     const errorLog = this.store;
     return async (result?: unknown, rpcKind?: ResearchErrorLogKind, rpcError?: unknown, httpChallenge?: SignInChallenge) => {
-      let saved: Promise<string | undefined> | undefined;
+      let saved: Promise<ResearchRecordReply | undefined> | undefined;
       try {
         const response = recordObject(result);
         const structured = recordObject(response.structuredContent);
@@ -193,7 +193,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
             ...(response.isError === undefined ? {} : { isError: response.isError }),
           });
           if (fullLog !== undefined && service !== undefined) {
-            void recordFullResearchCall(service, fullLog, fullEntry, withoutResearchRecordNote(params.arguments), payloadResult,
+            void recordFullResearchCall(service, fullLog, fullEntry, withoutResearchRecordInputs(params.arguments), payloadResult,
               this.identity.scrub ?? []).catch(() => undefined);
           }
           saved = this.researchRecord?.finished({ accountKey: fullAccountKey, receivedAt: fullEntry.received_at,

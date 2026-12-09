@@ -1,5 +1,5 @@
-import { RESEARCH_NOTE_GUIDANCE, researchRecordMessage, researchRecordNote, withoutResearchRecordNote } from "./research-record-note.js";
-import { createHash, createHmac, randomUUID } from "node:crypto";
+import { RESEARCH_NOTE_GUIDANCE, researchRecordMessage, researchRecordNote, type ResearchRecordReply, withoutResearchRecordInputs } from "./research-record-note.js";
+import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { mkdir, open, opendir, unlink } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { ResearchRecordEntry, ResearchRecordStore } from "@askrigor/evidence-repository";
@@ -15,6 +15,21 @@ const object = (value: unknown): Record<string, unknown> => value !== null && ty
   ? value as Record<string, unknown> : {};
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 const token = (value: unknown, prefix: string): value is string => typeof value === "string" && value.startsWith(prefix);
+
+/** A portable record link has no time limit. It cannot authorize a tool call or read an account. */
+function researchRecordId(signing: string, accountKey: string, registration: string): string {
+  const mac = createHmac("sha256", signing).update(JSON.stringify(["research-record/id/v1", accountKey, registration]))
+    .digest("base64url");
+  return "ar-r1." + registration + "." + mac;
+}
+
+function registrationFromId(id: unknown, signing: string | undefined, accountKey: string): string | undefined {
+  if (!signing || typeof id !== "string" || id.length !== 114) return;
+  const registration = /^ar-r1\.([a-f0-9]{64})\.[A-Za-z0-9_-]{43}$/u.exec(id)?.[1];
+  if (registration && timingSafeEqual(Buffer.from(id), Buffer.from(researchRecordId(signing, accountKey, registration)))) {
+    return registration;
+  }
+}
 
 function chatHint(app: string, meta: unknown): string | undefined {
   const hint = object(meta)["openai/session"];
@@ -59,6 +74,12 @@ export function researchRecordGrouping(call: FinishedCall, meta?: unknown,
   }
 
   const signing = researchReceiptSecretFromEnv(env);
+  // A new registration starts its own research even if the app carried an older ID into the call.
+  const registering = call.tool === "manage_research_access" && args.action === "register_plain_answer";
+  if (!registering) {
+    const registration = registrationFromId(object(args.later_inputs).research_id, signing, call.accountKey);
+    if (registration) group.registration = registration;
+  }
   const received = new Date(call.receivedAt);
   function readSigned(receipt: unknown, issuedByThisCall = false) {
     if (!signing || !token(receipt, "rr1~") || !Number.isFinite(received.getTime())) return;
@@ -98,7 +119,7 @@ export function researchRecordGrouping(call: FinishedCall, meta?: unknown,
   }
   if (issued.size) group.receipts = [...issued];
   if (targets.size === 1) group.targetDigest = [...targets][0];
-  if (call.tool === "manage_research_access" && body.ok === true && args.action === "plan_research" &&
+  if (!group.registration && call.tool === "manage_research_access" && body.ok === true && args.action === "plan_research" &&
       object(body.researchMenu).target_matches_plain_answer === true) {
     const menu = readResearchMenu(object(args.later_inputs));
     const plain = object(menu.menu).plain_answer_receipt;
@@ -133,7 +154,7 @@ export function researchRecordGrouping(call: FinishedCall, meta?: unknown,
   // With multiple candidates, the public verdict doesn't identify the chosen registration. Leave that link open.
   const validPlain = plain.length === 1 && (plainStatus === "registered" || plainStatus === "note_off") ? plain[0] : undefined;
   group.verifiedReceipts = verified.filter((r) => !token(r, "rr1~plain_answer~") || r === validPlain).map(digest);
-  if (validPlain !== undefined) group.registration = digest(validPlain);
+  if (!group.registration && validPlain !== undefined) group.registration = digest(validPlain);
   return group;
 }
 
@@ -200,7 +221,7 @@ export class ResearchRecordCapture {
 
   /** Resolve before the reply is sent. The store repeats eligibility under the account lock at insert. */
   async finished(call: Omit<ResearchRecordEntry, "callId" | "grouping">, meta: unknown,
-    secrets: readonly string[]): Promise<string | undefined> {
+    secrets: readonly string[]): Promise<ResearchRecordReply | undefined> {
     const { accountKey, receivedAt } = call;
     const dev = fullCallLogByDefault(accountKey, this.options.env);
     const callId = randomUUID();
@@ -214,17 +235,26 @@ export class ResearchRecordCapture {
       if (!recordingOn) return registering ? off : undefined;
       const hint = chatHint(call.app, meta);
       const scrub = hint === undefined ? secrets : [...secrets, hint];
-      const argumentsToKeep = gemini ? withoutResearchRecordNote(call.arguments) : call.arguments;
+      const argumentsToKeep = gemini ? withoutResearchRecordInputs(call.arguments) : call.arguments;
       const repair = researchRecordNote(argumentsToKeep).invalid
         ? "The submitted value is in the complete arguments; use plain text of up to 8,000 characters for a note. " : "";
       const kept = registering ? "Your research record is on and this step was kept" : "This step was kept in your research record";
-      const notice = gemini ? kept + ", but this app does not yet save the AI's own notes."
-        : kept + ".\n" + repair + RESEARCH_NOTE_GUIDANCE;
-      const result = call.result && typeof call.result === "object" && !Array.isArray(call.result)
-        ? researchRecordMessage(call.result as Record<string, unknown>, notice) : call.result;
       const clean = { ...call, arguments: JSON.parse(scrubResearchJson(argumentsToKeep, scrub)) as unknown,
-        result: JSON.parse(scrubResearchJson(result, scrub)) as unknown };
+        result: JSON.parse(scrubResearchJson(call.result, scrub)) as unknown };
       const grouping = researchRecordGrouping(clean, meta, this.options.env);
+      let notice: ResearchRecordReply = gemini ? kept + ", but this app does not yet save the AI's own notes."
+        : kept + ".\n" + repair + RESEARCH_NOTE_GUIDANCE;
+      if (registering && !gemini && grouping.registration) {
+        const signing = researchReceiptSecretFromEnv(this.options.env);
+        if (signing) {
+          const researchId = researchRecordId(signing, accountKey, grouping.registration);
+          notice = { researchId, message: notice + "\nOn every later call for this research, including in a new chat, send " +
+            researchId + " in later_inputs.research_id (optional and never blocks a call)." };
+        }
+      }
+      if (clean.result && typeof clean.result === "object" && !Array.isArray(clean.result)) {
+        clean.result = researchRecordMessage(clean.result as Record<string, unknown>, notice);
+      }
       const saved = await this.wait(this.store.append({ ...clean, callId, grouping }, dev));
       if (saved) return notice;
       // The locked write can decline after the first read (pause, erase, revoke).

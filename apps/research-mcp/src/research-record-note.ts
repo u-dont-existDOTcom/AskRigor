@@ -13,27 +13,36 @@ export function researchRecordNote(args: unknown): { note?: string; invalid?: tr
   return typeof note === "string" && [...note].length <= NOTE_LIMIT ? { note } : { invalid: true };
 }
 
-/** Observation and tool execution receive separate inputs. The note never becomes a research parameter. */
-export function withoutResearchRecordNote<T>(args: T): T {
-  if (!object(args) || !object(args.later_inputs) || !Object.hasOwn(args.later_inputs, "research_note")) return args;
+/** Keep private record metadata out of tool execution and the independent diagnostic log. */
+export function withoutResearchRecordInputs<T>(args: T): T {
+  if (!object(args) || !object(args.later_inputs) ||
+      (!Object.hasOwn(args.later_inputs, "research_note") && !Object.hasOwn(args.later_inputs, "research_id"))) return args;
   const { later_inputs: envelope, ...fields } = args;
-  const { research_note: _note, ...otherInputs } = envelope;
+  const { research_note: _note, research_id: _id, ...otherInputs } = envelope;
   return (Object.keys(otherInputs).length ? { ...fields, later_inputs: otherInputs } : fields) as T;
 }
 
+export type ResearchRecordReply = string | { message: string; researchId: string };
+
+export function researchRecordReplyText(notice: ResearchRecordReply): string {
+  return typeof notice === "string" ? notice : notice.message;
+}
+
 /** Add one runtime message to text and structured readers, keeping the text-only client's JSON mirror last. */
-export function researchRecordMessage(result: Record<string, unknown>, message: string): Record<string, unknown> {
-  if (!Array.isArray(result.content)) {
+export function researchRecordMessage(result: Record<string, unknown>, notice: ResearchRecordReply): Record<string, unknown> {
+  const message = researchRecordReplyText(notice);
+  if (!Array.isArray(result.content) && !object(result.structuredContent)) {
     return typeof result.message === "string" ? { ...result, message: result.message + " " + message } : result;
   }
-  const content = [...result.content];
+  const content = Array.isArray(result.content) ? [...result.content] : [];
   const last = content.at(-1);
   const structured = result.structuredContent;
   const hasMirror = object(structured) && object(last) && last.type === "text" && last.text === JSON.stringify(structured);
   if (hasMirror) content.pop();
   content.push({ type: "text", text: message });
   if (!object(structured)) return { ...result, content };
-  const structuredContent = { ...structured, research_record_guidance: message };
+  const structuredContent = { ...structured, research_record_guidance: message,
+    ...(typeof notice === "string" ? {} : { research_record_id: notice.researchId }) };
   if (hasMirror) content.push({ ...last, text: JSON.stringify(structuredContent) });
   return { ...result, content, structuredContent };
 }

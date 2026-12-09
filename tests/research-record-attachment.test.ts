@@ -45,6 +45,19 @@ describe("the research-record attachment", () => {
     expect(() => reconstructResearchRecord(file.slice(0, -4))).toThrow();
   });
 
+  it("puts the registration's continuation ID in the readable part and offline reconstruction", async () => {
+    const researchId = "synthetic-record-id";
+    const registration = { ...step, tool: "manage_research_access", arguments: { action: "register_plain_answer" },
+      result: { structuredContent: { ok: true, research_record_id: researchId } } };
+    const parts = [];
+    for await (const part of researchRecordAttachment("test-group", 1, "A question?", async function* () { yield registration; })) {
+      parts.push(part);
+    }
+    const file = parts.join("");
+    expect(file.slice(0, file.indexOf("Complete data (JSON)"))).toContain("later_inputs.research_id\n    > " + researchId);
+    expect(reconstructResearchRecord(file).researchId).toBe(researchId);
+  });
+
   it("shows reported zeroes, the complete explicitly submitted draft and a visible partial-call warning", () => {
     expect(renderResearchRecordStep({ ...step, tool: "search_europe_pmc", arguments: { query: "A?" },
       result: { structuredContent: { raw_metadata: { hit_count: 0 }, pagination: { returned: 0 } } } }, 2))

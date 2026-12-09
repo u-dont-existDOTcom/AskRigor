@@ -63,14 +63,16 @@ export function reconstructResearchStep(step: ResearchRecordStep) {
   }
 
   const { note } = researchRecordNote(args);
-  const plain = step.tool === "manage_research_access" && args.action === "register_plain_answer" ? object(args.plainAnswer) : {};
+  const registration = step.tool === "manage_research_access" && args.action === "register_plain_answer";
+  const plain = registration ? object(args.plainAnswer) : {};
+  const researchId = registration && body.ok === true ? words(body.research_record_id) : null;
   const final = step.tool === "finalize_research";
   const later = object(args.later_inputs);
   const submitted = final ? words(args.answer_draft) ?? words(later.answer_draft) : null;
   const draft = submitted ?? noteDraft(note) ?? words(plain.text);
   const question = words(plain.researchTarget) ?? (final ? words(args.research_target) ?? words(later.research_target) : null);
   return {
-    searches, source, question,
+    searches, source, question, researchId,
     note: note === undefined ? null : { ...stamp, text: note },
     draft: draft === null ? null : { ...stamp, text: draft },
   };
@@ -124,6 +126,7 @@ export function renderResearchRecordStep(step: ResearchRecordStep, ordinal: numb
   const lines = [heading];
   if (step.cut) lines.push("Only a fragment of this call was kept. The complete-data section contains the marked fragment.");
   if (report.question !== null) lines.push(quoted("Question", report.question));
+  if (report.researchId !== null) lines.push(quoted("To continue this research on this account, send this ID in later_inputs.research_id", report.researchId));
   for (const search of report.searches) {
     lines.push(quoted("Search", search.query));
     const counts = [search.returned === null ? null : search.returned + " returned", search.found === null ? null : search.found + " found"];

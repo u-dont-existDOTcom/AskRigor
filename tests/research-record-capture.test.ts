@@ -39,16 +39,18 @@ describe("durable research record capture", () => {
     const structuredContent = { ...call.result.structuredContent, text: large };
     const raw = { ...call, result: { _meta: { [subject]: hint }, extension: { value: clientId },
       content: [{ type: "text", text: JSON.stringify(structuredContent) }], structuredContent } };
-    const notice = "Your research record is on and this step was kept.\n" + RESEARCH_NOTE_GUIDANCE;
-    expect(await record.finished(raw, { "openai/session": hint, "openai/subject": "ignored" }, [subject, clientId, bearer]))
-      .toBe(notice);
+    const reply = await record.finished(raw, { "openai/session": hint, "openai/subject": "ignored" }, [subject, clientId, bearer]);
+    if (!reply || typeof reply === "string") throw new Error("Signed registration did not return a research ID");
+    const { message: notice, researchId } = reply;
+    expect(notice).toContain("Your research record is on and this step was kept.\n" + RESEARCH_NOTE_GUIDANCE);
+    expect(notice).toContain(researchId + " in later_inputs.research_id");
     expect(entries).toHaveLength(1);
     const row = entries[0]!;
     for (const privateValue of [subject, clientId, bearer, hint]) expect(JSON.stringify(row)).not.toContain(privateValue);
     expect(row.grouping?.question).toBe(Array(4).fill("[auth omitted]").join(" "));
     expect(row.result).toMatchObject({ _meta: { "[auth omitted]": "[auth omitted]" }, extension: { value: "[auth omitted]" },
-      structuredContent: { text: large, research_record_guidance: notice }, content: [
-        { text: notice }, { text: JSON.stringify({ ...structuredContent, research_record_guidance: notice }) }] });
+      structuredContent: { text: large, research_record_guidance: notice, research_record_id: researchId }, content: [
+        { text: notice }, { text: JSON.stringify({ ...structuredContent, research_record_guidance: notice, research_record_id: researchId }) }] });
   });
 
   it("keeps a note in the scrubbed arguments of every enabled standard call, with guidance in its saved result", async () => {
@@ -130,6 +132,41 @@ describe("durable research record capture", () => {
     }
     const wrongHints = { "openai/session": "this is not ChatGPT" };
     expect(hint({ ...base, app: "claude" }, wrongHints)).toBeUndefined();
+  });
+
+  it("binds a portable ID to this account and registration across chats and dates, independent of the app's hint", async () => {
+    const start = registration("First registered question");
+    const original = sha(start.result.structuredContent.research_receipt);
+    const entries: ResearchRecordEntry[] = [];
+    const record = new ResearchRecordCapture({ preference: async () => true,
+      append: async row => { entries.push(row); return true; }, noteFailure: vi.fn() }, { env: environment });
+    const reply = await record.finished(start, {}, []);
+    if (!reply || typeof reply === "string") throw new Error("Missing portable research ID");
+    const { researchId } = reply;
+    expect(entries[0]?.result).toMatchObject({ structuredContent: { research_record_id: researchId } });
+    const later = { ...base, receivedAt: "2027-02-08T18:00:00Z", arguments: { later_inputs: { research_id: researchId } } };
+    const anotherChat = { "openai/session": "different chat" };
+    expect(researchRecordGrouping(later, anotherChat, environment)).toMatchObject({ registration: original,
+      conversationDigest: expect.any(String) });
+    expect(researchRecordGrouping({ ...later, app: "claude" }, {}, environment)).toEqual({ registration: original });
+    expect(researchRecordGrouping({ ...later, accountKey: secondAccount }, {}, environment)).toEqual({});
+    expect(researchRecordGrouping({ ...later, app: "gemini" }, {}, environment)).toEqual({});
+    expect(researchRecordGrouping(later, {}, { ASKRIGOR_FINALIZATION_SIGNING_SECRET: signing + "-new" })).toEqual({});
+    for (const bad of [null, 7, {}, "", researchId.slice(0, -1),
+        researchId.replace(original, original === "0".repeat(64) ? "1".repeat(64) : "0".repeat(64)),
+        researchId.slice(0, -1) + (researchId.endsWith("A") ? "B" : "A")]) {
+      const sent = { ...later, arguments: { later_inputs: { research_id: bad } } };
+      expect(await record.finished(sent, anotherChat, [])).toContain("This step was kept");
+      expect(entries.at(-1)?.grouping).toEqual({ conversationDigest: expect.any(String) });
+    }
+    const next = registration("Second registered question");
+    const secondPlain = next.result.structuredContent.research_receipt;
+    const withPriorId = { ...next, arguments: { ...next.arguments, later_inputs: { research_id: researchId } } };
+    expect(researchRecordGrouping(withPriorId, {}, environment).registration).toBe(sha(secondPlain));
+    const plan = { ...base, tool: "manage_research_access", arguments: { action: "plan_research", later_inputs: {
+      research_id: researchId, researchMenu: { plain_answer_receipt: secondPlain } } },
+      result: { structuredContent: { ok: true, researchMenu: { target_matches_plain_answer: true } } } };
+    expect(researchRecordGrouping(plan, {}, environment).registration).toBe(original);
   });
 
   it("takes receipt membership from the actual final check and keeps a directly linked save with that check", () => {

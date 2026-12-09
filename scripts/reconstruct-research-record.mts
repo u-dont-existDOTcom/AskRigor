@@ -8,6 +8,7 @@ import { reconstructResearchStep, type RecordedWords } from "../apps/research-mc
 export function reconstructResearchRecord(bytes: string | Uint8Array) {
   const file = decodeResearchRecordAttachment(bytes);
   const questions = new Set<string>();
+  const researchIds = new Set<string>();
   const notes: RecordedWords[] = [];
   const searches: ReturnType<typeof reconstructResearchStep>["searches"] = [];
   const sources: NonNullable<ReturnType<typeof reconstructResearchStep>["source"]>[] = [];
@@ -16,6 +17,7 @@ export function reconstructResearchRecord(bytes: string | Uint8Array) {
   for (const step of file.steps) {
     const report = reconstructResearchStep(step);
     if (report.question !== null) questions.add(report.question);
+    if (report.researchId !== null) researchIds.add(report.researchId);
     if (report.note !== null) notes.push(report.note);
     if (report.draft !== null) lastDraft = report.draft;
     if (report.source !== null) sources.push(report.source);
@@ -24,6 +26,7 @@ export function reconstructResearchRecord(bytes: string | Uint8Array) {
   }
   const question = questions.size === 1 ? [...questions][0]! : null;
   return { research: file.research, question, steps: file.steps, searches, sources, notes, lastDraft, cutStepIds,
+    ...(researchIds.size === 1 ? { researchId: [...researchIds][0]! } : {}),
     ...(file.registrationDividers === undefined ? {} : { registrationDividers: file.registrationDividers }),
     ...(file.notices === undefined ? {} : { notices: file.notices }) };
 }

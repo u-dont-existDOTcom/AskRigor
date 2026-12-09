@@ -34,12 +34,14 @@ async function connected<T>(server: McpServer, use: (client: Client) => Promise<
   } finally { await client.close(); await server.close(); }
 }
 
-it("keeps record-only notes out of the tool, its provider and the final check on all three handler paths", async () => {
+it("keeps record-only notes and research IDs out of the tool, its provider and the final check on all three handler paths", async () => {
   for (const handler of [undefined, "validates", "merges"] as const) {
     const execute = vi.fn(async () => ({ content: [] }));
     const wrapped = withLaterInputs("synthetic", z.object({ query: z.string() }), execute, {}, { handler });
-    for (const note of ["A conclusion from my prior call", "x".repeat(8001), { malformed: true }]) {
-      await wrapped.execute({ query: "test", later_inputs: { research_note: note } });
+    for (const later_inputs of [{ research_note: "A conclusion from my prior call" }, { research_note: "x".repeat(8001) },
+      { research_note: { malformed: true } }, { research_id: "synthetic-id" }, { research_id: { malformed: true } },
+      { research_note: "My next step", research_id: "synthetic-id" }]) {
+      await wrapped.execute({ query: "test", later_inputs });
       expect(execute.mock.lastCall).toEqual([{ query: "test" }, undefined]);
     }
   }
