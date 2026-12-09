@@ -441,7 +441,9 @@ describe("the signed-in Atlas research record", () => {
     const reports = vi.spyOn(f.reports, "forgetReports");
     const participant = vi.spyOn(f.store, "forgetParticipant");
     vi.mocked(f.record.deleteConfirmed).mockRejectedValueOnce(new Error("store unavailable"));
-    expect((await f.post(forgetAction, selected, { cookie: f.cookie })).status).toBe(503);
+    const failed = await f.post(forgetAction, selected, { cookie: f.cookie });
+    expect(failed.status).toBe(503);
+    expect(await failed.text()).toContain("Check your account to see what remains before sending another deletion request.");
     expect(reports).not.toHaveBeenCalled();
     expect(participant).not.toHaveBeenCalled();
     expect(f.rows.size).toBe(2);
@@ -452,6 +454,26 @@ describe("the signed-in Atlas research record", () => {
     expect(reports).toHaveBeenCalledOnce();
     expect(participant).toHaveBeenCalledOnce();
     expect(f.rows.size).toBe(0);
+  });
+
+  it.each(["research", "all"])("links back to the current account if a %s deletion commits but its reply is lost", async (scope) => {
+    const f = await researchFixture();
+    const page = scope === "all" ? "/atlas/account" : `${RECORD_PATH}/${grouped}`;
+    const action = scope === "all" ? `${RECORD_PATH}/delete-all` : `${page}/delete`;
+    const fields = deleteFields((await f.get(page, f.cookie)).body, action);
+    vi.mocked(f.record.deleteConfirmed).mockImplementationOnce(async (_account, _id, expected) => {
+      for (const { id } of expected) f.rows.delete(id);
+      throw new Error("private database error");
+    });
+    const failed = await f.post(action, { ...fields, confirm: "yes" }, { cookie: f.cookie });
+    const body = await failed.text();
+    expect(failed.status).toBe(503);
+    expect(failed.headers.get("cache-control")).toBe("private, no-store");
+    expect(body).toContain("Deletion could not be confirmed");
+    expect(body).toContain('<a href="/atlas/account">View my account</a>');
+    expect(body).not.toMatch(/try again in a few minutes|private database error/i);
+    expect(f.rows.has(grouped)).toBe(false);
+    expect(f.rows.has("ungrouped")).toBe(scope === "research");
   });
 
   it("requires the current count and that account's signed choice before erasing any Atlas data", async () => {

@@ -17,3 +17,27 @@ export function createRuntimePostgresPool(config: PoolConfig, purpose: RuntimePo
   });
   return pool;
 }
+
+export interface AccountPostgresPoolOptions {
+  connectionString: string;
+  ssl?: PoolConfig["ssl"];
+  connectionTimeoutMillis?: number;
+  queryTimeoutMillis?: number;
+  statementTimeoutMillis?: number;
+  foregroundReadTimeoutMillis?: number;
+}
+
+/** The participating Atlas and research-access stores have both public-facing reads and potentially large erasures.
+ * Share the original ten connections between them. Other callers can still supply a single pool budget. */
+export function createAccountPostgresPools(options: AccountPostgresPoolOptions, purpose: "atlas" | "research_access"): { pool: Pool; foregroundPool?: Pool } {
+  const { foregroundReadTimeoutMillis: readTimeout } = options;
+  const config: PoolConfig = {
+    connectionString: options.connectionString, ssl: options.ssl, connectionTimeoutMillis: options.connectionTimeoutMillis,
+    query_timeout: options.queryTimeoutMillis, statement_timeout: options.statementTimeoutMillis,
+  };
+  if (readTimeout === undefined) return { pool: createRuntimePostgresPool(config, purpose) };
+  return {
+    pool: createRuntimePostgresPool({ ...config, max: 5 }, purpose),
+    foregroundPool: createRuntimePostgresPool({ ...config, max: 5, query_timeout: readTimeout, statement_timeout: readTimeout }, purpose),
+  };
+}

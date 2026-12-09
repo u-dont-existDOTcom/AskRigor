@@ -78,19 +78,25 @@ describe("the optional inspect reminder", () => {
 });
 
 describe("background call recording", () => {
-  it("sweeps hourly on an unref'd timer and silently handles a sweep error", async () => {
+  it("reports each failed expiry without private details and runs again the next hour", async () => {
     vi.useFakeTimers();
     const store = new InMemoryResearchCallRecordStore();
-    const sweep = vi.spyOn(store, "sweep").mockRejectedValueOnce(new Error("private sweep failure"));
-    const timer = startResearchCallRecordSweep(store);
+    const failure = new Error("private database and research details");
+    const sweep = vi.spyOn(store, "sweep").mockRejectedValueOnce(failure).mockRejectedValueOnce(failure);
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const timer = startResearchCallRecordSweep(store, { name: "full_call_log", runOnStart: true });
     try {
       expect(timer.hasRef()).toBe(false);
-      await vi.advanceTimersByTimeAsync(3_599_999);
-      expect(sweep).not.toHaveBeenCalled();
-      await vi.advanceTimersByTimeAsync(1);
+      await vi.advanceTimersByTimeAsync(0);
       expect(sweep).toHaveBeenCalledExactlyOnceWith(expect.any(Date));
-      await vi.advanceTimersByTimeAsync(3_600_000);
+      await vi.advanceTimersByTimeAsync(3_599_999);
+      expect(sweep).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
       expect(sweep).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(3_600_000);
+      expect(sweep).toHaveBeenCalledTimes(3);
+      const fixed = JSON.stringify({ event: "askrigor_research_sweep_failed", sweep: "full_call_log" });
+      expect(warning.mock.calls).toEqual([[fixed], [fixed]]);
     } finally { clearInterval(timer); vi.useRealTimers(); vi.restoreAllMocks(); }
   });
   it.each([

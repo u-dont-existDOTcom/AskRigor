@@ -93,12 +93,13 @@ export interface ResearchRecordStore {
 }
 
 export class PostgresResearchRecordStore implements ResearchRecordStore {
-  constructor(private readonly pool: Pick<Pool, "query">, private readonly schema = "living_evidence") {
+  constructor(private readonly pool: Pick<Pool, "query">, private readonly schema = "living_evidence",
+    private readonly reads: Pick<Pool, "query"> = pool) {
     if (!/^[a-z][a-z0-9_]{0,62}$/u.test(schema)) throw new Error("INVALID_SCHEMA");
   }
 
   async preference(accountKey: string, devDefault: boolean): Promise<boolean> {
-    const { rows } = await this.pool.query<{ enabled: boolean }>(
+    const { rows } = await this.reads.query<{ enabled: boolean }>(
       "SELECT coalesce(keep_research_record,$2) AS enabled FROM " + this.schema +
       ".research_use_accounts WHERE account_key = $1 AND status = 'ACTIVE'", [accountKey, devDefault]);
     return rows[0]?.enabled === true;
@@ -124,7 +125,7 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
   }
 
   async list(accountKey: string): Promise<ResearchRecordList> {
-    const { rows } = await this.pool.query<{ record: ResearchRecordList }>(
+    const { rows } = await this.reads.query<{ record: ResearchRecordList }>(
       "SELECT " + this.schema + ".list_research_record($1) AS record", [accountKey]);
     return rows[0]!.record;
   }
@@ -135,7 +136,7 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
 
   async ungroupedTimelineIds(accountKey: string, page: Pick<ResearchRecordPage, "offset" | "limit"> & { allSteps?: boolean } = {}):
     Promise<{ id: string; registrationDivider: boolean }[]> {
-    const { rows } = await this.pool.query<{ id: string; registrationDivider: boolean }>(
+    const { rows } = await this.reads.query<{ id: string; registrationDivider: boolean }>(
       'SELECT id, "registrationDivider" FROM ' + this.schema +
       ".read_research_record_steps($1,$2,null,null,null,null,$3,$4,null,true)",
       [accountKey, page.allSteps ? "all" : "ungrouped-timeline", page.limit ?? null, page.offset ?? 0]);
@@ -143,7 +144,7 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
   }
 
   async exportIds(accountKey: string, groupId: string): Promise<string[]> {
-    const { rows } = await this.pool.query<{ id: string }>(
+    const { rows } = await this.reads.query<{ id: string }>(
       "SELECT id FROM " + this.schema + ".read_research_record_steps($1,$2,null,null,null,null,null,0,null,true)",
       [accountKey, groupId]);
     return rows.map(({ id }) => id);
@@ -156,7 +157,7 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
   private async readSteps(accountKey: string, groupId: string, page: ResearchRecordPage,
     ids?: string[]): Promise<ResearchRecordStep[]> {
     type StoredStep = Omit<ResearchRecordStep, "arguments" | "result" | "replyDelivery"> & { arguments_text: string; result_text: string; disconnected: boolean };
-    const { rows } = await this.pool.query<StoredStep>(
+    const { rows } = await this.reads.query<StoredStep>(
       'SELECT id, "receivedAt", route, app, tool, outcome, arguments_text, result_text, cut, disconnected FROM ' +
       this.schema + ".read_research_record_steps($1,$2,$3,$4,$5,$6,$7,$8,$9,false)",
       [accountKey, groupId, page.from ?? null, page.to ?? null, page.after?.receivedAt ?? null, page.after?.id ?? null,
@@ -180,7 +181,7 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
 
   /** Dedicated reader login only. The account and end-exclusive window are applied inside the database. */
   async hintCounts(accountKey: string, from: string, to: string) {
-    const { rows } = await this.pool.query<{ app: string; total: string; with_hint: string }>(
+    const { rows } = await this.reads.query<{ app: string; total: string; with_hint: string }>(
       "SELECT app,total,with_hint FROM " + this.schema + ".research_record_hint_counts($1,$2,$3)", [accountKey, from, to]);
     return rows.map((row) => ({ app: row.app, total: Number(row.total), withConversationHint: Number(row.with_hint) }));
   }

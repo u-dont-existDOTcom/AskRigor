@@ -991,19 +991,16 @@ export function createAskRigorHttpServer(
     const expiry = {
       sweep: (now: Date) => researchErrorLog.sweep(new Date(now.getTime() + RESEARCH_CALL_RECORD_SWEEP_INTERVAL_MS)),
     };
-    void Promise.resolve().then(() => expiry.sweep(new Date())).catch(() => undefined);
-    const sweepTimer = startResearchCallRecordSweep(expiry);
+    const sweepTimer = startResearchCallRecordSweep(expiry, { runOnStart: true, name: "error_log" });
     httpServer.once("close", () => clearInterval(sweepTimer));
   }
   if (researchFullCallLog !== undefined) {
-    void Promise.resolve().then(() => researchFullCallLog.sweep()).catch(() => undefined);
-    const timer = startResearchCallRecordSweep(researchFullCallLog);
+    const timer = startResearchCallRecordSweep(researchFullCallLog, { runOnStart: true, name: "full_call_log" });
     httpServer.once("close", () => clearInterval(timer));
   }
   if (recordCapture !== undefined) {
     const replay = async () => { await recordCapture.flushFailures(); return 0; };
-    void replay().catch(() => undefined);
-    const timer = startResearchCallRecordSweep({ sweep: replay });
+    const timer = startResearchCallRecordSweep({ sweep: replay }, { runOnStart: true, name: "research_record_notices" });
     httpServer.once("close", () => clearInterval(timer));
   }
   if (geminiSignIn !== undefined && options.geminiSignIn === undefined) {

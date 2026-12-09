@@ -59,10 +59,17 @@ export async function withInspectReminder(result: CallToolResult, store: Researc
 export const RESEARCH_CALL_RECORD_SWEEP_INTERVAL_MS = 60 * 60 * 1_000;
 
 /** A process-local hourly sweep, stopped by the HTTP server at close and never keeping the process alive. */
-export function startResearchCallRecordSweep(store: Pick<ResearchCallRecordStore, "sweep">): NodeJS.Timeout {
-  const timer = setInterval(() => {
-    void Promise.resolve().then(() => store.sweep(new Date())).catch(() => undefined);
-  }, RESEARCH_CALL_RECORD_SWEEP_INTERVAL_MS);
+export function startResearchCallRecordSweep(store: Pick<ResearchCallRecordStore, "sweep">,
+  { runOnStart = false, name = "call_record" }: {
+    runOnStart?: boolean; name?: "call_record" | "error_log" | "full_call_log" | "research_record_notices";
+  } = {}): NodeJS.Timeout {
+  const run = () => {
+    void Promise.resolve().then(() => store.sweep(new Date())).catch(() => {
+      console.warn(JSON.stringify({ event: "askrigor_research_sweep_failed", sweep: name }));
+    });
+  };
+  const timer = setInterval(run, RESEARCH_CALL_RECORD_SWEEP_INTERVAL_MS);
+  if (runOnStart) run();
   timer.unref();
   return timer;
 }

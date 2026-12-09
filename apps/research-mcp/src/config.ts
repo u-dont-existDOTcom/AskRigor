@@ -54,12 +54,11 @@ export interface ResearchContributorAccessConfig {
   identitySecret: Uint8Array;
 }
 
-/** Foreground account reads use the same 1.5 s budget as the Atlas reader, within the record's 2 s deadline.
- * Bound checkout/connection, a silent database socket, and work still running inside PostgreSQL independently. */
+/** Keep account checks responsive even while bulk erasure or expiry occupies a writer.
+ * PostgreSQL's writer deadline fires before the driver's so an ordinary cancellation can be reported. */
 export function researchAccessPoolOptions({ connectionString, schema, ssl }: ResearchContributorAccessConfig) {
-  const timeout = 1_500;
-  return { connectionString, schema, ssl, connectionTimeoutMillis: timeout, queryTimeoutMillis: timeout,
-    statementTimeoutMillis: timeout };
+  return { connectionString, schema, ssl, connectionTimeoutMillis: 1_500, foregroundReadTimeoutMillis: 1_500,
+    statementTimeoutMillis: 60_000, queryTimeoutMillis: 65_000 };
 }
 
 export interface ResearchContributionReviewConfig {

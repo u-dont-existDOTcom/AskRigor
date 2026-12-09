@@ -3,8 +3,8 @@ import {
   randomUUID,
 } from "node:crypto";
 
-import type { Pool, PoolConfig } from "pg";
-import { createRuntimePostgresPool } from "./runtime-postgres-pool.js";
+import type { Pool } from "pg";
+import { createAccountPostgresPools, type AccountPostgresPoolOptions } from "./runtime-postgres-pool.js";
 import { z } from "zod";
 
 import {
@@ -1299,41 +1299,32 @@ implements ResearchContributorAccessStore {
   }
 }
 
-export interface PostgresResearchContributorAccessStoreOptions {
-  connectionString: string;
+export interface PostgresResearchContributorAccessStoreOptions extends AccountPostgresPoolOptions {
   schema?: string;
-  ssl?: PoolConfig["ssl"];
-  connectionTimeoutMillis?: number;
-  queryTimeoutMillis?: number;
-  statementTimeoutMillis?: number;
 }
 
 export class PostgresResearchContributorAccessStore
 implements ResearchContributorAccessStore {
   readonly schema: string;
   private readonly pool: Pool;
+  private readonly foregroundPool?: Pool;
 
   constructor(options: PostgresResearchContributorAccessStoreOptions) {
     this.schema = assertSafeSchema(options.schema ?? "living_evidence");
-    this.pool = createRuntimePostgresPool({
-      connectionString: options.connectionString,
-      ssl: options.ssl,
-      connectionTimeoutMillis: options.connectionTimeoutMillis,
-      query_timeout: options.queryTimeoutMillis,
-      statement_timeout: options.statementTimeoutMillis,
-    }, "research_access");
+    const pools = createAccountPostgresPools(options, "research_access");
+    this.pool = pools.pool;
+    this.foregroundPool = pools.foregroundPool;
   }
 
-  /**
-   * The call record (owner answer 280a) on this store's pool and schema, so the server opens no second pool; this store
-   * keeps the pool's lifetime.
-   */
+  private get reads(): Pool { return this.foregroundPool ?? this.pool; }
+
+  /** Substores borrow these connections. This store owns and closes the pools. */
   callRecordStore(): PostgresResearchCallRecordStore {
-    return new PostgresResearchCallRecordStore(this.pool, this.schema);
+    return new PostgresResearchCallRecordStore(this.pool, this.schema, this.reads);
   }
 
   researchRecordStore(): PostgresResearchRecordStore {
-    return new PostgresResearchRecordStore(this.pool, this.schema);
+    return new PostgresResearchRecordStore(this.pool, this.schema, this.reads);
   }
 
   fullCallLogStore(): PostgresResearchFullCallLogStore {
@@ -1341,7 +1332,7 @@ implements ResearchContributorAccessStore {
   }
 
   async fullCallLogPreference(accountKey: string): Promise<{ enabled?: boolean } | null> {
-    const result = await this.pool.query<{ keep_full_call_log: boolean | null }>(
+    const result = await this.reads.query<{ keep_full_call_log: boolean | null }>(
       "SELECT keep_full_call_log FROM " + this.schema + ".research_use_accounts WHERE account_key = $1 AND status = 'ACTIVE'",
       [accountKey]);
     const row = result.rows[0];
@@ -1361,17 +1352,17 @@ implements ResearchContributorAccessStore {
 
   /** AskRigor#477 stage 1 (owner answer 329a): the private research dossiers, on this store's pool and schema. */
   dossierStore(): PostgresResearchDossierStore {
-    return new PostgresResearchDossierStore(this.pool, this.schema);
+    return new PostgresResearchDossierStore(this.pool, this.schema, this.reads);
   }
 
   /** The public user count (the owner's request of 20 Nov 2026): two aggregates, on this store's pool and schema. */
   userCounts(): PostgresResearchUserCounts {
-    return new PostgresResearchUserCounts(this.pool, this.schema);
+    return new PostgresResearchUserCounts(this.reads, this.schema);
   }
 
   /** Gemini's sign-in (owner answer 386b): the authorization server's sealed rows, on this store's pool and schema. */
   geminiSignInRows(): PostgresGeminiSignInRowStore {
-    return new PostgresGeminiSignInRowStore(this.pool, this.schema);
+    return new PostgresGeminiSignInRowStore(this.pool, this.schema, this.reads);
   }
 
   /** The terms page at sign-in (owner answer 419a): the answers its tokens were used for, on this pool and schema. */
@@ -1381,11 +1372,11 @@ implements ResearchContributorAccessStore {
 
   /** AskRigor#477 stage 2: the dossiers' public copies, published on this store's pool and schema. */
   dossierPublisher(): PostgresResearchDossierPublisher {
-    return new PostgresResearchDossierPublisher(this.pool, this.schema);
+    return new PostgresResearchDossierPublisher(this.pool, this.schema, this.reads);
   }
 
   async getAccount(accountKey: string, includeFailedSearchPreference = false): Promise<ResearchUseAccountRecord | null> {
-    const result = await this.pool.query<ResearchUseAccountRow>(
+    const result = await this.reads.query<ResearchUseAccountRow>(
       `SELECT account_key, status, mode, notice_version, agreement_json,
               activated_at, revoked_at, created_at, updated_at,
               plain_answer_note, detailed_lesson_reports, findings_save, notice_accepted_by,
@@ -1421,7 +1412,7 @@ implements ResearchContributorAccessStore {
   }
 
   async failedSearchPreference(accountKey: string): Promise<{ enabled?: boolean } | null> {
-    const result = await this.pool.query<{ keep_failed_searches: boolean | null }>(
+    const result = await this.reads.query<{ keep_failed_searches: boolean | null }>(
       `SELECT keep_failed_searches FROM ${this.schema}.research_use_accounts WHERE account_key = $1`, [accountKey],
     );
     const row = result.rows[0];
@@ -1530,7 +1521,7 @@ implements ResearchContributorAccessStore {
   }
 
   async menuChoices(accountKey: string): Promise<ResearchMenuChoice[]> {
-    const result = await this.pool.query<{ chosen_at: Date | string; lane: string | null; you_decide: boolean;
+    const result = await this.reads.query<{ chosen_at: Date | string; lane: string | null; you_decide: boolean;
       tasks: unknown; reason: string | null }>(
       `SELECT choice.chosen_at, choice.lane, choice.you_decide, choice.tasks, choice.reason
          FROM ${this.schema}.research_menu_choices AS choice
@@ -1634,7 +1625,7 @@ implements ResearchContributorAccessStore {
     accountKey: string,
     at: string,
   ): Promise<boolean> {
-    const result = await this.pool.query(
+    const result = await this.reads.query(
       `SELECT 1
          FROM ${this.schema}.research_private_entitlements
         WHERE account_key = $1
@@ -1650,7 +1641,7 @@ implements ResearchContributorAccessStore {
   async insertProposal(
     record: ResearchContributionProposalRecord,
   ): Promise<ProposalInsertResult> {
-    const replay = async () => this.pool.query<ResearchContributionProposalRow>(
+    const replay = async () => this.reads.query<ResearchContributionProposalRow>(
       `SELECT ${PROPOSAL_COLUMNS}
          FROM ${this.schema}.research_contribution_proposals
         WHERE account_key = $1 AND proposal_kind = $2 AND payload_sha256 = $3`,
@@ -1707,7 +1698,7 @@ implements ResearchContributorAccessStore {
     proposalKind: ResearchContributionProposalKind,
     idempotencyKey: string,
   ): Promise<ResearchContributionProposalRecord | null> {
-    const result = await this.pool.query<ResearchContributionProposalRow>(
+    const result = await this.reads.query<ResearchContributionProposalRow>(
       `SELECT ${PROPOSAL_COLUMNS}
          FROM ${this.schema}.research_contribution_proposals
         WHERE account_key = $1 AND proposal_kind = $2
@@ -1777,7 +1768,7 @@ implements ResearchContributorAccessStore {
   }
 
   async close(): Promise<void> {
-    await this.pool.end();
+    await Promise.all([this.pool.end(), this.foregroundPool?.end()]);
   }
 }
 

@@ -109,7 +109,8 @@ export class InMemoryResearchCallRecordStore implements ResearchCallRecordStore 
 export class PostgresResearchCallRecordStore implements ResearchCallRecordStore {
   private readonly table: string;
 
-  constructor(private readonly pool: Pool, schema = "living_evidence") {
+  constructor(private readonly pool: Pool, schema = "living_evidence",
+    private readonly reads: Pool = pool) {
     if (!/^[a-z][a-z0-9_]{0,62}$/u.test(schema)) throw new Error("INVALID_SCHEMA");
     this.table = `${schema}.research_call_record`;
   }
@@ -125,7 +126,7 @@ export class PostgresResearchCallRecordStore implements ResearchCallRecordStore 
   }
 
   async list(accountKey: string, now: Date, before?: Date): Promise<ResearchCallRecordEntry[]> {
-    const result = await this.pool.query<{
+    const result = await this.reads.query<{
       account_key: string; received_at: Date; tool: string; action: string | null;
       route: ResearchCallRecordEntry["route"]; chatgpt: boolean; outcome: ResearchCallRecordEntry["outcome"];
       code: string | null; duration_ms: number; plan_next: ResearchPlanDecision | null;
@@ -142,7 +143,7 @@ export class PostgresResearchCallRecordStore implements ResearchCallRecordStore 
 
   async hasRecentInspect(accountKey: string, now: Date): Promise<boolean> {
     const since = new Date(now.getTime() - RECENT_INSPECT_MS);
-    const result = await this.pool.query<{ found: boolean }>(`SELECT EXISTS (SELECT 1 FROM ${this.table}
+    const result = await this.reads.query<{ found: boolean }>(`SELECT EXISTS (SELECT 1 FROM ${this.table}
       WHERE account_key = $1 AND received_at > $2 AND received_at <= $3
         AND tool = 'manage_research_access' AND action = 'inspect') AS found`, [accountKey, since, now]);
     return result.rows[0]!.found;

@@ -1839,8 +1839,16 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         }
         return true;
       }
+      const unavailable = () => {
+        // A lost database reply can follow a committed deletion. Link to a fresh account view without another read.
+        const deletion = route.kind === "record-delete" || route.kind === "record-delete-all" || route.kind === "forget";
+        const page = deletion ? renderAtlasMessage("Deletion could not be confirmed",
+          "Check your account to see what remains before sending another deletion request.",
+          { href: ACCOUNT_PATH, text: "View my account" }) : renderAtlasUnavailable();
+        plainFailure(response, 503, page);
+      };
       if (source === undefined) {
-        plainFailure(response, 503, renderAtlasUnavailable());
+        unavailable();
         return true;
       }
       try {
@@ -1959,7 +1967,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         const page = await cachedPage(cacheKey, () => render(pageRoute, source));
         write(response, page.status, HTML, page.html);
       } catch {
-        if (!response.headersSent) plainFailure(response, 503, renderAtlasUnavailable());
+        if (!response.headersSent) unavailable();
       }
       return true;
     },

@@ -44,7 +44,9 @@ Track the original tool arguments and optional note as soon as the server can id
 
 ### Signed-in calls during a database outage
 
-Give MCP account access and the signed-in Atlas participation path a 1,500 ms limit for acquiring a connection, waiting for a query reply and executing a statement. This matches the Atlas reader. A local statement can be canceled by PostgreSQL, while the client deadline also covers a paused or unreachable server. A request can make several reads. On the public manifest the server can still return protocol information, explain that it could not check the account, and warn if it could not confirm the save. A guarded tool must establish access before starting research.
+Foreground MCP account reads and signed-in Atlas reads have a 1,500 ms limit for acquiring a connection, waiting for a query reply and executing a statement. This matches the Atlas reader. A local statement can be canceled by PostgreSQL, while the client deadline also covers a paused or unreachable server. A request can make several reads. On the public manifest the server can still return protocol information, explain that it could not check the account, and warn if it could not confirm the save. A guarded tool must establish access before starting research.
+
+Mixed account stores reserve five connections for foreground reads and five for writes, within the existing limit of ten. Deletion, revocation and expiry use the write pool. Acquiring a connection still has a 1,500 ms limit. PostgreSQL allows a statement 60 seconds and the client allows 65 seconds for its reply, so PostgreSQL can cancel an overdue statement and send the outcome. The longer budget lets one transaction remove a research and its linked diagnostic copies together. It also keeps a large deletion from occupying the connections used to check sign-in. If the outcome cannot be confirmed, the account page directs the person to check what remains.
 
 ### Deleting a diagnostic copy
 

@@ -1,5 +1,5 @@
-import type { Pool, PoolConfig } from "pg";
-import { createRuntimePostgresPool } from "./runtime-postgres-pool.js";
+import type { Pool } from "pg";
+import { createRuntimePostgresPool, type AccountPostgresPoolOptions } from "./runtime-postgres-pool.js";
 import { z } from "zod";
 import { publicationIntegrityAssessmentSchema, integrityCapability, assertIntegrityAssessmentBinding, type PublicationIntegrityAssessment } from "@askrigor/contracts";
 
@@ -2296,13 +2296,8 @@ function intentView(intent: StoredAtlasIntent): AtlasIntentView {
   return structuredClone(intent);
 }
 
-export interface PostgresAtlasStoreOptions {
-  connectionString: string;
+export interface PostgresAtlasStoreOptions extends AccountPostgresPoolOptions {
   schema?: string;
-  ssl?: PoolConfig["ssl"];
-  connectionTimeoutMillis?: number;
-  queryTimeoutMillis?: number;
-  statementTimeoutMillis?: number;
 }
 
 export function assertSafeAtlasSchema(schema: string): string {
