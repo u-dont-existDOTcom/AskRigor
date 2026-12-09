@@ -56,3 +56,31 @@ describe("cross-pass review", () => {
     expect(orderedReviewGaps(actual).map(p => p.index)).toEqual([4, 1]);
   });
 });
+
+describe("missing claims checked against full parts", () => {
+  it("requires a positive reading and a verbatim quote from an eligible part", async () => {
+    const { checkPresence, hasPresenceQuote, orderedReviewGaps } = await import("../apps/research-mcp/src/sectioned-review.js");
+    const sections = cutReviewParts("# 一\n你好世界。\n# 二\nمرحبا\n  بكم.\n# 三\n结束。");
+    const gap = { kind: "missing" as const, what: "a detail", add: "Give it.", next_question: "Which?" };
+    const reading = { reviewed: true, duplicates: [], partGaps: [{ index: 1, part: 1, gap }, { index: 2, part: 2, gap }],
+      crossGaps: [{ index: 3, part: 0, gap }, { index: 4, part: 0, gap: { ...gap, kind: "wrong" as const } }] };
+    const sent: Parameters<SectionCall>[0][] = [];
+    const covered = await checkPresence(sections, reading, async request => {
+      sent.push(request);
+      const entries = [
+        [{ index: 1, present: true, quote: "你好世界。" }, { index: 2, present: true, quote: "你好世界。" },
+          { index: 3, present: true, quote: "您好世界。" }],
+        [{ index: 1, present: true, quote: "مرحبا بكم." }, { index: 3, present: false, quote: "مرحبا بكم." }],
+        [{ index: 3, present: true, quote: "  " }, { index: 4, present: true, quote: "结束。" }],
+      ];
+      return { json: { checks: entries[sent.length - 1] }, searches: 0 };
+    });
+    expect(sent.map(request => request.bundle)).toEqual(sections.map((p, i) => ({ part: p.text,
+      missing: [...reading.partGaps, reading.crossGaps[0]].filter(g => g.part !== i + 1)
+        .map(g => ({ index: g.index, ...g.gap })) })));
+    expect(sent.every(request => request.searches === 0 && request.effort === "low")).toBe(true);
+    expect(hasPresenceQuote("A statement.", "A paraphrase.")).toBe(false);
+    expect(covered).toEqual([{ index: 2, coveredBy: 1 }, { index: 1, coveredBy: 2 }]);
+    expect(orderedReviewGaps(reading, covered).map(g => g.index)).toEqual([3, 4]);
+  });
+});
