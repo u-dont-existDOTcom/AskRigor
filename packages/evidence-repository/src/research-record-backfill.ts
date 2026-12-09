@@ -58,11 +58,11 @@ export async function backfillResearchRecord(client: PoolClient, options: Resear
     if (rowCount) throw new Error("RESEARCH_RECORD_BACKFILL_NEEDS_DEV_ACCOUNT_KEYS");
     return;
   }
-  // Bound node memory to sixteen 256-KiB W33 payloads per page. Return only eligible content to the migrator.
+  // Mark every matching account, including accounts with no diagnostic rows.
   const devReferences = [...options.devAccountReferences];
   await client.query(`UPDATE research_use_accounts SET research_record_dev_account = true
     WHERE NOT research_record_dev_account AND left(account_key, 12) = ANY($1::text[])`, [devReferences]);
-  // Establish signed target bindings in the order the old server received calls, including tied times.
+  // Copy only eligible calls in receipt order, with at most sixteen 256-KiB W33 payloads per page.
   let lastTime = "-infinity";
   let lastId = "0";
   for (;;) {

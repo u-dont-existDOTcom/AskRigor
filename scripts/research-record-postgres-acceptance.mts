@@ -143,7 +143,7 @@ async function verifyConversationHintCounts(admin: Pool, schema: string) {
 }
 
 /** Upgrade an actual pre-0055 schema, including W33's cut and text-only-app markers. */
-async function verifyBackfill({ adminUrl, checks }: Context): Promise<void> {
+async function verifyBackfill({ adminUrl, checks }: Context, emptyLog = false): Promise<void> {
   const admin = new Pool({ connectionString: adminUrl, max: 1 });
   const schema = "w34_record_upgrade";
   const migrator = new PostgresEvidenceRepository({ connectionString: adminUrl, schema, devAccountReferences: new Set([dev.slice(0, 12)]) });
@@ -173,6 +173,21 @@ async function verifyBackfill({ adminUrl, checks }: Context): Promise<void> {
     } finally { client.release(); }
 
     await seedAccounts(admin, schema);
+    if (emptyLog) {
+      assert.equal((await admin.query(`SELECT count(*)::integer AS n FROM ${schema}.research_full_call_log`)).rows[0].n, 0);
+      await migrator.migrate();
+      const flags = await admin.query(`SELECT account_key, research_record_dev_account FROM ${schema}.research_use_accounts`);
+      assert.deepEqual(new Map(flags.rows.map(row => [row.account_key, row.research_record_dev_account])),
+        new Map([[dev, true], [ordinary, false]]), "migration protects developers before any call writes the flag");
+      const store = new PostgresResearchRecordStore(admin, schema);
+      assert.equal(await store.append(call(dev, 1, Date.now() + 1000), true), true);
+      const history = await store.steps(dev, "all");
+      await admin.query(`UPDATE ${schema}.research_use_accounts SET status = 'REVOKED', mode = NULL,
+        activated_at = NULL, revoked_at = now() WHERE account_key = $1`, [dev]);
+      assert.deepEqual(await store.steps(dev, "all"), history, "direct revocation preserves the migrated developer's record");
+      checks.push("empty_diagnostic_log_upgrade_marks_allowlisted_accounts_before_first_call_and_keeps_developer_record");
+      return;
+    }
     await admin.query(`INSERT INTO ${schema}.research_full_call_log
       (account_key,received_at,duration_ms,route,app,tool,outcome,payload,daily_cap)
       SELECT key, clock_timestamp(), 2, '/mcp', 'chatgpt', 'search_pubmed','answered',payload,200 FROM
@@ -280,6 +295,7 @@ async function verifySignedTargetBindings({ admin, schema, checks }: Context, st
 }
 
 export async function verifyResearchRecord(context: Context): Promise<void> {
+  await verifyBackfill(context, true);
   await verifyBackfill(context);
   const { admin, restricted, schema, checks } = context;
   const store = new PostgresResearchRecordStore(restricted, schema);
@@ -373,12 +389,12 @@ export async function verifyResearchRecord(context: Context): Promise<void> {
         has_table_privilege('askrigor_research_access', $1, 'SELECT') AS runtime`, [relation]);
       assert.deepEqual(grants, { atlas: false, runtime: false });
     }
-    const revoke = async (key: string, developer: boolean, confirmed = false) => {
+    const revoke = async (key: string, developer?: boolean, confirmed = false) => {
       const account = await context.accessStore.getAccount(key);
       assert.ok(account);
       const now = new Date().toISOString();
       return context.accessStore.revokeAccount({ ...account, status: "REVOKED", mode: null, noticeVersion: null,
-        agreement: null, activatedAt: null, revokedAt: now, updatedAt: now }, { developer, confirmRecordDeletion: confirmed });
+        agreement: null, activatedAt: null, revokedAt: now, updatedAt: now }, developer === undefined ? undefined : { developer, confirmRecordDeletion: confirmed });
     };
     const summary = async (key: string) => (await store.list(key)).groups.map(({ id, stepCount }) => ({ id, stepCount }));
     const oldView = await summary(ordinary);
@@ -393,24 +409,35 @@ export async function verifyResearchRecord(context: Context): Promise<void> {
     await assert.rejects(revoke(ordinary, false), { code: "RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED" });
     assert.equal((await context.accessStore.getAccount(ordinary))?.status, "ACTIVE");
     assert.deepEqual(await counts(ordinary), beforePause, "unconfirmed revoke is atomic even after recording was paused");
+    const reactivate = (key: string) => admin.query(`UPDATE ${schema}.research_use_accounts SET status = 'ACTIVE',
+      mode = 'PAID_PRIVATE', activated_at = now(), revoked_at = NULL WHERE account_key = $1`, [key]);
+    const revokeInSql = (key: string) => admin.query(`UPDATE ${schema}.research_use_accounts SET status = 'REVOKED',
+      mode = NULL, activated_at = NULL, revoked_at = now() WHERE account_key = $1`, [key]);
+    await revoke(ordinary);
+    assert.equal((await context.accessStore.getAccount(ordinary))?.status, "REVOKED");
+    assert.deepEqual(await counts(ordinary), beforePause, "a revoke without options preserves every record table");
+    await reactivate(ordinary);
+    await revokeInSql(ordinary);
+    assert.equal((await context.accessStore.getAccount(ordinary))?.status, "REVOKED");
+    assert.deepEqual(await counts(ordinary), beforePause, "a direct SQL revoke has no confirmation to erase history");
+    await reactivate(ordinary);
     await revoke(ordinary, false, true);
     assert.deepEqual(await counts(ordinary), [0, 0, 0], "confirmed ordinary revoke deletes the paused history and notices");
+    checks.push("ordinary_revoke_without_options_and_direct_status_change_keep_all_record_tables_until_explicit_confirmation");
 
     await store.noteFailure(dev, true, failed.receivedAt, "synthetic-dev-unfinished-write");
     const devCounts = await counts(dev);
     assert.ok(devCounts.every((n) => n > 0));
     assert.equal(await store.setPreference(dev, false), true);
     // A direct status change has no current MCP request; the database remembers the allowlist decision.
-    await admin.query(`UPDATE ${schema}.research_use_accounts SET status = 'REVOKED', mode = NULL, activated_at = NULL,
-      revoked_at = now() WHERE account_key = $1`, [dev]);
+    await revokeInSql(dev);
     assert.deepEqual(await counts(dev), devCounts, "developer status change keeps paused steps, results and notices");
     assert.equal(await store.append(call(dev, 211, time), true), false, "revoked developer cannot append");
     const devView = await summary(dev);
     assert.equal(await store.deleteConfirmed(dev, "all", devView), true);
     assert.deepEqual(await counts(dev), [0, 0, 0], "explicit counted deletion still works after developer revocation");
 
-    await admin.query(`UPDATE ${schema}.research_use_accounts SET status = 'ACTIVE', mode = 'PAID_PRIVATE',
-      activated_at = now(), revoked_at = NULL WHERE account_key = $1`, [ordinary]);
+    await reactivate(ordinary);
     assert.equal(await store.setPreference(ordinary, true), true);
     await assert.rejects(revoke(ordinary, false), { code: "RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED" },
       "an opted-in account gets advance notice even before its first step");

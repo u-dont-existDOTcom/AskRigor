@@ -56,6 +56,7 @@ CREATE TABLE IF NOT EXISTS research_record_failures (
 
 CREATE OR REPLACE FUNCTION purge_research_record_on_change() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
+DECLARE delete_confirmation text := current_setting('askrigor.confirm_research_record_deletion', true);
 BEGIN
   IF NEW.keep_research_record IS DISTINCT FROM OLD.keep_research_record OR NEW.status IS DISTINCT FROM OLD.status THEN
     NEW.research_record_changed_at := clock_timestamp();
@@ -67,16 +68,19 @@ BEGIN
       nullif(current_setting('askrigor.record_developer_on_revoke', true), '')::boolean,
       NEW.research_record_dev_account);
     IF NOT NEW.research_record_dev_account THEN
-      IF current_setting('askrigor.confirm_research_record_deletion', true) = 'off' AND (
+      IF delete_confirmation = 'off' AND (
           OLD.keep_research_record IS TRUE OR
           EXISTS (SELECT FROM __SCHEMA__.research_record_steps WHERE account_key = NEW.account_key) OR
           EXISTS (SELECT FROM __SCHEMA__.research_record_failures WHERE account_key = NEW.account_key)) THEN
         RAISE EXCEPTION 'RESEARCH_RECORD_DELETE_CONFIRMATION_REQUIRED';
       END IF;
       IF NEW.keep_research_record IS TRUE THEN NEW.keep_research_record := NULL; END IF;
-      DELETE FROM __SCHEMA__.research_record_steps WHERE account_key = NEW.account_key;
-      DELETE FROM __SCHEMA__.research_record_results WHERE account_key = NEW.account_key;
-      DELETE FROM __SCHEMA__.research_record_failures WHERE account_key = NEW.account_key;
+      -- Direct status changes and older callers revoke access without authority to erase this record.
+      IF delete_confirmation = 'on' THEN
+        DELETE FROM __SCHEMA__.research_record_steps WHERE account_key = NEW.account_key;
+        DELETE FROM __SCHEMA__.research_record_results WHERE account_key = NEW.account_key;
+        DELETE FROM __SCHEMA__.research_record_failures WHERE account_key = NEW.account_key;
+      END IF;
     END IF;
   END IF;
   RETURN NEW;
