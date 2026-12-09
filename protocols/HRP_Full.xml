@@ -4381,6 +4381,10 @@
   <Rule name="UnmeasuredCauseStrength" priority="High">
    For a consequential causal claim from observational data, state how strong an unmeasured cause would have to be to erase or materially change the estimate and the end of its interval nearest no effect, by a method suited to the design and effect scale. Say whether a cause that strong is plausible here, compared with the measured causes or credible outside evidence; a bare number is not a finding. Where the report does not allow it, say so. The result covers only the bias it models, not selection, measurement or reverse causation, and proves no cause.
   </Rule>
+
+  <Rule name="AdjustmentForMediatorsAndCommonEffects" priority="High">
+   For causal estimates, look for adjustment, matching or restriction on something the exposure could change, or on a common effect of a cause of the exposure and a cause of the outcome, even one fixed before exposure, and say what follows. Conditioning on a mediator can remove or distort a total effect; conditioning on a common effect or its descendant can create an association. Where available, show comparable estimates with and without that adjustment; neither is automatically less biased. Interpret coefficients causally only where the model identifies that particular effect; otherwise report associations within the model, including prediction coefficients.
+  </Rule>
  </StatisticalAndClinicalInterpretation>
 
  <CofactorAndMechanismAudit priority="Critical">
