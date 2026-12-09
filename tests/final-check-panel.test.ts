@@ -15,8 +15,8 @@ import { verifyCarriedState } from "../apps/research-mcp/src/carried-state.js";
 import { readCheckRound, roundBinding } from "../apps/research-mcp/src/check-rounds.js";
 import { evidenceExplorerPanel } from "../apps/research-mcp/src/evidence-explorer.js";
 import {
-  COMPLETE_CHECKS_TIP, FINAL_CHECK_PANEL_DIFFERENCE_LEAD, FINAL_CHECK_PANEL_NO_COMPARISON, FINAL_CHECK_PANEL_SCOPE,
-  PASSING_LIMITS_GUIDANCE,
+  CHECK_FIT_GUIDANCE, CLOSING_QUESTIONS_GUIDANCE, COMPLETE_CHECKS_TIP, FINAL_CHECK_PANEL_DIFFERENCE_LEAD, FINAL_CHECK_PANEL_NO_COMPARISON, FINAL_CHECK_PANEL_SCOPE,
+  FIRST_PASS_GUIDANCE, PASSING_LIMITS_GUIDANCE,
 } from "../apps/research-mcp/src/final-check-messages.js";
 import {
   FINAL_CHECK_PANEL_URI, FINAL_CHECK_PANEL_RENDER_SOURCE, FINAL_CHECK_PANEL_BOOTSTRAP_SOURCE,
@@ -908,6 +908,22 @@ describe("evidence explorer switch and text fallback", () => {
     return [materialIdentityGuidance, textualAbsencesGuidance, provenance];
   }
 
+  // Apply only W36's two approved summary edits to the expected base result. Preserve every other byte and call.
+  function withCheckFitGuidance(result: CallToolResult): CallToolResult {
+    const first = result.content[0];
+    if (first?.type !== "text") return result;
+    const lines = first.text.split("\n");
+    const closing = lines.indexOf(CLOSING_QUESTIONS_GUIDANCE);
+    if (closing >= 0 && lines[closing + 1] !== CHECK_FIT_GUIDANCE) lines.splice(closing + 1, 0, CHECK_FIT_GUIDANCE);
+    const previousFirstPass = FIRST_PASS_GUIDANCE.replace(
+      "), to add the closing questions this result asks for, or to add the sentence and report offer on a step or rule that did not fit the question;",
+      ") or to add the closing questions this result asks for;",
+    );
+    const pass = lines.indexOf(previousFirstPass);
+    if (pass >= 0) lines[pass] = FIRST_PASS_GUIDANCE;
+    return { ...result, content: [{ ...first, text: lines.join("\n") }, ...result.content.slice(1)] };
+  }
+
   function withoutPanel(result: CallToolResult): CallToolResult {
     const { evidence_explorer: _panel, ...check } = result.structuredContent ?? {};
     const structuredText = JSON.stringify(result.structuredContent);
@@ -1002,7 +1018,7 @@ describe("evidence explorer switch and text fallback", () => {
       baseline.fullText.mockClear();
       baseline.abstract.mockClear();
       const result = await baseline.finish(call, "dev");
-      const base = { result, judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
+      const base = { result: withCheckFitGuidance(result), judge: baseline.judge.mock.calls, fullText: baseline.fullText.mock.calls,
         abstract: baseline.abstract.mock.calls };
       const first = off!.result.content[0];
       expect(first?.type === "text" ? first.text.split("\n") : []).toEqual(
