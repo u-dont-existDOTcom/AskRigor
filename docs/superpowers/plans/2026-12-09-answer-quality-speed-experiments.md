@@ -456,3 +456,15 @@ Before using the runner for candidate comparisons:
 - label run surfaces correctly: run-claude's claude-app surface is a Claude connector-like test, not the ChatGPT/GPT-6.2 app. The local strict runner is a separate Codex surface and enforces a different delivery boundary. Never pool their quality or latency results as though they were the same client.
 
 A small local-runner flag/allowlist change is a candidate implementation task, but it must be reviewed and tested before using it for live benchmark runs. It changes no public MCP tool list and must not enable a pilot outside the already approved account/switch boundary.
+
+## 20. First visual prototype created
+
+A development-only paired mechanism prototype has been added to this branch:
+- `evaluation/answer-quality/assets/ischemic-mechanism.svg`
+- `evaluation/answer-quality/assets/hemorrhagic-mechanism.svg`
+- `evaluation/answer-quality/stroke-subtype-visual-preview.md` (GitHub-renderable preview)
+- `evaluation/answer-quality/stroke-subtype-visual-preview.html` (responsive local preview)
+
+The schematics use labelled vessel/clot and vessel-rupture/leak diagrams, alt text, and an explicit not-to-scale limitation. The preview puts the correct direct answer and emergency/imaging caveat first, then the paired mechanisms, then the shared-versus-hemorrhage-associated symptom comparison. It does not replace the full evidence answer or include unsupported symptom-frequency charts.
+
+This is an asset/layout prototype only. It is not yet integrated into the AskRigor final-check panel or connector answer, has not yet been browser-rendered/visually audited, and has not been deployed. Next is a responsive visual check, then a dev-only panel feasibility prototype. A structured visual-summary output field or other public tool-schema change remains outside scope until the owner approves that interface change.
