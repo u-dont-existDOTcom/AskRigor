@@ -3166,6 +3166,10 @@ function defineResearchOperations(
         // holds for the account. Off, the check is as before it, and nothing below looks a sentence up.
         ...(researcher !== undefined && switchHoldsFor(options, "closingComparison", researcher.accountKey, devResearcher)
           ? { closingComparison: true } : {}),
+        // Owner answer 482c: research declared outside health and safety gets no health-only declarations, while the
+        // switch holds for the account. Off, later_inputs.health_question is ignored.
+        ...(researcher !== undefined && switchHoldsFor(options, "healthDeclaration", researcher.accountKey, devResearcher)
+          ? { healthDeclaration: true } : {}),
         ...(coreChecked && await lightLookUp !== true
           ? { hrpCore: { account: plainAnswerAccountBinding(secret!, researcher!.accountKey) } }
           : {}),
