@@ -549,6 +549,16 @@ Not done: calling a case fixed after one good run (it needs two passing runs in 
 
 ## The site and support
 
+**Who to trust, and how** · 9 December 2026
+
+The owner asked for this on the public site.
+
+> something on the website like up front about "Who to trust and how" ... what you can find from AI or anywhere else is a lead for more thinking, and depending on how well the research is done, it is more or less trustworthy as a lead ... mention our current success rate with planted errors ... we should have a page just on that also and link to the results of those tests
+
+**Chosen.** The home page leads with how to weigh any answer, before what AskRigor retrieves. The new page publishes every test with its AI, settings, results and limits, each dated.
+
+**Not chosen.** A single "accuracy" figure without its test's limits.
+
 **The site leads with fairness, not price: better health information shouldn't depend on what you pay.**\
 Why: the owner, 5 Nov: "Why should people with money have better information, especially about health? AskRigor narrows the gap, with the help of people like you."\
 Not done: leading with "free". · Decided: 5 Nov 2026 (the owner).
