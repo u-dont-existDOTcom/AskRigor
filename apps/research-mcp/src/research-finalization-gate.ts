@@ -1,4 +1,8 @@
 import {
+  HEALTH_QUESTION_AGAIN_NOTE, HEALTH_QUESTION_NOT_USED, OUTSIDE_HEALTH_BIOMEDICAL_NOTE, OUTSIDE_HEALTH_CHANGED_NOTE,
+  OUTSIDE_HEALTH_SAFETY_NOTE_END, OUTSIDE_HEALTH_SAFETY_NOTE_START, usableHealthQuestion,
+} from "./health-declaration.js";
+import {
   FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
   mergeLaterInputs, TOP_LEVEL_FALLBACK_INPUTS
 } from "./later-inputs.js";
@@ -1898,6 +1902,16 @@ export const finalizeResearchOutputSchema = finalizeResearchRetainedOutputSchema
       "next finalize_research call. Signed, not encrypted: whoever holds it can read what it carries, the findings' " +
       "ids, digests, kinds and dispositions, revision numbers, and the dispute reasons of findings still disputed; no " +
       "words of the answer or of the findings."),
+  // Owner answer 482c, runtime only (owner answer 189a): what this check went by, while its switch holds for the
+  // account.
+  health_scope: z.object({
+    touches_health_or_safety: z.boolean(),
+    reason: z.string().optional(),
+    registered: z.boolean().optional()
+  }).strict().optional()
+    .describe("Whether the research target touches health or safety, as this call declared it; this check went by " +
+      "that alone. reason: with false, the AI's reason, not checked. registered: what the registration of the plain " +
+      "answer this check compares declared. Research declared outside them is asked for no health-only declarations."),
 });
 
 export const finalizeResearchPublishedOutputSchema = finalizeResearchRetainedOutputSchema.omit({ research_plan: true, notes: true })
@@ -1983,6 +1997,12 @@ export interface FinalizeResearchOptions {
    * not find in a text it fetched. Without it, every result is as it was. It changes nothing the check stops.
    */
   closingComparison?: boolean;
+  /**
+   * Owner answer 482c (9 Dec 2026), while its switch holds for the account (ASKRIGOR_HEALTH_DECLARATION,
+   * health-declaration.ts): later_inputs.health_question is read, and research declared outside health and safety is
+   * not asked for the health-only declarations. Off, the check is as before it, and health_question is ignored.
+   */
+  healthDeclaration?: boolean;
   /** Each comparison sentence as looked up after this check's earlier pass (owner answer 416a), by its entry. */
   comparisonSentenceLookups?: readonly ComparisonSentenceLookup[];
   /** Request-local observations for the preview. The final check never reads them to make a decision. */
@@ -2537,10 +2557,42 @@ export function finalizeResearch(
     addStep("research", "Research went past the emergency warning, so community evidence applies: the emergency exemption covers only an answer that is the warning itself (HRP NonActivation).");
   }
 
+  // Owner answer 482c (health-declaration.ts), while its switch holds for the account: whether the research target
+  // touches health or safety, as this call declares it. This check goes by that alone: one that can't be used is not
+  // used, and without one this check asks for everything, as without the switch. The registration of the plain answer
+  // it would compare only shows a change, or asks again after a false one. Declared outside health and safety, the
+  // five health-only declarations below are not asked for (full_text_search and intervention_identity still are for
+  // a biomedical key source); one given anyway is checked as before, and nothing here changes a blocking check,
+  // safety_question, safety_claims or the harm screen.
+  const healthGiven = options.healthDeclaration === true && input.health_question !== undefined;
+  const declaredHealth = healthGiven ? usableHealthQuestion(input.health_question) : undefined;
+  if (healthGiven && declaredHealth === undefined) addStep("declaration", joinRules(HEALTH_QUESTION_NOT_USED));
+  const registeredFor = options.healthDeclaration === true && options.plainAnswer !== undefined
+    ? registeredPlainAnswer(verified, options.plainAnswer.account, researchTargetDigest(input.research_target))
+    : undefined;
+  const registeredHealth = registeredFor?.status === "registered" ? registeredFor.health : undefined;
+  const outsideHealth = declaredHealth?.touches_health_or_safety === false;
+  // A key source with a PMID or PMCID, or one a verified PubMed record or a PubMed, Europe PMC or ClinicalTrials.gov
+  // search passed here lists, keeps full_text_search and intervention_identity.
+  const biomedicalReceipt = ({ kind, claims }: VerifiedReceipt): boolean => kind === "pubmed_record" ||
+    (kind === "literature_search" && ["pubmed", "europepmc", "ctgov"].includes(text(claims.src)));
+  const biomedicalIds = new Set(verified.filter(biomedicalReceipt).flatMap(({ kind, claims }) =>
+    kind === "pubmed_record" ? [text(claims.pmid), text(claims.doi), text(claims.pmcid)] : list(claims.ids))
+    .filter((id) => id !== "").map(normalizeIdentifier));
+  const biomedicalKeySource = input.key_sources.some(({ id }) => {
+    const normalized = normalizeIdentifier(id);
+    return isPmid(normalized) || isPmcid(normalized) || biomedicalIds.has(normalized);
+  });
+  const biomedicalLeftOut = outsideHealth && !biomedicalKeySource;
+  if (outsideHealth && verified.some(biomedicalReceipt)) {
+    addStep("declaration", joinRules(OUTSIDE_HEALTH_BIOMEDICAL_NOTE));
+  }
+  if (registeredHealth === true && outsideHealth) addStep("declaration", joinRules(OUTSIDE_HEALTH_CHANGED_NOTE));
+  if (registeredHealth === false && !healthGiven) addStep("declaration", joinRules(HEALTH_QUESTION_AGAIN_NOTE));
   // Each status needs its own field; the other one, if given, is not used.
   const fullTextSearch = input.full_text_search;
   const fullTextQueries = fullTextSearch?.status === "run" ? fullTextSearch.queries : undefined;
-  if (fullTextSearch === undefined ? input.key_sources.length > 0
+  if (fullTextSearch === undefined ? input.key_sources.length > 0 && !biomedicalLeftOut
     : fullTextSearch.status === "run" ? fullTextQueries === undefined : fullTextSearch.reason === undefined) {
     requireDeclaration(joinRules("Give full_text_search: status run with queries searched in Europe PMC article sections, ", "or status not_needed with reason."));
   } else if (fullTextQueries !== undefined) {
@@ -2554,7 +2606,7 @@ export function finalizeResearch(
   }
 
   const lab = input.lab_preparation;
-  if (lab === undefined ? input.key_sources.length > 0
+  if (lab === undefined ? input.key_sources.length > 0 && !outsideHealth
     : lab.status === "covered" ? lab.answer_quotes === undefined : lab.reason === undefined) {
     requireDeclaration(joinRules("Give lab_preparation: status covered with answer_quotes from answer_draft giving collection ", "conditions or preparation advice, or status not_applicable with reason."));
   }
@@ -2889,7 +2941,7 @@ export function finalizeResearch(
     }
   }
 
-  productIdentityDeclarations(input, rounds, verified, { addStep, requireDeclaration, requireLimit, mustReport });
+  productIdentityDeclarations(input, rounds, verified, { addStep, requireDeclaration, requireLimit, mustReport }, biomedicalLeftOut);
   mustReport.push(...communityLanes);
 
   // Treatment coverage. A first pass does not run the coverage lock, so its
@@ -3948,12 +4000,12 @@ export function finalizeResearch(
       joinRules("key_terms is missing: with answer_draft, it lists each specialized term the answer's conclusions depend on, ", "with the sentence that first explains it in plain words (an empty list means none).")
     );
   }
-  if (input.answer_draft !== undefined && input.mechanism_claims === undefined) {
+  if (input.answer_draft !== undefined && input.mechanism_claims === undefined && !outsideHealth) {
     requireDeclaration(
       joinRules(joinRules("mechanism_claims is missing: with answer_draft, it lists each sentence saying how an intervention works or ", "that it does not act through a mechanism, with the route of the use it describes, the route of the "), "experiment it rests on, whether that experiment was in people or animals, and its studies (an empty list means none).")
     );
   }
-  if (input.answer_draft !== undefined && input.recommendations === undefined) {
+  if (input.answer_draft !== undefined && input.recommendations === undefined && !outsideHealth) {
     requireDeclaration(
       joinRules(joinRules(joinRules(joinRules("recommendations is missing: with answer_draft, it lists each intervention the answer recommends or puts ", "forward for this person, or ranks among the treatments it compares, with the sentence that does so, whether "), "this person's safety conflicts and inputs are resolved (for a general ranking, conditional, with what a "), "clinician should confirm), and for long-term use its longest follow-up and whether stopping is covered (an "), "empty list means none).")
     );
@@ -4083,6 +4135,10 @@ export function finalizeResearch(
       : (input.recommendations ?? []).some(({ long_term_use }) => long_term_use)
         ? rule`the answer recommends, puts forward or ranks a medicine likely to be taken for months or years (recommendations)`
         : undefined;
+  // Owner answer 482c: research declared outside health and safety whose answer still triggers the harm screen.
+  if (outsideHealth && input.answer_draft !== undefined && harmScreenTrigger !== undefined) {
+    addStep("declaration", joinRules(OUTSIDE_HEALTH_SAFETY_NOTE_START, harmScreenTrigger, OUTSIDE_HEALTH_SAFETY_NOTE_END));
+  }
   if (input.answer_draft !== undefined && harmScreenTrigger !== undefined && harmScreen.length === 0) {
     (step => (input.safety_claims ?? []).length > 0
       ? addBlockingStep("harm_screen", "declaration", step) : requireDeclaration(step))(
@@ -5388,6 +5444,12 @@ export function finalizeResearch(
     findings_card: findingsCard,
     // Owner answer 310a: the caller made the AI readings, and what the call declared for the rule checks.
     ...(callerReads ? { ai_readings: callerReadings(input) } : {}),
+    // Owner answer 482c, runtime only: what this check went by, while its switch holds for the account.
+    ...(declaredHealth === undefined ? {} : { health_scope: {
+      touches_health_or_safety: declaredHealth.touches_health_or_safety,
+      ...(declaredHealth.touches_health_or_safety ? {} : { reason: declaredHealth.reason }),
+      ...(registeredHealth === undefined ? {} : { registered: registeredHealth })
+    } }),
     ...(judgment === undefined || !passed ? {} : { meaning_judge: {
       status: judgment.status,
       ...(judgment.status === "skipped" ? { reason: judgment.reason } : {}),
@@ -6564,7 +6626,8 @@ interface ComparedClaim {
 type RegisteredPlainAnswer =
   // first: the number manage_research_access gave the first claim, 1 on an account whose claims the menu accounts for
   // (owner answer 413a), as its receipt signs, and 0 otherwise.
-  | { status: "registered"; claims: string[]; first: 0 | 1; fullResearchOrder?: number }
+  // health: whether the research target touches health or safety, as its receipt signs it (hq; owner answer 482c).
+  | { status: "registered"; claims: string[]; first: 0 | 1; fullResearchOrder?: number; health?: boolean }
   | { status: "no_receipt" | "other_account" | "other_target" | "after_research" };
 
 /**
@@ -6592,7 +6655,8 @@ function registeredPlainAnswer(
     .at(-1);
   return latest === undefined ? { status: "after_research" } : { status: "registered",
     claims: list(latest.claims.claims), first: text(latest.claims.first) === "1" ? 1 : 0,
-    ...(latest.claims.fr !== "1" ? {} : { fullResearchOrder: receiptOrder(latest) }) };
+    ...(latest.claims.fr !== "1" ? {} : { fullResearchOrder: receiptOrder(latest) }),
+    ...(latest.claims.hq === "1" ? { health: true } : latest.claims.hq === "0" ? { health: false } : {}) };
 }
 
 /**
@@ -7720,7 +7784,9 @@ function productIdentityDeclarations(
   input: FinalizeResearchInput,
   rounds: readonly VerifiedReceipt[],
   verified: readonly VerifiedReceipt[],
-  out: DeclarationSteps & { requireLimit: (limit: RuleInput, ...caveats: string[]) => void; mustReport: string[] }
+  out: DeclarationSteps & { requireLimit: (limit: RuleInput, ...caveats: string[]) => void; mustReport: string[] },
+  // Owner answer 482c: research declared outside health and safety, with no biomedical key source.
+  identityLeftOut = false
 ): void {
   const applicability = input.commercial_review_applicability;
   if (applicability?.status === "required" && input.community_findings !== undefined) {
@@ -7799,7 +7865,7 @@ function productIdentityDeclarations(
   }
   const intervention = input.intervention_identity;
   // Every answer resting on key studies says what each study actually tested (owner question 47).
-  if (input.key_sources.length > 0 && intervention === undefined) {
+  if (input.key_sources.length > 0 && intervention === undefined && !identityLeftOut) {
     out.requireDeclaration(rule`Give intervention_identity for the key studies: not_applicable with a reason, or checked with the coded, branded, combination or multi-ingredient interventions (including co-administered drugs) and their whole-intervention identities.`);
   }
   if (intervention?.status === "not_applicable") {

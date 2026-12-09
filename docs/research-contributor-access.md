@@ -662,15 +662,32 @@ research, and the call record keeps no lane for
 it. Nothing is stored; with the switch off every text, rubric and result is as before. Plan:
 `docs/superpowers/plans/2026-12-02-first-look-457.md`.
 
+### The health-and-safety declaration (owner answer 482c, 9 December 2026; built, switched off, not released)
+
+Where `ASKRIGOR_HEALTH_DECLARATION` holds for the account, `inspect` asks for `later_inputs.health_question` with
+`register_plain_answer`, and again with `finalize_research` (`HEALTH_QUESTION_REQUEST` in
+`apps/research-mcp/src/health-declaration.ts`): `touches_health_or_safety`, true or false for this research target, and
+`reason`, one line in the AI's own words and the person's language, of at most 300 characters, saying why (needed with
+false). The registration's receipt signs `hq`, 1 or 0, never the reason. Declared false, the registration's result adds
+one paragraph that repeats the reason, says that the final check goes only by the declaration given with it, and says
+what that check will and will not ask; declared true, the result is as before. A declaration that can't be used is not
+signed, the result says so, and the registration goes ahead. The input goes only with `register_plain_answer`: with any
+other action it is refused, whatever the switch says. AskRigor's own planning call (dev accounts) opens its rubric with
+"You plan research for AskRigor, a research service for questions in any field." in place of "a health and science
+research service" (version suffix `+any_field.1`); the own-AI planner's trial is unchanged. The final check's side is in
+`docs/final-check.md`. Off, every text, rubric and result is as before, and a `health_question` given with
+`register_plain_answer` is ignored.
+
 ### The switches and a test window (24 and 27 November 2026; built, switched off, not released)
 
 `ASKRIGOR_CLAIM_ACCOUNTING`, `ASKRIGOR_HRP_CORE`, `ASKRIGOR_PLAN_INDIRECT`,
-`ASKRIGOR_CLOSING_COMPARISON`, `ASKRIGOR_FULL_PROTOCOL` and `ASKRIGOR_GEMINI_FINAL_CHECK` are each off (the default, and
-any other value), trial, dev or on
-(`apps/research-mcp/src/research-trial.ts`). dev holds for every dev account, on for every account. In mode trial a switch
+`ASKRIGOR_CLOSING_COMPARISON`, `ASKRIGOR_FULL_PROTOCOL`, `ASKRIGOR_GEMINI_FINAL_CHECK` and `ASKRIGOR_HEALTH_DECLARATION`
+are each off (the default, and any other value), trial, dev or on (`apps/research-mcp/src/research-trial.ts`). dev holds
+for every dev account, on for every account. In mode trial a switch
 holds for a dev account only while its test window has it on: the runtime-only action `set_research_trial` (the published tool
 list is unchanged) with `later_inputs.researchTrial` {claimAccounting, hrpCore, indirectEvidence, minutes, and optionally
-closingComparison, fullProtocol and geminiFinalCheck, off when left out} opens one for 1 to 120 whole minutes from now, never more than 120 minutes after it began
+closingComparison, fullProtocol, geminiFinalCheck and healthDeclaration, off when left out} opens one for 1 to 120 whole
+minutes from now, never more than 120 minutes after it began
 however often it is set again; 0 minutes ends it, and so does a restart. Only a dev account, only its own window
 (`dev_account_required`), and only while one of the switches is in mode trial (`trial_off`). Its result says in plain words
 what is on and until when; `inspect` says nothing of it, as of a pause of the planning call. Each call goes by the window as it

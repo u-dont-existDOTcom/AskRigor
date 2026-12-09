@@ -485,6 +485,15 @@ export function closingComparisonModeFromEnv(value = process.env.ASKRIGOR_CLOSIN
   return researchSwitchMode(value);
 }
 
+/**
+ * Owner answer 482c: ASKRIGOR_HEALTH_DECLARATION, off (the default, and any other value), trial, dev or on
+ * (research-trial.ts). Where it holds, inspect asks whether the research target touches health or safety, and the
+ * final check asks research declared outside them for no health-only declarations (health-declaration.ts).
+ */
+export function healthDeclarationModeFromEnv(value = process.env.ASKRIGOR_HEALTH_DECLARATION): ResearchSwitchMode {
+  return researchSwitchMode(value);
+}
+
 /** Owner answer 443 3a: the explorer preview is only for development accounts. */
 export function evidenceExplorerModeFromEnv(value = process.env.ASKRIGOR_EVIDENCE_EXPLORER): "off" | "dev" {
   return researchSwitchMode(value) === "dev" ? "dev" : "off";
