@@ -208,7 +208,10 @@ At the initial checkpoint, seven numerical assertions had passed; after adding t
 4. a noninferiority conclusion changes with the margin;
 5. numerical noninferiority can pass without assay sensitivity;
 6. ITT and PP disagreement must not be hidden;
-7. shared-control and repeated-measure dependence can make naive standard errors materially too small.
+7. shared-control and repeated-measure dependence can make naive standard errors materially too small;
+8. [cluster randomization](#c5-cluster-randomized-trial) can make an individual-level independence calculation understate the standard error;
+9. [truly disjoint subgroups](#c6-independent-subgroups) require no dependence adjustment in the worked case;
+10. [ignoring crossover pairing](#c7-paired-crossover) can inflate the standard error.
 
 The test suite supports narrowing the HRP SpreadOfIndividualResults rule, adding explicit NI appraisal and meta-analysis dependence checks, and making the causal identification assumptions more explicit. It does not itself validate a new estimator, resolve the SD_IR/SD_D dispute, or settle the current 2026 *What If* longitudinal chapter wording.
 
