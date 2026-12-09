@@ -298,7 +298,7 @@ The exact canonical HRP/Universal XML search has now been completed for the main
 - Consistency is substantially covered operationally through exact intervention versions, dose, route, formulation, schedule, co-interventions and comparator composition, though not named as a potential-outcomes assumption.
 - Time-varying confounding is mentioned only as a limitation of self-controlled designs; treatment-confounder feedback is not named.
 - Target-trial logic and time zero are present, but a full target-trial emulation checklist is not.
-- Immortal-time bias is not named.
+- Immortal-time bias is named once as a check item in `EvidenceQualityBiasAndCOI` (HRP line 4295 on main). The check has no dedicated time-zero rule.
 - G-methods, propensity scores and instrumental variables are not named; these are conditional method options, not universal requirements.
 
 Memo 06 now includes the exact partial/absent coverage table. This avoids labeling operationally covered concepts as wholly absent.
