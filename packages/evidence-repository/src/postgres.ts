@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 
-import { Pool, type PoolClient, type PoolConfig } from "pg";
+import type { Pool, PoolClient, PoolConfig } from "pg";
+import { createRuntimePostgresPool } from "./runtime-postgres-pool.js";
 
 import {
   frontierCandidateIdentityHash,
@@ -201,7 +202,7 @@ export class PostgresEvidenceRepository {
 
   constructor(private readonly options: EvidenceRepositoryOptions) {
     this.schema = assertSafeSchema(options.schema ?? "living_evidence");
-    this.pool = new Pool(evidencePoolConfig(options));
+    this.pool = createRuntimePostgresPool(evidencePoolConfig(options), "evidence");
   }
 
   async migrate(): Promise<void> {

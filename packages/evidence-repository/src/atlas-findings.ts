@@ -1,4 +1,5 @@
-import { Pool, type PoolConfig } from "pg";
+import type { Pool, PoolConfig } from "pg";
+import { createRuntimePostgresPool } from "./runtime-postgres-pool.js";
 import { z } from "zod";
 import { publicationIntegrityAssessmentSchema, integrityCapability, assertIntegrityAssessmentBinding, type PublicationIntegrityAssessment } from "@askrigor/contracts";
 
@@ -2310,13 +2311,13 @@ export function assertSafeAtlasSchema(schema: string): string {
 }
 
 export function atlasPool(options: PostgresAtlasStoreOptions): Pool {
-  return new Pool({
+  return createRuntimePostgresPool({
     connectionString: options.connectionString,
     ssl: options.ssl,
     connectionTimeoutMillis: options.connectionTimeoutMillis,
     query_timeout: options.queryTimeoutMillis,
     statement_timeout: options.statementTimeoutMillis,
-  });
+  }, "atlas");
 }
 
 /** The review store through the review role's five SECURITY DEFINER functions; it reads no table directly. */

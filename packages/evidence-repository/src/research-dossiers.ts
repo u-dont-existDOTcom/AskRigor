@@ -1,4 +1,5 @@
-import { Pool } from "pg";
+import type { Pool } from "pg";
+import { createRuntimePostgresPool } from "./runtime-postgres-pool.js";
 
 /**
  * AskRigor#477, stage 1 (owner answer 329a, 16 November 2026): a free contributor's research dossier, saved privately
@@ -181,11 +182,11 @@ export class PostgresResearchDossierEraser implements ResearchDossierEraser {
     ssl?: boolean | { rejectUnauthorized: boolean };
   }) {
     if (!/^[a-z][a-z0-9_]{0,62}$/u.test(options.schema)) throw new Error("RESEARCH_DOSSIER_SCHEMA_INVALID");
-    this.pool = new Pool({
+    this.pool = createRuntimePostgresPool({
       connectionString: options.connectionString,
       ...(options.ssl === undefined ? {} : { ssl: options.ssl }),
       max: 2,
-    });
+    }, "dossier_erasure");
   }
 
   async eraseThread(input: ResearchDossierEraseInput): Promise<number> {

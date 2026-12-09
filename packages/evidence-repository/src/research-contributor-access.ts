@@ -3,7 +3,8 @@ import {
   randomUUID,
 } from "node:crypto";
 
-import { Pool, type PoolConfig } from "pg";
+import type { Pool, PoolConfig } from "pg";
+import { createRuntimePostgresPool } from "./runtime-postgres-pool.js";
 import { z } from "zod";
 
 import {
@@ -1314,13 +1315,13 @@ implements ResearchContributorAccessStore {
 
   constructor(options: PostgresResearchContributorAccessStoreOptions) {
     this.schema = assertSafeSchema(options.schema ?? "living_evidence");
-    this.pool = new Pool({
+    this.pool = createRuntimePostgresPool({
       connectionString: options.connectionString,
       ssl: options.ssl,
       connectionTimeoutMillis: options.connectionTimeoutMillis,
       query_timeout: options.queryTimeoutMillis,
       statement_timeout: options.statementTimeoutMillis,
-    });
+    }, "research_access");
   }
 
   /**
