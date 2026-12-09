@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stroke subtype comparison — first-screen visual prototype</title>
+<style>
+  :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, sans-serif; color:#17324b; background:#f4f7fa; }
+  body { margin:0; padding:32px 18px 48px; }
+  main { max-width:1040px; margin:0 auto; background:#fff; border:1px solid #dce5ed; border-radius:20px; padding:28px; box-shadow:0 8px 30px rgba(23,50,75,.08); }
+  h1 { margin:0 0 10px; font-size:clamp(26px,4vw,36px); line-height:1.15; }
+  .lead { font-size:18px; line-height:1.5; margin:0 0 20px; color:#30495e; }
+  .warning { background:#fff4df; border-left:5px solid #bd7a18; padding:12px 16px; border-radius:8px; margin:18px 0 24px; line-height:1.45; }
+  .diagrams { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+  figure { margin:0; }
+  figure img { display:block; width:100%; height:auto; border:1px solid #dce5ed; border-radius:14px; }
+  figcaption { color:#526779; font-size:13px; margin:7px 4px 0; }
+  h2 { font-size:21px; margin:28px 0 12px; }
+  table { width:100%; border-collapse:collapse; font-size:15px; }
+  th,td { border:1px solid #dce5ed; padding:12px; vertical-align:top; text-align:left; }
+  th { background:#eef4f8; }
+  .shared { color:#30495e; }
+  .clue { color:#7b3b31; }
+  .foot { margin:18px 0 0; color:#526779; font-size:14px; line-height:1.5; }
+  @media(max-width:680px) { body{padding:12px 8px} main{padding:18px 12px;border-radius:14px} .diagrams{grid-template-columns:1fr} table{font-size:13px} th,td{padding:8px} }
+</style>
+</head>
+<body>
+<main>
+  <h1>Do symptoms differ between ischemic and hemorrhagic stroke?</h1>
+  <p class="lead"><strong>Yes, typical patterns differ—but they overlap substantially.</strong> Some findings are more associated with bleeding, but symptoms cannot reliably identify the subtype in an individual.</p>
+  <div class="warning"><strong>Urgent:</strong> New or ongoing stroke symptoms require emergency assessment. Do not wait to guess the subtype. Brain imaging is needed to distinguish them.</div>
+  <section class="diagrams" aria-label="How the two stroke types happen">
+    <figure><img src="ischemic-mechanism.svg" alt="Ischemic stroke: a clot blocks an artery and reduces blood flow to brain tissue beyond the blockage."><figcaption>Ischemic: blocked blood flow</figcaption></figure>
+    <figure><img src="hemorrhagic-mechanism.svg" alt="Hemorrhagic stroke: a ruptured blood vessel leaks blood into or around the brain."><figcaption>Hemorrhagic: bleeding from a ruptured vessel</figcaption></figure>
+  </section>
+  <h2>What overlaps, and what shifts suspicion?</h2>
+  <table>
+    <thead><tr><th>Can occur in either type</th><th>More associated with hemorrhage</th></tr></thead>
+    <tbody>
+      <tr><td class="shared">Sudden one-sided weakness, facial droop, speech or language difficulty, vision problems, and imbalance.</td><td class="clue">Severe sudden headache (especially with subarachnoid hemorrhage), vomiting, seizures, or reduced consciousness.</td></tr>
+    </tbody>
+  </table>
+  <p class="foot">These are tendencies, not a diagnostic rule. Their presence or absence cannot safely classify a stroke. Atrial fibrillation and diabetes are background risk factors, not symptoms.</p>
+  <p class="foot"><em>Prototype only. The final answer should still provide source-linked likelihood ratios and diagnostic-score limitations where the evidence supports them. These schematics explain mechanisms; they do not represent symptom frequencies or anatomy to scale.</em></p>
+</main>
+</body>
+</html>
