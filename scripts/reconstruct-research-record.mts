@@ -1,18 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { verifyResearchRecordDownload } from "../apps/research-mcp/src/atlas/research-record-download.js";
+import { decodeResearchRecordAttachment } from "../apps/research-mcp/src/atlas/research-record-download.js";
 import { reconstructResearchStep, type RecordedWords } from "../apps/research-mcp/src/atlas/research-record-reconstruction.js";
 
 /** Takes the downloaded file alone. There is no account, database, network or model dependency. */
-export function reconstructResearchRecord(bytes: string) {
-  let file: unknown;
-  try {
-    file = JSON.parse(bytes);
-  } catch {
-    throw new Error("This file does not contain a complete research record.");
-  }
-  verifyResearchRecordDownload(file);
+export function reconstructResearchRecord(bytes: string | Uint8Array) {
+  const file = decodeResearchRecordAttachment(bytes);
   const questions = new Set<string>();
   const notes: RecordedWords[] = [];
   const searches: ReturnType<typeof reconstructResearchStep>["searches"] = [];
@@ -35,7 +29,7 @@ export function reconstructResearchRecord(bytes: string) {
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   try {
     if (process.argv.length !== 3) throw new Error("Usage: reconstruct-research-record.mts DOWNLOADED_FILE");
-    const report = reconstructResearchRecord(await readFile(process.argv[2]!, "utf8"));
+    const report = reconstructResearchRecord(await readFile(process.argv[2]!));
     // Private text is data, including terminal controls and display-direction overrides.
     const output = JSON.stringify(report, null, 2).replace(/[\u007f-\u009f\u2028-\u202e\u2066-\u2069]/gu,
       (ch) => "\\u" + ch.charCodeAt(0).toString(16).padStart(4, "0"));

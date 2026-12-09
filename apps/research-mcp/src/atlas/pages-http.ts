@@ -107,7 +107,7 @@ import {
   RECORD_PATH, RECORD_PAGE_SIZE, privateRecordPageProblems, recordDeletion, recordSection, renderResearchRecord,
   type AtlasResearchRecord,
 } from "./research-record-pages.js";
-import { addResearchRecordStep, createResearchRecordDigest, RESEARCH_RECORD_FORMAT } from "./research-record-download.js";
+import { researchRecordAttachment } from "./research-record-download.js";
 import { renderAtlasResearchRequests } from "./research-requests-page.js";
 import { ownerPageProblems, readPrivateCommentMaps, renderAtlasOwnerPages } from "./owner-pages.js";
 import {
@@ -1274,31 +1274,25 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     if (route.kind === "record-download") {
       const ids = await store.exportIds(key, group);
       if (!ids.length) return notFound();
+      const question = group === "all" || group === "ungrouped" || request.method === "HEAD" ? null :
+        (await store.list(key)).groups.find((entry) => entry.id === group)?.question ?? null;
       setPageHeaders(response);
-      response.writeHead(200, { ...privateHeaders, "content-type": "application/json; charset=utf-8",
-        "content-disposition": 'attachment; filename="askrigor-research.json"' });
+      response.writeHead(200, { ...privateHeaders, "content-type": "text/plain; charset=utf-8",
+        "content-disposition": 'attachment; filename="askrigor-research.txt"' });
       if (request.method === "HEAD") { response.end(); return; }
-      // Capture the exact group membership once. Re-read each batch under this account so deletion
-      // takes effect immediately, without holding a database transaction while a browser downloads.
+      // Freeze membership, then re-read each batch under this account; deletion takes effect during either pass.
       const read = (batch: string[]) => store.stepsById(key, batch);
-      async function* chunks() {
-        const digest = createResearchRecordDigest(group, ids.length);
-        yield `{"research":${JSON.stringify(group)},"stepCount":${ids.length},"steps":[`;
-        let separator = "";
+      async function* snapshot() {
         for (let start = 0; start < ids.length; start += RECORD_PAGE_SIZE) {
           const batch = ids.slice(start, start + RECORD_PAGE_SIZE);
           const page = await read(batch);
           if (page.length !== batch.length || page.some((row, i) => row.id !== batch[i])) {
             throw new Error("RESEARCH_RECORD_DOWNLOAD_CHANGED");
           }
-          for (const row of page) {
-            yield separator + addResearchRecordStep(digest, row);
-            separator = ",\n";
-          }
+          yield* page;
         }
-        yield `],"integrity":${JSON.stringify({ format: RESEARCH_RECORD_FORMAT, sha256: digest.digest("hex") })}}\n`;
       }
-      await pipeline(Readable.from(chunks()), response);
+      await pipeline(Readable.from(researchRecordAttachment(group, ids.length, question, snapshot)), response);
       return;
     }
     const [rows, { groups }] = await Promise.all([

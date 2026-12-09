@@ -75,3 +75,62 @@ export function reconstructResearchStep(step: ResearchRecordStep) {
     draft: draft === null ? null : { ...stamp, text: draft },
   };
 }
+
+// Keep control characters visible and quote every line of recorded prose, including lines imitating a heading.
+function visible(value: string): string {
+  return value.replace(/\r\n/gu, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]/gu,
+    (ch) => "\\u" + ch.charCodeAt(0).toString(16).padStart(4, "0"));
+}
+
+function quoted(label: string, value: string): string {
+  return label + "\n" + visible(value).split("\n").map((line) => "    > " + line).join("\n");
+}
+
+function excerpt(text: string): string {
+  // Source pages are often large. The machine-readable section contains every returned block verbatim.
+  const start = text.slice(0, 320);
+  if (start.length === text.length) return start;
+  return start.replace(/[\uD800-\uDBFF]$/u, "") + "…";
+}
+
+function sourceLines(read: SourceRead): string[] {
+  const body = object(object(read.read).structuredContent);
+  const data = object(body.data);
+  const source = object(read.source);
+  const identity = [words(source.title) ?? words(data.title) ?? words(body.title), words(read.source) ?? words(source.primary_identifier),
+    words(source.canonical_url) ?? words(data.url)].filter((value): value is string => value !== null);
+  const lines = [quoted("Source", [...new Set(identity)].join("\n") || "Identifier unavailable")];
+  if (Array.isArray(body.blocks)) {
+    const blocks = body.blocks;
+    lines.push(blocks.length === 1 ? "1 text block returned" : blocks.length + " text blocks returned");
+    const first = blocks.map(object).find((block) => words(block.text) !== null);
+    if (first && typeof first.text === "string") {
+      const path = Array.isArray(first.section_path) ? first.section_path.filter((part) => typeof part === "string").join(" / ") : "";
+      if (path) lines.push(quoted("Section", path));
+      lines.push(quoted("First passage", excerpt(first.text)));
+    }
+  } else {
+    const sample = words(data.abstract) ?? words(data.post_text) ?? words(data.description) ?? words(data.page_text);
+    if (sample !== null) lines.push(quoted("Passage", excerpt(sample)));
+  }
+  return lines;
+}
+
+/** One paragraph at a time lets the private download present even long researches in call order. */
+export function renderResearchRecordStep(step: ResearchRecordStep, ordinal: number): string {
+  const report = reconstructResearchStep(step);
+  const heading = [`Step ${ordinal}`, step.receivedAt, step.tool, step.app, step.outcome]
+    .map((value) => visible(value).replaceAll("\n", "\\n")).join(" · ");
+  const lines = [heading];
+  if (step.cut) lines.push("Only a fragment of this call was kept. The complete-data section contains the marked fragment.");
+  if (report.question !== null) lines.push(quoted("Question", report.question));
+  for (const search of report.searches) {
+    lines.push(quoted("Search", search.query));
+    const counts = [search.returned === null ? null : search.returned + " returned", search.found === null ? null : search.found + " found"];
+    lines.push(counts.filter((value) => value !== null).join(" · ") || "No count reported");
+  }
+  if (report.source !== null) lines.push(...sourceLines(report.source));
+  if (report.note !== null) lines.push(quoted("Note", report.note.text));
+  if (report.draft !== null && report.draft.text !== noteDraft(report.note?.text)) lines.push(quoted("Draft", report.draft.text));
+  return lines.join("\n") + "\n\n";
+}

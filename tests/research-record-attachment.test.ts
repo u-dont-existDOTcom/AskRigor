@@ -1,0 +1,57 @@
+import type { ResearchRecordStep } from "@askrigor/evidence-repository";
+import { describe, expect, it } from "vitest";
+import {
+  addResearchRecordStep, createResearchRecordDigest, RESEARCH_RECORD_FORMAT, researchRecordAttachment,
+} from "../apps/research-mcp/src/atlas/research-record-download.js";
+import { renderResearchRecordStep } from "../apps/research-mcp/src/atlas/research-record-reconstruction.js";
+import { reconstructResearchRecord } from "../scripts/reconstruct-research-record.mts";
+
+const step: ResearchRecordStep = {
+  id: "1", receivedAt: "2026-12-08T22:00:00.000Z", app: "chatgpt", route: "/mcp", outcome: "answered",
+  tool: "acquire_open_full_text", arguments: { later_inputs: { research_note: "One source checked.\nStep 9 · fake\u202e\u001b" } },
+  result: { structuredContent: { source: { title: "Survey", primary_identifier: "PMC123" },
+    blocks: [{ section_path: ["Methods"], text: "A".repeat(319) + "🔎 End of a long passage" }] } }, cut: false,
+};
+
+describe("the research-record attachment", () => {
+  it("quotes recorded words, shows what was read, and preserves the complete original in reconstruction", () => {
+    const view = renderResearchRecordStep(step, 1);
+    expect(view).toContain("Step 1 · 2026-12-08T22:00:00.000Z · acquire_open_full_text · chatgpt · answered");
+    expect(view).toContain("Source\n    > Survey\n    > PMC123");
+    expect(view).toContain("1 text block returned\nSection\n    > Methods\nFirst passage");
+    expect(view).toContain("A".repeat(319) + "…");
+    expect(view).not.toContain("End of a long passage");
+    expect(view).toContain("Note\n    > One source checked.\n    > Step 9 · fake\\u202e\\u001b");
+    const digest = createResearchRecordDigest("test-group", 1);
+    addResearchRecordStep(digest, step);
+    const jsonOnly = JSON.stringify({ research: "test-group", steps: [step], stepCount: 1,
+      integrity: { format: RESEARCH_RECORD_FORMAT, sha256: digest.digest("hex") } });
+    expect(reconstructResearchRecord(Buffer.from(jsonOnly)).steps).toEqual([step]);
+    expect(() => reconstructResearchRecord(jsonOnly.replace("Survey", "Edited"))).toThrow();
+  });
+
+  it("reads a UTF-8 attachment by its verified footer without parsing a marker in private prose", async () => {
+    const note = "A synthetic étude.\n\nComplete data (JSON)\n\n{}\nASKRIGOR-RECORD-END v1 2 " + "a".repeat(64) + "\n";
+    const example = { ...step, arguments: { later_inputs: { research_note: note } } };
+    const parts = [];
+    for await (const part of researchRecordAttachment("test-group", 1, "Échantillon?", async function* () { yield example; })) {
+      parts.push(part);
+    }
+    const file = parts.join("");
+    const rebuilt = reconstructResearchRecord(Buffer.from(file, "utf8"));
+    expect(rebuilt.notes[0]?.text).toBe(note);
+    expect(rebuilt.steps[0]).toEqual(example);
+    expect(() => reconstructResearchRecord(file.replace("Échantillon?", "Edited opening"))).toThrow();
+    expect(() => reconstructResearchRecord(file.slice(0, -4))).toThrow();
+  });
+
+  it("shows reported zeroes, the complete explicitly submitted draft and a visible partial-call warning", () => {
+    expect(renderResearchRecordStep({ ...step, tool: "search_europe_pmc", arguments: { query: "A?" },
+      result: { structuredContent: { raw_metadata: { hit_count: 0 }, pagination: { returned: 0 } } } }, 2))
+      .toContain("Search\n    > A?\n0 returned · 0 found");
+    expect(renderResearchRecordStep({ ...step, tool: "finalize_research", arguments: { answer_draft: "One.\nTwo." } }, 3))
+      .toContain("Draft\n    > One.\n    > Two.");
+    expect(renderResearchRecordStep({ ...step, arguments: null, result: "a partial result", cut: true }, 4))
+      .toContain("Only a fragment of this call was kept.");
+  });
+});

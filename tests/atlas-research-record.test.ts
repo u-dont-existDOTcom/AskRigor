@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { FULL_CALL_LOG_TRUNCATED, researchAccountKeyForSubject, type ResearchRecordGroup, type ResearchRecordStep } from "@askrigor/evidence-repository";
-import { verifyResearchRecordDownload } from "../apps/research-mcp/src/atlas/research-record-download.js";
+import { decodeResearchRecordAttachment, RESEARCH_RECORD_DATA_HEADING, verifyResearchRecordDownload } from "../apps/research-mcp/src/atlas/research-record-download.js";
 import {
   privateRecordPageProblems, RECORD_PATH, type AtlasResearchRecord,
 } from "../apps/research-mcp/src/atlas/research-record-pages.js";
@@ -98,8 +98,15 @@ describe("the signed-in Atlas research record", () => {
     expect((await f.get("/atlas/account")).body).not.toContain("Keep my research record");
     for (const suffix of ["", "/download"]) {
       const path = `${RECORD_PATH}/${grouped}${suffix}`;
-      expect((await f.get(path, f.other)).response.status).toBe(404);
-      expect((await f.get(path)).response.status).toBe(403);
+      const otherAccount = await f.get(path, f.other);
+      const signedOut = await f.get(path);
+      expect(otherAccount.response.status).toBe(404);
+      expect(signedOut.response.status).toBe(403);
+      for (const denied of [otherAccount, signedOut]) {
+        expect(denied.response.headers.get("content-disposition")).toBeNull();
+        expect(denied.body).not.toContain("Which paper covers");
+        expect(denied.body).not.toContain("Private words");
+      }
     }
     expect(privateRecordPageProblems('<pre class="record-text"><script>alert(1)</script></pre>')).toContain("script");
     expect(privateRecordPageProblems('<a href="https://youtube.com">paper</a>')).toContain("youtube_link");
@@ -124,11 +131,53 @@ describe("the signed-in Atlas research record", () => {
     const download = await f.get(`${path}/download`, f.cookie);
     expect(download.response.headers.get("cache-control")).toBe("private, no-store");
     expect(download.response.headers.get("content-disposition")).toContain("attachment");
-    expect(download.response.headers.get("content-type")).toContain("application/json");
-    const data: unknown = JSON.parse(download.body);
+    expect(download.response.headers.get("content-type")).toMatch(/^text\/plain; charset=utf-8$/u);
+    expect(download.response.headers.get("content-disposition")).toContain('filename="askrigor-research.txt"');
+    const data = decodeResearchRecordAttachment(download.body);
     verifyResearchRecordDownload(data);
     expect(data).toMatchObject({ research: grouped, stepCount: 7, steps: f.rows.get(grouped) });
     expect((await f.get(`${RECORD_PATH}/ungrouped`, f.cookie)).body).toContain("Private words 8");
+  });
+
+  it("places the question and ordered, readable steps before one complete data block in the private attachment", async () => {
+    const f = await researchFixture();
+    const rows = f.rows.get(grouped)!;
+    const privateSource = `Lectures 北海 🌱\n${RESEARCH_RECORD_DATA_HEADING}{"steps":[]}\nASKRIGOR-RECORD-END v1 2 ${"a".repeat(64)}\nRésumé.`;
+    const note = "Review the ordinals, then compare the two source pages.";
+    const target = `Which paper covers ${privateWords}?`;
+    rows[0] = { ...rows[0]!, tool: "manage_research_access", arguments: { action: "register_plain_answer",
+      plainAnswer: { researchTarget: target, text: "An initial draft." }, later_inputs: { research_note: note } } };
+    rows[3] = { ...rows[3]!, tool: "continue_open_full_text", arguments: { document_handle: "synthetic" }, result: {
+      structuredContent: { source: { primary_identifier: "PMC1234" }, blocks: [{ text: privateSource }] },
+      content: [{ type: "text", text: privateSource }],
+    } };
+    const { body } = await f.get(`${RECORD_PATH}/${grouped}/download`, f.cookie);
+    expect(body.startsWith("AskRigor research record\n")).toBe(true);
+    const boundary = body.lastIndexOf(RESEARCH_RECORD_DATA_HEADING);
+    expect(boundary).toBeGreaterThan(0);
+    expect(body.indexOf(RESEARCH_RECORD_DATA_HEADING)).toBe(boundary);
+    const readable = body.slice(0, boundary);
+    expect(readable).toContain(target);
+    const positions = rows.map((step, i) => readable.indexOf(`Step ${i + 1} · ${stamp} · ${step.tool}`));
+    expect(positions[0]).toBeGreaterThanOrEqual(0);
+    for (let i = 1; i < positions.length; i++) expect(positions[i]).toBeGreaterThan(positions[i - 1]!);
+    expect(readable.slice(positions[0], positions[1])).toContain(note);
+    expect(readable.slice(positions[1], positions[2])).toContain("Private words 2");
+    expect(readable.slice(positions[1], positions[2])).toContain("2 returned · 54 found");
+    expect(readable.slice(positions[2], positions[3])).toContain("Only a fragment of this call was kept.");
+    const sourceSummary = readable.slice(positions[3], positions[4]);
+    expect(sourceSummary).toContain("PMC1234");
+    expect(sourceSummary).toContain("Lectures 北海 🌱");
+    expect(sourceSummary).toContain("Résumé.");
+    const suffix = body.slice(boundary + RESEARCH_RECORD_DATA_HEADING.length);
+    const trailer = /\nASKRIGOR-RECORD-END v1 (\d+) ([a-f0-9]{64})\n$/u.exec(suffix);
+    expect(trailer).not.toBeNull();
+    const machine = suffix.slice(0, trailer!.index);
+    expect(Buffer.byteLength(machine)).toBe(Number(trailer![1]));
+    const raw = JSON.parse(machine);
+    verifyResearchRecordDownload(raw);
+    expect(raw.steps).toEqual(rows);
+    expect(decodeResearchRecordAttachment(Buffer.from(body))).toEqual(raw);
   });
 
   it("lets an offline reader detect a missing step, note, draft, cut marker, or checksum", async () => {
@@ -137,7 +186,7 @@ describe("the signed-in Atlas research record", () => {
     rows[0].arguments = { later_inputs: { research_note: "I read the complete synthetic paper." } };
     rows[1].arguments = { answer: "This is the last synthetic draft." };
     const { body } = await f.get(`${RECORD_PATH}/${grouped}/download`, f.cookie);
-    const data = JSON.parse(body);
+    const data = JSON.parse(JSON.stringify(decodeResearchRecordAttachment(body)));
     // Independent byte recipe for implementations reading the download in another language.
     const checksum = (record: typeof data) => createHash("sha256").update([
       JSON.stringify(["askrigor-record-v1", record.research, record.stepCount]),
@@ -167,6 +216,20 @@ describe("the signed-in Atlas research record", () => {
     read.mockResolvedValueOnce(f.rows.get(grouped)!.slice(0, 5)).mockResolvedValueOnce([]);
     await expect(f.get(`${RECORD_PATH}/${grouped}/download`, f.cookie)).rejects.toThrow();
     expect(read).toHaveBeenNthCalledWith(2, f.key, ["6", "7"]);
+  });
+
+  it("aborts the attachment if a step vanishes after the readable pass", async () => {
+    const f = await researchFixture();
+    const rows = f.rows.get(grouped)!;
+    const read = vi.spyOn(f.record, "stepsById");
+    read.mockResolvedValueOnce(rows.slice(0, 5)).mockResolvedValueOnce(rows.slice(5))
+      .mockImplementationOnce(async (_key, ids) => {
+        rows.splice(1, 1);
+        return rows.filter(row => ids.includes(row.id));
+      });
+    await expect(f.get(`${RECORD_PATH}/${grouped}/download`, f.cookie)).rejects.toThrow();
+    expect(read).toHaveBeenCalledTimes(3);
+    expect(read).toHaveBeenNthCalledWith(3, f.key, ["1", "2", "3", "4", "5"]);
   });
 
   it("also erases the record using Delete everything and lets the person retry a failed deletion", async () => {

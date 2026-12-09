@@ -105,6 +105,8 @@ async function checkCutoff(lanes: string[], atlas: Awaited<ReturnType<typeof fix
     assert.ok(page.body.includes(`href="${path}/download"`), "signed-in person can find the download");
     const file = await atlas.get(`${path}/download`, cookie);
     assert.equal(file.response.status, 200);
+    assert.match(file.response.headers.get("content-type") ?? "", /^text\/plain; charset=utf-8$/u);
+    assert.match(file.body, /^AskRigor research record\n/u);
     assert.match(file.response.headers.get("content-disposition") ?? "", /attachment/u);
     // This is the only input to reconstruction. The independent fixture below is only the test oracle.
     const rebuilt = reconstructResearchRecord(file.body);

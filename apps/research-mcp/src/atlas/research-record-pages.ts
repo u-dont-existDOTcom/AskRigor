@@ -125,7 +125,7 @@ export function renderResearchRecord(groupId: string, steps: ResearchRecordStep[
     title: `${title} | AskRigor Atlas`, description: "Steps in your private AskRigor research record.",
     body: html`<p><a href="${ACCOUNT_PATH}#my-research-record">My research record</a></p>
 <h1>${title}</h1>
-<p><a href="${path}/download" download>Download ${groupId === "ungrouped" ? "these steps" : "this research"} as JSON</a></p>
+<p><a href="${path}/download" download>Download ${groupId === "ungrouped" ? "these steps" : "this research"} as a text file for a new chat</a></p>
 <ol start="${offset + 1}">${steps.map((step) => html`<li><details>
 <summary><bdi class="record-text">${stepSummary(step)}</bdi></summary>
 <p>${step.receivedAt} · ${appNames[step.app] ?? step.app} · ${step.route}</p>
