@@ -1,3 +1,4 @@
+import { undoCheckFit483aUniversal } from "./helpers/undo-check-fit-483a.js";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { XMLValidator } from "fast-xml-parser";
@@ -20,7 +21,8 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
     const { hrp, universal } = await recorded();
     const runningHrp = await loadProtocol("hrp");
     const currentHrp = undoAnswerQuality(undoW14EvidenceAndContact(undoApprovedLessonRules(runningHrp)));
-    const currentUniversal = await loadProtocol("universal");
+    const runningUniversal = await loadProtocol("universal");
+    const currentUniversal = undoCheckFit483aUniversal(runningUniversal);
     expect(XMLValidator.validate(currentHrp)).toBe(true);
     expect(XMLValidator.validate(currentUniversal)).toBe(true);
     expect(hash(undoCollectionRules455Hrp(currentHrp))).toBe("b46f7a81ffa52bdabac44fdc050a0eea32f50c4851d2d2075648b47b7a802bf3");
@@ -33,7 +35,7 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
     expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", version: "20.6.54", revisionDate: "2026-12-03",
       sha256: hash(runningHrp) });
     expect(await getProtocolManifest("universal")).toEqual({ name: "AskRigor.com universal saved instructions",
-      version: "20.5.48", revisionDate: "2026-12-02", sha256: universal.to.sha256 });
+      version: "20.5.49", revisionDate: "2026-12-09", sha256: hash(runningUniversal) });
   });
 
   it("adds the gauge-first rule once in HRP, after SourceBudget, with the strict core only beside the wider collection", async () => {
