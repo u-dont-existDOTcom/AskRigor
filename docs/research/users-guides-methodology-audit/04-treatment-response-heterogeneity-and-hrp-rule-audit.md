@@ -31,7 +31,7 @@ Consequences:
 
 ### Atkinson and Batterham (2015)
 
-Atkinson G, Batterham AM. Individual responses made easy. International Journal of Sports Physiology and Performance. 2015;10(5):599–600. DOI: 10.1123/ijspp.2015-0570. They propose comparing change-score SDs in experimental and control arms. Their SD_IR statistic is the square root of the difference in change-score variances when experimental variance is greater. This is more defensible than arbitrary responder counts, but depends on assumptions about potential outcomes and sources of change-score variability.
+Atkinson G, Batterham AM. True and false interindividual differences in the physiological response to an intervention. Experimental Physiology. 2015;100(6):577–588. DOI: [10.1113/EP085070](https://doi.org/10.1113/EP085070). They propose comparing change-score SDs in experimental and control arms. Their SD_IR statistic is the square root of the difference in change-score variances when experimental variance is greater. This is more defensible than arbitrary responder counts, but depends on assumptions about potential outcomes and sources of change-score variability.
 
 ### Mills et al. (2021)
 
