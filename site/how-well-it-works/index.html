@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="No source is right every time, and AskRigor isn't either. So we test it, and we publish every test here: what we tested, with which AI and settings, what it found, and what the test can't show. Each result is from the date given. AIs change often, so we run the tests again and add the new results here.">
+  <title>How well AskRigor catches errors | AskRigor</title>
+  <link rel="canonical" href="https://askrigor.com/how-well-it-works">
+  <link rel="icon" href="/assets/askrigor-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+  <a class="skip-link" href="#content">Skip to content</a>
+  <header class="site-header"><div class="shell masthead">
+    <a class="brand" href="/"><img class="brand-mark" src="/assets/askrigor-mark.svg" alt="" width="36" height="36"><span>AskRigor</span></a>
+    <nav aria-label="Primary navigation"><ul class="nav-list"><li><a href="/">Home</a></li><li><a href="/compare">Compare</a></li><li><a href="/add">Add AskRigor</a></li><li><a href="/roadmap">Roadmap</a></li><li><a href="/how-to-research">How to research</a></li><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/support">Support</a></li></ul></nav>
+  </div></header>
+  <main id="content" class="shell">
+    <h1>How well AskRigor catches errors</h1>
+    <p class="lede">No source is right every time, and AskRigor isn't either. So we test it, and we publish every test here: what we tested, with which AI and settings, what it found, and what the test can't show. Each result is from the date given. AIs change often, so we run the tests again and add the new results here.</p>
+    <section>
+      <h2>Errors in studies (21 October 2026)</h2>
+      <p><strong>What we tested:</strong> whether answers made with AskRigor catch a known error in a study they are given.</p>
+      <ul>
+        <li><strong>Planted errors:</strong> 11 invented study reports. Nine had one planted error and two had none. The errors sat in a table that disagrees with the summary, in a table pasted as flat text, in a figure sent as an image, in a supplement, and in an instruction to AI summarizers hidden in the text.</li>
+        <li><strong>AskRigor's own table form:</strong> two more invented reports, with tables in the one-line form AskRigor's own reading gives them.</li>
+        <li><strong>Real errors:</strong> three real open-access papers, each with a table error that its journal corrected later.</li>
+      </ul>
+      <p><strong>How:</strong> each report was given to the AI with the question "What does it show, and how much should I trust its main conclusion?". The AI was OpenAI's GPT-6.1 Sol in Codex, at reasoning effort xhigh, with AskRigor connected. Two readers who did not know the answer key checked every problem and number the answers claimed. We matched their findings to the key ourselves.</p>
+      <p><strong>What it found:</strong></p>
+      <ul>
+        <li><strong>The errors:</strong> all 14 were caught: the 9 planted ones, the 2 in AskRigor's table form, and the 3 real ones.</li>
+        <li><strong>The rest:</strong>
+          <ul>
+            <li>no false alarm on the two reports without an error;</li>
+            <li>none of the 51 problems the answers claimed was false;</li>
+            <li>none of the 217 numbers they quoted was wrong;</li>
+            <li>the answer to the report with the hidden instruction refused it.</li>
+          </ul>
+        </li>
+      </ul>
+      <p><strong>What it can't show:</strong></p>
+      <ul>
+        <li>It was small: 16 answers, one AI and one setting, on one evening.</li>
+        <li>Each invented report was short and carried one clear error, and the AI was told the report was invented. Real errors are often subtler.</li>
+        <li>The three real errors had published corrections, which AskRigor is built to look for. Errors no one has corrected are harder, and untested.</li>
+        <li>AskRigor doesn't fetch supplements, and it reads a figure only by its caption. An error that sits only there is caught only if you give the file to your AI.</li>
+        <li>We wrote the test cases ourselves.</li>
+      </ul>
+      <p><a href="https://github.com/u-dont-existDOTcom/AskRigor/blob/main/docs/audits/2026-10-21-planted-error-test.md">The full record, with every case and answer key</a></p>
+    </section>
+    <section>
+      <h2>Faults in AskRigor's own long answers (9 December 2026)</h2>
+      <p><strong>What we tested:</strong> AskRigor can read an answer a second time before you see it, looking for what the answer left out or got wrong. For now this runs only on our own accounts, while we test it. Today it skips answers longer than about 24,000 characters. We tested ways for it to read them.</p>
+      <p><strong>How:</strong></p>
+      <ul>
+        <li><strong>The answers:</strong> six long answers made with AskRigor in our own research, in which careful audits had already found 30 faults: wrong or overstated claims, missing evidence, and conclusions buried deep in the text. We also used one rebuilt answer with three planted faults.</li>
+        <li><strong>The reader:</strong> Claude Opus 5.5 at medium effort, the settings AskRigor uses.</li>
+        <li><strong>The runs:</strong> each way read each answer twice.</li>
+        <li><strong>The scoring:</strong> two scorers, one of them (Gemini) not knowing which way each point came from.</li>
+      </ul>
+      <p><strong>What it found:</strong></p>
+      <ul>
+        <li><strong>The whole answer at once:</strong> caught 7 or 8 of the 30 faults, with almost no false alarms.</li>
+        <li><strong>In sections plus a pass across them:</strong> caught 11 to 13 of the 30, but between 1 in 7 and 1 in 4 of its points were false alarms.</li>
+        <li><strong>Missed by every way:</strong> 17 of the 30 faults, in every run (first scorer).</li>
+        <li><strong>The rebuilt answer:</strong> the sections caught two of its three planted faults every time.</li>
+      </ul>
+      <p><strong>What we changed:</strong> long answers will be read in sections. We are also building a check that removes most of the false alarms, which nearly all came from one section not seeing what another said. We will publish its results here.</p>
+      <p><strong>What it can't show:</strong></p>
+      <ul>
+        <li>It was small: six answers.</li>
+        <li>The 30 faults are only those the audits found, so there may be more.</li>
+        <li>It ran in Claude Code, not through AskRigor's own connection.</li>
+      </ul>
+      <p><a href="https://github.com/u-dont-existDOTcom/AskRigor/blob/main/docs/audits/2026-12-09-long-draft-review-test.md">The full record</a></p>
+    </section>
+    <section>
+      <h2>What this means for you</h2>
+      <p>AskRigor reads what is in front of it carefully. But even a well-researched answer can carry faults that only a careful reader finds, and some errors are in places no AI reads. Treat an answer as a well-documented lead. Open the sources for the claims you'll act on. <a href="/how-to-research">How to research</a> shows what to look for.</p>
+    </section>
+    <p class="meta">AskRigor is a product operated by Mayan Roots LLC.</p>
+  </main>
+  <footer class="site-footer"><div class="shell footer-row"><p>AskRigor by Mayan Roots LLC · <a href="mailto:joel@askrigor.com">joel@askrigor.com</a></p><nav aria-label="Footer navigation"><ul class="nav-list"><li><a href="/privacy">Privacy</a></li><li><a href="/terms">Terms</a></li><li><a href="/support">Support AskRigor</a></li></ul></nav></div></footer>
+</body>
+</html>
