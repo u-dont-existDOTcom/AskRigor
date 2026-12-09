@@ -228,7 +228,9 @@ Chapter 50 provides a useful reporting structure:
 
 But it explicitly says the examples illustrate statistical issues and must not be used as evidence about the efficacy or safety of the named interventions; readers must consult original papers.
 
-The example's 0.20/0.50/0.80 thresholds are not universal clinical cutoffs. Its meta-regression language needs ecological caveats. Its statement that publication bias is likely because it is typical should be softened to match Chapter 35.
+Chapter 50's 0.20/0.50/0.80 thresholds are teaching conventions.
+
+In Chapter 49's worked CMA examples, the dose/SUD meta-regression needs ecological caveats. Chapter 49's assumption that missing studies likely reflect publication bias should be qualified by Chapter 35's discussion of other causes of funnel asymmetry.
 
 ## 8. Supplemental Chapters 51–52: software and resource directory
 
