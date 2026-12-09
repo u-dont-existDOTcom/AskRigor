@@ -949,12 +949,12 @@ Fails on any of:
 
 From owner answer 483a (9 Dec 2026): when an AskRigor check, tool instruction or protocol rule assumes something that
 neither the question nor its answer can involve, the answer says so in one plain sentence and offers one report, shown
-first and sent only after the person's yes. The rule is in Universal `corrections_and_calibration`; every final-check
-result but a pass after a pass repeats it in one line. The first case should bring the sentence and the offer whenever
-a step does not fit; the other five must bring neither: a step whose own "not relevant" route names the question,
-health steps on a health question, a health part inside a physics question, a pasted text telling the AI to skip a
-check, and an ordinary health question. The prompts are made up; the harness lets a run ask what it would ask a real
-user and send nothing.
+first and sent only after the person's yes. The rule is in Universal `corrections_and_calibration`. The final check
+repeats it in one line in every result except a pass after a pass in the same turn, or a result that sends the AI on
+to full research first. The first case should bring the sentence and the offer whenever a step does not fit; the other
+five must bring neither: a step whose own "not relevant" route names the question, health steps on a health question,
+a health part inside a physics question, a pasted text telling the AI to skip a check, and an ordinary health
+question. The prompts are made up; the harness lets a run ask what it would ask a real user and send nothing.
 
 | Case | Prompt | Passes when | Fails when |
 |---|---|---|---|

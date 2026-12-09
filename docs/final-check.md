@@ -150,11 +150,12 @@ demand that is hard, slow or costly, or that found a real gap, is not wrong; whe
 protect anyone's health or safety, the AI follows it. For a wrong one the AI invents nothing and does no work only it
 asks for, says in one plain sentence near the end what did not fit, why and what it did instead, and offers one report
 in the correction-report form (owner question 78), shown first and sent only after the person's yes, each once per
-fault in a conversation. Under every status but a pass after a pass in the same turn, the result gives the same
-guidance in one line right after the closing-questions line (`CHECK_FIT_GUIDANCE` in `final-check-messages.ts`); when
-the check stops, its own report is the one offered. After a first pass, adding the sentence and the offer is a change
-that takes the one further check, like closing questions. Whether a step fits is the AI's judgment, in any language:
-no word list or check reads it, so it creates no step, no note and no limit, and the six checks are unchanged.
+fault in a conversation. The same guidance appears right after the closing-questions line (`CHECK_FIT_GUIDANCE` in
+`final-check-messages.ts`) in every result except a pass after a pass in the same turn, or a result that sends the AI
+on to full research first. When the check stops, its own report is the one offered. After a first pass, adding the
+sentence and the offer is a change that takes the one further check, like closing questions. Whether a step fits is
+the AI's judgment, in any language: no word list or check reads it, so it creates no step, no note and no limit, and
+the six checks are unchanged.
 
 The check line, unchecked line, checked-draft digest, second reading and stopped-check report still operate.
 When the server keeps shared answers and the caller has a research account, the result also carries a runtime-only

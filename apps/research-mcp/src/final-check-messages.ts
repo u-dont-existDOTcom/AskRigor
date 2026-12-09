@@ -166,8 +166,9 @@ export const CLOSING_QUESTIONS_GUIDANCE = "When the answer depends on the person
 
 // Owner answer 483a (9 Dec 2026): a step, note or rule that assumes something neither the question nor its answer can
 // involve. The answer says so in one plain sentence and offers one report, shown first and sent only after a yes, as
-// Universal corrections_and_calibration says. Under every status but a repeat pass, with the closing questions; no word
-// list or check reads it, in any field or language, and it creates no step, note or limit.
+// Universal corrections_and_calibration says. This line accompanies the closing questions in every result except a pass
+// after a pass in the same turn, or a result that sends the AI on to full research first. No word list or check reads
+// it, in any field or language, and it creates no step, note or limit.
 export const CHECK_FIT_GUIDANCE = "A step, note or rule that assumes something neither this question nor its answer " +
   "can involve is wrong for this question, even if it accepts \"not applicable\"; one written for questions like " +
   "this, or naming them where it accepts \"not applicable\", or only hard, slow or costly, is not. Judge by what the " +
