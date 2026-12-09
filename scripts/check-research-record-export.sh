@@ -18,12 +18,16 @@ SQL
 createdb -T "$source_db" "$restore_db"
 psql -X -q -v ON_ERROR_STOP=1 <<'SQL'
 UPDATE living_evidence.research_use_accounts SET keep_research_record = true WHERE account_key = repeat('d',64);
+SELECT living_evidence.append_research_record(repeat('d',64),false,'backup-registration',clock_timestamp(),
+  '/mcp','chatgpt','manage_research_access','answered','{"action":"register_plain_answer"}','{"ok":true}',
+  jsonb_build_object('registration', repeat('a',64), 'receipts', jsonb_build_array(repeat('a',64)),
+    'targetDigest','bbbbbbbbbbbb'),false);
 SELECT living_evidence.append_research_record(repeat('d',64),false,'backup-search',clock_timestamp(),
-  '/mcp','chatgpt','search_pubmed','answered','{"query":"synthetic backup fixture"}',
-  '{"structuredContent":{"count":3}}','{}',false);
+  '/mcp','chatgpt','search_youtube','answered','{"query":"synthetic backup fixture"}',
+  '{"structuredContent":{"count":3}}','{"targetDigest":"bbbbbbbbbbbb"}',false);
 SELECT living_evidence.append_research_record(repeat('d',64),false,'backup-repeat',clock_timestamp(),
-  '/mcp','chatgpt','search_pubmed','answered','{"query":"a second search"}',
-  '{"structuredContent":{"count":3}}','{}',false);
+  '/mcp','chatgpt','search_youtube','answered','{"query":"a second search"}',
+  '{"structuredContent":{"count":3}}','{"targetDigest":"bbbbbbbbbbbb"}',false);
 SELECT living_evidence.note_research_record_failure(repeat('d',64),false,clock_timestamp(),'backup-failure');
 INSERT INTO living_evidence.research_full_call_log
   (account_key,received_at,duration_ms,route,app,tool,outcome,daily_cap,payload)
@@ -81,8 +85,10 @@ SELECT count(*) FROM research_record_results WHERE account_key=repeat('d',64);
 SELECT count(*) FROM research_record_failures WHERE account_key=repeat('d',64);
 SELECT count(*) FROM research_full_call_log WHERE payload='diagnostic-only-test-sentinel';
 SELECT keep_research_record IS NULL FROM research_use_accounts WHERE account_key=repeat('d',64);
+SELECT count(*) FROM research_record_steps step JOIN research_record_steps registration
+  ON registration.id = step.target_registration_id WHERE registration.call_id = 'backup-registration';
 SELECT nextval('research_record_steps_id_seq') > (SELECT max(id) FROM research_record_steps);
 SQL
-printf '2\n1\n1\n0\nt\nt\n' > "$work/expected"
+printf '3\n2\n1\n0\nt\n2\nt\n' > "$work/expected"
 cmp "$work/expected" "$work/restored"
 echo "PASS: research record export and restore, deduplicated content, sequence, exclusions, root-only modes, failed replacement and 14 UTC dates"

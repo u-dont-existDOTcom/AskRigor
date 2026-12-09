@@ -8,17 +8,19 @@ import { ResearchRecordCapture, RESEARCH_RECORD_WRITE_WARNING, researchRecordGro
   "../apps/research-mcp/src/research-record-capture.js";
 import { RESEARCH_NOTE_GUIDANCE, researchRecordNote } from "../apps/research-mcp/src/research-record-note.js";
 import { finalizeResearch } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
+import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 
 const accountKey = "a".repeat(64);
 const secondAccount = "b".repeat(64);
 const signing = "synthetic capture test signing value 2026";
+const environment = { ASKRIGOR_FINALIZATION_SIGNING_SECRET: signing,
+  ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL: "separate synthetic identity key 2026" };
 const receivedAt = "2026-12-08T18:00:00.000Z";
 const base = { accountKey, receivedAt, route: "/mcp", app: "chatgpt", tool: "search_pubmed", outcome: "answered",
   arguments: { query: "synthetic" }, result: { content: [], structuredContent: {} } };
 const sha = (value: string) => createHash("sha256").update(value).digest("hex");
 const receipt = (kind: "plain_answer" | "literature_search", name: string) =>
-  issueResearchReceipt(kind, { target: researchTargetDigest(name) }, { secret: signing, now: () => new Date(receivedAt) });
+  issueResearchReceipt(kind, { target: researchTargetDigest(name), ...(kind === "plain_answer" ? { acct: plainAnswerAccountBinding(signing, accountKey) } : {}) }, { secret: signing, now: () => new Date(receivedAt) });
 const registration = (question: string) => ({ ...base, tool: "manage_research_access",
   arguments: { action: "register_plain_answer", plainAnswer: { researchTarget: question } },
   result: { structuredContent: { ok: true, research_receipt: receipt("plain_answer", question) } } });
@@ -28,7 +30,7 @@ describe("durable research record capture", () => {
     const entries: ResearchRecordEntry[] = [];
     const store = { preference: async () => true, append: async (row: ResearchRecordEntry) => { entries.push(row); return true; },
       noteFailure: vi.fn() };
-    const record = new ResearchRecordCapture(store, { env: { ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL: signing } });
+    const record = new ResearchRecordCapture(store, { env: environment });
     const subject = "synthetic-sensitive-subject", clientId = "synthetic-sensitive-client", bearer = "synthetic-sensitive-bearer";
     const hint = "synthetic-sensitive-chat";
     const question = [subject, clientId, bearer, hint].join(" ");
@@ -117,14 +119,14 @@ describe("durable research record capture", () => {
     const a = { "openai/session": "fixture-chat-a" }, b = { "openai/session": "fixture-chat-b" };
     const start = registration("One identical question");
     const hint = (call: Parameters<typeof researchRecordGrouping>[0], meta: unknown) =>
-      researchRecordGrouping(call, meta, signing).conversationDigest;
+      researchRecordGrouping(call, meta, environment).conversationDigest;
     expect(hint(start, a)).toBe(hint(base, a));
     expect(hint(start, b)).toBe(hint(base, b));
     expect(hint(start, a)).not.toBe(hint(start, b));
     expect(hint(base, a)).not.toBe(hint({ ...base, accountKey: secondAccount }, a));
     for (const app of ["chatgpt", "claude", "gemini"]) {
       expect(researchRecordGrouping({ ...base, app }, { progressToken: 1, "claudecode/toolUseId": "per-call",
-        "openai/subject": "account", conversationId: "undocumented" }, signing)).toEqual({});
+        "openai/subject": "account", conversationId: "undocumented" }, environment)).toEqual({});
     }
     const wrongHints = { "openai/session": "this is not ChatGPT" };
     expect(hint({ ...base, app: "claude" }, wrongHints)).toBeUndefined();
@@ -138,7 +140,11 @@ describe("durable research record capture", () => {
     expect(checked.receipts_verified).toBe(1);
     expect(checked.receipts_rejected).toEqual([{ index: 2, reason: "malformed" }]);
     const final = researchRecordGrouping({ ...base, tool: "finalize_research", arguments: args,
-      result: { structuredContent: checked } });
+      result: { structuredContent: checked } }, undefined, {});
+    const historicalIssuer = researchRecordGrouping({ ...base, result: { structuredContent: { research_receipt: good } } },
+      undefined, {});
+    expect(historicalIssuer).toEqual({ receipts: [sha(good)] });
+    expect(final.verifiedReceipts).toEqual(historicalIssuer.receipts);
     expect(final).toMatchObject({ finalized: true, question: args.research_target, verifiedReceipts: [sha(good)] });
     const signedFinal = "rr1~finalization~synthetic";
     const save = researchRecordGrouping({ ...base, tool: "save_research_findings", arguments: { finalization_receipt: signedFinal },
@@ -152,19 +158,65 @@ describe("durable research record capture", () => {
     const plain = receipt("plain_answer", "the plan");
     const source = receipt("literature_search", "the plan");
     expect(researchRecordGrouping({ ...base, result: { isError: true, content: [{ type: "text",
-      text: "research_receipt: " + source }] } }).receipts).toEqual([sha(source)]);
+      text: "research_receipt: " + source }] } }, undefined, environment).receipts).toEqual([sha(source)]);
     const plan = { ...base, tool: "manage_research_access", arguments: { action: "plan_research",
       later_inputs: { researchMenu: { plain_answer_receipt: plain } } } };
-    expect(researchRecordGrouping({ ...plan, result: { structuredContent: { ok: true, researchMenu: {} } } }).registration)
+    expect(researchRecordGrouping({ ...plan, result: { structuredContent: { ok: true, researchMenu: { target_matches_plain_answer: true } } } }, undefined, environment).registration)
       .toBe(sha(plain));
     expect(researchRecordGrouping({ ...plan, result: { isError: true } }).registration).toBeUndefined();
+  });
+
+  it("groups using one authenticated issued target and never substitutes the chat key, an argument or prose", () => {
+    const target = researchTargetDigest("Synthetic target");
+    const sign = (value: string, secret = signing) => issueResearchReceipt("youtube_search", { target: value },
+      { secret, now: () => new Date(receivedAt) });
+    const good = sign(target);
+    const output = (research_receipt: string, extra: Record<string, unknown> = {}) => ({
+      ...base, tool: "search_youtube", arguments: { research_target: "different", receipts: [good] },
+      result: { structuredContent: { research_receipt, ...extra } },
+    });
+    expect(researchRecordGrouping(output(good), undefined, environment)).toEqual({ targetDigest: target, receipts: [sha(good)] });
+    expect(researchRecordGrouping(output(good), { "openai/session": "s" }, environment)).toMatchObject({
+      targetDigest: target, conversationDigest: expect.stringMatching(/^[0-9a-f]{64}$/u),
+    });
+    expect(researchRecordGrouping(output(good), undefined, { ASKRIGOR_YOUTUBE_CONTINUATION_SECRET: signing }).targetDigest).toBe(target);
+    for (const key of [undefined, environment.ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL]) {
+      expect(researchRecordGrouping(output(good), undefined, { ...environment, ASKRIGOR_FINALIZATION_SIGNING_SECRET: key })).toEqual({ receipts: [sha(good)] });
+    }
+    const tampered = good.replace(target, "000000000000");
+    expect(researchRecordGrouping(output(tampered), undefined, environment)).toEqual({ receipts: [sha(tampered)] });
+    expect(researchRecordGrouping(output(sign("not-a-digest")), undefined, environment).targetDigest).toBeUndefined();
+    const unrelated = sign(researchTargetDigest("different target"));
+    const conflict = { ...output(good), result: { ...output(good).result, content: [{ type: "text", text: "research_receipt: " + unrelated }] } };
+    expect(researchRecordGrouping(conflict, undefined, environment).targetDigest).toBeUndefined();
+    expect(researchRecordGrouping({ ...output(good), result: { content: [{ type: "text", text: "Page mentions " + good }] } },
+      undefined, environment)).toEqual({});
+  });
+
+  it("requires the current account's signature on a registration and a successful matching menu on a plan", () => {
+    const start = registration("Synthetic target");
+    expect(researchRecordGrouping(start, undefined, environment)).toMatchObject({ registration: sha(start.result.structuredContent.research_receipt),
+      targetDigest: researchTargetDigest("Synthetic target") });
+    expect(researchRecordGrouping({ ...start, accountKey: secondAccount }, undefined, environment))
+      .toEqual({ receipts: [sha(start.result.structuredContent.research_receipt)] });
+    const plan = { ...base, tool: "manage_research_access", arguments: { action: "plan_research", later_inputs: {
+      researchMenu: { plain_answer_receipt: start.result.structuredContent.research_receipt } } },
+      result: { structuredContent: { ok: true, researchMenu: { target_matches_plain_answer: true } } } };
+    expect(researchRecordGrouping({ ...plan, accountKey: secondAccount }, undefined, environment)).toEqual({});
+    expect(researchRecordGrouping({ ...plan, receivedAt: "2026-12-10T20:00:00.000Z" }, undefined, environment)).toEqual({});
+    expect(researchRecordGrouping({ ...plan, result: { structuredContent: { ok: true, researchMenu: { target_matches_plain_answer: false } } } },
+      undefined, environment)).toEqual({});
   });
 
   it("uses Gemini's own verified run and excludes one-based refused receipt positions", () => {
     const run = "ar-gr1.synthetic", good = "ar-ge1.good", bad = "ar-ge1.bad";
     const gemini = { ...base, app: "gemini", route: "/mcp/gemini" };
-    const start = researchRecordGrouping({ ...gemini, tool: "load_protocol", result: { structuredContent: { run, gemini_receipt: good } } });
-    expect(start).toEqual({ registration: sha(run), receipts: [sha(good)] });
+    const start = researchRecordGrouping({ ...gemini, tool: "load_protocol", arguments: { protocol: "hrp", section: "index" },
+      result: { structuredContent: { ok: true, index: [], run, gemini_receipt: good } } });
+    expect(start).toEqual({ runStart: true, registration: sha(run), receipts: [sha(good)] });
+    const laterPage = researchRecordGrouping({ ...gemini, tool: "load_protocol", arguments: { run },
+      result: { structuredContent: { ok: true, gemini_receipt: good } } });
+    expect(laterPage.runStart).toBeUndefined();
     const final = researchRecordGrouping({ ...gemini, tool: "finalize_research", arguments: { run, receipts: [bad, good, good] },
       result: { structuredContent: { status: "blocked", refused_receipts: [1, 3] } } });
     expect(final).toEqual({ finalized: true, registration: sha(run), verifiedReceipts: [sha(good)] });

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { FULL_CALL_LOG_TRUNCATED, researchAccountKeyForSubject, type ResearchRecordGroup, type ResearchRecordStep } from "@askrigor/evidence-repository";
 import { decodeResearchRecordAttachment, RESEARCH_RECORD_DATA_HEADING, verifyResearchRecordDownload } from "../apps/research-mcp/src/atlas/research-record-download.js";
 import {
-  privateRecordPageProblems, RECORD_PATH, type AtlasResearchRecord,
+  privateRecordPageProblems, RECORD_PAGE_SIZE, RECORD_PATH, type AtlasResearchRecord,
 } from "../apps/research-mcp/src/atlas/research-record-pages.js";
 import {
   closeAtlasServers, fixture, OTHER_SUBJECT, SUBJECT, tokenFor,
@@ -53,6 +53,7 @@ async function researchFixture(dev = false) {
   const rows = new Map([[grouped, Array.from({ length: 7 }, (_, i) => step(i + 1))], ["ungrouped", [step(8)]]]);
   // One stored step can belong to two researches when two final checks verify the same receipt.
   const allById = () => new Map([...rows.values()].flat().map((step) => [step.id, step]));
+  const registrationIds = new Set<string>();
   const record: AtlasResearchRecord = {
     isDevAccount: (account) => dev && account === key,
     async enabled(account) { return active && account === key && enabled; },
@@ -78,6 +79,14 @@ async function researchFixture(dev = false) {
       return [...scope].sort((a, b) => a.receivedAt.localeCompare(b.receivedAt) || Number(BigInt(a.id) - BigInt(b.id)))
         .map((step) => step.id);
     },
+    async ungroupedTimelineIds(account, options = {}) {
+      const ungrouped = new Set((rows.get("ungrouped") ?? []).map(row => row.id));
+      const all = await record.exportIds(account, "all");
+      const timeline = all.filter(id => options.allSteps || ungrouped.has(id) || registrationIds.has(id))
+        .map(id => ({ id, registrationDivider: registrationIds.has(id) }));
+      const start = options.offset ?? 0;
+      return timeline.slice(start, start + (options.limit ?? timeline.length));
+    },
     async stepsById(account, ids) {
       const all = allById();
       return account === key ? ids.flatMap((id) => all.has(id) ? [all.get(id)!] : []) : [];
@@ -92,7 +101,7 @@ async function researchFixture(dev = false) {
   };
   const f = await fixture({ researchRecord: record });
   key = researchAccountKeyForSubject(f.settings.identitySecret, SUBJECT);
-  return { ...f, rows, key, record, revoke() { active = false; if (!dev) rows.clear(); }, cookie: await f.signIn(), other: await f.signIn(OTHER_SUBJECT) };
+  return { ...f, rows, key, record, registrationIds, revoke() { active = false; if (!dev) rows.clear(); }, cookie: await f.signIn(), other: await f.signIn(OTHER_SUBJECT) };
 }
 
 describe("the signed-in Atlas research record", () => {
@@ -153,6 +162,62 @@ describe("the signed-in Atlas research record", () => {
     verifyResearchRecordDownload(data);
     expect(data).toMatchObject({ research: grouped, stepCount: 7, steps: f.rows.get(grouped) });
     expect((await f.get(`${RECORD_PATH}/ungrouped`, f.cookie)).body).toContain("Private words 8");
+  });
+
+  it("inserts registration dividers in time order without claiming or erasing nearby steps", async () => {
+    const f = await researchFixture();
+    const registration = (n: number, question: string) => ({ ...step(n), tool: "manage_research_access",
+      arguments: { action: "register_plain_answer", plainAnswer: { researchTarget: question, text: "Private draft." } } });
+    const first = registration(1, "East question?");
+    const last = registration(RECORD_PAGE_SIZE + 1, "West question?");
+    f.registrationIds.add(first.id);
+    f.registrationIds.add(last.id);
+    f.rows.set(grouped, [first]);
+    f.rows.set(otherGroup, [last]);
+    const ungrouped = Array.from({ length: RECORD_PAGE_SIZE - 1 }, (_, i) => step(i + 2));
+    ungrouped.push(step(RECORD_PAGE_SIZE + 2));
+    f.rows.set("ungrouped", ungrouped);
+    const path = `${RECORD_PATH}/ungrouped`;
+    const label = "Registration in time order only. Nearby steps may belong to other researches.";
+    const page = await f.get(path, f.cookie);
+    expect(page.response.status).toBe(200);
+    expect(page.body).toContain(label);
+    expect(page.body.indexOf("East question?")).toBeLessThan(page.body.indexOf("Private words 2"));
+    expect(page.body).not.toContain("West question?");
+    expect(page.body).toContain(`Delete 0 researches and ${ungrouped.length} ungrouped steps.`);
+    const next = await f.get(`${path}?offset=${RECORD_PAGE_SIZE}`, f.cookie);
+    expect(next.body).toContain("West question?");
+    expect(next.body).not.toContain("East question?");
+    const download = await f.get(`${path}/download`, f.cookie);
+    const data = decodeResearchRecordAttachment(download.body);
+    expect(data.steps).toEqual(ungrouped);
+    expect(data.stepCount).toBe(ungrouped.length);
+    expect(data.registrationDividers).toEqual([
+      { id: first.id, receivedAt: stamp, app: "chatgpt", question: "East question?", afterStepCount: 0 },
+      { id: last.id, receivedAt: stamp, app: "chatgpt", question: "West question?", afterStepCount: RECORD_PAGE_SIZE - 1 },
+    ]);
+    expect(data.integrity.format).toBe("askrigor-record-v3");
+    const edited = structuredClone(data);
+    edited.registrationDividers![0]!.question = "Changed";
+    expect(() => verifyResearchRecordDownload(edited)).toThrow();
+    const prefix = download.body.slice(0, download.body.lastIndexOf(RESEARCH_RECORD_DATA_HEADING));
+    expect(prefix.split(label)).toHaveLength(3);
+    expect(prefix.indexOf("East question?")).toBeLessThan(prefix.indexOf("Private words 2"));
+    expect(prefix.indexOf("West question?")).toBeGreaterThan(prefix.indexOf("Private words 2"));
+    const whole = await f.get(`${RECORD_PATH}/all/download`, f.cookie);
+    expect(whole.body.slice(0, whole.body.lastIndexOf(RESEARCH_RECORD_DATA_HEADING)).split(label)).toHaveLength(3);
+    expect(decodeResearchRecordAttachment(whole.body).steps).toHaveLength(ungrouped.length + 2);
+    const del = `${path}/delete`;
+    expect((await f.post(del, { ...deleteFields(page.body, del), confirm: "yes" }, { cookie: f.cookie })).status).toBe(303);
+    expect([...f.rows.keys()]).toEqual([grouped, otherGroup]);
+    const onlyRegistrations = await f.get(path, f.cookie);
+    expect(onlyRegistrations.body).toContain("East question?");
+    expect(onlyRegistrations.body).not.toContain(`action="${del}"`);
+    expect((await f.get("/atlas/account", f.cookie)).body).toContain("View registration times");
+    expect(decodeResearchRecordAttachment((await f.get(`${path}/download`, f.cookie)).body)).toMatchObject({
+      stepCount: 0, steps: [], registrationDividers: [{ id: first.id }, { id: last.id }],
+    });
+    expect((await f.get(`${path}/download`, f.other)).response.status).toBe(404);
   });
 
   it.each([false, true])("downloads all the account's steps in time order once, including ungrouped steps (revoked developer: %s)",

@@ -103,6 +103,45 @@ async function measureReplay(context: Context, store: PostgresResearchRecordStor
       compressed_bytes: Math.ceil(stats.compressed_bytes * 2000 / 150), relation_growth_bytes: Math.ceil(relationGrowth * 2000 / 150) } } }) + "\n");
 }
 
+/** Exercise the counts with the actual maintainer group, on two accounts and both edges of a UTC window. */
+async function verifyConversationHintCounts(admin: Pool, schema: string) {
+  const client = await admin.connect();
+  try {
+    await client.query("BEGIN");
+    const store = new PostgresResearchRecordStore(client, schema);
+    const now = Date.now() + 60_000;
+    const hint = { conversationDigest: digest("synthetic chat metadata") };
+    await store.setPreference(ordinary, true);
+    for (const [index, app, grouping] of [
+      [0, "chatgpt", hint], [1, "chatgpt", hint], [2, "chatgpt", {}], [3, "claude", {}],
+      [4, "gemini", { registration: digest("synthetic signed run") }], [5, "chatgpt", hint],
+    ] as const) {
+      assert.equal(await store.append({ ...call(dev, index, now), app, grouping }, true), true);
+    }
+    assert.equal(await store.append({ ...call(ordinary, 2, now), grouping: hint }, false), true);
+    await client.query("SET LOCAL ROLE askrigor_error_log_reader");
+    const from = new Date(now + 1).toISOString();
+    const to = new Date(now + 5).toISOString();
+    const lines: string[] = [];
+    await printResearchRecord(store, { mode: "hints", accountKey: dev, from, to },
+      async (line) => { lines.push(line); }, async () => []);
+    assert.deepEqual(lines.map((line) => JSON.parse(line)), [
+      { app: "chatgpt", total: 2, withConversationHint: 1 }, { app: "claude", total: 1, withConversationHint: 0 },
+      { app: "gemini", total: 1, withConversationHint: 0 }, { app: "other", total: 0, withConversationHint: 0 },
+      { app: "unknown", total: 0, withConversationHint: 0 },
+    ]);
+    assert.equal((await store.hintCounts(ordinary, from, to))[0]?.total, 1);
+    for (const role of ["askrigor_reader", "askrigor_research_access", "askrigor_research_review"]) {
+      const access = await client.query("SELECT has_function_privilege($1,$2,'EXECUTE') AS allowed",
+        [role, schema + ".research_record_hint_counts(text,timestamptz,timestamptz)"]);
+      assert.equal(access.rows[0].allowed, false);
+    }
+  } finally {
+    await client.query("ROLLBACK");
+    client.release();
+  }
+}
+
 /** Upgrade an actual pre-0055 schema, including W33's cut and text-only-app markers. */
 async function verifyBackfill({ adminUrl, checks }: Context): Promise<void> {
   const admin = new Pool({ connectionString: adminUrl, max: 1 });
@@ -139,6 +178,8 @@ async function verifyBackfill({ adminUrl, checks }: Context): Promise<void> {
       SELECT key, clock_timestamp(), 2, '/mcp', 'chatgpt', 'search_pubmed','answered',payload,200 FROM
         (VALUES ($1::text,$3::text), ($1,$4), ($2,$3)) AS fixture(key,payload)`, [dev, ordinary, oldPayload, fragment]);
     await migrator.migrate();
+    await verifyConversationHintCounts(admin, schema);
+    checks.push("reader_counts_supported_conversation_hints_by_app_for_one_account_and_window_without_payloads");
     const reader = await admin.connect();
     try {
       await reader.query("BEGIN READ ONLY");
@@ -185,6 +226,59 @@ async function verifyBackfill({ adminUrl, checks }: Context): Promise<void> {
   }
 }
 
+async function verifySignedTargetBindings({ admin, schema, checks }: Context, store: PostgresResearchRecordStore) {
+  const key = digest("w34 signed account target acceptance");
+  await admin.query(`INSERT INTO ${schema}.research_use_accounts
+    (account_key,status,mode,activated_at,created_at,updated_at,keep_research_record)
+    VALUES ($1,'ACTIVE','PAID_PRIVATE',now(),now(),now(),true)`, [key]);
+  try {
+    const time = Date.now() + 1000;
+    const alpha = digest("signed target alpha").slice(0, 12);
+    const beta = digest("signed target beta").slice(0, 12);
+    const regA = digest("plain A"), regB = digest("plain B"), regC = digest("plain C"), paper = digest("paper receipt");
+    const thread = digest("chat B");
+    const write = async (n: number, grouping: Entry["grouping"], tool = "search_pubmed") =>
+      assert.equal(await store.append({ ...call(key, n, time), tool, grouping }, false), true);
+    const pages = async (group: string) => (await store.steps(key, group)).map((step) => (step.arguments as { page: number }).page);
+    const registration = (id: string, targetDigest: string) => ({ registration: id, receipts: [id], targetDigest });
+    const home = (n: number) => digest("call:" + call(key, n, time).callId);
+    await write(1, { targetDigest: alpha }); // No registration then. A later one must never claim this step.
+    await write(2, registration(regA, alpha), "manage_research_access");
+    await write(3, { targetDigest: alpha, receipts: [paper] });
+    assert.deepEqual(await pages(home(2)), [2, 3], "an interrupted run with no conversation hint keeps its signed-target step");
+    await write(4, { ...registration(regB, beta), conversationDigest: thread }, "manage_research_access");
+    await write(5, { targetDigest: alpha, conversationDigest: thread });
+    assert.deepEqual(await pages(home(4)), [4, 5], "a different known conversation wins over a hintless registration");
+    await write(6, registration(regC, alpha), "manage_research_access");
+    await write(7, { targetDigest: alpha });
+    await write(8, {});
+    assert.deepEqual(await pages(home(2)), [2, 3], "a second registration leaves an earlier exact write with its original research");
+    assert.deepEqual(await pages("ungrouped"), [1, 7, 8], "same-target ambiguity and absent proof never merge two chats");
+    await write(9, { registration: regC }, "manage_research_access");
+    assert.deepEqual(await pages(home(6)), [6, 9], "an explicit registration still identifies the correct same-target research");
+
+    const timeline = await store.ungroupedTimelineIds(key);
+    const idToPage = new Map((await store.steps(key, "all")).map((step) => [step.id, (step.arguments as { page: number }).page]));
+    assert.deepEqual(timeline.map((item) => [idToPage.get(item.id), item.registrationDivider]),
+      [[1,false], [2,true], [4,true], [6,true], [7,false], [8,false]]);
+    assert.deepEqual(await store.ungroupedTimelineIds(key, { offset: 2, limit: 2 }), timeline.slice(2, 4));
+    assert.deepEqual((await store.ungroupedTimelineIds(key, { allSteps: true })).map((item) => item.id),
+      await store.exportIds(key, "all"), "all-mode dividers share one snapshot with every physical step");
+
+    await write(10, { registration: regB, verifiedReceipts: [regB, paper], finalized: true }, "finalize_research");
+    assert.ok((await pages(home(4))).includes(3), "another final check verified the same source");
+    assert.ok((await pages(home(2))).includes(3), "the source remains with its own exact registration too");
+    await store.deleteGroup(key, home(2));
+    assert.ok((await pages(home(4))).includes(3), "deleting the source research preserves the other research's verified copy");
+    assert.equal((await store.list(key)).groups.some((row) => row.id === home(2)), false);
+    await write(11, { targetDigest: alpha });
+    assert.ok((await pages("ungrouped")).includes(11), "deleting one registration cannot resolve an earlier target collision");
+    checks.push("signed_target_write_time_binding_same_target_ambiguity_registration_dividers_and_shared_source_deletion");
+  } finally {
+    await admin.query(`DELETE FROM ${schema}.research_use_accounts WHERE account_key = $1`, [key]);
+  }
+}
+
 export async function verifyResearchRecord(context: Context): Promise<void> {
   await verifyBackfill(context);
   const { admin, restricted, schema, checks } = context;
@@ -198,6 +292,7 @@ export async function verifyResearchRecord(context: Context): Promise<void> {
     assert.deepEqual(parentRights, { erase: false, clear: false }, "the runtime cannot cascade-delete account history");
     checks.push("research_access_login_cannot_delete_or_truncate_parent_accounts");
     await measureReplay(context, store);
+    await verifySignedTargetBindings(context, store);
     await verifyReconstruction(admin, schema, store);
     checks.push("private_http_download_reconstructs_single_and_interleaved_interrupted_researches");
     assert.equal(await store.append(call(ordinary, 1, Date.now()), false), false, "ordinary accounts default off");

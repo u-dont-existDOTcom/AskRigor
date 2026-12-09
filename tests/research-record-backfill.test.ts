@@ -43,7 +43,7 @@ describe("W33 research record backfill", () => {
     const query = vi.fn().mockResolvedValueOnce({}).mockResolvedValueOnce({}).mockResolvedValueOnce({ rows: [row, cut] })
       .mockResolvedValueOnce({ rows: [{ saved: true }] }).mockResolvedValueOnce({ rows: [{ saved: true }] })
       .mockResolvedValueOnce({ rows: [] });
-    const grouping = vi.fn(() => ({ receipts: ["b".repeat(64)], question: "Paper \u0000\uD800" }));
+    const grouping = vi.fn(() => ({ receipts: ["b".repeat(64)], targetDigest: "c".repeat(12), question: "Paper \u0000\uD800" }));
     const devReferences = [key.slice(0, 12)];
     await backfillResearchRecord({ query } as unknown as PoolClient, {
       devAccountReferences: new Set(devReferences), groupHistoricalResearchCall: grouping,
@@ -52,13 +52,14 @@ describe("W33 research record backfill", () => {
     expect(query.mock.calls[1][1]).toEqual([devReferences]);
     expect(query.mock.calls[2][0]).toContain("a.status = 'ACTIVE'");
     expect(query.mock.calls[2][0]).toContain("coalesce(a.keep_research_record, left(a.account_key, 12) = ANY(");
-    expect(query.mock.calls[2][1]).toEqual(["0", devReferences]);
-    expect(query.mock.calls[5][1]).toEqual(["11", devReferences]);
+    expect(query.mock.calls[2][0]).toContain("ORDER BY l.received_at,l.id");
+    expect(query.mock.calls[2][1]).toEqual(["0", devReferences, "-infinity"]);
+    expect(query.mock.calls[5][1]).toEqual(["11", devReferences, cut.received_at]);
     expect(grouping).toHaveBeenCalledExactlyOnceWith({
       accountKey: key, receivedAt: row.received_at, app: row.app, tool: row.tool, arguments: { id: "a" }, result: null,
     });
     expect(query.mock.calls[3][1]).toEqual([key, true, "log:10", row.received_at, row.route, row.app, row.tool,
-      row.outcome, '{"id":"a"}', 'null', { receipts: ["b".repeat(64)], question: "Paper ��" }, false]);
+      row.outcome, '{"id":"a"}', 'null', { receipts: ["b".repeat(64)], targetDigest: "c".repeat(12), question: "Paper ��" }, false]);
     expect(query.mock.calls[4][1]).toEqual([key, true, "log:11", row.received_at, row.route, row.app, row.tool,
       row.outcome, "null", JSON.stringify(cut.payload), {}, true]);
   });

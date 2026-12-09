@@ -62,6 +62,8 @@ export async function backfillResearchRecord(client: PoolClient, options: Resear
   const devReferences = [...options.devAccountReferences];
   await client.query(`UPDATE research_use_accounts SET research_record_dev_account = true
     WHERE NOT research_record_dev_account AND left(account_key, 12) = ANY($1::text[])`, [devReferences]);
+  // Establish signed target bindings in the order the old server received calls, including tied times.
+  let lastTime = "-infinity";
   let lastId = "0";
   for (;;) {
     const { rows } = await client.query<HistoricalRow>(`
@@ -69,10 +71,10 @@ export async function backfillResearchRecord(client: PoolClient, options: Resear
         to_char(l.received_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS received_at,
         l.route, l.app, l.tool, l.outcome, l.payload, left(l.account_key, 12) = ANY($2::text[]) AS dev_default
       FROM research_full_call_log l JOIN research_use_accounts a USING (account_key)
-      WHERE l.id > $1::bigint AND a.status = 'ACTIVE'
+      WHERE (l.received_at,l.id) > ($3::timestamptz,$1::bigint) AND a.status = 'ACTIVE'
         AND coalesce(a.keep_research_record, left(a.account_key, 12) = ANY($2::text[]))
         AND (a.research_record_changed_at IS NULL OR l.received_at >= a.research_record_changed_at)
-      ORDER BY l.id LIMIT 16`, [lastId, devReferences]);
+      ORDER BY l.received_at,l.id LIMIT 16`, [lastId, devReferences, lastTime]);
     if (rows.length === 0) return;
     for (const row of rows) {
       const payload = recoverFullCallPayload(row.payload);
@@ -87,6 +89,8 @@ export async function backfillResearchRecord(client: PoolClient, options: Resear
           storedResearchRecordGrouping(grouping), payload.cut]);
       if (!appended[0]?.saved) throw new Error("RESEARCH_RECORD_BACKFILL_WRITE_FAILED");
     }
-    lastId = rows[rows.length - 1]!.id;
+    const tail = rows[rows.length - 1]!;
+    lastId = tail.id;
+    lastTime = tail.received_at;
   }
 }

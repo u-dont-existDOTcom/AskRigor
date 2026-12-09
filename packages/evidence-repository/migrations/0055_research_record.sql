@@ -27,6 +27,10 @@ CREATE TABLE IF NOT EXISTS research_record_steps (
   cut boolean NOT NULL DEFAULT false,
   conversation_digest text CHECK (conversation_digest ~ '^[a-f0-9]{64}$'),
   registration text CHECK (registration ~ '^[a-f0-9]{64}$'),
+  target_digest text CHECK (target_digest ~ '^[a-f0-9]{12}$'),
+  target_ambiguous boolean NOT NULL DEFAULT false,
+  target_registration_id bigint REFERENCES research_record_steps(id) ON DELETE SET NULL,
+  run_start boolean NOT NULL DEFAULT false,
   receipts text[] NOT NULL,
   verified_receipts text[] NOT NULL,
   question text,
@@ -37,6 +41,12 @@ CREATE TABLE IF NOT EXISTS research_record_steps (
 );
 CREATE INDEX IF NOT EXISTS research_record_steps_account_time ON research_record_steps(account_key,received_at,id);
 CREATE INDEX IF NOT EXISTS research_record_steps_result ON research_record_steps(account_key,result_hash);
+CREATE INDEX IF NOT EXISTS research_record_registration_target ON research_record_steps(account_key,target_digest)
+  WHERE target_digest IS NOT NULL AND registration IS NOT NULL AND registration = ANY(receipts);
+CREATE INDEX IF NOT EXISTS research_record_registration_hint ON research_record_steps(account_key,conversation_digest)
+  WHERE conversation_digest IS NOT NULL AND registration IS NOT NULL AND registration = ANY(receipts);
+CREATE INDEX IF NOT EXISTS research_record_target_registration ON research_record_steps(target_registration_id)
+  WHERE target_registration_id IS NOT NULL;
 CREATE TABLE IF NOT EXISTS research_record_failures (
   account_key char(64) NOT NULL REFERENCES research_use_accounts ON DELETE CASCADE,
   day date NOT NULL,
@@ -100,6 +110,11 @@ RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path TO pg_catalog,
 DECLARE digest bytea;
   issued text[];
   verified text[];
+  target text := p_grouping->>'targetDigest';
+  plain text := p_grouping->>'registration';
+  hint text := p_grouping->>'conversationDigest';
+  bound_id bigint;
+  ambiguous boolean := false;
 BEGIN
   IF __SCHEMA__.research_record_writable(p_key,p_default,p_time) IS DISTINCT FROM true THEN RETURN false; END IF;
   IF EXISTS (SELECT FROM __SCHEMA__.research_record_steps WHERE account_key = p_key::char(64) AND call_id = p_call_id)
@@ -109,13 +124,32 @@ BEGIN
   SELECT ARRAY(SELECT DISTINCT value FROM jsonb_array_elements_text(coalesce(p_grouping->'verifiedReceipts','[]'))) INTO verified;
   IF EXISTS (SELECT FROM unnest(issued || verified) AS r(digest) WHERE r.digest IS NULL OR r.digest !~ '^[a-f0-9]{64}$')
     THEN RAISE EXCEPTION 'INVALID_RESEARCH_RECORD_RECEIPT_DIGEST'; END IF;
+  -- The account is still locked. No guess from question prose or the most recent account call.
+  IF target IS NOT NULL AND plain = ANY(issued) THEN
+    SELECT EXISTS (SELECT FROM __SCHEMA__.research_record_steps WHERE account_key = p_key::char(64)
+      AND target_digest = target AND registration IS NOT NULL AND registration = ANY(receipts)) INTO ambiguous;
+    IF ambiguous THEN
+      -- Deleting one of two registrations later does not make this target proof of the surviving run.
+      UPDATE __SCHEMA__.research_record_steps SET target_ambiguous = true WHERE account_key = p_key::char(64)
+        AND target_digest = target AND registration IS NOT NULL AND registration = ANY(receipts) AND NOT target_ambiguous;
+    END IF;
+  ELSIF target IS NOT NULL AND plain IS NULL THEN
+    SELECT id INTO bound_id FROM __SCHEMA__.research_record_steps WHERE account_key = p_key::char(64)
+      AND target_digest = target AND registration IS NOT NULL AND registration = ANY(receipts) AND NOT target_ambiguous
+      AND received_at <= p_time AND app = p_app AND (hint IS NULL OR conversation_digest = hint OR
+        (conversation_digest IS NULL AND NOT EXISTS (
+          SELECT FROM __SCHEMA__.research_record_steps h WHERE h.account_key = p_key::char(64) AND h.conversation_digest = hint
+            AND h.received_at <= p_time AND h.registration IS NOT NULL AND h.registration = ANY(h.receipts))));
+  END IF;
   digest := sha256(convert_to(p_result,'UTF8'));
   INSERT INTO __SCHEMA__.research_record_results(account_key,result_hash,result_text)
     VALUES (p_key,digest,p_result) ON CONFLICT (account_key,result_hash) DO NOTHING;
   INSERT INTO __SCHEMA__.research_record_steps(account_key,call_id,received_at,route,app,tool,outcome,
-    arguments_text,result_hash,cut,conversation_digest,registration,receipts,verified_receipts,question,finalized,findings_saved)
-    VALUES (p_key,p_call_id,p_time,p_route,p_app,p_tool,p_outcome,p_args,digest,p_cut,p_grouping->>'conversationDigest',
-      p_grouping->>'registration',issued,verified,left(p_grouping->>'question',160),
+    arguments_text,result_hash,cut,conversation_digest,registration,target_digest,target_ambiguous,target_registration_id,run_start,
+    receipts,verified_receipts,question,finalized,findings_saved)
+    VALUES (p_key,p_call_id,p_time,p_route,p_app,p_tool,p_outcome,p_args,digest,p_cut,hint,plain,
+      target,ambiguous,bound_id,coalesce((p_grouping->>'runStart')::boolean,false),
+      issued,verified,left(p_grouping->>'question',160),
       coalesce((p_grouping->>'finalized')::boolean,false),coalesce((p_grouping->>'findingsSaved')::boolean,false));
   DELETE FROM __SCHEMA__.research_record_failures WHERE account_key = p_key::char(64) AND call_id = p_call_id;
   RETURN true;
@@ -139,7 +173,7 @@ $body$;
 CREATE OR REPLACE FUNCTION research_record_memberships(p_key text)
 RETURNS TABLE(step_id bigint, group_id text) LANGUAGE sql STABLE SET search_path TO pg_catalog, pg_temp AS $body$
   WITH steps AS MATERIALIZED (
-    SELECT id, received_at, app, conversation_digest, registration, receipts, verified_receipts, finalized, findings_saved,
+    SELECT id, received_at, app, conversation_digest, registration, target_registration_id, receipts, verified_receipts, finalized, findings_saved,
       registration IS NOT NULL AND registration = ANY(receipts) AS starts,
       encode(sha256(convert_to('call:' || call_id,'UTF8')),'hex') AS own_group
     FROM __SCHEMA__.research_record_steps
@@ -160,11 +194,13 @@ RETURNS TABLE(step_id bigint, group_id text) LANGUAGE sql STABLE SET search_path
         encode(sha256(convert_to('gemini-run:' || s.registration,'UTF8')),'hex')
       WHEN s.starts THEN s.own_group
       WHEN explicit.starts THEN explicit.own_group
+      WHEN bound.starts THEN bound.own_group
       WHEN s.conversation_digest IS NOT NULL THEN coalesce(s.registration_group,
         encode(sha256(convert_to('conversation:' || s.conversation_digest,'UTF8')),'hex'))
-    END AS provisional
+    END AS provisional, bound.own_group AS bound_group
     FROM conversation s LEFT JOIN issuers i ON i.receipt = s.registration
     LEFT JOIN steps explicit ON explicit.id = i.issuer
+    LEFT JOIN steps bound ON bound.id = s.target_registration_id
   ), checked AS (
     SELECT s.id AS checker, i.issuer
     FROM steps s CROSS JOIN LATERAL unnest(s.verified_receipts) AS v(receipt)
@@ -179,6 +215,9 @@ RETURNS TABLE(step_id bigint, group_id text) LANGUAGE sql STABLE SET search_path
     WHERE d.finalized GROUP BY d.id,d.provisional,d.own_group
   ), exact AS (
     SELECT id AS step_id, group_id FROM finals
+    UNION
+    -- A later final may reuse a source from another registration. Both researches retain that step.
+    SELECT id, bound_group FROM draft WHERE bound_group IS NOT NULL AND NOT finalized
     UNION
     SELECT c.issuer, f.group_id FROM finals f JOIN checked c ON c.checker = f.id
     UNION
@@ -215,15 +254,18 @@ $body$;
 CREATE OR REPLACE FUNCTION read_research_record_steps(p_key text,p_group text,p_from timestamptz,p_to timestamptz,
   p_after timestamptz,p_after_id bigint,p_limit integer,p_offset integer,
   p_ids bigint[] DEFAULT NULL,p_ids_only boolean DEFAULT false)
-RETURNS TABLE(id text,"receivedAt" text,route text,app text,tool text,outcome text,arguments_text text,result_text text,cut boolean)
+RETURNS TABLE(id text,"receivedAt" text,route text,app text,tool text,outcome text,arguments_text text,result_text text,cut boolean,"registrationDivider" boolean)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
   SELECT s.id::text,to_char(s.received_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
     s.route,s.app,s.tool,s.outcome,
-    CASE WHEN NOT p_ids_only THEN s.arguments_text END, CASE WHEN NOT p_ids_only THEN r.result_text END,s.cut
+    CASE WHEN NOT p_ids_only THEN s.arguments_text END, CASE WHEN NOT p_ids_only THEN r.result_text END,s.cut,
+    (s.run_start OR (s.registration IS NOT NULL AND s.registration = ANY(s.receipts)))
   FROM __SCHEMA__.research_record_steps s JOIN __SCHEMA__.research_record_results r USING (account_key,result_hash)
   WHERE p_key ~ '^[a-f0-9]{64}$' AND s.account_key = p_key::char(64)
-    AND (p_group = 'all' OR s.id IN (
-      SELECT m.step_id FROM __SCHEMA__.research_record_memberships(p_key) m WHERE m.group_id = p_group))
+    AND (p_group = 'all' OR (p_group = 'ungrouped-timeline' AND
+      (s.run_start OR (s.registration IS NOT NULL AND s.registration = ANY(s.receipts)))) OR s.id IN (
+      SELECT m.step_id FROM __SCHEMA__.research_record_memberships(p_key) m
+      WHERE m.group_id = CASE WHEN p_group = 'ungrouped-timeline' THEN 'ungrouped' ELSE p_group END))
     AND (p_ids IS NULL OR s.id = ANY(p_ids))
     AND (p_from IS NULL OR s.received_at >= p_from) AND (p_to IS NULL OR s.received_at < p_to)
     AND (p_after IS NULL OR (s.received_at,s.id) > (p_after,p_after_id))
@@ -278,6 +320,23 @@ RETURNS SETOF text LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO pg_ca
   ORDER BY a.account_key LIMIT 2
 $body$;
 
+-- Counts for one signed-in account's terminal report. No result, argument or digest leaves this function.
+CREATE OR REPLACE FUNCTION research_record_hint_counts(p_key text,p_from timestamptz,p_to timestamptz)
+RETURNS TABLE(app text,total bigint,with_hint bigint)
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
+  SELECT apps.app, coalesce(counts.total,0), coalesce(counts.with_hint,0)
+  FROM (VALUES (1,'chatgpt'),(2,'claude'),(3,'gemini'),(4,'other'),(5,'unknown')) AS apps(position,app)
+  LEFT JOIN (
+    SELECT s.app,count(*) AS total,count(s.conversation_digest) AS with_hint
+    FROM __SCHEMA__.research_record_steps s
+    WHERE p_key ~ '^[a-f0-9]{64}$' AND s.account_key = p_key::char(64)
+      AND s.received_at >= p_from AND s.received_at < p_to
+    GROUP BY s.app
+  ) counts USING (app)
+  ORDER BY apps.position
+$body$;
+
+REVOKE ALL ON FUNCTION research_record_hint_counts(text,timestamptz,timestamptz) FROM PUBLIC;
 REVOKE ALL ON TABLE research_record_steps,research_record_results,research_record_failures FROM PUBLIC;
 REVOKE ALL ON FUNCTION purge_research_record_on_change(),research_record_writable(text,boolean,timestamptz),
   research_record_memberships(text),append_research_record(text,boolean,text,timestamptz,text,text,text,text,text,text,jsonb,boolean),
@@ -301,6 +360,7 @@ BEGIN
   IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'askrigor_error_log_reader') THEN
     GRANT USAGE ON SCHEMA __SCHEMA__ TO askrigor_error_log_reader;
     GRANT EXECUTE ON FUNCTION resolve_research_record_account(text), list_research_record(text),
+      research_record_hint_counts(text,timestamptz,timestamptz),
       read_research_record_steps(text,text,timestamptz,timestamptz,timestamptz,bigint,integer,integer,bigint[],boolean)
       TO askrigor_error_log_reader;
   END IF;

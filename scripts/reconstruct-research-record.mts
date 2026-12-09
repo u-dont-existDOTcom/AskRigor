@@ -24,6 +24,7 @@ export function reconstructResearchRecord(bytes: string | Uint8Array) {
   }
   const question = questions.size === 1 ? [...questions][0]! : null;
   return { research: file.research, question, steps: file.steps, searches, sources, notes, lastDraft, cutStepIds,
+    ...(file.registrationDividers === undefined ? {} : { registrationDividers: file.registrationDividers }),
     ...(file.notices === undefined ? {} : { notices: file.notices }) };
 }
 

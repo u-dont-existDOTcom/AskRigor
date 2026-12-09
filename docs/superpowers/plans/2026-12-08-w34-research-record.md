@@ -4,7 +4,7 @@ On 2 December the owner asked to be able to reconstruct research and start later
 
 ## What a person can recover
 
-Save both halves of a finished MCP tool call, including errors and full-text reads, after removing known sign-in values. PostgreSQL holds the account's steps in ordinary backed-up tables. Store each identical result only once per account. Do not discard another day's steps because an account is busy. Import surviving W33 rows for eligible accounts once. Preserve the fact that an old row was cut. A prior call that neither record captured cannot be reconstructed. A download is one plain-text attachment for a new chat. It starts with the question and a chronological reading of the steps, notes and sources, then carries the complete JSON data. Both sections follow the same snapshot of ordered step IDs; each pass fetches the payloads in small account-scoped batches. A deletion during the download aborts the file; slow clients do not hold a database transaction open.
+Save both halves of a finished MCP tool call, including errors and full-text reads, after removing known sign-in values. PostgreSQL holds the account's steps in ordinary backed-up tables. Store each identical result only once per account. Do not discard another day's steps because an account is busy. Import surviving W33 rows for eligible accounts once. The import preserves private content even when an old receipt key is unavailable. The existing matching signing key can recover historical receipt bindings. W33 did not retain conversation hints. Preserve the fact that an old row was cut. A prior call that neither record captured cannot be reconstructed. A download is one plain-text attachment for a new chat. It starts with the question and a chronological reading of the steps, notes and sources, then carries the complete JSON data. Both sections follow the same snapshot of ordered step IDs; each pass fetches the payloads in small account-scoped batches. A deletion during the download aborts the file; slow clients do not hold a database transaction open.
 
 An active dev account starts on and other accounts start off. The person's saved choice wins. Turning off pauses new steps. An ordinary account's revocation deletes its saved record after a warning and download offer. A developer account that leaves active status retains its existing record until the person explicitly confirms deletion on Atlas. Deleting just one research leaves other researches alone. The private Atlas account page offers folded steps, a file for each research, a whole-record download that includes every shared or ungrouped step once in time and step-ID order, and dated counts of incomplete or missing writes. The maintainer can inspect an exact account in a terminal. Everyone else's default is an open decision for the owner.
 
@@ -17,6 +17,8 @@ The three record tables reference `research_use_accounts` with `ON DELETE CASCAD
 ## Which steps belong together
 
 Use verified receipts to connect a final check with the recorded calls they identify. A plain-answer registration can start a research. An exact conversation hint, when present, lets later work follow the registration in that conversation. Keep only an account-bound keyed digest of the hint. A question's words, access token, account, route or nearness in time cannot identify a conversation.
+
+Signed registration and certain Atlas, YouTube discovery, coverage and passed-final receipts carry a research target. The usual PubMed, Europe PMC and trials searches, paper reads and method audits do not carry that binding. A paper receipt can still connect to a later final check that verifies it. An interrupted call without a verified binding or a trusted hint stays ungrouped. Each registration appears as a dated divider in the ungrouped timeline. A divider describes time and gives the person context; it makes no claim that a nearby call belongs to that question.
 
 OpenAI documents the optional tool-call key `openai/session` as a conversation ID. Claude Code HTTP captures show a tool-use identifier and progress tokens that change between calls. Gemini CLI constructs a progress token for each call. Neither value is a conversation link. Gemini can still supply AskRigor’s own signed research-run handle on the supported final-check path. There was no private production capture and there is no verified stable hint for Claude or Gemini's consumer web apps. Ambiguous calls remain readable under Ungrouped steps.
 
@@ -45,7 +47,7 @@ Compare a single interrupted research with its independent synthetic input, then
 | Arguments and results before deduplication or compression | 2,437,743 B | 32,503,240 B |
 | After deduplication, before compression | 2,164,947 B | 28,865,960 B |
 | Compressed stored payload | 1,256,501 B | 16,753,347 B |
-| Growth of tables, indexes and TOAST, in allocated pages | 1,769,472 B | 23,592,960 B |
+| Growth of tables, indexes and TOAST, in allocated pages | 1,777,664 B | 23,702,187 B |
 
 Physical growth includes the record's metadata and allocated database pages. It excludes WAL, backups and other database traffic. Research with PDFs, large images or unusually repetitive reads can have a different footprint. The release capacity decision should use free space and actual traffic.
 

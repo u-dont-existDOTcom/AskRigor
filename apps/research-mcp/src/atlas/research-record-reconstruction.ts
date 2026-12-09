@@ -134,3 +134,9 @@ export function renderResearchRecordStep(step: ResearchRecordStep, ordinal: numb
   if (report.draft !== null && report.draft.text !== noteDraft(report.note?.text)) lines.push(quoted("Draft", report.draft.text));
   return lines.join("\n") + "\n\n";
 }
+
+export const REGISTRATION_TIME_ORDER = "Registration in time order only. Nearby steps may belong to other researches.";
+export function registrationQuestion(step: ResearchRecordStep): string | null {
+  const plain = object(object(step.arguments).plainAnswer);
+  return words(plain.researchTarget);
+}

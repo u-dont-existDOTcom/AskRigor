@@ -3,6 +3,8 @@ import type { Pool } from "pg";
 export interface ResearchRecordGrouping {
   conversationDigest?: string;
   registration?: string;
+  targetDigest?: string;
+  runStart?: boolean;
   receipts?: string[];
   verifiedReceipts?: string[];
   question?: string;
@@ -78,6 +80,8 @@ export interface ResearchRecordStore {
   noteFailure(accountKey: string, devDefault: boolean, receivedAt: string, callId: string): Promise<void>;
   list(accountKey: string): Promise<ResearchRecordList>;
   steps(accountKey: string, groupId: string, page?: ResearchRecordPage): Promise<ResearchRecordStep[]>;
+  ungroupedTimelineIds(accountKey: string, page?: Pick<ResearchRecordPage, "offset" | "limit"> & { allSteps?: boolean }):
+    Promise<{ id: string; registrationDivider: boolean }[]>;
   exportIds(accountKey: string, groupId: string): Promise<string[]>;
   stepsById(accountKey: string, ids: string[]): Promise<ResearchRecordStep[]>;
   deleteConfirmed(accountKey: string, groupId: string, expectedGroups: { id: string; stepCount: number }[]): Promise<boolean>;
@@ -127,6 +131,15 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
     return this.readSteps(accountKey, groupId, page);
   }
 
+  async ungroupedTimelineIds(accountKey: string, page: Pick<ResearchRecordPage, "offset" | "limit"> & { allSteps?: boolean } = {}):
+    Promise<{ id: string; registrationDivider: boolean }[]> {
+    const { rows } = await this.pool.query<{ id: string; registrationDivider: boolean }>(
+      'SELECT id, "registrationDivider" FROM ' + this.schema +
+      ".read_research_record_steps($1,$2,null,null,null,null,$3,$4,null,true)",
+      [accountKey, page.allSteps ? "all" : "ungrouped-timeline", page.limit ?? null, page.offset ?? 0]);
+    return rows;
+  }
+
   async exportIds(accountKey: string, groupId: string): Promise<string[]> {
     const { rows } = await this.pool.query<{ id: string }>(
       "SELECT id FROM " + this.schema + ".read_research_record_steps($1,$2,null,null,null,null,null,0,null,true)",
@@ -142,7 +155,8 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
     ids?: string[]): Promise<ResearchRecordStep[]> {
     type StoredStep = Omit<ResearchRecordStep, "arguments" | "result"> & { arguments_text: string; result_text: string };
     const { rows } = await this.pool.query<StoredStep>(
-      "SELECT * FROM " + this.schema + ".read_research_record_steps($1,$2,$3,$4,$5,$6,$7,$8,$9,false)",
+      'SELECT id, "receivedAt", route, app, tool, outcome, arguments_text, result_text, cut FROM ' +
+      this.schema + ".read_research_record_steps($1,$2,$3,$4,$5,$6,$7,$8,$9,false)",
       [accountKey, groupId, page.from ?? null, page.to ?? null, page.after?.receivedAt ?? null, page.after?.id ?? null,
         page.limit ?? null, page.offset ?? 0, ids ?? null]);
     return rows.map(({ arguments_text, result_text, ...step }) => ({
@@ -160,6 +174,13 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
   async deleteGroup(accountKey: string, groupId: string): Promise<void> {
     if (groupId !== "ungrouped" && !/^[0-9a-f]{64}$/u.test(groupId)) throw new Error("INVALID_RESEARCH_RECORD_GROUP");
     await this.pool.query("SELECT " + this.schema + ".delete_research_record($1,$2)", [accountKey, groupId]);
+  }
+
+  /** Dedicated reader login only. The account and end-exclusive window are applied inside the database. */
+  async hintCounts(accountKey: string, from: string, to: string) {
+    const { rows } = await this.pool.query<{ app: string; total: string; with_hint: string }>(
+      "SELECT app,total,with_hint FROM " + this.schema + ".research_record_hint_counts($1,$2,$3)", [accountKey, from, to]);
+    return rows.map((row) => ({ app: row.app, total: Number(row.total), withConversationHint: Number(row.with_hint) }));
   }
 
   async deleteAll(accountKey: string): Promise<void> {

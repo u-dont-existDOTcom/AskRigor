@@ -5,7 +5,7 @@ import { researchAccountKeyForSubject, type PostgresResearchRecordStore } from "
 import { ResearchRecordCapture } from "../apps/research-mcp/src/research-record-capture.js";
 import { availableOpenFullTextActionOutputSchema } from "../apps/research-mcp/src/actions/open-full-text-route.js";
 import { plainAnswerClaimDigest } from "../apps/research-mcp/src/research-finalization-gate.js";
-import { issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
+import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 import { closeAtlasServers, fixture, SUBJECT } from "../tests/helpers/atlas-participation-fixture.js";
 import { reconstructResearchRecord } from "./reconstruct-research-record.mts";
 
@@ -18,7 +18,7 @@ const draftFor = (lane: string) => `In ${lane}, the recorded survey answers are 
 
 // Two chats may ask the identical question. The chat hint and signed registration differ. A plausible dispatch time,
 // unique note and paper text for each step make a missing or reordered call observable independently of its ID.
-function syntheticStep(lane: string, i: number, time: number) {
+function syntheticStep(lane: string, i: number, time: number, accountKey: string) {
   const receivedAt = new Date(time).toISOString();
   const paper = Math.floor((i - 1) / 3) + 1;
   const identifier = `PMC${lane === "West" ? 9800000 : 9700000}${paper}`;
@@ -38,7 +38,7 @@ function syntheticStep(lane: string, i: number, time: number) {
     tool = "manage_research_access";
     const text = `The ${lane} sample may need methods from more than one survey.`;
     args = { action: "register_plain_answer", plainAnswer: { researchTarget: question, text, claims: [text] } };
-    const receipt = issueResearchReceipt("plain_answer", { target: researchTargetDigest(question), text: sha(text),
+    const receipt = issueResearchReceipt("plain_answer", { acct: plainAnswerAccountBinding(signing, accountKey), target: researchTargetDigest(question), text: sha(text),
       claims: [plainAnswerClaimDigest(text)] },
       { secret: signing, now: () => new Date(receivedAt) });
     data = { ok: true, research_receipt: receipt };
@@ -84,7 +84,7 @@ async function checkCutoff(lanes: string[], atlas: Awaited<ReturnType<typeof fix
   const start = Math.ceil((Date.now() + 11 * 60_000) / day) * day - 10 * 60_000;
   for (let i = 0; i < 40; i++) {
     for (const [j, lane] of lanes.entries()) {
-      const s = syntheticStep(lane, i, start + (i * lanes.length + j) * 30_000);
+      const s = syntheticStep(lane, i, start + (i * lanes.length + j) * 30_000, accountKey);
       const notice = await capture.finished({ accountKey, app: "chatgpt", route: "/mcp", outcome: "answered",
         receivedAt: s.receivedAt, tool: s.tool, arguments: s.args, result: s.result }, { "openai/session": s.session }, []);
       assert.ok(notice && notice.includes("step was kept"), `could not save ${lane} call ${i}`);
@@ -151,7 +151,7 @@ async function checkCutoff(lanes: string[], atlas: Awaited<ReturnType<typeof fix
 export async function verifyReconstruction(admin: Pool, schema: string, store: PostgresResearchRecordStore) {
   const atlas = await fixture({ researchRecord: {
     isDevAccount: () => false, enabled: key => store.preference(key, false), setPreference: store.setPreference.bind(store),
-    list: store.list.bind(store), steps: store.steps.bind(store), stepsById: store.stepsById.bind(store),
+    list: store.list.bind(store), ungroupedTimelineIds: store.ungroupedTimelineIds.bind(store), steps: store.steps.bind(store), stepsById: store.stepsById.bind(store),
     exportIds: store.exportIds.bind(store), deleteConfirmed: store.deleteConfirmed.bind(store),
   } });
   const key = researchAccountKeyForSubject(atlas.settings.identitySecret, SUBJECT);
@@ -160,7 +160,7 @@ export async function verifyReconstruction(admin: Pool, schema: string, store: P
       (account_key,status,mode,activated_at,created_at,updated_at) VALUES ($1,'ACTIVE','PAID_PRIVATE',now(),now(),now())`, [key]);
     assert.equal(await store.setPreference(key, true), true);
     const cookie = await atlas.signIn();
-    const capture = new ResearchRecordCapture(store, { env: { ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL: signing } });
+    const capture = new ResearchRecordCapture(store, { env: { ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL: "synthetic-hint-hmac-only", ASKRIGOR_FINALIZATION_SIGNING_SECRET: signing } });
     await checkCutoff(["East"], atlas, cookie, capture, key);
     await store.deleteAll(key);
     await checkCutoff(["East", "West"], atlas, cookie, capture, key);

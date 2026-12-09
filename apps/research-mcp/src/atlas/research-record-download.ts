@@ -1,23 +1,39 @@
 import { createHash, type Hash } from "node:crypto";
 import { FULL_CALL_LOG_TRUNCATED, type ResearchRecordNotice, type ResearchRecordStep } from "@askrigor/evidence-repository";
 
-import { renderResearchRecordStep } from "./research-record-reconstruction.js";
+import { REGISTRATION_TIME_ORDER, registrationQuestion, renderResearchRecordStep } from "./research-record-reconstruction.js";
 
 export const RESEARCH_RECORD_FORMAT = "askrigor-record-v1";
 const accountFormat = "askrigor-record-v2";
+const timelineFormat = "askrigor-record-v3";
+
+interface RegistrationDivider {
+  id: string;
+  receivedAt: string;
+  app: string;
+  question: string | null;
+  afterStepCount: number;
+}
+
+function divider(step: ResearchRecordStep, afterStepCount: number): RegistrationDivider {
+  return { id: step.id, receivedAt: step.receivedAt, app: step.app, question: registrationQuestion(step), afterStepCount };
+}
 
 export interface ResearchRecordDownload {
   research: string;
   stepCount: number;
   steps: ResearchRecordStep[];
   notices?: ResearchRecordNotice[];
-  integrity: { format: typeof RESEARCH_RECORD_FORMAT | typeof accountFormat; sha256: string };
+  registrationDividers?: RegistrationDivider[];
+  integrity: { format: typeof RESEARCH_RECORD_FORMAT | typeof accountFormat | typeof timelineFormat; sha256: string };
 }
 
 /** SHA-256 of UTF-8 JSON.stringify lines, each ending in LF. The first is [format, scope, step count]
- * or, for an account-wide file, [format, scope, step count, dated notices]. Each following line is one entire step. */
-export function createResearchRecordDigest(research: string, stepCount: number, notices?: ResearchRecordNotice[]): Hash {
-  const header = notices === undefined ? [RESEARCH_RECORD_FORMAT, research, stepCount] : [accountFormat, research, stepCount, notices];
+ * or, for an account-wide file, [format, scope, step count, dated notices]. Each member step has its own line.
+ * An ungrouped timeline ends with one extra JSON line of chronological registration markers. */
+export function createResearchRecordDigest(research: string, stepCount: number, notices?: ResearchRecordNotice[], timeline = false): Hash {
+  const header = notices === undefined ? [timeline ? timelineFormat : RESEARCH_RECORD_FORMAT, research, stepCount]
+    : [accountFormat, research, stepCount, notices];
   return createHash("sha256").update(JSON.stringify(header)).update("\n");
 }
 
@@ -56,13 +72,29 @@ export function verifyResearchRecordDownload(value: unknown): asserts value is R
     if (value.research !== "all" || !Array.isArray(value.notices) || !value.notices.every(validNotice)) throw new Error(invalid);
     notices = value.notices;
   }
-  if (value.integrity.format !== (notices === undefined ? RESEARCH_RECORD_FORMAT : accountFormat)) throw new Error(invalid);
-  const hash = createResearchRecordDigest(value.research, value.steps.length, notices);
+  const timeline = value.registrationDividers !== undefined;
+  if (timeline && (value.research !== "ungrouped" || !Array.isArray(value.registrationDividers))) throw new Error(invalid);
+  if (value.integrity.format !== (timeline ? timelineFormat : notices === undefined ? RESEARCH_RECORD_FORMAT : accountFormat)) throw new Error(invalid);
+  const hash = createResearchRecordDigest(value.research, value.steps.length, notices, timeline);
   const ids = new Set<string>();
   for (const step of value.steps) {
     if (!validStep(step) || ids.has(step.id)) throw new Error(invalid);
     ids.add(step.id);
     addResearchRecordStep(hash, step);
+  }
+  if (Array.isArray(value.registrationDividers)) {
+    let previous = 0;
+    for (const marker of value.registrationDividers) {
+      if (!object(marker) || typeof marker.id !== "string" || !/^[1-9][0-9]*$/u.test(marker.id) || ids.has(marker.id) ||
+        typeof marker.receivedAt !== "string" || typeof marker.app !== "string" ||
+        (marker.question !== null && typeof marker.question !== "string") || typeof marker.afterStepCount !== "number" ||
+        !Number.isSafeInteger(marker.afterStepCount) || marker.afterStepCount < previous || marker.afterStepCount > value.steps.length) {
+        throw new Error(invalid);
+      }
+      ids.add(marker.id);
+      previous = marker.afterStepCount;
+    }
+    hash.update(JSON.stringify(value.registrationDividers)).update("\n");
   }
   if (value.integrity.sha256 !== hash.digest("hex")) throw new Error(invalid);
 }
@@ -72,7 +104,10 @@ const attachmentTitle = "AskRigor research record\n";
 
 /** Read the same snapshot twice, with one batch in memory. Do not close the attachment if either pass changes. */
 export async function* researchRecordAttachment(research: string, stepCount: number, question: string | null,
-  read: () => AsyncIterable<ResearchRecordStep>, notices?: ResearchRecordNotice[]): AsyncGenerator<string> {
+  read: () => AsyncIterable<ResearchRecordStep>, notices?: ResearchRecordNotice[],
+  registrationIds?: ReadonlySet<string>): AsyncGenerator<string> {
+  const timeline = research === "ungrouped" && registrationIds !== undefined;
+  const dividers: RegistrationDivider[] = [];
   const fileHash = createHash("sha256");
   const write = (text: string) => { fileHash.update(text); return text; };
   const scope = research === "all" ? "All saved steps in time order." : research === "ungrouped"
@@ -88,27 +123,51 @@ export async function* researchRecordAttachment(research: string, stepCount: num
     }
     yield write("\n");
   }
-  const readableDigest = createResearchRecordDigest(research, stepCount, notices);
+  const readableDigest = createResearchRecordDigest(research, stepCount, notices, timeline);
   let count = 0;
   for await (const step of read()) {
+    if (registrationIds?.has(step.id)) {
+      const marker = divider(step, count);
+      const label = (marker.question ?? "").replace(/[\s\p{Cc}\p{Cf}]+/gu, " ");
+      yield write(`${REGISTRATION_TIME_ORDER}\n${marker.receivedAt} · ${marker.app}${label ? "\n    > " + label : ""}\n\n`);
+      if (timeline) {
+        dividers.push(marker);
+        continue;
+      }
+    }
     addResearchRecordStep(readableDigest, step);
     yield write(renderResearchRecordStep(step, ++count));
   }
-  if (count !== stepCount) throw new Error("RESEARCH_RECORD_DOWNLOAD_CHANGED");
+  if (count !== stepCount || (timeline && dividers.length !== registrationIds.size)) {
+    throw new Error("RESEARCH_RECORD_DOWNLOAD_CHANGED");
+  }
+  if (timeline) readableDigest.update(JSON.stringify(dividers)).update("\n");
 
   yield write(RESEARCH_RECORD_DATA_HEADING);
   let dataBytes = 0;
   const data = (text: string) => { dataBytes += Buffer.byteLength(text); return write(text); };
   yield data(`{"research":${JSON.stringify(research)},"stepCount":${stepCount},"steps":[`);
-  const dataDigest = createResearchRecordDigest(research, stepCount, notices);
+  const dataDigest = createResearchRecordDigest(research, stepCount, notices, timeline);
+  let seenDividers = 0;
   count = 0;
   for await (const step of read()) {
+    if (timeline && registrationIds.has(step.id)) {
+      if (JSON.stringify(divider(step, count)) !== JSON.stringify(dividers[seenDividers++])) {
+        throw new Error("RESEARCH_RECORD_DOWNLOAD_CHANGED");
+      }
+      continue;
+    }
     yield data((count++ === 0 ? "" : ",\n") + addResearchRecordStep(dataDigest, step));
+  }
+  if (timeline) {
+    if (seenDividers !== dividers.length) throw new Error("RESEARCH_RECORD_DOWNLOAD_CHANGED");
+    dataDigest.update(JSON.stringify(dividers)).update("\n");
   }
   const sha256 = dataDigest.digest("hex");
   if (count !== stepCount || sha256 !== readableDigest.digest("hex")) throw new Error("RESEARCH_RECORD_DOWNLOAD_CHANGED");
-  const metadata = notices === undefined ? "" : `,"notices":${JSON.stringify(notices)}`;
-  const format = notices === undefined ? RESEARCH_RECORD_FORMAT : accountFormat;
+  const metadata = timeline ? `,"registrationDividers":${JSON.stringify(dividers)}`
+    : notices === undefined ? "" : `,"notices":${JSON.stringify(notices)}`;
+  const format = timeline ? timelineFormat : notices === undefined ? RESEARCH_RECORD_FORMAT : accountFormat;
   yield data(`]${metadata},"integrity":${JSON.stringify({ format, sha256 })}}`);
   yield `\nASKRIGOR-RECORD-END v1 ${dataBytes} ${fileHash.digest("hex")}\n`;
 }

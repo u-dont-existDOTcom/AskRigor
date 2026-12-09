@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type {
   ResearchRecordGroup, ResearchRecordNotice, ResearchRecordStep, ResearchRecordStore,
 } from "@askrigor/evidence-repository";
+import { REGISTRATION_TIME_ORDER, registrationQuestion } from "./research-record-reconstruction.js";
 import { atlasPageProblems } from "./page-guard.js";
 import { ACCOUNT_PATH, hiddenFields, html, page, type AtlasPageReader, type SafeHtml } from "./pages.js";
 
@@ -10,7 +11,7 @@ export const RECORD_ALL_DOWNLOAD_PATH = `${RECORD_PATH}/all/download`;
 export const RECORD_PAGE_SIZE = 5;
 
 export type AtlasResearchRecord = Pick<ResearchRecordStore, "setPreference" | "list" | "steps" | "exportIds" | "stepsById" |
-  "deleteConfirmed"> & {
+  "deleteConfirmed" | "ungroupedTimelineIds"> & {
   isDevAccount(accountKey: string): boolean;
   enabled(accountKey: string): Promise<boolean>;
 };
@@ -62,7 +63,7 @@ ${hiddenFields(token, ACCOUNT_PATH)}
 }
 
 export function recordSection(enabled: boolean, groups: ResearchRecordGroup[], notices: ResearchRecordNotice[],
-  isDevAccount: boolean, token: (purpose: string) => string, deletion: ReturnType<typeof recordDeletion>): SafeHtml {
+  isDevAccount: boolean, token: (purpose: string) => string, deletion: ReturnType<typeof recordDeletion>, hasContextOnlyTimeline: boolean): SafeHtml {
   return html`<section aria-labelledby="my-research-record">
 <h2 id="my-research-record">My research record</h2>
 <p>Save what your app sends to each AskRigor tool and what the tool returns, including private details. AskRigor keeps it
@@ -91,6 +92,7 @@ ${groups.length ? html`<ul class="finding-list">${groups.map((group) => html`<li
     group.id === "ungrouped" ? " · No exact research link" :
       ` · ${group.finalized ? "Reached final check" : "No final check recorded"} · ${group.findingsSaved
         ? "Findings saved" : "No saved findings recorded"}`}</p></li>`)}</ul>` : html`<p>No steps saved.</p>`}
+${hasContextOnlyTimeline ? html`<p><a href="${groupPath("ungrouped")}">View registration times</a></p>` : ""}
 ${groups.length || notices.length
     ? deleteForm(`${RECORD_PATH}/delete-all`, token(deletion.purpose), deletion, "Delete my entire research record", true) : ""}
 </section>`;
@@ -119,7 +121,7 @@ function stepSummary(step: ResearchRecordStep): string {
 }
 
 export function renderResearchRecord(groupId: string, steps: ResearchRecordStep[], offset: number, more: boolean,
-  deletion: ReturnType<typeof recordDeletion>, deleteToken: string, reader: AtlasPageReader): string {
+  deletion: ReturnType<typeof recordDeletion>, deleteToken: string, reader: AtlasPageReader, registrationIds: ReadonlySet<string> = new Set()): string {
   const path = groupPath(groupId);
   const title = groupId === "ungrouped" ? "Ungrouped steps" : "Research steps";
   return page({
@@ -128,7 +130,9 @@ export function renderResearchRecord(groupId: string, steps: ResearchRecordStep[
     body: html`<p><a href="${ACCOUNT_PATH}#my-research-record">My research record</a></p>
 <h1>${title}</h1>
 <p><a href="${path}/download" download>Download ${groupId === "ungrouped" ? "these steps" : "this research"} as a text file for a new chat</a></p>
-<ol start="${offset + 1}">${steps.map((step) => html`<li><details>
+<ol start="${offset + 1}">${steps.map((step) => registrationIds.has(step.id) ? html`<li><strong>${REGISTRATION_TIME_ORDER}</strong>
+<p>${step.receivedAt} · ${appNames[step.app] ?? step.app} · <bdi class="record-text">${registrationQuestion(step) ?? "No recorded question"}</bdi></p></li>`
+  : html`<li><details>
 <summary><bdi class="record-text">${stepSummary(step)}</bdi></summary>
 <p>${step.receivedAt} · ${appNames[step.app] ?? step.app} · ${step.route}</p>
 ${step.cut ? html`<p>Only part of this call was saved.</p>` : ""}
@@ -139,6 +143,7 @@ ${step.cut ? html`<p>Only part of this call was saved.</p>` : ""}
   html`<a href="${path}?offset=${Math.max(0, offset - RECORD_PAGE_SIZE)}">Previous steps</a> `}
 ${more ? html`<a href="${path}?offset=${offset + steps.length}">Next steps</a>` : ""}</nav>
 ${groupId === "ungrouped" ? "" : html`<p>Deleting this research keeps any steps also used by another saved research.</p>`}
-${deleteForm(`${path}/delete`, deleteToken, deletion, groupId === "ungrouped" ? "Delete the ungrouped steps" : "Delete this research")}`,
+${deletion.expected.length ? deleteForm(`${path}/delete`, deleteToken, deletion,
+    groupId === "ungrouped" ? "Delete the ungrouped steps" : "Delete this research") : ""}`,
   });
 }

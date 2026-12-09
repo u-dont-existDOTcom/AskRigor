@@ -6,7 +6,7 @@ import type { ResearchRecordEntry, ResearchRecordStore } from "@askrigor/evidenc
 import { withinDeadline } from "./deadline.js";
 import { fullCallLogByDefault, scrubResearchJson } from "./research-full-call-log.js";
 import { FINALIZE_RESEARCH_CONTRACT, parseFinalizeResearchInput } from "./research-finalization-gate.js";
-import { researchReceiptSecretFromEnv } from "./research-receipts.js";
+import { plainAnswerAccountBinding, RESEARCH_RECEIPT_MAX_CHARACTERS, researchReceiptSecretFromEnv, verifyResearchReceipt } from "./research-receipts.js";
 import { readResearchMenu } from "./research-steering.js";
 
 type FinishedCall = Pick<ResearchRecordEntry, "tool" | "app" | "accountKey" | "receivedAt" | "arguments" | "result">;
@@ -23,14 +23,15 @@ function chatHint(app: string, meta: unknown): string | undefined {
 
 /** Receipt fields are server outputs. Never index receipt-like words in user prose, questions or search results. */
 export function researchRecordGrouping(call: FinishedCall, meta?: unknown,
-  secret = process.env.ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL ?? researchReceiptSecretFromEnv()): ResearchRecordGrouping {
+  env: NodeJS.ProcessEnv = process.env): ResearchRecordGrouping {
   const group: ResearchRecordGrouping = {};
   const args = object(call.arguments);
   const reply = object(call.result);
   const body = object(reply.structuredContent);
   const hint = chatHint(call.app, meta);
-  if (secret && hint !== undefined) {
-    group.conversationDigest = createHmac("sha256", secret)
+  const identitySecret = env.ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL;
+  if (identitySecret && hint !== undefined) {
+    group.conversationDigest = createHmac("sha256", identitySecret)
       .update(JSON.stringify(["research-record/chatgpt/v1", call.accountKey, hint])).digest("hex");
   }
 
@@ -40,6 +41,8 @@ export function researchRecordGrouping(call: FinishedCall, meta?: unknown,
     const checked = call.tool === "finalize_research" && (body.status === "passed" || body.status === "blocked") &&
       Array.isArray(body.refused_receipts);
     if (token(body.gemini_receipt, "ar-ge1.")) group.receipts = [digest(body.gemini_receipt)];
+    if (call.tool === "load_protocol" && args.protocol === "hrp" && args.section === "index" && args.run === undefined &&
+        body.ok === true && Array.isArray(body.index) && group.receipts && token(body.run, "ar-gr1.")) group.runStart = true;
     if (group.receipts !== undefined || checked) {
       const run = body.run ?? args.run;
       if (token(run, "ar-gr1.")) group.registration = digest(run);
@@ -55,28 +58,51 @@ export function researchRecordGrouping(call: FinishedCall, meta?: unknown,
     return group;
   }
 
-  const issued = new Set<string>();
-  for (const receipt of [body.research_receipt, body.finalization_receipt]) {
-    if (token(receipt, "rr1~")) issued.add(digest(receipt));
+  const signing = researchReceiptSecretFromEnv(env);
+  const received = new Date(call.receivedAt);
+  function readSigned(receipt: unknown, issuedByThisCall = false) {
+    if (!signing || !token(receipt, "rr1~") || !Number.isFinite(received.getTime())) return;
+    // Imported calls are checked at their original time. A long call can finish well after it started.
+    // For its own output only, allow its authenticated issue time to fall after receipt of the request.
+    const issued = Number(receipt.split("~", 4)[3]) * 1000;
+    const at = issuedByThisCall && Number.isFinite(issued) && issued > received.getTime() ? new Date(issued) : received;
+    const read = verifyResearchReceipt(receipt, { secret: signing, now: () => at });
+    if (!read.ok || (read.kind === "plain_answer" && read.claims.acct !== plainAnswerAccountBinding(signing, call.accountKey))) return;
+    return read;
   }
-  // HRP core and some signed error results carry their receipt in a dedicated text block alone.
+  const candidates = new Set<unknown>([body.research_receipt, body.finalization_receipt]);
+  // HRP core and signed error results can carry their issued token only in a dedicated text block.
   if (Array.isArray(reply.content)) for (const block of reply.content) {
     const item = object(block);
     if (item.type !== "text" || typeof item.text !== "string" || !item.text.startsWith("research_receipt: rr1~")) continue;
     const receipt = /^research_receipt: (rr1~[^\s]+)(?:\s|$)/u.exec(item.text)?.[1];
-    if (receipt !== undefined) issued.add(digest(receipt));
+    if (receipt) candidates.add(receipt);
   }
-  if (issued.size > 0) group.receipts = [...issued];
-  if (call.tool === "manage_research_access" && body.ok === true) {
-    if (args.action === "register_plain_answer" && token(body.research_receipt, "rr1~plain_answer~")) {
-      group.registration = digest(body.research_receipt);
+  const issued = new Set<string>();
+  const targets = new Set<string>();
+  for (const candidate of candidates) {
+    if (typeof candidate !== "string" || candidate.length > RESEARCH_RECEIPT_MAX_CHARACTERS ||
+        !/^rr1~[a-z_]+~[^~\s]*~[0-9]{1,12}~[A-Za-z0-9_-]{22}$/u.test(candidate)) continue;
+    // This fingerprint compares exact bytes with a final check's actual verdict, even if the historical
+    // signing key has since rotated. It grants no target or registration membership on its own.
+    issued.add(digest(candidate));
+    const read = readSigned(candidate, true);
+    if (!read) continue;
+    if (typeof read.claims.target === "string" && /^[a-f0-9]{12}$/u.test(read.claims.target)) targets.add(read.claims.target);
+    if (call.tool === "manage_research_access" && body.ok === true && args.action === "register_plain_answer" &&
+        candidate === body.research_receipt && read.kind === "plain_answer") {
+      group.registration = digest(candidate);
       const question = object(args.plainAnswer).researchTarget;
       if (typeof question === "string") group.question = question;
-    } else if (args.action === "plan_research" && body.researchMenu !== undefined) {
-      const menu = readResearchMenu(object(args.later_inputs));
-      const plain = object(menu.menu).plain_answer_receipt;
-      if (token(plain, "rr1~plain_answer~")) group.registration = digest(plain);
     }
+  }
+  if (issued.size) group.receipts = [...issued];
+  if (targets.size === 1) group.targetDigest = [...targets][0];
+  if (call.tool === "manage_research_access" && body.ok === true && args.action === "plan_research" &&
+      object(body.researchMenu).target_matches_plain_answer === true) {
+    const menu = readResearchMenu(object(args.later_inputs));
+    const plain = object(menu.menu).plain_answer_receipt;
+    if (typeof plain === "string" && readSigned(plain)?.kind === "plain_answer") group.registration = digest(plain);
   }
   if (call.tool === "save_research_findings" && (body.status === "saved" || body.status === "existing_card") &&
     token(args.finalization_receipt, "rr1~finalization~")) {
@@ -198,7 +224,7 @@ export class ResearchRecordCapture {
         ? researchRecordMessage(call.result as Record<string, unknown>, notice) : call.result;
       const clean = { ...call, arguments: JSON.parse(scrubResearchJson(argumentsToKeep, scrub)) as unknown,
         result: JSON.parse(scrubResearchJson(result, scrub)) as unknown };
-      const grouping = researchRecordGrouping(clean, meta, this.options.env?.ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL);
+      const grouping = researchRecordGrouping(clean, meta, this.options.env);
       const saved = await this.wait(this.store.append({ ...clean, callId, grouping }, dev));
       if (saved) return notice;
       // The locked write can decline after the first read (pause, erase, revoke).

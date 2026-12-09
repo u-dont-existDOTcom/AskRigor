@@ -1236,10 +1236,13 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       runtime.fullCallLog?.read(key).catch(() => undefined),
       runtime.researchRecord === undefined ? undefined : Promise.all([
         runtime.researchRecord.enabled(key), runtime.researchRecord.list(key),
-      ]).then(([enabled, { groups, notices }]) => {
+      ]).then(async ([enabled, { groups, notices }]) => {
         const deletion = recordDeletion(groups, "all");
+        const record = runtime.researchRecord!;
+        const contextOnly = groups.length > 0 && !groups.some(group => group.id === "ungrouped") &&
+          (await record.ungroupedTimelineIds(key, { limit: 1 })).length > 0;
         return {
-          researchRecord: recordSection(enabled, groups, notices, runtime.researchRecord!.isDevAccount(key), token, deletion),
+          researchRecord: recordSection(enabled, groups, notices, record.isDevAccount(key), token, deletion, contextOnly),
           forgetRecord: { summary: deletion.summary, snapshot: deletion.snapshot, csrf: token("forget:" + deletion.purpose) },
         };
       }).catch(() => ({ researchRecord: html`<h2 id="my-research-record">My research record</h2>
@@ -1280,7 +1283,10 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     const group = route.groupId;
     const notFound = () => write(response, 404, HTML, renderAtlasNotFound(), privateHeaders, clear);
     if (route.kind === "record-download") {
-      const ids = await store.exportIds(key, group);
+      const timeline = group === "ungrouped" || whole ? await store.ungroupedTimelineIds(key, { allSteps: whole }) : undefined;
+      const ids = timeline ? timeline.map(row => row.id) : await store.exportIds(key, group);
+      const registrationIds = new Set(timeline?.filter(row => row.registrationDivider).map(row => row.id));
+      const memberCount = group === "ungrouped" ? ids.length - registrationIds.size : ids.length;
       const notices = whole ? (await store.list(key)).notices : undefined;
       if (!ids.length && (notices === undefined || (!notices.length && !await store.enabled(key)))) return notFound();
       const question = whole || group === "ungrouped" || request.method === "HEAD" ? null :
@@ -1301,17 +1307,24 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
           yield* page;
         }
       }
-      await pipeline(Readable.from(researchRecordAttachment(group, ids.length, question, snapshot, notices)), response);
+      await pipeline(Readable.from(researchRecordAttachment(group, memberCount, question, snapshot, notices, registrationIds)), response);
       return;
     }
+    const page = { offset, limit: RECORD_PAGE_SIZE + 1 };
+    const timeline = group === "ungrouped" ? await store.ungroupedTimelineIds(key, page) : undefined;
     const [rows, { groups }] = await Promise.all([
-      store.steps(key, group, { offset, limit: RECORD_PAGE_SIZE + 1 }), store.list(key),
+      timeline === undefined ? store.steps(key, group, page) : store.stepsById(key, timeline.map(item => item.id)),
+      store.list(key),
     ]);
+    if (timeline && (rows.length !== timeline.length || rows.some((row, i) => row.id !== timeline[i]!.id))) {
+      write(response, 409, TEXT, "Your record changed. Reload this page.\n", privateHeaders, clear);
+      return;
+    }
     const deletion = recordDeletion(groups, group);
-    if (!rows.length || !deletion.expected.length) return notFound();
+    if (!rows.length || (!timeline && !deletion.expected.length)) return notFound();
     const rendered = renderResearchRecord(group, rows.slice(0, RECORD_PAGE_SIZE), offset,
       rows.length > RECORD_PAGE_SIZE, deletion, csrfToken(runtime.settings, session, deletion.purpose),
-      await readerFor(runtime, ACCOUNT_PATH, session));
+      await readerFor(runtime, ACCOUNT_PATH, session), new Set(timeline?.filter(row => row.registrationDivider).map(row => row.id)));
     if (privateRecordPageProblems(rendered).length) throw new Error("ATLAS_PAGE_REFUSED");
     write(response, 200, HTML, rendered, privateHeaders, clear);
   };
@@ -2049,6 +2062,7 @@ export function atlasParticipationFromEnv(env: NodeJS.ProcessEnv = process.env, 
             return shared.researchRecord!.list(key);
           },
           steps: shared.researchRecord.steps.bind(shared.researchRecord),
+          ungroupedTimelineIds: shared.researchRecord.ungroupedTimelineIds.bind(shared.researchRecord),
           exportIds: shared.researchRecord.exportIds.bind(shared.researchRecord),
           stepsById: shared.researchRecord.stepsById.bind(shared.researchRecord),
           deleteConfirmed: shared.researchRecord.deleteConfirmed.bind(shared.researchRecord),

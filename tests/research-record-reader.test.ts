@@ -9,10 +9,11 @@ const timestamp = "2024-12-01T00:12:30.123456Z";
 
 describe("private research record terminal reader", () => {
   it("requires an interactive terminal and one account reference or key for summaries and steps", () => {
-    for (const args of [["list", accountKey], ["steps", accountKey, groupId, from, to]]) {
+    for (const args of [["list", accountKey], ["steps", accountKey, groupId, from, to], ["hints", accountKey, from, to]]) {
       expect(() => researchRecordReaderRequest(args, false)).toThrow("interactive terminal");
     }
-    for (const args of [[], ["list"], ["list", accountKey.slice(0, 11)], ["list", accountKey, groupId],
+    for (const args of [[], ["list"], ["list", accountKey.slice(0, 11)], ["list", accountKey, groupId], ["hints", accountKey], ["hints", accountKey, to, from],
+      ["hints", accountKey, groupId, from, to],
       ["steps", accountKey, "*", from, to], ["steps", accountKey, groupId, to, from],
       ["steps", accountKey, groupId, "2024-02-30T00:00:00Z", to],
       ["steps", accountKey, groupId, "2024-12-01T00:00:00-03:00", to]]) {
@@ -29,7 +30,7 @@ describe("private research record terminal reader", () => {
     const groups = [{ id: groupId, day: "2024-12-01", question: "Which papers", app: "chatgpt",
       stepCount: 4, finalized: true, findingsSaved: false }];
     const notices = [{ day: "2024-12-01", kind: "failed" as const, count: 2 }];
-    const store = { list: vi.fn(async () => ({ groups, notices })), steps: vi.fn() };
+    const store = { hintCounts: vi.fn(), list: vi.fn(async () => ({ groups, notices })), steps: vi.fn() };
     const lines: string[] = [];
     await printResearchRecord(store, researchRecordReaderRequest(["list", accountKey], true), async (line) => { lines.push(line); }, vi.fn());
     expect(store.list).toHaveBeenCalledExactlyOnceWith(accountKey);
@@ -37,12 +38,28 @@ describe("private research record terminal reader", () => {
     expect(lines.map((line) => JSON.parse(line))).toEqual([{ group: groups[0] }, { notice: notices[0] }]);
   });
 
+  it("prints only each app's counts for the selected account and UTC window, including zeroes", async () => {
+    const counts = ["chatgpt", "claude", "gemini", "other", "unknown"].map((app) => ({
+      app, total: app === "chatgpt" ? 3 : 0, withConversationHint: app === "chatgpt" ? 2 : 0,
+    }));
+    const store = { hintCounts: vi.fn().mockResolvedValue(counts), list: vi.fn(), steps: vi.fn() };
+    const lines: string[] = [];
+    const reference = accountKey.slice(0, 12);
+    const request = researchRecordReaderRequest(["hints", reference, from, to], true);
+    expect(request).toEqual({ mode: "hints", accountKey: reference, from, to });
+    await printResearchRecord(store, request, async (line) => { lines.push(line); }, async () => [accountKey]);
+    expect(store.hintCounts).toHaveBeenCalledExactlyOnceWith(accountKey, from, to);
+    expect(lines.map((line) => JSON.parse(line))).toEqual(counts);
+    expect(store.steps).not.toHaveBeenCalled();
+    expect(store.list).not.toHaveBeenCalled();
+  });
+
   it("resolves a unique displayed reference only within accounts with saved records", async () => {
     const ref = accountKey.slice(0, 12);
     const request = researchRecordReaderRequest(["list", ref], true);
     const resolve = vi.fn().mockResolvedValueOnce([]).mockResolvedValueOnce([accountKey, ref + "b".repeat(52)])
       .mockResolvedValueOnce([groupId]).mockResolvedValueOnce([accountKey]);
-    const store = { list: vi.fn().mockResolvedValue({ groups: [], notices: [] }), steps: vi.fn() };
+    const store = { hintCounts: vi.fn(), list: vi.fn().mockResolvedValue({ groups: [], notices: [] }), steps: vi.fn() };
     const print = vi.fn();
     await printResearchRecord(store, request, print, resolve);
     await expect(printResearchRecord(store, request, print, resolve)).rejects.toThrow("multiple accounts");
@@ -60,7 +77,7 @@ describe("private research record terminal reader", () => {
       structuredContent: { results: [1, 2, 3] } };
     const rows = ["1", "2", "3", "4", "5"].map((id) => ({ id, receivedAt: timestamp, route: "/mcp", app: "chatgpt",
       tool: "read_paper", outcome: "ok", arguments: { query: "synthetic\\quoted" }, result: payload, cut: false }));
-    const store = { list: vi.fn(), steps: vi.fn().mockResolvedValueOnce(rows.slice(0, 4)).mockResolvedValueOnce(rows.slice(4)) };
+    const store = { hintCounts: vi.fn(), list: vi.fn(), steps: vi.fn().mockResolvedValueOnce(rows.slice(0, 4)).mockResolvedValueOnce(rows.slice(4)) };
     const lines: string[] = [];
     await printResearchRecord(store, researchRecordReaderRequest(["steps", accountKey, groupId, from, to], true), async (line) => { lines.push(line); }, vi.fn());
     expect(store.list).not.toHaveBeenCalled();
