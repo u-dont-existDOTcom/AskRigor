@@ -26,6 +26,12 @@ AskRigor sees what a research app sends to its tools. With recording on, ChatGPT
 
 Exercise the ordinary account default, saved choices, simultaneous chats, ambiguous calls, secret removal, full payloads, failed writes, inherited cuts, deletion, terminal and signed-in access, and PostgreSQL role permissions. Replay public synthetic data through the local database, including long reads, repeated results and varied calls. Report the uncompressed payload, actual stored bytes, and extrapolation at 2,000 calls per day. Relation and index space, backups and write-ahead logging must be distinguished from a payload-only measurement.
 
+### Interrupted research acceptance
+
+Run `node --import tsx scripts/reconstruct-research-record.mts DOWNLOADED_FILE` in the checkout to print the private reconstruction locally. The reader takes that attachment as its only research input. It reports the steps in time order with the recorded search terms, dates, counts, source material, relayed notes, explicit drafts and any visible cuts. It uses no model and makes no network requests. A draft can be recovered only when an app has sent its text. The download carries a count and checksum so a partial transfer or accidental change to the complete data is detectable. These check the exported steps; a call missed before storage still belongs in the account’s dated failure notices.
+
+Compare a single interrupted research with its independent synthetic input, then repeat with two interleaved researches on one account. No final check may supply membership in either case. A missing step, missing note, substituted source result, missing supplied draft or undisclosed cut fails the acceptance.
+
 ### Local PostgreSQL replay
 
 `npm run contributor-access:postgres-acceptance` runs a 150-call research through the restricted write role, using only synthetic identifiers and tracked public prose. It includes 98 search pages, 50 full-text reads (40 distinct, 24,000 to 47,400 characters), registration and a final check. There were 140 distinct results. The projection scales this particular mix by 2,000/150, rounded up to whole bytes.

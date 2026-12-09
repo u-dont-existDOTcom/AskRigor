@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { researchAccountKeyForSubject, type ResearchRecordGroup, type ResearchRecordStep } from "@askrigor/evidence-repository";
+import { FULL_CALL_LOG_TRUNCATED, researchAccountKeyForSubject, type ResearchRecordGroup, type ResearchRecordStep } from "@askrigor/evidence-repository";
+import { verifyResearchRecordDownload } from "../apps/research-mcp/src/atlas/research-record-download.js";
 import {
   privateRecordPageProblems, RECORD_PATH, type AtlasResearchRecord,
 } from "../apps/research-mcp/src/atlas/research-record-pages.js";
@@ -21,8 +23,8 @@ function group(id: string, stepCount: number): ResearchRecordGroup {
 
 function step(number: number): ResearchRecordStep {
   return { id: String(number), receivedAt: stamp, app: "chatgpt", route: "/mcp", outcome: "answered",
-    tool: "search_pubmed", arguments: { query: `Private words ${number}` },
-    result: { content: [{ type: "text", text: privateWords }], structuredContent: {
+    tool: "search_pubmed", arguments: number === 3 ? null : { query: `Private words ${number}` },
+    result: number === 3 ? '{"arguments":{"query":"incomplete' + FULL_CALL_LOG_TRUNCATED : { content: [{ type: "text", text: privateWords }], structuredContent: {
       pagination: { returned: 2 }, raw_metadata: { total_count: 54 }, data: [1, 2],
     } }, cut: number === 3 };
 }
@@ -123,8 +125,40 @@ describe("the signed-in Atlas research record", () => {
     expect(download.response.headers.get("cache-control")).toBe("private, no-store");
     expect(download.response.headers.get("content-disposition")).toContain("attachment");
     expect(download.response.headers.get("content-type")).toContain("application/json");
-    expect(JSON.parse(download.body)).toEqual({ research: grouped, stepCount: 7, steps: f.rows.get(grouped) });
+    const data: unknown = JSON.parse(download.body);
+    verifyResearchRecordDownload(data);
+    expect(data).toMatchObject({ research: grouped, stepCount: 7, steps: f.rows.get(grouped) });
     expect((await f.get(`${RECORD_PATH}/ungrouped`, f.cookie)).body).toContain("Private words 8");
+  });
+
+  it("lets an offline reader detect a missing step, note, draft, cut marker, or checksum", async () => {
+    const f = await researchFixture();
+    const rows = f.rows.get(grouped)!;
+    rows[0].arguments = { later_inputs: { research_note: "I read the complete synthetic paper." } };
+    rows[1].arguments = { answer: "This is the last synthetic draft." };
+    const { body } = await f.get(`${RECORD_PATH}/${grouped}/download`, f.cookie);
+    const data = JSON.parse(body);
+    // Independent byte recipe for implementations reading the download in another language.
+    const checksum = (record: typeof data) => createHash("sha256").update([
+      JSON.stringify(["askrigor-record-v1", record.research, record.stepCount]),
+      ...record.steps.map((row: unknown) => JSON.stringify(row)), "",
+    ].join("\n"), "utf8").digest("hex");
+    expect(data.integrity.sha256).toBe(checksum(data));
+    const invalid = (change: (copy: typeof data) => void) => {
+      const copy = structuredClone(data);
+      change(copy);
+      expect(() => verifyResearchRecordDownload(copy)).toThrow("RESEARCH_RECORD_DOWNLOAD_INCOMPLETE_OR_CHANGED");
+    };
+    invalid((copy) => { copy.steps.splice(1, 1); });
+    invalid((copy) => { copy.steps.pop(); copy.stepCount--; });
+    invalid((copy) => { copy.steps.reverse(); });
+    invalid((copy) => { delete copy.steps[0].arguments.later_inputs; });
+    invalid((copy) => { copy.steps[1].arguments.answer = "Changed"; });
+    invalid((copy) => { copy.steps[2].result = "A cut with its marker removed"; copy.integrity.sha256 = checksum(copy); });
+    invalid((copy) => { copy.steps[2].cut = false; copy.integrity.sha256 = checksum(copy); });
+    invalid((copy) => { copy.steps[2] = copy.steps[0]; copy.integrity.sha256 = checksum(copy); });
+    invalid((copy) => { copy.research = "ungrouped"; });
+    invalid((copy) => { delete copy.integrity; });
   });
 
   it("refuses to finish a download when a step is deleted mid-transfer", async () => {

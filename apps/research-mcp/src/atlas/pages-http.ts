@@ -107,6 +107,7 @@ import {
   RECORD_PATH, RECORD_PAGE_SIZE, privateRecordPageProblems, recordDeletion, recordSection, renderResearchRecord,
   type AtlasResearchRecord,
 } from "./research-record-pages.js";
+import { addResearchRecordStep, createResearchRecordDigest, RESEARCH_RECORD_FORMAT } from "./research-record-download.js";
 import { renderAtlasResearchRequests } from "./research-requests-page.js";
 import { ownerPageProblems, readPrivateCommentMaps, renderAtlasOwnerPages } from "./owner-pages.js";
 import {
@@ -1281,6 +1282,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       // takes effect immediately, without holding a database transaction while a browser downloads.
       const read = (batch: string[]) => store.stepsById(key, batch);
       async function* chunks() {
+        const digest = createResearchRecordDigest(group, ids.length);
         yield `{"research":${JSON.stringify(group)},"stepCount":${ids.length},"steps":[`;
         let separator = "";
         for (let start = 0; start < ids.length; start += RECORD_PAGE_SIZE) {
@@ -1290,11 +1292,11 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
             throw new Error("RESEARCH_RECORD_DOWNLOAD_CHANGED");
           }
           for (const row of page) {
-            yield separator + JSON.stringify(row);
+            yield separator + addResearchRecordStep(digest, row);
             separator = ",\n";
           }
         }
-        yield "]}\n";
+        yield `],"integrity":${JSON.stringify({ format: RESEARCH_RECORD_FORMAT, sha256: digest.digest("hex") })}}\n`;
       }
       await pipeline(Readable.from(chunks()), response);
       return;

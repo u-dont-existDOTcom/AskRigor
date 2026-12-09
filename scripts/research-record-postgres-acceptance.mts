@@ -1,3 +1,4 @@
+import { verifyReconstruction } from "./research-record-reconstruction-acceptance.mts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
@@ -191,6 +192,8 @@ export async function verifyResearchRecord(context: Context): Promise<void> {
   await seedAccounts(admin, schema);
   try {
     await measureReplay(context, store);
+    await verifyReconstruction(admin, schema, store);
+    checks.push("private_http_download_reconstructs_single_and_interleaved_interrupted_researches");
     assert.equal(await store.append(call(ordinary, 1, Date.now()), false), false, "ordinary accounts default off");
     assert.equal(await store.setPreference(ordinary, true), true);
     const time = Date.now() + 1000;
