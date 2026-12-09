@@ -10,6 +10,7 @@ import { researchAccessPoolOptions } from "../apps/research-mcp/src/config.js";
 import { ResearchRecordCapture } from "../apps/research-mcp/src/research-record-capture.js";
 import { closeAtlasServers, fixture, tokenFor } from "../tests/helpers/atlas-participation-fixture.js";
 import { verifySaveDuringErasure, verifySaveLockPolicy } from "./research-record-concurrent-append-acceptance.mts";
+import { verifyParallelResults } from "./research-record-parallel-results-acceptance.mts";
 
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
 const stepsPerResearch = 10_000;
@@ -139,6 +140,8 @@ export async function verifyLargeRecordDeletion(admin: Pool, accessUrl: string, 
     console.log(JSON.stringify({ concurrent_research_save: { deleted_steps: 20_000, other_account_saved_ms: saveMs,
       deleting_account_unsaved_steps: missed } }));
     checks.push("missed_step_journal_survives_entire_group_erasure_and_replays_each_event_once");
+    await verifyParallelResults(admin, accessUrl, schema, access, atlas.settings.identitySecret, independentSubject, failureDirectory);
+    checks.push("eight_parallel_megabyte_results_survive_a_real_durable_lock_timeout_with_exact_replies_and_no_missed_steps");
     await verifySaveLockPolicy(admin, schema);
     checks.push("short_save_lock_wait_is_scoped_to_three_save_operations_and_restores_the_callers_limit");
 

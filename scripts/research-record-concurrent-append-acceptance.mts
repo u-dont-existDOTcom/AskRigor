@@ -9,7 +9,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { ResearchContributorAccessService, type PostgresResearchContributorAccessStore } from "@askrigor/evidence-repository";
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair } from "jose";
 import { createJwtOAuthResourceServer } from "../apps/research-mcp/src/oauth-resource-server.js";
-import { createAskRigorHttpServer } from "../apps/research-mcp/src/server.js";
+import { createAskRigorHttpServer, type AskRigorHttpServerOptions } from "../apps/research-mcp/src/server.js";
 
 async function until(check: () => Promise<boolean>, message: string) {
   const deadline = performance.now() + 12_000;
@@ -19,29 +19,43 @@ async function until(check: () => Promise<boolean>, message: string) {
   }
 }
 
-export async function verifySaveDuringErasure(admin: Pool, schema: string, access: PostgresResearchContributorAccessStore,
-  identitySecret: Uint8Array, failureDirectory: string, subjects: [string, string], erase: () => Promise<number>) {
-  const service = new ResearchContributorAccessService({ store: access, identitySecret });
-  const [deleting, recording] = subjects.map(s => service.accountKeyForSubject(s));
+export async function signedResearchClients(options: AskRigorHttpServerOptions, subjects: string[]) {
   const issuer = new URL("https://identity.synthetic.invalid/");
   const resource = new URL("https://research.synthetic.invalid/mcp");
   const clientId = "synthetic-concurrent-research";
   const { publicKey, privateKey } = await generateKeyPair("RS256");
   const oauth = createJwtOAuthResourceServer({ resourceUrl: resource, issuerUrl: issuer, allowedClientIds: [clientId],
     jwks: createLocalJWKSet({ keys: [await exportJWK(publicKey)] }) });
-  const listener = createAskRigorHttpServer({ publicServerEnabled: true, oauthResourceServer: oauth,
-    researchContributorAccessService: service, researchCallRecord: access.callRecordStore(), researchRecord: access.researchRecordStore(),
-    researchFullCallLog: access.fullCallLogStore(), researchRecordFailureDirectory: failureDirectory });
+  const listener = createAskRigorHttpServer({ ...options, publicServerEnabled: true, oauthResourceServer: oauth });
   await new Promise<void>(resolve => listener.listen(0, "127.0.0.1", resolve));
   const endpoint = new URL("http://127.0.0.1:" + (listener.address() as AddressInfo).port + "/mcp");
   const clients = subjects.map(() => new Client({ name: clientId, version: "1" }));
-  const locker = await admin.connect();
+  async function close() {
+    await Promise.all(clients.map(c => c.close()));
+    await new Promise<void>((resolve, reject) => listener.close(error => error ? reject(error) : resolve()));
+  }
   try {
     for (const [i, subject] of subjects.entries()) {
       const token = await new SignJWT({ sub: subject, client_id: clientId, scope: "research:use" })
         .setProtectedHeader({ alg: "RS256" }).setIssuer(issuer.href).setAudience(resource.href).setExpirationTime("5m").sign(privateKey);
       await clients[i]!.connect(new StreamableHTTPClientTransport(endpoint, { requestInit: { headers: { authorization: "Bearer " + token } } }));
     }
+    return { clients, close };
+  } catch (error) {
+    await close();
+    throw error;
+  }
+}
+
+export async function verifySaveDuringErasure(admin: Pool, schema: string, access: PostgresResearchContributorAccessStore,
+  identitySecret: Uint8Array, failureDirectory: string, subjects: [string, string], erase: () => Promise<number>) {
+  const service = new ResearchContributorAccessService({ store: access, identitySecret });
+  const [deleting, recording] = subjects.map(s => service.accountKeyForSubject(s));
+  const { clients, close } = await signedResearchClients({ researchContributorAccessService: service,
+    researchCallRecord: access.callRecordStore(), researchRecord: access.researchRecordStore(),
+    researchFullCallLog: access.fullCallLogStore(), researchRecordFailureDirectory: failureDirectory }, subjects);
+  const locker = await admin.connect();
+  try {
     const manifest = (client: Client, note: string) => client.callTool({ name: "get_protocol_manifest",
       arguments: { protocol: "hrp", later_inputs: { research_note: note } } }, undefined, { timeout: 12_000 });
 
@@ -114,8 +128,7 @@ export async function verifySaveDuringErasure(admin: Pool, schema: string, acces
     }
   } finally {
     locker.release();
-    await Promise.all(clients.map(c => c.close()));
-    await new Promise<void>((resolve, reject) => listener.close(error => error ? reject(error) : resolve()));
+    await close();
   }
 }
 
