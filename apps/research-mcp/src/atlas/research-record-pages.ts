@@ -4,7 +4,7 @@ import type {
 } from "@askrigor/evidence-repository";
 import { DISCONNECTED_REPLY, REGISTRATION_TIME_ORDER, registrationQuestion } from "./research-record-reconstruction.js";
 import { atlasPageProblems } from "./page-guard.js";
-import { ACCOUNT_PATH, hiddenFields, html, page, type AtlasPageReader, type SafeHtml } from "./pages.js";
+import { ACCOUNT_PATH, FULL_CALL_LOG_DELETION_NOTICE, hiddenFields, html, page, type AtlasPageReader, type SafeHtml } from "./pages.js";
 
 export const RECORD_PATH = "/atlas/account/research-record";
 export const RECORD_ALL_DOWNLOAD_PATH = `${RECORD_PATH}/all/download`;
@@ -57,7 +57,7 @@ function deleteForm(path: string, token: string, deletion: ReturnType<typeof rec
   return html`<form method="post" action="${path}">
 ${hiddenFields(token, ACCOUNT_PATH)}
 <input type="hidden" name="snapshot" value="${deletion.snapshot}">
-<label><input type="checkbox" name="confirm" value="yes" required> Delete ${deletion.summary}${includesNotices ? " and any incomplete-step notices" : ""}.</label>
+<label><input type="checkbox" name="confirm" value="yes" required> Delete ${deletion.summary}${includesNotices ? " and any incomplete-step notices" : ""}. ${FULL_CALL_LOG_DELETION_NOTICE}</label>
 <button type="submit" class="quiet">${label}</button>
 </form>`;
 }

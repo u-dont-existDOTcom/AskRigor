@@ -280,7 +280,7 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
         const outcome = signInRefused || rpcKind === "validation_error" || response.isError === true
           ? "refused" : rpcKind !== undefined ? "failed" : "answered";
         const fullEntry: Omit<ResearchFullCallLogEntry, "payload"> = {
-          account_key: fullAccountKey, received_at: receivedAt.toISOString(),
+          account_key: fullAccountKey, call_id: write.callId, received_at: receivedAt.toISOString(),
           duration_ms: Math.min(86_400_000, Math.max(0, Math.round(durationMs))),
           route: this.route, app, tool, outcome,
           ...(/^(?:[a-z_][a-z0-9_]{0,63}|-[0-9]{1,10})$/u.test(errorCode) ? { error_code: errorCode } : {}),

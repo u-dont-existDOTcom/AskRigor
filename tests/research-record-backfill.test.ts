@@ -61,9 +61,9 @@ describe("W33 research record backfill", () => {
 
   it("checks consent before returning payloads, preserves the source identity and groups only intact calls", async () => {
     const key = "a".repeat(64);
-    const row = { id: "10", account_key: key, received_at: "2026-12-08T01:02:03Z", app: "chatgpt", route: "/mcp",
+    const row = { id: "10", call_id: null, account_key: key, received_at: "2026-12-08T01:02:03Z", app: "chatgpt", route: "/mcp",
       tool: "read_source", outcome: "answered", dev_default: true, payload: '{"arguments":{"id":"a"},"result":null}' };
-    const cut = { ...row, id: "11", payload: '{"arguments":' + FULL_CALL_LOG_TRUNCATED };
+    const cut = { ...row, id: "11", call_id: "99f10aa4-54e5-450a-a806-5a2b397bca1a", payload: '{"arguments":' + FULL_CALL_LOG_TRUNCATED };
     let firstPage = true;
     const query = vi.fn(async (sql: string, _args?: unknown[]) => {
       if (sql.includes("FROM research_full_call_log l")) {
@@ -86,7 +86,8 @@ describe("W33 research record backfill", () => {
     expect(select).toContain("l.id <= p.upper_id AND (l.received_at,l.id) > (p.last_received_at,p.last_id)");
     expect(select).toContain("ORDER BY l.received_at,l.id LIMIT 16");
     expect(parameters).toEqual([devReferences]);
-    expect(query.mock.calls.slice(7, 10)).toEqual([
+    expect(query.mock.calls.slice(7, 11)).toEqual([
+      [expect.stringContaining("UPDATE research_full_call_log SET call_id"), [[row.id]]],
       [expect.stringContaining("UPDATE research_record_import_progress SET last_received_at"), [cut.received_at, cut.id]],
       ["COMMIT"], ["BEGIN"],
     ]);
@@ -96,7 +97,7 @@ describe("W33 research record backfill", () => {
     });
     expect(query.mock.calls[5][1]).toEqual([key, true, "log:10", row.received_at, row.route, row.app, row.tool,
       row.outcome, '{"id":"a"}', 'null', { receipts: ["b".repeat(64)], targetDigest: "c".repeat(12), question: "Paper ��" }, false]);
-    expect(query.mock.calls[6][1]).toEqual([key, true, "log:11", row.received_at, row.route, row.app, row.tool,
+    expect(query.mock.calls[6][1]).toEqual([key, true, cut.call_id, row.received_at, row.route, row.app, row.tool,
       row.outcome, "null", JSON.stringify(cut.payload), {}, true]);
   });
 

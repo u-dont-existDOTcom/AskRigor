@@ -8,6 +8,8 @@ export const FULL_CALL_LOG_TRUNCATED = "\n[AskRigor full call log: payload cut a
 
 export interface ResearchFullCallLogEntry {
   account_key: string;
+  /** Shared with this call's durable research step when both stores keep it. Older log rows have no link. */
+  call_id?: string;
   received_at: string;
   duration_ms: number;
   route: ResearchLogRoute;
@@ -31,10 +33,13 @@ export class PostgresResearchFullCallLogStore implements ResearchFullCallLogStor
 
   async record(entry: ResearchFullCallLogEntry, enabledByDefault: boolean): Promise<boolean> {
     const cap = enabledByDefault ? FULL_CALL_LOG_DEV_DAILY_CALLS : FULL_CALL_LOG_OPT_IN_DAILY_CALLS;
+    const values: unknown[] = [entry.account_key, enabledByDefault, entry.received_at, entry.duration_ms, entry.route,
+      entry.app, entry.tool, entry.outcome, entry.error_code ?? null, entry.sign_in ?? null, entry.payload, cap];
+    const link = entry.call_id === undefined ? "" : ",$13::uuid";
+    if (entry.call_id !== undefined) values.push(entry.call_id);
     const { rows } = await this.pool.query<{ saved: boolean }>(
-      "SELECT " + this.schema + ".append_research_full_call_log($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) AS saved",
-      [entry.account_key, enabledByDefault, entry.received_at, entry.duration_ms, entry.route, entry.app, entry.tool,
-        entry.outcome, entry.error_code ?? null, entry.sign_in ?? null, entry.payload, cap]);
+      "SELECT " + this.schema + ".append_research_full_call_log($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12" + link + ") AS saved",
+      values);
     return rows[0]!.saved;
   }
 

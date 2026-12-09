@@ -1602,6 +1602,10 @@ export function renderAtlasUnavailable(reader?: AtlasPageReader): string {
   });
 }
 
+export const FULL_CALL_LOG_DELETION_NOTICE = "Deleting a step also deletes its matching copy in the full call log. " +
+  "If “Keep my full call log” is on, older copies that cannot be matched can stay for up to 30 days after each call, " +
+  "and turning it off deletes the whole log.";
+
 export interface AtlasAccountView {
   reader: AtlasPageReader;
   tokens: null | { name: string; signOut: string; signOutEverywhere: string; forget: string };
@@ -1710,7 +1714,7 @@ ${hiddenFields(tokens.forget, ACCOUNT_PATH)}
 ${view.forgetRecord ? html`<input type="hidden" name="recordSnapshot" value="${view.forgetRecord.snapshot}">
 <input type="hidden" name="recordCsrf" value="${view.forgetRecord.csrf}">
 <p><input type="checkbox" id="forget-record" name="includeResearchRecord" value="yes">
-<label for="forget-record">Also delete my private research record (${view.forgetRecord.summary}) and any incomplete-step notices.</label></p>` : ""}
+<label for="forget-record">Also delete my private research record (${view.forgetRecord.summary}) and any incomplete-step notices. ${FULL_CALL_LOG_DELETION_NOTICE}</label></p>` : ""}
 <button type="submit" class="quiet">Delete them all</button>
 </form>
 </div>

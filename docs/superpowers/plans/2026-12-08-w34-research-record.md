@@ -46,6 +46,10 @@ Track the original tool arguments and optional note as soon as the server can id
 
 Give MCP account access and the signed-in Atlas participation path a 1,500 ms limit for acquiring a connection, waiting for a query reply and executing a statement. This matches the Atlas reader. A local statement can be canceled by PostgreSQL, while the client deadline also covers a paused or unreachable server. A request can make several reads. On the public manifest the server can still return protocol information, explain that it could not check the account, and warn if it could not confirm the save. A guarded tool must establish access before starting research.
 
+### Deleting a diagnostic copy
+
+For new calls, carry the same random call ID to the diagnostic log and the research record. For an older unlinked diagnostic call, stamp the row at import with a reserved ID derived from its original row number. Require that stamp when deleting, in case the unlogged table later reuses its numerical IDs. Delete the matching copy only when the underlying step is erased, so a step another research still holds survives. Keep a content-free marker until the original call's 30-day diagnostic window ends if a delayed diagnostic write could still arrive. Existing live rows from a writer that omitted the common ID cannot be matched by time, tool or content. Parallel chats can send identical calls, and the diagnostic log can cut their payloads. Warn about those copies at deletion. The separate diagnostic preference also preserves the timings, error codes and sign-in facts that the research record does not store.
+
 ### Local PostgreSQL replay
 
 `npm run contributor-access:postgres-acceptance` runs a 150-call research through the restricted write role, using only synthetic identifiers and tracked public prose. It includes 98 search pages, 50 full-text reads (40 distinct, 24,000 to 47,400 characters), registration and a final check. There were 140 distinct results. The projection scales this particular mix by 2,000/150, rounded up to whole bytes.

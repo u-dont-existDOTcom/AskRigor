@@ -95,6 +95,7 @@ END
 DO \$research_record_grants\$
 BEGIN
   IF to_regclass('living_evidence.research_record_steps') IS NOT NULL THEN
+    GRANT EXECUTE ON FUNCTION living_evidence.append_research_full_call_log(text,boolean,timestamptz,integer,text,text,text,text,text,jsonb,text,integer,uuid) TO askrigor_research_access;
     GRANT SELECT (keep_research_record) ON living_evidence.research_use_accounts TO askrigor_research_access;
     GRANT EXECUTE ON FUNCTION living_evidence.append_research_record(text,boolean,text,timestamptz,text,text,text,text,text,text,jsonb,boolean) TO askrigor_research_access;
     GRANT EXECUTE ON FUNCTION living_evidence.set_research_record_preference(text,boolean,boolean) TO askrigor_research_access;

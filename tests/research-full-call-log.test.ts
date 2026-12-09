@@ -1,8 +1,9 @@
 import type { AddressInfo } from "node:net";
 import type { Server } from "node:http";
+import type { Pool } from "pg";
 import {
   FULL_CALL_LOG_PAYLOAD_BYTES, FULL_CALL_LOG_TRUNCATED, InMemoryResearchContributorAccessStore,
-  RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService, SIGN_IN_REFUSALS,
+  RESEARCH_USE_NOTICE_VERSION, ResearchContributorAccessService, PostgresResearchFullCallLogStore, SIGN_IN_REFUSALS,
   type ResearchErrorLogEntry, type ResearchFullCallLogEntry, type ResearchRecordEntry, type ResearchRecordStore,
 } from "@askrigor/evidence-repository";
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair } from "jose";
@@ -23,7 +24,7 @@ afterEach(async () => {
 });
 
 async function setup(toolChallenge = true, afterVerification?: () => void, record?: ResearchRecordStore,
-  serverCreated?: (server: ReturnType<typeof createAskRigorServer>) => void) {
+  serverCreated?: (server: ReturnType<typeof createAskRigorServer>) => void, configureFullLog = record === undefined) {
   const signing = await generateKeyPair("RS256");
   const other = await generateKeyPair("RS256");
   const jwk = { ...await exportJWK(signing.publicKey), kid: "log-fixture" };
@@ -56,10 +57,11 @@ async function setup(toolChallenge = true, afterVerification?: () => void, recor
       serverCreated?.(server);
       return server;
     } }),
-    ...(record ? { researchRecord: record } : {
+    ...(record ? { researchRecord: record } : {}),
+    ...(configureFullLog ? {
       researchErrorLog: { async record(entry: ResearchErrorLogEntry) { errorRows.push(structuredClone(entry)); }, async sweep() { return 0; } },
       researchFullCallLog: { record: fullWrites, async sweep() { return 0; } },
-    }),
+    } : {}),
   });
   servers.push(http);
   await new Promise<void>((resolve) => http.listen(0, "127.0.0.1", resolve));
@@ -115,6 +117,38 @@ it("captures a finished signed-in call when only the private research record is 
     accountKey: key, tool: "manage_research_access", arguments: { action: "inspect" }, route: "/mcp",
     app: "chatgpt", outcome: "answered", result: { structuredContent: { ok: true } },
   });
+});
+
+it("assigns each concurrent call one private ID shared by its research step and full log copy", async () => {
+  const { rows, store } = privateRecordFixture();
+  const { call, fullRows, key, service, tokenFor } = await setup(true, undefined, store, undefined, true);
+  await service.setKeepFullCallLog(key, true);
+  const bearer = await tokenFor();
+  const responses = await Promise.all(["hrp", "universal"].map((protocol) =>
+    call(bearer, "get_protocol_manifest", { protocol })));
+  await vi.waitFor(() => expect(fullRows).toHaveLength(2));
+  expect(rows).toHaveLength(2);
+  expect(new Set(fullRows.map(row => row.call_id)).size).toBe(2);
+  for (const row of fullRows) {
+    expect(row.call_id).toMatch(/^[0-9a-f-]{36}$/u);
+    const step = rows.find(entry => entry.callId === row.call_id);
+    expect(step).toMatchObject({ accountKey: row.account_key, arguments: JSON.parse(row.payload).arguments });
+    for (const response of responses) expect(response).not.toContain(row.call_id!);
+  }
+});
+
+it("passes the event UUID to the linked full-log append and preserves the earlier 12-argument call", async () => {
+  const query = vi.fn().mockResolvedValue({ rows: [{ saved: true }] });
+  const store = new PostgresResearchFullCallLogStore({ query } as unknown as Pool);
+  const entry: ResearchFullCallLogEntry = { account_key: "a".repeat(64), received_at: "2026-12-09T04:00:00Z",
+    duration_ms: 4, route: "/mcp", app: "chatgpt", tool: "search_pubmed", outcome: "answered", payload: "{}" };
+  const id = "18535281-9ba3-4ced-9df3-b3c41cf86183";
+  await store.record({ ...entry, call_id: id }, true);
+  await store.record(entry, true);
+  const args = [entry.account_key, true, entry.received_at, 4, "/mcp", "chatgpt", "search_pubmed",
+    "answered", null, null, "{}", 2000];
+  expect(query).toHaveBeenNthCalledWith(1, expect.stringContaining("$12,$13::uuid)"), [...args, id]);
+  expect(query).toHaveBeenNthCalledWith(2, expect.stringContaining("$11,$12)"), args);
 });
 
 describe("private research record when a reply cannot be delivered", () => {

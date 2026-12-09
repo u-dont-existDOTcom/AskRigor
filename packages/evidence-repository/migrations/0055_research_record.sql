@@ -68,6 +68,104 @@ CREATE TABLE IF NOT EXISTS research_record_failures (
   PRIMARY KEY (account_key, call_id)
 );
 
+-- The diagnostic log and durable record share only the exact, server-issued call ID. Older W33 rows
+-- are stamped during import with their integer ID encoded in the reserved, zero-high-bits UUID range.
+-- An UNLOGGED identity sequence can reset after a crash: never delete by the old integer alone.
+ALTER TABLE research_full_call_log ADD COLUMN IF NOT EXISTS call_id uuid;
+CREATE UNIQUE INDEX IF NOT EXISTS research_full_call_log_call_id ON research_full_call_log(account_key,call_id)
+  WHERE call_id IS NOT NULL;
+CREATE TABLE IF NOT EXISTS research_full_call_log_erasures (
+  account_key char(64) NOT NULL REFERENCES research_use_accounts ON DELETE CASCADE,
+  call_id uuid NOT NULL,
+  expires_at timestamptz NOT NULL,
+  PRIMARY KEY (account_key,call_id)
+);
+CREATE INDEX IF NOT EXISTS research_full_call_log_erasures_expiry ON research_full_call_log_erasures(expires_at);
+
+CREATE OR REPLACE FUNCTION append_research_full_call_log(
+  p_key text, p_default boolean, p_time timestamptz, p_ms integer, p_route text, p_app text,
+  p_tool text, p_outcome text, p_code text, p_sign_in jsonb, p_payload text, p_cap integer, p_call_id uuid
+) RETURNS boolean LANGUAGE plpgsql SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
+DECLARE
+  eligible boolean;
+  daily_limit integer := LEAST(p_cap, 5000);
+  day_start timestamptz := date_trunc('day', p_time AT TIME ZONE 'UTC') AT TIME ZONE 'UTC';
+BEGIN
+  IF p_key IS NULL OR p_key !~ '^[0-9a-f]{64}$' OR p_cap IS NULL OR p_cap < 1 THEN RETURN false; END IF;
+  SELECT status = 'ACTIVE' AND coalesce(keep_full_call_log, p_default) AND
+    (full_call_log_changed_at IS NULL OR p_time >= full_call_log_changed_at)
+  INTO eligible FROM __SCHEMA__.research_use_accounts WHERE account_key = p_key::char(64) FOR UPDATE;
+  IF p_call_id IS NOT NULL AND (left(p_call_id::text,18) = '00000000-0000-0000' OR EXISTS (
+      SELECT FROM __SCHEMA__.research_full_call_log_erasures WHERE account_key = p_key::char(64) AND call_id = p_call_id)) THEN
+    RETURN false;
+  END IF;
+  IF eligible IS DISTINCT FROM true OR p_time <= clock_timestamp() - interval '720 hours' OR
+    (SELECT count(*) FROM __SCHEMA__.research_full_call_log
+      WHERE account_key = p_key::char(64) AND received_at >= day_start
+        AND received_at < day_start + interval '24 hours') >= daily_limit THEN
+    RETURN false;
+  END IF;
+  INSERT INTO __SCHEMA__.research_full_call_log
+    (account_key, call_id, received_at, duration_ms, route, app, tool, outcome, error_code, sign_in, payload, daily_cap)
+    VALUES (p_key, p_call_id, p_time, p_ms, p_route, p_app, p_tool, p_outcome, p_code, p_sign_in, p_payload, daily_limit)
+    ON CONFLICT (account_key,call_id) WHERE call_id IS NOT NULL DO NOTHING;
+  RETURN FOUND;
+END
+$body$;
+
+-- Preserve the W33 writer's existing signature, consent check and cap for calls without a shared UUID.
+CREATE OR REPLACE FUNCTION append_research_full_call_log(
+  p_key text, p_default boolean, p_time timestamptz, p_ms integer, p_route text, p_app text,
+  p_tool text, p_outcome text, p_code text, p_sign_in jsonb, p_payload text, p_cap integer
+) RETURNS boolean LANGUAGE sql SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
+  SELECT __SCHEMA__.append_research_full_call_log(p_key,p_default,p_time,p_ms,p_route,p_app,p_tool,p_outcome,
+    p_code,p_sign_in,p_payload,p_cap,NULL::uuid)
+$body$;
+
+CREATE OR REPLACE FUNCTION expire_research_full_call_log() RETURNS integer
+LANGUAGE plpgsql SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
+DECLARE removed integer;
+BEGIN
+  DELETE FROM __SCHEMA__.research_full_call_log WHERE received_at <= clock_timestamp() - interval '719 hours';
+  GET DIAGNOSTICS removed = ROW_COUNT;
+  DELETE FROM __SCHEMA__.research_full_call_log_erasures WHERE expires_at <= clock_timestamp();
+  RETURN removed;
+END
+$body$;
+
+-- Fires only for steps actually erased: a step shared by two researches is never removed by deleting one.
+CREATE OR REPLACE FUNCTION erase_research_step_diagnostic() RETURNS trigger
+LANGUAGE plpgsql SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
+DECLARE event_id uuid;
+  legacy_id text;
+BEGIN
+  IF OLD.call_id LIKE 'log:%' THEN
+    legacy_id := substr(OLD.call_id,5);
+    IF legacy_id ~ '^[1-9][0-9]{0,18}$' AND pg_input_is_valid(legacy_id,'bigint') THEN
+      DELETE FROM __SCHEMA__.research_full_call_log
+        WHERE account_key = OLD.account_key AND id = legacy_id::bigint AND call_id = lpad(to_hex(legacy_id::bigint),32,'0')::uuid;
+    END IF;
+  ELSIF OLD.call_id ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+    event_id := OLD.call_id::uuid;
+    DELETE FROM __SCHEMA__.research_full_call_log WHERE account_key = OLD.account_key AND call_id = event_id;
+    -- A full-log save can still be waiting for consent or the account lock. Its original time limits
+    -- eligibility even if a reader pauses and re-enables logging after erasing this research. A NULL choice
+    -- could be enabled by an in-flight writer's developer list, even if the list has changed since.
+    IF OLD.received_at > clock_timestamp() - interval '720 hours'
+        AND EXISTS (SELECT FROM __SCHEMA__.research_use_accounts a WHERE a.account_key = OLD.account_key
+          AND a.status = 'ACTIVE' AND a.keep_full_call_log IS DISTINCT FROM false
+          AND (a.full_call_log_changed_at IS NULL OR OLD.received_at >= a.full_call_log_changed_at)) THEN
+      INSERT INTO __SCHEMA__.research_full_call_log_erasures(account_key,call_id,expires_at)
+        VALUES (OLD.account_key,event_id,OLD.received_at + interval '720 hours') ON CONFLICT DO NOTHING;
+    END IF;
+  END IF;
+  RETURN NULL;
+END
+$body$;
+DROP TRIGGER IF EXISTS research_record_erase_diagnostic ON research_record_steps;
+CREATE TRIGGER research_record_erase_diagnostic AFTER DELETE ON research_record_steps
+FOR EACH ROW EXECUTE FUNCTION erase_research_step_diagnostic();
+
 CREATE OR REPLACE FUNCTION purge_research_record_on_change() RETURNS trigger
 LANGUAGE plpgsql SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
 DECLARE delete_confirmation text := current_setting('askrigor.confirm_research_record_deletion', true);
@@ -419,6 +517,8 @@ LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $
   ORDER BY apps.position
 $body$;
 
+REVOKE ALL ON TABLE research_full_call_log_erasures FROM PUBLIC;
+REVOKE ALL ON FUNCTION append_research_full_call_log(text,boolean,timestamptz,integer,text,text,text,text,text,jsonb,text,integer,uuid),erase_research_step_diagnostic() FROM PUBLIC;
 REVOKE ALL ON FUNCTION research_record_hint_counts(text,timestamptz,timestamptz) FROM PUBLIC;
 REVOKE ALL ON TABLE research_record_steps,research_record_results,research_record_failures FROM PUBLIC;
 REVOKE ALL ON FUNCTION purge_research_record_on_change(),research_record_writable(text,boolean,timestamptz),
@@ -430,10 +530,12 @@ REVOKE ALL ON FUNCTION purge_research_record_on_change(),research_record_writabl
 DO $grants$
 BEGIN
   IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'askrigor_reader') THEN
+    REVOKE ALL ON TABLE research_full_call_log_erasures FROM askrigor_reader;
     REVOKE ALL ON TABLE research_record_steps,research_record_results,research_record_failures,research_record_import_progress FROM askrigor_reader;
     REVOKE ALL ON SEQUENCE research_record_steps_id_seq FROM askrigor_reader;
   END IF;
   IF EXISTS (SELECT FROM pg_roles WHERE rolname = 'askrigor_research_access') THEN
+    GRANT EXECUTE ON FUNCTION append_research_full_call_log(text,boolean,timestamptz,integer,text,text,text,text,text,jsonb,text,integer,uuid) TO askrigor_research_access;
     GRANT SELECT (keep_research_record) ON research_use_accounts TO askrigor_research_access;
     GRANT EXECUTE ON FUNCTION __SCHEMA__.append_research_record(text,boolean,text,timestamptz,text,text,text,text,text,text,jsonb,boolean),
       __SCHEMA__.set_research_record_preference(text,boolean,boolean),

@@ -311,6 +311,40 @@ async function verifyBackfill({ adminUrl, checks }: Context, scenario: "empty" |
       await reader.query("ROLLBACK");
     } finally { reader.release(true); }
 
+    // A legacy backfill records its source row's primary key as log:<id>. Prove this erases the
+    // actual imported rows while an identical diagnostic from the same account/time remains untouched.
+    const deletion = await admin.connect();
+    try {
+      await deletion.query("BEGIN");
+      await deletion.query("SAVEPOINT original_diagnostics");
+      const cloned = await deletion.query(`INSERT INTO ${schema}.research_full_call_log
+        (account_key,received_at,duration_ms,route,app,tool,outcome,payload,daily_cap)
+        SELECT account_key,received_at,duration_ms,route,app,tool,outcome,payload,daily_cap
+        FROM ${schema}.research_full_call_log WHERE account_key=$1 ORDER BY id LIMIT 1 RETURNING id`, [dev]);
+      await new PostgresResearchRecordStore(deletion, schema).deleteAll(dev);
+      assert.deepEqual((await deletion.query(`SELECT id FROM ${schema}.research_full_call_log WHERE account_key=$1`, [dev])).rows, cloned.rows);
+      assert.equal((await deletion.query(`SELECT id FROM ${schema}.research_full_call_log WHERE account_key=$1`, [ordinary])).rowCount, 1);
+      // A crash can empty the UNLOGGED table and reset its identity. A fresh diagnostic can repeat
+      // even the same account, ID, payload and timestamp; only the stamped import belongs to this step.
+      await deletion.query("ROLLBACK TO SAVEPOINT original_diagnostics");
+      const original = (await deletion.query(`SELECT id,received_at::text AS at,payload FROM ${schema}.research_full_call_log
+        WHERE account_key=$1 ORDER BY id LIMIT 1`, [dev])).rows[0];
+      await deletion.query(`TRUNCATE ${schema}.research_full_call_log RESTART IDENTITY`);
+      const reused = await deletion.query(`INSERT INTO ${schema}.research_full_call_log
+        (account_key,received_at,duration_ms,route,app,tool,outcome,payload,daily_cap)
+        VALUES ($1,$2,2,'/mcp','chatgpt','search_pubmed','answered',$3,200) RETURNING id`, [dev, original.at, original.payload]);
+      assert.equal(reused.rows[0].id, original.id);
+      assert.equal((await deletion.query(`SELECT FROM ${schema}.research_record_steps
+        WHERE account_key=$1 AND call_id=$2`, [dev, "log:" + original.id])).rowCount, 1);
+      await new PostgresResearchRecordStore(deletion, schema).deleteAll(dev);
+      assert.deepEqual((await deletion.query(`SELECT id FROM ${schema}.research_full_call_log WHERE account_key=$1`, [dev])).rows,
+        reused.rows, "the later row reusing the UNLOGGED identity must survive");
+    } finally {
+      await deletion.query("ROLLBACK");
+      deletion.release();
+    }
+    checks.push("actual_backfill_log_primary_keys_erase_only_imported_rows_without_matching_by_content_or_time");
+
     const store = new PostgresResearchRecordStore(admin, schema);
     await admin.query(`UPDATE ${schema}.research_use_accounts SET status = 'REVOKED', mode = NULL,
       activated_at = NULL, revoked_at = now() WHERE account_key = $1`, [dev]);
@@ -376,6 +410,78 @@ async function verifySignedTargetBindings({ admin, schema, checks }: Context, st
     checks.push("signed_target_write_time_binding_same_target_ambiguity_registration_dividers_and_shared_source_deletion");
   } finally {
     await admin.query(`DELETE FROM ${schema}.research_use_accounts WHERE account_key = $1`, [key]);
+  }
+}
+
+async function verifyDiagnosticCopyDeletion({ admin, schema, checks, accessStore }: Context, store: PostgresResearchRecordStore) {
+  const key = digest("private record diagnostic copy deletion fixture");
+  const log = accessStore.fullCallLogStore();
+  await admin.query(`INSERT INTO ${schema}.research_use_accounts
+    (account_key,status,mode,activated_at,created_at,updated_at,keep_research_record,keep_full_call_log)
+    VALUES ($1,'ACTIVE','PAID_PRIVATE',now(),now(),now(),true,true)`, [key]);
+  try {
+    const receivedAt = new Date().toISOString();
+    const a = digest("copy deletion chat A"), b = digest("copy deletion chat B"), paper = digest("shared source receipt");
+    const entry = (number: number, grouping: Entry["grouping"], tool = "search_pubmed"): Entry => ({
+      ...call(key, number, 0), receivedAt, tool, arguments: { query: "identical synthetic search" }, grouping,
+    });
+    const aOnly = entry(1, { conversationDigest: a });
+    const bOnly = entry(2, { conversationDigest: b });
+    const shared = entry(3, { conversationDigest: b, receipts: [paper] });
+    const final = entry(4, { conversationDigest: a, verifiedReceipts: [paper], finalized: true }, "finalize_research");
+    const logEntry = (step: Entry) => ({ account_key: key, received_at: step.receivedAt, duration_ms: 2,
+      route: "/mcp" as const, app: "chatgpt" as const, tool: step.tool, outcome: "answered" as const,
+      payload: JSON.stringify({ arguments: step.arguments, result: step.result }) });
+    const linkedCopy = (step: Entry) => log.record({ ...logEntry(step), call_id: step.callId }, false);
+    const copies = async () => (await admin.query(`SELECT call_id FROM ${schema}.research_full_call_log
+      WHERE account_key=$1 ORDER BY call_id NULLS FIRST`, [key])).rows.map((row) => row.call_id);
+    for (const step of [aOnly, bOnly, shared, final]) assert.equal(await store.append(step, false), true);
+    for (const step of [aOnly, bOnly, shared]) assert.equal(await linkedCopy(step), true);
+    assert.equal(await log.record(logEntry(aOnly), false), true, "a diagnostic-only row without a call ID remains eligible");
+    const groupA = digest("conversation:" + a), groupB = digest("conversation:" + b);
+    assert.equal((await store.steps(key, groupA)).length, 3);
+    assert.equal((await store.steps(key, groupB)).length, 2);
+    assert.equal(await store.deleteConfirmed(key, groupA, [{ id: groupA, stepCount: 2 }]), false);
+    assert.deepEqual(await copies(), [null, aOnly.callId, bOnly.callId, shared.callId], "a refused deletion removes no copy");
+
+    // A real rollback restores the step, its diagnostic copy and the right to append the outstanding diagnostic.
+    const tx = await admin.connect();
+    try {
+      await tx.query("BEGIN");
+      await new PostgresResearchRecordStore(tx, schema).deleteGroup(key, groupA);
+      const remaining = await tx.query(`SELECT call_id FROM ${schema}.research_full_call_log
+        WHERE account_key=$1 ORDER BY call_id NULLS FIRST`, [key]);
+      assert.deepEqual(remaining.rows.map((row) => row.call_id), [null, bOnly.callId, shared.callId]);
+    } finally {
+      await tx.query("ROLLBACK");
+      tx.release();
+    }
+    assert.deepEqual(await copies(), [null, aOnly.callId, bOnly.callId, shared.callId]);
+    assert.equal(await store.deleteConfirmed(key, groupA, [{ id: groupA, stepCount: 3 }]), true);
+    assert.deepEqual(await copies(), [null, bOnly.callId, shared.callId], "identical same-time call and shared source kept");
+    assert.equal(await linkedCopy(final), false, "a delayed asynchronous diagnostic cannot recreate the erased research");
+    assert.deepEqual(await copies(), [null, bOnly.callId, shared.callId]);
+    await store.deleteGroup(key, groupB);
+    assert.deepEqual(await copies(), [null], "the shared diagnostic is gone with the final membership");
+
+    const markers = schema + ".research_full_call_log_erasures";
+    const fields = await admin.query("SELECT attname FROM pg_attribute WHERE attrelid=$1::regclass AND attnum>0 AND NOT attisdropped ORDER BY attnum", [markers]);
+    assert.deepEqual(fields.rows.map((row) => row.attname).sort(), ["account_key", "call_id", "expires_at"]);
+    const rights = await admin.query("SELECT relpersistence,has_table_privilege('askrigor_research_access',oid,'SELECT') AS runtime_read FROM pg_class WHERE oid=$1::regclass", [markers]);
+    assert.deepEqual(rights.rows, [{ relpersistence: "p", runtime_read: false }], "a database crash cannot discard the erasure marker");
+    const expiry = await admin.query(`SELECT expires_at=$3::timestamptz + interval '720 hours' AS bounded
+      FROM ${markers} WHERE account_key=$1 AND call_id=$2`, [key, final.callId, receivedAt]);
+    assert.deepEqual(expiry.rows, [{ bounded: true }], "the original call time bounds its erasure marker");
+    await admin.query(`UPDATE ${markers} SET expires_at=clock_timestamp()-interval '1 minute' WHERE account_key=$1 AND call_id=$2`, [key, final.callId]);
+    await log.sweep();
+    assert.equal((await admin.query(`SELECT FROM ${markers} WHERE account_key=$1 AND call_id=$2`, [key, final.callId])).rowCount, 0);
+    const stale = { ...final, receivedAt: new Date(Date.now() - 721 * 3_600_000).toISOString() };
+    assert.equal(await linkedCopy(stale), false, "a call beyond retention stays ineligible without its marker");
+    assert.deepEqual(await copies(), [null]);
+    checks.push("same_millisecond_identical_calls_shared_sources_and_late_diagnostic_writes_erase_by_exact_call_id_only");
+  } finally {
+    await admin.query(`DELETE FROM ${schema}.research_full_call_log WHERE account_key=$1`, [key]);
+    await admin.query(`DELETE FROM ${schema}.research_use_accounts WHERE account_key=$1`, [key]);
   }
 }
 
@@ -494,6 +600,7 @@ export async function verifyResearchRecord(context: Context): Promise<void> {
     await measureReplay(context, store);
     await verifySignedTargetBindings(context, store);
     await verifyDisconnectedWrites(store, checks);
+    await verifyDiagnosticCopyDeletion(context, store);
     await verifyPreferenceBoundaries(context, store);
     await verifyReconstruction(admin, schema, store);
     checks.push("private_http_download_reconstructs_single_and_interleaved_interrupted_researches",

@@ -40,6 +40,7 @@ export function recoverFullCallPayload(text: string): { arguments: unknown; resu
 
 interface HistoricalRow {
   id: string;
+  call_id: string | null;
   account_key: string;
   received_at: string;
   app: string;
@@ -76,7 +77,7 @@ export async function backfillResearchRecord(client: PoolClient, options: Resear
     await client.query("BEGIN");
     // Each page holds at most sixteen 256-KiB W33 payloads. Read the durable cursor at full PostgreSQL precision.
     const { rows } = await client.query<HistoricalRow>(`
-      SELECT l.id::text AS id, l.account_key::text AS account_key,
+      SELECT l.id::text AS id, l.call_id::text AS call_id, l.account_key::text AS account_key,
         to_char(l.received_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS received_at,
         l.route, l.app, l.tool, l.outcome, l.payload, left(l.account_key, 12) = ANY($1::text[]) AS dev_default
       FROM research_full_call_log l JOIN research_use_accounts a USING (account_key)
@@ -89,6 +90,7 @@ export async function backfillResearchRecord(client: PoolClient, options: Resear
       await client.query("DELETE FROM research_record_import_progress WHERE singleton");
       return;
     }
+    const importedLegacyIds: string[] = [];
     for (const row of rows) {
       const payload = recoverFullCallPayload(row.payload);
       const grouping = !payload.cut && options.groupHistoricalResearchCall
@@ -97,7 +99,7 @@ export async function backfillResearchRecord(client: PoolClient, options: Resear
         : {};
       const { rows: appended } = await client.query<{ saved: boolean }>(
         "SELECT append_research_record($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) AS saved",
-        [row.account_key, row.dev_default, "log:" + row.id, row.received_at, row.route, row.app, row.tool,
+        [row.account_key, row.dev_default, row.call_id ?? "log:" + row.id, row.received_at, row.route, row.app, row.tool,
           row.outcome, JSON.stringify(payload.arguments), JSON.stringify(payload.result),
           storedResearchRecordGrouping(grouping), payload.cut]);
       if (!appended[0]?.saved) {
@@ -105,7 +107,15 @@ export async function backfillResearchRecord(client: PoolClient, options: Resear
         const { rows: [check] } = await client.query<{ eligible: boolean }>(
           "SELECT research_record_writable($1,$2,$3) AS eligible", [row.account_key, row.dev_default, row.received_at]);
         if (check?.eligible !== false) throw new Error("RESEARCH_RECORD_BACKFILL_WRITE_FAILED");
+      } else if (row.call_id === null) {
+        importedLegacyIds.push(row.id);
       }
+    }
+    if (importedLegacyIds.length) {
+      // The unlogged table can lose its identity sequence on crash. Mark these exact source rows in the same
+      // transaction as their durable steps; a new legacy row reusing an integer ID will lack this stamp.
+      await client.query("UPDATE research_full_call_log SET call_id = lpad(to_hex(id),32,'0')::uuid " +
+        "WHERE id = ANY($1::bigint[]) AND call_id IS NULL", [importedLegacyIds]);
     }
     const tail = rows[rows.length - 1]!;
     await client.query("UPDATE research_record_import_progress SET last_received_at = $1, last_id = $2 WHERE singleton",

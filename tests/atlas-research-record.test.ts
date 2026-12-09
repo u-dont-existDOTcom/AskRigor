@@ -194,6 +194,25 @@ describe("the signed-in Atlas research record", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
+  it("explains the separate full call log beside each record deletion checkbox", async () => {
+    const f = await researchFixture();
+    const account = await f.get("/atlas/account", f.cookie);
+    const detail = await f.get(`${RECORD_PATH}/${grouped}`, f.cookie);
+    const ungrouped = await f.get(`${RECORD_PATH}/ungrouped`, f.cookie);
+    const notice = "Deleting a step also deletes its matching copy in the full call log. " +
+      "If “Keep my full call log” is on, older copies that cannot be matched can stay for up to 30 days after each call, " +
+      "and turning it off deletes the whole log.";
+    for (const [body, action] of [
+      [account.body, forgetAction],
+      [account.body, `${RECORD_PATH}/delete-all`],
+      [detail.body, `${RECORD_PATH}/${grouped}/delete`],
+      [ungrouped.body, `${RECORD_PATH}/ungrouped/delete`],
+    ] as const) {
+      const form = body.split(`action="${action}"`)[1]?.split("</form>")[0] ?? "";
+      expect(form).toContain(`${notice}</label>`);
+    }
+  });
+
   it("inserts registration dividers in time order without claiming or erasing nearby steps", async () => {
     const f = await researchFixture();
     const registration = (n: number, question: string) => ({ ...step(n), tool: "manage_research_access",
