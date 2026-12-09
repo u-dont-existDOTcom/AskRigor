@@ -530,6 +530,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
     indirectEvidence: z.boolean(),
     fullProtocol: z.boolean(),
     closingComparison: z.boolean(),
+    healthDeclaration: z.boolean(),
     geminiFinalCheck: z.boolean().optional(),
     ownAiPlanner: z.boolean().optional(),
     until: z.iso.datetime().nullable(),

@@ -146,6 +146,7 @@ import {
   claimAccountingModeFromEnv,
   firstLookEnabledFromEnv,
   closingComparisonModeFromEnv,
+  healthDeclarationModeFromEnv,
   crossrefConfigFromEnv,
   devAccountKeysFromEnv,
   dossierPrivacyReadingFromEnv,
@@ -3891,6 +3892,7 @@ function researchSwitchModes(): ResearchSwitchModes {
   return { claimAccounting: claimAccountingModeFromEnv(), hrpCore: hrpCoreModeFromEnv(),
     indirectEvidence: planIndirectModeFromEnv(), fullProtocol: fullProtocolModeFromEnv(),
     closingComparison: closingComparisonModeFromEnv(), geminiFinalCheck: geminiFinalCheckModeFromEnv(),
+    healthDeclaration: healthDeclarationModeFromEnv(),
     ownAiPlanner: ownAiPlannerModeFromEnv() };
 }
 

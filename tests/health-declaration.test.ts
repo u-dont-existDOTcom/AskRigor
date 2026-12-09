@@ -1,5 +1,12 @@
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION,
+  ResearchContributorAccessService } from "@askrigor/evidence-repository";
+import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
+import { createResearchTrialWindows, RESEARCH_TRIAL_SWITCHES, type ResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
+import { healthDeclarationModeFromEnv } from "../apps/research-mcp/src/config.js";
 import { createHash } from "node:crypto";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import * as health from "../apps/research-mcp/src/health-declaration.js";
 
 const example = "The question is about the classical limit of quantum mechanics";
@@ -149,4 +156,61 @@ describe("declaration values", () => {
     ["Es ist reine Mathematik!", "Es ist reine Mathematik"],
     ["Пояснение: только физика…", "Пояснение: только физика"],
   ])("normalizes %s", (input, expected) => { expect(health.reasonPhrase(input)).toBe(expected); });
+});
+
+const AGREEMENT = {
+  noticeVersion: RESEARCH_USE_NOTICE_VERSION,
+  eligibleDeidentifiedResearchContributionRequired: true as const,
+  prohibitedPrivateAndRawContentExcluded: true as const,
+  proposalReviewAndNoAuthorityAcknowledged: true as const,
+  paidPrivateAlternativeAcknowledged: true as const,
+};
+type Result = CallToolResult & { structuredContent?: Record<string, unknown> };
+async function tool(modes: { claims?: string; core?: string; indirect?: string; full?: string; comparison?: string; gemini?: string; health?: string } = {},
+  windows: ResearchTrialWindows = createResearchTrialWindows()) {
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "research-trial-test-secret-0123456789abcdef");
+  vi.stubEnv("ASKRIGOR_CLAIM_ACCOUNTING", modes.claims ?? "");
+  vi.stubEnv("ASKRIGOR_HRP_CORE", modes.core ?? "");
+  vi.stubEnv("ASKRIGOR_PLAN_INDIRECT", modes.indirect ?? "");
+  vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", modes.full ?? "");
+  vi.stubEnv("ASKRIGOR_CLOSING_COMPARISON", modes.comparison ?? "");
+  vi.stubEnv("ASKRIGOR_HEALTH_DECLARATION", modes.health ?? "");
+  vi.stubEnv("ASKRIGOR_GEMINI_FINAL_CHECK", modes.gemini ?? "off");
+  const service = new ResearchContributorAccessService({ store: new InMemoryResearchContributorAccessStore(),
+    identitySecret: new TextEncoder().encode("synthetic-research-identity-secret-with-at-least-thirty-two-bytes") });
+  for (const subject of ["auth0|dev", "auth0|dev2", "auth0|person"]) await service.acceptFreeContributor(subject, AGREEMENT);
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", ["auth0|dev", "auth0|dev2"].map((subject) => service.accountKeyForSubject(subject)).join(","));
+  const handlers = new Map<string, (input: unknown, extra?: unknown) => Promise<CallToolResult>>();
+  registerTools({ registerTool: (name: string, _config: unknown, execute: (input: unknown, extra?: unknown) => Promise<CallToolResult>) => {
+    handlers.set(name, execute);
+  } } as unknown as McpServer, { researchAccessRequired: true, mcpSurface: "/mcp", researchContributorAccessService: service,
+    researchTrialWindows: windows } satisfies RegisterToolsOptions);
+  const call = async (input: Record<string, unknown>, subject = "auth0|dev"): Promise<Result> =>
+    await handlers.get("manage_research_access")!(input, { authInfo: { token: "t", clientId: "c", scopes: ["research:use"],
+      expiresAt: Math.floor(Date.now() / 1_000) + 60, extra: { subject } } }) as Result;
+  const set = (researchTrial: unknown, subject?: string) => call({ action: "set_research_trial", later_inputs: { researchTrial } }, subject);
+  return { call, set, service, windows };
+}
+
+afterEach(() => vi.unstubAllEnvs());
+
+describe("the account switch", () => {
+  it("uses only the four research modes and the approved window text", () => {
+    vi.stubEnv("ASKRIGOR_HEALTH_DECLARATION", undefined);
+    for (const mode of [undefined, "", "ON", "enabled", "yes"]) expect(healthDeclarationModeFromEnv(mode)).toBe("off");
+    for (const mode of ["trial", "dev", "on", " dev "]) expect(healthDeclarationModeFromEnv(mode)).toBe(mode.trim());
+    expect(RESEARCH_TRIAL_SWITCHES.healthDeclaration).toBe("the health-and-safety declaration with the planner's opening for any field");
+    expect(sha(RESEARCH_TRIAL_SWITCHES.healthDeclaration)).toBe("98f9bde7b22efced2143b1f1c7c185a558f6449404f27695fe720e0080dbfde7");
+  });
+  it("accepts optional booleans in a real test window", async () => {
+    const { set } = await tool({ health: "trial" });
+    const window = { minutes: 5, claimAccounting: false, hrpCore: false, indirectEvidence: false };
+    for (const setting of [{}, { healthDeclaration: true }]) {
+      expect((await set({ ...window, ...setting })).structuredContent)
+        .toMatchObject({ researchTrial: { healthDeclaration: "healthDeclaration" in setting } });
+    }
+    for (const healthDeclaration of ["yes", 1, null]) {
+      expect((await set({ ...window, healthDeclaration }))._meta?.["askrigor/errorCode"]).toBe("invalid_input");
+    }
+  });
 });

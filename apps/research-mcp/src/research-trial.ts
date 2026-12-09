@@ -39,6 +39,7 @@ export const RESEARCH_TRIAL_SWITCHES = Object.freeze({
   fullProtocol: "the full-protocol line in AskRigor's first result",
   closingComparison: "the closing comparison's count of what was read and the paper's sentence",
   geminiFinalCheck: "Gemini's final check",
+  healthDeclaration: "the health-and-safety declaration with the planner's opening for any field",
 });
 export type ResearchTrialSwitch = keyof typeof RESEARCH_TRIAL_SWITCHES;
 export type ResearchSwitchModes = Readonly<Record<ResearchTrialSwitch, ResearchSwitchMode> & {
@@ -60,6 +61,8 @@ export const researchTrialInputSchema = z.object({
   // Owner answer 416a: optional, so a window set as before it, with three settings, still opens; left out, it is off.
   closingComparison: z.boolean().optional(),
   geminiFinalCheck: z.boolean().default(false),
+  // Owner answer 482c: optional, so a window set without it still opens; left out, it is off.
+  healthDeclaration: z.boolean().optional(),
   ownAiPlanner: z.boolean().optional(),
   minutes: z.number().int().min(0).max(RESEARCH_TRIAL_MAX_MINUTES),
 }).strict();
