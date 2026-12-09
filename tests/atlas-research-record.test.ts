@@ -36,6 +36,16 @@ function deleteFields(body: string, action: string) {
   return { csrf: tokenFor(body, action), snapshot };
 }
 
+const forgetAction = "/atlas/account/delete";
+
+function forgetRecordFields(page: string) {
+  const form = page.split(`action="${forgetAction}"`)[1]?.split("</form>")[0] ?? "";
+  const recordCsrf = form.match(/name="recordCsrf" value="([^"]+)"/u)?.[1];
+  const recordSnapshot = form.match(/name="recordSnapshot" value="([a-f0-9]{64})"/u)?.[1];
+  if (!recordCsrf || !recordSnapshot) throw new Error("Missing account deletion snapshot or token");
+  return { form, fields: { csrf: tokenFor(page, forgetAction), confirm: "yes", return: "/atlas/account", recordCsrf, recordSnapshot } };
+}
+
 async function researchFixture(dev = false) {
   let key = "";
   let active = true;
@@ -72,7 +82,6 @@ async function researchFixture(dev = false) {
       for (const group of expected) rows.delete(group.id);
       return true;
     }),
-    deleteAll: vi.fn(async (account) => { if (account === key) rows.clear(); }),
   };
   const f = await fixture({ researchRecord: record });
   key = researchAccountKeyForSubject(f.settings.identitySecret, SUBJECT);
@@ -232,19 +241,67 @@ describe("the signed-in Atlas research record", () => {
     expect(read).toHaveBeenNthCalledWith(3, f.key, ["1", "2", "3", "4", "5"]);
   });
 
-  it("also erases the record using Delete everything and lets the person retry a failed deletion", async () => {
+  it.each([false, true])("keeps the record when the separate box is unticked (revoked developer: %s)", async (developer) => {
+    const f = await researchFixture(developer);
+    if (developer) f.revoke();
+    const { form, fields } = forgetRecordFields((await f.get("/atlas/account", f.cookie)).body);
+    const checkbox = form.match(/<input[^>]*name="includeResearchRecord"[^>]*>/u)?.[0];
+    expect(checkbox).toContain('type="checkbox"');
+    expect(checkbox).toContain('value="yes"');
+    expect(checkbox).not.toMatch(/\b(?:checked|required)\b/u);
+    expect(form).toContain("1 research and 1 ungrouped step");
+    f.rows.set(otherGroup, [step(9)]); // The hidden count is now stale; the unchecked box gives no permission to erase.
+    const reports = vi.spyOn(f.reports, "forgetReports");
+    const participant = vi.spyOn(f.store, "forgetParticipant");
+    const forgotten = await f.post(forgetAction, fields, { cookie: f.cookie });
+    expect(forgotten.status).toBe(303);
+    expect(forgotten.headers.get("location")).toContain("done=forgotten-record-kept");
+    expect(reports).toHaveBeenCalledOnce();
+    expect(participant).toHaveBeenCalledOnce();
+    expect(f.record.deleteConfirmed).not.toHaveBeenCalled();
+    expect([...f.rows.keys()]).toEqual([grouped, "ungrouped", otherGroup]);
+  });
+
+  it("deletes only the counted record selected on the account deletion form, with a retry after a store failure", async () => {
     const f = await researchFixture();
-    const action = "/atlas/account/delete";
-    const page = await f.get("/atlas/account", f.cookie);
-    expect(page.body).toContain("my reports and my saved research record");
-    const fields = { csrf: tokenFor(page.body, action), confirm: "yes", return: "/atlas/account" };
-    vi.mocked(f.record.deleteAll).mockRejectedValueOnce(new Error("store unavailable"));
-    expect((await f.post(action, fields, { cookie: f.cookie })).status).toBe(503);
+    const { fields } = forgetRecordFields((await f.get("/atlas/account", f.cookie)).body);
+    const selected = { ...fields, includeResearchRecord: "yes" };
+    const reports = vi.spyOn(f.reports, "forgetReports");
+    const participant = vi.spyOn(f.store, "forgetParticipant");
+    vi.mocked(f.record.deleteConfirmed).mockRejectedValueOnce(new Error("store unavailable"));
+    expect((await f.post(forgetAction, selected, { cookie: f.cookie })).status).toBe(503);
+    expect(reports).not.toHaveBeenCalled();
+    expect(participant).not.toHaveBeenCalled();
     expect(f.rows.size).toBe(2);
-    const erased = await f.post(action, fields, { cookie: f.cookie });
-    expect(erased.status).toBe(303);
-    expect(erased.headers.get("location")).toContain("forgotten-with-record");
+    const forgotten = await f.post(forgetAction, selected, { cookie: f.cookie });
+    expect(forgotten.status).toBe(303);
+    expect(forgotten.headers.get("location")).toContain("done=forgotten-with-record");
+    expect(f.record.deleteConfirmed).toHaveBeenCalledWith(f.key, "all", [{ id: grouped, stepCount: 7 }, { id: "ungrouped", stepCount: 1 }]);
+    expect(reports).toHaveBeenCalledOnce();
+    expect(participant).toHaveBeenCalledOnce();
     expect(f.rows.size).toBe(0);
+  });
+
+  it("requires the current count and that account's signed choice before erasing any Atlas data", async () => {
+    const f = await researchFixture();
+    const { fields } = forgetRecordFields((await f.get("/atlas/account", f.cookie)).body);
+    const selected = { ...fields, includeResearchRecord: "yes" };
+    const reports = vi.spyOn(f.reports, "forgetReports");
+    const participant = vi.spyOn(f.store, "forgetParticipant");
+    expect((await f.post(forgetAction, { ...selected, includeResearchRecord: "on" }, { cookie: f.cookie })).status).toBe(422);
+    expect((await f.post(forgetAction, { ...selected, recordCsrf: "" }, { cookie: f.cookie })).status).toBe(403);
+    const otherPage = (await f.get("/atlas/account", f.other)).body;
+    const anotherSession = { ...selected, csrf: tokenFor(otherPage, forgetAction), accountKey: f.key };
+    expect((await f.post(forgetAction, anotherSession, { cookie: f.other })).status).toBe(403);
+    f.rows.get(grouped)!.push(step(9));
+    expect((await f.post(forgetAction, selected, { cookie: f.cookie })).status).toBe(409);
+    expect(f.record.deleteConfirmed).not.toHaveBeenCalled();
+    const refreshed = forgetRecordFields((await f.get("/atlas/account", f.cookie)).body);
+    vi.mocked(f.record.deleteConfirmed).mockResolvedValueOnce(false); // A new write between reading and locking.
+    expect((await f.post(forgetAction, { ...refreshed.fields, includeResearchRecord: "yes" }, { cookie: f.cookie })).status).toBe(409);
+    expect([...f.rows.values()].map((steps) => steps.length)).toEqual([8, 1]);
+    expect(reports).not.toHaveBeenCalled();
+    expect(participant).not.toHaveBeenCalled();
   });
 
   it("pauses recording without erasing saved steps and keeps a developer's record accessible after revoke", async () => {

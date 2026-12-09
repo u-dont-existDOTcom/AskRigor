@@ -1610,6 +1610,7 @@ export interface AtlasAccountView {
   failedSearches?: { enabled: boolean; csrf: string };
   fullCallLog?: { enabled: boolean; csrf: string };
   researchRecord?: SafeHtml;
+  forgetRecord?: { summary: string; snapshot: string; csrf: string };
 }
 
 /**
@@ -1705,8 +1706,11 @@ ${hiddenFields(tokens.signOutEverywhere, ACCOUNT_PATH)}
 <form method="post" action="/atlas/account/delete" class="forget-form">
 ${hiddenFields(tokens.forget, ACCOUNT_PATH)}
 <p><input type="checkbox" id="forget-confirm" name="confirm" value="yes" required>
-<label for="forget-confirm">Delete everything I hold in the Atlas: my votes, my comments${view.researchRecord
-  ? ", my reports and my saved research record" : " and my reports"}</label></p>
+<label for="forget-confirm">Delete my votes, my comments and my reports</label></p>
+${view.forgetRecord ? html`<input type="hidden" name="recordSnapshot" value="${view.forgetRecord.snapshot}">
+<input type="hidden" name="recordCsrf" value="${view.forgetRecord.csrf}">
+<p><input type="checkbox" id="forget-record" name="includeResearchRecord" value="yes">
+<label for="forget-record">Also delete my private research record (${view.forgetRecord.summary}) and any incomplete-step notices.</label></p>` : ""}
 <button type="submit" class="quiet">Delete them all</button>
 </form>
 </div>

@@ -686,6 +686,7 @@ const NOTICES: Readonly<Record<string, string>> = {
   "record-cleared": "Your saved research record has been deleted.",
   "full-call-log-saved": "Your full call log preference is saved.",
   forgotten: "Everything you held in the Atlas is deleted: your votes, your comments and your reports.",
+  "forgotten-record-kept": "Your votes, comments and reports have been deleted. Your saved research record stays in your account.",
   "forgotten-with-record": "Your votes, comments, reports and saved research record have been deleted.",
   answered: "Your answer is saved.",
   "answer-cleared": "Your answer is taken back.",
@@ -1229,14 +1230,19 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     const features = session === undefined || runtime.features === undefined ? null
       : await loadAtlasAccountFeatures(runtime.features, session.accountKey, now);
     const key = session?.accountKey;
-    const [preference, fullLog, researchRecord] = typeof key !== "string" ? [] : await Promise.all([
+    const [preference, fullLog, recordView] = typeof key !== "string" ? [] : await Promise.all([
       runtime.failedSearches?.read(key).catch(() => undefined),
       runtime.fullCallLog?.read(key).catch(() => undefined),
       runtime.researchRecord === undefined ? undefined : Promise.all([
         runtime.researchRecord.enabled(key), runtime.researchRecord.list(key),
-      ]).then(([enabled, { groups, notices }]) => recordSection(enabled, groups, notices, runtime.researchRecord!.isDevAccount(key), token))
-        .catch(() => html`<h2 id="my-research-record">My research record</h2>
-<p>AskRigor could not read your research record. Reload this page to try again.</p>`),
+      ]).then(([enabled, { groups, notices }]) => {
+        const deletion = recordDeletion(groups, "all");
+        return {
+          researchRecord: recordSection(enabled, groups, notices, runtime.researchRecord!.isDevAccount(key), token, deletion),
+          forgetRecord: { summary: deletion.summary, snapshot: deletion.snapshot, csrf: token("forget:" + deletion.purpose) },
+        };
+      }).catch(() => ({ researchRecord: html`<h2 id="my-research-record">My research record</h2>
+<p>AskRigor could not read your research record. Reload this page to try again.</p>` })),
     ]);
     const rendered = renderAtlasAccount({
       reader,
@@ -1245,7 +1251,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
       features,
       failedSearches: preference === undefined ? undefined : { enabled: preference, csrf: token("keep-failed-searches") },
       fullCallLog: fullLog === undefined ? undefined : { enabled: fullLog, csrf: token("keep-full-call-log") },
-      researchRecord,
+      ...recordView,
     });
     if (privateRecordPageProblems(rendered).length) throw new Error("ATLAS_PAGE_REFUSED");
     write(response, 200, HTML, rendered, { "cache-control": PRIVATE, vary: "Cookie" }, clear);
@@ -1530,6 +1536,12 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
     if (!validCsrfToken(settings, session, purpose, form.get("csrf"))) return expired();
     const key = session.participantKey;
     const at = now.toISOString();
+    const deleteConfirmed = async (record: AtlasResearchRecord, account: string, scope: string, snapshot: string | null) => {
+      const deletion = recordDeletion((await record.list(account)).groups, scope);
+      if (deletion.snapshot === snapshot && await record.deleteConfirmed(account, scope, deletion.expected)) return true;
+      await message(response, 409, "Your record changed", "Review the updated counts before confirming deletion.", back);
+      return false;
+    };
     try {
       switch (route.kind) {
         case "sign-out":
@@ -1624,12 +1636,7 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
             return;
           }
           const scope = route.kind === "record-delete" ? route.groupId : "all";
-          const deletion = recordDeletion((await record.list(session.accountKey)).groups, scope);
-          if (deletion.snapshot !== form.get("snapshot") ||
-              !await record.deleteConfirmed(session.accountKey, scope, deletion.expected)) {
-            await message(response, 409, "Your record changed", "Review the updated counts before confirming deletion.", back);
-            return;
-          }
+          if (!await deleteConfirmed(record, session.accountKey, scope, form.get("snapshot"))) return;
           return done(route.kind === "record-delete" ? "record-deleted" : "record-cleared", "my-research-record");
         }
         case "keep-failed-searches":
@@ -1660,22 +1667,29 @@ export function createAtlasPagesHandler(options: CreateAtlasPagesHandlerOptions)
         }
         case "forget": {
           if (form.get("confirm") !== "yes") {
-            await message(response, 422, "Nothing was deleted", "Tick the box to confirm that you want everything you hold in " +
-              "the Atlas deleted.", back);
+            await message(response, 422, "Nothing was deleted", "Confirm that you want to delete your votes, comments and reports.", back);
             return;
           }
-          if (runtime.researchRecord) {
-            if (session.accountKey === null) {
-              await message(response, 403, "Sign in again", "Sign in again to delete your research record with the rest of your Atlas data.", back);
-              return;
-            }
-            await runtime.researchRecord.deleteAll(session.accountKey);
+          const choices = form.getAll("includeResearchRecord");
+          if (choices.length > 1 || (choices.length === 1 && choices[0] !== "yes")) {
+            await message(response, 422, "Nothing was deleted", "Review the research record checkbox and try again.", back);
+            return;
+          }
+          const includeRecord = choices.length === 1;
+          if (includeRecord) {
+            const record = runtime.researchRecord;
+            const snapshot = form.get("recordSnapshot");
+            if (!record || session.accountKey === null || !validCsrfToken(settings, session,
+              `forget:record-delete:all:${snapshot}`, form.get("recordCsrf"))) return expired();
+            // Resolve a stale count before deleting anything else or ending the session.
+            if (!await deleteConfirmed(record, session.accountKey, "all", snapshot)) return;
           }
           // Deleting everything also ends every session signed in with: this browser's included. Reports go first, so
           // a failure leaves the votes and comments to delete again rather than reports nobody can take down.
           await runtime.reports?.forgetReports(key);
           await runtime.store.forgetParticipant(key, at);
-          return done(runtime.researchRecord ? "forgotten-with-record" : "forgotten", "comments", [clearSession]);
+          const notice = includeRecord ? "forgotten-with-record" : runtime.researchRecord ? "forgotten-record-kept" : "forgotten";
+          return done(notice, "comments", [clearSession]);
         }
       }
     } catch (error) {
@@ -2035,7 +2049,6 @@ export function atlasParticipationFromEnv(env: NodeJS.ProcessEnv = process.env, 
           exportIds: shared.researchRecord.exportIds.bind(shared.researchRecord),
           stepsById: shared.researchRecord.stepsById.bind(shared.researchRecord),
           deleteConfirmed: shared.researchRecord.deleteConfirmed.bind(shared.researchRecord),
-          deleteAll: shared.researchRecord.deleteAll.bind(shared.researchRecord),
         },
       }),
       ...(research.fullCallLogPreference === undefined || research.setKeepFullCallLog === undefined ? {} : {

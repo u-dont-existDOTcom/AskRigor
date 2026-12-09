@@ -152,7 +152,7 @@ export async function verifyReconstruction(admin: Pool, schema: string, store: P
   const atlas = await fixture({ researchRecord: {
     isDevAccount: () => false, enabled: key => store.preference(key, false), setPreference: store.setPreference.bind(store),
     list: store.list.bind(store), steps: store.steps.bind(store), stepsById: store.stepsById.bind(store),
-    exportIds: store.exportIds.bind(store), deleteConfirmed: store.deleteConfirmed.bind(store), deleteAll: store.deleteAll.bind(store),
+    exportIds: store.exportIds.bind(store), deleteConfirmed: store.deleteConfirmed.bind(store),
   } });
   const key = researchAccountKeyForSubject(atlas.settings.identitySecret, SUBJECT);
   try {

@@ -9,7 +9,7 @@ export const RECORD_PATH = "/atlas/account/research-record";
 export const RECORD_PAGE_SIZE = 5;
 
 export type AtlasResearchRecord = Pick<ResearchRecordStore, "setPreference" | "list" | "steps" | "exportIds" | "stepsById" |
-  "deleteConfirmed" | "deleteAll"> & {
+  "deleteConfirmed"> & {
   isDevAccount(accountKey: string): boolean;
   enabled(accountKey: string): Promise<boolean>;
 };
@@ -61,8 +61,7 @@ ${hiddenFields(token, ACCOUNT_PATH)}
 }
 
 export function recordSection(enabled: boolean, groups: ResearchRecordGroup[], notices: ResearchRecordNotice[],
-  isDevAccount: boolean, token: (purpose: string) => string): SafeHtml {
-  const deletion = recordDeletion(groups, "all");
+  isDevAccount: boolean, token: (purpose: string) => string, deletion: ReturnType<typeof recordDeletion>): SafeHtml {
   return html`<section aria-labelledby="my-research-record">
 <h2 id="my-research-record">My research record</h2>
 <p>Save what your app sends to each AskRigor tool and what the tool returns, including private details. AskRigor keeps it
