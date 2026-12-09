@@ -1,20 +1,34 @@
-import { Pool, type PoolConfig } from "pg";
+import { Pool, type PoolClient, type PoolConfig } from "pg";
 
 type RuntimePoolPurpose = "atlas" | "evidence" | "held_youtube_findings" | "public_gap_intake" |
-  "research_access" | "contribution_review" | "dossier_erasure";
-const nextWarningAt = new Map<RuntimePoolPurpose, number>();
+  "research_access" | "contribution_review" | "dossier_erasure" | "community" | "contribution_promotion";
+const nextWarningAt = {
+  idle: new Map<RuntimePoolPurpose, number>(),
+  checked_out: new Map<RuntimePoolPurpose, number>(),
+};
 
-/** pg removes a failed idle client before emitting error. Keep serving on the other clients and let pg reconnect.
- * A database restart can end every idle client together. Log once per pool purpose per minute, across instances. */
+function warnConnectionError(state: keyof typeof nextWarningAt, purpose: RuntimePoolPurpose): void {
+  const now = performance.now();
+  const warnings = nextWarningAt[state];
+  if (now < (warnings.get(purpose) ?? 0)) return;
+  warnings.set(purpose, now + 60_000);
+  // Neither pg's error nor the client is safe to log: both can carry connection or query details.
+  console.warn(JSON.stringify({ event: `askrigor_postgres_${state}_connection_error`, pool: purpose }));
+}
+
 export function createRuntimePostgresPool(config: PoolConfig, purpose: RuntimePoolPurpose): Pool {
   const pool = new Pool(config);
-  pool.on("error", () => {
-    const now = performance.now();
-    if (now < (nextWarningAt.get(purpose) ?? 0)) return;
-    nextWarningAt.set(purpose, now + 60_000);
-    // Neither pg's error nor the client is safe to log: both can carry connection or query details.
-    console.warn(JSON.stringify({ event: "askrigor_postgres_idle_connection_error", pool: purpose }));
+  const checkedOut = new WeakSet<PoolClient>();
+  // pg-pool removes its idle listener on checkout. Observe errors once per physical client without
+  // releasing it or intercepting failed queries; pg rejects pending work and discards the dead connection.
+  pool.on("connect", client => {
+    client.on("error", () => {
+      if (checkedOut.has(client)) warnConnectionError("checked_out", purpose);
+    });
   });
+  pool.on("acquire", client => checkedOut.add(client));
+  pool.on("release", (_error, client) => checkedOut.delete(client));
+  pool.on("error", () => warnConnectionError("idle", purpose));
   return pool;
 }
 

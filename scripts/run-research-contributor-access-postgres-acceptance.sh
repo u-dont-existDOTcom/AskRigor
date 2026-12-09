@@ -104,7 +104,7 @@ ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL="$access_url" \
 ASKRIGOR_LIVING_EVIDENCE_READER_DATABASE_URL="$reader_url" \
   npx tsx scripts/gemini-sign-in-postgres-acceptance.mts
 
-# The listener must survive real idle-connection loss and persist the next call as its restricted runtime role.
+# The listener must survive real idle and checked-out connection loss and persist the next call as its restricted runtime role.
 DATABASE_URL="$admin_url" \
 ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL="$access_url" \
   npx tsx scripts/research-listener-postgres-acceptance.mts

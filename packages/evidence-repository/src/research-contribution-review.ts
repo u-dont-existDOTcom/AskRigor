@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { Pool, type PoolClient, type PoolConfig } from "pg";
+import type { Pool, PoolClient, PoolConfig } from "pg";
 import { createRuntimePostgresPool } from "./runtime-postgres-pool.js";
 import { z } from "zod";
 
@@ -597,13 +597,13 @@ export class PostgresResearchContributionPromotionRunner {
     runtime: { now?: () => string } = {},
   ) {
     this.schema = assertSafeSchema(options.schema ?? "living_evidence");
-    this.pool = new Pool({
+    this.pool = createRuntimePostgresPool({
       connectionString: options.connectionString,
       ssl: options.ssl,
       connectionTimeoutMillis: options.connectionTimeoutMillis,
       query_timeout: options.queryTimeoutMillis,
       statement_timeout: options.statementTimeoutMillis,
-    });
+    }, "contribution_promotion");
     this.now = runtime.now ?? (() => new Date().toISOString());
   }
 
