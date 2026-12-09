@@ -321,3 +321,16 @@ A combined candidate is tested only after its components independently show valu
 5. Use the existing evaluation tooling and local/frozen synthetic inputs first. Do not run new paid API calls, use extra ChatGPT quota, change switches, expand account eligibility, add stored telemetry or expose visuals to users without the relevant explicit approval.
 6. Only after these steps choose the smallest implementation slice. Prefer fixing the exact failing instruction or invocation boundary over adding a new model call or rewriting the entire answer.
 
+
+### Candidate branch freshness and review boundary
+
+The existing candidate branches are not based on current main (currently 578cc6fd):
+- #591 is based on e158cbb6 (3 December).
+- #594 is based on 7c6aa895 (2 December).
+- #490 is based on 6a7db605 (November).
+
+Treat these as design/implementation references, not merge-ready candidates. Any adaptation must first integrate current main and resolve conflicts through the owning PR workflow; do not cherry-pick a large branch or imply its tests ran against today's tree.
+
+PR #591 also has an unresolved CodeQL review thread on tests/sense-check-repair.test.ts:153. The fixture currently contains one newline, so the single-replacement expression may be sufficient for that exact fixture, but the static finding has not been dispositioned. Fix it or document a grounded false-positive rationale before treating #591 as ready.
+
+The #591 sense-check is not a magic post-output editor. It still depends on the caller holding the answer draft until the check/repair is complete and submitting the revised draft. It provides a structured, one-time review of the actual repair; it does not guarantee that a connector's final visible text exactly equals the checked draft. The local strict runner has the stronger exact-output boundary, but it is a separate owner workflow and remains last in priority.
