@@ -1,25 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="410" viewBox="0 0 640 410" role="img" aria-labelledby="title desc">
   <title id="title">Hemorrhagic stroke: bleeding from a ruptured vessel</title>
-  <desc id="desc">Schematic showing a break in a blood vessel wall and blood leaking into surrounding brain tissue or spaces. Not to scale.</desc>
-  <rect width="800" height="450" rx="24" fill="#F7FAFC"/>
-  <text x="40" y="54" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#18324B">Hemorrhagic stroke</text>
-  <text x="40" y="88" font-family="Arial, sans-serif" font-size="18" fill="#425466">A blood vessel ruptures and blood leaks into or around the brain</text>
-  <rect x="48" y="150" width="704" height="92" rx="46" fill="#E9A0A0" stroke="#8F4141" stroke-width="5"/>
-  <rect x="62" y="174" width="676" height="44" rx="22" fill="#FCE7E7"/>
-  <path d="M110 196 H342 M424 196 H690" stroke="#9B4141" stroke-width="10" stroke-linecap="round"/>
-  <path d="M355 151 L374 174 L390 160 L408 184 L425 171" fill="none" stroke="#7B2828" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M376 153 C365 128 379 115 393 121 C406 127 405 143 394 159 C389 166 382 163 376 153 Z" fill="#B52D3A"/>
-  <path d="M394 163 C416 179 438 185 452 202 C463 216 455 231 439 232 C424 232 417 218 407 207" fill="none" stroke="#B52D3A" stroke-width="8" stroke-linecap="round"/>
-  <circle cx="454" cy="257" r="10" fill="#B52D3A"/>
-  <circle cx="480" cy="278" r="7" fill="#B52D3A"/>
-  <circle cx="439" cy="289" r="6" fill="#B52D3A"/>
-  <circle cx="472" cy="312" r="5" fill="#B52D3A"/>
-  <path d="M520 253 C555 236 605 243 644 267 C681 290 696 337 670 365 C642 395 585 388 546 363 C510 340 493 279 520 253 Z" fill="#F5D9DC" stroke="#A94B58" stroke-width="3"/>
-  <circle cx="552" cy="287" r="7" fill="#B52D3A"/>
-  <circle cx="590" cy="318" r="9" fill="#B52D3A"/>
-  <circle cx="626" cy="290" r="6" fill="#B52D3A"/>
-  <circle cx="645" cy="344" r="8" fill="#B52D3A"/>
-  <text x="392" y="112" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#7B2828">Rupture in vessel wall</text>
-  <path d="M392 118 L392 137" stroke="#7B2828" stroke-width="2"/>
-  <text x="595" y="414" text-anchor="middle" font-family="Arial, sans-serif" font-size="15" fill="#607080">Schematic only • not to scale • explains the mechanism, not a diagnosis</text>
+  <desc id="desc">Schematic showing a break in a blood vessel wall, with blood leaking out and collecting in the brain tissue next to it. Not to scale.</desc>
+  <rect width="640" height="410" rx="22" fill="#F7FAFC"/>
+  <text x="32" y="48" font-family="Arial, sans-serif" font-size="30" font-weight="700" fill="#18324B">Hemorrhagic stroke</text>
+  <text x="32" y="80" font-family="Arial, sans-serif" font-size="20" fill="#425466">A vessel breaks and blood leaks into or around the brain</text>
+  <rect x="32" y="138" width="576" height="84" rx="42" fill="#E9A0A0" stroke="#8F4141" stroke-width="5"/>
+  <rect x="46" y="160" width="548" height="40" rx="20" fill="#FCE7E7"/>
+  <path d="M84 180 H250 M400 180 H560" stroke="#9B4141" stroke-width="9" stroke-linecap="round"/>
+  <path d="M236 165 L254 180 L236 195 M546 165 L564 180 L546 195" fill="none" stroke="#9B4141" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <ellipse cx="360" cy="318" rx="200" ry="56" fill="#DCEAF4" stroke="#52758E" stroke-width="3"/>
+  <path d="M296 214 L310 228 L322 212 L336 229 L350 213 L364 227" fill="none" stroke="#7B2828" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M330 222 C326 240 338 252 332 276" fill="none" stroke="#B52D3A" stroke-width="10" stroke-linecap="round"/>
+  <path d="M290 292 C298 274 336 270 354 282 C374 296 368 320 346 326 C320 332 284 316 290 292 Z" fill="#B52D3A"/>
+  <circle cx="306" cy="250" r="5" fill="#B52D3A"/>
+  <circle cx="354" cy="256" r="4" fill="#B52D3A"/>
+  <text x="392" y="252" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#7B2828">Break in vessel wall</text>
+  <path d="M388 244 L362 228" stroke="#7B2828" stroke-width="2"/>
+  <text x="468" y="314" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#244B67">Brain tissue</text>
+  <text x="468" y="340" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#244B67">blood leaks in</text>
+  <text x="32" y="398" font-family="Arial, sans-serif" font-size="16" fill="#5B6B7A">Schematic only · not to scale · explains the mechanism, not a diagnosis</text>
 </svg>
