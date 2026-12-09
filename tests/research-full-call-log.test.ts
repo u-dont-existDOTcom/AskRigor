@@ -233,11 +233,19 @@ describe("sign-in facts", () => {
     expect(id).toBeDefined();
     await call(bearer, "get_protocol_manifest", { protocol: "hrp", later_inputs: { research_id: id } });
     expect(entries[2]).toMatchObject({ tool: "get_protocol_manifest", outcome: "answered",
-      grouping: { registration: entries[0]!.grouping.registration } });
-    expect(entries[0]!.grouping.registration).toBe(id!.split(".")[1]);
+      grouping: { registration: id!.split(".")[1] } });
+    expect(entries[0]!.grouping?.receipts).toEqual(expect.arrayContaining([entries[0]!.grouping?.registration, id!.split(".")[1]]));
+    const again = await register();
+    const secondId = again.match(/ar-r1\.[a-f0-9]{64}\.[A-Za-z0-9_-]{43}/u)?.[0];
+    expect(secondId).toBeDefined();
+    expect(secondId).not.toBe(id);
+    await call(bearer, "get_protocol_manifest", { protocol: "hrp", later_inputs: { research_id: secondId } });
+    expect(entries[4]?.grouping?.registration).toBe(secondId!.split(".")[1]);
+    expect(entries[3]?.grouping?.receipts).toContain(secondId!.split(".")[1]);
+    expect(entries[0]?.grouping?.receipts).not.toContain(secondId!.split(".")[1]);
     enabled = false;
     expect(await register()).toMatch(/record is off/i);
-    expect(entries).toHaveLength(3);
+    expect(entries).toHaveLength(5);
     for (const secret of [subject, clientId, bearer, expired]) expect(JSON.stringify(entries)).not.toContain(secret);
   });
 

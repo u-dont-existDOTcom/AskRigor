@@ -258,7 +258,11 @@ export class ResearchRecordCapture {
       if (registering && !gemini && grouping.registration) {
         const signing = researchReceiptSecretFromEnv(this.options.env);
         if (signing) {
-          const researchId = researchRecordId(signing, accountKey, grouping.registration);
+          // Equal answers registered in the same signed second may have the same public receipt.
+          // Keep that receipt for the final check and index a separate fingerprint for this registration event.
+          const instance = digest(JSON.stringify(["research-record/registration/v1", callId, grouping.registration]));
+          grouping.receipts = [...(grouping.receipts ?? []), instance];
+          const researchId = researchRecordId(signing, accountKey, instance);
           notice = { researchId, message: notice + "\nOn every later call for this research, including in a new chat, send " +
             researchId + " in later_inputs.research_id (optional and never blocks a call)." };
         }

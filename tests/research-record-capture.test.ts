@@ -137,13 +137,23 @@ describe("durable research record capture", () => {
 
   it("binds a portable ID to this account and registration across chats and dates, independent of the app's hint", async () => {
     const start = registration("First registered question");
-    const original = sha(start.result.structuredContent.research_receipt);
+    const plain = sha(start.result.structuredContent.research_receipt);
     const entries: ResearchRecordEntry[] = [];
     const record = new ResearchRecordCapture({ preference: async () => true,
       append: async row => { entries.push(row); return true; }, noteFailure: vi.fn() }, { env: environment });
     const reply = await record.finished(start, {}, []);
     if (!reply || typeof reply === "string") throw new Error("Missing portable research ID");
     const { researchId } = reply;
+    const original = researchId.split(".")[1]!;
+    expect(original).not.toBe(plain);
+    expect(entries[0]?.grouping).toMatchObject({ registration: plain, receipts: [plain, original] });
+    const duplicate = await record.finished(start, {}, []);
+    if (!duplicate || typeof duplicate === "string") throw new Error("Second registration lost its ID");
+    const distinct = duplicate.researchId.split(".")[1]!;
+    expect(distinct).not.toBe(original);
+    expect(entries[1]?.grouping).toMatchObject({ registration: plain, receipts: [plain, distinct] });
+    expect(researchRecordGrouping({ ...base, arguments: { later_inputs: { research_id: duplicate.researchId } } },
+      undefined, environment).registration).toBe(distinct);
     expect(entries[0]?.result).toMatchObject({ structuredContent: { research_record_id: researchId } });
     const later = { ...base, receivedAt: "2027-02-08T18:00:00Z", arguments: { later_inputs: { research_id: researchId } } };
     const anotherChat = { "openai/session": "different chat" };

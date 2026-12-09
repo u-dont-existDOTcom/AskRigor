@@ -16,8 +16,7 @@ const noteFor = (lane: string, i: number) => `${lane} step ${i}: compare the pre
   (i === 39 ? `\nDraft: ${draftFor(lane)}` : "");
 const draftFor = (lane: string) => `In ${lane}, the recorded survey answers are preliminary; the final source still needs comparison.`;
 
-// Two chats may ask the identical question. The chat hint and signed registration differ. A plausible dispatch time,
-// unique note and paper text for each step make a missing or reordered call observable independently of its ID.
+// Search, note and paper text make missing or reordered post-registration calls visible independently of their IDs.
 function syntheticStep(lane: string, i: number, time: number, accountKey: string, researchId?: string) {
   const receivedAt = new Date(time).toISOString();
   const paper = Math.floor((i - 1) / 3) + 1;
@@ -98,15 +97,16 @@ async function checkCutoff(lanes: string[], atlas: Awaited<ReturnType<typeof fix
         assert.equal(file.response.status, 200);
         const restored = reconstructResearchRecord(file.body);
         assert.equal(restored.steps.length, 20);
-        const lane = lanes.find(name => restored.notes[0]?.text === noteFor(name, 0));
+        const lane = lanes.find(name => restored.notes[1]?.text === noteFor(name, 1));
         assert.ok(lane && restored.researchId);
         ids.set(lane, restored.researchId);
       }
       assert.equal(new Set(ids.values()).size, lanes.length);
     }
-    for (const [j, lane] of lanes.entries()) {
-      const s = syntheticStep(lane, i, start + (i * lanes.length + j) * 30_000, accountKey,
-        app === "claude" ? ids.get(lane) : undefined);
+    await Promise.all(lanes.map(async (lane, j) => {
+      // The simultaneous Claude registrations have identical arguments, results and issue times, with no app hint.
+      const s = i === 0 && app === "claude" ? syntheticStep("Identical registration", 0, start, accountKey) :
+        syntheticStep(lane, i, start + (i * lanes.length + j) * 30_000, accountKey, app === "claude" ? ids.get(lane) : undefined);
       const notice = await capture.finished({ accountKey, app, route, outcome: "answered",
         receivedAt: s.receivedAt, tool: s.tool, arguments: s.args, result: s.result },
         app === "chatgpt" ? { "openai/session": s.session } : undefined, []);
@@ -118,10 +118,18 @@ async function checkCutoff(lanes: string[], atlas: Awaited<ReturnType<typeof fix
         ids.set(lane, issuedId);
       }
       expected.get(lane)!.push({ ...s, notice: message, ...(issuedId ? { issuedId } : {}) });
+    }));
+    if (i === 0 && app === "claude") {
+      const [first, second] = [...expected.values()].map(calls => calls[0]!);
+      assert.ok(first && second);
+      assert.equal(first.receivedAt, second.receivedAt);
+      assert.deepEqual(first.args, second.args, "identical questions, plain answers, claims and notes");
+      assert.deepEqual(first.result, second.result, "including the byte-identical signed public receipt");
+      assert.notEqual(first.issuedId, second.issuedId, "two registration calls at the same instant get separate continuation IDs");
     }
   }
   const registrations = [...expected.values()].map(calls => calls[0]!.data.research_receipt);
-  assert.equal(new Set(registrations).size, lanes.length, "each registered answer has its own signed receipt");
+  assert.equal(new Set(registrations).size, app === "claude" ? 1 : lanes.length);
   const account = await atlas.get("/atlas/account", cookie);
   assert.equal(account.response.status, 200);
   const paths = [...account.body.matchAll(/href="(\/atlas\/account\/research-record\/[a-f0-9]{64})"/gu)].map(m => m[1]!);
@@ -139,7 +147,7 @@ async function checkCutoff(lanes: string[], atlas: Awaited<ReturnType<typeof fix
     assert.match(file.response.headers.get("content-disposition") ?? "", /attachment/u);
     // This is the only input to reconstruction. The independent fixture below is only the test oracle.
     const rebuilt = reconstructResearchRecord(file.body);
-    const lane = lanes.find(name => rebuilt.notes[0]?.text === noteFor(name, 0));
+    const lane = lanes.find(name => rebuilt.notes[1]?.text === noteFor(name, 1));
     assert.ok(lane && !seen.has(lane), "the download identifies exactly one expected chat");
     seen.add(lane);
     const calls = expected.get(lane)!;
@@ -171,6 +179,7 @@ async function checkCutoff(lanes: string[], atlas: Awaited<ReturnType<typeof fix
     assert.equal(rebuilt.steps.some(s => s.tool === "finalize_research"), false);
     process.stdout.write(JSON.stringify({ interrupted_research_reconstructed: { simultaneous_chats: lanes.length, lane,
       app, conversation_hints: app === "chatgpt" ? 40 : 0, resumed_from_attachment: app === "claude",
+      identical_public_registration_receipts: app === "claude",
       calls: rebuilt.steps.length, searches_with_dates_and_counts: searches.length, source_reads: reads.length,
       notes: rebuilt.notes.length, last_draft: "recovered", cut_steps: rebuilt.cutStepIds.length, final_checks: 0 } }) + "\n");
   }
