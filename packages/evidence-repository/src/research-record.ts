@@ -1,6 +1,8 @@
 import type { Pool } from "pg";
 
 export interface ResearchRecordGrouping {
+  /** Write operation for a client disconnect and its optional later tool result. */
+  replyState?: "disconnected" | "completed_after_disconnect";
   conversationDigest?: string;
   registration?: string;
   targetDigest?: string;
@@ -42,6 +44,7 @@ export interface ResearchRecordStep {
   arguments: unknown;
   result: unknown;
   cut: boolean;
+  replyDelivery?: "disconnected";
 }
 
 export interface ResearchRecordGroup {
@@ -77,7 +80,7 @@ export interface ResearchRecordStore {
   preference(accountKey: string, devDefault: boolean): Promise<boolean>;
   setPreference(accountKey: string, enabled: boolean, devDefault?: boolean): Promise<boolean>;
   append(entry: ResearchRecordEntry, devDefault: boolean): Promise<boolean>;
-  noteFailure(accountKey: string, devDefault: boolean, receivedAt: string, callId: string, declined?: boolean): Promise<void>;
+  noteFailure(accountKey: string, devDefault: boolean, receivedAt: string, callId: string, declined?: boolean, resultOnly?: boolean): Promise<void>;
   list(accountKey: string): Promise<ResearchRecordList>;
   steps(accountKey: string, groupId: string, page?: ResearchRecordPage): Promise<ResearchRecordStep[]>;
   ungroupedTimelineIds(accountKey: string, page?: Pick<ResearchRecordPage, "offset" | "limit"> & { allSteps?: boolean }):
@@ -115,9 +118,9 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
     return rows[0]!.saved;
   }
 
-  async noteFailure(accountKey: string, devDefault: boolean, receivedAt: string, callId: string, declined?: boolean): Promise<void> {
-    await this.pool.query("SELECT " + this.schema + ".note_research_record_failure($1,$2,$3,$4,$5)",
-      [accountKey, devDefault, receivedAt, callId, declined ?? false]);
+  async noteFailure(accountKey: string, devDefault: boolean, receivedAt: string, callId: string, declined?: boolean, resultOnly?: boolean): Promise<void> {
+    await this.pool.query("SELECT " + this.schema + ".note_research_record_failure($1,$2,$3,$4,$5,$6)",
+      [accountKey, devDefault, receivedAt, callId, declined ?? false, resultOnly ?? false]);
   }
 
   async list(accountKey: string): Promise<ResearchRecordList> {
@@ -152,14 +155,14 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
 
   private async readSteps(accountKey: string, groupId: string, page: ResearchRecordPage,
     ids?: string[]): Promise<ResearchRecordStep[]> {
-    type StoredStep = Omit<ResearchRecordStep, "arguments" | "result"> & { arguments_text: string; result_text: string };
+    type StoredStep = Omit<ResearchRecordStep, "arguments" | "result" | "replyDelivery"> & { arguments_text: string; result_text: string; disconnected: boolean };
     const { rows } = await this.pool.query<StoredStep>(
-      'SELECT id, "receivedAt", route, app, tool, outcome, arguments_text, result_text, cut FROM ' +
+      'SELECT id, "receivedAt", route, app, tool, outcome, arguments_text, result_text, cut, disconnected FROM ' +
       this.schema + ".read_research_record_steps($1,$2,$3,$4,$5,$6,$7,$8,$9,false)",
       [accountKey, groupId, page.from ?? null, page.to ?? null, page.after?.receivedAt ?? null, page.after?.id ?? null,
         page.limit ?? null, page.offset ?? 0, ids ?? null]);
-    return rows.map(({ arguments_text, result_text, ...step }) => ({
-      ...step, arguments: JSON.parse(arguments_text) as unknown, result: JSON.parse(result_text) as unknown,
+    return rows.map(({ arguments_text, result_text, disconnected, ...step }) => ({
+      ...step, ...(disconnected ? { replyDelivery: "disconnected" as const } : {}), arguments: JSON.parse(arguments_text) as unknown, result: JSON.parse(result_text) as unknown,
     }));
   }
 

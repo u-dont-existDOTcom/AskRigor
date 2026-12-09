@@ -38,6 +38,10 @@ Run `node --import tsx scripts/reconstruct-research-record.mts DOWNLOADED_FILE` 
 
 Compare a single interrupted research with its independent synthetic input, then repeat with two interleaved researches on one account. No final check may supply membership in either case. A missing step, missing note, substituted source result, missing supplied draft or undisclosed cut fails the acceptance.
 
+### Interrupted requests
+
+Track the original tool arguments and optional note as soon as the server can identify the caller. If the HTTP stream or the per-request MCP server closes early, save one step marked “reply did not reach the app.” Keep the actual result when the tool finishes. Give the whole request one event ID so a socket close, a late result and a retry of the write all refer to the same step. A late result may update a surviving step. Deleting the step prevents the late result from bringing it back. The download preserves both the delivery mark and the tool outcome.
+
 ### Local PostgreSQL replay
 
 `npm run contributor-access:postgres-acceptance` runs a 150-call research through the restricted write role, using only synthetic identifiers and tracked public prose. It includes 98 search pages, 50 full-text reads (40 distinct, 24,000 to 47,400 characters), registration and a final check. There were 140 distinct results. The projection scales this particular mix by 2,000/150, rounded up to whole bytes.

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type {
   ResearchRecordGroup, ResearchRecordNotice, ResearchRecordStep, ResearchRecordStore,
 } from "@askrigor/evidence-repository";
-import { REGISTRATION_TIME_ORDER, registrationQuestion } from "./research-record-reconstruction.js";
+import { DISCONNECTED_REPLY, REGISTRATION_TIME_ORDER, registrationQuestion } from "./research-record-reconstruction.js";
 import { atlasPageProblems } from "./page-guard.js";
 import { ACCOUNT_PATH, hiddenFields, html, page, type AtlasPageReader, type SafeHtml } from "./pages.js";
 
@@ -117,7 +117,8 @@ function stepSummary(step: ResearchRecordStep): string {
   const counts = [typeof returned === "number" ? `${returned} returned` : null,
     typeof rawCount === "number" ? `${rawCount} found` : null,
     Array.isArray(result.blocks) ? `${result.blocks.length} text blocks` : null];
-  return [step.tool, paperOrQuery && firstWords(paperOrQuery), ...counts, step.outcome, step.cut ? "Partly saved" : null]
+  return [step.tool, paperOrQuery && firstWords(paperOrQuery), ...counts, step.outcome,
+    step.replyDelivery === "disconnected" ? DISCONNECTED_REPLY : null, step.cut ? "Partly saved" : null]
     .filter(Boolean).join(" · ");
 }
 

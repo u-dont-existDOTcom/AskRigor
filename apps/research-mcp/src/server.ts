@@ -935,7 +935,9 @@ export function createAskRigorHttpServer(
           }
           logTransport = new ResearchErrorLogTransport(researchErrorLog, pathname, researchContributorAccessService,
             httpTiming, researchFullCallLog, identity, recordCapture);
+          logTransport.watchResponse(parsedBody, response);
         }
+        if (response.destroyed) return;
         if (claudeSurface && signIn?.state !== "accepted") {
           await recordRefusal();
           writeOAuthChallenge(response, claudeOAuthResourceServer!);
@@ -966,6 +968,7 @@ export function createAskRigorHttpServer(
           sessionIdGenerator: undefined
         });
         await server.connect(transport);
+        if (response.destroyed) return;
         dispatchStarted = true;
         await transport.handleRequest(request, response, parsedBody);
       } catch {

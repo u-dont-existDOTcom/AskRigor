@@ -33,7 +33,8 @@ CREATE TABLE IF NOT EXISTS research_record_steps (
   route text NOT NULL CHECK (route IN ('/mcp', '/mcp/claude', '/mcp/gemini')),
   app text NOT NULL CHECK (app IN ('chatgpt','claude','gemini','other','unknown')),
   tool text NOT NULL CHECK (tool ~ '^[a-z][a-z0-9_]{0,63}$'),
-  outcome text NOT NULL CHECK (outcome IN ('answered','refused','failed')),
+  outcome text NOT NULL CHECK (outcome IN ('answered','refused','failed','interrupted')),
+  disconnected boolean NOT NULL DEFAULT false CHECK (outcome <> 'interrupted' OR disconnected),
   arguments_text text COMPRESSION pglz NOT NULL,
   result_hash bytea NOT NULL,
   cut boolean NOT NULL DEFAULT false,
@@ -62,6 +63,7 @@ CREATE INDEX IF NOT EXISTS research_record_target_registration ON research_recor
 CREATE TABLE IF NOT EXISTS research_record_failures (
   account_key char(64) NOT NULL REFERENCES research_use_accounts ON DELETE CASCADE,
   day date NOT NULL,
+  result_missing boolean NOT NULL DEFAULT false,
   call_id text NOT NULL CHECK (length(call_id) BETWEEN 1 AND 128),
   PRIMARY KEY (account_key, call_id)
 );
@@ -149,13 +151,27 @@ DECLARE digest bytea;
   hint text := p_grouping->>'conversationDigest';
   bound_id bigint;
   ambiguous boolean := false;
+  reply_state text := p_grouping->>'replyState';
+  previous record;
 BEGIN
   IF __SCHEMA__.research_record_writable(p_key,p_default,p_time) IS DISTINCT FROM true THEN
     PERFORM __SCHEMA__.note_research_record_failure(p_key,p_default,p_time,p_call_id,true);
     RETURN false;
   END IF;
-  IF EXISTS (SELECT FROM __SCHEMA__.research_record_steps WHERE account_key = p_key::char(64) AND call_id = p_call_id)
-    THEN RETURN true; END IF;
+  SELECT id,outcome,disconnected,result_hash INTO previous FROM __SCHEMA__.research_record_steps
+    WHERE account_key = p_key::char(64) AND call_id = p_call_id;
+  IF previous.id IS NOT NULL THEN
+    IF reply_state = 'disconnected' OR previous.outcome <> 'interrupted' THEN
+      -- A late close must never erase a finished tool's result, including one already saving when the socket closed.
+      IF reply_state IS NOT NULL AND NOT previous.disconnected THEN
+        UPDATE __SCHEMA__.research_record_steps SET disconnected = true WHERE id = previous.id;
+      END IF;
+      RETURN true;
+    END IF;
+  ELSIF reply_state = 'completed_after_disconnect' THEN
+    -- A group or step may have been erased while the handler was finishing.
+    RETURN false;
+  END IF;
   SELECT ARRAY(SELECT DISTINCT value FROM jsonb_array_elements_text(coalesce(p_grouping->'receipts','[]'))
     UNION SELECT p_grouping->>'receipt' WHERE p_grouping->>'receipt' IS NOT NULL) INTO issued;
   SELECT ARRAY(SELECT DISTINCT value FROM jsonb_array_elements_text(coalesce(p_grouping->'verifiedReceipts','[]'))) INTO verified;
@@ -178,23 +194,37 @@ BEGIN
           SELECT FROM __SCHEMA__.research_record_steps h WHERE h.account_key = p_key::char(64) AND h.conversation_digest = hint
             AND h.received_at <= p_time AND h.registration IS NOT NULL AND h.registration = ANY(h.receipts))));
   END IF;
+  IF reply_state = 'disconnected' THEN p_result := 'null'; END IF;
   digest := sha256(convert_to(p_result,'UTF8'));
   INSERT INTO __SCHEMA__.research_record_results(account_key,result_hash,result_text)
     VALUES (p_key,digest,p_result) ON CONFLICT (account_key,result_hash) DO NOTHING;
-  INSERT INTO __SCHEMA__.research_record_steps(account_key,call_id,received_at,route,app,tool,outcome,
+  INSERT INTO __SCHEMA__.research_record_steps(account_key,call_id,received_at,route,app,tool,outcome,disconnected,
     arguments_text,result_hash,cut,conversation_digest,registration,target_digest,target_ambiguous,target_registration_id,run_start,
     receipts,verified_receipts,question,finalized,findings_saved)
-    VALUES (p_key,p_call_id,p_time,p_route,p_app,p_tool,p_outcome,p_args,digest,p_cut,hint,plain,
+    VALUES (p_key,p_call_id,p_time,p_route,p_app,p_tool,
+      CASE WHEN reply_state = 'disconnected' THEN 'interrupted' ELSE p_outcome END,
+      reply_state IS NOT NULL OR coalesce(previous.disconnected,false),p_args,digest,p_cut,hint,plain,
       target,ambiguous,bound_id,coalesce((p_grouping->>'runStart')::boolean,false),
       issued,verified,left(p_grouping->>'question',160),
-      coalesce((p_grouping->>'finalized')::boolean,false),coalesce((p_grouping->>'findingsSaved')::boolean,false));
-  DELETE FROM __SCHEMA__.research_record_failures WHERE account_key = p_key::char(64) AND call_id = p_call_id;
+      coalesce((p_grouping->>'finalized')::boolean,false),coalesce((p_grouping->>'findingsSaved')::boolean,false))
+    ON CONFLICT (account_key,call_id) DO UPDATE SET
+      outcome = excluded.outcome, result_hash = excluded.result_hash, disconnected = excluded.disconnected,
+      registration = excluded.registration, target_digest = excluded.target_digest, target_ambiguous = excluded.target_ambiguous,
+      target_registration_id = excluded.target_registration_id, run_start = excluded.run_start, receipts = excluded.receipts,
+      verified_receipts = excluded.verified_receipts, question = excluded.question, finalized = excluded.finalized,
+      findings_saved = excluded.findings_saved;
+  IF previous.result_hash IS DISTINCT FROM digest AND previous.result_hash IS NOT NULL THEN
+    DELETE FROM __SCHEMA__.research_record_results r WHERE r.account_key = p_key::char(64) AND r.result_hash = previous.result_hash
+      AND NOT EXISTS (SELECT FROM __SCHEMA__.research_record_steps s WHERE s.account_key = r.account_key AND s.result_hash = r.result_hash);
+  END IF;
+  DELETE FROM __SCHEMA__.research_record_failures WHERE account_key = p_key::char(64) AND call_id = p_call_id
+    AND (reply_state IS DISTINCT FROM 'disconnected' OR NOT result_missing);
   RETURN true;
 END
 $body$;
 
 CREATE OR REPLACE FUNCTION note_research_record_failure(p_key text,p_default boolean,p_time timestamptz,
-  p_call_id text,p_declined boolean DEFAULT false)
+  p_call_id text,p_declined boolean DEFAULT false,p_result_only boolean DEFAULT false)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
 DECLARE keep_notice boolean;
 BEGIN
@@ -210,9 +240,11 @@ BEGIN
     keep_notice := __SCHEMA__.research_record_writable(p_key,p_default,p_time);
   END IF;
   IF keep_notice IS TRUE AND NOT EXISTS (
-      SELECT FROM __SCHEMA__.research_record_steps WHERE account_key = p_key::char(64) AND call_id = p_call_id) THEN
-    INSERT INTO __SCHEMA__.research_record_failures(account_key,day,call_id)
-      VALUES(p_key,(p_time AT TIME ZONE 'UTC')::date,p_call_id) ON CONFLICT DO NOTHING;
+      SELECT FROM __SCHEMA__.research_record_steps WHERE account_key = p_key::char(64) AND call_id = p_call_id
+        AND (NOT p_result_only OR outcome <> 'interrupted')) THEN
+    INSERT INTO __SCHEMA__.research_record_failures AS f(account_key,day,call_id,result_missing)
+      VALUES(p_key,(p_time AT TIME ZONE 'UTC')::date,p_call_id,p_result_only) ON CONFLICT (account_key,call_id) DO UPDATE
+      SET result_missing = f.result_missing OR excluded.result_missing;
   END IF;
 END
 $body$;
@@ -304,12 +336,12 @@ $body$;
 CREATE OR REPLACE FUNCTION read_research_record_steps(p_key text,p_group text,p_from timestamptz,p_to timestamptz,
   p_after timestamptz,p_after_id bigint,p_limit integer,p_offset integer,
   p_ids bigint[] DEFAULT NULL,p_ids_only boolean DEFAULT false)
-RETURNS TABLE(id text,"receivedAt" text,route text,app text,tool text,outcome text,arguments_text text,result_text text,cut boolean,"registrationDivider" boolean)
+RETURNS TABLE(id text,"receivedAt" text,route text,app text,tool text,outcome text,arguments_text text,result_text text,cut boolean,"registrationDivider" boolean,disconnected boolean)
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path TO pg_catalog, pg_temp AS $body$
   SELECT s.id::text,to_char(s.received_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
     s.route,s.app,s.tool,s.outcome,
     CASE WHEN NOT p_ids_only THEN s.arguments_text END, CASE WHEN NOT p_ids_only THEN r.result_text END,s.cut,
-    (s.run_start OR (s.registration IS NOT NULL AND s.registration = ANY(s.receipts)))
+    (s.run_start OR (s.registration IS NOT NULL AND s.registration = ANY(s.receipts))),s.disconnected
   FROM __SCHEMA__.research_record_steps s JOIN __SCHEMA__.research_record_results r USING (account_key,result_hash)
   WHERE p_key ~ '^[a-f0-9]{64}$' AND s.account_key = p_key::char(64)
     AND (p_group = 'all' OR (p_group = 'ungrouped-timeline' AND
@@ -392,7 +424,7 @@ REVOKE ALL ON TABLE research_record_steps,research_record_results,research_recor
 REVOKE ALL ON FUNCTION purge_research_record_on_change(),research_record_writable(text,boolean,timestamptz),
   research_record_memberships(text),append_research_record(text,boolean,text,timestamptz,text,text,text,text,text,text,jsonb,boolean),
   set_research_record_preference(text,boolean,boolean),
-  note_research_record_failure(text,boolean,timestamptz,text,boolean),list_research_record(text),
+  note_research_record_failure(text,boolean,timestamptz,text,boolean,boolean),list_research_record(text),
   read_research_record_steps(text,text,timestamptz,timestamptz,timestamptz,bigint,integer,integer,bigint[],boolean),
   delete_research_record(text,text,jsonb),resolve_research_record_account(text) FROM PUBLIC;
 DO $grants$
@@ -405,7 +437,7 @@ BEGIN
     GRANT SELECT (keep_research_record) ON research_use_accounts TO askrigor_research_access;
     GRANT EXECUTE ON FUNCTION __SCHEMA__.append_research_record(text,boolean,text,timestamptz,text,text,text,text,text,text,jsonb,boolean),
       __SCHEMA__.set_research_record_preference(text,boolean,boolean),
-      __SCHEMA__.note_research_record_failure(text,boolean,timestamptz,text,boolean),
+      __SCHEMA__.note_research_record_failure(text,boolean,timestamptz,text,boolean,boolean),
       __SCHEMA__.list_research_record(text),
       __SCHEMA__.read_research_record_steps(text,text,timestamptz,timestamptz,timestamptz,bigint,integer,integer,bigint[],boolean),
       __SCHEMA__.delete_research_record(text,text,jsonb) TO askrigor_research_access;

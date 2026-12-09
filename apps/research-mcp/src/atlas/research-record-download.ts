@@ -51,7 +51,9 @@ function validStep(step: unknown): step is ResearchRecordStep {
   if (!object(step) || typeof step.id !== "string" || !/^[1-9][0-9]*$/u.test(step.id) ||
     !["receivedAt", "route", "app", "tool", "outcome"].every((key) => typeof step[key] === "string") ||
     !Object.hasOwn(step, "arguments") || !Object.hasOwn(step, "result") || typeof step.cut !== "boolean") return false;
-  // The only source of a partial payload is the import of an old diagnostic row. It retains the literal fragment.
+  if ((step.replyDelivery !== undefined && step.replyDelivery !== "disconnected") ||
+      (step.outcome === "interrupted" && (step.replyDelivery !== "disconnected" || step.result !== null))) return false;
+  // The only source of a truncated payload is the import of an old diagnostic row. It retains the literal fragment.
   const fragment = step.arguments === null && typeof step.result === "string" && step.result.endsWith(FULL_CALL_LOG_TRUNCATED);
   return step.cut === fragment;
 }

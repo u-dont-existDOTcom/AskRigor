@@ -55,7 +55,7 @@ export function reconstructResearchStep(step: ResearchRecordStep) {
   }
 
   let source: SourceRead | null = null;
-  if (sourceTools.has(step.tool)) {
+  if (sourceTools.has(step.tool) && step.outcome !== "interrupted") {
     // Preserve failed reads and partial pages as returned. An identifier alone says nothing about what was read.
     const identity = body.source ?? body.primary_identifier ?? body.canonical_url ?? args.pmcid ?? args.pmid ?? args.doi ??
       args.nct_id ?? args.url ?? args.video_id_or_url ?? args.doi_or_citation ?? args.identifier ?? args.document_handle ??
@@ -119,12 +119,15 @@ function sourceLines(read: SourceRead): string[] {
   return lines;
 }
 
+export const DISCONNECTED_REPLY = "The reply did not reach the app.";
+
 /** One paragraph at a time lets the private download present even long researches in call order. */
 export function renderResearchRecordStep(step: ResearchRecordStep, ordinal: number): string {
   const report = reconstructResearchStep(step);
   const heading = [`Step ${ordinal}`, step.receivedAt, step.tool, step.app, step.outcome]
     .map((value) => visible(value).replaceAll("\n", "\\n")).join(" · ");
   const lines = [heading];
+  if (step.replyDelivery === "disconnected") lines.push(DISCONNECTED_REPLY);
   if (step.cut) lines.push("Only a fragment of this call was kept. The complete-data section contains the marked fragment.");
   if (report.question !== null) lines.push(quoted("Question", report.question));
   if (report.researchId !== null) lines.push(quoted("To continue this research on this account, send this ID in later_inputs.research_id", report.researchId));

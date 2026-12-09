@@ -379,6 +379,40 @@ async function verifySignedTargetBindings({ admin, schema, checks }: Context, st
   }
 }
 
+async function verifyDisconnectedWrites(store: PostgresResearchRecordStore, checks: string[]) {
+  const time = Date.now() + 1000;
+  const entry = call(dev, 901, time);
+  const grouping = { conversationDigest: digest("interrupted HTTP request") };
+  const args = { query: "synthetic search", later_inputs: { research_note: "Read the next source." } };
+  const partial: Entry = { ...entry, arguments: args, outcome: "interrupted", result: null,
+    grouping: { ...grouping, replyState: "disconnected" } };
+  const late: Entry = { ...entry, arguments: args, grouping: { ...grouping, replyState: "completed_after_disconnect" } };
+  assert.equal(await store.append(partial, true), true);
+  const group = (await store.list(dev)).groups.find((item) => item.id === digest("conversation:" + grouping.conversationDigest));
+  assert.ok(group, "the interrupted call remains in its conversation");
+  const [before] = await store.steps(dev, group.id);
+  assert.deepEqual(before?.arguments, args);
+  assert.equal(before?.result, null);
+  assert.equal(before?.replyDelivery, "disconnected");
+  await store.noteFailure(dev, true, entry.receivedAt, entry.callId, false);
+  assert.deepEqual((await store.list(dev)).notices, [], "saving the interrupted step reconciles its own write timeout");
+  await store.noteFailure(dev, true, entry.receivedAt, entry.callId, false, true);
+  assert.equal((await store.list(dev)).notices[0]?.count, 1, "a missing late result counts once for the saved step");
+  assert.equal(await store.append(late, true), true);
+  assert.deepEqual((await store.list(dev)).notices, [], "a late success resolves the missing-result count");
+  assert.equal(await store.append(partial, true), true);
+  const steps = await store.steps(dev, group.id);
+  assert.equal(steps.length, 1, "a late completion and duplicate close describe one step");
+  assert.equal(steps[0]?.id, before?.id);
+  assert.equal(steps[0]?.replyDelivery, "disconnected");
+  assert.equal(steps[0]?.outcome, "answered");
+  assert.deepEqual(steps[0]?.result, late.result);
+  await store.deleteGroup(dev, group.id);
+  assert.equal(await store.append(late, true), false, "a late result cannot resurrect the deleted research");
+  assert.deepEqual(await store.steps(dev, group.id), []);
+  checks.push("disconnected_call_preserves_note_adds_late_result_once_and_respects_deletion");
+}
+
 /** An actual in-flight call spans the preference write. All comparisons use the database clock. */
 async function verifyPreferenceBoundaries({ admin, schema, checks }: Context, store: PostgresResearchRecordStore) {
   const developerKey = digest("preference boundary developer");
@@ -459,6 +493,7 @@ export async function verifyResearchRecord(context: Context): Promise<void> {
     checks.push("research_access_login_cannot_delete_or_truncate_parent_accounts");
     await measureReplay(context, store);
     await verifySignedTargetBindings(context, store);
+    await verifyDisconnectedWrites(store, checks);
     await verifyPreferenceBoundaries(context, store);
     await verifyReconstruction(admin, schema, store);
     checks.push("private_http_download_reconstructs_single_and_interleaved_interrupted_researches",

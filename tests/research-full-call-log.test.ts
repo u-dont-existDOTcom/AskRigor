@@ -22,7 +22,8 @@ afterEach(async () => {
   await Promise.all(servers.splice(0).map((server) => new Promise<void>((resolve) => server.close(() => resolve()))));
 });
 
-async function setup(toolChallenge = true, afterVerification?: () => void, record?: ResearchRecordStore) {
+async function setup(toolChallenge = true, afterVerification?: () => void, record?: ResearchRecordStore,
+  serverCreated?: (server: ReturnType<typeof createAskRigorServer>) => void) {
   const signing = await generateKeyPair("RS256");
   const other = await generateKeyPair("RS256");
   const jwk = { ...await exportJWK(signing.publicKey), kid: "log-fixture" };
@@ -49,9 +50,11 @@ async function setup(toolChallenge = true, afterVerification?: () => void, recor
   const http = createAskRigorHttpServer({
     publicServerEnabled: true, researchContributorAccessService: service, oauthResourceServer: signedIn,
     claudeOAuthResourceServer: signedIn,
-    ...(toolChallenge ? {} : { createMcpServer: (_profile, signIn) => {
+    ...(toolChallenge && !serverCreated ? {} : { createMcpServer: (_profile, signIn) => {
       afterVerification?.();
-      return createAskRigorServer("standard", { researchContributorAccessService: service, signIn, researchAccessRequired: true });
+      const server = createAskRigorServer("standard", { researchContributorAccessService: service, signIn, researchAccessRequired: true });
+      serverCreated?.(server);
+      return server;
     } }),
     ...(record ? { researchRecord: record } : {
       researchErrorLog: { async record(entry: ResearchErrorLogEntry) { errorRows.push(structuredClone(entry)); }, async sweep() { return 0; } },
@@ -74,9 +77,9 @@ async function setup(toolChallenge = true, afterVerification?: () => void, recor
     }).setProtectedHeader({ alg: "RS256", kid: reason === "unverifiable" ? "unreachable" : "log-fixture" });
     return token.sign(reason === "bad_signature" ? other.privateKey : signing.privateKey);
   };
-  const call = async (bearer?: string, name = "manage_research_access", args: object = { action: "inspect" }) => {
+  const call = async (bearer?: string, name = "manage_research_access", args: object = { action: "inspect" }, signal?: AbortSignal) => {
     const response = await fetch(endpoint, {
-      method: "POST",
+      method: "POST", signal,
       headers: {
         "content-type": "application/json", accept: "application/json, text/event-stream",
         "user-agent": "openai-mcp/synthetic-private-agent",
@@ -86,24 +89,141 @@ async function setup(toolChallenge = true, afterVerification?: () => void, recor
     });
     return await response.text();
   };
-  return { service, key, endpoint, call, tokenFor, errorRows, fullRows, fullWrites };
+  return { http, service, key, endpoint, call, tokenFor, errorRows, fullRows, fullWrites };
 }
 
-it("captures a finished signed-in call when only the private research record is configured", async () => {
+function privateRecordFixture(enabled = true) {
   const rows: ResearchRecordEntry[] = [];
+  const preference = vi.fn(async () => enabled);
+  const append = vi.fn(async (entry: ResearchRecordEntry) => { rows.push(structuredClone(entry)); return true; });
+  const noteFailure = vi.fn<ResearchRecordStore["noteFailure"]>(async () => {});
   const store: ResearchRecordStore = {
-    async preference() { return true; }, async append(entry) { rows.push(entry); return true; },
-    async setPreference() { return false; }, async noteFailure() {},
+    preference, append, noteFailure, async setPreference() { return false; },
     async list() { return { groups: [], notices: [] }; }, async steps() { return []; },
     async exportIds() { return []; }, async stepsById() { return []; },
     async deleteGroup() {}, async deleteAll() {},
   };
+  return { store, rows, preference, append, noteFailure };
+}
+
+it("captures a finished signed-in call when only the private research record is configured", async () => {
+  const { rows, store } = privateRecordFixture();
   const { call, tokenFor, key } = await setup(true, undefined, store);
   await call(await tokenFor());
   expect(rows).toHaveLength(1);
   expect(rows[0]).toMatchObject({
     accountKey: key, tool: "manage_research_access", arguments: { action: "inspect" }, route: "/mcp",
     app: "chatgpt", outcome: "answered", result: { structuredContent: { ok: true } },
+  });
+});
+
+describe("private research record when a reply cannot be delivered", () => {
+  async function slowInspect(store: ResearchRecordStore, serverCreated?: (server: ReturnType<typeof createAskRigorServer>) => void) {
+    const { service, key, call, tokenFor } = await setup(true, undefined, store, serverCreated);
+    const entered = Promise.withResolvers<void>();
+    const resume = Promise.withResolvers<void>();
+    const inspect = service.inspect.bind(service);
+    vi.spyOn(service, "inspect").mockImplementationOnce(async (account) => {
+      entered.resolve();
+      await resume.promise;
+      return inspect(account);
+    });
+    const token = await tokenFor();
+    const controller = new AbortController();
+    const note = "Continue from the previous result.";
+    const response = call(token, "manage_research_access", {
+      action: "inspect", later_inputs: { research_note: note + " " + subject },
+    }, controller.signal).catch((error: unknown) => {
+      if (!controller.signal.aborted) throw error;
+      return "";
+    });
+    await Promise.race([entered.promise, response.then((body) => { throw new Error("Tool returned before inspect: " + body); })]);
+    return { controller, resume, response, key, token, note };
+  }
+
+  it.each(["client disconnects", "per-request MCP server closes"])("keeps the open step and its eventual result when the %s", async (ending) => {
+    const { rows, store, noteFailure } = privateRecordFixture();
+    let server: ReturnType<typeof createAskRigorServer> | undefined;
+    const blocked = await slowInspect(store, ending === "client disconnects" ? undefined : (created) => { server = created; });
+    try {
+      if (ending === "client disconnects") blocked.controller.abort();
+      else await server!.close();
+      await vi.waitFor(() => expect(rows).toHaveLength(1));
+      const open = rows[0]!;
+      expect(open).toMatchObject({
+        accountKey: blocked.key, tool: "manage_research_access", app: "chatgpt", route: "/mcp",
+        arguments: { action: "inspect", later_inputs: { research_note: blocked.note + " [auth omitted]" } },
+        grouping: { replyState: "disconnected" }, result: null,
+      });
+      blocked.resume.resolve();
+      await vi.waitFor(() => expect(rows).toHaveLength(2));
+      expect(rows[1]).toMatchObject({
+        accountKey: open.accountKey, receivedAt: open.receivedAt, callId: open.callId, arguments: open.arguments,
+        grouping: { replyState: "completed_after_disconnect" }, outcome: "answered",
+        result: { content: expect.any(Array), structuredContent: { ok: true } },
+      });
+      const stored = JSON.stringify(rows);
+      for (const credential of [subject, clientId, blocked.token]) expect(stored).not.toContain(credential);
+      expect(noteFailure).not.toHaveBeenCalled();
+    } finally {
+      blocked.resume.resolve();
+      blocked.controller.abort();
+      await blocked.response;
+    }
+  });
+
+  it("marks a finished result undelivered when the connection closes during the record write", async () => {
+    const { rows, store, append } = privateRecordFixture();
+    const writing = Promise.withResolvers<void>();
+    const resume = Promise.withResolvers<void>();
+    append.mockImplementationOnce(async (entry) => {
+      writing.resolve();
+      await resume.promise;
+      rows.push(structuredClone(entry));
+      return true;
+    });
+    const { http, call, tokenFor } = await setup(true, undefined, store);
+    const closed = Promise.withResolvers<void>();
+    http.prependOnceListener("request", (_request, response) => response.once("close", closed.resolve));
+    const controller = new AbortController();
+    const request = call(await tokenFor(), "manage_research_access", { action: "inspect" }, controller.signal);
+    const abandoned = expect(request).rejects.toMatchObject({ name: "AbortError" });
+    try {
+      await writing.promise;
+      controller.abort();
+      await closed.promise;
+      resume.resolve();
+      await abandoned;
+      await vi.waitFor(() => expect(rows.some((row) => row.grouping?.replyState)).toBe(true));
+      expect(new Set(rows.map((row) => row.callId)).size).toBe(1);
+      expect(rows).toContainEqual(expect.objectContaining({ result: expect.objectContaining({
+        structuredContent: expect.objectContaining({ ok: true }),
+      }) }));
+    } finally {
+      controller.abort();
+      resume.resolve();
+    }
+  });
+
+  it.each([true, false])("counts an unwritable open step only when recording is on (on = %s)", async (enabled) => {
+    const { store, append, preference, noteFailure } = privateRecordFixture(enabled);
+    append.mockRejectedValue(new Error("synthetic record outage"));
+    const blocked = await slowInspect(store);
+    try {
+      blocked.controller.abort();
+      if (enabled) {
+        await vi.waitFor(() => expect(noteFailure).toHaveBeenCalled());
+        const entry = append.mock.calls[0]![0];
+        expect(noteFailure.mock.calls[0]?.slice(0, 4)).toEqual([blocked.key, false, entry.receivedAt, entry.callId]);
+      } else {
+        await vi.waitFor(() => expect(preference).toHaveBeenCalled());
+        expect(append).not.toHaveBeenCalled();
+        expect(noteFailure).not.toHaveBeenCalled();
+      }
+    } finally {
+      blocked.resume.resolve();
+      await blocked.response;
+    }
   });
 });
 

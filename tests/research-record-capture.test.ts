@@ -53,6 +53,37 @@ describe("durable research record capture", () => {
         { text: notice }, { text: JSON.stringify({ ...structuredContent, research_record_guidance: notice, research_record_id: researchId }) }] });
   });
 
+  it("saves scrubbed notes immediately on disconnect and supplies the actual later result under the same call ID", async () => {
+    const entries: ResearchRecordEntry[] = [];
+    const store = { preference: async () => true, append: async (entry: ResearchRecordEntry) => { entries.push(entry); return true; },
+      noteFailure: vi.fn() };
+    const record = new ResearchRecordCapture(store);
+    const secret = "synthetic-secret-only";
+    const call = { ...base, arguments: { later_inputs: { research_note: "Check " + secret } },
+      result: { structuredContent: { text: secret }, content: [] } };
+    const callId = "71a85853-8fed-4882-97d2-94502a2a43cf";
+    for (const replyState of ["disconnected", "completed_after_disconnect"] as const) {
+      expect(await record.finished(call, {}, [secret], { callId, replyState })).toBeUndefined();
+    }
+    expect(entries).toHaveLength(2);
+    for (const entry of entries) expect(entry).toMatchObject({ callId, arguments: { later_inputs: { research_note: "Check [auth omitted]" } } });
+    expect(entries[0]).toMatchObject({ outcome: "interrupted", result: null, grouping: { replyState: "disconnected" } });
+    expect(entries[1]).toMatchObject({ outcome: "answered", grouping: { replyState: "completed_after_disconnect" } });
+    expect(entries[1]?.result).toEqual({ structuredContent: { text: "[auth omitted]" }, content: [] });
+    expect(JSON.stringify(entries)).not.toContain(secret);
+  });
+
+  it("counts a failed disconnected save with its original call ID", async () => {
+    const noteFailure = vi.fn();
+    const record = new ResearchRecordCapture({ preference: async () => true,
+      append: async () => { throw new Error("write failed"); }, noteFailure });
+    const callId = "f00f04c9-a0b2-4d45-ac81-cf6c024854c5";
+    await record.finished({ ...base, result: null }, {}, [], { callId, replyState: "disconnected" });
+    expect(noteFailure).toHaveBeenCalledWith(accountKey, false, receivedAt, callId, false, false);
+    await record.finished(base, {}, [], { callId, replyState: "completed_after_disconnect" });
+    expect(noteFailure).toHaveBeenLastCalledWith(accountKey, false, receivedAt, callId, false, true);
+  });
+
   it("keeps a note in the scrubbed arguments of every enabled standard call, with guidance in its saved result", async () => {
     const entries: ResearchRecordEntry[] = [];
     const record = new ResearchRecordCapture({ preference: async () => true,
@@ -310,7 +341,7 @@ describe("durable research record capture", () => {
         { failureDirectory: directory });
       expect(await capture.finished(base, {}, [])).toBe("This step was not kept in your research record.");
       const event = append.mock.calls[0]![0].callId;
-      expect(unavailable).toHaveBeenCalledExactlyOnceWith(accountKey, false, receivedAt, event, true);
+      expect(unavailable).toHaveBeenCalledExactlyOnceWith(accountKey, false, receivedAt, event, true, false);
       const name = accountKey + "-" + Date.parse(receivedAt) + "-" + event + ".declined";
       expect(await readdir(directory)).toEqual([name]);
       expect(await readFile(join(directory, name), "utf8")).toBe("");
@@ -319,7 +350,7 @@ describe("durable research record capture", () => {
         { failureDirectory: directory });
       await recovered.flushFailures();
       await recovered.flushFailures();
-      expect(noteFailure).toHaveBeenCalledExactlyOnceWith(accountKey, false, receivedAt, event, true);
+      expect(noteFailure).toHaveBeenCalledExactlyOnceWith(accountKey, false, receivedAt, event, true, false);
     } finally { await rm(directory, { recursive: true, force: true }); }
   });
 
@@ -329,7 +360,7 @@ describe("durable research record capture", () => {
     const noteFailure = vi.fn(async () => {});
     const record = new ResearchRecordCapture({ preference: async () => true, append, noteFailure }, { deadlineMs: 20 });
     expect(await record.finished(base, {}, [])).toBe(RESEARCH_RECORD_WRITE_WARNING);
-    expect(noteFailure).toHaveBeenCalledWith(accountKey, false, receivedAt, append.mock.calls[0]![0].callId, false);
+    expect(noteFailure).toHaveBeenCalledWith(accountKey, false, receivedAt, append.mock.calls[0]![0].callId, false, false);
     commit();
   });
 });

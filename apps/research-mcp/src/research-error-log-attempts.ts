@@ -17,6 +17,7 @@ export interface SearchDiagnostics {
   pubmedFallbackStatus?: number | "unknown";
   fullTextDeclaredDoi?: string;
   signInRefusal?: ToolSignInRefusal;
+  handlerFinished?: (result: unknown) => void;
 }
 const searchDiagnostics = new AsyncLocalStorage<SearchDiagnostics>();
 
@@ -50,4 +51,22 @@ export function noteAdmittedDocument(index: AuditableDocumentIndex): void {
 export function noteToolSignInRefusal(refusal: ToolSignInRefusal): void {
   const diagnostics = searchDiagnostics.getStore();
   if (diagnostics !== undefined) diagnostics.signInRefusal = refusal;
+}
+
+/** The SDK drops a handler's eventual result after its transport closes. Observe it before that boundary. */
+export function withObservedToolResult<Args extends unknown[], Result>(
+  execute: (...args: Args) => Promise<Result>,
+): (...args: Args) => Promise<Result> {
+  return (...args) => {
+    const finished = searchDiagnostics.getStore()?.handlerFinished;
+    const work = execute(...args);
+    if (!finished) return work;
+    return work.then((result) => {
+      finished(result);
+      return result;
+    }, (error: unknown) => {
+      finished({ isError: true, content: [{ type: "text", text: error instanceof Error ? error.message : String(error) }] });
+      throw error;
+    });
+  };
 }

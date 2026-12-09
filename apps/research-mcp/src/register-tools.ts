@@ -1,5 +1,5 @@
 import { registerForumTools } from "./forum-tools.js";
-import { noteCrossrefSearchStatus, notePubmedFallbackFailure } from "./research-error-log-attempts.js";
+import { noteCrossrefSearchStatus, notePubmedFallbackFailure, withObservedToolResult } from "./research-error-log-attempts.js";
 import { findingsCardReminder } from "./findings/card-reminder.js";
 import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS, resultSizeDeclarationsFromEnv, resultSizeMeta } from "./result-size-limits.js";
 import type { RedditReaderClient } from "./reddit-reader-client.js";
@@ -5511,13 +5511,13 @@ export function registerTools(
   for (const operation of operations) {
     if (geminiCheck && operation.name === "finalize_research") {
       // This read-only check never enters the full finalizer or the call-record wrapper.
-      server.registerTool(operation.name, GEMINI_FINAL_CHECK_TOOL, forTextClients(operation.name, async (input, extra) => {
+      server.registerTool(operation.name, GEMINI_FINAL_CHECK_TOOL, withObservedToolResult(forTextClients(operation.name, async (input, extra) => {
         const auth = authorizedSubject(extra, options.oauthResourceMetadataUrl, options.signIn);
         if ("error" in auth) return auth.error;
         const binding = geminiRunBinding(auth.subject);
         if (binding === undefined) return geminiCheckUnavailable("check_unavailable", "AskRigor’s final check is unavailable for this connection.");
         return finalizeGeminiResearch(input, binding);
-      }));
+      })));
       continue;
     }
     const recording = options.researchCallRecord === undefined || options.researchContributorAccessService === undefined
@@ -5526,9 +5526,9 @@ export function registerTools(
     const handler = geminiCheck && isGeminiRunTool(operation.name)
       ? withGeminiRun(operation.name, operation.execute, options) : operation.execute;
     const execute = forTextClients(operation.name, handler, recording);
-    register(operation.name, operation.mcpConfig, options.mcpSurface === "/mcp/gemini" && operation.name !== "load_protocol"
+    register(operation.name, operation.mcpConfig, withObservedToolResult(options.mcpSurface === "/mcp/gemini" && operation.name !== "load_protocol"
       ? withGeminiFullProtocol(execute, options)
-      : execute);
+      : execute));
   }
 }
 

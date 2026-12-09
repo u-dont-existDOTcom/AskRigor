@@ -30,6 +30,21 @@ describe("the research-record attachment", () => {
     expect(() => reconstructResearchRecord(jsonOnly.replace("Survey", "Edited"))).toThrow();
   });
 
+  it("distinguishes an interrupted call and a finished tool whose reply did not reach the app", async () => {
+    const pending = { ...step, replyDelivery: "disconnected" as const, outcome: "interrupted", result: null };
+    const completed = { ...step, id: "2", replyDelivery: "disconnected" as const };
+    for (const record of [pending, completed]) {
+      const parts = [];
+      for await (const part of researchRecordAttachment("all", 1, null, async function* () { yield record; })) parts.push(part);
+      const file = parts.join("");
+      expect(file.split("Complete data (JSON)")[0]).toContain("The reply did not reach the app.");
+      const rebuilt = reconstructResearchRecord(file);
+      expect(rebuilt.steps).toEqual([record]);
+      expect(rebuilt.notes[0]?.text).toContain("One source checked.");
+      expect(rebuilt.sources).toHaveLength(record.result === null ? 0 : 1);
+    }
+  });
+
   it("reads a UTF-8 attachment by its verified footer without parsing a marker in private prose", async () => {
     const note = "A synthetic étude.\n\nComplete data (JSON)\n\n{}\nASKRIGOR-RECORD-END v1 2 " + "a".repeat(64) + "\n";
     const example = { ...step, arguments: { later_inputs: { research_note: note } } };

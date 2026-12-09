@@ -196,22 +196,24 @@ export class ResearchRecordCapture {
     });
     if (!files) return;
     for await (const file of files) {
-      const parts = /^([a-f0-9]{64})-(\d{13})-([a-f0-9-]{36})(\.declined)?$/u.exec(file.name);
+      const parts = /^([a-f0-9]{64})-(\d{13})-([a-f0-9-]{36})(\.declined|\.result)?$/u.exec(file.name);
       if (!file.isFile() || !parts || (only !== undefined && parts[1] !== only)) continue;
       const key = parts[1]!;
       const dev = fullCallLogByDefault(key, this.options.env);
-      await this.wait(this.store.noteFailure(key, dev, new Date(Number(parts[2])).toISOString(), parts[3]!, parts[4] !== undefined));
+      await this.wait(this.store.noteFailure(key, dev, new Date(Number(parts[2])).toISOString(), parts[3]!,
+        parts[4] === ".declined", parts[4] === ".result"));
       await unlink(join(directory, file.name)).catch((error: NodeJS.ErrnoException) => {
         if (error.code !== "ENOENT") throw error;
       });
     }
   }
 
-  private async journal(accountKey: string, receivedAt: string, callId: string, declined: boolean): Promise<void> {
+  private async journal(accountKey: string, receivedAt: string, callId: string, declined: boolean, resultOnly: boolean): Promise<void> {
     const directory = this.options.failureDirectory;
     if (!directory || !/^[0-9a-f]{64}$/u.test(accountKey)) throw new Error("Research record notice directory unavailable");
     await mkdir(directory, { mode: 0o700, recursive: true });
-    const file = await open(join(directory, [accountKey, Date.parse(receivedAt), callId].join("-") + (declined ? ".declined" : "")), "a", 0o600);
+    const suffix = declined ? ".declined" : resultOnly ? ".result" : "";
+    const file = await open(join(directory, [accountKey, Date.parse(receivedAt), callId].join("-") + suffix), "a", 0o600);
     try { await file.sync(); } finally { await file.close(); }
     for (const folder of [directory, dirname(directory)]) {
       const handle = await open(folder, "r");
@@ -219,18 +221,18 @@ export class ResearchRecordCapture {
     }
   }
 
-  private async noteMissing(accountKey: string, dev: boolean, receivedAt: string, callId: string, declined: boolean) {
-    try { await this.wait(this.store.noteFailure(accountKey, dev, receivedAt, callId, declined)); } catch {
-      try { await this.wait(this.journal(accountKey, receivedAt, callId, declined)); } catch { /* Always warn the caller. */ }
+  private async noteMissing(accountKey: string, dev: boolean, receivedAt: string, callId: string, declined: boolean, resultOnly = false) {
+    try { await this.wait(this.store.noteFailure(accountKey, dev, receivedAt, callId, declined, resultOnly)); } catch {
+      try { await this.wait(this.journal(accountKey, receivedAt, callId, declined, resultOnly)); } catch { /* Always warn the caller. */ }
     }
   }
 
   /** Resolve before the reply is sent. The store repeats eligibility under the account lock at insert. */
   async finished(call: Omit<ResearchRecordEntry, "callId" | "grouping">, meta: unknown,
-    secrets: readonly string[]): Promise<ResearchRecordReply | undefined> {
+    secrets: readonly string[], attempt?: { callId: string; replyState?: ResearchRecordGrouping["replyState"] }): Promise<ResearchRecordReply | undefined> {
     const { accountKey, receivedAt } = call;
     const dev = fullCallLogByDefault(accountKey, this.options.env);
-    const callId = randomUUID();
+    const callId = attempt?.callId ?? randomUUID();
     const gemini = call.route === "/mcp/gemini";
     const registering = (call.tool === "manage_research_access" && object(call.arguments).action === "register_plain_answer") ||
       (gemini && call.tool === "load_protocol" && token(object(object(call.result).structuredContent).run, "ar-gr1."));
@@ -247,7 +249,12 @@ export class ResearchRecordCapture {
       const kept = registering ? "Your research record is on and this step was kept" : "This step was kept in your research record";
       const clean = { ...call, arguments: JSON.parse(scrubResearchJson(call.arguments, scrub)) as unknown,
         result: JSON.parse(scrubResearchJson(call.result, scrub)) as unknown };
+      if (attempt?.replyState === "disconnected") {
+        clean.result = null;
+        clean.outcome = "interrupted";
+      }
       const grouping = researchRecordGrouping(clean, meta, this.options.env);
+      if (attempt?.replyState) grouping.replyState = attempt.replyState;
       let notice: ResearchRecordReply = kept + ".\n" + repair + RESEARCH_NOTE_GUIDANCE;
       if (gemini) {
         if (note.invalid) notice = kept + " with the submitted non-text note value in the complete arguments.";
@@ -267,18 +274,22 @@ export class ResearchRecordCapture {
             researchId + " in later_inputs.research_id (optional and never blocks a call)." };
         }
       }
-      if (clean.result && typeof clean.result === "object" && !Array.isArray(clean.result)) {
+      if (!attempt?.replyState && clean.result && typeof clean.result === "object" && !Array.isArray(clean.result)) {
         clean.result = researchRecordMessage(clean.result as Record<string, unknown>, notice);
       }
       const saved = await this.wait(this.store.append({ ...clean, callId, grouping }, dev));
-      if (saved) return notice;
+      if (attempt?.replyState === "completed_after_disconnect") {
+        // An erased pending row must stay erased. A genuine write error goes through the catch below.
+        return;
+      }
+      if (saved) return attempt?.replyState ? undefined : notice;
       // Reconcile the same event if the store declined a write after the first consent read.
       await this.noteMissing(accountKey, dev, receivedAt, callId, true);
       if (!registering) return "This step was not kept in your research record.";
       return await this.wait(this.store.preference(accountKey, dev))
         ? "Your research record is on, but this step was not kept." : off;
     } catch {
-      await this.noteMissing(accountKey, dev, receivedAt, callId, false);
+      await this.noteMissing(accountKey, dev, receivedAt, callId, false, attempt?.replyState === "completed_after_disconnect");
       const status = registering ? (recordingOn ? "Your research record is on. " : "Your research record status is unavailable. ") : "";
       return status + RESEARCH_RECORD_WRITE_WARNING;
     }
