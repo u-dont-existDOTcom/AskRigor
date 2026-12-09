@@ -200,8 +200,8 @@ describe("the signed-in Atlas research record", () => {
     const detail = await f.get(`${RECORD_PATH}/${grouped}`, f.cookie);
     const ungrouped = await f.get(`${RECORD_PATH}/ungrouped`, f.cookie);
     const notice = "Deleting a step also deletes its matching copy in the full call log. " +
-      "If “Keep my full call log” is on, older copies that cannot be matched can stay for up to 30 days after each call, " +
-      "and turning it off deletes the whole log.";
+      "If “Keep my full call log” is on, a copy AskRigor cannot match to a saved step can stay in that log for up to 30 days after the call. " +
+      "Turning off the full call log deletes that log.";
     for (const [body, action] of [
       [account.body, forgetAction],
       [account.body, `${RECORD_PATH}/delete-all`],

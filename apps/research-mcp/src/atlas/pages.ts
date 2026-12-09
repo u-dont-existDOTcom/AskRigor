@@ -1603,8 +1603,8 @@ export function renderAtlasUnavailable(reader?: AtlasPageReader): string {
 }
 
 export const FULL_CALL_LOG_DELETION_NOTICE = "Deleting a step also deletes its matching copy in the full call log. " +
-  "If “Keep my full call log” is on, older copies that cannot be matched can stay for up to 30 days after each call, " +
-  "and turning it off deletes the whole log.";
+  "If “Keep my full call log” is on, a copy AskRigor cannot match to a saved step can stay in that log for up to 30 days after the call. " +
+  "Turning off the full call log deletes that log.";
 
 export interface AtlasAccountView {
   reader: AtlasPageReader;
