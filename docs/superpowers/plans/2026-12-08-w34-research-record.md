@@ -42,6 +42,10 @@ Compare a single interrupted research with its independent synthetic input, then
 
 Track the original tool arguments and optional note as soon as the server can identify the caller. If the HTTP stream or the per-request MCP server closes early, save one step marked “reply did not reach the app.” Keep the actual result when the tool finishes. Give the whole request one event ID so a socket close, a late result and a retry of the write all refer to the same step. A late result may update a surviving step. Deleting the step prevents the late result from bringing it back. The download preserves both the delivery mark and the tool outcome.
 
+### Signed-in calls during a database outage
+
+Give MCP account access and the signed-in Atlas participation path a 1,500 ms limit for acquiring a connection, waiting for a query reply and executing a statement. This matches the Atlas reader. A local statement can be canceled by PostgreSQL, while the client deadline also covers a paused or unreachable server. A request can make several reads. On the public manifest the server can still return protocol information, explain that it could not check the account, and warn if it could not confirm the save. A guarded tool must establish access before starting research.
+
 ### Local PostgreSQL replay
 
 `npm run contributor-access:postgres-acceptance` runs a 150-call research through the restricted write role, using only synthetic identifiers and tracked public prose. It includes 98 search pages, 50 full-text reads (40 distinct, 24,000 to 47,400 characters), registration and a final check. There were 140 distinct results. The projection scales this particular mix by 2,000/150, rounded up to whole bytes.

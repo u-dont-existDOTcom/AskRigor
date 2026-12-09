@@ -56,6 +56,7 @@ import {
   publicServerIsEnabled,
   researchFinalizationSigningConfigFromEnv,
   researchContributorAccessConfigFromEnv,
+  researchAccessPoolOptions,
   researchContributionReviewConfigFromEnv,
   researchDossiersEnabledFromEnv,
   publicDossiersEnabledFromEnv,
@@ -264,6 +265,8 @@ export interface AskRigorHttpServerOptions {
   researchErrorLog?: ResearchErrorLogStore;
   researchFullCallLog?: ResearchFullCallLogStore;
   researchRecord?: ResearchRecordStore;
+  /** Isolate failed-save notices when running a listener against a test database. */
+  researchRecordFailureDirectory?: string;
   /** Replaces Atlas news's mode and stores, for tests; otherwise ASKRIGOR_ATLAS_NEWS decides. */
   atlasNews?: AtlasNewsOptions;
   researchCallRecord?: ResearchCallRecordStore;
@@ -512,18 +515,14 @@ export function createAskRigorHttpServer(
       : undefined;
   const researchAccessStore = researchContributorAccessConfig === undefined
     ? undefined
-    : new PostgresResearchContributorAccessStore({
-        connectionString: researchContributorAccessConfig.connectionString,
-        schema: researchContributorAccessConfig.schema,
-        ssl: researchContributorAccessConfig.ssl,
-      });
+    : new PostgresResearchContributorAccessStore(researchAccessPoolOptions(researchContributorAccessConfig));
   // Owner answer 280a: the content-free call record, on the research-access database and pool.
   const researchCallRecord = options.researchCallRecord ?? researchAccessStore?.callRecordStore();
   const researchErrorLog = options.researchErrorLog ?? researchAccessStore?.errorLogStore();
   const researchFullCallLog = options.researchFullCallLog ?? researchAccessStore?.fullCallLogStore();
   const researchRecord = options.researchRecord ?? researchAccessStore?.researchRecordStore();
   const recordCapture = researchRecord === undefined ? undefined : new ResearchRecordCapture(researchRecord, {
-    failureDirectory: "/run/askrigor-research-planner/research-record-notices",
+    failureDirectory: options.researchRecordFailureDirectory ?? "/run/askrigor-research-planner/research-record-notices",
   });
   // AskRigor#477 stage 1 (owner answer 329a): research dossiers, on the research-access database and pool, once enabled.
   const researchDossiers = options.researchDossiers ??

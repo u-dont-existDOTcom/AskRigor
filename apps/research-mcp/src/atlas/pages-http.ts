@@ -32,6 +32,7 @@ import {
   publicDossiersEnabledFromEnv,
   researchContributionReviewConfigFromEnv,
   researchContributorAccessConfigFromEnv,
+  researchAccessPoolOptions,
 } from "../config.js";
 import type { AtlasPersonClaimStore } from "@askrigor/evidence-repository";
 import {
@@ -2026,29 +2027,18 @@ export function atlasParticipationFromEnv(env: NodeJS.ProcessEnv = process.env, 
         return [];
       }
     }));
+    const poolOptions = researchAccessPoolOptions(access);
     const research = shared.researchAccess ?? new ResearchContributorAccessService({
-      store: new PostgresResearchContributorAccessStore({
-        connectionString: access.connectionString,
-        schema: access.schema,
-        ssl: access.ssl,
-      }),
+      store: new PostgresResearchContributorAccessStore(poolOptions),
       identitySecret: access.identitySecret,
       ...(shared.ownerSubjects === undefined ? {} : { ownerSubjects: shared.ownerSubjects }),
     });
     return {
       settings,
       ...(owner === undefined ? {} : { owner }),
-      store: announcingParticipationStore(new PostgresAtlasParticipationStore({
-        connectionString: access.connectionString,
-        schema: access.schema,
-        ssl: access.ssl,
-      })),
+      store: announcingParticipationStore(new PostgresAtlasParticipationStore(poolOptions)),
       // Owner answer 229a: people's reports, through the same role's four report functions.
-      reports: new PostgresAtlasReportStore({
-        connectionString: access.connectionString,
-        schema: access.schema,
-        ssl: access.ssl,
-      }),
+      reports: new PostgresAtlasReportStore(poolOptions),
       signIn: { issuerUrl: issuer, clientId, clientSecret, jwks: createRemoteJWKSet(jwks) },
       ...(research.failedSearchPreference === undefined || research.setKeepFailedSearches === undefined ? {} : {
         failedSearches: {
