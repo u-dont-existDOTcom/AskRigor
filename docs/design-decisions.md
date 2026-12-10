@@ -19,7 +19,11 @@ On 3 Dec 2026 the owner said, "i'm sitll seeing answers that are coming from stu
 
 The owner's notes of 4 December added five points. Advice on a lead weighs what the person risks either way. A practitioner who depends on providing what was studied has a stake, salaried or not. Who designed, analysed and wrote the study determines whose it is, and greater involvement by tied people lowers its weight. The search for studies without a stake starts with the plan. A party's record can earn or lose trust. A fair result against a backer's stake carries more weight, and a lead behind a recommendation or main conclusion calls for a count of relevant registered trials.
 
-The draft puts the four rules beside study-reading disclosure. The final check keeps the seventh block under 467b and shows the search and registry declarations as limits. The proposed core sentence took the page to 40,054 bytes, so its wording and placement remain pending. [Exact text and build notes](superpowers/plans/2026-12-05-funding-rule-471.md).
+The draft puts the four rules beside study-reading disclosure. The final check keeps the seventh block under 467b and shows the search and registry declarations as limits. The approved core sentence replaces the maker-only one in `EvidenceLayers`, word for word; it fits because the always-loaded sections lost their indentation (next entry), not any words. [Exact text and build notes](superpowers/plans/2026-12-05-funding-rule-471.md).
+
+## The always-loaded protocol page
+
+**The seven always-loaded HRP sections carry no indentation.** Their bytes count against the 40,000-byte page that `load_protocol` serves for section "core" (`PROTOCOL_PAGE_MAX_BYTES`). The review of draft #631 (8 December 2026) removed the leading spaces from every line inside `Purpose`, `Architecture`, `CoreHierarchy`, `SafetyAndScopeGate`, `EpistemicSafetyRules`, `EvidenceLayers` and `HeterodoxEpistemology`, and nowhere else, to make room for the approved funding sentence without cutting or changing a word. Line breaks and blank lines stay. That freed 1,089 bytes: the page went from 39,991 bytes (40,054 with the new sentence) to 38,965. A formatter must not restore the indentation; `tests/hrp-core.test.ts` fails if a line of those sections starts with whitespace.
 
 ## Atlas research requests
 
