@@ -30,7 +30,7 @@ describe("collection rules of owner answers 455 3a and 458 1a 2a 3a 4a (2 Dec 20
       edits.reduce((value, [before, after]) => value.replace(before, () => after), text);
     expect(replay(undoCollectionRules455Hrp(currentHrp), hrp.edits)).toBe(currentHrp);
     expect(replay(undoCollectionRules455Universal(currentUniversal), universal.edits)).toBe(currentUniversal);
-    expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", version: "20.6.54", revisionDate: "2026-12-03",
+    expect(await getProtocolManifest("hrp")).toEqual({ name: "HRP", version: "20.6.55", revisionDate: "2026-12-10",
       sha256: hash(runningHrp) });
     expect(await getProtocolManifest("universal")).toEqual({ name: "AskRigor.com universal saved instructions",
       version: "20.5.48", revisionDate: "2026-12-02", sha256: universal.to.sha256 });
