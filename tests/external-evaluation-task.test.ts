@@ -5,18 +5,10 @@ import { describe, expect, it } from "vitest";
 const rootFile = (path: string) => new URL(`../${path}`, import.meta.url);
 
 describe("external evaluation current-slice contract", () => {
-  it("preserves the canonical parent program in history while this task is active", async () => {
-    const [historicalText, activeText] = await Promise.all([
-      readFile(rootFile("tasks/history/2026-09-01-askrigor-external-evaluation-contribution-v1.json"), "utf8"),
-      readFile(rootFile("tasks/ACTIVE-TASK.json"), "utf8"),
-    ]);
-    const task = JSON.parse(historicalText) as Record<string, unknown>;
-    const activeTask = JSON.parse(activeText) as Record<string, unknown>;
-    expect(activeTask).toMatchObject({ taskId: "askrigor-account-ceilings-local-cli-v1", status: "active",
-      exclusive: true, requiredBranch: "task/askrigor-account-ceilings-local-cli-20261207" });
-    expect(activeTask.suspendedTaskSources).toEqual(expect.arrayContaining([
-      expect.stringContaining("askrigor-external-evaluation-contribution-v1"),
-    ]));
+  it("preserves the canonical parent program during the bounded upload-menu diagnostic", async () => {
+    const task = JSON.parse(
+      await readFile(rootFile("tasks/ACTIVE-TASK.json"), "utf8"),
+    ) as Record<string, unknown>;
 
     expect(task).toMatchObject({
       taskId: "askrigor-external-evaluation-contribution-v1",

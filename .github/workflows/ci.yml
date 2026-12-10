@@ -48,14 +48,6 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
 
-      - name: Validate account-ceilings and caller-owned CLI task contract
-        if: github.event_name == 'pull_request'
-        run: npm run account-cli:preflight
-
-      - name: Run focused account-ceilings and caller-owned CLI acceptance
-        if: github.event_name == 'pull_request'
-        run: npm run account-cli:acceptance
-
       - name: Run deterministic verification
         run: npm run verify
 

@@ -75,7 +75,7 @@ describe("AskRigor public-review packet", () => {
       readFile(rootFile("docs/release-evidence-v0.1.0.md"), "utf8"),
       readFile(rootFile("docs/custom-gpt-action-live-acceptance.md"), "utf8"),
       readFile(rootFile("docs/public-review-checklist.md"), "utf8"),
-      readFile(rootFile("docs/state/archive/2026-12-07-CODEX-CURRENT-STATE-before-account-ceilings.md"), "utf8"),
+      readFile(rootFile("project/CODEX-CURRENT-STATE.md"), "utf8"),
       readFile(rootFile("docs/custom-gpt-instructions.md"), "utf8"),
       readFile(rootFile("docs/custom-gpt-sync.json"), "utf8"),
       readFile(rootFile("docs/forum-signal-routing-matrix-v0.1.0.json"), "utf8"),
@@ -297,7 +297,7 @@ describe("AskRigor public-review packet", () => {
         readFile(rootFile("docs/INDEX.md"), "utf8"),
         readFile(rootFile("docs/public-review-checklist.md"), "utf8"),
         readFile(rootFile("docs/release-evidence-v0.1.0.md"), "utf8"),
-        readFile(rootFile("docs/state/archive/2026-12-07-CODEX-CURRENT-STATE-before-account-ceilings.md"), "utf8"),
+        readFile(rootFile("project/CODEX-CURRENT-STATE.md"), "utf8"),
         readFile(rootFile("docs/custom-gpt-action-live-acceptance.md"), "utf8")
       ]);
 
@@ -495,7 +495,7 @@ describe("AskRigor public-review packet", () => {
       readFile(rootFile("README.md"), "utf8"),
       readFile(rootFile("docs/public-review-checklist.md"), "utf8"),
       readFile(rootFile("docs/release-evidence-v0.1.0.md"), "utf8"),
-      readFile(rootFile("docs/state/archive/2026-12-07-CODEX-CURRENT-STATE-before-account-ceilings.md"), "utf8"),
+      readFile(rootFile("project/CODEX-CURRENT-STATE.md"), "utf8"),
       readFile(rootFile("docs/custom-gpt-action-live-acceptance.md"), "utf8"),
     ]);
     const directGptUrl =

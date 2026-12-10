@@ -70,7 +70,6 @@
     "review:public-live": "tsx scripts/run-public-review-eval.mts",
     "dev:mcp": "tsx apps/research-mcp/src/index.ts",
     "start:mcp": "node apps/research-mcp/dist/index.js",
-    "account-cli:preflight": "tsx scripts/account-cli-task-preflight.mts",
     "account-cli:acceptance": "tsx scripts/accept-account-cli.mts"
   },
   "dependencies": {

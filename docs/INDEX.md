@@ -29,7 +29,6 @@ records decisions and their sources; it adds no authority to the list above.
 
 - [Account ceilings and caller-owned CLI execution](superpowers/plans/2026-12-07-account-ceilings-local-cli.md): remove per-account planner/reviewer ceilings, default dev-account planning and final AI readings to caller-owned authenticated execution, preserve USD 0 paid-model-API spend and provider quotas, and keep the published MCP tool list unchanged.
 - [Deferred Runner publication and local CLI handoff for Claude](handoffs/2026-12-07-runner-local-cli-publication-follow-up.md): explicitly deferred until the server-side PR is complete.
-- The branch-bound active task lock is `../tasks/ACTIVE-TASK.json`; the matching checkpoint and active lesson contract are in `state/2026-12-07-account-ceilings-local-cli-CURRENT-STATE.md` and `state/2026-12-07-account-ceilings-local-cli-ACTIVE-LESSON-CONTRACT.json`.
 
 ## Validation and release
 

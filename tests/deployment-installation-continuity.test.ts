@@ -79,15 +79,12 @@ describe("deployment, plugin, and Custom GPT completion continuity", () => {
   });
 
   it("records deployed runtime and plugin currency without inventing editor acceptance", async () => {
-    const [state, pointer, acceptance, release, checklist] = await Promise.all([
-      readFile(rootFile("docs/state/archive/2026-12-07-CODEX-CURRENT-STATE-before-account-ceilings.md"), "utf8"),
+    const [state, acceptance, release, checklist] = await Promise.all([
       readFile(rootFile("project/CODEX-CURRENT-STATE.md"), "utf8"),
       readFile(rootFile("docs/custom-gpt-action-live-acceptance.md"), "utf8"),
       readFile(rootFile("docs/release-evidence-v0.1.0.md"), "utf8"),
       readFile(rootFile("docs/public-review-checklist.md"), "utf8"),
     ]);
-    expect(pointer).toContain("askrigor-account-ceilings-local-cli-v1");
-    expect(pointer).toContain("docs/state/archive/2026-12-07-CODEX-CURRENT-STATE-before-account-ceilings.md");
     const documents = [state, acceptance, release];
     for (const document of documents) {
       expect(document).toContain("6d8ae92943fb2ae875b055221d85b146713e2aed");
