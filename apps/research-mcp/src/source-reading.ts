@@ -349,6 +349,30 @@ export function readingResultNote(when: string, reading: AnswerReading, finalChe
 }
 
 /**
+ * W55 point 3 (owner answer 493): when the sentence of each other result about a source applies, beside the three of
+ * READING_RESULT_WHEN: a search, a DOI's record, part of a full text, a forum thread, and the video tools. Each result
+ * gives one sentence, not one per record. A study's sentence is readingResultNote's, with the source_reading entry a
+ * key source needs; a trial, a thread or a video is never a key source (key_sources holds DOIs, PMIDs and PMCIDs), so
+ * its sentence stops at the answer's words (sourceResultNote) on every surface.
+ */
+export const SOURCE_RESULT_WHEN = {
+  search: "If the answer cites a study from this search alone",
+  doi: "If the answer cites this study from this DOI record alone",
+  partial: "If the answer cites this study with only part of its text read",
+  trialSearch: "If the answer cites a trial from this search alone",
+  threadSearch: "If the answer cites a thread from this search alone",
+  thread: "If the answer cites this thread",
+  videoSearch: "If the answer cites a video from this search alone",
+  video: "If the answer cites this video",
+  videos: "If the answer cites one of these videos"
+} as const;
+
+/** The sentence of a result about a source that is not a key source: the words its bracket says, beside it. */
+export function sourceResultNote(when: string, words: string): string {
+  return `${when}, say "${words}" beside it in the answer, in the answer's language.`;
+}
+
+/**
  * The sentence a full-text or method-audit result adds, from the receipt it just signed: a full text read to its end, or
  * an audit, of a copy the AI found or not. Reading the receipt back gives its kind and provenance exactly; another kind,
  * or no receipt, adds nothing.
@@ -467,7 +491,8 @@ const positive = (value: unknown): boolean => Number(value) > 0;
 
 /** What a video's verified receipts show of it, deepest first; undefined when none is a video receipt. */
 function videoReading(receipts: readonly ReadingReceipt[]): VideoReading | "found_in_search" | undefined {
-  const read = receipts.some(({ kind }) => kind === "youtube_video_claims");
+  // A reading of one moment (mode moment) is part of the video only, so it is not the video read.
+  const read = receipts.some(({ kind, claims }) => kind === "youtube_video_claims" && claims.mode !== "moment");
   const comments = receipts.some(({ kind, claims }) =>
     (kind === "youtube_video_audit" && positive(claims.shown ?? claims.records)) ||
     (kind === "youtube_comments_read" && positive(claims.records)) || kind === "youtube_community_audit");

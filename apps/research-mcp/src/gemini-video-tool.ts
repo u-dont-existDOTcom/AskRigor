@@ -29,6 +29,7 @@ import {
   VideoContinuationError,
   type VideoContinuationState
 } from "./gemini-video-continuation.js";
+import { bracketWords, SOURCE_RESULT_WHEN, sourceResultNote } from "./source-reading.js";
 import { successfulToolResult } from "./tool-result.js";
 import { VIDEO_CLAIM_ID, videoClaimId } from "./claim-coverage.js";
 
@@ -483,11 +484,14 @@ function completedResult(
       report.mode === "moment"
         ? `Gemini reported what is said and shown at ${output.at}, from ${output.moment!.start} to ${output.moment!.end} ` +
           `of a ${output.video.duration} video: part of the video only, not the whole. Give the quote with its link.`
-        : empty !== undefined ? emptyReadingText(empty, output, duration)
-        : `Gemini listed ${claims} health claim(s) in the video` +
-          (output.more_claims_not_listed === true ? ", and the video makes more it did not list" : "") +
-          ". These are what the video says, as Gemini heard it: check each material claim with the other tools, " +
-          "and give each one's quote with its link." + claimCoverageGuidance(videoId, claims),
+        : (empty !== undefined ? emptyReadingText(empty, output, duration)
+          : `Gemini listed ${claims} health claim(s) in the video` +
+            (output.more_claims_not_listed === true ? ", and the video makes more it did not list" : "") +
+            ". These are what the video says, as Gemini heard it: check each material claim with the other tools, " +
+            "and give each one's quote with its link." + claimCoverageGuidance(videoId, claims)) +
+          // W55 point 3 (owner answer 493): a whole-video reading's one sentence, its bracket's words; a moment's
+          // reading is part of the video only, so it gives none.
+          ` ${sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_read"))}`,
       output
     ),
     receipt: { video: videoId, mode: report.mode, n: claims, ...(empty === undefined ? {} : { empty }) }

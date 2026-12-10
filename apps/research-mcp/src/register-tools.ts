@@ -51,8 +51,8 @@ import {
   type QuoteCache, type QuoteEvidence, type SourceLineDocument, type SourceLineTexts
 } from "./source-lines.js";
 import {
-  linkedReadingGuidance, READING_RESULT_WHEN, readingResultNote, receiptReadingNote, sourceReadingGuidance,
-  STUDY_LINK_GUIDANCE, STUDY_READING_DISCLOSURE
+  bracketWords, linkedReadingGuidance, READING_RESULT_WHEN, readingResultNote, receiptReadingNote, SOURCE_RESULT_WHEN,
+  sourceReadingGuidance, sourceResultNote, STUDY_LINK_GUIDANCE, STUDY_READING_DISCLOSURE, type VideoReading
 } from "./source-reading.js";
 import { textualAbsenceNotes } from "./textual-absence.js";
 import { materialIdentityNotes } from "./material-identities.js";
@@ -1646,7 +1646,8 @@ function defineResearchOperations(
         const result = await readSmallSearchWhole(await search(page_size), cursor === undefined, pubmedTotal, search);
         const total = pubmedTotal(result);
         return withResearchReceipt(pubmedToolResult(pubmedSearchText(result, total) +
-            discoverySearchText("PubMed", sort, applied, discovery), result),
+            discoverySearchText("PubMed", sort, applied, discovery) +
+            searchReadingNote(result.pagination.returned, options.mcpSurface !== "/mcp/gemini"), result),
           literatureSearchReceipt("pubmed", query, result, total, date_range,
             { discovery, sort: applied, later: cursor !== undefined }));
       } catch (error) {
@@ -1715,7 +1716,8 @@ function defineResearchOperations(
       const { discovery, sort } = discoverySearchInputs(args);
       // Owner answer 283a (9 Nov 2026): later_inputs.index all_journals searches OpenAlex instead (later-inputs.ts).
       if ((args as { index?: unknown }).index === "all_journals") {
-        return searchAllJournals(query, date_range, page_size, cursor, { discovery, sort },
+        return searchAllJournals(query, date_range, page_size, cursor,
+          { discovery, sort, finalCheck: options.mcpSurface !== "/mcp/gemini" },
           (extra as ResearchOperationExtra | undefined)?.geminiResultBytes);
       }
       const sections = europePmcSections(query);
@@ -1736,12 +1738,16 @@ function defineResearchOperations(
         // A search Europe PMC did not answer, in words PubMed reads too, is answered from PubMed by AskRigor itself.
         const instead = literatureOutage("europe_pmc", result.error) && cursor === undefined && !europePmcOnlySyntax(query)
           ? await searchPubmedInstead(query, date_range, page_size) : undefined;
-        if (instead !== undefined) return europePmcFromPubmed(result, query, date_range, instead, isActionCall(extra));
+        if (instead !== undefined) {
+          return europePmcFromPubmed(result, query, date_range, instead, isActionCall(extra),
+            options.mcpSurface !== "/mcp/gemini");
+        }
         const total = europePmcTotal(result);
         return withResearchReceipt(europePmcToolResult(
           `Europe PMC search returned ${result.pagination.returned} record(s); access status ${result.access_status}.` +
             smallLiteratureSearchNote(total) + literatureOutageNote("europe_pmc", result.error) + angleBracketDoiNote(result.data) +
-            discoverySearchText("Europe PMC", sort, sort, discovery),
+            discoverySearchText("Europe PMC", sort, sort, discovery) +
+            searchReadingNote(result.pagination.returned, options.mcpSurface !== "/mcp/gemini"),
           { ...result, ...scope }
         ), literatureSearchReceipt("europepmc", query, result, total, date_range,
           { discovery, sort, later: cursor !== undefined }));
@@ -1782,7 +1788,10 @@ function defineResearchOperations(
         return withResearchReceipt(clinicalTrialsToolResult(
           `ClinicalTrials.gov search returned ${result.pagination.returned} study record(s); access status ` +
             `${result.access_status}.${sparseSearchNote(total)}` +
-            discoverySearchText("ClinicalTrials.gov", sort, applied, discovery),
+            discoverySearchText("ClinicalTrials.gov", sort, applied, discovery) +
+            // W55 point 3: a trial is never a key source, so its sentence is the answer's words alone.
+            (result.pagination.returned > 0
+              ? ` ${sourceResultNote(SOURCE_RESULT_WHEN.trialSearch, bracketWords("found_in_search"))}` : ""),
           result
         ), literatureSearchReceipt("ctgov", query, result, total, undefined,
           { discovery, sort: applied, later: page_token !== undefined }));
@@ -1853,12 +1862,17 @@ function defineResearchOperations(
           : undefined;
         // Tie the page the DOI is registered to, so finalize_research can
         // accept a key study linked by that page.
-        return withResearchReceipt(crossrefToolResult(
-          `Crossref DOI resolution finished with access status ${result.access_status}.${angleBracketDoiNote(result.data)}`,
-          result
-        ), typeof resolvedDoi === "string" && candidate?.landing_url !== undefined
+        const receipt = typeof resolvedDoi === "string" && candidate?.landing_url !== undefined
           ? researchReceipt("doi_resolution", { doi: resolvedDoi.toLowerCase(), url: candidate.landing_url })
-          : undefined);
+          : undefined;
+        // W55 point 3 (owner answer 493): a signed DOI record names how a study cited from it alone was read.
+        const reading = receipt === undefined ? "" : ` ${readingResultNote(SOURCE_RESULT_WHEN.doi, "metadata_only",
+          options.mcpSurface !== "/mcp/gemini")}`;
+        return withResearchReceipt(crossrefToolResult(
+          `Crossref DOI resolution finished with access status ${result.access_status}.${reading}` +
+            angleBracketDoiNote(result.data),
+          result
+        ), receipt);
       } catch (_error) {
         return crossrefToolResult(
           "Crossref DOI resolution failed; access status error.",
@@ -1950,7 +1964,8 @@ function defineResearchOperations(
         return withResearchReceipt(youtubeToolResult(
           `YouTube search returned ${result.pagination.returned} video record(s); access status ${result.access_status}.` +
             (discovery ? ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}` : "") +
-            (options.mcpSurface === "/mcp/gemini" && cursor === undefined ? ` ${geminiOwnYoutubeSearch}` : ""),
+            (options.mcpSurface === "/mcp/gemini" && cursor === undefined ? ` ${geminiOwnYoutubeSearch}` : "") +
+            (videos.length > 0 ? videoReadingNote(SOURCE_RESULT_WHEN.videoSearch, "found_in_search") : ""),
           result
         ), researchReceipt("youtube_search", {
           ...(discovery ? { dv: "1" } : {}),
@@ -2132,7 +2147,8 @@ function defineResearchOperations(
         const retrieved = result.access_status === "complete" || result.access_status === "api_visible_complete";
         return withResearchReceipt(youtubeToolResult(
           `YouTube video retrieval finished with access status ${result.access_status}.` +
-            (retrieved ? ` ${options.mcpSurface === "/mcp/gemini" ? VIDEO_DETAILS_ONLY_GEMINI : VIDEO_DETAILS_ONLY}` : ""),
+            (retrieved ? ` ${options.mcpSurface === "/mcp/gemini" ? VIDEO_DETAILS_ONLY_GEMINI : VIDEO_DETAILS_ONLY}` +
+              videoReadingNote(SOURCE_RESULT_WHEN.video, "video_record") : ""),
           result
         ), retrieved && "video_id" in result.data
           ? researchReceipt("youtube_video_metadata", { video: result.data.video_id, access: result.access_status })
@@ -2164,7 +2180,8 @@ function defineResearchOperations(
         }, youtubeConfig(), { budgets: youtubeCommentBudgets() });
         return withResearchReceipt(youtubeToolResult(
           `YouTube comment retrieval returned ${result.pagination.returned} comment/reply record(s); access status ${result.access_status}.` +
-            commentLeadsGuidance(result),
+            commentLeadsGuidance(result) + (result.error === undefined && result.pagination.returned > 0
+              ? videoReadingNote(SOURCE_RESULT_WHEN.video, "video_comments") : ""),
           result
         ), youtubeCommentsReadReceipt(result));
       } catch (_error) {
@@ -2196,7 +2213,8 @@ function defineResearchOperations(
         }, youtubeConfig(), { budgets: youtubeCommentBudgets() });
         return withResearchReceipt(youtubeToolResult(
           `YouTube targeted comment retrieval returned ${result.pagination.returned} comment/reply record(s); access status ${result.access_status}. ${COMMENT_SEARCH_NON_EVIDENCE}` +
-            commentLeadsGuidance(result),
+            commentLeadsGuidance(result) + (result.error === undefined && result.pagination.returned > 0
+              ? videoReadingNote(SOURCE_RESULT_WHEN.video, "video_comments") : ""),
           commentSearchOutput(result)
         ), youtubeCommentsReadReceipt(result));
       } catch (_error) {
@@ -2259,7 +2277,8 @@ function defineResearchOperations(
       const build = (view: McpYoutubeCommunityAuditOutput, legacyReceipt: boolean) => {
         const read = view.videos.filter(({ sample }) => sample?.comments.some(youtubeCommentContentReadable)).map(({ video_id }) => video_id);
         const unshown = view.videos.some(({ sample }) => sample !== undefined && sample.corpus_count > 0 && sample.comments.length === 0);
-        const text = failed ? summary : read.length > 0 ? `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF}`
+        const text = failed ? summary : read.length > 0
+          ? `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF}${videoReadingNote(SOURCE_RESULT_WHEN.videos, "video_comments")}`
           : unshown ? `${summary} ${MCP_COMMENTS_NOT_SHOWN}` : summary;
         return withResearchReceipt(youtubeToolResult(text, view), legacyReceipt ? receiptFor(read) : undefined, true);
       };
@@ -2270,7 +2289,8 @@ function defineResearchOperations(
           result,
           // Room for the longest text and receipt this result can carry.
           geminiBytes !== undefined ? MCP_YOUTUBE_AUDIT_MAX_BYTES : MCP_YOUTUBE_AUDIT_MAX_BYTES - reservedResultBytes(
-            `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF} ${MCP_COMMENTS_NOT_SHOWN}`,
+            `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF} ${MCP_COMMENTS_NOT_SHOWN}` +
+              videoReadingNote(SOURCE_RESULT_WHEN.videos, "video_comments"),
             receiptFor(result.receipt.selected_video_ids)
           ),
           MCP_BOUNDED_SAMPLE_LIMITATION,
@@ -2320,7 +2340,9 @@ function defineResearchOperations(
       return withResearchReceipt(youtubeToolResult(
         `YouTube community survey returned ${result.candidates.length} deduplicated candidate video(s).` +
           (failed ? "" : ` ${communityResearchReminder}`) + (failed || !discovery ? "" : ` ${COMMUNITY_DISCOVERY_SEARCH_NOTE}`) +
-          (failed || options.mcpSurface !== "/mcp/gemini" ? "" : ` ${geminiOwnYoutubeSearch}`),
+          (failed || options.mcpSurface !== "/mcp/gemini" ? "" : ` ${geminiOwnYoutubeSearch}`) +
+          (failed || result.candidates.length === 0 ? ""
+            : videoReadingNote(SOURCE_RESULT_WHEN.videoSearch, "found_in_search")),
         result
       ), !failed
         ? researchReceipt("youtube_survey", {
@@ -2425,7 +2447,8 @@ function defineResearchOperations(
         const sampled = shown > 0 && shown < result.records_retrieved_cumulative &&
           view.sample?.mode === "deterministic_hash_chronological"
           ? ` ${commentsShownSentence(shown, result.records_retrieved_cumulative)}` : "";
-        const text = !complete ? summary : shown > 0 ? `${retrievedLine}${sampled}${reminders} ${MCP_COMMENT_FINDINGS_HANDOFF}`
+        const text = !complete ? summary : shown > 0 ? `${retrievedLine}${sampled}${reminders} ${MCP_COMMENT_FINDINGS_HANDOFF}` +
+          videoReadingNote(SOURCE_RESULT_WHEN.video, "video_comments")
           : result.records_retrieved_cumulative > 0 ? `${summary} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` : summary;
         return withResearchReceipt(youtubeToolResult(text, view), legacyReceipt ? receiptFor({
           shown,
@@ -2443,7 +2466,8 @@ function defineResearchOperations(
           geminiBytes !== undefined ? MCP_YOUTUBE_AUDIT_MAX_BYTES : MCP_YOUTUBE_AUDIT_MAX_BYTES - reservedResultBytes(
             // The shown count is at most the retrieved count, so the sentence with both reserves enough room.
             complete ? `${summary} ${commentsShownSentence(result.records_retrieved_cumulative,
-              result.records_retrieved_cumulative)} ${MCP_COMMENT_FINDINGS_HANDOFF} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` : summary,
+              result.records_retrieved_cumulative)} ${MCP_COMMENT_FINDINGS_HANDOFF} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` +
+              videoReadingNote(SOURCE_RESULT_WHEN.video, "video_comments") : summary,
             // The untrimmed counts are never smaller, so they reserve enough room.
             receiptFor({
               shown: result.records_returned_for_analysis,
@@ -2978,7 +3002,8 @@ function defineResearchOperations(
             : ` ${unresolvedTitles.length} named video(s) could not be identified by exact title ` +
               "(title_lookup.unresolved, with YouTube's closest results): audit one of those if it is the video, or " +
               "search a promising title with search_youtube (100 quota units each).") +
-          ` ${COMMUNITY_RESEARCH_REMINDER}`,
+          ` ${COMMUNITY_RESEARCH_REMINDER}` +
+          (videos.length === 0 ? "" : videoReadingNote(SOURCE_RESULT_WHEN.videoSearch, "found_in_search")),
         output
       ), researchReceipt("youtube_scout", {
         videos,
@@ -4386,6 +4411,22 @@ function pubmedSearchText(result: PubmedSearchPage, total: number | undefined): 
 }
 
 /**
+ * W55 point 3 (owner answer 493): a literature search that listed any record says, once, how a study it alone found was
+ * read: found in a search, not read. On Gemini (finalCheck false) the sentence stops at the answer's words.
+ */
+function searchReadingNote(returned: number, finalCheck: boolean): string {
+  return returned > 0 ? ` ${readingResultNote(SOURCE_RESULT_WHEN.search, "found_in_search", finalCheck)}` : "";
+}
+
+/**
+ * W55 point 3: a video result's one sentence, its bracket's words (source-reading.ts). A video is never a key source,
+ * so the sentence is the answer's words alone, on every surface.
+ */
+export function videoReadingNote(when: string, reading: "found_in_search" | VideoReading): string {
+  return ` ${sourceResultNote(when, bracketWords(reading))}`;
+}
+
+/**
  * PubMed's search of a query Europe PMC didn't answer, made as search_pubmed makes it (a small search read whole) within
  * PUBMED_INSTEAD_MS in all. Undefined when PubMed doesn't answer it in that time, for whatever reason: the result is then
  * as it was.
@@ -4423,13 +4464,14 @@ function europePmcFromPubmed(
   query: string,
   dateRange: { start: string; end: string } | undefined,
   { result, total }: PubmedInstead,
-  actionCall: boolean
+  actionCall: boolean,
+  finalCheck = true
 ): CallToolResult {
   const receipt = literatureSearchReceipt("pubmed", query, result, total, dateRange);
   const note = PUBMED_INSTEAD_NOTE + (result.pagination.next_cursor === undefined ? "" : PUBMED_INSTEAD_NEXT_PAGE);
   return withResearchReceipt(successfulToolResult(
     `Europe PMC search returned ${failed.pagination.returned} record(s); access status ${failed.access_status}.` +
-      `${note} ${pubmedSearchText(result, total)}`,
+      `${note} ${pubmedSearchText(result, total)}${searchReadingNote(result.pagination.returned, finalCheck)}`,
     // The Custom GPT's Actions return no receipt (actions/research-routes.ts leaves out the result's own).
     { ...failed, pubmed_search_instead: { note: note.trim(), ...result,
       ...(receipt === undefined || actionCall ? {} : { research_receipt: receipt }) } }
@@ -4460,7 +4502,11 @@ async function searchAllJournals(
   pageSize: number | undefined,
   cursor: string | undefined,
   // AskRigor#527: the open discovery search's mark and its order; OpenAlex takes both orders.
-  { discovery = false, sort }: { discovery?: boolean; sort?: SearchSort | undefined } = {},
+  { discovery = false, sort, finalCheck = true }: {
+    discovery?: boolean; sort?: SearchSort | undefined;
+    /** W55 point 3: false on Gemini, whose sentence stops at the answer's words. */
+    finalCheck?: boolean;
+  } = {},
   geminiBytes?: ResearchOperationExtra["geminiResultBytes"]
 ): Promise<CallToolResult> {
   const apiKey = openAlexApiKey();
@@ -4492,7 +4538,8 @@ async function searchAllJournals(
       (start === 0 ? "" : `, from record ${start + 1} of the whole search on, as next_cursor asked`) +
       `; access status ${result.access_status}.` +
       (capped ? ` Its pages hold at most ${OPENALEX_MAX_PAGE_SIZE} records here.` : "") +
-      (total === undefined || total > WHOLE_SEARCH_RECORDS ? "" : SPARSE_SEARCH_NOTE) + note +
+      (total === undefined || total > WHOLE_SEARCH_RECORDS ? "" : SPARSE_SEARCH_NOTE) +
+      searchReadingNote(result.pagination.returned, finalCheck) + note +
       discoverySearchText("OpenAlex", sort, sort, discovery);
     // Greptile's review of 12 Nov 2026: a small search is read whole, so a smaller page_size read it whole again and was
     // cut to the same first records; its continuation now goes on from the first record not shown.
@@ -5381,7 +5428,7 @@ async function invokeOpenFullTextMcp(
       text: `${operationId.replaceAll("_", " ")} completed.` +
         ((result.body as { access_boundary?: string; acquisition_state?: string }).acquisition_state === undefined ? "" : ` ${(result.body as { access_boundary?: string }).access_boundary ?? ""}`) + (failedLead
         ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") + openFullTextReadingNote(receipt, !gemini) +
-        studyMapShape
+        partialReadingNote(operationId, result.body, !gemini) + studyMapShape
     }],
     structuredContent: result.body as Record<string, unknown>
   }, receipt);
@@ -5394,6 +5441,19 @@ async function invokeOpenFullTextMcp(
 function openFullTextReadingNote(receipt: string | undefined, finalCheck: boolean): string {
   const note = receiptReadingNote(receipt, researchReceiptSecretFromEnv(), finalCheck);
   return note === "" ? "" : ` ${note}`;
+}
+
+/**
+ * W55 point 3 (owner answer 493): a reading of a full text that stops short of its end (coverage_receipt.exhausted
+ * false) names how a study cited after it was read, part of the text, once per result. A reading to the end signs its
+ * receipt, whose own sentence says so (openFullTextReadingNote).
+ */
+function partialReadingNote(operationId: string, body: unknown, finalCheck: boolean): string {
+  const coverage = (body as { coverage_receipt?: { document_handle?: string; exhausted?: boolean } } | null | undefined)
+    ?.coverage_receipt;
+  return (operationId === "acquire_open_full_text" || operationId === "continue_open_full_text") &&
+    coverage?.exhausted === false && coverage.document_handle !== undefined
+    ? ` ${readingResultNote(SOURCE_RESULT_WHEN.partial, "partial_text", finalCheck)}` : "";
 }
 
 const OPEN_FULL_TEXT_READER = createOpenFullTextExecutor();

@@ -1037,3 +1037,41 @@ describe("read_forum_thread on a page of a longer thread", () => {
     expect(whole.claims).toMatchObject({ pv: "0", pa: "0", e: "1" });
   });
 });
+
+// W55 point 3 (owner answer 493): a thread read here, and a search that found threads, say once how a thread cited from
+// them was read, in its bracket's words, right after the result's access status; the rest of the text is as it was.
+describe("forum results say how a thread was read", () => {
+  const said = (when: string, words: string) => ` ${when}, say "${words}" beside it in the answer, in the answer's language.`;
+  const text = (result: { content: unknown }) => (result.content as Array<{ text: string }>)[0]!.text;
+  it("says a whole one-page thread was read to its end, and a thread with a page after it part read", async () => {
+    const caller = await client();
+    page.mockResolvedValueOnce({ url: "https://forum.example/thread/9", access_state: "read", title: "Invented thread",
+      page_text: "b".repeat(900), truncated: false });
+    const whole = text(await caller.callTool({ name: "read_forum_thread", arguments: { url: "https://forum.example/thread/9" } }));
+    expect(whole.startsWith("Forum page reading returned 900 character(s); access status read." +
+      said("If the answer cites this thread", "full text read, not audited"))).toBe(true);
+    page.mockResolvedValueOnce({ url: "https://forum.example/thread/1", access_state: "read", page_text: "a".repeat(1_500),
+      truncated: false, next_page: "https://forum.example/thread/1?page=2" });
+    const part = text(await caller.callTool({ name: "read_forum_thread", arguments: { url: "https://forum.example/thread/1" } }));
+    expect(part.startsWith("Forum page reading returned 1500 character(s); access status read." +
+      said("If the answer cites this thread", "part of the text read, not audited"))).toBe(true);
+    expect(part.split("beside it in the answer")).toHaveLength(2);
+  });
+  it("adds nothing to a thread it could not read", async () => {
+    page.mockResolvedValueOnce({ url: "https://forum.example/thread/2", access_state: "blocked" });
+    const unread = text(await (await client()).callTool({ name: "read_forum_thread", arguments: { url: "https://forum.example/thread/2" } }));
+    expect(unread).not.toContain("beside it in the answer");
+  });
+  it("says once that a thread a search alone found was not read, and nothing when it found none", async () => {
+    search.mockResolvedValueOnce({ access_state: "searched", threads: [{ url: URL, subreddit: "example", title: "One" },
+      { url: "https://www.reddit.com/r/example/comments/def456/", subreddit: "example", title: "Two" }], returned: 2 })
+      .mockResolvedValueOnce({ access_state: "searched", threads: [], returned: 0 });
+    const caller = await client();
+    const found = text(await caller.callTool({ name: "search_reddit_threads", arguments: { query: "invented words" } }));
+    expect(found).toContain("; access status searched." + said("If the answer cites a thread from this search alone",
+      "found in a search, not read"));
+    expect(found.split("beside it in the answer")).toHaveLength(2);
+    const none = text(await caller.callTool({ name: "search_reddit_threads", arguments: { query: "invented words" } }));
+    expect(none).not.toContain("beside it in the answer");
+  });
+});

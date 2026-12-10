@@ -294,6 +294,9 @@ describe("extract_youtube_video_claims", () => {
       `listed (${VIDEO}#1 to ${VIDEO}#2): each one assessed, limited with its reason, or unresolved, and says it is ` +
       "partial when any is not addressed. Give finalize_research each id's status in later_inputs.claim_coverage. " +
       "Until finalize_research checks the answer, it is unchecked.");
+    // W55 point 3 (owner answer 493): a whole-video reading says once how a video cited from it was read.
+    expect((done.result.content as Array<{ text: string }>)[0]!.text.endsWith("unchecked. If the answer cites this " +
+      "video, say \"the video read by Gemini, not audited\" beside it in the answer, in the answer's language.")).toBe(true);
     // A time past the end is Gemini's mistake: flagged and linked to the start, never moved.
     expect(output.claims[1]).toMatchObject({
       start: "21:00", link: `https://www.youtube.com/watch?v=${VIDEO}`, time_outside_video: true
@@ -341,6 +344,8 @@ describe("extract_youtube_video_claims", () => {
     expect(done.result.structuredContent).toMatchObject({ status: "complete", mode: "moment", coverage: "partial",
       video: { duration: "15:00" }, moment: { start: "04:10", end: "04:40" } });
     expect(text(done)).toContain("from 04:10 to 04:40 of a 15:00 video: part of the video only, not the whole.");
+    // W55 point 3: a moment's reading is part of the video only, so it says no reading of the whole.
+    expect(text(done)).not.toContain("the video read by Gemini");
     expect(done.receipt).toEqual({ video: VIDEO, mode: "moment", n: 0 });
   });
 

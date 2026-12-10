@@ -38,6 +38,12 @@ import { COMMUNITY_LEADS_GUIDANCE } from "../apps/research-mcp/src/community-lea
 import {
   VIDEO_DETAILS_ONLY, VIDEO_DETAILS_ONLY_GEMINI, commentsShownSentence
 } from "../apps/research-mcp/src/register-tools.js";
+import { readingResultNote, SOURCE_RESULT_WHEN } from "../apps/research-mcp/src/source-reading.js";
+
+// W55 point 3 (owner answer 493): the one sentence each result about a source adds, after its text as it was
+// (tests/source-result-sentences.test.ts words each).
+const SEARCH_READING = ` ${readingResultNote(SOURCE_RESULT_WHEN.search, "found_in_search")}`;
+const sayBeside = (when: string, words: string) => ` ${when}, say "${words}" beside it in the answer, in the answer's language.`;
 import {
   builtContent,
   CLAUDE_APP_RESULT_CHARACTERS,
@@ -607,7 +613,8 @@ describe("AskRigor MCP tools", () => {
         text: "YouTube community audit selected 1 video(s); comment retrieval api_visible_complete; YouTube comments lock " +
           `pass (these videos only). ${COMMUNITY_RESEARCH_REMINDER} This lock covers retrieving these YouTube comments only; other communities and the ` +
           "final check are separate. Note now what these comments show (benefit, no-effect and adverse reports), and " +
-          `give it to finalize_research as community_findings, even if the signal is weak or neutral. ${COMMUNITY_LEADS_GUIDANCE}`
+          `give it to finalize_research as community_findings, even if the signal is weak or neutral. ${COMMUNITY_LEADS_GUIDANCE}` +
+          sayBeside("If the answer cites one of these videos", "its comments read, not audited")
       });
       expectCommunityRemindersInTextOnly(result);
       expect(result.structuredContent).toStrictEqual(mcpYoutubeCommunityAuditOutputSchema.parse(result.structuredContent));
@@ -939,7 +946,8 @@ describe("AskRigor MCP tools", () => {
       expect(result.isError).not.toBe(true);
       expect(builtContent(result)).toEqual([{
         type: "text",
-        text: `YouTube community survey returned 1 deduplicated candidate video(s). ${COMMUNITY_RESEARCH_REMINDER}`
+        text: `YouTube community survey returned 1 deduplicated candidate video(s). ${COMMUNITY_RESEARCH_REMINDER}` +
+          sayBeside("If the answer cites a video from this search alone", "found in a search, not read")
       }]);
       expectCommunityRemindersInTextOnly(result);
       const { research_receipt: _receipt, ...surveyContent } = result.structuredContent!;
@@ -1161,7 +1169,8 @@ describe("AskRigor MCP tools", () => {
         text: `YouTube video audit retrieved 6 record(s) cumulatively; this video's comments lock pass (this video only). ${COMMUNITY_RESEARCH_REMINDER} ${VIDEO_COMMENT_MAP_REMINDER} ` +
           "This lock covers retrieving these YouTube comments only; other communities and the final check are separate. " +
           "Note now what these comments show (benefit, no-effect and adverse reports), and give it to finalize_research " +
-          `as community_findings, even if the signal is weak or neutral. ${COMMUNITY_LEADS_GUIDANCE}`
+          `as community_findings, even if the signal is weak or neutral. ${COMMUNITY_LEADS_GUIDANCE}` +
+          sayBeside("If the answer cites this video", "its comments read, not audited")
       }, {
         type: "text",
         text: `research_receipt: ${researchReceipt}`
@@ -1816,7 +1825,8 @@ describe("AskRigor MCP tools", () => {
       expect(search.isError).not.toBe(true);
       expect(builtContent(search)).toEqual([{
         type: "text",
-        text: "YouTube search returned 1 video record(s); access status complete."
+        text: "YouTube search returned 1 video record(s); access status complete." +
+          sayBeside("If the answer cites a video from this search alone", "found in a search, not read")
       }]);
       expect(search.structuredContent).toMatchObject({
         provider: "youtube",
@@ -1830,7 +1840,8 @@ describe("AskRigor MCP tools", () => {
         type: "text",
         text: "YouTube video retrieval finished with access status api_visible_complete. These are the video's details " +
           "from YouTube (title, description, channel, duration, tags and counts), not what is said or shown in it; for " +
-          "its health claims, extract_youtube_video_claims reads the video itself."
+          "its health claims, extract_youtube_video_claims reads the video itself." +
+          sayBeside("If the answer cites this video", "only its title and description read, not audited")
       }]);
       expect(video.structuredContent).toMatchObject({
         provider: "youtube",
@@ -1863,7 +1874,8 @@ describe("AskRigor MCP tools", () => {
       const video = await client.callTool({ name: "get_youtube_video", arguments: { video_id_or_url: "XpZHKGGCK-o" } });
       expect(video.isError).not.toBe(true);
       const text = (video.content as Array<{ text: string }>)[0]!.text;
-      expect(text).toBe(`YouTube video retrieval finished with access status api_visible_complete. ${VIDEO_DETAILS_ONLY_GEMINI}`);
+      expect(text).toBe(`YouTube video retrieval finished with access status api_visible_complete. ${VIDEO_DETAILS_ONLY_GEMINI}` +
+        sayBeside("If the answer cites this video", "only its title and description read, not audited"));
       expect(text).not.toContain("extract_youtube_video_claims");
       const { client: standard, server } = await createInMemoryClient();
       try {
@@ -2101,7 +2113,8 @@ describe("AskRigor MCP tools", () => {
       expect(builtContent(result)).toEqual([{
         type: "text",
         // 5 Nov 2026: comments that came back raise leads for studies, so the result asks for the loop.
-        text: `YouTube comment retrieval returned 6 comment/reply record(s); access status api_visible_complete. ${COMMUNITY_LEADS_GUIDANCE}`
+        text: `YouTube comment retrieval returned 6 comment/reply record(s); access status api_visible_complete. ${COMMUNITY_LEADS_GUIDANCE}` +
+          sayBeside("If the answer cites this video", "its comments read, not audited")
       }]);
       expect(result.structuredContent).toMatchObject({
         provider: "youtube",
@@ -2201,7 +2214,7 @@ describe("AskRigor MCP tools", () => {
         text: "YouTube targeted comment retrieval returned 2 comment/reply record(s); access status partial. " +
           "Query-bounded: matches show only comments that contain these terms. Zero or few matches are no evidence " +
           "that commenters do not report something; read the full comments with audit_youtube_video_community before " +
-          `saying so. ${COMMUNITY_LEADS_GUIDANCE}`
+          `saying so. ${COMMUNITY_LEADS_GUIDANCE}` + sayBeside("If the answer cites this video", "its comments read, not audited")
       }]);
       // No count from a query-bounded search, zero included, may be read as absence.
       expect(result.structuredContent).toMatchObject({
@@ -2625,7 +2638,8 @@ describe("AskRigor MCP tools", () => {
       // beyond PubMed and Europe PMC).
       expect(builtContent(result)).toEqual([{
         type: "text",
-        text: `PubMed search returned 2 PMID record(s); access status complete.${SPARSE_SEARCH_NOTE}${NOT_FOUND_SEARCHES_NOTE}`
+        text: `PubMed search returned 2 PMID record(s); access status complete.${SPARSE_SEARCH_NOTE}${NOT_FOUND_SEARCHES_NOTE}` +
+          SEARCH_READING
       }]);
       expect(result.structuredContent).toMatchObject({
         provider: "pubmed",
@@ -2717,7 +2731,8 @@ describe("AskRigor MCP tools", () => {
       expect(result.isError).not.toBe(true);
       expect(builtContent(result)).toEqual([{
         type: "text",
-        text: `Europe PMC search returned 2 record(s); access status complete.${SPARSE_SEARCH_NOTE}${NOT_FOUND_SEARCHES_NOTE}`
+        text: `Europe PMC search returned 2 record(s); access status complete.${SPARSE_SEARCH_NOTE}${NOT_FOUND_SEARCHES_NOTE}` +
+          SEARCH_READING
       }]);
       expect(result.structuredContent).toMatchObject({
         provider: "europe_pmc",
@@ -3087,7 +3102,8 @@ describe("AskRigor MCP tools", () => {
       expect(result.isError).not.toBe(true);
       expect(builtContent(result)).toEqual([{
         type: "text",
-        text: "ClinicalTrials.gov search returned 1 study record(s); access status complete."
+        text: "ClinicalTrials.gov search returned 1 study record(s); access status complete." +
+          sayBeside("If the answer cites a trial from this search alone", "found in a search, not read")
       }]);
       expect(result.structuredContent).toMatchObject({
         provider: "clinicaltrials_gov",
