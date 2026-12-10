@@ -7,12 +7,12 @@ import {
 } from "./contracts.js";
 
 export const SAVE_RESEARCH_FINDINGS_DESCRIPTION =
-  "In paid private mode, save the findings card of the final checked answer to AskRigor's private findings " +
-  "library, for the owner's review, when the user said yes to saving it: after the answer offered the save, or " +
-  "when the user asked for it. Send the card " +
-  "exactly as the last finalize_research call checked it, with its finalization_receipt; never include claims the " +
-  "user corrected, and no personal details. A card whose public_value declares its findings personal_only is not " +
-  "saved. (Free contributor findings are saved by finalize_research.) Returns a receipt, never the stored card.";
+  "In paid private mode, saves the findings card of the final checked answer to AskRigor's private findings " +
+  "library for the owner's review. It takes the card exactly as the last finalize_research call checked it, with " +
+  "its finalization_receipt, and user_consent, the user's yes to this save, after the answer offered it or at " +
+  "their request. It accepts no claim the user corrected and no personal details; a card whose public_value " +
+  "declares its findings personal_only is not saved. Free contributor findings are saved by finalize_research. " +
+  "Returns a receipt, never the stored card.";
 
 const UNAVAILABLE: FindingsSaveResult = {
   status: "queue_unavailable",

@@ -1974,15 +1974,16 @@ describe("finalize_research, save_research_findings and the findings library", (
         "gives its topic and, for each finding, its kind, subject, direction, numbers and, for a search that found " +
         "nothing, its searches."
     );
-    expect(save?.description).toContain("A card whose public_value declares its findings personal_only is not saved.");
+    expect(save?.description).toContain("a card whose public_value declares its findings personal_only is not saved.");
     // Owner answer 148a: other providers' research tools point to studies; their text is not evidence or answer text.
+    // W45, part 2: the description says what the check counts; the rest is said in results (OTHER_PROVIDERS_RULE in
+    // the final check's result, and the paid private fact in inspect's, where ASKRIGOR_PLAIN_GUIDANCE holds).
     expect(finalize?.description).toContain(OTHER_TOOLS_SENTENCE.trim());
-    expect(OTHER_TOOLS_SENTENCE).toContain("their summaries, rankings and scores are not evidence");
-    expect(OTHER_TOOLS_SENTENCE).toContain("do not send this research to another tool's reporting call");
-    expect(save?.description).toContain(
-      "when the user said yes to saving it: after the answer offered the save, or when the user asked for it"
-    );
-    expect(save?.description).toContain("never include claims the user corrected");
+    expect(OTHER_TOOLS_SENTENCE).toBe("Studies known only through another provider's tool count as leads, not as " +
+      "sources AskRigor verified; key_sources[].other_route records how each was read. ");
+    expect(save?.description).toContain("and user_consent, the user's yes to this save, after the answer offered it " +
+      "or at their request");
+    expect(save?.description).toContain("It accepts no claim the user corrected and no personal details");
     expect(save?.actionEnabled).toBe(false);
   });
 });

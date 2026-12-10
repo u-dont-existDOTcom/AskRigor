@@ -1010,10 +1010,10 @@ export const finalizeResearchInputSchema = z.object({
       .describe("true when the user pointed out the error and a recheck showed the user was right; false when the " +
         "research found it.")
   }).strict()).max(10).optional()
-    .describe("Records each material correction made during this research: the wrong statement as it read, the " +
-      "answer's sentence saying what changed, and whether the user pointed it out. The wrong statement must appear " +
-      "nowhere else in the answer, including its headings, tables and summaries; after a correction the user pointed " +
-      "out, the answer shows the bug report it would send and asks whether AskRigor may send it."),
+    .describe("Each material correction made during this research: the wrong statement as it read (the corrected " +
+      "answer holds it nowhere, headings, tables and summaries included), the answer's sentence saying what changed, " +
+      "and whether the user pointed it out; for one the user pointed out, the result gives the bug report AskRigor " +
+      "would send."),
   search_coverage: z.array(z.enum(["historical_terms", "citation_chains", "grey_literature"])).max(3).optional()
     .describe("What the searches covered beyond the indexed databases."),
   answer_language: z.string().trim().regex(/^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8}){0,3}$/u).optional()
@@ -1700,7 +1700,8 @@ const finalizeResearchRetainedOutputSchema = z.object({
   check_report: checkReportSchema.optional()
     .describe("When stopped: the server's bounded debug report, with fixed rule wording and only exact server-owned names or whole numbers; all other inserted values are masked."),
   check_report_token: z.string().optional()
-    .describe("When stopped: pass verbatim to submit_lesson_candidate as check_report_token only after the user agrees to send the shown bug report."),
+    .describe("When stopped: the token that attaches this check's masked report to a bug report filed with " +
+      "submit_lesson_candidate, which records the user's agreement to send it."),
   limits: z.array(z.string()).describe(
     "Material limits, all shown beneath a passing checked answer in the panel. That answer states in its own words " +
     "those that change what the person should believe or do; an answer whose check has not passed states them all."),
@@ -1771,7 +1772,8 @@ const finalizeResearchRetainedOutputSchema = z.object({
   }).strict().optional()
     .describe("This research's map, a RESEARCH_FRONTIER proposal of its searches, the studies found and the leads " +
       "left open for the owner's review: filed, a map was filed after this research began; offered, a paid private " +
-      "answer's save offer also asks to file it, which submit_research_contribution does only after the user's yes; " +
+      "answer's save offer also asks to file it, and submit_research_contribution files it with the user's yes " +
+      "(userConsent); " +
       "not_filed, a free contributor's research did work a quick answer cannot do and no map of it was filed, which " +
       "note says to do. It holds nothing back."),
   plain_answer: z.object({
