@@ -459,11 +459,12 @@ export function fullProtocolModeFromEnv(value = process.env.ASKRIGOR_FULL_PROTOC
  * Where it holds, AskRigor's results say what a tool does and whose rule or setting applies instead of giving the AI
  * bare orders; off, every text is as before. It has no test window: a window's switches are part of the tool list.
  */
-export type PlainGuidanceMode = "off" | "dev" | "on";
-export function plainGuidanceModeFromEnv(value = process.env.ASKRIGOR_PLAIN_GUIDANCE): PlainGuidanceMode {
+export function plainGuidanceModeFromEnv(value = process.env.ASKRIGOR_PLAIN_GUIDANCE): "off" | "dev" | "on" {
   const mode = value?.trim();
   return mode === "dev" || mode === "on" ? mode : "off";
 }
+// Not a literal type alias: scripts/generate-check-report-vocabulary.mts reads those as report codes.
+export type PlainGuidanceMode = ReturnType<typeof plainGuidanceModeFromEnv>;
 /** Whether ASKRIGOR_PLAIN_GUIDANCE holds for an account: on for every account, dev for the dev accounts. */
 export function plainGuidanceHolds(mode: PlainGuidanceMode, devAccount: boolean): boolean {
   return mode === "on" || (mode === "dev" && devAccount);
