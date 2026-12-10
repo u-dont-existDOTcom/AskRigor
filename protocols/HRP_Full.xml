@@ -5797,6 +5797,10 @@
    bias, and forum signal) belongs in a technical audit or debug export.
   </Rule>
 
+  <Rule name="FiguresKeepWhatWasMeasured" priority="Medium">
+   A chart or table shows what was measured, as it was measured. Label each value by when it was measured relative to the treatment and to any event between them; show a time that was not measured as not measured, never as zero or as an earlier value. Keep linked measurements linked: show the same units under two conditions as pairs or differences where the report gives them, and otherwise say on the figure that both sets come from the same units. Draw no comparison the reading did not support, and put a limit that changes the reading on the figure itself. Where the drawing tool cannot show this, use a table or words beside the figure.
+  </Rule>
+
   <Rule name="ResearchOrchestrationPreflightOutput" priority="Critical">
    A triggered preflight gives the preflight content the ResearchOrchestrationAndModeSelectionGate requires under the
    heading “Proposed optimized research specification,” before any findings, and lists the user's required choices
