@@ -662,6 +662,24 @@ research, and the call record keeps no lane for
 it. Nothing is stored; with the switch off every text, rubric and result is as before. Plan:
 `docs/superpowers/plans/2026-12-02-first-look-457.md`.
 
+### Results that read as reference, not orders (W45, the owner's request of 4 December 2026; built, switched off, not released)
+
+The owner, Inbox, 4 December 2026: "we need to fix askrigor so it doesn't look suspicious to gpt if possible". Where
+`ASKRIGOR_PLAIN_GUIDANCE` holds (off, the default and any other value; dev for the dev accounts; on for every account;
+it has no test window), AskRigor's results say what a tool does, takes, returns, refuses and records, and whose rule or
+setting applies, instead of orders in the tool's own voice (`apps/research-mcp/src/plain-guidance.ts`):
+`load_protocol`'s page names the published protocol and its version and, for Universal, says its "I" is the person;
+`register_plain_answer`'s and `plan_research`'s texts and `next_step` give HRP's core as the rules the final check holds
+the research to, and every ask as the person's research style and the protocol's rule that puts the question to them,
+with urgent action first as HRP's safety rule; the reminder of the final check after a research result is the protocol's
+rule; `inspect` gives the notice and the failed-searches question word for word with why, the full-protocol line as the
+person's choice of protocol, and, for a paid private account, that the person has not agreed to share the research with
+any other service; the tool-list notice says what the person can do; and `finalize_research` says every round, in its
+text and in `other_providers` (runtime only), the owner's rule of 21 October 2026 on other providers' summaries,
+rankings, scores, ads and footers. The protocols' bytes and hashes, the tool list and every structured field but
+`other_providers` are the same either way; with the switch off every text is as before (`tests/plain-guidance.test.ts`
+compares each with main's).
+
 ### The switches and a test window (24 and 27 November 2026; built, switched off, not released)
 
 `ASKRIGOR_CLAIM_ACCOUNTING`, `ASKRIGOR_HRP_CORE`, `ASKRIGOR_PLAN_INDIRECT`,
