@@ -1063,6 +1063,13 @@ const MUTATING_ANNOTATIONS: ToolAnnotations = {
 };
 // The owner's review takes findings down and, with decision 7, forgets cards: destructive (owner choice 6a).
 const OWNER_REVIEW_ANNOTATIONS: ToolAnnotations = { ...MUTATING_ANNOTATIONS, destructiveHint: true };
+// Bug report ARL-0131: the version tool had no title and was not marked as safe to repeat. Its own annotations object,
+// so the tools that share READ_ONLY_ANNOTATIONS keep theirs. The title is also the tool's own title, which the SDK
+// publishes beside its name; Gemini's catalog carries annotations only (gemini-tool-catalog.ts).
+export const PROTOCOL_MANIFEST_TITLE = "AskRigor protocol versions";
+const PROTOCOL_MANIFEST_ANNOTATIONS: ToolAnnotations = {
+  ...READ_ONLY_ANNOTATIONS, idempotentHint: true, title: PROTOCOL_MANIFEST_TITLE,
+};
 const DEFAULT_PUBMED_PAGE_SIZE = 20;
 const MAX_PUBMED_PAGE_SIZE = 100;
 const DEFAULT_EUROPE_PMC_PAGE_SIZE = 20;
@@ -1342,6 +1349,7 @@ function defineResearchOperations(
   registrar.registerTool(
     "get_protocol_manifest",
     {
+      title: PROTOCOL_MANIFEST_TITLE,
       // Owner answer 189a supersedes the 2026-10-03 request for versions in the plugin panel's tool description.
       // Versions remain in the handshake and this tool's result; the cached tool definition stays fixed.
       description: "Lists canonical protocol identity, SHA-256 metadata, running versions and the finalize_research input contract version.",
@@ -1362,7 +1370,7 @@ function defineResearchOperations(
         connection: researchConnectionSchema.optional(),
         error: errorSchema.optional()
       },
-      annotations: READ_ONLY_ANNOTATIONS
+      annotations: PROTOCOL_MANIFEST_ANNOTATIONS
     },
     async ({ protocol, tool_list_version }, extra) => {
       let running_versions = options.runningVersions;

@@ -64,6 +64,13 @@ const FINALIZATION_ONLY_INPUTS: Readonly<Record<string, readonly string[]>> = {
   ]
 };
 
+// The version tool's title and safe-to-repeat mark (bug report ARL-0131) wait for room in this catalog, which was
+// 16 bytes under its budget when they were added to the other lists: Gemini keeps the read-only marks it had until
+// the owner chooses how to make room (owner answer 484b's build).
+const GEMINI_HELD_ANNOTATIONS: Readonly<Record<string, readonly string[]>> = {
+  get_protocol_manifest: ["title", "idempotentHint"],
+};
+
 const GEMINI_FUNCTION_SCHEMA_KEYS = new Set([
   "type",
   "nullable",
@@ -104,7 +111,9 @@ export function installGeminiCompatibleToolCatalog(server: McpServer, finalCheck
     if (finalCheck && Object.hasOwn(GEMINI_PUBLISHED_LATER_INPUTS, name)) {
       inputSchema.properties = { ...(inputSchema.properties as Record<string, unknown>), ...GEMINI_PUBLISHED_LATER_INPUTS[name] };
     }
-    return { name, description, inputSchema, annotations };
+    const held = GEMINI_HELD_ANNOTATIONS[name] ?? [];
+    return { name, description, inputSchema, annotations: held.length === 0 ? annotations
+      : Object.fromEntries(Object.entries(annotations).filter(([key]) => !held.includes(key))) };
   });
   if (finalCheck) fullTools.push({
     name: "finalize_research", description: GEMINI_FINAL_CHECK_TOOL.description,

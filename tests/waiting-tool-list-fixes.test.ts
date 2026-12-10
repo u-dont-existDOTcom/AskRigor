@@ -45,3 +45,24 @@ describe("acquire_open_full_text's published doi pattern", () => {
     expect((await input("gemini", "acquire_open_full_text")).properties!.doi).not.toHaveProperty("pattern");
   });
 });
+
+// Bug report ARL-0131: the version tool's title and safe-to-repeat mark.
+describe("get_protocol_manifest's title and safe-to-repeat mark", () => {
+  it.each(["mcp", "claude"] as const)("shows both on %s, as the tool's title and in its own annotations", async (surface) => {
+    const manifest = await tool(surface, "get_protocol_manifest");
+    expect(manifest.title).toBe("AskRigor protocol versions");
+    expect(manifest.annotations).toEqual({ title: "AskRigor protocol versions", readOnlyHint: true, destructiveHint: false,
+      idempotentHint: true, openWorldHint: false });
+    // READ_ONLY_ANNOTATIONS, which other tools share, is unchanged.
+    expect((await tool(surface, "load_protocol")).annotations)
+      .toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: false });
+    expect((await lists[surface]).filter(({ title }) => title !== undefined).map(({ name }) => name))
+      .toEqual(["get_protocol_manifest"]);
+  });
+
+  it("waits on Gemini's list until its catalog has room: Gemini keeps the read-only marks it had", async () => {
+    const manifest = await tool("gemini", "get_protocol_manifest");
+    expect(manifest).not.toHaveProperty("title");
+    expect(manifest.annotations).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: false });
+  });
+});
