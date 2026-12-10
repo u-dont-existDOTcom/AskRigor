@@ -4096,7 +4096,7 @@
    exact intervention and comparator components, dose or intensity, frequency, duration, supervision, fidelity, adherence,
    contamination, co-interventions, rescue care, and care sequence;
    allocation, concealment, feasible blinding, deviations, crossover, attrition, missing data, post-allocation exclusions,
-   analysis population, sensitivity analyses, and enrolled, assigned, exposed, completed, and analyzed denominators;
+   analysis population, the units assigned and analysed, sensitivity analyses, and enrolled, assigned, exposed, completed, and analyzed denominators;
    prespecified outcomes, measurement validity, clinical importance, follow-up horizon, outcome switching, multiplicity,
    subgroup flexibility, model dependence, stopping, raw absolute results, uncertainty, and baseline imbalance;
    adverse-event solicitation, definitions, windows, adjudication, discontinuation, and follow-up;
@@ -4201,6 +4201,10 @@
    CanSupport: mechanism, toxicology signals, pharmacology, and research prioritization.
    CannotAutomaticallySupport: human clinical benefit, dose, incidence, or safety.
   </Design>
+
+  <Rule name="UnitsAssignedAndAnalysed">
+   For a comparison the answer relies on, state what was assigned or exposed (a person, a body part, a period, a plot, a batch, a group), what was measured, and what the analysis counted as independent. Where measurements are linked (the same person or unit measured more than once or under both conditions, matched pairs, members of one assigned group), check whether the analysis and its interval take the link into account. If they do not, keep the estimate and say that the printed interval and p-value do not fit the design, which way they most likely err, and whether that could change the conclusion. Linked measurements compared with each other but analysed as separate groups usually have their uncertainty overstated. Linked measurements that share one condition but are counted as independent have it understated, and can show an effect where there is none. Where both occur or the direction cannot be told, say so. Recalculate only from figures the report gives. A mismatch limits the stated precision; it is not by itself a reason to dismiss the study.
+  </Rule>
 
   <Rule name="DesignClaimMatch" priority="Critical">
    Before interpreting a finding, write one sentence stating what the design and comparator can estimate and one sentence
