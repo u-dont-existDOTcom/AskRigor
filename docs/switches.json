@@ -28,7 +28,7 @@
       "next_step_due": "2026-12-17",
       "code": [
         "apps/research-mcp/src/research-planner.ts:1259",
-        "apps/research-mcp/src/atlas/account-features.ts:152",
+        "apps/research-mcp/src/atlas/account-features.ts:161",
         "apps/research-mcp/src/research-contributor-access-tool.ts:1410",
         "apps/research-mcp/src/research-contributor-access-tool.ts:1590"
       ]
@@ -69,7 +69,7 @@
       "note": "No release record on main switches it on; the 25 Nov record reads it as not set (docs/audits/2026-11-25-server-fixes-gemini-allow-page-production-release.md:155-156). Job 2 did not hold up on new data (docs/audits/2026-11-04-meaning-judge-validation.md:63).",
       "code": [
         "apps/research-mcp/src/meaning-judge.ts:399",
-        "apps/research-mcp/src/atlas/account-features.ts:152",
+        "apps/research-mcp/src/atlas/account-features.ts:161",
         "apps/research-mcp/src/register-tools.ts:3349"
       ]
     },
@@ -373,7 +373,7 @@
       "next_step_due": null,
       "note": "docs/design-decisions.md still reads \"not yet released\" (docs/design-decisions.md:151).",
       "code": [
-        "apps/research-mcp/src/atlas/account-features.ts:152",
+        "apps/research-mcp/src/atlas/account-features.ts:161",
         "apps/research-mcp/src/research-contributor-access-tool.ts:1465",
         "apps/research-mcp/src/research-contributor-access-tool.ts:1513"
       ]
@@ -426,7 +426,7 @@
       "next_step": null,
       "next_step_due": null,
       "code": [
-        "apps/research-mcp/src/atlas/account-features.ts:152",
+        "apps/research-mcp/src/atlas/account-features.ts:161",
         "apps/research-mcp/src/research-contributor-access-tool.ts:1498",
         "apps/research-mcp/src/research-contributor-access-tool.ts:1590"
       ]
@@ -677,7 +677,7 @@
       "note": "docs/design-decisions.md has no entry for the switch; the code cites owner decision Q10, 30 Sep 2026 (apps/research-mcp/src/config.ts:367).",
       "code": [
         "apps/research-mcp/src/config.ts:372",
-        "apps/research-mcp/src/atlas/account-features.ts:466"
+        "apps/research-mcp/src/atlas/account-features.ts:513"
       ]
     },
     {

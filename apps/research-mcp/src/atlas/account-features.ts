@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import type {
   ActiveResearchAccount,
   ResearchAccessView,
@@ -55,6 +57,11 @@ export interface AtlasServerFeatures {
   sharedAnswers: boolean;
   /** The findings library is open. */
   findingsLibrary: boolean;
+  /**
+   * What AskRigor has only for the owner's dev accounts: the gates sentence of each entry of the switch registry
+   * (docs/switches.json) whose who is dev, in its order; null when the registry can't be read.
+   */
+  devOnlyFeatures: readonly string[] | null;
 }
 
 /** The signed-in person's research account, as inspect reports it, with its own switches. */
@@ -87,6 +94,8 @@ export interface AtlasFeatureRow {
   /** Whether it is on for this account. */
   on: boolean;
   forYou: string;
+  /** A list the For you line ends with, one item each; most rows have none. */
+  items?: readonly string[];
   whoPays: string;
   limit: string;
 }
@@ -176,6 +185,8 @@ const NOT_SET_UP = "Not set up on this server.";
 const GEMINI_OFF = "Not set up on this server: AskRigor runs Gemini only on a key with no billing.";
 const GEMINI_PAYS = "No one: AskRigor runs Gemini only on a key with no billing.";
 const PAID_PAYS = "Your paid private entitlement covers it. AskRigor doesn't sell one online yet.";
+const DEV_ONLY = "AskRigor has these features only for the owner's dev accounts, each while the server's settings " +
+  "switch it on";
 
 /** A whole number with its thousands separated, as 1,500. */
 const count = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/gu, ",");
@@ -440,7 +451,43 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
           "research itself until 00:00 UTC, and tells you so."
         : "Nothing is spent while it is off.",
     },
+    // W51 (the owner, 29 Nov and 9 Dec 2026: nothing finished stays on only for his accounts unnoticed): every feature
+    // the switch registry has only for the dev accounts, worded as the registry's gates say, for every account.
+    {
+      id: "dev-accounts-only",
+      name: "Only for the owner's dev accounts",
+      on: server.devOnlyFeatures !== null && account.devAccount && usable,
+      forYou: server.devOnlyFeatures === null
+        ? "AskRigor couldn't read which of its features are only for the owner's dev accounts just now."
+        : !account.devAccount ? `${DEV_ONLY}, so not for your account:`
+          : !usable ? `${NEEDS_ACCESS} ${DEV_ONLY}:`
+            : `Your account is one of the owner's dev accounts. ${DEV_ONLY}:`,
+      ...(server.devOnlyFeatures === null ? {} : { items: server.devOnlyFeatures }),
+      whoPays: "AskRigor's owner pays for those that call Claude, Anthropic's AI, from their monthly Claude API credits; " +
+        "the others cost nothing.",
+      limit: "The ones that call Claude stay within the daily caps the owner sets, together at most $7 a day.",
+    },
   ];
+}
+
+/** docs/switches.json, the registry of every switch: from src/atlas, and from dist/atlas in the image. */
+const SWITCH_REGISTRY = new URL("../../../../docs/switches.json", import.meta.url);
+
+/**
+ * What AskRigor has only for the owner's dev accounts (W51): the gates sentence of each entry of the switch registry
+ * whose who is dev, in the registry's order; null when the registry can't be read or holds no such entry.
+ */
+export function devOnlyFeaturesFromRegistry(read: () => string = () => readFileSync(SWITCH_REGISTRY, "utf8")):
+  readonly string[] | null {
+  try {
+    const { switches } = JSON.parse(read()) as { switches?: unknown };
+    if (!Array.isArray(switches)) return null;
+    const gates: unknown[] = switches.filter((entry) => entry?.who === "dev").map((entry) => entry?.gates);
+    return gates.length > 0 && gates.every((gate) => typeof gate === "string" && gate.trim() !== "")
+      ? Object.freeze(gates as string[]) : null;
+  } catch {
+    return null;
+  }
 }
 
 // The server's settings -------------------------------------------------------------------------------------------------
@@ -467,6 +514,7 @@ export function atlasServerFeaturesFromEnv(env: NodeJS.ProcessEnv = process.env)
   // The scout and the video reading each refuse without the key, its no-billing declaration or the receipt secret.
   const gemini = (env.ASKRIGOR_GEMINI_API_KEY ?? "").trim() !== "" && geminiKeyDeclaredUnbilled(env) &&
     researchReceiptSecretFromEnv(env) !== undefined;
+  const devOnlyFeatures = devOnlyFeaturesFromRegistry();
   return async () => {
     const [aiBudgetLeftNanoUsd, videoSecondsLeft] = gemini
       ? await Promise.all([
@@ -488,6 +536,7 @@ export function atlasServerFeaturesFromEnv(env: NodeJS.ProcessEnv = process.env)
       ownerLibrary,
       sharedAnswers: configured(() => sharedAnswersFromEnv()),
       findingsLibrary,
+      devOnlyFeatures,
     };
   };
 }

@@ -1627,7 +1627,10 @@ ${features.rows.map((row) => html`<li class="finding feature" id="feature-${row.
 <h3>${row.name}</h3>
 <p class="badge ${row.on ? "badge-on" : "badge-off"}">${row.on ? "On" : "Off"}</p>
 <dl class="facts">
-<dt>For you</dt><dd>${row.forYou}</dd>
+<dt>For you</dt><dd>${row.forYou}${row.items === undefined ? "" : html`
+<ul>
+${row.items.map((item) => html`<li>${item}</li>
+`)}</ul>`}</dd>
 <dt>Who pays</dt><dd>${row.whoPays}</dd>
 <dt>Limit</dt><dd>${row.limit}</dd>
 </dl>
