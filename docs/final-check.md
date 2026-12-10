@@ -46,8 +46,11 @@ Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to fiv
    note off.
 
 7. Every key source declares who paid in `later_inputs.key_sources[].funding`. Use `interested_party`, `lesser_tie`,
-   `no_stake_found`, `paper_doesnt_say` or `not_checked`. The last two show a limit. Both `paper_doesnt_say` and
-   `no_stake_found` require `read_depth` of `full_text_read` or `full_text_audited`.
+   `no_stake_found`, `funder_stake_unclear`, `paper_doesnt_say` or `not_checked`. The last three show a limit naming
+   the source. Both `paper_doesnt_say` and `no_stake_found` require `read_depth` of `full_text_read` or
+   `full_text_audited`. `funder_stake_unclear` (the review of 8 December 2026) is for a funder that is stated but whose
+   link to what was studied could not be established (HRP `WhoHasAStake`): it is never `no_stake_found` and never
+   confirms a lead, and its limit says the funder is stated but whether it had a stake couldn't be established.
 
 `FINAL_CHECK_BLOCKING_RULES` in `research-finalization-gate.ts` names this set. A single admission point checks
 every proposed step against it. All other diagnostics return once in `notes`, worded for the AI to act on:

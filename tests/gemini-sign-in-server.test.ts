@@ -549,9 +549,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       expect(JSON.parse(wire).result.structuredContent, mode).toMatchObject({
         status: "receipts_unavailable", ai_readings: { by: "caller" },
       });
-      // Exact SSE data including run provenance and the revised funding declaration.
+      // Exact SSE data including run provenance and the funding declaration with funder_stake_unclear.
       expect(createHash("sha256").update(wire).digest("hex"), mode)
-        .toBe("6aefbb37aff37997e295ce92217eb642d08cf4b5f9e06e6979c317eaf6fa5dcf");
+        .toBe("af535d2dd671666f03866800efc1a6edf139e75cd82f634876503e5af7419de4");
     }
   });
 
@@ -572,9 +572,9 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const wire = await geminiWireResult(base, "tools/call", token, call);
     // Off mode passes this slim input to legacy validation.
     expect(JSON.parse(wire).result.structuredContent).toMatchObject({ status: "not_ready" });
-    // Exact SSE data including run provenance and the revised funding declaration.
+    // Exact SSE data including run provenance and the funding declaration with funder_stake_unclear.
     expect(createHash("sha256").update(wire).digest("hex"))
-      .toBe("fe2c35a7e0b71a7b616acda61ee1d3f9fd284b8479d0b956c3feb1b1bda33c02");
+      .toBe("99a6ffeb8a0b786072e0571fe8b49b1d4257b51716a3cc7c28ebdd06420388ee");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
   });
 

@@ -3657,6 +3657,16 @@ describe("findings card at the final gate", () => {
   });
 
 
+  // The review of #631 (8 Dec 2026, point 6): funder_stake_unclear never counts as a study without a stake.
+  it("keeps a finding resting on a funder_stake_unclear source flagged as unconfirmed", () => {
+    const paper = "10.1002/art.41142";
+    const result = finalizeResearch({ ...READY, findings_card: withFinding({ sources: [paper], tags: ["full_text_read"] }),
+      key_sources: READY.key_sources.map((key) => ({ ...key, funding: "funder_stake_unclear" })) }, options);
+    expect(result.findings_card?.status).toBe("checked");
+    const signed = verifyResearchReceipt(result.finalization_receipt!, options);
+    expect(signed.ok ? signed.claims.ff : "unverified").toEqual(["1:independence_unconfirmed"]);
+  });
+
   it("excludes the Atlas flag when a cited source is declared against its backer's interest", () => {
     const paper = "10.1002/art.41142";
     const call = { ...READY, findings_card: withFinding({ sources: [paper], tags: ["full_text_read"] }),
@@ -4372,7 +4382,7 @@ describe("funding declarations at the final check", () => {
     }, options);
     expect(checked.status).toBe("not_ready");
     expect(checked.next_steps).toEqual([
-      `Give key_sources.funding for ${source}: interested_party, lesser_tie, no_stake_found, paper_doesnt_say, not_checked.`,
+      `Give key_sources.funding for ${source}: interested_party, lesser_tie, no_stake_found, funder_stake_unclear, paper_doesnt_say, not_checked.`,
     ]);
     expect(checked.next_step_kinds).toEqual(["declaration"]);
   });
@@ -4474,6 +4484,33 @@ describe("funding declarations at the final check", () => {
       "independent_search could not be used: send it again with that field usable, or leave it out.");
     expect(missing.limits.join(" ")).not.toContain("Only studies by parties");
     expect(defaulted.notes?.join(" ")).not.toContain("funding_recommendations");
+  });
+
+  // The review of #631 (8 Dec 2026, point 6): a funder that is stated but whose link to what was studied could not be
+  // established is declared funder_stake_unclear: a limit names the source, and it never stands for no_stake_found.
+  it("lets funder_stake_unclear pass with a limit naming the source, without a full read and without confirming a lead", () => {
+    const unclear = "10.1000/invented-unclear-funder";
+    const { key_sources: _sources, ...base } = request;
+    const result = finalizeResearchRaw({
+      ...base, receipts: [...request.receipts, sign("study_audit", { doi: unclear })],
+      later_inputs: {
+        key_sources: [{ ...request.key_sources[0]!, funding: "interested_party" },
+          { id: unclear, status: "validated", read_depth: "full_text_audited", funding: "funder_stake_unclear" }],
+        funding_recommendations: [{ ...conclusion, sources: [source, unclear] }],
+      },
+    }, options);
+    expect(result.status).toBe("ready_with_limits");
+    expect(result.next_steps).toEqual([]);
+    expect(result.limits.filter((limit) => limit.startsWith("The funder of "))).toEqual([
+      `The funder of ${unclear} is stated, but whether that funder had a stake in the result couldn't be established.`]);
+    const abstract = finalizeResearchRaw({ ...request, receipts: [sign("pubmed_record", { doi: source })],
+      key_sources: [{ id: source, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only" }], later_inputs: {
+        key_sources: [{ id: source, status: "lead_only", read_depth: "abstract_only", funding: "funder_stake_unclear" }],
+        funding_recommendations: [conclusion],
+      } }, options);
+    expect(abstract.next_steps.join(" ")).not.toContain("funder_stake_unclear requires");
+    expect(abstract.limits.some((limit) => limit.startsWith("The funder of ") && limit.includes(source))).toBe(true);
+    expect(abstract.limits.join(" ")).not.toContain("Only studies by parties");
   });
 
   it("does not match a reworded funding quote or use support declared for a different recommendation", () => {

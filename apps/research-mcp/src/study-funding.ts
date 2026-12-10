@@ -4,7 +4,10 @@ import { z } from "zod";
 
 import type { SourceLineDocument } from "./source-lines.js";
 
-export const FUNDING_STATUSES = ["interested_party", "lesser_tie", "no_stake_found", "paper_doesnt_say", "not_checked"] as const;
+// funder_stake_unclear (the review of #631, 8 Dec 2026, point 6): the funder is stated, but its link to what was studied
+// could not be established (WhoHasAStake). It is not no_stake_found and never confirms a lead.
+export const FUNDING_STATUSES = ["interested_party", "lesser_tie", "no_stake_found", "funder_stake_unclear", "paper_doesnt_say",
+  "not_checked"] as const;
 type FundingStatus = typeof FUNDING_STATUSES[number];
 const sourceId = z.string().trim().min(1).max(600);
 const trialCount = z.number().int().nonnegative();
@@ -41,7 +44,8 @@ export const fundingRecommendationsSchema = z.array(z.object({
 
 export const FUNDING_DECLARATION_GUIDANCE = "On the first finalize_research call give the key_sources list in " +
   "later_inputs.key_sources, with each source's read_depth and funding: " + FUNDING_STATUSES.join(", ") +
-  ". Use paper_doesnt_say or no_stake_found only with a full read, and include funding_quote with the paper's exact words when available.";
+  ". Use paper_doesnt_say or no_stake_found only with a full read, and include funding_quote with the paper's exact words when available. " +
+  "Use funder_stake_unclear, not no_stake_found, when the funder is stated but you could not establish its link to what was studied.";
 
 export const FUNDING_INPUT_GUIDANCE = FUNDING_DECLARATION_GUIDANCE +
   " A re-analysis or pooled review does not change who had a stake in the underlying studies. For each recommendation " +
@@ -60,6 +64,7 @@ type Recommendations = z.output<typeof fundingRecommendationsSchema>;
 type RegistryCount = z.output<typeof registryCount>;
 type RegistrySearchPassed = (registry: RegistryCount["registry"], query: string) => boolean;
 
+const FUNDER_STAKE_UNCLEAR = "The funder of ";
 const ONLY_INTERESTED_SUPPORT = "Only studies by parties who gain from the result support ";
 // The review of #631 (8 Dec 2026, point 3): the same note when lesser ties make up the rest of the support.
 const ONLY_INTERESTED_OR_PAID_AUTHORS_SUPPORT =
@@ -115,6 +120,10 @@ export function checkStudyFunding({
     entries.set(normalizeId(source.id), status);
     if (status === "not_checked") limits.push(`Who paid wasn't checked for ${source.name}.`);
     if (status === "paper_doesnt_say") limits.push(`The paper didn't say who paid for ${source.name}.`);
+    if (status === "funder_stake_unclear") {
+      limits.push(`${FUNDER_STAKE_UNCLEAR}${source.name} is stated, but whether that funder had a stake in the result ` +
+        "couldn't be established.");
+    }
     if (quote !== undefined) {
       // Only stored texts named by this paper's verified receipts. No fetching, interpreting or logging the quote.
       const documents = source.handles.flatMap((handle) => {
@@ -166,8 +175,8 @@ export function checkStudyFunding({
 
 export const isFundingLimit = (limit: string): boolean =>
   ["Who paid wasn't checked for ", "The paper didn't say who paid for ", "Who paid for the studies behind ",
-    "Some of the papers behind ", ONLY_INTERESTED_SUPPORT, ONLY_INTERESTED_OR_PAID_AUTHORS_SUPPORT, TRIALS_NOT_COUNTED,
-    TRIALS_COUNTED, TRIAL_COUNTS_DONT_ADD_UP, TRIAL_SEARCH_UNMATCHED].some((prefix) => limit.startsWith(prefix));
+    "Some of the papers behind ", FUNDER_STAKE_UNCLEAR, ONLY_INTERESTED_SUPPORT, ONLY_INTERESTED_OR_PAID_AUTHORS_SUPPORT,
+    TRIALS_NOT_COUNTED, TRIALS_COUNTED, TRIAL_COUNTS_DONT_ADD_UP, TRIAL_SEARCH_UNMATCHED].some((prefix) => limit.startsWith(prefix));
 
 type FundingFlag = z.output<typeof atlasFundingFlagSchema>;
 
