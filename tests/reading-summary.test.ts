@@ -19,8 +19,8 @@ import {
 } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import {
-  ANSWER_READING_LABELS, BRACKET_FORM, LINKED_READING_LABELS, linkedReadingGuidance, STUDY_LINK_GUIDANCE,
-  STUDY_READING_DISCLOSURE
+  ANSWER_READING_LABELS, BRACKET_FORM, LINKED_READING_LABELS, linkedReadingGuidance, OWN_READINGS, ownBracketWords,
+  STUDY_LINK_GUIDANCE, STUDY_READING_DISCLOSURE
 } from "../apps/research-mcp/src/source-reading.js";
 import { fullTextCandidateSchema } from "../packages/sources/src/full-text-admission.js";
 import { advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
@@ -244,7 +244,15 @@ describe("the research-wide reading, counted exactly from the receipts", () => {
 
 describe("the studies an answer links that aren't key sources", () => {
   const PUBLISHER = "https://journal.example.org/article/summary-registered";
-  const linked = () => check({
+  // W55 point 5 (owner answer 493 1c): the links no receipt ties to a source, which AskRigor has no record of, and so
+  // need the AI's own account, beside them and in source_reading.
+  const UNRECORDED = ["https://doi.org/10.2000/unlooked", "https://journal.example.org/doi/10.2000/elsewhere.pdf",
+    "https://forum.example.org/t/123", "https://www.youtube.com/watch?v=aaaaaaaaaaa",
+    "https://clinicaltrials.gov/study/NCT01234567"];
+  const OWN = ownBracketWords("own_search_result");
+  const linked = (own = true) => check({
+    ...(own ? { later_inputs: { source_reading: [{ source: TRIAL, reading: "full_text_audited", quote: AUDITED },
+      ...UNRECORDED.map((source) => ({ source, reading: "own_search_result", quote: OWN }))] } } : {}),
     receipts: [AUDIT, COHORT_RECORD, BARE_RECORD,
       sign("doi_resolution", { doi: "10.1000/summary-registered", url: PUBLISHER }),
       search("pubmed", ["11235813"]),
@@ -261,10 +269,17 @@ describe("the studies an answer links that aren't key sources", () => {
       "So did [a publisher's PDF](https://journal.example.org/doi/10.2000/elsewhere.pdf).",
       // Not papers: a forum, a video and a registration.
       "See [a forum](https://forum.example.org/t/123), [a video](https://www.youtube.com/watch?v=aaaaaaaaaaa) and " +
-        "[a registration](https://clinicaltrials.gov/study/NCT01234567).")
+        "[a registration](https://clinicaltrials.gov/study/NCT01234567).",
+      `How each other source was read: ${OWN}.`)
   });
 
   it("gives each its deepest reading, or that AskRigor didn't look it up, once each, holding nothing back", () => {
+    // W55 point 5 (owner answer 493 1c): the readings themselves hold nothing back, but a link AskRigor has no record of
+    // needs the AI's own account, so without its entries the check holds each such link, and only those.
+    const without = linked(false);
+    expect(without.status).toBe("not_ready");
+    expect(without.next_steps).toEqual([expect.stringContaining(`The answer uses ${UNRECORDED.length} sources ` +
+      `AskRigor has no record of: ${UNRECORDED.join("; ")}. For each,`)]);
     const result = linked();
     expect(result.status).toMatch(/^ready/u);
     expect(result.next_steps).toEqual([]);
@@ -294,10 +309,14 @@ describe("the studies an answer links that aren't key sources", () => {
       { source: "https://x.example.org/doi/10.2000/y", name: "https://x.example.org/doi/10.2000/y",
         reading: "not_looked_up" as const }];
     // W55 point 4 (owner answer 493): each reading in its bracket's words, then the bracket's form.
+    // W55 point 5 (owner answer 493 1c): a study no receipt ties is one AskRigor has no record of, so the line asks the
+    // AI's own account of it, and its entry.
     expect(linkedReadingGuidance(readings, true)).toBe("The answer also links studies that aren't key sources: say " +
       "beside each how it was read too, in the answer's language, with no source_reading entry: \"a cohort\" " +
-      `(${COHORT_PMID}), "abstract only, not audited"; https://x.example.org/doi/10.2000/y, "not looked up by ` +
-      `AskRigor". ${BRACKET_FORM}`);
+      `(${COHORT_PMID}), "abstract only, not audited". AskRigor has no record of https://x.example.org/doi/10.2000/y: ` +
+      "say beside it how you read it, by your own account, and give it a later_inputs.source_reading entry {source, " +
+      `reading, quote}, with source the link exactly as answer_draft has it and reading one of ${OWN_READINGS.join(", ")}. ` +
+      BRACKET_FORM);
     expect(linkedReadingGuidance(readings.slice(0, 1), false)).toBe("Say beside each study the answer links how it was " +
       "read, in the answer's language; studies that aren't key sources need no source_reading entry: \"a cohort\" " +
       `(${COHORT_PMID}), "abstract only, not audited". ${BRACKET_FORM}`);
@@ -368,9 +387,13 @@ describe("the panel", () => {
   });
 
   it("lists the linked studies apart, under a passing check", () => {
+    // W55 point 5 (owner answer 493 1c): the study AskRigor has no record of has the AI's own account, for the check to pass.
+    const own = ownBracketWords("own_search_result");
     const passed = check({ receipts: [AUDIT, COHORT_RECORD],
       answer_draft: draft(STUDY, `[A cohort](https://pubmed.ncbi.nlm.nih.gov/${COHORT_PMID}/) and ` +
-        "[another](https://doi.org/10.2000/unlooked) agreed.") });
+        `[another](https://doi.org/10.2000/unlooked) (${own}) agreed.`),
+      later_inputs: { source_reading: [{ source: TRIAL, reading: "full_text_audited", quote: AUDITED },
+        { source: "https://doi.org/10.2000/unlooked", reading: "own_search_result", quote: own }] } });
     const checked = render(passed).children.find(({ tagName, children }) => tagName === "details" &&
       children[0]?.textContent.startsWith("What AskRigor checked"));
     expect(checked?.children.map(({ textContent }) => textContent)).toContain("Other studies the answer links, as " +

@@ -1065,10 +1065,12 @@ export const WHAT_STOPS = Object.freeze([
   // Codex's sixth review of 17 Nov 2026, finding 2: as research-finalization-gate.ts holds it. A lower reading needs no
   // receipt (DECLARABLE_WITHOUT_RECEIPT), and the panel lists it apart, as one AskRigor's receipts don't show; a cited
   // key source needs its source_reading entry, whatever words the draft already has.
+  // Owner answer 493 1c (W55 point 5): a link no receipt ties to a source, or a ChatGPT source marker, needs its entry
+  // too (unrecorded: AskRigor has no record of it), in words short enough to keep this text under 1,600 characters.
   { rule: "read_depth", scope: "a reading in read_depth or source_reading beyond what the receipts show (partial_text " +
-    "or less needs no receipt, and the reader is told the receipts don't show it), or a cited key source without a " +
-    "later_inputs.source_reading entry giving its reading and quoting, from answer_draft, the words beside it saying so " +
-    "(the words alone don't count)" },
+    "or less needs no receipt, and the reader is told the receipts don't show it), or a cited key source, unrecorded " +
+    "link or source marker without a later_inputs.source_reading entry giving its reading and quoting the draft's " +
+    "words beside it saying so (the words alone don't count)" },
   { rule: "numbers", scope: "a binary_results entry whose counts or number needed to treat or harm are wrong, or whose " +
     "quote lacks either group's figure, that number or its follow-up" },
   { rule: "harm_screen", scope: "safety_claims with no harm searched in harm_screen" },

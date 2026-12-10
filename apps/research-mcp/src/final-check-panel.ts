@@ -4,13 +4,20 @@ import {
   COMPLETE_CHECKS_TIP, FINAL_CHECK_PANEL_DIFFERENCE_LEAD, FINAL_CHECK_PANEL_NO_COMPARISON, FINAL_CHECK_PANEL_SCOPE,
   FINAL_CHECK_PANEL_SOURCE_LINES_LEAD,
 } from "./final-check-messages.js";
-import { ANSWER_READING_LABELS, LINKED_READING_LABELS, SHOWN_READING_LABELS } from "./source-reading.js";
+import {
+  ANSWER_READING_LABELS, LINKED_READING_LABELS, OWN_ACCOUNT_WORDS, OWN_READINGS, ownBracketWords, SHOWN_READING_LABELS
+} from "./source-reading.js";
 import { EVIDENCE_AMBIGUOUS_PAGE, EVIDENCE_EXPLORER_BASIS, EVIDENCE_EXPLORER_EMPTY, EVIDENCE_EXPLORER_TITLE, EVIDENCE_FILTERS,
   EVIDENCE_REPORT_ABSENT } from "./evidence-explorer.js";
 import { FINAL_CHECK_PANEL_FINDINGS_LEAD } from "./findings-ledger.js";
 // Promise P69: the panel shows one line above its fold for AskRigor's own safety limits, found by their fixed starts;
 // each limit says which step and who reports it, and AskRigor doesn't vouch for the report.
 import { SAFETY_LIMIT_PREFIXES } from "./safety-limits.js";
+
+// Owner answer 493 1c and 3b (W55 point 5): the AI's own-account readings in their bracket words, under a line that
+// says whose account they are, so the words leave out "by the AI's own account".
+const OWN_READING_PANEL_WORDS: Readonly<Record<string, string>> = Object.freeze(Object.fromEntries(OWN_READINGS.map(
+  (reading) => [reading, ownBracketWords(reading).replace(`, ${OWN_ACCOUNT_WORDS}`, "")])));
 
 export const FINAL_CHECK_PANEL_URI = "ui://askrigor/final-check.html";
 /**
@@ -84,6 +91,7 @@ const SOURCE_LINES_LEAD = ${JSON.stringify(FINAL_CHECK_PANEL_SOURCE_LINES_LEAD)}
 const ANSWER_READING_LABELS = ${JSON.stringify(ANSWER_READING_LABELS)};
 const SHOWN_READING_LABELS = ${JSON.stringify(SHOWN_READING_LABELS)};
 const LINKED_READING_LABELS = ${JSON.stringify(LINKED_READING_LABELS)};
+const OWN_READING_WORDS = ${JSON.stringify(OWN_READING_PANEL_WORDS)};
 const FINDINGS_LEAD = ${JSON.stringify(FINAL_CHECK_PANEL_FINDINGS_LEAD)};
 const EVIDENCE_FILTERS = ${JSON.stringify(EVIDENCE_FILTERS)};
 const EVIDENCE_TITLE = ${JSON.stringify(EVIDENCE_EXPLORER_TITLE)};
@@ -219,6 +227,18 @@ function renderFinalCheck(doc, structuredContent) {
     appendText("p", "Key studies whose methods were audited: " + strings(sources.validated).length +
       ". Used only as leads: " + strings(sources.lead_only).length +
       ". Communities searched: " + strings(community.communities_searched).length + ".", checked);
+    /* Owner answer 493 1c (W55 point 5): how many of the sources the answer links AskRigor read, and, apart, the AI's
+       own account of each source AskRigor has no record of, never shown as AskRigor's. */
+    const own = result.own_reading && typeof result.own_reading === "object" ? result.own_reading : undefined;
+    if (own && Number.isInteger(own.linked) && Number.isInteger(own.read) && own.linked > 0) {
+      appendText("p", "AskRigor read " + own.read + " of the " + own.linked + " sources this answer links.", checked);
+    }
+    const ownReadings = own && Array.isArray(own.readings) ? own.readings.filter((entry) => entry &&
+      typeof entry.source === "string" && Object.hasOwn(OWN_READING_WORDS, entry.reading)) : [];
+    if (ownReadings.length > 0) {
+      appendText("p", "As the AI gives them, by its own account, which AskRigor has no record of and can't check: " +
+        ownReadings.map((entry) => entry.source + ", " + OWN_READING_WORDS[entry.reading]).join("; ") + ".", checked);
+    }
     const explorerRows = result.evidence_explorer?.rows;
     const hasExplorer = Array.isArray(explorerRows);
     if (hasExplorer) {

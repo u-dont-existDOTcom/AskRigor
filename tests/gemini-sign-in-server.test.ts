@@ -553,9 +553,11 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       expect(JSON.parse(wire).result.structuredContent, mode).toMatchObject({
         status: "receipts_unavailable", ai_readings: { by: "caller" },
       });
-      // Exact SSE data at 262defe7, including the later-input and run provenance guidance.
+      // Exact SSE data at 262defe7, including the later-input and run provenance guidance; since W55 point 5 (owner
+      // answer 493 1c), the runtime description also says the read-depth check asks the AI's own account of each link
+      // or source marker AskRigor has no record of (it was e17ba7174c0aba89510dc4773e34dc479d7fbc0ad0178ef9462dbee96222c667).
       expect(createHash("sha256").update(wire).digest("hex"), mode)
-        .toBe("e17ba7174c0aba89510dc4773e34dc479d7fbc0ad0178ef9462dbee96222c667");
+        .toBe("2f6ad90fbca9946454fd114d97f0e5f52704d5de0bb64b2c93edba1dc8777691");
     }
   });
 
@@ -576,9 +578,11 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const wire = await geminiWireResult(base, "tools/call", token, call);
     // Off mode passes this slim input to legacy validation.
     expect(JSON.parse(wire).result.structuredContent).toMatchObject({ status: "not_ready" });
-    // Exact SSE data at 262defe7, including the later-input and run provenance guidance.
+    // Exact SSE data at 262defe7, including the later-input and run provenance guidance; since W55 point 5 (owner answer
+    // 493 1c), with the runtime description's words on links AskRigor has no record of (it was
+    // 2782ece1ca501bfc3b49b4d01bb5a856c1e60a011e6948d42d6e153af6656a8b).
     expect(createHash("sha256").update(wire).digest("hex"))
-      .toBe("2782ece1ca501bfc3b49b4d01bb5a856c1e60a011e6948d42d6e153af6656a8b");
+      .toBe("666914b7f65bfb4c783c659f9188461d2d4a6b6196a06c55d57f2d8cc28b008c");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
   });
 

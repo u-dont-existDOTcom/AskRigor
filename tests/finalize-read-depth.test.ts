@@ -44,7 +44,7 @@ describe.each(["gate", "MCP endpoint"] as const)("read_depth through %s", (surfa
   });
   afterAll(async () => { await client?.close(); await server?.close(); vi.unstubAllEnvs(); });
   const call = async (overrides: Partial<FinalizeResearchInput> = {}): Promise<FinalizeResearchOutput> => {
-    const input = withSourceReading(withCommunitySkip(base(overrides)));
+    const input = withSourceReading(withCommunitySkip(base(overrides)), { check: { secret: SECRET } });
     if (surface === "gate") return assertNextStepsContract(finalizeResearch(input, { secret: SECRET }));
     const result = await client!.callTool({ name: "finalize_research", arguments: { ...input } });
     expect(result.isError).not.toBe(true);

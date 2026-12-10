@@ -37,6 +37,7 @@ import {
 } from "./helpers/closing-comparison-cases.js";
 import type { MeaningJudgeBundle } from "../apps/research-mcp/src/meaning-judge.js";
 import type { SourceLineDocument } from "../apps/research-mcp/src/source-lines.js";
+import { ownBracketWords } from "../apps/research-mcp/src/source-reading.js";
 import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS } from "../apps/research-mcp/src/result-size-limits.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 import { builtContent } from "./helpers/text-payload.js";
@@ -481,6 +482,7 @@ function fold(root: Element, opening: string): Element {
 const COUNTS = (audited: number, leads: number, communities: number) => `Key studies whose methods were audited: ` +
   `${audited}. Used only as leads: ${leads}. Communities searched: ${communities}.`;
 
+const OWN_SEARCH_RESULT = ownBracketWords("own_search_result");
 describe("evidence explorer replay", () => {
   const REPORT = "I saw the summary of the trial.";
   const SENTENCE = "The cohort was followed for six months.";
@@ -750,10 +752,12 @@ describe("evidence explorer replay", () => {
     const seed = comparisonCall(["audited", "abstract"], undefined);
     const call = { ...seed,
       answer_draft: `${seed.answer_draft}\n\n${REPORT}\n\n${SENTENCE} ${CONCLUSION}\n\n` +
-        "[Linked only](https://doi.org/10.1000/linked-only)",
+        `[Linked only](https://doi.org/10.1000/linked-only) (${OWN_SEARCH_RESULT})`,
+      // W55 point 5 (owner answer 493 1c): the study no receipt ties has the AI's own account of it.
       later_inputs: { ...(seed.later_inputs as object), source_lines: [LINE, unrelated], source_reading: [
         { source: AUDITED, reading: "abstract_only", quote: REPORT },
         { source: "39000001", reading: "abstract_only", quote: "was read as an abstract" },
+        { source: "https://doi.org/10.1000/linked-only", reading: "own_search_result", quote: OWN_SEARCH_RESULT },
       ] },
     };
     const options = { secret: SAVED_OPTIONS.secret, now: SAVED_OPTIONS.now, sourceLineLookups: [

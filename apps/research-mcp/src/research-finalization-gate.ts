@@ -1,6 +1,6 @@
 import {
   FINDINGS_LEDGER_LATER_INPUTS, finalizeResearchLaterShape, findingsSaveMarker, findingsSaveOff, laterInputShape,
-  mergeLaterInputs, TOP_LEVEL_FALLBACK_INPUTS
+  mergeLaterInputs, sourceReadingShapeNote, TOP_LEVEL_FALLBACK_INPUTS
 } from "./later-inputs.js";
 import { sourceIdentifierOf } from "./atlas/page-data.js";
 import { atlasReuseSchema, checkAtlasReuse, atlasSourceDigest, checkedAtlasSources } from "./atlas/reuse.js";
@@ -30,6 +30,10 @@ import {
   type SourceReadingQuote
 } from "./source-reading.js";
 import { readingSummarySchema, researchReadingSummary, searchRecords } from "./reading-summary.js";
+import { checkOwnAccountReadings, ownReadingOutputSchema, type LinkRecord, type OwnReadingOutput }
+  from "./own-account-readings.js";
+import { isOwnReading, sourceBracket } from "./source-reading.js";
+import { parseVideoReference } from "./gemini-video-tool.js";
 import {
   comparisonSentenceNote, comparisonSentenceSchema, comparisonVerb, comparisonWorkParts, joinedParts, ownTextSentence,
   sentenceInSuppliedCopyNote, sentenceMissingNote, sentenceWithoutStudyNote, SHOWN_SENTENCES_SAY, shownSentenceLine,
@@ -1318,6 +1322,9 @@ export function parseFinalizeResearchInput(rawInput: unknown,
       givenLines.some((line) => !sourceLineSchema.safeParse(line).success))) {
     notes.push(SOURCE_LINE_SHAPE_NOTE);
   }
+  // So does a source_reading entry, with its three fields (owner answer 493 1c, later-inputs.ts).
+  const readingShape = sourceReadingShapeNote(normalized.source_reading);
+  if (readingShape !== undefined) notes.push(readingShape);
   const parsed = runtime.safeParse(salvaged);
   return { ...parsed, notes: [...new Set(notes)], droppedFindingsCard, ...(droppedFindingsCard ? { droppedCard } : {}),
     reportedProvenance: { model: normalized.reported_model, execution: normalized.reported_execution },
@@ -1850,6 +1857,12 @@ export const finalizeResearchOutputSchema = finalizeResearchRetainedOutputSchema
     .describe("For each study the answer links that isn't a key source: its identifier (or its link), how the answer " +
       "names it, and the deepest reading its verified receipts show, or not_looked_up when no receipt ties it. The " +
       "answer says it beside the study; it never holds the answer back."),
+  // Owner answer 493 1c (W55 point 5), runtime only (owner answer 189a): how many of the sources the answer links
+  // AskRigor read, and the AI's own account of each source AskRigor has no record of.
+  own_reading: ownReadingOutputSchema.optional()
+    .describe("With a draft that links sources or holds source markers: how many sources it links, how many of those " +
+      "AskRigor's records show read, and each own-account reading the AI gave for a source AskRigor has no record of, " +
+      "which nobody can check. The panel lists them apart, as the AI's own account."),
   // The owner, 6 Nov 2026, runtime only (owner answer 189a): how much of the research AskRigor read, counted exactly.
   reading_summary: readingSummarySchema.optional()
     .describe("With research receipts: the distinct studies AskRigor's verified receipts show read, by how deep, and " +
@@ -3529,8 +3542,11 @@ export function finalizeResearch(
   const sourceReadings: SourceReadingCheck[] = [];
   {
     const keyIds = input.key_sources.map(({ id }) => normalizeIdentifier(id));
-    const entries = new Map<string, SourceReadingQuote[]>();
-    for (const entry of input.source_reading ?? []) {
+    const entries = new Map<string, Array<SourceReadingQuote & { reading: AnswerReading }>>();
+    for (const given of input.source_reading ?? []) {
+      // The AI's own account of a source AskRigor has no record of is 1c's (own-account-readings.ts, below).
+      if (isOwnReading(given.reading)) continue;
+      const entry = given as SourceReadingQuote & { reading: AnswerReading };
       const key = normalizeIdentifier(entry.source);
       if (!keyIds.includes(key)) {
         addStep("declaration", rule`source_reading names ${entry.source}, which key_sources does not list: give each key source's id as key_sources gives it, or leave the entry out.`);
@@ -3704,6 +3720,62 @@ export function finalizeResearch(
         "but AskRigor can't match it to a study exactly, so link each study by its doi.org or PubMed address in a ",
         "Markdown link, for its reading to show."));
     }
+  }
+  // W55 point 5 (owner answer 493 1c, 10 Dec 2026): each link no verified receipt ties to a source, and each ChatGPT
+  // source marker, needs the AI's own account of how it was read, beside it and in later_inputs.source_reading, or the
+  // read-depth check holds the answer back (own-account-readings.ts). This block only reads each link's record from
+  // this check's verified receipts: a key source's link; a paper a link names exactly, with receipts or a checked Atlas
+  // finding; a forum thread read or found here; a YouTube video a receipt names; a ClinicalTrials.gov trial a search
+  // listed. Everything else is the module's.
+  let ownReading: OwnReadingOutput | undefined;
+  if (input.answer_draft !== undefined) {
+    const pageOf = (link: string): string | undefined => linkedPapers.paperOfPage(link);
+    const videoReceipts = (video: string) => verified.filter(({ kind, claims }) => kind.startsWith("youtube_") &&
+      [text(claims.video), ...list(claims.videos), ...list(claims.alt), ...list(claims.read)].includes(video));
+    const threadReceipts = (digest: string) => verified.filter(({ kind, claims }) =>
+      ((kind === "forum_thread_read" || kind === "forum_page_unread") && (claims.u === digest || claims.ur === digest)) ||
+      (kind === "forum_search" && list(claims.u).includes(digest)));
+    const recordOf = (link: string): LinkRecord => {
+      const recorded = (receipts: readonly VerifiedReceipt[], atlasChecked = false): LinkRecord => {
+        const bracket = sourceBracket(receipts, { atlasChecked });
+        return { recorded: receipts.length > 0 || atlasChecked,
+          read: bracket !== undefined && (bracket.analysis !== undefined || bracket.reading === "atlas_checked") };
+      };
+      const key = input.key_sources.findIndex((source, index) =>
+        keyStudyLinked(link, keyLinks[index]!.linkIds, keyLinks[index]!.linkPages) ||
+        (threadReadHere(source.id) && comparableUrl(link) === comparableUrl(source.id)));
+      if (key >= 0) {
+        const { linkIds, linkPages } = keyLinks[key]!;
+        const source = input.key_sources[key]!;
+        const receipts = threadReadHere(source.id) ? threadReceipts(forumThreadDigest(source.id))
+          : paperReceipts({ linkIds, linkPages });
+        return { ...recorded(receipts, checkedInAtlas(source.id)), recorded: true };
+      }
+      const paper = exactLinkPaper(link, pageOf);
+      if (paper !== undefined) {
+        const linkIds = linkedPapers.identifiers(paper);
+        return recorded(paperReceipts({ linkIds, linkPages: linkedPapers.pages(linkIds) }), checkedInAtlas(paper));
+      }
+      const video = /^https?:\/\/(?:[a-z0-9-]+\.)*(?:youtube\.com|youtu\.be)\//iu.test(link)
+        ? parseVideoReference(link) : undefined;
+      if (video !== undefined) return recorded(videoReceipts(video));
+      const trial = /^https?:\/\/(?:www\.)?clinicaltrials\.gov\/(?:study|ct2\/show)\/(NCT[0-9]{8})(?:[/?#]|$)/iu.exec(link)?.[1];
+      if (trial !== undefined) {
+        return recorded(verified.filter(({ kind, claims }) => kind === "literature_search" &&
+          list(claims.ids).some((id) => id.toUpperCase() === trial.toUpperCase())));
+      }
+      return recorded(threadReceipts(forumThreadDigest(link)));
+    };
+    // Built only when an entry's quote is looked up, so a draft with no such entry costs nothing more.
+    let showing: ((quote: string) => number[]) | undefined;
+    const check = checkOwnAccountReadings({
+      draft: input.answer_draft, lines: studyLines, recordOf,
+      shown: (quote) => (showing ??= quoteLocator(shownBlocks))(quote).length > 0,
+      entries: input.source_reading ?? [], atlasPublicOrigin: process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN
+    });
+    if (check.step !== undefined) addBlockingStep("read_depth", "answer_draft", check.step);
+    for (const note of check.notes) addStep("declaration", note);
+    ownReading = check.output;
   }
   // A key study's headline figures, as its audit recomputed them (owner
   // questions 87 and 89, issues #329 and #331): a study whose own data
@@ -5455,6 +5527,7 @@ export function finalizeResearch(
   if (studyMapCheck !== undefined) output.study_map = studyMapCheck;
   if (sourceReadings.length > 0) output.source_reading = sourceReadings;
   if (linkedReadings.length > 0) output.linked_reading = linkedReadings;
+  if (ownReading !== undefined) output.own_reading = ownReading;
   // The owner, 6 Nov 2026: how much of the research AskRigor read, counted exactly from the verified receipts, under
   // every status that has research receipts (reading-summary.ts).
   const readingSummary = researchReadingSummary(verified, normalizeIdentifier);

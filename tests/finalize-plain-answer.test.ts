@@ -31,6 +31,7 @@ import {
 import {
   discoveryQueryDigest, issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest, verifyResearchReceipt
 } from "../apps/research-mcp/src/research-receipts.js";
+import { ownBracketWords } from "../apps/research-mcp/src/source-reading.js";
 import { withCommunitySkip } from "./helpers/community-skip.js";
 import { withSourceReading } from "./helpers/source-reading.js";
 import { CARD } from "./helpers/findings-fixtures.js";
@@ -240,9 +241,9 @@ describe("finalize_research compares the answer with the plain answer registered
 
   it("q136-symptom-scale: preserves the registered claim's notation regardless of the draft's figures", () => {
     const claim = "The measured result was １２,５%.";
-    const noteFor = (answer: string) => check({
+    const noteFor = (answer: string, extra: Record<string, unknown> = {}) => check({
       receipts: [plainReceipt(1_000, [claim]), audit()], answer_draft: `${LINK}\n\n${answer}`,
-      plain_answer_comparison: [{ claim, outcome: "qualified", answer_quote: answer, sources: [DOI] }]
+      plain_answer_comparison: [{ claim, outcome: "qualified", answer_quote: answer, sources: [DOI] }], ...extra
     });
     const matching = noteFor("The measured result was 12.5%, with uncertainty.");
     expect(matching.status).toBe("ready_with_limits");
@@ -251,7 +252,11 @@ describe("finalize_research compares the answer with the plain answer registered
     expect(different.status).toBe("ready_with_limits");
     expect(different.plain_answer_note).toContain(claim);
     // A number hidden in a link destination is not a figure the checked answer gives its reader.
-    expect(noteFor("The [result](https://example.com/12.5) has uncertainty.").plain_answer_note).toContain(claim);
+    // W55 point 5 (owner answer 493 1c): the link, which AskRigor has no record of, has the AI's own account of it.
+    const own = ownBracketWords("own_search_result");
+    expect(noteFor(`The [result](https://example.com/12.5) (${own}) has uncertainty.`, { later_inputs: { source_reading:
+      [{ source: "https://example.com/12.5", reading: "own_search_result", quote: own }] } }).plain_answer_note)
+      .toContain(claim);
     const codeClaim = "The measured result was `90.3%`.";
     const codeResult = check({
       receipts: [plainReceipt(1_000, [codeClaim]), audit()],

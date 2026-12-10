@@ -27,6 +27,11 @@ export const ANSWER_READINGS = [
   "atlas_checked", "other_tool"
 ] as const;
 export type AnswerReading = typeof ANSWER_READINGS[number];
+// The AI's own-account readings' names (OWN_READINGS, below), here so source_reading's schema can take them.
+const OWN_READING_NAMES = [
+  "own_search_result", "own_read_in_part", "own_read_to_end",
+  "own_search_result_examined", "own_read_in_part_examined", "own_read_to_end_examined"
+] as const;
 // A lead's readings by name, which the result's receipts field may give (LEAD_READINGS, below, words them).
 const LEAD_READING_NAMES = [
   "lead_abstract_readable", "lead_part_readable", "lead_paywalled", "lead_fetch_blocked", "lead_no_copy_found",
@@ -62,11 +67,16 @@ export const ANSWER_READING_LABELS: Readonly<Record<AnswerReading, string>> = Ob
 
 export const SOURCE_READING_LIMITS = { entries: 60, sourceCharacters: 300, quoteCharacters: 1_000 } as const;
 
+// Owner answer 493 1c (W55 point 5): an entry may also name a link or source marker AskRigor has no record of, with one
+// of the AI's own-account readings. Runtime only: no published schema names these values.
 export const sourceReadingQuoteSchema = z.object({
   source: z.string().trim().min(1).max(SOURCE_READING_LIMITS.sourceCharacters)
-    .describe("The key source's id, as key_sources gives it."),
-  reading: z.enum(ANSWER_READINGS)
-    .describe("The reading the answer gives that source, as finalize_research's result names it."),
+    .describe("The key source's id, as key_sources gives it, or a link or source marker AskRigor has no record of, " +
+      "exactly as answer_draft has it."),
+  reading: z.enum([...ANSWER_READINGS, ...OWN_READING_NAMES])
+    .describe("The reading the answer gives that source, as finalize_research's result names it; for a source " +
+      "AskRigor has no record of, one of the AI's own-account readings (own_search_result, own_read_in_part, " +
+      "own_read_to_end, or one of these ending _examined)."),
   quote: z.string().trim().min(1).max(SOURCE_READING_LIMITS.quoteCharacters)
     .describe("The answer's own words saying how that source was read, beside or in the sentence citing it, in the " +
       "answer's language, copied from answer_draft.")
@@ -416,7 +426,9 @@ export function receiptReadingNote(receipt: string | undefined, secret: string |
  * A study the draft links that isn't a key source (the owner, 6 November 2026: a ChatGPT answer's "Tanzania cohort"
  * link, a study a claim rests on, gave no reading at all). Its reading is the deepest its verified receipts show, in the
  * words an answer gives it, or, when no receipt ties it, "not looked up by AskRigor". It needs no source_reading entry,
- * and everything about it is a note.
+ * and everything about it is a note, unless no receipt ties it: then, since owner answer 493 1c (10 Dec 2026), AskRigor
+ * has no record of it, and the AI gives its own account of how it read it, beside it and in source_reading, as for any
+ * link with no record (own-account-readings.ts).
  */
 export const LINKED_READINGS = [...ANSWER_READINGS, "not_looked_up"] as const;
 export type LinkedReading = typeof LINKED_READINGS[number];
@@ -454,10 +466,7 @@ export const OWN_ACCOUNT_WORDS = "by the AI's own account";
  * "opened, read in part", "read to the end"; each may add "examined, not audited" (3b). AskRigor can't check any of
  * them, so they are always shown as the AI's own account, never as AskRigor's.
  */
-export const OWN_READINGS = [
-  "own_search_result", "own_read_in_part", "own_read_to_end",
-  "own_search_result_examined", "own_read_in_part_examined", "own_read_to_end_examined"
-] as const;
+export const OWN_READINGS = OWN_READING_NAMES;
 export type OwnReading = typeof OWN_READINGS[number];
 const OWN_READING_DEPTH: Readonly<Record<OwnReading, { words: string; read: boolean; examined: boolean }>> = {
   own_search_result: { words: "search result only", read: false, examined: false },
@@ -628,15 +637,24 @@ export function linkedReading(shown: ReadonlySet<ShownReading>): LinkedReading {
 
 /**
  * The result's line naming each linked study's reading up front, beside the key sources' line: the answer says it
- * beside each, and no source_reading entry is asked for.
+ * beside each, and no source_reading entry is asked for. A study no receipt ties (not_looked_up) is one AskRigor has no
+ * record of, so since owner answer 493 1c (W55 point 5) the line asks the AI's own account of it, and its entry.
  */
 export function linkedReadingGuidance(readings: readonly LinkedReadingCheck[], afterKeySources: boolean): string {
-  return (afterKeySources ? "The answer also links studies that aren't key sources: say beside each how it was read " +
-    "too, in the answer's language, with no source_reading entry: "
-    : "Say beside each study the answer links how it was read, in the answer's language; studies that aren't key " +
-      "sources need no source_reading entry: ") +
-    readings.map(({ name, reading }) => `${name}, "${reading === "not_looked_up" ? LINKED_READING_LABELS[reading]
-      : bracketWords(reading)}"`).join("; ") + `. ${BRACKET_FORM}`;
+  const read = readings.filter(({ reading }) => reading !== "not_looked_up");
+  const unrecorded = readings.filter(({ reading }) => reading === "not_looked_up");
+  const each = unrecorded.length === 1 ? "it" : "each";
+  return [
+    ...(read.length === 0 ? [] : [(afterKeySources ? "The answer also links studies that aren't key sources: say " +
+      "beside each how it was read too, in the answer's language, with no source_reading entry: "
+      : "Say beside each study the answer links how it was read, in the answer's language; studies that aren't key " +
+        "sources need no source_reading entry: ") +
+      read.map(({ name, reading }) => `${name}, "${bracketWords(reading as AnswerReading)}"`).join("; ") + "."]),
+    ...(unrecorded.length === 0 ? [] : [`AskRigor has no record of ${unrecorded.map(({ name }) => name).join("; ")}: ` +
+      `say beside ${each} how you read it, by your own account, and give ${each} a later_inputs.source_reading entry ` +
+      `{source, reading, quote}, with source the link exactly as answer_draft has it and reading one of ` +
+      `${OWN_READINGS.join(", ")}.`])
+  ].join(" ") + ` ${BRACKET_FORM}`;
 }
 
 /**
