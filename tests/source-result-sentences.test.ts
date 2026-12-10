@@ -7,7 +7,7 @@ import type { AuditableDocumentIndex, OpenFullTextAcquisitionData } from "@askri
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  bracketWords, readingResultNote, SOURCE_RESULT_WHEN, sourceResultNote
+  BRACKET_FORM, bracketWords, readingResultNote, SOURCE_RESULT_WHEN, sourceResultNote
 } from "../apps/research-mcp/src/source-reading.js";
 
 // W55 point 3 (owner answer 493): the results about a source that said nothing of how it was read now say it, once per
@@ -28,7 +28,7 @@ const hash = (text: string) => createHash("sha256").update(text, "utf8").digest(
 const entry = (reading: string) => ", and give finalize_research, from its first call, an entry in " +
   "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, reading " +
   `${reading}, and quote those words as answer_draft has them. The final check holds back an answer that cites this ` +
-  "study as a key source without saying how it was read.";
+  `study as a key source without saying how it was read. ${BRACKET_FORM}`;
 
 describe("each result about a source says how it was read, in its bracket's words", () => {
   it("words a search's sentence, once for all its records, with the entry a key source needs", () => {
@@ -39,10 +39,10 @@ describe("each result about a source says how it was read, in its bracket's word
 
   it("words a DOI lookup's sentence and a partial full-text reading's", () => {
     expect(readingResultNote(SOURCE_RESULT_WHEN.doi, "metadata_only")).toBe("If the answer cites this study from this " +
-      "DOI record alone, say \"only its title and record read\" beside it in the answer, in the answer's language" +
+      "DOI record alone, say \"only its title and record read, not audited\" beside it in the answer, in the answer's language" +
       entry("metadata_only"));
     expect(readingResultNote(SOURCE_RESULT_WHEN.partial, "partial_text")).toBe("If the answer cites this study with " +
-      "only part of its text read, say \"part of the text read\" beside it in the answer, in the answer's language" +
+      "only part of its text read, say \"part of the text read, not audited\" beside it in the answer, in the answer's language" +
       entry("partial_text"));
   });
 
@@ -50,14 +50,15 @@ describe("each result about a source says how it was read, in its bracket's word
     for (const [when, reading] of [[SOURCE_RESULT_WHEN.search, "found_in_search"], [SOURCE_RESULT_WHEN.doi,
       "metadata_only"], [SOURCE_RESULT_WHEN.partial, "partial_text"]] as const) {
       const words = readingResultNote(when, reading, false);
-      expect(words.endsWith("beside it in the answer, in the answer's language.")).toBe(true);
+      expect(words.endsWith(`beside it in the answer, in the answer's language. ${BRACKET_FORM}`)).toBe(true);
       expect(words).not.toContain("finalize_research");
       expect(words).not.toContain("source_reading");
     }
   });
 
   it("words a forum thread's, a trial's and each video tool's sentence as the answer's words alone", () => {
-    const said = (when: string, words: string) => `${when}, say "${words}" beside it in the answer, in the answer's language.`;
+    const said = (when: string, words: string) => `${when}, say "${words}" beside it in the answer, in the answer's ` +
+      `language. ${BRACKET_FORM}`;
     expect(sourceResultNote(SOURCE_RESULT_WHEN.thread, bracketWords("full_text_read")))
       .toBe(said("If the answer cites this thread", "full text read, not audited"));
     expect(sourceResultNote(SOURCE_RESULT_WHEN.thread, bracketWords("partial_text")))
@@ -134,7 +135,7 @@ describe("the results carry their sentence, and nothing else changes", () => {
       }
       expect(page.structured.coverage_receipt?.exhausted).toBe(true);
       expect(page.text).not.toContain(partial);
-      expect(page.text).toContain("say \"full text read\" beside it");
+      expect(page.text).toContain("say \"full text read, not audited\" beside it");
       // A text read whole on its first page signs its reading and gives that sentence alone.
       acquire.mockResolvedValueOnce(acquisition(documentIndex("Invented methods, results and conclusions, read at once.")));
       expect((await text("acquire_open_full_text", { doi: DOI })).text).not.toContain(partial);

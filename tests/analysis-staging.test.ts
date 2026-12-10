@@ -53,6 +53,7 @@ const { communitySkipCaveat, finalizeResearchInputSchema } = await import("../ap
 const { verifyResearchReceipt } = await import("../apps/research-mcp/src/research-receipts.js");
 const { withSourceReading } = await import("./helpers/source-reading.js");
 const { STUDY_MAP_AT_AUDIT, STUDY_MAP_AT_AUDIT_GEMINI } = await import("../apps/research-mcp/src/study-map.js");
+const { BRACKET_FORM } = await import("../apps/research-mcp/src/source-reading.js");
 
 const DOI = "10.1002/art.41142";
 const NOW = new Date("2026-10-03T12:00:00.000Z");
@@ -566,10 +567,11 @@ describe("the server sends a free contributor's validated analyses when the fina
       findings_save: "off" }, "auth0|free");
     expect(validated.isError).not.toBe(true);
     const named = (result: CallToolResult) => (result.content as Array<{ text?: string }>).map(({ text }) => text).join("\n");
-    expect(named(acquired)).toContain("With this study's full text read to its end, say \"full text read\" beside it " +
-      "in the answer, in the answer's language.");
+    // W55 point 4 (owner answer 493): the bracket's words, and the bracket's form.
+    expect(named(acquired)).toContain("With this study's full text read to its end, say \"full text read, not audited\" " +
+      `beside it in the answer, in the answer's language. ${BRACKET_FORM}`);
     expect(named(validated)).toContain("With this study's methods audited, say \"full text read, methods audited by " +
-      `AskRigor" beside it in the answer, in the answer's language. ${STUDY_MAP_AT_AUDIT_GEMINI}`);
+      `AskRigor" beside it in the answer, in the answer's language. ${BRACKET_FORM} ${STUDY_MAP_AT_AUDIT_GEMINI}`);
     for (const result of [acquired, validated]) {
       expect(named(result)).not.toContain("later_inputs.source_reading");
       expect(named(result)).not.toContain("later_inputs.study_map");
@@ -598,8 +600,8 @@ describe("the server sends a free contributor's validated analyses when the fina
     expect(store.inserted).toHaveLength(0);
     // 5 Nov 2026: each result names how the study is now read, for the answer and source_reading, before the final check.
     const named = (result: CallToolResult) => (result.content as Array<{ text?: string }>).map(({ text }) => text).join("\n");
-    expect(named(acquired)).toContain("With this study's full text read to its end, say \"full text read\" beside it " +
-      "in the answer, in the answer's language, and give finalize_research, from its first call, an entry in " +
+    expect(named(acquired)).toContain("With this study's full text read to its end, say \"full text read, not " +
+      "audited\" beside it in the answer, in the answer's language, and give finalize_research, from its first call, an entry in " +
       "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, " +
       "reading full_text_read, and quote those words as answer_draft has them.");
     expect(named(validated)).toContain("With this study's methods audited, say \"full text read, methods audited by " +

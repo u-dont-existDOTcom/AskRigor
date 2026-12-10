@@ -445,9 +445,10 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     // Exact SSE data from origin/main for the retained envelope call, with and without a cached run argument. W55
     // point 3 (owner answer 493) adds one sentence to the search's text, Gemini's form ending at the answer's words: "If
     // the answer cites a study from this search alone, say "found in a search, not read" beside it in the answer, in
-    // the answer's language." Nothing else in these bytes changed (it was 3f520e14…464777d).
+    // the answer's language.", followed by the bracket's form (W55 point 4, source-reading.ts BRACKET_FORM). Nothing else
+    // in these bytes changed (it was 3f520e14…464777d).
     expect(createHash("sha256").update(baselineResearch).digest("hex"))
-      .toBe("0639c3d997c3040e98ee6af176c023d8049a715734e8159f367a4bc076d42e19");
+      .toBe("dc2e1d8e0e85b54c1cdfefdca96f90158b9a96cc2dc10151d5e6cbc7a635f48e");
     expect(createHash("sha256").update(baselineWithRun).digest("hex"))
       .toBe("7a3c397b0a03f13ac36bf2ac10982530f89a9415cc8159e515afc03f6dfb1faf");
 

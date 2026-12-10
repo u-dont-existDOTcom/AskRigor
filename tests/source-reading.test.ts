@@ -13,7 +13,7 @@ import {
 import { discoveryQueryDigest, issueResearchReceipt, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import {
-  ANSWER_READINGS, ANSWER_READING_LABELS, LINKED_READING_LABELS, READING_RESULT_WHEN, SHOWN_READINGS, compareReadings,
+  ANSWER_READINGS, ANSWER_READING_LABELS, BRACKET_FORM, bracketWords, LINKED_READING_LABELS, READING_RESULT_WHEN, SHOWN_READINGS, compareReadings,
   declarableReading, deepestRead, deepestShown, identifierShown, judgeSourceReading, linkedReading, readingResultNote, readingShown,
   receiptReadingNote, receiptReadings, sourceReadingGuidance, sourceReadingQuoteSchema, verifiedAnswerReading,
   type AnswerReading, type ShownReading
@@ -633,12 +633,15 @@ describe("the check: a cited key source says how it was read", () => {
 // tests/analysis-staging.test.ts and tests/mcp-tools.test.ts check them there).
 describe("the tools that read a paper name its words before the first final check", () => {
   // 11 Nov 2026: the entry's exact fields, from the first call, and what happens without it.
-  const say = (when: string, label: string) => `${when}, say "${label}" beside it in the answer, in the answer's ` +
-    "language, and give finalize_research, from its first call, an entry in later_inputs.source_reading as " +
-    "{source, reading, quote}: source this study's id as key_sources gives it, reading " +
-    `${(Object.keys(ANSWER_READING_LABELS) as AnswerReading[]).find((key) => ANSWER_READING_LABELS[key] === label)}, ` +
+  // W55 point 4 (owner answer 493): the reading's bracket words (bracketWords), and then the bracket's form.
+  const readingOf = (label: string) =>
+    (Object.keys(ANSWER_READING_LABELS) as AnswerReading[]).find((key) => ANSWER_READING_LABELS[key] === label)!;
+  const say = (when: string, label: string) => `${when}, say "${bracketWords(readingOf(label))}" beside it in the ` +
+    "answer, in the answer's language, and give finalize_research, from its first call, an entry in " +
+    "later_inputs.source_reading as {source, reading, quote}: source this study's id as key_sources gives it, reading " +
+    `${readingOf(label)}, ` +
     "and quote those words as answer_draft has them. The final check holds back an answer that cites this study as a " +
-    "key source without saying how it was read.";
+    `key source without saying how it was read. ${BRACKET_FORM}`;
 
   it("words each reading tool's sentence", () => {
     expect(readingResultNote(READING_RESULT_WHEN.record, "abstract_only")).toBe(say("If the answer cites this study " +
@@ -675,15 +678,16 @@ describe("the tools that read a paper name its words before the first final chec
   it("leaves the final check out of the sentence on Gemini", () => {
     for (const when of Object.values(READING_RESULT_WHEN)) {
       const words = readingResultNote(when, "abstract_only", false);
-      expect(words).toBe(`${when}, say "abstract only" beside it in the answer, in the answer's language.`);
+      expect(words).toBe(`${when}, say "abstract only, not audited" beside it in the answer, in the answer's language. ` +
+        BRACKET_FORM);
       expect(words).not.toContain("finalize_research");
       expect(words).not.toContain("final check");
     }
     expect(receiptReadingNote(audit, SECRET, false)).toBe("With this study's methods audited, say " +
-      `"${AUDITED}" beside it in the answer, in the answer's language.`);
+      `"${AUDITED}" beside it in the answer, in the answer's language. ${BRACKET_FORM}`);
     expect(receiptReadingNote(sign("full_text_read", { doi: DOI, content: "b".repeat(16) }), SECRET, false))
-      .toBe("With this study's full text read to its end, say \"full text read\" beside it in the answer, in the " +
-        "answer's language.");
+      .toBe("With this study's full text read to its end, say \"full text read, not audited\" beside it in the " +
+        `answer, in the answer's language. ${BRACKET_FORM}`);
   });
 
   // The timing runs of 10 Nov 2026: all 17 checks that held an answer back were a turn's first, most over a reading the
@@ -711,9 +715,10 @@ describe("the result names each reading up front, and the panel lists it", () =>
       { source: OTHER_DOI, name: OTHER_DOI, reading: "partial_text", shown: false },
       { source: "PMC7654321", name: "PMC7654321", reading: "other_tool", shown: false, receipts: "inaccessible" }
     ])).toBe(GUIDANCE_LEAD + `"Trial" (${DOI}), "full text read, methods audited by AskRigor" (full_text_audited); ` +
-      `${PMID}, "abstract only" (abstract_only), by your account alone: AskRigor's receipts show "found in a search, ` +
-      `not read"; ${OTHER_DOI}, "part of the text read" (partial_text), by your account alone: no receipt here shows ` +
-      `it; PMC7654321, "read through another tool, not checked by AskRigor" (other_tool).`);
+      `${PMID}, "abstract only, not audited" (abstract_only), by your account alone: AskRigor's receipts show "found in ` +
+      `a search, not read"; ${OTHER_DOI}, "part of the text read, not audited" (partial_text), by your account alone: ` +
+      `no receipt here shows it; PMC7654321, "read through another tool, not checked by AskRigor" (other_tool). ` +
+      BRACKET_FORM);
   });
 
   it.each(["/mcp", "/mcp/claude"] as const)("gives the line on %s before a check blocks, and none without key sources", async (mcpSurface) => {
@@ -825,8 +830,9 @@ describe("the panel lists apart the readings AskRigor's receipts don't show", ()
       "abstract only (AskRigor's receipts show: only its abstract was readable).");
     expect(lines(abstract).join("\n")).not.toContain("What AskRigor read");
     // The result's line tells the AI the same, before the answer is written.
-    expect(sourceReadingGuidance(abstract.source_reading!)).toBe(GUIDANCE_LEAD + `"Trial" (${DOI}), "abstract only" ` +
-      "(abstract_only), by your account alone: AskRigor's receipts show \"only its abstract was readable\".");
+    expect(sourceReadingGuidance(abstract.source_reading!)).toBe(GUIDANCE_LEAD + `"Trial" (${DOI}), "abstract only, ` +
+      "not audited\" (abstract_only), by your account alone: AskRigor's receipts show \"only its abstract was " +
+      `readable\". ${BRACKET_FORM}`);
     const part = run("PARTIAL_TEXT_READABLE", "partial_text");
     expect(part.status).toBe("ready_with_limits");
     expect(part.next_steps).toEqual([]);

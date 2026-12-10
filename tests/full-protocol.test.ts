@@ -38,7 +38,10 @@ const AGREEMENT = {
 const TRIAL = { claimAccounting: false, hrpCore: false, indirectEvidence: false, fullProtocol: true, minutes: 10 };
 const PLAN_TARGET = "Whether a synthetic example has enough supporting evidence to verify its conclusion";
 const accessSentence = "AskRigor research access is active in free contributor mode.";
-const expectedResearchDepthGuidance = "Do each step diligently: read what a step says to read, at the depth it says. Before you answer, fix everything AskRigor's checks ask you to fix, and run the check again until it passes or says what is left; never answer around a failed check. When people's own reports (forums, comments, reviews) and published sources both bear on the question, use each to direct the search of the other, and say what each added. This is the default for every question; only if the person asks for a fast answer, shorten the research and say what you skipped.";
+// W55 point 4 (owner answer 493): the first results also give the bracket's form, after what each source added.
+const expectedResearchDepthGuidance = "Do each step diligently: read what a step says to read, at the depth it says. Before you answer, fix everything AskRigor's checks ask you to fix, and run the check again until it passes or says what is left; never answer around a failed check. When people's own reports (forums, comments, reviews) and published sources both bear on the question, use each to direct the search of the other, and say what each added. " +
+  "Say how each source was read in a short bracket right after its name, where the answer first uses it as evidence, as in \"Example Trial 2024 (abstract only, not audited)\"; a closing paragraph doesn't count. A source from your own search gets one too, ending \"by the AI's own account\", and \"examined, not audited\" is only ever your own account. " +
+  "This is the default for every question; only if the person asks for a fast answer, shorten the research and say what you skipped.";
 
 beforeEach(() => {
   vi.stubEnv("ASKRIGOR_CLAIM_ACCOUNTING", "off");

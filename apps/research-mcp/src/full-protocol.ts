@@ -1,3 +1,5 @@
+import { BRACKET_FORM } from "./source-reading.js";
+
 // The owner, Inbox, 27 November 2026: "maybe even "follow every step of AskRigor protocol precisely" would work best ...
 // is there any way AskRigor can inject that in". HRP already says to load the protocol and do every triggered step, but
 // Universal's canonical_protocol_execution_gate starts from the person designating a protocol, and the server
@@ -11,10 +13,13 @@
 const INSPECT_OPENING = "Follow every step of the AskRigor protocol precisely. Give any urgent action first, before " +
   "further calls. It is canonical for this research and its answer (Universal canonical_protocol_execution_gate, HRP " +
   "ProtocolExecutionAndComplianceGate): after registering the plain answer and before the first search, ";
+// W55 point 4 (owner answer 493): the first results also give the bracket's form (source-reading.ts, BRACKET_FORM), so
+// an AI that never loads HRP's StudyReadDepthDisclosure still sees where each source's reading goes.
 const RESEARCH_DEPTH_GUIDANCE = "Do each step diligently: read what a step says to read, at the depth it says. " +
   "Before you answer, fix everything AskRigor's checks ask you to fix, and run the check again until it passes or says " +
   "what is left; never answer around a failed check. When people's own reports (forums, comments, reviews) and " +
   "published sources both bear on the question, use each to direct the search of the other, and say what each added. " +
+  `${BRACKET_FORM} ` +
   "This is the default for every question; only if the person asks for a fast answer, shorten the research and say " +
   "what you skipped.";
 const INSPECT_ENDING = ", then each further section the question needs before the step that uses it; and do every " +

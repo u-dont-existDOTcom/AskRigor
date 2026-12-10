@@ -13,6 +13,7 @@ import {
   comparableUrl, forumPageDigest, forumSiteDigest, forumTextDigest, isRedditLink, sameSiteRedirect
 } from "../apps/research-mcp/src/forum-thread-links.js";
 import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { BRACKET_FORM } from "../apps/research-mcp/src/source-reading.js";
 import { RESEARCH_OPERATIONS, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import { observeSearchAttempts } from "../apps/research-mcp/src/research-error-log-attempts.js";
 import { buildResearchErrorLogEntry } from "../apps/research-mcp/src/research-error-log-entry.js";
@@ -1041,7 +1042,8 @@ describe("read_forum_thread on a page of a longer thread", () => {
 // W55 point 3 (owner answer 493): a thread read here, and a search that found threads, say once how a thread cited from
 // them was read, in its bracket's words, right after the result's access status; the rest of the text is as it was.
 describe("forum results say how a thread was read", () => {
-  const said = (when: string, words: string) => ` ${when}, say "${words}" beside it in the answer, in the answer's language.`;
+  const said = (when: string, words: string) => ` ${when}, say "${words}" beside it in the answer, in the answer's ` +
+    `language. ${BRACKET_FORM}`;
   const text = (result: { content: unknown }) => (result.content as Array<{ text: string }>)[0]!.text;
   it("says a whole one-page thread was read to its end, and a thread with a page after it part read", async () => {
     const caller = await client();

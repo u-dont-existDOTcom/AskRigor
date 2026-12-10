@@ -38,12 +38,13 @@ import { COMMUNITY_LEADS_GUIDANCE } from "../apps/research-mcp/src/community-lea
 import {
   VIDEO_DETAILS_ONLY, VIDEO_DETAILS_ONLY_GEMINI, commentsShownSentence
 } from "../apps/research-mcp/src/register-tools.js";
-import { readingResultNote, SOURCE_RESULT_WHEN } from "../apps/research-mcp/src/source-reading.js";
+import { BRACKET_FORM, readingResultNote, SOURCE_RESULT_WHEN } from "../apps/research-mcp/src/source-reading.js";
 
 // W55 point 3 (owner answer 493): the one sentence each result about a source adds, after its text as it was
 // (tests/source-result-sentences.test.ts words each).
 const SEARCH_READING = ` ${readingResultNote(SOURCE_RESULT_WHEN.search, "found_in_search")}`;
-const sayBeside = (when: string, words: string) => ` ${when}, say "${words}" beside it in the answer, in the answer's language.`;
+const sayBeside = (when: string, words: string) => ` ${when}, say "${words}" beside it in the answer, in the answer's ` +
+  `language. ${BRACKET_FORM}`;
 import {
   builtContent,
   CLAUDE_APP_RESULT_CHARACTERS,
@@ -2686,10 +2687,10 @@ describe("AskRigor MCP tools", () => {
       // 5 Nov 2026: a signed record names how a study cited from it alone was read, before the final check.
       expect((result.content as Array<{ text: string }>)[0]!.text).toBe("PubMed record 40123456 retrieval finished " +
         "with access status api_visible_complete. If the answer cites this study from this record alone, say " +
-        "\"abstract only\" beside it in the answer, in the answer's language, and give finalize_research, from its " +
+        "\"abstract only, not audited\" beside it in the answer, in the answer's language, and give finalize_research, from its " +
         "first call, an entry in later_inputs.source_reading as {source, reading, quote}: source this study's id as " +
         "key_sources gives it, reading abstract_only, and quote those words as answer_draft has them. The final check " +
-        "holds back an answer that cites this study as a key source without saying how it was read.");
+        `holds back an answer that cites this study as a key source without saying how it was read. ${BRACKET_FORM}`);
       // The review of 11 Nov 2026: Gemini's catalog has no finalize_research, so its sentence stops at the answer's words.
       const gemini = createAskRigorServer("gemini");
       const geminiClient = new Client({ name: "askrigor-gemini-record-test", version: "0.1.0" });
@@ -2701,7 +2702,7 @@ describe("AskRigor MCP tools", () => {
         const record = await geminiClient.callTool({ name: "fetch_pubmed_record", arguments: { pmid: "40123456" } });
         expect((record.content as Array<{ text: string }>)[0]!.text).toBe("PubMed record 40123456 retrieval finished " +
           "with access status api_visible_complete. If the answer cites this study from this record alone, say " +
-          "\"abstract only\" beside it in the answer, in the answer's language.");
+          `"abstract only, not audited" beside it in the answer, in the answer's language. ${BRACKET_FORM}`);
       } finally {
         await gemini.close();
       }

@@ -21,6 +21,7 @@ import {
 } from "../apps/research-mcp/src/gemini-video-tool.js";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 import { verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { BRACKET_FORM } from "../apps/research-mcp/src/source-reading.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 
 const SECRET = "video-claims-test-secret-0123456789abcdef";
@@ -296,7 +297,8 @@ describe("extract_youtube_video_claims", () => {
       "Until finalize_research checks the answer, it is unchecked.");
     // W55 point 3 (owner answer 493): a whole-video reading says once how a video cited from it was read.
     expect((done.result.content as Array<{ text: string }>)[0]!.text.endsWith("unchecked. If the answer cites this " +
-      "video, say \"the video read by Gemini, not audited\" beside it in the answer, in the answer's language.")).toBe(true);
+      "video, say \"the video read by Gemini, not audited\" beside it in the answer, in the answer's language. " +
+      BRACKET_FORM)).toBe(true);
     // A time past the end is Gemini's mistake: flagged and linked to the start, never moved.
     expect(output.claims[1]).toMatchObject({
       start: "21:00", link: `https://www.youtube.com/watch?v=${VIDEO}`, time_outside_video: true

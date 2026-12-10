@@ -324,6 +324,27 @@ export const DECLARABLE_WITHOUT_RECEIPT: ReadonlySet<AnswerReading> = new Set(["
   "conference_abstract", "secondary_only", "metadata_only"]);
 
 /**
+ * W55 point 4 (owner answer 493): the bracket's form, said by every text that asks for a source's reading: one short
+ * bracket right after the source's name, where the answer first uses it as evidence, with one invented example; a
+ * closing paragraph doesn't count; a source from the AI's own search gets one too, marked as its own account; and
+ * "examined, not audited" is only ever the AI's own account (3b). Where one result gives several such texts, it says
+ * this once, in the last (onceBracketForm).
+ */
+export const BRACKET_FORM = "Say how each source was read in a short bracket right after its name, where the answer " +
+  "first uses it as evidence, as in \"Example Trial 2024 (abstract only, not audited)\"; a closing paragraph doesn't " +
+  "count. A source from your own search gets one too, ending \"by the AI's own account\", and \"examined, not " +
+  "audited\" is only ever your own account.";
+
+/**
+ * A text that holds the bracket's form more than once, with it said only in its last place (in a final check's result,
+ * after STUDY_READING_DISCLOSURE, which ends the readings' lines).
+ */
+export function onceBracketForm(text: string): string {
+  const parts = text.split(` ${BRACKET_FORM}`);
+  return parts.length <= 2 ? text : `${parts.slice(0, -1).join("")} ${BRACKET_FORM}${parts.at(-1)!}`;
+}
+
+/**
  * When each reading tool's sentence applies: a PubMed record, a full text read to its end, a method audit. Their
  * results add it (readingResultNote), so the answer says how the study was read before its first final check.
  */
@@ -340,12 +361,14 @@ export const READING_RESULT_WHEN = {
  * field names or none; once a not_ready result named {source, reading, quote}, every next call used them.
  */
 export function readingResultNote(when: string, reading: AnswerReading, finalCheck = true): string {
-  const say = `${when}, say "${ANSWER_READING_LABELS[reading]}" beside it in the answer, in the answer's language`;
+  // W55 point 4: the reading's bracket words (bracketWords), and the bracket's form.
+  const say = `${when}, say "${bracketWords(reading)}" beside it in the answer, in the answer's language`;
   // Gemini's catalog has no finalize_research (11 Nov 2026, the review), so its sentence stops at the answer's words.
-  return !finalCheck ? `${say}.` : `${say}, and give ` +
+  return !finalCheck ? `${say}. ${BRACKET_FORM}` : `${say}, and give ` +
     "finalize_research, from its first call, an entry in later_inputs.source_reading as {source, reading, quote}: " +
     `source this study's id as key_sources gives it, reading ${reading}, and quote those words as answer_draft has ` +
-    "them. The final check holds back an answer that cites this study as a key source without saying how it was read.";
+    "them. The final check holds back an answer that cites this study as a key source without saying how it was " +
+    `read. ${BRACKET_FORM}`;
 }
 
 /**
@@ -369,7 +392,7 @@ export const SOURCE_RESULT_WHEN = {
 
 /** The sentence of a result about a source that is not a key source: the words its bracket says, beside it. */
 export function sourceResultNote(when: string, words: string): string {
-  return `${when}, say "${words}" beside it in the answer, in the answer's language.`;
+  return `${when}, say "${words}" beside it in the answer, in the answer's language. ${BRACKET_FORM}`;
 }
 
 /**
@@ -612,17 +635,20 @@ export function linkedReadingGuidance(readings: readonly LinkedReadingCheck[], a
     "too, in the answer's language, with no source_reading entry: "
     : "Say beside each study the answer links how it was read, in the answer's language; studies that aren't key " +
       "sources need no source_reading entry: ") +
-    readings.map(({ name, reading }) => `${name}, "${LINKED_READING_LABELS[reading]}"`).join("; ") + ".";
+    readings.map(({ name, reading }) => `${name}, "${reading === "not_looked_up" ? LINKED_READING_LABELS[reading]
+      : bracketWords(reading)}"`).join("; ") + `. ${BRACKET_FORM}`;
 }
 
 /**
  * Beside the readings (the owner, 6 November 2026), worded as HRP StudyReadDepthDisclosure words it (the review of #422):
  * beside each claim a study supports, what was read of it; and for each key study, who paid for it, or that the paper
- * doesn't say. Neither is a limit the answer may choose to leave out under LimitsNote.
+ * doesn't say. Neither is a limit the answer may choose to leave out under LimitsNote. Since owner answer 493 (2b, 10 Dec
+ * 2026), the rule covers any source an answer uses as evidence, beside it where the answer first uses it, so this says
+ * so, with the bracket's form (W55 point 4).
  */
-export const STUDY_READING_DISCLOSURE = "HRP StudyReadDepthDisclosure requires, beside each claim a study supports, " +
-  "what was read of that study, and, for each key study, who paid for it (or that the paper doesn't say), so these " +
-  "are not among the limits the answer may choose to leave out.";
+export const STUDY_READING_DISCLOSURE = "HRP StudyReadDepthDisclosure requires, beside each source the answer uses as " +
+  "evidence, where it first uses it, what was read of that source, and, for each key study, who paid for it (or that " +
+  "the paper doesn't say), so these are not among the limits the answer may choose to leave out. " + BRACKET_FORM;
 
 /**
  * A study linked by a page with no identifier in its address that no receipt signs (a JAMA /fullarticle/ page, a Lancet
@@ -641,10 +667,11 @@ export function sourceReadingGuidance(readings: readonly SourceReadingCheck[]): 
   return "Say beside each study how it was read, in the answer's language, and give each in " +
     "later_inputs.source_reading as {source, reading, quote}: source its id as key_sources gives it, reading as named " +
     "here, and quote those words, copied from answer_draft: " +
-    readings.map(({ name, reading, shown, receipts }) => `${name}, "${ANSWER_READING_LABELS[reading]}" (${reading})` +
+    readings.map(({ name, reading, shown, receipts }) => `${name}, "${bracketWords(reading)}" (${reading})` +
       (shown || reading === "other_tool" ? ""
         : receipts === undefined ? ", by your account alone: no receipt here shows it"
-        : `, by your account alone: AskRigor's receipts show "${SHOWN_READING_LABELS[receipts]}"`)).join("; ") + ".";
+        : `, by your account alone: AskRigor's receipts show "${SHOWN_READING_LABELS[receipts]}"`)).join("; ") +
+    `. ${BRACKET_FORM}`;
 }
 
 // What carries an identifier on: a letter or digit, or the punctuation a DOI holds followed by one. So "10.1000/abc."

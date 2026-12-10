@@ -19,7 +19,8 @@ import {
 } from "../apps/research-mcp/src/research-receipts.js";
 import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 import {
-  ANSWER_READING_LABELS, LINKED_READING_LABELS, linkedReadingGuidance, STUDY_LINK_GUIDANCE, STUDY_READING_DISCLOSURE
+  ANSWER_READING_LABELS, BRACKET_FORM, LINKED_READING_LABELS, linkedReadingGuidance, STUDY_LINK_GUIDANCE,
+  STUDY_READING_DISCLOSURE
 } from "../apps/research-mcp/src/source-reading.js";
 import { fullTextCandidateSchema } from "../packages/sources/src/full-text-admission.js";
 import { advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
@@ -292,18 +293,22 @@ describe("the studies an answer links that aren't key sources", () => {
     const readings = [{ source: COHORT_PMID, name: `"a cohort" (${COHORT_PMID})`, reading: "abstract_only" as const },
       { source: "https://x.example.org/doi/10.2000/y", name: "https://x.example.org/doi/10.2000/y",
         reading: "not_looked_up" as const }];
+    // W55 point 4 (owner answer 493): each reading in its bracket's words, then the bracket's form.
     expect(linkedReadingGuidance(readings, true)).toBe("The answer also links studies that aren't key sources: say " +
       "beside each how it was read too, in the answer's language, with no source_reading entry: \"a cohort\" " +
-      `(${COHORT_PMID}), "abstract only"; https://x.example.org/doi/10.2000/y, "not looked up by AskRigor".`);
+      `(${COHORT_PMID}), "abstract only, not audited"; https://x.example.org/doi/10.2000/y, "not looked up by ` +
+      `AskRigor". ${BRACKET_FORM}`);
     expect(linkedReadingGuidance(readings.slice(0, 1), false)).toBe("Say beside each study the answer links how it was " +
       "read, in the answer's language; studies that aren't key sources need no source_reading entry: \"a cohort\" " +
-      `(${COHORT_PMID}), "abstract only".`);
+      `(${COHORT_PMID}), "abstract only, not audited". ${BRACKET_FORM}`);
     expect(LINKED_READING_LABELS.not_looked_up).toBe("not looked up by AskRigor");
     // Worded as HRP words it (the review of #422): the reading beside each claim a study supports, and who paid for each
     // key study.
-    expect(STUDY_READING_DISCLOSURE).toBe("HRP StudyReadDepthDisclosure requires, beside each claim a study supports, " +
-      "what was read of that study, and, for each key study, who paid for it (or that the paper doesn't say), so these " +
-      "are not among the limits the answer may choose to leave out.");
+    // Owner answer 493 2b (W55 point 4): any source the answer uses as evidence, where it first uses it.
+    expect(STUDY_READING_DISCLOSURE).toBe("HRP StudyReadDepthDisclosure requires, beside each source the answer uses as " +
+      "evidence, where it first uses it, what was read of that source, and, for each key study, who paid for it (or " +
+      "that the paper doesn't say), so these are not among the limits the answer may choose to leave out. " +
+      BRACKET_FORM);
   });
 });
 

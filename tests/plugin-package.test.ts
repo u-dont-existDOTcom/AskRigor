@@ -79,8 +79,9 @@ describe("AskRigor plugin package", () => {
     expect(skill).not.toMatch(/<\/?(?:Protocol|Purpose|Research)/);
     // 1,100 until the findings card and its paid-private save (owner decisions Q9 to Q11, 2026-09-30); 1,125 until
     // "check this video" (owner decision 2026-09-27, AskRigor#248); 1,200 until how each study was read (the owner,
-    // 5 Nov 2026). 1,250 until the user-facing ChatGPT setup tip.
-    expect(skill.split(/\s+/).filter(Boolean).length).toBeLessThan(1_350);
+    // 5 Nov 2026). 1,250 until the user-facing ChatGPT setup tip. 1,350 until the bracket's form, the sentence owner
+    // answer 493 (W55 point 4, 10 Dec 2026) gives every text that asks how a source was read.
+    expect(skill.split(/\s+/).filter(Boolean).length).toBeLessThan(1_400);
   });
 
   it("explains which actions can skip a ChatGPT prompt and preserves AskRigor's own consent in setup", async () => {

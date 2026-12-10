@@ -51,8 +51,9 @@ import {
   type QuoteCache, type QuoteEvidence, type SourceLineDocument, type SourceLineTexts
 } from "./source-lines.js";
 import {
-  bracketWords, linkedReadingGuidance, READING_RESULT_WHEN, readingResultNote, receiptReadingNote, SOURCE_RESULT_WHEN,
-  sourceReadingGuidance, sourceResultNote, STUDY_LINK_GUIDANCE, STUDY_READING_DISCLOSURE, type VideoReading
+  bracketWords, linkedReadingGuidance, onceBracketForm, READING_RESULT_WHEN, readingResultNote, receiptReadingNote,
+  SOURCE_RESULT_WHEN, sourceReadingGuidance, sourceResultNote, STUDY_LINK_GUIDANCE, STUDY_READING_DISCLOSURE,
+  type VideoReading
 } from "./source-reading.js";
 import { textualAbsenceNotes } from "./textual-absence.js";
 import { materialIdentityNotes } from "./material-identities.js";
@@ -3672,14 +3673,16 @@ function defineResearchOperations(
           result.caveats
             .map((caveat) => `\nInclude as written, translated when the answer is not in English: ${caveat}`).join("") +
           result.must_report.map((lane) => `\nThe answer must report: ${lane}`).join("") +
-          // The owner, 5 Nov 2026: each key source's reading, up front, so the answer says it before a check blocks.
-          (result.source_reading === undefined ? "" : `\n${sourceReadingGuidance(result.source_reading)}`) +
-          // The owner, 6 Nov 2026: the studies the answer links that aren't key sources, then why no reading is a limit the
-          // answer may leave out, then how much AskRigor read in all.
-          (result.linked_reading === undefined ? "" :
-            `\n${linkedReadingGuidance(result.linked_reading, result.source_reading !== undefined)}`) +
-          (result.source_reading === undefined && result.linked_reading === undefined ? "" :
-            `\n${STUDY_READING_DISCLOSURE}`) +
+          // W55 point 4: the readings' texts each give the bracket's form; the result says it once (onceBracketForm).
+          onceBracketForm(
+            // The owner, 5 Nov 2026: each key source's reading, up front, so the answer says it before a check blocks.
+            (result.source_reading === undefined ? "" : `\n${sourceReadingGuidance(result.source_reading)}`) +
+            // The owner, 6 Nov 2026: the studies the answer links that aren't key sources, then why no reading is a limit
+            // the answer may leave out, then how much AskRigor read in all.
+            (result.linked_reading === undefined ? "" :
+              `\n${linkedReadingGuidance(result.linked_reading, result.source_reading !== undefined)}`) +
+            (result.source_reading === undefined && result.linked_reading === undefined ? "" :
+              `\n${STUDY_READING_DISCLOSURE}`)) +
           (result.source_reading === undefined && result.linked_reading === undefined &&
             result.reading_summary === undefined ? "" : `\n${STUDY_LINK_GUIDANCE}`) +
           (result.reading_summary === undefined ? "" : "\nGive this sentence in the answer, as written (translated when " +
