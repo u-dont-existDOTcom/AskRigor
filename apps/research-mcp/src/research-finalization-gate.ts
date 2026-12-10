@@ -149,6 +149,7 @@ import type { NewsCard } from "./news/card.js";
 import { signedNewsClaims } from "./news/claims.js";
 import type { NewsLine, NewsLineLookup, NewsLineRequest, NewsWebPage } from "./news/web-page.js";
 import { newsStagingSchema } from "./news/staging.js";
+import { AuditLimitsByStudy } from "./audit-limits.js";
 
 /**
  * Server-side completion gate for MCP research (finalize_research).
@@ -3170,6 +3171,8 @@ export function finalizeResearch(
   // Identifier -> the figures check its latest study audit signed (owner questions 87 and 89). Receipts
   // signed before audits checked figures carry none; every newer audit signs one, "not_declared" included.
   const studyFigures = new Map<string, { status: string; values: number[]; impossible: string[]; order: number }>();
+  // W49: each study's audit marks, from its latest-issued audit (audit-limits.ts).
+  const studyAuditLimits = new AuditLimitsByStudy(normalizeIdentifier);
   // One paper's identifiers and pages, as AskRigor's own receipts tie them: a PubMed record names its PMID, DOI and
   // PMC copy; a full-text reading or audit names the copy's identifiers and, when AskRigor fetched it, its URL; and
   // resolve_doi names the page a DOI is registered to. A link to any of them links the paper (#336's publisher and
@@ -3188,7 +3191,8 @@ export function finalizeResearch(
     comparisonQuotes: [] as EvidenceQuote[],
   };
   const threadReadings = new Map<string, AnswerReading>();
-  for (const { kind, claims, issuedAt } of verified) {
+  for (const receipt of verified) {
+    const { kind, claims, issuedAt } = receipt;
     if (PAPER_TIE_KINDS.has(kind)) {
       papers.tie(claims);
       comparisonPapersById.tie(claims);
@@ -3220,6 +3224,7 @@ export function finalizeResearch(
         if (typeof value === "string" && value.length > 0) validatedIds.add(normalizeIdentifier(value));
       }
     }
+    if (kind === "study_audit") studyAuditLimits.add(claims, receiptOrder(receipt));
     if (kind === "study_audit" && typeof claims.fig === "string") {
       const figures = {
         status: claims.fig,

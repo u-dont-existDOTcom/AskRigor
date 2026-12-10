@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { STUDY_METHOD_AUDIT_DOMAINS } from "./actions/study-method-audit.js";
 import { verifyResearchReceipt, type ResearchReceiptClaims } from "./research-receipts.js";
 
@@ -165,4 +167,46 @@ export function auditLimitsResultNote(receipt: string | undefined, secret: strin
   return `${parts.join(" ")} ${say}${!finalCheck ? "." : ", and give finalize_research an entry for each in " +
     "later_inputs.audit_limits as {source, area, quote}: source this study's id as key_sources gives it, area the " +
     "audit's area name, and quote those words as answer_draft has them."}`;
+}
+
+export const AUDIT_LIMITS_LIMITS = { entries: 60, sourceCharacters: 300, quoteCharacters: 1_000 } as const;
+
+export const auditLimitEntrySchema = z.object({
+  source: z.string().trim().min(1).max(AUDIT_LIMITS_LIMITS.sourceCharacters)
+    .describe("The key source's id, as key_sources gives it."),
+  area: z.enum(STUDY_METHOD_AUDIT_DOMAINS)
+    .describe("The audit's area name, as the audit's result names it."),
+  quote: z.string().trim().min(1).max(AUDIT_LIMITS_LIMITS.quoteCharacters)
+    .describe("The answer's own words on that area of that study, beside the result that rests on it, in the " +
+      "answer's language, copied from answer_draft.")
+}).strict();
+export type AuditLimitEntry = z.output<typeof auditLimitEntrySchema>;
+export const auditLimitsInputSchema = z.array(auditLimitEntrySchema).max(AUDIT_LIMITS_LIMITS.entries);
+
+/**
+ * Each study's marks, from its latest-issued audit, by each identifier its receipt signs, normalized as the final check
+ * normalizes them (receiptOrder: its signed issue order, whatever order the receipts are passed in). A receipt from
+ * before this build decodes to nothing and is left out; a later audit that marked nothing still replaces an earlier one
+ * that marked something. On equal orders the one passed later counts, as for the figures check.
+ */
+export class AuditLimitsByStudy {
+  private readonly studies = new Map<string, { marks: AuditLimitMarks; order: number }>();
+
+  constructor(private readonly normalize: (identifier: string) => string) {}
+
+  add(claims: Readonly<Record<string, string | readonly string[]>>, order: number): void {
+    const marks = decodeAuditLimits(claims);
+    if (marks === undefined) return;
+    for (const key of ["id", "doi", "pmid", "pmcid"]) {
+      const value = claims[key];
+      if (typeof value !== "string" || value.length === 0) continue;
+      const id = this.normalize(value);
+      const earlier = this.studies.get(id);
+      if (earlier === undefined || earlier.order <= order) this.studies.set(id, { marks, order });
+    }
+  }
+
+  get(id: string): AuditLimitMarks | undefined {
+    return this.studies.get(id)?.marks;
+  }
 }

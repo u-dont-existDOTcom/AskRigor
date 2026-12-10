@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { STUDY_METHOD_AUDIT_DOMAINS, validateStudyMethodAudit } from "../apps/research-mcp/src/index.js";
 import {
-  AUDIT_AREA_CODE, AUDIT_AREA_LABEL, PROGRAM_NOT_DESCRIBED, auditLimitClaims, auditLimitMarks, auditLimitsResultNote,
-  decodeAuditLimits, hasAuditLimits, type AuditArea
+  AUDIT_AREA_CODE, AUDIT_AREA_LABEL, AuditLimitsByStudy, PROGRAM_NOT_DESCRIBED, auditLimitClaims, auditLimitMarks,
+  auditLimitsInputSchema, auditLimitsResultNote, decodeAuditLimits, hasAuditLimits, type AuditArea
 } from "../apps/research-mcp/src/audit-limits.js";
+import { laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
+import { normalizeIdentifier } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { inventedAudit, inventedIndex } from "./helpers/audit-limits-fixtures.js";
 
@@ -203,5 +205,41 @@ describe("the audit result's sentence (W49 point 4)", () => {
       `from the plan (allocation_blinding_and_deviations). ${ASK}.`);
     expect(gemini).not.toContain("finalize_research");
     expect(gemini).not.toContain("later_inputs");
+  });
+});
+
+describe("later_inputs.audit_limits and each study's latest audit (W49 point 5a and 5b)", () => {
+  const ENTRY = { source: DOI, area: "allocation_blinding_and_deviations", quote: "Its groups may have told the scents apart." };
+
+  it("is a later input of finalize_research: a strict list of up to 60 entries of source, area and quote", () => {
+    expect(laterInputNames("finalize_research")).toContain("audit_limits");
+    expect(auditLimitsInputSchema.parse([{ ...ENTRY, source: ` ${DOI} ` }])).toEqual([ENTRY]);
+    for (const area of STUDY_METHOD_AUDIT_DOMAINS) expect(auditLimitsInputSchema.safeParse([{ ...ENTRY, area }]).success).toBe(true);
+    for (const bad of [
+      { ...ENTRY, area: "blinding" }, { ...ENTRY, source: "" }, { ...ENTRY, quote: " " }, { ...ENTRY, extra: 1 },
+      { ...ENTRY, source: "s".repeat(301) }, { ...ENTRY, quote: "q".repeat(1_001) }, { source: DOI, area: ENTRY.area },
+    ]) expect(auditLimitsInputSchema.safeParse([bad]).success, JSON.stringify(bad).slice(0, 80)).toBe(false);
+    expect(auditLimitsInputSchema.safeParse(Array.from({ length: 60 }, () => ENTRY)).success).toBe(true);
+    expect(auditLimitsInputSchema.safeParse(Array.from({ length: 61 }, () => ENTRY)).success).toBe(false);
+  });
+
+  it("keeps each study's marks from its latest-issued audit, by each identifier, in whatever order they come", () => {
+    const earlier = { id: PMCID, doi: DOI, pmcid: PMCID, lim: ["cmp"], unc: ["alb"] };
+    const later = { id: PMCID, doi: DOI, pmcid: PMCID, lim: [], unc: ["res"] };
+    for (const passed of [[[earlier, 1], [later, 2]], [[later, 2], [earlier, 1]]] as const) {
+      const studies = new AuditLimitsByStudy(normalizeIdentifier);
+      for (const [claims, order] of passed) studies.add(claims, order);
+      const marks = { limited: [], unclear: ["results_uncertainty_and_analysis_flexibility"], undescribed: [] };
+      expect(studies.get(normalizeIdentifier(PMCID))).toEqual(marks);
+      expect(studies.get(normalizeIdentifier(DOI.toUpperCase()))).toEqual(marks);
+    }
+  });
+
+  it("leaves out a receipt from before this build, which changes nothing", () => {
+    const studies = new AuditLimitsByStudy(normalizeIdentifier);
+    studies.add({ id: PMCID, doi: DOI, lim: ["int"], unc: [] }, 1);
+    studies.add({ id: PMCID, doi: DOI }, 2);
+    expect(studies.get(normalizeIdentifier(DOI))?.limited).toEqual(["intervention_program_and_fidelity"]);
+    expect(studies.get(normalizeIdentifier("10.5555/another"))).toBeUndefined();
   });
 });
