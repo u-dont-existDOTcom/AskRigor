@@ -149,7 +149,7 @@ import type { NewsCard } from "./news/card.js";
 import { signedNewsClaims } from "./news/claims.js";
 import type { NewsLine, NewsLineLookup, NewsLineRequest, NewsWebPage } from "./news/web-page.js";
 import { newsStagingSchema } from "./news/staging.js";
-import { AuditLimitsByStudy } from "./audit-limits.js";
+import { AuditLimitsByStudy, reviewAuditLimits } from "./audit-limits.js";
 
 /**
  * Server-side completion gate for MCP research (finalize_research).
@@ -3626,6 +3626,24 @@ export function finalizeResearch(
         }
       }
     }
+  }
+  // W49 (bug reports 103, 119 and 134; audit-limits.ts): what each key source's latest study audit here marked, the
+  // areas limitation_identified or unclear and a program the paper does not describe. Each key source with any gets a
+  // limit; one the draft cites gets notes until later_inputs.audit_limits gives each owed area words the draft shows,
+  // matched exactly, with no tie to the paragraph citing it. Which words say which area is the model's declaration.
+  // Notes and limits only: nothing here holds the answer back, asks the meaning judge, or counts a round. Its marks are
+  // looked up as keyFigures looks up a study's figures: its own id, then a PubMed record's DOI.
+  {
+    const showing = quoteLocator(shownBlocks);
+    const review = reviewAuditLimits(input.key_sources.map((source, index) => {
+      const own = normalizeIdentifier(source.id);
+      const doi = isPmid(own) ? pubmedDois.get(own) : undefined;
+      const marks = [own, ...(doi === undefined || doi === "" ? [] : [doi])]
+        .map((id) => studyAuditLimits.get(id)).find((entry) => entry !== undefined);
+      return { id: source.id, key: own, name: keySourceName(source), marks, cited: citedSources.has(index) };
+    }), input.audit_limits ?? [], (quote) => showing(quote).length > 0, normalizeIdentifier);
+    for (const limit of review.limits) requireLimit(limit);
+    for (const { kind, note } of review.notes) addStep(kind, note);
   }
   // The studies the draft links that aren't key sources (the owner, 6 November 2026: a ChatGPT answer's "Tanzania
   // cohort" link, a study a claim rests on, gave no reading at all). Only a link that names one paper exactly names a

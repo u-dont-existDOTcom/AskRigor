@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import { STUDY_METHOD_AUDIT_DOMAINS, validateStudyMethodAudit } from "../apps/research-mcp/src/index.js";
 import {
   AUDIT_AREA_CODE, AUDIT_AREA_LABEL, AuditLimitsByStudy, PROGRAM_NOT_DESCRIBED, auditLimitClaims, auditLimitMarks,
-  auditLimitsInputSchema, auditLimitsResultNote, decodeAuditLimits, hasAuditLimits, type AuditArea
+  auditLimitsInputSchema, auditLimitsLimit, auditLimitsOwedNote, auditLimitsResultNote, decodeAuditLimits,
+  hasAuditLimits, owedAuditAreas, reviewAuditLimits, type AuditArea, type AuditLimitMarks
 } from "../apps/research-mcp/src/audit-limits.js";
+import { rule } from "../apps/research-mcp/src/check-rules.js";
 import { laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
 import { normalizeIdentifier } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
@@ -241,5 +243,108 @@ describe("later_inputs.audit_limits and each study's latest audit (W49 point 5a 
     studies.add({ id: PMCID, doi: DOI }, 2);
     expect(studies.get(normalizeIdentifier(DOI))?.limited).toEqual(["intervention_program_and_fidelity"]);
     expect(studies.get(normalizeIdentifier("10.5555/another"))).toBeUndefined();
+  });
+});
+
+describe("the final check's limit and notes, from the marks (W49 point 5c to 5g)", () => {
+  const NAME = rule`"Scent study" (${PMCID})`;
+  const marks = (limited: AuditArea[], unclear: AuditArea[], undescribed: ("intervention" | "comparator")[] = []):
+    AuditLimitMarks => ({ limited, unclear, undescribed });
+  const SCENT = marks(["comparator_program_and_competence"], ["allocation_blinding_and_deviations"]);
+
+  it("owes each area once, by its first mark, a program the paper does not describe under its own area", () => {
+    expect(owedAuditAreas(marks(["intervention_program_and_fidelity"], ["allocation_blinding_and_deviations"],
+      ["intervention", "comparator"]))).toEqual([
+      { area: "intervention_program_and_fidelity", mark: "limited" },
+      { area: "allocation_blinding_and_deviations", mark: "unclear" },
+      { area: "comparator_program_and_competence", mark: "undescribed" },
+    ]);
+    expect(owedAuditAreas(marks([], []))).toEqual([]);
+  });
+
+  it("builds the limit from fixed words, naming the study as other limits do, and leaves out empty parts", () => {
+    const limit = auditLimitsLimit(NAME, marks(["comparator_program_and_competence", "harms_capture_and_follow_up"],
+      ["allocation_blinding_and_deviations"], ["intervention"]));
+    expect(limit.text).toBe(`AskRigor's method audit of "Scent study" (${PMCID}) in this research recorded limits in: ` +
+      "what the comparison group got; how harms were captured and followed up. It could not establish from the paper: " +
+      "allocation, blinding and departures from the plan. The paper does not describe the treatment given.");
+    // Only the study's name is an inserted value; every other word is the rule's own.
+    expect(limit.values).toEqual([NAME]);
+    expect(auditLimitsLimit(NAME, marks([], ["registration_protocol_and_analysis_plan"])).text).toBe(
+      `AskRigor's method audit of "Scent study" (${PMCID}) in this research could not establish from the paper: ` +
+      "registration and analysis plan.");
+    expect(auditLimitsLimit(NAME, marks([], [], ["intervention", "comparator"])).text).toBe(
+      `AskRigor's method audit of "Scent study" (${PMCID}) in this research recorded that the paper does not describe ` +
+      "the treatment given or the comparison given.");
+  });
+
+  it("lists the owed areas a cited study's answer has no shown words for, by label and area name, by mark", () => {
+    const note = auditLimitsOwedNote(NAME, PMCID, owedAuditAreas(SCENT));
+    expect(note.text).toBe(`The answer cites "Scent study" (${PMCID}), whose method audit here recorded limits in: ` +
+      "what the comparison group got (comparator_program_and_competence); and what it could not establish from the " +
+      "paper: allocation, blinding and departures from the plan (allocation_blinding_and_deviations). Say each beside " +
+      "the result that rests on it, in the answer's language and your own words, or why it does not bear on that " +
+      "result, and give later_inputs.audit_limits an entry for each: {source: PMC7000049, area: each area's name as " +
+      "given in parentheses above, quote: those words copied from answer_draft}.");
+    expect(note.values).toEqual([NAME, PMCID]);
+    expect(auditLimitsOwedNote(NAME, PMCID, owedAuditAreas(marks([], [], ["intervention"]))).text).toBe(
+      `The answer cites "Scent study" (${PMCID}), whose method audit here recorded that the paper does not describe ` +
+      "the treatment given (intervention_program_and_fidelity). Say each beside the result that rests on it, in the " +
+      "answer's language and your own words, or why it does not bear on that result, and give " +
+      "later_inputs.audit_limits an entry for each: {source: PMC7000049, area: intervention_program_and_fidelity, " +
+      "quote: those words copied from answer_draft}.");
+  });
+
+  const source = (cited: boolean, given = SCENT) =>
+    ({ id: PMCID, key: normalizeIdentifier(PMCID), name: NAME, marks: given, cited });
+  const shown = (draft: string) => (quote: string) => draft.includes(quote);
+  const NOTICED = "nobody checked whether people noticed the scent";
+  const DRINK = "the other group got a different drink";
+
+  it("gives a cited study the limit and one note, and only the limit once each owed area has shown words", () => {
+    const missing = reviewAuditLimits([source(true)], [], shown(""), normalizeIdentifier);
+    expect(missing.limits.map(({ text }) => text)).toEqual([auditLimitsLimit(NAME, SCENT).text]);
+    expect(missing.notes.map(({ kind, note }) => [kind, note.text]))
+      .toEqual([["answer_draft", auditLimitsOwedNote(NAME, PMCID, owedAuditAreas(SCENT)).text]]);
+    const entries = [
+      { source: PMCID, area: "allocation_blinding_and_deviations" as const, quote: NOTICED },
+      { source: PMCID.toLowerCase(), area: "comparator_program_and_competence" as const, quote: DRINK },
+    ];
+    const repaired = reviewAuditLimits([source(true)], entries, shown(`${NOTICED}, and ${DRINK}.`), normalizeIdentifier);
+    expect(repaired.limits).toHaveLength(1);
+    expect(repaired.notes).toEqual([]);
+  });
+
+  it("gives an uncited study the limit only, and a study whose audit marked nothing neither", () => {
+    expect(reviewAuditLimits([source(false)], [], shown(""), normalizeIdentifier).notes).toEqual([]);
+    expect(reviewAuditLimits([source(false)], [], shown(""), normalizeIdentifier).limits).toHaveLength(1);
+    for (const given of [marks([], []), undefined]) {
+      expect(reviewAuditLimits([{ ...source(true), marks: given }], [], shown(""), normalizeIdentifier))
+        .toEqual({ limits: [], notes: [] });
+    }
+  });
+
+  it("asks to copy an owed area's words exactly, accepts an entry for an area not owed, and names an unknown source", () => {
+    const entries = [
+      { source: PMCID, area: "allocation_blinding_and_deviations" as const, quote: "nobody checked the scent" },
+      { source: PMCID, area: "comparator_program_and_competence" as const, quote: DRINK },
+      { source: PMCID, area: "harms_capture_and_follow_up" as const, quote: "words the answer never shows" },
+      { source: "10.5555/not-a-key-source", area: "harms_capture_and_follow_up" as const, quote: DRINK },
+    ];
+    const review = reviewAuditLimits([source(true)], entries, shown(`${NOTICED}, and ${DRINK}.`), normalizeIdentifier);
+    expect(review.notes.map(({ kind, note }) => [kind, note.text])).toEqual([
+      ["declaration", "audit_limits names 10.5555/not-a-key-source, which key_sources does not list: give each key " +
+        "source's id as key_sources gives it, or leave the entry out."],
+      ["declaration", `audit_limits' entry for ${PMCID} on allocation_blinding_and_deviations quotes words the answer ` +
+        "doesn't show, so it is set aside: copy them exactly from answer_draft, or leave the entry out."],
+      ["answer_draft", auditLimitsOwedNote(NAME, PMCID,
+        [{ area: "allocation_blinding_and_deviations", mark: "unclear" }]).text],
+    ]);
+  });
+
+  it("gives a study listed twice in key_sources one limit and one note", () => {
+    const review = reviewAuditLimits([source(true), source(true)], [], shown(""), normalizeIdentifier);
+    expect(review.limits).toHaveLength(1);
+    expect(review.notes).toHaveLength(1);
   });
 });
