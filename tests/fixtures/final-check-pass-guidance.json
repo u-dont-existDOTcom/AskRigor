@@ -18,5 +18,9 @@
       "guidance": "This turn's check had already passed before this call (a pass covers the six checks, not whether the search was complete), so this result is the turn's last check: give this checked answer_draft now, word for word, followed only by the lines this result gives for its end, and don't call finalize_research again in this turn; make in the answer, with no further check, any fix its notes and limits call for, the gaps AskRigor's own review names included, and add no closing questions the checked draft doesn't have. Adding the sentences this result gives word for word is not a change to the draft.",
       "notesHeading": "Notes about the call (this turn's check had already passed: a note asking you to add or resend an input is for a later answer; a note saying something in the answer is wrong, or a gap AskRigor's own review names, is fixed in the answer, with no further check in this turn):"
     }
+  },
+  "earlierReviewRepeat": {
+    "guidance": "This turn's check had already passed before this call (a pass covers the six checks, not whether the search was complete), so this result is the turn's last check: give this checked answer_draft now, word for word, followed only by the lines this result gives for its end, and don't call finalize_research again in this turn; make in the answer, with no further check, any fix its notes and limits call for, the gaps AskRigor's own review named at this turn's earlier check included, and add no closing questions the checked draft doesn't have. Adding the sentences this result gives word for word is not a change to the draft.",
+    "notesHeading": "Notes about the call (this turn's check had already passed: a note asking you to add or resend an input is for a later answer; a note saying something in the answer is wrong, or a gap AskRigor's own review named at this turn's earlier check, is fixed in the answer, with no further check in this turn):"
   }
 }

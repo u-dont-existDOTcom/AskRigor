@@ -126,6 +126,12 @@ function memoryReviewer(answer: (source: ResearchReviewerSource) => ResearchRevi
   };
   return { reviewer, seen };
 }
+const reply = (body: unknown) => ({ id: "msg_synthetic", type: "message", role: "assistant",
+  model: "claude-opus-5-5", stop_reason: "end_turn", stop_sequence: null,
+  content: [{ type: "text", text: JSON.stringify(body), citations: null }],
+  usage: { input_tokens: 100, output_tokens: 100, cache_creation_input_tokens: 0, cache_read_input_tokens: 0,
+    server_tool_use: { web_search_requests: 1, web_fetch_requests: 0 } } }) as unknown as Anthropic.Beta.BetaMessage;
+
 const OFF: ResearchReviewer = { enabled: false, review: async () => { throw new Error("never called"); } };
 
 /** The parts of a final check's result the review may not change. */
@@ -200,6 +206,36 @@ describe("AskRigor's own review at the final check (owner answer 301a)", () => {
       expect(lines.filter((line) => line.startsWith("This check passed (") ||
         line.startsWith("This turn's check had already passed before this call ("))).toEqual([words.guidance]);
     }
+  });
+
+  it("recalls gaps from the earlier check when the once-per-question reviewer returns given_before", async () => {
+    const service = await accounts();
+    const create = vi.fn(async () => reply({ found: "There is a gap in the answer.", gaps: GAPS }));
+    const reviewer = createResearchReviewer({ env: { ASKRIGOR_RESEARCH_REVIEWER: "on",
+      ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: "/synthetic/reviewer" },
+      readFile: () => "sk-ant-api03-synthetic-key-for-tests-only-0123456789",
+      client: () => ({ beta: { messages: { create } } }) });
+    const review = vi.spyOn(reviewer, "review");
+    const finalize = tool("finalize_research", { researchContributorAccessService: service, researchReviewer: reviewer });
+    const input = request({ receipts: [audit(), "rr1~not-a-receipt~x"] });
+    const first = await finalize(input);
+    expect(text(first).split("\n")).toContain(passWording.R1.first.guidance);
+    expect(notesOf(first).at(-1)).toContain(GAPS[0]!.next_question);
+
+    const revised = { ...input, answer_draft: input.answer_draft + " The result for deficient adults is uncertain." };
+    const repeat = await finalize({ ...revised, round_token: first.structuredContent?.round_token });
+    expect((await review.mock.results[1]!.value).reviewing).toEqual({ status: "skipped", reason: "given_before" });
+    expect(repeat.structuredContent?.turn_already_passed).toBe(true);
+    expect(repeat.structuredContent?.round).toEqual(first.structuredContent?.round);
+    expect(notesOf(repeat).join(" ")).not.toContain(GAPS[0]!.next_question);
+    expect(text(repeat).split("\n")).toContain(passWording.earlierReviewRepeat.guidance);
+    expect(text(repeat).split("\n")).toContain(passWording.earlierReviewRepeat.notesHeading);
+
+    // Same question and same reviewer cache, but a new turn has no signed round token.
+    const nextTurn = await finalize({ ...revised, carried_state: first.structuredContent?.carry_forward });
+    expect(text(nextTurn).split("\n")).toContain(passWording.R0.first.guidance);
+    expect(text(nextTurn)).not.toContain("AskRigor's own review");
+    expect(create).toHaveBeenCalledTimes(1);
   });
 
   it("makes no call for another account, nor while it is off", async () => {
@@ -476,11 +512,6 @@ describe("a light look-up's final check is not reviewed (owner answer 302, 14 No
     async () => {
       const service = await accounts();
       const KEY = "sk-ant-api03-synthetic-key-for-tests-only-0123456789";
-      const reply = (body: unknown) => ({ id: "msg_synthetic", type: "message", role: "assistant",
-        model: "claude-opus-5-5", stop_reason: "end_turn", stop_sequence: null,
-        content: [{ type: "text", text: JSON.stringify(body), citations: null }],
-        usage: { input_tokens: 100, output_tokens: 100, cache_creation_input_tokens: 0, cache_read_input_tokens: 0,
-          server_tool_use: { web_search_requests: 1, web_fetch_requests: 0 } } }) as unknown as Anthropic.Beta.BetaMessage;
       // A planner and a review of AskRigor's own, each with a client that answers from memory: no network.
       const planned: unknown[] = [];
       const planner = createResearchPlanner({ env: { ASKRIGOR_RESEARCH_PLANNER: "on",
