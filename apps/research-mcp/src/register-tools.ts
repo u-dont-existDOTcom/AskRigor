@@ -31,6 +31,8 @@ import { meaningJudgeBundle, meaningJudgeFromEnv, type MeaningJudge } from "./me
 import { researchPlannerFromEnv, type ResearchPlanner } from "./research-planner.js";
 import type { ResearchLane } from "./research-steering.js";
 import { FULL_PROTOCOL_GEMINI } from "./full-protocol.js";
+import { asksServerReading, checkSense, NO_SERVER_READER, senseCheckFromCall, senseCheckHoldsFor, senseCheckText,
+  senseCheckUnavailable, stripSenseCheck } from "./sense-check.js";
 import { GEMINI_FINAL_CHECK_TOOL, finalizeGeminiResearch, geminiCheckUnavailable }
   from "./gemini-final-check.js";
 import { geminiResultEvidence } from "./gemini-result-evidence.js";
@@ -2530,6 +2532,10 @@ function defineResearchOperations(
       hrpCore: currentHrpCore,
       hrpCoreFor: (accountKey, devAccount) => switchHoldsFor(options, "hrpCore", accountKey, devAccount),
       fullProtocolFor: (accountKey, devAccount) => switchHoldsFor(options, "fullProtocol", accountKey, devAccount),
+      // The sense check (ASKRIGOR_SENSE_CHECK): the caller route only. The compact Gemini final check takes no
+      // sense-check declaration, so a connection that has it is not told to prepare one.
+      senseCheckFor: (_accountKey, devAccount) =>
+        !(options.mcpSurface === GEMINI_RUN_ROUTE && options.geminiFinalCheckEnabled === true) && senseCheckHoldsFor(devAccount),
       hrpCoreReceipt: protocolCoreReceipt,
       // Promise P90: AskRigor's own plan reaches for evidence one step away, on an account that has it.
       indirectEvidence: (accountKey, devAccount) => switchHoldsFor(options, "indirectEvidence", accountKey, devAccount),
@@ -3066,7 +3072,9 @@ function defineResearchOperations(
       // It writes: a free contributor's checked findings card is saved.
       annotations: MUTATING_ANNOTATIONS
     },
-    async (input, extra) => {
+    async (rawInput, extra) => {
+      // The optional sense-check declaration is read from the raw call and kept out of the ordinary check.
+      const input = stripSenseCheck(rawInput);
       // Reddit's public embed endpoint confirms each cited Reddit thread's
       // subreddit and title; only the links are sent.
       const parsed = parseFinalizeResearchInput(input);
@@ -3112,6 +3120,10 @@ function defineResearchOperations(
       const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       const explorerEnabled = options.mcpSurface !== "/mcp/gemini" && devResearcher && evidenceExplorerModeFromEnv() === "dev";
       const quoteEvidence: QuoteEvidence | undefined = explorerEnabled ? new WeakMap() : undefined;
+      // The sense check: the person's own AI reads; AskRigor checks the declared readings in code, for an active account
+      // its switch holds for. The Custom GPT Action adapter carries no declaration.
+      const senseDeclaration = researcher !== undefined && senseCheckHoldsFor(devResearcher) &&
+        (extra as ResearchOperationExtra | undefined)?.surface !== "action" ? senseCheckFromCall(rawInput) : undefined;
       // Owner answer 412a, option c: one note when no receipt shows HRP's core, while its switch holds for the account;
       // never for a light look-up (the review of 24 Nov 2026, F1), which gets no core at its registration. Only a dev
       // account's research, the only kind AskRigor plans, can be one.
@@ -3582,9 +3594,34 @@ function defineResearchOperations(
           "exactly as shown to submit_lesson_candidate. " + CORRECTION_REPORT_RECEIPT_GUIDANCE + " " +
           "It is this correction's one report: send no separate lesson about it."];
       }
+      const passing = result.status === "ready" || result.status === "ready_with_limits";
+      let senseText = "";
+      if (senseDeclaration !== undefined && checkedInput !== undefined && draft !== undefined && researcher !== undefined) {
+        const originalQuestion = finalCheckAsked(input);
+        const question = originalQuestion ?? checkedInput.research_target;
+        const source = originalQuestion === undefined ? "research_target" : "asked";
+        const scope = senseDeclaration !== null && typeof senseDeclaration === "object" &&
+          ["repair", "prepare_repair"].includes(String((senseDeclaration as Record<string, unknown>).mode)) ? "repair_and_changes" : "whole_answer";
+        try {
+          result.sense_check = asksServerReading(senseDeclaration)
+            ? senseCheckUnavailable(draft, question, source, "no_server_reader", NO_SERVER_READER, scope)
+            : researchPending
+            ? senseCheckUnavailable(draft, question, source, "research_pending",
+              "The authorized research pass still has work to finish; no sense-check attempt was consumed.", scope)
+            : !passing
+            ? senseCheckUnavailable(draft, question, source, "ordinary_not_ready",
+              "The ordinary final check has not passed; no sense-check attempt was consumed.", scope)
+            : await checkSense(senseDeclaration, draft, question, { accountKey: researcher.accountKey,
+              researchTarget: checkedInput.research_target, questionSource: source });
+        } catch {
+          // The optional check cannot erase the ordinary result or silently appear clean.
+          result.sense_check = senseCheckUnavailable(draft, question, source, "reader_unavailable",
+            "The sense check did not finish; the ordinary final-check result is still available.", scope);
+        }
+        senseText = "\n" + senseCheckText(result.sense_check);
+      }
       const card = result.findings_card;
       const analyses = result.analyses_saved;
-      const passing = result.status === "ready" || result.status === "ready_with_limits";
       const reportedModel = checkedInput?.reported_model;
       const provenance = passing ? checkedAnswerProvenance(
         options.runningVersions ?? await versionPayload().then(runningVersionsOf, () => undefined),
@@ -3596,6 +3633,7 @@ function defineResearchOperations(
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
+          senseText +
           (result.check_delta === undefined ? "" : `\n${result.check_delta.summary}`) +
           "\nFor a later answer, use later_inputs.material_identity for relevant results, with entries " +
           "{quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, " +
