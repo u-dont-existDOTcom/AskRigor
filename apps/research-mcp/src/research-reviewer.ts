@@ -349,6 +349,9 @@ export function answerReviewNote(call: Pick<ResearchReviewerCall, "reviewing">, 
  * timed out keeps what was held: it may have run, and its usage never arrived.
  */
 const RESERVED_USD = 0.5;
+// Five times the corrected USD 0.36 upper estimate for sections plus the cross pass, using the same margin as
+// the short review. The presence pass was outside the measurement. The margin covers it, retries and fallback prices.
+const LONG_RESERVED_USD = 1.80;
 // Measured on the API on 13 November 2026 at medium effort: 23 to 39 seconds with one or two searches.
 const DEFAULT_TIMEOUT_SECONDS = 60;
 const DEFAULT_DAILY_CAP_USD = 3;
@@ -541,30 +544,45 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
 
   async function runLong(hash: string, job: Job, source: ResearchReviewerSource) {
     const reservedOn = day;
-    spent += RESERVED_USD;
+    spent += LONG_RESERVED_USD;
     save();
     const controller = new AbortController();
     const deadline = setTimeout(() => controller.abort(), 240_000);
     let costUsd = 0;
+    let remaining = LONG_RESERVED_USD;
+    let sent = 0;
+    // Each reply consumes the hold at its actual model, token and search prices. An overrun raises the day's spend
+    // immediately, so concurrent admissions see it. A new UTC day's budget never inherits the old day's settlement.
+    function recordReply(cost: number) {
+      costUsd += cost;
+      const fromHold = Math.min(remaining, cost);
+      remaining -= fromHold;
+      turnDay();
+      if (day === reservedOn && cost > fromHold) { spent += cost - fromHold; save(); }
+    }
     try {
       const { runSectionedReview, sectionCaller } = await import("./sectioned-review.js");
       const call = sectionCaller({ client, model, effort, timeoutMs, signal: controller.signal,
-        recordReply: cost => { costUsd += cost; } });
+        recordReply });
       const stopped = new Promise<void>(resolve => controller.signal.addEventListener("abort", () => resolve(), { once: true }));
       const result = await runSectionedReview(source, reservedOn, async request => {
         while (!controller.signal.aborted && active.size >= 3) await Promise.race([...active, stopped]);
         if (controller.signal.aborted) return undefined;
+        sent++;
         const stage = call(request);
         active.add(stage);
         try { return await stage; } finally { active.delete(stage); }
       }, apiKey);
-      job.result = { reviewing: result.reviewing, costUsd, milliseconds: now() - job.started };
+      const milliseconds = now() - job.started;
+      job.result = { reviewing: result.reviewing, costUsd, milliseconds };
+      log(JSON.stringify({ parts: result.parts, calls: sent, costUsd, milliseconds,
+        partGaps: result.partGaps, crossGaps: result.crossGaps, covered: result.covered }));
     } catch {
       job.result = skipped("error");
     } finally {
       clearTimeout(deadline);
       turnDay();
-      if (day === reservedOn) { spent = Math.max(0, spent + costUsd - RESERVED_USD); save(); }
+      if (day === reservedOn) { spent = Math.max(0, spent - remaining); save(); }
       job.expires = now() + HOUR;
       expireJob(hash, job.ticket);
     }
@@ -607,12 +625,13 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
       // Running, or reviewed within the hour: no call and no count.
       if (given.has(hash)) return skipped("given_before");
       // A call is sent only while the cap has room for what is held for it.
-      if (spent + RESERVED_USD > cap) return skipped("daily_budget");
+      const long = source.answer.length > RESEARCH_REVIEWER_LIMITS.answer;
+      if (spent + (long ? LONG_RESERVED_USD : RESERVED_USD) > cap) return skipped("daily_budget");
       const account = accountDigest(accountKey);
       const used = calls.get(account) ?? 0;
       if (used >= accountCalls) return skipped("account_limit");
       calls.set(account, used + 1);
-      save();
+      if (!long) save(); // runLong persists its single count together with the reservation before sending a part.
       // The oldest question whose review has been given leaves when 200 are held; one whose review is running stays, or
       // its next final check would start a second call (the review of 13 Nov 2026).
       if (given.size >= 200) {
@@ -620,7 +639,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
           if (Number.isFinite(kept.until)) { given.delete(entry); break; }
         }
       }
-      if (source.answer.length > RESEARCH_REVIEWER_LIMITS.answer) {
+      if (long) {
         const ticket = ticketFor(hash, boot, String(current));
         const job = { started: current, ticket, expires: Infinity };
         jobs.set(hash, job);

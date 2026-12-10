@@ -1109,8 +1109,9 @@ status, next steps, receipts and findings card are the same with it as without i
   in its own file). Settings that are not valid are logged as a class and leave it off. Its daily cap with the
   meaning judge's and the planner's, each while it is on, may not pass the owner's USD 7 a day for all three, or it
   stays off (`daily_caps_exceed_owner_ceiling`); the planner's and the judge's keep their own USD 3 a day together.
-  USD 0.50 is held for each call until its cost is known, as the planner holds
-  its USD 0.12, and the reply is limited to 8,000 output tokens.
+  A short review reserves USD 0.50. A long review reserves USD 1.80 once and consumes one account count. Its
+  replies are settled at their actual prices and the unused hold is released. Review measurements contain part
+  and call counts, cost, elapsed time, part and cross gap counts, and the indices of covered gaps and covering parts.
 - **Measured on 13 November 2026.** On plan workers the rubric named, for the owner's five test answers, what the
   owner's own follow-up questions had asked for, and nothing for the one-figure look-up. On the API at low effort
   the same rubric ran no search for two of three drafts, in three wordings, and one reply named a trial from memory

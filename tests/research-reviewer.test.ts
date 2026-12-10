@@ -644,3 +644,35 @@ describe("the note the final check adds (answerReviewNote)", () => {
     expect(note.length).toBeLessThan(6_000);
   });
 });
+
+describe("one reservation for a long review", () => {
+  it("holds USD 1.80 at admission, settles each reply once and logs only the measurement", async () => {
+    const release = Promise.withResolvers<void>();
+    const made = reviewer({ now: () => TODAY, env: { ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "1.80",
+      ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: STATE_FILE }, reply: async body => {
+      await release.promise;
+      const packet = JSON.parse(body.messages[0]!.content as string);
+      if (packet.part_reviews) return message({}, { gaps: [], duplicates: [] });
+      if (packet.missing) return message({}, { checks: [] });
+      return message({}, { gaps: [GAP] });
+    } });
+    const source = { ...SOURCE, answer: "synthetic private draft ".repeat(1200) };
+    const first = await made.reviewer.review(source, "account-a");
+    expect(first.reviewing.status).toBe("running");
+    expect(made.files.state()).toMatchObject({ spent_usd: 1.8, account_calls: { [digest("account-a")]: 1 } });
+    const other = await made.reviewer.review(source, "account-b");
+    expect(other.reviewing).toEqual({ status: "skipped", reason: "daily_budget" });
+    expect(answerReviewNote(other)).toContain("budget");
+    release.resolve();
+    await vi.waitFor(() => expect(made.logs).toHaveLength(1));
+    const measurement = JSON.parse(made.logs[0]!);
+    expect(measurement).toEqual({ parts: 2, calls: made.bodies.length, costUsd: expect.any(Number), milliseconds: 0,
+      partGaps: 2, crossGaps: 0, covered: [] });
+    expect(measurement.costUsd).toBeCloseTo(made.bodies.length * CALL_USD, 10);
+    const result = await made.reviewer.review(source, "account-a");
+    expect(result.costUsd).toBeCloseTo(measurement.costUsd, 10);
+    expect(made.files.state().spent_usd).toBeCloseTo(result.costUsd, 10);
+    expect(made.files.state().account_calls).toEqual({ [digest("account-a")]: 1 });
+    expect((await made.reviewer.review(SOURCE, "account-b")).reviewing.status).toBe("reviewed");
+  });
+});
