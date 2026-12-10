@@ -407,12 +407,16 @@ class TableComputation {
   /** The size k a header cell gives by N = k or n = k, or that it gives two different sizes. */
   private headerSize(cell: TableCell): { size?: number; conflicting?: boolean } {
     const found = this.sizeTokens(cell);
+    // A size written with a token whose decimal mark this table does not decide is refused, never read either way.
+    if (this.sizeTokens(cell, true).length > found.length) {
+      this.refuse("ambiguous_numeric_token", cell, { cell_form: "header_size" });
+    }
     const values = new Set(found.map(({ value }) => value));
     if (values.size > 1) return { conflicting: true };
     return values.size === 1 ? { size: [...values][0]! } : {};
   }
 
-  private sizeTokens(cell: TableCell): Array<{ value: number; start: number; end: number }> {
+  private sizeTokens(cell: TableCell, includeRefused = false): Array<{ value: number; start: number; end: number }> {
     const text = normalizeText(cell.number_text);
     const tokens = numberTokens(text);
     const found: Array<{ value: number; start: number; end: number }> = [];
@@ -422,7 +426,11 @@ class TableComputation {
       const token = tokens.find((candidate) => candidate.startUnit === end && !candidate.negative);
       if (token === undefined) continue;
       const reading = readToken(token, this.decision);
-      if ("refused" in reading || !isWholeDecimal(reading.value)) continue;
+      if ("refused" in reading) {
+        if (includeRefused) found.push({ value: Number.NaN, start: match.index, end: token.endUnit });
+        continue;
+      }
+      if (!isWholeDecimal(reading.value)) continue;
       let start = match.index;
       let stop = token.endUnit;
       const before = text.slice(0, start).replace(/\s+$/u, "");
