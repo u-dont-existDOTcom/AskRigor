@@ -45,3 +45,8 @@ export const FULL_PROTOCOL_GEMINI = "AskRigor: follow every step of the AskRigor
   'action first; then call load_protocol (protocol "hrp") now for whichever of section "index" and section "core" this ' +
   "conversation does not hold yet, index first. Load each further section the question needs before the step that " +
   "uses it (HRP ProtocolExecutionAndComplianceGate), and only those. " + RESEARCH_DEPTH_GUIDANCE;
+
+// The sense check adds this direction only where its switch holds for the account (ASKRIGOR_SENSE_CHECK).
+export const SENSE_CHECK_FIX_LINE = "Fix each confirmed item or dispute it with a reason. Preserve meaning; a correct answer need not change. " +
+  "Use the one focused sense-check repair pass for earlier findings and edits. An ordinary final-check pass does not verify a semantic repair. " +
+  "Open and disputed findings stay visible; do not start another review loop.";
