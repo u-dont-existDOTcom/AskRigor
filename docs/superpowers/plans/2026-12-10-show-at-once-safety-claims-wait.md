@@ -54,6 +54,15 @@ it on.
    findings, paid private, earlier-notice and set-aside cards, the person mark, `publish_cards`, the owner's review and
    Gemini are untouched. The daily test does not change.
 
+## Tests
+
+`tests/atlas-safety-claims-wait.test.ts`, with invented cards and fakes, through the real final check, receipts, save
+and publisher: what ties and what doesn't (safety and harm claims, benefit and harm findings, a longer passage, an
+unshown safety sentence, a missing declaration, a rejected card), what shows and what waits with the setting on and off
+(the same store calls off), an older receipt, places that don't read, the mapping past a finding drawn from YouTube
+comments, a correction, the receipt's size, and where nothing changes. Two existing tests that show findings at once
+now save with a receipt that ties none (`tests/atlas-publication.test.ts`, `tests/atlas-pages.test.ts`).
+
 ## What is uncertain
 
 - It relies on the AI declaring the claim in `safety_claims`, and on the finding quoting the same sentence. A finding
