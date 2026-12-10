@@ -1230,7 +1230,8 @@ export const REVIEW_RESEARCH_CONTRIBUTION_DESCRIPTION =
   "finding (atlasNumber F-1007) with its versions, label, links and write status; accept_finding takes that " +
   "cardSha256 and, by default, the card's topic, numbers, kind, subject, subject type and direction: send topicKey " +
   "(with topicLabel for a new topic), numbers, kind, subject, subjectType or direction to change one, and all of them " +
-  "for a card saved before these fields; confirm: true only after the owner said to accept what the checks flagged; " +
+  "for a card saved before these fields; confirm: true records that the owner chose to accept anyway what the checks " +
+  "flagged; " +
   "edit_finding accepts with the owner's wording, or after acceptance (with version) corrects it or its fields with a " +
   "dated note; reject_finding, " +
   "withdraw_finding and link_findings complete the set. With eraseWording, edit_finding or withdraw_finding also " +
@@ -2477,7 +2478,7 @@ function defineResearchOperations(
   registrar.registerTool(
     "search_research_frontiers",
     {
-      description: "Search the Atlas first, before research, so the answer builds on what is already known. Searches the public findings by words (the pages' same any-language search and bounds) or exact topic_key, and stored research plans for open trails. Returns bounded public P and F numbers, checked or not-checked state, certainty, wording, applicability, question, topic, source identifiers, links, page addresses and topic leads. Unchecked findings are leads, not established findings. Give the same research_target as finalize_research; pass its atlas_lookup receipt there and declare how the answer relates to every returned finding in atlas_reuse. Read-only and public, open to every account.",
+      description: "Searches the Atlas, AskRigor's public findings, so research can build on what is already known. Searches the public findings by words (the pages' same any-language search and bounds) or exact topic_key, and stored research plans for open trails. Returns bounded public P and F numbers, checked or not-checked state, certainty, wording, applicability, question, topic, source identifiers, links, page addresses and topic leads. Unchecked findings are leads, not established findings. Its atlas_lookup receipt counts for finalize_research when research_target is the same there, where atlas_reuse declares how the answer relates to each returned finding. Read-only and public, open to every account.",
       inputSchema: atlasLookupInputSchema,
       outputSchema: atlasLookupOutputSchema,
       annotations: READ_ONLY_ANNOTATIONS,
@@ -2659,9 +2660,9 @@ function defineResearchOperations(
     "assess_treatment_landscape_coverage",
     {
       description:
-        "In deep research, check treatment-landscape coverage before a broad treatment answer: program diversity, " +
+        "Checks treatment-landscape coverage for a broad treatment answer in deep research: program diversity, " +
         "selection coverage and per-video depth (a first pass skips this check and presents any comparison as " +
-        "provisional). Pass your research receipts and only your judgment: treatment classes, program " +
+        "provisional). It takes the research receipts and the caller's judgment only: treatment classes, program " +
         "fingerprints, each discovered video as selected (with its four short notes), screened (fingerprint, " +
         "materiality, why not selected) or not material (IDs by class), the classes each round searched, and " +
         "specific-program searches with that round's exact queries. The server builds the discovery rounds " +
@@ -2722,11 +2723,11 @@ function defineResearchOperations(
         "each video's identity. Describe a group of people, their condition and their goal (for example, adults trying " +
         "to avoid a hip replacement and what they tried), with no names, places or personal details, and not a list of " +
         "treatments: the scout searches natural, supplement, " +
-        "self-directed and conventional angles itself. After auditing comments, call it again with the remedies, " +
-        "methods and products the comments name as rediscovery_leads (short lowercase public terms), and a video " +
-        "or creator as video:<id>; never commenter details. A grounded search takes about a minute, so the result may be pending with a " +
-        "continuation_token; call again with only that token. Summaries are unverified leads. Give this same " +
-        "research_target to every discovery tool and to finalize_research.",
+        "self-directed and conventional angles itself. A later call can take rediscovery_leads: remedies, methods and " +
+        "products named in audited comments (short lowercase public terms), and video:<id> for a video or creator; it " +
+        "accepts no commenter details. A grounded search takes about a minute, so the result may be pending with a " +
+        "continuation_token; call again with only that token. Summaries are unverified leads. Discovery counts for " +
+        "the final check when research_target matches finalize_research's.",
       inputSchema: MCP_SCOUT_INPUT_SCHEMA,
       outputSchema: MCP_SCOUT_OUTPUT_SCHEMA,
       annotations: READ_ONLY_ANNOTATIONS

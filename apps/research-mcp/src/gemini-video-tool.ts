@@ -53,10 +53,10 @@ const MAX_OUTPUT_BYTES = 120_000;
 const END_TOLERANCE_SECONDS = 5;
 
 export const EXTRACT_YOUTUBE_VIDEO_CLAIMS_DESCRIPTION =
-  "When the person gives a YouTube video, have Gemini read it and list its health claims, each with its time, the " +
+  "Has Gemini read a YouTube video the person gave and list its health claims, each with its time, the " +
   "speaker's words, who says it and the evidence the video gives, plus sponsorships and studies shown on screen. " +
   "Gemini gets only the video's public URL, never the person's words. The result is what the video says, not " +
-  "evidence: check each material claim with the other tools, and link each claim to its time. For one unclear claim, " +
+  "evidence: each claim carries its time for checking with the other tools. For one unclear claim, " +
   "call again with the video and at (MM:SS): Gemini quotes what is said there and describes what is shown. Reading " +
   "takes about a minute, so the result may be pending with a continuation_token; call again with only that token. " +
   "Each reading counts the whole video against a shared daily limit.";

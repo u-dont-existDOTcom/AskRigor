@@ -192,7 +192,7 @@ export function registerForumTools(
       (note ? ` ${note}` : "") + (signed === undefined ? "" : `\nresearch_receipt: ${signed}`) + `\n${guidance}`, content);
   };
   registrar.registerTool("read_forum_thread", {
-    description: "First choice for reading a forum thread: one public forum page, or a Reddit thread with its comments and replies, with explicit access and continuation states. Sites that refuse stay refused; usernames are left out of Reddit results, and person marks one commenter in a thread.",
+    description: "Reads one public forum page, or a Reddit thread with its comments and replies, with explicit access and continuation states. Sites that refuse stay refused; usernames are left out of Reddit results, and person marks one commenter in a thread.",
     inputSchema: z.object({ url: z.string().url().max(READ_URL_MAX_CHARACTERS), more: z.string().min(1).max(1_000_000).optional() }).strict(),
     outputSchema: readOutput, annotations
   }, async ({ url, more }, extra) => {
@@ -313,7 +313,7 @@ export function registerForumTools(
     }
   });
   registrar.registerTool("search_reddit_threads", {
-    description: "First choice for finding Reddit threads: searches them with deidentified research words, with explicit pagination and access state. Results give thread links, subreddits and titles for reading with read_forum_thread.",
+    description: "Searches Reddit threads with deidentified research words, with explicit pagination and access state. Results give thread links, subreddits and titles for reading with read_forum_thread.",
     inputSchema: searchInput, outputSchema: envelope(searchData), annotations
   }, async (given, extra) => {
     // AskRigor#527 (the owner's addition of 27 Nov 2026): a search marked as the open discovery search of people's
