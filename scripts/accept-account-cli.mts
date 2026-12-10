@@ -84,7 +84,7 @@ async function main(): Promise<void> {
   }
   if (!atlas.includes("callerOwnedAi") || !atlas.includes("CALLER_READINGS_IN_APPS") ||
       !privacy.toLowerCase().includes("caller-owned learn-mode history") ||
-      !privacy.includes("the server cannot reach a command-line AI on the owner's laptop")) {
+      !privacy.replace(/\s+/gu, " ").includes("the server cannot reach a command-line AI on the owner's laptop")) {
     throw new Error("ACCOUNT_OR_PRIVACY_DISCLOSURE_INCOMPLETE");
   }
   const authority = JSON.parse(policy) as { ownerAuthority?: { paidModelInferenceAllowed?: boolean; maximumModelApiSpendUsd?: number } };
