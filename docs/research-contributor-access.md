@@ -1076,8 +1076,7 @@ status, next steps, receipts and findings card are the same with it as without i
 - **What it sends to Anthropic.** Today's date, the person's words (or null), the research target and the draft. A long draft is reviewed in parts with a shared outline. A cross-part call sees the opening and part findings. Presence checks read full parts and quote the text that covers a possible omission.
 - **What comes back.** What the searches showed a good answer names, which the reply must give first so that it
   rests on a search (the note does not carry it), and gaps, each with what is missing or wrong, the follow-up the person would otherwise ask, what
-  to add, and its kind (`missing`, `wrong`, `overstated` or `understated`); at most three are kept, and a gap with an
-  unusable field is dropped alone. The note lists them and asks the AI to revise the draft before answering, reading
+  to add, and its kind (`missing`, `wrong`, `overstated` or `understated`). Each part and the cross pass can give up to three points. After duplicate and presence checks, every surviving point is shown. A gap with an unusable field is dropped alone. The note lists them and asks the AI to revise the draft before answering, reading
   a study or figure it has not read when a few minutes cover it and otherwise saying in one line that it was not
   checked, and then to check the revised draft with `finalize_research` once more, unless that result's check is
   the turn's last (a repeat pass), when the changes are made in the answer with no further check. No gaps: the note

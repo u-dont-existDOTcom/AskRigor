@@ -26,7 +26,7 @@ import {
 
 /**
  * AskRigor's own review of a draft answer (owner answer 301a, 13 November 2026): for the owner's dev accounts, when
- * finalize_research is given an answer draft, one Claude API call of AskRigor's own reads the person's words and the
+ * finalize_research is given an answer draft through 24,000 UTF-16 units, one Claude API call reads the person's words and the
  * draft, may run two web searches, and names up to three gaps: what this person would most likely have to ask next
  * because the draft left it out, buried it, or put it more strongly or more weakly than its own evidence supports.
  *
@@ -34,6 +34,9 @@ import {
  * changes the check's status, next steps, receipts or findings card: finalize_research adds one note, which says so
  * (answerReviewNote). It never blocks either: off, over its budget, over the account's calls for the day, timed out,
  * refused, failed or unreadable, the check stands as it is, with a note saying the review did not run.
+ *
+ * Longer drafts run in the background in parts, with one cross-part reading and batched presence checks. A later final
+ * check collects the result once. The sectioned review uses one admission against the same account and budget limits.
  *
  * Once per question. A review is keyed by the SHA-256 of the model, the effort, the rubric's version, the account key and
  * the person's words (or the research target when the AI did not pass them on). While a call for that key is running, or
@@ -423,7 +426,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   const timeoutMs = Math.round(timeoutSeconds * 1_000);
   const client = (dependencies.client ?? sdkClient)({ apiKey, workspaceId: workspace, timeoutMs });
   // Each question reviewed: the digest of its key, with the time its review is forgotten (infinite while it runs) and the
-  // call it belongs to. Nothing of the question or the review is kept.
+  // call it belongs to. This map holds no question or review content.
   type Job = { started: number; ticket: string; expires: number; result?: ResearchReviewerCall };
   const jobs = new Map<string, Job>();
   // Share three slots across simultaneous long reviews. A queued stage also observes its review's deadline.
