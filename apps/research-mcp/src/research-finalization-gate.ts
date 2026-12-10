@@ -3230,7 +3230,7 @@ export function finalizeResearch(
         status: claims.fig,
         values: Array.isArray(claims.figv) ? claims.figv.map(Number).filter(Number.isFinite) : [],
         impossible: Array.isArray(claims.imp) ? [...claims.imp] : [],
-        order: typeof claims.t === "number" ? claims.t : 0
+        order: receiptOrder(receipt)
       };
       for (const key of ["id", "doi", "pmid", "pmcid"]) {
         const value = claims[key];
