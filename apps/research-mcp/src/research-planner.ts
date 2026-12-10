@@ -33,6 +33,8 @@ import { ASKED_LIMIT, COULD_CHANGE, LANES_WITHOUT_FIRST_LOOK, PLAN_LIMITS, PLAN_
   type ResearchLane } from "./research-steering.js";
 import { FIRST_LOOK_LANE_DESCRIPTION, FIRST_LOOK_LIMITS, FIRST_LOOK_OUTPUT_PROPERTY, FIRST_LOOK_RUBRIC_CHANGES,
   FIRST_LOOK_RUBRIC_VERSION, type FirstLookDraft } from "./first-look.js";
+import { PLAN_ADDITIONS_INSTRUCTION, PLAN_ADDITIONS_OUTPUT_SCHEMA, PLAN_ADDITIONS_VERSION, ownPlanForAdditions,
+  planAdditionsOf, skippedAdditions, type PlanAdditionsCall, type PlanAdditionsSkipReason } from "./plan-additions.js";
 
 /**
  * AskRigor's own planning call (owner answer 298b, 13 November 2026): one Claude API call made when a dev account
@@ -781,6 +783,14 @@ export interface ResearchPlanner {
    * cap and spending record, with the smallest model it prices. Present only while the planner is on; it never throws.
    */
   readDossierConflicts?: DossierConflictCall;
+  /**
+   * Owner answer 497b (10 December 2026; plan-additions.ts): one request that reads the person's own AI's accepted plan
+   * with the same rubric and inputs a plan is made from (the bundle with the AI's plan added, and AskRigor's fixed
+   * instruction after it) and names only what the plan is missing or gets wrong. On this planner's key, model, effort,
+   * day's cap and calls per account; a paused account gets none. The same account's same inputs and plan within the
+   * hour get the additions they had, with no new call. Present only while the planner is on; it never throws.
+   */
+  addToPlan?(source: ResearchPlannerSource, plan: ResearchPlan, accountKey: string): Promise<PlanAdditionsCall>;
 }
 
 /** The part of the official SDK's client the planner uses, so tests can pass a fake one; no network in tests. */
@@ -1628,11 +1638,121 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
     }
   }
 
+  // Owner answer 497b (plan-additions.ts): the additions to the person's own AI's plan, kept for the hour under a digest of
+  // what they were made from, as a plan is, and forgotten by a pause as plans are.
+  const additionsCache = new Map<string, { until: number; call: Promise<PlanAdditionsCall>; account: string; seq: number }>();
+
+  /**
+   * One request for additions to the AI's plan: the rubric first, as for a plan, then the bundle with the AI's plan in it
+   * (own_ai_plan), then AskRigor's fixed instruction (PLAN_ADDITIONS_INSTRUCTION), with the same web search, model, effort
+   * and wait as a plan. What is held against the day's cap is held and settled as for a plan. Never a second request: a
+   * reply that is no addition is none, and the research runs on the AI's plan alone.
+   */
+  async function requestAdditions(source: ResearchPlannerSource, plan: ResearchPlan): Promise<PlanAdditionsCall> {
+    const started = now();
+    const skippedWith = (reason: PlanAdditionsSkipReason, costUsd: number,
+      measured: Pick<PlanAdditionsCall, "model" | "usage"> = {}): PlanAdditionsCall => {
+      log(`additions_${reason}`);
+      return { adding: { status: "skipped", reason }, cached: false, costUsd, milliseconds: now() - started, ...measured };
+    };
+    turnDay();
+    const reservedOn = day;
+    spent += RESERVED_USD;
+    save();
+    const settle = (costUsd: number) => {
+      turnDay();
+      if (day === reservedOn) { spent = Math.max(0, spent + costUsd - RESERVED_USD); save(); }
+    };
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      const timedOut = new Promise<never>((_, reject) => {
+        timer = setTimeout(() => { controller.abort(); reject(new Error("timeout")); }, timeoutMs);
+      });
+      const message = await Promise.race([Promise.resolve(client.beta.messages.create({
+        model,
+        max_tokens: MAX_OUTPUT_TOKENS,
+        betas: [FALLBACK_BETA],
+        fallbacks: "default",
+        output_config: {
+          effort: effort as "low" | "medium" | "high",
+          format: { type: "json_schema", schema: PLAN_ADDITIONS_OUTPUT_SCHEMA as unknown as Record<string, unknown> },
+        },
+        tools: [{ type: "web_search_20260209", name: "web_search", max_uses: RESEARCH_PLANNER_LIMITS.searches }],
+        system: [{ type: "text", text: researchPlannerRubric(rulesOf(source)).text, cache_control: { type: "ephemeral" } }],
+        messages: [
+          { role: "user", content: JSON.stringify({ ...researchPlannerBundle(source, today()),
+            own_ai_plan: ownPlanForAdditions(plan) }) },
+          { role: "system" as const, content: PLAN_ADDITIONS_INSTRUCTION },
+        ],
+      }, { signal: controller.signal, timeout: timeoutMs, maxRetries: 0 })), timedOut]);
+      const { costUsd, tokens, searches } = replyCost(message);
+      settle(costUsd);
+      const fallbackModel = fallbackModelOf(message);
+      if (fallbackModel !== undefined) {
+        log(message.stop_reason === "refusal" ? "additions_fallback_refused" : "additions_fallback_answered");
+      }
+      const measured = { model: message.model, usage: { ...tokens, searches } };
+      if (message.stop_reason === "refusal") return skippedWith("refusal", costUsd, measured);
+      const text = replyTextOf(message);
+      if (message.stop_reason !== "end_turn" || text === undefined) return skippedWith("unreadable", costUsd, measured);
+      let reply: unknown;
+      try { reply = JSON.parse(text); } catch { return skippedWith("unreadable", costUsd, measured); }
+      const additions = planAdditionsOf(reply, plan, (value, limit) => plainLine(value, apiKey, limit),
+        source.asked !== undefined);
+      if (additions === undefined) return skippedWith("unreadable", costUsd, measured);
+      return { adding: { status: "added", additions }, cached: false, costUsd, milliseconds: now() - started, ...measured };
+    } catch (error) {
+      // As for a plan: a request that timed out, or got no answer, may have run and keeps what was held for it.
+      if (controller.signal.aborted) { settle(RESERVED_USD); return skippedWith("timeout", RESERVED_USD); }
+      const answered = error instanceof Anthropic.APIError && typeof error.status === "number";
+      settle(answered ? 0 : RESERVED_USD);
+      return skippedWith("error", answered ? 0 : RESERVED_USD);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function addToPlan(source: ResearchPlannerSource, plan: ResearchPlan, accountKey: string): Promise<PlanAdditionsCall> {
+    try {
+      // A paused account gets no paid call, as for a plan (owner answer 395b).
+      if (pausedUntil(accountKey) !== undefined) return skippedAdditions("off");
+      const seq = ++sequence;
+      const current = now();
+      turnDay();
+      const account = accountDigest(accountKey);
+      const hash = createHash("sha256").update(JSON.stringify(["additions", PLAN_ADDITIONS_VERSION, model, effort,
+        researchPlannerRubric(rulesOf(source)).version, accountKey, researchPlannerBundle(source, today()),
+        ownPlanForAdditions(plan)])).digest("hex");
+      for (const [entry, kept] of additionsCache) if (kept.until <= current) additionsCache.delete(entry);
+      const kept = additionsCache.get(hash);
+      if (kept !== undefined && afterLatestPause(kept.account, kept.seq)) {
+        return { ...(await kept.call), cached: true, costUsd: 0, milliseconds: 0 };
+      }
+      if (spent + RESERVED_USD > cap) return skippedAdditions("daily_budget");
+      const used = calls.get(account) ?? 0;
+      if (used >= accountCalls) return skippedAdditions("account_limit");
+      calls.set(account, used + 1);
+      save();
+      if (additionsCache.size >= 200) additionsCache.delete(additionsCache.keys().next().value!);
+      const call = requestAdditions(source, plan);
+      additionsCache.set(hash, { until: current + HOUR, call, account, seq });
+      const forget = setTimeout(() => { if (additionsCache.get(hash)?.call === call) additionsCache.delete(hash); }, HOUR);
+      forget.unref?.();
+      const result = await call;
+      if (result.adding.status !== "added" && additionsCache.get(hash)?.call === call) additionsCache.delete(hash);
+      return result;
+    } catch {
+      return skippedAdditions("error");
+    }
+  }
+
   return {
     enabled: true,
     dailyCapUsd: cap,
     accountDailyCalls: accountCalls,
     readDossierPrivacy,
+    addToPlan,
     pausedUntil,
     pause(accountKey, minutes) {
       if (!Number.isInteger(minutes) || minutes < 0 || minutes > PLANNER_PAUSE_MAX_MINUTES) {
@@ -1651,6 +1771,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       // and ends at most two hours after it, however often it is set again.
       for (const [entry, cached] of cache) if (cached.account === account) cache.delete(entry);
       for (const [entry, kept] of lanes) if (kept.account === account) lanes.delete(entry);
+      for (const [entry, kept] of additionsCache) if (kept.account === account) additionsCache.delete(entry);
       const started = runs ? running.started : at;
       const until = Math.min(at + minutes * 60_000, started + PLANNER_PAUSE_MAX_MINUTES * 60_000);
       keepPause(account, { seq: ++sequence, started, until });
