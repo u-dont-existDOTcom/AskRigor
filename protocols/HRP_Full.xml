@@ -2735,6 +2735,7 @@
    inert placebo, saline control, sham procedure, vehicle- or excipient-matched control, active comparator, predecessor
    product, usual care, no intervention, or external control, keeping quoted source terminology only with an immediate
    clarification.
+   Say too how the control differed from the active treatment to the senses and in side effects, where that could reveal the assignment (BlindingIsAFinding).
   </Rule>
 
   <Rule name="ExternalAndHistoricalControlBoundary" priority="Critical">
@@ -4087,6 +4088,10 @@
    reproducibility, transportability, or truth.
   </Rule>
 
+  <Rule name="BlindingIsAFinding">
+   Placebo, sham, blinded and "purpose not disclosed" say what was intended, not what people could tell. Where knowing the assignment could change an outcome or how it is reported, say what was done to make the arms hard to tell apart (look, taste, smell, sensation, procedure, side effects), who could still tell and by what cue, and what any reported check of people's guesses showed and when it was made. Correct guesses can come from a real effect as well as from a cue. Where a noticeable cue was left unmatched and nothing reported shows that people could not tell, say so beside the result, for benefits and harms alike, and treat knowing as one explanation to test for outcomes that people report or can influence, not as the default (NoFavoredExplanationPrivilege). That a study used a control called placebo does not show that the treatment can be blinded.
+  </Rule>
+
   <Rule name="DecisionImportantStudyAudit" priority="Critical">
    For every study capable of changing a treatment comparison, ranking, safety conclusion, or evidence-absence claim, inspect
    freely and lawfully accessible complete methods and results rather than rely on the abstract. Audit, when applicable:
@@ -4095,7 +4100,7 @@
    population definition, diagnosis or stage, selection, baseline severity, and transportability;
    exact intervention and comparator components, dose or intensity, frequency, duration, supervision, fidelity, adherence,
    contamination, co-interventions, rescue care, and care sequence;
-   allocation, concealment, feasible blinding, deviations, crossover, attrition, missing data, post-allocation exclusions,
+   allocation, concealment, feasible blinding and what shows it held, deviations, crossover, attrition, missing data, post-allocation exclusions,
    analysis population, the units assigned and analysed, sensitivity analyses, and enrolled, assigned, exposed, completed, and analyzed denominators;
    prespecified outcomes, measurement validity, clinical importance, follow-up horizon, outcome switching, multiplicity,
    subgroup flexibility, model dependence, stopping, raw absolute results, uncertainty, and baseline imbalance;
