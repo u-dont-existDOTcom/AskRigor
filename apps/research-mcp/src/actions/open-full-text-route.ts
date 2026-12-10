@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 
 import {
   acquireOpenFullText,
+  attachTableAnchors,
+  unavailableTableFacts,
   publicBasisSchema,
   type AcquireOpenFullTextRuntime,
   acquisitionStateSchema, candidateUrlsSchema, candidateTextsSchema, fullTextCandidateSchema, publicCopySearchSchema, publicCopySearchResultSchema,
@@ -9,6 +11,7 @@ import {
   type AuditableDocumentBlock,
   type AuditableDocumentIndex,
   type OpenFullTextAcquisitionData,
+  type TableFactsDocument,
   type UnpaywallConfig
 } from "@askrigor/sources";
 import type { ProtocolManifest } from "@askrigor/protocol";
@@ -44,6 +47,13 @@ import {
   type OpenFullTextHandleStore
 } from "./open-full-text-handle-store.js";
 import { verifyAuditSource } from "./audit-source.js";
+import {
+  planTableFactsDelivery,
+  TABLE_FACTS_OUTPUT_SHAPE,
+  type PlannedPage,
+  type PlanSegment,
+  type TableFactsHandleState
+} from "./table-facts-delivery.js";
 import {
   resolveStudyAuditReuse,
   studyAuditRepositoryReuseProjectionSchema,
@@ -167,6 +177,13 @@ export const openFullTextLeadActionOutputSchema = z.object({
 }).strict();
 export const openFullTextActionOutputSchema = z.union([
   availableOpenFullTextActionOutputSchema.extend({ access_boundary: z.string().optional() }),
+  openFullTextLeadActionOutputSchema
+]);
+// W48: what a call is checked against when it runs. The published schemas above stay as they are; only a handle
+// acquired with the table-facts switch holding carries the runtime-only table_facts field (table-facts-delivery.ts).
+export const availableOpenFullTextRuntimeOutputSchema = availableOpenFullTextActionOutputSchema.extend(TABLE_FACTS_OUTPUT_SHAPE);
+export const openFullTextRuntimeOutputSchema = z.union([
+  availableOpenFullTextActionOutputSchema.extend({ access_boundary: z.string().optional(), ...TABLE_FACTS_OUTPUT_SHAPE }),
   openFullTextLeadActionOutputSchema
 ]);
 export const openFullTextMcpOutputSchema = z.object({
@@ -349,6 +366,11 @@ export interface CreateOpenFullTextActionRoutesOptions {
     runtime?: AcquireOpenFullTextRuntime
   ) => ReturnType<typeof acquireOpenFullText>;
   unpaywallConfig?: UnpaywallConfig;
+  /**
+   * W48: whether the table-facts switch is not off now. Continuation carries a handle's planned table facts only while
+   * it is; otherwise the rest of the document is paged as today. Left out, it is off.
+   */
+  tableFactsSwitchOn?: () => boolean;
   studyAuditReuse?: {
     reader: StudyAuditReuseReader;
     currentProtocolManifests: () => Promise<ProtocolManifest[]>;
@@ -360,10 +382,10 @@ export interface OpenFullTextExecutor {
   acquire(
     input: z.output<typeof acquireOpenFullTextActionInputSchema>,
     runtime?: AcquireOpenFullTextRuntime
-  ): Promise<z.output<typeof openFullTextActionOutputSchema>>;
+  ): Promise<z.output<typeof openFullTextRuntimeOutputSchema>>;
   continue(
     input: z.output<typeof continueOpenFullTextActionInputSchema>
-  ): Promise<z.output<typeof availableOpenFullTextActionOutputSchema>>;
+  ): Promise<z.output<typeof availableOpenFullTextRuntimeOutputSchema>>;
   validateStudyAudit(
     input: z.output<typeof freshStudyMethodAuditActionInputSchema>
   ): Promise<z.output<typeof studyMethodAuditActionOutputSchema>>;
@@ -448,19 +470,26 @@ export function createOpenFullTextExecutor(
         repository_study_audit: repositoryStudyAudit?.projection,
         access_boundary: accessBoundary
       });
-      const page = pageFrom(data.document_index, initialCursor(),
-        Math.max(1, RESPONSE_PAGE_CHARACTERS - extraMetadataCharacters));
+      const firstPageBudget = Math.max(1, RESPONSE_PAGE_CHARACTERS - extraMetadataCharacters);
+      // W48: only an acquisition the switch held for carries table facts (acquireOpenFullText's runtime.tableFacts).
+      const tableFactsPlan = data.table_facts === undefined ? undefined
+        : planTableFacts(data.table_facts, data.document_index, firstPageBudget);
+      const page = tableFactsPlan === undefined
+        ? pageFrom(data.document_index, initialCursor(), firstPageBudget)
+        : pageFrom(data.document_index, initialCursor(), Number.POSITIVE_INFINITY, tableFactsPlan[0]!.segments);
       const advertisedVersionId = repositoryStudyAudit?.projection.status === "reusable"
         ? repositoryStudyAudit.projection.repository_analysis_version_id
         : undefined;
       const handle = store.issue(
         data.document_index,
         page.cursor,
-        advertisedVersionId
+        advertisedVersionId,
+        tableFactsPlan === undefined ? undefined : laterPages(tableFactsPlan)
       );
       const output = availableOutput(data, data.document_index, handle, page, repositoryStudyAudit);
       noteAdmittedDocument(data.document_index);
-      return accessBoundary === undefined ? output : { ...output, access_boundary: accessBoundary };
+      const withBoundary = accessBoundary === undefined ? output : { ...output, access_boundary: accessBoundary };
+      return tableFactsPlan === undefined ? withBoundary : { ...withBoundary, table_facts: tableFactsPlan[0]!.payload };
     },
     async continue({ document_handle: handle }) {
       const parsedHandle = continueOpenFullTextActionInputSchema.parse({
@@ -472,9 +501,21 @@ export function createOpenFullTextExecutor(
           store.rollback(parsedHandle);
           throw new OpenFullTextAlreadyExhaustedError();
         }
-        const page = pageFrom(state.index, state.cursor);
-        store.replace(parsedHandle, { ...state, cursor: page.cursor });
-        return availableOutput({
+        // W48: a handle acquired with table facts gets its next planned page while the switch is not off; switched off,
+        // the plan is dropped and the rest is paged as today.
+        const planned = state.table_facts !== undefined && options.tableFactsSwitchOn?.() === true
+          ? state.table_facts.pages[0] : undefined;
+        const page = planned === undefined
+          ? pageFrom(state.index, state.cursor)
+          : pageFrom(state.index, state.cursor, Number.POSITIVE_INFINITY, planned.segments);
+        const { table_facts: tableFactsState, ...withoutTableFacts } = state;
+        const remaining = planned === undefined ? undefined : tableFactsState!.pages.slice(1);
+        store.replace(parsedHandle, {
+          ...withoutTableFacts,
+          cursor: page.cursor,
+          ...(remaining === undefined || remaining.length === 0 ? {} : { table_facts: { pages: remaining } })
+        });
+        const output = availableOutput({
           ...(state.index.source.doi === undefined ? {} : { requested_doi: state.index.source.doi }),
           ...(state.index.source.pmcid === undefined
             ? {}
@@ -482,6 +523,7 @@ export function createOpenFullTextExecutor(
           ...(state.index.source.pmid === undefined ? {} : { requested_pmid: state.index.source.pmid }),
           discovery_attempts: []
         }, state.index, parsedHandle, page);
+        return planned === undefined ? output : { ...output, table_facts: planned.payload };
       } catch (error) {
         store.rollback(parsedHandle);
         throw error;
@@ -662,6 +704,7 @@ export function createOpenFullTextActionRoutes(
       inputSchema: acquireOpenFullTextActionInputSchema,
       runtimeInputSchema: acquireOpenFullTextRuntimeInputSchema,
       outputSchema: openFullTextActionOutputSchema,
+      runtimeOutputSchema: openFullTextRuntimeOutputSchema,
       async handle(input) {
         return executor.acquire(input);
       }
@@ -674,6 +717,7 @@ export function createOpenFullTextActionRoutes(
       description: "Continue the exact open full-text document from its server-owned cursor. Calls cannot skip or mix document blocks.",
       inputSchema: continueOpenFullTextActionInputSchema,
       outputSchema: availableOpenFullTextActionOutputSchema,
+      runtimeOutputSchema: availableOpenFullTextRuntimeOutputSchema,
       async handle(input) {
         return executor.continue(input);
       }
@@ -722,14 +766,17 @@ interface Page {
 function pageFrom(
   index: AuditableDocumentIndex,
   start: OpenFullTextHandleState["cursor"],
-  maximumCharacters = RESPONSE_PAGE_CHARACTERS
+  maximumCharacters = RESPONSE_PAGE_CHARACTERS,
+  // W48: a page planned with table facts holds exactly its planned number of segments, checked against the same budget
+  // when it was planned (planTableFacts).
+  segmentLimit = Number.POSITIVE_INFINITY
 ): Page {
   const blocks: z.output<typeof blockSegmentSchema>[] = [];
   let usedCharacters = 0;
   let blockIndex = start.block_index;
   let characterOffset = start.character_offset;
   let retrieved = start.segments_retrieved;
-  while (blockIndex < index.blocks.length) {
+  while (blockIndex < index.blocks.length && blocks.length < segmentLimit) {
     const block = index.blocks[blockIndex]!;
     const remaining = block.text.length - characterOffset;
     if (remaining <= 0) {
@@ -739,9 +786,7 @@ function pageFrom(
     }
     const length = Math.min(SEGMENT_CHARACTERS, remaining);
     const text = block.text.slice(characterOffset, characterOffset + length);
-    // Count the serialized text: JSON escaping doubles newline-heavy segments.
-    const cost = serializedSize(text) + SEGMENT_METADATA_CHARACTERS +
-      serializedSize(block.section_path) + block.kind.length;
+    const cost = segmentCost(block, text);
     if (blocks.length > 0 && usedCharacters + cost > maximumCharacters) break;
     const segmentNumber = Math.floor(characterOffset / SEGMENT_CHARACTERS) + 1;
     const segmentCount = Math.ceil(block.text.length / SEGMENT_CHARACTERS);
@@ -773,6 +818,59 @@ function pageFrom(
     },
     totalSegments: countSegments(index)
   };
+}
+
+// Count the serialized text: JSON escaping doubles newline-heavy segments.
+function segmentCost(block: AuditableDocumentBlock, text: string): number {
+  return serializedSize(text) + SEGMENT_METADATA_CHARACTERS + serializedSize(block.section_path) + block.kind.length;
+}
+
+/** Every segment of a document in reading order, with what it costs a page (pageFrom). */
+function planSegments(index: AuditableDocumentIndex): PlanSegment[] {
+  const segments: PlanSegment[] = [];
+  index.blocks.forEach((block, blockIndex) => {
+    for (let offset = 0; offset < block.text.length; offset += SEGMENT_CHARACTERS) {
+      segments.push({
+        cost: segmentCost(block, block.text.slice(offset, offset + SEGMENT_CHARACTERS)),
+        block_index: blockIndex,
+        completes_block: offset + SEGMENT_CHARACTERS >= block.text.length
+      });
+    }
+  });
+  return segments;
+}
+
+/**
+ * W48: the whole delivery of a document's table facts, planned at acquisition. Each table is tied to its source block
+ * first; a failure while planning never costs the paper: the facts are then delivered as one failed document.
+ */
+function planTableFacts(
+  document: TableFactsDocument,
+  index: AuditableDocumentIndex,
+  firstPageBudget: number
+): PlannedPage[] {
+  const plan = (facts: TableFactsDocument) => planTableFactsDelivery({
+    document: facts,
+    block_ids: index.blocks.map((block) => block.block_id),
+    segments: planSegments(index),
+    first_page_budget: firstPageBudget,
+    page_budget: RESPONSE_PAGE_CHARACTERS
+  });
+  try {
+    return plan(attachTableAnchors(document, index.blocks));
+  } catch {
+    return plan(unavailableTableFacts({
+      content_sha256: document.content_sha256,
+      url: document.url,
+      source_class: document.source_class,
+      format: document.format
+    }, "failed"));
+  }
+}
+
+function laterPages(plan: readonly PlannedPage[]): TableFactsHandleState | undefined {
+  return plan.length > 1 ? { pages: plan.slice(1).map((page) => ({ segments: page.segments, payload: page.payload })) }
+    : undefined;
 }
 
 function availableOutput(
@@ -864,6 +962,8 @@ interface RouteDefinition<I extends z.ZodType, O extends z.ZodType> {
   /** What a call is checked against when it runs, when that differs from the published inputSchema. */
   runtimeInputSchema?: I;
   outputSchema: O;
+  /** What a result is checked against when it runs, when that differs from the published outputSchema (W48). */
+  runtimeOutputSchema?: z.ZodType;
   handle(input: z.output<I>): Promise<z.output<O>>;
 }
 
@@ -892,7 +992,7 @@ function route<I extends z.ZodType, O extends z.ZodType>(
       try {
         return {
           status: 200,
-          body: definition.outputSchema.parse(await definition.handle(input.data))
+          body: (definition.runtimeOutputSchema ?? definition.outputSchema).parse(await definition.handle(input.data))
         };
       } catch (error) {
         if (error instanceof OpenFullTextHandleError || error instanceof OpenFullTextAlreadyExhaustedError) {

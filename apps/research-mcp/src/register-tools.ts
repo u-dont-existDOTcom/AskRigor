@@ -156,6 +156,7 @@ import {
   findingsLibraryEnabledFromEnv,
   fullProtocolModeFromEnv,
   geminiFinalCheckModeFromEnv,
+  tableFactsModeFromEnv,
   hrpCoreModeFromEnv,
   ncbiConfigFromEnv,
   optionalLivingEvidenceReuseConfigFromEnv,
@@ -346,6 +347,7 @@ import {
   studyMethodAuditPublishedRouteOutputSchema,
   studyMethodAuditRouteOutputSchema
 } from "./actions/open-full-text-route.js";
+import { TABLE_FACTS_OUTPUT_SHAPE } from "./actions/table-facts-delivery.js";
 import type { ReportedFiguresCheck } from "./actions/study-method-audit.js";
 import { CHECK_ROUND_LIMIT, readCheckRound, roundBinding, STOPPED_CHECK_REPORT_OFFER, STUCK_AFTER_ROUNDS } from "./check-rounds.js";
 import {
@@ -432,6 +434,10 @@ const LIVING_EVIDENCE_READER = configuredLivingEvidenceRepository();
 const OPEN_FULL_TEXT_MCP_ROUTES = createOpenFullTextActionRoutes(
   configuredOpenFullTextOptions(LIVING_EVIDENCE_READER)
 );
+// W48 6.3: a handle acquired with table facts carries them on while the switch is not off.
+function tableFactsSwitchOn(): boolean {
+  return tableFactsModeFromEnv() !== "off";
+}
 const RESEARCH_FRONTIER_READER = LIVING_EVIDENCE_READER;
 const ATLAS_LOOKUP_SOURCE = configuredAtlasLookupSource();
 // The owner, 14 Nov 2026: the Atlas's findings near a registered question (the lookup's own source, read at most once in
@@ -3920,7 +3926,7 @@ function researchSwitchModes(): ResearchSwitchModes {
   return { claimAccounting: claimAccountingModeFromEnv(), hrpCore: hrpCoreModeFromEnv(),
     indirectEvidence: planIndirectModeFromEnv(), fullProtocol: fullProtocolModeFromEnv(),
     closingComparison: closingComparisonModeFromEnv(), geminiFinalCheck: geminiFinalCheckModeFromEnv(),
-    ownAiPlanner: ownAiPlannerModeFromEnv() };
+    tableFacts: tableFactsModeFromEnv(), ownAiPlanner: ownAiPlannerModeFromEnv() };
 }
 
 /** Whether one of them holds for an account: its mode, and for a dev account its test window (research-trial.ts). */
@@ -3954,6 +3960,17 @@ function withPlainFinalizeReminder(execute: ResearchOperationHandler, options: R
     return { ...result, content: result.content.map((block) => block.type === "text" && block.text === FINALIZE_REMINDER
       ? { ...block, text: FINALIZE_REMINDER_PLAIN } : block) };
   };
+}
+
+/**
+ * W48 6.2: whether acquire_open_full_text reads the tables of this call's paper: the table-facts switch holds for the
+ * caller's account (a dev account; in trial, while its test window has the facts on). A call with no account gets none.
+ */
+function tableFactsFor(options: RegisterToolsOptions, extra: ResearchOperationExtra | undefined): boolean {
+  if (tableFactsModeFromEnv() === "off") return false;
+  const accountKey = callAccountKey(extra, options.researchContributorAccessService);
+  return accountKey !== undefined &&
+    switchHoldsFor(options, "tableFacts", accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()));
 }
 
 /**
@@ -5142,6 +5159,8 @@ function registerOpenFullTextMcpTools(
             ? "public_only" : undefined;
         if (access !== undefined) runtime = { ownerLibrary: { access, fetchPdf: (doi) => infoAccess.fetchPdf(doi, libraryDeadline) } };
       }
+      // W48 6.2: decided at acquisition, by the caller's account and the switch; otherwise the call is today's.
+      if (tableFactsFor(options, extra as ResearchOperationExtra | undefined)) runtime = { ...runtime, tableFacts: true };
       return invokeOpenFullTextMcp("acquire_open_full_text", input, runtime, options.mcpSurface === "/mcp/gemini");
     }
   );
@@ -5242,8 +5261,9 @@ async function stageValidatedAnalysis(
 function configuredOpenFullTextOptions(
   repository: PostgresEvidenceRepository | undefined
 ) {
-  if (repository === undefined) return {};
+  if (repository === undefined) return { tableFactsSwitchOn };
   return {
+    tableFactsSwitchOn,
     studyAuditReuse: {
       reader: repository,
       currentProtocolManifests: async () => Promise.all([
@@ -5749,6 +5769,9 @@ function collectResearchOperations(
         : name === "search_europe_pmc"
           ? publishedOutputSchema.extend({ ...ALL_JOURNALS_OUTPUT_SHAPE, ...PUBMED_INSTEAD_OUTPUT_SHAPE })
           : name === STUDY_AUDIT_TOOL ? studyMethodAuditRuntimeOutputSchema
+          // W48 5.2: the table facts are runtime-only, like search_europe_pmc's fields above.
+          : name === "acquire_open_full_text" || name === "continue_open_full_text"
+            ? publishedOutputSchema.extend(TABLE_FACTS_OUTPUT_SHAPE)
             : publishedOutputSchema;
       const runtimeOutputSchema = options.mcpSurface === GEMINI_RUN_ROUTE && isGeminiRunTool(name) &&
           options.geminiFinalCheckEnabled === true

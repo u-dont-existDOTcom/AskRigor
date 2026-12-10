@@ -1,0 +1,442 @@
+import {
+  TABLE_FACT_ASSUMPTIONS,
+  TABLE_FACT_METHODS,
+  TABLE_FACT_METRICS,
+  TABLE_FACT_REASONS,
+  TABLE_FACTS_VERSION,
+  TABLE_STATUSES,
+  type TableFactsDocument,
+  type TableFactsTable
+} from "@askrigor/sources";
+import { z } from "zod";
+
+/**
+ * W48 point 5: how a document's table facts reach the reader beside its source text. At acquisition the whole delivery is
+ * planned once: page by page, which source segments a page holds and which table entries, facts and refusals go with
+ * them. A table's entries become due on the page that completes its source block (a table with no such block: on the
+ * last page); what does not fit moves to later pages. Every byte the field adds is counted inside the same page budget as
+ * the source text, so a page with facts holds fewer segments; the text itself, its hashes and what "exhausted" means do
+ * not change. The plan lives in the document handle's memory only and expires with it.
+ */
+
+const sha256Schema = z.string().regex(/^[a-f0-9]{64}$/u);
+const typedValueSchema = z.union([
+  z.number(),
+  z.object({ kind: z.literal("infinite"), sign: z.union([z.literal(1), z.literal(-1)]) }).strict(),
+  z.object({ kind: z.literal("undefined") }).strict()
+]);
+const reasonSchema = z.enum(TABLE_FACT_REASONS);
+const statusSchema = z.enum(TABLE_STATUSES);
+const statusCountsSchema = z.object(
+  Object.fromEntries(TABLE_STATUSES.map((status) => [status, z.number().int().nonnegative()])) as
+    Record<(typeof TABLE_STATUSES)[number], z.ZodNumber>
+).strict();
+const operandSchema = z.union([z.number(), z.string(), z.array(z.number()), z.array(z.string())]);
+const assumptionStateSchema = z.enum(["established", "not_established", "contradicted"]);
+
+const tableCellSchema = z.object({
+  index: z.number().int().nonnegative(),
+  row: z.number().int().nonnegative(),
+  column: z.number().int().nonnegative(),
+  row_span: z.number().int().positive().optional(),
+  column_span: z.number().int().positive().optional(),
+  text: z.string(),
+  header: z.literal(true).optional(),
+  headed_by: z.array(z.number().int().nonnegative()).optional(),
+  row_label: z.number().int().nonnegative().optional(),
+  footnotes: z.array(z.string()).optional()
+}).strict();
+
+const tableEntrySchema = z.object({
+  table_id: z.string(),
+  order: z.number().int().positive(),
+  locator: z.string(),
+  publisher_id: z.string().optional(),
+  label: z.string().optional(),
+  caption: z.string().optional(),
+  section_path: z.array(z.string()),
+  notes: z.array(z.object({ id: z.string().optional(), label: z.string().optional(), text: z.string() }).strict()),
+  nested_in: z.string().optional(),
+  status: statusSchema,
+  reason: reasonSchema.optional(),
+  detail: z.string().optional(),
+  decimal_mark: z.string().optional(),
+  rows: z.number().int().nonnegative(),
+  columns: z.number().int().nonnegative(),
+  cells: z.array(tableCellSchema),
+  cells_omitted: z.literal("output_budget").optional(),
+  anchor_block_id: z.string().optional(),
+  facts: z.number().int().nonnegative(),
+  refusals: z.number().int().nonnegative()
+}).strict();
+
+const factSchema = z.object({
+  fact_id: z.string(),
+  table_id: z.string(),
+  metric: z.enum(TABLE_FACT_METRICS),
+  method: z.enum(TABLE_FACT_METHODS),
+  inputs: z.array(z.object({
+    row: z.number().int().nonnegative(),
+    column: z.number().int().nonnegative(),
+    text: z.string(),
+    role: z.string()
+  }).strict()),
+  operands: z.record(z.string(), operandSchema),
+  value: typedValueSchema,
+  exact: z.string().optional(),
+  interval: z.object({ lower: typedValueSchema, upper: typedValueSchema, level: z.literal(0.95) }).strict().optional(),
+  p_value: typedValueSchema.optional(),
+  details: z.record(z.string(), z.union([operandSchema, z.boolean(), typedValueSchema])).optional(),
+  assumptions: z.partialRecord(z.enum(TABLE_FACT_ASSUMPTIONS), assumptionStateSchema)
+}).strict();
+
+const refusalSchema = z.object({
+  table_id: z.string(),
+  reason: reasonSchema,
+  metric: z.enum(TABLE_FACT_METRICS).optional(),
+  cell_form: z.string().optional(),
+  detail: z.string().optional(),
+  cells: z.array(z.object({ row: z.number().int().nonnegative(), column: z.number().int().nonnegative() }).strict())
+    .optional(),
+  more_cells: z.number().int().positive().optional()
+}).strict();
+
+const indexEntrySchema = z.object({
+  order: z.number().int().positive(),
+  label: z.string().optional(),
+  status: statusSchema,
+  facts: z.number().int().nonnegative(),
+  refusals: z.number().int().nonnegative(),
+  page: z.number().int().positive().optional(),
+  output_budget: z.literal(true).optional()
+}).strict();
+
+const undeliveredSchema = z.object({
+  table_id: z.string(),
+  reason: z.literal("output_budget"),
+  table_entry: z.boolean(),
+  facts: z.number().int().nonnegative(),
+  refusals: z.number().int().nonnegative()
+}).strict();
+
+/** The runtime-only table_facts field of one page (version table_facts/1). */
+export const tableFactsPageSchema = z.object({
+  version: z.literal(TABLE_FACTS_VERSION),
+  document: z.object({
+    status: z.enum(["complete", "incomplete", "failed", "unavailable"]),
+    reason: reasonSchema.optional(),
+    failure: z.literal("processing_error").optional(),
+    content_sha256: sha256Schema,
+    url: z.string(),
+    source_class: z.string(),
+    format: z.string(),
+    tables_found: z.number().int().nonnegative(),
+    tables_beyond_limit: z.number().int().nonnegative(),
+    statuses: statusCountsSchema,
+    facts_total: z.number().int().nonnegative(),
+    refusals_total: z.number().int().nonnegative()
+  }).strict(),
+  delivery: z.object({
+    page: z.number().int().positive(),
+    pages: z.number().int().positive(),
+    tables_delivered: z.number().int().nonnegative(),
+    tables_remaining: z.number().int().nonnegative(),
+    facts_delivered: z.number().int().nonnegative(),
+    facts_remaining: z.number().int().nonnegative(),
+    refusals_delivered: z.number().int().nonnegative(),
+    refusals_remaining: z.number().int().nonnegative(),
+    undeliverable_facts: z.number().int().nonnegative(),
+    undeliverable_refusals: z.number().int().nonnegative()
+  }).strict(),
+  index: z.array(indexEntrySchema).optional(),
+  index_more: z.number().int().positive().optional(),
+  tables: z.array(tableEntrySchema),
+  facts: z.array(factSchema),
+  refusals: z.array(refusalSchema),
+  undelivered: z.array(undeliveredSchema).optional()
+}).strict();
+export type TableFactsPage = z.output<typeof tableFactsPageSchema>;
+
+/** The runtime-only output shape both open full-text tools add (owner answers 189a and 283a: runtime parser only). */
+export const TABLE_FACTS_OUTPUT_SHAPE = { table_facts: tableFactsPageSchema.optional() };
+
+/** The planned pages still to deliver, as the document handle keeps them. */
+export const tableFactsHandleStateSchema = z.object({
+  pages: z.array(z.object({
+    segments: z.number().int().positive(),
+    payload: tableFactsPageSchema
+  }).strict())
+}).strict();
+export type TableFactsHandleState = z.output<typeof tableFactsHandleStateSchema>;
+
+/** The index on the first page is at most this many bytes, then "and k more" (index_more). */
+export const TABLE_FACTS_INDEX_MAX_BYTES = 2_000;
+
+export interface PlanSegment {
+  /** Serialized bytes the segment adds to its page, as the page budget counts them. */
+  cost: number;
+  block_index: number;
+  /** Whether the segment is its block's last. */
+  completes_block: boolean;
+}
+
+export interface TableFactsPlanInput {
+  document: TableFactsDocument;
+  /** Block IDs of the source index, in order. */
+  block_ids: readonly string[];
+  segments: readonly PlanSegment[];
+  /** Page budget left for the first page once its other metadata is counted. */
+  first_page_budget: number;
+  page_budget: number;
+}
+
+export interface PlannedPage {
+  segments: number;
+  payload: TableFactsPage;
+}
+
+type TableEntry = z.output<typeof tableEntrySchema>;
+type Fact = z.output<typeof factSchema>;
+type Refusal = z.output<typeof refusalSchema>;
+
+type Item =
+  | { kind: "table"; table: number; bytes: number; value: TableEntry }
+  | { kind: "fact"; table: number; bytes: number; value: Fact }
+  | { kind: "refusal"; table: number; bytes: number; value: Refusal };
+
+function serializedSize(value: unknown): number {
+  return Buffer.byteLength(JSON.stringify(value), "utf8");
+}
+
+function tableEntry(table: TableFactsTable, cellsOmitted: boolean): TableEntry {
+  const { facts, refusals, block_text: _blockText, cells, ...rest } = table;
+  return {
+    ...rest,
+    cells: cellsOmitted ? [] : cells,
+    ...(cellsOmitted ? { cells_omitted: "output_budget" as const } : {}),
+    facts: facts.length,
+    refusals: refusals.length
+  };
+}
+
+/**
+ * Plans every page of a document's delivery. Pages hold at least one source segment each, as today; the plan's segment
+ * counts add up to the document's.
+ */
+export function planTableFactsDelivery(input: TableFactsPlanInput): PlannedPage[] {
+  const { document, segments } = input;
+  if (segments.length === 0) throw new Error("A document with no segments has no pages");
+  const tables = document.tables;
+  const blockPosition = new Map(input.block_ids.map((id, position) => [id, position]));
+  const maxSegmentCost = segments.reduce((max, segment) => Math.max(max, segment.cost), 0);
+  const pageCount = segments.length;
+  const summary = documentSummary(document);
+  const envelope = serializedSize({
+    table_facts: emptyPayload(summary, {
+      page: pageCount, pages: pageCount,
+      tables_delivered: tables.length, tables_remaining: tables.length,
+      facts_delivered: document.facts_total, facts_remaining: document.facts_total,
+      refusals_delivered: document.refusals_total, refusals_remaining: document.refusals_total,
+      undeliverable_facts: document.facts_total, undeliverable_refusals: document.refusals_total
+    })
+  }) + 1;
+  const itemRoom = input.page_budget - envelope - maxSegmentCost;
+
+  // The entries of each table, in order: the table, its facts, its refusals.
+  const undeliverable = new Set<Item>();
+  const omittedCells = new Set<number>();
+  const itemsByTable: Item[][] = tables.map((table, position) => {
+    let entry = tableEntry(table, false);
+    let bytes = serializedSize(entry) + 1;
+    if (bytes > itemRoom) {
+      entry = tableEntry(table, true);
+      bytes = serializedSize(entry) + 1;
+      omittedCells.add(position);
+    }
+    const items: Item[] = [{ kind: "table", table: position, bytes, value: entry }];
+    for (const fact of table.facts) items.push({ kind: "fact", table: position, bytes: serializedSize(fact) + 1, value: fact });
+    for (const refusal of table.refusals) {
+      items.push({ kind: "refusal", table: position, bytes: serializedSize(refusal) + 1, value: refusal });
+    }
+    for (const item of items) if (item.bytes > itemRoom) undeliverable.add(item);
+    return items.filter((item) => !undeliverable.has(item));
+  });
+  const dueAtBlock = new Map<number, Item[]>();
+  const unanchored: Item[] = [];
+  tables.forEach((table, position) => {
+    const block = table.anchor_block_id === undefined ? undefined : blockPosition.get(table.anchor_block_id);
+    const items = itemsByTable[position]!;
+    if (block === undefined) unanchored.push(...items);
+    else dueAtBlock.set(block, [...(dueAtBlock.get(block) ?? []), ...items]);
+  });
+
+  // The first page's index takes at most its reserved room: the entries' limit and "and k more" at their widest.
+  const indexReserve = tables.length === 0 ? 0
+    : TABLE_FACTS_INDEX_MAX_BYTES + serializedSize({ index: [], index_more: tables.length });
+
+  const pages: Array<{ segments: number; items: Item[] }> = [];
+  const pending: Item[] = [];
+  let next = 0;
+  while (next < segments.length) {
+    const budget = (pages.length === 0 ? input.first_page_budget - indexReserve : input.page_budget) - envelope;
+    const items: Item[] = [];
+    let used = 0;
+    let count = 0;
+    const place = (room: number) => {
+      while (pending.length > 0 && used + pending[0]!.bytes <= room) {
+        const item = pending.shift()!;
+        items.push(item);
+        used += item.bytes;
+      }
+    };
+    place(budget - segments[next]!.cost);
+    while (next < segments.length) {
+      const segment = segments[next]!;
+      const last = next === segments.length - 1;
+      if (count > 0) {
+        const finalItems = last
+          ? [...pending, ...(segment.completes_block ? dueAtBlock.get(segment.block_index) ?? [] : []), ...unanchored]
+          : [];
+        const finalBytes = finalItems.reduce((sum, item) => sum + item.bytes, 0);
+        if (used + segment.cost + finalBytes > budget) break;
+      }
+      used += segment.cost;
+      count += 1;
+      next += 1;
+      if (segment.completes_block) pending.push(...(dueAtBlock.get(segment.block_index) ?? []));
+      if (last) pending.push(...unanchored);
+      place(budget);
+      if (pending.length > 0 && !last) break;
+    }
+    pages.push({ segments: count, items });
+  }
+  for (const item of pending) undeliverable.add(item);
+  pending.length = 0;
+
+  // What could not be delivered is named on the last page, in room taken back from its own entries when needed.
+  const lastPage = pages[pages.length - 1]!;
+  const lastBudget = (pages.length === 1 ? input.first_page_budget - indexReserve : input.page_budget) - envelope;
+  const lastSegmentsCost = segments.slice(segments.length - lastPage.segments).reduce((sum, segment) => sum + segment.cost, 0);
+  for (;;) {
+    const list = undeliveredList(tables, undeliverable, omittedCells);
+    const listBytes = list.length === 0 ? 0 : serializedSize({ undelivered: list }) + 1;
+    const itemBytes = lastPage.items.reduce((sum, item) => sum + item.bytes, 0);
+    if (list.length === 0 || lastSegmentsCost + itemBytes + listBytes <= lastBudget || lastPage.items.length === 0) break;
+    undeliverable.add(lastPage.items.pop()!);
+  }
+
+  const pageOfTable = new Map<number, number>();
+  pages.forEach((page, position) => {
+    for (const item of page.items) if (!pageOfTable.has(item.table)) pageOfTable.set(item.table, position + 1);
+  });
+  const tableBudget = (position: number) => omittedCells.has(position) ||
+    [...undeliverable].some((item) => item.table === position);
+  const index = indexEntries(tables, (position) => pageOfTable.get(position), tableBudget);
+  const totals = {
+    facts: document.tables.reduce((sum, table) => sum + table.facts.length, 0),
+    refusals: document.tables.reduce((sum, table) => sum + table.refusals.length, 0)
+  };
+  const undeliverableFacts = [...undeliverable].filter((item) => item.kind === "fact").length;
+  const undeliverableRefusals = [...undeliverable].filter((item) => item.kind === "refusal").length;
+  let tablesDelivered = 0;
+  let factsDelivered = 0;
+  let refusalsDelivered = 0;
+  return pages.map((page, position) => {
+    const tablesOnPage = page.items.filter((item) => item.kind === "table").map((item) => item.value as TableEntry);
+    const factsOnPage = page.items.filter((item) => item.kind === "fact").map((item) => item.value as Fact);
+    const refusalsOnPage = page.items.filter((item) => item.kind === "refusal").map((item) => item.value as Refusal);
+    tablesDelivered += tablesOnPage.length;
+    factsDelivered += factsOnPage.length;
+    refusalsDelivered += refusalsOnPage.length;
+    const lastOne = position === pages.length - 1;
+    const undelivered = lastOne ? undeliveredList(tables, undeliverable, omittedCells) : [];
+    const payload: TableFactsPage = {
+      ...emptyPayload(summary, {
+        page: position + 1,
+        pages: pages.length,
+        tables_delivered: tablesDelivered,
+        tables_remaining: tables.length - tablesDelivered,
+        facts_delivered: factsDelivered,
+        facts_remaining: totals.facts - factsDelivered,
+        refusals_delivered: refusalsDelivered,
+        refusals_remaining: totals.refusals - refusalsDelivered,
+        undeliverable_facts: undeliverableFacts,
+        undeliverable_refusals: undeliverableRefusals
+      }),
+      ...(position === 0 && tables.length > 0
+        ? { index: index.entries, ...(index.more > 0 ? { index_more: index.more } : {}) }
+        : {}),
+      tables: tablesOnPage,
+      facts: factsOnPage,
+      refusals: refusalsOnPage,
+      ...(undelivered.length > 0 ? { undelivered } : {})
+    };
+    return { segments: page.segments, payload: tableFactsPageSchema.parse(payload) };
+  });
+}
+
+function documentSummary(document: TableFactsDocument): TableFactsPage["document"] {
+  return {
+    status: document.status,
+    ...(document.reason === undefined ? {} : { reason: document.reason }),
+    ...(document.failure === undefined ? {} : { failure: document.failure }),
+    content_sha256: document.content_sha256,
+    url: document.url,
+    source_class: document.source_class,
+    format: document.format,
+    tables_found: document.tables_found,
+    tables_beyond_limit: document.tables_beyond_limit,
+    statuses: { ...document.statuses },
+    facts_total: document.facts_total,
+    refusals_total: document.refusals_total
+  };
+}
+
+function emptyPayload(summary: TableFactsPage["document"], delivery: TableFactsPage["delivery"]): TableFactsPage {
+  return { version: TABLE_FACTS_VERSION, document: summary, delivery, tables: [], facts: [], refusals: [] };
+}
+
+function indexEntries(
+  tables: readonly TableFactsTable[],
+  pageOf: (position: number) => number | undefined,
+  outputBudget: (position: number) => boolean
+): { entries: Array<z.output<typeof indexEntrySchema>>; more: number } {
+  const entries: Array<z.output<typeof indexEntrySchema>> = [];
+  let bytes = 2;
+  for (const [position, table] of tables.entries()) {
+    const page = pageOf(position);
+    const entry = {
+      order: table.order,
+      ...(table.label === undefined ? {} : { label: table.label }),
+      status: table.status,
+      facts: table.facts.length,
+      refusals: table.refusals.length,
+      ...(page === undefined ? {} : { page }),
+      ...(outputBudget(position) ? { output_budget: true as const } : {})
+    };
+    const size = serializedSize(entry) + (entries.length > 0 ? 1 : 0);
+    if (bytes + size > TABLE_FACTS_INDEX_MAX_BYTES) break;
+    entries.push(entry);
+    bytes += size;
+  }
+  return { entries, more: tables.length - entries.length };
+}
+
+function undeliveredList(
+  tables: readonly TableFactsTable[],
+  undeliverable: ReadonlySet<Item>,
+  omittedCells: ReadonlySet<number>
+): Array<z.output<typeof undeliveredSchema>> {
+  return tables.flatMap((table, position) => {
+    const items = [...undeliverable].filter((item) => item.table === position);
+    if (items.length === 0 && !omittedCells.has(position)) return [];
+    return [{
+      table_id: table.table_id,
+      reason: "output_budget" as const,
+      table_entry: items.some((item) => item.kind === "table"),
+      facts: items.filter((item) => item.kind === "fact").length,
+      refusals: items.filter((item) => item.kind === "refusal").length
+    }];
+  });
+}
+
