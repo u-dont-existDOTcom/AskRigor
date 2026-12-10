@@ -6,10 +6,17 @@ function object(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Keep the whole submitted string; limit only the readable preview, on a Unicode code-point boundary. */
+/**
+ * Keep the whole submitted string; limit only the readable preview, on a Unicode code-point boundary. ChatGPT and Claude
+ * send a note in later_inputs.research_note; Gemini, whose tool list has no later_inputs, sends it as a top-level
+ * research_note (owner answer 484b, as owner answer 456 1a published Gemini's other later input). When a call gives both,
+ * later_inputs' note is the one shown; both stay in the complete arguments.
+ */
 export function researchRecordNote(args: unknown): { note?: string; previewEnd?: number; invalid?: true } {
-  if (!object(args) || !object(args.later_inputs) || !Object.hasOwn(args.later_inputs, "research_note")) return {};
-  const note = args.later_inputs.research_note;
+  if (!object(args)) return {};
+  const later = object(args.later_inputs) && Object.hasOwn(args.later_inputs, "research_note") ? args.later_inputs : undefined;
+  if (later === undefined && !Object.hasOwn(args, "research_note")) return {};
+  const note = (later ?? args).research_note;
   if (typeof note !== "string") return { invalid: true };
   if (note.length <= NOTE_LIMIT) return { note };
   let end = 0;
@@ -17,11 +24,16 @@ export function researchRecordNote(args: unknown): { note?: string; previewEnd?:
   return end < note.length ? { note, previewEnd: end } : { note };
 }
 
-/** Keep private record metadata out of tool execution and the independent diagnostic log. */
+/** Keep private record metadata, a top-level research_note included, out of tool execution and the diagnostic logs. */
 export function withoutResearchRecordInputs<T>(args: T): T {
-  if (!object(args) || !object(args.later_inputs) ||
-      (!Object.hasOwn(args.later_inputs, "research_note") && !Object.hasOwn(args.later_inputs, "research_id"))) return args;
-  const { later_inputs: envelope, ...fields } = args;
+  if (!object(args)) return args;
+  const envelope = object(args.later_inputs) &&
+    (Object.hasOwn(args.later_inputs, "research_note") || Object.hasOwn(args.later_inputs, "research_id"))
+    ? args.later_inputs : undefined;
+  if (envelope === undefined && !Object.hasOwn(args, "research_note")) return args;
+  const { research_note: _topLevelNote, ...withoutNote } = args;
+  if (envelope === undefined) return withoutNote as T;
+  const { later_inputs: _envelope, ...fields } = withoutNote;
   const { research_note: _note, research_id: _id, ...otherInputs } = envelope;
   return (Object.keys(otherInputs).length ? { ...fields, later_inputs: otherInputs } : fields) as T;
 }
