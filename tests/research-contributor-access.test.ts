@@ -697,7 +697,7 @@ describe("the first line and menu outline (22 Nov 2026)", () => {
     if (accepted) await service.acceptFreeContributor(SUBJECT, agreement());
     const task = { task: "Read the original study", kind: "full_text" as const, could_change: "conclusion" as const };
     const planner: ResearchPlanner = {
-      enabled: true, dailyCapUsd: 1, 
+      enabled: true, dailyCapUsd: 1,
       ...(mode === "paused" ? { pausedUntil: () => Date.now() + 60_000 } : {}),
       plan: async () => ({ planning: mode === "failed" ? { status: "skipped", reason: "error" } :
         { status: "planned", plan: { about: "The method and its nearest alternative.", steering_choice: "none",

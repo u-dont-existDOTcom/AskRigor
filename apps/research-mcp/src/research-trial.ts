@@ -42,7 +42,7 @@ export const RESEARCH_TRIAL_SWITCHES = Object.freeze({
 });
 export type ResearchTrialSwitch = keyof typeof RESEARCH_TRIAL_SWITCHES;
 export type ResearchSwitchModes = Readonly<Record<ResearchTrialSwitch, ResearchSwitchMode> & {
-  ownAiPlanner?: "dev";
+  ownAiPlanner?: "off" | "trial" | "dev";
 }>;
 const SWITCH_NAMES = Object.keys(RESEARCH_TRIAL_SWITCHES) as ResearchTrialSwitch[];
 /** One value for each switch, by its name. */
@@ -127,15 +127,21 @@ export const researchTrialWindows: ResearchTrialWindows = createResearchTrialWin
 /** A time as the window's texts give it: hours and minutes, UTC. */
 const utcClock = (at: number): string => new Date(at).toISOString().slice(11, 16);
 
-/** Trial windows apply only to switches that still have an on/off experiment. */
+/** Whether the server lets a window decide anything: one of the switches is in mode trial. */
 export const trialOffered = (modes: ResearchSwitchModes): boolean =>
-  SWITCH_NAMES.some((name) => modes[name] === "trial");
+  modes.ownAiPlanner === "trial" || SWITCH_NAMES.some((name) => modes[name] === "trial");
 
-/** Caller-owned planning is permanently on for dev accounts; there is no paid API control arm. */
+/**
+ * Who plans for a dev account (W13; ASKRIGOR_OWN_AI_PLANNER, config.ts): in mode trial, the account's own window picks
+ * one of the comparison's two arms, own_ai or paid, and with no window neither applies; in mode dev, the account's own
+ * AI always plans, and no window changes that; in mode off, neither applies.
+ */
 export function ownAiPlannerTrial(
-  modes: ResearchSwitchModes, _window: ResearchTrialWindow | undefined,
-): "own_ai" | undefined {
-  return modes.ownAiPlanner === "dev" ? "own_ai" : undefined;
+  modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined,
+): "paid" | "own_ai" | undefined {
+  if (modes.ownAiPlanner === "dev") return "own_ai";
+  if (modes.ownAiPlanner !== "trial" || window === undefined) return undefined;
+  return window.ownAiPlanner === true ? "own_ai" : "paid";
 }
 
 /** What each switch comes to on this dev account now, in plain words: as the window has it, or as the server's setting does. */
@@ -148,8 +154,10 @@ function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | u
       : `, by this server's own setting (${modes[name]}), which a window does not change`;
     return `${RESEARCH_TRIAL_SWITCHES[name]} is ${on ? "on" : "off"}${why}`;
   });
-  if (modes.ownAiPlanner === "dev") {
-    descriptions.push("planning by your own authenticated AI or local CLI is on for dev accounts; no paid model API fallback is used");
+  if (modes.ownAiPlanner === "trial") {
+    descriptions.push("planning by your own AI is " + (ownAiPlannerTrial(modes, window) === "own_ai" ? "on" : "off"));
+  } else if (modes.ownAiPlanner === "dev") {
+    descriptions.push("planning by your own AI is on, by this server's own setting (dev), which a window does not change");
   }
   return descriptions.join("; ");
 }
@@ -171,7 +179,8 @@ export function researchTrialState(modes: ResearchSwitchModes, window: ResearchT
   return {
     ...switches,
     ...(modes.geminiFinalCheck === "trial" ? { geminiFinalCheck } : {}),
-    ...(modes.ownAiPlanner === "dev" ? { ownAiPlanner: true } : {}),
+    ...(modes.ownAiPlanner === "trial" || modes.ownAiPlanner === "dev"
+      ? { ownAiPlanner: ownAiPlannerTrial(modes, window) === "own_ai" } : {}),
     until: window === undefined ? null : new Date(window.until).toISOString(),
   };
 }

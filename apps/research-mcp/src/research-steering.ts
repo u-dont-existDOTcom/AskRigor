@@ -91,7 +91,8 @@ export const researchSteeringInputSchema = z.object({
     .describe("What the answer says about the variables each key observational study adjusted for: flagged (the " +
       "default), only those that look doubtful on a quick check; all, each one with its likely role."),
   // Owner answer 303a (14 Nov 2026): learn mode, which the connector takes from a dev account only, while AskRigor's
-  // caller-owned planning is available; any other account's request is refused whole (LEARN_MODE_UNAVAILABLE).
+  // own planning call is on, or while ASKRIGOR_OWN_AI_PLANNER dev has the account's own AI plan; any other account's
+  // call is refused whole (LEARN_MODE_UNAVAILABLE).
   learnMenuChoices: z.boolean().optional()
     .describe("true: on this account AskRigor remembers the person's own menu choices and their reasons, in their " +
       "own words, to plan their next research better; false: stop, and delete what was kept. Only when the person " +
@@ -1328,14 +1329,17 @@ export function asideNextStep(held = false): string {
 }
 
 /**
- * One sentence for a dev account's registration that came back without a caller-owned plan or a server-side result.
- * A shared budget refusal is disclosed; other failures are described without suggesting a per-account quota.
+ * One sentence for a dev account's registration that came back without AskRigor's plan. A day's limit is the person's
+ * to know (the owner, 13 Nov 2026: "let them know once they are not using the api calls on their questions anymore
+ * until limit resets"); a call that failed is not, and the AI plans as it does on every account. The only day's limit
+ * left is the shared budget: the per-account call ceiling is retired.
  */
 export function plannerNotUsedSentence(reason: PlannerNotUsedReason): string {
   if (reason === "daily_budget") {
-    return "AskRigor's server-side planning budget for today is spent. No paid API fallback was made; you screen and plan yourself, as this result says.";
+    return "AskRigor's own planning call was not used for this question: its budget for today is spent, and it " +
+      "starts again at 00:00 UTC. Tell the person so in one line; you screen and plan yourself, as this result says.";
   }
-  return "The caller-owned plan was unavailable this time, and AskRigor made no paid model API call. You screen and plan yourself, as this result says.";
+  return "AskRigor's own planning call did not answer this time, so you screen and plan yourself, as this result says.";
 }
 
 /**
@@ -1984,20 +1988,27 @@ export const LEARN_MODE_REPLY = "If the reply turns learn mode on or off, set it
   "later_inputs.researchMenu with their allocation.";
 /** set_research_steering's words once learn mode is on, and once it is off. */
 export const LEARN_MODE_ON = "Learn mode is on: AskRigor now keeps this account's menu choices (which tasks, how many " +
-  "minutes, and the person's reason when they give one, in their own words, the last 20) and includes them in the " +
-  "caller-owned planning request. Say \"learn mode off\" to stop and delete them.";
+  "minutes, and the person's reason when they give one, in their own words, the last 20) and gives them to its own " +
+  "planning call. Say \"learn mode off\" to stop and delete them.";
+/** LEARN_MODE_ON while ASKRIGOR_OWN_AI_PLANNER dev has the account's own AI plan: the choices go in its planning request. */
+export const LEARN_MODE_ON_OWN_AI = "Learn mode is on: AskRigor now keeps this account's menu choices (which tasks, " +
+  "how many minutes, and the person's reason when they give one, in their own words, the last 20) and includes them in " +
+  "the planning request it gives your own AI. Say \"learn mode off\" to stop and delete them.";
 export const LEARN_MODE_OFF = "Learn mode is off, and what was kept of this account's menu choices is deleted.";
-/** The refusal for any account other than a dev account: the whole call, its other settings too. */
-export const LEARN_MODE_UNAVAILABLE = "Learn mode is available only on AskRigor's development accounts; nothing was " +
+/** The refusal for any other account, or while the planning call is off: the whole call, its other settings too. */
+export const LEARN_MODE_UNAVAILABLE = "Learn mode is being tried on AskRigor's own test accounts only; nothing was " +
   "kept or changed.";
 
-/** What inspect adds for a dev account, where the research style is described: learn mode, and how many are kept. */
-export function learnModeInspectSentence(on: boolean, kept: number | undefined): string {
+/**
+ * What inspect adds for a dev account, where the research style is described: learn mode, and how many are kept; ownAi
+ * while ASKRIGOR_OWN_AI_PLANNER dev has the account's own AI plan.
+ */
+export function learnModeInspectSentence(on: boolean, kept: number | undefined, ownAi = false): string {
   return on
     ? `Learn mode is on for this account: AskRigor keeps ${kept === undefined ? "its" : `${kept} of its`} menu ` +
-      `choices (the newest ${MENU_CHOICES_KEPT} at most, with the person's reasons in their own words); the ` +
-      "next caller-owned planning request includes them, and turning learn mode off, when the person asks (action " +
-      "set_research_steering with " +
+      `choices (the newest ${MENU_CHOICES_KEPT} at most, with the person's reasons in their own words) ` +
+      (ownAi ? "for the planning request it gives this account's own AI" : "for its own planning call") +
+      ", and turning it off, when the person asks (action set_research_steering with " +
       "later_inputs.researchSteering.learnMenuChoices false), deletes them."
     : "Learn mode is off for this account, so AskRigor keeps none of its menu choices; only when the person asks, " +
       "action set_research_steering with later_inputs.researchSteering.learnMenuChoices true turns it on.";

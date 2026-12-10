@@ -45,11 +45,14 @@ export interface AtlasServerFeatures {
   aiBudgetLeftNanoUsd: number | null;
   /** The seconds of video Gemini may still read today, Pacific time; null when they cannot be read. */
   videoSecondsLeft: number | null;
-  /** Caller-owned model planning and final readings are the default for development accounts. */
+  /**
+   * ASKRIGOR_OWN_AI_PLANNER dev (config.ts): a dev account's own AI makes its research plan and its final check's AI
+   * readings. Its rows then describe that, in place of the meaning judge and AskRigor's own plan.
+   */
   callerOwnedAi: boolean;
-  /** Historical server-side meaning judge, off for the current caller-owned dev-account mode. */
+  /** The meaning judge (owner answer 221), and its daily cap in USD while it is on. */
   meaningJudge: { on: boolean; dailyCapUsd: number | null };
-  /** Historical server-side planner, off for the current caller-owned dev-account mode. */
+  /** AskRigor's own planning call (owner answer 298b), with its daily cap in USD while on; no per-account ceiling. */
   researchPlanner: { on: boolean; dailyCapUsd: number | null };
   /** The owner's library (InfoAccess) is set up. */
   ownerLibrary: boolean;
@@ -174,6 +177,14 @@ async function researchAccountOf(runtime: AtlasFeaturesRuntime, accountKey: stri
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const NEEDS_ACCESS = "It needs research access, above.";
+/**
+ * What caller-owned readings (ASKRIGOR_OWN_AI_PLANNER dev) mean inside the apps, in plain words (draft #650's fix round,
+ * point 5). The same sentences are in docs/privacy-data-map.md.
+ */
+export const CALLER_READINGS_IN_APPS = "In ChatGPT or Claude with the plugin, the server cannot reach a command-line AI " +
+  "on the owner's laptop. There, \"caller-owned readings\" means the AI that wrote the draft also reviews it, and " +
+  "AskRigor's own reviewer, second reading and meaning judge no longer run on developer accounts. In Gemini, AskRigor's " +
+  "own readings run as before.";
 const NOT_SET_UP = "Not set up on this server.";
 const GEMINI_OFF = "Not set up on this server: AskRigor runs Gemini only on a key with no billing.";
 const GEMINI_PAYS = "No one: AskRigor runs Gemini only on a key with no billing.";
@@ -410,16 +421,19 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
       forYou: server.callerOwnedAi
         ? !account.devAccount ? "Caller-owned final readings are enabled only on the owner's dev accounts."
           : !usable ? NEEDS_ACCESS
-            : "Your invoking AI performs the draft review, second reading and meaning-judge reading. Prefer your authenticated local CLI where available. AskRigor's deterministic checks still run, and its server makes no paid model API call."
-        : !server.meaningJudge.on ? "Switched off on this server."
+            : `${CALLER_READINGS_IN_APPS} AskRigor's exact rule checks still run.`
+        : !server.meaningJudge.on
+          ? "Switched off on this server. When it is on, it runs only for the owner's dev accounts."
           : !account.devAccount ? "It runs only for the owner's dev accounts."
             : !usable ? NEEDS_ACCESS
-              : "The historical server-side meaning judge is not used in caller-owned mode.",
+              : "Your account is one of the owner's dev accounts: once a final check passes, Claude, Anthropic's AI, " +
+                "reads the answer and its findings card for what exact checks can't judge, such as whether each limit " +
+                "applies to the answer.",
       whoPays: server.callerOwnedAi
         ? "Your authenticated local CLI or the invoking app's own subscription-backed AI; not AskRigor's API credits."
         : "AskRigor's owner, from their monthly Claude API credits.",
       limit: server.callerOwnedAi
-        ? "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply; AskRigor paid model API spend is USD 0."
+        ? "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply."
         : server.meaningJudge.on && cap !== null ? `At most ${dollars(cap)} a day.` : "Nothing is spent while it is off.",
     },
     {
@@ -430,22 +444,30 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
       forYou: server.callerOwnedAi
         ? !account.devAccount ? "Caller-owned planning is enabled only on the owner's dev accounts."
           : !usable ? NEEDS_ACCESS
-            : "Your authenticated local CLI makes the plan when available; otherwise the invoking app's own subscription-backed AI does. AskRigor validates the submitted plan and makes no paid model API call."
-        : !server.researchPlanner.on ? "Switched off on this server."
+            : "Your authenticated local CLI makes the plan when available; otherwise the invoking app's own " +
+              "subscription-backed AI does. AskRigor checks the submitted plan and makes no paid model API call for " +
+              "it."
+        : !server.researchPlanner.on
+          ? "Switched off on this server. When it is on, it runs only for the owner's dev accounts."
           : !account.devAccount ? "It runs only for the owner's dev accounts."
             : !usable ? NEEDS_ACCESS
               : account.plannerPausedUntil !== undefined
                 ? `Paused until ${new Date(account.plannerPausedUntil).toISOString().slice(11, 16)} UTC for a test round, ` +
                   "which compares research with and without it: until then your AI plans the research itself, as when " +
                   "it is off. It turns back on by itself."
-                : "The historical server-side planner is not used in caller-owned mode.",
+              : "Your account is one of the owner's dev accounts: right after your AI's quick answer, Claude, " +
+                "Anthropic's AI, looks up what your question is about with up to two web searches, then names the " +
+                "one question to put to you before the research, or none, and the research tasks. Your question as " +
+                "you wrote it, your AI's quick answer and the search words go to Anthropic for this; AskRigor keeps " +
+                "none of them.",
       whoPays: server.callerOwnedAi
         ? "Your authenticated local CLI or the invoking app's own subscription-backed AI; not AskRigor's API credits."
         : "AskRigor's owner, from their monthly Claude API credits.",
       limit: server.callerOwnedAi
-        ? "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply; AskRigor paid model API spend is USD 0."
+        ? "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply."
         : server.researchPlanner.on && server.researchPlanner.dailyCapUsd !== null
-          ? `At most ${dollars(server.researchPlanner.dailyCapUsd)} a day from everyone together; no per-account call ceiling.`
+          ? `At most ${dollars(server.researchPlanner.dailyCapUsd)} a day from everyone together; after that your AI ` +
+            "plans the research itself until 00:00 UTC, and tells you so."
           : "Nothing is spent while it is off.",
     },
   ];

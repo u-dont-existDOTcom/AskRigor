@@ -454,13 +454,21 @@ export function fullProtocolModeFromEnv(value = process.env.ASKRIGOR_FULL_PROTOC
   return researchSwitchMode(value);
 }
 
-/** Current owner decision: caller-owned planning is permanent for dev accounts; the old trial/API switch is retired.
- * A test-only escape preserves deterministic coverage of the retired server planner with injected fake clients. It
- * cannot select that path outside NODE_ENV=test and is not a runtime setting.
+/**
+ * W13: ASKRIGOR_OWN_AI_PLANNER, a real setting with three values, so a change or a rollback needs no release (the fix
+ * round of draft #650, points 3 and 3b; owner answer 494a, 10 December 2026: keep AskRigor's paid planner and the switch
+ * while the blind comparison runs).
+ * - off (the default, and any other value): as before, AskRigor's own planning call plans for dev accounts where it is
+ *   on, and the final check's AI readings run as the server is set.
+ * - trial: only a dev account's own test window chooses: its own AI plans (own_ai) or AskRigor's paid planning call does
+ *   (paid). These are the comparison's two arms; with no window the account plans as with off.
+ * - dev: every dev account plans with its own AI, with no paid planning call and no fallback to one, and its final
+ *   check leaves the three AI readings to the app that sends the call (except on the Gemini route). This ends the
+ *   first look on dev accounts, since only AskRigor's own planning call makes one.
  */
-export function ownAiPlannerModeFromEnv(_value = process.env.ASKRIGOR_OWN_AI_PLANNER): "dev" | undefined {
-  if (process.env.NODE_ENV === "test" && process.env.ASKRIGOR_TEST_LEGACY_SERVER_PLANNER === "1") return undefined;
-  return "dev";
+export function ownAiPlannerModeFromEnv(value = process.env.ASKRIGOR_OWN_AI_PLANNER): "off" | "trial" | "dev" {
+  const mode = value?.trim();
+  return mode === "trial" || mode === "dev" ? mode : "off";
 }
 
 /**
