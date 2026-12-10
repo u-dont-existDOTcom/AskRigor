@@ -82,4 +82,37 @@ declaration beside the figures map, so either can merge first. None of their fea
 
 ## Counts
 
-Filled in at the end of the build (point 7).
+Measured at the end of the build, 10 Dec 2026 (UTC).
+
+The receipt-size test's large but realistic study-audit receipt (all 13 areas marked, `pnd` both, a 100-character DOI
+as id and doi, a PMID and a PMCID, an AI's-copy host, 20 `figv` values and 3 `imp` values of 40 characters) is 884
+characters, within the 2,048 limit. No existing test pinning a study-audit receipt's exact claims changed.
+
+Limits and notes this build adds to each invented case of `tests/finalize-audit-limits.test.ts`, against the same call
+with receipts signed as before it:
+
+| Case | Limits | Notes |
+|---|---|---|
+| 119, scent: blinding unclear, comparison group limited, no words on either | 1 (both areas) | 1 (the study and both areas) |
+| 119, repaired: words beside the result and two entries | 1 | 0 |
+| 103, fixed dose: three cited trials, intervention limited | 3 | 3 |
+| 103, negative control: intervention adequate | 0 | 0 |
+| 134, generic program with "program not described" | 1 | 1 (intervention area) |
+| 134, "placebo-controlled" against a differing dummy cream | 1 | 1 (both areas) |
+| Japanese school study, quote matched exactly | 1 | 0 |
+| Japanese school study, one character changed | 1 | 2 (copy exactly; the area still owed) |
+| Every area adequate or not applicable | 0 | 0 |
+| Receipt from before this build | 0 | 0 |
+| Review audit | 0 | 0 |
+| A key source the draft does not cite, beside one it cites | 2 | 1 (the cited one's) |
+| An entry for an area not owed | 1 | 0 |
+| An entry naming a source not in key_sources | 1 | 2 (declaration; the area owed) |
+| A malformed entry (unknown area) beside a good one | 1 | 2 (the entry dropped alone) |
+| `audit_limits` not a list | 1 | 2 (dropped alone; the area owed) |
+| Two audits passed in reverse issue order | 1 | 1 (the later-issued marks) |
+| With and without the build, with a findings card | 1 | 1 |
+
+In every case `next_steps`, `next_step_kinds`, the round and the findings card's status are the same with and without
+the build. Besides limits and notes, only what is made of them differs: the finalization receipt's count of limits, and
+the carried state's record of the notes the turn has given. A key source the draft does not cite only occurs in a check
+already held back for its link (rule 1), so its limit stands in a check that is not ready either way.
