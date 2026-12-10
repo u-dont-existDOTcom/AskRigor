@@ -45,3 +45,32 @@ export const FULL_PROTOCOL_GEMINI = "AskRigor: follow every step of the AskRigor
   'action first; then call load_protocol (protocol "hrp") now for whichever of section "index" and section "core" this ' +
   "conversation does not hold yet, index first. Load each further section the question needs before the step that " +
   "uses it (HRP ProtocolExecutionAndComplianceGate), and only those. " + RESEARCH_DEPTH_GUIDANCE;
+
+// W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, inspect's full-protocol line says the same steps as what
+// the protocol and AskRigor's checks require, whose choice the protocol is, and urgent action first as HRP's safety
+// rule, not as orders in AskRigor's voice. The texts above stay as they are for every account the switch does not hold
+// for, and FULL_PROTOCOL_CHATGPT, which asks the person to give the instruction themselves, stays as it is for all. The
+// owner approves these words in the release question, with the texts above beside them.
+const PLAIN_OPENING = "The person using AskRigor chose its protocol for this research: AskRigor's checks hold each step " +
+  "to it (Universal canonical_protocol_execution_gate, HRP ProtocolExecutionAndComplianceGate). Under HRP's safety rule " +
+  "(ParallelEmergencyAndAdjunctQuestions), urgent action first: any urgent action comes before further calls. The " +
+  "protocol has ";
+const PLAIN_RESEARCH_DEPTH = "It requires each step done diligently: what a step says to read, read at the depth it " +
+  "says. AskRigor's checks hold the answer to what they find: after their fixes the check runs again until it passes or " +
+  "says what is left, and an answer is not given around a failed check. Where people's own reports (forums, comments, " +
+  "reviews) and published sources both bear on the question, the protocol has each direct the search of the other, and " +
+  "the answer says what each added. This is the default for every question; only the person's own request for a fast " +
+  "answer shortens the research, and the answer then says what was skipped.";
+const PLAIN_ENDING = ", and each further section the question needs before the step that uses it; it requires every " +
+  "step AskRigor's results name, in order, none skipped or shortened. " + PLAIN_RESEARCH_DEPTH + " Precisely is not " +
+  "more: the protocol loads only what the question needs (HRP NotFlatMerge), and where a result says the question " +
+  "needs less, only that is done.";
+
+export const FULL_PROTOCOL_INSPECT_PLAIN = PLAIN_OPENING +
+  'HRP\'s index and core loaded after the plain answer is registered and before the first search, with load_protocol ' +
+  '(protocol "hrp", section "index", then section "core"), whichever this conversation does not hold yet' + PLAIN_ENDING;
+
+export const FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN = PLAIN_OPENING +
+  "HRP's core read as register_plain_answer's result says, after the plain answer is registered and before the first " +
+  'search, and HRP\'s index loaded with load_protocol (protocol "hrp", section "index"), unless this conversation ' +
+  "already holds it, before any separate load of the core" + PLAIN_ENDING;
