@@ -293,12 +293,3 @@ only closes standard input; it is not a Kubernetes namespace (Claude Code's
 
 Treat chat as disposable working memory. A fresh worker must be able to recover
 from this repository without the old transcript.
-
-
-## Current owner execution decision (2026-12-07)
-
-- Paid model API inference remains canceled, with a USD 0 ceiling. The policy file's `paidModelInferenceAllowed: false`, `maximumModelApiSpendUsd: 0`, and `paidModelApiPathStatus: CANCELED_BY_OWNER` remain controlling.
-- Historical owner answers 221, 298b and 301a record earlier paid Claude API experiments and planner/reviewer implementations. They are historical provenance, not active permission to spend. Do not revive those API paths without a newer explicit owner decision.
-- For development accounts, planning and all three final AI readings are caller-owned by default. Prefer the owner's authenticated local Claude/Codex/Gemini CLI when the caller's execution environment has it; otherwise use the invoking app's own subscription-backed AI. Never fall back to a paid model API.
-- AskRigor's planner and reviewer have no per-account daily call ceilings. Shared USD safeguards remain, and provider-owned quotas/subscription limits are unchanged.
-- The published MCP tool list remains unchanged. The local Runner's unpublished branch and P47 integration are deferred to the separate Claude handoff.

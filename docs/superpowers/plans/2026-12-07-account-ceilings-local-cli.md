@@ -5,6 +5,13 @@
 **Base:** `578cc6fd6c15e4b57419dccd81bcf850622a7f76`  
 **Started:** 2026-12-07T01:05:58.347Z
 
+> **Fix round (10 Dec 2026), after the review of 8 Dec 2026 and owner answer 494a:** part A stands. Parts B and C hold
+> only with `ASKRIGOR_OWN_AI_PLANNER=dev`, a real setting with three values: `off` (the default) is as before; `trial`
+> keeps the blind comparison's two arms, the account's own AI and AskRigor's paid planning call, which stays until the
+> comparison has run and the owner decides; `dev` is parts B and C, and ends the first look on dev accounts. The
+> Gemini route keeps AskRigor's own final readings in every mode. `AGENTS.md` and owner answers 221, 298b and 301a stay
+> as main has them, and the task lock and state file stay where they were. Which value production gets is the owner's.
+
 ## Owner outcome
 
 Remove the daily per-account call ceilings that restrict the owner's AskRigor development account, and use authenticated caller-owned AI execution instead of AskRigor-paid model API inference. Prefer the owner's local Claude, Codex and Gemini CLIs when the execution environment has them. Preserve the USD 0 paid-model-API ceiling.
@@ -19,7 +26,7 @@ The server cannot directly spawn a CLI on the owner's laptop. The supported serv
 2. The planner and reviewer enforce these limits through `ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS`, `ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS`, and persisted `account_calls` counters. Their shared USD budgets are separate safeguards and must remain.
 3. `own_ai_plan` and server-side plan validation already exist, but caller-owned planning is currently limited to a development-account test window.
 4. `later_inputs.ai_readings: "caller"` already leaves all three final AI readings to the invoking app: the draft review, second reading and meaning judge. The caller marker is currently opt-in.
-5. The current policy already records `paidModelInferenceAllowed: false`, `maximumModelApiSpendUsd: 0`, and `paidModelApiPathStatus: CANCELED_BY_OWNER`. Historical owner answers 221, 298b and 301a are retained as history, not permission to spend under the current zero-spend decision.
+5. `governance/chat-work-authority-policy.json` records `paidModelInferenceAllowed: false`, `maximumModelApiSpendUsd: 0`, and `paidModelApiPathStatus: CANCELED_BY_OWNER`. Owner answers 221, 298b and 301a stand as `docs/design-decisions.md` records them.
 6. The published MCP tool list must remain unchanged. Hidden runtime later-input support may be extended without changing published tool names or schemas.
 
 ## Implementation sequence
@@ -46,8 +53,8 @@ The server cannot directly spawn a CLI on the owner's laptop. The supported serv
 
 - Update the Atlas feature description to show caller-owned planning/readings, no AskRigor per-account call cap, and no AskRigor-paid model API spend.
 - Update the privacy/data-flow documentation: the server validates the caller's plan and finalization declarations but does not send dev-account questions/drafts to Anthropic for these readings.
-- Update `AGENTS.md` so its summary reflects the current canceled paid-API path; keep the existing policy JSON's USD 0 ceiling and historical decision records intact.
-- Add a dated design decision that supersedes the historical paid API implementation for the dev-account path.
+- Leave `AGENTS.md` and the policy JSON as they are.
+- Record in `docs/design-decisions.md` the switch's three values, the retired per-account limits and owner answer 494a.
 - Preserve the published MCP tool catalog byte-for-byte.
 
 ### D. Regression and verification
