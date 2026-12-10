@@ -79,8 +79,9 @@ const WORD_FOR_WORD_IS_NOT_A_CHANGE = "adding the sentences this result gives wo
   "draft";
 // A note that asks for an input waits for a later answer; a note that says the answer itself is wrong (a quote not in the
 // paper, two studies that may be one dataset) is fixed now, which changes the draft (11 Nov 2026, the review).
-// In the R1 replay, naming review gaps helped on repeat passes where the caller had skipped them. Use that wording
-// only when this result carries the gaps. https://github.com/u-dont-existDOTcom/AskRigor/pull/655#issuecomment-7565796336
+// R1 helped on repeat passes in the development stroke case. Both arms fixed the targeted gaps equally often on
+// the validation cases. The replay delivered gaps on the repeat itself; an earlier review is named in the past tense.
+// https://github.com/u-dont-existDOTcom/AskRigor/pull/655#issuecomment-7565796336
 const REVIEW_GAP_IN_NOTES = ", or a gap AskRigor's own review names,";
 
 export function firstPassMessages(hasReviewGaps: boolean) {
