@@ -388,7 +388,7 @@ describe("publishing at the save", () => {
     const source = new InMemoryAtlasPageSource({ publications, canonical: new InMemoryAtlasCanonicalStore() });
     for (const [number, expected] of [["P-1001", "Only studies from interested parties"], ["P-1002", "Who paid wasn't checked"]]) {
       const finding = (await loadAtlasFinding(source, number!))!;
-      expect(renderAtlasFinding(finding)).toContain(expected!.replace("'", "&#39;"));
+      expect(renderAtlasFinding(finding)).toContain(expected!.replaceAll("'", "&#39;"));
     }
   });
 
