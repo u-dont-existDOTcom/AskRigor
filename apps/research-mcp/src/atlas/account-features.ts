@@ -24,6 +24,7 @@ import { redditReaderFromEnv, SEARCH_PAGE_SIZE } from "../reddit-reader-client.j
 import { isDevAccount } from "../research-contributor-access-tool.js";
 import { PLAIN_ANSWER_LIMITS } from "../research-finalization-gate.js";
 import { researchReceiptSecretFromEnv } from "../research-receipts.js";
+import { OWNER_DAILY_CEILING_WITH_REVIEW_USD } from "../research-reviewer.js";
 import { SHARED_ANSWER_DAILY_LIMIT, SHARED_ANSWER_RETENTION_DAYS, sharedAnswersFromEnv } from "../shared-answers.js";
 
 /**
@@ -465,7 +466,9 @@ export function atlasFeatureRows(account: AtlasResearchAccount, server: AtlasSer
       ...(server.devOnlyFeatures === null ? {} : { items: server.devOnlyFeatures }),
       whoPays: "AskRigor's owner pays for those that call Claude, Anthropic's AI, from their monthly Claude API credits; " +
         "the others cost nothing.",
-      limit: "The ones that call Claude stay within the daily caps the owner sets, together at most $7 a day.",
+      // The owner's ceiling for the paid Claude features together, which research-reviewer.ts enforces (owner answer 301a).
+      limit: "The ones that call Claude stay within the daily caps the owner sets, together at most " +
+        `${dollars(OWNER_DAILY_CEILING_WITH_REVIEW_USD)} a day.`,
     },
   ];
 }
