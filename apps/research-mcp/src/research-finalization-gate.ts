@@ -4440,6 +4440,9 @@ export function finalizeResearch(
   let cardBases: VerifiedBasis[][] | undefined;
   // The places of a checked card's findings held apart as drawn from YouTube comments (owner answer 219b).
   let heldFindings: number[] = [];
+  // Owner answer 490a with 2b: the places of a checked card's findings tied to a safety claim the answer declares, which
+  // wait for the daily quick-answer test while saved findings show at once (safetyClaimTies).
+  let safetyClaimFindings: number[] = [];
   // What the receipt signs of a checked card's named videos (owner answer 307b): those this call ties to the person.
   let namedVideoClaims: string[] = [];
   // The meaning judge's holds and notes (owner answer 221), added after the check's own notes.
@@ -4649,6 +4652,9 @@ export function finalizeResearch(
             "commenters wrote, false when none does. Send the whole card, with that field in each finding, in " +
             "later_inputs.findings_card, and check the answer again."));
         }
+        // Owner answer 490a with 2b (10 Dec 2026): which findings state a safety claim the answer declares, for the save.
+        // It is signed in the receipt only: nothing else in the result changes.
+        safetyClaimFindings = safetyClaimTies(draft, findingsInCard, input.safety_claims);
         const beyond = cardBases.filter((bases) => bases.length > 0).length;
         // A checked card has declared whom its findings would help (findingsCardCheck).
         const scope = input.findings_card.public_value!.scope;
@@ -5552,6 +5558,10 @@ export function finalizeResearch(
             ...(cardBases === undefined ? {} : { bases: cardBases.map(signedFindingBases) }),
             // Owner answer 219b: the save holds these findings apart, by their places on the card, 1 for the first.
             ...(heldFindings.length === 0 ? {} : { held: heldFindings.map((index) => String(index + 1)) }),
+            // Owner answer 490a with 2b: the findings tied to a safety claim the answer declares, by their places on the
+            // card, 1 for the first. Signed on every checked card, an empty list included, so the save tells a receipt
+            // from before it (which lacks it) apart, and holds that receipt's findings for the quick-answer test.
+            sfy: safetyClaimFindings.map((index) => String(index + 1)),
             ...(atlasReuse.basis.length === 0 ? {} : { atlas: atlasReuse.basis.map(({ number, relation }) => `${number}:${relation}`) }),
             // Owner answer 252a: how each source was read, and what the backing lines' lookups found and where.
             ...(cardReadings.length === 0 ? {} : { rd: cardReadings }),
@@ -6347,6 +6357,72 @@ function quoteLocator(shownBlocks: readonly string[], { wholeWords = false }: { 
     return quoteBlocks.flatMap(({ targets, text, edged }, index) =>
       contains(targets, byTarget) || contains(text, byText) || (edged !== undefined && contains(edged, byText)) ? [index] : []);
   };
+}
+
+/**
+ * Owner answer 490a with 2b (10 December 2026): while saved findings show on the Atlas at once, "a finding the AI
+ * declares as a safety claim (safe or unsafe, for a use or a group) waits for the daily quick-answer test, as every
+ * finding does today". The places (from 0) of a checked card's findings tied to a declared safety claim: a finding is
+ * tied when its answer_quote and a safety_claims quote cover at least one of the same characters of the answer. Each is
+ * found as the card check finds a finding's sentence (quoteLocator), and its places are compared in the same displayed
+ * block and the same form (a link by its target, or by its text). Exact and the same in any language: no word decides
+ * it, and a finding's kind and direction are never read, so benefit and harm are treated alike. When in doubt the
+ * finding counts as tied: with no answer, with no safety_claims declared (an empty list declares none), when its quote
+ * or any safety claim's quote is not found, or when the two are found in one block only in different forms, whose
+ * places can't be compared.
+ */
+function safetyClaimTies(
+  draft: string | undefined,
+  findings: ReadonlyArray<{ answer_quote: string }>,
+  safetyClaims: ReadonlyArray<{ quote: string }> | undefined
+): number[] {
+  const every = findings.map((_, index) => index);
+  if (draft === undefined || safetyClaims === undefined) return every;
+  if (safetyClaims.length === 0) return [];
+  const shownBlocks = displayedProse(draft);
+  const showing = quoteLocator(shownBlocks);
+  // Each block in the two forms quoteLocator compares a quote with: each link by its target, and by its text.
+  const blockForms = shownBlocks.map((block) => [caveatText(linkTargets(block)), caveatText(visibleText(block))]);
+  type Span = [number, number];
+  const occurrences = (text: string, quote: string): Span[] => {
+    const found: Span[] = [];
+    if (quote === "") return found;
+    for (let at = text.indexOf(quote); at >= 0; at = text.indexOf(quote, at + 1)) found.push([at, at + quote.length]);
+    return found;
+  };
+  // Where a quote shows: for each block the locator finds it in, its spans in each of that block's two forms.
+  const spansOf = (quote: string): Map<number, Span[][]> | undefined => {
+    const blocks = showing(quote);
+    if (blocks.length === 0) return undefined;
+    const forms = quoteForms(quote);
+    return new Map(blocks.map((block) => [block, blockForms[block]!.map((text, form) => occurrences(text, forms[form]!))]));
+  };
+  // Spans of one quote, in order, all of one length, so a single pass finds whether any two share a character.
+  const overlap = (left: readonly Span[], right: readonly Span[]): boolean => {
+    let i = 0;
+    let j = 0;
+    while (i < left.length && j < right.length) {
+      const [leftStart, leftEnd] = left[i]!;
+      const [rightStart, rightEnd] = right[j]!;
+      if (leftStart < rightEnd && rightStart < leftEnd) return true;
+      if (leftEnd <= rightStart) i += 1;
+      else j += 1;
+    }
+    return false;
+  };
+  const declared = safetyClaims.map(({ quote }) => spansOf(quote));
+  if (declared.some((spans) => spans === undefined)) return every;
+  return findings.flatMap(({ answer_quote: quote }, index) => {
+    const own = spansOf(quote);
+    if (own === undefined) return [index];
+    const tied = declared.some((claim) => [...own].some(([block, ownSpans]) => {
+      const claimSpans = claim!.get(block);
+      if (claimSpans === undefined) return false;
+      const comparable = ownSpans.some((spans, form) => spans.length > 0 && claimSpans[form]!.length > 0);
+      return !comparable || ownSpans.some((spans, form) => overlap(spans, claimSpans[form]!));
+    }));
+    return tied ? [index] : [];
+  });
 }
 
 /**
