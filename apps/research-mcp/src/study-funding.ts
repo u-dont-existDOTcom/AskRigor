@@ -31,10 +31,12 @@ export const fundingQuoteSchema = z.string().min(1).max(1500).refine((value) => 
 export const fundingRecommendationsSchema = z.array(z.object({
   recommendation: z.string().trim().min(1).max(400),
   sources: z.array(sourceId).max(30),
-  against_interest: z.array(sourceId).max(30)
+  // The review of #631 (8 Dec 2026, point 4): a missing against_interest or registry_count takes its default rather
+  // than refusing the call; independent_search stays required.
+  against_interest: z.array(sourceId).max(30).default([])
     .describe("Those of its sources whose result goes against the stake of the party behind the study."),
   independent_search: z.enum(["found", "none_found", "not_searched"]),
-  registry_count: z.union([z.literal("not_counted"), registryCount]),
+  registry_count: z.union([z.literal("not_counted"), registryCount]).default("not_counted"),
 }).strict()).max(20).describe("Each recommendation or main conclusion, its key sources, and search and registry declarations.");
 
 export const FUNDING_DECLARATION_GUIDANCE = "On the first finalize_research call give the key_sources list in " +

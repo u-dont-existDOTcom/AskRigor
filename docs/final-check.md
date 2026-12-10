@@ -158,8 +158,9 @@ verbatim `funding_quote`. The server compares copied wording with stored text fo
 The AI declares the funding relationship. A quote mismatch is a note.
 
 In `later_inputs.funding_recommendations`, give each recommendation or main conclusion as `recommendation` and
-list its key `sources`. Name any of those sources whose result goes against its backer's stake in `against_interest`.
-Set `independent_search` to `found`, `none_found` or `not_searched`. Give `registry_count` as `not_counted` or
+list its key `sources`. Name any of those sources whose result goes against its backer's stake in `against_interest`
+(left out, it means none). Set `independent_search` to `found`, `none_found` or `not_searched`; it has no default, and
+an entry without it is dropped with a note. Give `registry_count` as `not_counted` (the default when left out) or
 an entry with `registry` (`ctgov`), `search_query` (exactly as searched), `party`, `found`, `with_results`,
 `ended_without_results` (ended over two years ago) and `set_aside`. Include the successful registry search receipt
 in `receipts`. The panel reports when only interested parties' favourable studies support the conclusion, what was

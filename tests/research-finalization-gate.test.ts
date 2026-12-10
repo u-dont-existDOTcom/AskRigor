@@ -4453,6 +4453,29 @@ describe("funding declarations at the final check", () => {
     expect(result.next_steps.join(" ")).toContain(funding + " requires read_depth full_text_read or full_text_audited");
   });
 
+  // The review of #631 (8 Dec 2026, point 4): against_interest and registry_count take defaults; independent_search does not.
+  it("defaults a missing against_interest to none and registry_count to not_counted, and still requires independent_search", () => {
+    const { key_sources: _sources, ...base } = request;
+    const run = (recommendation: Record<string, unknown>) => finalizeResearchRaw({ ...base, later_inputs: {
+      key_sources: request.key_sources.map((key) => ({ ...key, funding: "interested_party" })),
+      funding_recommendations: [recommendation],
+    } }, options);
+    const full = run(conclusion);
+    const { against_interest: _against, registry_count: _count, ...short } = conclusion;
+    const defaulted = run(short);
+    expect(defaulted.status).toBe("ready_with_limits");
+    expect(defaulted.next_steps).toEqual(full.next_steps);
+    expect(defaulted.notes).toEqual(full.notes);
+    expect(defaulted.limits).toEqual(full.limits);
+    expect(defaulted.limits).toContain("The other trials by parties who gain from the result weren't counted.");
+    const { independent_search: _search, ...noSearch } = conclusion;
+    const missing = run(noSearch);
+    expect(missing.notes).toContain("funding_recommendations[0]: dropped as a whole, since its required " +
+      "independent_search could not be used: send it again with that field usable, or leave it out.");
+    expect(missing.limits.join(" ")).not.toContain("Only studies by parties");
+    expect(defaulted.notes?.join(" ")).not.toContain("funding_recommendations");
+  });
+
   it("does not match a reworded funding quote or use support declared for a different recommendation", () => {
     const independent = "10.1000/invented-independent";
     const funding_quote = "Le fabricant n’a pas financé l’étude.";
