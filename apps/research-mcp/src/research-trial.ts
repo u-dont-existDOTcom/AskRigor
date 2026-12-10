@@ -39,6 +39,7 @@ export const RESEARCH_TRIAL_SWITCHES = Object.freeze({
   fullProtocol: "the full-protocol line in AskRigor's first result",
   closingComparison: "the closing comparison's count of what was read and the paper's sentence",
   geminiFinalCheck: "Gemini's final check",
+  tableFacts: "facts computed from a paper's own tables when it is read",
 });
 export type ResearchTrialSwitch = keyof typeof RESEARCH_TRIAL_SWITCHES;
 export type ResearchSwitchModes = Readonly<Record<ResearchTrialSwitch, ResearchSwitchMode> & {
@@ -61,6 +62,8 @@ export const researchTrialInputSchema = z.object({
   closingComparison: z.boolean().optional(),
   geminiFinalCheck: z.boolean().default(false),
   ownAiPlanner: z.boolean().optional(),
+  // W48: optional, so a window set as before it still opens; left out, the table facts are off in the window.
+  tableFacts: z.boolean().optional(),
   minutes: z.number().int().min(0).max(RESEARCH_TRIAL_MAX_MINUTES),
 }).strict();
 export type ResearchTrialInput = z.input<typeof researchTrialInputSchema>;
@@ -140,7 +143,8 @@ export function ownAiPlannerTrial(
 
 /** What each switch comes to on this dev account now, in plain words: as the window has it, or as the server's setting does. */
 function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined): string {
-  const shown = SWITCH_NAMES.filter((name) => name !== "geminiFinalCheck" || modes[name] === "trial");
+  const shown = SWITCH_NAMES.filter((name) => (name !== "geminiFinalCheck" || modes[name] === "trial") &&
+    (name !== "tableFacts" || (modes[name] ?? "off") !== "off"));
   const descriptions = shown.map((name) => {
     const on = switchHolds(modes[name], true, window?.[name] === true);
     const why = modes[name] === "trial"
@@ -167,10 +171,13 @@ export function researchTrialText(modes: ResearchSwitchModes, window: ResearchTr
 
 /** What set_research_trial's result carries: what holds on the account now, and until when the window runs. */
 export function researchTrialState(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined) {
-  const { geminiFinalCheck, ...switches } = eachSwitch((name) => switchHolds(modes[name], true, window?.[name] === true));
+  const { geminiFinalCheck, tableFacts, ...switches } =
+    eachSwitch((name) => switchHolds(modes[name], true, window?.[name] === true));
   return {
     ...switches,
     ...(modes.geminiFinalCheck === "trial" ? { geminiFinalCheck } : {}),
+    // W48: the table facts are named only where the server has them in trial or dev.
+    ...((modes.tableFacts ?? "off") !== "off" ? { tableFacts } : {}),
     ...(modes.ownAiPlanner === "trial" ? { ownAiPlanner: ownAiPlannerTrial(modes, window) === "own_ai" } : {}),
     until: window === undefined ? null : new Date(window.until).toISOString(),
   };

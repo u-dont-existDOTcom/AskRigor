@@ -88,9 +88,9 @@ describe("a dev account's test window", () => {
     expect(windows.window("account-a")).toBeUndefined();
     expect(windows.set("account-a", { claimAccounting: true, hrpCore: false, indirectEvidence: false, minutes: 30 }))
       .toEqual({ claimAccounting: true, hrpCore: false, indirectEvidence: false, fullProtocol: false, closingComparison: false, geminiFinalCheck: false,
-        until: START + 30 * MINUTE });
+        tableFacts: false, until: START + 30 * MINUTE });
     expect(windows.window("account-a")).toEqual({ claimAccounting: true, hrpCore: false, indirectEvidence: false,
-      fullProtocol: false, closingComparison: false, geminiFinalCheck: false, until: START + 30 * MINUTE });
+      fullProtocol: false, closingComparison: false, geminiFinalCheck: false, tableFacts: false, until: START + 30 * MINUTE });
     expect(windows.window("account-b")).toBeUndefined();
     at += 30 * MINUTE - 1;
     expect(windows.window("account-a")).toBeDefined();
@@ -115,7 +115,7 @@ describe("a dev account's test window", () => {
     expect(windows.set("account-a", { claimAccounting: false, hrpCore: true, indirectEvidence: true, closingComparison: true,
       minutes: RESEARCH_TRIAL_MAX_MINUTES }))
       .toEqual({ claimAccounting: false, hrpCore: true, indirectEvidence: true, closingComparison: true, fullProtocol: false, geminiFinalCheck: false,
-        until: START + 120 * MINUTE });
+        tableFacts: false, until: START + 120 * MINUTE });
     at += 59 * MINUTE;
     expect(windows.set("account-a", { claimAccounting: true, hrpCore: true, indirectEvidence: true, minutes: 90 }))
       .toMatchObject({ until: START + 120 * MINUTE });
