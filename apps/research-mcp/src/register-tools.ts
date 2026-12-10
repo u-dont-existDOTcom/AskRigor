@@ -5828,9 +5828,10 @@ function youtubeCommunityAuditBudgets() {
 /**
  * The note for a literature result that lists a DOI with "<" or ">", as older SICI-form DOIs have (the owner regressions on
  * #412's build, judged 6 Nov 2026: q126-42-group-average found a Wiley DOI in a Europe PMC search, and the app refused it
- * at acquire_open_full_text's published doi pattern before the call reached AskRigor). The same DOI percent-escaped fits
- * that pattern, and AskRigor reads it as the DOI; its newer form in later_inputs takes it as it is. Exact: the
- * characters decide; nothing else is read.
+ * at acquire_open_full_text's published doi pattern before the call reached AskRigor). The published pattern takes them
+ * since the research record's refresh (owner answer 484b), so only an app holding the older list refuses one: the same
+ * DOI percent-escaped fits that older pattern, and AskRigor reads it as the DOI; its newer form in later_inputs takes it
+ * as it is. Exact: the characters decide; nothing else is read.
  */
 export function angleBracketDoiNote(data: unknown): string {
   const records = Array.isArray(data) ? data : [data];
@@ -5841,8 +5842,8 @@ export function angleBracketDoiNote(data: unknown): string {
       ? candidates.map((candidate: unknown) => (candidate as { doi?: unknown } | null)?.doi) : [])];
   }).filter((doi): doi is string => typeof doi === "string" && /[<>]/u.test(doi)))];
   if (dois.length === 0) return "";
-  return ` ${dois.length === 1 ? "A DOI listed here has" : "DOIs listed here have"} "<" or ">", which ` +
-    "acquire_open_full_text's published doi pattern refuses: give it there with %3C for \"<\" and %3E for \">\" (" +
+  return ` ${dois.length === 1 ? "A DOI listed here has" : "DOIs listed here have"} "<" or ">", which an app with an ` +
+    "older AskRigor tool list refuses at acquire_open_full_text: there, give it with %3C for \"<\" and %3E for \">\" (" +
     `${dois.slice(0, 3).map(escapedDoi).join(", ")}), which AskRigor reads as the DOI, or as it is in later_inputs.doi.`;
 }
 

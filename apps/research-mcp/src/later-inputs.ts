@@ -265,8 +265,9 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "draws_on_youtube_comments as that call had it.")
   },
   // The owner regressions on #412's build (judged 6 Nov 2026): doi's newer form, which takes the "<" and ">" of older
-  // SICI-form DOIs, refused by the published pattern before a call reaches AskRigor. Percent-escaped (%3C, %3E), such a DOI
-  // fits the published field too.
+  // SICI-form DOIs, refused by the older published pattern before a call reaches AskRigor. Percent-escaped (%3C, %3E), such
+  // a DOI fits that older field too. The published pattern takes them since the research record's refresh (owner answer
+  // 484b); this form stays for apps that hold the older list.
   acquire_open_full_text: {
     doi: runtimeActionDoiSchema.optional()
       .describe("doi's newer form, given here or at the top level, not both: a DOI with \"<\" or \">\", as older " +

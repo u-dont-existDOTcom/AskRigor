@@ -31,3 +31,17 @@ describe("the final check's two waiting descriptions", () => {
       .toEqual({ type: "string" });
   });
 });
+
+describe("acquire_open_full_text's published doi pattern", () => {
+  const SICI = "10.1002/(SICI)1099-0000(19990101)1:1<1::AID-SYN1>3.0.CO;2-X";
+  it.each(["mcp", "claude"] as const)("takes an older SICI-form DOI on %s, and still refuses a space", async (surface) => {
+    const pattern = new RegExp((await input(surface, "acquire_open_full_text")).properties!.doi!.pattern!, "u");
+    expect(pattern.test(SICI)).toBe(true);
+    expect(pattern.test(SICI.replaceAll("<", "%3C").replaceAll(">", "%3E"))).toBe(true);
+    expect(pattern.test("10.1002/two words")).toBe(false);
+  });
+
+  it("is not on Gemini's list, whose doi is a plain string", async () => {
+    expect((await input("gemini", "acquire_open_full_text")).properties!.doi).not.toHaveProperty("pattern");
+  });
+});

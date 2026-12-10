@@ -142,9 +142,11 @@ describe("DOIs with \"<\" or \">\"", () => {
     expect(acquireUnpaywallFullText.mock.calls.map((call) => (call as unknown[])[0])).toEqual([CANONICAL, CANONICAL]);
   });
 
-  it("is taken by the tool's runtime form, while its published pattern stays as the tool lists froze it", () => {
-    expect(acquireOpenFullTextActionInputSchema.safeParse({ doi: SICI }).success).toBe(false);
+  // Owner answer 484b (10 Dec 2026): the published pattern takes it too, from the research record's refresh on.
+  it("is taken by the tool's published pattern and its runtime form, which still refuse a space", () => {
+    expect(acquireOpenFullTextActionInputSchema.safeParse({ doi: SICI }).success).toBe(true);
     expect(acquireOpenFullTextActionInputSchema.safeParse({ doi: ESCAPED }).success).toBe(true);
+    expect(acquireOpenFullTextActionInputSchema.safeParse({ doi: "10.1002/two words" }).success).toBe(false);
     for (const doi of [SICI, ESCAPED, `https://doi.org/${SICI}`]) {
       expect(acquireOpenFullTextRuntimeInputSchema.safeParse({ doi }).success, doi).toBe(true);
     }
@@ -154,7 +156,8 @@ describe("DOIs with \"<\" or \">\"", () => {
   it("is named, escaped, where a literature result lists one", () => {
     expect(angleBracketDoiNote([{ doi: "10.1000/plain" }])).toBe("");
     const note = angleBracketDoiNote([{ doi: CANONICAL }, { doi: "10.1000/plain" }]);
-    expect(note).toContain("acquire_open_full_text's published doi pattern refuses");
+    expect(note).toContain("which an app with an older AskRigor tool list refuses at acquire_open_full_text: there, " +
+      "give it with %3C for \"<\" and %3E for \">\"");
     expect(note).toContain(CANONICAL.replaceAll("<", "%3C").replaceAll(">", "%3E"));
     expect(note).toContain("later_inputs.doi");
     expect(angleBracketDoiNote({ resolved_doi: CANONICAL, candidates: [{ doi: CANONICAL }] })).toContain("A DOI listed here");
