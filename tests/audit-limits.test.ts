@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { STUDY_METHOD_AUDIT_DOMAINS, validateStudyMethodAudit } from "../apps/research-mcp/src/index.js";
 import {
-  AUDIT_AREA_CODE, AUDIT_AREA_LABEL, PROGRAM_NOT_DESCRIBED, auditLimitClaims, auditLimitMarks, decodeAuditLimits,
-  hasAuditLimits, type AuditArea
+  AUDIT_AREA_CODE, AUDIT_AREA_LABEL, PROGRAM_NOT_DESCRIBED, auditLimitClaims, auditLimitMarks, auditLimitsResultNote,
+  decodeAuditLimits, hasAuditLimits, type AuditArea
 } from "../apps/research-mcp/src/audit-limits.js";
 import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import { inventedAudit, inventedIndex } from "./helpers/audit-limits-fixtures.js";
@@ -155,5 +155,53 @@ describe("the receipt's claims (W49)", () => {
     expect(decodeAuditLimits({ lim: "res" })).toEqual({
       limited: ["results_uncertainty_and_analysis_flexibility"], unclear: [], undescribed: [],
     });
+  });
+});
+
+describe("the audit result's sentence (W49 point 4)", () => {
+  const sign = (claims: Parameters<typeof issueResearchReceipt>[1], kind: "study_audit" | "review_audit" = "study_audit") =>
+    issueResearchReceipt(kind, { id: PMCID, doi: DOI, status: "complete_with_unresolved_fields", ...claims },
+      { secret: SECRET });
+  const ASK = "Where the answer uses this study's result, say each beside that result, in the answer's language and " +
+    "your own words, or say why it does not bear on that result";
+  const FINAL = ", and give finalize_research an entry for each in later_inputs.audit_limits as {source, area, quote}: " +
+    "source this study's id as key_sources gives it, area the audit's area name, and quote those words as answer_draft " +
+    "has them.";
+
+  it("names each part the audit marked, by label and area name, and asks for the answer's words", () => {
+    expect(auditLimitsResultNote(sign({ lim: ["cmp", "res"], unc: ["alb"], pnd: ["int", "cmp"] }), SECRET)).toBe(
+      "This audit marked limits in: what the comparison group got (comparator_program_and_competence), the analysis " +
+      "and its uncertainty (results_uncertainty_and_analysis_flexibility). It could not establish from the paper: " +
+      "allocation, blinding and departures from the plan (allocation_blinding_and_deviations). The paper does not " +
+      `describe the treatment given or the comparison given. ${ASK}${FINAL}`);
+    expect(auditLimitsResultNote(sign({ lim: ["int"], unc: [] }), SECRET)).toBe("This audit marked limits in: what " +
+      `treatment was given and how faithfully (intervention_program_and_fidelity). ${ASK}${FINAL}`);
+    // With no limit marked, the first part names the audit itself.
+    expect(auditLimitsResultNote(sign({ lim: [], unc: ["den", "out"] }), SECRET)).toBe("This audit could not establish " +
+      "from the paper: who was counted, crossover, dropouts and missing data " +
+      "(denominators_crossover_attrition_and_missing_data), how outcomes were measured and chosen for reporting " +
+      `(outcomes_measurement_and_selective_reporting). ${ASK}${FINAL}`);
+    expect(auditLimitsResultNote(sign({ lim: [], unc: [], pnd: ["cmp"] }), SECRET))
+      .toBe(`The paper does not describe the comparison given. ${ASK}${FINAL}`);
+  });
+
+  it("says nothing when the audit marked nothing, for an older receipt, or for another kind", () => {
+    expect(auditLimitsResultNote(sign({ lim: [], unc: [] }), SECRET)).toBe("");
+    expect(auditLimitsResultNote(sign({}), SECRET)).toBe("");
+    expect(auditLimitsResultNote(sign({ lim: ["cmp"], unc: [] }, "review_audit"), SECRET)).toBe("");
+    expect(auditLimitsResultNote(issueResearchReceipt("full_text_read", { doi: DOI, lim: ["cmp"] }, { secret: SECRET }),
+      SECRET)).toBe("");
+    expect(auditLimitsResultNote(undefined, SECRET)).toBe("");
+    expect(auditLimitsResultNote(sign({ lim: ["cmp"], unc: [] }), undefined)).toBe("");
+    expect(auditLimitsResultNote(sign({ lim: ["cmp"], unc: [] }), `${SECRET}-other`)).toBe("");
+  });
+
+  it("stops at the answer's words on Gemini, whose catalog has no final check", () => {
+    const gemini = auditLimitsResultNote(sign({ lim: ["cmp"], unc: ["alb"] }), SECRET, false);
+    expect(gemini).toBe("This audit marked limits in: what the comparison group got " +
+      "(comparator_program_and_competence). It could not establish from the paper: allocation, blinding and departures " +
+      `from the plan (allocation_blinding_and_deviations). ${ASK}.`);
+    expect(gemini).not.toContain("finalize_research");
+    expect(gemini).not.toContain("later_inputs");
   });
 });

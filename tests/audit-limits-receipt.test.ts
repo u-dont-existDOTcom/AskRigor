@@ -36,7 +36,9 @@ const { STUDY_METHOD_AUDIT_DOMAINS, REVIEW_METHOD_AUDIT_DOMAINS, createValidated
   validateStudyMethodAudit } = await import("../apps/research-mcp/src/index.js");
 const { registerTools } = await import("../apps/research-mcp/src/register-tools.js");
 const { verifyResearchReceipt } = await import("../apps/research-mcp/src/research-receipts.js");
-const { PROGRAM_NOT_DESCRIBED } = await import("../apps/research-mcp/src/audit-limits.js");
+const { PROGRAM_NOT_DESCRIBED, auditLimitsResultNote } = await import("../apps/research-mcp/src/audit-limits.js");
+const { receiptReadingNote } = await import("../apps/research-mcp/src/source-reading.js");
+const { STUDY_MAP_AT_AUDIT, STUDY_MAP_AT_AUDIT_GEMINI } = await import("../apps/research-mcp/src/study-map.js");
 
 const SECRET = "audit-limits-receipt-test-secret-0123456789";
 
@@ -257,5 +259,43 @@ describe("a study audit's receipt signs what the audit marked (W49 point 3)", ()
     const validated = await call("validate_study_method_audit", { document_handle: handleOf(acquired),
       audit: inventedAudit(index, { marked: { comparator_program_and_competence: "limitation_identified" } }) });
     expect(receiptOf(validated).verified.claims).toMatchObject({ lim: ["cmp"], unc: [] });
+  });
+});
+
+describe("the audit result says what the audit marked, once (W49 point 4)", () => {
+  const textOf = (result: CallToolResult) => (result.content as Array<{ text?: string }>)[0]!.text!;
+  const marked = { allocation_blinding_and_deviations: "unclear" as const,
+    comparator_program_and_competence: "limitation_identified" as const };
+
+  it.each([["/mcp/claude", true], ["/mcp/gemini", false]] as const)("on %s, after the reading's words and the study " +
+    "map's shape, unchanged", async (surface, finalCheck) => {
+    const index = inventedIndex({ pmcid: "PMC7000449", doi: "10.5555/invented.result.2026",
+      text: "An invented study whose result text is checked." });
+    acquire.mockResolvedValue(acquisition(index));
+    const call = tools(surface);
+    const acquired = await call("acquire_open_full_text", { doi: index.source.doi });
+    const validated = await call("validate_study_method_audit", { document_handle: handleOf(acquired),
+      audit: inventedAudit(index, { marked }) });
+    const { token } = receiptOf(validated);
+    const reading = receiptReadingNote(token, SECRET, finalCheck);
+    const limits = auditLimitsResultNote(token, SECRET, finalCheck);
+    expect(limits).not.toBe("");
+    expect(textOf(validated)).toBe(`validate study method audit completed. ${reading} ` +
+      `${finalCheck ? STUDY_MAP_AT_AUDIT : STUDY_MAP_AT_AUDIT_GEMINI} ${limits}`);
+    expect(textOf(validated).split(limits)).toHaveLength(2);
+    if (!finalCheck) expect(limits).not.toContain("later_inputs");
+  });
+
+  it("adds nothing for an audit that marked nothing", async () => {
+    const index = inventedIndex({ pmcid: "PMC7000549", doi: "10.5555/invented.adequate.2026",
+      text: "An invented study whose areas were adequate." });
+    acquire.mockResolvedValue(acquisition(index));
+    const call = tools();
+    const acquired = await call("acquire_open_full_text", { doi: index.source.doi });
+    const validated = await call("validate_study_method_audit", { document_handle: handleOf(acquired),
+      audit: inventedAudit(index) });
+    const { token } = receiptOf(validated);
+    expect(textOf(validated)).toBe(`validate study method audit completed. ${receiptReadingNote(token, SECRET)} ` +
+      STUDY_MAP_AT_AUDIT);
   });
 });

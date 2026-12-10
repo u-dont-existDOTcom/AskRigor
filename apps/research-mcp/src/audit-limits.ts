@@ -1,5 +1,5 @@
 import { STUDY_METHOD_AUDIT_DOMAINS } from "./actions/study-method-audit.js";
-import type { ResearchReceiptClaims } from "./research-receipts.js";
+import { verifyResearchReceipt, type ResearchReceiptClaims } from "./research-receipts.js";
 
 /**
  * W49 (bug reports 103, 119 and 134, 10 Dec 2026): the marks a study's method audit already records, carried to the
@@ -64,6 +64,10 @@ const PROGRAMS = ["intervention", "comparator"] as const;
 export const PROGRAM_AREA: Readonly<Record<AuditProgram, AuditArea>> = Object.freeze({
   intervention: "intervention_program_and_fidelity",
   comparator: "comparator_program_and_competence"
+});
+const PROGRAM_WORDS: Readonly<Record<AuditProgram, string>> = Object.freeze({
+  intervention: "the treatment given",
+  comparator: "the comparison given"
 });
 
 /** What one study's audit marked, each list in the areas' fixed order. */
@@ -134,4 +138,31 @@ export function decodeAuditLimits(
     unclear: areas(claims.unc),
     undescribed: PROGRAMS.filter((which) => programs.has(AUDIT_AREA_CODE[PROGRAM_AREA[which]]))
   };
+}
+
+const labelled = (area: AuditArea) => `${AUDIT_AREA_LABEL[area]} (${area})`;
+const programs = (which: readonly AuditProgram[]) => which.map((program) => PROGRAM_WORDS[program]).join(" or ");
+
+/**
+ * The sentence a study audit's result adds, once, from the receipt it just signed: what it marked, and how the answer
+ * says it. Nothing for another kind of receipt, one without marks, or one from before this build. On Gemini, whose
+ * catalog has no final check, it stops at the answer's words, as readingResultNote does.
+ */
+export function auditLimitsResultNote(receipt: string | undefined, secret: string | undefined, finalCheck = true): string {
+  const verified = receipt === undefined || secret === undefined ? undefined : verifyResearchReceipt(receipt, { secret });
+  if (verified?.ok !== true || verified.kind !== "study_audit") return "";
+  const marks = decodeAuditLimits(verified.claims);
+  if (!hasAuditLimits(marks)) return "";
+  const parts: string[] = [];
+  if (marks.limited.length > 0) parts.push(`This audit marked limits in: ${marks.limited.map(labelled).join(", ")}.`);
+  if (marks.unclear.length > 0) {
+    parts.push(`${parts.length === 0 ? "This audit" : "It"} could not establish from the paper: ` +
+      `${marks.unclear.map(labelled).join(", ")}.`);
+  }
+  if (marks.undescribed.length > 0) parts.push(`The paper does not describe ${programs(marks.undescribed)}.`);
+  const say = "Where the answer uses this study's result, say each beside that result, in the answer's language and " +
+    "your own words, or say why it does not bear on that result";
+  return `${parts.join(" ")} ${say}${!finalCheck ? "." : ", and give finalize_research an entry for each in " +
+    "later_inputs.audit_limits as {source, area, quote}: source this study's id as key_sources gives it, area the " +
+    "audit's area name, and quote those words as answer_draft has them."}`;
 }

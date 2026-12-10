@@ -53,7 +53,7 @@ import {
   STUDY_LINK_GUIDANCE, STUDY_READING_DISCLOSURE
 } from "./source-reading.js";
 import { textualAbsenceNotes } from "./textual-absence.js";
-import { auditLimitClaims, auditLimitMarks, type AuditLimitSource } from "./audit-limits.js";
+import { auditLimitClaims, auditLimitMarks, auditLimitsResultNote, type AuditLimitSource } from "./audit-limits.js";
 import { materialIdentityNotes } from "./material-identities.js";
 import { europePmcRecordGroups } from "./reading-summary.js";
 import { SMALL_LITERATURE_SEARCH_NOTE, SPARSE_SEARCH_NOTE } from "./absence-searches.js";
@@ -5327,7 +5327,7 @@ async function invokeOpenFullTextMcp(
       text: `${operationId.replaceAll("_", " ")} completed.` +
         ((result.body as { access_boundary?: string; acquisition_state?: string }).acquisition_state === undefined ? "" : ` ${(result.body as { access_boundary?: string }).access_boundary ?? ""}`) + (failedLead
         ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") + openFullTextReadingNote(receipt, !gemini) +
-        studyMapShape
+        studyMapShape + openFullTextAuditLimitsNote(receipt, !gemini)
     }],
     structuredContent: result.body as Record<string, unknown>
   }, receipt);
@@ -5339,6 +5339,15 @@ async function invokeOpenFullTextMcp(
  */
 function openFullTextReadingNote(receipt: string | undefined, finalCheck: boolean): string {
   const note = receiptReadingNote(receipt, researchReceiptSecretFromEnv(), finalCheck);
+  return note === "" ? "" : ` ${note}`;
+}
+
+/**
+ * W49 (bug reports 103, 119 and 134): a study audit that marked any area says so once, from the receipt it just signed,
+ * after the reading's words and the study map's shape, and asks for the answer's words on each (audit-limits.ts).
+ */
+function openFullTextAuditLimitsNote(receipt: string | undefined, finalCheck: boolean): string {
+  const note = auditLimitsResultNote(receipt, researchReceiptSecretFromEnv(), finalCheck);
   return note === "" ? "" : ` ${note}`;
 }
 
