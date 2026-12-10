@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { checkSense, senseCheckGuidance, senseCheckInput, senseCheckText, SENSE_CHECK_RUBRIC_ID, stripSenseCheck }
@@ -182,5 +183,32 @@ describe("the instruction the person's AI gets", () => {
     expect(instruction).toContain("Without that check, leave that reader out.");
     expect(instruction).toContain("AskRigor reads no draft itself");
     expect(instruction).not.toMatch(/venice|"mode":"server"/iu);
+  });
+});
+
+describe("no model provider behind the sense check", () => {
+  const source = new URL("../apps/research-mcp/src/", import.meta.url);
+  const specifiers = (file: string) => [...readFileSync(new URL(file, source), "utf8")
+    .matchAll(/(?:^|\n)\s*(?:import|export)\b[^;]*?\bfrom\s+"([^"]+)"|\bimport\(\s*"([^"]+)"\s*\)/gu)]
+    .map((match) => match[1] ?? match[2]!);
+
+  it("imports no provider, SDK or network module anywhere in the sense check's own module graph", () => {
+    const seen = new Set<string>();
+    const packages = new Set<string>();
+    const pending = ["sense-check.ts", "sense-check-history.ts"];
+    while (pending.length > 0) {
+      const file = pending.pop()!;
+      if (seen.has(file)) continue;
+      seen.add(file);
+      for (const specifier of specifiers(file)) {
+        if (specifier.startsWith("./")) pending.push(specifier.slice(2).replace(/\.js$/u, ".ts"));
+        else packages.add(specifier);
+      }
+      const text = readFileSync(new URL(file, source), "utf8");
+      expect(text, file).not.toMatch(/\bfetch\s*\(|https?:\/\/|process\.env\.[A-Z_]*(?:API_KEY|VENICE)/u);
+    }
+    expect([...seen].sort()).toEqual(["full-protocol.ts", "sense-check-history.ts", "sense-check.ts"]);
+    expect([...packages].sort()).toEqual(["node:crypto", "zod"]);
+    expect(existsSync(new URL("sense-check-venice.ts", source))).toBe(false);
   });
 });

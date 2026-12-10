@@ -34,6 +34,7 @@ const caller = callerFor();
 afterEach(() => {
   senseCheckHistory.clear();
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.clearAllMocks();
@@ -358,4 +359,96 @@ describe("sense check at the ordinary final-check entry points", () => {
     expect(rendered(after)).not.toContain("Synthetic sense-check failure");
     expect(checked).toHaveBeenCalledOnce();
   });
+});
+
+describe("the whole caller route with no reader setting on AskRigor's side", () => {
+  const clearReaderSettings = () => {
+    for (const name of Object.keys(process.env).filter((key) => /venice/iu.test(key))) vi.stubEnv(name, undefined);
+    expect(Object.keys(process.env).filter((key) => /venice/iu.test(key))).toEqual([]);
+  };
+
+  it("runs inspect, one reader, two companies, prepare_repair, a caller repair and a blocked replay", async () => {
+    clearReaderSettings();
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK", "dev");
+    const network = vi.fn(async () => { throw new Error("The sense check must make no network call."); });
+    vi.stubGlobal("fetch", network);
+    const call = server({ researchContributorAccessService: await accountService() });
+
+    const inspect = await call("manage_research_access", { action: "inspect" });
+    const guidance = inspect.structuredContent?.sense_check as ReturnType<typeof senseCheck.senseCheckGuidance>;
+    expect(guidance).toEqual(senseCheck.senseCheckGuidance());
+    expect(guidance.instruction).toContain("AskRigor reads no draft itself");
+    expect(JSON.stringify(inspect)).not.toMatch(/venice|"mode":"server"/iu);
+
+    // One reader: its flag stays an open note and nothing is a confirmed item to fix.
+    const oneReader = { mode: "caller", first: { ...first, company: "google", model: "synthetic-first",
+      rubric_id: guidance.rubric_id, reader_input: senseCheck.senseCheckInput(QUESTION, SENTENCE, "asked") } };
+    const single = await call("finalize_research", withDeclaration(oneReader,
+      { ...fullInput, research_target: "Which days is the office open?" }));
+    expect(["ready", "ready_with_limits"]).toContain(single.structuredContent?.status);
+    expect(single.structuredContent?.sense_check).toMatchObject({
+      route: "caller", status: "partial", reason_code: "reviewed", fix: [],
+      notes: [{ id: "f1", status: "open", kind: "does_not_follow" }],
+      readers: [{ stage: "first", origin: "caller_declared", company: "google" }],
+    });
+
+    // Two companies: both readers confirm the same kind, so it becomes an item to fix.
+    const initial = JSON.parse(JSON.stringify(await call("finalize_research", withDeclaration(caller)))) as CallToolResult;
+    const prior = initial.structuredContent!.sense_check as senseCheck.SenseCheckResult;
+    expect(prior).toMatchObject({ route: "caller", status: "complete", reason_code: "reviewed",
+      fix: [{ id: "f1", kind: "does_not_follow" }], notes: [],
+      readers: [{ stage: "first", company: "google" }, { stage: "second", company: "openai" }] });
+
+    const responses = [{ id: "f1", action: "fixed", reason: "The revision keeps to the Monday schedule." }];
+    const previous = { prior_answer: SENTENCE, prior_result: prior, responses };
+    const answer_draft = "The Monday schedule does not show whether the office opens on weekends.";
+    const revised = { ...fullInput, answer_draft,
+      round_token: initial.structuredContent!.round_token, carried_state: initial.structuredContent!.carry_forward };
+    const preparedResult = await call("finalize_research", withDeclaration({ mode: "prepare_repair", ...previous }, revised));
+    const prepared = preparedResult.structuredContent!.sense_check as senseCheck.SenseCheckResult;
+    expect(prepared).toMatchObject({ status: "unavailable", reason_code: "repair_input_ready", repair_input: expect.any(String) });
+
+    const repairInput = withDeclaration({ mode: "repair", ...previous, review: {
+      coverage: "complete", coverageReason: "", company: "anthropic", model: "synthetic-repair",
+      rubric_id: prepared.rubric_id, reader_input: prepared.repair_input,
+      verdicts: [{ id: "f1", decision: "resolved", reason: "The unsupported inference was removed." }], findings: [],
+    } }, { ...revised, round_token: preparedResult.structuredContent!.round_token,
+      carried_state: preparedResult.structuredContent!.carry_forward });
+    const repaired = await call("finalize_research", repairInput);
+    expect(repaired.structuredContent?.sense_check).toMatchObject({
+      route: "caller", status: "complete", reason_code: "reviewed", scope: "repair_and_changes",
+      repair_verdicts: [{ id: "f1", decision: "resolved" }],
+      readers: [{ stage: "repair", origin: "caller_declared", company: "anthropic" }],
+    });
+    const replay = await call("finalize_research", repairInput);
+    expect(replay.structuredContent?.sense_check).toMatchObject({ status: "unavailable", reason_code: "repair_already_attempted" });
+
+    expect(network).not.toHaveBeenCalled();
+    expect(senseCheckHistory.size()).toBe(2);
+  });
+
+  it.each([
+    { name: "mode server", declaration: { mode: "server" }, scope: "whole_answer" },
+    { name: "a repair without a review", declaration: { mode: "repair", prior_answer: SENTENCE, prior_result: {},
+      responses: [] }, scope: "repair_and_changes" },
+  ])("answers $name with the one explicit sentence, makes no network call and consumes no attempt",
+    async ({ declaration, scope }) => {
+      clearReaderSettings();
+      vi.stubEnv("ASKRIGOR_SENSE_CHECK", "dev");
+      const network = vi.fn(async () => { throw new Error("The sense check must make no network call."); });
+      vi.stubGlobal("fetch", network);
+      const call = server({ researchContributorAccessService: await accountService() });
+      const result = await call("finalize_research", withDeclaration(declaration));
+      expect(result.structuredContent?.sense_check).toMatchObject({
+        route: "caller", status: "unavailable", reason_code: "no_server_reader", scope,
+        fix: [], notes: [], readers: [], limits: [senseCheck.NO_SERVER_READER],
+      });
+      expect(result.structuredContent?.sense_check).not.toMatchObject({ status: "complete" });
+      expect(rendered(result)).toContain(`Sense check: ${senseCheck.NO_SERVER_READER}`);
+      expect(JSON.stringify(result)).not.toMatch(/venice/iu);
+      expect(network).not.toHaveBeenCalled();
+      expect(senseCheckHistory.size()).toBe(0);
+      const afterwards = await call("finalize_research", withDeclaration(caller));
+      expect(afterwards.structuredContent?.sense_check).toMatchObject({ reason_code: "reviewed" });
+    });
 });
