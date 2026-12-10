@@ -1,0 +1,117 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
+// The list each production release record pastes (AGENTS.md, Workflow): from docs/switches.json, every switch still only
+// for the owner's development accounts, and every switch for everyone that the newest release record names as off.
+// The owner, 29 Nov 2026: "make sure every time you switch something on only for me, you are testing it and not
+// forgetting about it so it doesn't stay only for me".
+//
+// Usage: npx tsx scripts/switches-report.mts [docs/audits/<date>-…-production-release.md]
+// Without an argument it reads the newest release record in docs/audits.
+
+interface SwitchEntry {
+  id: string;
+  setting: string | null;
+  who: "dev" | "dev_default" | "everyone_by_setting" | "owner_tool";
+  gates: string;
+  since: string | null;
+  finished: "yes" | "no" | "untested";
+  paid: string;
+  next_step: string | null;
+  next_step_due: string | null;
+}
+
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const AUDITS = join(ROOT, "docs/audits");
+const RECORD_NAME = /^(\d{4}-\d{2}-\d{2})-.+-production-release\.md$/u;
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+const registry = JSON.parse(readFileSync(join(ROOT, "docs/switches.json"), "utf8")) as { switches: SwitchEntry[] };
+
+/** The release time a record's opening lines state (the latest HH:MM UTC there), for records of the same day. */
+function releasedAt(text: string): string {
+  const times = [...text.split("\n").slice(0, 12).join("\n").matchAll(/\b(\d{2}:\d{2}) UTC\b/gu)].map(([, time]) => time!);
+  return times.sort().at(-1) ?? "";
+}
+
+/** The newest production release record: the latest date in its name, then the latest release time it states. */
+function newestRecord(): string {
+  const records = readdirSync(AUDITS).filter((name) => RECORD_NAME.test(name)).map((name) => {
+    const text = readFileSync(join(AUDITS, name), "utf8");
+    return { name, key: `${RECORD_NAME.exec(name)![1]} ${releasedAt(text)} ${name}` };
+  });
+  if (records.length === 0) throw new Error("No production release record in docs/audits.");
+  return join("docs/audits", records.sort((a, b) => a.key.localeCompare(b.key)).at(-1)!.name);
+}
+
+const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+
+/**
+ * The settings a record names as off, read exactly, never from prose: `NAME=off`; a list of names in backticks followed
+ * by "unset" or "not set" (as in "`A` and `B` not set"); "no `NAME` line"; or a line of the "Off for everyone" list this
+ * script prints, pasted into the record. Each with the line it is on.
+ */
+function namedOff(text: string, settings: readonly string[]): Map<string, number> {
+  const off = new Map<string, number>();
+  const name = "`(ASKRIGOR_[A-Z0-9_]+)`";
+  const list = new RegExp(`${name}(?:(?:,| and|, and) ${name})*,? (?:(?:is|are|stays|stay) )?(?:unset|not set)\\b`, "gu");
+  let pasted = false;
+  text.split("\n").forEach((line, index) => {
+    const mark = (setting: string) => { if (!off.has(setting)) off.set(setting, index + 1); };
+    if (/^#+ /u.test(line)) pasted = /^#+ Off for everyone\s*$/u.test(line);
+    for (const setting of settings) {
+      const quoted = escaped(setting);
+      if (new RegExp(`\`${quoted}=off\``, "u").test(line) || new RegExp(`\\bno \`${quoted}\` line\\b`, "u").test(line) ||
+        (pasted && new RegExp(`^- .*\`${quoted}\``, "u").test(line))) mark(setting);
+    }
+    for (const [match] of line.matchAll(list)) {
+      for (const [, setting] of match.matchAll(/`(ASKRIGOR_[A-Z0-9_]+)`/gu)) if (settings.includes(setting!)) mark(setting!);
+    }
+  });
+  return off;
+}
+
+const date = (day: string) => {
+  const [year, month, dayOfMonth] = day.split("-").map(Number);
+  return `${dayOfMonth} ${MONTHS[month! - 1]} ${year}`;
+};
+const finished = { yes: "yes", no: "no", untested: "not tested yet" } as const;
+const sentence = (text: string) => /[.!?]$/u.test(text) ? text : `${text}.`;
+
+const record = process.argv[2] === undefined ? newestRecord() : relative(ROOT, join(process.cwd(), process.argv[2]));
+const which = process.argv[2] === undefined ? "The newest release record" : "The release record";
+const recordText = readFileSync(join(ROOT, record), "utf8");
+const devOnly = registry.switches.filter(({ who }) => who === "dev" || who === "dev_default");
+const everyone = registry.switches.filter(({ who, setting }) => who === "everyone_by_setting" && setting !== null);
+const off = namedOff(recordText, everyone.map(({ setting }) => setting!));
+
+const lines: string[] = [
+  "## Still only for the owner's development accounts",
+  "",
+  `${devOnly.length} switches in docs/switches.json are only for the owner's development accounts, or start on only ` +
+    "for them. Each runs only while what switches it on holds.",
+  "",
+];
+for (const entry of devOnly) {
+  const setting = entry.setting === null ? "written into the code" : `\`${entry.setting}\``;
+  const start = entry.who === "dev_default" ? "; development accounts start on, other accounts can turn it on" : "";
+  lines.push(`- **${entry.id}** (${setting}${start}): ${sentence(entry.gates)}`);
+  lines.push(`  Since: ${entry.since ?? "no release record on main switched it on"}. Finished: ${finished[entry.finished]}. ` +
+    `Paid: ${sentence(entry.paid)}`);
+  lines.push(`  Next step${entry.next_step_due === null ? "" : `, by ${date(entry.next_step_due)}`}: ` +
+    `${entry.next_step === null ? "none recorded." : sentence(entry.next_step)}`);
+}
+lines.push("", "## Off for everyone", "");
+const named = everyone.filter(({ setting }) => off.has(setting!));
+if (named.length === 0) {
+  lines.push(`${which}, ${record}, names none of the ${everyone.length} settings for everyone as off ` +
+    "in a form this script reads exactly: `NAME=off`, `NAME` unset or not set, no `NAME` line, or this list pasted " +
+    "under the heading \"Off for everyone\".");
+} else {
+  lines.push(`Settings for everyone that ${which.toLowerCase()}, ${record}, names as off:`, "");
+  for (const entry of named) {
+    lines.push(`- **${entry.id}** (\`${entry.setting}\`, line ${off.get(entry.setting!)}): ${sentence(entry.gates)}`);
+  }
+}
+console.log(lines.join("\n"));
