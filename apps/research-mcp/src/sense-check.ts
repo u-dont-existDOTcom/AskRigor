@@ -124,9 +124,12 @@ export const SENSE_CHECK_RUBRIC_ID = senseDigest([
 
 // AskRigor reads no draft itself (the owner, 8 Dec 2026; docs/design-decisions.md). The person's own AI runs the readers and
 // AskRigor checks their declared readings in code.
-const CALLER_LINE = "Before finalize_research, use a fresh subagent in Claude Code, Codex, Gemini CLI or a GPT " +
-  "session with delegation. Give it sense_check.first_reader and literal JSON with question, question_source " +
-  '("asked" or "research_target") and answer, using the finished draft unchanged. ' +
+const CALLER_LINE = "AskRigor reads no draft itself: the readings come from readers you run. Run them only once " +
+  "finalize_research has returned ready or ready_with_limits for a draft, and give them that passing draft unchanged; " +
+  "a draft that has not passed the ordinary check gets no sense-check reading. Use a fresh subagent in Claude Code, " +
+  "Codex, Gemini CLI or a GPT session with delegation; if you cannot start one, send no sense_check and claim no sense " +
+  "check. Give it sense_check.first_reader and literal JSON with question, question_source " +
+  '("asked" or "research_target") and answer. ' +
   "Send the original question or message list as later_inputs.asked at finalization. The reader's question uses " +
   "that string trimmed at both ends, or each list item trimmed and joined with two newline characters, as the " +
   "finalizer reads it (at most 6000 characters). If asked is absent or invalid, use research_target trimmed at both ends as " +
@@ -134,24 +137,33 @@ const CALLER_LINE = "Before finalize_research, use a fresh subagent in Claude Co
   "Check each quote against that draft. If there are usable flags, ask a " +
   "reader from a different company to use sense_check.second_reader. Give the same JSON object plus candidates, " +
   "a list of IDs and exact quotation strings. Withhold the first reader's classification, reason and proposed fix. " +
-  "Use the installed claude, codex or gemini CLI with its own subscription, only if its billing mode is verified and " +
-  "the person has authorized that provider to see these words. Give it literal JSON through stdin, with a fresh " +
-  "read-only context and no tools. " +
-  'Send the unchanged answer_draft and later_inputs.sense_check with mode "caller", first and optional second ' +
+  "Use an installed claude, codex or gemini CLI as a reader only if the person has authorized that provider to see " +
+  "these words and you have checked that the run uses the person's subscription, not an API key: for claude, no " +
+  "ANTHROPIC_API_KEY, CLAUDE_CODE_USE_BEDROCK or CLAUDE_CODE_USE_VERTEX is set for the run and the init message of " +
+  'its stream-json output reports apiKeySource "none"; for codex, codex login status reports a ChatGPT sign-in and ' +
+  "no OPENAI_API_KEY or CODEX_API_KEY is set for the run; for gemini, its settings select the Google sign-in " +
+  "(oauth-personal) and no GEMINI_API_KEY, GOOGLE_API_KEY or GOOGLE_GENAI_USE_VERTEXAI is set for the run. Without " +
+  "that check, leave that reader out. Give a CLI reader literal JSON through stdin, with a fresh read-only context " +
+  "and no tools. Then call finalize_research again with the same answer_draft, unchanged, the same other inputs, the " +
+  "passing result's round_token and its carry_forward as carried_state, and later_inputs.sense_check with mode " +
+  '"caller", first and optional second ' +
   "(each JSON reply plus company: anthropic, openai, google or other, optional model, rubric_id copied from this " +
   "guidance and reader_input containing the unchanged literal JSON given to that reader). The app attaches these " +
   "fields; never ask a model to calculate a hash. They bind supplied text, not the reader's identity. Leave unusable first-reader quotations in " +
   "the declaration so the final check can report those flags as open. Leave second out when no independent verdict " +
-  "was available. After the ordinary check passes and authorized research is complete, for one repair check " +
-  "send prior_answer, the entire unchanged prior_result and responses (each active finding id, action " +
-  "fixed/disputed/unresolved, and reason). To obtain the exact caller input without a sense-check reader call, use mode " +
-  "prepare_repair. This is still an ordinary finalization round with its usual checks and effects. " +
+  "was available. For the one repair check, send the revised answer_draft with mode prepare_repair, prior_answer, " +
+  "the entire unchanged prior_result and responses (each active finding id, action fixed/disputed/unresolved, and " +
+  "reason); once that draft passes the ordinary check, the result gives sense_check.repair_input and no reader runs. " +
   "Give the returned sense_check.repair_input literally to repair_reader; do not compute offsets " +
-  "or reconstruct findings. Then resubmit with mode repair and its reply as review, with reader_input copied from " +
-  "repair_input and the rubric_id/company fields. Invalid bindings return the expected input without consuming " +
-  "the repair attempt. AskRigor reads no draft itself: a repair without review reads nothing. " +
-  "A bound repair uses the one repair attempt; a later caller repair is not accepted. " +
-  "The old text and findings are resubmitted for this call; the server keeps only their digests.";
+  "or reconstruct findings. Then resubmit the same draft with mode repair and its reply as review, with reader_input " +
+  "copied from repair_input and the rubric_id/company fields. Invalid bindings return the expected input without " +
+  "consuming the repair attempt. A bound repair uses the one repair attempt; a later repair is not accepted. " +
+  "The old text and findings are resubmitted for this call; the server keeps only their digests. " +
+  "Each of these sense-check calls is an ordinary finalize_research round and one of the turn's ten final-check " +
+  "calls: every check runs again; while card saving is on, a findings_card in it is sent to the library again, which " +
+  "keeps one card for the same findings of the same research; a research_dossier in it is sent for saving again. A " +
+  "passing result's line not to call finalize_research again in this turn does not stop these calls; make no other " +
+  "extra call.";
 
 /** The one sentence for a request that asks AskRigor to read: there is no server reader. Never a clean result. */
 export const NO_SERVER_READER = "AskRigor reads no draft itself, so the person's own AI must supply the readings " +

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { checkSense, senseCheckInput, senseCheckText, SENSE_CHECK_RUBRIC_ID, stripSenseCheck }
+import { checkSense, senseCheckGuidance, senseCheckInput, senseCheckText, SENSE_CHECK_RUBRIC_ID, stripSenseCheck }
   from "../apps/research-mcp/src/sense-check.js";
 
 afterEach(() => {
@@ -147,4 +147,40 @@ describe("partial replies from the person's readers", () => {
       }] });
       expect(result.fix.map(({ kind }) => kind)).toEqual(usable.map(({ kind }) => kind));
     });
+});
+
+describe("the instruction the person's AI gets", () => {
+  const { instruction } = senseCheckGuidance();
+
+  it("reads the draft only once the ordinary check has passed on it, then sends that same draft with the declaration", () => {
+    expect(instruction).toContain("Run them only once finalize_research has returned ready or ready_with_limits for a draft");
+    expect(instruction).toContain("a draft that has not passed the ordinary check gets no sense-check reading");
+    expect(instruction).toContain("call finalize_research again with the same answer_draft, unchanged, the same other inputs");
+    expect(instruction).toContain("round_token and its carry_forward as carried_state");
+    expect(instruction).not.toContain("Before finalize_research");
+  });
+
+  it("names what a repeated round with the same draft does", () => {
+    expect(instruction).toContain("Each of these sense-check calls is an ordinary finalize_research round");
+    expect(instruction).toContain("one of the turn's ten final-check calls");
+    expect(instruction).toContain("a findings_card in it is sent to the library again");
+    expect(instruction).toContain("a research_dossier in it is sent for saving again");
+  });
+
+  it.each([
+    ["claude", 'apiKeySource "none"', "ANTHROPIC_API_KEY"],
+    ["codex", "codex login status reports a ChatGPT sign-in", "OPENAI_API_KEY"],
+    ["gemini", "select the Google sign-in (oauth-personal)", "GEMINI_API_KEY"],
+  ])("tells the AI how to check that %s runs on the person's subscription, not an API key", (cli, subscription, key) => {
+    expect(instruction).toContain(`for ${cli}, `);
+    expect(instruction).toContain(subscription);
+    expect(instruction).toContain(key);
+  });
+
+  it("keeps the person's authorization, leaves out an unchecked reader and names no paid reader", () => {
+    expect(instruction).toContain("the person has authorized that provider to see these words");
+    expect(instruction).toContain("Without that check, leave that reader out.");
+    expect(instruction).toContain("AskRigor reads no draft itself");
+    expect(instruction).not.toMatch(/venice|"mode":"server"/iu);
+  });
 });
