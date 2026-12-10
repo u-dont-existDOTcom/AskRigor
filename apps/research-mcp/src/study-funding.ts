@@ -59,6 +59,9 @@ type RegistryCount = z.output<typeof registryCount>;
 type RegistrySearchPassed = (registry: RegistryCount["registry"], query: string) => boolean;
 
 const ONLY_INTERESTED_SUPPORT = "Only studies by parties who gain from the result support ";
+// The review of #631 (8 Dec 2026, point 3): the same note when lesser ties make up the rest of the support.
+const ONLY_INTERESTED_OR_PAID_AUTHORS_SUPPORT =
+  "Only studies by parties who gain from the result, or by authors those parties pay for other work, support ";
 const TRIALS_NOT_COUNTED = "The other trials ";
 const TRIALS_COUNTED = "The reported trial count for ";
 const TRIAL_COUNTS_DONT_ADD_UP = "The four trial counts don't add up for ";
@@ -143,12 +146,16 @@ export function checkStudyFunding({
       limits.push(`Some of the papers behind ${label} didn't say who paid.`);
     }
     const onlyInterestedInFavor = againstIds.size === 0 && statuses.every((status) => status === "interested_party");
-    if (onlyInterestedInFavor) {
+    // Every source is the interested party's or has a lesser tie to it, with at least one of each.
+    const interestedOrLesserTieInFavor = againstIds.size === 0 && statuses.includes("interested_party") &&
+      statuses.includes("lesser_tie") && statuses.every((status) => status === "interested_party" || status === "lesser_tie");
+    if (onlyInterestedInFavor || interestedOrLesserTieInFavor) {
       const search = independent_search === "none_found" ? " No study without that stake was found."
         : independent_search === "not_searched" ? " No search for one was done." : "";
-      limits.push(ONLY_INTERESTED_SUPPORT + label + "." + search);
+      const support = onlyInterestedInFavor ? ONLY_INTERESTED_SUPPORT : ONLY_INTERESTED_OR_PAID_AUTHORS_SUPPORT;
+      limits.push(support + label + "." + search);
     }
-    if (onlyInterestedInFavor || registry_count !== "not_counted") {
+    if (onlyInterestedInFavor || interestedOrLesserTieInFavor || registry_count !== "not_counted") {
       limits.push(...describeRegistryCount(registry_count, label, registrySearchPassed));
     }
   }
@@ -157,8 +164,8 @@ export function checkStudyFunding({
 
 export const isFundingLimit = (limit: string): boolean =>
   ["Who paid wasn't checked for ", "The paper didn't say who paid for ", "Who paid for the studies behind ",
-    "Some of the papers behind ", ONLY_INTERESTED_SUPPORT, TRIALS_NOT_COUNTED, TRIALS_COUNTED, TRIAL_COUNTS_DONT_ADD_UP,
-    TRIAL_SEARCH_UNMATCHED].some((prefix) => limit.startsWith(prefix));
+    "Some of the papers behind ", ONLY_INTERESTED_SUPPORT, ONLY_INTERESTED_OR_PAID_AUTHORS_SUPPORT, TRIALS_NOT_COUNTED,
+    TRIALS_COUNTED, TRIAL_COUNTS_DONT_ADD_UP, TRIAL_SEARCH_UNMATCHED].some((prefix) => limit.startsWith(prefix));
 
 type FundingFlag = z.output<typeof atlasFundingFlagSchema>;
 

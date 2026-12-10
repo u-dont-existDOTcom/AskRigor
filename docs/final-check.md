@@ -163,7 +163,10 @@ Set `independent_search` to `found`, `none_found` or `not_searched`. Give `regis
 an entry with `registry` (`ctgov`), `search_query` (exactly as searched), `party`, `found`, `with_results`,
 `ended_without_results` (ended over two years ago) and `set_aside`. Include the successful registry search receipt
 in `receipts`. The panel reports when only interested parties' favourable studies support the conclusion, what was
-declared about the search for work without that stake, and the trial count or its limit. It reports when the count
+declared about the search for work without that stake, and the trial count or its limit. When every supporting source
+is `interested_party` or `lesser_tie`, with at least one of each, and none is declared against interest, the note says
+instead that only studies by parties who gain from the result, or by authors those parties pay for other work, support
+it, followed by the same search sentence and count. It reports when the count
 lacks a matching receipt or its numbers do not add up. The model judges the stake and declares the counts.
 These limits need no extra check. An Atlas finding that cites an interested party's result declared against its
 interest does not receive the `interested_party_only` flag.

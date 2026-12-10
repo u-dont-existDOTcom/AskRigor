@@ -4414,6 +4414,33 @@ describe("funding declarations at the final check", () => {
     expect(JSON.stringify(checked)).not.toContain(funding_quote);
   });
 
+  // The review of #631 (8 Dec 2026, point 3): a lesser tie among the favourable studies gets its own note.
+  it("names authors the interested parties pay for other work when lesser ties make up the rest of the support", () => {
+    const tied = "10.1000/invented-lesser-tie";
+    const { key_sources: _sources, ...base } = request;
+    const run = (funding: readonly [string, string], against_interest: string[] = []) => finalizeResearchRaw({
+      ...base, receipts: [...request.receipts, sign("study_audit", { doi: tied })],
+      later_inputs: {
+        key_sources: [{ ...request.key_sources[0]!, funding: funding[0] },
+          { id: tied, status: "validated", read_depth: "full_text_audited", funding: funding[1] }],
+        funding_recommendations: [{ ...conclusion, sources: [source, tied], against_interest }],
+      },
+    }, options);
+    const mixed = run(["interested_party", "lesser_tie"]);
+    expect(mixed.status).toBe("ready_with_limits");
+    expect(mixed.next_steps).toEqual([]);
+    expect(mixed.limits).toContain("Only studies by parties who gain from the result, or by authors those parties pay " +
+      "for other work, support the invented option. No study without that stake was found.");
+    expect(mixed.limits).toContain("The other trials by parties who gain from the result weren't counted.");
+    expect(mixed.limits.join(" ")).not.toContain("Only studies by parties who gain from the result support");
+    expect(run(["interested_party", "interested_party"]).limits).toContain("Only studies by parties who gain from the " +
+      "result support the invented option. No study without that stake was found.");
+    for (const unchanged of [run(["lesser_tie", "lesser_tie"]), run(["interested_party", "lesser_tie"], [tied]),
+      run(["interested_party", "no_stake_found"])]) {
+      expect(unchanged.limits.join(" ")).not.toContain("Only studies by parties");
+    }
+  });
+
   it.each(["paper_doesnt_say", "no_stake_found"])("refuses %s from an abstract and shows the unchecked limit", (funding) => {
     const result = finalizeResearchRaw({ ...request, receipts: [sign("pubmed_record", { doi: source })],
       key_sources: [{ id: source, status: "lead_only", funding: "lesser_tie" as const, read_depth: "abstract_only" }], later_inputs: {
