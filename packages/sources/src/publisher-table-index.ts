@@ -1,0 +1,551 @@
+import { createHash } from "node:crypto";
+
+import { XMLParser } from "fast-xml-parser";
+
+import type { SourceClass } from "./full-text-admission.js";
+
+/**
+ * Tables found in a paper's markup, with their structure kept (W48 table facts, points 2.1 to 2.4). The markup is the
+ * admitted article's own bytes, read before the text index flattens each table into one block: for JATS, the identity-
+ * checked Europe PMC XML (the same parser settings as jats-study-index.ts; no external entity or DTD is resolved). HTML
+ * pages are not read in this build: the dependencies hold no HTML parser (docs/table-facts.md).
+ *
+ * Code decides only what the markup structure establishes: no word lists and no matching of header or caption words.
+ * Malformed or overlapping structure is refused (unsupported_table_structure), never repaired by guessing.
+ */
+
+const orderedParser = new XMLParser({
+  preserveOrder: true,
+  ignoreAttributes: false,
+  attributeNamePrefix: "@_",
+  textNodeName: "#text",
+  parseTagValue: false,
+  trimValues: false
+});
+
+/** Limits on what one document's tables may hold; past one, a table's status says the limit was reached. */
+export const TABLE_LIMITS = Object.freeze({
+  tablesPerDocument: 300,
+  cellsPerTable: 20_000,
+  cellsPerDocument: 200_000,
+  rowsPerTable: 5_000,
+  columnsPerTable: 500,
+  span: 1_000,
+  cellTextCharacters: 2_000,
+  captionCharacters: 4_000,
+  notesPerTable: 100,
+});
+
+export interface MarkupElement {
+  name: string;
+  attributes: Readonly<Record<string, string>>;
+  children: MarkupNode[];
+}
+export type MarkupNode = MarkupElement | string;
+
+/** The source class of the admitted copy, in the words of the full-text admission (full-text-admission.ts). */
+export type TableSourceClass = SourceClass;
+
+export interface TableCell {
+  /** Position of the cell in the table's cell list. */
+  index: number;
+  row: number;
+  column: number;
+  row_span: number;
+  column_span: number;
+  element: "th" | "td";
+  section: "thead" | "tbody" | "tfoot";
+  /** Which tbody (from 0) holds the cell; tfoot and thead cells have none. */
+  body: number | undefined;
+  /** The cell's original text, whitespace collapsed. */
+  text: string;
+  /** The same text without footnote marks that markup links to a note. */
+  number_text: string;
+  footnotes: string[];
+  /** A superscript or reference holding a digit that markup does not link to a note: it may change the number. */
+  unlinked_mark_with_digit: boolean;
+  /** The cell holds a nested table, which is a table of its own and not part of this grid. */
+  holds_nested_table: boolean;
+  id: string | undefined;
+  scope: string | undefined;
+  headers_attribute: string[] | undefined;
+  header: boolean;
+  /** Cells that head this cell: above it (column headers) and to its left (row headers), by markup. */
+  column_headers: number[];
+  row_headers: number[];
+  /** The cell in the first column covering this cell's rows, when there is exactly one and it is another cell. */
+  row_label: number | undefined;
+  association: "established" | "ambiguous_cell_association";
+}
+
+export interface TableNote { id?: string; label?: string; text: string }
+
+export type FoundTableStatus =
+  | { kind: "parsed" }
+  | { kind: "refused"; reason: "unsupported_table_structure" | "article_table_binding_unestablished"; detail: string }
+  | { kind: "unavailable"; reason: "markup_unavailable"; detail: string }
+  | { kind: "limit_reached"; reason: "computation_limit"; detail: string };
+
+export interface FoundTable {
+  table_id: string;
+  order: number;
+  locator: string;
+  publisher_id: string | undefined;
+  label: string | undefined;
+  caption: string | undefined;
+  section_path: string[];
+  notes: TableNote[];
+  /** The id of the table this one is nested in, when it is nested in another table's cell. */
+  nested_in: string | undefined;
+  /** The text of the enclosing table-wrap as the JATS text index flattens it, to find its source block. */
+  block_text: string | undefined;
+  status: FoundTableStatus;
+  rows: number;
+  columns: number;
+  body_count: number;
+  cells: TableCell[];
+}
+
+export interface TableDiscovery {
+  tables: FoundTable[];
+  /** Tables beyond the document limit, counted but not kept. */
+  tables_beyond_limit: number;
+}
+
+/** The article element of JATS XML as a plain markup tree. */
+export function jatsArticleTree(xml: string): MarkupElement {
+  const parsed: unknown = orderedParser.parse(xml);
+  const root = (Array.isArray(parsed) ? parsed : []).map(convertOrdered).filter(isElement);
+  const article = root.find((node) => node.name === "article");
+  if (article === undefined) throw new Error("JATS article root was missing");
+  return article;
+}
+
+function convertOrdered(node: unknown): MarkupNode | undefined {
+  if (node === null || typeof node !== "object") return undefined;
+  const record = node as Record<string, unknown>;
+  if ("#text" in record) {
+    const text = record["#text"];
+    return typeof text === "string" || typeof text === "number" ? String(text) : undefined;
+  }
+  const name = Object.keys(record).find((key) => key !== ":@");
+  if (name === undefined || name.startsWith("?")) return undefined;
+  const children = record[name];
+  const rawAttributes = record[":@"];
+  const attributes: Record<string, string> = {};
+  if (rawAttributes !== null && typeof rawAttributes === "object") {
+    for (const [key, value] of Object.entries(rawAttributes as Record<string, unknown>)) {
+      if (key.startsWith("@_") && (typeof value === "string" || typeof value === "number")) {
+        attributes[key.slice(2)] = String(value);
+      }
+    }
+  }
+  return {
+    name,
+    attributes,
+    children: Array.isArray(children)
+      ? children.map(convertOrdered).filter((child): child is MarkupNode => child !== undefined) : [],
+  };
+}
+
+export function isElement(node: MarkupNode | undefined): node is MarkupElement {
+  return node !== undefined && typeof node !== "string";
+}
+
+function childElements(element: MarkupElement, name?: string): MarkupElement[] {
+  return element.children.filter(isElement).filter((child) => name === undefined || child.name === name);
+}
+
+function descendants(element: MarkupElement, name: string): MarkupElement[] {
+  const found: MarkupElement[] = [];
+  for (const child of element.children) {
+    if (!isElement(child)) continue;
+    if (child.name === name) found.push(child);
+    found.push(...descendants(child, name));
+  }
+  return found;
+}
+
+/** All text of an element joined as jats-study-index.ts joins it (pieces separated by spaces, whitespace collapsed). */
+export function jatsBlockText(element: MarkupElement): string {
+  const pieces: string[] = [];
+  const visit = (node: MarkupElement) => {
+    for (const child of node.children) {
+      if (typeof child === "string") pieces.push(child); else visit(child);
+    }
+  };
+  visit(element);
+  return pieces.join(" ").replace(/\s+/gu, " ").trim();
+}
+
+function collapse(text: string): string {
+  return text.replace(/\s+/gu, " ").trim();
+}
+
+const BREAK_ELEMENTS = new Set(["break", "br", "p", "list-item", "li", "div"]);
+const TABLE_ELEMENTS = new Set(["table", "oasis:table"]);
+
+function isTableElement(element: MarkupElement): boolean {
+  return TABLE_ELEMENTS.has(element.name);
+}
+
+function isCalsTable(element: MarkupElement): boolean {
+  return element.name === "oasis:table" || element.name.startsWith("oasis:") ||
+    childElements(element).some((child) => child.name === "tgroup" || child.name === "oasis:tgroup");
+}
+
+interface WalkContext {
+  sectionPath: string[];
+  locator: string;
+  wrap: MarkupElement | undefined;
+  wrapText: string | undefined;
+  nestedIn: string | undefined;
+}
+
+interface PendingTable {
+  element: MarkupElement | undefined;
+  wrap: MarkupElement | undefined;
+  context: WalkContext;
+  locator: string;
+  unavailable?: string;
+}
+
+/**
+ * Every table of a JATS article, in document order: body, appendices, back matter, floats-group, table-wrap-group,
+ * alternatives and nested tables (each its own table). A table-wrap with no table element is listed as unavailable; a
+ * table in the OASIS (CALS) model is listed and refused in this build.
+ */
+export function discoverJatsTables(article: MarkupElement, contentSha256: string): TableDiscovery {
+  const footnoteIds = new Set<string>();
+  for (const note of descendants(article, "fn")) {
+    if (note.attributes.id !== undefined) footnoteIds.add(note.attributes.id);
+  }
+  const pending: PendingTable[] = [];
+  const walk = (element: MarkupElement, context: WalkContext) => {
+    const counts = new Map<string, number>();
+    for (const child of element.children) {
+      if (!isElement(child)) continue;
+      const position = (counts.get(child.name) ?? 0) + 1;
+      counts.set(child.name, position);
+      const locator = `${context.locator}/${child.name}[${position}]`;
+      if (child.name === "sec") {
+        const title = childElements(child, "title")[0];
+        const titleText = title === undefined ? "" : jatsBlockText(title);
+        walk(child, { ...context, locator, sectionPath: [...context.sectionPath, titleText || "Untitled section"] });
+        continue;
+      }
+      if (child.name === "table-wrap") {
+        const tables = descendantsStoppingAtWraps(child).filter(isTableElement);
+        const wrapContext = { ...context, locator, wrap: child, wrapText: jatsBlockText(child) };
+        if (tables.length === 0) {
+          const image = ["graphic", "inline-graphic", "media"].some((name) => descendants(child, name).length > 0);
+          pending.push({ element: undefined, wrap: child, context: wrapContext, locator,
+            unavailable: image ? "image_only_table" : "no_table_markup" });
+        }
+        walk(child, wrapContext);
+        continue;
+      }
+      if (isTableElement(child)) {
+        pending.push({ element: child, wrap: context.wrap, context, locator });
+        // Nested tables in this table's cells are tables of their own.
+        walk(child, { ...context, locator, nestedIn: locator });
+        continue;
+      }
+      walk(child, { ...context, locator });
+    }
+  };
+  for (const [region, path] of [["front", ["Front matter"]], ["body", []], ["back", ["Back matter"]],
+    ["floats-group", ["Tables and figures"]]] as const) {
+    childElements(article, region).forEach((element, index) =>
+      walk(element, { sectionPath: [...path], locator: `article/${region}[${index + 1}]`, wrap: undefined,
+        wrapText: undefined, nestedIn: undefined }));
+  }
+  for (const [index, element] of childElements(article).entries()) {
+    if (["front", "body", "back", "floats-group"].includes(element.name)) continue;
+    const position = childElements(article).slice(0, index + 1).filter((child) => child.name === element.name).length;
+    walk(element, { sectionPath: [], locator: `article/${element.name}[${position}]`, wrap: undefined, wrapText: undefined,
+      nestedIn: undefined });
+  }
+
+  const tables: FoundTable[] = [];
+  const locatorIds = new Map<string, string>();
+  let cellsInDocument = 0;
+  const kept = pending.slice(0, TABLE_LIMITS.tablesPerDocument);
+  for (const [index, entry] of kept.entries()) {
+    const order = index + 1;
+    const tableId = `tbl_${String(order).padStart(3, "0")}_${sha256(`${contentSha256}\n${entry.locator}`).slice(0, 12)}`;
+    locatorIds.set(entry.locator, tableId);
+    // A nested table shares its parent's source block but not the parent's label, caption or notes.
+    const wrap = entry.context.nestedIn === undefined ? entry.wrap : undefined;
+    const label = wrap === undefined ? undefined : textOf(childElements(wrap, "label")[0], TABLE_LIMITS.captionCharacters);
+    const caption = wrap === undefined ? undefined : textOf(childElements(wrap, "caption")[0], TABLE_LIMITS.captionCharacters);
+    const notes = wrap === undefined ? [] : tableNotes(wrap);
+    const base = {
+      table_id: tableId, order, locator: entry.locator,
+      publisher_id: wrap?.attributes.id,
+      label, caption, section_path: entry.context.sectionPath, notes,
+      nested_in: entry.context.nestedIn === undefined ? undefined : locatorIds.get(entry.context.nestedIn),
+      block_text: entry.context.wrapText,
+      rows: 0, columns: 0, body_count: 0, cells: [] as TableCell[],
+    };
+    if (entry.element === undefined) {
+      tables.push({ ...base, status: { kind: "unavailable", reason: "markup_unavailable", detail: entry.unavailable! } });
+      continue;
+    }
+    if (isCalsTable(entry.element)) {
+      tables.push({ ...base, status: { kind: "refused", reason: "unsupported_table_structure", detail: "oasis_cals_model" } });
+      continue;
+    }
+    const grid = buildGrid(entry.element, footnoteIds);
+    if ("refused" in grid) {
+      tables.push({ ...base, status: grid.refused === "limit"
+        ? { kind: "limit_reached", reason: "computation_limit", detail: grid.detail }
+        : { kind: "refused", reason: "unsupported_table_structure", detail: grid.detail } });
+      continue;
+    }
+    if (cellsInDocument + grid.cells.length > TABLE_LIMITS.cellsPerDocument) {
+      tables.push({ ...base, status: { kind: "limit_reached", reason: "computation_limit", detail: "cells_per_document" } });
+      continue;
+    }
+    cellsInDocument += grid.cells.length;
+    tables.push({ ...base, status: { kind: "parsed" }, rows: grid.rows, columns: grid.columns, body_count: grid.bodies,
+      cells: grid.cells });
+  }
+  return { tables, tables_beyond_limit: pending.length - kept.length };
+}
+
+/** Table elements inside a table-wrap, not counting those inside a nested table-wrap or nested in a table's cells. */
+function descendantsStoppingAtWraps(wrap: MarkupElement): MarkupElement[] {
+  const found: MarkupElement[] = [];
+  const visit = (element: MarkupElement) => {
+    for (const child of element.children) {
+      if (!isElement(child) || child.name === "table-wrap") continue;
+      if (isTableElement(child)) { found.push(child); continue; }
+      visit(child);
+    }
+  };
+  visit(wrap);
+  return found;
+}
+
+function textOf(element: MarkupElement | undefined, limit: number): string | undefined {
+  if (element === undefined) return undefined;
+  const text = jatsBlockText(element);
+  return text === "" ? undefined : text.slice(0, limit);
+}
+
+function tableNotes(wrap: MarkupElement): TableNote[] {
+  const notes: TableNote[] = [];
+  for (const foot of childElements(wrap, "table-wrap-foot")) {
+    const visit = (element: MarkupElement) => {
+      for (const child of childElements(element)) {
+        if (child.name === "fn") {
+          const label = textOf(childElements(child, "label")[0], 100);
+          const text = jatsBlockText({ ...child, children: child.children.filter((node) =>
+            !(isElement(node) && node.name === "label")) });
+          notes.push({ ...(child.attributes.id === undefined ? {} : { id: child.attributes.id }),
+            ...(label === undefined ? {} : { label }), text: text.slice(0, TABLE_LIMITS.captionCharacters) });
+        } else if (child.name === "p") {
+          const text = jatsBlockText(child);
+          if (text !== "") notes.push({ text: text.slice(0, TABLE_LIMITS.captionCharacters) });
+        } else {
+          visit(child);
+        }
+      }
+    };
+    visit(foot);
+  }
+  return notes.slice(0, TABLE_LIMITS.notesPerTable);
+}
+
+interface Grid { rows: number; columns: number; bodies: number; cells: TableCell[] }
+
+function parseSpan(value: string | undefined): number | undefined {
+  if (value === undefined) return 1;
+  const trimmed = value.trim();
+  if (!/^[0-9]+$/u.test(trimmed)) return undefined;
+  const span = Number(trimmed);
+  return span >= 1 && span <= TABLE_LIMITS.span ? span : undefined;
+}
+
+/**
+ * The table's grid: rows from thead, tbody and tfoot (or rows directly in the table) in document order, each cell with
+ * its row and column spans. A span that overlaps another cell or leaves its row group refuses the table.
+ */
+export function buildGrid(table: MarkupElement, footnoteIds: ReadonlySet<string>):
+  Grid | { refused: "structure" | "limit"; detail: string } {
+  interface RowEntry { element: MarkupElement; section: TableCell["section"]; body: number | undefined; group: number }
+  const rows: RowEntry[] = [];
+  let bodies = 0;
+  let group = 0;
+  let implicitBody: number | undefined;
+  for (const child of childElements(table)) {
+    if (child.name === "thead" || child.name === "tbody" || child.name === "tfoot") {
+      const body = child.name === "tbody" ? bodies++ : undefined;
+      group += 1;
+      for (const row of childElements(child, "tr")) rows.push({ element: row, section: child.name, body, group });
+      implicitBody = undefined;
+    } else if (child.name === "tr") {
+      if (implicitBody === undefined) { implicitBody = bodies++; group += 1; }
+      rows.push({ element: child, section: "tbody", body: implicitBody, group });
+    }
+  }
+  if (rows.length > TABLE_LIMITS.rowsPerTable) return { refused: "limit", detail: "rows_per_table" };
+  const groupEnd = new Map<number, number>();
+  rows.forEach((row, index) => groupEnd.set(row.group, index + 1));
+  const occupied = new Map<number, Set<number>>();
+  const taken = (row: number, column: number) => occupied.get(row)?.has(column) === true;
+  const cells: TableCell[] = [];
+  let columns = 0;
+  for (const [rowIndex, row] of rows.entries()) {
+    let column = 0;
+    for (const cellElement of childElements(row.element)) {
+      if (cellElement.name !== "th" && cellElement.name !== "td") continue;
+      while (taken(rowIndex, column)) column += 1;
+      const rowSpan = parseSpan(cellElement.attributes.rowspan);
+      const columnSpan = parseSpan(cellElement.attributes.colspan);
+      if (rowSpan === undefined || columnSpan === undefined) return { refused: "structure", detail: "invalid_span" };
+      if (rowIndex + rowSpan > groupEnd.get(row.group)!) return { refused: "structure", detail: "span_leaves_row_group" };
+      if (column + columnSpan > TABLE_LIMITS.columnsPerTable) return { refused: "limit", detail: "columns_per_table" };
+      for (let r = rowIndex; r < rowIndex + rowSpan; r += 1) {
+        for (let c = column; c < column + columnSpan; c += 1) {
+          if (taken(r, c)) return { refused: "structure", detail: "overlapping_cells" };
+          let set = occupied.get(r);
+          if (set === undefined) { set = new Set(); occupied.set(r, set); }
+          set.add(c);
+        }
+      }
+      if (cells.length >= TABLE_LIMITS.cellsPerTable) return { refused: "limit", detail: "cells_per_table" };
+      const content = cellContent(cellElement, footnoteIds);
+      const headersAttribute = cellElement.attributes.headers?.trim();
+      cells.push({
+        index: cells.length, row: rowIndex, column, row_span: rowSpan, column_span: columnSpan,
+        element: cellElement.name, section: row.section, body: row.body,
+        text: content.text, number_text: content.numberText, footnotes: content.footnotes,
+        unlinked_mark_with_digit: content.unlinkedDigit, holds_nested_table: content.nested,
+        id: cellElement.attributes.id, scope: cellElement.attributes.scope?.trim().toLowerCase(),
+        headers_attribute: headersAttribute === undefined || headersAttribute === "" ? undefined
+          : headersAttribute.split(/\s+/u),
+        header: cellElement.name === "th" || row.section === "thead",
+        column_headers: [], row_headers: [], row_label: undefined, association: "established",
+      });
+      column += columnSpan;
+      columns = Math.max(columns, column);
+    }
+  }
+  associateHeaders(cells);
+  return { rows: rows.length, columns, bodies, cells };
+}
+
+/** A cell's text, and its text without footnote marks that markup links to a note. */
+function cellContent(cell: MarkupElement, footnoteIds: ReadonlySet<string>):
+  { text: string; numberText: string; footnotes: string[]; unlinkedDigit: boolean; nested: boolean } {
+  let text = "";
+  let numberText = "";
+  const footnotes: string[] = [];
+  let unlinkedDigit = false;
+  let nested = false;
+  const linkedReference = (element: MarkupElement) =>
+    element.name === "xref" && (element.attributes.rid ?? "").split(/\s+/u).some((id) => footnoteIds.has(id));
+  const onlyLinkedReferences = (element: MarkupElement) => element.children.every((child) =>
+    typeof child === "string" ? child.trim() === "" : linkedReference(child));
+  const visit = (element: MarkupElement, inMark: boolean) => {
+    for (const child of element.children) {
+      if (typeof child === "string") {
+        text += child;
+        if (!inMark) numberText += child;
+        continue;
+      }
+      if (isTableElement(child)) { nested = true; text += " "; numberText += " "; continue; }
+      if (BREAK_ELEMENTS.has(child.name)) { text += " "; if (!inMark) numberText += " "; }
+      const linked = linkedReference(child) || (child.name === "sup" && onlyLinkedReferences(child) &&
+        child.children.some((node) => isElement(node)));
+      if (linked) {
+        for (const reference of [child, ...descendants(child, "xref")]) {
+          if (linkedReference(reference)) footnotes.push(...(reference.attributes.rid ?? "").split(/\s+/u)
+            .filter((id) => footnoteIds.has(id)));
+        }
+      } else if ((child.name === "sup" || child.name === "xref") && /\p{Nd}/u.test(jatsBlockText(child))) {
+        unlinkedDigit = true;
+      }
+      visit(child, inMark || linked);
+      if (BREAK_ELEMENTS.has(child.name)) { text += " "; if (!inMark) numberText += " "; }
+    }
+  };
+  visit(cell, false);
+  return { text: collapse(text).slice(0, TABLE_LIMITS.cellTextCharacters),
+    numberText: collapse(numberText).slice(0, TABLE_LIMITS.cellTextCharacters),
+    footnotes: [...new Set(footnotes)], unlinkedDigit, nested };
+}
+
+function overlaps(startA: number, spanA: number, startB: number, spanB: number): boolean {
+  return startA < startB + spanB && startB < startA + spanA;
+}
+
+function contains(startA: number, spanA: number, startB: number, spanB: number): boolean {
+  return startA <= startB && startB + spanB <= startA + spanA;
+}
+
+/**
+ * Which header cells head each cell, by markup: a headers attribute's ids when the cell has one; otherwise column headers
+ * (header cells in thead, th with scope col or colgroup, or th in a row of header cells only) above it, and row headers
+ * (th with scope row or rowgroup, or th in a row that also has data cells) to its left. A cell that spans past a column
+ * header's columns, or a headers attribute naming no cell, makes the association ambiguous.
+ */
+function associateHeaders(cells: TableCell[]): void {
+  const rows = new Map<number, TableCell[]>();
+  for (const cell of cells) {
+    for (let r = cell.row; r < cell.row + cell.row_span; r += 1) {
+      const list = rows.get(r) ?? [];
+      list.push(cell);
+      rows.set(r, list);
+    }
+  }
+  const headerRow = (cell: TableCell) => (rows.get(cell.row) ?? []).filter((other) => other.row === cell.row)
+    .every((other) => other.header);
+  const columnHeader = (cell: TableCell) => cell.header && (cell.section === "thead" || cell.scope === "col" ||
+    cell.scope === "colgroup" || (cell.scope === undefined && headerRow(cell)));
+  const rowHeader = (cell: TableCell) => cell.header && cell.section !== "thead" && (cell.scope === "row" ||
+    cell.scope === "rowgroup" || (cell.scope === undefined && !headerRow(cell)));
+  const byId = new Map<string, TableCell>();
+  for (const cell of cells) if (cell.id !== undefined && !byId.has(cell.id)) byId.set(cell.id, cell);
+  for (const cell of cells) {
+    if (cell.headers_attribute !== undefined) {
+      const named = cell.headers_attribute.map((id) => byId.get(id));
+      if (named.some((header) => header === undefined || header === cell)) {
+        cell.association = "ambiguous_cell_association";
+      } else {
+        for (const header of named as TableCell[]) {
+          if (header.row + header.row_span <= cell.row) cell.column_headers.push(header.index);
+          else cell.row_headers.push(header.index);
+        }
+      }
+    } else {
+      for (const header of cells) {
+        if (header === cell) continue;
+        if (columnHeader(header) && header.row + header.row_span <= cell.row &&
+            overlaps(header.column, header.column_span, cell.column, cell.column_span)) {
+          if (!contains(header.column, header.column_span, cell.column, cell.column_span)) {
+            cell.association = "ambiguous_cell_association";
+          }
+          cell.column_headers.push(header.index);
+        }
+        if (!cell.header && rowHeader(header) && header.column + header.column_span <= cell.column &&
+            contains(header.row, header.row_span, cell.row, cell.row_span)) {
+          cell.row_headers.push(header.index);
+        }
+      }
+    }
+    if (cell.column > 0) {
+      const labels = cells.filter((other) => other.column === 0 &&
+        overlaps(other.row, other.row_span, cell.row, cell.row_span));
+      if (labels.length === 1 && contains(labels[0]!.row, labels[0]!.row_span, cell.row, cell.row_span)) {
+        cell.row_label = labels[0]!.index;
+      }
+    }
+  }
+}
+
+function sha256(value: string): string {
+  return createHash("sha256").update(value, "utf8").digest("hex");
+}
