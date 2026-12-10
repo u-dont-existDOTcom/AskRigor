@@ -2,22 +2,29 @@
 
 **Protocol set before the runs · 30 November 2026**
 
+**Third arm added · 10 December 2026** (owner answer 497b). The first two arms, their switch and their checks are
+as set on 30 November.
+
 The question is whether the same research questions get answers as good on every important point when the person's
 ChatGPT plans the work. Compare the answers first. Measure how long planning takes and what AskRigor pays for it
-in both arms. Use the results for this development account and these questions.
+in each arm. Use the results for this development account and these questions.
 
-## The two arms
+## The arms
 
 | Arm | What happens |
 | --- | --- |
 | Paid planner | AskRigor sends its existing planning request to Claude. Keep its model, rubric, search retry and spending controls. |
 | ChatGPT plans | AskRigor returns the same rubric and reply shape to ChatGPT. ChatGPT uses its own web search for the screen, makes a plan and sends it back. AskRigor checks the plan and returns the normal research menu inputs. |
+| ChatGPT plans, AskRigor's planner adds | As in the ChatGPT arm until AskRigor accepts ChatGPT's checked plan. AskRigor then sends that plan, with the same planning rules and inputs, to the paid planner and asks only for what is missing or wrong. The additions come after ChatGPT's tasks on the menu, each line starting "Added by AskRigor's planner:", and the result lists them apart with why each was added. Nothing of ChatGPT's plan is changed. The research runs on ChatGPT's plan plus the additions. |
 
 The switch starts off. The build recognizes `ASKRIGOR_OWN_AI_PLANNER=trial` on a separate development instance.
 It applies only to signed-in development accounts with an open test window. Use the existing
 `manage_research_access` action `set_research_trial`. In `later_inputs.researchTrial` set `ownAiPlanner`
 to `false` for the paid arm or `true` for the ChatGPT arm. Give the other trial settings their same values and
 use a window long enough for the whole run, within the existing two-hour maximum. End it with `minutes: 0`.
+For the third arm set `ownAiPlanner` and `ownAiPlanAdditions` both to `true`. Left out, `ownAiPlanAdditions` is
+off, so a window set as for the first two arms runs them as before. AskRigor refuses it without `ownAiPlanner: true`,
+on any account but a signed-in development account, and while the server's switch is not `trial`.
 Only one run should use this account and window at a time. The tests use simulated provider replies.
 
 ### What AskRigor checks
@@ -43,6 +50,21 @@ If ChatGPT has no web search or still cannot return a usable plan after a correc
 arguments. AskRigor then gives its ordinary screen and menu guidance and reports the fallback. No Claude
 planning call is made. If the window ends or the receipt fails to match, stop that run and record what happened.
 
+### What the third arm adds
+
+AskRigor asks for additions only after it has accepted ChatGPT's checked plan, and only for a plan in lane research:
+tasks added to a light look-up would change its lane, which is ChatGPT's. The request goes to the paid planner with
+its model, effort, web search, daily cap and calls per account, and the same inputs and rubric as a paid plan, with
+ChatGPT's plan added and one fixed instruction: keep that plan as written and reply only with what it is missing or
+gets wrong, at most four tasks. AskRigor reads only the reply's shape. An addition never replaces, rewords or
+reorders a task of ChatGPT's plan, and is never marked as the open discovery search. The registration that carries
+the checked plan reports the addition call's cost and time, whether it came from the hour's memory, and whether
+additions were made, none were needed, or the call was skipped and why. A skipped or unusable addition leaves
+ChatGPT's plan to run alone.
+
+**Cost.** The third arm adds one addition call per question, 15 in all: about USD 0.60 to 1.35 more Claude credit,
+not yet measured for this use (4 to 9 cents a call, what a plan has cost in past runs).
+
 ## Freeze the private case list
 
 Use the original prompts and any necessary preceding messages from the owner's private AskRigor pages.
@@ -59,49 +81,58 @@ grading notes disagree. Separate key points from secondary observations and free
 and date. Keep the case list, prompts, answer keys, timings, grading key and chat exports in the private
 owner pages. The public draft holds the method only.
 
-## Run each pair
+The third arm uses the same saved questions, inputs, clarification replies and answer keys. Each question is run
+once in each arm: 15 more research chats for the third arm, 45 in all.
+
+## Run each question in each arm
 
 1. Pin the build and planning rubric, the owner's ChatGPT model and thinking setting, the research style
    and check-back allowance. Use the same account, tool permissions and source access throughout. Disable
    memory and carryover from other chats. Use a fresh ChatGPT conversation for every run. Turn off learning
-   from prior menus for the trial. Keep all other research switches identical across the pair.
+   from prior menus for the trial. Keep all other research switches identical across the arms.
 2. Before opening answers, shuffle the case order with a recorded random seed. For each case, make a
-   separate random draw for which arm runs first. Save the resulting order and a separate key mapping
+   separate random draw for the order in which its arms run. Save the resulting order and a separate key mapping
    neutral labels to arms in the private pages. The grader gets neither.
 3. Select the arm in the test window and verify the returned setting before opening the chat. End any pause
    on the paid planner first. On the paid arm require a fresh planning call. Its registration result reports
    whether it reused a cached plan. Check the setup is clear of a previous paid run for the same prompt
    before starting, or let the existing cache expire first. Do not change the prompt to avoid the cache.
-   A cache hit, refused paid plan, expired window or wrong arm is a recorded comparison gap.
+   A cache hit, refused paid plan, expired window or wrong arm is a recorded comparison gap. On the third
+   arm, verify that the window returns `ownAiPlanAdditions: true` and require a fresh addition call: the
+   registration that carries the checked plan reports it. Additions from the hour's memory, or an addition
+   call skipped for any reason but a light look-up, are a recorded comparison gap for the third arm.
 4. In the fresh chat, give the saved input verbatim. Use only the prewritten reply if a clarification is
    needed. Log whether it was needed and whether progress depended on unavailable information. Apply
-   the same research procedure in both arms. For the final check in both, use the existing caller
+   the same research procedure in every arm. For the final check in each, use the existing caller
    readings setting (`later_inputs.ai_readings: "caller"`) to isolate the paid planning cost.
    Use `later_inputs.findings_save: "off"` on planning and final-check calls. Verify saving was off and
    do not submit findings, dossiers, research maps or lessons from the comparison.
 5. Log elapsed time from sending the first quick-answer registration to receiving the first usable
    `plan_research` decision or the paid planner's step-aside result. Include the screen and repairs in
    this clock. Log time spent waiting on a person separately, and record the planning time without that
-   wait. Also record the paid planner's own milliseconds, both answers' total time, and corrections and
+   wait. Also record the paid planner's own milliseconds, each answer's total time, and corrections and
    tool failures. The paid registration reports the planner's cost in US dollars, including its own
    search retry. Record the returned cost and cache status. If the provider timed out, distinguish a reserved
    amount from an observed cost. An unavailable amount is unknown. The
-   ChatGPT arm adds zero AskRigor planning cost. Log ChatGPT subscription usage separately where visible.
-6. Save both complete answers once. Keep incomplete runs, missing receipts, safety limits, and fallback
+   ChatGPT arm adds zero AskRigor planning cost. In the third arm the planning clock includes the addition
+   call; record its returned cost and milliseconds as that arm's AskRigor planning cost. Log ChatGPT
+   subscription usage separately where visible.
+6. Save each arm's complete answer once. Keep incomplete runs, missing receipts, safety limits, and fallback
    outcomes alongside them. Do not choose among retries by reading their answers. Fix a setup failure
    before starting the comparison. If it affects a run that already started, keep the run and mark the
    comparison gap.
 
 ## Grade the answers blind
 
-Give an independent Claude session the frozen key points and the two answers per question under neutral,
+Give an independent Claude session the frozen key points and the three answers per question under neutral,
 randomized labels. Omit planning records, timing, cost, tool metadata and source-of-plan references. Keep
 the answer's actual conclusions, safety cautions, evidence, citations, limitations, and any clarification
 that affected what it answered. Have Claude cite passages and grade every point as **met**, **partial**,
 **missed**, or **contradicted**, in that order from best to worst. Grade each answer against the saved
 expectations first. Lock the grades before revealing the arms.
 
-After locking the answer grades, give Claude the frozen case questions and the two anonymized plans.
+After locking the answer grades, give Claude the frozen case questions and the three anonymized plans. The
+third arm's plan is ChatGPT's plan with the additions after it, their addition marks removed.
 For each plan, have Claude independently judge whether the question required open discovery and the
 treatment-options checklist and record whether each applicable step appears in the right order. Use the
 question and plan as evidence for these judgments. Use the original answer grades for the pass bar
@@ -114,6 +145,10 @@ inconclusive. Grade a fallback answer when available and label it as fallback. I
 the checked ChatGPT plan matched the paid planner for that question. Report the per-question answers and
 grades alongside the planning time and cost for each arm.
 
+The third arm's answers are graded blind in the same pass, against the same key points, and reported point by
+point beside the other two arms' answers. This plan sets no pass bar for the third arm: that is the owner's to
+set, before the runs.
+
 ## Owner decisions and independent check
 
 - **Release the draft build for the comparison?** Recommend an isolated development instance once Claude
@@ -123,6 +158,9 @@ grades alongside the planning time and cost for each arm.
 - **Run the paired ChatGPT comparison, including the paid planning calls?** Recommend first rehearsing
   the procedure with simulated plans, then running the fixed set after the owner approves the paid runs
   under his existing spending limits.
+- **Add the third arm?** Decided 10 December 2026 (owner answer 497b): run it with the other two, graded
+  blind with them, with 15 more research chats and about USD 0.60 to 1.35 more Claude credit, not yet
+  measured for this use. The switch for it starts off. Its pass bar is still the owner's to set.
 
 Give Claude the exact draft diff, verification results and this protocol for the build review. After the
 runs, have a Claude session check the blinded grades, the key after grades were locked, planning receipts,
