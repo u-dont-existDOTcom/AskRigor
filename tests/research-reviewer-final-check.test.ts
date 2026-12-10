@@ -496,3 +496,77 @@ describe("a light look-up's final check is not reviewed (owner answer 302, 14 No
       expect(planned).toHaveLength(1);
     });
 });
+
+describe("collecting a long review at the final check", () => {
+  const quote = "30 of 100 versus 10 of 100 at 12 weeks: NNT 9.";
+  async function fixture(blocked: boolean) {
+    const service = await accounts();
+    const release = Promise.withResolvers<void>();
+    const crossed = Promise.withResolvers<void>();
+    const create = vi.fn(async (body: Anthropic.Beta.MessageCreateParamsNonStreaming) => {
+      await release.promise;
+      const packet = JSON.parse(body.messages[0]!.content as string);
+      if (packet.part_reviews) crossed.resolve();
+      return { model: "claude-opus-5-5", stop_reason: "end_turn",
+        usage: { input_tokens: 20, output_tokens: 30 },
+        content: [{ type: "text", text: JSON.stringify({ gaps: [GAPS[1]], duplicates: [] }) }],
+      } as Anthropic.Beta.BetaMessage;
+    });
+    const reviewer = createResearchReviewer({ env: { ASKRIGOR_RESEARCH_REVIEWER: "on",
+      ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: "/synthetic/key" }, readFile: () => "sk-ant-api03-synthetic-only-0123456789abcdef",
+      client: () => ({ beta: { messages: { create } } }), log: () => undefined });
+    const finalize = tool("finalize_research", { researchContributorAccessService: service, researchReviewer: reviewer });
+    const input = request({ answer_draft: request().answer_draft + "\n" + quote + "\n" + "detail ".repeat(3700),
+      ...(blocked ? { binary_results: [{ quote, outcome: "response", better: "more", option: "drug", option_events: 30,
+        option_total: 100, comparator: "placebo", comparator_events: 10, comparator_total: 100, follow_up: "12 weeks",
+        nnt: 9 }] } : {}) });
+    const first = await finalize(input);
+    const again = (previous: Result, patch = {}) => finalize({ ...input, ...patch,
+      round_token: previous.structuredContent?.round_token, carried_state: previous.structuredContent?.carried_state });
+    const finish = async () => { release.resolve(); await crossed.promise; await new Promise(resolve => setImmediate(resolve)); };
+    return { first, again, finish, input, create, finalize };
+  }
+  it("keeps every signed field and the open steps across three collections, then counts a real edit", async () => {
+    const { first, again, finish, input } = await fixture(true);
+    expect(notesOf(first).at(-1)).toContain("is running");
+    expect(first.structuredContent).toMatchObject({ status: "not_ready", round: { number: 1 } });
+    let last = first;
+    for (let i = 0; i < 3; i++) {
+      last = await again(last);
+      expect(last.structuredContent).toMatchObject({ status: "not_ready", round_token: first.structuredContent!.round_token,
+        next_steps: first.structuredContent!.next_steps, findings_card: first.structuredContent!.findings_card,
+        receipts_verified: first.structuredContent!.receipts_verified });
+    }
+    const changed = { answer_draft: input.answer_draft + " revised" };
+    const next = await again(last, changed);
+    expect(next.structuredContent).toMatchObject({ status: "not_ready", round: { number: 2 } });
+    expect(notesOf(next).at(-1)).toContain("is running");
+    await finish();
+    const collected = await again(next, changed);
+    expect(collected.structuredContent?.round_token).toBe(next.structuredContent?.round_token);
+    expect(notesOf(collected).at(-1)).toContain("draft sent at the earlier check");
+    const repeated = await again(collected, changed);
+    expect(repeated.structuredContent).toMatchObject({ status: "stopped", round: { number: 3 } });
+    expect(notesOf(repeated).join(" ")).not.toContain("sectioned review");
+  });
+  it("keeps first-pass guidance and the revision check when the first pass only collects", async () => {
+    const { first, again, finish, input } = await fixture(false);
+    await finish();
+    const collected = await again(first);
+    expect(collected.structuredContent?.status).toBe(first.structuredContent?.status);
+    expect(collected.structuredContent?.round_token).toBe(first.structuredContent?.round_token);
+    expect(collected.structuredContent?.turn_already_passed).toBeUndefined();
+    expect(text(collected)).toContain(PASSING_NOTES_HEADING);
+    expect(notesOf(collected).at(-1)).toContain("sectioned review");
+    const last = await again(collected, { answer_draft: input.answer_draft + " revised" });
+    expect(last.structuredContent?.turn_already_passed).toBe(true);
+  });
+  it("delivers on a changed last check with the earlier draft and fix-now wording", async () => {
+    const { first, again, finish } = await fixture(false);
+    await finish();
+    const last = await again(first, { answer_draft: request().answer_draft });
+    expect(last.structuredContent?.turn_already_passed).toBe(true);
+    expect(notesOf(last).at(-1)).toContain("draft sent at the earlier check");
+    expect(notesOf(last).at(-1)).toContain("no further check in this turn");
+  });
+});

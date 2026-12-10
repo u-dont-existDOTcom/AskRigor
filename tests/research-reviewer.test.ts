@@ -242,18 +242,10 @@ describe("AskRigor's own review of a draft: the call", () => {
     expect(RESEARCH_REVIEWER_LIMITS.answer).toBe(24_000);
   });
 
-  it("does not send a partial draft to the whole-answer review or consume the account's call", async () => {
+  it("sends the exact short boundary whole and gives its review only once for the question", async () => {
     const made = reviewer({ env: { ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS: "1",
       ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE: STATE_FILE }, now: () => TODAY });
-    const draft = `${"あ".repeat(RESEARCH_REVIEWER_LIMITS.answer - 1)}😀`;
-    const skipped = await made.reviewer.review({ researchTarget: SOURCE.researchTarget, answer: draft }, "account-a");
-    expect(made.bodies).toEqual([]);
-    expect(made.files.writes).toEqual([]);
-    expect(skipped).toEqual({ reviewing: { status: "skipped", reason: "draft_over_limit" }, costUsd: 0, milliseconds: 0 });
-    expect(answerReviewNote(skipped)).toBe(
-      "The optional whole-answer review was skipped because the full draft exceeds its input limit. The ordinary final check still applies.");
-    expect(made.logs).toEqual(["draft_over_limit"]);
-
+    const draft = "あ".repeat(RESEARCH_REVIEWER_LIMITS.answer - 1) + "😀";
     const exact = "a".repeat(RESEARCH_REVIEWER_LIMITS.answer - 2) + "😀";
     const reviewed = await made.reviewer.review({ researchTarget: SOURCE.researchTarget, answer: exact }, "account-a");
     expect(reviewed.reviewing.status).toBe("reviewed");

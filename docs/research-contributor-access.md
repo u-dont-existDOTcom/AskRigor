@@ -1061,7 +1061,7 @@ from before this release cannot read a stored row that holds a link (`infra/livi
 
 ### AskRigor's own review of a draft answer, on dev accounts (owner answer 301a, 13 November 2026)
 
-On a dev account, with the call switched on, `finalize_research` given an answer draft also makes one Claude API call
+On a dev account, with the call switched on, `finalize_research` given a draft through 24,000 UTF-16 units makes one Claude API call
 of AskRigor's own that reads the person's words and the draft, may run two web searches, and names up to three gaps:
 what this person would most likely have to ask next because the draft left it out, buried it, or put it more strongly
 or more weakly than its own evidence supports (`apps/research-mcp/src/research-reviewer.ts`, whose rubric
@@ -1073,8 +1073,7 @@ status, next steps, receipts and findings card are the same with it as without i
   A registration result that carries the planner's texts says, while the review is on, to give it again at the final
   check with any later message of the person's about the question. Absent or unusable, the review reads the research
   target alone; it never makes a problem or a step. On any other account it is not used.
-- **What it sends to Anthropic.** Today's date, the person's words (or null), the research target and the draft cut
-  to 24,000 characters; no account key, receipt or other declaration.
+- **What it sends to Anthropic.** Today's date, the person's words (or null), the research target and the draft. A long draft is reviewed in parts with a shared outline. A cross-part call sees the opening and part findings. Presence checks read full parts and quote the text that covers a possible omission.
 - **What comes back.** What the searches showed a good answer names, which the reply must give first so that it
   rests on a search (the note does not carry it), and gaps, each with what is missing or wrong, the follow-up the person would otherwise ask, what
   to add, and its kind (`missing`, `wrong`, `overstated` or `understated`); at most three are kept, and a gap with an
@@ -1085,7 +1084,7 @@ status, next steps, receipts and findings card are the same with it as without i
   says the review found nothing.
 - **Once per question.** Keyed by a digest of the model, the effort, the rubric's version, the account key and the
   person's words (or the research target): while a call for it runs, and for an hour after it gave a review, the
-  same question's next final check gets no review and no note, with no call and no count. A call that ended without a
+  same question gets no second review. A long review reports progress and delivers its findings once at a later final check. A call that ended without a
   review frees it.
 - **A "preliminary" answer that does not say what is left** (rubric 2026-11-14.1, AskRigor#458). The review's fifth
   point: a draft that calls itself preliminary, provisional or a first pass, or ends on more research being needed,
@@ -1118,9 +1117,7 @@ status, next steps, receipts and findings card are the same with it as without i
   with the wrong comparison; at medium effort it searched every time (three drafts): 23 to 39 seconds, 7 to 10 US
   cents a review, no gap for the look-up. So the effort is medium, and the time limit 60 seconds.
 - **What it costs and keeps.** Paid from the owner's monthly Claude API credit
-  (`governance/chat-work-authority-policy.json`, `OWNER_ANSWER_301A`). AskRigor stores nothing it sends or receives
-  (`docs/privacy-data-map.md`): only the question key's digest, in process memory for the hour, and the day's
-  numbers, in process memory and in the state file when one is named.
+  (`governance/chat-work-authority-policy.json`, `OWNER_ANSWER_301A`). Long-review findings wait only in process memory for collection, for up to one hour. Collection deletes them. The question key's digest suppresses a second review for the hour after delivery. The signed round token can identify an interrupted review after a restart. The optional state file holds the day's numbers.
 - **Not done.** The call record does not yet show whether a final check was reviewed (since owner answer 303a it keeps
   the lane of the planning call's plan, below, and nothing else of its outcome). The Atlas account page does not list
   the review.

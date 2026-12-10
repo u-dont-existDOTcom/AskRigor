@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 import Anthropic from "@anthropic-ai/sdk";
@@ -46,7 +46,8 @@ import {
  * day's counts and their state file. Paid from the owner's monthly Claude API credit under
  * governance/chat-work-authority-policy.json's OWNER_ANSWER_301A, beneath its own daily cap in USD, which with the
  * meaning judge's and the planner's stays within the owner's USD 7 a day (OWNER_DAILY_CEILING_WITH_REVIEW_USD), and a number of
- * calls per account and day. AskRigor stores nothing it sends or receives here: the key's digest and the day's numbers
+ * calls per account and day. Long-review findings wait in process memory until collection or one hour, whichever comes
+ * first. Only a content-free restart ticket rides in the signed round token. The key's digest and the day's numbers
  * stay in process memory, and the numbers also in the state file when ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE names one
  * (the same format as the planner's, in its own file).
  */
@@ -170,8 +171,9 @@ export interface AnswerReview {
 // light_lane (owner answer 302, 14 November 2026): finalize_research makes no review of a light look-up's draft, whose
 // plan gave it one task and one final check; the review is never called, so it counts nothing.
 export type ResearchReviewerSkipReason = "off" | "daily_budget" | "account_limit" | "timeout" | "refusal" | "error" |
-  "unreadable" | "given_before" | "light_lane" | "draft_over_limit";
+  "unreadable" | "given_before" | "light_lane" | "interrupted";
 export type ResearchReviewing =
+  | { status: "running"; elapsedMs: number }
   | { status: "reviewed"; review: AnswerReview }
   | { status: "skipped"; reason: ResearchReviewerSkipReason; unreviewedParts?: string[] };
 
@@ -193,13 +195,20 @@ export interface ResearchReviewerCall {
   usage?: { input: number; output: number; cacheWrite: number; cacheRead: number; searches: number };
 }
 
+export interface LongReviewRound {
+  pendingAtEntry: boolean;
+  ticket?: string;
+}
 export interface ResearchReviewer {
   readonly enabled: boolean;
   /** The day's cap in USD while it is on (ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD). */
   readonly dailyCapUsd?: number;
   /** How many new calls one account gets a day (ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS). */
   readonly accountDailyCalls?: number;
-  review(source: ResearchReviewerSource, accountKey: string): Promise<ResearchReviewerCall>;
+  review(source: ResearchReviewerSource, accountKey: string, round?: {
+    previousTicket?: string;
+    onLongReview: (round: LongReviewRound) => void;
+  }): Promise<ResearchReviewerCall>;
 }
 
 /** The part of the official SDK's client the review uses, as the planner's, so tests can pass a fake one. */
@@ -259,7 +268,7 @@ export function answerReviewOf(reply: unknown, searches: number, key = "\u0000")
 }
 
 /** Why a review did not run, in plain words, for the note the final check adds. */
-const NOT_RUN_WORDS: Readonly<Record<Exclude<ResearchReviewerSkipReason, "off" | "given_before" | "light_lane" | "draft_over_limit">,
+const NOT_RUN_WORDS: Readonly<Record<Exclude<ResearchReviewerSkipReason, "off" | "given_before" | "light_lane" | "interrupted">,
   string>> = {
   daily_budget: "its budget for today is used up",
   account_limit: "this account's reviews for today are used up",
@@ -289,18 +298,24 @@ const NOTHING_FOUND = "AskRigor's own review of this draft found nothing this pe
  * the review found nothing, or that it did not run and why. A review that is off, was given before for the same
  * question, or was not made for a light look-up (owner answer 302), adds nothing.
  */
-export function answerReviewNote(call: Pick<ResearchReviewerCall, "reviewing">): string | undefined {
+export function answerReviewNote(call: Pick<ResearchReviewerCall, "reviewing">, lastCheck = false): string | undefined {
   const { reviewing } = call;
+  if (reviewing.status === "running") {
+    return "AskRigor's review of this long draft is running (" + Math.floor(reviewing.elapsedMs / 1000) +
+      " seconds elapsed). Before answering, call finalize_research again in about two minutes, with the revised " +
+      "or original draft, to collect the points.";
+  }
   if (reviewing.status === "reviewed") {
     const { gaps, sectioned } = reviewing.review;
     if (sectioned) {
-      const lines = ["AskRigor’s sectioned review of this long draft."];
+      const lines = ["AskRigor’s sectioned review of this long draft. These points concern the draft sent at the earlier " +
+        "check. Some may already be fixed."];
       if (gaps.length) {
         lines.push(REVIEW_HEAD);
         for (const [i, gap] of gaps.entries()) {
           lines.push(`${i + 1}. [${sectioned.pointLabels[i]}] "${gap.next_question}" ${gap.what} To fix: ${gap.add}`);
         }
-        lines.push(REVIEW_TAIL);
+        lines.push(lastCheck ? "Fix these points in the answer now, with no further check in this turn." : REVIEW_TAIL);
       } else {
         lines.push("The completed readings found no points to raise. This is advice and the check’s result stands.");
       }
@@ -315,8 +330,8 @@ export function answerReviewNote(call: Pick<ResearchReviewerCall, "reviewing">):
   if (reviewing.reason === "off" || reviewing.reason === "given_before" || reviewing.reason === "light_lane") {
     return undefined;
   }
-  if (reviewing.reason === "draft_over_limit") {
-    return "The optional whole-answer review was skipped because the full draft exceeds its input limit. The ordinary final check still applies.";
+  if (reviewing.reason === "interrupted") {
+    return "AskRigor’s review of the long draft did not finish before the service restarted. A new check may start it again.";
   }
   if (reviewing.unreviewedParts?.length) {
     return "AskRigor's own review of this draft did not run; the check's result stands. Parts not reviewed: " +
@@ -404,6 +419,21 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
   const client = (dependencies.client ?? sdkClient)({ apiKey, workspaceId: workspace, timeoutMs });
   // Each question reviewed: the digest of its key, with the time its review is forgotten (infinite while it runs) and the
   // call it belongs to. Nothing of the question or the review is kept.
+  type Job = { started: number; ticket: string; expires: number; result?: ResearchReviewerCall };
+  const jobs = new Map<string, Job>();
+  // Share three slots across simultaneous long reviews. A queued stage also observes its review's deadline.
+  const active = new Set<Promise<unknown>>();
+  const boot = randomBytes(8).toString("hex");
+  const reported = new Set<string>();
+  const ticketFor = (hash: string, instance: string, started: string) =>
+    [instance, started, createHash("sha256").update(JSON.stringify([hash, instance, started])).digest("hex")].join(".");
+  // The timer closes over digests only. Delivery removes the result immediately.
+  function expireJob(hash: string, ticket: string) {
+    const timer = setTimeout(() => {
+      if (jobs.get(hash)?.ticket === ticket) jobs.delete(hash);
+    }, HOUR);
+    timer.unref?.();
+  }
   const given = new Map<string, { until: number; call: object }>();
   let day = "";
   let spent = 0;
@@ -503,21 +533,74 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
     }
   }
 
+  function remember(hash: string, call = {}) {
+    given.set(hash, { until: now() + HOUR, call });
+    const forget = setTimeout(() => { if (given.get(hash)?.call === call) given.delete(hash); }, HOUR);
+    forget.unref?.();
+  }
+
+  async function runLong(hash: string, job: Job, source: ResearchReviewerSource) {
+    const reservedOn = day;
+    spent += RESERVED_USD;
+    save();
+    const controller = new AbortController();
+    const deadline = setTimeout(() => controller.abort(), 240_000);
+    let costUsd = 0;
+    try {
+      const { runSectionedReview, sectionCaller } = await import("./sectioned-review.js");
+      const call = sectionCaller({ client, model, effort, timeoutMs, signal: controller.signal,
+        recordReply: cost => { costUsd += cost; } });
+      const stopped = new Promise<void>(resolve => controller.signal.addEventListener("abort", () => resolve(), { once: true }));
+      const result = await runSectionedReview(source, reservedOn, async request => {
+        while (!controller.signal.aborted && active.size >= 3) await Promise.race([...active, stopped]);
+        if (controller.signal.aborted) return undefined;
+        const stage = call(request);
+        active.add(stage);
+        try { return await stage; } finally { active.delete(stage); }
+      }, apiKey);
+      job.result = { reviewing: result.reviewing, costUsd, milliseconds: now() - job.started };
+    } catch {
+      job.result = skipped("error");
+    } finally {
+      clearTimeout(deadline);
+      turnDay();
+      if (day === reservedOn) { spent = Math.max(0, spent + costUsd - RESERVED_USD); save(); }
+      job.expires = now() + HOUR;
+      expireJob(hash, job.ticket);
+    }
+  }
+
   return {
     enabled: true,
     dailyCapUsd: cap,
     accountDailyCalls: accountCalls,
-    async review(source, accountKey) {
+    async review(source, accountKey, round) {
       const current = now();
       // Keyed by the account and the question: the person's words when given, otherwise the research target.
       const hash = createHash("sha256").update(JSON.stringify([model, effort, RESEARCH_REVIEWER_RUBRIC_VERSION,
         accountKey, source.asked ?? source.researchTarget])).digest("hex");
-      // The reviewer judges omissions from the whole answer. A prefix cannot support that judgment.
-      if (source.answer.length > RESEARCH_REVIEWER_LIMITS.answer) {
-        const previous = given.get(hash);
-        if (previous !== undefined && previous.until > current) return skipped("given_before");
-        log("draft_over_limit");
-        return skipped("draft_over_limit");
+      const pending = jobs.get(hash);
+      if (pending && pending.expires > current) {
+        if (!pending.result) {
+          round?.onLongReview({ pendingAtEntry: true, ticket: pending.ticket });
+          return { reviewing: { status: "running", elapsedMs: current - pending.started }, costUsd: 0, milliseconds: 0 };
+        }
+        jobs.delete(hash);
+        round?.onLongReview({ pendingAtEntry: true });
+        if (pending.result.reviewing.status === "reviewed") remember(hash);
+        return pending.result;
+      }
+      if (pending) jobs.delete(hash);
+      const previous = round?.previousTicket;
+      if (previous && !reported.has(previous)) {
+        const [instance, at] = previous.split(".");
+        if (instance && at && instance !== boot && current < Number(at) + HOUR &&
+            previous === ticketFor(hash, instance, at) && !given.has(hash)) {
+          round?.onLongReview({ pendingAtEntry: true });
+          reported.add(previous);
+          setTimeout(() => reported.delete(previous), HOUR).unref?.();
+          return skipped("interrupted");
+        }
       }
       turnDay();
       for (const [entry, kept] of given) if (kept.until <= current) given.delete(entry);
@@ -537,6 +620,14 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
           if (Number.isFinite(kept.until)) { given.delete(entry); break; }
         }
       }
+      if (source.answer.length > RESEARCH_REVIEWER_LIMITS.answer) {
+        const ticket = ticketFor(hash, boot, String(current));
+        const job = { started: current, ticket, expires: Infinity };
+        jobs.set(hash, job);
+        round?.onLongReview({ pendingAtEntry: false, ticket });
+        void runLong(hash, job, source);
+        return { reviewing: { status: "running", elapsedMs: 0 }, costUsd: 0, milliseconds: 0 };
+      }
       const call = {};
       given.set(hash, { until: Number.POSITIVE_INFINITY, call });
       let result: ResearchReviewerCall | undefined;
@@ -548,9 +639,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
           if (result?.reviewing.status === "reviewed") {
             // The review is made once: for the hour after it was given, the question is not reviewed again. It leaves
             // memory at the hour, also when no later call comes to sweep it out.
-            given.set(hash, { until: now() + HOUR, call });
-            const forget = setTimeout(() => { if (given.get(hash)?.call === call) given.delete(hash); }, HOUR);
-            forget.unref?.();
+            remember(hash, call);
           } else {
             // A call that ended without a review frees the key, so the next final check may try again.
             given.delete(hash);

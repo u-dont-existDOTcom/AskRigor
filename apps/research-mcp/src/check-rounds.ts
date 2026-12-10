@@ -63,6 +63,8 @@ const roundStateSchema = z.object({
   // starts without a round token, so without it.
   passed: z.literal(true).optional(),
   comparison: comparisonSchema.optional(),
+  reviewTicket: z.string().max(128).optional(),
+  lastReviewCheck: z.literal(true).optional(),
   fullResearch: fullResearchStateSchema.optional()
 }).strict();
 type RoundState = z.output<typeof roundStateSchema>;
@@ -220,12 +222,25 @@ export function advanceCheckRound(steps: readonly CheckStep[], options: {
   now: Date;
   wholeList?: boolean;
   countRound?: boolean;
+  collectReview?: boolean;
+  reviewTicket?: string;
+  lastReviewCheck?: boolean;
   comparison?: RoundComparison;
   fullResearch?: FullResearchState;
 }): RoundOutcome {
   // Tool-state limits become caveats at their source in the gate, never work for this turn's round tracker.
   steps = steps.filter(({ deferUntilNextTurn }) => deferUntilNextTurn !== true);
   const previous = options.call.previous;
+  if (options.collectReview && previous) {
+    const counts = new Map(previous.steps);
+    const wasStuck = new Set(previous.stuck);
+    const open: CheckStep[] = [], stuck: CheckStep[] = [];
+    for (const step of steps) {
+      const id = digestOf(step.kind, step.text);
+      (wasStuck.has(id) ? stuck : open).push({ ...step, consecutive: counts.get(id) ?? 1 });
+    }
+    return { status: "open", round: previous.n, open, stuck, token: issueRoundToken(previous, options.secret) };
+  }
   const round = Math.min(Math.max(1, (previous?.n ?? 0) + (options.countRound === false ? 0 : 1)), CHECK_ROUND_LIMIT);
   const counts = new Map(previous?.steps ?? []);
   const stuckBefore = new Set(previous?.stuck ?? []);
@@ -273,6 +288,8 @@ export function advanceCheckRound(steps: readonly CheckStep[], options: {
     steps: [...nextCounts].slice(0, MAX_TRACKED_STEPS),
     stuck: [...stuckDigests].slice(-MAX_TRACKED_STEPS),
     ...(passed ? { passed: true as const } : {}),
+    ...(options.reviewTicket === undefined ? {} : { reviewTicket: options.reviewTicket,
+      ...(options.lastReviewCheck ? { lastReviewCheck: true as const } : {}) }),
     ...(options.comparison === undefined ? {} : { comparison: options.comparison }),
     ...(options.fullResearch === undefined ? {} : { fullResearch: options.fullResearch })
   };

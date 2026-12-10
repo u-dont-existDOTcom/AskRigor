@@ -8,6 +8,14 @@ How to use this:
 4. Owner answer numbers (such as "240a") point to the owner's private decisions page; the protocols, docs and release records here hold the detail.
 5. Add an entry whenever the owner decides something a later change could undo by accident.
 
+## Collecting a long-draft review
+
+On 10 December 2026 the owner confirmed that an unchanged final check collecting a pending long review keeps its
+signed round state. Counting the two-minute wait would spend the revision check after a pass or advance a stuck
+step before the AI received the advice. The existing input digests identify a collection. Genuine revisions use
+ordinary accounting. Keeping a second server-side copy of the round state was also considered. The signed token
+already provides that state.
+
 ## Atlas research requests
 
 **Propose new investigations separately from findings; complement rather than replace existing research registries and funding platforms.**

@@ -1906,6 +1906,8 @@ export const finalizeResearchPublishedOutputSchema = finalizeResearchRetainedOut
 export type FinalizeResearchOutput = z.output<typeof finalizeResearchOutputSchema>;
 
 export interface FinalizeResearchOptions {
+  /** Set by the reviewer for this invocation, before any asynchronous gate lookups. */
+  longReview?: { pendingAtEntry: boolean; ticket?: string };
   secret: string | undefined;
   secondReading?: { status: "ran"; findings: SecondReaderFinding[] } | { status: "skipped"; reason: string };
   /**
@@ -2301,8 +2303,6 @@ export function finalizeResearch(
   // pass in the same turn. The round token keeps it for the turn, through later calls that don't pass (12 Nov, the
   // review: a pass, an edited draft that failed, then its fix, read as a first pass); the carried state's turn and last
   // status cover a round token issued before it kept it.
-  const passedEarlierThisTurn = turnPassedBefore(callRound) || (carried?.turn === callRound.turn &&
-    (carried.last_status === "ready" || carried.last_status === "ready_with_limits"));
   if (carried?.research_plan !== undefined &&
       researchTargetDigest(carried.research_plan.research_target) === researchTargetDigest(input.research_target)) {
     input.open_leads ??= carried.research_plan.open_leads;
@@ -5042,12 +5042,18 @@ export function finalizeResearch(
 
   // Owner answer 172a: at most ten rounds in a turn, and a step that comes back unchanged three rounds running is no
   // longer asked for. The steps left stay in next_steps; a stopped check has none, and says why in `stopped`.
+  const collection = options.longReview?.pendingAtEntry === true && comparison.delta?.inputs_changed.length === 0;
+  const passedEarlierThisTurn = collection ? callRound.previous?.lastReviewCheck === true : (turnPassedBefore(callRound) || (carried?.turn === callRound.turn &&
+    (carried.last_status === "ready" || carried.last_status === "ready_with_limits")));
   const checkRound = advanceCheckRound(
     checkSteps,
     {
       ...roundOptions,
       call: callRound,
       countRound: checkSteps.length > 0,
+      collectReview: collection,
+      lastReviewCheck: checkSteps.length === 0 && passedEarlierThisTurn && !fullResearchPending,
+      ...(options.longReview?.ticket === undefined ? {} : { reviewTicket: options.longReview.ticket }),
       comparison: comparison.comparison,
       ...(fullResearchPending ? { fullResearch: { scope: fullResearchScope, pending: [...pendingKeys] } } : {})
     }
