@@ -135,7 +135,9 @@ describe("exact input and provenance for whole-answer declarations", () => {
     const accepted = await checkSense(declaration, answer, QUESTION, options());
     expect(accepted.status).toBe("complete");
     expect(accepted.draft_sha256).toBe(createHash("sha256").update(answer).digest("hex"));
-    for (const changed of [answer.normalize("NFD"), answer.replace("\n", "\r\n"), `${answer} `]) {
+    // Unicode form, the one line ending and a trailing space: each changes the bytes, so none is bound.
+    for (const changed of [answer.normalize("NFD"), answer.replaceAll("\n", "\r\n"), `${answer} `]) {
+      expect(changed).not.toBe(answer);
       const rejected = await checkSense(declaration, changed, QUESTION, options());
       expect(rejected).toMatchObject({ status: "unavailable", reason_code: "unbound_input" });
       expect(rejected.input_sha256).not.toBe(accepted.input_sha256);
