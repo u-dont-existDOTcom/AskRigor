@@ -179,9 +179,11 @@ describe("AskRigor's own review at the final check (owner answer 301a)", () => {
 
   // The fixture holds the four complete R0 and R1 strings from the frozen replay on #655.
   it.each([
-    { state: "one gap", reviewer: memoryReviewer(() => ({
-      status: "reviewed", review: { gaps: GAPS.slice(0, 1), searches: 1 },
-    })).reviewer, expected: passWording.R1 },
+    { state: "one gap first delivered on the repeat pass", reviewer: memoryReviewer(
+      vi.fn<() => ResearchReviewerCall["reviewing"]>()
+        .mockReturnValueOnce({ status: "skipped", reason: "timeout" })
+        .mockReturnValue({ status: "reviewed", review: { gaps: GAPS.slice(0, 1), searches: 1 } }),
+    ).reviewer, expected: { first: passWording.R0.first, repeat: passWording.R1.repeat } },
     { state: "no review", reviewer: OFF, expected: passWording.R0 },
     { state: "no gaps", reviewer: memoryReviewer(() => ({
       status: "reviewed", review: { gaps: [], searches: 1 },

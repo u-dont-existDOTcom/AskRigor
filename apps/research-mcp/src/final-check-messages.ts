@@ -101,22 +101,23 @@ export function firstPassMessages(hasReviewGaps: boolean) {
 
 // A pass after a pass in the same turn (finalize_research's turn_already_passed), known from the carried state and the
 // round token without stored state.
-export function repeatPassMessages(hasReviewGaps: boolean) {
+export function repeatPassMessages(gaps: "none" | "current" | "earlier") {
+  const review = gaps === "earlier" ? "AskRigor's own review named at this turn's earlier check" : "AskRigor's own review names";
   const guidance = `This turn's check had already passed before this call (${PASS_SCOPE}), so this ` +
     "result is the turn's last check: give this checked answer_draft now, word for word, followed only by the lines " +
     "this result gives for its end, and don't call finalize_research again in this turn; make in the answer, with no " +
     "further check, any fix its notes and limits call for, " +
-    (hasReviewGaps ? "the gaps AskRigor's own review names included, " : "") +
+    (gaps === "none" ? "" : `the gaps ${review} included, `) +
     "and add no closing questions the checked draft doesn't have. " +
     `${WORD_FOR_WORD_IS_NOT_A_CHANGE.charAt(0).toUpperCase()}${WORD_FOR_WORD_IS_NOT_A_CHANGE.slice(1)}.`;
   const notesHeading = "Notes about the call (this turn's check had already passed: a note asking you to add or " +
     "resend an input is for a later answer; a note saying something in the answer is wrong" +
-    (hasReviewGaps ? REVIEW_GAP_IN_NOTES : "") + " is fixed in the answer, with no further check in this turn):";
+    (gaps === "none" ? "" : `, or a gap ${review},`) + " is fixed in the answer, with no further check in this turn):";
   return { guidance, notesHeading };
 }
 
 export const { guidance: FIRST_PASS_GUIDANCE, notesHeading: PASSING_NOTES_HEADING } = firstPassMessages(false);
-export const { guidance: REPEAT_PASS_GUIDANCE, notesHeading: REPEAT_PASS_NOTES_HEADING } = repeatPassMessages(false);
+export const { guidance: REPEAT_PASS_GUIDANCE, notesHeading: REPEAT_PASS_NOTES_HEADING } = repeatPassMessages("none");
 // Greptile's review of 12 Nov 2026 (P2): REPEAT_PASS_GUIDANCE says not to call finalize_research again, while the notes
 // of the same result could still end "check the answer again" (on a dev account a new concern from the meaning judge
 // adds such a note after an earlier pass), and the result still asked for closing questions, which the guidance says

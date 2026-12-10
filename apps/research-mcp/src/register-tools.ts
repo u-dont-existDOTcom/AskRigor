@@ -342,7 +342,9 @@ import {
   studyMethodAuditRouteOutputSchema
 } from "./actions/open-full-text-route.js";
 import type { ReportedFiguresCheck } from "./actions/study-method-audit.js";
-import { CHECK_ROUND_LIMIT, readCheckRound, roundBinding, STOPPED_CHECK_REPORT_OFFER, STUCK_AFTER_ROUNDS } from "./check-rounds.js";
+import {
+  CHECK_ROUND_LIMIT, readCheckRound, recordRoundReviewGaps, roundBinding, STOPPED_CHECK_REPORT_OFFER, STUCK_AFTER_ROUNDS
+} from "./check-rounds.js";
 import {
   COMMUNITY_SKIP_CAVEAT_START,
   HARM_NOT_CHECKED_CAVEAT_START,
@@ -3586,8 +3588,18 @@ function defineResearchOperations(
       const card = result.findings_card;
       const analyses = result.analyses_saved;
       const passing = result.status === "ready" || result.status === "ready_with_limits";
+      let earlierReviewGaps = false;
+      if (result.round_token !== undefined && checkedInput !== undefined && secret !== undefined &&
+          (hasReviewGaps || result.turn_already_passed === true)) {
+        const round = recordRoundReviewGaps(result.round_token, hasReviewGaps, {
+          secret, bind: roundBinding(checkedInput.research_target), now: new Date(),
+        });
+        result.round_token = round.token;
+        earlierReviewGaps = round.namedEarlier;
+      }
       const passMessages = result.turn_already_passed === true
-        ? repeatPassMessages(passing && hasReviewGaps) : firstPassMessages(passing && hasReviewGaps);
+        ? repeatPassMessages(hasReviewGaps ? "current" : earlierReviewGaps ? "earlier" : "none")
+        : firstPassMessages(passing && hasReviewGaps);
       const reportedModel = checkedInput?.reported_model;
       const provenance = passing ? checkedAnswerProvenance(
         options.runningVersions ?? await versionPayload().then(runningVersionsOf, () => undefined),

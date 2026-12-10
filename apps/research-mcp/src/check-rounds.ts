@@ -62,6 +62,7 @@ const roundStateSchema = z.object({
   // so a pass after a pass, an edited draft that failed and its fix is still known as the turn's repeat pass. A new turn
   // starts without a round token, so without it.
   passed: z.literal(true).optional(),
+  reviewGaps: z.literal(true).optional(),
   comparison: comparisonSchema.optional(),
   fullResearch: fullResearchStateSchema.optional()
 }).strict();
@@ -190,6 +191,16 @@ function verifyRoundToken(token: string | undefined, secret: string, bind: strin
   }
 }
 
+/** The review finishes after the gate issued this token. Mark only a verified round, without advancing it. */
+export function recordRoundReviewGaps(token: string, namedHere: boolean, options: {
+  secret: string; bind: string; now: Date;
+}): { token: string; namedEarlier: boolean } {
+  const state = verifyRoundToken(token, options.secret, options.bind, options.now);
+  const namedEarlier = state?.reviewGaps === true;
+  if (state === undefined || !namedHere || namedEarlier) return { token, namedEarlier };
+  return { token: issueRoundToken({ ...state, reviewGaps: true }, options.secret), namedEarlier };
+}
+
 export interface CheckRound {
   turn: string;
   previous?: RoundState;
@@ -273,6 +284,7 @@ export function advanceCheckRound(steps: readonly CheckStep[], options: {
     steps: [...nextCounts].slice(0, MAX_TRACKED_STEPS),
     stuck: [...stuckDigests].slice(-MAX_TRACKED_STEPS),
     ...(passed ? { passed: true as const } : {}),
+    ...(previous?.reviewGaps && previous.comparison?.scope === options.comparison?.scope ? { reviewGaps: true as const } : {}),
     ...(options.comparison === undefined ? {} : { comparison: options.comparison }),
     ...(options.fullResearch === undefined ? {} : { fullResearch: options.fullResearch })
   };
