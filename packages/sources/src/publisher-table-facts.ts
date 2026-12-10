@@ -1,6 +1,6 @@
 import {
-  discoverJatsTables, jatsArticleTree,
-  type FoundTable, type TableCell, type TableNote, type TableSourceClass,
+  discoverHtmlTables, discoverJatsTables, jatsArticleTree,
+  type FoundTable, type HtmlTableBinding, type TableCell, type TableDiscovery, type TableNote, type TableSourceClass,
 } from "./publisher-table-index.js";
 import {
   decideDecimalMark, decimalText, decimalToNumber, isWholeDecimal, numberTokens, PERCENT_SIGNS, readToken,
@@ -143,7 +143,18 @@ export interface TableFactsSource {
 
 /** The facts of a JATS article's tables. Throws on unparseable markup; the caller turns that into a failed document. */
 export function buildJatsTableFacts(xml: string, source: TableFactsSource): TableFactsDocument {
-  const discovery = discoverJatsTables(jatsArticleTree(xml), source.content_sha256);
+  return factsOf(discoverJatsTables(jatsArticleTree(xml), source.content_sha256), source);
+}
+
+/**
+ * The facts of an admitted HTML page's tables, each bound to the admitted article by markup or refused
+ * (article_table_binding_unestablished). Throws on a failure; the caller turns that into a failed document.
+ */
+export function buildHtmlTableFacts(html: string, source: TableFactsSource, binding: HtmlTableBinding): TableFactsDocument {
+  return factsOf(discoverHtmlTables(html, source.content_sha256, binding), source);
+}
+
+function factsOf(discovery: TableDiscovery, source: TableFactsSource): TableFactsDocument {
   let factsInDocument = 0;
   const tables = discovery.tables.map((table) => {
     const entry = computeTable(table, TABLE_FACT_LIMITS.factsPerDocument - factsInDocument);
@@ -163,7 +174,11 @@ export function unavailableTableFacts(source: TableFactsSource, kind: "failed" |
   };
 }
 
-/** Each table's source block: the first block at or after the previous one whose text is the table's, or holds it. */
+/**
+ * Each table's source block, at or after the previous table's: the table block whose text is the table's (JATS: the
+ * flattened table-wrap); otherwise the one block that holds the table's text exactly (HTML: its caption). A table with no
+ * such block, or with its text in more than one block, has no anchor: its facts follow the last source page.
+ */
 export function attachTableAnchors(document: TableFactsDocument,
   blocks: ReadonlyArray<{ block_id: string; kind: string; text: string }>): TableFactsDocument {
   let from = 0;
@@ -171,7 +186,10 @@ export function attachTableAnchors(document: TableFactsDocument,
     const { block_text: text, ...rest } = table;
     if (text === undefined || text === "") return rest;
     let found = blocks.findIndex((block, index) => index >= from && block.kind === "table" && block.text === text);
-    if (found < 0) found = blocks.findIndex((block, index) => index >= from && block.text.includes(text));
+    if (found < 0) {
+      const holding = blocks.flatMap((block, index) => index >= from && block.text.includes(text) ? [index] : []);
+      if (holding.length === 1) found = holding[0]!;
+    }
     if (found < 0) return rest;
     from = found;
     return { ...rest, anchor_block_id: blocks[found]!.block_id };

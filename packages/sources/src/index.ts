@@ -65,6 +65,7 @@ export {
 } from "./open-full-text.js";
 export {
   attachTableAnchors,
+  buildHtmlTableFacts,
   buildJatsTableFacts,
   unavailableTableFacts,
   TABLE_FACTS_VERSION,
@@ -80,7 +81,7 @@ export {
   type TableFactsTable,
   type TableRefusal
 } from "./publisher-table-facts.js";
-export { TABLE_LIMITS } from "./publisher-table-index.js";
+export { TABLE_LIMITS, type HtmlTableBinding } from "./publisher-table-index.js";
 export {
   indexJatsStudyDocument,
   jatsStudyBlockSchema,

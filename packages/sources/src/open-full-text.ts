@@ -4,13 +4,13 @@ import { createHash } from "node:crypto";
 import { errorEnvelope, okEnvelope, type ProvenanceEnvelope } from "@askrigor/contracts";
 
 import { type AuditableDocumentIndex, toAuditableDocumentIndex } from "./auditable-document-index.js";
-import { acquireCandidateFullText, acquireSuppliedCandidateFullText, type CandidateFullTextRuntime } from "./candidate-full-text.js";
+import { acquireCandidateFullText, acquireSuppliedCandidateFullText, htmlFragmentIdentifiesArticle, type AdmittedHtmlMarkup, type CandidateFullTextRuntime } from "./candidate-full-text.js";
 import { doiFromInput, DOI_PATTERN, doiUrl } from "./doi.js";
 import { fetchEuropePmcFullText, type EuropePmcFullTextArticle } from "./europe-pmc-full-text.js";
 import { searchEuropePmc, type EuropePmcRecord } from "./europe-pmc.js";
 import { admitFullText, classifySource, candidateUrlsSchema, candidateTextsSchema, checkPublicCopySearch, publicCopySearchSchema, titleVariants, hasFailedFullTextAcquisition, sourceClassRank, type AcquisitionState, type CandidateText, type CandidateUrl, type FrozenArticleIdentity, type FullTextCandidate, type PublicCopySearch, type PublicCopySearchResult, type PublicBasis, type FullTextAdmission } from "./full-text-admission.js";
 import { indexJatsStudyDocument } from "./jats-study-index.js";
-import { attachTableAnchors, buildJatsTableFacts, unavailableTableFacts, type TableFactsDocument } from "./publisher-table-facts.js";
+import { attachTableAnchors, buildHtmlTableFacts, buildJatsTableFacts, unavailableTableFacts, type TableFactsDocument } from "./publisher-table-facts.js";
 import { acquireUnpaywallFullText, type AcquireUnpaywallFullTextRuntime, extractAuditablePdf } from "./unpaywall-full-text.js";
 import { upstreamFailureDetails } from "./http.js";
 import type { UnpaywallConfig } from "./unpaywall.js";
@@ -204,10 +204,12 @@ export async function acquireOpenFullText(
   const frozenIdentity = Object.freeze({ ...identity, title_variants: Object.freeze(titleVariants(identity.title, ...(identity.title_variants ?? []))) });
   const publicCopySearch = checkPublicCopySearch(frozenIdentity, search);
   const candidates: FullTextCandidate[] = [];
-  let selected: { index: AuditableDocumentIndex; rank: number } | undefined;
+  let selected: { index: AuditableDocumentIndex; rank: number; candidate: FullTextCandidate; markup?: AdmittedHtmlMarkup } | undefined;
   const workingPaper = doi === undefined || supplied.length === 0 ? undefined : await lookupSsrnWorkingPaper(doi);
+  // W48: only with table facts asked for does the candidate route keep an admitted page's markup.
+  const candidateRuntime = runtime.tableFacts === true ? { ...runtime.candidateRuntime, keepHtmlMarkup: true } : runtime.candidateRuntime;
   const results = await Promise.all([
-    ...supplied.map((candidate) => acquireCandidateFullText(candidate, frozenIdentity, runtime.candidateRuntime, workingPaper)),
+    ...supplied.map((candidate) => acquireCandidateFullText(candidate, frozenIdentity, candidateRuntime, workingPaper)),
     ...suppliedTexts.map((candidate) => acquireSuppliedCandidateFullText(candidate, frozenIdentity, abstractText, runtime.candidateRuntime))
   ]);
   for (const result of results) {
@@ -218,11 +220,14 @@ export async function acquireOpenFullText(
         : state === "ABSTRACT_ONLY" ? "abstract_only" : state === "IDENTITY_MISMATCH" ? "identity_mismatch"
           : state === "PAYWALL_OR_LOGIN_REQUIRED" ? "inaccessible" : state === "CANDIDATE_FOUND_FETCH_BLOCKED" ? "fetch_blocked" : state === "NO_COPY_FOUND_AFTER_EXPANDED_SEARCH" ? "not_found" : "error" });
     const rank = sourceClassRank(result.candidate.source_class);
-    if (result.index !== undefined && (selected === undefined || rank > selected.rank)) selected = { index: result.index, rank };
+    if (result.index !== undefined && (selected === undefined || rank > selected.rank)) {
+      selected = { index: result.index, rank, candidate: result.candidate,
+        ...("markup" in result && result.markup !== undefined ? { markup: result.markup } : {}) };
+    }
   }
   // A public copy AskRigor admitted is returned as is; the owner library only fills a gap.
   if (selected !== undefined) return indexed(requested, attempts, selected.index, candidates, publicCopySearch, undefined,
-    runtime.tableFacts === true ? noMarkupTableFacts(selected.index, candidates) : undefined);
+    runtime.tableFacts === true ? candidateTableFacts(selected, frozenIdentity) : undefined);
   let librarySearchRequired = false;
   let libraryBoundary = "";
   if (doi !== undefined && runtime.ownerLibrary !== undefined) {
@@ -334,8 +339,29 @@ function jatsTableFacts(article: EuropePmcFullTextArticle, index: AuditableDocum
   }
 }
 /**
- * An admitted copy without table markup this build reads: PDF text, supplied text and, until an HTML parser is added,
- * HTML pages. Its facts say markup_unavailable, with the copy's format and source class.
+ * The facts of an admitted candidate copy: from its HTML markup when the candidate route kept it (the same decoded page the
+ * index was admitted from), each table bound to the admitted article by markup; otherwise (PDF text, supplied text,
+ * plain text) markup_unavailable. A failure never costs the paper (point 6.4).
+ */
+function candidateTableFacts(
+  selected: { index: AuditableDocumentIndex; candidate: FullTextCandidate; markup?: AdmittedHtmlMarkup },
+  identity: FrozenArticleIdentity
+): TableFactsDocument {
+  if (selected.markup === undefined) return noMarkupTableFacts(selected.index, [selected.candidate]);
+  const { html, embedded } = selected.markup;
+  const source = { content_sha256: selected.index.source.content_sha256, url: selected.index.source.canonical_url,
+    source_class: selected.candidate.source_class, format: selected.index.source.format };
+  try {
+    return attachTableAnchors(buildHtmlTableFacts(html, source, {
+      embedded, identifies: (fragment) => htmlFragmentIdentifiesArticle(identity, fragment)
+    }), selected.index.blocks);
+  } catch {
+    return unavailableTableFacts(source, "failed");
+  }
+}
+/**
+ * An admitted copy without table markup: PDF text, supplied text and plain text. Its facts say markup_unavailable, with
+ * the copy's format and source class.
  */
 function noMarkupTableFacts(index: AuditableDocumentIndex, candidates?: FullTextCandidate[]): TableFactsDocument {
   const candidate = candidates?.find(({ url }) => url === index.source.canonical_url);

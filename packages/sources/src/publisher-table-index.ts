@@ -1,14 +1,16 @@
 import { createHash } from "node:crypto";
 
 import { XMLParser } from "fast-xml-parser";
+import { parse as parseHtml } from "parse5";
 
 import type { SourceClass } from "./full-text-admission.js";
 
 /**
  * Tables found in a paper's markup, with their structure kept (W48 table facts, points 2.1 to 2.4). The markup is the
  * admitted article's own bytes, read before the text index flattens each table into one block: for JATS, the identity-
- * checked Europe PMC XML (the same parser settings as jats-study-index.ts; no external entity or DTD is resolved). HTML
- * pages are not read in this build: the dependencies hold no HTML parser (docs/table-facts.md).
+ * checked Europe PMC XML (the same parser settings as jats-study-index.ts; no external entity or DTD is resolved); for
+ * HTML, the decoded page the candidate route admitted, parsed with parse5, the WHATWG parser, which runs no script and
+ * fetches nothing (docs/table-facts.md).
  *
  * Code decides only what the markup structure establishes: no word lists and no matching of header or caption words.
  * Malformed or overlapping structure is refused (unsupported_table_structure), never repaired by guessing.
@@ -40,6 +42,9 @@ export interface MarkupElement {
   name: string;
   attributes: Readonly<Record<string, string>>;
   children: MarkupNode[];
+  /** Where the element starts and ends in the HTML page's text (HTML only). */
+  start?: number;
+  end?: number;
 }
 export type MarkupNode = MarkupElement | string;
 
@@ -110,6 +115,40 @@ export interface TableDiscovery {
   tables: FoundTable[];
   /** Tables beyond the document limit, counted but not kept. */
   tables_beyond_limit: number;
+}
+
+/**
+ * An HTML page as a plain markup tree (parse5, the WHATWG parser: no script runs and nothing is fetched). Comments are
+ * dropped; a template's content is not part of the page; text in script, style and noscript stays text, as a browser
+ * with scripting on parses it.
+ */
+export function htmlDocumentTree(html: string): MarkupElement {
+  const document = parseHtml(html, { sourceCodeLocationInfo: true });
+  return { name: "#document", attributes: {}, children: document.childNodes.map(convertHtml)
+    .filter((child): child is MarkupNode => child !== undefined) };
+}
+
+interface Parse5Node {
+  nodeName: string;
+  tagName?: string;
+  value?: string;
+  attrs?: Array<{ name: string; value: string }>;
+  childNodes?: Parse5Node[];
+  sourceCodeLocation?: { startOffset: number; endOffset: number } | null;
+}
+
+function convertHtml(node: Parse5Node): MarkupNode | undefined {
+  if (node.nodeName === "#text") return node.value ?? "";
+  if (node.tagName === undefined) return undefined;
+  const attributes: Record<string, string> = {};
+  for (const attribute of node.attrs ?? []) if (!(attribute.name in attributes)) attributes[attribute.name] = attribute.value;
+  const location = node.sourceCodeLocation;
+  return {
+    name: node.tagName,
+    attributes,
+    children: (node.childNodes ?? []).map(convertHtml).filter((child): child is MarkupNode => child !== undefined),
+    ...(location === undefined || location === null ? {} : { start: location.startOffset, end: location.endOffset })
+  };
 }
 
 /** The article element of JATS XML as a plain markup tree. */
@@ -194,20 +233,38 @@ function isCalsTable(element: MarkupElement): boolean {
     childElements(element).some((child) => child.name === "tgroup" || child.name === "oasis:tgroup");
 }
 
-interface WalkContext {
+/**
+ * How a document's markup links a cell's mark to a note: JATS by xref to an fn, HTML by an in-page link (href="#id") to
+ * an element of the page. A digit in a mark element that is not so linked may change the number.
+ */
+interface NoteLinks {
+  targets(element: MarkupElement): string[];
+  markNames: ReadonlySet<string>;
+}
+
+interface PendingTable {
+  /** The table element; undefined for a table wrapper with no table markup. */
+  element: MarkupElement | undefined;
+  locator: string;
+  sectionPath: string[];
+  /** The locator of the table this one is nested in. */
+  nestedIn: string | undefined;
+  publisherId: string | undefined;
+  label: string | undefined;
+  caption: string | undefined;
+  notes: TableNote[];
+  blockText: string | undefined;
+  unavailable?: string;
+  /** Why markup does not place this table inside the admitted article (HTML). */
+  binding?: string;
+}
+
+interface JatsWalkContext {
   sectionPath: string[];
   locator: string;
   wrap: MarkupElement | undefined;
   wrapText: string | undefined;
   nestedIn: string | undefined;
-}
-
-interface PendingTable {
-  element: MarkupElement | undefined;
-  wrap: MarkupElement | undefined;
-  context: WalkContext;
-  locator: string;
-  unavailable?: string;
 }
 
 /**
@@ -220,8 +277,23 @@ export function discoverJatsTables(article: MarkupElement, contentSha256: string
   for (const note of descendants(article, "fn")) {
     if (note.attributes.id !== undefined) footnoteIds.add(note.attributes.id);
   }
+  const links: NoteLinks = {
+    targets: (element) => element.name !== "xref" ? []
+      : (element.attributes.rid ?? "").split(/\s+/u).filter((id) => footnoteIds.has(id)),
+    markNames: new Set(["sup", "xref"]),
+  };
   const pending: PendingTable[] = [];
-  const walk = (element: MarkupElement, context: WalkContext) => {
+  // A nested table shares its parent's source block but not the parent's label, caption or notes.
+  const described = (wrap: MarkupElement | undefined, context: JatsWalkContext) => {
+    const own = context.nestedIn === undefined ? wrap : undefined;
+    return {
+      sectionPath: context.sectionPath, nestedIn: context.nestedIn, publisherId: own?.attributes.id,
+      label: own === undefined ? undefined : textOf(childElements(own, "label")[0], TABLE_LIMITS.captionCharacters),
+      caption: own === undefined ? undefined : textOf(childElements(own, "caption")[0], TABLE_LIMITS.captionCharacters),
+      notes: own === undefined ? [] : tableNotes(own), blockText: context.wrapText,
+    };
+  };
+  const walk = (element: MarkupElement, context: JatsWalkContext) => {
     const counts = new Map<string, number>();
     for (const child of element.children) {
       if (!isElement(child)) continue;
@@ -239,14 +311,14 @@ export function discoverJatsTables(article: MarkupElement, contentSha256: string
         const wrapContext = { ...context, locator, wrap: child, wrapText: jatsBlockText(child) };
         if (tables.length === 0) {
           const image = ["graphic", "inline-graphic", "media"].some((name) => descendants(child, name).length > 0);
-          pending.push({ element: undefined, wrap: child, context: wrapContext, locator,
+          pending.push({ element: undefined, locator, ...described(child, wrapContext),
             unavailable: image ? "image_only_table" : "no_table_markup" });
         }
         walk(child, wrapContext);
         continue;
       }
       if (isTableElement(child)) {
-        pending.push({ element: child, wrap: context.wrap, context, locator });
+        pending.push({ element: child, locator, ...described(context.wrap, context) });
         // Nested tables in this table's cells are tables of their own.
         walk(child, { ...context, locator, nestedIn: locator });
         continue;
@@ -266,7 +338,150 @@ export function discoverJatsTables(article: MarkupElement, contentSha256: string
     walk(element, { sectionPath: [], locator: `article/${element.name}[${position}]`, wrap: undefined, wrapText: undefined,
       nestedIn: undefined });
   }
+  return foundTables(pending, contentSha256, links);
+}
 
+/** What the HTML route knows of how the page was admitted, for binding its tables to the admitted article (2.2). */
+export interface HtmlTableBinding {
+  /**
+   * The admitted text was one embedded block of the page (candidate extraction "embedded_block"): a run of text with no
+   * table row in it, so markup places no table inside it.
+   */
+  embedded: boolean;
+  /** Whether an element's own markup passes today's identity check for the admitted article (candidate-full-text.ts). */
+  identifies(elementHtml: string): boolean;
+}
+
+// The regions the HTML text extractor leaves out of the admitted text (candidate-full-text.ts, extractHtmlText).
+const HTML_REMOVED_ELEMENTS = new Set(["script", "style", "template", "noscript", "nav", "footer"]);
+
+function hiddenByMarkup(element: MarkupElement): boolean {
+  return HTML_REMOVED_ELEMENTS.has(element.name) || "hidden" in element.attributes ||
+    (element.attributes["aria-hidden"] ?? "").toLowerCase() === "true" ||
+    /display\s*:\s*none/iu.test(element.attributes.style ?? "");
+}
+
+const HTML_HEADINGS = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
+
+interface HtmlWalkContext {
+  sectionPath: string[];
+  locator: string;
+  hidden: boolean;
+  insideAdmitted: boolean;
+  nestedIn: string | undefined;
+  figureCaption: string | undefined;
+}
+
+/**
+ * Every table element of an admitted HTML page, in document order, nested tables each their own. A table belongs to the
+ * article only when markup places it inside the admitted article's element: the whole page when the page was admitted
+ * whole and holds at most one article element; with two or more article elements, the one whose own markup alone passes
+ * today's identity check (when exactly one does). Otherwise, and for a table in a region the text extractor leaves out
+ * (script, style, template, noscript, nav, footer, hidden), the table is refused with article_table_binding_unestablished.
+ */
+export function discoverHtmlTables(html: string, contentSha256: string, binding: HtmlTableBinding): TableDiscovery {
+  const root = htmlDocumentTree(html);
+  const byId = new Map<string, MarkupElement>();
+  const collect = (element: MarkupElement) => {
+    for (const child of element.children) {
+      if (!isElement(child)) continue;
+      if (child.attributes.id !== undefined && !byId.has(child.attributes.id)) byId.set(child.attributes.id, child);
+      collect(child);
+    }
+  };
+  collect(root);
+  const hrefTarget = (href: string | undefined): string | undefined => {
+    if (href === undefined || !href.startsWith("#") || href.length < 2) return undefined;
+    let id = href.slice(1);
+    try { id = decodeURIComponent(id); } catch { /* the raw fragment */ }
+    return byId.has(id) ? id : undefined;
+  };
+  const links: NoteLinks = {
+    targets: (element) => {
+      if (element.name !== "a") return [];
+      const target = hrefTarget(element.attributes.href);
+      return target === undefined ? [] : [target];
+    },
+    markNames: new Set(["sup"]),
+  };
+
+  let admitted: MarkupElement | undefined;
+  let pageBinding: string | undefined;
+  if (binding.embedded) {
+    pageBinding = "admitted_text_is_an_embedded_block";
+  } else {
+    const articles = descendants(root, "article");
+    if (articles.length >= 2) {
+      const identified = articles.filter((article) => article.start !== undefined && article.end !== undefined &&
+        binding.identifies(html.slice(article.start, article.end)));
+      if (identified.length === 1) admitted = identified[0]; else pageBinding = "several_articles_in_page";
+    }
+  }
+
+  const pending: PendingTable[] = [];
+  const walk = (element: MarkupElement, context: HtmlWalkContext) => {
+    const counts = new Map<string, number>();
+    for (const child of element.children) {
+      if (!isElement(child)) continue;
+      const position = (counts.get(child.name) ?? 0) + 1;
+      counts.set(child.name, position);
+      const next: HtmlWalkContext = {
+        ...context,
+        locator: `${context.locator}/${child.name}[${position}]`,
+        hidden: context.hidden || hiddenByMarkup(child),
+        insideAdmitted: context.insideAdmitted || child === admitted,
+      };
+      if (child.name === "section") {
+        const heading = childElements(child).find((candidate) => HTML_HEADINGS.has(candidate.name));
+        const title = heading === undefined ? undefined : textOf(heading, TABLE_LIMITS.captionCharacters);
+        if (title !== undefined) next.sectionPath = [...context.sectionPath, title];
+      }
+      if (child.name === "figure") {
+        next.figureCaption = textOf(childElements(child, "figcaption")[0], TABLE_LIMITS.captionCharacters);
+      }
+      if (child.name === "table") {
+        const caption = textOf(childElements(child, "caption")[0], TABLE_LIMITS.captionCharacters) ?? context.figureCaption;
+        const outside = pageBinding ?? (next.hidden ? "outside_admitted_text"
+          : admitted !== undefined && !next.insideAdmitted ? "outside_admitted_article" : undefined);
+        pending.push({
+          element: child, locator: next.locator, sectionPath: context.sectionPath, nestedIn: context.nestedIn,
+          publisherId: child.attributes.id, label: undefined, caption,
+          notes: htmlTableNotes(child, links, byId), blockText: caption,
+          ...(outside === undefined ? {} : { binding: outside }),
+        });
+        walk(child, { ...next, nestedIn: next.locator, figureCaption: undefined });
+        continue;
+      }
+      walk(child, next);
+    }
+  };
+  walk(root, { sectionPath: [], locator: "document", hidden: false, insideAdmitted: admitted === undefined,
+    nestedIn: undefined, figureCaption: undefined });
+  return foundTables(pending, contentSha256, links);
+}
+
+/** The text of the page elements a table's cells link to (its notes), in the order the links appear. */
+function htmlTableNotes(table: MarkupElement, links: NoteLinks, byId: ReadonlyMap<string, MarkupElement>): TableNote[] {
+  const notes: TableNote[] = [];
+  const seen = new Set<string>();
+  const visit = (element: MarkupElement) => {
+    for (const child of element.children) {
+      if (!isElement(child) || child.name === "table") continue;
+      for (const id of links.targets(child)) {
+        if (seen.has(id) || notes.length >= TABLE_LIMITS.notesPerTable) continue;
+        seen.add(id);
+        const text = jatsBlockText(byId.get(id)!).slice(0, TABLE_LIMITS.captionCharacters);
+        notes.push({ id, text });
+      }
+      visit(child);
+    }
+  };
+  visit(table);
+  return notes;
+}
+
+/** Each pending table with its ID, its structure and one status, up to the document's limits. */
+function foundTables(pending: readonly PendingTable[], contentSha256: string, links: NoteLinks): TableDiscovery {
   const tables: FoundTable[] = [];
   const locatorIds = new Map<string, string>();
   let cellsInDocument = 0;
@@ -275,28 +490,27 @@ export function discoverJatsTables(article: MarkupElement, contentSha256: string
     const order = index + 1;
     const tableId = `tbl_${String(order).padStart(3, "0")}_${sha256(`${contentSha256}\n${entry.locator}`).slice(0, 12)}`;
     locatorIds.set(entry.locator, tableId);
-    // A nested table shares its parent's source block but not the parent's label, caption or notes.
-    const wrap = entry.context.nestedIn === undefined ? entry.wrap : undefined;
-    const label = wrap === undefined ? undefined : textOf(childElements(wrap, "label")[0], TABLE_LIMITS.captionCharacters);
-    const caption = wrap === undefined ? undefined : textOf(childElements(wrap, "caption")[0], TABLE_LIMITS.captionCharacters);
-    const notes = wrap === undefined ? [] : tableNotes(wrap);
     const base = {
       table_id: tableId, order, locator: entry.locator,
-      publisher_id: wrap?.attributes.id,
-      label, caption, section_path: entry.context.sectionPath, notes,
-      nested_in: entry.context.nestedIn === undefined ? undefined : locatorIds.get(entry.context.nestedIn),
-      block_text: entry.context.wrapText,
+      publisher_id: entry.publisherId,
+      label: entry.label, caption: entry.caption, section_path: entry.sectionPath, notes: entry.notes,
+      nested_in: entry.nestedIn === undefined ? undefined : locatorIds.get(entry.nestedIn),
+      block_text: entry.blockText,
       rows: 0, columns: 0, body_count: 0, cells: [] as TableCell[],
     };
     if (entry.element === undefined) {
       tables.push({ ...base, status: { kind: "unavailable", reason: "markup_unavailable", detail: entry.unavailable! } });
       continue;
     }
+    if (entry.binding !== undefined) {
+      tables.push({ ...base, status: { kind: "refused", reason: "article_table_binding_unestablished", detail: entry.binding } });
+      continue;
+    }
     if (isCalsTable(entry.element)) {
       tables.push({ ...base, status: { kind: "refused", reason: "unsupported_table_structure", detail: "oasis_cals_model" } });
       continue;
     }
-    const grid = buildGrid(entry.element, footnoteIds);
+    const grid = buildGrid(entry.element, links);
     if ("refused" in grid) {
       tables.push({ ...base, status: grid.refused === "limit"
         ? { kind: "limit_reached", reason: "computation_limit", detail: grid.detail }
@@ -372,7 +586,7 @@ function parseSpan(value: string | undefined): number | undefined {
  * The table's grid: rows from thead, tbody and tfoot (or rows directly in the table) in document order, each cell with
  * its row and column spans. A span that overlaps another cell or leaves its row group refuses the table.
  */
-export function buildGrid(table: MarkupElement, footnoteIds: ReadonlySet<string>):
+function buildGrid(table: MarkupElement, links: NoteLinks):
   Grid | { refused: "structure" | "limit"; detail: string } {
   interface RowEntry { element: MarkupElement; section: TableCell["section"]; body: number | undefined; group: number }
   const rows: RowEntry[] = [];
@@ -416,7 +630,7 @@ export function buildGrid(table: MarkupElement, footnoteIds: ReadonlySet<string>
         }
       }
       if (cells.length >= TABLE_LIMITS.cellsPerTable) return { refused: "limit", detail: "cells_per_table" };
-      const content = cellContent(cellElement, footnoteIds);
+      const content = cellContent(cellElement, links);
       const headersAttribute = cellElement.attributes.headers?.trim();
       cells.push({
         index: cells.length, row: rowIndex, column, row_span: rowSpan, column_span: columnSpan,
@@ -438,17 +652,18 @@ export function buildGrid(table: MarkupElement, footnoteIds: ReadonlySet<string>
 }
 
 /** A cell's text, and its text without footnote marks that markup links to a note. */
-function cellContent(cell: MarkupElement, footnoteIds: ReadonlySet<string>):
+function cellContent(cell: MarkupElement, links: NoteLinks):
   { text: string; numberText: string; footnotes: string[]; unlinkedDigit: boolean; nested: boolean } {
   let text = "";
   let numberText = "";
   const footnotes: string[] = [];
   let unlinkedDigit = false;
   let nested = false;
-  const linkedReference = (element: MarkupElement) =>
-    element.name === "xref" && (element.attributes.rid ?? "").split(/\s+/u).some((id) => footnoteIds.has(id));
+  const linkedReference = (element: MarkupElement) => links.targets(element).length > 0;
   const onlyLinkedReferences = (element: MarkupElement) => element.children.every((child) =>
     typeof child === "string" ? child.trim() === "" : linkedReference(child));
+  const linkDescendants = (element: MarkupElement): MarkupElement[] => element.children.filter(isElement)
+    .flatMap((child) => [...(linkedReference(child) ? [child] : []), ...linkDescendants(child)]);
   const visit = (element: MarkupElement, inMark: boolean) => {
     for (const child of element.children) {
       if (typeof child === "string") {
@@ -461,11 +676,8 @@ function cellContent(cell: MarkupElement, footnoteIds: ReadonlySet<string>):
       const linked = linkedReference(child) || (child.name === "sup" && onlyLinkedReferences(child) &&
         child.children.some((node) => isElement(node)));
       if (linked) {
-        for (const reference of [child, ...descendants(child, "xref")]) {
-          if (linkedReference(reference)) footnotes.push(...(reference.attributes.rid ?? "").split(/\s+/u)
-            .filter((id) => footnoteIds.has(id)));
-        }
-      } else if ((child.name === "sup" || child.name === "xref") && /\p{Nd}/u.test(jatsBlockText(child))) {
+        for (const reference of [child, ...linkDescendants(child)]) footnotes.push(...links.targets(reference));
+      } else if (links.markNames.has(child.name) && /\p{Nd}/u.test(jatsBlockText(child))) {
         unlinkedDigit = true;
       }
       visit(child, inMark || linked);
