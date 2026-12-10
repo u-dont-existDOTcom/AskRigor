@@ -172,6 +172,12 @@ lacks a matching receipt or its numbers do not add up. The model judges the stak
 These limits need no extra check. An Atlas finding that cites an interested party's result declared against its
 interest does not receive the `interested_party_only` flag.
 
+Limit: `against_interest` is kept per source, not per conclusion, because the card's findings do not say which
+recommendation they belong to. A source declared against interest in any recommendation loses the
+`interested_party_only` flag on every card finding that cites it, including a finding about another recommendation for
+which the same source's result favours its backer. The panel's notes are worked out per recommendation and are not
+affected.
+
 A pass is the turn's last check unless the draft itself changes (11 November 2026; released 12 November). In the 10 November
 timing runs, 49 of 88 final-check calls came after the check had passed in the same turn, invited by "to change anything
 in it, call finalize_research again" on every pass and by notes about later inputs; HRP asks for another call only on
