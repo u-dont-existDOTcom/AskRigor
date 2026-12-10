@@ -1,0 +1,65 @@
+import { readFileSync } from "node:fs";
+
+import { beforeAll, describe, expect, it } from "vitest";
+
+import { loadProtocol, protocolNamedElements } from "@askrigor/protocol";
+
+// W50 point 5: invented cases for the reading rules of bug reports 132 to 134. Exact checks of the file's shape and
+// coverage only; the cases are for a later judgment test, and no answer is judged here.
+type Case = {
+  id: string; rules: string[]; expect: "fires" | "silent"; field: string; basis: string; question: string;
+  report: string; passingAnswer: string[]; failingAnswer: string[]; invented: true; crossField?: true;
+  outcomes?: Array<{ id: string; means: string }>;
+};
+const file = JSON.parse(readFileSync(new URL("../evaluation/reading-rules-arl-0132-0134/cases.json", import.meta.url),
+  "utf8")) as { rules: string[]; cases: Case[] };
+const RULES = ["UnitsAssignedAndAnalysed", "DesignClaimMatch", "BlindingIsAFinding", "ExactProgramFingerprint"];
+
+describe("invented cases for the reading rules of bug reports 132 to 134", () => {
+  let hrp: string;
+  beforeAll(async () => { hrp = await loadProtocol("hrp"); });
+
+  it("names the four rules, each an HRP rule that exists once", () => {
+    expect(file.rules).toEqual(RULES);
+    for (const name of RULES) expect(protocolNamedElements(hrp, name).map(({ tag }) => tag), name).toEqual(["Rule"]);
+  });
+
+  it("gives every case a unique id, known rules, a question, an invented report and what a passing answer does", () => {
+    expect(new Set(file.cases.map(({ id }) => id)).size).toBe(file.cases.length);
+    for (const c of file.cases) {
+      expect(c.id, c.id).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/u);
+      expect(c.rules.length, c.id).toBeGreaterThan(0);
+      for (const rule of c.rules) expect(RULES, c.id).toContain(rule);
+      expect(["fires", "silent"], c.id).toContain(c.expect);
+      expect(c.invented, c.id).toBe(true);
+      expect(c.report.startsWith("Invented "), c.id).toBe(true);
+      expect(c.question.trim().length, c.id).toBeGreaterThan(0);
+      expect(c.passingAnswer.length, c.id).toBeGreaterThan(0);
+      expect(c.failingAnswer.length, c.id).toBeGreaterThan(0);
+      // Structural guard: no real paper's identifier.
+      expect(c.report, c.id).not.toMatch(/\b10\.\d{4,9}\/|\bPMID\b|\bPMC\d/u);
+    }
+  });
+
+  it.each(RULES)("has for %s a case where it acts, one where it stays silent and one outside medicine", (rule) => {
+    const mine = file.cases.filter(({ rules }) => rules.includes(rule));
+    expect(mine.some(({ expect: e }) => e === "fires")).toBe(true);
+    expect(mine.some(({ expect: e }) => e === "silent")).toBe(true);
+    expect(mine.some(({ field }) => field !== "medicine")).toBe(true);
+  });
+
+  it("carries the four outcomes on each compound case, one of them without medical words", () => {
+    const compound = file.cases.filter(({ outcomes }) => outcomes !== undefined);
+    expect(compound.map(({ field }) => field)).toEqual(["medicine", "manufacturing"]);
+    for (const c of compound) {
+      expect(c.rules, c.id).toEqual(["UnitsAssignedAndAnalysed", "DesignClaimMatch"]);
+      expect(c.outcomes!.map(({ id }) => id), c.id).toEqual(["both_kept", "only_link", "only_timing", "neither"]);
+    }
+  });
+
+  it("takes the relationships to classrooms and factory batches", () => {
+    const crossField = file.cases.filter(({ crossField }) => crossField === true);
+    expect(crossField.some(({ field }) => field === "education")).toBe(true);
+    expect(crossField.some(({ field }) => field === "manufacturing")).toBe(true);
+  });
+});
