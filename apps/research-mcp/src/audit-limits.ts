@@ -1,0 +1,137 @@
+import { STUDY_METHOD_AUDIT_DOMAINS } from "./actions/study-method-audit.js";
+import type { ResearchReceiptClaims } from "./research-receipts.js";
+
+/**
+ * W49 (bug reports 103, 119 and 134, 10 Dec 2026): the marks a study's method audit already records, carried to the
+ * final check. The audit marks each of its 13 areas adequate, limitation_identified, unclear or not_applicable, and the
+ * signed study_audit receipt carried none of it, so answers let a study's label stand in for what its methods show. The
+ * receipt now signs which areas the audit marked limitation_identified (`lim`) or unclear (`unc`), and which program the
+ * paper does not describe (`pnd`); the final check turns them into a limit for each key source and, for a key source the
+ * answer cites, notes asking the answer to say each beside the result that rests on it. No rule text: what an audit
+ * should conclude about any area stays the model's; these sentences only name the audit's own areas. Nothing here holds
+ * an answer back.
+ */
+
+export type AuditArea = typeof STUDY_METHOD_AUDIT_DOMAINS[number];
+/** The audit's two programs. (A list, not a union of literals, so the check report's vocabulary stays as it was.) */
+export type AuditProgram = typeof PROGRAMS[number];
+
+/**
+ * Each area's code in a receipt: short, unique, lowercase. Receipts live 24 hours, so a code is never reused for another
+ * area.
+ */
+export const AUDIT_AREA_CODE: Readonly<Record<AuditArea, string>> = Object.freeze({
+  source_identity_and_version: "src",
+  registration_protocol_and_analysis_plan: "reg",
+  population_selection_and_transport: "pop",
+  intervention_program_and_fidelity: "int",
+  comparator_program_and_competence: "cmp",
+  allocation_blinding_and_deviations: "alb",
+  denominators_crossover_attrition_and_missing_data: "den",
+  outcomes_measurement_and_selective_reporting: "out",
+  results_uncertainty_and_analysis_flexibility: "res",
+  harms_capture_and_follow_up: "harm",
+  funding_conflicts_and_analytic_control: "fund",
+  data_code_and_reproducibility: "data",
+  replication_contradiction_and_evidence_ancestry: "rep"
+});
+
+/** Each area in plain English, as the panel shows it. Fixed words. */
+export const AUDIT_AREA_LABEL: Readonly<Record<AuditArea, string>> = Object.freeze({
+  source_identity_and_version: "which version of the paper this is",
+  registration_protocol_and_analysis_plan: "registration and analysis plan",
+  population_selection_and_transport: "who was studied and how far that carries to others",
+  intervention_program_and_fidelity: "what treatment was given and how faithfully",
+  comparator_program_and_competence: "what the comparison group got",
+  allocation_blinding_and_deviations: "allocation, blinding and departures from the plan",
+  denominators_crossover_attrition_and_missing_data: "who was counted, crossover, dropouts and missing data",
+  outcomes_measurement_and_selective_reporting: "how outcomes were measured and chosen for reporting",
+  results_uncertainty_and_analysis_flexibility: "the analysis and its uncertainty",
+  harms_capture_and_follow_up: "how harms were captured and followed up",
+  funding_conflicts_and_analytic_control: "funding, conflicts and control of the analysis",
+  data_code_and_reproducibility: "data, code and reproducibility",
+  replication_contradiction_and_evidence_ancestry: "replication and contradicting evidence"
+});
+
+/**
+ * The audit's own value for a program known only by a generic name: the validator requires a program so named to list
+ * its exact components or this literal (study-method-audit.ts). The only literal this module reads.
+ */
+export const PROGRAM_NOT_DESCRIBED = "program not described";
+
+const PROGRAMS = ["intervention", "comparator"] as const;
+/** The area under which a program the paper does not describe is owed. */
+export const PROGRAM_AREA: Readonly<Record<AuditProgram, AuditArea>> = Object.freeze({
+  intervention: "intervention_program_and_fidelity",
+  comparator: "comparator_program_and_competence"
+});
+
+/** What one study's audit marked, each list in the areas' fixed order. */
+export interface AuditLimitMarks {
+  readonly limited: readonly AuditArea[];
+  readonly unclear: readonly AuditArea[];
+  readonly undescribed: readonly AuditProgram[];
+}
+
+/** The parts of an audit receipt (the validator's audit_receipt) the marks are read from. */
+export interface AuditLimitSource {
+  readonly domain_findings?: ReadonlyArray<{ readonly domain?: unknown; readonly status?: unknown }> | undefined;
+  readonly intervention_program?: { readonly components?: readonly unknown[] | undefined } | undefined;
+  readonly comparator_program?: { readonly components?: readonly unknown[] | undefined } | undefined;
+}
+
+/** The marks of the audit receipt the validator returns, or none without one. */
+export function auditLimitMarks(audit: AuditLimitSource | undefined): AuditLimitMarks | undefined {
+  if (audit === undefined) return undefined;
+  const status = new Map<unknown, unknown>((audit.domain_findings ?? []).map(({ domain, status }) => [domain, status]));
+  const marked = (mark: string) => STUDY_METHOD_AUDIT_DOMAINS.filter((area) => status.get(area) === mark);
+  const program = (which: AuditProgram) =>
+    audit[which === "intervention" ? "intervention_program" : "comparator_program"]?.components ?? [];
+  return {
+    limited: marked("limitation_identified"),
+    unclear: marked("unclear"),
+    undescribed: PROGRAMS.filter((which) => program(which).includes(PROGRAM_NOT_DESCRIBED))
+  };
+}
+
+/** Whether an audit marked anything this module carries. */
+export function hasAuditLimits(marks: AuditLimitMarks | undefined): marks is AuditLimitMarks {
+  return marks !== undefined && (marks.limited.length + marks.unclear.length + marks.undescribed.length) > 0;
+}
+
+/**
+ * The receipt's claims: `lim` and `unc` as lists of codes, always present (an empty list is "+"), and `pnd` as `int`
+ * and/or `cmp`, only when not empty. At most about 70 characters in all.
+ */
+export function auditLimitClaims(marks: AuditLimitMarks | undefined): ResearchReceiptClaims {
+  if (marks === undefined) return {};
+  return {
+    lim: marks.limited.map((area) => AUDIT_AREA_CODE[area]),
+    unc: marks.unclear.map((area) => AUDIT_AREA_CODE[area]),
+    ...(marks.undescribed.length === 0 ? {} : {
+      pnd: marks.undescribed.map((which) => AUDIT_AREA_CODE[PROGRAM_AREA[which]])
+    })
+  };
+}
+
+/**
+ * A verified receipt's marks: none for a receipt without `lim`, which is one from before this build and changes nothing.
+ * Unknown codes are ignored.
+ */
+export function decodeAuditLimits(
+  claims: Readonly<Record<string, string | readonly string[] | undefined>>
+): AuditLimitMarks | undefined {
+  if (claims.lim === undefined) return undefined;
+  const codes = (value: string | readonly string[] | undefined): Set<string> =>
+    new Set(value === undefined ? [] : typeof value === "string" ? [value] : value);
+  const areas = (value: string | readonly string[] | undefined): AuditArea[] => {
+    const given = codes(value);
+    return STUDY_METHOD_AUDIT_DOMAINS.filter((area) => given.has(AUDIT_AREA_CODE[area]));
+  };
+  const programs = codes(claims.pnd);
+  return {
+    limited: areas(claims.lim),
+    unclear: areas(claims.unc),
+    undescribed: PROGRAMS.filter((which) => programs.has(AUDIT_AREA_CODE[PROGRAM_AREA[which]]))
+  };
+}
