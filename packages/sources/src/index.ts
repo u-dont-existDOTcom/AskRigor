@@ -64,6 +64,24 @@ export {
   type OpenFullTextAcquisitionData
 } from "./open-full-text.js";
 export {
+  attachTableAnchors,
+  buildJatsTableFacts,
+  unavailableTableFacts,
+  TABLE_FACTS_VERSION,
+  TABLE_FACT_ASSUMPTIONS,
+  TABLE_FACT_LIMITS,
+  TABLE_FACT_METHODS,
+  TABLE_FACT_METRICS,
+  TABLE_FACT_REASONS,
+  TABLE_STATUSES,
+  type TableFact,
+  type TableFactsCell,
+  type TableFactsDocument,
+  type TableFactsTable,
+  type TableRefusal
+} from "./publisher-table-facts.js";
+export { TABLE_LIMITS } from "./publisher-table-index.js";
+export {
   indexJatsStudyDocument,
   jatsStudyBlockSchema,
   jatsStudyIndexSchema,
