@@ -1635,7 +1635,7 @@
   <Rule name="ExactProgramFingerprint" priority="Critical">
    Fingerprint each material candidate and comparator by components; dose or intensity; frequency and duration;
    supervision; adherence or fidelity; co-interventions; disease stage or baseline severity; outcome; time horizon; and
-   whether care is preoperative or nonsurgical, postoperative, or unrelated to surgery. Missing material details are
+   whether care is preoperative or nonsurgical, postoperative, or unrelated to surgery. Where the result could depend on who delivers the program or on how it is adjusted to the person, record in the supervision and dose-or-intensity fields who delivered it and with what training, and whether it was fixed in advance or adjusted during delivery and by what rule. A claim that a null result came from poor delivery or from the wrong version is a new hypothesis to test, not an explanation (AverageNullDoesNotRuleOutConditionalEffect). Missing material details are
    recorded as “program not described.” They cannot support a class-wide benefit, failure, comparison, or ranking.
    Preserve these as separate structured fields and derive missing-field state from their values. Normalize the exact public
    sentinel “program not described,” including legacy spacing, hyphen, underscore, and case variants. Derive a stable
@@ -4098,7 +4098,7 @@
 
    source identity, document version, corrections, retractions, registration, protocol, and statistical-analysis-plan timing;
    population definition, diagnosis or stage, selection, baseline severity, and transportability;
-   exact intervention and comparator components, dose or intensity, frequency, duration, supervision, fidelity, adherence,
+   exact intervention and comparator components, dose or intensity, frequency, duration, supervision, who delivered it, whether it was fixed or adjusted, fidelity, adherence,
    contamination, co-interventions, rescue care, and care sequence;
    allocation, concealment, feasible blinding and what shows it held, deviations, crossover, attrition, missing data, post-allocation exclusions,
    analysis population, the units assigned and analysed, sensitivity analyses, and enrolled, assigned, exposed, completed, and analyzed denominators;
