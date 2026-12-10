@@ -31,6 +31,8 @@ import { meaningJudgeBundle, meaningJudgeFromEnv, type MeaningJudge } from "./me
 import { researchPlannerFromEnv, type ResearchPlanner } from "./research-planner.js";
 import type { ResearchLane } from "./research-steering.js";
 import { FULL_PROTOCOL_GEMINI } from "./full-protocol.js";
+import { OTHER_PROVIDERS_RULE, protocolNextPageSentence, protocolPageSentence, UNIVERSAL_VOICE }
+  from "./plain-guidance.js";
 import { GEMINI_FINAL_CHECK_TOOL, finalizeGeminiResearch, geminiCheckUnavailable }
   from "./gemini-final-check.js";
 import { geminiResultEvidence } from "./gemini-result-evidence.js";
@@ -158,6 +160,8 @@ import {
   ncbiConfigFromEnv,
   optionalLivingEvidenceReuseConfigFromEnv,
   planIndirectModeFromEnv,
+  plainGuidanceHolds,
+  plainGuidanceModeFromEnv,
   ownAiPlannerModeFromEnv,
   askrigorBuildCommitFromEnv,
   SERVICE_VERSION
@@ -349,6 +353,7 @@ import {
   HARM_NOT_CHECKED_CAVEAT_START,
   LEAD_RECEIPT_SEARCH,
   FINALIZE_REMINDER,
+  FINALIZE_REMINDER_PLAIN,
   SECOND_READING_LEFT_TO_CALLER,
   FINALIZE_RESEARCH_CONTRACT,
   FINALIZE_RESEARCH_SHAPES_DESCRIPTION,
@@ -1360,7 +1365,7 @@ function defineResearchOperations(
       try {
         running_versions ??= runningVersionsOf(await versionPayload());
         const manifest = await getProtocolManifest(protocol);
-        const notice = toolListNotice(tool_list_version, options.toolListVersion);
+        const notice = toolListNotice(tool_list_version, options.toolListVersion, plainGuidanceForCall(options, extra));
         const connection = await researchConnection(extra, {
           service: options.researchContributorAccessService,
           signIn: options.signIn,
@@ -1474,10 +1479,18 @@ function defineResearchOperations(
           (extra as ResearchOperationExtra | undefined)?.geminiProtocolPage?.({
             protocol, version: manifest.version, sha256: manifest.sha256, ranges,
           });
+          const labels = several.parts.map(({ label }) => label).join(", ");
+          // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, what the text is, whose and which version, and
+          // who "I" is in Universal; the page's bytes and hashes are the same either way.
+          const plainPage = plainGuidanceForCall(options, extra);
           return withHrpCoreReceipt(successfulToolResult(
-            `Loaded ${manifest.name} ${several.parts.map(({ label }) => label).join(", ")}, page ${textPage.page} of ` +
-              `${textPage.page_count} (exact canonical bytes of each, in this order, a blank line between two).` +
-              (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`),
+            (plainPage
+              ? protocolPageSentence(manifest.name, manifest.version, labels, textPage.page, textPage.page_count, true) +
+                (protocol === "universal" ? ` ${UNIVERSAL_VOICE}` : "") +
+                (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, true)}`)
+              : `Loaded ${manifest.name} ${labels}, page ${textPage.page} of ` +
+                `${textPage.page_count} (exact canonical bytes of each, in this order, a blank line between two).` +
+                (textPage.complete ? "" : ` Call load_protocol again with the same section and page ${textPage.page + 1} to continue.`)),
             {
               ok: true,
               protocol,
@@ -1546,9 +1559,16 @@ function defineResearchOperations(
           : element !== undefined
             ? `${manifest.name} ${element.tag} ${section} in section ${element.section}`
             : `complete canonical ${manifest.name} text`;
+        // W45 (plain-guidance.ts): the same page, said as what it is, where ASKRIGOR_PLAIN_GUIDANCE holds.
+        const plainLabel = target !== undefined ? `section ${target.name}`
+          : element !== undefined ? `${element.tag} ${section} in section ${element.section}` : "the complete text";
         return successfulToolResult(
-          `Loaded ${label}, page ${textPage.page} of ${textPage.page_count} (exact canonical bytes).` +
-            (textPage.complete ? "" : ` Call load_protocol again with page ${textPage.page + 1} to continue.`) +
+          (plainGuidanceForCall(options, extra)
+            ? protocolPageSentence(manifest.name, manifest.version, plainLabel, textPage.page, textPage.page_count,
+              false) + (protocol === "universal" ? ` ${UNIVERSAL_VOICE}` : "") +
+              (textPage.complete ? "" : ` ${protocolNextPageSentence(textPage.page + 1, span !== undefined)}`)
+            : `Loaded ${label}, page ${textPage.page} of ${textPage.page_count} (exact canonical bytes).` +
+              (textPage.complete ? "" : ` Call load_protocol again with page ${textPage.page + 1} to continue.`)) +
             (alsoNamed.length === 0 ? "" : ` Also named ${section}: ${describeProtocolElements(alsoNamed)}.`),
           {
             ok: true,
@@ -2530,6 +2550,8 @@ function defineResearchOperations(
       hrpCore: currentHrpCore,
       hrpCoreFor: (accountKey, devAccount) => switchHoldsFor(options, "hrpCore", accountKey, devAccount),
       fullProtocolFor: (accountKey, devAccount) => switchHoldsFor(options, "fullProtocol", accountKey, devAccount),
+      // W45 (plain-guidance.ts): this account's results read as reference, not orders.
+      plainGuidance: (_accountKey, devAccount) => plainGuidanceHolds(plainGuidanceModeFromEnv(), devAccount),
       hrpCoreReceipt: protocolCoreReceipt,
       // Promise P90: AskRigor's own plan reaches for evidence one step away, on an account that has it.
       indirectEvidence: (accountKey, devAccount) => switchHoldsFor(options, "indirectEvidence", accountKey, devAccount),
@@ -3110,6 +3132,9 @@ function defineResearchOperations(
         draft.trim() !== "" && isDevAccount(researcher.accountKey, devAccountKeysFromEnv())
         ? configuredReviewer(options) : undefined;
       const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
+      // W45 (plain-guidance.ts): every round's result says the owner's rule on other providers' tools, and the tool
+      // list's step reads as reference, where ASKRIGOR_PLAIN_GUIDANCE holds.
+      const plainGuidance = plainGuidanceForCall(options, extra);
       const explorerEnabled = options.mcpSurface !== "/mcp/gemini" && devResearcher && evidenceExplorerModeFromEnv() === "dev";
       const quoteEvidence: QuoteEvidence | undefined = explorerEnabled ? new WeakMap() : undefined;
       // Owner answer 412a, option c: one note when no receipt shows HRP's core, while its switch holds for the account;
@@ -3151,6 +3176,7 @@ function defineResearchOperations(
         ...(readsOnMobile(extra._meta) ? { mobileClient: true } : {}),
         ...((options.safetyLimits ?? safetyLimitsFromEnv()) ? { safetyLimits: true } : {}),
         ...(options.toolListVersion === undefined ? {} : { toolListVersion: options.toolListVersion }),
+        ...(plainGuidance ? { plainGuidance: true } : {}),
         ...(ledgerKey === undefined ? {} : { findingsLedger: { account: researcher?.accountKey, deferred: true } }),
         ...(redditLinks.length === 0 ? {} : { redditThreads: await lookupRedditThreads(redditLinks) }),
         // Owner answer 190a: every active research account's plain answer, registered before research, is compared
@@ -3596,6 +3622,7 @@ function defineResearchOperations(
       const summary = `Research finalization: ${result.status}; ${result.next_steps.length} next step(s), ` +
           `${result.limits.length} limit(s) to state; ${result.receipts_verified} receipt(s) verified.` +
           `\n${FINAL_CHECK_RUNTIME_DESCRIPTION}` +
+          (plainGuidance ? `\n${OTHER_PROVIDERS_RULE}` : "") +
           (result.check_delta === undefined ? "" : `\n${result.check_delta.summary}`) +
           "\nFor a later answer, use later_inputs.material_identity for relevant results, with entries " +
           "{quote, species_or_product, variety_or_isolate, batch, sample, assay, below_detection, detection_limit, " +
@@ -3752,7 +3779,9 @@ function defineResearchOperations(
                 ? ", the turn's last check. Only if finalize_research is called again in this turn despite that, " +
                   "pass this as round_token: "
                 : ". Pass this as round_token in this turn's next finalize_research call: ") + result.round_token);
-      const structured = result as unknown as Record<string, unknown>;
+      // W45: the same rule in the structured content, for an app that hands its model only that.
+      const structured = plainGuidance ? { ...result as unknown as Record<string, unknown>, other_providers: OTHER_PROVIDERS_RULE }
+        : result as unknown as Record<string, unknown>;
       if (explorerEnabled) {
         const evidence = resolvedEvidenceOf(result);
         if (evidence !== undefined) {
@@ -3899,6 +3928,32 @@ function switchHoldsFor(options: RegisterToolsOptions, name: ResearchTrialSwitch
   boolean {
   return switchHolds(researchSwitchModes()[name], devAccount,
     (options.researchTrialWindows ?? researchTrialWindows).window(accountKey)?.[name] === true);
+}
+
+/**
+ * W45 (plain-guidance.ts): whether ASKRIGOR_PLAIN_GUIDANCE holds for this call: on for every call, dev for a dev
+ * account's, off for none. A call with no account is a dev account's for no one.
+ */
+function plainGuidanceForCall(options: RegisterToolsOptions, extra: ResearchOperationExtra | undefined): boolean {
+  const mode = plainGuidanceModeFromEnv();
+  if (mode !== "dev") return mode === "on";
+  const accountKey = callAccountKey(extra, options.researchContributorAccessService);
+  return accountKey !== undefined && isDevAccount(accountKey, devAccountKeysFromEnv());
+}
+
+/**
+ * W45: a result's reminder of the final check as the protocol's rule (FINALIZE_REMINDER_PLAIN), where
+ * ASKRIGOR_PLAIN_GUIDANCE holds for the call; with it off, the result as it came.
+ */
+function withPlainFinalizeReminder(execute: ResearchOperationHandler, options: RegisterToolsOptions):
+  ResearchOperationHandler {
+  return async (input, extra) => {
+    const result = await execute(input, extra);
+    if (!result.content.some((block) => block.type === "text" && block.text === FINALIZE_REMINDER) ||
+      !plainGuidanceForCall(options, extra)) return result;
+    return { ...result, content: result.content.map((block) => block.type === "text" && block.text === FINALIZE_REMINDER
+      ? { ...block, text: FINALIZE_REMINDER_PLAIN } : block) };
+  };
 }
 
 /**
@@ -5599,7 +5654,8 @@ function withGeminiRun(tool: GeminiRunTool, execute: ResearchOperationHandler,
 function withGeminiReceipt(result: CallToolResult, receipt: string, freshToken?: string): CallToolResult {
   const { research_receipt: _legacyReceipt, ...fields } = result.structuredContent ?? {};
   const content = result.content.filter((block) => block.type !== "text" ||
-    (!block.text.startsWith("research_receipt: ") && block.text !== FINALIZE_REMINDER));
+    (!block.text.startsWith("research_receipt: ") && block.text !== FINALIZE_REMINDER &&
+      block.text !== FINALIZE_REMINDER_PLAIN));
   return {
     ...result,
     content: freshToken === undefined ? content : [...content, { type: "text", text: GEMINI_RUN_GUIDANCE }],
@@ -5676,7 +5732,9 @@ function collectResearchOperations(
       const publishedOutputSchema = config.outputSchema instanceof z.ZodObject
         ? config.outputSchema : z.object(config.outputSchema as z.ZodRawShape);
       const sharedRuntimeOutputSchema = name === "finalize_research"
-        ? finalizeResearchOutputSchema.extend({ evidence_explorer: evidenceExplorerPanelSchema.optional() })
+        ? finalizeResearchOutputSchema.extend({ evidence_explorer: evidenceExplorerPanelSchema.optional(),
+          // W45 (plain-guidance.ts): runtime only, where ASKRIGOR_PLAIN_GUIDANCE holds.
+          other_providers: z.string().optional() })
         : name === "manage_research_access" ? manageResearchAccessRuntimeOutputSchema
         : name === "submit_research_contribution" ? submitResearchContributionRuntimeOutputSchema
         : name === "review_research_contribution" ? researchContributionReviewRuntimeOutputSchema
@@ -5709,6 +5767,8 @@ function collectResearchOperations(
             const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
             return researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
           },
+          // W45 (plain-guidance.ts): the tool-list notice of a refused menu, as the call's account reads it.
+          plainGuidance: (extra) => plainGuidanceForCall(options, extra),
           // Owner answer 413a: the claims' fields are part of a menu only on an account whose claims it accounts for.
           claimAccounting: (extra) => {
             const accountKey = callAccountKey(extra, options.researchContributorAccessService);
@@ -5756,7 +5816,7 @@ function collectResearchOperations(
           !PRIVATE_MCP_OPERATION_NAMES.has(name) &&
           !RESEARCH_ACCESS_CONTROL_OPERATION_NAMES.has(name) &&
           !CONNECTOR_ONLY_OPERATION_NAMES.has(name),
-        execute: guardedExecute,
+        execute: withPlainFinalizeReminder(guardedExecute, options),
         mcpConfig
       }));
       return undefined;
