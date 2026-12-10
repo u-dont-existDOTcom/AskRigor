@@ -590,6 +590,12 @@ export const QUICK_ANSWER_TEST_WAITING = "waiting for the quick-answer test (own
  * supervisors yet", and nothing is kept. What is held, left out or never published stays so: a finding whose text
  * holds contact details, a card reference or a YouTube link is held, one drawn from YouTube comments is left out, and
  * a paid private or earlier-notice card publishes nothing here (planCardPublication, cardPublicationProblems).
+ *
+ * Owner answer 490a with 2b (10 Dec 2026): with showOnPages too, "a finding the AI declares as a safety claim (safe or
+ * unsafe, for a use or a group) waits for the daily quick-answer test, as every finding does today": a finding the
+ * final check tied to a declared safety claim (SavedFindingsCard.safetyClaimFindings), and every finding of a card whose
+ * receipt is from before the tie was signed, is published and kept for the test exactly as with the setting off. It
+ * keeps its direct page and its place in the research lookup, as every finding waiting for the test does.
  */
 export class AtlasCardPublisher implements FindingsCardPublisher {
   private readonly now: () => Date;
@@ -599,7 +605,10 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
     now?: () => Date;
     /** The sources' titles and years for the pages; without it, a page shows each source's identifier alone. */
     sourceTitles?: AtlasSourceTitleLookup;
-    /** Show what the save publishes at once instead of keeping it for the quick-answer test (the owner, 17 Nov 2026). */
+    /**
+     * Show what the save publishes at once instead of keeping it for the quick-answer test (the owner, 17 Nov 2026), but
+     * for a finding tied to a declared safety claim, which still waits (owner answer 490a with 2b).
+     */
     showOnPages?: boolean;
   }) {
     this.now = options.now ?? (() => new Date());
@@ -634,18 +643,25 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
         // Codex's review of 17 Nov 2026, finding 4: what the save shows at once is stored as such (migration 0041), so
         // its page says nothing of the quick-answer test whether the setting is on or later turned off.
         const showing = this.options.showOnPages === true;
+        // Owner answer 490a with 2b (10 Dec 2026): even while saved findings show at once, a finding tied to a safety
+        // claim the answer declares waits for the daily quick-answer test, as every finding does with the setting off:
+        // published unreviewed without a route, then kept with the test's reason. So does every finding of a card whose
+        // receipt is from before the tie was signed. Off, every finding waits, as before.
+        const tied = saved.safetyClaimFindings === undefined ? undefined : new Set(saved.safetyClaimFindings);
+        const waits = (findingNumber: number) => !showing || tied === undefined || tied.has(findingNumber);
         const rows = await this.options.store.publish({
           cardNumber: saved.issueNumber,
           cardSha256: saved.record.card_sha256,
           findings: showing
-            ? plan.drafts.map((draft) => draft.state === "unreviewed" ? { ...draft, shownBy: "automatic_showing" as const } : draft)
+            ? plan.drafts.map((draft) => draft.state === "unreviewed" && !waits(draft.findingNumber)
+              ? { ...draft, shownBy: "automatic_showing" as const } : draft)
             : plan.drafts,
           publishedAt: this.now().toISOString(),
           revive: false,
         });
-        const waiting = rows.filter(({ outcome, state }) => outcome === "published" && state === "unreviewed")
-          .map(({ publicationNumber }) => publicationNumber);
-        if (waiting.length > 0 && !showing) {
+        const waiting = rows.filter(({ outcome, state, findingNumber }) => outcome === "published" && state === "unreviewed" &&
+          waits(findingNumber)).map(({ publicationNumber }) => publicationNumber);
+        if (waiting.length > 0) {
           await this.options.store.keep({ publicationNumbers: waiting, atlasNumbers: [], keep: true,
             reason: QUICK_ANSWER_TEST_WAITING, at: this.now().toISOString() });
         }
