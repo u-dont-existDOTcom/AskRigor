@@ -21,7 +21,8 @@ import {
 } from "../scripts/freeze-tool-lists.mts";
 import { tableFactsModeFromEnv } from "../apps/research-mcp/src/config.js";
 import { researchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
-import { type Cell, jatsArticle, tableWrap } from "./helpers/table-facts-fixtures.js";
+import { syntheticArticleText } from "./helpers/synthetic-full-text.js";
+import { type Cell, htmlFromTableWrap, htmlPage, jatsArticle, tableWrap } from "./helpers/table-facts-fixtures.js";
 
 const acquire = vi.hoisted(() => vi.fn());
 vi.mock("@askrigor/sources", async (importOriginal) => ({
@@ -106,6 +107,20 @@ function serve(xml: string, failing = false) {
   acquire.mockImplementation((input, config, runtime) => actualAcquire(input, config, {
     searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result",
       pagination: { exhausted: true }, returned: 0, accessStatus: "complete", data: [] }),
+    ...runtime
+  }));
+}
+
+const HTML_URL = "https://journal.example.org/articles/synthetic-table-facts";
+/** An admitted HTML copy (or supplied text) instead of Europe PMC's JATS: no PMCID, so the candidate route reads it. */
+function serveCandidate(html: string) {
+  acquire.mockImplementation((input, config, runtime) => actualAcquire(input, config, {
+    searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result",
+      pagination: { exhausted: true }, returned: 1, accessStatus: "complete", data: [{ source: "MED", id: "9990003",
+        pmid: "9990003", doi: "10.1234/table.facts", title: "Synthetic table facts study", authors: ["Fixtureauthor A"],
+        year: "2026" }] }),
+    candidateRuntime: { fetchDocument: async (url: string) => ({ finalUrl: url, contentType: "text/html",
+      bytes: new TextEncoder().encode(html) }) },
     ...runtime
   }));
 }
@@ -304,6 +319,25 @@ describe("fixture I, the real tool chain", () => {
     expect(facts.document.status).toBe("incomplete");
     expect(facts.document.statuses.limit_reached).toBe(1);
     expect(Object.values(facts.document.statuses).reduce((sum, count) => sum + count, 0)).toBe(facts.document.tables_found);
+  });
+
+  it("gives an admitted HTML copy's facts through the tools, and supplied text markup_unavailable", async () => {
+    const tables = [htmlFromTableWrap(twoGroups("Table 1")), htmlFromTableWrap(trendTable)];
+    serveCandidate(htmlPage({ tables }));
+    const client = await connect(DEV);
+    const html = await client.callTool({ name: "acquire_open_full_text",
+      arguments: { doi: "10.1234/table.facts", candidate_urls: [{ url: HTML_URL }] } }) as CallToolResult;
+    expect(html.isError).not.toBe(true);
+    const page = html.structuredContent as unknown as Page & { source: { format: string } };
+    expect(page.source.format).toBe("html_text");
+    expect(page.table_facts!.document).toMatchObject({ tables_found: 2, statuses: { facts_computed: 2 } });
+    expect(parser).not.toHaveBeenCalled();
+    const supplied = await client.callTool({ name: "acquire_open_full_text", arguments: { doi: "10.1234/table.facts",
+      candidate_texts: [{ url: HTML_URL, retrieved_via: "client_search_index",
+        text: syntheticArticleText("Synthetic table facts study\nDOI 10.1234/table.facts") }] } }) as CallToolResult;
+    expect(supplied.isError).not.toBe(true);
+    expect((supplied.structuredContent as unknown as Page).table_facts!.document).toMatchObject({ status: "unavailable",
+      reason: "markup_unavailable", tables_found: 0 });
   });
 
   it("serves the same tool catalog on every surface with the switch off, trial, dev and on", async () => {

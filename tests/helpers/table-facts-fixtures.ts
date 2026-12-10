@@ -109,3 +109,48 @@ export function seeded(seed: number): () => number {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
+
+/**
+ * The same table as ordinary HTML: the table-wrap becomes a figure whose figcaption holds the label and caption, a
+ * footnote link (xref to an fn) becomes an in-page link to the note's element, and the table markup stays as it is (JATS
+ * uses the XHTML table model).
+ */
+export function htmlFromTableWrap(xml: string): string {
+  return xml
+    .replace(/<table-wrap-foot>([\s\S]*?)<\/table-wrap-foot>/gu, (_whole, foot: string) =>
+      `<div>${foot.replace(/<fn id="([^"]+)">/gu, "<div id=\"$1\">").replaceAll("</fn>", "</div>")
+        .replace(/<label>([\s\S]*?)<\/label>/gu, "<span>$1</span>")}</div>`)
+    .replace(/<table-wrap(\s+id="[^"]*")?>/gu, "<figure$1>")
+    .replaceAll("</table-wrap>", "</figure>")
+    .replace(/<label>([\s\S]*?)<\/label>(?:<caption><p>([\s\S]*?)<\/p><\/caption>)?/gu,
+      (_whole, label: string, caption: string | undefined) => `<figcaption>${label}${caption === undefined ? "" : ` ${caption}`}</figcaption>`)
+    .replace(/<caption><p>([\s\S]*?)<\/p><\/caption>/gu, "<figcaption>$1</figcaption>")
+    .replace(/<xref ref-type="table-fn" rid="([^"]+)">([\s\S]*?)<\/xref>/gu, "<a href=\"#$1\">$2</a>");
+}
+
+export interface HtmlPageSpec {
+  doi?: string;
+  title?: string;
+  /** HTML tables (or figures holding them) in the Results section. */
+  tables: string[];
+  /** Markup put in the body after the article, outside it (asides, other articles, a footer). */
+  after?: string;
+  /** Markup put in the body before the article. */
+  before?: string;
+  bodyRepeat?: number;
+}
+
+/** An invented article as one ordinary HTML page, with its title and DOI in the page's citation metadata. */
+export function htmlPage(spec: HtmlPageSpec): string {
+  const doi = spec.doi ?? "10.1234/table.facts";
+  const title = escapeXml(spec.title ?? "Synthetic table facts study");
+  const paragraphs = (label: string) => Array.from({ length: spec.bodyRepeat ?? 1 }, () => syntheticBody(label))
+    .join("\n").split("\n").map((line) => `<p>${escapeXml(line)}</p>`).join("");
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${title}</title>
+<meta name="citation_title" content="${title}"><meta name="citation_doi" content="${doi}"></head>
+<body>${spec.before ?? ""}<article><h1>${title}</h1><p>DOI ${doi}</p>
+<section><h2>Abstract</h2><p>Synthetic abstract only.</p></section>
+<section><h2>Methods</h2>${paragraphs("methods")}</section>
+<section><h2>Results</h2>${paragraphs("results")}${spec.tables.join("")}</section>
+<section><h2>Discussion</h2>${paragraphs("discussion")}</section></article>${spec.after ?? ""}</body></html>`;
+}
