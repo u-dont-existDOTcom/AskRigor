@@ -378,6 +378,183 @@ export const LINKED_READING_LABELS: Readonly<Record<LinkedReading, string>> = Ob
 });
 /** The most linked studies a result names. */
 export const LINKED_READINGS_SHOWN = 30;
+
+/*
+ * How each source was read, said beside the source (owner answer 493, 10 December 2026: 1c, 2b, 3b; the owner, 9 Dec:
+ * "i wanted it to say inline when the source is mentioned how the source was read and to what extent analyzed"). One
+ * short bracket right after the source's name, where the answer first uses it as evidence, says how much was read and
+ * how far it was analysed, in words AskRigor works out from its own records (sourceBracket), so the AI copies them
+ * instead of judging itself. A reading only the AI can vouch for is marked as its own account. Words are fixed English;
+ * the AI gives them in the answer's language. Runtime values only: no published schema names them.
+ */
+
+/**
+ * How far a source was analysed, as its bracket says (owner answer 493 3b): "methods audited by AskRigor" only from a
+ * validated method audit's receipt; "examined, not audited" only as the AI's own account, which nobody can check; and
+ * otherwise "not audited". A source of which nothing was read gets no analysis words: its reading says "not read".
+ */
+export const BRACKET_ANALYSES = ["methods_audited", "examined", "not_audited"] as const;
+export type BracketAnalysis = typeof BRACKET_ANALYSES[number];
+export const BRACKET_ANALYSIS_WORDS: Readonly<Record<BracketAnalysis, string>> = Object.freeze({
+  methods_audited: "methods audited by AskRigor", examined: "examined, not audited", not_audited: "not audited"
+});
+/** How a bracket marks a reading only the AI vouches for. */
+export const OWN_ACCOUNT_WORDS = "by the AI's own account";
+
+/**
+ * The AI's own account of how it read a source AskRigor has no record for (owner answer 493 1c): a link no verified
+ * receipt ties to a source, or one of ChatGPT's own source markers. The words are the question's: "search result only",
+ * "opened, read in part", "read to the end"; each may add "examined, not audited" (3b). AskRigor can't check any of
+ * them, so they are always shown as the AI's own account, never as AskRigor's.
+ */
+export const OWN_READINGS = [
+  "own_search_result", "own_read_in_part", "own_read_to_end",
+  "own_search_result_examined", "own_read_in_part_examined", "own_read_to_end_examined"
+] as const;
+export type OwnReading = typeof OWN_READINGS[number];
+const OWN_READING_DEPTH: Readonly<Record<OwnReading, { words: string; read: boolean; examined: boolean }>> = {
+  own_search_result: { words: "search result only", read: false, examined: false },
+  own_read_in_part: { words: "opened, read in part", read: true, examined: false },
+  own_read_to_end: { words: "read to the end", read: true, examined: false },
+  own_search_result_examined: { words: "search result only", read: false, examined: true },
+  own_read_in_part_examined: { words: "opened, read in part", read: true, examined: true },
+  own_read_to_end_examined: { words: "read to the end", read: true, examined: true }
+};
+/** Each own-account reading's words, as the question gave them, with "examined, not audited" where the AI adds it. */
+export const OWN_READING_LABELS: Readonly<Record<OwnReading, string>> = Object.freeze(Object.fromEntries(OWN_READINGS
+  .map((reading) => [reading, OWN_READING_DEPTH[reading].examined
+    ? `${OWN_READING_DEPTH[reading].words}, ${BRACKET_ANALYSIS_WORDS.examined}` : OWN_READING_DEPTH[reading].words])) as
+  Record<OwnReading, string>);
+export function isOwnReading(value: unknown): value is OwnReading {
+  return typeof value === "string" && (OWN_READINGS as readonly string[]).includes(value);
+}
+
+/**
+ * What of a video AskRigor's receipts show was read: its record (title and description), its comments, the video itself
+ * as Gemini read it, or the video and its comments. A video a search only listed was found, not read.
+ */
+export const VIDEO_READINGS = ["video_record", "video_comments", "video_read", "video_read_and_comments"] as const;
+export type VideoReading = typeof VIDEO_READINGS[number];
+export const VIDEO_READING_LABELS: Readonly<Record<VideoReading, string>> = Object.freeze({
+  video_record: "only its title and description read",
+  video_comments: "its comments read",
+  video_read: "the video read by Gemini",
+  video_read_and_comments: "the video read by Gemini and its comments read"
+});
+
+// How much another tool read of a source key_sources declares read through it (other_route read), by the read_depth it
+// declares (owner answer 493 point 2: "read through another tool, not checked by AskRigor" hid how much that tool read).
+const OTHER_TOOL_PART: Partial<Readonly<Record<AnswerReading, string>>> = {
+  full_text_audited: "full text", search_copy_audited: "full text", full_text_read: "full text",
+  search_copy_read: "full text", partial_text: "part of the text", abstract_only: "abstract",
+  conference_abstract: "abstract", metadata_only: "title and record"
+};
+
+/** How much of a source a bracket says was read: AskRigor's reading names, a video's, or the AI's own account. */
+export type BracketReading = AnswerReading | VideoReading | OwnReading;
+/** A source's bracket: how much was read, who vouches for it, how far it was analysed, and the words for the answer. */
+export interface SourceBracket {
+  reading: BracketReading;
+  vouched: "askrigor" | "ai";
+  analysis?: BracketAnalysis;
+  words: string;
+}
+
+// The video receipts, by what of a video each shows read.
+const VIDEO_DISCOVERY_KINDS: ReadonlySet<string> = new Set(["youtube_search", "youtube_survey", "youtube_scout",
+  "youtube_candidate_check"]);
+const positive = (value: unknown): boolean => Number(value) > 0;
+
+/** What a video's verified receipts show of it, deepest first; undefined when none is a video receipt. */
+function videoReading(receipts: readonly ReadingReceipt[]): VideoReading | "found_in_search" | undefined {
+  const read = receipts.some(({ kind }) => kind === "youtube_video_claims");
+  const comments = receipts.some(({ kind, claims }) =>
+    (kind === "youtube_video_audit" && positive(claims.shown ?? claims.records)) ||
+    (kind === "youtube_comments_read" && positive(claims.records)) || kind === "youtube_community_audit");
+  if (read) return comments ? "video_read_and_comments" : "video_read";
+  if (comments) return "video_comments";
+  if (receipts.some(({ kind }) => kind === "youtube_video_metadata")) return "video_record";
+  return receipts.some(({ kind }) => VIDEO_DISCOVERY_KINDS.has(kind)) ? "found_in_search" : undefined;
+}
+
+// Whether a forum page's or Reddit thread's read reached its end with nothing before or after it, as the final check
+// reads a thread in full (forum-tools.ts signs e, pv and pa; a Reddit read continuing another signs m).
+const wholeThread = ({ claims }: ReadingReceipt): boolean => claims.e === "1" &&
+  (claims.v === "reddit" ? claims.m === undefined : claims.pv === "0" && claims.pa !== "1");
+
+/** A reading's bracket words when AskRigor's records vouch for it: its words, and "not audited" when it read some. */
+export function bracketWords(reading: AnswerReading | VideoReading): string {
+  if ((VIDEO_READINGS as readonly string[]).includes(reading)) {
+    return `${VIDEO_READING_LABELS[reading as VideoReading]}, ${BRACKET_ANALYSIS_WORDS.not_audited}`;
+  }
+  const answer = reading as AnswerReading;
+  // An audit's words already say so; a checked Atlas finding stands on its own record; another tool's reading is the
+  // AI's account, which sourceBracket words with how much that tool read; and a source nothing of which was read has no
+  // analysis to state.
+  if (answer === "full_text_audited" || answer === "search_copy_audited" || answer === "atlas_checked" ||
+    answer === "other_tool" || READING_DEPTH[answer] < READING_DEPTH.metadata_only) return ANSWER_READING_LABELS[answer];
+  return `${ANSWER_READING_LABELS[answer]}, ${BRACKET_ANALYSIS_WORDS.not_audited}`;
+}
+
+/** An own-account reading's bracket words: its words, "not audited" when it read some, and whose account it is. */
+export function ownBracketWords(reading: OwnReading): string {
+  const { read, examined } = OWN_READING_DEPTH[reading];
+  return `${OWN_READING_LABELS[reading]}${!examined && read ? `, ${BRACKET_ANALYSIS_WORDS.not_audited}` : ""}, ` +
+    OWN_ACCOUNT_WORDS;
+}
+
+/**
+ * A source's bracket, from its verified receipts (owner answer 493, point 2): how much was read, who vouches for it, and
+ * whether a method audit validated. In this order: a validated audit (of AskRigor's copy, or of one the AI found when
+ * every audit was); a source read through another tool, which only the AI vouches for, said with how much that tool
+ * read when key_sources declares it; a video, by its receipts; a forum thread, read to its end or in part; a paper, by
+ * the deepest reading its receipts show (receiptReadings, linkedReading), or a checked Atlas finding; and, when no
+ * receipt shows anything of it, the AI's own account, when it gives one. Undefined when nothing vouches for any reading.
+ * "Examined, not audited" comes only from the AI's own account (3b); "methods audited by AskRigor" only from an audit.
+ */
+export function sourceBracket(
+  receipts: readonly ReadingReceipt[],
+  { atlasChecked = false, own, otherTool }: {
+    atlasChecked?: boolean;
+    /** The AI's own account, for a source no receipt shows (owner answer 493 1c). */
+    own?: OwnReading;
+    /** A key source read through another tool (other_route read), with the read_depth key_sources declares. */
+    otherTool?: { depth?: string };
+  } = {}
+): SourceBracket | undefined {
+  const audits = receipts.filter(({ kind }) => kind === "study_audit" || kind === "review_audit");
+  if (audits.length > 0) {
+    const reading = audits.every(aiCopy) ? "search_copy_audited" : "full_text_audited";
+    return { reading, vouched: "askrigor", analysis: "methods_audited", words: ANSWER_READING_LABELS[reading] };
+  }
+  if (otherTool !== undefined) {
+    const part = otherTool.depth === undefined ? undefined : OTHER_TOOL_PART[otherTool.depth as AnswerReading];
+    return { reading: "other_tool", vouched: "ai", analysis: "not_audited", words: part === undefined
+      ? ANSWER_READING_LABELS.other_tool
+      : `${part} read through another tool, ${BRACKET_ANALYSIS_WORDS.not_audited}, ${OWN_ACCOUNT_WORDS}` };
+  }
+  const video = videoReading(receipts);
+  if (video !== undefined) {
+    return video === "found_in_search" ? { reading: video, vouched: "askrigor", words: bracketWords(video) }
+      : { reading: video, vouched: "askrigor", analysis: "not_audited", words: bracketWords(video) };
+  }
+  const threads = receipts.filter(({ kind }) => kind === "forum_thread_read");
+  if (threads.length > 0) {
+    const reading = threads.some(wholeThread) ? "full_text_read" : "partial_text";
+    return { reading, vouched: "askrigor", analysis: "not_audited", words: bracketWords(reading) };
+  }
+  const shown = linkedReading(receiptReadings(receipts, atlasChecked));
+  if (shown !== "not_looked_up") {
+    const analysis = shown === "atlas_checked" || READING_DEPTH[shown] < READING_DEPTH.metadata_only ? undefined
+      : "not_audited" as const;
+    return { reading: shown, vouched: "askrigor", ...(analysis === undefined ? {} : { analysis }),
+      words: bracketWords(shown) };
+  }
+  if (own === undefined) return undefined;
+  const { read, examined } = OWN_READING_DEPTH[own];
+  return { reading: own, vouched: "ai", ...(examined ? { analysis: "examined" as const }
+    : read ? { analysis: "not_audited" as const } : {}), words: ownBracketWords(own) };
+}
 export const linkedReadingCheckSchema = z.object({
   source: z.string(),
   name: z.string(),
