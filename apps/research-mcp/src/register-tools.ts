@@ -53,6 +53,7 @@ import {
   STUDY_LINK_GUIDANCE, STUDY_READING_DISCLOSURE
 } from "./source-reading.js";
 import { textualAbsenceNotes } from "./textual-absence.js";
+import { auditLimitClaims, auditLimitMarks, type AuditLimitSource } from "./audit-limits.js";
 import { materialIdentityNotes } from "./material-identities.js";
 import { europePmcRecordGroups } from "./reading-summary.js";
 import { SMALL_LITERATURE_SEARCH_NOTE, SPARSE_SEARCH_NOTE } from "./absence-searches.js";
@@ -5401,7 +5402,7 @@ function openFullTextResearchReceipt(operationId: string, body: unknown): string
     requested_pmcid?: string;
     requested_pmid?: string;
     acquisition_state?: string;
-    audit_receipt?: { audit_status?: string; reported_figures_check?: ReportedFiguresCheck };
+    audit_receipt?: { audit_status?: string; reported_figures_check?: ReportedFiguresCheck } & AuditLimitSource;
     coverage_receipt?: { document_handle?: string; exhausted?: boolean; source_content_sha256?: string };
   };
   if (operationId === "acquire_open_full_text" && output.status === "possibly_useful_lead") {
@@ -5465,7 +5466,11 @@ function openFullTextResearchReceipt(operationId: string, body: unknown): string
       host: new URL(source.canonical_url).hostname
     } : {}),
     ...(kind === "full_text_read" ? {} : { status: output.audit_receipt?.audit_status ?? "validated" }),
-    ...(kind === "study_audit" ? studyFigureClaims(output.audit_receipt?.reported_figures_check) : {})
+    ...(kind === "study_audit" ? studyFigureClaims(output.audit_receipt?.reported_figures_check) : {}),
+    // W49 (bug reports 103, 119 and 134): the areas the audit marked limitation_identified (lim) or unclear (unc), and a
+    // program the paper does not describe (pnd), for the final check (audit-limits.ts). The fresh audit and the
+    // repository reuse both come here.
+    ...(kind === "study_audit" ? auditLimitClaims(auditLimitMarks(output.audit_receipt)) : {})
   };
   let url: string | undefined;
   if (source.provider !== "client_supplied" && source.canonical_url.length <= 500) {

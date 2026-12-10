@@ -1,0 +1,261 @@
+import { createHash } from "node:crypto";
+
+import { okEnvelope } from "@askrigor/contracts";
+import { sha256, type AnalysisReuseCandidate } from "@askrigor/evidence-repository";
+import { getProtocolManifest } from "@askrigor/protocol";
+import type { AuditableDocumentIndex, OpenFullTextAcquisitionData } from "@askrigor/sources";
+import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { inventedAudit, inventedIndex } from "./helpers/audit-limits-fixtures.js";
+
+// W49 point 3: a study audit's receipt signs the areas its audit marked, by the real signing code, through the
+// connector: the fresh audit and the repository's reuse of one both come through openFullTextResearchReceipt. Review
+// audits and full readings are unchanged. Invented studies only.
+
+const acquire = vi.hoisted(() => vi.fn());
+// The repository reuse route reads a read-only repository; this fake one holds the invented reusable audit.
+const repository = vi.hoisted(() => {
+  process.env.ASKRIGOR_LIVING_EVIDENCE_REUSE_ENABLED = "true";
+  process.env.ASKRIGOR_LIVING_EVIDENCE_READER_DATABASE_URL = "postgres://invented@127.0.0.1:9/none";
+  return { candidates: [] as unknown[] };
+});
+vi.mock("@askrigor/sources", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@askrigor/sources")>(), acquireOpenFullText: acquire,
+}));
+vi.mock("@askrigor/evidence-repository", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@askrigor/evidence-repository")>();
+  class InventedRepository {
+    async findAnalysisReuseCandidates() { return repository.candidates; }
+  }
+  return { ...original, PostgresEvidenceRepository: InventedRepository };
+});
+
+const { STUDY_METHOD_AUDIT_DOMAINS, REVIEW_METHOD_AUDIT_DOMAINS, createValidatedStudyAuditContribution,
+  validateStudyMethodAudit } = await import("../apps/research-mcp/src/index.js");
+const { registerTools } = await import("../apps/research-mcp/src/register-tools.js");
+const { verifyResearchReceipt } = await import("../apps/research-mcp/src/research-receipts.js");
+const { PROGRAM_NOT_DESCRIBED } = await import("../apps/research-mcp/src/audit-limits.js");
+
+const SECRET = "audit-limits-receipt-test-secret-0123456789";
+
+afterEach(() => { acquire.mockReset(); repository.candidates = []; });
+beforeEach(() => { vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET); });
+afterEach(() => { vi.unstubAllEnvs(); });
+afterAll(() => {
+  delete process.env.ASKRIGOR_LIVING_EVIDENCE_REUSE_ENABLED;
+  delete process.env.ASKRIGOR_LIVING_EVIDENCE_READER_DATABASE_URL;
+});
+
+function tools(surface: "/mcp/claude" | "/mcp/gemini" = "/mcp/claude") {
+  const handlers = new Map<string, (input: unknown, extra?: unknown) => Promise<CallToolResult>>();
+  registerTools({
+    registerTool: (name: string, _config: unknown, execute: (input: unknown, extra?: unknown) => Promise<CallToolResult>) => {
+      handlers.set(name, execute);
+    },
+  } as unknown as McpServer, { findingsLibrary: false, mcpSurface: surface });
+  return (name: string, input: Record<string, unknown>) => handlers.get(name)!(input, {});
+}
+
+function acquisition(index: AuditableDocumentIndex) {
+  return okEnvelope({ provider: "open_full_text", recordType: "open_full_text_acquisition",
+    primaryIdentifier: index.source.doi ?? index.source.primary_identifier,
+    sourceIdentity: { canonical_url: index.source.canonical_url }, pagination: { exhausted: true }, returned: 1,
+    accessStatus: "complete", limitations: ["Method audit required."], data: {
+      requested_doi: index.source.doi, outcome: "full_text_indexed",
+      discovery_attempts: [{ route: "europe_pmc", result: "indexed", identifier: index.source.doi }],
+      document_index: index,
+    } satisfies OpenFullTextAcquisitionData });
+}
+
+const handleOf = (result: CallToolResult) =>
+  (result.structuredContent as { coverage_receipt: { document_handle: string } }).coverage_receipt.document_handle;
+const receiptOf = (result: CallToolResult) => {
+  const token = (result.structuredContent as { research_receipt?: string }).research_receipt;
+  expect(token).toBeTypeOf("string");
+  const verified = verifyResearchReceipt(token!, { secret: SECRET });
+  if (!verified.ok) throw new Error("receipt did not verify");
+  return { token: token!, verified };
+};
+
+describe("a study audit's receipt signs what the audit marked (W49 point 3)", () => {
+  it("signs lim, unc and pnd on a fresh audit, and nothing new on the full reading", async () => {
+    const index = inventedIndex();
+    acquire.mockResolvedValue(acquisition(index));
+    const call = tools();
+    const acquired = await call("acquire_open_full_text", { doi: index.source.doi });
+    const reading = receiptOf(acquired).verified;
+    expect(reading.kind).toBe("full_text_read");
+    for (const claim of ["lim", "unc", "pnd"]) expect(reading.claims).not.toHaveProperty(claim);
+
+    const validated = await call("validate_study_method_audit", { document_handle: handleOf(acquired),
+      audit: inventedAudit(index, {
+        marked: { allocation_blinding_and_deviations: "unclear",
+          comparator_program_and_competence: "limitation_identified" },
+        interventionName: "treatment", intervention: [PROGRAM_NOT_DESCRIBED],
+      }) });
+    expect(validated.isError).not.toBe(true);
+    const { verified } = receiptOf(validated);
+    // The claims as they were, with the new ones added.
+    expect(verified).toMatchObject({ kind: "study_audit" });
+    expect(verified.claims).toEqual({
+      id: index.source.primary_identifier, doi: index.source.doi, pmcid: index.source.pmcid,
+      handle: handleOf(acquired), status: "complete_with_unresolved_fields", fig: "none_reported",
+      url: index.source.canonical_url, t: expect.any(String),
+      lim: ["cmp"], unc: ["alb"], pnd: ["int"],
+    });
+  });
+
+  it("signs empty lim and unc, and no pnd, for an audit that marked nothing", async () => {
+    const index = inventedIndex({ text: "An invented study whose areas were all adequate." });
+    acquire.mockResolvedValue(acquisition(index));
+    const call = tools();
+    const acquired = await call("acquire_open_full_text", { doi: index.source.doi });
+    const validated = await call("validate_study_method_audit", { document_handle: handleOf(acquired),
+      audit: inventedAudit(index, { marked: { harms_capture_and_follow_up: "not_applicable" } }) });
+    const { token, verified } = receiptOf(validated);
+    expect(verified.claims.lim).toEqual([]);
+    expect(verified.claims.unc).toEqual([]);
+    expect(verified.claims).not.toHaveProperty("pnd");
+    // An empty list is "+" in the token.
+    expect(token).toContain(",lim=+,");
+    expect(token).toContain(",unc=+,");
+  });
+
+  it("signs them on the repository's reuse of an audit too", async () => {
+    const index = inventedIndex({ pmcid: "PMC7000149", doi: "10.5555/invented.reuse.2026",
+      text: "An invented study whose audit the repository holds." });
+    const submission = inventedAudit(index, { marked: {
+      results_uncertainty_and_analysis_flexibility: "limitation_identified",
+      registration_protocol_and_analysis_plan: "unclear",
+    } });
+    const protocols = await Promise.all([getProtocolManifest("universal"), getProtocolManifest("hrp")]);
+    const contribution = createValidatedStudyAuditContribution({
+      index, auditReceipt: validateStudyMethodAudit(index, submission), protocolManifests: protocols,
+      startedAt: "2026-12-01T10:00:00.000Z", completedAt: "2026-12-01T10:01:00.000Z",
+      freshness: { checkedAt: "2026-12-01T10:00:00.000Z", nextDueAt: "2099-12-31T10:00:00.000Z",
+        receiptSha256: sha256("invented current-source checks") },
+    });
+    const candidate: AnalysisReuseCandidate = {
+      analysisId: contribution.analysis.analysisId, analysisVersionId: contribution.analysis.versionId,
+      analysisKind: contribution.analysis.analysisKind, captureStatus: contribution.analysis.captureStatus,
+      relationship: contribution.analysis.relationship, authoredAt: contribution.analysis.authoredAt,
+      analysisUsable: true, sourceFamilyId: contribution.source!.familyId,
+      sourceVersionId: contribution.source!.versionId, sourceContentSha256: contribution.source!.sourceContentSha256,
+      sourceAccessStatus: contribution.source!.accessStatus,
+      sourceIdentifiers: contribution.source!.identifiers.map(({ scheme, value }) => ({ scheme, value })),
+      protocolManifestSha256s: protocols.map(({ sha256: digest }) => digest), freshnessState: "current",
+      freshnessCheckedAt: "2026-12-01T10:00:00.000Z", completedImpactJobs: 1, pendingImpactJobs: 0,
+      payload: contribution,
+    };
+    repository.candidates = [candidate];
+    acquire.mockResolvedValue(acquisition(index));
+    const call = tools();
+    const acquired = await call("acquire_open_full_text", { doi: index.source.doi });
+    expect(acquired.structuredContent).toMatchObject({
+      repository_study_audit: { status: "reusable", repository_analysis_version_id: candidate.analysisVersionId },
+    });
+    const reused = await call("validate_study_method_audit", { document_handle: handleOf(acquired),
+      repository_analysis_version_id: candidate.analysisVersionId });
+    expect(reused.isError).not.toBe(true);
+    expect(reused.structuredContent).toMatchObject({ status: "source_linked_study_audit_validated",
+      repository_reuse_receipt: { repository_analysis_version_id: candidate.analysisVersionId } });
+    const { verified } = receiptOf(reused);
+    expect(verified).toMatchObject({ kind: "study_audit",
+      claims: { id: index.source.primary_identifier, lim: ["res"], unc: ["reg"] } });
+    expect(verified.claims).not.toHaveProperty("pnd");
+  });
+
+  it("leaves a review audit's receipt as it was", async () => {
+    const index = inventedIndex({ pmcid: "PMC7000249", doi: "10.5555/invented.review.2026",
+      text: "An invented review read to the end." });
+    acquire.mockResolvedValue(acquisition(index));
+    const call = tools();
+    const acquired = await call("acquire_open_full_text", { doi: index.source.doi });
+    const blockId = index.blocks[0]!.block_id;
+    const review = await call("validate_review_method_audit", { document_handle: handleOf(acquired), audit: {
+      source_primary_identifier: index.source.primary_identifier, source_content_sha256: index.source.content_sha256,
+      review_type: "systematic_review", search_end_date: "2026-01-01", included_source_families: ["invented studies"],
+      program_fingerprints: [{ label: "invented", components: ["invented"], dose_or_intensity: "invented",
+        frequency: "invented", duration: "invented", supervision: "invented", co_interventions: [],
+        population_or_stage: "invented", outcome_and_horizon: "invented" }],
+      domain_findings: REVIEW_METHOD_AUDIT_DOMAINS.map((domain) => ({ domain, status: "limitation_identified",
+        plain_language_finding: "An invented limitation.", evidence_block_ids: [blockId], unresolved_fields: [] })),
+      claim_capabilities: [
+        { claim: "An invented narrow claim", capability: "can_support", reason: "Invented block", evidence_block_ids: [blockId] },
+        { claim: "An invented broad claim", capability: "cannot_support", reason: "Invented limit", evidence_block_ids: [] }],
+    } });
+    expect(review.isError).not.toBe(true);
+    const { verified } = receiptOf(review);
+    expect(verified.kind).toBe("review_audit");
+    for (const claim of ["lim", "unc", "pnd"]) expect(verified.claims).not.toHaveProperty(claim);
+  });
+
+  it("fits a large but realistic study audit receipt within 2,048 characters", async () => {
+    // A 100-character DOI as id and doi, a PMID and a PMCID, a copy the AI found on its own search (so its host and no
+    // address), every area marked with both programs undescribed, 20 printed values and 3 impossible ones of 40
+    // characters each.
+    const doi = `10.5555/${"invented-journal.2026.volume-12.issue-4.article-0049.".repeat(2)}`.slice(0, 100);
+    expect(doi).toHaveLength(100);
+    const values = Array.from({ length: 20 }, (_, n) => `${100 + n * 7}.${String(25 + n * 3).padStart(2, "0")}`);
+    const impossible = ["142.5 mmol/L in the invented treated arm", "171.25 percent of invented group at week",
+      "1250.75 g/kg in the invented control arm"];
+    for (const value of impossible) expect(value).toHaveLength(40);
+    const text = `Invented results: ${values.join(", ")}; ${impossible.join("; ")}.`;
+    const textHash = createHash("sha256").update(text, "utf8").digest("hex");
+    const index: AuditableDocumentIndex = {
+      source: { provider: "client_supplied", primary_identifier: doi, doi, pmid: "39000049", pmcid: "PMC11000049",
+        canonical_url: "https://eprints.repository-of-invented-papers.example/files/copy.pdf",
+        title: "An invented study", format: "plain_text", content_sha256: textHash,
+        document_completeness: "full_text_with_body", identity_verification: "doi_exact" },
+      section_paths: [["Results"]],
+      blocks: [{ block_id: `direct_000001_${textHash.slice(0, 12)}`, kind: "paragraph", section_path: ["Results"],
+        text, text_sha256: textHash }],
+    } as AuditableDocumentIndex;
+    acquire.mockResolvedValue(acquisition(index));
+    const call = tools();
+    const acquired = await call("acquire_open_full_text", { doi });
+    const blockId = index.blocks[0]!.block_id;
+    const audit = {
+      ...inventedAudit(index, {
+        marked: Object.fromEntries(STUDY_METHOD_AUDIT_DOMAINS.map((area, n) =>
+          [area, n % 2 === 0 ? "limitation_identified" : "unclear"])),
+        interventionName: "treatment", intervention: [PROGRAM_NOT_DESCRIBED],
+        comparatorName: "usual care", comparator: [PROGRAM_NOT_DESCRIBED],
+      }),
+      reported_figures: [
+        ...values.map((value, n) => ({ label: `invented figure ${n + 1}`, evidence_block_id: blockId, reported: value,
+          recomputation: "The tables do not allow it.", plausibility: "consistent" as const })),
+        ...impossible.map((value, n) => ({ label: `invented impossible figure ${n + 1}`, evidence_block_id: blockId,
+          reported: value, recomputation: "The tables do not allow it.", plausibility: "impossible_as_printed" as const,
+          plausibility_reason: "No such value is possible." })),
+      ],
+      reported_figures_none_reason: undefined,
+    };
+    const validated = await call("validate_study_method_audit", { document_handle: handleOf(acquired), audit });
+    expect(validated.isError).not.toBe(true);
+    const { token, verified } = receiptOf(validated);
+    expect(verified.claims).toMatchObject({
+      id: doi, doi, pmid: "39000049", pmcid: "PMC11000049", retrieval_provider: "client_search_index",
+      host: "eprints.repository-of-invented-papers.example", fig: "consistent",
+      lim: ["src", "pop", "cmp", "den", "res", "fund", "rep"], unc: ["reg", "int", "alb", "out", "harm", "data"],
+      pnd: ["int", "cmp"],
+    });
+    expect(verified.claims.figv).toHaveLength(20);
+    expect(verified.claims.imp).toEqual(impossible);
+    expect(verified.claims).not.toHaveProperty("url");
+    expect(token.length).toBeLessThanOrEqual(2_048);
+  });
+
+  it("gives the same claims to an audit on Gemini's surface", async () => {
+    const index = inventedIndex({ pmcid: "PMC7000349", doi: "10.5555/invented.gemini.2026",
+      text: "An invented study read on Gemini's surface." });
+    acquire.mockResolvedValue(acquisition(index));
+    const call = tools("/mcp/gemini");
+    const acquired = await call("acquire_open_full_text", { doi: index.source.doi });
+    const validated = await call("validate_study_method_audit", { document_handle: handleOf(acquired),
+      audit: inventedAudit(index, { marked: { comparator_program_and_competence: "limitation_identified" } }) });
+    expect(receiptOf(validated).verified.claims).toMatchObject({ lim: ["cmp"], unc: [] });
+  });
+});
