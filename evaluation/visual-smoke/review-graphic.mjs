@@ -2,6 +2,10 @@
  * Experimental evidence-graphic manifest checker.
  * Checks exact source-bound labels, denominators, figure values, uncertainty, and first-view coverage.
  * It does NOT validate whether the scientific interpretation is correct or whether pixels render legibly.
+ * W50 (bug reports 132 and 133, HRP FiguresKeepWhatWasMeasured) adds exact checks of declared fields only, never a
+ * search for words: when each value was measured (a case's `timeline`, a fact's `timepoint` and `measured`, a mark's
+ * `timepoint`, `timepointVisible`, `measured` and `role`) and whether the same units under two conditions stay linked
+ * (a fact's `unitsId` and `condition`, a panel's `linkedDisplay` and `sameUnitsNoteVisible`).
  */
 export function reviewEvidenceGraphic(testCase, graphic = testCase.graphic) {
   const problems = [];
@@ -81,6 +85,31 @@ export function reviewEvidenceGraphic(testCase, graphic = testCase.graphic) {
       }
       require(mark.causalFraction === undefined,
         "Do not invent a numeric portion of a bar that is causal: " + fact.id);
+      if (fact.timepoint !== undefined) {
+        require(mark.timepoint === fact.timepoint && mark.timepointVisible === true,
+          "Label the value by when it was measured: " + fact.id);
+      }
+      if (fact.measured === false) {
+        require(mark.measured === false && mark.value === null,
+          "A time that was not measured must be shown as not measured, never as zero or as an earlier value: " + fact.id);
+      }
+      if (mark.role === "pretreatment_baseline") {
+        require(isPretreatmentBaseline(testCase.timeline, fact.timepoint),
+          "Only a value measured before the treatment with no provoking event in between is a pretreatment baseline: " +
+          fact.id);
+      }
+    }
+    const conditionsByUnits = new Map();
+    for (const fact of panelFacts) {
+      if (fact.unitsId === undefined) continue;
+      if (!conditionsByUnits.has(fact.unitsId)) conditionsByUnits.set(fact.unitsId, new Set());
+      conditionsByUnits.get(fact.unitsId).add(fact.condition);
+    }
+    if ([...conditionsByUnits.values()].some(conditions => conditions.size > 1)) {
+      require(panel.linkedDisplay === "pairs" || panel.linkedDisplay === "differences" ||
+        panel.sameUnitsNoteVisible === true,
+        "Measurements of the same units under two conditions are drawn as separate groups with no same-units note: " +
+        panel.title);
     }
     if (panel.directComparison && panelFacts.length > 1) {
       const keys = ["population","denominator","horizon","unit"];
@@ -102,4 +131,13 @@ export function reviewEvidenceGraphic(testCase, graphic = testCase.graphic) {
     }
   }
   return {passed: problems.length === 0, problems};
+}
+
+/** True when the timepoint comes before the first treatment with no provoking event between them (exact ids). */
+function isPretreatmentBaseline(timeline, timepoint) {
+  if (!Array.isArray(timeline)) return false;
+  const at = timeline.findIndex(step => step.id === timepoint);
+  const treatment = timeline.findIndex(step => step.kind === "treatment");
+  if (at < 0 || treatment < 0 || at > treatment) return false;
+  return !timeline.slice(at + 1, treatment).some(step => step.kind === "provoking_event");
 }

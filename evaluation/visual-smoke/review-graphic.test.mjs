@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {reviewEvidenceGraphic} from "./review-graphic.mjs";
 const cases=JSON.parse(readFileSync(new URL("./cases.json",import.meta.url),"utf8")).cases;
-test("three cross-domain graphics satisfy manifest checks",()=>{
+test("every cross-domain graphic satisfies manifest checks",()=>{
   for (const c of cases) {
     const r=reviewEvidenceGraphic(c);
     assert.equal(r.passed,true,c.id+": "+r.problems.join("; "));
@@ -65,4 +65,64 @@ test("rejects fabricated confidence intervals for cost estimates",()=>{
   const r=reviewEvidenceGraphic(c);
   assert.equal(r.passed,false);
   assert(r.problems.some(x=>x.includes("invent a confidence interval")));
+});
+
+// W50 (bug reports 132 and 133, HRP FiguresKeepWhatWasMeasured): two invented chart cases, each with its mirror image.
+const byId=id=>cases.find(c=>c.id===id);
+test("W50: every passing variant passes and every mirror image fails for exactly its declared reasons",()=>{
+  const w50=cases.filter(c=>c.failingMirrors);
+  assert.deepEqual(w50.map(c=>c.id),["same_units_two_conditions_synthetic","value_before_provoking_event_synthetic"]);
+  for (const c of w50) {
+    for (const v of c.passingVariants||[]) {
+      const r=reviewEvidenceGraphic(c,v.graphic);
+      assert.equal(r.passed,true,c.id+"/"+v.id+": "+r.problems.join("; "));
+    }
+    for (const m of c.failingMirrors) {
+      const r=reviewEvidenceGraphic(c,m.graphic);
+      assert.equal(r.passed,false,c.id+"/"+m.id);
+      assert.deepEqual(r.problems,m.expectedProblems,c.id+"/"+m.id);
+    }
+  }
+});
+test("W50 (a): the same units under two conditions pass as pairs or with a same-units note, fail as separate groups",()=>{
+  const c=byId("same_units_two_conditions_synthetic");
+  assert.equal(c.graphic.panels[0].linkedDisplay,"pairs");
+  assert.equal(reviewEvidenceGraphic(c).passed,true);
+  const differences=structuredClone(c.graphic);
+  differences.panels[0].linkedDisplay="differences";
+  assert.equal(reviewEvidenceGraphic(c,differences).passed,true);
+  const separate=structuredClone(c.graphic);
+  separate.panels[0].linkedDisplay="separate_groups";
+  assert.deepEqual(reviewEvidenceGraphic(c,separate).problems,
+    ["Measurements of the same units under two conditions are drawn as separate groups with no same-units note: "+
+      c.graphic.panels[0].title]);
+  separate.panels[0].sameUnitsNoteVisible=true;
+  assert.equal(reviewEvidenceGraphic(c,separate).passed,true);
+});
+test("W50 (a): separate groups of different units need no pairing",()=>{
+  const c=structuredClone(byId("same_units_two_conditions_synthetic"));
+  c.sourceFacts[1].unitsId="bikes_25_to_48";
+  const separate=structuredClone(c.failingMirrors[0].graphic);
+  assert.equal(reviewEvidenceGraphic(c,separate).passed,true);
+});
+test("W50 (b): a value measured after the provoking event and just before the treatment may be the pretreatment baseline",()=>{
+  const c=structuredClone(byId("value_before_provoking_event_synthetic"));
+  const fact=c.sourceFacts.find(f=>f.id==="soreness_before_spray");
+  fact.value=2.4; delete fact.measured;
+  const mark=c.graphic.panels[0].marks.find(m=>m.factId==="soreness_before_spray");
+  mark.value=2.4; mark.measured=true; mark.role="pretreatment_baseline"; delete mark.unknownExplanation;
+  const r=reviewEvidenceGraphic(c);
+  assert.equal(r.passed,true,r.problems.join("; "));
+});
+test("W50 (b): an unlabelled time fails; the checker reads declared fields, not words",()=>{
+  const c=structuredClone(byId("value_before_provoking_event_synthetic"));
+  const unlabelled=structuredClone(c.graphic);
+  unlabelled.panels[0].marks[0].timepointVisible=false;
+  assert.deepEqual(reviewEvidenceGraphic(c,unlabelled).problems,["Label the value by when it was measured: soreness_before_run_spray"]);
+  // The words "pretreatment baseline" in a label are not searched for; only the declared role is compared.
+  c.sourceFacts[0].label="Pretreatment baseline, as a figure might call it";
+  c.graphic.panels[0].marks[0].label=c.sourceFacts[0].label;
+  assert.equal(reviewEvidenceGraphic(c).passed,true);
+  c.graphic.panels[0].marks[0].role="pretreatment_baseline";
+  assert.equal(reviewEvidenceGraphic(c).passed,false);
 });

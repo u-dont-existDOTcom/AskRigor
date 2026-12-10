@@ -34,3 +34,20 @@ A structural manifest is not an actual AskRigor model output, an independent sci
 A separate interactive HTML prototype was inspected in this development session at 1200px and 390px, with tab switching and no horizontal overflow. It is **not** proof of production renderer behavior and is not part of this repo's shipped UI.
 
 Related development issue: AskRigor #489. The prior error class was scientific omission of common pain and long-term harm limits as well as mismatched chart axes and denominators, not simply visual styling.
+
+## W50: two chart cases for bug reports 132 and 133
+
+Added on 10 Dec 2026 with HRP's `FiguresKeepWhatWasMeasured` (HRP 20.6.55). Draft #490's branch was 578 commits behind
+main, so this folder came into the W50 draft unchanged first and the cases were added on top. Both cases are invented
+(`_synthetic`), and each has a passing manifest and mirror images that must fail:
+
+- `same_units_two_conditions_synthetic`: the same 24 bikes tested with both brake pads. Drawn as pairs, or as two bars
+  with a visible same-units note, it passes; drawn as two separate groups with no note, it fails.
+- `value_before_provoking_event_synthetic`: soreness before a downhill run, nothing measured between the run and a
+  spray, and 24 hours after. Labelling the before-run value a pretreatment baseline fails, and so does drawing the
+  unmeasured time as zero or as the earlier value.
+
+The checker compares declared fields exactly: a case's `timeline` (ordered steps of kind `measurement`,
+`provoking_event` or `treatment`), a fact's `timepoint`, `measured`, `unitsId` and `condition`, a mark's `timepoint`,
+`timepointVisible`, `measured` and `role`, and a panel's `linkedDisplay` and `sameUnitsNoteVisible`. It never searches
+labels for words. Each mirror lists the exact problems it must produce.
