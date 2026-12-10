@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+
+import { frozenSurfaceServer, servedToolList } from "../scripts/freeze-tool-lists.mts";
+
+// Owner answer 484b (10 Dec 2026): the tool-list fixes that were waiting go out in the same refresh as #648's list
+// change, so each app refreshes once (docs/superpowers/plans/2026-12-10-waiting-tool-list-fixes.md).
+type Schema = { description?: string; pattern?: string; properties?: Record<string, Schema>; items?: Schema };
+const lists = { mcp: servedToolList(frozenSurfaceServer("mcp")), claude: servedToolList(frozenSurfaceServer("claude")),
+  gemini: servedToolList(frozenSurfaceServer("gemini")) };
+const tool = async (surface: keyof typeof lists, name: string) => (await lists[surface]).find((entry) => entry.name === name)!;
+const input = async (surface: keyof typeof lists, name: string) =>
+  (await tool(surface, name)).inputSchema as unknown as Schema;
+
+describe("the final check's two waiting descriptions", () => {
+  it.each(["mcp", "claude"] as const)("publishes both on %s", async (surface) => {
+    const finalCheck = await input(surface, "finalize_research");
+    expect(finalCheck.properties!.key_sources!.items!.properties!.id!.description)
+      .toBe("DOI, PMID or PMCID, or the link of a forum thread read here with read_forum_thread.");
+    expect(finalCheck.properties!.plain_answer_comparison!.items!.properties!.sources!.description).toBe(
+      "What backs it: studies audited in full text here (DOI, PMID or PMCID), videos whose comments were read here " +
+      "(video ID), or, for a claim about what people report, forum threads read here (the link community_searches " +
+      "threads_read gives); left out when its sentence is one absence_claims or a correction the research found also " +
+      "declares.");
+  });
+
+  it("leaves Gemini's own final check without them: it has its own input and no forum reader", async () => {
+    const gemini = JSON.stringify(await lists.gemini);
+    expect(gemini).not.toContain("read_forum_thread");
+    expect(gemini).not.toContain("first-turn correction");
+    expect((await input("gemini", "finalize_research")).properties!.key_sources!.items!.properties!.id)
+      .toEqual({ type: "string" });
+  });
+});

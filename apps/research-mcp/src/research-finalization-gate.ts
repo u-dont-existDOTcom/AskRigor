@@ -677,7 +677,8 @@ export const finalizeResearchInputSchema = z.object({
   }).strict()).max(12).optional()
     .describe("With answer_draft, when treatment_choice is compared and forum threads were read: each comparison the answer draws from community reports, with both sides' doses as numbers; an empty list means the answer draws none from them (HRP ScopeAxesBeforeSampling)."),
   key_sources: z.array(z.object({
-    id: z.string().trim().min(1).max(300).describe("DOI, PMID or PMCID."),
+    id: z.string().trim().min(1).max(300)
+      .describe("DOI, PMID or PMCID, or the link of a forum thread read here with read_forum_thread."),
     status: z.enum(["validated", "lead_only"]),
     read_depth: z.enum(READ_DEPTH_VALUES).optional()
       .describe("Records each source's required reading depth; atlas_checked cites a source as held by a checked Atlas finding used in atlas_reuse, without claiming a fresh reading or audit; full_text_audited needs a verified method audit, full_text_read a completed-reading or audit receipt."),
@@ -1036,8 +1037,8 @@ export const finalizeResearchInputSchema = z.object({
     sources: z.array(z.string().trim().min(1).max(300)).max(10).optional()
       .describe("What backs it: studies audited in full text here (DOI, PMID or PMCID), videos whose comments were " +
         "read here (video ID), or, for a claim about what people report, forum threads read here (the link " +
-        "community_searches threads_read gives); left out for a first-turn correction backed by the answer's own sentence, or when its sentence is one absence_claims or a correction the research found " +
-        "also declares.")
+        "community_searches threads_read gives); left out when its sentence is one absence_claims or a correction the " +
+        "research found also declares.")
   }).strict()).max(PLAIN_ANSWER_LIMITS.claims).optional()
     .describe("With answer_draft, when a plain answer registered with manage_research_access before this research is " +
       "passed in receipts: for each of its claims, copied exactly, whether the research confirmed, corrected or " +
