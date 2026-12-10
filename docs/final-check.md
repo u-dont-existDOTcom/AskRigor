@@ -209,10 +209,11 @@ each registered claim with its figures, including figures absent from the checke
 with such figures says the research did not confirm them. If a receipt marked plain_answer does not verify, the result
 says so and explains exact-copy recovery; an omitted receipt's message also explains that recovery. No declaration,
 required field, caveat or blocking check is added. The published tool definitions remain frozen, including their
-older description of the note's figure replacement and of a first-turn correction's sources
-(`docs/tool-list-changes-waiting.md`); the runtime result supplies the actual note. A plain answer registered after
-research began is not compared, and the registration's result no longer says it was registered before research: the
-server keeps no record of the research, so only the final check can tell, by the receipts' signed order.
+older description of the note's figure replacement (`docs/tool-list-changes-waiting.md`); the runtime result supplies
+the actual note. The published `sources` description no longer leaves out a first-turn correction (owner answer 484b).
+A plain answer registered after research began is not compared, and the registration's result no longer says it was
+registered before research: the server keeps no record of the research, so only the final check can tell, by the
+receipts' signed order.
 
 Owner answer 416a (24 November 2026, "both changes"; built behind `ASKRIGOR_CLOSING_COMPARISON`, off, not released) changes
 the note in two ways and adds no blocking rule, step or required field (`apps/research-mcp/src/closing-comparison.ts`). The

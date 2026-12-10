@@ -4,6 +4,7 @@
   "tools": [
     {
       "name": "get_protocol_manifest",
+      "title": "AskRigor protocol versions",
       "description": "Lists canonical protocol identity, SHA-256 metadata, running versions and the finalize_research input contract version.",
       "inputSchema": {
         "type": "object",
@@ -149,8 +150,10 @@
         "additionalProperties": true
       },
       "annotations": {
+        "title": "AskRigor protocol versions",
         "readOnlyHint": true,
         "destructiveHint": false,
+        "idempotentHint": true,
         "openWorldHint": false
       },
       "execution": {
@@ -1287,7 +1290,7 @@
           "doi": {
             "type": "string",
             "maxLength": 2048,
-            "pattern": "^(?:[Hh][Tt][Tt][Pp][Ss]?:\\/\\/(?:[Dd][Xx]\\.)?[Dd][Oo][Ii]\\.[Oo][Rr][Gg]\\/)?10\\.\\d{4,9}\\/[!#$%&'*+\\-._;()/:A-Za-z0-9]+$"
+            "pattern": "^(?:[Hh][Tt][Tt][Pp][Ss]?:\\/\\/(?:[Dd][Xx]\\.)?[Dd][Oo][Ii]\\.[Oo][Rr][Gg]\\/)?10\\.\\d{4,9}\\/[!#$%&'*+\\-._;()/:<>A-Za-z0-9]+$"
           },
           "pmcid": {
             "type": "string",
@@ -16279,7 +16282,7 @@
               "properties": {
                 "id": {
                   "type": "string",
-                  "description": "DOI, PMID or PMCID."
+                  "description": "DOI, PMID or PMCID, or the link of a forum thread read here with read_forum_thread."
                 },
                 "status": {
                   "type": "string",
@@ -17149,7 +17152,7 @@
                   "type": "string"
                 },
                 "sources": {
-                  "description": "What backs it: studies audited in full text here (DOI, PMID or PMCID), videos whose comments were read here (video ID), or, for a claim about what people report, forum threads read here (the link community_searches threads_read gives); left out for a first-turn correction backed by the answer's own sentence, or when its sentence is one absence_claims or a correction the research found also declares."
+                  "description": "What backs it: studies audited in full text here (DOI, PMID or PMCID), videos whose comments were read here (video ID), or, for a claim about what people report, forum threads read here (the link community_searches threads_read gives); left out when its sentence is one absence_claims or a correction the research found also declares."
                 }
               },
               "required": [
