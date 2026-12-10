@@ -5364,7 +5364,7 @@ export function finalizeResearch(
     } } : {}),
     ...(comparison.delta === undefined ? {} : { check_delta: { ...comparison.delta,
       summary: checkDeltaText(comparison.delta, { stopped: status === "stopped", stillChecking: status === "not_ready",
-        researchPending: fullResearchPending }) } }),
+        researchPending: fullResearchPending, collectingReview: collection }) } }),
     ...(shownNotes.length === 0 ? {} : { notes: shownNotes }),
     ...(researchPlan(input) === undefined ? {} : { research_plan: researchPlan(input) }),
     next_steps: nextSteps,

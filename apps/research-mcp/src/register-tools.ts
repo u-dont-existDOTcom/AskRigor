@@ -3127,11 +3127,15 @@ function defineResearchOperations(
       const previousRound = reviewer?.enabled && checkedInput?.round_token && secret !== undefined
         ? readCheckRound(checkedInput.round_token, { secret, bind: roundBinding(checkedInput.research_target),
             now: new Date() }).previous : undefined;
-      const reviewed = (lane: ResearchLane | undefined) => {
+      const reviewed = (lane: ResearchLane | undefined, collectOnly: boolean) => {
+        const source = { asked, researchTarget: checkedInput!.research_target, answer: draft! };
+        const accountKey = researcher!.accountKey;
+        // A provisional check can collect work it already started, but never admits a new paid review.
+        if (collectOnly && !reviewer!.hasPending?.(source, accountKey)) return undefined;
         let longReview: LongReviewRound | undefined;
         const outcome = lane === "light" ? Promise.resolve(LIGHT_LANE_NOT_REVIEWED)
-          : reviewer!.review({ asked, researchTarget: checkedInput!.research_target, answer: draft! },
-            researcher!.accountKey, {
+          : reviewer!.review(source, accountKey, {
+              collectOnly,
               ...(previousRound?.reviewTicket === undefined ? {} : { previousTicket: previousRound.reviewTicket }),
               onLongReview: state => { longReview = state; },
             }).catch(() => REVIEW_FAILED);
@@ -3139,8 +3143,8 @@ function defineResearchOperations(
       };
       const lane = !laneAsked ? undefined
         : plannedLane(options, asked, researcher!.accountKey, checkedInput!, secret);
-      const startReview = () => reviewer?.enabled !== true ? undefined
-        : lane!.then(reviewed, () => reviewed(undefined))
+      const startReview = (collectOnly = false) => reviewer?.enabled !== true ? undefined
+        : lane!.then(found => reviewed(found, collectOnly), () => reviewed(undefined, collectOnly))
           .catch(() => ({ outcome: Promise.resolve(REVIEW_FAILED), longReview: undefined }));
       const mightHavePendingResearch = reviewer?.enabled === true &&
         ((checkedInput?.full_research_pending?.length ?? 0) > 0 || previousRound?.fullResearch !== undefined);
@@ -3201,7 +3205,7 @@ function defineResearchOperations(
           ? { newsCard: { card: newsChecked.card, digest: newsChecked.digest } } : {}) };
       let result = finalizeResearch(input, gateOptions);
       const researchPending = fullResearchPendingOf(result);
-      const dispatched = researchPending ? undefined : await (earlyReview ?? startReview());
+      const dispatched = await (earlyReview ?? startReview(researchPending));
       const reviewing = dispatched?.outcome;
       if (dispatched?.longReview !== undefined) {
         gateOptions = { ...gateOptions, longReview: dispatched.longReview };

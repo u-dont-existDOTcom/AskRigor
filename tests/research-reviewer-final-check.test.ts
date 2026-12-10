@@ -19,7 +19,7 @@ import {
   FINALIZE_REMINDER, finalizeResearchInputSchema, type FinalizeResearchInput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { createResearchPlanner, researchPlanOf, type ResearchPlanner } from "../apps/research-mcp/src/research-planner.js";
-import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 import {
   answerReviewNote,
   createResearchReviewer,
@@ -524,7 +524,7 @@ describe("collecting a long review at the final check", () => {
     const again = (previous: Result, patch = {}) => finalize({ ...input, ...patch,
       round_token: previous.structuredContent?.round_token, carried_state: previous.structuredContent?.carried_state });
     const finish = async () => { release.resolve(); await crossed.promise; await new Promise(resolve => setImmediate(resolve)); };
-    return { first, again, finish, input, create, finalize };
+    return { first, again, finish, input, create, finalize, service };
   }
   it("keeps every signed field and the open steps across three collections, then counts a real edit", async () => {
     const { first, again, finish, input } = await fixture(true);
@@ -557,9 +557,60 @@ describe("collecting a long review at the final check", () => {
     expect(collected.structuredContent?.round_token).toBe(first.structuredContent?.round_token);
     expect(collected.structuredContent?.turn_already_passed).toBeUndefined();
     expect(text(collected)).toContain(PASSING_NOTES_HEADING);
+    expect(text(collected)).not.toContain("This draft needs no further check.");
     expect(notesOf(collected).at(-1)).toContain("sectioned review");
     const last = await again(collected, { answer_draft: input.answer_draft + " revised" });
     expect(last.structuredContent?.turn_already_passed).toBe(true);
+  });
+  it("recognizes a lost job from the verified round after a restart and reports it once", async () => {
+    const { first, input, service, finish } = await fixture(true);
+    const replacement = createResearchReviewer({ env: { ASKRIGOR_RESEARCH_REVIEWER: "on",
+      ASKRIGOR_RESEARCH_REVIEWER_KEY_FILE: "/synthetic/key" }, readFile: () => "sk-ant-api03-synthetic-only-0123456789abcdef",
+      client: () => ({ beta: { messages: { create: async () => { throw new Error("synthetic"); } } } }),
+      log: () => undefined });
+    const finalize = tool("finalize_research", { researchContributorAccessService: service, researchReviewer: replacement });
+    const restartInput = { ...input, round_token: first.structuredContent?.round_token,
+      carried_state: first.structuredContent?.carried_state };
+    const lost = await finalize(restartInput);
+    expect(notesOf(lost).at(-1)).toContain("did not finish");
+    expect(lost.structuredContent?.round_token).toBe(first.structuredContent?.round_token);
+    const retry = await finalize(restartInput);
+    expect(retry.structuredContent).toMatchObject({ round: { number: 2 } });
+    expect(notesOf(retry).at(-1)).toContain("is running");
+    await finish();
+  });
+  it("delivers an existing review when changed receipts establish that more research is pending", async () => {
+    const { first, again, finish, service } = await fixture(false);
+    await service.setPlainAnswerNote("auth0|dev", false);
+    await finish();
+    const sign = (kind: Parameters<typeof issueResearchReceipt>[0], claims: Parameters<typeof issueResearchReceipt>[1]) =>
+      issueResearchReceipt(kind, claims, { secret: SECRET });
+    const work = [{ kind: "key_study", index: 0 }];
+    const updated = request({
+      receipts: [sign("plain_answer", { acct: plainAnswerAccountBinding(SECRET, service.accountKeyForSubject("auth0|dev")),
+        target: researchTargetDigest(TARGET), claims: ["c".repeat(16)], t: 100, fr: "1" }),
+        sign("pubmed_record", { doi: DOI, pmid: "31415926", read: "abstract", t: 200 })],
+      key_sources: [{ id: DOI, answer_marker: "Trial", read_depth: "abstract_only", status: "lead_only" }],
+    });
+    const result = await again(first, { ...updated, later_inputs: { ...(updated.later_inputs as object), full_research_pending: work } });
+    expect(result.structuredContent?.full_research_next, JSON.stringify(result.structuredContent?.next_steps)).toMatchObject({ work });
+    expect(notesOf(result).at(-1)).toContain("draft sent at the earlier check");
+  });
+  it.each(["records", "declarations"])("counts a change to %s even while the same draft is under review", async kind => {
+    const { first, again, finish } = await fixture(true);
+    const patch = kind === "records" ? { receipts: [] } : { not_relevant_reason: "New declared basis." };
+    const next = await again(first, patch);
+    expect(next.structuredContent).toMatchObject({ round: { number: 2 } });
+    expect(notesOf(next).at(-1)).toContain("is running");
+    await finish();
+  });
+  it.each([undefined, "invalid"])("delivers once on a first check with no verified token (%s)", async round_token => {
+    const { input, finalize, finish } = await fixture(true);
+    await finish();
+    const fresh = await finalize({ ...input, round_token });
+    expect(fresh.structuredContent).toMatchObject({ status: "not_ready", round: { number: 1 } });
+    expect(notesOf(fresh).at(-1)).toContain("sectioned review");
+    expect(notesOf(await finalize(input)).join(" ")).not.toContain("sectioned review");
   });
   it("delivers on a changed last check with the earlier draft and fix-now wording", async () => {
     const { first, again, finish } = await fixture(false);

@@ -146,13 +146,14 @@ export function checkDeltaText(delta: CheckDelta, state: {
   stopped: boolean;
   stillChecking: boolean;
   researchPending: boolean;
+  collectingReview?: boolean;
 }): string {
   const changed = { draft: "answer draft", research_records: "research records", declarations: "declared inputs" };
   const inputs = delta.inputs_changed.map((key) => changed[key]).join(", ");
   const { added, resolved, unchanged } = delta.checks;
   const same = added === 0 && resolved === 0 && !delta.limits_changed && !delta.access_changed;
   const unchangedChecks = state.stopped ? " unchanged at the stop." : " unchanged.";
-  const retryGuidance = inputs !== "" || !same || state.stopped ? ""
+  const retryGuidance = inputs !== "" || !same || state.stopped || state.collectingReview ? ""
     : state.stillChecking ? " Use an available alternative or report the unresolved gap before another check."
     : state.researchPending ? "" : " This draft needs no further check.";
   return (inputs === "" ? "The submitted research inputs are unchanged." : "Changed since the previous check: " + inputs + ".") +

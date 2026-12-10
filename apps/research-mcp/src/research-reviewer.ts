@@ -205,8 +205,10 @@ export interface ResearchReviewer {
   readonly dailyCapUsd?: number;
   /** How many new calls one account gets a day (ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS). */
   readonly accountDailyCalls?: number;
+  hasPending?(source: ResearchReviewerSource, accountKey: string): boolean;
   review(source: ResearchReviewerSource, accountKey: string, round?: {
     previousTicket?: string;
+    collectOnly?: boolean;
     onLongReview: (round: LongReviewRound) => void;
   }): Promise<ResearchReviewerCall>;
 }
@@ -302,8 +304,8 @@ export function answerReviewNote(call: Pick<ResearchReviewerCall, "reviewing">, 
   const { reviewing } = call;
   if (reviewing.status === "running") {
     return "AskRigor's review of this long draft is running (" + Math.floor(reviewing.elapsedMs / 1000) +
-      " seconds elapsed). Before answering, call finalize_research again in about two minutes, with the revised " +
-      "or original draft, to collect the points.";
+      " seconds elapsed). Before answering, call finalize_research again in about two minutes, " +
+      (lastCheck ? "with the same check inputs, to collect the points." : "with the revised or original draft, to collect the points.");
   }
   if (reviewing.status === "reviewed") {
     const { gaps, sectioned } = reviewing.review;
@@ -588,15 +590,20 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
     }
   }
 
+  function keyOf(source: ResearchReviewerSource, accountKey: string) {
+    return createHash("sha256").update(JSON.stringify([model, effort, RESEARCH_REVIEWER_RUBRIC_VERSION,
+      accountKey, source.asked ?? source.researchTarget])).digest("hex");
+  }
+
   return {
     enabled: true,
+    hasPending(source, accountKey) { return (jobs.get(keyOf(source, accountKey))?.expires ?? 0) > now(); },
     dailyCapUsd: cap,
     accountDailyCalls: accountCalls,
     async review(source, accountKey, round) {
       const current = now();
       // Keyed by the account and the question: the person's words when given, otherwise the research target.
-      const hash = createHash("sha256").update(JSON.stringify([model, effort, RESEARCH_REVIEWER_RUBRIC_VERSION,
-        accountKey, source.asked ?? source.researchTarget])).digest("hex");
+      const hash = keyOf(source, accountKey);
       const pending = jobs.get(hash);
       if (pending && pending.expires > current) {
         if (!pending.result) {
@@ -609,6 +616,7 @@ export function createResearchReviewer(dependencies: ResearchReviewerDependencie
         return pending.result;
       }
       if (pending) jobs.delete(hash);
+      if (round?.collectOnly) return skipped("given_before");
       const previous = round?.previousTicket;
       if (previous && !reported.has(previous)) {
         const [instance, at] = previous.split(".");

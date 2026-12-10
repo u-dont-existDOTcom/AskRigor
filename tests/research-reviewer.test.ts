@@ -676,3 +676,80 @@ describe("one reservation for a long review", () => {
     expect((await made.reviewer.review(SOURCE, "account-b")).reviewing.status).toBe("reviewed");
   });
 });
+
+describe("background long-review lifecycle", () => {
+  const parts = (count: number) => ({ ...SOURCE, answer: Array.from({ length: count }, (_, index) =>
+    "# Section " + (index + 1) + "\n" + "x".repeat(9000) + "\n").join("") });
+  const never = () => new Promise<Anthropic.Beta.BetaMessage>(() => undefined);
+
+  it("identifies a failed and a timed-out part separately from the surviving points, then delivers once", async () => {
+    vi.useFakeTimers();
+    const source = parts(3);
+    const made = reviewer({ reply: async body => {
+      const packet = JSON.parse(body.messages[0]!.content as string);
+      if (packet.part === 1) throw new Error("synthetic failure");
+      if (packet.part === 2) return never();
+      return message({}, { gaps: packet.part_reviews ? [] : [{ ...GAP, kind: "wrong" }], duplicates: [] });
+    } });
+    expect((await made.reviewer.review(source, "a")).reviewing.status).toBe("running");
+    await vi.dynamicImportSettled();
+    await vi.advanceTimersByTimeAsync(59_000);
+    expect((await made.reviewer.review(source, "a")).reviewing).toEqual({ status: "running", elapsedMs: 59_000 });
+    await vi.advanceTimersByTimeAsync(1_000);
+    const delivered = await made.reviewer.review(source, "a");
+    expect(answerReviewNote(delivered)).toContain("Parts not reviewed: part 1 (Section 1), part 2 (Section 2)");
+    expect(answerReviewNote(delivered)).toContain("part 3 (Section 3)");
+    expect((await made.reviewer.review(source, "a")).reviewing).toEqual({ status: "skipped", reason: "given_before" });
+  });
+
+  it("bounds two reviews together at three active calls and ends both at 240 seconds", async () => {
+    vi.useFakeTimers();
+    const made = reviewer({ env: { ASKRIGOR_RESEARCH_REVIEWER_DAILY_CAP_USD: "4" }, reply: never });
+    const source = parts(19);
+    await Promise.all(["a", "b"].map(account => made.reviewer.review(source, account)));
+    await vi.dynamicImportSettled();
+    expect(made.bodies).toHaveLength(3);
+    await vi.advanceTimersByTimeAsync(239_999);
+    expect(made.bodies).toHaveLength(12);
+    expect((await made.reviewer.review(source, "a")).reviewing.status).toBe("running");
+    await vi.advanceTimersByTimeAsync(1);
+    for (const key of ["a", "b"]) {
+      const result = await made.reviewer.review(source, key);
+      expect(result.milliseconds).toBe(240_000);
+      expect(answerReviewNote(result)).toContain("did not run");
+    }
+    expect(made.bodies).toHaveLength(12);
+    expect(made.logs.map(line => JSON.parse(line).calls).reduce((sum, n) => sum + n, 0)).toBe(12);
+  });
+
+  it("reports a lost review once with its ticket, then permits a new review on the same key", async () => {
+    vi.useFakeTimers();
+    const source = parts(3);
+    let ticket: string | undefined;
+    const old = reviewer({ reply: never });
+    await old.reviewer.review(source, "a", { onLongReview: state => { ticket = state.ticket; } });
+    expect(ticket).toBeDefined();
+    const replacement = reviewer({ reply: never });
+    const round = { previousTicket: ticket!, onLongReview: vi.fn() };
+    const lost = await replacement.reviewer.review(source, "a", round);
+    expect(answerReviewNote(lost)).toContain("did not finish before the service restarted");
+    expect(replacement.bodies).toHaveLength(0);
+    expect(round.onLongReview).toHaveBeenCalledWith({ pendingAtEntry: true });
+    expect((await replacement.reviewer.review(source, "a", round)).reviewing.status).toBe("running");
+    await vi.dynamicImportSettled();
+    await vi.advanceTimersByTimeAsync(240_000);
+  });
+
+  it("forgets undelivered findings at one hour and allows a fresh review", async () => {
+    vi.useFakeTimers();
+    const made = reviewer({ reply: async () => message({}, { gaps: [], duplicates: [] }) });
+    const source = parts(3);
+    await made.reviewer.review(source, "a");
+    await vi.dynamicImportSettled();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(made.logs).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(3_600_000);
+    expect((await made.reviewer.review(source, "a")).reviewing.status).toBe("running");
+    await vi.dynamicImportSettled();
+  });
+});
