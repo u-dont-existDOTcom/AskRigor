@@ -1,0 +1,318 @@
+/**
+ * W48 point 7, fixture I: table facts through the real tool chain (mocked Europe PMC responses), and point 6's switch.
+ * Every article and table is invented.
+ */
+import { readFile } from "node:fs/promises";
+import { okEnvelope } from "@askrigor/contracts";
+import {
+  InMemoryResearchContributorAccessStore,
+  RESEARCH_USE_NOTICE_VERSION,
+  ResearchContributorAccessService
+} from "@askrigor/evidence-repository";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { acquireOpenFullText as actualAcquire } from "../packages/sources/src/open-full-text.js";
+import { buildJatsTableFacts } from "../packages/sources/src/publisher-table-facts.js";
+import {
+  FROZEN_TOOL_LIST_SURFACES, frozenSurfaceServer, frozenToolListPath, servedToolList
+} from "../scripts/freeze-tool-lists.mts";
+import { tableFactsModeFromEnv } from "../apps/research-mcp/src/config.js";
+import { researchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
+import { type Cell, jatsArticle, tableWrap } from "./helpers/table-facts-fixtures.js";
+
+const acquire = vi.hoisted(() => vi.fn());
+vi.mock("@askrigor/sources", async (importOriginal) => ({
+  ...await importOriginal<typeof import("@askrigor/sources")>(), acquireOpenFullText: acquire
+}));
+vi.mock("../packages/sources/src/publisher-table-facts.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../packages/sources/src/publisher-table-facts.js")>();
+  return { ...actual, buildJatsTableFacts: vi.fn(actual.buildJatsTableFacts) };
+});
+const { createAskRigorServer } = await import("../apps/research-mcp/src/server.js");
+
+const DEV = "auth0|table-facts-dev";
+const OTHER = "auth0|table-facts-other";
+const AGREEMENT = {
+  noticeVersion: RESEARCH_USE_NOTICE_VERSION,
+  eligibleDeidentifiedResearchContributionRequired: true,
+  prohibitedPrivateAndRawContentExcluded: true,
+  proposalReviewAndNoAuthorityAcknowledged: true,
+  paidPrivateAlternativeAcknowledged: true
+} as const;
+const parser = vi.mocked(buildJatsTableFacts);
+
+interface Page {
+  blocks: Array<{ block_id: string; segment_number: number; text: string; source_block_text_sha256: string }>;
+  coverage_receipt: { document_handle: string; exhausted: boolean; source_content_sha256: string;
+    source_block_count: number; source_segment_count: number };
+  table_facts?: {
+    version: string;
+    document: { facts_total: number; refusals_total: number; tables_found: number; statuses: Record<string, number>;
+      status: string };
+    delivery: { page: number; pages: number; facts_delivered: number; facts_remaining: number; refusals_remaining: number;
+      tables_remaining: number; undeliverable_facts: number };
+    index?: Array<{ order: number; page?: number; output_budget?: true }>;
+    index_more?: number;
+    tables: Array<{ table_id: string; anchor_block_id?: string; facts: number }>;
+    facts: Array<{ fact_id: string; table_id: string; metric: string }>;
+    refusals: Array<{ table_id: string; reason: string }>;
+    undelivered?: unknown[];
+  };
+}
+
+let service: ResearchContributorAccessService;
+let servers: Array<{ close(): Promise<void> }> = [];
+
+beforeEach(async () => {
+  vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", "table-facts-test-secret-0123456789abcdef");
+  vi.stubEnv("ASKRIGOR_TABLE_FACTS", "dev");
+  service = new ResearchContributorAccessService({ store: new InMemoryResearchContributorAccessStore(),
+    identitySecret: Buffer.alloc(32, 9) });
+  await service.acceptFreeContributor(DEV, AGREEMENT);
+  await service.acceptFreeContributor(OTHER, AGREEMENT);
+  vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(DEV));
+  acquire.mockReset();
+  parser.mockClear();
+});
+afterEach(async () => {
+  for (const server of servers) await server.close();
+  servers = [];
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+async function connect(subject: string | undefined) {
+  const server = createAskRigorServer("standard", { researchContributorAccessService: service });
+  const client = new Client({ name: "table-facts-test", version: "1" });
+  const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
+  if (subject !== undefined) {
+    const send = clientTransport.send.bind(clientTransport);
+    clientTransport.send = (message, options) => send(message, { ...options, authInfo: {
+      token: "synthetic-token", clientId: "synthetic-client", scopes: ["research:use"],
+      expiresAt: Math.floor(Date.now() / 1_000) + 600, extra: { subject }
+    } });
+  }
+  await server.connect(serverTransport);
+  await client.connect(clientTransport);
+  servers.push(client, server);
+  return client;
+}
+
+function serve(xml: string, failing = false) {
+  vi.stubGlobal("fetch", vi.fn(async () => failing ? new Response("unavailable", { status: 503 }) : new Response(xml)));
+  acquire.mockImplementation((input, config, runtime) => actualAcquire(input, config, {
+    searchEuropePmc: async () => okEnvelope({ provider: "europe_pmc", recordType: "europe_pmc_search_result",
+      pagination: { exhausted: true }, returned: 0, accessStatus: "complete", data: [] }),
+    ...runtime
+  }));
+}
+
+async function readAll(client: Client, chatgpt = true): Promise<{ pages: Page[]; results: CallToolResult[] }> {
+  const meta = chatgpt ? { _meta: { "openai/test": true } } : {};
+  const first = await client.callTool({ name: "acquire_open_full_text", arguments: { pmcid: "PMC1234567" }, ...meta }) as CallToolResult;
+  expect(first.isError).not.toBe(true);
+  const results = [first];
+  const pages = [first.structuredContent as unknown as Page];
+  while (!pages[pages.length - 1]!.coverage_receipt.exhausted) {
+    const next = await client.callTool({ name: "continue_open_full_text",
+      arguments: { document_handle: pages[0]!.coverage_receipt.document_handle }, ...meta }) as CallToolResult;
+    expect(next.isError).not.toBe(true);
+    results.push(next);
+    pages.push(next.structuredContent as unknown as Page);
+  }
+  return { pages, results };
+}
+
+const twoGroups = (label: string): string => tableWrap({ label, caption: `Synthetic outcomes ${label}.`,
+  head: [["", { text: "All (N = 286)", colspan: 2 }], ["", "Group A (N = 137)", "Group B (N = 149)"], ["", "n (%)", "n (%)"]],
+  bodies: [[["Outcome one", "37 (27.0)", "19 (12.8)"], ["Outcome two", "28 (20.4)", "23 (15.4)"]]] });
+const trendTable = tableWrap({ label: "Table T", head: [["", "0 mg (N = 71)", "10 mg (N = 71)", "20 mg (N = 71)"]],
+  bodies: [[["Events", "11 (15.5%)", "22 (31.0%)", "33 (46.5%)"]]] });
+const article = jatsArticle({ tables: [twoGroups("Table 1"), trendTable] });
+const sourceText = (pages: Page[]) => pages.flatMap((page) => page.blocks.map((block) =>
+  [block.block_id, block.segment_number, block.text, block.source_block_text_sha256]));
+
+describe("fixture I, the real tool chain", () => {
+  it("gives a dev account facts without asking, and a ChatGPT and a text-only client the same data", async () => {
+    serve(article);
+    const { pages } = await readAll(await connect(DEV));
+    const first = pages[0]!.table_facts!;
+    expect(first.version).toBe("table_facts/1");
+    expect(first.document.tables_found).toBe(2);
+    expect(first.delivery.page).toBe(1);
+    const tables = pages.flatMap((page) => page.table_facts!.tables);
+    expect(tables.map((table) => table.anchor_block_id)).toEqual([expect.stringMatching(/^jats_/u), expect.stringMatching(/^jats_/u)]);
+    const delivered = pages.flatMap((page) => page.table_facts!.facts);
+    expect(delivered.length).toBe(first.document.facts_total);
+    expect(pages[pages.length - 1]!.table_facts!.delivery).toMatchObject({ facts_remaining: 0, tables_remaining: 0 });
+    // The first page's index names the page that carries each table, and that page carries it.
+    for (const entry of first.index ?? []) {
+      expect(pages[entry.page! - 1]!.table_facts!.tables.some((table) => table.table_id === tables[entry.order - 1]!.table_id)).toBe(true);
+    }
+    expect(acquire.mock.calls[0]![2]).toEqual({ tableFacts: true });
+    expect(parser).toHaveBeenCalledTimes(1);
+    serve(article);
+    const text = await readAll(await connect(DEV), false);
+    const copied = text.results.flatMap((result) => {
+      const copy = result.content.filter((block) => block.type === "text").map((block) => block.text);
+      const json = JSON.parse(copy.find((value) => value.startsWith("{"))!) as { table_facts: { facts: Array<{ fact_id: string }> } };
+      return json.table_facts.facts.map((fact) => fact.fact_id);
+    });
+    expect(copied).toEqual(delivered.map((fact) => fact.fact_id));
+  });
+
+  it("with the switch off, gives today's bytes and never calls the parser", async () => {
+    vi.stubEnv("ASKRIGOR_TABLE_FACTS", "off");
+    serve(article);
+    const off = await readAll(await connect(DEV));
+    expect(parser).not.toHaveBeenCalled();
+    expect(acquire.mock.calls[0]![2]).toBeUndefined();
+    expect(JSON.stringify(off.results)).not.toContain("table_facts");
+    // The same call with no account at all: today's result, byte for byte, apart from the handle.
+    serve(article);
+    const anonymous = await readAll(await connect(undefined));
+    const scrub = (results: CallToolResult[]) => JSON.stringify(results)
+      // The handle and the signed receipt (its time and signature) differ between any two calls.
+      .replace(/aft1_[A-Za-z0-9_-]{32}/gu, "HANDLE").replace(/rr1~[^"\\\s]+/gu, "RECEIPT");
+    expect(scrub(off.results)).toBe(scrub(anonymous.results));
+  });
+
+  it.each([
+    ["a non-dev account", OTHER, "dev"],
+    ["a signed-out caller", undefined, "dev"],
+    ["an invalid value", DEV, "everyone"],
+    ["on, which acts as off", DEV, "on"]
+  ])("gives nothing to %s", async (_name, subject, mode) => {
+    vi.stubEnv("ASKRIGOR_TABLE_FACTS", mode);
+    serve(article);
+    const { results } = await readAll(await connect(subject));
+    expect(JSON.stringify(results)).not.toContain("table_facts");
+    expect(parser).not.toHaveBeenCalled();
+  });
+
+  it("in trial, gives facts only while the dev account's window has them on", async () => {
+    vi.stubEnv("ASKRIGOR_TABLE_FACTS", "trial");
+    expect(tableFactsModeFromEnv()).toBe("trial");
+    const key = service.accountKeyForSubject(DEV);
+    serve(article);
+    expect(JSON.stringify((await readAll(await connect(DEV))).results)).not.toContain("table_facts");
+    researchTrialWindows.set(key, { claimAccounting: false, hrpCore: false, indirectEvidence: false, tableFacts: true, minutes: 5 });
+    try {
+      serve(article);
+      expect((await readAll(await connect(DEV))).pages[0]!.table_facts).toBeDefined();
+    } finally {
+      researchTrialWindows.set(key, { claimAccounting: false, hrpCore: false, indirectEvidence: false, minutes: 0 });
+    }
+  });
+
+  it("delivers every table and fact once over several pages, inside the page budget, with the source text unchanged", async () => {
+    const tables = Array.from({ length: 24 }, (_, index) => twoGroups(`Table ${index + 1}`));
+    const long = jatsArticle({ tables, bodyRepeat: 12, title: "Synthetic \"long\" study ✓" });
+    vi.stubEnv("ASKRIGOR_TABLE_FACTS", "off");
+    serve(long);
+    const off = await readAll(await connect(DEV));
+    vi.stubEnv("ASKRIGOR_TABLE_FACTS", "dev");
+    serve(long);
+    const on = await readAll(await connect(DEV), false);
+    expect(on.pages.length).toBeGreaterThan(1);
+    expect(sourceText(on.pages)).toEqual(sourceText(off.pages));
+    const last = on.pages[on.pages.length - 1]!;
+    expect(last.coverage_receipt).toMatchObject({ exhausted: true,
+      source_content_sha256: off.pages[0]!.coverage_receipt.source_content_sha256,
+      source_block_count: off.pages[0]!.coverage_receipt.source_block_count,
+      source_segment_count: off.pages[0]!.coverage_receipt.source_segment_count });
+    const facts = on.pages.flatMap((page) => page.table_facts!.facts.map((fact) => fact.fact_id));
+    expect(new Set(facts).size).toBe(facts.length);
+    expect(facts.length).toBe(on.pages[0]!.table_facts!.document.facts_total);
+    const tableIds = on.pages.flatMap((page) => page.table_facts!.tables.map((table) => table.table_id));
+    expect(new Set(tableIds).size).toBe(24);
+    expect(last.table_facts!.delivery).toMatchObject({ facts_remaining: 0, tables_remaining: 0, undeliverable_facts: 0 });
+    expect(on.pages.map((page) => page.table_facts!.delivery.page)).toEqual(on.pages.map((_, index) => index + 1));
+    for (const result of on.results) {
+      expect(Buffer.byteLength(JSON.stringify(result.structuredContent), "utf8")).toBeLessThanOrEqual(40_000);
+    }
+    // The index says which page carries each table's facts, and it is right.
+    for (const entry of on.pages[0]!.table_facts!.index ?? []) {
+      const page = on.pages[entry.page! - 1]!;
+      expect(page.table_facts!.tables.some((table) => table.table_id === tableIds[entry.order - 1])).toBe(true);
+    }
+  });
+
+  it("keeps non-Latin and heavily escaped text inside the page budget in the real client payloads", async () => {
+    const escaped = (index: number) => tableWrap({ label: `表 ${index} "\\ <>`, caption: "引号 \"\\\" 和换行\n".repeat(40),
+      head: [["", "群 A (N = 137)", "群 B (N = 149)"]],
+      bodies: [[["結果 \"\\\"", "37 (27.0%)", "19 (12.8%)"]]] });
+    const long = jatsArticle({ tables: Array.from({ length: 40 }, (_, index) => escaped(index + 1)), bodyRepeat: 6 });
+    serve(long);
+    const { results, pages } = await readAll(await connect(DEV), false);
+    for (const result of results) {
+      const text = result.content.filter((block) => block.type === "text").reduce((sum, block) =>
+        sum + Buffer.byteLength(block.text, "utf8"), 0);
+      expect(Buffer.byteLength(JSON.stringify(result.structuredContent), "utf8")).toBeLessThanOrEqual(40_000);
+      expect(text).toBeLessThanOrEqual(41_000);
+    }
+    const facts = pages.flatMap((page) => page.table_facts!.facts);
+    expect(facts.length + pages[pages.length - 1]!.table_facts!.delivery.undeliverable_facts)
+      .toBe(pages[0]!.table_facts!.document.facts_total);
+  });
+
+  it("stops the facts when the switch goes off between acquisition and continuation", async () => {
+    const long = jatsArticle({ tables: Array.from({ length: 12 }, (_, index) => twoGroups(`Table ${index + 1}`)), bodyRepeat: 12 });
+    serve(long);
+    const client = await connect(DEV);
+    const first = (await client.callTool({ name: "acquire_open_full_text", arguments: { pmcid: "PMC1234567" } })).structuredContent as unknown as Page;
+    expect(first.table_facts).toBeDefined();
+    expect(first.coverage_receipt.exhausted).toBe(false);
+    vi.stubEnv("ASKRIGOR_TABLE_FACTS", "off");
+    const next = await client.callTool({ name: "continue_open_full_text",
+      arguments: { document_handle: first.coverage_receipt.document_handle } });
+    expect(next.isError).not.toBe(true);
+    expect(next.structuredContent).not.toHaveProperty("table_facts");
+  });
+
+  it("gives no facts to a failed acquisition, an identity mismatch or an abstract-only lead", async () => {
+    serve(article, true);
+    const failed = await (await connect(DEV)).callTool({ name: "acquire_open_full_text", arguments: { pmcid: "PMC1234567" } });
+    expect(JSON.stringify(failed)).not.toContain("table_facts");
+    serve(article.replace("PMC1234567", "PMC7654321"));
+    const mismatch = await (await connect(DEV)).callTool({ name: "acquire_open_full_text", arguments: { pmcid: "PMC1234567" } });
+    expect((mismatch.structuredContent as { status: string }).status).toBe("possibly_useful_lead");
+    expect(JSON.stringify(mismatch)).not.toContain("table_facts");
+    serve(article.replace(/<body>[\s\S]*<\/body>/u, ""));
+    const abstractOnly = await (await connect(DEV)).callTool({ name: "acquire_open_full_text", arguments: { pmcid: "PMC1234567" } });
+    expect(JSON.stringify(abstractOnly)).not.toContain("table_facts");
+  });
+
+  it("leaves the paper readable when a table is malformed, and says so", async () => {
+    const malformed = tableWrap({ label: "Table M", bodies: [[["a", { text: "b", rowspan: 2 }], [{ text: "c", colspan: 2 }]]] });
+    serve(jatsArticle({ tables: [malformed, twoGroups("Table 2")] }));
+    const { pages } = await readAll(await connect(DEV));
+    const facts = pages[0]!.table_facts!;
+    expect(facts.document.statuses).toMatchObject({ refused: 1, facts_computed: 1 });
+    expect(facts.refusals.some((refusal) => refusal.reason === "unsupported_table_structure")).toBe(true);
+    expect(pages[0]!.blocks.length).toBeGreaterThan(0);
+  });
+
+  it("gives an explicit incomplete count at a limit", async () => {
+    const wide: Cell[][] = [Array.from({ length: 501 }, (_, index) => `${index}`)];
+    serve(jatsArticle({ tables: [tableWrap({ label: "Table W", bodies: [wide] }), twoGroups("Table 2")] }));
+    const { pages } = await readAll(await connect(DEV));
+    const facts = pages[0]!.table_facts!;
+    expect(facts.document.status).toBe("incomplete");
+    expect(facts.document.statuses.limit_reached).toBe(1);
+    expect(Object.values(facts.document.statuses).reduce((sum, count) => sum + count, 0)).toBe(facts.document.tables_found);
+  });
+
+  it("serves the same tool catalog on every surface with the switch off, trial, dev and on", async () => {
+    for (const mode of ["off", "trial", "dev", "on"]) {
+      vi.stubEnv("ASKRIGOR_TABLE_FACTS", mode);
+      for (const surface of FROZEN_TOOL_LIST_SURFACES) {
+        const fixture = JSON.parse(await readFile(frozenToolListPath(surface), "utf8"));
+        expect(await servedToolList(frozenSurfaceServer(surface)), `${surface} ${mode}`).toStrictEqual(fixture);
+      }
+    }
+  });
+});
