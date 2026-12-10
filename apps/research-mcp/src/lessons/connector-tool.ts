@@ -10,17 +10,21 @@ import {
 } from "./contracts.js";
 
 /**
- * What submit_lesson_candidate's description says of a detailed report (owner question 154): it goes with a lesson
- * only from an account that turned detailed lesson reports on, and the user sees it before saying yes.
+ * submit_lesson_candidate's description (W45, part 2): what the tool files, takes, refuses and returns, and whose
+ * agreement it records, said as reference rather than orders. It keeps what the earlier description said: a detailed
+ * report goes only from an account that turned detailed lesson reports on (owner question 154); every lesson starts
+ * with existing_rules, whose names and form the server checks, and covering rules come before a new one.
  */
-export const DETAILED_REPORT_RULE = "Include detailed_report, shown to the user with the lesson before asking, only " +
-  "when manage_research_access shows this account's detailed lesson reports on.";
-
-export const EXISTING_RULES_RULE = "Every lesson starts with existing_rules: inventory the exact current HRP or " +
-  "Universal element names that cover the failure and what happened to each, or none with the missing rule. " +
-  "When covering rules exist, propose enforcing or fixing them before any new rule. The server checks the " +
-  "declaration's form and exact names, not its diagnosis. Include observed_behavior, expected_behavior and " +
-  "part_to_change even when detailed reports are off; show these with the lesson before asking.";
+export const SUBMIT_LESSON_CANDIDATE_DESCRIPTION = "Files one AskRigor lesson, a generalized report of something " +
+  "AskRigor did wrong, in the owner's private review queue, with the user's agreement to the lesson as shown to them " +
+  "(consent_scope records it). It accepts the generalized lesson only: no identity, personal health story, " +
+  "quotation, chat text or unnecessary link. existing_rules lists the current HRP or Universal rules that cover the " +
+  "failure and what happened to each, or none with the missing rule; the server checks the names and the form, not " +
+  "the diagnosis, and the owner's review prefers enforcing or fixing a covering rule to a new one. " +
+  "observed_behavior, expected_behavior and part_to_change are required; detailed_report is accepted only when the " +
+  "account's detailed lesson reports are on (inspect shows it). For a stopped final check, check_report_token " +
+  "attaches its masked report verbatim; for a user's correction, preventing_rule and any missing_rule name the rule " +
+  "shown with the report. Returns a receipt, never the stored lesson.";
 
 /**
  * The lesson Action's candidate without its incident provenance: the
@@ -34,8 +38,8 @@ export const connectorLessonInputSchema = connectorLessonCandidateSchema
     existing_rules: connectorLessonCandidateSchema.shape.existing_rules.describe(
       "Required: {rules: [{name: exact current HRP/Universal element tag or selectable name/id, status: " +
         "not_loaded|loaded_not_applied|applied_but_insufficient|not_triggered|unknown, reason: one line ≤300}]} " +
-        "(1-12 rules), or {none: one line ≤300 explaining the missing rule}. Load the current protocols first; " +
-        "do not invent a name or a cause. Enforce or fix covering rules before proposing a new one.",
+        "(1-12 rules), or {none: one line ≤300 explaining the missing rule}. Names are exact current element names " +
+        "from the loaded protocols; the server rejects a name it does not find.",
     ),
     observed_behavior: connectorLessonCandidateSchema.shape.observed_behavior.describe(
       "What AskRigor actually did, including the first observed failing step; 20-1,200 characters, " +
@@ -55,7 +59,7 @@ export const connectorLessonInputSchema = connectorLessonCandidateSchema
       "A made-up reproduction and the expected test result, with no real person's details; 20-1,200 characters.",
     ),
     consent_scope: lessonCandidateSchema.shape.consent_scope.describe(
-      '"conversation" only after the user said yes for the whole chat.',
+      '"conversation": the user agreed for the whole chat.',
     ),
     related_issue: connectorLessonCandidateSchema.shape.related_issue.describe(
       `The number of an issue in ${PUBLIC_ASKRIGOR_REPOSITORY} that reports this failure in detail, when the user filed one.`,

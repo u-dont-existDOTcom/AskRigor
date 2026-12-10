@@ -16,7 +16,7 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { connectorLessonInputSchema, connectorLessonToolResult, DETAILED_REPORT_RULE, EXISTING_RULES_RULE } from
+import { connectorLessonInputSchema, connectorLessonToolResult, SUBMIT_LESSON_CANDIDATE_DESCRIPTION } from
   "../apps/research-mcp/src/lessons/connector-tool.js";
 import type { DetailedLessonReport, LessonSubmissionResult } from
   "../apps/research-mcp/src/lessons/contracts.js";
@@ -594,8 +594,10 @@ describe("consequential lesson Action", () => {
       expect(tool?.inputSchema.required).toEqual(expect.arrayContaining([
         "existing_rules", "observed_behavior", "expected_behavior", "part_to_change",
       ]));
-      expect(tool?.description).toContain(EXISTING_RULES_RULE);
-      expect(EXISTING_RULES_RULE).toContain("propose enforcing or fixing them before any new rule");
+      expect(tool?.description).toBe(SUBMIT_LESSON_CANDIDATE_DESCRIPTION);
+      expect(SUBMIT_LESSON_CANDIDATE_DESCRIPTION).toContain("existing_rules lists the current HRP or Universal rules " +
+        "that cover the failure and what happened to each, or none with the missing rule; the server checks the names " +
+        "and the form, not the diagnosis, and the owner's review prefers enforcing or fixing a covering rule to a new one.");
       expect(LESSON_ACTION_REQUEST_SCHEMA.properties).not.toHaveProperty("related_issue");
 
       const saved = await client.callTool({
@@ -889,9 +891,8 @@ describe("detailed lesson reports on the connector", () => {
     await Promise.all([server.connect(serverTransport), client.connect(clientTransport)]);
     try {
       const tool = (await client.listTools()).tools.find(({ name }) => name === "submit_lesson_candidate");
-      expect(tool?.description).toContain(DETAILED_REPORT_RULE);
-      expect(DETAILED_REPORT_RULE).toBe("Include detailed_report, shown to the user with the lesson before asking, " +
-        "only when manage_research_access shows this account's detailed lesson reports on.");
+      expect(tool?.description).toContain("detailed_report is accepted only when the account's detailed lesson " +
+        "reports are on (inspect shows it).");
       const field = tool?.inputSchema.properties?.detailed_report as { description: string; required: string[] };
       expect(field.description).toMatch(/^Only when manage_research_access shows this account's detailed lesson reports on, and shown to the user with the lesson before asking: /u);
       expect(field.description).toContain("≤10,000 characters in all");
