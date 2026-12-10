@@ -2525,15 +2525,20 @@ function defineResearchOperations(
       // Enforcing HRP, stage 1: plan_research says what can stop an answer while the findings ledger is on for the account.
       findingsLedger: (devAccount) => findingsLedgerFor(options, () => devAccount),
       // Owner answer 413a: the menu accounts for the plain answer's claims, on an account that has it.
+      // switch: claim-accounting
       claimAccounting: (accountKey, devAccount) => switchHoldsFor(options, "claimAccounting", accountKey, devAccount),
       // Owner answer 412a: registering the plain answer hands over HRP's core, on an account that has it.
       hrpCore: currentHrpCore,
+      // switch: hrp-core
       hrpCoreFor: (accountKey, devAccount) => switchHoldsFor(options, "hrpCore", accountKey, devAccount),
+      // switch: full-protocol
       fullProtocolFor: (accountKey, devAccount) => switchHoldsFor(options, "fullProtocol", accountKey, devAccount),
       hrpCoreReceipt: protocolCoreReceipt,
       // Promise P90: AskRigor's own plan reaches for evidence one step away, on an account that has it.
+      // switch: plan-indirect
       indirectEvidence: (accountKey, devAccount) => switchHoldsFor(options, "indirectEvidence", accountKey, devAccount),
       // Owner answer 416a: the registration says what can back a point of the closing comparison, on an account that has it.
+      // switch: closing-comparison
       closingComparison: (accountKey, devAccount) => switchHoldsFor(options, "closingComparison", accountKey, devAccount),
       // A dev account can set a test window for the research switches.
       researchTrial: () => ({ modes: researchSwitchModes(), windows: options.researchTrialWindows ?? researchTrialWindows }),
@@ -2785,6 +2790,7 @@ function defineResearchOperations(
         // Owner answer 146b: only a dev account the server's settings list may name a trial arm.
         if (input.model_trial !== undefined) {
           const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
+          // switch: gemini-model-trial
           if (researcher === undefined || !isDevAccount(researcher.accountKey, devAccountKeysFromEnv())) {
             return scoutError("gemini_model_trial_dev_only", false, MODEL_TRIAL_DEV_ONLY);
           }
@@ -2987,6 +2993,7 @@ function defineResearchOperations(
         // Owner answer 146b: only a dev account the server's settings list may name a trial arm.
         devAccount: async () => {
           const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
+          // switch: gemini-model-trial
           return researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
         }
       });
@@ -3085,6 +3092,7 @@ function defineResearchOperations(
       // Nov 2026, finding 3, and its sixth review, finding 1).
       const ledgerMemory = options.findingsLedgerMemory ?? findingsLedgerMemory;
       const ledgerKey = findingsLedgerFor(options, () => researcher !== undefined &&
+        // switch: findings-ledger
         isDevAccount(researcher.accountKey, devAccountKeysFromEnv())) && secret !== undefined &&
         checkedInput !== undefined ? findingsLedgerMemoryKey(secret, researcher?.accountKey, checkedInput.research_target)
         : undefined;
@@ -3107,8 +3115,10 @@ function defineResearchOperations(
       const aiReadings = aiReadingsMarker(input);
       const callerReads = aiReadings.caller;
       const reviewer = !callerReads && researcher !== undefined && checkedInput !== undefined && draft !== undefined &&
+        // switch: research-reviewer
         draft.trim() !== "" && isDevAccount(researcher.accountKey, devAccountKeysFromEnv())
         ? configuredReviewer(options) : undefined;
+      // switch: evidence-explorer, hrp-core, closing-comparison
       const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       const explorerEnabled = options.mcpSurface !== "/mcp/gemini" && devResearcher && evidenceExplorerModeFromEnv() === "dev";
       const quoteEvidence: QuoteEvidence | undefined = explorerEnabled ? new WeakMap() : undefined;
@@ -3116,6 +3126,7 @@ function defineResearchOperations(
       // never for a light look-up (the review of 24 Nov 2026, F1), which gets no core at its registration. Only a dev
       // account's research, the only kind AskRigor plans, can be one.
       const coreChecked = researcher !== undefined && secret !== undefined &&
+        // switch: hrp-core
         switchHoldsFor(options, "hrpCore", researcher.accountKey, devResearcher);
       const laneAsked = reviewer?.enabled === true || (coreChecked && devResearcher && checkedInput !== undefined);
       // The person's words, read from the raw call as register_plain_answer reads its own; absent or unusable, the
@@ -3161,6 +3172,7 @@ function defineResearchOperations(
           : {}),
         // Owner answer 416a: the closing comparison counts what was read and takes the paper's sentence, while its switch
         // holds for the account. Off, the check is as before it, and nothing below looks a sentence up.
+        // switch: closing-comparison
         ...(researcher !== undefined && switchHoldsFor(options, "closingComparison", researcher.accountKey, devResearcher)
           ? { closingComparison: true } : {}),
         ...(coreChecked && await lightLookUp !== true
@@ -3248,6 +3260,7 @@ function defineResearchOperations(
         // The 24 Nov 2026 news audit: a line that rests on a web address its check read, which names no paper, is looked up
         // in that page, read again (news/web-page.ts), apart from the others, so a slow page never costs a paper's lines
         // theirs. Only a call whose card could be staged reads a page: the owner's own news check, marked off.
+        // switch: atlas-news
         const pagesRead = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv()) &&
           findingsSaveOff(input);
         const newsPages = pagesRead ? (news?.requests ?? []).filter(onNewsPage) : [];
@@ -3332,6 +3345,7 @@ function defineResearchOperations(
       // the check stays as it is, with a note when the judge did not run.
       const judge = options.meaningJudge ?? meaningJudgeFromEnv();
       if (!researchPending && !callerReads && judge.enabled && researcher !== undefined &&
+        // switch: meaning-judge
         isDevAccount(researcher.accountKey, devAccountKeysFromEnv()) &&
         (result.status === "ready" || result.status === "ready_with_limits")) {
         const source = meaningJudgeSourceOf(result);
@@ -3457,6 +3471,7 @@ function defineResearchOperations(
         passed: result.status === "ready" || result.status === "ready_with_limits",
         receipt: result.finalization_receipt,
         savingOff: callSavingOff,
+        // switch: atlas-news
         devAccount: researcher === undefined ? undefined : isDevAccount(researcher.accountKey, devAccountKeysFromEnv()),
         doiVerified: newsDoiVerifiedOf(result) !== false,
         draft: checkedInput?.answer_draft,
@@ -3897,6 +3912,7 @@ function researchSwitchModes(): ResearchSwitchModes {
 /** Whether one of them holds for an account: its mode, and for a dev account its test window (research-trial.ts). */
 function switchHoldsFor(options: RegisterToolsOptions, name: ResearchTrialSwitch, accountKey: string, devAccount: boolean):
   boolean {
+  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check
   return switchHolds(researchSwitchModes()[name], devAccount,
     (options.researchTrialWindows ?? researchTrialWindows).window(accountKey)?.[name] === true);
 }
@@ -3909,6 +3925,7 @@ function hrpCoreReceiptsFor(options: RegisterToolsOptions, extra: ResearchOperat
   if (hrpCoreModeFromEnv() === "off") return false;
   const accountKey = callAccountKey(extra, options.researchContributorAccessService);
   return accountKey === undefined ||
+    // switch: hrp-core
     switchHoldsFor(options, "hrpCore", accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()));
 }
 
@@ -3996,6 +4013,7 @@ function plannedLane(options: RegisterToolsOptions, asked: string | undefined, a
 }
 
 function ownAiPlannerFor(options: RegisterToolsOptions, accountKey: string): boolean {
+  // switch: own-ai-planner
   return isDevAccount(accountKey, devAccountKeysFromEnv()) && ownAiPlannerTrial(researchSwitchModes(),
     (options.researchTrialWindows ?? researchTrialWindows).window(accountKey)) === "own_ai";
 }
@@ -5611,6 +5629,7 @@ function geminiFullProtocolApplies(extra: ResearchOperationExtra | undefined, op
   if (fullProtocolModeFromEnv() === "off") return false;
   const accountKey = callAccountKey(extra, options.researchContributorAccessService);
   return accountKey !== undefined &&
+    // switch: full-protocol
     switchHoldsFor(options, "fullProtocol", accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()));
 }
 
@@ -5707,12 +5726,14 @@ function collectResearchOperations(
           // marked, so the corrected call names the question it would ask, or none.
           devAccount: async (extra) => {
             const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
+            // switch: named-question
             return researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
           },
           // Owner answer 413a: the claims' fields are part of a menu only on an account whose claims it accounts for.
           claimAccounting: (extra) => {
             const accountKey = callAccountKey(extra, options.researchContributorAccessService);
             return accountKey !== undefined &&
+              // switch: claim-accounting
               switchHoldsFor(options, "claimAccounting", accountKey, isDevAccount(accountKey, devAccountKeysFromEnv()));
           } })
         // 13 Nov 2026: a study audit refused for its input says so in its structured content too, when it can.

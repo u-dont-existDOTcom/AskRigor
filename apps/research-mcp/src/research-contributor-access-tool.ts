@@ -1406,6 +1406,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         // Owner answer 298b: on a dev account, AskRigor's own planning call makes the plan. Any other account's
         // later_inputs.asked is read only for the YouTube videos the person named (owner answer 307b), and not kept.
         const accountKey = options.service.accountKeyForSubject(auth.subject);
+        // switch: research-planner, own-ai-planner, first-look, plan-indirect, claim-accounting, hrp-core, closing-comparison, named-question
         const devAccount = isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set());
         const trialArm = plannerTrialArm(options, accountKey, devAccount);
         if (parsed.own_ai_plan !== undefined && trialArm !== "own_ai") {
@@ -1452,6 +1453,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on. A test round's
         // pause (owner answer 395b) leaves the setting free: it is a setting kept for later, not a use of the call.
+        // switch: learn-mode
         const devAccount = isDevAccount(options.service.accountKeyForSubject(auth.subject),
           options.devAccountKeys?.() ?? new Set());
         return await setResearchSteering(options.service, auth.subject, parsed.researchSteering!, devAccount,
@@ -1459,6 +1461,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       }
       if (parsed.action === "plan_research") {
         const accountKey = options.service.accountKeyForSubject(auth.subject);
+        // switch: learn-mode, planner-pause, named-question, findings-ledger, claim-accounting, hrp-core
         const devAccount = isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set());
         // Owner answer 303a: on a dev account while AskRigor's own planning call is on, the menu names learn mode, and a
         // call that carries the person's answer is kept while learn mode is on; not while a test round has paused the
@@ -1491,6 +1494,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       }
       if (parsed.action === "set_findings_save") {
         const accountKey = options.service.accountKeyForSubject(auth.subject);
+        // switch: findings-save-off
         if (!isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set())) {
           return accessError("dev_account_required", "Only a dev account listed in AskRigor's settings may turn " +
             "findings-card saving off or on; this account is not listed, so its setting was not changed.");
@@ -1505,6 +1509,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // research goes as with the call off, and the call starts again by itself; 0 minutes ends the pause sooner.
       if (parsed.action === "pause_research_planner") {
         const accountKey = options.service.accountKeyForSubject(auth.subject);
+        // switch: planner-pause
         if (!isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set())) {
           return accessError("dev_account_required", "Only a dev account listed in AskRigor's settings may pause " +
             "AskRigor's own planning call; this account is not listed, so nothing was changed.");
@@ -1530,6 +1535,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // and without it; it ends by itself.
       if (parsed.action === "set_research_trial") {
         const accountKey = options.service.accountKeyForSubject(auth.subject);
+        // switch: research-test-window
         if (!isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set())) {
           return accessError("dev_account_required", "Only a dev account listed in AskRigor's settings may set a test " +
             "window of its research; this account is not listed, so nothing was changed.");
@@ -1580,6 +1586,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // The account's reference, which the user can give the owner (for example to mark a dev account).
       const accountKey = options.service.accountKeyForSubject(auth.subject);
       const accountReference = researchAccountReference(accountKey);
+      // switch: learn-mode, findings-save-off, research-planner, own-ai-planner, full-protocol, hrp-core, first-look, claim-accounting
       const devAccount = isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set());
       // An active account's settings, read once: every active account is asked for its plain answer
       // before research (owner answer 190a), and any active account's lessons carry a detailed report only when it

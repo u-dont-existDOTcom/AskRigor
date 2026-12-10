@@ -148,6 +148,7 @@ async function researchAccountOf(runtime: AtlasFeaturesRuntime, accountKey: stri
       entitlementLapsed = true;
     }
   }
+  // switch: research-planner, meaning-judge, planner-pause, findings-save-off
   const devAccount = isDevAccount(accountKey, runtime.devAccountKeys());
   // A pause that cannot be read is none: the page never fails for it.
   let plannerPausedUntil: number | undefined;
