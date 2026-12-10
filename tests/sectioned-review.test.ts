@@ -109,3 +109,22 @@ describe("sectioned advisory note", () => {
     expect(allFailed.calls).toBe(4);
   });
 });
+
+it("lets a measurement harness replay the production packets through one import", async () => {
+  const harness = await import("../scripts/sectioned-review-measurement.mts");
+  const requests: Parameters<SectionCall>[0][] = [];
+  const gap = { kind: "missing", what: "A date", add: "Supply the date.", next_question: "When?" };
+  const result = await harness.runSectionedReview(source, today, async request => {
+    requests.push(request);
+    if (request.schema === harness.CROSS_SCHEMA) return { json: { gaps: [gap], duplicates: [] }, searches: 0 };
+    if (request.schema === harness.PRESENCE_SCHEMA) return { json: { checks: [] }, searches: 0 };
+    expect(request.prompt).toBe(harness.RESEARCH_REVIEWER_RUBRIC + "\n\n" + harness.PART_ADDENDUM);
+    expect(request.schema).toBe(harness.RESEARCH_REVIEWER_OUTPUT_SCHEMA);
+    return { json: { gaps: [] }, searches: 0 };
+  }, key);
+  expect(harness.cutReviewParts).toBe(cutReviewParts);
+  expect(requests.filter(r => r.prompt === harness.CROSS_PASS_PROMPT)).toHaveLength(1);
+  expect(requests.filter(r => r.prompt === harness.PRESENCE_PROMPT)).toHaveLength(result.parts);
+  expect(harness.hasPresenceQuote("مرحبا\nبكم", "مرحبا بكم")).toBe(true);
+  expect(harness.orderedReviewGaps({ reviewed: true, crossGaps: [], partGaps: [], duplicates: [] })).toEqual([]);
+});
