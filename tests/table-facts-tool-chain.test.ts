@@ -340,13 +340,12 @@ describe("fixture I, the real tool chain", () => {
       reason: "markup_unavailable", tables_found: 0 });
   });
 
-  it("serves the same tool catalog on every surface with the switch off, trial, dev and on", async () => {
-    for (const mode of ["off", "trial", "dev", "on"]) {
-      vi.stubEnv("ASKRIGOR_TABLE_FACTS", mode);
-      for (const surface of FROZEN_TOOL_LIST_SURFACES) {
-        const fixture = JSON.parse(await readFile(frozenToolListPath(surface), "utf8"));
-        expect(await servedToolList(frozenSurfaceServer(surface)), `${surface} ${mode}`).toStrictEqual(fixture);
-      }
+  // One server per surface is built and listed for each mode; under a loaded gate that takes longer than the default.
+  it.each(["off", "trial", "dev", "on"])("serves the same tool catalog on every surface with the switch %s", async (mode) => {
+    vi.stubEnv("ASKRIGOR_TABLE_FACTS", mode);
+    for (const surface of FROZEN_TOOL_LIST_SURFACES) {
+      const fixture = JSON.parse(await readFile(frozenToolListPath(surface), "utf8"));
+      expect(await servedToolList(frozenSurfaceServer(surface)), `${surface} ${mode}`).toStrictEqual(fixture);
     }
-  });
+  }, 60_000);
 });
