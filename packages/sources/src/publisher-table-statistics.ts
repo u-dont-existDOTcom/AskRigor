@@ -1,7 +1,7 @@
 /**
  * Exact arithmetic and interval methods for table facts (W48, build 1). Pure functions with no imports from the app:
  * the sources package cannot import from apps/research-mcp, so the Wilson and Newcombe lines are copied from
- * apps/research-mcp/src/difference-range.ts, and tests/publisher-table-statistics.test.ts checks that both copies give
+ * apps/research-mcp/src/difference-range.ts, and tests/table-facts-statistics.test.ts checks that both copies give
  * the same results.
  *
  * Every interval is two-sided 95% (z = 1.959963984540054). No pseudo-count is ever added. A value that is not a finite

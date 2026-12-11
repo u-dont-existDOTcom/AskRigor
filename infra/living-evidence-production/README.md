@@ -520,6 +520,18 @@ research (`docs/research-contributor-access.md`), so it does most while `ASKRIGO
 value, or none, is off. Nothing is stored and no tool list changes; setting it to `off` (or removing it) and recreating
 the service is the rollback.
 
+W48 table facts, build 1 (built, not released): `ASKRIGOR_TABLE_FACTS` in `runtime.env`, `off` (the default; none, or
+any value not listed here, is off), `trial` or `dev`, then recreate `research-mcp`. When it holds at acquisition for the
+caller's account, `acquire_open_full_text` and `continue_open_full_text` add a runtime-only `table_facts` field: every
+table found in the paper's JATS or admitted HTML markup with one status, and the arithmetic facts its cells allow, each
+tied to its cells and listing the assumptions it needs (`docs/table-facts.md`). `on` acts as off in this build: turning
+the facts on for every account is a later decision. In mode `trial` it holds for a dev account only while a session's
+test window has `tableFacts` on (`manage_research_access` action `set_research_trial`); `dev` holds for every dev
+account. With it off the table parser is never called and the results are today's to the byte. The facts still to
+deliver live in the document handle's memory and expire with it; nothing is stored, no tool list changes and the final
+check is unchanged. Setting it to `off` (or removing it) and recreating the service is the rollback; nothing needs
+undoing.
+
 Optional, off by default, the owner's decision (Codex's final check): `ASKRIGOR_DOSSIER_PRIVACY_READING=on` in
 `runtime.env` has every dossier read for personal details before it is stored
 (`apps/research-mcp/src/findings/dossier-privacy-reading.ts`), on the research planner's own Claude API path: its key

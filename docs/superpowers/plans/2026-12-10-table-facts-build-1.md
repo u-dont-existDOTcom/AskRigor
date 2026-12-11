@@ -6,12 +6,19 @@
    back matter, appendices, floats-group, table-wrap-group, alternatives and nested tables, each with one status.
    Image-only wrappers are unavailable; OASIS (CALS) tables and malformed or overlapping spans are refused with
    `unsupported_table_structure`. Keep cells, spans, headers, footnote links, labels, captions, notes and a stable
-   locator. HTML tables need parse5, which this build could not install; admitted HTML, PDF and supplied copies get
-   `markup_unavailable` until that is decided.
+   locator. Find HTML tables of the page the candidate route admitted with parse5 7.3.0 (pinned exactly), and bind
+   each to the admitted article only when markup places it there: the whole page when it holds at most one `article`
+   element, else the one article whose own markup passes today's identity check; tables in regions the text extractor
+   leaves out, in an embedded-block admission, or outside the admitted article are refused with
+   `article_table_binding_unestablished`. PDF and supplied copies get `markup_unavailable`.
 3. Read numbers in any script with the table's own decimal mark decided from its cells
    (`publisher-table-numbers.ts`); refuse undecidable tokens with `ambiguous_numeric_token`. Establish roles only from
    the closed list of symbols (x/n; x (p%); x (p) under a percent header; N = k and n = k in headers; sibling columns
    headed exactly n and N), groups and subgroups only from structure, and list every assumption as not established.
+   Known misfires, which the assumption list is there to show: "n" meaning something else; a date such as 3/12 read as
+   3 of 12; counts of eyes or episodes rather than people; percentages taken over the people with data, which show as a
+   mismatch that is no error; "Group 1, 2, 3" read as ordered levels; a placebo column with no number left out of an
+   order; visits of the same people read as independent groups; a baseline table getting comparisons nobody needs.
 4. Compute the facts with the methods of point 4 (`publisher-table-statistics.ts`, `publisher-table-facts.ts`), each
    with its metric, method, inputs, operands, value, interval and assumptions, and no verdict words. Check every
    expected value of point 7 against values computed outside the implementation.
@@ -24,6 +31,8 @@
    Document the switch in `infra/living-evidence-production/README.md` and `docs/table-facts.md`.
 7. Test fixtures A to I on invented tables, built by code, through the parser and through the real tool chain.
 8. Write `scripts/table-facts-replay.mts` and its committed list of PMC numbers, chosen by the written rule before any
-   result is seen; time the chain with the switch off and on on invented papers.
+   result is seen; time the chain with the switch off and on on invented papers. Where Europe PMC cannot be reached,
+   the list stays unselected and the replay is "not run: no network". Document the limits (tables, cells, magnitude,
+   exact-test work, output) in `docs/table-facts.md` and test that they hold on hostile input.
 9. Run the tests that reference every changed name, the complete gate and the private-map check; read the final diff
    and do the lesson closeout.
