@@ -14,7 +14,7 @@ Lines below are as they were on the base of this build.
 | 2b. `finalize_research` `key_sources[].id`: "DOI, PMID or PMCID, or the link of a forum thread read here with read_forum_thread." (row 3). The sources check already accepts such a thread by its verified `forum_thread_read` receipt. | `apps/research-mcp/src/research-finalization-gate.ts` L680 | main address, Claude |
 | 3. `acquire_open_full_text` `doi`: the published pattern takes "<" and ">", as `runtimeActionDoiSchema` does (row 4). `angleBracketDoiNote` is reworded so it stays true for an app on the older list and one on the new list. `runtimeActionDoiSchema`, the percent-escaped reading and `later_inputs.doi` stay. | `apps/research-mcp/src/actions/open-full-text-route.ts` L71-73; `apps/research-mcp/src/register-tools.ts` L5835-5848 | main address, Claude |
 | 4a. `get_protocol_manifest`: the title "AskRigor protocol versions" and `idempotentHint: true`, in an annotations object of its own (bug report ARL-0131). | `apps/research-mcp/src/register-tools.ts` L1342-1366 | main address, Claude; Gemini only once it has room (below) |
-| 4b. A note field for Gemini: `researchRecordNote` and `withoutResearchRecordInputs` also read and remove a top-level `research_note`; Gemini's research tools publish it once its catalog has room. | `apps/research-mcp/src/research-record-note.ts`; `apps/research-mcp/src/gemini-published-inputs.ts`; `apps/research-mcp/src/research-record-capture.ts` L259-263 | Gemini only, once it has room |
+| 4b. A note field for Gemini: `researchRecordNote` and `withoutResearchRecordInputs` also read and remove a top-level `research_note`; Gemini's six literature tools publish it (owner answer 499a, below). | `apps/research-mcp/src/research-record-note.ts`; `apps/research-mcp/src/gemini-published-inputs.ts`; `apps/research-mcp/src/gemini-tool-catalog.ts`; `apps/research-mcp/src/research-record-capture.ts` L259-263 | Gemini only, on six tools |
 
 Gemini's own final check has its own input (`GEMINI_FINAL_CHECK_INPUT`) and no forum reader, so 2a and 2b leave its list
 as it is. Its `doi` is a plain string, so 3 does too.
@@ -27,18 +27,32 @@ already at their floor. The note field on its 18 research tools and the title an
 runtime part of 4b changes no list and is built first; how to make room is the owner's choice, with each way measured
 below. Nothing raises the budget, lowers the description floor, or drops a tool or an input meanwhile.
 
+**Owner answer 499a (11 Dec 2026):** as built, plus the note field on Gemini's six literature tools only, with the
+budget raised from 24,500 to 24,700 bytes and no wording change. The six are `search_pubmed`, `search_europe_pmc`,
+`acquire_open_full_text`, `continue_open_full_text`, `validate_study_method_audit` and `validate_review_method_audit`
+(`GEMINI_NOTE_TOOLS` in `gemini-published-inputs.ts`): where the AI draws conclusions and picks its next step. Each
+gets `research_note` as `{ "type": "string" }`, with no description, after `run`. The title and safe-to-repeat mark
+stay off Gemini's list. Not chosen: 499b (nothing more on Gemini) and 499c (the lesson and final-check descriptions cut
+to 64 characters). Why the margin below 25,000 was set at 500 bytes on 28 Nov 2026 is not recorded.
+
+The raised budget applies to the catalog with the final check on (`GEMINI_FINAL_CHECK_CATALOG_MAX_BYTES`), the one the
+notes are published in. The catalog served with the switch unset keeps 24,500 (`GEMINI_CATALOG_MAX_BYTES`): at 24,700
+it would keep `search_pubmed`'s `later_inputs` envelope (24,648 bytes, digest `480ac702…`), which 499a does not ask for,
+so it stays as released (`ef15a5e5…`, 24,484 bytes).
+
 ## Not done here
 
 - The other rows of `docs/tool-list-changes-waiting.md`: they wait for features that are not on for everyone.
 - The rule wording bug report ARL-0131 asks to correct ("the versions named at the top of the AskRigor tool list"),
   for another build.
 - How Gemini's Deep Research runs; Gemini's shortened descriptions.
-- The account-page and privacy words about notes (listed below for the owner, not changed).
+- An invitation to send a note in the record's notice to Gemini: 499a adds the field with no wording change, so the
+  notice only stops saying that Gemini does not ask for a note (below).
 - Any protocol change, roadmap line, release record, merge, release or deployment.
 
 ## Words that change once Gemini publishes the note
 
-Not changed here; each says Gemini does not ask for a note, which stays true until its list publishes one.
+Listed for the owner before 499a; each said Gemini does not ask for a note. Changed for 499a as the next list says.
 
 - The account page (`apps/research-mcp/src/atlas/research-record-pages.ts` L74-76): "ChatGPT and Claude can include a
   note with a step about a conclusion, a next step, or something read outside AskRigor. Gemini links steps with its
@@ -51,6 +65,23 @@ Not changed here; each says Gemini does not ask for a note, which stays true unt
 - The record's notice to Gemini (`apps/research-mcp/src/research-record-capture.ts` L263): "without an AI note, which
   this app does not yet request."
 - The privacy page (`site/privacy/index.html`) has no sentence about the record's notes.
+
+Changed for 499a:
+
+- The account page: after the ChatGPT and Claude sentence, "Gemini's tool list offers that note only with six of its
+  tools: its two literature searches, reading a paper in full and continuing it, and its study and review audits."
+- The privacy data map: "Gemini does not advertise a note input in this stage." became "Gemini's tool list, with its
+  final check on, offers a note input (`research_note`) on six tools only: `search_pubmed`, `search_europe_pmc`,
+  `acquire_open_full_text`, `continue_open_full_text`, `validate_study_method_audit` and
+  `validate_review_method_audit` (owner answer 499a). Its other tools, and its list with the final check off, do not
+  advertise one." The next sentence stays: a note a Gemini call supplies anyway is kept.
+- The design decisions: the research record's entry says note support "waited for a tool-list refresh; Gemini's list
+  offers it on six literature tools since owner answer 499a", and 499a has its own entry.
+- The record's notice to Gemini for a step without a note: on the six tools, "This step was kept in your research
+  record without an AI note."; on its other tools, "…without an AI note, which this tool does not yet request." Both
+  are true with the final check on or off.
+- Not changed: the privacy data map's later-inputs row (`later_inputs`, owner answer 189a), which describes
+  `research_note` as a later input only.
 
 ## Measured at the end
 
@@ -94,3 +125,27 @@ Gemini's room, measured on its served list with the final check on (the catalog 
 
 The other compacted descriptions are already 47 to 63 characters. With the final check off, a title and mark on Gemini
 would change its digest and, at the floor, drop `verify_protocol_integrity`'s `later_inputs`.
+
+## Measured for owner answer 499a
+
+`npx tsx scripts/freeze-tool-lists.mts --write`, then `--check`:
+
+```
+mcp: tool_list_version 428e4aff8cf883cc; 346726 bytes; without later_inputs: none
+claude: tool_list_version 9ec01fb1db93cb27; 409628 bytes; without later_inputs: none
+gemini: tool_list_version fe05d881f42d591c; 24688 bytes; without later_inputs: (all 24 tools, as before)
+```
+
+The main address and Claude lists are byte for byte as above. Gemini's list was `7e990710e274f073` (24,484 bytes) and
+is now `fe05d881f42d591c` (24,688 bytes), 12 bytes under its new 24,700-byte budget. Tool by tool, the only change is
+`inputSchema.properties.research_note` added, as `{ "type": "string" }`, to `search_pubmed`, `search_europe_pmc`,
+`acquire_open_full_text`, `continue_open_full_text`, `validate_study_method_audit` and `validate_review_method_audit`.
+No description changes (the compacted ones stay 47 to 63 characters), and no other tool or input changes. Gemini's
+list with the final check off keeps digest `ef15a5e5…` (24,484 bytes). `docs/tool-inventory-v0.1.0.json` (the main
+address) is unchanged.
+
+## After the release
+
+- ChatGPT and Claude: each app refreshes AskRigor once, as #648 needs; the one refresh covers this build too.
+- Gemini: its list changes (the note on six tools), so the owner removes AskRigor in Gemini's settings and adds it
+  again once. Until then it keeps its earlier list, without the note field, and its steps are kept without a note.
