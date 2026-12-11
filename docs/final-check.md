@@ -16,7 +16,10 @@ Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to fiv
    limit: a DOI is found in the path as text, so a link to a longer DOI that begins with the source's passes too
    (10.1136/bmj.n712 for 10.1136/bmj.n71); the linked studies' note below names such a doi.org link's own paper.
 2. A study's declared `read_depth` matches its receipts, and an answer citing a key source says beside it how it was
-   read, in its own words, which `source_reading` copies (5 November 2026, released 6 November 2026; below).
+   read, in its own words, which `source_reading` copies (5 November 2026, released 6 November 2026; below). Since owner
+   answer 493 1c (10 December 2026, not released), each link no verified receipt ties to a source, and each ChatGPT
+   source marker, needs the AI's own account of how it was read in the same way; one blocking step under this rule
+   names each, so the six checks stay six (below, "How each source was read, said beside the source").
 3. Declared `binary_results` arithmetic is correct, and a figure shown in the answer agrees with its declared counts.
 4. Declared `safety_claims` have a `harm_screen` naming at least one harm actually searched. Duplicates, other
    values, quotes and a `not_found` query without a receipt produce notes. The harms and source types searched
@@ -495,6 +498,57 @@ figure reading (the next build's item 2), which isn't built: no receipt yet show
 quote's words are the AI's, as above; where they sit is not checked; a lower declared depth the receipts can't show
 (part of a text, an abstract no record shows) stands as the AI's account, listed apart; and a key source with no
 `read_depth` and no receipt showing a reading has no reading, so the result and the panel leave it out.
+
+How each source was read, said beside the source (owner answer 493: 1c, 2b and 3b, 10 December 2026; not released, as
+the release changes research rules, what people see and which answers are "checked"). The owner asked that an answer
+say how each source was read, and how far it was analysed, where the source is mentioned; the rule covered only a study
+behind a treatment claim or a ranking, the check accepted the reading's words anywhere, and a source AskRigor has no
+record of was asked nothing. Saved answers put the readings in one closing sentence, or gave none.
+
+- **The bracket's words.** One short bracket right after the source's name, where the answer first uses it as evidence,
+  says how much was read and how far it was analysed: "Example Trial 2024 (abstract only, not audited)". AskRigor works
+  the words out from its own records (`sourceBracket` in `source-reading.ts`) and hands them to the AI with every result
+  about a source: a search ("found in a search, not read"), a DOI lookup, a PubMed record, a full text read in part or
+  to its end, an audit, a forum thread and the video tools ("only its title and description read", "its comments read",
+  "the video read by Gemini"). How much was read builds on the readings above; a reading through another tool now says
+  how much that tool read ("abstract read through another tool, not audited, by the AI's own account"). How far it was analysed:
+  "methods audited by AskRigor" only from a validated audit's receipt, "examined, not audited" only as the AI's own
+  account, otherwise "not audited". The words are fixed English, which the AI gives in the answer's language. On Gemini
+  a result stops at the answer's words, as it has no `source_reading`.
+- **1c, a source AskRigor has no record of.** In `answer_draft`, a link no verified receipt in this check ties to a
+  source (AskRigor's own addresses and the Atlas's left out), and one of ChatGPT's source markers, in the exact form
+  `citation-markers.ts` matches, each need an entry in `later_inputs.source_reading`, the shape the AI already gives key
+  sources: `source`, the link or marker exactly as `answer_draft` has it; `reading`, one of the AI's own-account
+  readings below; and `quote`, the answer's words saying it, copied from `answer_draft`. A link or marker with no entry,
+  or with an entry whose quote the draft doesn't show, is one blocking step under `read_depth`
+  (`own-account-readings.ts`, called from one block in the gate) that names each such source and the three fields, so
+  one round fixes it; that is what makes the answer not "checked". A link has a record when a key source's link leads
+  to it, a link names a paper with receipts or a checked Atlas finding exactly, a forum thread was read or found here, a
+  receipt names a YouTube video, or a search listed a ClinicalTrials.gov trial. An own-account entry for a link that has
+  a record, or for nothing in the draft, is a note; an entry left out for its shape (a field name the AI guessed) gets
+  the three right fields in a note in the same result. Matching is exact, by form, in any language and field: a law
+  text, a company filing or a shop page is a link like any other, and needs a reading too.
+- **The AI's own-account readings** (3b). The question's words: `own_search_result`, "search result only";
+  `own_read_in_part`, "opened, read in part"; `own_read_to_end`, "read to the end"; each with an `_examined` form adding
+  "examined, not audited", the middle level the AI reports about itself. AskRigor can't check any of them, so the
+  bracket ends "by the AI's own account", and the panel lists them apart: "As the AI gives them, by its own account,
+  which AskRigor has no record of and can't check: …", never as AskRigor's. A key source still can't be given an
+  own-account reading, and "methods audited by AskRigor" without an audit receipt is held back as before. The panel
+  also says "AskRigor read N of the M sources this answer links", from the runtime `own_reading`.
+- **2b, the rules.** HRP 20.6.55's `StudyReadDepthDisclosure` covers any source an answer uses as evidence, in any
+  field, said beside the source where the answer first uses it as evidence; `CompletionDisclosure`, `LimitsNote` and
+  `FS190`, and Universal 20.5.49's `output_style`, keep research-process status at the end except how each source was
+  read. None of it is in HRP's always-loaded core; an AI that never loads that section still gets the words in every
+  result about a source.
+- **What it doesn't catch.** A source the answer names without a link or marker passes with no reading: the gap 1c
+  accepts. Whether the AI's own account is true can't be checked. Where the words sit is not checked: readings in one
+  closing paragraph pass, as before. Whether the check may hold an answer back when the bracket isn't beside the source
+  is the owner's open choice: it is measured on saved drafts (`source-placement.ts`, `scripts/measure-source-placement.mts`),
+  never held, and the final check never calls the measure.
+- **Limits.** `source_reading` keeps at most 60 entries, and the cap is not raised: an answer whose key sources and
+  unrecorded links and markers need more than 60 entries can't pass, since the entries past the 60th are dropped with
+  a note and their sources stay held, named. 1c does not reach Gemini: its final check takes no `source_reading`, and a
+  new input would change Gemini's tool list, so Gemini's check is unchanged.
 
 To what extent AskRigor read the studies (the owner, 6 November 2026: "make sure we get it working so it tells you to
 what extent it read the studies"; released 6 November 2026) adds two runtime results, one receipt claim, and no blocking rule.

@@ -59,18 +59,28 @@ answer's words saying it. The new reading names are runtime values only; no publ
 
 | Cost | Test |
 | --- | --- |
-| 1c: more rounds | `tests/own-account-readings.test.ts`: "two unrecorded links with no readings: not ready under read_depth, naming both" |
-| 1c: sources named without a link still slip through | "a source named without a link and with no reading passes (the gap the owner accepted)" |
-| 1c: the AI's own account cannot be checked | "examined, not audited is accepted without verification and shown as the AI's own account" |
-| 1c: 3 to 6 more words per source | "the extra words per source" (counts below) |
-| 1c: a link that is not evidence needs a reading too | "a shop-page link needs a reading" |
-| 2b: a protocol release | `tests/source-reading-493-protocol-2026-12-10.test.ts` binds both versions to their bytes |
-| 2b: an AI that never loads that section never sees it | the same file: "the HRP core is unchanged" (the new wording is outside it); the results carry the words anyway (`tests/source-reading.test.ts`, "each result's sentence") |
-| 3b: nobody can check it | "examined, not audited is accepted without verification ..." |
+| 1c: more rounds | `tests/own-account-readings.test.ts`: "holds a draft with two links no receipt ties, naming both and the three fields" |
+| 1c: sources named without a link still slip through | "passes a source named without a link and with no reading: the gap the owner accepted" |
+| 1c: the AI's own account cannot be checked | "accepts an examined reading without checking it, and shows it apart as the AI's account" |
+| 1c: 3 to 6 more words per source | "adds these words per source, as the plan records" (counts below) |
+| 1c: a link that is not evidence needs a reading too | "asks a reading for a shop page, a link that is not evidence" |
+| 2b: a protocol release | `tests/source-reading-493-protocol-2026-12-10.test.ts`: "binds both versions to their bytes" |
+| 2b: an AI that never loads that section never sees it | the same file: "leaves HRP's always-loaded core byte for byte the same"; the results carry the words anyway (`tests/source-result-sentences.test.ts`, one test per result's sentence) |
+| 3b: nobody can check it | `tests/own-account-readings.test.ts`: "accepts an examined reading without checking it, and shows it apart as the AI's account" |
 | 3b: every AI is likely to claim it | the same: nothing stops an "examined" entry; the panel lists it as the AI's account |
-| 3b: brackets get longer | "the extra words per source" |
+| 3b: brackets get longer | "adds these words per source, as the plan records" |
 
-**Extra words per source** (counted from the fixed English words, before translation; filled in at the end).
+**Extra words per source** (counted from the fixed English words, before translation, by
+`tests/own-account-readings.test.ts`):
+
+- A source AskRigor read: today's reading words gain "not audited" where some was read and no audit validated, two
+  more words: "abstract only, not audited" is 4 words; "full text read, methods audited by AskRigor" stays 7; "found in a
+  search, not read" stays 6.
+- A source AskRigor has no record of (new under 1c): the whole bracket is new, 8 to 12 words, of which "by the AI's own
+  account" is 5: "search result only, by the AI's own account" (8); "opened, read in part, not audited, by the AI's own
+  account" and "read to the end, not audited, by the AI's own account" (11); with 3b's "examined, not audited", 11 or 12
+  ("search result only, examined, not audited, by the AI's own account" is 11). That is more than the 3 to 6 words the
+  question estimated, because the design marks each such reading as the AI's own account. That is put to the owner.
 
 ## What is not done
 
@@ -92,3 +102,64 @@ code here is one block that calls `checkOwnAccountReadings` in the new module, s
 W54 takes HRP's next: whichever merges later takes the next version and re-pins.
 
 ## Results (filled in at the end)
+
+**Existing tests whose expectations 1c changed** (all in point 5's commit):
+
+- `tests/finalize-owner-195.test.ts`: a report the answer links but leaves out of `key_sources` is now held under
+  `read_depth` until it has an entry; with one, it passes as before.
+- `tests/reading-summary.test.ts`: linked studies with no record are held without entries; the guidance for a study not
+  looked up now asks the AI's own account.
+- `tests/fixtures/closing-comparison-off.json` (`tests/finalize-closing-comparison.test.ts`): the result gains
+  `own_reading`.
+- `tests/gemini-sign-in-server.test.ts`: two hashes of the final check's runtime description, re-pinned because the
+  description now says what 1c asks.
+
+Inputs only (the expectation stays; the fixture gains the entries 1c asks): `tests/final-check-panel.test.ts`,
+`tests/finalize-plain-answer.test.ts`, `tests/finalize-product-identity-and-shopping.test.ts`,
+`tests/finalize-read-depth.test.ts` and the shared helper `tests/helpers/source-reading.ts`.
+
+**More links than the 60-entry cap.** An answer whose sources need more than 60 entries can't pass: given every entry,
+the call keeps the first 60 and the rest stay held, named; no set of 60 passes it
+(`tests/own-account-readings.test.ts`, "can't pass an answer whose sources need more entries than the 60-entry cap").
+The cap is not raised; that is put to the owner.
+
+**Point 7: the placement rules measured.** `scripts/measure-source-placement.mts <folder>` over `source-placement.ts`.
+
+- *Drafts used.* The repository holds no saved real answers. The owner-regression records are prose judgments with no
+  answer drafts, so none were used. The drafts are the test fixtures' `answer_draft` values, captured as the final
+  check received them while the final-check tests ran (14,217 calls): 2,060 distinct drafts with their key sources and
+  readings, from 68 test files (most from `research-finalization-gate` 348, `finalize-binary-results` 274,
+  `finalize-harm-screen` 135, `finalize-next-steps-contract` 109 and `paper-link-matcher` 105). Gemini's final check
+  (`gemini-final-check.test.ts`) never reaches this gate and gave none. All are invented, mostly written for other
+  rules, and many are meant to be held, so these numbers describe fixtures, not answers. The coordinating session can
+  run the script on saved real answers.
+- *As run* (2,060 drafts; 1,880 use a source as evidence):
+  - rule (a), same line or the line after: would hold 1,512, of which 892 have the reading in the draft but not beside
+    the source;
+  - rule (b), first line or the line after: would hold 1,518, of which 925 have it in the draft but not beside;
+  - the bracket missing altogether, by kind: key sources 630 of 2,175 uses; links with no record 473 of 755; markers 3
+    of 5. Beside under (a): 497, 81 and 1; elsewhere: 1,048, 201 and 1;
+  - of the 1,011 drafts the final check let through, (a) would hold 728 (724 with a reading in the draft, not beside)
+    and (b) 732 (728).
+- *As written* (the helper's closing paragraph "How each study was read: ..." taken out, 911 distinct drafts; 784 use
+  a source): both rules would hold 647, 4 of them with a reading in the draft but not beside the source. Missing: key sources 710 of 889, links with no
+  record 308 of 381, markers 2 of 3.
+- *Judgment, draft by draft, grouped where the cause is the same:*
+  - Held only because a source's reading is missing (as run 620 under (a) and 593 under (b); as written 643):
+    rightly held by the rule's terms; the draft never says how that source was read, so nothing is beside it.
+  - Held because readings sit in the helper's closing paragraph, not beside (922 of the 925 as run): rightly
+    held. That is the layout 2b moves away from; the helper predates 2b. 33 of them are held by (b) only, where the
+    first line showing the source is a bare link line and the reading sits beside a later mention.
+  - `final-check-panel` (the mixed replay): the audited trial's declared quote, "I saw the summary of the trial.", is a
+    paragraph of its own; beside the link stands "was audited in full". Rightly held by the rule's words (the declared
+    reading is not beside the source), though a reader sees a paraphrase there.
+  - `paper-link-matcher` (a reference-style link): `[Trial][1] (full text read, methods audited by AskRigor)`, the
+    address on the line `[1]: https://...`. Wrongly held: an honest layout; the reading is beside what the reader sees.
+  - `source-reading` (a numbered reference list): `Trial [1] ... (Abstract only)`, the link under **References**.
+    Wrongly held: a reference list.
+  - `source-reading` (a bold label): `**Trial** (Abstract only) ...`, the link on the next line, `Source: [Trial](...)`.
+    Wrongly held: the reading is on the line before the link, which neither rule looks at.
+
+  So on these fixtures neither rule holds an honest table or child bullet (both pass; see
+  `tests/source-placement.test.ts`), but both wrongly hold a reference list, a reference-style link and a label above
+  its link. These go to the owner for the fourth choice.
