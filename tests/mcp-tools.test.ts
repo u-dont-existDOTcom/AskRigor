@@ -2215,7 +2215,8 @@ describe("AskRigor MCP tools", () => {
         text: "YouTube targeted comment retrieval returned 2 comment/reply record(s); access status partial. " +
           "Query-bounded: matches show only comments that contain these terms. Zero or few matches are no evidence " +
           "that commenters do not report something; read the full comments with audit_youtube_video_community before " +
-          `saying so. ${COMMUNITY_LEADS_GUIDANCE}` + sayBeside("If the answer cites this video", "its comments read, not audited")
+          // The review of W55's first build: a query-bounded search read only the comments it matched.
+          `saying so. ${COMMUNITY_LEADS_GUIDANCE}` + sayBeside("If the answer cites this video", "some of its comments read, not audited")
       }]);
       // No count from a query-bounded search, zero included, may be read as absence.
       expect(result.structuredContent).toMatchObject({
@@ -2224,6 +2225,32 @@ describe("AskRigor MCP tools", () => {
         access_status: "partial",
         data: { manifest: { extraction_coverage: "partial" } }
       });
+    } finally {
+      restoreEnvironment("YOUTUBE_API_KEY", previous);
+      await server.close();
+    }
+  });
+
+  // The review of W55's first build: comments read from a later page are some of the video's comments, never all.
+  it("words comments read from a later page as some of the video's comments", async () => {
+    const { client, server } = await createInMemoryClient();
+    const previous = process.env.YOUTUBE_API_KEY;
+    process.env.YOUTUBE_API_KEY = "mcp-youtube-secret";
+    vi.stubGlobal("fetch", vi.fn(async (input: URL | RequestInfo) =>
+      mcpCompleteCommentResponse(new URL(String(input)))
+    ));
+
+    try {
+      const result = await client.callTool({
+        name: "get_youtube_comments",
+        arguments: { video_id_or_url: "XpZHKGGCK-o", cursor: "thread-page-2" }
+      });
+
+      expect(result.isError).not.toBe(true);
+      expect(result.structuredContent).toMatchObject({ access_status: "partial" });
+      const text = (builtContent(result)[0] as { text: string }).text;
+      expect(text).toContain(sayBeside("If the answer cites this video", "some of its comments read, not audited"));
+      expect(text).not.toContain('"its comments read');
     } finally {
       restoreEnvironment("YOUTUBE_API_KEY", previous);
       await server.close();

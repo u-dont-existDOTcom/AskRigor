@@ -5,7 +5,8 @@ import {
   FINAL_CHECK_PANEL_SOURCE_LINES_LEAD,
 } from "./final-check-messages.js";
 import {
-  ANSWER_READING_LABELS, LINKED_READING_LABELS, OWN_ACCOUNT_WORDS, OWN_READINGS, ownBracketWords, SHOWN_READING_LABELS
+  ANSWER_READING_LABELS, LINKED_READING_LABELS, OTHER_TOOL_PANEL_WORDS, OWN_ACCOUNT_WORDS, OWN_READINGS, ownBracketWords,
+  SHOWN_READING_LABELS
 } from "./source-reading.js";
 import { EVIDENCE_AMBIGUOUS_PAGE, EVIDENCE_EXPLORER_BASIS, EVIDENCE_EXPLORER_EMPTY, EVIDENCE_EXPLORER_TITLE, EVIDENCE_FILTERS,
   EVIDENCE_REPORT_ABSENT } from "./evidence-explorer.js";
@@ -92,6 +93,7 @@ const ANSWER_READING_LABELS = ${JSON.stringify(ANSWER_READING_LABELS)};
 const SHOWN_READING_LABELS = ${JSON.stringify(SHOWN_READING_LABELS)};
 const LINKED_READING_LABELS = ${JSON.stringify(LINKED_READING_LABELS)};
 const OWN_READING_WORDS = ${JSON.stringify(OWN_READING_PANEL_WORDS)};
+const OTHER_TOOL_WORDS = ${JSON.stringify(OTHER_TOOL_PANEL_WORDS)};
 const FINDINGS_LEAD = ${JSON.stringify(FINAL_CHECK_PANEL_FINDINGS_LEAD)};
 const EVIDENCE_FILTERS = ${JSON.stringify(EVIDENCE_FILTERS)};
 const EVIDENCE_TITLE = ${JSON.stringify(EVIDENCE_EXPLORER_TITLE)};
@@ -253,8 +255,10 @@ function renderFinalCheck(doc, structuredContent) {
           ANSWER_READING_LABELS[entry.reading]).join("; ") + ".", checked);
       }
       if (apart.length > 0) {
+        /* Owner answer 493 point 2: a reading through another tool says how much that tool read (tool_read). */
         appendText("p", "As the AI gives them, which AskRigor's receipts don't show: " + apart.map((entry) =>
-          entry.name + ", " + ANSWER_READING_LABELS[entry.reading] +
+          entry.name + ", " + (entry.reading === "other_tool" && Object.hasOwn(OTHER_TOOL_WORDS, entry.tool_read)
+            ? OTHER_TOOL_WORDS[entry.tool_read] : ANSWER_READING_LABELS[entry.reading]) +
           (entry.reading !== "other_tool" && Object.hasOwn(SHOWN_READING_LABELS, entry.receipts)
             ? " (AskRigor's receipts show: " + SHOWN_READING_LABELS[entry.receipts] + ")" : "")).join("; ") + ".", checked);
       }

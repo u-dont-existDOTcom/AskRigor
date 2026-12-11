@@ -61,6 +61,8 @@ export interface OwnAccountInput {
   shown: (quote: string) => boolean;
   /** later_inputs.source_reading's entries, as given. */
   entries: readonly { source: string; reading: string; quote: string }[];
+  /** Whether an entry's source names a key source, as the gate matches key_sources' ids. */
+  keySource?: (source: string) => boolean;
   /** The Atlas's public origin (ASKRIGOR_ATLAS_PUBLIC_ORIGIN, by default https://askrigor.com). */
   atlasPublicOrigin?: string | undefined;
 }
@@ -163,8 +165,10 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
     }
     missing.push(given.length === 0 ? rule`${source}` : rule`${source} (its entry's quote is not in the answer)`);
   }
-  // An own-account entry for a source AskRigor has a record of, or for one the draft doesn't hold, is a note: the
-  // result already names the words for a recorded source, and an entry for nothing in the draft says nothing.
+  // An own-account entry for a source AskRigor has a record of, for a key source named by its id, or for one the draft
+  // doesn't hold, is a note: the result already names the words for a recorded source and for a key source (the review
+  // of W55's first build: an entry for a key source's id was told the answer doesn't link it), and an entry for nothing
+  // in the draft says nothing.
   const named = new Set(unrecorded.map(({ source }) => source));
   for (const entry of own) {
     const source = entry.source.trim();
@@ -172,6 +176,10 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
     notes.push(records.has(source) || links.some((link) => link === source)
       ? joinRules(rule`source_reading gives ${source} the AI's own reading ${entry.reading}, but AskRigor has a record `,
         "of it: say beside it the reading AskRigor's result names, and leave the entry out.")
+      : input.keySource?.(source) === true
+      ? joinRules(rule`source_reading gives ${source} the AI's own reading ${entry.reading}, but it is a key source, `,
+        "which can't take an own-account reading: give it the reading finalize_research's result names for it, and ",
+        "leave this entry out.")
       : joinRules(rule`source_reading gives ${source} the AI's own reading ${entry.reading}, but the answer doesn't `,
         "link it or hold it as a source marker: give the link or marker exactly as answer_draft has it, or leave the ",
         "entry out."));

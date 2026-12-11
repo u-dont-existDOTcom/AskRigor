@@ -32,7 +32,7 @@ import {
 import { readingSummarySchema, researchReadingSummary, searchRecords } from "./reading-summary.js";
 import { checkOwnAccountReadings, ownReadingOutputSchema, type LinkRecord, type OwnReadingOutput }
   from "./own-account-readings.js";
-import { isOwnReading, sourceBracket } from "./source-reading.js";
+import { isOwnReading, otherToolRead, sourceBracket, sourceReadingRule } from "./source-reading.js";
 import { parseVideoReference } from "./gemini-video-tool.js";
 import {
   comparisonSentenceNote, comparisonSentenceSchema, comparisonVerb, comparisonWorkParts, joinedParts, ownTextSentence,
@@ -3562,16 +3562,18 @@ export function finalizeResearch(
       checkedKeys.add(key);
       const reading = readings[index];
       const shownSet = shownReadings[index] ?? new Set<ShownReading>();
+      // Owner answer 493 point 2: a reading through another tool says how much that tool read, as read_depth declares.
+      const toolRead = reading === "other_tool" && otherToolRead(source.read_depth) ? source.read_depth : undefined;
       if (reading !== undefined) {
         // A reading is shown when the source's receipts show it, a thread's read among them, and otherwise the panel
         // lists it apart, with what they do show.
         const shown = readingShown(reading, shownSet);
         const receipts = shown ? undefined : deepestShown(shownSet);
         sourceReadings.push({ source: source.id, name: keySourceName(source).text, reading, shown,
-          ...(receipts === undefined ? {} : { receipts }) });
+          ...(receipts === undefined ? {} : { receipts }), ...(toolRead === undefined ? {} : { tool_read: toolRead }) });
       }
       if (!citedSources.has(index)) continue;
-      const how = reading === undefined ? rule`` : rule` (${answerReadingRule(reading)})`;
+      const how = reading === undefined ? rule`` : rule` (${sourceReadingRule(reading, toolRead)})`;
       const given = entries.get(key) ?? [];
       // What each entry's reading is held to: the reading the check verifies, or with none, what the receipts show.
       const deepest = deepestShown(shownSet);
@@ -3627,7 +3629,7 @@ export function finalizeResearch(
               ? rule`this call's receipts show: they show ${bar} (${answerReadingRule(bar)}). `
               : joinRules(leadBarRead(deepestRead(shownSet)),
                 rule`found no more of it readable than ${bar} (${answerReadingRule(bar)}), the most an entry may say. `)
-            : rule`this call's receipts show: this check verifies ${bar} (${answerReadingRule(bar)}). `,
+            : rule`this call's receipts show: this check verifies ${bar} (${sourceReadingRule(bar, toolRead)}). `,
           rule`Remove the source_reading entry claiming ${given} for ${source.id}, or change its reading to ${bar}, with `,
           "the answer's words saying so, in its language, copied into its quote",
           declarable
@@ -3641,7 +3643,8 @@ export function finalizeResearch(
         const less = shownEntries.find(({ verdict }) => verdict === "less")?.entry.reading;
         if (less !== undefined) {
           addStep("declaration", joinRules(rule`source_reading gives ${source.id} the reading ${less} `,
-            rule`(${answerReadingRule(less)}), less than this check verifies: ${bar} (${answerReadingRule(bar)}). `,
+            rule`(${answerReadingRule(less)}), less than this check verifies: `,
+            rule`${bar} (${sourceReadingRule(bar, toolRead)}). `,
             "The answer may say so beside it."));
         }
       }
@@ -3771,7 +3774,8 @@ export function finalizeResearch(
     const check = checkOwnAccountReadings({
       draft: input.answer_draft, lines: studyLines, recordOf,
       shown: (quote) => (showing ??= quoteLocator(shownBlocks))(quote).length > 0,
-      entries: input.source_reading ?? [], atlasPublicOrigin: process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN
+      entries: input.source_reading ?? [], atlasPublicOrigin: process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN,
+      keySource: (source) => input.key_sources.some(({ id }) => normalizeIdentifier(id) === normalizeIdentifier(source))
     });
     if (check.step !== undefined) addBlockingStep("read_depth", "answer_draft", check.step);
     for (const note of check.notes) addStep("declaration", note);

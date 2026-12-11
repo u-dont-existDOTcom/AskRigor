@@ -33,10 +33,12 @@ Saved answers show the result: the reading in one closing sentence, or none (a r
 ## The design and the three decisions
 
 - One short bracket right after the source's name, where the answer first uses it as evidence. It says how much was
-  read (search result only, abstract, part, full text; for a video, what of it was read) and "methods audited by
-  AskRigor" or "not audited". AskRigor works out the words from its own records (`sourceBracket` in
-  `source-reading.ts`) and hands them to the AI with every result about a source. A reading through the AI's own search
-  is marked as its own account. No tool list changes.
+  read (search result only, abstract, part, full text; for a video, what of it was read: its record, its comments or
+  some of them, the video as Gemini read it) and "methods audited by AskRigor" or "not audited". AskRigor works out the
+  words from its own records (`sourceBracket` in `source-reading.ts`) and hands them to the AI with every result about
+  a source. A reading through the AI's own search is marked as its own account. A reading through another tool says
+  how much that tool read, from the `read_depth` `key_sources` declares, wherever the check words it (the result's
+  line, the read-depth steps, the panel). No tool list changes.
 - **1c:** each link and ChatGPT source marker AskRigor has no record for needs a declared reading the answer shows, or
   the answer is not "checked". Built as one blocking step under the existing `read_depth` check (rule 2), in a new
   module (`own-account-readings.ts`) called from one block in the gate; the six checks stay six.
@@ -86,8 +88,10 @@ answer's words saying it. The new reading names are runtime values only; no publ
 
 - The placement hold, in any form (the open fourth choice; point 7's numbers go to the owner).
 - 2c: no sentence in HRP's always-loaded core.
-- No change to Gemini's tool list or its final check. 1c does not reach Gemini: its final check has no input for the
-  entries, and adding one would change Gemini's tool list.
+- No change to Gemini's tool list or its final check. 1c does not reach Gemini's final check (`gemini-final-check.ts`):
+  it has no input for the entries, and adding one would change Gemini's tool list. A direct call to the legacy
+  `finalize_research` over Gemini's route (an excluded account, or the switch off), which Gemini's tool list doesn't
+  show, runs the full check, 1c included (`tests/gemini-sign-in-server.test.ts` pins its runtime description).
 - No release, release record or roadmap line.
 
 The release changes the plugin package (`skills/askrigor/SKILL.md`), so it needs the package receipt and a reinstall
@@ -111,12 +115,35 @@ W54 takes HRP's next: whichever merges later takes the next version and re-pins.
   looked up now asks the AI's own account.
 - `tests/fixtures/closing-comparison-off.json` (`tests/finalize-closing-comparison.test.ts`): the result gains
   `own_reading`.
-- `tests/gemini-sign-in-server.test.ts`: two hashes of the final check's runtime description, re-pinned because the
-  description now says what 1c asks.
+- `tests/gemini-sign-in-server.test.ts`: two hashes of the legacy final check's runtime description over Gemini's route
+  (`e17ba717…` to `2f6ad90f…`, and `2782ece1…` to `666914b7…`), re-pinned because the description now says what 1c
+  asks. The file's third re-pinned hash is point 3's and 4's, below.
 
 Inputs only (the expectation stays; the fixture gains the entries 1c asks): `tests/final-check-panel.test.ts`,
 `tests/finalize-plain-answer.test.ts`, `tests/finalize-product-identity-and-shopping.test.ts`,
 `tests/finalize-read-depth.test.ts` and the shared helper `tests/helpers/source-reading.ts`.
+
+**Re-pins the other points required** (not 1c's; each is the new text or bytes those points add, and nothing else):
+
+- Point 3, a reading sentence in each result about a source: `tests/forum-tools.test.ts`, `tests/mcp-tools.test.ts`,
+  `tests/mcp-video-claims.test.ts` (each result's pinned text gains exactly its sentence), and in
+  `tests/gemini-sign-in-server.test.ts` the hash of the all-journals search's bytes on Gemini (`3f520e14…` to
+  `0639c3d9…`), whose text gains the sentence in Gemini's form.
+- Point 4, the bracket's words and form in every text that asks for a reading: `tests/analysis-staging.test.ts`,
+  `tests/forum-tools.test.ts`, `tests/full-protocol.test.ts`, `tests/full-text-search-copies.test.ts`,
+  `tests/mcp-full-text-read-receipt.test.ts`, `tests/mcp-tools.test.ts`, `tests/mcp-video-claims.test.ts`,
+  `tests/reading-summary.test.ts`, `tests/source-reading.test.ts` and `tests/source-result-sentences.test.ts`; the same
+  Gemini hash again (`0639c3d9…` to `dc2e1d8e…`), for the bracket's form after the sentence; and
+  `tests/plugin-package.test.ts`, whose cap on `skills/askrigor/SKILL.md`'s words moves from 1,350 to 1,400 for the
+  bracket's sentence (put to the owner).
+- Point 6, the versions and bytes of HRP 20.6.55 and Universal 20.5.49: every test, record and helper pinned to HRP
+  20.6.54 (`68ec571f…`) or Universal 20.5.48 (`0016ccbd…`): `README.md`, `scripts/instruction-layering-profile.json`,
+  `tests/protocol.test.ts`, `tests/mcp-tools.test.ts`, `tests/research-frontier-repository.test.ts`, about fifty
+  protocol tests (re-pinned to the new versions, or reading their own version through the undo helpers), and, after the
+  first review, `tests/handoff-target-protocol-2026-10-12.test.ts`, which the first build missed.
+- After the first review (11 Dec 2026): `tests/source-reading.test.ts` (a reading through another tool says how much
+  that tool read), `tests/mcp-tools.test.ts` (a comment search's sentence says "some of its comments read") and
+  `tests/source-bracket.test.ts` (a comment read's receipt is some of a video's comments).
 
 **More links than the 60-entry cap.** An answer whose sources need more than 60 entries can't pass: given every entry,
 the call keeps the first 60 and the rest stay held, named; no set of 60 passes it
@@ -128,11 +155,40 @@ The cap is not raised; that is put to the owner.
 - *Drafts used.* The repository holds no saved real answers. The owner-regression records are prose judgments with no
   answer drafts, so none were used. The drafts are the test fixtures' `answer_draft` values, captured as the final
   check received them while the final-check tests ran (14,217 calls): 2,060 distinct drafts with their key sources and
-  readings, from 68 test files (most from `research-finalization-gate` 348, `finalize-binary-results` 274,
-  `finalize-harm-screen` 135, `finalize-next-steps-contract` 109 and `paper-link-matcher` 105). Gemini's final check
-  (`gemini-final-check.test.ts`) never reaches this gate and gave none. All are invented, mostly written for other
-  rules, and many are meant to be held, so these numbers describe fixtures, not answers. The coordinating session can
-  run the script on saved real answers.
+  readings, from 68 test files. Gemini's final check (`gemini-final-check.test.ts`) never reaches this gate and gave
+  none. All are invented, mostly written for other rules, and many are meant to be held, so these numbers describe
+  fixtures, not answers. The coordinating session can run the script on saved real answers.
+- *How the folder was built.* Not committed, as it only measured: a Vitest setup file wrapped `finalizeResearch` (a
+  `vi.mock` of `research-finalization-gate.ts` that calls the original) and wrote, for each call with a non-empty
+  `answer_draft`, one JSON line: the test file, the draft, `key_sources` (`id`, `answer_marker`, `read_depth`), the
+  `source_reading` entries (top level and in `later_inputs`), the links and markers the result named as having no
+  record (from 1c's step and `own_reading`), and the status. It ran over the 113 test files that name
+  `finalizeResearch` or `finalize_research`, on this branch after point 6. A short script then kept one draft per distinct pair of draft text and key source
+  ids, merging its entries and unrecorded sources, and wrote each as one JSON file in the form
+  `scripts/measure-source-placement.mts` reads (with `unrecorded` only when the check ran far enough to name them).
+  "As written" is the same with the helper's closing paragraph ("How each study was read: …", "How each other source
+  was read: …") taken out of each draft first.
+- *Each file's drafts* (as run / as written): `research-finalization-gate` 348/116, `finalize-binary-results` 274/92,
+  `finalize-harm-screen` 135/45, `finalize-next-steps-contract` 109/50, `paper-link-matcher` 105/105,
+  `finalize-safety-terms-mechanisms` 78/26, `finalize-first-call-shapes-and-links` 68/23, `final-check-panel` 64/29,
+  `finalize-option-classes` 61/21, `finalize-contested-evidence` 60/20, `finalize-recommendations-and-lesson-checks`
+  51/17, `finalize-named-target` 48/16, `finalize-read-depth` 48/12, `finalize-community-skip-caveat` 45/15,
+  `source-reading` 45/45, `finalize-community-report-identity` 42/14, `finalize-scale-results` 38/25,
+  `findings-ledger` 37/13, `finalize-round-limit` 29/9, `findings-save` 22/8, `own-account-readings` 20/20,
+  `community-leads` 18/6, `finalize-caveats-as-written` 18/6, `finalize-plain-answer` 18/16,
+  `full-text-section-search` 17/6, `finalize-lab-preparation` 16/6, `finalize-product-identity-and-shopping` 16/8,
+  `study-map` 16/11, `finalize-carried-state` 14/14, `finalize-owner-195` 14/12, `atlas-news-official-pages` 12/4,
+  `atlas-lookup` 11/3, `finalize-closing-comparison` 11/3, `source-lines` 11/4, `finalize-second-reader` 10/10,
+  `community-receipts` 9/9, `study-audit-reported-figures` 9/3, `reading-summary` 8/8, `doi-angle-brackets` 7/7,
+  `finalize-unchecked-answer` 7/3, `atlas-news-finalize` 6/2, `claim-coverage-and-citation-markers` 6/2,
+  `final-check-caller-readings` 6/2, `finalize-product-review-requirement` 6/2, `finalize-review-outcome-search` 6/2,
+  `findings-card-atlas-fields` 6/2, `research-dossier-instructions` 6/2, `safety-limits` 6/2, `finalize-debug-report`
+  5/5, `mcp-tools` 5/5, `finalize-hrp-core` 4/2, `analysis-staging` 3/1, `atlas-research-behind` 3/1, `later-inputs`
+  3/3, `research-reviewer-final-check` 3/1, `full-text-search-copies` 2/2, `gemini-sign-in-server` 2/2 (the legacy
+  call over Gemini's route), `not-found-sweep` 2/2, `significance-language-lint` 2/2, and 1/1 each from
+  `claim-accounting`, `final-check-closing-questions`, `finalize-dropped-objects`, `lesson-action`, `named-videos-gate`,
+  `open-discovery`, `research-planner`, `text-only-clients` and `tool-list-currency` (all under `tests/`, each
+  `.test.ts`).
 - *As run* (2,060 drafts; 1,880 use a source as evidence):
   - rule (a), same line or the line after: would hold 1,512, of which 892 have the reading in the draft but not beside
     the source;

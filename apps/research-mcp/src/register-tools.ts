@@ -51,7 +51,8 @@ import {
   type QuoteCache, type QuoteEvidence, type SourceLineDocument, type SourceLineTexts
 } from "./source-lines.js";
 import {
-  bracketWords, linkedReadingGuidance, onceBracketForm, READING_RESULT_WHEN, readingResultNote, receiptReadingNote,
+  bracketWords, commentsReading, linkedReadingGuidance, onceBracketForm, READING_RESULT_WHEN, readingResultNote,
+  receiptReadingNote,
   SOURCE_RESULT_WHEN, sourceReadingGuidance, sourceResultNote, STUDY_LINK_GUIDANCE, STUDY_READING_DISCLOSURE,
   type VideoReading
 } from "./source-reading.js";
@@ -2182,7 +2183,10 @@ function defineResearchOperations(
         return withResearchReceipt(youtubeToolResult(
           `YouTube comment retrieval returned ${result.pagination.returned} comment/reply record(s); access status ${result.access_status}.` +
             commentLeadsGuidance(result) + (result.error === undefined && result.pagination.returned > 0
-              ? videoReadingNote(SOURCE_RESULT_WHEN.video, "video_comments") : ""),
+              // All of them only when this result read every API-visible comment from the first page to the last;
+              // a page of them is some (the review of W55's first build).
+              ? videoReadingNote(SOURCE_RESULT_WHEN.video, commentsReading(result.access_status === "api_visible_complete" &&
+                result.pagination.exhausted === true)) : ""),
           result
         ), youtubeCommentsReadReceipt(result));
       } catch (_error) {
@@ -2215,7 +2219,8 @@ function defineResearchOperations(
         return withResearchReceipt(youtubeToolResult(
           `YouTube targeted comment retrieval returned ${result.pagination.returned} comment/reply record(s); access status ${result.access_status}. ${COMMENT_SEARCH_NON_EVIDENCE}` +
             commentLeadsGuidance(result) + (result.error === undefined && result.pagination.returned > 0
-              ? videoReadingNote(SOURCE_RESULT_WHEN.video, "video_comments") : ""),
+              // A query-bounded search reads only the comments it matched (the review of W55's first build).
+              ? videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") : ""),
           commentSearchOutput(result)
         ), youtubeCommentsReadReceipt(result));
       } catch (_error) {
@@ -2278,8 +2283,12 @@ function defineResearchOperations(
       const build = (view: McpYoutubeCommunityAuditOutput, legacyReceipt: boolean) => {
         const read = view.videos.filter(({ sample }) => sample?.comments.some(youtubeCommentContentReadable)).map(({ video_id }) => video_id);
         const unshown = view.videos.some(({ sample }) => sample !== undefined && sample.corpus_count > 0 && sample.comments.length === 0);
+        // All their comments read only when the lock passed and each video read shows every comment of its corpus;
+        // otherwise some (the review of W55's first build).
+        const all = view.receipt.youtube_comments_lock === "pass" && view.videos.every(({ sample }) =>
+          sample === undefined || sample.comments.length === 0 || sample.comments.length >= sample.corpus_count);
         const text = failed ? summary : read.length > 0
-          ? `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF}${videoReadingNote(SOURCE_RESULT_WHEN.videos, "video_comments")}`
+          ? `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF}${videoReadingNote(SOURCE_RESULT_WHEN.videos, commentsReading(all))}`
           : unshown ? `${summary} ${MCP_COMMENTS_NOT_SHOWN}` : summary;
         return withResearchReceipt(youtubeToolResult(text, view), legacyReceipt ? receiptFor(read) : undefined, true);
       };
@@ -2291,7 +2300,7 @@ function defineResearchOperations(
           // Room for the longest text and receipt this result can carry.
           geminiBytes !== undefined ? MCP_YOUTUBE_AUDIT_MAX_BYTES : MCP_YOUTUBE_AUDIT_MAX_BYTES - reservedResultBytes(
             `${summary} ${MCP_COMMENT_FINDINGS_HANDOFF} ${MCP_COMMENTS_NOT_SHOWN}` +
-              videoReadingNote(SOURCE_RESULT_WHEN.videos, "video_comments"),
+              videoReadingNote(SOURCE_RESULT_WHEN.videos, "video_some_comments"),
             receiptFor(result.receipt.selected_video_ids)
           ),
           MCP_BOUNDED_SAMPLE_LIMITATION,
@@ -2448,8 +2457,14 @@ function defineResearchOperations(
         const sampled = shown > 0 && shown < result.records_retrieved_cumulative &&
           view.sample?.mode === "deterministic_hash_chronological"
           ? ` ${commentsShownSentence(shown, result.records_retrieved_cumulative)}` : "";
+        // All its comments read only when the audit ran from the first page to the last, reconciled its replies, passed
+        // its lock and showed every comment it retrieved, as its receipt then signs; otherwise some (the review of W55's
+        // first build; source-reading.ts, allComments).
+        const all = shown >= result.records_retrieved_cumulative && result.receipt.synthesis_lock === "pass" &&
+          result.receipt.chain_started_at_first_page && result.receipt.top_level_pagination_exhausted &&
+          result.receipt.replies_reconciled && !result.continuation_recommended;
         const text = !complete ? summary : shown > 0 ? `${retrievedLine}${sampled}${reminders} ${MCP_COMMENT_FINDINGS_HANDOFF}` +
-          videoReadingNote(SOURCE_RESULT_WHEN.video, "video_comments")
+          videoReadingNote(SOURCE_RESULT_WHEN.video, commentsReading(all))
           : result.records_retrieved_cumulative > 0 ? `${summary} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` : summary;
         return withResearchReceipt(youtubeToolResult(text, view), legacyReceipt ? receiptFor({
           shown,
@@ -2468,7 +2483,7 @@ function defineResearchOperations(
             // The shown count is at most the retrieved count, so the sentence with both reserves enough room.
             complete ? `${summary} ${commentsShownSentence(result.records_retrieved_cumulative,
               result.records_retrieved_cumulative)} ${MCP_COMMENT_FINDINGS_HANDOFF} ${MCP_VIDEO_COMMENTS_NOT_SHOWN}` +
-              videoReadingNote(SOURCE_RESULT_WHEN.video, "video_comments") : summary,
+              videoReadingNote(SOURCE_RESULT_WHEN.video, "video_some_comments") : summary,
             // The untrimmed counts are never smaller, so they reserve enough room.
             receiptFor({
               shown: result.records_returned_for_analysis,

@@ -61,14 +61,26 @@ describe("a source's bracket, from its verified receipts", () => {
     expect(sourceBracket([cut])?.reading).toBe("partial_text");
   });
 
-  it("says what of a video was read: its record, its comments, the video itself, or both", () => {
+  it("says what of a video was read: its record, its comments or some of them, the video itself, or both", () => {
+    // A video audit's receipt that shows every comment it retrieved reached the AI: from the first page to the last,
+    // replies reconciled, its lock passed and nothing left to continue.
+    const whole = { video: "abcdefghijk", lock: "pass", f: 1, tx: 1, rr: 1, cr: 0, records: 4, shown: 4 };
     const cases: Array<[ReturnType<typeof receipt>[], string]> = [
       [[receipt("youtube_video_metadata", { video: "abcdefghijk" })], "video_record"],
-      [[receipt("youtube_video_audit", { video: "abcdefghijk", shown: "4" })], "video_comments"],
-      [[receipt("youtube_comments_read", { video: "abcdefghijk", records: 3 })], "video_comments"],
+      [[receipt("youtube_video_audit", whole)], "video_comments"],
+      // The review of W55's first build: a page of comments, a comment search's matches, a sample or a chain still to
+      // continue is some of its comments, never all of them.
+      [[receipt("youtube_video_audit", { video: "abcdefghijk", shown: "4" })], "video_some_comments"],
+      [[receipt("youtube_video_audit", { ...whole, shown: 3 })], "video_some_comments"],
+      [[receipt("youtube_video_audit", { ...whole, cr: 1 })], "video_some_comments"],
+      [[receipt("youtube_video_audit", { ...whole, rr: 0 })], "video_some_comments"],
+      [[receipt("youtube_comments_read", { video: "abcdefghijk", records: 3 })], "video_some_comments"],
+      [[receipt("youtube_community_audit", { videos: ["abcdefghijk"], read: ["abcdefghijk"] })], "video_some_comments"],
       [[receipt("youtube_video_claims", { video: "abcdefghijk" })], "video_read"],
       [[receipt("youtube_video_claims", { video: "abcdefghijk" }),
-        receipt("youtube_video_audit", { video: "abcdefghijk", shown: "2" })], "video_read_and_comments"]
+        receipt("youtube_video_audit", { ...whole, records: 2, shown: 2 })], "video_read_and_comments"],
+      [[receipt("youtube_video_claims", { video: "abcdefghijk" }),
+        receipt("youtube_video_audit", { video: "abcdefghijk", shown: "2" })], "video_read_and_some_comments"]
     ];
     for (const [receipts, reading] of cases) {
       expect(sourceBracket(receipts), reading).toEqual({ reading, vouched: "askrigor", analysis: "not_audited",

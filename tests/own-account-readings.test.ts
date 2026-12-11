@@ -290,6 +290,21 @@ describe("the rest of the entries", () => {
       "or leave the entry out.");
   });
 
+  // The review of W55's first build: an own-account entry for a key source's id was told the answer doesn't link it,
+  // while the answer cites it as a key source. The note now says a key source takes the reading the result names.
+  it("notes an own-account entry for a key source's id as one a key source can't take", () => {
+    const result = check({ later_inputs: { source_reading: [{ source: DOI, reading: "own_read_to_end", quote: AUDITED }] } });
+    expect(result.status).toBe("not_ready");
+    expect(ownSteps(result)).toEqual([]);
+    expect(result.next_steps).toEqual([expect.stringContaining(`Key source ${DOI} is cited in the answer without saying ` +
+      "how it was read")]);
+    const notes = advisoryNotes(result);
+    expect(notes).toContain(`source_reading gives ${DOI} the AI's own reading own_read_to_end, but it is a key source, ` +
+      "which can't take an own-account reading: give it the reading finalize_research's result names for it, and " +
+      "leave this entry out.");
+    expect(notes.join(" ")).not.toContain("doesn't link it or hold it as a source marker");
+  });
+
   it("counts a forum thread read here, a video a receipt names and a trial a search listed as recorded", () => {
     const thread = "https://forum.example.org/t/invented-routine/42";
     const video = "https://www.youtube.com/watch?v=Ab3dE6gH9jK";

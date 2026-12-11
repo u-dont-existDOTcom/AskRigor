@@ -75,6 +75,11 @@ describe("each result about a source says how it was read, in its bracket's word
       .toBe(said("If the answer cites this video", "its comments read, not audited"));
     expect(sourceResultNote(SOURCE_RESULT_WHEN.videos, bracketWords("video_comments")))
       .toBe(said("If the answer cites one of these videos", "its comments read, not audited"));
+    // The review of W55's first build: a page of comments, a comment search's matches or a sample is some of them.
+    expect(sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_some_comments")))
+      .toBe(said("If the answer cites this video", "some of its comments read, not audited"));
+    expect(sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_read_and_some_comments")))
+      .toBe(said("If the answer cites this video", "the video read by Gemini and some of its comments read, not audited"));
     expect(sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_read")))
       .toBe(said("If the answer cites this video", "the video read by Gemini, not audited"));
   });

@@ -91,13 +91,13 @@ describe("owner-approved research handoff target fidelity, question 79: 79a (202
     expect(hash(beforeReadDepth)).toBe(readDepth.from.sha256);
     await expect(undoReadDepth(await loadCurrent(), "hrp")).resolves.toBe(beforeReadDepth);
     await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: "20.6.54", revisionDate: "2026-12-03", sha256: hash(await loadCurrent()),
+      name: "HRP", version: "20.6.55", revisionDate: "2026-12-10", sha256: hash(await loadCurrent()),
     });
     const universal = await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8");
     expect(hash(await undoCorrectionReport(universal))).toBe("06e5ca6befb9dac648fd41996213394e793e17795087eee8fbc63cbcbbbd8174");
-    expect(hash(universal)).toBe("0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654");
+    expect(hash(universal)).toBe("d414731ab227f53627f1526fd6dc3cc1d607e5ba176dd4ec03ac1355e12a0106");
     await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: "20.5.48", revisionDate: "2026-12-02", sha256: hash(universal),
+      name: "AskRigor.com universal saved instructions", version: "20.5.49", revisionDate: "2026-12-10", sha256: hash(universal),
     });
   });
 

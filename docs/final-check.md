@@ -463,7 +463,8 @@ finding the call uses, "from a checked Atlas finding"; an audit receipt, "full t
 as the Atlas reads a card's sources; a copy from the owner's library is one AskRigor fetched, so it reads as any full
 text); a completed reading, "full text read" ("full text read from a copy the AI found" when every full reading was of
 the AI's search copy, which a `full_text_read` receipt now signs as an audit's does); a lead read through another tool,
-"read through another tool, not checked by AskRigor"; otherwise the declared lower depth: "part of the text read",
+"read through another tool, not checked by AskRigor" (since owner answer 493, with how much that tool read: below);
+otherwise the declared lower depth: "part of the text read",
 "abstract only" (for a conference abstract too), "only another source's description of it read", "only its title and
 record read", "not read, no access to it" or "not read, it could not be fetched". "Found in a search, not read" is the
 reading of a source a search listed and nothing more. A declared audit with only a completed reading behind it reads as
@@ -510,8 +511,15 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   the words out from its own records (`sourceBracket` in `source-reading.ts`) and hands them to the AI with every result
   about a source: a search ("found in a search, not read"), a DOI lookup, a PubMed record, a full text read in part or
   to its end, an audit, a forum thread and the video tools ("only its title and description read", "its comments read",
-  "the video read by Gemini"). How much was read builds on the readings above; a reading through another tool now says
-  how much that tool read ("abstract read through another tool, not audited, by the AI's own account"). How far it was analysed:
+  "some of its comments read", "the video read by Gemini"). A video's comments are "its comments read" only when every
+  comment AskRigor retrieved reached the AI, from the first page to the last with replies reconciled: a page of them,
+  the comments a search matched (`search_youtube_comments`, query-bounded) or a sample is "some of its comments read".
+  A comment read's receipt signs only how many came back, so from receipts alone only a video audit's can show all of
+  them. How much was read builds on the readings above; a reading through another tool now says how much that tool
+  read, from the `read_depth` `key_sources` declares for it ("abstract read through another tool, not audited, by the
+  AI's own account"), in the result's line, in the read-depth steps that name the reading, and, without "by the AI's own
+  account", in the panel's line of readings the AI gives (the runtime `source_reading` carries it as `tool_read`); with
+  no such `read_depth` it keeps "read through another tool, not checked by AskRigor". How far it was analysed:
   "methods audited by AskRigor" only from a validated audit's receipt, "examined, not audited" only as the AI's own
   account, otherwise "not audited". The words are fixed English, which the AI gives in the answer's language. On Gemini
   a result stops at the answer's words, as it has no `source_reading`.
@@ -525,9 +533,10 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   one round fixes it; that is what makes the answer not "checked". A link has a record when a key source's link leads
   to it, a link names a paper with receipts or a checked Atlas finding exactly, a forum thread was read or found here, a
   receipt names a YouTube video, or a search listed a ClinicalTrials.gov trial. An own-account entry for a link that has
-  a record, or for nothing in the draft, is a note; an entry left out for its shape (a field name the AI guessed) gets
-  the three right fields in a note in the same result. Matching is exact, by form, in any language and field: a law
-  text, a company filing or a shop page is a link like any other, and needs a reading too.
+  a record, for a key source's id (a key source takes the reading the result names for it), or for nothing in the
+  draft, is a note; an entry left out for its shape (a field name the AI guessed) gets the three right fields in a note
+  in the same result. Matching is exact, by form, in any language and field: a law text, a company filing or a shop
+  page is a link like any other, and needs a reading too.
 - **The AI's own-account readings** (3b). The question's words: `own_search_result`, "search result only";
   `own_read_in_part`, "opened, read in part"; `own_read_to_end`, "read to the end"; each with an `_examined` form adding
   "examined, not audited", the middle level the AI reports about itself. AskRigor can't check any of them, so the
@@ -547,8 +556,10 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   never held, and the final check never calls the measure.
 - **Limits.** `source_reading` keeps at most 60 entries, and the cap is not raised: an answer whose key sources and
   unrecorded links and markers need more than 60 entries can't pass, since the entries past the 60th are dropped with
-  a note and their sources stay held, named. 1c does not reach Gemini: its final check takes no `source_reading`, and a
-  new input would change Gemini's tool list, so Gemini's check is unchanged.
+  a note and their sources stay held, named. 1c does not reach Gemini's final check (`gemini-final-check.ts`): it takes
+  no `source_reading`, and a new input would change Gemini's tool list, so it is unchanged. A direct call to the
+  legacy `finalize_research` over Gemini's route (an excluded account, or the switch off), which Gemini's tool list
+  doesn't show, runs this full check, 1c included.
 
 To what extent AskRigor read the studies (the owner, 6 November 2026: "make sure we get it working so it tells you to
 what extent it read the studies"; released 6 November 2026) adds two runtime results, one receipt claim, and no blocking rule.
