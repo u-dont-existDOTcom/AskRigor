@@ -5,6 +5,14 @@ import { z } from "zod";
 import { RESEARCH_OPERATIONS } from "../apps/research-mcp/src/register-tools.js";
 
 const root = new URL("../", import.meta.url);
+/**
+ * W48 table facts: a runtime-only field of the two open full-text tools, never an input or a result of finalize_research.
+ * Its codes (statuses, reasons, metrics, methods, cell forms) stay out of the report vocabulary, so the final check's
+ * stopped report and bug report keep or mask exactly the values they did before the field existed.
+ */
+const RUNTIME_ONLY_FIELDS_OUTSIDE_REPORTS = new Set(["table_facts"]);
+const SOURCES_OUTSIDE_REPORTS = new Set(["publisher-table-facts.ts", "publisher-table-index.ts",
+  "publisher-table-numbers.ts", "publisher-table-statistics.ts", "table-facts-delivery.ts"]);
 /** Extract only structural declarations: JSON Schema enums/consts, z.enum/z.literal, literal unions and named code arrays. */
 export async function checkReportVocabulary(): Promise<{ tools: string[]; codes: string[] }> {
   const inventory = JSON.parse(await readFile(new URL("docs/tool-inventory-v0.1.0.json", root), "utf8"));
@@ -16,7 +24,13 @@ export async function checkReportVocabulary(): Promise<{ tools: string[]; codes:
     const object = node as Record<string, unknown>;
     if (Array.isArray(object.enum)) object.enum.forEach(code);
     if ("const" in object) code(object.const);
-    Object.values(object).forEach(walk);
+    for (const [key, value] of Object.entries(object)) {
+      if (key === "properties" && typeof value === "object" && value !== null && !Array.isArray(value)) {
+        for (const [name, child] of Object.entries(value)) if (!RUNTIME_ONLY_FIELDS_OUTSIDE_REPORTS.has(name)) walk(child);
+      } else {
+        walk(value);
+      }
+    }
   };
   walk(inventory);
   // Published values are open (189a); diagnostics still name exact runtime enum/literal values. Reading their
@@ -30,7 +44,8 @@ export async function checkReportVocabulary(): Promise<{ tools: string[]; codes:
     for (const entry of await readdir(directory, { withFileTypes: true })) {
       const path = new URL(entry.name + (entry.isDirectory() ? "/" : ""), directory);
       if (entry.isDirectory()) found.push(...await files(path));
-      else if (entry.name.endsWith(".ts") && entry.name !== "check-report-vocabulary.ts") found.push(path);
+      else if (entry.name.endsWith(".ts") && entry.name !== "check-report-vocabulary.ts" &&
+        !SOURCES_OUTSIDE_REPORTS.has(entry.name)) found.push(path);
     }
     return found;
   };
