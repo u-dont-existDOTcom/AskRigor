@@ -15,14 +15,19 @@ import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { acquireOpenFullText as actualAcquire } from "../packages/sources/src/open-full-text.js";
-import { buildJatsTableFacts } from "../packages/sources/src/publisher-table-facts.js";
+import { buildHtmlTableFacts, buildJatsTableFacts } from "../packages/sources/src/publisher-table-facts.js";
 import {
   FROZEN_TOOL_LIST_SURFACES, frozenSurfaceServer, frozenToolListPath, servedToolList
 } from "../scripts/freeze-tool-lists.mts";
 import { tableFactsModeFromEnv } from "../apps/research-mcp/src/config.js";
+import { STUDY_METHOD_AUDIT_DOMAINS } from "../apps/research-mcp/src/index.js";
+import { communitySkipCaveat } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { researchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
+import { withSourceReading } from "./helpers/source-reading.js";
 import { syntheticArticleText } from "./helpers/synthetic-full-text.js";
-import { type Cell, htmlFromTableWrap, htmlPage, jatsArticle, tableWrap } from "./helpers/table-facts-fixtures.js";
+import {
+  type Cell, countedPageBytes, htmlFromTableWrap, htmlPage, jatsArticle, PAGE_BUDGET, tableWrap
+} from "./helpers/table-facts-fixtures.js";
 
 const acquire = vi.hoisted(() => vi.fn());
 vi.mock("@askrigor/sources", async (importOriginal) => ({
@@ -30,7 +35,8 @@ vi.mock("@askrigor/sources", async (importOriginal) => ({
 }));
 vi.mock("../packages/sources/src/publisher-table-facts.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../packages/sources/src/publisher-table-facts.js")>();
-  return { ...actual, buildJatsTableFacts: vi.fn(actual.buildJatsTableFacts) };
+  return { ...actual, buildJatsTableFacts: vi.fn(actual.buildJatsTableFacts),
+    buildHtmlTableFacts: vi.fn(actual.buildHtmlTableFacts) };
 });
 const { createAskRigorServer } = await import("../apps/research-mcp/src/server.js");
 
@@ -44,6 +50,7 @@ const AGREEMENT = {
   paidPrivateAlternativeAcknowledged: true
 } as const;
 const parser = vi.mocked(buildJatsTableFacts);
+const htmlParser = vi.mocked(buildHtmlTableFacts);
 
 interface Page {
   blocks: Array<{ block_id: string; segment_number: number; text: string; source_block_text_sha256: string }>;
@@ -77,6 +84,7 @@ beforeEach(async () => {
   vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject(DEV));
   acquire.mockReset();
   parser.mockClear();
+  htmlParser.mockClear();
 });
 afterEach(async () => {
   for (const server of servers) await server.close();
@@ -147,6 +155,9 @@ const twoGroups = (label: string): string => tableWrap({ label, caption: `Synthe
 const trendTable = tableWrap({ label: "Table T", head: [["", "0 mg (N = 71)", "10 mg (N = 71)", "20 mg (N = 71)"]],
   bodies: [[["Events", "11 (15.5%)", "22 (31.0%)", "33 (46.5%)"]]] });
 const article = jatsArticle({ tables: [twoGroups("Table 1"), trendTable] });
+/** The JSON copy of a result's structured content that a text-only client reads. */
+const jsonCopy = (result: CallToolResult): unknown => JSON.parse(result.content
+  .filter((block) => block.type === "text").map((block) => block.text).find((text) => text.startsWith("{"))!);
 const sourceText = (pages: Page[]) => pages.flatMap((page) => page.blocks.map((block) =>
   [block.block_id, block.segment_number, block.text, block.source_block_text_sha256]));
 
@@ -193,6 +204,80 @@ describe("fixture I, the real tool chain", () => {
       // The handle and the signed receipt (its time and signature) differ between any two calls.
       .replace(/aft1_[A-Za-z0-9_-]{32}/gu, "HANDLE").replace(/rr1~[^"\\\s]+/gu, "RECEIPT");
     expect(scrub(off.results)).toBe(scrub(anonymous.results));
+  });
+
+  it("leaves the method audit's and the final check's results unchanged", async () => {
+    // The same reading, audit and final check with the switch off and on: only the handle, the signed receipts and the
+    // page's own table_facts field may differ.
+    const run = async (mode: string) => {
+      vi.stubEnv("ASKRIGOR_TABLE_FACTS", mode);
+      serve(article);
+      const client = await connect(DEV);
+      const { pages, results } = await readAll(client);
+      const first = results[0]!.structuredContent as unknown as Page & { source: { primary_identifier: string } };
+      expect(first.table_facts !== undefined).toBe(mode === "dev");
+      const evidence = [pages[0]!.blocks[0]!.block_id];
+      const program = (name: string) => ({ name, components: ["component described in the source"],
+        dose_or_intensity: "described in the source", frequency: "described in the source",
+        duration: "described in the source", supervision: "described in the source",
+        adherence: "measured as described in the source", co_interventions: [], care_stage: "nonsurgical" });
+      const validated = await client.callTool({ name: "validate_study_method_audit", arguments: {
+        document_handle: first.coverage_receipt.document_handle,
+        audit: {
+          source_primary_identifier: first.source.primary_identifier,
+          source_content_sha256: first.coverage_receipt.source_content_sha256,
+          design_label: "parallel group comparison",
+          design_capability_statement: "The design label does not establish reliability; implementation and analysis remain separately audited.",
+          population_and_stage: "The exact enrolled population and baseline stage described in the full text.",
+          intervention_program: program("specified intervention program"),
+          comparator_program: program("specified comparator program"),
+          outcome_and_horizon: "The exact outcome and horizon described in the source.",
+          domain_findings: STUDY_METHOD_AUDIT_DOMAINS.map((domain) => ({ domain, status: "limitation_identified",
+            plain_language_finding: `The ${domain.replaceAll("_", " ")} domain was inspected and retains a bounded limitation.`,
+            evidence_block_ids: evidence, unresolved_fields: [] })),
+          claim_capabilities: [{ claim: "The exact compared groups can be described for the recorded outcome.",
+            capability: "can_support", reason: "The indexed source states them.", evidence_block_ids: evidence },
+          { claim: "The study shows the groups differ for everyone.", capability: "cannot_support",
+            reason: "One study's population and horizon bound it.", evidence_block_ids: [] }],
+          reported_figures: [],
+          reported_figures_none_reason: "The synthetic source's figures are not used by this answer."
+        }
+      } }) as CallToolResult;
+      expect(validated.isError, JSON.stringify(validated.content).slice(0, 3000)).not.toBe(true);
+      expect(validated.structuredContent).toMatchObject({ status: "source_linked_study_audit_validated" });
+      const receipts = [...results, validated].map((result) =>
+        (result.structuredContent as { research_receipt?: string }).research_receipt)
+        .filter((receipt): receipt is string => receipt !== undefined);
+      const reason = "How a synthetic outcome table reads, with no real-world outcome.";
+      const finalized = await client.callTool({ name: "finalize_research", arguments: withSourceReading({
+        lab_preparation: { status: "not_applicable", reason: "Synthetic fixture interprets no lab result and plans no test." },
+        full_text_search: { status: "not_needed", reason: "Synthetic fixture isolates the table facts switch." },
+        receipts, community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
+        commercial_review_applicability: { status: "not_applicable", reason: "A synthetic table involves no product or service people buy." },
+        not_relevant_reason: reason, treatment_choice: "not_compared",
+        research_target: "How a synthetic outcome table reads", research_depth: "deep",
+        intervention_identity: { status: "not_applicable", reason: "This key study does not concern a coded or multi-ingredient product." },
+        key_sources: [{ read_depth: "full_text_audited", answer_marker: "Study", id: "10.1234/table.facts", status: "validated" }],
+        answer_draft: "The study reports two outcomes in two groups. [Study](https://doi.org/10.1234/table.facts)\n\n" +
+          communitySkipCaveat(reason),
+        absence_claims: [], scale_results: [], binary_results: [], user_observations: [], proposed_tests: [],
+        safety_claims: [], safety_question: false, key_terms: [], mechanism_claims: [], recommendations: []
+      }) } as Record<string, unknown>) as CallToolResult;
+      return { validated, finalized };
+    };
+    // Beside the handle and the signed receipts, the final check's round and carry-forward tokens and its turn are
+    // drawn afresh at each check (check-rounds.ts), and their comparison digests are keyed to that turn.
+    const scrub = (result: CallToolResult) => JSON.stringify(result)
+      .replace(/aft1_[A-Za-z0-9_-]{32}/gu, "HANDLE").replace(/(?:rr1|cr2|cs2)~[^"\\\s]+/gu, "TOKEN")
+      .replace(/"turn\\?":\\?"[a-f0-9]{16}/gu, "TURN")
+      .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/gu, "TIME");
+    const off = await run("off");
+    expect(parser).not.toHaveBeenCalled();
+    const on = await run("dev");
+    expect(parser).toHaveBeenCalledTimes(1);
+    expect(scrub(on.validated)).toBe(scrub(off.validated));
+    expect(scrub(on.finalized)).toBe(scrub(off.finalized));
+    expect((off.finalized.structuredContent as { status: string }).status).toMatch(/^ready/u);
   });
 
   it.each([
@@ -246,9 +331,12 @@ describe("fixture I, the real tool chain", () => {
     expect(new Set(tableIds).size).toBe(24);
     expect(last.table_facts!.delivery).toMatchObject({ facts_remaining: 0, tables_remaining: 0, undeliverable_facts: 0 });
     expect(on.pages.map((page) => page.table_facts!.delivery.page)).toEqual(on.pages.map((_, index) => index + 1));
-    for (const result of on.results) {
-      expect(Buffer.byteLength(JSON.stringify(result.structuredContent), "utf8")).toBeLessThanOrEqual(40_000);
-    }
+    // Each page inside the 34,000-byte budget as the route counts it, with the facts' every byte counted, and the text
+    // copy a client without structured content reads the same data.
+    on.results.forEach((result, index) => {
+      expect(countedPageBytes(result.structuredContent!, index === 0)).toBeLessThanOrEqual(PAGE_BUDGET);
+      expect(jsonCopy(result)).toEqual(result.structuredContent);
+    });
     // The index says which page carries each table's facts, and it is right.
     for (const entry of on.pages[0]!.table_facts!.index ?? []) {
       const page = on.pages[entry.page! - 1]!;
@@ -263,12 +351,10 @@ describe("fixture I, the real tool chain", () => {
     const long = jatsArticle({ tables: Array.from({ length: 40 }, (_, index) => escaped(index + 1)), bodyRepeat: 6 });
     serve(long);
     const { results, pages } = await readAll(await connect(DEV), false);
-    for (const result of results) {
-      const text = result.content.filter((block) => block.type === "text").reduce((sum, block) =>
-        sum + Buffer.byteLength(block.text, "utf8"), 0);
-      expect(Buffer.byteLength(JSON.stringify(result.structuredContent), "utf8")).toBeLessThanOrEqual(40_000);
-      expect(text).toBeLessThanOrEqual(41_000);
-    }
+    results.forEach((result, index) => {
+      expect(countedPageBytes(result.structuredContent!, index === 0)).toBeLessThanOrEqual(PAGE_BUDGET);
+      expect(jsonCopy(result)).toEqual(result.structuredContent);
+    });
     const facts = pages.flatMap((page) => page.table_facts!.facts);
     expect(facts.length + pages[pages.length - 1]!.table_facts!.delivery.undeliverable_facts)
       .toBe(pages[0]!.table_facts!.document.facts_total);
@@ -332,12 +418,35 @@ describe("fixture I, the real tool chain", () => {
     expect(page.source.format).toBe("html_text");
     expect(page.table_facts!.document).toMatchObject({ tables_found: 2, statuses: { facts_computed: 2 } });
     expect(parser).not.toHaveBeenCalled();
+    expect(htmlParser).toHaveBeenCalledTimes(1);
     const supplied = await client.callTool({ name: "acquire_open_full_text", arguments: { doi: "10.1234/table.facts",
       candidate_texts: [{ url: HTML_URL, retrieved_via: "client_search_index",
         text: syntheticArticleText("Synthetic table facts study\nDOI 10.1234/table.facts") }] } }) as CallToolResult;
     expect(supplied.isError).not.toBe(true);
     expect((supplied.structuredContent as unknown as Page).table_facts!.document).toMatchObject({ status: "unavailable",
       reason: "markup_unavailable", tables_found: 0 });
+  });
+
+  it("with the switch off, never calls the HTML parser and gives an HTML copy today's result", async () => {
+    const page = htmlPage({ tables: [htmlFromTableWrap(twoGroups("Table 1")), htmlFromTableWrap(trendTable)] });
+    const read = async (subject: string | undefined) => {
+      serveCandidate(page);
+      return await (await connect(subject)).callTool({ name: "acquire_open_full_text",
+        arguments: { doi: "10.1234/table.facts", candidate_urls: [{ url: HTML_URL }] } }) as CallToolResult;
+    };
+    vi.stubEnv("ASKRIGOR_TABLE_FACTS", "off");
+    const off = await read(DEV);
+    expect(off.isError).not.toBe(true);
+    expect((off.structuredContent as { source: { format: string } }).source.format).toBe("html_text");
+    expect(JSON.stringify(off)).not.toContain("table_facts");
+    const anonymous = await read(undefined);
+    expect(htmlParser).not.toHaveBeenCalled();
+    expect(parser).not.toHaveBeenCalled();
+    // The candidate route also records when it fetched the copy.
+    const scrub = (result: CallToolResult) => JSON.stringify(result)
+      .replace(/aft1_[A-Za-z0-9_-]{32}/gu, "HANDLE").replace(/rr1~[^"\\\s]+/gu, "RECEIPT")
+      .replace(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z/gu, "TIME");
+    expect(scrub(off)).toBe(scrub(anonymous));
   });
 
   // One server per surface is built and listed for each mode; under a loaded gate that takes longer than the default.
