@@ -45,10 +45,43 @@ describe("HTML tables bound to the admitted article", () => {
     expect(byCaption(document, "Table 1").status).toBe("facts_computed");
     expect(byCaption(document, "Table X")).toMatchObject({ status: "refused", reason: "article_table_binding_unestablished",
       detail: "outside_admitted_article" });
-    // With two articles and neither (or both) identified, no table is bound.
+    // With two articles and neither identified, or both, no table is bound.
     const twins = read(`<!DOCTYPE html><html><body><article><p>One</p>${twoGroups("Table 1")}</article>` +
       `<article><p>Two</p>${twoGroups("Table 2")}</article></body></html>`);
-    expect(twins.tables.map((table) => table.detail)).toEqual(["several_articles_in_page", "several_articles_in_page"]);
+    expect(twins.tables.map((table) => table.detail)).toEqual(["article_element_not_identified", "article_element_not_identified"]);
+    const both = read(`<!DOCTYPE html><html><body><article><h1>${TITLE}</h1><p>DOI ${DOI}</p>${twoGroups("Table 1")}</article>` +
+      `<article><h1>${TITLE}</h1><p>DOI ${DOI}</p>${twoGroups("Table 2")}</article></body></html>`);
+    expect(both.tables.map((table) => table.detail)).toEqual(["several_articles_in_page", "several_articles_in_page"]);
+  });
+
+  it("with one article element, refuses visible tables outside it: an aside, a div, a section", () => {
+    const document = read(htmlPage({ tables: [twoGroups("Table 1")],
+      before: `<div class="banner">${twoGroups("Table D")}</div>`,
+      after: `<aside><h2>Related</h2>${twoGroups("Table X")}</aside><section>${twoGroups("Table Y")}</section>` }));
+    expect(document.tables_found).toBe(4);
+    expect(statusSum(document)).toBe(4);
+    expect(byCaption(document, "Table 1").status).toBe("facts_computed");
+    for (const caption of ["Table D", "Table X", "Table Y"]) {
+      expect(byCaption(document, caption)).toMatchObject({ status: "refused", reason: "article_table_binding_unestablished",
+        detail: "outside_admitted_article", facts: [] });
+    }
+    expect(document.facts_total).toBe(byCaption(document, "Table 1").facts.length);
+  });
+
+  it("binds no table when markup shows no admitted article: no article element, or one that does not identify it", () => {
+    const bare = `<!DOCTYPE html><html><head><meta name="citation_title" content="${TITLE}">` +
+      `<meta name="citation_doi" content="${DOI}"></head><body><h1>${TITLE}</h1><p>DOI ${DOI}</p>` +
+      `<div>${twoGroups("Table 1")}</div><aside>${twoGroups("Table X")}</aside></body></html>`;
+    const none = read(bare);
+    expect(none.tables_found).toBe(2);
+    for (const table of none.tables) {
+      expect(table).toMatchObject({ status: "refused", reason: "article_table_binding_unestablished",
+        detail: "no_article_element", facts: [] });
+    }
+    expect(none.facts_total).toBe(0);
+    // The page names the paper outside its one article element, so the element alone does not identify it.
+    const outside = read(bare.replace(`<div>${twoGroups("Table 1")}</div>`, `<article><p>Body only.</p>${twoGroups("Table 1")}</article>`));
+    expect(outside.tables.map((table) => table.detail)).toEqual(["article_element_not_identified", "article_element_not_identified"]);
   });
 
   it("binds no table when the admitted text was one embedded block of the page", () => {

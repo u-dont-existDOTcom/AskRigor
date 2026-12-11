@@ -374,10 +374,10 @@ interface HtmlWalkContext {
 
 /**
  * Every table element of an admitted HTML page, in document order, nested tables each their own. A table belongs to the
- * article only when markup places it inside the admitted article's element: the whole page when the page was admitted
- * whole and holds at most one article element; with two or more article elements, the one whose own markup alone passes
- * today's identity check (when exactly one does). Otherwise, and for a table in a region the text extractor leaves out
- * (script, style, template, noscript, nav, footer, hidden), the table is refused with article_table_binding_unestablished.
+ * article only when markup places it inside the admitted article's element: the one article element of the page whose
+ * own markup alone passes today's identity check. A table outside it, every table of a page with no such element (no
+ * article element, none that passes, or several that pass), and a table in a region the text extractor leaves out
+ * (script, style, template, noscript, nav, footer, hidden) are refused with article_table_binding_unestablished.
  */
 export function discoverHtmlTables(html: string, contentSha256: string, binding: HtmlTableBinding): TableDiscovery {
   const root = htmlDocumentTree(html);
@@ -405,17 +405,21 @@ export function discoverHtmlTables(html: string, contentSha256: string, binding:
     markNames: new Set(["sup"]),
   };
 
+  // The admitted article's element: the one article element whose own markup alone passes today's identity check. With
+  // none, or with several that pass, markup does not show where the article is, so no table is bound to it (2.2): a
+  // page whose markup marks no article cannot show which of its tables are the paper's and which sit beside it.
   let admitted: MarkupElement | undefined;
   let pageBinding: string | undefined;
   if (binding.embedded) {
     pageBinding = "admitted_text_is_an_embedded_block";
   } else {
     const articles = descendants(root, "article");
-    if (articles.length >= 2) {
-      const identified = articles.filter((article) => article.start !== undefined && article.end !== undefined &&
-        binding.identifies(html.slice(article.start, article.end)));
-      if (identified.length === 1) admitted = identified[0]; else pageBinding = "several_articles_in_page";
-    }
+    const identified = articles.filter((article) => article.start !== undefined && article.end !== undefined &&
+      binding.identifies(html.slice(article.start, article.end)));
+    if (identified.length === 1) admitted = identified[0];
+    else if (articles.length === 0) pageBinding = "no_article_element";
+    else if (identified.length === 0) pageBinding = "article_element_not_identified";
+    else pageBinding = "several_articles_in_page";
   }
 
   const pending: PendingTable[] = [];
@@ -701,8 +705,9 @@ function contains(startA: number, spanA: number, startB: number, spanB: number):
 /**
  * Which header cells head each cell, by markup: a headers attribute's ids when the cell has one; otherwise column headers
  * (header cells in thead, th with scope col or colgroup, or th in a row of header cells only) above it, and row headers
- * (th with scope row or rowgroup, or th in a row that also has data cells) to its left. A cell that spans past a column
- * header's columns, or a headers attribute naming no cell, makes the association ambiguous.
+ * (th with scope row or rowgroup, or th in a row that also has data cells) to its left, less those a later header block
+ * hides (the HTML standard's scan: a header row repeated above each row group heads that group only). A cell that spans
+ * past a column header's columns, or a headers attribute naming no cell, makes the association ambiguous.
  */
 function associateHeaders(cells: TableCell[]): void {
   const rows = new Map<number, TableCell[]>();
@@ -721,6 +726,47 @@ function associateHeaders(cells: TableCell[]): void {
     cell.scope === "rowgroup" || (cell.scope === undefined && !headerRow(cell)));
   const byId = new Map<string, TableCell>();
   for (const cell of cells) if (cell.id !== undefined && !byId.has(cell.id)) byId.set(cell.id, cell);
+  const slots = new Map<number, Map<number, TableCell>>();
+  for (const cell of cells) {
+    for (let r = cell.row; r < cell.row + cell.row_span; r += 1) {
+      const row = slots.get(r) ?? new Map<number, TableCell>();
+      for (let c = cell.column; c < cell.column + cell.column_span; c += 1) row.set(c, cell);
+      slots.set(r, row);
+    }
+  }
+  /**
+   * The header cells a scan from a cell reaches, upwards (column headers) or leftwards (row headers), as the HTML
+   * standard's algorithm for assigning header cells scans: a header block that the scan has passed, once a data cell
+   * follows it, hides every header further on anchored at the same column (or row) with the same width (or height).
+   */
+  const reached = (cell: TableCell, up: boolean): Set<TableCell> => {
+    const found = new Set<TableCell>();
+    const lines = up ? [cell.column, cell.column + cell.column_span] : [cell.row, cell.row + cell.row_span];
+    for (let line = lines[0]!; line < lines[1]!; line += 1) {
+      const opaque: TableCell[] = [];
+      let block: TableCell[] = cell.header ? [cell] : [];
+      let inBlock = cell.header;
+      let previous: TableCell | undefined = cell;
+      for (let step = (up ? cell.row : cell.column) - 1; step >= 0; step -= 1) {
+        const current = up ? slots.get(step)?.get(line) : slots.get(line)?.get(step);
+        if (current === undefined || current === previous) continue;
+        previous = current;
+        if (current.header) {
+          inBlock = true;
+          block.push(current);
+          const hidden = opaque.some((other) => up
+            ? other.column === current.column && other.column_span === current.column_span
+            : other.row === current.row && other.row_span === current.row_span);
+          if (!hidden) found.add(current);
+        } else if (inBlock) {
+          inBlock = false;
+          opaque.push(...block);
+          block = [];
+        }
+      }
+    }
+    return found;
+  };
   for (const cell of cells) {
     if (cell.headers_attribute !== undefined) {
       const named = cell.headers_attribute.map((id) => byId.get(id));
@@ -733,16 +779,19 @@ function associateHeaders(cells: TableCell[]): void {
         }
       }
     } else {
+      const above = reached(cell, true);
+      const left = reached(cell, false);
       for (const header of cells) {
         if (header === cell) continue;
-        if (columnHeader(header) && header.row + header.row_span <= cell.row &&
+        if (columnHeader(header) && above.has(header) && header.row + header.row_span <= cell.row &&
             overlaps(header.column, header.column_span, cell.column, cell.column_span)) {
           if (!contains(header.column, header.column_span, cell.column, cell.column_span)) {
             cell.association = "ambiguous_cell_association";
           }
           cell.column_headers.push(header.index);
         }
-        if (!cell.header && rowHeader(header) && header.column + header.column_span <= cell.column &&
+        if (!cell.header && rowHeader(header) && left.has(header) &&
+            header.column + header.column_span <= cell.column &&
             contains(header.row, header.row_span, cell.row, cell.row_span)) {
           cell.row_headers.push(header.index);
         }
