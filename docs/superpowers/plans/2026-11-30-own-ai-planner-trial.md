@@ -15,7 +15,7 @@ in each arm. Use the results for this development account and these questions.
 | --- | --- |
 | Paid planner | AskRigor sends its existing planning request to Claude. Keep its model, rubric, search retry and spending controls. |
 | ChatGPT plans | AskRigor returns the same rubric and reply shape to ChatGPT. ChatGPT uses its own web search for the screen, makes a plan and sends it back. AskRigor checks the plan and returns the normal research menu inputs. |
-| ChatGPT plans, AskRigor's planner adds | As in the ChatGPT arm until AskRigor accepts ChatGPT's checked plan. AskRigor then sends that plan, with the same planning rules and inputs, to the paid planner and asks only for what is missing or wrong. The additions come after ChatGPT's tasks on the menu, each line starting "Added by AskRigor's planner:", and the result lists them apart with why each was added. Nothing of ChatGPT's plan is changed. The research runs on ChatGPT's plan plus the additions. |
+| ChatGPT plans, AskRigor's planner adds | As in the ChatGPT arm until AskRigor accepts ChatGPT's checked plan. AskRigor then sends that plan, with the same planning rules and inputs, to the paid planner and asks only for what is missing or wrong. The additions come after ChatGPT's tasks on the menu, each line starting "Added by AskRigor's planner:", and the result lists them apart with why each was added. Nothing of ChatGPT's plan is changed. The research runs on ChatGPT's plan plus the additions. No addition takes the place of a ChatGPT task in what runs. |
 
 The switch starts off. The build recognizes `ASKRIGOR_OWN_AI_PLANNER=trial` on a separate development instance.
 It applies only to signed-in development accounts with an open test window. Use the existing
@@ -53,14 +53,24 @@ planning call is made. If the window ends or the receipt fails to match, stop th
 ### What the third arm adds
 
 AskRigor asks for additions only after it has accepted ChatGPT's checked plan, and only for a plan in lane research:
-tasks added to a light look-up would change its lane, which is ChatGPT's. The request goes to the paid planner with
-its model, effort, web search, daily cap and calls per account, and the same inputs and rubric as a paid plan, with
-ChatGPT's plan added and one fixed instruction: keep that plan as written and reply only with what it is missing or
-gets wrong, at most four tasks. AskRigor reads only the reply's shape. An addition never replaces, rewords or
-reorders a task of ChatGPT's plan, and is never marked as the open discovery search. The registration that carries
-the checked plan reports the addition call's cost and time, whether it came from the hour's memory, and whether
-additions were made, none were needed, or the call was skipped and why. A skipped or unusable addition leaves
-ChatGPT's plan to run alone.
+tasks added to a light look-up would change its lane, which is ChatGPT's. A plan that does not fit the research
+menu goes back to ChatGPT for repair before any addition call. The request goes to the paid planner with its
+model, effort, web search, daily cap and calls per account, and the same rubric and inputs ChatGPT planned from,
+with ChatGPT's plan added and one fixed instruction: keep that plan as written and reply only with what it is
+missing or gets wrong, at most four tasks. AskRigor reads only the reply's shape. An addition never replaces,
+rewords or reorders a task of ChatGPT's plan, and is never marked as the open discovery search. With the claims'
+accounting on, each addition names the claims it covers, as ChatGPT's tasks do, and a claim an addition covers is
+no longer listed as left out. The registration that carries the checked plan reports the addition call's cost and
+time, whether it came from the hour's memory, and whether additions were made, none were needed, or the call was
+skipped and why. A skipped or unusable addition leaves ChatGPT's plan to run alone.
+
+**What runs.** An addition never takes the place of one of ChatGPT's tasks in the research that runs. The
+receipt of the registration that accepted ChatGPT's plan in this arm tells `plan_research` which tasks are the
+additions. `plan_research` recommends ChatGPT's own tasks exactly as it would without the additions, within the
+check-back allowance as in the ChatGPT arm. It then recommends on top of them each addition that could change the
+conclusion or how sure the answer is, whatever its time. An addition that adds detail only is recommended only when
+the person's go-ahead is for everything, as any such task is. The additions can therefore make the recommended
+research longer than the check-back allowance. A menu with the person's own allocation runs as they gave it.
 
 **Cost.** The third arm adds one addition call per question, 15 in all: about USD 0.60 to 1.35 more Claude credit,
 not yet measured for this use (4 to 9 cents a call, what a plan has cost in past runs).
@@ -161,6 +171,10 @@ set, before the runs.
 - **Add the third arm?** Decided 10 December 2026 (owner answer 497b): run it with the other two, graded
   blind with them, with 15 more research chats and about USD 0.60 to 1.35 more Claude credit, not yet
   measured for this use. The switch for it starts off. Its pass bar is still the owner's to set.
+- **How do the additions share the research time?** Built as in "What runs": on top of ChatGPT's own
+  recommended tasks, never in their place, so the third arm's research can run longer than the check-back
+  allowance. Fitting the additions only into the time ChatGPT's tasks leave, or letting them compete with
+  ChatGPT's tasks for it, would split the research time differently. That is the owner's to confirm before the runs.
 
 Give Claude the exact draft diff, verification results and this protocol for the build review. After the
 runs, have a Claude session check the blinded grades, the key after grades were locked, planning receipts,

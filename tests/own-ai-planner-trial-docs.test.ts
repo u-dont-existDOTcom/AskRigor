@@ -38,3 +38,23 @@ it("adds the third arm and keeps the first two as set", () => {
   // No pass bar is invented for the third arm: it is the owner's to set.
   expect(prose).toContain("This plan sets no pass bar for the third arm: that is the owner's to set, before the runs.");
 });
+
+// The review of 11 Dec 2026: an addition could take the place of ChatGPT's own task within the check-back allowance. The
+// plan says how the additions run, and that the rubric is the one ChatGPT planned from.
+it("says the additions only add to what runs, and leaves how they share the time to the owner", () => {
+  expect(prose).toContain("The research runs on ChatGPT's plan plus the additions. No addition takes the place of a " +
+    "ChatGPT task in what runs. |");
+  expect(prose).toContain("An addition never takes the place of one of ChatGPT's tasks in the research that runs.");
+  expect(prose).toContain("`plan_research` recommends ChatGPT's own tasks exactly as it would without the additions");
+  expect(prose).toContain("It then recommends on top of them each addition that could change the conclusion or how " +
+    "sure the answer is, whatever its time.");
+  expect(prose).toContain("The additions can therefore make the recommended research longer than the check-back " +
+    "allowance.");
+  expect(prose).toContain("the same rubric and inputs ChatGPT planned from");
+  expect(prose).not.toContain("the same inputs and rubric as a paid plan");
+  expect(prose).toContain("A plan that does not fit the research menu goes back to ChatGPT for repair before any " +
+    "addition call.");
+  expect(prose).toContain("With the claims' accounting on, each addition names the claims it covers");
+  expect(prose).toContain("**How do the additions share the research time?**");
+  expect(prose).toContain("That is the owner's to confirm before the runs.");
+});
