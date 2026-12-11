@@ -14,9 +14,12 @@ import { z } from "zod";
  * W48 point 5: how a document's table facts reach the reader beside its source text. At acquisition the whole delivery is
  * planned once: page by page, which source segments a page holds and which table entries, facts and refusals go with
  * them. A table's entries become due on the page that completes its source block (a table with no such block: on the
- * last page); what does not fit moves to later pages. Every byte the field adds is counted inside the same page budget as
- * the source text, so a page with facts holds fewer segments; the text itself, its hashes and what "exhausted" means do
- * not change. The plan lives in the document handle's memory only and expires with it.
+ * last page); what does not fit moves to later source pages. Every byte the field adds is counted inside the same page
+ * budget as the source text, so a page with facts holds fewer segments; the text itself, its hashes and what "exhausted"
+ * means do not change. No page is added after the last source page, so entries still waiting when the text ends are
+ * counted and listed as undelivered (output_budget): whether to add facts-only pages there, or to place such entries
+ * earlier, is an open question for the owner (docs/table-facts.md). The plan lives in the document handle's memory only
+ * and expires with it.
  */
 
 const sha256Schema = z.string().regex(/^[a-f0-9]{64}$/u);
@@ -228,11 +231,20 @@ function tableEntry(table: TableFactsTable, cellsOmitted: boolean): TableEntry {
  * counts add up to the document's.
  */
 export function planTableFactsDelivery(input: TableFactsPlanInput): PlannedPage[] {
-  const { document, segments } = input;
+  try {
+    return planPages(input, input.document);
+  } catch (error) {
+    // A table whose entries the page schema refuses (a value the arithmetic could not write) fails on its own.
+    if (!(error instanceof z.ZodError)) throw error;
+    return planPages(input, withInvalidTablesFailed(input.document));
+  }
+}
+
+function planPages(input: TableFactsPlanInput, document: TableFactsDocument): PlannedPage[] {
+  const { segments } = input;
   if (segments.length === 0) throw new Error("A document with no segments has no pages");
   const tables = document.tables;
   const blockPosition = new Map(input.block_ids.map((id, position) => [id, position]));
-  const maxSegmentCost = segments.reduce((max, segment) => Math.max(max, segment.cost), 0);
   const pageCount = segments.length;
   const summary = documentSummary(document);
   const envelope = serializedSize({
@@ -244,15 +256,34 @@ export function planTableFactsDelivery(input: TableFactsPlanInput): PlannedPage[
       undeliverable_facts: document.facts_total, undeliverable_refusals: document.refusals_total
     })
   }) + 1;
-  const itemRoom = input.page_budget - envelope - maxSegmentCost;
+  // The first page's index takes at most its reserved room: the entries' limit and "and k more" at their widest.
+  const indexReserve = tables.length === 0 ? 0
+    : TABLE_FACTS_INDEX_MAX_BYTES + serializedSize({ index: [], index_more: tables.length });
 
-  // The entries of each table, in order: the table, its facts, its refusals.
+  // The most room an entry can find on a page at or after segment s: a page holds at least one segment, so the best
+  // page from s on is one that holds a single segment j >= s, with the page budget less that segment and the envelope.
+  const roomFrom = new Array<number>(segments.length + 1).fill(Number.NEGATIVE_INFINITY);
+  for (let position = segments.length - 1; position >= 0; position -= 1) {
+    const budget = position === 0 ? input.first_page_budget - indexReserve : input.page_budget;
+    roomFrom[position] = Math.max(roomFrom[position + 1]!, budget - envelope - segments[position]!.cost);
+  }
+  // The segment that completes each block: a table's entries are due from there (with no block, from the last one).
+  const completingSegment = new Map<number, number>();
+  segments.forEach((segment, position) => { if (segment.completes_block) completingSegment.set(segment.block_index, position); });
+
+  // The entries of each table, in order: the table, its facts, its refusals. An entry larger than every page it could
+  // go on can never be delivered; a table entry that size is sent without its cells first.
   const undeliverable = new Set<Item>();
   const omittedCells = new Set<number>();
-  const itemsByTable: Item[][] = tables.map((table, position) => {
+  const dueAtBlock = new Map<number, Item[]>();
+  const unanchored: Item[] = [];
+  tables.forEach((table, position) => {
+    const block = table.anchor_block_id === undefined ? undefined : blockPosition.get(table.anchor_block_id);
+    const dueSegment = block === undefined ? undefined : completingSegment.get(block);
+    const room = roomFrom[dueSegment ?? segments.length - 1]!;
     let entry = tableEntry(table, false);
     let bytes = serializedSize(entry) + 1;
-    if (bytes > itemRoom) {
+    if (bytes > room) {
       entry = tableEntry(table, true);
       bytes = serializedSize(entry) + 1;
       omittedCells.add(position);
@@ -262,21 +293,11 @@ export function planTableFactsDelivery(input: TableFactsPlanInput): PlannedPage[
     for (const refusal of table.refusals) {
       items.push({ kind: "refusal", table: position, bytes: serializedSize(refusal) + 1, value: refusal });
     }
-    for (const item of items) if (item.bytes > itemRoom) undeliverable.add(item);
-    return items.filter((item) => !undeliverable.has(item));
+    for (const item of items) if (item.bytes > room) undeliverable.add(item);
+    const deliverable = items.filter((item) => !undeliverable.has(item));
+    if (block === undefined || dueSegment === undefined) unanchored.push(...deliverable);
+    else dueAtBlock.set(block, [...(dueAtBlock.get(block) ?? []), ...deliverable]);
   });
-  const dueAtBlock = new Map<number, Item[]>();
-  const unanchored: Item[] = [];
-  tables.forEach((table, position) => {
-    const block = table.anchor_block_id === undefined ? undefined : blockPosition.get(table.anchor_block_id);
-    const items = itemsByTable[position]!;
-    if (block === undefined) unanchored.push(...items);
-    else dueAtBlock.set(block, [...(dueAtBlock.get(block) ?? []), ...items]);
-  });
-
-  // The first page's index takes at most its reserved room: the entries' limit and "and k more" at their widest.
-  const indexReserve = tables.length === 0 ? 0
-    : TABLE_FACTS_INDEX_MAX_BYTES + serializedSize({ index: [], index_more: tables.length });
 
   const pages: Array<{ segments: number; items: Item[] }> = [];
   const pending: Item[] = [];
@@ -379,6 +400,36 @@ export function planTableFactsDelivery(input: TableFactsPlanInput): PlannedPage[
   });
 }
 
+/**
+ * The document with every table whose entries this page schema would not accept turned into a failed table (its facts
+ * and refusals left out, the counts by status kept adding up), so one table the arithmetic could not write never costs
+ * the other tables their facts (6.4).
+ */
+function withInvalidTablesFailed(document: TableFactsDocument): TableFactsDocument {
+  let changed = false;
+  const statuses = { ...document.statuses };
+  const tables = document.tables.map((table) => {
+    const valid = tableEntrySchema.safeParse(tableEntry(table, false)).success &&
+      table.facts.every((fact) => factSchema.safeParse(fact).success) &&
+      table.refusals.every((refusal) => refusalSchema.safeParse(refusal).success);
+    if (valid) return table;
+    changed = true;
+    statuses[table.status] -= 1;
+    statuses.failed += 1;
+    const { reason: _reason, decimal_mark: _mark, ...rest } = table;
+    return { ...rest, status: "failed" as const, detail: "processing_error", cells: [], facts: [], refusals: [] };
+  });
+  if (!changed) return document;
+  return {
+    ...document,
+    status: document.status === "complete" ? "incomplete" : document.status,
+    statuses,
+    facts_total: tables.reduce((sum, table) => sum + table.facts.length, 0),
+    refusals_total: tables.reduce((sum, table) => sum + table.refusals.length, 0),
+    tables
+  };
+}
+
 function documentSummary(document: TableFactsDocument): TableFactsPage["document"] {
   return {
     status: document.status,
@@ -443,4 +494,3 @@ function undeliveredList(
     }];
   });
 }
-
