@@ -149,7 +149,8 @@ import {
   OWN_AI_FALLBACK, OWN_AI_NOTHING_ADDED, OWN_AI_REGISTER, OWN_AI_REPAIR, checkedOwnAiPlan, ownAiAdditionsGiven,
   ownAiPlanSubmission, ownAiPlannerRequest, ownAiPlanningDigest, ownAiPlanningInputs, ownAiShapeProblems, planWithAdditions,
 } from "./own-ai-planner.js";
-import { PLAN_ADDITIONS_SKIP_REASONS, skippedAdditions, type PlanAdditionsCall } from "./plan-additions.js";
+import { PLAN_ADDITIONS_SKIP_REASONS, additionTaskNumbers, additionsWithin, skippedAdditions,
+  type PlanAdditionsCall } from "./plan-additions.js";
 import type { ResearchReviewer } from "./research-reviewer.js";
 import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_WITH_CORE } from "./full-protocol.js";
 import { FULL_RESEARCH_PENDING_REQUEST, fullResearchAuthorized } from "./full-research.js";
@@ -821,11 +822,13 @@ export interface PlainAnswerOptions {
    * Reads a plain-answer research receipt this account signed: its research target's digest, its issue time, for a
    * plain answer registered for the menu to account for its claims (owner answer 413a) their digests
    * (plainAnswerClaimDigest) in the order registered, and what it signs of HRP's core (owner answer 412a): that its
-   * registration handed it over, that it comes with plan_research, or that the AI held it; undefined when it is not a
-   * valid plain-answer receipt of this account, or this server cannot verify receipts.
+   * registration handed it over, that it comes with plan_research, or that the AI held it; and, for a registration that
+   * accepted the AI's plan in the own-AI planner trial's third arm (owner answer 497b), that its menu's marked tasks are
+   * the paid planner's additions (ownAiAdditions); undefined when it is not a valid plain-answer receipt of this account,
+   * or this server cannot verify receipts.
    */
   read?: (receipt: string, accountKey: string) => { target: string; issuedAt: string; claims?: readonly string[];
-    ownAiDigest?: string;
+    ownAiDigest?: string; ownAiAdditions?: true;
     hrpCore?: "handed" | typeof HRP_CORE_COMES_WITH_PLAN | typeof HRP_CORE_HELD_ALREADY } | undefined;
 }
 
@@ -1952,6 +1955,9 @@ async function registerPlainAnswer(
     ...(accounting ? { first: "1" } : {}),
     ...(ownAiDigest === undefined ? {} : { own_plan: ownAiDigest }),
     ...(callerPlan === undefined ? {} : { own_lane: callerPlan.lane }),
+    // Owner answer 497b: the AI's plan was accepted in the trial's third arm, so plan_research reads this menu's marked
+    // tasks as the paid planner's additions, which only add to the AI's own (planResearch). Signed on no other receipt.
+    ...(callerPlan === undefined || trial?.additions === undefined ? {} : { own_add: "1" }),
     ...(coreHeld ? { core: HRP_CORE_HELD_ALREADY } : {}),
   };
   const receipt = plain!.sign(claimsSigned, account.accountKey);
@@ -2005,17 +2011,24 @@ async function registerPlainAnswer(
   // What AskRigor already holds is read while the plan is made, so it adds no wait; it never fails a registration.
   const holding = heldFor(holds, plainAnswer.researchTarget).catch(() => undefined);
   let controlMeasurement: ResearchPlannerCall | undefined;
+  // The caller's own plan as a menu first: a plan that does not fit is sent back for repair before anything else is
+  // done with it, so no paid addition call is spent on a plan that is not yet accepted (owner answer 497b).
+  const callerMenu = callerPlan === undefined ? undefined
+    : plannedMenu(callerPlan, plainAnswer, receipt, accounting, personWords !== undefined);
+  if (callerPlan !== undefined && (callerMenu === undefined || !("menuFor" in callerMenu))) {
+    return ownAiRepair(["The plan did not fit the research menu. Shorten its task lines and check its discovery queries."]);
+  }
   // Owner answer 497b (plan-additions.ts): in the trial's third arm, once the caller's plan is checked and accepted, the
   // paid planner reads it with the same rules and inputs and names only what it is missing or gets wrong. Only a plan in
-  // lane research is sent: tasks added to a light look-up would change its lane, which is the caller's.
+  // lane research is sent: tasks added to a light look-up would change its lane, which is the caller's. The registration
+  // waits for it as for a plan, and goes on without additions whatever the planner does.
   const additionsCall: PlanAdditionsCall | undefined = callerPlan === undefined || trial?.additions === undefined
     ? undefined
     : callerPlan.lane !== "research" ? skippedAdditions("light")
-      : trial.additions.planner?.addToPlan === undefined ? skippedAdditions("off")
-        : await trial.additions.planner.addToPlan({ researchTarget: plainAnswer.researchTarget,
-          quickAnswer: plainAnswer.text, claims: plainAnswer.claims, asked: personWords, framing,
-          latestMessage: trial.latest, accounting, indirect: trial.indirect }, callerPlan, account.accountKey)
-          .catch(() => skippedAdditions("error"));
+      : await additionsWithin(trial.additions.planner, { researchTarget: plainAnswer.researchTarget,
+        quickAnswer: plainAnswer.text, claims: plainAnswer.claims, asked: personWords, framing,
+        latestMessage: trial.latest, accounting, indirect: trial.indirect }, callerPlan, account.accountKey,
+      PLANNER_WAIT_MS);
   const additions = additionsCall?.adding.status === "added" ? additionsCall.adding.additions : [];
   // The caller's plan whole, its tasks first and as written, and the additions after them, each marked. When that menu
   // cannot be read, the caller's plan alone, as if nothing were added: no addition can stand in the way of a checked plan.
@@ -2023,14 +2036,10 @@ async function registerPlainAnswer(
   const withAdditions = improved === undefined ? undefined
     : plannedMenu(improved, plainAnswer, receipt, accounting, personWords !== undefined);
   const additionsUsed = withAdditions !== undefined && "menuFor" in withAdditions;
-  const planned = additionsUsed ? withAdditions : callerPlan !== undefined
-    ? plannedMenu(callerPlan, plainAnswer, receipt, accounting, personWords !== undefined)
+  const planned = additionsUsed ? withAdditions : callerMenu !== undefined ? callerMenu
     : planning === undefined ? undefined
       : await plannedResearch(planning, plainAnswer, framing, receipt, account.accountKey, menuHistory, accounting,
         trial?.arm === "paid" ? (call) => { controlMeasurement = call; } : undefined);
-  if (callerPlan !== undefined && (planned === undefined || "reason" in planned)) {
-    return ownAiRepair(["The plan did not fit the research menu. Shorten its task lines and check its discovery queries."]);
-  }
   const plannerTrial = !ownAi ? controlMeasurement === undefined ? undefined : {
     source: "askrigor_planning_call" as const,
     status: controlMeasurement.planning.status === "planned" ? "accepted" as const : "skipped" as const,
@@ -2662,22 +2671,25 @@ async function planResearchAction(
     : accountForClaims(plan.tasks, plan.left_out, read.claims, plainAnswerClaimDigest);
   const claims = accounted?.accounts;
   if (accounted !== undefined) problems.push(...accounted.problems);
+  // Owner answer 497b: on a menu whose receipt was signed in the own-AI planner trial's third arm, the tasks marked as the
+  // paid planner's additions, which only add to the AI's own recommended tasks; on any other menu, none.
+  const additions = read?.ownAiAdditions === true ? additionTaskNumbers(plan.tasks) : undefined;
   const result = planResearch(plan, account.steering, read === undefined ? undefined : {
     matches: read.target === researchTargetDigest(plan.research_target),
     minutesSince: Math.max(0, Math.round((Date.now() - Date.parse(read.issuedAt)) / 60_000)),
-  }, menu, claims);
+  }, menu, claims, additions);
   // Owner answers 294c (12 Nov 2026) and 296b (13 Nov 2026): on a dev account, a menu whose decision rests on the
   // judgment plans nothing until it names the question the AI would ask this person, or none; the yes or no alone
   // no longer answers there. So the AI decides a short menu, not the default, and decides it by trying to name a
   // choice of the person's first.
-  if (devAccount && steeringChoiceLeftOut(plan, account.steering, menu, claims)) {
+  if (devAccount && steeringChoiceLeftOut(plan, account.steering, menu, claims, additions)) {
     const refused = steeringChoiceRefusal(plan);
     return result.person_steered_problem === undefined ? refused
       : withMenuReadingSentence(refused, result.person_steered_problem);
   }
   // 13 Nov 2026, on every account: a steering_choice that is neither the word none nor a question ("none_needed")
   // is handed back when the decision rests on it, for the exact word or the question.
-  if (steeringChoiceUnclearDecides(plan, account.steering, menu, claims)) {
+  if (steeringChoiceUnclearDecides(plan, account.steering, menu, claims, additions)) {
     const refused = steeringChoiceUnclearRefusal(plan);
     return result.person_steered_problem === undefined ? refused
       : withMenuReadingSentence(refused, result.person_steered_problem);
@@ -2699,7 +2711,8 @@ async function planResearchAction(
     plan.tasks.every(({ could_change }) => could_change !== "detail");
   if (learningNow !== undefined && learnMode === true && recommendationKnown) {
     keepMenuChoice(service, accountKey,
-      () => menuChoiceOf(plan, account.steering, personReasonOf(plan.person_reason), claims), learningNow.log);
+      () => menuChoiceOf(plan, account.steering, personReasonOf(plan.person_reason), claims, additions),
+      learningNow.log);
   }
   const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
     problems, learnMode, chatGpt);

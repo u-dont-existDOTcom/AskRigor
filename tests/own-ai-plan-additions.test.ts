@@ -7,6 +7,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
+  DEFAULT_RESEARCH_STEERING,
   InMemoryResearchContributorAccessStore,
   RESEARCH_USE_NOTICE_VERSION,
   ResearchContributorAccessService,
@@ -15,12 +16,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { OWN_AI_NOTHING_ADDED, addedTask, planWithAdditions } from "../apps/research-mcp/src/own-ai-planner.js";
 import {
+  PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA,
   PLAN_ADDITIONS_INSTRUCTION,
   PLAN_ADDITIONS_LIMITS,
   PLAN_ADDITIONS_OUTPUT_SCHEMA,
   PLAN_ADDITION_MARK,
+  additionTaskNumbers,
+  additionsWithin,
   ownPlanForAdditions,
   planAdditionsOf,
+  skippedAdditions,
   type PlanAddition,
   type PlanAdditionsCall,
 } from "../apps/research-mcp/src/plan-additions.js";
@@ -44,7 +49,12 @@ import {
   researchTrialText,
   type ResearchSwitchModes,
 } from "../apps/research-mcp/src/research-trial.js";
-import { PLAN_LIMITS } from "../apps/research-mcp/src/research-steering.js";
+import {
+  PLAN_LIMITS,
+  planResearch,
+  type PlanTask,
+  type ResearchMenuInput,
+} from "../apps/research-mcp/src/research-steering.js";
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -208,6 +218,15 @@ describe("reading the paid planner's additions (owner answer 497b)", () => {
     expect(planAdditionsOf(many, full, line, true)).toHaveLength(PLAN_LIMITS.tasks - 10);
   });
 
+  it("reads the claims an addition covers only with the claims' accounting, each once and within the claims", () => {
+    const reply = { additions: [{ ...REPLY.additions[0], claims: [2, 1, 2, 0, 7, "x"] },
+      { ...REPLY.additions[1], claims: [] }] };
+    expect(planAdditionsOf(reply, AI_PLAN, line, true, 3)).toEqual([{ ...ADDITIONS[0], claims: [1, 2] }, ADDITIONS[1]]);
+    expect(planAdditionsOf(reply, AI_PLAN, line, true)).toEqual(ADDITIONS);
+    expect(addedTask({ ...ADDITIONS[0]!, claims: [1, 2] }).claims).toEqual([1, 2]);
+    expect(addedTask(ADDITIONS[0]!)).not.toHaveProperty("claims");
+  });
+
   it("reads a reply in any other shape as no addition", () => {
     for (const reply of [null, "text", {}, { additions: [{ task: "A task", kind: "unknown", could_change: "conclusion",
       why: "x" }] }, { additions: "none" }]) {
@@ -235,6 +254,83 @@ describe("the plan the research runs on (owner answer 497b)", () => {
       expect(task).not.toHaveProperty("discovery");
       expect(task).not.toHaveProperty("claims");
     }
+  });
+});
+
+describe("what plan_research recommends on the improved plan (owner answer 497b)", () => {
+  // The reviewer's case of 11 Dec 2026: an addition that could change the conclusion met an AI task that could change how
+  // sure the answer is, and took its place within the check-back allowance.
+  const aiTasks: PlanTask[] = [
+    { task: "Search studies on the options", kind: "study_search", could_change: "conclusion", sources: 3 },
+    { task: "Read the key comparative study in full", kind: "full_text", could_change: "confidence", sources: 2 },
+  ];
+  const harms: PlanAddition = { task: "Screen abstracts of harms trials", kind: "abstract_screen",
+    could_change: "conclusion", sources: 5, why: "The plan reads no harms.", corrects_task: null };
+  const menu = (tasks: readonly PlanTask[], extra: Partial<ResearchMenuInput> = {}): ResearchMenuInput =>
+    ({ research_target: "t", plain_answer_receipt: "r", steering_choice: "none", tasks: [...tasks], ...extra });
+  const steering = { ...DEFAULT_RESEARCH_STEERING };
+  const tasksOf = (result: ReturnType<typeof planResearch>) => result.recommended.map(({ task }) => task);
+  const improvedTasks = (additions: PlanAddition[], tasks: PlanTask[] = aiTasks) =>
+    planWithAdditions({ ...AI_PLAN, tasks }, additions).tasks;
+
+  it("gives the AI's own tasks the recommendation they get without additions, and the additions on top", () => {
+    const alone = planResearch(menu(aiTasks), steering);
+    expect(tasksOf(alone)).toEqual([1, 2]);
+    const improved = menu(improvedTasks([harms]));
+    const added = additionTaskNumbers(improved.tasks);
+    expect([...added]).toEqual([3]);
+    const result = planResearch(improved, steering, undefined, undefined, undefined, added);
+    expect(tasksOf(result)).toEqual([1, 2, 3]);
+    expect(result.recommended.slice(0, 2)).toEqual(alone.recommended);
+    // Without the third arm's receipt the marked line is a task like any other: plan_research is as it was, and the
+    // addition takes the AI's task 2's place, which is what the third arm must never do.
+    expect(tasksOf(planResearch(improved, steering))).toEqual([1, 3]);
+  });
+
+  it("never changes the AI's own recommendation, whatever the additions could change and however long they are", () => {
+    const changes = ["conclusion", "confidence", "detail"] as const;
+    for (const first of changes) {
+      for (const second of changes) {
+        for (const addedChange of changes) {
+          for (const sources of [1, 4, 10]) {
+            const tasks = [{ ...aiTasks[0]!, could_change: first }, { ...aiTasks[1]!, could_change: second },
+              { task: "Search the trial registry for ongoing trials", kind: "trial_registry" as const,
+                could_change: "confidence" as const, sources: 6 }];
+            const additions = [{ ...harms, could_change: addedChange, sources },
+              { ...harms, task: "Read the largest harms trial in full", kind: "full_text" as const, sources: 2 }];
+            const improved = menu(improvedTasks(additions, tasks));
+            const label = JSON.stringify([first, second, addedChange, sources]);
+            const own = tasksOf(planResearch(menu(tasks), steering));
+            const result = tasksOf(planResearch(improved, steering, undefined, undefined, undefined,
+              additionTaskNumbers(improved.tasks)));
+            expect(result.filter((task) => task <= tasks.length), label).toEqual(own);
+            // Each addition the menu's own judgments would take is recommended on top; one that adds detail only is not.
+            expect(result.filter((task) => task > tasks.length), label).toEqual(
+              additions.flatMap(({ could_change }, index) => could_change === "detail" ? [] : [tasks.length + index + 1]));
+          }
+        }
+      }
+    }
+  });
+
+  it("takes an addition that adds detail only when the person's go-ahead is for everything, as any task", () => {
+    const detail = { ...harms, could_change: "detail" as const };
+    const improved = menu(improvedTasks([detail]));
+    const added = additionTaskNumbers(improved.tasks);
+    expect(tasksOf(planResearch(improved, steering, undefined, undefined, undefined, added))).toEqual([1, 2]);
+    const all = menu(improved.tasks, { person_go_ahead: "all", person_reason: "Do everything on it." });
+    expect(tasksOf(planResearch(all, steering, undefined, undefined, undefined, added))).toEqual([1, 2, 3]);
+  });
+
+  it("leaves the person's own allocation as they gave it", () => {
+    const improved = menu(improvedTasks([harms]), { allocation: [{ task: 2, minutes: 4 }], person_answered: true });
+    expect(planResearch(improved, steering, undefined, undefined, undefined, additionTaskNumbers(improved.tasks))
+      .recommended).toEqual([{ task: 2, minutes: 4 }]);
+  });
+
+  it("reads as additions only lines that start with the mark", () => {
+    expect([...additionTaskNumbers([{ task: "Search studies" }, { task: `${PLAN_ADDITION_MARK}Screen harms` },
+      { task: `Note: ${PLAN_ADDITION_MARK}` }, { task: `${PLAN_ADDITION_MARK}Read in full` }])]).toEqual([2, 4]);
   });
 });
 
@@ -288,6 +384,29 @@ describe("the paid planner's addition request (owner answer 497b)", () => {
     expect(off.planner.addToPlan).toBeUndefined();
   });
 
+  it("makes no call when the day's cap cannot hold one more call", async () => {
+    const capped = realPlanner({ env: { ASKRIGOR_RESEARCH_PLANNER_DAILY_CAP_USD: "0.1" } });
+    expect(capped.planner.enabled).toBe(true);
+    expect(await capped.planner.addToPlan!(SOURCE, AI_PLAN, "account-a"))
+      .toEqual({ adding: { status: "skipped", reason: "daily_budget" }, cached: false, costUsd: 0, milliseconds: 0 });
+    expect(capped.bodies).toHaveLength(0);
+  });
+
+  it("asks for the claims each addition covers when the claims are accounted for, as the AI's plan names them", async () => {
+    const accounted: ResearchPlannerSource = { ...SOURCE, accounting: true };
+    const plan = researchPlanOf({ ...SUBMITTED.reply, tasks: SUBMITTED.reply.tasks.map((task) => ({ ...task, claims: [] })),
+      left_out: [{ claim: 1, why: "No task reads a study of rest." }] }, 1, KEY, false, true, SOURCE.claims)!;
+    expect(plan.claims).toMatchObject({ leftOut: [{ claim: 1 }] });
+    const { planner, bodies } = realPlanner({ reply: () => message({ additions: [{ ...REPLY.additions[0], claims: [1, 4] }] }) });
+    const result = await planner.addToPlan!(accounted, plan, "account-a");
+    expect(result.adding).toEqual({ status: "added", additions: [{ ...ADDITIONS[0], claims: [1] }] });
+    expect(bodies[0]!.output_config).toMatchObject({ format: { type: "json_schema",
+      schema: PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA } });
+    const items = PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA.properties.additions.items;
+    expect(items.required).toContain("claims");
+    expect(PLAN_ADDITIONS_OUTPUT_SCHEMA.properties.additions.items.properties).not.toHaveProperty("claims");
+  });
+
   it("never throws: a refusal, an unreadable reply and a failure are no additions", async () => {
     for (const [reply, reason] of [
       [() => message(REPLY, { stop_reason: "refusal" }), "refusal"],
@@ -301,6 +420,26 @@ describe("the paid planner's addition request (owner answer 497b)", () => {
       expect(logs, reason).toContain(`additions_${reason}`);
       expect(JSON.stringify(logs), reason).not.toContain("persistent");
     }
+  });
+});
+
+describe("waiting for the addition request (owner answer 497b)", () => {
+  const plannerWith = (addToPlan: ResearchPlanner["addToPlan"]): ResearchPlanner =>
+    ({ enabled: true, dailyCapUsd: 3, accountDailyCalls: 10, plan: async () => { throw new Error("unused"); }, addToPlan });
+
+  it("goes on without additions whatever the planner does, and passes on what it gives", async () => {
+    expect(await additionsWithin(undefined, SOURCE, AI_PLAN, "account-a", 1_000)).toEqual(skippedAdditions("off"));
+    expect(await additionsWithin(plannerWith(undefined), SOURCE, AI_PLAN, "account-a", 1_000))
+      .toEqual(skippedAdditions("off"));
+    const thrown = plannerWith(() => { throw new Error("thrown before any promise"); });
+    expect(await additionsWithin(thrown, SOURCE, AI_PLAN, "account-a", 1_000)).toEqual(skippedAdditions("error"));
+    const rejected = plannerWith(async () => { throw new Error("rejected"); });
+    expect(await additionsWithin(rejected, SOURCE, AI_PLAN, "account-a", 1_000)).toEqual(skippedAdditions("error"));
+    const never = plannerWith(() => new Promise<PlanAdditionsCall>(() => undefined));
+    const started = Date.now();
+    expect(await additionsWithin(never, SOURCE, AI_PLAN, "account-a", 30)).toEqual(skippedAdditions("error"));
+    expect(Date.now() - started).toBeLessThan(5_000);
+    expect(await additionsWithin(plannerWith(async () => added()), SOURCE, AI_PLAN, "account-a", 1_000)).toEqual(added());
   });
 });
 
@@ -406,14 +545,31 @@ describe("the third way in the planner trial (owner answer 497b)", () => {
   };
 
   /** The own-AI arm's accepted plan, the second way, as the comparison's baseline. */
-  async function secondWay() {
+  async function secondWay(plan: object = SUBMITTED) {
     const memory = memoryPlanner();
     const call = await fixture("trial", memory.planner);
     await call(open({ ownAiPlanner: true }));
-    const accepted = await call(submit(receiptOf(await call(registration))));
+    const accepted = await call(submit(receiptOf(await call(registration)), plan));
     expect(accepted.structuredContent, words(accepted)).toMatchObject({ ok: true });
-    return { accepted, memory };
+    return { accepted, memory, call };
   }
+  type Planned = { recommended: Array<{ task: number; minutes: number }>; tasks: Array<{ task: string }> };
+  /** plan_research on the menu a registration handed over, as given or with other tasks. */
+  const planOn = async (call: Awaited<ReturnType<typeof fixture>>, accepted: Result,
+    tasks?: Array<{ task: string }>): Promise<Planned> => {
+    const later = accepted.structuredContent?.planned_later_inputs as { researchMenu: Menu };
+    const planned = await call({ action: "plan_research", later_inputs: { ...later,
+      researchMenu: { ...later.researchMenu, ...(tasks === undefined ? {} : { tasks }) }, findings_save: "off" } });
+    expect(planned.isError, words(planned)).not.toBe(true);
+    return planned.structuredContent?.researchMenu as Planned;
+  };
+  const recommendedTasks = (planned: Planned) => planned.recommended.map(({ task }) => task);
+  /** The AI's plan with its last task, a full reading, said to change only how sure the answer is. */
+  const SUBMITTED_CONFIDENCE = { ...SUBMITTED, reply: { ...SUBMITTED.reply, tasks: SUBMITTED.reply.tasks.map((task, index) =>
+    index === 3 ? { ...task, could_change: "confidence", sources: 2 } : task) } };
+  /** An addition that could change the conclusion and fits the check-back allowance where the AI's task 4 would. */
+  const LONG_HARMS: PlanAddition = { task: "Screen the abstracts of trials that report harms of each option.",
+    kind: "abstract_screen", could_change: "conclusion", sources: 10, why: "The plan reads no harms.", corrects_task: null };
 
   it("is off by default: a window of the own-AI arm makes no addition call and its result is as before", async () => {
     const { accepted, memory } = await secondWay();
@@ -520,12 +676,52 @@ describe("the third way in the planner trial (owner answer 497b)", () => {
     expect(words(accepted)).toContain(`added tasks ${count + 1} to ${count + 2} after your own tasks`);
     expect(String(accepted.structuredContent?.next_step)).toContain("Your own tasks are as you wrote them.");
 
-    // plan_research takes the menu as handed over: the research runs on both.
-    const planned = await call({ action: "plan_research", later_inputs: {
-      ...(accepted.structuredContent?.planned_later_inputs as object), findings_save: "off" } });
-    expect(planned.isError, words(planned)).not.toBe(true);
-    const tasks = (planned.structuredContent?.researchMenu as { tasks: Array<{ task: string }> }).tasks;
-    expect(tasks.map(({ task }) => task)).toEqual(menu.tasks.map(({ task }) => task));
+    // plan_research takes the menu as handed over: the research runs on both, the AI's recommended tasks as in the
+    // second way and the additions on top.
+    const planned = await planOn(call, accepted);
+    expect(planned.tasks.map(({ task }) => task)).toEqual(menu.tasks.map(({ task }) => task));
+    const own = recommendedTasks(await planOn((await secondWay()).call, baseline));
+    expect(recommendedTasks(planned)).toEqual([...own, count + 1, count + 2]);
+  });
+
+  it("never lets an addition take the place of the AI's own task in what plan_research recommends", async () => {
+    const { accepted: baseline, call: baselineCall } = await secondWay(SUBMITTED_CONFIDENCE);
+    const own = await planOn(baselineCall, baseline);
+    expect(recommendedTasks(own)).toEqual([1, 2, 3, 4]);
+    const memory = memoryPlanner(() => added([LONG_HARMS]));
+    const call = await fixture("trial", memory.planner);
+    await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
+    const accepted = await call(submit(receiptOf(await call(registration)), SUBMITTED_CONFIDENCE));
+    expect(menuOf(accepted).tasks).toHaveLength(5);
+    const planned = await planOn(call, accepted);
+    expect(recommendedTasks(planned)).toEqual([1, 2, 3, 4, 5]);
+    expect(planned.recommended.slice(0, 4)).toEqual(own.recommended);
+    // The same menu on a receipt the third arm did not sign is planned as any menu is, so no other account changes: there
+    // the marked line is an ordinary task, which within the allowance would take task 4's place.
+    const ordinary = await planOn(baselineCall, baseline, menuOf(accepted).tasks);
+    expect(recommendedTasks(ordinary)).toEqual([1, 2, 3, 5]);
+  });
+
+  it("lets an addition cover a claim the AI's plan left out, with the claims accounted for", async () => {
+    const accounted = { ...SUBMITTED, reply: { ...SUBMITTED.reply,
+      tasks: SUBMITTED.reply.tasks.map((task) => ({ ...task, claims: [] })),
+      left_out: [{ claim: 1, why: "No task reads a study of rest." }] } };
+    const register = async (answer: () => PlanAdditionsCall) => {
+      const memory = memoryPlanner(answer);
+      const call = await fixture("trial", memory.planner);
+      vi.stubEnv("ASKRIGOR_CLAIM_ACCOUNTING", "dev");
+      await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
+      const accepted = await call(submit(receiptOf(await call(registration)), accounted));
+      expect(accepted.structuredContent, words(accepted)).toMatchObject({ ok: true });
+      expect(memory.adds[0]!.source.accounting).toBe(true);
+      return menuOf(accepted) as Menu & { left_out?: unknown; tasks: Array<{ task: string; claims?: unknown }> };
+    };
+    const without = await register(() => added([ADDITIONS[0]!]));
+    expect(without.left_out).toEqual([{ claim: PLAIN.claims[0], why: "No task reads a study of rest." }]);
+    const covering = await register(() => added([{ ...ADDITIONS[0]!, claims: [1] }]));
+    expect(covering).not.toHaveProperty("left_out");
+    expect(covering.tasks[4]).toMatchObject({ task: PLAN_ADDITION_MARK + ADDITIONS[0]!.task, claims: [1] });
+    expect(covering.tasks.slice(0, 4)).toEqual(without.tasks.slice(0, 4));
   });
 
   it("never lets an addition overwrite the AI's plan: an unusable menu falls back to the AI's plan alone", async () => {
@@ -545,12 +741,14 @@ describe("the third way in the planner trial (owner answer 497b)", () => {
 
   it.each([
     ["the call timed out", () => ({ ...added(), adding: { status: "skipped" as const, reason: "timeout" as const } }),
-      { status: "skipped", reason: "timeout", tasks: [] }],
-    ["the call found nothing missing", () => added([], 0.05), { status: "none", tasks: [] }],
-    ["the call threw", () => Promise.reject(new Error("boom")), { status: "skipped", reason: "error", tasks: [] }],
-  ])("runs on the AI's plan alone when %s", async (_label, answer, report) => {
+      { status: "skipped", reason: "timeout", tasks: [] }, {}],
+    ["the call found nothing missing", () => added([], 0.05), { status: "none", tasks: [] }, {}],
+    ["the call failed", () => Promise.reject(new Error("boom")), { status: "skipped", reason: "error", tasks: [] }, {}],
+    ["the planner threw before any promise", () => added(), { status: "skipped", reason: "error", tasks: [] },
+      { addToPlan: () => { throw new Error("thrown"); } }],
+  ])("runs on the AI's plan alone when %s", async (_label, answer, report, extra) => {
     const { accepted: baseline } = await secondWay();
-    const memory = memoryPlanner(answer);
+    const memory = memoryPlanner(answer, extra as Partial<ResearchPlanner>);
     const call = await fixture("trial", memory.planner);
     await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
     const accepted = await call(submit(receiptOf(await call(registration))));

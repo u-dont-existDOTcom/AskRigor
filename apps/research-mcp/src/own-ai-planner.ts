@@ -261,14 +261,17 @@ export function checkedOwnAiPlan(
 
 /**
  * Owner answer 497b (plan-additions.ts): the plan the research runs on in the trial's third arm. The AI's checked plan is
- * kept whole, its tasks the same objects in the same order, with its question, lane and discovery searches; the paid
- * planner's additions come after its tasks, each line starting with PLAN_ADDITION_MARK.
+ * kept whole, its tasks the same objects in the same order, with its question, lane, discovery searches and the claims it
+ * accounts for; the paid planner's additions come after its tasks, each line starting with PLAN_ADDITION_MARK.
  */
 export function planWithAdditions(plan: ResearchPlan, additions: readonly PlanAddition[]): ResearchPlan {
   return { ...plan, tasks: [...plan.tasks, ...additions.map(addedTask)] };
 }
 
-/** An addition as a menu task: marked, with no discovery mark and no claims, which stay the AI's plan's own. */
+/**
+ * An addition as a menu task: marked, with no discovery mark, and with the claims it covers when the claims are
+ * accounted for (numbered as the AI's plan numbers them), so a claim it covers is not left out on the menu.
+ */
 export function addedTask(addition: PlanAddition): PlanTask {
   return {
     task: PLAN_ADDITION_MARK + addition.task,
@@ -277,6 +280,7 @@ export function addedTask(addition: PlanAddition): PlanTask {
     ...(addition.person_asked === true ? { person_asked: true as const } : {}),
     ...(addition.sources === undefined || addition.sources === 1 ? {} : { sources: addition.sources }),
     ...(addition.kind === "other" ? { minutes: [...PLANNED_OTHER_MINUTES] as [number, number] } : {}),
+    ...(addition.claims === undefined || addition.claims.length === 0 ? {} : { claims: [...addition.claims] }),
   };
 }
 
@@ -285,7 +289,7 @@ export function ownAiAdditionsGiven(first: number, last: number): string {
   return "AskRigor's paid planner read your plan with the same planning rules and added " +
     (first === last ? `task ${first}` : `tasks ${first} to ${last}`) + " after your own tasks, each line starting " +
     `"${PLAN_ADDITION_MARK.trim()}"; plan_additions says why. Your own tasks are as you wrote them. The research runs ` +
-    "on both: send the menu as given.";
+    "on both: send the menu as given, with its plain_answer_receipt, which tells plan_research which tasks were added.";
 }
 
 /** The same when no addition was made, for whatever reason: the research runs on the AI's plan alone. */

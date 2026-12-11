@@ -33,8 +33,9 @@ import { ASKED_LIMIT, COULD_CHANGE, LANES_WITHOUT_FIRST_LOOK, PLAN_LIMITS, PLAN_
   type ResearchLane } from "./research-steering.js";
 import { FIRST_LOOK_LANE_DESCRIPTION, FIRST_LOOK_LIMITS, FIRST_LOOK_OUTPUT_PROPERTY, FIRST_LOOK_RUBRIC_CHANGES,
   FIRST_LOOK_RUBRIC_VERSION, type FirstLookDraft } from "./first-look.js";
-import { PLAN_ADDITIONS_INSTRUCTION, PLAN_ADDITIONS_OUTPUT_SCHEMA, PLAN_ADDITIONS_VERSION, ownPlanForAdditions,
-  planAdditionsOf, skippedAdditions, type PlanAdditionsCall, type PlanAdditionsSkipReason } from "./plan-additions.js";
+import { PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA, PLAN_ADDITIONS_INSTRUCTION, PLAN_ADDITIONS_OUTPUT_SCHEMA,
+  PLAN_ADDITIONS_VERSION, ownPlanForAdditions, planAdditionsOf, skippedAdditions, type PlanAdditionsCall,
+  type PlanAdditionsSkipReason } from "./plan-additions.js";
 
 /**
  * AskRigor's own planning call (owner answer 298b, 13 November 2026): one Claude API call made when a dev account
@@ -785,7 +786,7 @@ export interface ResearchPlanner {
   readDossierConflicts?: DossierConflictCall;
   /**
    * Owner answer 497b (10 December 2026; plan-additions.ts): one request that reads the person's own AI's accepted plan
-   * with the same rubric and inputs a plan is made from (the bundle with the AI's plan added, and AskRigor's fixed
+   * with the same rubric and inputs the AI planned from (the bundle with the AI's plan added, and AskRigor's fixed
    * instruction after it) and names only what the plan is missing or gets wrong. On this planner's key, model, effort,
    * day's cap and calls per account; a paused account gets none. The same account's same inputs and plan within the
    * hour get the additions they had, with no new call. Present only while the planner is on; it never throws.
@@ -1643,13 +1644,16 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
   const additionsCache = new Map<string, { until: number; call: Promise<PlanAdditionsCall>; account: string; seq: number }>();
 
   /**
-   * One request for additions to the AI's plan: the rubric first, as for a plan, then the bundle with the AI's plan in it
-   * (own_ai_plan), then AskRigor's fixed instruction (PLAN_ADDITIONS_INSTRUCTION), with the same web search, model, effort
-   * and wait as a plan. What is held against the day's cap is held and settled as for a plan. Never a second request: a
-   * reply that is no addition is none, and the research runs on the AI's plan alone.
+   * One request for additions to the AI's plan: the rubric the AI planned from first, as for a plan, then the bundle with
+   * the AI's plan in it (own_ai_plan), then AskRigor's fixed instruction (PLAN_ADDITIONS_INSTRUCTION), with the same web
+   * search, model, effort and wait as a plan. What is held against the day's cap is held and settled as for a plan. Never
+   * a second request: a reply that is no addition is none, and the research runs on the AI's plan alone. With the claims'
+   * accounting, each addition names the claims it covers, as the AI's plan's tasks do.
    */
   async function requestAdditions(source: ResearchPlannerSource, plan: ResearchPlan): Promise<PlanAdditionsCall> {
     const started = now();
+    const claimCount = source.accounting === true && plan.claims !== undefined ? plan.claims.of.length : undefined;
+    const schema = claimCount === undefined ? PLAN_ADDITIONS_OUTPUT_SCHEMA : PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA;
     const skippedWith = (reason: PlanAdditionsSkipReason, costUsd: number,
       measured: Pick<PlanAdditionsCall, "model" | "usage"> = {}): PlanAdditionsCall => {
       log(`additions_${reason}`);
@@ -1676,7 +1680,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
         fallbacks: "default",
         output_config: {
           effort: effort as "low" | "medium" | "high",
-          format: { type: "json_schema", schema: PLAN_ADDITIONS_OUTPUT_SCHEMA as unknown as Record<string, unknown> },
+          format: { type: "json_schema", schema: schema as unknown as Record<string, unknown> },
         },
         tools: [{ type: "web_search_20260209", name: "web_search", max_uses: RESEARCH_PLANNER_LIMITS.searches }],
         system: [{ type: "text", text: researchPlannerRubric(rulesOf(source)).text, cache_control: { type: "ephemeral" } }],
@@ -1699,7 +1703,7 @@ export function createResearchPlanner(dependencies: ResearchPlannerDependencies 
       let reply: unknown;
       try { reply = JSON.parse(text); } catch { return skippedWith("unreadable", costUsd, measured); }
       const additions = planAdditionsOf(reply, plan, (value, limit) => plainLine(value, apiKey, limit),
-        source.asked !== undefined);
+        source.asked !== undefined, claimCount);
       if (additions === undefined) return skippedWith("unreadable", costUsd, measured);
       return { adding: { status: "added", additions }, cached: false, costUsd, milliseconds: now() - started, ...measured };
     } catch (error) {

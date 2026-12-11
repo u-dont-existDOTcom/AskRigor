@@ -1,31 +1,37 @@
 import { z } from "zod";
 
-import type { ResearchPlan } from "./research-planner.js";
+import { claimNumbers } from "./claim-accounting.js";
+import type { ResearchPlan, ResearchPlanner, ResearchPlannerSource } from "./research-planner.js";
 import { COULD_CHANGE, PLAN_LIMITS, PLAN_TASK_KINDS, type PlanTask } from "./research-steering.js";
 
 /**
  * Owner answer 497b (10 December 2026): a third way in the own-AI planner trial
  * (docs/superpowers/plans/2026-11-30-own-ai-planner-trial.md). In the way where the person's own AI plans, once AskRigor
- * has checked and accepted that AI's plan, AskRigor can send the plan, with the same planning rules (the paid planner's
- * rubric and the same inputs), to the paid planner, and ask only for what the plan is missing or gets wrong. The research
+ * has checked and accepted that AI's plan, AskRigor can send the plan, with the same planning rules (the rubric and inputs
+ * the AI planned from), to the paid planner, and ask only for what the plan is missing or gets wrong. The research
  * then runs on the AI's plan plus the additions.
  *
  * The additions are kept apart from the AI's plan. Its tasks, their order and wording, its question, its lane and its
  * discovery searches stay as the AI wrote them, first on the menu. Each addition comes after them, its line starting with
  * PLAN_ADDITION_MARK, and the registration's result lists the additions on their own (plan_additions), with why each was
  * added and which of the AI's tasks it corrects, if any. Nothing here can remove, reword or reorder a task of the AI's
- * plan: an addition is never an open discovery search, which the menu would move before the AI's tasks.
+ * plan: an addition is never an open discovery search, which the menu would move before the AI's tasks. Nor can an
+ * addition take the place of a task of the AI's in the research that runs: plan_research gives the AI's own tasks the
+ * recommendation they would get without the additions, and recommends the additions on top of it (planResearch, with the
+ * marked tasks of a menu whose receipt was signed in this arm, additionTaskNumbers).
  *
  * What is the model's and what is code's. Whether something is missing or wrong is a judgment of meaning, so it is the
  * paid planner's, in the instruction's words. Code reads only the reply's shape: at most PLAN_ADDITIONS_LIMITS.additions
  * tasks, as many as the menu has room for after the AI's, each of a known kind with a plain line and why; a task that is
  * not one, or that repeats one of the AI's lines word for word, is left out. A reply that is not that shape is no
- * addition, and the research runs on the AI's plan alone.
+ * addition, and the research runs on the AI's plan alone. With the claims' accounting (owner answer 413a), each addition
+ * names the claims it covers, as the AI's tasks do, so a claim an addition covers is no longer left out on the menu.
  *
  * Off by default: only a dev account's own test window can choose it, together with the own-AI arm, while the server's
  * own-AI trial switch is in mode trial (research-trial.ts). Each request is one of the paid planner's calls, under its
  * key, model, effort, day's cap and calls per account (research-planner.ts, addToPlan), and is made only for a plan in
- * lane research: adding tasks to a light look-up would change its lane, which is the AI's.
+ * lane research that fits the research menu: adding tasks to a light look-up would change its lane, which is the AI's,
+ * and a plan sent back for repair is not yet accepted.
  */
 
 /** The start of each added task's line on the menu, so it is clear what came from where. */
@@ -40,7 +46,7 @@ export const PLAN_ADDITIONS_LIMITS = Object.freeze({
 });
 
 /** Changes with the instruction or the reply's shape, so additions made under one are never served for another. */
-export const PLAN_ADDITIONS_VERSION = "2026-12-10.1";
+export const PLAN_ADDITIONS_VERSION = "2026-12-11.1";
 
 /**
  * AskRigor's own instruction, sent after the bundle as the search retry is (research-planner.ts), so the rubric and the
@@ -85,6 +91,25 @@ export const PLAN_ADDITIONS_OUTPUT_SCHEMA = {
   additionalProperties: false,
 } as const;
 
+/**
+ * The same shape with the claims' accounting (owner answer 413a), as RESEARCH_PLANNER_CLAIMS_OUTPUT_SCHEMA gives a plan's
+ * tasks: each addition names the claims it covers, by their numbers in quick_answer_claims, as the AI's plan's do.
+ */
+export const PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA = {
+  ...PLAN_ADDITIONS_OUTPUT_SCHEMA,
+  properties: {
+    additions: { ...PLAN_ADDITIONS_OUTPUT_SCHEMA.properties.additions, items: {
+      ...PLAN_ADDITIONS_OUTPUT_SCHEMA.properties.additions.items,
+      properties: {
+        ...PLAN_ADDITIONS_OUTPUT_SCHEMA.properties.additions.items.properties,
+        claims: { type: "array", items: { type: "integer" }, description: "The numbers of the quick_answer_claims, " +
+          "from 1 in the order given, this task could confirm or correct; none when it covers none." },
+      },
+      required: [...PLAN_ADDITIONS_OUTPUT_SCHEMA.properties.additions.items.required, "claims"],
+    } },
+  },
+} as const;
+
 const additionsReplySchema = z.object({
   additions: z.array(z.object({
     task: z.string(),
@@ -94,6 +119,7 @@ const additionsReplySchema = z.object({
     sources: z.number().optional(),
     why: z.string(),
     corrects_task: z.number().nullable().optional(),
+    claims: z.unknown().optional(),
   })),
 });
 
@@ -107,6 +133,8 @@ export interface PlanAddition {
   why: string;
   /** The AI's task this one corrects, numbered from 1 as on the menu; null when it adds something missing. */
   corrects_task: number | null;
+  /** With the claims' accounting: the claims it covers, from 1 as the AI's plan numbers them; left out when none. */
+  claims?: number[];
 }
 
 /** Why no addition was made: the paid planner's own reasons, and lane light, for which none is asked. */
@@ -158,10 +186,13 @@ const sameLine = (text: string): string => text.replace(/\s+/gu, " ").trim().toL
  * text into one plain line (plainLine, with the key it never repeats). Only shape is read: as many tasks as there is
  * room for after the AI's own (PLAN_LIMITS.tasks), at most PLAN_ADDITIONS_LIMITS.additions, in the reply's order; a task
  * whose line or why is not a plain line, or whose line is one of the AI's word for word, is left out; corrects_task is
- * kept only when it names one of the AI's tasks; person_asked only when the call had the person's own words.
+ * kept only when it names one of the AI's tasks; person_asked only when the call had the person's own words. With the
+ * claims' accounting (claimCount, the number of claims the AI's plan accounts for), the claims each covers, from 1 to
+ * claimCount, each once; without it, none.
  */
 export function planAdditionsOf(reply: unknown, plan: ResearchPlan,
-  line: (text: string, limit: number) => string | undefined, personWords: boolean): PlanAddition[] | undefined {
+  line: (text: string, limit: number) => string | undefined, personWords: boolean,
+  claimCount?: number): PlanAddition[] | undefined {
   const parsed = additionsReplySchema.safeParse(reply);
   if (!parsed.success) return undefined;
   const room = Math.max(0, Math.min(PLAN_ADDITIONS_LIMITS.additions, PLAN_LIMITS.tasks - plan.tasks.length));
@@ -176,12 +207,41 @@ export function planAdditionsOf(reply: unknown, plan: ResearchPlan,
     const corrects = entry.corrects_task;
     const sources = typeof entry.sources === "number" && Number.isInteger(entry.sources)
       ? Math.min(Math.max(entry.sources, 1), 10) : 1;
+    const claims = claimCount === undefined ? [] : claimNumbers(entry.claims, claimCount);
     additions.push({ task, kind: entry.kind, could_change: entry.could_change,
       ...(entry.person_asked === true && personWords ? { person_asked: true as const } : {}),
       ...(sources === 1 ? {} : { sources }),
       why,
       corrects_task: typeof corrects === "number" && Number.isInteger(corrects) && corrects >= 1 &&
-        corrects <= plan.tasks.length ? corrects : null });
+        corrects <= plan.tasks.length ? corrects : null,
+      ...(claims.length === 0 ? {} : { claims }) });
   }
   return additions;
+}
+
+/**
+ * The numbers of a menu's tasks that are the paid planner's additions: those whose line starts with PLAN_ADDITION_MARK.
+ * Read only for a menu whose plain-answer receipt was signed in the trial's third arm, so on any other menu no task is
+ * an addition, whatever its line says.
+ */
+export function additionTaskNumbers(tasks: readonly { task: string }[]): ReadonlySet<number> {
+  return new Set(tasks.flatMap(({ task }, index) => task.startsWith(PLAN_ADDITION_MARK) ? [index + 1] : []));
+}
+
+/**
+ * One addition request as a registration waits for it, as for a plan (plannedResearch): whatever the planner does (a
+ * throw before its promise, a rejection, a promise that never settles), the registration goes on, with no addition. The
+ * planner's own timeout comes first; waitMs, a little after it, ends a wait the planner never ends.
+ */
+export async function additionsWithin(planner: ResearchPlanner | undefined, source: ResearchPlannerSource,
+  plan: ResearchPlan, accountKey: string, waitMs: number): Promise<PlanAdditionsCall> {
+  const addToPlan = planner?.addToPlan;
+  if (addToPlan === undefined) return skippedAdditions("off");
+  let waited: ReturnType<typeof setTimeout> | undefined;
+  return await Promise.race([
+    Promise.resolve().then(() => addToPlan.call(planner, source, plan, accountKey)),
+    new Promise<PlanAdditionsCall>((resolve) => {
+      waited = setTimeout(() => resolve(skippedAdditions("error")), waitMs);
+    }),
+  ]).catch(() => skippedAdditions("error")).finally(() => clearTimeout(waited));
 }
