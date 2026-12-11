@@ -997,7 +997,6 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "access_denied",
   "accessible_full_text_acquisition",
   "account_changed",
-  "account_limit",
   "account_store_unavailable",
   "ack_person_notice",
   "act_now",

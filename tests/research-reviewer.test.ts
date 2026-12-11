@@ -555,6 +555,24 @@ describe("AskRigor's own review of a draft: the day's counts in its state file",
     expect(capped.bodies).toHaveLength(0);
   });
 
+  // The fix round of draft #650, point 7: a state file written before the per-account ceiling was retired, with its
+  // account_calls, still loads as today's file: its spend is taken up, nothing is logged, and the next write drops them.
+  it("loads an old state file that still has account_calls, keeping its spend", async () => {
+    const old = (spentUsd: number) => `${JSON.stringify({ schema_version: 1, utc_day: "2026-11-13", spent_usd: spentUsd,
+      account_calls: { [digest("account-a")]: 10, [digest("account-b")]: 3 } })}\n`;
+    const near = memoryFiles(old(2.9));
+    const capped = reviewer(options(near));
+    expect(capped.logs).toEqual([]);
+    expect((await capped.reviewer.review(SOURCE, "account-a")).reviewing).toEqual({ status: "skipped", reason: "daily_budget" });
+    expect(capped.bodies).toHaveLength(0);
+    const files = memoryFiles(old(1));
+    const made = reviewer(options(files));
+    expect(made.logs).toEqual([]);
+    expect((await made.reviewer.review(SOURCE, "account-a")).reviewing.status).toBe("reviewed");
+    expect(made.logs).toEqual([]);
+    expect(files.state()).toEqual({ schema_version: 1, utc_day: "2026-11-13", spent_usd: expect.closeTo(1 + CALL_USD, 10) });
+  });
+
   it("starts from zero on another day's file, and rejects other malformed state", async () => {
     const yesterday = memoryFiles(`${JSON.stringify(fileState(2.95, { [digest("account-a")]: 10 }, "2026-11-12"))}\n`);
     const made = reviewer(options(yesterday));

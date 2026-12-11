@@ -86,8 +86,6 @@ afterEach(() => {
 
 /** Two free contributor accounts, one listed as a dev account, with the receipts' secret set. */
 async function accounts() {
-  vi.stubEnv("NODE_ENV", "test");
-  vi.stubEnv("ASKRIGOR_TEST_LEGACY_SERVER_PLANNER", "1");
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
   const store = new InMemoryResearchContributorAccessStore();
   const service = new ResearchContributorAccessService({ store, identitySecret: IDENTITY_SECRET });
@@ -120,7 +118,7 @@ function memoryReviewer(answer: (source: ResearchReviewerSource) => ResearchRevi
   ResearchReviewerCall["reviewing"]> = () => ({ status: "reviewed", review: { gaps: GAPS, searches: 2 } })) {
   const seen: Array<{ source: ResearchReviewerSource; accountKey: string }> = [];
   const reviewer: ResearchReviewer = {
-    enabled: true, dailyCapUsd: 3, 
+    enabled: true, dailyCapUsd: 3,
     review: async (source, accountKey) => {
       seen.push({ source, accountKey });
       return { reviewing: await answer(source), costUsd: 0.07, milliseconds: 15 };
@@ -313,7 +311,7 @@ describe("the registration of a dev account asks for the person's words at the f
     claims: ["Vitamin D supplements prevent colds in most adults."],
   };
   const planner = (): ResearchPlanner => ({
-    enabled: true, dailyCapUsd: 3, 
+    enabled: true, dailyCapUsd: 3,
     plan: async () => ({ planning: { status: "planned", plan: researchPlanOf({
       about: "The question is about vitamin D tablets and colds in adults.", steering_choice: "none",
       tasks: [{ task: "Search the trials of vitamin D against colds", kind: "study_search", could_change: "conclusion" }],
@@ -368,7 +366,7 @@ describe("a light look-up's final check is not reviewed (owner answer 302, 14 No
   /** A planner that answers only the lane, as the test says. */
   const lanePlanner = (lane: (asked: string | undefined, accountKey: string) => Promise<ResearchLane | undefined>):
     ResearchPlanner => ({
-    enabled: true, dailyCapUsd: 3, 
+    enabled: true, dailyCapUsd: 3,
     plan: async () => { throw new Error("never called here"); },
     lane,
   });

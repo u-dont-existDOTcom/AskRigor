@@ -50,7 +50,8 @@ import { PLANNER_OFF_NOTHING_PAUSED, PLANNER_PAUSE_ENDED, createManageResearchAc
 import { issueResearchReceipt, plainAnswerAccountBinding, verifyResearchReceipt }
   from "../apps/research-mcp/src/research-receipts.js";
 import { createResearchTrialWindows } from "../apps/research-mcp/src/research-trial.js";
-import { OWN_AI_REGISTER } from "../apps/research-mcp/src/own-ai-planner.js";
+import { OWN_AI_REGISTER, OWN_AI_REGISTER_DEV } from "../apps/research-mcp/src/own-ai-planner.js";
+import { CALLER_READINGS_DEV_NOTE } from "../apps/research-mcp/src/final-check-messages.js";
 import type { ResearchReviewer } from "../apps/research-mcp/src/research-reviewer.js";
 import {
   GO_AHEAD_BEFORE_ASK,
@@ -61,10 +62,12 @@ import {
   DEFAULT_RESEARCH_STEERING,
   LEARN_MODE_OFF,
   LEARN_MODE_ON,
+  LEARN_MODE_ON_OWN_AI,
   LEARN_MODE_REPLY,
   LEARN_MODE_UNAVAILABLE,
   LIGHT_LANE_PLANNED,
   LIGHT_LOOKUP,
+  PLANNER_NOT_USED_REASONS,
   PLANNER_PAUSE_MAX_MINUTES,
   PLAN_TASK_KINDS,
   READING_FIRST,
@@ -1344,9 +1347,7 @@ type Result = CallToolResult & { structuredContent?: Record<string, unknown> };
 const words = (result: Result): string => result.content.map((block) => block.type === "text" ? block.text : "").join("\n");
 
 async function tool(researchPlanner: ResearchPlanner | undefined, dev: readonly string[] = ["auth0|dev"],
-  extra: Partial<RegisterToolsOptions> = {}, legacyServerPlanner = true) {
-  vi.stubEnv("NODE_ENV", "test");
-  vi.stubEnv("ASKRIGOR_TEST_LEGACY_SERVER_PLANNER", legacyServerPlanner ? "1" : "0");
+  extra: Partial<RegisterToolsOptions> = {}) {
   vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
   const store = new InMemoryResearchContributorAccessStore();
   const service = new ResearchContributorAccessService({ store, identitySecret: IDENTITY_SECRET });
@@ -1737,14 +1738,14 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
     expect(words(registered)).not.toContain(SOURCE.asked!);
   });
 
-  it("says why there is no plan, and tells the person only when the shared USD budget is reached", async () => {
+  it("says why there is no plan, and tells the person only when the shared day's budget is reached", async () => {
     for (const [reason, forPerson] of [["daily_budget", true], ["error", false],
       ["timeout", false], ["refusal", false], ["unreadable", false]] as const) {
       const { call } = await tool(memoryPlanner(() => ({ status: "skipped", reason })).planner);
       const registered = await call({ action: "register_plain_answer", plainAnswer: PLAIN,
         later_inputs: { asked: SOURCE.asked } });
       expect(registered.isError, reason).not.toBe(true);
-      const sentence = plannerNotUsedSentence(reason, 10);
+      const sentence = plannerNotUsedSentence(reason);
       // The result is the one every account gets, with the sentence after its first text.
       expect(registered.content[0], reason).toEqual({ type: "text",
         text: framingGuidance(DEFAULT_RESEARCH_STEERING, undefined) });
@@ -1754,9 +1755,10 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
           "Tell the person in one line that the plan will take a few minutes more: you are taking a first look yourself. " +
           "Fill in menu_outline for your plan_research call." });
       expect(registered.structuredContent, reason).not.toHaveProperty("research_plan");
-      expect(String(registered.structuredContent?.next_step ?? "").includes(sentence), reason).toBe(forPerson);
+      expect(sentence.includes("Tell the person so in one line"), reason).toBe(forPerson);
     }
-    expect(plannerNotUsedSentence("error")).toContain("no paid model API call");
+    // The per-account call ceiling is retired (draft #650): no reason names it.
+    expect(PLANNER_NOT_USED_REASONS).not.toContain("account_limit");
     // A planner that reports off, or throws, changes nothing or counts as a failure: the registration still stands.
     const off = await tool(memoryPlanner(() => ({ status: "skipped", reason: "off" })).planner);
     const plain = await off.call({ action: "register_plain_answer", plainAnswer: PLAIN });
@@ -1872,8 +1874,7 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
       expect(typeof structured.research_receipt).toBe("string");
       expect(words(registered)).not.toContain(ASIDE_OPENING);
       expect(words(registered)).toContain(FINALIZE_REMINDER);
-      expect(words(registered)).toContain("The caller-owned plan was unavailable this time");
-      expect(words(registered)).toContain("no paid model API call");
+      expect(words(registered)).toContain("AskRigor's own planning call did not answer this time");
     });
 
   it("does not step aside on a plan made without a web search", async () => {
@@ -1942,28 +1943,33 @@ describe("AskRigor's own planning call (owner answer 298b): the registration", (
     expect(registeredBefore.structuredContent).toMatchObject({ research_plan: { lane: "research" } });
   });
 
-  it("shows the historical server planner only when caller-owned AI is disabled", () => {
+  it("shows the planner on the account page, for a dev account, with its limit, and the dev switch's own row", () => {
     const account = (devAccount: boolean): AtlasResearchAccount => ({ status: "ACTIVE", mode: "FREE_CONTRIBUTOR",
       devAccount, settings: {} } as unknown as AtlasResearchAccount);
     const server = (researchPlanner: AtlasServerFeatures["researchPlanner"], callerOwnedAi = false): AtlasServerFeatures => ({
       redditReader: false, youtube: false, gemini: false, aiBudgetLeftNanoUsd: null, videoSecondsLeft: null,
-      callerOwnedAi, meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner, ownerLibrary: false, sharedAnswers: false,
-      findingsLibrary: false });
+      callerOwnedAi, meaningJudge: { on: false, dailyCapUsd: null }, researchPlanner, ownerLibrary: false,
+      sharedAnswers: false, findingsLibrary: false });
     const row = (devAccount: boolean, researchPlanner: AtlasServerFeatures["researchPlanner"],
       callerOwnedAi = false) => atlasFeatureRows(account(devAccount), server(researchPlanner, callerOwnedAi),
         new Date("2026-11-13T12:00:00Z")).find(({ id }) => id === "research-planner")!;
     const on = { on: true, dailyCapUsd: 3 };
+    // The switch off or trial: as before, with the shared day's budget as the only limit (no per-account ceiling).
+    expect(row(true, on)).toMatchObject({ on: true, name: "AskRigor's own research plan",
+      whoPays: "AskRigor's owner, from their monthly Claude API credits." });
+    expect(row(true, on).forYou).toContain("go to Anthropic for this; AskRigor keeps none of them");
+    expect(row(true, on).limit).toBe("At most $3 a day from everyone together; after that your AI plans the " +
+      "research itself until 00:00 UTC, and tells you so.");
+    expect(row(false, on)).toMatchObject({ on: false, forYou: "It runs only for the owner's dev accounts." });
+    expect(row(true, { on: false, dailyCapUsd: null })).toMatchObject({ on: false,
+      limit: "Nothing is spent while it is off." });
+    // The switch dev: the account's own AI plans.
     expect(row(true, on, true)).toMatchObject({ on: true, name: "Caller-owned research plan",
       whoPays: expect.stringContaining("authenticated local CLI"),
-      limit: "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply; AskRigor paid model API spend is USD 0." });
-    expect(row(true, on, true).forYou).toContain("Your authenticated local CLI makes the plan when available");
+      limit: "No AskRigor per-account call cap. Provider-owned subscription and usage limits still apply." });
+    expect(row(true, on, true).forYou).toContain("makes no paid model API call for it");
     expect(row(false, on, true)).toMatchObject({ on: false,
       forYou: "Caller-owned planning is enabled only on the owner's dev accounts." });
-    expect(row(true, on, false)).toMatchObject({ on: true, name: "AskRigor's own research plan",
-      whoPays: "AskRigor's owner, from their monthly Claude API credits." });
-    expect(row(true, on, false).limit).toContain("no per-account call ceiling");
-    expect(row(true, { on: false, dailyCapUsd: null }, false)).toMatchObject({ on: false,
-      limit: "Nothing is spent while it is off." });
   });
 });
 
@@ -2919,21 +2925,18 @@ describe("the development trial for planning in the caller", () => {
   const registration = { action: "register_plain_answer", plainAnswer: PLAIN,
     later_inputs: { asked: ["What might help with this persistent symptom?", "Please continue."] } };
   const window = { claimAccounting: false, hrpCore: false, indirectEvidence: false, minutes: 30 };
-  const openWindow = (ownAiPlanner?: boolean) => ({
-    action: "set_research_trial", later_inputs: { researchTrial: {
-      ...window, ...(ownAiPlanner === undefined ? {} : { ownAiPlanner }),
-    } },
+  const openWindow = (ownAiPlanner: boolean) => ({
+    action: "set_research_trial", later_inputs: { researchTrial: { ...window, ownAiPlanner } },
   });
 
   async function fixture(mode?: string, devAccounts = ["auth0|dev", "auth0|other-dev"],
     options: Partial<RegisterToolsOptions> = {}) {
     vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", mode);
-    vi.stubEnv("ASKRIGOR_CLAIM_ACCOUNTING", "trial");
     let now = Date.now();
     const windows = createResearchTrialWindows(() => now);
     const { planner, seen } = memoryPlanner();
-    const tools = await tool(planner, devAccounts, { researchTrialWindows: windows, ...options }, false);
-    return { ...tools, seen };
+    const tools = await tool(planner, devAccounts, { researchTrialWindows: windows, ...options });
+    return { ...tools, seen, expire: () => { now += 31 * 60_000; } };
   }
 
   const from = (result: Result): string => {
@@ -2968,96 +2971,53 @@ describe("the development trial for planning in the caller", () => {
       discovery_searches: [] },
   };
 
-  it.each([undefined, "off", "on", "trial", "dev"])("keeps caller-owned planning on regardless of legacy switch %s", async (mode) => {
+  // Owner answer 494a (10 Dec 2026): AskRigor's paid planner stays, and so does the switch, while the blind comparison runs.
+  it.each([undefined, "off", "on", "true"])("leaves the paid/dev behavior alone with the switch %s", async (mode) => {
     const { call, seen } = await fixture(mode);
+    const config = await call(openWindow(true));
+    expect(config.isError).toBe(true);
     const result = await call(registration);
-    expect(result.structuredContent).toMatchObject({
-      planner_trial: { source: "caller", status: "pending", cost_usd: 0 },
-      own_ai_planner: { rubric: RESEARCH_PLANNER_RUBRIC, version: RESEARCH_PLANNER_RUBRIC_VERSION,
-        reply_schema: RESEARCH_PLANNER_OUTPUT_SCHEMA },
-    });
-    expect(result.structuredContent).not.toHaveProperty("research_plan");
-    expect(seen).toHaveLength(0);
-    const accepted = await call(submit(from(result)));
-    expect(accepted.structuredContent?.research_plan).toMatchObject({ source: "caller" });
-    expect(seen).toHaveLength(0);
+    expect(result.structuredContent?.research_plan).toMatchObject({ source: "askrigor_planning_call" });
+    expect(result.structuredContent).not.toHaveProperty("planner_trial");
+    expect(result.structuredContent).not.toHaveProperty("own_ai_planner");
+    expect(seen).toHaveLength(1);
+    expect((await call(submit(from(result)))).isError).toBe(true);
+    expect(seen).toHaveLength(1);
   });
 
-  it("does not require a test window and cannot toggle caller-owned planning off", async () => {
-    const { call, seen } = await fixture("off", ["auth0|dev"]);
+  it("requires an account's own dev window, with the paid control selected separately", async () => {
+    const { call, seen } = await fixture("trial", ["auth0|dev", "auth0|person"]);
+    expect((await call(openWindow(true), "auth0|ordinary")).isError).toBe(true);
+    const otherBefore = await call(registration, "auth0|person");
+    const on = await call(openWindow(true));
+    expect(on.structuredContent?.researchTrial).toMatchObject({ ownAiPlanner: true });
     const challenged = await call(registration);
     expect(challenged.structuredContent).toMatchObject({
-      planner_trial: { source: "caller", status: "pending", cost_usd: 0 },
+      planner_trial: { status: "pending", cost_usd: 0 },
       own_ai_planner: { rubric: RESEARCH_PLANNER_RUBRIC, version: RESEARCH_PLANNER_RUBRIC_VERSION,
         reply_schema: RESEARCH_PLANNER_OUTPUT_SCHEMA },
     });
-    expect(seen).toHaveLength(0);
-    const ordinary = await call(registration, "auth0|person");
-    expect(ordinary.structuredContent).not.toHaveProperty("own_ai_planner");
-    expect((await call(openWindow(true))).isError).toBe(true);
-    const accepted = await call(submit(from(challenged)));
-    expect(accepted.structuredContent?.research_plan).toMatchObject({ source: "caller" });
-    expect(seen).toHaveLength(0);
-  });
+    expect(challenged.structuredContent).not.toHaveProperty("research_plan");
+    expect(seen).toHaveLength(1);
+    const otherAfter = await call(registration, "auth0|person");
+    expect(otherAfter.structuredContent?.research_plan).toEqual(otherBefore.structuredContent?.research_plan);
+    expect(otherAfter.structuredContent).not.toHaveProperty("planner_trial");
 
-  it("passes opted-in learn-mode history to caller-owned planning and binds it to the registration", async () => {
-    const { call, service, seen } = await fixture("off");
-    const learn = await call({ action: "set_research_steering",
-      later_inputs: { researchSteering: { learnMenuChoices: true } } });
-    expect(learn.structuredContent).toMatchObject({ ok: true, steering: { learnMenuChoices: true } });
-
-    const accountKey = service.accountKeyForSubject("auth0|dev");
-    const instructionOf = (result: Result): string =>
-      (result.structuredContent?.own_ai_planner as { instruction: string }).instruction;
-    const first = await call(registration);
-    expect(instructionOf(first)).toContain("menu_history: null");
-    const accepted = await call(submit(from(first)));
-    expect(accepted.structuredContent).toMatchObject({
-      ok: true, planner_trial: { source: "caller", status: "accepted", cost_usd: 0 },
-      research_plan: { source: "caller" },
+    await call(openWindow(false));
+    const control = await call(registration);
+    expect(control.structuredContent?.research_plan).toMatchObject({ source: "askrigor_planning_call" });
+    expect(control.structuredContent?.planner_trial).toMatchObject({
+      source: "askrigor_planning_call", status: "accepted", cost_usd: expect.any(Number), planner_milliseconds: expect.any(Number), cached: false,
     });
-
-    const plannedInputs = structuredClone(accepted.structuredContent?.planned_later_inputs as Record<string, unknown>);
-    const plannedMenu = plannedInputs.researchMenu as Record<string, unknown>;
-    plannedMenu.allocation = [{ task: 1, minutes: 4 }];
-    plannedMenu.person_answered = true;
-    plannedMenu.person_reason = "Prefer trials first";
-    const menuResult = await call({ action: "plan_research", later_inputs: plannedInputs });
-    expect(menuResult.isError, words(menuResult)).not.toBe(true);
-    await waitForPendingMenuChoices(service);
-    expect(await service.menuChoices(accountKey)).toHaveLength(1);
-    expect((await service.menuChoices(accountKey))[0]?.reason).toBe("Prefer trials first");
-
-    const withHistory = await call(registration);
-    expect(instructionOf(withHistory)).toContain('"reason":"Prefer trials first"');
-    const staleReceipt = from(withHistory);
-    await service.recordMenuChoice(accountKey, {
-      lane: "research", youDecide: false, reason: "Prefer full-text trials first",
-      tasks: [{ kind: "study_search", could_change: "conclusion", recommended: true, minutes: 5 }],
-    });
-    const stale = await call(submit(staleReceipt));
-    expect(stale.isError).toBe(true);
-    expect(stale.structuredContent).not.toHaveProperty("research_plan");
-
-    const refreshed = await call(registration);
-    expect(instructionOf(refreshed)).toContain('"reason":"Prefer full-text trials first"');
-    expect((await call(submit(from(refreshed)))).structuredContent).toMatchObject({
-      ok: true, planner_trial: { source: "caller", status: "accepted", cost_usd: 0 },
-      research_plan: { source: "caller" },
-    });
-
-    const off = await call({ action: "set_research_steering",
-      later_inputs: { researchSteering: { learnMenuChoices: false } } });
-    expect(off.structuredContent).toMatchObject({ ok: true, steering: { learnMenuChoices: false } });
-    expect(await service.menuChoices(accountKey)).toEqual([]);
-    expect(instructionOf(await call(registration))).toContain("menu_history: null");
-    expect(seen).toHaveLength(0);
+    expect(seen).toHaveLength(3);
+    expect((await call(submit(from(challenged)))).isError).toBe(true);
+    expect(seen).toHaveLength(3);
   });
 
   it("keeps the ordinary signed-in account on its previous planning path", async () => {
     const { call, seen } = await fixture("trial");
-    expect((await call(openWindow(), "auth0|person")).isError).toBe(true);
-    await call(openWindow());
+    expect((await call(openWindow(true), "auth0|person")).isError).toBe(true);
+    await call(openWindow(true));
     const ordinary = await call(registration, "auth0|person");
     expect(ordinary.structuredContent).toMatchObject({ ok: true, menu_outline: expect.any(Object) });
     expect(ordinary.structuredContent).not.toHaveProperty("own_ai_planner");
@@ -3069,7 +3029,7 @@ describe("the development trial for planning in the caller", () => {
   it("uses the ordinary caller planning request and only accepts plans for its existing lanes", async () => {
     vi.stubEnv("ASKRIGOR_FIRST_LOOK", "enabled");
     const { call, seen } = await fixture("trial");
-    await call(openWindow());
+    await call(openWindow(true));
     const challenged = await call(registration);
     expect(challenged.isError).not.toBe(true);
     const texts = challenged.content.map((block) => block.type === "text" ? block.text : "");
@@ -3095,7 +3055,7 @@ describe("the development trial for planning in the caller", () => {
 
   it("names missing discovery, checklist and reading work, then gives the repaired plan to the usual menu", async () => {
     const { call, seen } = await fixture("trial");
-    await call(openWindow());
+    await call(openWindow(true));
     const draft = await call(registration);
     const token = from(draft);
     const incomplete = structuredClone(submitted);
@@ -3125,24 +3085,22 @@ describe("the development trial for planning in the caller", () => {
   });
 
   it("checks the signed account, original registration and expiry without charging a fallback", async () => {
-    const { call, seen } = await fixture("trial", ["auth0|dev"]);
+    const { call, seen, expire } = await fixture("trial", ["auth0|dev", "auth0|person"]);
+    await call(openWindow(true));
+    await call(openWindow(true), "auth0|person");
     const token = from(await call(registration));
     expect((await call(submit(token), "auth0|person")).isError).toBe(true);
     expect((await call({ ...submit(token), plainAnswer: { ...PLAIN, researchTarget: "A different question" } })).isError)
       .toBe(true);
     expect((await call(submit("forged"))).isError).toBe(true);
-    const verified = verifyResearchReceipt(token, { secret: SECRET });
-    expect(verified).toMatchObject({ ok: true, kind: "plain_answer" });
-    if (!verified.ok) throw new Error("Expected a signed plain-answer receipt.");
-    const expired = issueResearchReceipt("plain_answer", verified.claims,
-      { secret: SECRET, now: () => new Date(Date.now() - 25 * 60 * 60 * 1_000) });
-    expect((await call(submit(expired))).isError).toBe(true);
+    expire();
+    expect((await call(submit(token))).isError).toBe(true);
     expect(seen).toHaveLength(0);
   });
 
   it.each([1, 4, 5])("rejects a checklist attached to task %i in place of an eligible, ordered checklist task", async (task) => {
     const { call } = await fixture("trial");
-    await call(openWindow());
+    await call(openWindow(true));
     const token = from(await call(registration));
     const unchecked = await call(submit(token, { ...submitted,
       reply: { ...submitted.reply, tasks: [...submitted.reply.tasks, { ...submitted.reply.tasks[2]!,
@@ -3154,7 +3112,7 @@ describe("the development trial for planning in the caller", () => {
 
   it("asks for the reasons before accepting a declaration that neither discovery nor the checklist applies", async () => {
     const { call } = await fixture("trial");
-    await call(openWindow());
+    await call(openWindow(true));
     const token = from(await call(registration));
     const shallow = { ...lookup, reply: { ...lookup.reply, lane: "research" } };
     const unchecked = await call(submit(token, { ...shallow, requirements: { ...shallow.requirements,
@@ -3170,7 +3128,7 @@ describe("the development trial for planning in the caller", () => {
 
   it("routes a checked named-source lookup through the menu and declines an unchecked answer", async () => {
     const { call, seen } = await fixture("trial");
-    await call(openWindow());
+    await call(openWindow(true));
     const token = from(await call(lookupRegistration));
     const light = await call(submit(token, lookup, lookupRegistration));
     expect(light.structuredContent).toMatchObject({ research_plan: { source: "caller", lane: "light" } });
@@ -3185,7 +3143,7 @@ describe("the development trial for planning in the caller", () => {
     expect(seen).toHaveLength(0);
   });
 
-  it("keeps caller-owned readings on when an accepted light plan does not match", async () => {
+  it("uses the accepted light plan at finalization even without the caller-reading marker", async () => {
     vi.stubEnv("ASKRIGOR_HRP_CORE", "dev");
     const review = vi.fn<ResearchReviewer["review"]>().mockResolvedValue({
       reviewing: { status: "skipped", reason: "off" }, costUsd: 0, milliseconds: 0,
@@ -3193,6 +3151,7 @@ describe("the development trial for planning in the caller", () => {
     const { call, finalize, seen } = await fixture("trial", ["auth0|dev", "auth0|person"], {
       findingsLibrary: false, researchReviewer: { enabled: true, review },
     });
+    await call(openWindow(true));
     const token = from(await call(lookupRegistration));
     const light = await call(submit(token, lookup, lookupRegistration));
     expect(light.structuredContent).toMatchObject({ research_plan: { lane: "light" }, hrp_core_status: "not_for_this" });
@@ -3221,8 +3180,8 @@ describe("the development trial for planning in the caller", () => {
     expect.soft(review).not.toHaveBeenCalled();
     expect.soft(checked.structuredContent?.notes).not.toContain(HRP_CORE_NOT_SHOWN);
 
+    await call(openWindow(true), "auth0|person");
     const newer = from(await call(lookupRegistration));
-    // Invalid, expired or mismatched plan receipts do not reactivate a paid server reviewer for a dev account.
     for (const [label, subject, input] of [
       ["different account", "auth0|person", request],
       ["different target", "auth0|dev", { ...request, research_target: "A different trial article" }],
@@ -3233,14 +3192,14 @@ describe("the development trial for planning in the caller", () => {
       review.mockClear();
       const normal = await finalize(input, subject);
       expect(normal.isError, label).not.toBe(true);
-      expect(review, label).not.toHaveBeenCalled();
+      expect(review, label).toHaveBeenCalledOnce();
     }
     expect(seen).toHaveLength(0);
   });
 
   it("reports a missing initial search and falls back to an ordinary menu when the caller cannot plan", async () => {
     const { call, seen } = await fixture("trial");
-    await call(openWindow());
+    await call(openWindow(true));
     const token = from(await call(registration));
     const searchless = await call(submit(token, { ...submitted, screen_searches: 0 }));
     expect(searchless.structuredContent).toMatchObject({ ok: false, planner_trial: { status: "not_ready" } });
@@ -3253,4 +3212,169 @@ describe("the development trial for planning in the caller", () => {
     expect(words(fallback)).toContain("ordinary brief screen");
     expect(seen).toHaveLength(0);
   });
+
+  // ASKRIGOR_OWN_AI_PLANNER dev (the fix round of draft #650, point 3): every dev account's own AI plans, with no window,
+  // no paid planning call and no fallback to one; an ordinary account is as before.
+  it("with the switch dev, plans with every dev account's own AI, needs no window, and a window cannot change it",
+    async () => {
+      const { call, seen } = await fixture("dev");
+      const result = await call(registration);
+      expect(result.structuredContent).toMatchObject({
+        planner_trial: { source: "caller", status: "pending", cost_usd: 0 },
+        own_ai_planner: { rubric: RESEARCH_PLANNER_RUBRIC, version: RESEARCH_PLANNER_RUBRIC_VERSION,
+          reply_schema: RESEARCH_PLANNER_OUTPUT_SCHEMA },
+      });
+      expect(result.content[0]).toEqual({ type: "text", text: OWN_AI_REGISTER_DEV });
+      expect(String(result.structuredContent?.next_step).startsWith(OWN_AI_REGISTER_DEV)).toBe(true);
+      expect(result.structuredContent).not.toHaveProperty("research_plan");
+      const accepted = await call(submit(from(result)));
+      expect(accepted.structuredContent).toMatchObject({ ok: true,
+        planner_trial: { source: "caller", status: "accepted", cost_usd: 0 }, research_plan: { source: "caller" } });
+
+      const ordinary = await call(registration, "auth0|person");
+      expect(ordinary.structuredContent).toMatchObject({ ok: true, menu_outline: expect.any(Object) });
+      expect(ordinary.structuredContent).not.toHaveProperty("own_ai_planner");
+      expect((await call(submit(from(ordinary)), "auth0|person")).isError).toBe(true);
+
+      for (const ownAiPlanner of [true, false]) {
+        const window = await call(openWindow(ownAiPlanner));
+        expect(window.isError).toBe(true);
+        expect(words(window)).toContain("ASKRIGOR_OWN_AI_PLANNER dev");
+      }
+      // A window for another switch in trial mode still opens, and says that planning by the account's own AI is on.
+      vi.stubEnv("ASKRIGOR_CLAIM_ACCOUNTING", "trial");
+      const other = await call({ action: "set_research_trial", later_inputs: { researchTrial: window } });
+      expect(other.isError).not.toBe(true);
+      expect(other.structuredContent?.researchTrial).toMatchObject({ ownAiPlanner: true });
+      expect(words(other)).toContain("planning by your own AI is on, by this server's own setting (dev)");
+      expect(seen).toHaveLength(0);
+    });
+
+  it("with the switch dev, checks the signed account, original registration and expiry without charging a fallback",
+    async () => {
+      const { call, seen } = await fixture("dev", ["auth0|dev", "auth0|person"]);
+      const token = from(await call(registration));
+      expect((await call(submit(token), "auth0|person")).isError).toBe(true);
+      expect((await call({ ...submit(token), plainAnswer: { ...PLAIN, researchTarget: "A different question" } }))
+        .isError).toBe(true);
+      expect((await call(submit("forged"))).isError).toBe(true);
+      const verified = verifyResearchReceipt(token, { secret: SECRET });
+      expect(verified).toMatchObject({ ok: true, kind: "plain_answer" });
+      if (!verified.ok) throw new Error("Expected a signed plain-answer receipt.");
+      const expired = issueResearchReceipt("plain_answer", verified.claims,
+        { secret: SECRET, now: () => new Date(Date.now() - 25 * 60 * 60 * 1_000) });
+      expect((await call(submit(expired))).isError).toBe(true);
+      const fallback = await call(submit(token, { status: "unavailable" }));
+      expect(fallback.structuredContent).toMatchObject({ ok: true, menu_outline: expect.any(Object),
+        planner_trial: { status: "unavailable", cost_usd: 0 } });
+      expect(seen).toHaveLength(0);
+    });
+
+  it("with the switch dev, gives opted-in learn-mode history to the account's own AI and binds it to the registration",
+    async () => {
+      const { call, service, seen } = await fixture("dev");
+      const learn = await call({ action: "set_research_steering",
+        later_inputs: { researchSteering: { learnMenuChoices: true } } });
+      expect(learn.structuredContent).toMatchObject({ ok: true, steering: { learnMenuChoices: true } });
+      expect(learn.content[0]).toEqual({ type: "text", text: LEARN_MODE_ON_OWN_AI });
+
+      const accountKey = service.accountKeyForSubject("auth0|dev");
+      const instructionOf = (result: Result): string =>
+        (result.structuredContent?.own_ai_planner as { instruction: string }).instruction;
+      const first = await call(registration);
+      expect(instructionOf(first)).toContain("menu_history: null");
+      const accepted = await call(submit(from(first)));
+      expect(accepted.structuredContent).toMatchObject({
+        ok: true, planner_trial: { source: "caller", status: "accepted", cost_usd: 0 },
+        research_plan: { source: "caller" },
+      });
+
+      const plannedInputs = structuredClone(accepted.structuredContent?.planned_later_inputs as Record<string, unknown>);
+      const plannedMenu = plannedInputs.researchMenu as Record<string, unknown>;
+      plannedMenu.allocation = [{ task: 1, minutes: 4 }];
+      plannedMenu.person_answered = true;
+      plannedMenu.person_reason = "Prefer trials first";
+      const menuResult = await call({ action: "plan_research", later_inputs: plannedInputs });
+      expect(menuResult.isError, words(menuResult)).not.toBe(true);
+      await waitForPendingMenuChoices(service);
+      expect(await service.menuChoices(accountKey)).toHaveLength(1);
+      expect((await service.menuChoices(accountKey))[0]?.reason).toBe("Prefer trials first");
+
+      const withHistory = await call(registration);
+      expect(instructionOf(withHistory)).toContain('"reason":"Prefer trials first"');
+      const staleReceipt = from(withHistory);
+      await service.recordMenuChoice(accountKey, {
+        lane: "research", youDecide: false, reason: "Prefer full-text trials first",
+        tasks: [{ kind: "study_search", could_change: "conclusion", recommended: true, minutes: 5 }],
+      });
+      const stale = await call(submit(staleReceipt));
+      expect(stale.isError).toBe(true);
+      expect(stale.structuredContent).not.toHaveProperty("research_plan");
+
+      const refreshed = await call(registration);
+      expect(instructionOf(refreshed)).toContain('"reason":"Prefer full-text trials first"');
+      expect((await call(submit(from(refreshed)))).structuredContent).toMatchObject({
+        ok: true, planner_trial: { source: "caller", status: "accepted", cost_usd: 0 },
+        research_plan: { source: "caller" },
+      });
+
+      const off = await call({ action: "set_research_steering",
+        later_inputs: { researchSteering: { learnMenuChoices: false } } });
+      expect(off.structuredContent).toMatchObject({ ok: true, steering: { learnMenuChoices: false } });
+      expect(await service.menuChoices(accountKey)).toEqual([]);
+      expect(instructionOf(await call(registration))).toContain("menu_history: null");
+      expect(seen).toHaveLength(0);
+    });
+
+  it("in the trial's own_ai arm, keeps the comparison's request as designed: no learn-mode history in it", async () => {
+    const { call } = await fixture("trial");
+    await call(openWindow(true));
+    const challenged = await call(registration);
+    const instruction = (challenged.structuredContent?.own_ai_planner as { instruction: string }).instruction;
+    expect(instruction).toContain("menu_history null");
+    expect(instruction).not.toContain("menu_history: ");
+    expect(challenged.content[0]).toEqual({ type: "text", text: OWN_AI_REGISTER });
+  });
+
+  it("with the switch dev, leaves the final check's AI readings to a dev account's app even without the marker",
+    async () => {
+      vi.stubEnv("ASKRIGOR_HRP_CORE", "dev");
+      const review = vi.fn<ResearchReviewer["review"]>().mockResolvedValue({
+        reviewing: { status: "skipped", reason: "off" }, costUsd: 0, milliseconds: 0,
+      });
+      const { call, finalize, seen } = await fixture("dev", ["auth0|dev"], {
+        findingsLibrary: false, researchReviewer: { enabled: true, review },
+      });
+      const token = from(await call(lookupRegistration));
+      const light = await call(submit(token, lookup, lookupRegistration));
+      expect(light.structuredContent).toMatchObject({ research_plan: { lane: "light" } });
+      const lightReceipt = from(light);
+      const source = issueResearchReceipt("pubmed_record", { pmid: "99410731", t: Date.now() + 1_000 }, { secret: SECRET });
+      const request = {
+        research_target: lookupRegistration.plainAnswer.researchTarget, receipts: [lightReceipt, source],
+        safety_question: false, research_depth: "first_pass", treatment_choice: "not_compared",
+        community_evidence: "not_relevant", not_relevant_basis: "no_real_world_outcome", question_about: "other",
+        not_relevant_reason: "This is a lookup in one named source.",
+        answer_draft: "The article reports a score of two.",
+        key_sources: [], absence_claims: [], scale_results: [], binary_results: [], user_observations: [],
+        proposed_tests: [], safety_claims: [], key_terms: [], mechanism_claims: [], recommendations: [],
+      };
+      for (const [label, input] of [
+        ["accepted plan", request],
+        ["different target", { ...request, research_target: "A different trial article" }],
+        ["pending registration", { ...request, receipts: [token, source] }],
+      ] as const) {
+        review.mockClear();
+        const checked = await finalize(input);
+        expect(checked.isError, label).not.toBe(true);
+        expect(review, label).not.toHaveBeenCalled();
+        expect(checked.structuredContent?.notes, label).toContain(CALLER_READINGS_DEV_NOTE);
+      }
+      // An ordinary account's final check is as before.
+      review.mockClear();
+      await call(lookupRegistration, "auth0|person");
+      const ordinary = await finalize({ ...request, receipts: [source] }, "auth0|person");
+      expect(ordinary.structuredContent?.notes ?? []).not.toContain(CALLER_READINGS_DEV_NOTE);
+      expect(seen).toHaveLength(0);
+    });
 });

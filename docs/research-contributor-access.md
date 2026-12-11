@@ -1,7 +1,14 @@
 # Reciprocal research access and contribution proposals
 
-
-> **Current status (7 December 2026):** The server-side paid-model-API planner and reviewer described in the historical sections below are retired for development accounts. Caller-owned planning and all three final AI readings are now the default, with no paid API fallback. Prefer authenticated local CLIs where available; otherwise the invoking app uses its own subscription-backed AI. AskRigor no longer applies per-account daily call ceilings to its planner/reviewer. Shared USD safeguards and provider-owned quotas remain unchanged. The published MCP tool list is unchanged.
+> **ASKRIGOR_OWN_AI_PLANNER (draft #650):** `off`, the default, leaves the sections below as they are. `trial` lets a
+> development account's own test window choose who plans: its own AI or AskRigor's paid planning call, the two arms of
+> the owner's blind comparison (owner answer 494a, 10 December 2026). `dev` has every development account's own AI make
+> its plan and its final check's three AI readings (except on the Gemini route), with no paid model API call and no
+> fallback to one; it ends the first look on development accounts. In ChatGPT or Claude with the plugin, the server
+> cannot reach a command-line AI on the owner's laptop. There, "caller-owned readings" means the AI that wrote the
+> draft also reviews it, and AskRigor's own reviewer, second reading and meaning judge no longer run on developer
+> accounts. In every mode, AskRigor's planning call and review of a draft keep no per-account daily call limit; their
+> shared daily USD caps stay.
 
 Status: implementation contract for the 2026-09-01 vertical slice
 
@@ -1727,7 +1734,10 @@ The scheduler release evidence is in
 JSON. It does not alter scientific review, proposal contents, or canonical
 writer semantics.
 
+## Learn mode with ASKRIGOR_OWN_AI_PLANNER dev
 
-## Current caller-owned learn-mode history (7 Dec 2026)
-
-Learn mode remains available to development accounts when planning is caller-owned. It is off by default. When enabled, the newest 20 structured menu choices and reasons are read for that account and included in the next caller-owned planning request as preference context. The exact history is included in the signed registration digest, so a changed history invalidates a previously issued registration. Turning learn mode off deletes stored choices; no history is read or sent while off. This does not restore the retired server-side planner or authorize paid model API inference.
+With `dev`, learn mode stays available to development accounts, off by default. When it is on, the newest 20 menu
+choices and reasons of the account go in the planning request AskRigor gives the account's own AI, as preference
+context. The exact history is bound into the signed registration's digest, so a changed history invalidates a
+registration given before it. Turning learn mode off deletes the stored choices, and no history is read or sent while
+it is off. With `off` or `trial`, learn mode is as owner answer 303a describes above.

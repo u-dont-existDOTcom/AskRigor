@@ -77,7 +77,8 @@ import {
   type FinalizeResearchOutput,
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import {
-  CLOSING_QUESTIONS_GUIDANCE, FIRST_PASS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_NOTES_HEADING,
+  CALLER_READINGS_DEV_NOTE, CLOSING_QUESTIONS_GUIDANCE, FIRST_PASS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE,
+  REPEAT_PASS_NOTES_HEADING,
 } from "../apps/research-mcp/src/final-check-messages.js";
 import { communitySkipCaveat } from "./helpers/community-skip.js";
 import { FakeGitHub } from "./helpers/fake-github-findings.js";
@@ -1601,6 +1602,38 @@ describe("finalize_research, save_research_findings and the findings library", (
       { secret: SECRET }).claims).not.toHaveProperty("ar");
     expect(bundles).toHaveLength(1);
     expect(calls).toHaveLength(3);
+  });
+
+  // ASKRIGOR_OWN_AI_PLANNER dev (the fix round of draft #650, point 5): a dev account's unmarked call is read as marked,
+  // so no meaning judge runs for it, and its card is saved as a marked call's is; modes off and trial ask the judge.
+  it("asks no meaning judge for a dev account's unmarked call with the switch dev, and saves its card", async () => {
+    process.env.ASKRIGOR_FINALIZATION_SIGNING_SECRET = SECRET;
+    const service = await accessService();
+    vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("auth0|free"));
+    vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "dev");
+    const bundles: MeaningJudgeBundle[] = [];
+    const meaningJudge: MeaningJudge = { enabled: true, judge: async (bundle) => {
+      bundles.push(bundle);
+      return { cached: false, costUsd: 0.03, milliseconds: 5, judgment: { status: "ran", youtube: [], comparison: [],
+        sourceLines: [], limits: [], standalone: [] } };
+    } };
+    const { calls, findingsSave } = recorder();
+    const { findingsKeep } = keeper();
+    const finalize = connectorTool("finalize_research", { researchContributorAccessService: service,
+      findingsLibrary: true, findingsSave, findingsKeep, meaningJudge });
+    const result = await finalize(request(), "auth0|free");
+    const output = result.structuredContent as FinalizeResearchOutput;
+    expect(output).toMatchObject({ status: "ready_with_limits", ai_readings: { by: "caller" },
+      findings_card: { status: "checked", saved: { status: "saved", card_id: "ARF-0042" } } });
+    expect(output).not.toHaveProperty("meaning_judge");
+    expect(output.notes).toContain(CALLER_READINGS_DEV_NOTE);
+    expect(bundles).toEqual([]);
+    expect(calls).toHaveLength(1);
+    expect(verifyResearchReceipt(output.finalization_receipt!, { secret: SECRET }).claims).toMatchObject({ ar: "caller" });
+    vi.stubEnv("ASKRIGOR_OWN_AI_PLANNER", "trial");
+    const trial = await finalize(request(), "auth0|free");
+    expect(trial.structuredContent).toMatchObject({ status: "ready_with_limits", meaning_judge: { status: "ran" } });
+    expect(bundles).toHaveLength(1);
   });
 
   // Owner answer 311a (15 Nov 2026): a call that leaves the AI readings to its caller is asked for its card, has a

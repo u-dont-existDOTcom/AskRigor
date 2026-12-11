@@ -4,6 +4,8 @@ import { join } from "node:path";
 
 const FOCUSED_TESTS = [
   "tests/research-planner.test.ts",
+  "tests/first-look.test.ts",
+  "tests/findings-save.test.ts",
   "tests/research-reviewer.test.ts",
   "tests/research-reviewer-final-check.test.ts",
   "tests/research-steering.test.ts",
@@ -28,12 +30,13 @@ async function main(): Promise<void> {
   });
 
   const read = (path: string) => readFile(join(root, path), "utf8");
-  const [planner, reviewer, steering, config, ownAi, accessTool, registerTools, finalMessages,
-    atlas, privacy, policy] = await Promise.all([
+  const [planner, reviewer, steering, config, trial, ownAi, accessTool, registerTools, finalMessages,
+    atlas, privacy, policy, vitestConfig] = await Promise.all([
     read("apps/research-mcp/src/research-planner.ts"),
     read("apps/research-mcp/src/research-reviewer.ts"),
     read("apps/research-mcp/src/research-steering.ts"),
     read("apps/research-mcp/src/config.ts"),
+    read("apps/research-mcp/src/research-trial.ts"),
     read("apps/research-mcp/src/own-ai-planner.ts"),
     read("apps/research-mcp/src/research-contributor-access-tool.ts"),
     read("apps/research-mcp/src/register-tools.ts"),
@@ -41,6 +44,7 @@ async function main(): Promise<void> {
     read("apps/research-mcp/src/atlas/account-features.ts"),
     read("docs/privacy-data-map.md"),
     read("governance/chat-work-authority-policy.json"),
+    read("vitest.config.ts"),
   ]);
 
   if (/accountDailyCalls\s*:/u.test(planner) || planner.includes('"account_limit"') ||
@@ -55,24 +59,32 @@ async function main(): Promise<void> {
   if (/account_calls|accountDailyCalls/u.test(plannerSave + reviewerSave)) {
     throw new Error("ACCOUNT_COUNTERS_STILL_PERSISTED");
   }
-  if (!config.includes('process.env.NODE_ENV === "test"') ||
-      !config.includes('process.env.ASKRIGOR_TEST_LEGACY_SERVER_PLANNER === "1"')) {
-    throw new Error("LEGACY_TEST_SEAM_NOT_GUARDED_BY_NODE_ENV");
+  // The fix round of draft #650, point 3: ASKRIGOR_OWN_AI_PLANNER is a real setting (off, trial, dev) with no test
+  // seam, and mode trial keeps the comparison's two arms, AskRigor's paid planner among them (owner answer 494a).
+  if (!config.includes('mode === "trial" || mode === "dev" ? mode : "off"') ||
+      `${config}${registerTools}${accessTool}${vitestConfig}`.includes("ASKRIGOR_TEST_LEGACY_SERVER_PLANNER")) {
+    throw new Error("OWN_AI_PLANNER_SWITCH_NOT_A_REAL_SETTING");
+  }
+  if (!trial.includes('window.ownAiPlanner === true ? "own_ai" : "paid"') ||
+      !trial.includes('if (modes.ownAiPlanner === "dev") return "own_ai";')) {
+    throw new Error("COMPARISON_ARMS_NOT_KEPT");
   }
   if (!ownAi.includes("menu_history: ") || !ownAi.includes("never call a paid model API or fall back to one")) {
     throw new Error("CALLER_OWNED_PLANNING_INSTRUCTION_INCOMPLETE");
   }
-  if (!accessTool.includes("ownAiPlannerRequest(plannerRules, given, menuHistory)") ||
-      !accessTool.includes("framing, menuHistory])")) {
+  if (!accessTool.includes("ownAiPlannerRequest(plannerRules, given, ownAiAlways ? { menuHistory } : undefined)") ||
+      !accessTool.includes("...(ownAiAlways ? [menuHistory] : [])])")) {
     throw new Error("LEARN_MODE_HISTORY_NOT_BOUND_TO_CALLER_PLAN");
   }
-  if (!registerTools.includes("aiReadings.caller || (devResearcher && ownAiPlannerFor")) {
+  if (!/options\.mcpSurface !== "\/mcp\/gemini" &&\s+ownAiPlannerModeFromEnv\(\) === "dev"/u.test(registerTools)) {
     throw new Error("DEV_FINAL_READINGS_NOT_CALLER_OWNED_BY_DEFAULT");
   }
-  if (!finalMessages.includes("Do not invoke a paid model API")) {
+  if (!/never a paid model "\s*\+\s*"API/u.test(finalMessages)) {
     throw new Error("CALLER_READINGS_NOTE_MISSING_ZERO_SPEND_RULE");
   }
-  if (!atlas.includes("callerOwnedAi") || !privacy.toLowerCase().includes("caller-owned learn-mode history")) {
+  if (!atlas.includes("callerOwnedAi") || !atlas.includes("CALLER_READINGS_IN_APPS") ||
+      !privacy.toLowerCase().includes("caller-owned learn-mode history") ||
+      !privacy.replace(/\s+/gu, " ").includes("the server cannot reach a command-line AI on the owner's laptop")) {
     throw new Error("ACCOUNT_OR_PRIVACY_DISCLOSURE_INCOMPLETE");
   }
   const authority = JSON.parse(policy) as { ownerAuthority?: { paidModelInferenceAllowed?: boolean; maximumModelApiSpendUsd?: number } };
@@ -89,8 +101,9 @@ async function main(): Promise<void> {
       "no planner/reviewer per-account call ceiling",
       "legacy account_calls stripped and never persisted",
       "shared USD budgets preserved",
-      "caller-owned planning and learn-mode receipt binding",
-      "three caller-owned final readings and zero paid inference",
+      "ASKRIGOR_OWN_AI_PLANNER off, trial and dev, with the comparison's paid arm kept",
+      "caller-owned planning and learn-mode receipt binding (dev)",
+      "three caller-owned final readings for dev accounts with dev, Gemini route excepted",
       "Atlas/privacy disclosures and owner zero-spend authority",
     ],
   })}\n`);

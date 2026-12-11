@@ -24,8 +24,12 @@ import {
 } from "./research-planner.js";
 
 /**
- * Historical server-side review of a draft answer. Development accounts use caller-owned final AI readings by default,
- * so this module is not their normal path. It remains available only for separately authorized server-side use.
+ * AskRigor's own review of a draft answer (owner answer 301a, 13 November 2026): for the owner's dev accounts, when
+ * finalize_research is given an answer draft, one Claude API call of AskRigor's own reads the person's words and the
+ * draft, may run two web searches, and names up to three gaps: what this person would most likely have to ask next
+ * because the draft left it out, buried it, or put it more strongly or more weakly than its own evidence supports. A
+ * call marked later_inputs.ai_readings caller, and with ASKRIGOR_OWN_AI_PLANNER dev a dev account's call outside the
+ * Gemini route, leaves it to the app that sends the call (owner answer 310a; config.ts).
  *
  * It is advice only. Owner answers 193a, 195a and 217b allow the final check no new blocking check, so the review never
  * changes the check's status, next steps, receipts or findings card: finalize_research adds one note, which says so
@@ -39,12 +43,13 @@ import {
  * so the next final check may try again. No per-account daily call counter or ceiling is applied.
  *
  * It is modelled on AskRigor's own planning call (research-planner.ts, owner answer 298b), whose helpers it shares: the
- * key read from a mounted secret file, the official SDK's client with no retries and its logging off, the prices,
- * the shared day's spend and its state file. The shared USD ceiling remains a defensive safeguard for any separately
- * authorized server-side use; caller-owned development-account readings make no paid model API call.
- * AskRigor stores nothing it sends or receives here: the key's digest and the day's spend stay in process memory,
- * and the spend also in the state file when ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE names one (the same format as the
- * planner's, in its own file).
+ * key read from a mounted secret file, the official SDK's client with no retries and its logging off, the prices, the
+ * day's spend and its state file. Paid from the owner's monthly Claude API credit under
+ * governance/chat-work-authority-policy.json's OWNER_ANSWER_301A, beneath its own daily cap in USD, which with the
+ * meaning judge's and the planner's stays within the owner's USD 7 a day (OWNER_DAILY_CEILING_WITH_REVIEW_USD); the
+ * per-account reviews a day are retired (draft #650). AskRigor stores nothing it sends or receives here: the key's
+ * digest and the day's spend stay in process memory, and the spend also in the state file when
+ * ASKRIGOR_RESEARCH_REVIEWER_STATE_FILE names one (the same format as the planner's, in its own file).
  */
 
 /**

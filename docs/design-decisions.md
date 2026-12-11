@@ -474,6 +474,32 @@ The comparison uses the owner's private saved questions and a blind answer check
 measured separately. Release, enabling the switch and running the comparison each need the owner's yes.
 Protocol: `docs/superpowers/plans/2026-11-30-own-ai-planner-trial.md`.
 
+**Run the comparison as designed, and keep AskRigor's paid planner and its switch until it has run and the owner decides.**\
+About 15 saved test questions, each planned both ways in the owner's ChatGPT and graded blind, with the trial switched on
+for the owner's account only while it runs. The paid side stays measurable so that, in the owner's words of 8 Dec 2026,
+"we should check the api intelligence vs cli and if there's a big diff we should explain that to people if they want to
+pay for the api".\
+Not done: removing the paid planner before the comparison has run and the owner has decided. · Decided: 10 Dec 2026
+(owner answer 494a).
+
+**`ASKRIGOR_OWN_AI_PLANNER` is a setting with three values, so a change or a rollback needs no release.**\
+`off`, the default: as before. `trial`: a development account's own test window picks the comparison's arm, the
+account's own AI (`own_ai`) or AskRigor's paid planning call (`paid`). `dev`: every development account's own AI plans,
+with no paid planning call and no fallback to one, and its final check leaves the review of the draft, the second
+reading and the meaning judge to the app that sends the call, except on the Gemini route, where they run as before.
+`dev` ends the first look on development accounts, since only AskRigor's own planning call makes one. In ChatGPT or
+Claude with the plugin, the server cannot reach a command-line AI on the owner's laptop. There, "caller-owned readings"
+means the AI that wrote the draft also reviews it, and AskRigor's own reviewer, second reading and meaning judge no
+longer run on developer accounts.\
+Not done: choosing the value for production, which is the owner's. · Built: draft #650 and the fix round its review of
+8 Dec 2026 asked for, 10 Dec 2026.
+
+**AskRigor's planning call and its review of a draft have no per-account daily call limit; their shared daily USD caps
+stay.**\
+`ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS` and `ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS` no longer limit
+anything. A state file written before, with its counts by account, still loads, keeps the day's spend, and drops the
+counts at its next write. · Built: draft #650, 7 Dec 2026; kept by its review of 8 Dec 2026.
+
 
 **Research tests run in the runner, on the owner's ChatGPT plan by default, with Claude where it proves needed or to check GPT.**\
 Why: the owner, 16 Nov 2026: "for future run every research in the runner unless you're specifically testing the plugin or regular ai answers. and run on my chatgpt plan since i have more chatgpt credits, unless we find that claude is so much smarter that it's required for certain questions, or to check gpt". The owner also wants a setting for which AI checks which, and for how many rounds (or until a check finds no major flaws).\
@@ -623,17 +649,3 @@ Test whether WordsAreNotSizes and the existing effect-size, comparator and readi
 
 **Verify an eligible private save and any approved detailed bug report by readback.**\
 Use the existing private dossier’s record of declared findings. Check the complete stored GitHub body before confirming a detailed report. A failed readback leaves filing unconfirmed. · Decided 1 Dec 2026 in the open issue review.
-
-
-## 2026-12-07 — Caller-owned execution and retirement of per-account call ceilings
-
-**Owner decision:** remove AskRigor's per-account daily call ceilings for its planner and reviewer; make caller-owned planning and all three final AI readings the default for development accounts; prefer authenticated local CLIs where available; and preserve the USD 0 paid-model-API ceiling.
-
-- The production planner and reviewer had each been configured for 20 new calls per account per UTC day (the code defaults were 10). Both ceilings are retired. The legacy `ASKRIGOR_RESEARCH_PLANNER_ACCOUNT_DAILY_CALLS` and `ASKRIGOR_RESEARCH_REVIEWER_ACCOUNT_DAILY_CALLS` settings no longer limit calls.
-- The planner/reviewer shared daily USD budget reservation and settlement logic remains as a defensive safeguard. It is not converted into a higher per-account allowance. External provider quotas and subscription limits are unchanged.
-- The existing signed `own_ai_plan` path is permanent for dev accounts rather than a time-limited experiment. AskRigor validates the submitted plan and its receipt; it does not make a paid model API call if the caller cannot provide a plan.
-- Dev-account finalization automatically uses `ai_readings: caller`, leaving the draft review, second reading and meaning-judge reading to the invoking app. Deterministic finalization checks and receipts remain server-side.
-- Prefer authenticated local Claude/Codex/Gemini CLIs when available. The hosted MCP server does not spawn a process on the owner's laptop; local CLI orchestration is the Runner's deferred responsibility. If no local CLI is available, the invoking app may use its own subscription-backed model and search tools, never a paid API fallback.
-- The published MCP tool names and schemas remain unchanged. No merge, deployment, credential change or production environment mutation is authorized by this decision.
-
-This decision supersedes the active use of the historical paid-API planner/reviewer paths recorded in owner answers 221, 298b and 301a. Those records remain unchanged as historical provenance. The repository's existing zero-spend authority policy remains controlling.

@@ -5,8 +5,8 @@ import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS, resultSizeDeclarationsFromEnv, r
 import type { RedditReaderClient } from "./reddit-reader-client.js";
 import type { readForumPage } from "@askrigor/sources";
 import {
-  CALLER_READINGS_NOTE, CLOSING_QUESTIONS_GUIDANCE, FINAL_CHECK_RUNTIME_DESCRIPTION, FIRST_PASS_GUIDANCE,
-  PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE,
+  CALLER_READINGS_DEV_NOTE, CALLER_READINGS_NOTE, CLOSING_QUESTIONS_GUIDANCE, FINAL_CHECK_RUNTIME_DESCRIPTION,
+  FIRST_PASS_GUIDANCE, PASSING_LIMITS_GUIDANCE, PASSING_NOTES_HEADING, REPEAT_PASS_GUIDANCE, REPEAT_PASS_LIMITS_GUIDANCE,
   REPEAT_PASS_NOTES_HEADING, REVIEW_RETRIEVAL_GUIDANCE
 } from "./final-check-messages.js";
 import { COMMUNITY_LEADS_GUIDANCE } from "./community-leads.js";
@@ -28,7 +28,7 @@ import {
   findingsLedgerMemoryKey, type FindingChecker, type FindingsLedgerAccounts, type FindingsLedgerMemory, type ObservedFinding
 } from "./findings-ledger.js";
 import { meaningJudgeBundle, meaningJudgeFromEnv, type MeaningJudge } from "./meaning-judge.js";
-import { createResearchPlanner, researchPlannerFromEnv, type ResearchPlanner } from "./research-planner.js";
+import { researchPlannerFromEnv, type ResearchPlanner } from "./research-planner.js";
 import type { ResearchLane } from "./research-steering.js";
 import { FULL_PROTOCOL_GEMINI } from "./full-protocol.js";
 import { GEMINI_FINAL_CHECK_TOOL, finalizeGeminiResearch, geminiCheckUnavailable }
@@ -3106,9 +3106,14 @@ function defineResearchOperations(
       // own, as findings_save is.
       const aiReadings = aiReadingsMarker(input);
       const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
-      // Current owner decision: dev-account planning and all three final AI readings are caller-owned by default.
-      // The explicit marker remains supported for any other account.
-      const callerReads = aiReadings.caller || (devResearcher && ownAiPlannerFor(options, researcher!.accountKey));
+      // W13, ASKRIGOR_OWN_AI_PLANNER dev only: a dev account's final check leaves the three AI readings to the app that
+      // sends the call, as if it were marked, so AskRigor's own review, second reading and meaning judge do not run for
+      // it. Not on the Gemini route, which has no later inputs to declare readings with: there the check is as before.
+      // Modes off and trial leave the readings as the server is set, so the comparison's two arms differ only in who
+      // plans.
+      const callerReadsByDefault = !aiReadings.caller && devResearcher && options.mcpSurface !== "/mcp/gemini" &&
+        ownAiPlannerModeFromEnv() === "dev";
+      const callerReads = aiReadings.caller || callerReadsByDefault;
       const reviewer = !callerReads && researcher !== undefined && checkedInput !== undefined && draft !== undefined &&
         draft.trim() !== "" && devResearcher
         ? configuredReviewer(options) : undefined;
@@ -3546,8 +3551,15 @@ function defineResearchOperations(
       }
       // Owner answer 310a: what a call that leaves the AI readings to its caller did not get from the server, and a
       // value that was not read as that.
-      if (callerReads) addLateNote(CALLER_READINGS_NOTE, { checker: "call", call: true });
-      if (aiReadings.note !== undefined) addLateNote(aiReadings.note, { checker: "call", call: true });
+      // With ASKRIGOR_OWN_AI_PLANNER dev, an unmarked call on a dev account gets the dev note: no marker said "caller".
+      if (callerReads) {
+        addLateNote(callerReadsByDefault ? CALLER_READINGS_DEV_NOTE : CALLER_READINGS_NOTE,
+          { checker: "call", call: true });
+      }
+      // A value other than "caller" says AskRigor makes its own readings; with the dev note it would not be true.
+      if (aiReadings.note !== undefined && !callerReadsByDefault) {
+        addLateNote(aiReadings.note, { checker: "call", call: true });
+      }
       // These notes describe what the declarations in this call establish.
       if (checkedInput?.material_identity !== undefined) {
         const identityNotes = materialIdentityNotes(checkedInput.material_identity, checkedInput.answer_draft ?? "");
@@ -3941,18 +3953,8 @@ function callAccountKey(extra: ResearchOperationExtra | undefined, service: Rese
  * The planning call (owner answer 298b): the tests' own, or the process's, whose daily cap and the meaning judge's (when
  * it is on) together stay within the owner's daily ceiling.
  */
-let callerOwnedOffPlanner: ResearchPlanner | undefined;
-
 function configuredPlanner(options: RegisterToolsOptions): ResearchPlanner {
   if (options.researchPlanner !== undefined) return options.researchPlanner;
-  // The owner has canceled paid model API inference. Dev-account planning, final readings and planner-backed dossier
-  // reads are caller-owned; the server must not silently fall back to Anthropic when the caller cannot submit a plan.
-  if (ownAiPlannerModeFromEnv() === "dev") {
-    callerOwnedOffPlanner ??= createResearchPlanner({
-      env: { ...process.env, ASKRIGOR_RESEARCH_PLANNER: "off" },
-    });
-    return callerOwnedOffPlanner;
-  }
   const judge = options.meaningJudge ?? meaningJudgeFromEnv();
   return researchPlannerFromEnv(judge.enabled ? judge.dailyCapUsd : undefined);
 }
@@ -3987,7 +3989,7 @@ const LANE_WAIT_MS = 2_000;
 function plannedLane(options: RegisterToolsOptions, asked: string | undefined, accountKey: string,
   input: Pick<FinalizeResearchInput, "research_target" | "receipts">, secret: string | undefined):
   Promise<ResearchLane | undefined> {
-  // The caller-owned plan's signed receipt is the only planning lane for dev accounts.
+  // An earlier paid test run for these same words may still have a cached lane.
   if (ownAiPlannerFor(options, accountKey)) {
     return Promise.resolve(secret === undefined ? undefined
       : ownAiAcceptedLane(input.receipts, secret, accountKey, input.research_target));
@@ -5674,7 +5676,7 @@ function collectResearchOperations(
         name === "validate_study_method_audit" ? { schema: studyMethodAuditActionInputSchema } :
         name === "submit_research_contribution" ? { schema: submitResearchContributionInputSchema, handler: "validates" } : {});
       // Keep the caller plan out of both the published list and ordinary later-input error messages.
-      const ownAiInputs = name === "manage_research_access" && ownAiPlannerModeFromEnv() === "dev"
+      const ownAiInputs = name === "manage_research_access" && ownAiPlannerModeFromEnv() !== "off"
         ? withLaterInputs(name, config.inputSchema, execute, {
           ...laterInputShape("manage_research_access"), ...ownAiPlanningInputs,
         })
