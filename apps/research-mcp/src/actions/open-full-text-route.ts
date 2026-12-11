@@ -52,7 +52,8 @@ import {
   TABLE_FACTS_OUTPUT_SHAPE,
   type PlannedPage,
   type PlanSegment,
-  type TableFactsHandleState
+  type TableFactsHandleState,
+  type TableFactsPage
 } from "./table-facts-delivery.js";
 import {
   resolveStudyAuditReuse,
@@ -523,7 +524,7 @@ export function createOpenFullTextExecutor(
           ...(state.index.source.pmid === undefined ? {} : { requested_pmid: state.index.source.pmid }),
           discovery_attempts: []
         }, state.index, parsedHandle, page);
-        return planned === undefined ? output : { ...output, table_facts: planned.payload };
+        return planned === undefined ? output : { ...output, table_facts: JSON.parse(planned.payload) as TableFactsPage };
       } catch (error) {
         store.rollback(parsedHandle);
         throw error;
@@ -869,7 +870,8 @@ function planTableFacts(
 }
 
 function laterPages(plan: readonly PlannedPage[]): TableFactsHandleState | undefined {
-  return plan.length > 1 ? { pages: plan.slice(1).map((page) => ({ segments: page.segments, payload: page.payload })) }
+  return plan.length > 1
+    ? { pages: plan.slice(1).map((page) => ({ segments: page.segments, payload: JSON.stringify(page.payload) })) }
     : undefined;
 }
 

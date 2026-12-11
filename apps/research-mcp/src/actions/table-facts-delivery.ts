@@ -160,11 +160,15 @@ export type TableFactsPage = z.output<typeof tableFactsPageSchema>;
 /** The runtime-only output shape both open full-text tools add (owner answers 189a and 283a: runtime parser only). */
 export const TABLE_FACTS_OUTPUT_SHAPE = { table_facts: tableFactsPageSchema.optional() };
 
-/** The planned pages still to deliver, as the document handle keeps them. */
+/**
+ * The planned pages still to deliver, as the document handle keeps them: each page's field as the JSON text it was
+ * checked as (tableFactsPageSchema) when the delivery was planned, so the handle store does not walk every fact again on
+ * each continuation.
+ */
 export const tableFactsHandleStateSchema = z.object({
   pages: z.array(z.object({
     segments: z.number().int().positive(),
-    payload: tableFactsPageSchema
+    payload: z.string()
   }).strict())
 }).strict();
 export type TableFactsHandleState = z.output<typeof tableFactsHandleStateSchema>;
