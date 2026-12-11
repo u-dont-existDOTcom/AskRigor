@@ -520,6 +520,24 @@ describe.each(FORMATS)("read as %s", (current) => {
       expect(values(rows)).toEqual(values(columns));
     });
 
+    it("gives the same facts with groups as rows for ordered groups and zeros (fixtures D and E)", () => {
+      const values = (document: TableFactsDocument) => document.tables[0]!.facts
+        .map((fact) => JSON.stringify([fact.metric, fact.method, fact.value, fact.interval, fact.p_value])).sort();
+      const pairs: Array<[Array<[string, number, number]>, string]> = [
+        [[["0 mg", 11, 71], ["10 mg", 22, 71], ["20 mg", 33, 71]], "D"],
+        [[["Group 1", 0, 17], ["Group 0", 7, 19]], "E"],
+      ];
+      for (const [groups, name] of pairs) {
+        const cell = ([, count, size]: [string, number, number]) => `${count} (${size === 0 ? "0.0" : percent(count, size)}%)`;
+        const header = ([label, , size]: [string, number, number]) => `${label} (N = ${size})`;
+        const columns = read([tableWrap({ head: [["", ...groups.map(header)]], bodies: [[["Events", ...groups.map(cell)]]] })]);
+        const rows = read([tableWrap({ head: [["", "Events"]],
+          bodies: [groups.map((group) => [{ text: header(group), th: true }, cell(group)] as Cell[])] })]);
+        expect(values(columns).length, name).toBeGreaterThan(0);
+        expect(values(rows), name).toEqual(values(columns));
+      }
+    });
+
     it("gives two tables with the same caption and publisher ID different IDs", () => {
       const table = tableWrap({ id: "T1", label: "Table 1", caption: "Same caption.", head: [["", "Group A", "Group B"]], bodies: [[["Outcome", "37/137", "19/149"]]] });
       const document = read([table, table]);
