@@ -1015,6 +1015,7 @@ export const REPORT_CODE_NAMES: ReadonlySet<string> = new Set([
   "activate_paid_private",
   "active_retraction_or_withdrawal",
   "adapter_derived",
+  "added",
   "adequate",
   "adherence_or_fidelity",
   "adjacent",
