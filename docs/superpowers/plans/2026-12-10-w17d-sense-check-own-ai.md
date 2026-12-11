@@ -1,8 +1,8 @@
 # W17d: the sense check read by the person's own AI
 
-The owner, 30 November 2026: "yes build sense check". On 8 December 2026 the owner said no paid reader on
-AskRigor's side is needed for now (the quotation is in [design decisions](../../design-decisions.md)). This rebuild
-starts from main and takes draft 591's caller route by removal: AskRigor reads no draft itself.
+The owner, 30 November 2026: "yes build sense check". On 8 December 2026 the owner said Venice is not needed
+for now (the quotation is in [design decisions](../../design-decisions.md)). This rebuild starts from main and
+takes draft 591's caller route by removal: AskRigor reads no draft itself.
 
 - [x] Take the caller route: the sense-check module and its history, the `inspect` guidance, the `finalize_research`
   result, later-input parsing, the check-report vocabulary and the skill line, with their tests.

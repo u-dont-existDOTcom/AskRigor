@@ -122,8 +122,8 @@ export const SENSE_CHECK_RUBRIC_ID = senseDigest([
   SENSE_CHECK_FIRST_PROMPT, SENSE_CHECK_SECOND_PROMPT, SENSE_CHECK_REPAIR_PROMPT,
 ]);
 
-// AskRigor reads no draft itself (the owner, 8 Dec 2026; docs/design-decisions.md). The person's own AI runs the readers and
-// AskRigor checks their declared readings in code.
+// AskRigor reads no draft itself: with no Venice for now (the owner, 8 Dec 2026; docs/design-decisions.md), the person's own
+// AI runs the readers and AskRigor checks their declared readings in code.
 const CALLER_LINE = "AskRigor reads no draft itself: the readings come from readers you run. Run them only once " +
   "finalize_research has returned ready or ready_with_limits for a draft, and give them that passing draft unchanged; " +
   "a draft that has not passed the ordinary check gets no sense-check reading. Use a fresh subagent in Claude Code, " +

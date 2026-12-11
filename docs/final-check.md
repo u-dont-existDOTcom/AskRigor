@@ -856,7 +856,6 @@ relevant threads in full, continue when `more` or `next_page` is present, count 
 report how many threads it found and read and why it stopped. A receipt records actual retrieval, not the truth or
 representativeness of a public report.
 
-
 ## Sense check, read by the person's own AI
 
 The sense check is off by default. `ASKRIGOR_SENSE_CHECK` takes `off` (the default, also for any other value),
@@ -865,10 +864,11 @@ active account, `manage_research_access` action `inspect` returns the three read
 under `sense_check`. The compact Gemini final check takes no declaration, so a connection with that check gets no
 prompts. The Custom GPT Action adapter carries no declaration to `finalize_research`.
 
-AskRigor reads no draft itself (the owner, 8 Dec 2026; see [design decisions](design-decisions.md)). The readings
-come from readers the person's AI runs. A request for `{"mode":"server"}`, or a repair without `review`, gets one
-explicit sentence instead: AskRigor reads no draft itself, so the person's own AI must supply the readings. That
-result is `unavailable` with `reason_code: "no_server_reader"`, is never a clean result and consumes no attempt.
+AskRigor reads no draft itself. The owner said on 8 Dec 2026 that Venice is not needed for now (see
+[design decisions](design-decisions.md)), so the readings come from readers the person's AI runs. A request for
+`{"mode":"server"}`, or a repair without `review`, gets one explicit sentence instead: AskRigor reads no draft
+itself, so the person's own AI must supply the readings. That result is `unavailable` with
+`reason_code: "no_server_reader"`, is never a clean result and consumes no attempt.
 
 The initial reader checks the whole supplied answer against its question for reasoning gaps, contradictions,
 circular reasoning, unexplained terms and materially unclear sentences. It must explain the likely misunderstanding
