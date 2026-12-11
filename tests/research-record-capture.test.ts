@@ -430,7 +430,7 @@ describe("a note sent as a top-level research_note", () => {
     await vi.waitFor(() => expect(noted.logged).toHaveLength(1));
     expect(JSON.stringify(noted.logged)).not.toContain("masking");
     expect(plain.result.structuredContent.research_record_guidance)
-      .toBe("This step was kept in your research record without an AI note, which this app does not yet request.");
+      .toBe("This step was kept in your research record without an AI note, which this tool does not yet request.");
     const notice = "This step was kept in your research record with the AI's note.";
     expect(noted.result.structuredContent.research_record_guidance).toBe(notice);
     expect(noted.rows).toHaveLength(1);
@@ -450,6 +450,20 @@ describe("a note sent as a top-level research_note", () => {
     const rebuilt = reconstructResearchRecord(parts.join(""));
     expect(rebuilt.notes.map(({ text }) => text)).toEqual([note]);
     expect(rebuilt.steps[0]?.arguments).toEqual({ ...args, research_note: note });
+  });
+
+  // Owner answer 499a (11 Dec 2026): only Gemini's six literature tools publish research_note.
+  it("says which Gemini steps were kept without a note their tool takes", async () => {
+    const record = new ResearchRecordCapture({ preference: async () => true, append: async () => true, noteFailure: vi.fn() });
+    const gemini = { ...base, route: "/mcp/gemini", app: "gemini" };
+    for (const tool of ["search_pubmed", "search_europe_pmc", "acquire_open_full_text", "continue_open_full_text",
+      "validate_study_method_audit", "validate_review_method_audit"]) {
+      expect(await record.finished({ ...gemini, tool }, {}, [])).toBe("This step was kept in your research record without an AI note.");
+    }
+    for (const tool of ["fetch_pubmed_record", "load_protocol", "search_youtube"]) {
+      expect(await record.finished({ ...gemini, tool }, {}, []))
+        .toBe("This step was kept in your research record without an AI note, which this tool does not yet request.");
+    }
   });
 
   it("keeps a note that is not text in the complete arguments, as for the other apps", async () => {
