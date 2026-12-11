@@ -8,7 +8,7 @@ table prints: it never says whether a result is important, real or significant, 
 The published tool list is unchanged (`tests/fixtures/frozen-tool-lists`): the field is added by the runtime output
 schemas only. The final check is unchanged. Nothing new is stored.
 
-Plan and checklist: `superpowers/plans/2026-12-10-table-facts-build-1.md`.
+Plan and checklist: `docs/superpowers/plans/2026-12-10-table-facts-build-1.md`.
 
 ## The switch
 
@@ -48,13 +48,18 @@ delivered as it is today.
   when the switch holds (`keepHtmlMarkup`); otherwise its runtime object is the same as before.
 - **PDF text, supplied text and plain text** have no table markup: their field says `markup_unavailable`.
 
-**Binding an HTML table to the article.** A table belongs to the admitted article only when markup places it there:
+**Binding an HTML table to the article.** A table belongs to the admitted article only when markup places it inside the
+admitted article's element (2.2). Every table the page holds is still found and listed; those that do not belong are
+refused with `article_table_binding_unestablished`:
 
-- the page was admitted whole and holds at most one `article` element: the whole page;
-- the page holds two or more `article` elements: the one whose own markup alone passes today's identity check (the same
-  `extractHtmlText` and `verifyArticleIdentity` check, `htmlFragmentIdentifiesArticle`), when exactly one does. A table
-  outside it is refused with `article_table_binding_unestablished` (detail `outside_admitted_article`); when none or
-  several pass, every table is refused (detail `several_articles_in_page`);
+- the admitted article's element is the one `article` element whose own markup alone passes today's identity check (the
+  same `extractHtmlText` and `verifyArticleIdentity` check, `htmlFragmentIdentifiesArticle`). This holds when the page
+  has one `article` element too: a table outside it (an `aside`, a `div` or a `section` beside it) is refused (detail
+  `outside_admitted_article`);
+- when markup shows no admitted article, every table is refused: the page has no `article` element (detail
+  `no_article_element`), its `article` elements all fail the identity check (detail `article_element_not_identified`),
+  or more than one passes it (detail `several_articles_in_page`). Whether such a page should instead be bound some
+  other way is an open question for the owner (below);
 - the admitted text was one embedded block of the page (candidate extraction `embedded_block`): every table is refused
   (detail `admitted_text_is_an_embedded_block`);
 - a table inside a region the text extractor leaves out (`script`, `style`, `template`, `noscript`, `nav`, `footer`, or
@@ -73,11 +78,42 @@ a separator followed by anything other than exactly three digits fixes it as the
 With no deciding token, a token such as `1,234` or `1.234` is refused with `ambiguous_numeric_token`, and so is a header
 size written with such a token. The document's language attribute is not used.
 
+**Which headers head a cell** (`publisher-table-index.ts`, `associateHeaders`, for JATS and HTML alike): a `headers`
+attribute's IDs when the cell has one; otherwise the column headers above it and the row headers to its left, scanned as
+the HTML standard's algorithm for assigning header cells scans: a block of header cells that the scan has passed, once a
+data cell follows it, hides every header further on with the same position and width. So a header row repeated above
+each row group (each `tbody`) heads that group only.
+
 **Roles** come only from this closed list of symbols: `x/n`; `x (p%)`; `x (p)` under a header holding a percent sign;
 `N = k` or `n = k` in a header; sibling columns headed exactly `n` and `N`. Anything else is
-`statistical_role_unestablished`. **Groups, order and subgroups** come only from structure (columns under group headers;
-ordered levels only when the headers are numbers or non-overlapping ranges in strictly rising or falling order;
-subgroups only from identical child headers or identical row labels in separate row groups).
+`statistical_role_unestablished`, returned with the cell's form; a blank cell, a dash and words are returned so too
+(`cell_form` `blank`, `dash`, `text`), each at its own position.
+
+**Group sizes.** A header holding `N = k` gives size k to every cell it heads (3.2). When two headers along the same
+axis both give a cell a size, the nearer one gives it only when the farther one is a spanning parent whose columns (or
+rows) each carry a sized child header below (or to the right of) it: the spanning total of 4.1. Otherwise the cell is
+refused, with `conflicting_denominators` when the sizes differ and `ambiguous_cell_association` when they agree (detail
+`several_size_headers`). A sized subheading row inside a group's column, for example, is refused, not read as replacing
+the group's size.
+
+**Which axis holds the groups.** The axis whose headers give sizes; when headers on both axes give sizes, no comparison
+is made (`comparison_unestablished`, detail `group_axis_unestablished`). With sizes in no header: sibling `n` and `N`
+columns make the columns groups; otherwise the count cells decide it (in practice `x/n` cells, the only form that
+carries its own total). When two or more sit in one row the columns are the groups, when two or more sit in one column
+the rows are, and when both happen no comparison is made. This rule is not in the task's text, which only says groups
+are the columns (or rows) with a group size; it is an open question for the owner (below).
+
+**Groups, order and subgroups** come only from structure, in both orientations:
+
+- groups: the columns (or rows) under group headers; ordered levels only when the headers are numbers or
+  non-overlapping ranges in strictly rising or falling order;
+- subgroups (3.3): two spanning headers (spanning columns when groups are columns, spanning rows when groups are rows)
+  whose child group headers are identical once their `N = k` parts are removed; or, with groups as columns, two row
+  groups (separate `tbody`) with identical row labels; or, with groups as rows, two row groups whose group rows are
+  identical once their `N = k` parts are removed. More than two such subgroups give no comparison
+  (`comparison_unestablished`, detail `more_than_two_subgroups`). A `colgroup` element is not read;
+- partitions (4.1): with groups as columns, rows in their own `tbody` or under one spanning row label; with groups as
+  rows, columns under one spanning column header that heads counts.
 
 **Assumptions.** Every fact lists the assumptions it needs, each `established`, `not_established` or `contradicted`:
 independent groups; one count per person; a yes-or-no outcome; the same follow-up in each group; disjoint subgroups;
@@ -111,7 +147,7 @@ pseudo-count (0.5 or any other) is ever added. A value that is not a finite numb
 | `risk_difference` | Newcombe method 10 (`newcombe_1998_method_10`) | Newcombe 1998, Stat Med 17:873-890 |
 | `risk_ratio` | Katz log (`katz_1978`); Koopman score (`koopman_1984`) | Katz et al. 1978, Biometrics 34:469-474; Koopman 1984, Biometrics 40:513-517 |
 | `odds_ratio` | Woolf (`woolf_1955`); exact conditional (`exact_conditional_cornfield_1956`) | Woolf 1955, Ann Hum Genet 19:251-253; Cornfield 1956, Proc. Third Berkeley Symp. 4:135-148 |
-| `trend_test` | Cochran-Armitage (`cochran_armitage_1954_1955`); exact conditional trend (`exact_conditional_trend`) | Cochran 1954, Biometrics 10:417-451; Armitage 1955, Biometrics 11:375-386 |
+| `ordered_score_statistic` | Cochran-Armitage (`cochran_armitage_1954_1955`); exact conditional (`exact_conditional_cochran_armitage`) | Cochran 1954, Biometrics 10:417-451; Armitage 1955, Biometrics 11:375-386 |
 | `direction_changes` | integer cross-multiplication (`integer_cross_multiplication`) | |
 | `difference_of_risk_differences`, `ratio_of_risk_ratios`, `ratio_of_odds_ratios` | MOVER (`mover_zou_donner_2008`); Altman-Bland (`altman_bland_2003`) | Zou and Donner 2008, Stat Med 27:1693-1702; Altman and Bland 2003, BMJ 326:219 |
 
@@ -124,7 +160,9 @@ import from the app); `tests/table-facts-statistics.test.ts` checks both give th
 odds ratio for the same table 0 to 0.6189905.
 
 Each fact carries its metric, method, inputs (the cells, with their roles), operands, value, interval and level, and its
-assumptions. No fact uses a verdict word.
+assumptions. No fact uses a verdict word: the score test across ordered levels is named `ordered_score_statistic`, its
+exact version `exact_conditional_cochran_armitage`, so that no metric or method name carries "trend", which the task
+lists among verdict words.
 
 **Reason codes** (`TABLE_FACT_REASONS`): `ambiguous_numeric_token`, `ambiguous_cell_association`,
 `article_table_binding_unestablished`, `statistical_role_unestablished`, `denominator_unavailable`,
@@ -134,7 +172,13 @@ assumptions. No fact uses a verdict word.
 `output_budget`.
 
 **Table statuses:** `facts_computed`, `no_fact_allowed`, `refused`, `unavailable`, `limit_reached`, `failed`. Every
-table found has exactly one, and the counts add up to `tables_found`.
+table found has exactly one, and the counts add up to `tables_found`. The document's own status is `incomplete` when a
+table is `limit_reached` or `failed`, or tables lie past the document limit; otherwise `complete`.
+
+These names stay out of the final check's report vocabulary (`apps/research-mcp/src/check-report-vocabulary.ts`): the
+runtime-only `table_facts` field and the table facts sources are not reports, and adding their words (such as `text`,
+`range`, `blank`, `dash`) would change what a stopped report masks. `scripts/generate-check-report-vocabulary.mts`
+leaves them out, so the generated vocabulary is the same as before this build.
 
 ## Delivery
 
@@ -145,10 +189,20 @@ change.
 
 - The first page carries an index of every table (ID, order, label, status, counts, page) of at most 2,000 bytes, then
   `index_more` ("and k more").
-- A table's entries are due on the page that completes its source block (with no block: the last page); what does not
-  fit moves to later pages.
+- A table's entries are due on the page that completes its source block; a table with no such block (an HTML table
+  with no caption, whose text is not a block) is due after the last source page (5.3). What does not fit moves to later
+  pages.
+- The room a table's entries have is the most that any page from its due page on leaves beside that page's own
+  segments; a page's room is never cut by a long segment elsewhere in the document.
 - `delivery` counts tables, facts and refusals delivered and remaining, apart from the source text's counts.
-- What can never fit a page is listed under `undelivered` with reason `output_budget`, and counted.
+- No page is added after the last source page: the source text's pages and what `exhausted` means stay as they are
+  (5.4). Entries still waiting when the text ends, and entries larger than any page's room, are listed under
+  `undelivered` with reason `output_budget`, and counted. With many tables at the end of a paper (or in a
+  `floats-group`, or HTML tables with no caption) this can be most of the facts: six 10-row tables of three groups at
+  the end of a short text deliver 250 of 900 facts in the tests. How to deliver them is an open question for the owner
+  (below).
+- A table whose facts fail the page schema (a value that is not a finite number, for example) is `failed` alone, with
+  detail `processing_error`; the other tables are still delivered.
 
 ## Limits
 
@@ -160,11 +214,12 @@ change.
 | Row or column span | 1,000 | `unsupported_table_structure` |
 | Cell text / caption characters | 2,000 / 4,000 | cut |
 | Notes per table | 100 | cut |
-| Facts per table / per document | 2,000 / 20,000 | `limit_reached`, counted |
+| Facts per table / per document | 2,000 / 20,000 | `limit_reached`, counted (detail `facts_per_table` or `facts_per_document`) |
 | A count or group size | 1,000,000,000 | `computation_limit` (detail `magnitude_limit`) |
-| Exact conditional trend work | 2,000,000 units | `computation_limit`; never falls back to the approximate test |
+| A level's score for the ordered score statistic | 15 significant digits, 15 decimals, at most 1,000,000,000 | `computation_limit` (detail `magnitude_limit`) |
+| Exact conditional score work | 2,000,000 units | `computation_limit`; never falls back to the approximate test |
 | Exact conditional odds-ratio support | 1,000,000 values | `computation_limit` |
-| Exact trend p written as a fraction | denominator of at most 64 digits | the fraction is left out, the decimal stays |
+| Exact score p written as a fraction | denominator of at most 64 digits | the fraction is left out, the decimal stays |
 | First-page index | 2,000 bytes | `index_more` |
 
 Tests in `tests/table-facts.test.ts` ("limits hold on hostile input") show they hold on hostile input in bounded time.
@@ -183,9 +238,23 @@ Tests in `tests/table-facts.test.ts` ("limits hold on hostile input") show they 
 It prints only PMC numbers, counts, reason codes, bytes, pages and times. A table "has a role established" when it has a
 fact, or a refusal that is only given after a symbol established a cell's role.
 
+## Open questions for the owner
+
+1. **Facts still due when the text ends.** No page follows the last source page, so those entries are counted and
+   listed as `output_budget`. Options: (a) facts-only continuation pages after the text, with their own cursor, which
+   changes what clients expect once `exhausted` is true; (b) placing such entries on earlier pages that have room, which
+   departs from 5.3's "on the page holding the table's source block"; (c) keep this build's `output_budget`.
+2. **HTML pages that show no admitted article.** Every table is refused today (`no_article_element`,
+   `article_element_not_identified`). Options: keep refusing; bind to `main` when the page has one; bind the whole page
+   when it holds no other region.
+3. **The group axis from `x/n` cells alone.** Is the rule above (cells sharing a row make the columns groups, cells
+   sharing a column make the rows groups, both give no comparison) acceptable, or should tables with no sized header get
+   no comparisons at all?
+
 ## Tests
 
-`tests/table-facts.test.ts` (fixtures A to H, JATS and HTML), `tests/table-facts-statistics.test.ts`,
-`tests/table-facts-html.test.ts` (HTML binding and the candidate route), `tests/table-facts-tool-chain.test.ts`
-(fixture I, the real tool chain). Every table and number in them is invented and built by code
-(`tests/helpers/table-facts-fixtures.ts`).
+`tests/table-facts.test.ts` (fixtures A to H, JATS and HTML, groups as columns and as rows),
+`tests/table-facts-statistics.test.ts`, `tests/table-facts-html.test.ts` (HTML binding and the candidate route),
+`tests/table-facts-delivery.test.ts` (pages, budget and undelivered counts through the real executor),
+`tests/table-facts-tool-chain.test.ts` (fixture I, the real tool chain, with the method audit and the final check).
+Every table and number in them is invented and built by code (`tests/helpers/table-facts-fixtures.ts`).

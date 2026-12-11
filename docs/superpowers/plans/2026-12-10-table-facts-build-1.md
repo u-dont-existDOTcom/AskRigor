@@ -7,14 +7,15 @@
    Image-only wrappers are unavailable; OASIS (CALS) tables and malformed or overlapping spans are refused with
    `unsupported_table_structure`. Keep cells, spans, headers, footnote links, labels, captions, notes and a stable
    locator. Find HTML tables of the page the candidate route admitted with parse5 7.3.0 (pinned exactly), and bind
-   each to the admitted article only when markup places it there: the whole page when it holds at most one `article`
-   element, else the one article whose own markup passes today's identity check; tables in regions the text extractor
-   leaves out, in an embedded-block admission, or outside the admitted article are refused with
-   `article_table_binding_unestablished`. PDF and supplied copies get `markup_unavailable`.
+   each to the admitted article only when markup places it inside the admitted article's element: the one `article`
+   element whose own markup passes today's identity check. Tables in regions the text extractor leaves out, in an
+   embedded-block admission, outside the admitted article, or in a page whose markup shows no admitted article are
+   refused with `article_table_binding_unestablished`. PDF and supplied copies get `markup_unavailable`.
 3. Read numbers in any script with the table's own decimal mark decided from its cells
    (`publisher-table-numbers.ts`); refuse undecidable tokens with `ambiguous_numeric_token`. Establish roles only from
    the closed list of symbols (x/n; x (p%); x (p) under a percent header; N = k and n = k in headers; sibling columns
-   headed exactly n and N), groups and subgroups only from structure, and list every assumption as not established.
+   headed exactly n and N), groups and subgroups only from structure (groups as columns and as rows), and list every
+   assumption as not established.
    Known misfires, which the assumption list is there to show: "n" meaning something else; a date such as 3/12 read as
    3 of 12; counts of eyes or episodes rather than people; percentages taken over the people with data, which show as a
    mismatch that is no error; "Group 1, 2, 3" read as ordered levels; a placebo column with no number left out of an
@@ -25,7 +26,9 @@
 5. Return the facts in a runtime-only `table_facts` field (version `table_facts/1`) of `acquire_open_full_text` and
    `continue_open_full_text`, planned page by page at acquisition inside the existing 34,000-byte page budget
    (`apps/research-mcp/src/actions/table-facts-delivery.ts`), with a first-page index of at most 2,000 bytes and a
-   delivery count kept apart from the source text's. Published schemas stay byte for byte.
+   delivery count kept apart from the source text's. Published schemas stay byte for byte, and so does the final
+   check's report vocabulary. No page is added after the last source page: what is still due there is counted as
+   `output_budget`, and how to deliver it is an open question for the owner.
 6. Gate it behind `ASKRIGOR_TABLE_FACTS` (off, trial, dev; on acts as off), decided at acquisition from the caller's
    account; with it off the parser is never called and the result is today's. Add `tableFacts` to the test windows.
    Document the switch in `infra/living-evidence-production/README.md` and `docs/table-facts.md`.
