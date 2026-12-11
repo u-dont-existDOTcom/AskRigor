@@ -397,9 +397,9 @@ export const atlasReviewInputShape = {
       "removed\" with the date; on a finding already withdrawn it needs no note. Either also erases its links' " +
       "rationale, and its question when no other finding uses it."),
   confirm: z.boolean().optional()
-    .describe("accept_finding, edit_finding: true only after the owner said to accept anyway what the checks flagged. " +
-      "forget_card: true only after the owner read why the call asked for it. delete_all_youtube_findings: true only " +
-      "after the owner said to delete every held YouTube finding, as when YouTube asks."),
+    .describe("accept_finding, edit_finding: true records that the owner chose to accept anyway what the checks " +
+      "flagged. forget_card: that the owner read why the call asked for it. delete_all_youtube_findings: that the " +
+      "owner asked to delete every held YouTube finding, as when YouTube asks."),
   relation: z.enum([...ATLAS_LINK_RELATIONS, "unlink"]).optional()
     .describe("link_findings: atlasNumber same_as, narrows, contradicts or replaces the finding named by to; unlink " +
       "withdraws their link."),

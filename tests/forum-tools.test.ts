@@ -55,11 +55,14 @@ afterEach(async () => {
   vi.unstubAllEnvs();
 });
 describe("forum tools", () => {
-  it("publishes both forum readers as First choice", async () => {
+  // W45, part 2: the descriptions say what each tool does; that AskRigor's forum tools come first is HRP's rule ("Where
+  // AskRigor's search_reddit_threads and read_forum_thread are available, use them first").
+  it("publishes both forum readers by what they do", async () => {
     const { tools } = await (await client()).listTools();
-    for (const name of ["read_forum_thread", "search_reddit_threads"]) {
-      expect(tools.find((tool) => tool.name === name)?.description).toMatch(/^First choice/u);
-    }
+    const description = (name: string) => tools.find((tool) => tool.name === name)?.description;
+    expect(description("read_forum_thread")).toMatch(/^Reads one public forum page, or a Reddit thread /u);
+    expect(description("search_reddit_threads")).toMatch(/^Searches Reddit threads with deidentified research words, /u);
+    for (const name of ["read_forum_thread", "search_reddit_threads"]) expect(description(name)).not.toContain("First choice");
   });
   it("reports complete when the reader returns every comment despite all_comments_collected false", async () => {
     const reader = createRedditReaderClient({ target: "synthetic@reader.invalid", keyFile: "/synthetic/key",

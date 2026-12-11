@@ -13,7 +13,8 @@ export const saveResearchFindingsInputSchema = z.object({
   findings_card: findingsCardSchema.describe("The card exactly as the last finalize_research call checked it."),
   finalization_receipt: z.string().trim().min(1).max(RESEARCH_RECEIPT_MAX_CHARACTERS)
     .describe("The finalization_receipt that call returned."),
-  user_consent: z.literal("yes_to_this_save").describe("Only after the user said yes to saving these findings."),
+  user_consent: z.literal("yes_to_this_save").describe("The user's yes to saving these findings; the call is refused " +
+    "without it."),
   reported_model: z.string().trim().min(1).max(80).optional()
     .describe("Your model's name as your app reports it; stored as reported, not verified.")
 }).strict();

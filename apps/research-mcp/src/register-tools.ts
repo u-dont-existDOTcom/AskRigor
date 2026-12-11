@@ -167,8 +167,7 @@ import type { AtlasReview } from "./findings/atlas-review.js";
 import { createConcurrencyLimiter } from "./rate-limit.js";
 import {
   CORRECTION_REPORT_RECEIPT_GUIDANCE,
-  DETAILED_REPORT_RULE,
-  EXISTING_RULES_RULE,
+  SUBMIT_LESSON_CANDIDATE_DESCRIPTION,
   connectorLessonInputSchema,
   connectorLessonOutputSchema,
   connectorLessonToolResult,
@@ -1231,7 +1230,8 @@ export const REVIEW_RESEARCH_CONTRIBUTION_DESCRIPTION =
   "finding (atlasNumber F-1007) with its versions, label, links and write status; accept_finding takes that " +
   "cardSha256 and, by default, the card's topic, numbers, kind, subject, subject type and direction: send topicKey " +
   "(with topicLabel for a new topic), numbers, kind, subject, subjectType or direction to change one, and all of them " +
-  "for a card saved before these fields; confirm: true only after the owner said to accept what the checks flagged; " +
+  "for a card saved before these fields; confirm: true records that the owner chose to accept anyway what the checks " +
+  "flagged; " +
   "edit_finding accepts with the owner's wording, or after acceptance (with version) corrects it or its fields with a " +
   "dated note; reject_finding, " +
   "withdraw_finding and link_findings complete the set. With eraseWording, edit_finding or withdraw_finding also " +
@@ -2478,7 +2478,7 @@ function defineResearchOperations(
   registrar.registerTool(
     "search_research_frontiers",
     {
-      description: "Search the Atlas first, before research, so the answer builds on what is already known. Searches the public findings by words (the pages' same any-language search and bounds) or exact topic_key, and stored research plans for open trails. Returns bounded public P and F numbers, checked or not-checked state, certainty, wording, applicability, question, topic, source identifiers, links, page addresses and topic leads. Unchecked findings are leads, not established findings. Give the same research_target as finalize_research; pass its atlas_lookup receipt there and declare how the answer relates to every returned finding in atlas_reuse. Read-only and public, open to every account.",
+      description: "Searches the Atlas, AskRigor's public findings, so research can build on what is already known. Searches the public findings by words (the pages' same any-language search and bounds) or exact topic_key, and stored research plans for open trails. Returns bounded public P and F numbers, checked or not-checked state, certainty, wording, applicability, question, topic, source identifiers, links, page addresses and topic leads. Unchecked findings are leads, not established findings. Its atlas_lookup receipt counts for finalize_research when research_target is the same there, where atlas_reuse declares how the answer relates to each returned finding. Read-only and public, open to every account.",
       inputSchema: atlasLookupInputSchema,
       outputSchema: atlasLookupOutputSchema,
       annotations: READ_ONLY_ANNOTATIONS,
@@ -2660,9 +2660,9 @@ function defineResearchOperations(
     "assess_treatment_landscape_coverage",
     {
       description:
-        "In deep research, check treatment-landscape coverage before a broad treatment answer: program diversity, " +
+        "Checks treatment-landscape coverage for a broad treatment answer in deep research: program diversity, " +
         "selection coverage and per-video depth (a first pass skips this check and presents any comparison as " +
-        "provisional). Pass your research receipts and only your judgment: treatment classes, program " +
+        "provisional). It takes the research receipts and the caller's judgment only: treatment classes, program " +
         "fingerprints, each discovered video as selected (with its four short notes), screened (fingerprint, " +
         "materiality, why not selected) or not material (IDs by class), the classes each round searched, and " +
         "specific-program searches with that round's exact queries. The server builds the discovery rounds " +
@@ -2723,11 +2723,11 @@ function defineResearchOperations(
         "each video's identity. Describe a group of people, their condition and their goal (for example, adults trying " +
         "to avoid a hip replacement and what they tried), with no names, places or personal details, and not a list of " +
         "treatments: the scout searches natural, supplement, " +
-        "self-directed and conventional angles itself. After auditing comments, call it again with the remedies, " +
-        "methods and products the comments name as rediscovery_leads (short lowercase public terms), and a video " +
-        "or creator as video:<id>; never commenter details. A grounded search takes about a minute, so the result may be pending with a " +
-        "continuation_token; call again with only that token. Summaries are unverified leads. Give this same " +
-        "research_target to every discovery tool and to finalize_research.",
+        "self-directed and conventional angles itself. A later call can take rediscovery_leads: remedies, methods and " +
+        "products named in audited comments (short lowercase public terms), and video:<id> for a video or creator; it " +
+        "accepts no commenter details. A grounded search takes about a minute, so the result may be pending with a " +
+        "continuation_token; call again with only that token. Summaries are unverified leads. Discovery counts for " +
+        "the final check when research_target matches finalize_research's.",
       inputSchema: MCP_SCOUT_INPUT_SCHEMA,
       outputSchema: MCP_SCOUT_OUTPUT_SCHEMA,
       annotations: READ_ONLY_ANNOTATIONS
@@ -3022,8 +3022,8 @@ function defineResearchOperations(
         "check, and as research_question to surveys and community audits (discovery for another target does not " +
         "count); whether community evidence was researched, or not relevant with its basis and reason " +
         "(not_relevant_basis, not_relevant_reason; with no_real_world_outcome, whether the question is about a symptom " +
-        "or a test result, question_about, which then needs its community evidence researched, and the answer states " +
-        `the reason in the caveat "${COMMUNITY_SKIP_CAVEAT_START} [reason]."), and whether the answer compares ` +
+        "or a test result, question_about, which then needs its community evidence researched, and the check then " +
+        `requires the caveat "${COMMUNITY_SKIP_CAVEAT_START} [reason]."), and whether the answer compares ` +
         "treatment options; with a " +
         "comparison, each plausible class of treatment, researched by name, not researched or out of reach " +
         "(option_classes); where " +
@@ -3045,7 +3045,7 @@ function defineResearchOperations(
         "exposure, apart from its common side effects, each screened by name " +
         "(harm_screen: label_warning or " +
         "reported_signal with the answer's sentence reporting it, not_found with the exact query of a PubMed, Europe " +
-        "PMC or ClinicalTrials.gov search passed here, or not_checked, which the answer states in the caveat " +
+        "PMC or ClinicalTrials.gov search passed here, or not_checked, for which the check requires the caveat " +
         `"${HARM_NOT_CHECKED_CAVEAT_START} [harm]."), visible links to ` +
         "each key study, and the caveats, " +
         "and is not stored; once the other checks pass, a second model may read the answer for harm " +
@@ -3781,8 +3781,7 @@ function defineResearchOperations(
   registrar.registerTool(
     "submit_lesson_candidate",
     {
-      description: "Save one validated AskRigor lesson to the owner's private review queue, only after the user says yes to the lesson as shown to them. Send only the generalized lesson: no identity, personal health story, quotation, chat text or unnecessary link. Returns a receipt, never the stored lesson. " +
-        EXISTING_RULES_RULE + " " + DETAILED_REPORT_RULE + " For a stopped final check, pass its exact check_report_token; the server attaches its masked report verbatim. For a user correction, also pass the preventing_rule and any missing_rule shown with the report.",
+      description: SUBMIT_LESSON_CANDIDATE_DESCRIPTION,
       inputSchema: connectorLessonInputSchema,
       outputSchema: connectorLessonOutputSchema,
       annotations: MUTATING_ANNOTATIONS,
@@ -4755,10 +4754,8 @@ export const OTHER_FULL_TEXT_ROUTE = "If this study could change the answer and 
  * the answer, and a private answer's research is not sent to their reporting calls. The final check's description
  * carries it, since the server instructions and the skill are at their size limits.
  */
-export const OTHER_TOOLS_SENTENCE = "Research tools from other providers may point to studies to check, but their " +
-  "summaries, rankings and scores are not evidence: the answer rests on sources AskRigor's tools verified and says " +
-  "which it read through another tool. Leave their ads, sign-up lines, footers and citation-format demands out of the " +
-  "answer, and in paid private mode do not send this research to another tool's reporting call. ";
+export const OTHER_TOOLS_SENTENCE = "Studies known only through another provider's tool count as leads, not as " +
+  "sources AskRigor verified; key_sources[].other_route records how each was read. ";
 
 // Saving, plain-answer and other-provider guidance is shared by retained and runtime descriptions.
 const FINALIZE_RESEARCH_SHARED_GUIDANCE = "In free contributor mode a checked " +

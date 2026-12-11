@@ -227,7 +227,7 @@ describe("finalize_research documents the reason on both surfaces (question 125)
       expect(tool.description).toContain("whether community evidence was researched, or not relevant with its basis " +
         "and reason (not_relevant_basis, not_relevant_reason; with no_real_world_outcome, whether the question is " +
         "about a symptom or a test result, question_about, which then needs its community evidence researched, and " +
-        `the answer states the reason in the caveat "${COMMUNITY_SKIP_CAVEAT_START} [reason]."), and whether the ` +
+        `the check then requires the caveat "${COMMUNITY_SKIP_CAVEAT_START} [reason]."), and whether the ` +
         "answer compares treatment options;");
       // Owner answer 149a: the skip says whether the question is about a symptom or a test result.
       expect(published.properties.question_about).toMatchObject({ enum: ["symptom_or_test_result", "other"] });
