@@ -10,8 +10,12 @@ import { GEMINI_PUBLISHED_LATER_INPUTS } from "./gemini-published-inputs.js";
 import { RESEARCH_OPERATIONS } from "./register-tools.js";
 
 const GEMINI_DESCRIPTION_MAX_CHARACTERS = 170;
-// Leave room below the transport's 25,000-byte limit.
+// Leave room below the transport's 25,000-byte limit. With the final check on, owner answer 499a (11 Dec 2026) raised
+// the budget from 24,500 to 24,700 bytes for the AI's note on six literature tools (GEMINI_NOTE_TOOLS). The catalog
+// served with the switch unset keeps 24,500, so it stays as released: more room there would keep a later_inputs envelope
+// it omits today. Why the margin below 25,000 was set at 500 bytes is not recorded.
 const GEMINI_CATALOG_MAX_BYTES = 24_500;
+const GEMINI_FINAL_CHECK_CATALOG_MAX_BYTES = 24_700;
 const GEMINI_DESCRIPTION_MIN_CHARACTERS = 64;
 const LESSON_TOOL = "submit_lesson_candidate";
 const LESSON_DESCRIPTION = "Report an AskRigor bug, preference, or feature request. Show the de-identified report first " +
@@ -65,8 +69,8 @@ const FINALIZATION_ONLY_INPUTS: Readonly<Record<string, readonly string[]>> = {
 };
 
 // The version tool's title and safe-to-repeat mark (bug report ARL-0131) wait for room in this catalog, which was
-// 16 bytes under its budget when they were added to the other lists: Gemini keeps the read-only marks it had until
-// the owner chooses how to make room (owner answer 484b's build).
+// 16 bytes under its budget when they were added to the other lists: Gemini keeps the read-only marks it had. Owner
+// answer 499a spent the room it added on the AI's note and did not add these here.
 const GEMINI_HELD_ANNOTATIONS: Readonly<Record<string, readonly string[]>> = {
   get_protocol_manifest: ["title", "idempotentHint"],
 };
@@ -124,7 +128,8 @@ export function installGeminiCompatibleToolCatalog(server: McpServer, finalCheck
   // Owner answer 189a permits Gemini-only envelope omissions if every envelope cannot fit. Preserve every
   // existing tool/input; at the minimum tool-description length, omit envelopes from the end of this fixed order.
   // The served-list fixture records the exact omissions, so a release cannot silently change them.
-  while (Buffer.byteLength(JSON.stringify({ tools: compactTools(GEMINI_DESCRIPTION_MIN_CHARACTERS) }), "utf8") >= GEMINI_CATALOG_MAX_BYTES) {
+  const maxBytes = finalCheck ? GEMINI_FINAL_CHECK_CATALOG_MAX_BYTES : GEMINI_CATALOG_MAX_BYTES;
+  while (Buffer.byteLength(JSON.stringify({ tools: compactTools(GEMINI_DESCRIPTION_MIN_CHARACTERS) }), "utf8") >= maxBytes) {
     const tool = fullTools.findLast(({ inputSchema }) =>
       Object.hasOwn(inputSchema.properties as Record<string, unknown>, "later_inputs"));
     if (tool === undefined) {
@@ -138,7 +143,7 @@ export function installGeminiCompatibleToolCatalog(server: McpServer, finalCheck
   // Keep every tool and input; reduce description length only as needed.
   let descriptionLimit = GEMINI_DESCRIPTION_MAX_CHARACTERS;
   let tools = compactTools(descriptionLimit);
-  while (Buffer.byteLength(JSON.stringify({ tools }), "utf8") >= GEMINI_CATALOG_MAX_BYTES) {
+  while (Buffer.byteLength(JSON.stringify({ tools }), "utf8") >= maxBytes) {
     descriptionLimit -= 5;
     if (descriptionLimit < GEMINI_DESCRIPTION_MIN_CHARACTERS) {
       throw new Error("Gemini tool catalog exceeds its byte budget with complete inputs");

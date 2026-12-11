@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { frozenSurfaceServer, servedToolList } from "../scripts/freeze-tool-lists.mts";
+import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
 
 // Owner answer 484b (10 Dec 2026): the tool-list fixes that were waiting go out in the same refresh as #648's list
 // change, so each app refreshes once (docs/superpowers/plans/2026-12-10-waiting-tool-list-fixes.md).
@@ -64,5 +65,29 @@ describe("get_protocol_manifest's title and safe-to-repeat mark", () => {
     const manifest = await tool("gemini", "get_protocol_manifest");
     expect(manifest).not.toHaveProperty("title");
     expect(manifest.annotations).toEqual({ readOnlyHint: true, destructiveHint: false, openWorldHint: false });
+  });
+});
+
+// Owner answer 499a (11 Dec 2026): the AI's own note on Gemini's six literature tools only, with the budget of its
+// catalog with the final check on raised to 24,700 bytes; Gemini's descriptions unchanged.
+describe("Gemini's research_note", () => {
+  const LITERATURE_TOOLS = ["search_pubmed", "search_europe_pmc", "acquire_open_full_text", "continue_open_full_text",
+    "validate_study_method_audit", "validate_review_method_audit"];
+  const noted = (tools: Awaited<typeof lists.gemini>) =>
+    tools.filter(({ inputSchema }) => Object.hasOwn(inputSchema.properties ?? {}, "research_note")).map(({ name }) => name);
+
+  it("is on exactly the six literature tools, as a plain string, and on no other tool", async () => {
+    expect(noted(await lists.gemini)).toEqual(LITERATURE_TOOLS);
+    for (const name of LITERATURE_TOOLS) {
+      expect((await input("gemini", name)).properties!.research_note).toEqual({ type: "string" });
+      expect((await tool("gemini", name)).inputSchema.required ?? []).not.toContain("research_note");
+    }
+    expect(Buffer.byteLength(JSON.stringify({ tools: await lists.gemini }))).toBeLessThan(24_700);
+  });
+
+  it("is on neither the main nor the Claude list, nor Gemini's catalog with the final check off", async () => {
+    expect(noted(await lists.mcp)).toEqual([]);
+    expect(noted(await lists.claude)).toEqual([]);
+    expect(noted(await servedToolList(createAskRigorServer("gemini", { geminiFinalCheckMode: "off" })))).toEqual([]);
   });
 });
