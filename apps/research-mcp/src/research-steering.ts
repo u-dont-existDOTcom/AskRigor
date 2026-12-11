@@ -1661,7 +1661,7 @@ export function planResearch(
   // is, each at its range's middle, while the total stays within the check-back allowance, or the first such task alone
   // when even it is longer; with the person's go-ahead for everything, every open task, whatever it could change and
   // however long. The person's marks (person_asked) take no part in it.
-  // Owner answer 497b: nor do the paid planner's additions, so none of them can take the place of the AI's own task.
+  // Owner answer 497b: nor do the paid planner's additions, so none of them can take the place of one of the AI's tasks.
   const addition = (n: number): boolean => additions?.has(n) === true;
   const taken = ({ could_change }: PlannedTask, asLight: boolean): boolean =>
     asLight || goAhead === "all" || could_change !== "detail";
