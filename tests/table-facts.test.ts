@@ -586,3 +586,51 @@ describe("JATS only", () => {
     expect(new Set(document.tables.map((table) => table.table_id)).size).toBe(document.tables.length);
   });
 });
+
+describe("limits hold on hostile input", () => {
+  beforeEach(() => { format = "jats"; });
+  const timed = <T>(run: () => T): { value: T; ms: number } => {
+    const started = performance.now();
+    const value = run();
+    return { value, ms: performance.now() - started };
+  };
+
+  it("refuses counts and group sizes above the magnitude limit", () => {
+    const document = read([tableWrap({ head: [["", "Group A (N = 2000000000)", "Group B (N = 149)"]],
+      bodies: [[["Outcome", "37 (0.0%)", "19 (12.8%)"]]] })]);
+    expect(document.tables[0]!.refusals.some((refusal) => refusal.reason === "computation_limit" &&
+      refusal.detail === "magnitude_limit")).toBe(true);
+    expect(facts(document, "risk_difference")).toHaveLength(0);
+  });
+
+  it("stops the exact odds-ratio interval at its support limit, quickly", () => {
+    const { value: document, ms } = timed(() => read([tableWrap({ head: [["", "Group A", "Group B"]],
+      bodies: [[["Outcome", "5/900000000", "899999990/900000000"]]] })]));
+    expect(facts(document, "odds_ratio")).toHaveLength(0);
+    expect(document.tables[0]!.refusals.some((refusal) => refusal.reason === "computation_limit" &&
+      refusal.metric === "odds_ratio")).toBe(true);
+    expect(facts(document, "risk_difference")).toHaveLength(1);
+    expect(ms).toBeLessThan(5_000);
+  });
+
+  it("stops the exact trend test at its work limit, quickly, with no approximate test instead", () => {
+    const { value: document, ms } = timed(() => read([tableWrap({
+      head: [["", "0 mg (N = 3)", "1 mg (N = 2000)", "2 mg (N = 2000)", "3 mg (N = 2000)"]],
+      bodies: [[["Events", "0 (0.0%)", "1000 (50.0%)", "1000 (50.0%)", "1000 (50.0%)"]]] })]));
+    expect(facts(document, "trend_test")).toHaveLength(0);
+    expect(document.tables[0]!.refusals.some((refusal) => refusal.reason === "computation_limit" &&
+      refusal.metric === "trend_test")).toBe(true);
+    expect(ms).toBeLessThan(5_000);
+  });
+
+  it("counts tables past the document limit and refuses spans past the span limit", () => {
+    const tiny = tableWrap({ head: [["", "A"]], bodies: [[["x", "1"]]] });
+    const span = tableWrap({ label: "Table S", bodies: [[[{ text: "x", colspan: 1001 }]]] });
+    const document = read([span, ...Array.from({ length: 305 }, () => tiny)]);
+    expect(document.tables_found).toBe(306);
+    expect(document.tables_beyond_limit).toBe(6);
+    expect(document.status).toBe("incomplete");
+    expect(Object.values(document.statuses).reduce((sum, count) => sum + count, 0)).toBe(306);
+    expect(document.tables[0]).toMatchObject({ status: "refused", reason: "unsupported_table_structure", detail: "invalid_span" });
+  });
+});

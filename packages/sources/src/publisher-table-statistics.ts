@@ -31,8 +31,14 @@
 export const Z_95 = 1.959963984540054;
 /** The 95th percentile of the chi-square distribution with one degree of freedom, z squared (3.841459...). */
 export const CHI_SQUARE_95 = Z_95 * Z_95;
-/** The exact conditional trend test stops after this many dynamic-programming steps (docs/table-facts.md). */
+/**
+ * The exact conditional trend test stops after this much work (docs/table-facts.md): one unit per dynamic-programming
+ * step and per 64 bits of the integers it adds and multiplies (at most log2 C(N, X) bits), so a large table reaches the
+ * limit in bounded time and memory instead of running on.
+ */
 export const EXACT_TREND_WORK_LIMIT = 2_000_000;
+/** The exact conditional odds-ratio interval sums over at most this many values of the first cell. */
+export const EXACT_ODDS_RATIO_SUPPORT_LIMIT = 1_000_000;
 
 export type TypedValue = number | { kind: "infinite"; sign: 1 | -1 } | { kind: "undefined" };
 export const POSITIVE_INFINITY: TypedValue = Object.freeze({ kind: "infinite", sign: 1 }) as TypedValue;
@@ -161,26 +167,24 @@ export function koopmanRiskRatioInterval(a: number, n1: number, b: number, n0: n
   return { lower, upper };
 }
 
-/** Natural logarithms of k! for k = 0..n. */
-function logFactorials(n: number): Float64Array {
-  const table = new Float64Array(n + 1);
-  for (let k = 2; k <= n; k += 1) table[k] = table[k - 1]! + Math.log(k);
-  return table;
-}
-
 /**
  * The exact conditional (Fisher) 95% interval for the odds ratio of the 2x2 table [[a, n1-a], [b, n0-b]]: with the
  * margins fixed, a follows Fisher's noncentral hypergeometric distribution; the lower limit is where P(A >= a) = 0.025
  * (0 when a is the smallest possible value) and the upper where P(A <= a) = 0.025 (infinite when a is the largest).
+ * The weights C(n1, k) C(n0, X - k) are kept as logarithms relative to the first one, built by their ratios from one k to
+ * the next, so no factorial table of the group sizes is needed. Past EXACT_ODDS_RATIO_SUPPORT_LIMIT values of k it
+ * stops with computation_limit.
  */
-export function exactConditionalOddsRatioInterval(a: number, n1: number, b: number, n0: number): Interval {
+export function exactConditionalOddsRatioInterval(a: number, n1: number, b: number, n0: number):
+  Interval | { limit: "computation_limit" } {
   const events = a + b;
   const low = Math.max(0, events - n0);
   const high = Math.min(n1, events);
-  const factorials = logFactorials(n1 + n0);
-  const logChoose = (n: number, k: number) => factorials[n]! - factorials[k]! - factorials[n - k]!;
-  const base: number[] = [];
-  for (let k = low; k <= high; k += 1) base.push(logChoose(n1, k) + logChoose(n0, events - k));
+  if (high - low + 1 > EXACT_ODDS_RATIO_SUPPORT_LIMIT) return { limit: "computation_limit" };
+  const base: number[] = [0];
+  for (let k = low; k < high; k += 1) {
+    base.push(base[base.length - 1]! + Math.log(n1 - k) - Math.log(k + 1) + Math.log(events - k) - Math.log(n0 - events + k + 1));
+  }
   // P(A >= a) (upperTail) or P(A <= a) at the odds ratio exp(logPsi).
   const tail = (logPsi: number, upperTail: boolean): number => {
     let maximum = -Infinity;
@@ -256,11 +260,14 @@ export function cochranArmitage(counts: readonly number[], sizes: readonly numbe
   return { z, p: twoSidedP(z) };
 }
 
-/** Whether every expected count n_i * pbar and n_i * (1 - pbar) is at least 5, compared exactly. */
+/** Whether every expected count n_i * pbar and n_i * (1 - pbar) is at least 5, compared exactly (big integers). */
 export function trendExpectedCountsAtLeastFive(counts: readonly number[], sizes: readonly number[]): boolean {
-  const total = sizes.reduce((sum, value) => sum + value, 0);
-  const events = counts.reduce((sum, value) => sum + value, 0);
-  return sizes.every((n) => n * events >= 5 * total && n * (total - events) >= 5 * total);
+  const total = BigInt(sizes.reduce((sum, value) => sum + value, 0));
+  const events = BigInt(counts.reduce((sum, value) => sum + value, 0));
+  return sizes.every((size) => {
+    const n = BigInt(size);
+    return n * events >= 5n * total && n * (total - events) >= 5n * total;
+  });
 }
 
 /** A ratio of two non-negative big integers as the nearest double. */
@@ -295,15 +302,25 @@ export function exactConditionalTrend(counts: readonly number[], sizes: readonly
   const observed = statistic(counts.reduce((sum, x, index) => sum + BigInt(x) * integerScores[index]!, 0n));
   const remainingCapacity = sizes.map((_, index) => sizes.slice(index).reduce((sum, value) => sum + value, 0));
   let states = new Map<string, { count: number; sum: bigint; weight: bigint }>([["0|0", { count: 0, sum: 0n, weight: 1n }]]);
+  // Every weight is at most C(N, X) <= (e N / K)^K with K = min(X, N - X): a step on integers of that many bits costs
+  // one unit per 64 of them.
+  const smaller = Math.min(events, total - events);
+  const log2Choose = Math.min(total, smaller * Math.log2(Math.E * total / smaller));
+  const stepCost = 1 + Math.ceil(log2Choose / 64);
   let work = 0;
   for (const [index, n] of sizes.entries()) {
+    // No group takes more than X events: its binomials are needed up to min(n, X) only.
     const choose: bigint[] = [1n];
-    for (let k = 1; k <= n; k += 1) choose.push(choose[k - 1]! * BigInt(n - k + 1) / BigInt(k));
+    for (let k = 1; k <= Math.min(n, events); k += 1) {
+      work += stepCost;
+      if (work > workLimit) return { limit: "computation_limit" };
+      choose.push(choose[k - 1]! * BigInt(n - k + 1) / BigInt(k));
+    }
     const next = new Map<string, { count: number; sum: bigint; weight: bigint }>();
     const after = index + 1 < sizes.length ? remainingCapacity[index + 1]! : 0;
     for (const state of states.values()) {
       for (let y = 0; y <= n && state.count + y <= events; y += 1) {
-        work += 1;
+        work += stepCost;
         if (work > workLimit) return { limit: "computation_limit" };
         const count = state.count + y;
         if (events - count > after) continue;

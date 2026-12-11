@@ -55,8 +55,15 @@ export const TABLE_FACT_METHODS = [
 ] as const;
 export type TableFactMethod = (typeof TABLE_FACT_METHODS)[number];
 
-/** Limits on the facts of one table and one document (docs/table-facts.md). */
-export const TABLE_FACT_LIMITS = Object.freeze({ factsPerTable: 2_000, factsPerDocument: 20_000, refusalCells: 40 });
+/**
+ * Limits on the facts of one table and one document (docs/table-facts.md). A count or group size above `magnitude` is
+ * refused with computation_limit, so every product of two of them stays an exact integer in the arithmetic below.
+ */
+export const TABLE_FACT_LIMITS = Object.freeze({ factsPerTable: 2_000, factsPerDocument: 20_000, refusalCells: 40,
+  magnitude: 1_000_000_000 });
+const MAGNITUDE = BigInt(TABLE_FACT_LIMITS.magnitude);
+/** An exact trend p is written as a fraction only while its denominator has at most this many digits. */
+const EXACT_FRACTION_DIGITS = 64;
 
 export interface TableFactInput { row: number; column: number; text: string; role: string }
 export interface TableFact {
@@ -333,7 +340,7 @@ class TableComputation {
   private readonly refusals = new Map<string, TableRefusal>();
   private readonly decision: DecimalMarkDecision;
   private readonly readings = new Map<number, CellReading>();
-  private readonly sizes = new Map<number, { size?: number; conflicting?: boolean }>();
+  private readonly sizes = new Map<number, { size?: number; conflicting?: boolean; overLimit?: boolean }>();
   private readonly counts: CountCell[] = [];
 
   constructor(private readonly table: FoundTable, private readonly factLimit: number) {
@@ -423,7 +430,7 @@ class TableComputation {
   }
 
   /** The size k a header cell gives by N = k or n = k, or that it gives two different sizes. */
-  private headerSize(cell: TableCell): { size?: number; conflicting?: boolean } {
+  private headerSize(cell: TableCell): { size?: number; conflicting?: boolean; overLimit?: boolean } {
     const found = this.sizeTokens(cell);
     // A size written with a token whose decimal mark this table does not decide is refused, never read either way.
     if (this.sizeTokens(cell, true).length > found.length) {
@@ -431,13 +438,18 @@ class TableComputation {
     }
     const values = new Set(found.map(({ value }) => value));
     if (values.size > 1) return { conflicting: true };
+    if (found.some(({ overLimit }) => overLimit === true)) {
+      this.refuse("computation_limit", cell, { detail: "magnitude_limit" });
+      return { overLimit: true };
+    }
     return values.size === 1 ? { size: [...values][0]! } : {};
   }
 
-  private sizeTokens(cell: TableCell, includeRefused = false): Array<{ value: number; start: number; end: number }> {
+  private sizeTokens(cell: TableCell, includeRefused = false):
+    Array<{ value: number; start: number; end: number; overLimit?: boolean }> {
     const text = normalizeText(cell.number_text);
     const tokens = numberTokens(text);
-    const found: Array<{ value: number; start: number; end: number }> = [];
+    const found: Array<{ value: number; start: number; end: number; overLimit?: boolean }> = [];
     const pattern = /(?<![\p{L}\p{N}])[Nn]\s*[=＝]\s*/gu;
     for (const match of text.matchAll(pattern)) {
       const end = match.index + match[0].length;
@@ -457,7 +469,8 @@ class TableComputation {
         start = before.length - 1;
         stop = text.length - after.length + 1;
       }
-      found.push({ value: Number(reading.value.digits), start, end: stop });
+      found.push({ value: Number(reading.value.digits), start, end: stop,
+        ...(reading.value.digits > MAGNITUDE ? { overLimit: true } : {}) });
     }
     return found;
   }
@@ -482,7 +495,7 @@ class TableComputation {
   private nearestSized(indices: readonly number[], axis: "column" | "row"): { header?: TableCell; ambiguous?: boolean } {
     const sized = indices.map((index) => this.cell(index)).filter((cell) => {
       const size = this.sizes.get(cell.index);
-      return size?.size !== undefined || size?.conflicting === true;
+      return size?.size !== undefined || size?.conflicting === true || size?.overLimit === true;
     });
     if (sized.length === 0) return {};
     const reach = (cell: TableCell) => axis === "column" ? cell.row + cell.row_span : cell.column + cell.column_span;
@@ -620,6 +633,11 @@ class TableComputation {
       }
       const headers = [columnSized.header, rowSized.header].filter((header): header is TableCell => header !== undefined);
       const headerSizes = headers.map((header) => this.sizes.get(header.index)!);
+      if (candidate.events > TABLE_FACT_LIMITS.magnitude || (candidate.ownSize ?? 0) > TABLE_FACT_LIMITS.magnitude ||
+          headerSizes.some((size) => size.overLimit === true)) {
+        this.refuse("computation_limit", cell, { detail: "magnitude_limit" });
+        continue;
+      }
       if (headerSizes.some((size) => size.conflicting === true)) {
         this.refuse("conflicting_denominators", cell, { detail: "header_gives_two_sizes" });
         continue;
@@ -819,17 +837,24 @@ class TableComputation {
         interval: { lower: typedRound(koopman.lower), upper: typedRound(koopman.upper), level: 0.95 }, assumptions });
     }
     const oddsRatio = b === 0 ? POSITIVE_INFINITY : round((a * (n0 - b)) / (b * (n1 - a)));
+    // Products of two counts can pass 2^53: the exact fraction is written from big integers.
+    const oddsExact = `${BigInt(a) * BigInt(n0 - b)}/${BigInt(b) * BigInt(n1 - a)}`;
     if (large) {
       const woolf = woolfOddsRatio(a, n1, b, n0);
       this.add({ metric: "odds_ratio", method: "woolf_1955", inputs, operands, value: oddsRatio,
-        exact: `${a * (n0 - b)}/${b * (n1 - a)}`,
+        exact: oddsExact,
         interval: { lower: round(woolf.lower), upper: round(woolf.upper), level: 0.95 },
         details: { log_value: round(woolf.logRatio), log_standard_error: round(woolf.standardError) }, assumptions });
     } else {
       const exact = exactConditionalOddsRatioInterval(a, n1, b, n0);
-      this.add({ metric: "odds_ratio", method: "exact_conditional_cornfield_1956", inputs, operands, value: oddsRatio,
-        exact: `${a * (n0 - b)}/${b * (n1 - a)}`,
-        interval: { lower: typedRound(exact.lower), upper: typedRound(exact.upper), level: 0.95 }, assumptions });
+      if ("limit" in exact) {
+        this.refuse("computation_limit", first.cell, { metric: "odds_ratio" });
+        this.refuse("computation_limit", second.cell, { metric: "odds_ratio" });
+      } else {
+        this.add({ metric: "odds_ratio", method: "exact_conditional_cornfield_1956", inputs, operands, value: oddsRatio,
+          exact: oddsExact,
+          interval: { lower: typedRound(exact.lower), upper: typedRound(exact.upper), level: 0.95 }, assumptions });
+      }
     }
   }
 
@@ -933,9 +958,11 @@ class TableComputation {
           value: UNDEFINED_VALUE, p_value: UNDEFINED_VALUE, details: { ...details, undefined_reason: result.undefined },
           assumptions });
       } else {
+        // The exact fraction is given while it stays short; beyond EXACT_FRACTION_DIGITS digits, only its value.
+        const shortFraction = result.probability.denominator.length <= EXACT_FRACTION_DIGITS;
         this.add({ metric: "trend_test", method: "exact_conditional_trend", inputs: [...levelHeaders, ...inputs], operands,
           value: typedPositive(result.p), p_value: typedPositive(result.p),
-          exact: `${result.probability.numerator}/${result.probability.denominator}`,
+          ...(shortFraction ? { exact: `${result.probability.numerator}/${result.probability.denominator}` } : {}),
           details: { ...details, statistic: "exact_p" }, assumptions });
       }
     }
