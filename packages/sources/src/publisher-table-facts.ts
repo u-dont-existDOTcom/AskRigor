@@ -43,14 +43,14 @@ export type AssumptionState = "established" | "not_established" | "contradicted"
 
 export const TABLE_FACT_METRICS = [
   "percentage_check", "group_size_sum", "partition_sum", "one_group_proportion", "risk_difference", "risk_ratio",
-  "odds_ratio", "trend_test", "direction_changes", "difference_of_risk_differences", "ratio_of_risk_ratios",
+  "odds_ratio", "ordered_score_statistic", "direction_changes", "difference_of_risk_differences", "ratio_of_risk_ratios",
   "ratio_of_odds_ratios",
 ] as const;
 export type TableFactMetric = (typeof TABLE_FACT_METRICS)[number];
 
 export const TABLE_FACT_METHODS = [
   "exact_fraction", "wilson_1927", "clopper_pearson_1934", "newcombe_1998_method_10", "katz_1978", "koopman_1984",
-  "woolf_1955", "exact_conditional_cornfield_1956", "cochran_armitage_1954_1955", "exact_conditional_trend",
+  "woolf_1955", "exact_conditional_cornfield_1956", "cochran_armitage_1954_1955", "exact_conditional_cochran_armitage",
   "integer_cross_multiplication", "mover_zou_donner_2008", "altman_bland_2003",
 ] as const;
 export type TableFactMethod = (typeof TABLE_FACT_METHODS)[number];
@@ -64,6 +64,17 @@ export const TABLE_FACT_LIMITS = Object.freeze({ factsPerTable: 2_000, factsPerD
 const MAGNITUDE = BigInt(TABLE_FACT_LIMITS.magnitude);
 /** An exact trend p is written as a fraction only while its denominator has at most this many digits. */
 const EXACT_FRACTION_DIGITS = 64;
+/**
+ * Limits on a number read from an ordered group's header as its score: at most 15 significant digits, at most 15
+ * decimals, and an absolute value of at most the magnitude limit. Past one, the table's ordered-group facts are refused
+ * with computation_limit (magnitude_limit); its other facts stay.
+ */
+export const SCORE_LIMITS = Object.freeze({ significantDigits: 15, decimals: 15, magnitude: TABLE_FACT_LIMITS.magnitude });
+
+function scoreWithinLimits(score: ExactDecimal): boolean {
+  return score.digits.toString().length <= SCORE_LIMITS.significantDigits && score.scale <= SCORE_LIMITS.decimals &&
+    score.digits <= BigInt(SCORE_LIMITS.magnitude) * 10n ** BigInt(score.scale);
+}
 
 export interface TableFactInput { row: number; column: number; text: string; role: string }
 export interface TableFact {
@@ -216,7 +227,8 @@ function assembleDocument(source: TableFactsSource, tables: TableFactsTable[], b
   statuses.limit_reached += beyond;
   return {
     version: TABLE_FACTS_VERSION,
-    status: beyond > 0 || statuses.limit_reached > 0 ? "incomplete" : "complete",
+    // A table limit, a document limit or a table that failed is said as such, never shown as full coverage (2.3).
+    status: beyond > 0 || statuses.limit_reached > 0 || statuses.failed > 0 ? "incomplete" : "complete",
     content_sha256: source.content_sha256, url: source.url, source_class: source.source_class, format: source.format,
     tables_found: tables.length + beyond, tables_beyond_limit: beyond, statuses,
     facts_total: tables.reduce((sum, table) => sum + table.facts.length, 0),
@@ -260,13 +272,17 @@ function computeTable(table: FoundTable, factBudget: number): TableFactsTable {
       refusals: [{ table_id: table.table_id, reason: table.status.reason, detail: table.status.detail }] };
   }
   try {
-    const computed = new TableComputation(table, Math.min(TABLE_FACT_LIMITS.factsPerTable, Math.max(0, factBudget)));
+    // The limit that applies: the table's own, or what is left of the document's when that is smaller.
+    const documentLimit = Math.max(0, factBudget) < TABLE_FACT_LIMITS.factsPerTable;
+    const limitDetail = documentLimit ? "facts_per_document" : "facts_per_table";
+    const computed = new TableComputation(table, Math.min(TABLE_FACT_LIMITS.factsPerTable, Math.max(0, factBudget)),
+      limitDetail);
     computed.run();
     const limited = computed.limitReached;
     return {
       ...base,
       status: limited ? "limit_reached" : computed.facts.length > 0 ? "facts_computed" : "no_fact_allowed",
-      ...(limited ? { reason: "computation_limit" as const, detail: "facts_per_table" } : {}),
+      ...(limited ? { reason: "computation_limit" as const, detail: limitDetail } : {}),
       decimal_mark: computed.decimalMarkText(),
       facts: computed.facts,
       refusals: computed.refusalList(),
@@ -323,6 +339,11 @@ function shapeOf(text: string, tokens: readonly NumberToken[]): string {
     character === "（" ? "(" : character === "）" ? ")" : PERCENT_SIGNS.has(character) ? "%" : character).join("");
 }
 
+/** Whether the span from startA (spanA long) holds the span from startB (spanB long). */
+function contains(startA: number, spanA: number, startB: number, spanB: number): boolean {
+  return startA <= startB && startB + spanB <= startA + spanA;
+}
+
 function round(value: number): number {
   return Number.isFinite(value) ? Number(value.toPrecision(12)) : value;
 }
@@ -343,7 +364,8 @@ class TableComputation {
   private readonly sizes = new Map<number, { size?: number; conflicting?: boolean; overLimit?: boolean }>();
   private readonly counts: CountCell[] = [];
 
-  constructor(private readonly table: FoundTable, private readonly factLimit: number) {
+  constructor(private readonly table: FoundTable, private readonly factLimit: number,
+    private readonly limitDetail: "facts_per_table" | "facts_per_document" = "facts_per_table") {
     this.decision = decideDecimalMark(table.cells.map((cell) => normalizeText(cell.number_text)));
   }
 
@@ -386,7 +408,7 @@ class TableComputation {
 
   private add(fact: Omit<TableFact, "fact_id" | "table_id">): void {
     if (this.facts.length >= this.factLimit) {
-      if (!this.limitReached) this.refuse("computation_limit", undefined, { detail: "facts_per_table" });
+      if (!this.limitReached) this.refuse("computation_limit", undefined, { detail: this.limitDetail });
       this.limitReached = true;
       return;
     }
@@ -491,8 +513,14 @@ class TableComputation {
     return this.table.cells[index]!;
   }
 
-  /** The nearest header among these that gives a size: the lowest above, or the rightmost to the left. */
-  private nearestSized(indices: readonly number[], axis: "column" | "row"): { header?: TableCell; ambiguous?: boolean } {
+  /**
+   * The header among these that gives a cell its size: the nearest one (the lowest above, or the rightmost to the left).
+   * Every header that gives a size gives it to every cell it heads (3.2), so a farther header with a size is a second
+   * size for the cell, except a spanning header whose own children each carry a size: its size is their total, checked
+   * by group_size_sum (4.1), not the cell's denominator. Any other farther size header makes the cell `several`.
+   */
+  private nearestSized(indices: readonly number[], axis: "column" | "row"):
+    { header?: TableCell; ambiguous?: boolean; several?: TableCell[] } {
     const sized = indices.map((index) => this.cell(index)).filter((cell) => {
       const size = this.sizes.get(cell.index);
       return size?.size !== undefined || size?.conflicting === true || size?.overLimit === true;
@@ -501,7 +529,27 @@ class TableComputation {
     const reach = (cell: TableCell) => axis === "column" ? cell.row + cell.row_span : cell.column + cell.column_span;
     const best = Math.max(...sized.map(reach));
     const nearest = sized.filter((cell) => reach(cell) === best);
-    return nearest.length === 1 ? { header: nearest[0]! } : { ambiguous: true };
+    if (nearest.length !== 1) return { ambiguous: true };
+    const header = nearest[0]!;
+    const others = sized.filter((cell) => cell !== header && !this.spanningSizedParent(cell, axis));
+    return others.length === 0 ? { header } : { header, several: [header, ...others] };
+  }
+
+  /** A header spanning two or more columns (or rows) whose every column (or row) is headed by a child with a size. */
+  private spanningSizedParent(parent: TableCell, axis: "column" | "row"): boolean {
+    const [start, span] = axis === "column" ? [parent.column, parent.column_span] : [parent.row, parent.row_span];
+    if (span < 2) return false;
+    const children = this.table.cells.filter((cell) => cell !== parent && cell.header &&
+      this.sizes.get(cell.index)?.size !== undefined && (axis === "column"
+      ? cell.row >= parent.row + parent.row_span && contains(parent.column, parent.column_span, cell.column, cell.column_span)
+      : cell.column >= parent.column + parent.column_span && contains(parent.row, parent.row_span, cell.row, cell.row_span)));
+    for (let position = start; position < start + span; position += 1) {
+      const covered = children.some((child) => axis === "column"
+        ? child.column <= position && position < child.column + child.column_span
+        : child.row <= position && position < child.row + child.row_span);
+      if (!covered) return false;
+    }
+    return true;
   }
 
   private percentHeader(cell: TableCell): boolean {
@@ -567,6 +615,8 @@ class TableComputation {
           }
           break;
         case "blank": case "dash": case "text":
+          // Not a count (3.1): returned with its form. A cell that only holds a nested table is that table's.
+          if (!cell.holds_nested_table) this.refuse("statistical_role_unestablished", cell, { cell_form: reading.form });
           break;
         case "ambiguous_token": case "unlinked_superscript":
           this.refuse("ambiguous_numeric_token", cell, { cell_form: reading.form });
@@ -629,6 +679,19 @@ class TableComputation {
       const rowSized = this.nearestSized(cell.row_headers, "row");
       if (columnSized.ambiguous === true || rowSized.ambiguous === true) {
         this.refuse("ambiguous_cell_association", cell, { detail: "two_nearest_size_headers" });
+        continue;
+      }
+      const several = [...columnSized.several ?? [], ...rowSized.several ?? []];
+      if (several.length > 0) {
+        // Two headers along one axis each give this cell a size, and neither is the other's spanning total.
+        const sizes = several.map((header) => this.sizes.get(header.index)!);
+        if (sizes.some((size) => size.overLimit === true)) {
+          this.refuse("computation_limit", cell, { detail: "magnitude_limit" });
+        } else if (sizes.some((size) => size.conflicting === true) || new Set(sizes.map((size) => size.size)).size > 1) {
+          this.refuse("conflicting_denominators", cell, { detail: "several_size_headers" });
+        } else {
+          this.refuse("ambiguous_cell_association", cell, { detail: "several_size_headers" });
+        }
         continue;
       }
       const headers = [columnSized.header, rowSized.header].filter((header): header is TableCell => header !== undefined);
@@ -858,8 +921,11 @@ class TableComputation {
     }
   }
 
-  /** Scores for groups whose headers establish an order, or undefined. */
-  private orderScores(groups: CountCell[]): { scores: ExactDecimal[]; kind: "numbers" | "ranks" } | undefined {
+  /**
+   * Scores for groups whose headers establish an order, or undefined; "limit" when a header's number is past the score
+   * limits (SCORE_LIMITS), so the arithmetic never meets a score it cannot hold exactly.
+   */
+  private orderScores(groups: CountCell[]): { scores: ExactDecimal[]; kind: "numbers" | "ranks" } | "limit" | undefined {
     if (groups.some((group) => group.groupHeader === undefined)) return undefined;
     const texts = groups.map((group) => this.headerTextWithoutSize(group.groupHeader!));
     const parsed = texts.map((text) => ({ text, tokens: numberTokens(text) }));
@@ -871,15 +937,17 @@ class TableComputation {
       if (rests.every((rest) => rest === rests[0]) && values.every((value) => "value" in value)) {
         const scores = values.map((value) => (value as { value: ExactDecimal }).value);
         const distinct = new Set(scores.map(decimalText));
-        if (distinct.size === scores.length) return { scores, kind: "numbers" };
+        if (distinct.size === scores.length) return scores.every(scoreWithinLimits) ? { scores, kind: "numbers" } : "limit";
       }
       // One bound each (<a, <=a, >a, >=a, a+), checked below with the ranges.
     }
     interface Band { low: number; high: number; lowOpen: boolean; highOpen: boolean; rest: string }
     const bands: Band[] = [];
+    const read: ExactDecimal[] = [];
     for (const { text, tokens } of parsed) {
       const values = readAll(tokens);
       if (values.some((value) => "refused" in value)) return undefined;
+      read.push(...values.map((value) => (value as { value: ExactDecimal }).value));
       const numbers = values.map((value) => decimalToNumber((value as { value: ExactDecimal }).value));
       const shape = shapeOf(text, tokens);
       const rest = (from: number, to: number) => normalizeText(text.slice(0, from) + "\u0000" + text.slice(to));
@@ -915,14 +983,22 @@ class TableComputation {
     const rising = bands.every((band, index) => index === 0 || before(bands[index - 1]!, band));
     const falling = bands.every((band, index) => index === 0 || before(band, bands[index - 1]!));
     if (!rising && !falling) return undefined;
+    // The bounds are compared as numbers: past the score limits that comparison is not exact, so no order is given.
+    if (!read.every(scoreWithinLimits)) return "limit";
     const ranks = bands.map((_, index) => BigInt(rising ? index + 1 : bands.length - index));
     return { scores: ranks.map((rank) => ({ negative: false, digits: rank, scale: 0 })), kind: "ranks" };
   }
 
   private trendFacts(groups: CountCell[]): void {
     const order = this.orderScores(groups);
+    if (order === "limit") {
+      for (const group of groups) {
+        this.refuse("computation_limit", group.cell, { metric: "ordered_score_statistic", detail: "magnitude_limit" });
+      }
+      return;
+    }
     if (order === undefined) {
-      for (const group of groups) this.refuse("ordered_axis_unestablished", group.cell, { metric: "trend_test" });
+      for (const group of groups) this.refuse("ordered_axis_unestablished", group.cell, { metric: "ordered_score_statistic" });
       return;
     }
     const indexed = groups.map((group, index) => ({ group, score: order.scores[index]! }))
@@ -942,25 +1018,25 @@ class TableComputation {
     if (trendExpectedCountsAtLeastFive(counts, sizes)) {
       const result = cochranArmitage(counts, sizes, scoreNumbers);
       if ("undefined" in result) {
-        this.add({ metric: "trend_test", method: "cochran_armitage_1954_1955", inputs: [...levelHeaders, ...inputs], operands,
+        this.add({ metric: "ordered_score_statistic", method: "cochran_armitage_1954_1955", inputs: [...levelHeaders, ...inputs], operands,
           value: UNDEFINED_VALUE, p_value: UNDEFINED_VALUE, details: { ...details, undefined_reason: result.undefined },
           assumptions });
       } else {
-        this.add({ metric: "trend_test", method: "cochran_armitage_1954_1955", inputs: [...levelHeaders, ...inputs], operands,
+        this.add({ metric: "ordered_score_statistic", method: "cochran_armitage_1954_1955", inputs: [...levelHeaders, ...inputs], operands,
           value: round(result.z), p_value: typedPositive(result.p), details: { ...details, statistic: "z" }, assumptions });
       }
     } else {
       const result = exactConditionalTrend(counts, sizes, integerScores);
       if ("limit" in result) {
-        for (const group of groups) this.refuse("computation_limit", group.cell, { metric: "trend_test" });
+        for (const group of groups) this.refuse("computation_limit", group.cell, { metric: "ordered_score_statistic" });
       } else if ("undefined" in result) {
-        this.add({ metric: "trend_test", method: "exact_conditional_trend", inputs: [...levelHeaders, ...inputs], operands,
+        this.add({ metric: "ordered_score_statistic", method: "exact_conditional_cochran_armitage", inputs: [...levelHeaders, ...inputs], operands,
           value: UNDEFINED_VALUE, p_value: UNDEFINED_VALUE, details: { ...details, undefined_reason: result.undefined },
           assumptions });
       } else {
         // The exact fraction is given while it stays short; beyond EXACT_FRACTION_DIGITS digits, only its value.
         const shortFraction = result.probability.denominator.length <= EXACT_FRACTION_DIGITS;
-        this.add({ metric: "trend_test", method: "exact_conditional_trend", inputs: [...levelHeaders, ...inputs], operands,
+        this.add({ metric: "ordered_score_statistic", method: "exact_conditional_cochran_armitage", inputs: [...levelHeaders, ...inputs], operands,
           value: typedPositive(result.p), p_value: typedPositive(result.p),
           ...(shortFraction ? { exact: `${result.probability.numerator}/${result.probability.denominator}` } : {}),
           details: { ...details, statistic: "exact_p" }, assumptions });
@@ -973,30 +1049,58 @@ class TableComputation {
       assumptions: ASSUMED("ordered_levels_of_one_exposure") });
   }
 
-  /** Two spanning headers whose child group headers are identical once their N = k parts are removed. */
+  /**
+   * Two subgroups, each a list of group headers, from structure alone: two spanning headers whose child group headers are
+   * identical once their N = k parts are removed (groups as columns: headers spanning columns above them; groups as rows:
+   * headers spanning rows to their left); and, with groups as rows, two row groups (separate tbody) whose group headers,
+   * in order, are identical in the same way (the row groups' identical row labels, 3.3).
+   */
   private subgroupsByHeaders(): Array<[TableCell[], TableCell[]]> {
-    if (this.axis !== "column") return [];
+    if (this.axis !== "column" && this.axis !== "row") return [];
+    const rows = this.axis === "row";
     const groupHeaders = [...new Set(this.counts.map((count) => count.groupHeader).filter(
       (header): header is TableCell => header !== undefined && this.sizes.get(header.index)?.size !== undefined))];
-    const spanning = this.table.cells.filter((cell) => cell.header && cell.column_span > 1);
-    const byChildren = new Map<string, Array<{ parent: TableCell; children: TableCell[] }>>();
-    for (const parent of spanning) {
-      const children = groupHeaders.filter((child) => child.row >= parent.row + parent.row_span &&
-        parent.column <= child.column && child.column + child.column_span <= parent.column + parent.column_span)
-        .sort((a, b) => a.column - b.column);
+    const along = (cell: TableCell) => rows ? cell.row : cell.column;
+    const candidates: TableCell[][] = [];
+    for (const parent of this.table.cells) {
+      if (!parent.header || (rows ? parent.row_span : parent.column_span) < 2) continue;
+      candidates.push(groupHeaders.filter((child) => rows
+        ? child.column >= parent.column + parent.column_span && contains(parent.row, parent.row_span, child.row, child.row_span)
+        : child.row >= parent.row + parent.row_span &&
+          contains(parent.column, parent.column_span, child.column, child.column_span))
+        .sort((a, b) => along(a) - along(b)));
+    }
+    if (rows && this.table.body_count >= 2) {
+      const bodies = new Map<number, TableCell[]>();
+      for (const header of groupHeaders) {
+        if (header.body === undefined) continue;
+        bodies.set(header.body, [...(bodies.get(header.body) ?? []), header]);
+      }
+      for (const headers of bodies.values()) candidates.push(headers.sort((a, b) => along(a) - along(b)));
+    }
+    const byChildren = new Map<string, TableCell[][]>();
+    const seen = new Set<string>();
+    for (const children of candidates) {
       if (children.length < 2) continue;
+      // The same headers found twice (a spanning header over a whole row group) are one subgroup.
+      const identity = children.map((child) => child.index).join(",");
+      if (seen.has(identity)) continue;
+      seen.add(identity);
       const key = JSON.stringify(children.map((child) => this.headerTextWithoutSize(child)));
-      byChildren.set(key, [...(byChildren.get(key) ?? []), { parent, children }]);
+      byChildren.set(key, [...(byChildren.get(key) ?? []), children]);
     }
     const pairs: Array<[TableCell[], TableCell[]]> = [];
     for (const list of byChildren.values()) {
-      if (list.length === 2) pairs.push([list[0]!.children, list[1]!.children]);
+      if (list.length === 2) pairs.push([list[0]!, list[1]!]);
       else if (list.length > 2) this.refuse("comparison_unestablished", undefined, { detail: "more_than_two_subgroups" });
     }
     return pairs;
   }
 
-  /** Two row groups (separate tbody) whose rows with counts have identical row labels, in the same order. */
+  /**
+   * Groups as columns: two row groups (separate tbody) whose rows with counts have identical row labels, in the same
+   * order, and the same groups in each.
+   */
   private subgroupsByBodies(lines: Map<string, CountCell[]>): Array<[CountCell[], CountCell[]]> {
     if (this.axis !== "column" || this.table.body_count < 2) return [];
     const bodies = new Map<number, Array<{ label: string; counts: CountCell[] }>>();
@@ -1021,8 +1125,12 @@ class TableComputation {
         const other = second[index]!;
         const left = [...row.counts].sort((a, b) => a.position - b.position);
         const right = [...other.counts].sort((a, b) => a.position - b.position);
-        const groupsLeft = left.map((count) => count.group);
-        const groupsRight = right.map((count) => count.group);
+        // The same groups: one header, or headers identical once their N = k parts are removed (a header row repeated
+        // above each row group, each with its own sizes).
+        const groupName = (count: CountCell) => count.groupHeader === undefined ? count.group
+          : this.headerTextWithoutSize(count.groupHeader);
+        const groupsLeft = left.map(groupName);
+        const groupsRight = right.map(groupName);
         if (left.length >= 2 && JSON.stringify(groupsLeft) === JSON.stringify(groupsRight)) pairs.push([left, right]);
       });
     }
@@ -1071,11 +1179,18 @@ class TableComputation {
     }
   }
 
-  /** Rows that markup groups (their own tbody, or under one spanning row label): their counts summed per group. */
+  /**
+   * Categories that markup groups, their counts summed per group. Groups as columns: rows in their own tbody, or under
+   * one spanning row label. Groups as rows, the same table turned: columns under one spanning column header (column
+   * groups, colgroup, are not read in this build).
+   */
   private partitionSums(): void {
-    if (this.axis !== "column") return;
+    if (this.axis !== "column" && this.axis !== "row") return;
+    const turned = this.axis === "row";
+    const first = (cell: TableCell) => turned ? cell.column : cell.row;
+    const last = (cell: TableCell) => turned ? cell.column + cell.column_span - 1 : cell.row + cell.row_span - 1;
     const rowGroups: Array<{ rows: [number, number]; via: string; label?: TableCell }> = [];
-    if (this.table.body_count >= 2) {
+    if (!turned && this.table.body_count >= 2) {
       const bodies = new Map<number, [number, number]>();
       for (const cell of this.table.cells) {
         if (cell.body === undefined) continue;
@@ -1085,18 +1200,18 @@ class TableComputation {
       for (const range of bodies.values()) rowGroups.push({ rows: range, via: "tbody" });
     }
     for (const cell of this.table.cells) {
-      if (cell.column === 0 && cell.row_span >= 2 && cell.section !== "thead") {
+      if (!turned && cell.column === 0 && cell.row_span >= 2 && cell.section !== "thead") {
         rowGroups.push({ rows: [cell.row, cell.row + cell.row_span - 1], via: "spanning_row_label", label: cell });
+      }
+      if (turned && cell.header && cell.column_span >= 2 &&
+          this.counts.some((count) => count.cell.column_headers.includes(cell.index))) {
+        rowGroups.push({ rows: [cell.column, cell.column + cell.column_span - 1], via: "spanning_column_header", label: cell });
       }
     }
     for (const group of rowGroups) {
-      const inside = this.counts.filter((count) => count.cell.row >= group.rows[0] &&
-        count.cell.row + count.cell.row_span - 1 <= group.rows[1]);
-      const crossing = this.counts.some((count) => {
-        const first = count.cell.row;
-        const last = count.cell.row + count.cell.row_span - 1;
-        return first <= group.rows[1] && last >= group.rows[0] && (first < group.rows[0] || last > group.rows[1]);
-      });
+      const inside = this.counts.filter((count) => first(count.cell) >= group.rows[0] && last(count.cell) <= group.rows[1]);
+      const crossing = this.counts.some((count) => first(count.cell) <= group.rows[1] && last(count.cell) >= group.rows[0] &&
+        (first(count.cell) < group.rows[0] || last(count.cell) > group.rows[1]));
       const byGroup = new Map<string, CountCell[]>();
       for (const count of inside) byGroup.set(count.group, [...(byGroup.get(count.group) ?? []), count]);
       for (const counts of byGroup.values()) {
@@ -1110,7 +1225,7 @@ class TableComputation {
         const size = counts[0]!.size;
         const sum = counts.reduce((total, count) => total + count.events, 0);
         this.add({ metric: "partition_sum", method: "exact_fraction",
-          inputs: [...(group.label === undefined ? [] : [this.input(group.label, "spanning_row_label")]),
+          inputs: [...(group.label === undefined ? [] : [this.input(group.label, group.via)]),
             ...counts.flatMap((count) => count.sizeInputs)],
           operands: { counts: counts.map((count) => count.events), group_size: size }, value: sum,
           details: { sum, group_size: size, difference: sum - size, grouped_by: group.via },

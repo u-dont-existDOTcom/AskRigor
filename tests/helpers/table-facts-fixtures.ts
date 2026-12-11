@@ -98,6 +98,43 @@ export function transpose(rows: Cell[][]): Cell[][] {
   return Array.from({ length: width }, (_, column) => rows.map((row) => row[column] ?? ""));
 }
 
+/**
+ * The same table turned, for the tests' row orientation: every cell moves from (row, column) to (column, row) with its
+ * row and column spans swapped. The table's label columns (the first `labelColumns` columns) become its header rows, and
+ * its header rows become header columns (th) to the left of the data. One tbody only: a turned row group would be a
+ * column group, which a table writes with colgroup, not tbody.
+ */
+export function turned(spec: TableSpec, labelColumns = 1): TableSpec {
+  if (spec.replaceTable !== undefined || spec.bodies.length !== 1) throw new Error("turned() takes one plain tbody");
+  const head = spec.head ?? [];
+  const rows = [...head.map((row) => ({ row, header: true })), ...spec.bodies[0]!.map((row) => ({ row, header: false }))];
+  interface Placed { row: number; column: number; cell: Exclude<Cell, string>; header: boolean }
+  const placed: Placed[] = [];
+  const taken = new Set<string>();
+  rows.forEach(({ row, header }, rowIndex) => {
+    let column = 0;
+    for (const raw of row) {
+      while (taken.has(`${rowIndex},${column}`)) column += 1;
+      const cell = typeof raw === "string" ? { text: raw } : raw;
+      const rowspan = cell.rowspan ?? 1;
+      const colspan = cell.colspan ?? 1;
+      for (let r = rowIndex; r < rowIndex + rowspan; r += 1) {
+        for (let c = column; c < column + colspan; c += 1) taken.add(`${r},${c}`);
+      }
+      placed.push({ row: rowIndex, column, cell, header: header || cell.th === true });
+      column += colspan;
+    }
+  });
+  const width = Math.max(0, ...placed.map(({ column, cell }) => column + (cell.colspan ?? 1)));
+  const turnedRows: Cell[][] = Array.from({ length: width }, () => []);
+  for (const { row, column, cell, header } of [...placed].sort((a, b) => a.row - b.row)) {
+    const { rowspan, colspan, th: _th, ...rest } = cell;
+    turnedRows[column]!.push({ ...rest, ...(colspan === undefined ? {} : { rowspan: colspan }),
+      ...(rowspan === undefined ? {} : { colspan: rowspan }), ...(header || column < labelColumns ? { th: true } : {}) });
+  }
+  return { ...spec, head: turnedRows.slice(0, labelColumns), bodies: [turnedRows.slice(labelColumns)] };
+}
+
 /** A seeded generator (mulberry32) for invariant tests. */
 export function seeded(seed: number): () => number {
   let state = seed >>> 0;
@@ -153,4 +190,27 @@ export function htmlPage(spec: HtmlPageSpec): string {
 <section><h2>Methods</h2>${paragraphs("methods")}</section>
 <section><h2>Results</h2>${paragraphs("results")}${spec.tables.join("")}</section>
 <section><h2>Discussion</h2>${paragraphs("discussion")}</section></article>${spec.after ?? ""}</body></html>`;
+}
+
+/** The open full-text page budget, counted as the route counts it (open-full-text-route.ts, pageFrom). */
+export const PAGE_BUDGET = 34_000;
+const SEGMENT_METADATA = 200;
+const jsonBytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value) ?? "", "utf8");
+
+/**
+ * The bytes a page of acquire_open_full_text or continue_open_full_text counts against its budget, as the route counts
+ * them: each segment's serialized text with its fixed metadata allowance, the first page's extra metadata, and every
+ * byte of the table_facts field. The rest of a result (its receipts and counters) is outside the budget today too.
+ */
+export function countedPageBytes(page: Record<string, unknown>, first: boolean): number {
+  const blocks = page.blocks as Array<{ text: string; section_path: string[]; kind: string }>;
+  let counted = blocks.reduce((sum, block) => sum + jsonBytes(block.text) + SEGMENT_METADATA +
+    jsonBytes(block.section_path) + block.kind.length, 0);
+  if (first) {
+    counted += jsonBytes({ source: page.source, discovery_attempts: page.discovery_attempts, candidates: page.candidates,
+      public_copy_search: page.public_copy_search, repository_study_audit: page.repository_study_audit,
+      access_boundary: page.access_boundary });
+  }
+  if (page.table_facts !== undefined) counted += jsonBytes({ table_facts: page.table_facts }) + 1;
+  return counted;
 }
