@@ -488,9 +488,9 @@ export function firstLookEnabledFromEnv(value = process.env.ASKRIGOR_FIRST_LOOK)
 
 /**
  * W48 table facts: ASKRIGOR_TABLE_FACTS, off (the default, and any other value), trial or dev (research-trial.ts). Where it
- * holds for the caller's account at acquisition, acquire_open_full_text reads the tables of a JATS full text and returns
- * computed facts beside the source text in a runtime-only table_facts field, and continue_open_full_text carries on with
- * them while the switch is not off (docs/table-facts.md). "on" acts as off in this build: turning the facts on for every
+ * holds for the caller's account at acquisition, acquire_open_full_text reads the tables of a JATS or admitted HTML full
+ * text and returns computed facts beside the source text in a runtime-only table_facts field, and continue_open_full_text
+ * carries on with them while the switch is not off (docs/table-facts.md). "on" acts as off in this build: turning the facts on for every
  * account is a later decision. The facts live only in the document handle's memory and expire with it.
  */
 export function tableFactsModeFromEnv(value = process.env.ASKRIGOR_TABLE_FACTS): ResearchSwitchMode {

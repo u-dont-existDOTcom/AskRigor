@@ -331,7 +331,7 @@ function indexed(requested: Pick<OpenFullTextAcquisitionData, "requested_doi" | 
  */
 function jatsTableFacts(article: EuropePmcFullTextArticle, index: AuditableDocumentIndex): TableFactsDocument {
   const source = { content_sha256: index.source.content_sha256, url: index.source.canonical_url,
-    source_class: classifySource(index.source.canonical_url, undefined), format: index.source.format };
+    source_class: sourceClassOf(index.source.canonical_url), format: index.source.format };
   try {
     return attachTableAnchors(buildJatsTableFacts(article.xml, source), index.blocks);
   } catch {
@@ -365,10 +365,17 @@ function candidateTableFacts(
  */
 function noMarkupTableFacts(index: AuditableDocumentIndex, candidates?: FullTextCandidate[]): TableFactsDocument {
   const candidate = candidates?.find(({ url }) => url === index.source.canonical_url);
-  let sourceClass: TableFactsDocument["source_class"] = "other";
-  try { sourceClass = candidate?.source_class ?? classifySource(index.source.canonical_url, undefined); } catch { /* other */ }
   return unavailableTableFacts({ content_sha256: index.source.content_sha256, url: index.source.canonical_url,
-    source_class: sourceClass, format: index.source.format }, "unavailable");
+    source_class: candidate?.source_class ?? sourceClassOf(index.source.canonical_url), format: index.source.format },
+  "unavailable");
+}
+/** The source class of an admitted copy's URL; "other" when the URL cannot be read, so the facts never cost the paper. */
+function sourceClassOf(url: string): TableFactsDocument["source_class"] {
+  try {
+    return classifySource(url, undefined);
+  } catch {
+    return "other";
+  }
 }
 function identityFromRecord(record: EuropePmcRecord, doi: string | undefined): FrozenArticleIdentity {
   return { ...(doi === undefined ? {} : { doi: normalizeDoi(doi) }), ...(record.pmid === undefined ? {} : { pmid: record.pmid }), ...(record.title === undefined ? {} : { title: record.title, title_variants: [record.title] }),
