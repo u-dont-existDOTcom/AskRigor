@@ -80,8 +80,8 @@ describe("full-text candidate: exact public-copy discovery and truthful access s
       name: "HRP", version: "20.6.14", revisionDate: "2026-10-09", sha256: fixture.to.sha256,
     });
     await expect(getProtocolManifest("universal")).resolves.toEqual({
-      name: "AskRigor.com universal saved instructions", version: "20.5.48", revisionDate: "2026-12-02",
-      sha256: "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654",
+      name: "AskRigor.com universal saved instructions", version: "20.5.49", revisionDate: "2026-12-10",
+      sha256: "d414731ab227f53627f1526fd6dc3cc1d607e5ba176dd4ec03ac1355e12a0106",
     });
   });
 

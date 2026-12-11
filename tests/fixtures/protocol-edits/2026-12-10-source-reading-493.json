@@ -1,0 +1,62 @@
+{
+  "hrp": {
+    "from": {
+      "version": "20.6.54",
+      "sha256": "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad"
+    },
+    "to": {
+      "version": "20.6.55",
+      "sha256": "1b3288b1e2e0430ef2e72ad449c9b88dde76533d93abbede6f11ea4672d0970a"
+    },
+    "edits": [
+      [
+        "<Protocol name=\"HRP\" version=\"20.6.54\" revisionDate=\"2026-12-03\"",
+        "<Protocol name=\"HRP\" version=\"20.6.55\" revisionDate=\"2026-12-10\""
+      ],
+      [
+        " <RevisionHistory>\n  <Revision version=\"20.6.54\" priority=\"High\">\n",
+        " <RevisionHistory>\n  <Revision version=\"20.6.55\" priority=\"Critical\">\n   Owner answer 493 2b (10 Dec 2026): how each source was read goes beside the source. StudyReadDepthDisclosure\n   covers any source an answer uses as evidence, in any field, said beside the source where the answer first uses\n   it as evidence, in place of a study that supports a treatment claim or a ranking. CompletionDisclosure,\n   LimitsNote and FS190 still put research-process status in the limits note near the end, except how each source\n   was read, which goes beside the source.\n  </Revision>\n  <Revision version=\"20.6.54\" priority=\"High\">\n"
+      ],
+      [
+        "   When a study supports a treatment claim or a ranking, say beside the claim, or in the same evidence table, what was\n   actually read: the full text with its methods and results, extracted or partial text, the abstract, a conference\n   abstract, or only a secondary description; and whether its method audit was validated. A full text that is\n",
+        "   When an answer uses any source as evidence, in any field, say beside the source, where the answer first uses it as\n   evidence, or in the same evidence table, what was actually read: the full text with its methods and results,\n   extracted or partial text, the abstract, a conference abstract, or only a secondary description; and whether its\n   method audit was validated. A full text that is\n"
+      ],
+      [
+        "   the claim it affects; research-process status in the LimitsNote. Never claim full HRP completion while a mandatory module\n   is incomplete; name the incomplete modules there and whether each affected conclusion is provisional, narrowed, or\n",
+        "   the claim it affects; research-process status in the LimitsNote, except how each source was read, which goes beside\n   the source (StudyReadDepthDisclosure). Never claim full HRP completion while a mandatory module is incomplete; name\n   the incomplete modules there and whether each affected conclusion is provisional, narrowed, or\n"
+      ],
+      [
+        "   plain-language limits note near the end; otherwise omit it. Say whether",
+        "   plain-language limits note near the end; otherwise omit it. How each source was read goes beside the source\n   (StudyReadDepthDisclosure), not in this note. Say whether"
+      ],
+      [
+        "put research-process status in one short plain-language limits note near the end; give every audited video",
+        "put research-process status in one short plain-language limits note near the end, except how each source was read, which goes beside the source; give every audited video"
+      ]
+    ]
+  },
+  "universal": {
+    "from": {
+      "version": "20.5.48",
+      "sha256": "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654"
+    },
+    "to": {
+      "version": "20.5.49",
+      "sha256": "d414731ab227f53627f1526fd6dc3cc1d607e5ba176dd4ec03ac1355e12a0106"
+    },
+    "edits": [
+      [
+        "version=\"20.5.48\" revisionDate=\"2026-12-02\"",
+        "version=\"20.5.49\" revisionDate=\"2026-12-10\""
+      ],
+      [
+        "<revision_history>\n<revision version=\"20.5.48\" priority=\"Critical\">\n",
+        "<revision_history>\n<revision version=\"20.5.49\" priority=\"Critical\">\nOwner answer 493 2b (10 Dec 2026): output_style still puts counts of what was read, caveats about the whole answer and offers of more research last, but how each source was read goes beside the source.\n</revision>\n<revision version=\"20.5.48\" priority=\"Critical\">\n"
+      ],
+      [
+        "counts of what was read, caveats about the whole answer and offers of more research go last.",
+        "counts of what was read, caveats about the whole answer and offers of more research go last, but how each source was read goes beside the source."
+      ]
+    ]
+  }
+}

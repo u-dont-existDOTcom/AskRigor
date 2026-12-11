@@ -84,7 +84,7 @@ const loadCurrent = () => readFile(new URL("protocols/Universal_Instructions.xml
 const load = async () => undoOwnerQuestion153Universal(await loadCurrent());
 // The state before this layer, from the current file.
 const undoBookReviews = async () => undoBookReviewsUniversal(await loadCurrent());
-const CURRENT = { version: "20.5.48", revisionDate: "2026-12-02", sha256: "0016ccbd9d3d638624df0200ad452375502dbf97d8aa93a1a9d54e1f1ff8a654" } as const;
+const CURRENT = { version: "20.5.49", revisionDate: "2026-12-10", sha256: "d414731ab227f53627f1526fd6dc3cc1d607e5ba176dd4ec03ac1355e12a0106" } as const;
 interface Edits {
   from: { version: string; sha256: string }; to: { version: string; sha256: string };
   edits: Array<[string, string]>;

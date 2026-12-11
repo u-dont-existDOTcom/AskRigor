@@ -25,7 +25,7 @@ describe("ordinary logic clarification source and delivery contract", () => {
     expect(snapshot.text).toBe(await readFile(new URL("protocols/Universal_Instructions.xml", ROOT), "utf8"));
     expect(XMLValidator.validate(snapshot.text)).toBe(true);
     expect(snapshot.manifest).toMatchObject({
-      version: "20.5.48", revisionDate: "2026-12-02", sha256: hash(snapshot.text),
+      version: "20.5.49", revisionDate: "2026-12-10", sha256: hash(snapshot.text),
     });
     expect(hash(undoCollectionRules455Universal(snapshot.text))).toBe(AFTER);
   });

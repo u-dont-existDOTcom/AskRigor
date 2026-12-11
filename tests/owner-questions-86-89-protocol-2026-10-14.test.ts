@@ -152,8 +152,8 @@ describe("owner-approved questions 86 to 89: 89a 88a 87a 86a (2026-10-14)", () =
       await expect((protocol === "hrp" ? undoAcceptedLessonsHrp : undoAcceptedLessonsUniversal)(await loadCurrent(protocol))).resolves.toBe(beforePrevious);
       await expect(getProtocolManifest(protocol)).resolves.toEqual({
         name: protocol === "hrp" ? "HRP" : "AskRigor.com universal saved instructions",
-        version: protocol === "hrp" ? "20.6.54" : "20.5.48",
-        revisionDate: protocol === "hrp" ? "2026-12-03" : "2026-12-02",
+        version: protocol === "hrp" ? "20.6.55" : "20.5.49",
+        revisionDate: protocol === "hrp" ? "2026-12-10" : "2026-12-10",
         sha256: hash(await loadCurrent(protocol)),
       });
     });
