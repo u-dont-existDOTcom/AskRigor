@@ -1,0 +1,12 @@
+{
+  "rule": {
+    "written": "W48 point 8.2, committed before any result is seen. For each search, in this order, the first per_search papers in Europe PMC's default order (relevance) that match the filters and whose full text holds at least one table; then, for each language, the first per_language such papers. A paper with no table is skipped for the next; a paper already chosen is not chosen twice. Searches are phrase searches (the phrase in double quotes). If fewer papers exist, the shortfall is written beside the list.",
+    "searches": ["randomized controlled trial", "cohort study", "species richness", "minimum wage", "classroom intervention", "tensile strength"],
+    "per_search": 4,
+    "languages": ["spa", "por", "ger"],
+    "per_language": 2,
+    "filters": "OPEN_ACCESS:Y AND IN_EPMC:Y AND PUB_YEAR:[2020 TO 2025]"
+  },
+  "selection_status": "not selected: the build machine could not reach Europe PMC (its proxy refused the host); the reviewing session runs --select, commits the list, then runs the replay",
+  "papers": []
+}
