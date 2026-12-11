@@ -72,7 +72,9 @@ until you delete it${isDevAccount ? ". Revoking research access stops recording 
 Turning this off stops recording. You can keep the steps already saved or delete them separately below.</p>
 <p>AskRigor cannot see your AI's own reasoning, the text it writes between calls, pages it reads with its own browser,
 or an answer it never sends to the final check (<code>finalize_research</code>). ChatGPT and Claude can include a note
-with a step about a conclusion, a next step, or something read outside AskRigor. Gemini links steps with its signed run.
+with a step about a conclusion, a next step, or something read outside AskRigor. Gemini's tool list offers that note
+only with six of its tools: its two literature searches, reading a paper in full and continuing it, and its study and
+review audits. Gemini links steps with its signed run.
 Without it, AskRigor cannot tell two parallel Gemini chats apart.</p>
 <form method="post" action="${RECORD_PATH}/preference">
 ${hiddenFields(token("record-preference"), ACCOUNT_PATH)}
