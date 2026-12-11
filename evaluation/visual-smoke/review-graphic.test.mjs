@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {reviewEvidenceGraphic} from "./review-graphic.mjs";
+import {MARK_ROLES,reviewEvidenceGraphic} from "./review-graphic.mjs";
 const cases=JSON.parse(readFileSync(new URL("./cases.json",import.meta.url),"utf8")).cases;
 test("every cross-domain graphic satisfies manifest checks",()=>{
   for (const c of cases) {
@@ -99,6 +99,26 @@ test("W50 (a): the same units under two conditions pass as pairs or with a same-
   separate.panels[0].sameUnitsNoteVisible=true;
   assert.equal(reviewEvidenceGraphic(c,separate).passed,true);
 });
+test("W50 (a): the same units split across panels need pairs within a panel or a same-units note on each panel",()=>{
+  const c=byId("same_units_two_conditions_synthetic");
+  const mirror=c.failingMirrors.find(m=>m.id==="two_panels_without_note").graphic;
+  const [standard,newPads]=mirror.panels.map(p=>p.title);
+  // A note on one panel only: the other panel still fails.
+  const oneNote=structuredClone(mirror);
+  oneNote.panels[0].sameUnitsNoteVisible=true;
+  assert.deepEqual(reviewEvidenceGraphic(c,oneNote).problems,
+    ["Measurements of the same units under two conditions are drawn as separate groups with no same-units note: "+newPads]);
+  // "pairs" declared on a panel that holds one condition links nothing.
+  const pairsAlone=structuredClone(mirror);
+  for (const p of pairsAlone.panels) p.linkedDisplay="pairs";
+  assert.deepEqual(reviewEvidenceGraphic(c,pairsAlone).problems,
+    [standard,newPads].map(t=>"Measurements of the same units under two conditions are drawn as separate groups with no same-units note: "+t));
+  // A paired panel plus a panel that repeats one condition: only the repeating panel needs the note.
+  const pairedPlusOne=structuredClone(c.graphic);
+  pairedPlusOne.panels.push(structuredClone(mirror.panels[1]));
+  assert.deepEqual(reviewEvidenceGraphic(c,pairedPlusOne).problems,
+    ["Measurements of the same units under two conditions are drawn as separate groups with no same-units note: "+newPads]);
+});
 test("W50 (a): separate groups of different units need no pairing",()=>{
   const c=structuredClone(byId("same_units_two_conditions_synthetic"));
   c.sourceFacts[1].unitsId="bikes_25_to_48";
@@ -113,6 +133,16 @@ test("W50 (b): a value measured after the provoking event and just before the tr
   mark.value=2.4; mark.measured=true; mark.role="pretreatment_baseline"; delete mark.unknownExplanation;
   const r=reviewEvidenceGraphic(c);
   assert.equal(r.passed,true,r.problems.join("; "));
+});
+test("W50 (b): a mark's role comes from a closed list, so a before-run value called \"baseline\" fails",()=>{
+  const c=byId("value_before_provoking_event_synthetic");
+  for (const role of ["baseline","Pretreatment baseline","pretreatment-baseline"]) {
+    const g=structuredClone(c.graphic);
+    g.panels[0].marks[0].role=role;
+    assert.deepEqual(reviewEvidenceGraphic(c,g).problems,
+      ["Mark role must be one of "+MARK_ROLES.join(", ")+": soreness_before_run_spray"],role);
+  }
+  assert.deepEqual(MARK_ROLES,["pre_event_value","pretreatment_baseline","follow_up"]);
 });
 test("W50 (b): an unlabelled time fails; the checker reads declared fields, not words",()=>{
   const c=structuredClone(byId("value_before_provoking_event_synthetic"));

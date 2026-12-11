@@ -5,8 +5,12 @@
  * W50 (bug reports 132 and 133, HRP FiguresKeepWhatWasMeasured) adds exact checks of declared fields only, never a
  * search for words: when each value was measured (a case's `timeline`, a fact's `timepoint` and `measured`, a mark's
  * `timepoint`, `timepointVisible`, `measured` and `role`) and whether the same units under two conditions stay linked
- * (a fact's `unitsId` and `condition`, a panel's `linkedDisplay` and `sameUnitsNoteVisible`).
+ * (a fact's `unitsId` and `condition`, a panel's `linkedDisplay` and `sameUnitsNoteVisible`). The same-units check
+ * looks across every panel of the graphic, so two conditions split into separate panels are caught too, and a mark's
+ * `role`, where given, must be one of MARK_ROLES.
  */
+export const MARK_ROLES = ["pre_event_value", "pretreatment_baseline", "follow_up"];
+
 export function reviewEvidenceGraphic(testCase, graphic = testCase.graphic) {
   const problems = [];
   const require = (condition, message) => { if (!condition) problems.push(message); };
@@ -21,6 +25,16 @@ export function reviewEvidenceGraphic(testCase, graphic = testCase.graphic) {
   const covered = new Set(graphic.coveredOutcomes || []);
   for (const required of testCase.requiredOutcomes) {
     require(covered.has(required), "Missing decision-relevant outcome: " + required);
+  }
+  // Which conditions each set of units is drawn under, across every panel of the graphic.
+  const conditionsByUnits = new Map();
+  for (const panel of graphic.panels || []) {
+    for (const mark of panel.marks || []) {
+      const fact = facts.get(mark.factId);
+      if (!fact || fact.unitsId === undefined) continue;
+      if (!conditionsByUnits.has(fact.unitsId)) conditionsByUnits.set(fact.unitsId, new Set());
+      conditionsByUnits.get(fact.unitsId).add(fact.condition);
+    }
   }
   const seen = new Set();
   for (const panel of graphic.panels || []) {
@@ -93,21 +107,27 @@ export function reviewEvidenceGraphic(testCase, graphic = testCase.graphic) {
         require(mark.measured === false && mark.value === null,
           "A time that was not measured must be shown as not measured, never as zero or as an earlier value: " + fact.id);
       }
+      if (mark.role !== undefined) {
+        require(MARK_ROLES.includes(mark.role),
+          "Mark role must be one of " + MARK_ROLES.join(", ") + ": " + fact.id);
+      }
       if (mark.role === "pretreatment_baseline") {
         require(isPretreatmentBaseline(testCase.timeline, fact.timepoint),
           "Only a value measured before the treatment with no provoking event in between is a pretreatment baseline: " +
           fact.id);
       }
     }
-    const conditionsByUnits = new Map();
-    for (const fact of panelFacts) {
-      if (fact.unitsId === undefined) continue;
-      if (!conditionsByUnits.has(fact.unitsId)) conditionsByUnits.set(fact.unitsId, new Set());
-      conditionsByUnits.get(fact.unitsId).add(fact.condition);
-    }
-    if ([...conditionsByUnits.values()].some(conditions => conditions.size > 1)) {
-      require(panel.linkedDisplay === "pairs" || panel.linkedDisplay === "differences" ||
-        panel.sameUnitsNoteVisible === true,
+    // Units drawn under more than one condition anywhere in the graphic: this panel either links them itself (pairs
+    // or differences of at least two of their conditions within the panel) or says on the figure that they are the
+    // same units.
+    const linkedUnits = new Set(panelFacts
+      .filter(f => f.unitsId !== undefined && conditionsByUnits.get(f.unitsId).size > 1)
+      .map(f => f.unitsId));
+    if (linkedUnits.size > 0) {
+      const linkedInPanel = (panel.linkedDisplay === "pairs" || panel.linkedDisplay === "differences") &&
+        [...linkedUnits].every(unitsId =>
+          new Set(panelFacts.filter(f => f.unitsId === unitsId).map(f => f.condition)).size > 1);
+      require(linkedInPanel || panel.sameUnitsNoteVisible === true,
         "Measurements of the same units under two conditions are drawn as separate groups with no same-units note: " +
         panel.title);
     }

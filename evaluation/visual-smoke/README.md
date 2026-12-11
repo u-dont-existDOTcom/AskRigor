@@ -42,12 +42,25 @@ main, so this folder came into the W50 draft unchanged first and the cases were 
 (`_synthetic`), and each has a passing manifest and mirror images that must fail:
 
 - `same_units_two_conditions_synthetic`: the same 24 bikes tested with both brake pads. Drawn as pairs, or as two bars
-  with a visible same-units note, it passes; drawn as two separate groups with no note, it fails.
+  with a visible same-units note, it passes; drawn as two separate groups with no note, it fails, whether the two
+  groups share one panel or each has its own panel (small multiples). One panel per pad type passes only with the
+  same-units note on each panel.
 - `value_before_provoking_event_synthetic`: soreness before a downhill run, nothing measured between the run and a
-  spray, and 24 hours after. Labelling the before-run value a pretreatment baseline fails, and so does drawing the
-  unmeasured time as zero or as the earlier value.
+  spray, and 24 hours after. Labelling the before-run value a pretreatment baseline fails, and so does giving it a role
+  outside the list below (such as `baseline`), or drawing the unmeasured time as zero or as the earlier value.
 
 The checker compares declared fields exactly: a case's `timeline` (ordered steps of kind `measurement`,
 `provoking_event` or `treatment`), a fact's `timepoint`, `measured`, `unitsId` and `condition`, a mark's `timepoint`,
 `timepointVisible`, `measured` and `role`, and a panel's `linkedDisplay` and `sameUnitsNoteVisible`. It never searches
 labels for words. Each mirror lists the exact problems it must produce.
+
+- A mark's `role` is optional; where given it must be one of `pre_event_value` (measured before the provoking event),
+  `pretreatment_baseline` (measured before the treatment with no provoking event in between, checked against the
+  `timeline`) or `follow_up` (measured after the treatment). Any other value fails.
+- The same-units check looks across the whole graphic: when facts with one `unitsId` appear under more than one
+  `condition` anywhere in it, every panel that shows any of them either holds at least two of those conditions with
+  `linkedDisplay` `pairs` or `differences`, or has `sameUnitsNoteVisible: true`.
+
+These checks run only by hand, with `node --test evaluation/visual-smoke/review-graphic.test.mjs`. Vitest collects
+only `tests/**/*.test.ts`, and nothing in `npm run test:run`, `npm run verify` or CI runs this file or the checker, so a
+change that breaks them is not caught automatically.

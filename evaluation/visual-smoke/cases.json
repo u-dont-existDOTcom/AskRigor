@@ -623,7 +623,7 @@
             "coveredOutcomes": [
               "stopping_distance"
             ],
-            "accessibleSummary": "Synthetic paired data: each of 24 bikes was tested with both pad types; the figure joins each bike's two stops.",
+            "accessibleSummary": "Synthetic data: each of 24 bikes was tested with both pad types; the figure shows one bar for each pad type.",
             "panels": [
               {
                 "title": "Wet stopping distance, standard and new pads",
@@ -669,6 +669,76 @@
               }
             ]
           }
+        },
+        {
+          "id": "two_panels_with_same_units_note",
+          "graphic": {
+            "takeaways": [
+              "In this synthetic test the same 24 bikes stopped a little shorter with the new pads."
+            ],
+            "coveredOutcomes": [
+              "stopping_distance"
+            ],
+            "accessibleSummary": "Synthetic data: each of 24 bikes was tested with both pad types; the figure shows each pad type in its own panel.",
+            "panels": [
+              {
+                "title": "Wet stopping distance with the standard pads",
+                "type": "bar",
+                "directComparison": false,
+                "accessibleDescription": "Mean stopping distance of the 24 bikes with the standard pads, in metres.",
+                "visibleEvidenceLegend": [
+                  "within-unit experiment"
+                ],
+                "linkedDisplay": "separate_groups",
+                "sameUnitsNoteVisible": true,
+                "marks": [
+                  {
+                    "factId": "stop_standard_pads",
+                    "label": "Mean wet stopping distance with the standard pads",
+                    "value": 7.9,
+                    "ci": null,
+                    "unit": "metres",
+                    "horizon": "one wet-track stop per pad type",
+                    "denominator": "24 bikes, each measured with both pad types",
+                    "population": "24 fictional delivery bikes, each tested with both pad types",
+                    "evidenceClass": "within-unit experiment",
+                    "source": "Synthetic paired brake test (illustrative only)",
+                    "ciVisible": false,
+                    "visibleWithoutHover": true
+                  }
+                ],
+                "axisMinimum": 0
+              },
+              {
+                "title": "Wet stopping distance with the new pads",
+                "type": "bar",
+                "directComparison": false,
+                "accessibleDescription": "Mean stopping distance of the 24 bikes with the new pads, in metres.",
+                "visibleEvidenceLegend": [
+                  "within-unit experiment"
+                ],
+                "linkedDisplay": "separate_groups",
+                "sameUnitsNoteVisible": true,
+                "marks": [
+                  {
+                    "factId": "stop_new_pads",
+                    "label": "Mean wet stopping distance with the new pads",
+                    "value": 7.3,
+                    "ci": null,
+                    "unit": "metres",
+                    "horizon": "one wet-track stop per pad type",
+                    "denominator": "24 bikes, each measured with both pad types",
+                    "population": "24 fictional delivery bikes, each tested with both pad types",
+                    "evidenceClass": "within-unit experiment",
+                    "source": "Synthetic paired brake test (illustrative only)",
+                    "ciVisible": false,
+                    "visibleWithoutHover": true
+                  }
+                ],
+                "axisMinimum": 0
+              }
+            ]
+          }
         }
       ],
       "failingMirrors": [
@@ -681,7 +751,7 @@
             "coveredOutcomes": [
               "stopping_distance"
             ],
-            "accessibleSummary": "Synthetic paired data: each of 24 bikes was tested with both pad types; the figure joins each bike's two stops.",
+            "accessibleSummary": "Synthetic data: each of 24 bikes was tested with both pad types; the figure shows one bar for each pad type.",
             "panels": [
               {
                 "title": "Wet stopping distance, standard and new pads",
@@ -729,6 +799,80 @@
           },
           "expectedProblems": [
             "Measurements of the same units under two conditions are drawn as separate groups with no same-units note: Wet stopping distance, standard and new pads"
+          ]
+        },
+        {
+          "id": "two_panels_without_note",
+          "graphic": {
+            "takeaways": [
+              "In this synthetic test the same 24 bikes stopped a little shorter with the new pads."
+            ],
+            "coveredOutcomes": [
+              "stopping_distance"
+            ],
+            "accessibleSummary": "Synthetic data: each of 24 bikes was tested with both pad types; the figure shows each pad type in its own panel.",
+            "panels": [
+              {
+                "title": "Wet stopping distance with the standard pads",
+                "type": "bar",
+                "directComparison": false,
+                "accessibleDescription": "Mean stopping distance of the 24 bikes with the standard pads, in metres.",
+                "visibleEvidenceLegend": [
+                  "within-unit experiment"
+                ],
+                "linkedDisplay": "separate_groups",
+                "sameUnitsNoteVisible": false,
+                "marks": [
+                  {
+                    "factId": "stop_standard_pads",
+                    "label": "Mean wet stopping distance with the standard pads",
+                    "value": 7.9,
+                    "ci": null,
+                    "unit": "metres",
+                    "horizon": "one wet-track stop per pad type",
+                    "denominator": "24 bikes, each measured with both pad types",
+                    "population": "24 fictional delivery bikes, each tested with both pad types",
+                    "evidenceClass": "within-unit experiment",
+                    "source": "Synthetic paired brake test (illustrative only)",
+                    "ciVisible": false,
+                    "visibleWithoutHover": true
+                  }
+                ],
+                "axisMinimum": 0
+              },
+              {
+                "title": "Wet stopping distance with the new pads",
+                "type": "bar",
+                "directComparison": false,
+                "accessibleDescription": "Mean stopping distance of the 24 bikes with the new pads, in metres.",
+                "visibleEvidenceLegend": [
+                  "within-unit experiment"
+                ],
+                "linkedDisplay": "separate_groups",
+                "sameUnitsNoteVisible": false,
+                "marks": [
+                  {
+                    "factId": "stop_new_pads",
+                    "label": "Mean wet stopping distance with the new pads",
+                    "value": 7.3,
+                    "ci": null,
+                    "unit": "metres",
+                    "horizon": "one wet-track stop per pad type",
+                    "denominator": "24 bikes, each measured with both pad types",
+                    "population": "24 fictional delivery bikes, each tested with both pad types",
+                    "evidenceClass": "within-unit experiment",
+                    "source": "Synthetic paired brake test (illustrative only)",
+                    "ciVisible": false,
+                    "visibleWithoutHover": true
+                  }
+                ],
+                "axisMinimum": 0
+              }
+            ]
+          },
+          "expectedProblems": [
+            "Measurements of the same units under two conditions are drawn as separate groups with no same-units note: Wet stopping distance with the standard pads",
+            "Measurements of the same units under two conditions are drawn as separate groups with no same-units note: Wet stopping distance with the new pads"
           ]
         }
       ]
@@ -1065,6 +1209,123 @@
           "expectedProblems": [
             "Only a value measured before the treatment with no provoking event in between is a pretreatment baseline: soreness_before_run_spray",
             "Only a value measured before the treatment with no provoking event in between is a pretreatment baseline: soreness_before_run_water"
+          ]
+        },
+        {
+          "id": "pre_event_value_with_unknown_role_baseline",
+          "graphic": {
+            "takeaways": [
+              "In this synthetic trial less soreness developed by 24 hours in the spray group; nothing was measured just before the spray."
+            ],
+            "coveredOutcomes": [
+              "soreness_before_run",
+              "soreness_before_spray",
+              "soreness_24h"
+            ],
+            "accessibleSummary": "Synthetic data: soreness before the run, not measured between the run and the spray, and 24 hours after the run in each group.",
+            "panels": [
+              {
+                "title": "Soreness before the run and 24 hours after it, by group",
+                "type": "line",
+                "directComparison": false,
+                "accessibleDescription": "Each value is labelled by when it was measured: before the run, or 24 hours after it.",
+                "visibleEvidenceLegend": [
+                  "randomized experiment"
+                ],
+                "marks": [
+                  {
+                    "factId": "soreness_before_run_spray",
+                    "label": "Mean soreness before the run, spray group",
+                    "value": 0.3,
+                    "ci": null,
+                    "unit": "soreness score, 0 to 10",
+                    "horizon": "before the run",
+                    "denominator": "26 runners given the spray",
+                    "population": "fictional amateur runners after one long downhill run",
+                    "evidenceClass": "randomized experiment",
+                    "source": "Synthetic randomized cooling-spray trial (illustrative only)",
+                    "ciVisible": false,
+                    "visibleWithoutHover": true,
+                    "timepoint": "before_run",
+                    "timepointVisible": true,
+                    "role": "baseline"
+                  },
+                  {
+                    "factId": "soreness_before_run_water",
+                    "label": "Mean soreness before the run, plain-water group",
+                    "value": 0.4,
+                    "ci": null,
+                    "unit": "soreness score, 0 to 10",
+                    "horizon": "before the run",
+                    "denominator": "26 runners given plain water",
+                    "population": "fictional amateur runners after one long downhill run",
+                    "evidenceClass": "randomized experiment",
+                    "source": "Synthetic randomized cooling-spray trial (illustrative only)",
+                    "ciVisible": false,
+                    "visibleWithoutHover": true,
+                    "timepoint": "before_run",
+                    "timepointVisible": true,
+                    "role": "baseline"
+                  },
+                  {
+                    "factId": "soreness_before_spray",
+                    "label": "Soreness after the run and before the spray",
+                    "value": null,
+                    "ci": null,
+                    "unit": "soreness score, 0 to 10",
+                    "horizon": "after the run, before the spray",
+                    "denominator": "both groups",
+                    "population": "fictional amateur runners after one long downhill run",
+                    "evidenceClass": "randomized experiment",
+                    "source": "Synthetic randomized cooling-spray trial (illustrative only)",
+                    "ciVisible": false,
+                    "visibleWithoutHover": true,
+                    "timepoint": "after_run_before_spray",
+                    "timepointVisible": true,
+                    "measured": false,
+                    "unknownExplanation": "Not measured: no rating was taken between the run and the spray."
+                  },
+                  {
+                    "factId": "soreness_24h_spray",
+                    "label": "Mean soreness 24 hours after the run, spray group",
+                    "value": 3.1,
+                    "ci": null,
+                    "unit": "soreness score, 0 to 10",
+                    "horizon": "24 hours after the run",
+                    "denominator": "26 runners given the spray",
+                    "population": "fictional amateur runners after one long downhill run",
+                    "evidenceClass": "randomized experiment",
+                    "source": "Synthetic randomized cooling-spray trial (illustrative only)",
+                    "ciVisible": false,
+                    "visibleWithoutHover": true,
+                    "timepoint": "hours_24",
+                    "timepointVisible": true,
+                    "role": "follow_up"
+                  },
+                  {
+                    "factId": "soreness_24h_water",
+                    "label": "Mean soreness 24 hours after the run, plain-water group",
+                    "value": 4.6,
+                    "ci": null,
+                    "unit": "soreness score, 0 to 10",
+                    "horizon": "24 hours after the run",
+                    "denominator": "26 runners given plain water",
+                    "population": "fictional amateur runners after one long downhill run",
+                    "evidenceClass": "randomized experiment",
+                    "source": "Synthetic randomized cooling-spray trial (illustrative only)",
+                    "ciVisible": false,
+                    "visibleWithoutHover": true,
+                    "timepoint": "hours_24",
+                    "timepointVisible": true,
+                    "role": "follow_up"
+                  }
+                ]
+              }
+            ]
+          },
+          "expectedProblems": [
+            "Mark role must be one of pre_event_value, pretreatment_baseline, follow_up: soreness_before_run_spray",
+            "Mark role must be one of pre_event_value, pretreatment_baseline, follow_up: soreness_before_run_water"
           ]
         },
         {
