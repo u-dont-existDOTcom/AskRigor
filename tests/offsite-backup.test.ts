@@ -1110,7 +1110,7 @@ describe("restoring on a trusted machine", () => {
       s3.versionLayout.rewrite = (xml) => { firstEntry = xml.indexOf("</Version>") + "</Version>".length; return xml; };
       expect((await restore(["versions", join(work, "cfg", "read")])).status).toBe(0);
       expect(firstEntry).toBeGreaterThan(10);
-      // GPT's case: one complete entry, then the document breaks off and curl ends with exit 18; and a listing whose
+      // GPT's case: one complete entry, then the document breaks off and curl ends with an exit other than 0; and a listing whose
       // every byte arrived before the connection dropped short of the announced length.
       for (const keep of [firstEntry, "all"] as const) {
         s3.cut("GET", /^\?.*versions=/u, keep);

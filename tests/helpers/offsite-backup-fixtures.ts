@@ -61,7 +61,7 @@ export type FakeS3 = {
   refuse: (method: string, keyPattern: RegExp, status: number) => void;
   // The next matching request (key, then "?" and the raw query if any) is served, a PUT stored, but its answer is cut:
   // status 200 and its headers arrive, then `keep` bytes of the body ("all": every byte) and the connection drops
-  // short of the announced length, so curl ends with exit 18 after an HTTP status of 200.
+  // short of the announced length, so curl ends with an exit other than 0 (18 or 56, by its version) after status 200.
   cut: (method: string, keyPattern: RegExp, keep: number | "all") => void;
   // Entries per page of a version listing (S3 allows up to 1000).
   versionPage: { size: number };
