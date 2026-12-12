@@ -5,6 +5,9 @@
 **Third arm added · 10 December 2026** (owner answer 497b). The first two arms, their switch and their checks are
 as set on 30 November.
 
+**Third arm's time, pass rule and settings decided · 12 December 2026** (the owner's answer "504 1b 2b 3a"). The
+time limit in the pass rule is not set yet: it is the owner's question 506.
+
 The question is whether the same research questions get answers as good on every important point when the person's
 ChatGPT plans the work. Compare the answers first. Measure how long planning takes and what AskRigor pays for it
 in each arm. Use the results for this development account and these questions.
@@ -133,6 +136,12 @@ once in each arm: 15 more research chats for the third arm, 45 in all.
    outcomes alongside them. Do not choose among retries by reading their answers. Fix a setup failure
    before starting the comparison. If it affects a run that already started, keep the run and mark the
    comparison gap.
+7. For the third arm's time comparison and for the measure of research the question did not need ("What the
+   third arm is judged on"), save from every run's chat record, in every arm, every research step in the order
+   it ran. A research step is one search, or one page, paper, thread, video or record opened. Save for each its
+   start time, the start time of the entry that follows it in the record, the tool, what it searched or opened,
+   and the title or first line of what came back. Take every time from the saved chat's own record. A run whose
+   record does not carry them is a recorded comparison gap. No time is estimated.
 
 ## Grade the answers blind
 
@@ -158,8 +167,67 @@ the checked ChatGPT plan matched the paid planner for that question. Report the 
 grades alongside the planning time and cost for each arm.
 
 The third arm's answers are graded blind in the same pass, against the same key points, and reported point by
-point beside the other two arms' answers. This plan sets no pass bar for the third arm: that is the owner's to
-set, before the runs.
+point beside the other two arms' answers.
+
+### What the third arm is judged on
+
+Decided by the owner on 12 December 2026 (his answer "504 1b 2b 3a").
+
+**Quality, with a limit on the extra time (2b).** A quality gain counts even if the research takes longer, up to
+a maximum extra time. The time limit is set by the owner in question 506 before any run; until then no pass or
+fail is declared. With no answer to question 506, the three arms are reported side by side with no pass or fail.
+The limit is on the total research time for the same question, compared with researching it from ChatGPT's plan
+alone: the third arm's run of a question beside the ChatGPT arm's run of the same question.
+
+For each question, report:
+
+- the third arm's grades point by point beside the ChatGPT arm's. A gain is a key point graded better than in
+  the ChatGPT arm's answer to the same question, and a loss is one graded worse;
+- both total research times: each answer's total time as step 5 records it, with the time spent waiting on a
+  person left out; and how much longer the third arm took, as a share of the ChatGPT arm's time;
+- once the owner has set the limit, whether that extra time is within it.
+
+This plan adds no number and no further rule to the owner's. How a gain on one point weighs against a loss on
+another is shown point by point, as for the other arms.
+
+**The extra time is reported beside quality (1b).** The additions run on top of ChatGPT's own tasks ("What
+runs"), so the third arm can take longer. Every report of the third arm's grades gives its extra time with them,
+for each question and in all.
+
+**Time spent on research the question did not need.** The owner's note with 2b, word for word: "i think the idea
+is we want to give people options, that's why we have balanced, guided and etc planner modes, but they weren't
+really working very well. but it isn't just about more research more time it should be about figuring out better
+what to spend time on because sometimes answers just go in really wrong directions and spend a long time on
+those. that's the main thing i want to avoid."
+
+So the comparison has a second measure, taken for all three arms: the minutes each arm spends on research steps
+the question did not need, marked by a reader who does not know which arm made the answer. It is scored like
+this:
+
+1. After the answer grades are locked, list each run's research steps from its saved chat (step 7 of the runs),
+   in the order they ran, one line a step: the tool, what it searched or opened, and the title or first line of
+   what came back. Leave out every time and cost, the plan, the menu, the words "Added by AskRigor's planner:"
+   and anything else that names the arm. Each list carries its answer's neutral label.
+2. Give the frozen question with its saved clarification replies, its answer key and the three lists to a fresh,
+   independent Claude session, one that has seen neither the answers nor the plans. It marks every step
+   **needed**, **not needed** or **can't tell**, with one sentence of reason.
+   - **Needed:** a careful answer to this question, as the person asked it, calls for the step. It looks for
+     something the answer, its safety cautions or the evidence for and against them depend on. The answer key's
+     key points and secondary observations show what the question turned on. A step toward something the key
+     does not list is still needed when the question calls for it, and so is a step that found nothing.
+   - **Not needed:** it looks for something the question did not ask about and its answer does not depend on, or
+     it repeats an earlier step of the same run without looking for anything new.
+   - **Can't tell:** the record does not show what the step looked for.
+3. Lock the marks before revealing the arms and before joining any time to a step.
+4. Then give each step its minutes from the saved chat's own times: from its start to the start of the entry
+   that follows it in the record, whatever that entry is (another step, a planning or final-check call, a
+   question to the person, or the complete answer).
+5. For each run, add up the minutes of the steps marked not needed. Report that sum beside the run's total
+   research time. Give the minutes marked can't tell separately, counted on neither side.
+6. Report the figures for each question and arm, and for each arm in all, beside the grades and the times.
+
+This plan sets no pass or fail on this measure. A run whose saved chat does not carry the steps or their times
+is a recorded comparison gap for it.
 
 ## Owner decisions and independent check
 
@@ -172,14 +240,23 @@ set, before the runs.
   under his existing spending limits.
 - **Add the third arm?** Decided 10 December 2026 (owner answer 497b): run it with the other two, graded
   blind with them, with 15 more research chats and about USD 0.60 to 1.35 more Claude credit, not yet
-  measured for this use. The switch for it starts off. Its pass bar is still the owner's to set.
+  measured for this use. The switch for it starts off. Its pass rule was decided on 12 December 2026
+  (below); the time limit in that rule is still the owner's to set.
 - **If the paid planner did no web search, should its suggested tasks run, or should the research use only
   ChatGPT's plan?** Awaiting the owner before the runs. The draft keeps the suggestions on the menu and
   records the missing search.
-- **How do the additions share the research time?** Built as in "What runs": on top of ChatGPT's own
-  recommended tasks, never in their place, so the third arm's research can run longer than the check-back
-  allowance. Fitting the additions only into the time ChatGPT's tasks leave, or letting them compete with
-  ChatGPT's tasks for it, would split the research time differently. That is the owner's to confirm before the runs.
+- **How do the additions share the research time?** Decided 12 December 2026 (the owner's answer "504 1b 2b 3a",
+  1b): the paid planner's additions go on top of ChatGPT's own recommended tasks, as built in "What runs", never
+  in their place, so the third arm's research can run longer than the check-back allowance. The comparison
+  reports the extra time beside quality. Not chosen: fitting the additions only into the time ChatGPT's tasks
+  leave, or letting them compete with ChatGPT's tasks for it.
+- **What must a third-arm answer achieve?** Decided 12 December 2026 (2b): a quality gain counts even if it
+  takes longer, up to a maximum extra time ("What the third arm is judged on"). The time limit is set by the
+  owner in question 506 before any run; until then no pass or fail is declared. With 2b the owner wrote the note
+  quoted there, and the comparison measures the minutes spent on research the question did not need.
+- **The comparison's settings in drafts #664 and #650.** Decided 12 December 2026 (3a): the comparison settings
+  stay available through draft #664 into draft #650, with the trial switched off. Both settings are
+  regression-tested, and the rollback setting keeps working.
 
 Give Claude the exact draft diff, verification results and this protocol for the build review. After the
 runs, have a Claude session check the blinded grades, the key after grades were locked, planning receipts,

@@ -35,13 +35,16 @@ it("adds the third arm and keeps the first two as set", () => {
   expect(prose).toContain("Lock the grades before revealing the arms.");
   expect(prose).toContain("**Pass bar** Each ChatGPT-planned answer must score at least as well as its paid-planner " +
     "counterpart on **every key point of every question**.");
-  // No pass bar is invented for the third arm: it is the owner's to set.
-  expect(prose).toContain("This plan sets no pass bar for the third arm: that is the owner's to set, before the runs.");
+  // The third arm's rule is the owner's (12 Dec 2026, 2b). Its time limit is his to set, and none is invented here.
+  expect(prose).toContain("A quality gain counts even if the research takes longer, up to a maximum extra time.");
+  expect(prose).toContain("The time limit is set by the owner in question 506 before any run; until then no pass " +
+    "or fail is declared.");
+  expect(prose).toContain("This plan adds no number and no further rule to the owner's.");
 });
 
 // The review of 11 Dec 2026: an addition could take the place of ChatGPT's own task within the check-back allowance. The
 // plan says how the additions run, and that the rubric is the one ChatGPT planned from.
-it("says the additions only add to what runs, and leaves how they share the time to the owner", () => {
+it("says the additions only add to what runs, as the owner decided they share the time", () => {
   expect(prose).toContain("The research runs on ChatGPT's plan plus the additions. No addition takes the place of a " +
     "ChatGPT task in what runs. |");
   expect(prose).toContain("An addition never takes the place of one of ChatGPT's tasks in the research that runs.");
@@ -55,8 +58,30 @@ it("says the additions only add to what runs, and leaves how they share the time
   expect(prose).toContain("A plan that does not fit the research menu goes back to ChatGPT for repair before any " +
     "addition call.");
   expect(prose).toContain("With the claims' accounting on, each addition names the claims it covers");
-  expect(prose).toContain("**How do the additions share the research time?**");
-  expect(prose).toContain("That is the owner's to confirm before the runs.");
+  expect(prose).toContain("**How do the additions share the research time?** Decided 12 December 2026 (the " +
+    "owner's answer \"504 1b 2b 3a\", 1b): the paid planner's additions go on top of ChatGPT's own recommended " +
+    "tasks");
+  expect(prose).toContain("The comparison reports the extra time beside quality.");
+  expect(prose).not.toContain("That is the owner's to confirm before the runs.");
+});
+
+// The owner's decisions of 12 Dec 2026 (his answer "504 1b 2b 3a"): his note with 2b word for word, the second
+// measure it asks for with how it is scored, and the settings kept for the comparison (3a).
+it("records the owner's decisions of 12 December 2026 and how the second measure is scored", () => {
+  expect(prose).toContain("The owner's note with 2b, word for word: \"i think the idea is we want to give people " +
+    "options, that's why we have balanced, guided and etc planner modes, but they weren't really working very " +
+    "well. but it isn't just about more research more time it should be about figuring out better what to spend " +
+    "time on because sometimes answers just go in really wrong directions and spend a long time on those. that's " +
+    "the main thing i want to avoid.\"");
+  expect(prose).toContain("the minutes each arm spends on research steps the question did not need, marked by a " +
+    "reader who does not know which arm made the answer");
+  for (const mark of ["**needed**", "**not needed**", "**can't tell**"]) expect(prose).toContain(mark);
+  expect(prose).toContain("Lock the marks before revealing the arms and before joining any time to a step.");
+  expect(prose).toContain("For each run, add up the minutes of the steps marked not needed.");
+  expect(prose).toContain("This plan sets no pass or fail on this measure.");
+  expect(prose).toContain("No time is estimated.");
+  expect(prose).toContain("**The comparison's settings in drafts #664 and #650.** Decided 12 December 2026 (3a): " +
+    "the comparison settings stay available through draft #664 into draft #650, with the trial switched off.");
 });
 
 it("describes both reasons a detail addition can run without a go-ahead for everything", () => {
