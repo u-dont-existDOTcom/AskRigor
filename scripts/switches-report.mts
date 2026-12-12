@@ -15,6 +15,7 @@ import MarkdownIt from "markdown-it";
 interface SwitchEntry {
   id: string;
   setting: string | null;
+  modes: string[] | null;
   who: "dev" | "dev_default" | "everyone_by_setting" | "owner_tool";
   gates: string;
   since: string | null;
@@ -74,6 +75,17 @@ function deployedSettings(text: string, settings: ReadonlySet<string>) {
   return deployed;
 }
 
+/**
+ * Whether a deployed value switches the entry off: off itself, or, by the registry's rule ("any other value is off"),
+ * any value outside its modes. Where a mode describes its values instead of naming one (the person mark's ISO date and
+ * time), only off is known to be off.
+ */
+function isOff(entry: SwitchEntry, value: string): boolean {
+  if (value === "off") return true;
+  const modes = entry.modes ?? [];
+  return modes.length > 0 && modes.every((mode) => /^[a-zA-Z0-9_.:+-]+$/u.test(mode)) && !modes.includes(value);
+}
+
 const date = (day: string) => {
   const [year, month, dayOfMonth] = day.split("-").map(Number);
   return `${dayOfMonth} ${MONTHS[month! - 1]} ${year}`;
@@ -109,13 +121,16 @@ for (const entry of devOnly) {
 lines.push("", "## Off for everyone", "");
 lines.push(`${which}: ${record}.`);
 const unknown = everyone.filter(({ setting }) => !deployed.get(setting!)).length;
+let off = 0;
 for (const entry of everyone) {
   const evidence = deployed.get(entry.setting!);
-  if (evidence?.value === "off") {
-    lines.push(`- **${entry.id}** (\`${entry.setting}\`, line ${evidence.line}): ${sentence(entry.gates)}`);
+  if (evidence && isOff(entry, evidence.value)) {
+    off++;
+    const value = evidence.value === "off" ? "" : `=${evidence.value}`;
+    lines.push(`- **${entry.id}** (\`${entry.setting}${value}\`, line ${evidence.line}): ${sentence(entry.gates)}`);
   }
 }
-if (![...deployed.values()].some((entry) => entry?.value === "off")) lines.push("No setting is verified off.");
+if (off === 0) lines.push("No setting is verified off.");
 if (unknown) lines.push(`Deployment state is unknown for ${unknown} of ${everyone.length} settings. ` +
   'Record verified assignments as "- `NAME=value`" under "## Deployed settings".');
 console.log(lines.join("\n"));

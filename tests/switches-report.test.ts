@@ -72,6 +72,20 @@ describe("the switches report", () => {
     });
   });
 
+  it("counts any value outside a switch's modes as off, and a partial mode as not off", () => {
+    withRecord([
+      "## Deployed settings", "- `ASKRIGOR_OAUTH_ENABLED=false`", "- `ASKRIGOR_SECOND_READER=disabled`",
+      "- `ASKRIGOR_GEMINI_FINAL_CHECK=dev`", "- `ASKRIGOR_PUBLIC_USER_COUNTS=off`",
+      "- `ASKRIGOR_ATLAS_PERSON_MARK=2026-11-21T09:30:00Z`", "- `ASKRIGOR_SAFETY_LIMITS=on`",
+    ].join("\n"), (path) => {
+      const off = report(relative(ROOT, path)).split("## Off for everyone")[1]!;
+      expect(off).toContain("**oauth-sign-in** (`ASKRIGOR_OAUTH_ENABLED=false`, line 2)");
+      expect(off).toContain("**second-reader** (`ASKRIGOR_SECOND_READER=disabled`, line 3)");
+      expect(off).toContain("**public-user-counts** (`ASKRIGOR_PUBLIC_USER_COUNTS`, line 5)");
+      for (const id of ["gemini-final-check", "atlas-person-mark", "safety-limits"]) expect(off).not.toContain(`**${id}**`);
+    });
+  });
+
   it("prints the same report for an absolute and a relative path", () => {
     withRecord("## Deployed settings\n- `ASKRIGOR_SAFETY_LIMITS=off`", (path) => {
       expect(report(path)).toBe(report(relative(ROOT, path)));
