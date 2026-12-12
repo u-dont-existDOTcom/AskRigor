@@ -3959,6 +3959,7 @@ function plainGuidanceForCall(options: RegisterToolsOptions, extra: ResearchOper
   const mode = plainGuidanceModeFromEnv();
   if (mode !== "dev") return mode === "on";
   const accountKey = callAccountKey(extra, options.researchContributorAccessService);
+  // switch: plain-guidance
   return plainGuidanceHolds(mode, accountKey !== undefined && isDevAccount(accountKey, devAccountKeysFromEnv()));
 }
 
