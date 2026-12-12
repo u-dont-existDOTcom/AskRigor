@@ -52,11 +52,13 @@ storage service outside netcup receives a locked (encrypted) copy straight from 
   lifecycle rule (hide after 11 days, delete 1 day later), `writeFiles`-only upload key checked for the capabilities it
   must not have, read-only key.
 - [ ] age identity made offline. The public key and the upload key go on the server (root, 0600).
-- [ ] Release installs the scripts and units and runs one copy. The owner's first restore test passes.
-- [ ] Privacy-page sentence approved with the provider's name, and the activation step's data map statements updated,
-  in the same release, before the timers start. A fresh copy is made just before the timers are enabled.
-- [ ] Gemini's sign-in table (`gemini_oauth_store`): the owner chooses whether the copy keeps it, with the data map row
-  reworded, or leaves its data out as well. Until then the copy holds it.
+- [ ] Before any copy: privacy-page sentence approved with the provider's name; Gemini's sign-in table
+  (`gemini_oauth_store`) kept, with the data map row reworded, or its data left out as well; and whether the first copy
+  waits for an off-server copy of the server's secrets. The sentence and the activation step's statements are published
+  in the installing release before its first copy.
+- [ ] Operator rehearsal with invented data: the opt-in PostgreSQL test with real `age` and the target `curl`.
+- [ ] Release installs the scripts and units and runs one copy. The owner's first restore test passes. A fresh copy is
+  made just before the timers are enabled.
 - [ ] On day 15 after the first copy, list the versions overdue for deletion (runbook owner step 11) and report how late
   any is.
 - [ ] Decide separately whether the server's secrets (runtime.env, /opt/askrigor/secrets) get their own offline copy.
