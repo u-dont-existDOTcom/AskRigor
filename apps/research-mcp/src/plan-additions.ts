@@ -18,8 +18,10 @@ import { COULD_CHANGE, PLAN_LIMITS, PLAN_TASK_KINDS, type PlanTask } from "./res
  * added and which of the AI's tasks it corrects, if any. Nothing here can remove, reword or reorder a task of the AI's
  * plan: an addition is never an open discovery search, which the menu would move before the AI's tasks. Nor can an
  * addition take the place of a task of the AI's in the research that runs: plan_research gives the AI's own tasks the
- * recommendation they would get without the additions, and recommends the additions on top of it (planResearch, with the
- * marked tasks of a menu whose receipt was signed in this arm, additionTaskNumbers).
+ * recommendation they would get without the additions, and recommends the additions on top of it (planResearch). The
+ * additions are the tasks after the AI's own on a menu for the registered target whose task list is exactly the one
+ * this arm's receipt binds, while the account's window is still in this arm (additionTaskNumbers, planResearchAction).
+ * On any other menu every task is an ordinary one.
  *
  * What is the model's and what is code's. Whether something is missing or wrong is a judgment of meaning, so it is the
  * paid planner's, in the instruction's words. Code reads only the reply's shape: at most PLAN_ADDITIONS_LIMITS.additions
