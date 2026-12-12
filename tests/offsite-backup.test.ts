@@ -1218,6 +1218,38 @@ describe("restoring on a trusted machine", () => {
       expect(s3.requests.some(({ path }) => path.includes(".pgdump.age"))).toBe(false);
     });
 
+  it("takes only the user's own regular identity file, and an unlocked one only when no one else can read it",
+    { timeout: 60_000 }, async () => {
+      await made();
+      const identity = join(work, "cfg", "identity");
+      const withIdentity = (path: string) => ["restore", join(work, "cfg", "read"), path, RUN, "restore_check"];
+      symlinkSync(identity, join(work, "cfg", "identity-link"));
+      mkdirSync(join(work, "cfg", "identity-directory"));
+      for (const path of [join(work, "cfg", "identity-link"), join(work, "cfg", "identity-directory")]) {
+        expect(await restore(withIdentity(path)), path).toMatchObject({ status: 1,
+          stderr: "The age identity must be your own regular file, readable by you, and not a link.\n" });
+      }
+      expect((await restore(withIdentity(join(work, "cfg", "absent")))).stderr)
+        .toBe("The age identity file is missing. Plug in the offline copy.\n");
+      for (const mode of [0o640, 0o604, 0o644]) {
+        chmodSync(identity, mode);
+        expect(await restore(withIdentity(identity)), mode.toString(8)).toMatchObject({ status: 1, stderr: "The age "
+          + "identity file is not passphrase-locked and others on this computer can read it. Use the paper steps in the "
+          + "runbook, which keep it in a private directory, or chmod 600 it.\n" });
+      }
+      expect(s3.requests).toEqual([]);
+      // A passphrase-locked identity, armored or binary, may be readable by others, as on a FAT-formatted stick.
+      for (const [name, text] of [["armored", "-----BEGIN AGE ENCRYPTED FILE-----\nYWdlLWVuY3J5cHRpb24ub3JnL3YxCg==\n"
+        + "-----END AGE ENCRYPTED FILE-----\n"], ["binary", "age-encryption.org/v1\n-> scrypt c3ludGhldGlj 18\n"]]) {
+        const locked = join(work, "cfg", `locked-${name}.age`);
+        writeFileSync(locked, text, { mode: 0o644 });
+        rmSync(join(work, "restored.bin"), { force: true });
+        const result = await restore(withIdentity(locked));
+        expect(result.stderr, name).toBe("");
+        expect(result.status, name).toBe(0);
+      }
+    });
+
   it("restores only into a container without a network, and notes one without a memory limit", { timeout: 60_000 },
     async () => {
       await made();

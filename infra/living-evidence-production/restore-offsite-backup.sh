@@ -469,7 +469,18 @@ fi
 container=${ASKRIGOR_RESTORE_CONTAINER:-askrigor-restore}
 command -v age > /dev/null || fail "Install age first."
 command -v docker > /dev/null || fail "Install Docker first."
-[[ -f $identity && -r $identity ]] || fail "The age identity file is missing or unreadable. Plug in the offline copy."
+# The identity is the owner's own: a regular file, not a link, owned by this user. An unlocked one (AGE-SECRET-KEY-1...)
+# must have no group or other access. A passphrase-locked one, which opens nothing without its passphrase, may be
+# readable by others, as files on a FAT-formatted USB stick usually are.
+[[ -e $identity || -L $identity ]] || fail "The age identity file is missing. Plug in the offline copy."
+if [[ -L $identity || ! -f $identity || ! -r $identity || $(stat -c '%u' -- "$identity") != "$EUID" ]]; then
+  fail "The age identity must be your own regular file, readable by you, and not a link."
+fi
+identity_header=$(head -c 34 -- "$identity" | tr -cd '[:print:]')
+if [[ $identity_header != '-----BEGIN AGE ENCRYPTED FILE-----' && $identity_header != age-encryption.org/v1* ]] &&
+    (( (8#$(stat -c '%a' -- "$identity") & 8#077) != 0 )); then
+  fail "The age identity file is not passphrase-locked and others on this computer can read it. Use the paper steps in the runbook, which keep it in a private directory, or chmod 600 it."
+fi
 if [[ $run == latest ]]; then
   runs
   run=$(tail -n 1 -- "$work/runs.txt")
