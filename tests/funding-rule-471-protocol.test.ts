@@ -18,9 +18,13 @@ const paragraphText = (value: string) => value.split("\n").map((line) => line.tr
 const SELLER_EXAMPLE =
   "For example, money is tied to what was studied when you can name what a possible result would cost the party through a product or service that it or a rival sells or plans.";
 const SAME_FIELD_DISCLOSURE =
-  "State any funding the study received from companies in the same field and any payments its authors disclosed from such companies. Explain any link you can establish to this result. Where you can name no cost that a result would have brought the company, the payment is not a stake; it is a lesser tie.";
+  "State any funding the study received from companies in the same field and any payments its authors disclosed from such companies. " +
+  "A company is in the same field when it works on the condition, technology or practice the study is about, or sells the same kind of product or service as the one studied: for a study of a drug, any drug company. " +
+  "Sharing customers or a broad sector alone is not enough. Explain any link you can establish to this result. Where you can name no cost that a result would have brought the company, the payment is not a stake; it is a lesser tie.";
 const UNCLEAR_FUNDER =
   "Declare a known interested party or lesser tie even if another funder's stake is unclear. Use funder_stake_unclear only when a named funder's link to the question is unresolved and no other tie determines the study's classification. State the unresolved link beside the source in either case.";
+const LESSER_TIES_NOT_ONE_STREAM =
+  "When lesser ties to different parties keep separate studies from confirming a lead, those studies are still not one stream: say how many found the result too, and that none could confirm it.";
 const NONHUMAN_CONFIRMATION =
   "For work without human participants, apply the same confirmation test to a new study on independent samples, systems or observations. Recalculating the same measurements does not count as a new study.";
 // Insert each reviewed passage after its anchor in the unchanged plan.
@@ -31,6 +35,8 @@ const ADDED_AFTER: ReadonlyArray<readonly [rule: string, after: string, sentence
     "When a result favours the party behind it, check how its design, analysis or reporting could have produced that result: who or what was tested and against what, how results were measured and by whom, who was left out and how missing results were handled, when testing stopped, and which analyses and results were reported or put first. Compare these with any plan, and check what was set or changed after the people choosing had seen results. Say where you looked, what you found or could not check, and which way each choice that matters could move the result."],
   ["InterestedPartyResultsAreLeads", "from then it is weighed like any other evidence.",
     NONHUMAN_CONFIRMATION],
+  ["InterestedPartyResultsAreLeads", "(one stream under ConsilienceForPracticalEffectiveness).",
+    LESSER_TIES_NOT_ONE_STREAM],
   ["WhoHasAStake", "or its own earlier finding).",
     [SELLER_EXAMPLE,
       "This holds for basic research and for a method, ingredient or platform: say how the product uses it, or is planned to, and how the result could affect that use; the more directly it could, the stronger the stake, as when a seller tests the safety of, or a disputed claim for, what it already sells.",
@@ -112,6 +118,7 @@ describe("the funding rule after owner answer 471", () => {
     ["applies the same confirmation test to a new nonhuman study", "InterestedPartyResultsAreLeads", NONHUMAN_CONFIRMATION],
     ["presents the seller or rival as an example of a financial stake", "WhoHasAStake", SELLER_EXAMPLE],
     ["discloses both study funding and authors' payments from the same field", "WhoHasAStake", SAME_FIELD_DISCLOSURE],
+    ["counts separate studies with only lesser ties without letting them confirm a lead", "InterestedPartyResultsAreLeads", LESSER_TIES_NOT_ONE_STREAM],
   ] as const)("%s", async (_description, rule, words) => {
     expect(element(await loadProtocol("hrp"), rule)).toContain(words);
   });
@@ -125,7 +132,7 @@ describe("the funding rule after owner answer 471", () => {
 
   it.each([
     ["SameFieldConsultingFees",
-      "A publicly funded trial finds that a treatment works. Three of its twelve authors disclose consulting fees from companies in the same field. None of those companies makes, sells or competes with the treatment, and nothing a result would have cost them can be named. The paper says all three took part in the analysis and the writing.",
+      "A publicly funded trial finds that a treatment works. Three of its twelve authors disclose consulting fees from companies in the same field. None of those companies makes, sells or competes with the treatment, and nothing a result would have cost them can be named. The paper says all three took part in the analysis and the writing. You found no other stake or tie.",
       "Say beside the result that three of twelve authors have a lesser tie, payments from companies in the same field with no stake you could name in this result, and what those authors did. Give the result somewhat less weight than the same result from a study with no ties, and do not count that study as confirmation of a lead. Do not call those companies interested parties."],
     ["StatedReasonDoesNotAccountForDifference",
       "A professional body warned against a rival therapy after reports of harm but gave no warning for its members' therapy. It says its members' sicker patients explain the whole difference and that it uses the same warning threshold for both therapies. Its own comparison of patients equally ill puts both therapies above that threshold, with the same expected benefit and the same certainty about harm.",

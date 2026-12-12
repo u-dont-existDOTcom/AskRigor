@@ -32,7 +32,7 @@ const PINS = {
   from: { version: "20.5.42", sha256: "0401335ed4b1f0ec44d4d7351ecb369828dd1c7f362b5c4e0234df22c7f10173" },
   to: { version: "20.5.43", sha256: "7f03ddbd280a9906860f5a34b022b95931f61da87377b3c6e33afcdbaf9a1bdd" },
   universal20541: "115b22a595b4cdcd663bb60986bd3dba0fb0d3f65f64bcc7bbb6d5a4bfd8a708",
-  hrp: { version: "20.6.55", sha256: "4219fe10aab2b76435706e1fab5a0cdc797d753a2d7922b6bd961444b6e2d348" },
+  hrp: { version: "20.6.55", sha256: "5b5cc5f866937dd5ea3ea20caa2e3d6b215b9a7ea895b0085c085fe7af6c75c5" },
 } as const;
 const WIDTH = 118;
 const NEXT_STEP = "For every substantive response, finish with an explicit “Next step:”";
