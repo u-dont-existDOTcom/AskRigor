@@ -649,7 +649,7 @@
       "paid": "no",
       "next_step": null,
       "next_step_due": null,
-      "note": "It was switched on when its pull request was deployed outside a release, and the 2 Dec record found it so; docs/design-decisions.md records no approval of the page's wording before that. The newest release record says it \"is off unless exactly enabled\" (docs/audits/2026-12-03-owner-answer-468b-production-release.md:54), which describes the code, not production.",
+      "note": "It was switched on when its pull request was deployed outside a release, and the 2 Dec record found it so; the owner then said \"yes publish research requests page\" in chat, and the release kept it on (docs/audits/2026-12-02-owner-answer-460a-production-release.md:97). What is missing is an approval of the page's exact wording, which docs/design-decisions.md asks for before the setting goes on (docs/design-decisions.md:15) and does not record. The newest release record says it \"is off unless exactly enabled\" (docs/audits/2026-12-03-owner-answer-468b-production-release.md:54), which describes the code, not production.",
       "code": [
         "apps/research-mcp/src/atlas/pages-http.ts:1956"
       ]
