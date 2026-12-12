@@ -34,7 +34,7 @@ type First = z.infer<typeof senseCheckFirstReply>;
 type Second = z.infer<typeof senseCheckSecondReply>;
 type Finding = z.infer<typeof finding>;
 type Kind = z.infer<typeof kind>;
-type Candidate = Pick<Finding, "id" | "quotes">;
+type Candidate = { position: number; quotes: Finding["quotes"] };
 // Each reader starts fresh. Give it the real field contract rather than referring to another reader's prompt.
 const findingFormat = `Every finding must match this JSON Schema exactly (all fields, including term, are required):
 ${JSON.stringify(z.toJSONSchema(finding, { target: "draft-7" }))}
@@ -89,7 +89,7 @@ Return {"coverage":"complete","coverageReason":"","findings":[...] }.`;
 
 export const SENSE_CHECK_SECOND_PROMPT = `${common}
 
-The candidate IDs and exact passages are hints only. Read each in the full draft and independently decide
+The candidate IDs (f followed by the original finding position) label exact passages. Read each in the full draft and independently decide
 whether it shows a material problem. Use no diagnosis other than your own. Evaluate every candidate.
 Each verdict has id (the supplied candidate ID), decision ("confirm", "reject" or "unsure"), kind (your
 independently chosen kind when confirming, null if none) and reason (brief, at most 600 characters).
@@ -122,11 +122,8 @@ export const SENSE_CHECK_RUBRIC_ID = senseDigest([
   SENSE_CHECK_FIRST_PROMPT, SENSE_CHECK_SECOND_PROMPT, SENSE_CHECK_REPAIR_PROMPT,
 ]);
 
-// AskRigor reads no draft itself: with no Venice for now (the owner, 8 Dec 2026; docs/design-decisions.md), the person's own
-// AI runs the readers and AskRigor checks their declared readings in code.
-const CALLER_LINE = "AskRigor reads no draft itself: the readings come from readers you run. Run them only once " +
-  "finalize_research has returned ready or ready_with_limits for a draft, and give them that passing draft unchanged; " +
-  "a draft that has not passed the ordinary check gets no sense-check reading. Use a fresh subagent in Claude Code, " +
+const CALLER_LINE = "The sense check uses readers you run. Start either reader only when finalize_research returns " +
+  "ready or ready_with_limits and full_research_next is absent. Give them that passing draft unchanged. Use a fresh subagent in Claude Code, " +
   "Codex, Gemini CLI or a GPT session with delegation; if you cannot start one, send no sense_check and claim no sense " +
   "check. Give it sense_check.first_reader and literal JSON with question, question_source " +
   '("asked" or "research_target") and answer. ' +
@@ -136,11 +133,16 @@ const CALLER_LINE = "AskRigor reads no draft itself: the readings come from read
   "question with question_source research_target. Do not use question_source none on this caller route. " +
   "Check each quote against that draft. If there are usable flags, ask a " +
   "reader from a different company to use sense_check.second_reader. Give the same JSON object plus candidates, " +
-  "a list of IDs and exact quotation strings. Withhold the first reader's classification, reason and proposed fix. " +
+  "a list of objects with id and quotes. Set id to f plus the finding's position in the original first reply, " +
+  "starting at f1. Skip unusable findings without renumbering. Give only exact quotation strings in quotes. " +
+  "Withhold the first reader's IDs, quote roles, classification, reason and proposed fix. " +
   "Use an installed claude, codex or gemini CLI as a reader only if the person has authorized that provider to see " +
-  "these words and you have checked that the run uses the person's subscription, not an API key: for claude, no " +
-  "ANTHROPIC_API_KEY, CLAUDE_CODE_USE_BEDROCK or CLAUDE_CODE_USE_VERTEX is set for the run and the init message of " +
-  'its stream-json output reports apiKeySource "none"; for codex, codex login status reports a ChatGPT sign-in and ' +
+  "these words and you have checked that the run uses the person's subscription. Check as follows: for claude, " +
+  "before supplying the question or draft, run claude auth status --json with empty stdin in the same execution environment " +
+  "as the reader (same executable, working directory, settings and environment). Require exit 0, loggedIn true, " +
+  'authMethod "claude.ai", apiProvider "firstParty" and a recognized subscriptionType for the signed-in plan. ' +
+  "Skip Claude for an API key (including ANTHROPIC_API_KEY), a provider or endpoint override, or an uncertain route. " +
+  "For codex, codex login status reports a ChatGPT sign-in and " +
   "no OPENAI_API_KEY or CODEX_API_KEY is set for the run; for gemini, its settings select the Google sign-in " +
   "(oauth-personal) and no GEMINI_API_KEY, GOOGLE_API_KEY or GOOGLE_GENAI_USE_VERTEXAI is set for the run. Without " +
   "that check, leave that reader out. Give a CLI reader literal JSON through stdin, with a fresh read-only context " +
@@ -153,20 +155,23 @@ const CALLER_LINE = "AskRigor reads no draft itself: the readings come from read
   "the declaration so the final check can report those flags as open. Leave second out when no independent verdict " +
   "was available. For the one repair check, send the revised answer_draft with mode prepare_repair, prior_answer, " +
   "the entire unchanged prior_result and responses (each active finding id, action fixed/disputed/unresolved, and " +
-  "reason); once that draft passes the ordinary check, the result gives sense_check.repair_input and no reader runs. " +
+  "reason). When the draft passes with no full_research_next, the result gives sense_check.repair_input. " +
   "Give the returned sense_check.repair_input literally to repair_reader; do not compute offsets " +
   "or reconstruct findings. Then resubmit the same draft with mode repair and its reply as review, with reader_input " +
   "copied from repair_input and the rubric_id/company fields. Invalid bindings return the expected input without " +
   "consuming the repair attempt. A bound repair uses the one repair attempt; a later repair is not accepted. " +
   "The old text and findings are resubmitted for this call; the server keeps only their digests. " +
-  "Each of these sense-check calls is an ordinary finalize_research round and one of the turn's ten final-check " +
-  "calls: every check runs again; while card saving is on, a findings_card in it is sent to the library again, which " +
+  "Every submission reruns finalize_research. A round with steps counts toward the limit of ten; " +
+  "a pass with no next steps does not advance the round counter. The sense check itself makes no model call. " +
+  "An ordinary draft review that timed out can incur another model call on resubmission. An enabled dossier privacy " +
+  "reader also runs before duplicate detection when the dossier is resubmitted for saving. " +
+  "While card saving is on, a findings_card in it is sent to the library again, which " +
   "keeps one card for the same findings of the same research; a research_dossier in it is sent for saving again. A " +
   "passing result's line not to call finalize_research again in this turn does not stop these calls; make no other " +
   "extra call.";
 
 /** The one sentence for a request that asks AskRigor to read: there is no server reader. Never a clean result. */
-export const NO_SERVER_READER = "AskRigor reads no draft itself, so the person's own AI must supply the readings " +
+export const NO_SERVER_READER = "The sense check has no server reader, so the person's own AI must supply the readings " +
   '(mode "caller", or mode "repair" with review after mode "prepare_repair"); no sense-check attempt was consumed.';
 
 /** mode "server", or a repair without review: both would need AskRigor to read the draft, which it never does. */
@@ -263,31 +268,28 @@ export function senseCheckModeFromEnv(): SenseCheckMode {
 export const senseCheckHoldsFor = (devAccount: boolean, mode: SenseCheckMode = senseCheckModeFromEnv()) =>
   mode === "on" || (mode === "dev" && devAccount);
 
-export function senseCheckFromCall(input: Record<string, unknown>): unknown {
+/** Keep the optional declaration out of ordinary finalization and preserve the original form of its other inputs. */
+export function splitSenseCheck(input: Record<string, unknown>): {
+  ordinary: Record<string, unknown>; envelope?: Record<string, unknown>;
+} {
   let later = input.later_inputs;
   if (typeof later === "string") {
-    try { later = JSON.parse(later) as unknown; } catch { return undefined; }
+    try { later = JSON.parse(later) as unknown; } catch { return { ordinary: input }; }
   }
-  return later !== null && typeof later === "object" && Object.hasOwn(later, "sense_check")
-    ? (later as Record<string, unknown>).sense_check : undefined;
-}
-
-/** Keep the optional declaration out of the ordinary final check's input and notes, even for malformed data. */
-export function stripSenseCheck(input: Record<string, unknown>): Record<string, unknown> {
-  if (senseCheckFromCall(input) === undefined) return input;
-  const later: unknown = typeof input.later_inputs === "string" ? JSON.parse(input.later_inputs) : input.later_inputs;
-  const { sense_check: _senseCheck, ...rest } = later as Record<string, unknown>;
+  if (later === null || typeof later !== "object" || !Object.hasOwn(later, "sense_check")) return { ordinary: input };
+  const envelope = later as Record<string, unknown>;
+  const { sense_check: _senseCheck, ...rest } = envelope;
   if (Object.keys(rest).length > 0) {
-    return { ...input, later_inputs: typeof input.later_inputs === "string" ? JSON.stringify(rest) : rest };
+    return { ordinary: { ...input, later_inputs: typeof input.later_inputs === "string" ? JSON.stringify(rest) : rest }, envelope };
   }
   const { later_inputs: _later, ...withoutLater } = input;
-  return withoutLater;
+  return { ordinary: withoutLater, envelope };
 }
 
 export function senseCheckInput(question: string | null, answer: string, source: QuestionSource = question === null ? "none" : "asked",
   candidates?: Candidate[]): string {
   return JSON.stringify({ question, question_source: source, answer, ...(candidates === undefined ? {} : {
-    candidates: candidates.map(({ id, quotes }) => ({ id, quotes: quotes.map(({ text }) => text) })),
+    candidates: candidates.map(({ position, quotes }) => ({ id: `f${position}`, quotes: quotes.map(({ text }) => text) })),
   }) });
 }
 
@@ -380,7 +382,7 @@ function assess(result: SenseCheckResult, first: First, grounded: ReturnType<typ
   const parsedVerdicts = second?.verdicts.map((raw) => verdict.safeParse(raw)) ?? [];
   const verdicts = parsedVerdicts.flatMap((parsed) => parsed.success ? [parsed.data] : []);
   const counts = countIds(verdicts);
-  const validIds = new Set(grounded.flatMap(({ item, problem }) => item !== undefined && problem === undefined ? [item.id] : []));
+  const validIds = new Set(grounded.flatMap(({ position, item, problem }) => item !== undefined && problem === undefined ? [`f${position}`] : []));
   if (first.coverage === "partial") result.limits.push("The first reader reported partial coverage." +
     (first.coverageReason ? ` ${first.coverageReason}` : ""));
   if (second?.coverage === "partial") result.limits.push("The second reader reported partial coverage." +
@@ -398,12 +400,12 @@ function assess(result: SenseCheckResult, first: First, grounded: ReturnType<typ
       result.notes.push({ ...entry, quotes: [], status: "open", reason: problem });
       continue;
     }
-    const reviewed = counts.get(item.id) === 1 ? verdicts.find(({ id }) => id === item.id) : undefined;
+    const reviewed = counts.get(entry.id) === 1 ? verdicts.find(({ id }) => id === entry.id) : undefined;
     if (reviewed?.decision === "confirm" && reviewed.kind === item.kind) {
       result.fix.push({ ...entry, reason: item.reason, repair: item.repair, review: reviewed.reason });
     } else {
       const review = reviewed?.decision === "confirm" ? "The readers classified the problem differently."
-        : reviewed?.reason ?? ((counts.get(item.id) ?? 0) > 1 ? "The second reader repeated this flag's verdict."
+        : reviewed?.reason ?? ((counts.get(entry.id) ?? 0) > 1 ? "The second reader repeated this flag's verdict."
           : second === undefined ? NO_SECOND : "The second reader did not return a verdict for this flag.");
       result.notes.push({ ...entry, reason: item.reason, review, status: reviewed?.decision === "reject" ? "rejected" : "open" });
     }
@@ -438,7 +440,7 @@ export function senseCheckRepairInput(question: string | null, answer: string, s
     findings: activeFindings(priorResult), responses, changes: changedSpan(priorAnswer, answer) });
 }
 
-function assessRepair(result: SenseCheckResult, reply: z.infer<typeof senseCheckRepairReply>, prior: SenseCheckResult) {
+function assessRepair(result: SenseCheckResult, reply: z.infer<typeof senseCheckRepairReply>, prior: SenseCheckResult, draftUnchanged: boolean) {
   const findings = activeFindings(prior);
   const ids = new Set(findings.map(({ id }) => id));
   const parsed = reply.verdicts.map((raw) => repairVerdict.safeParse(raw));
@@ -448,6 +450,9 @@ function assessRepair(result: SenseCheckResult, reply: z.infer<typeof senseCheck
   if (verdicts.some(({ id }) => !ids.has(id))) result.limits.push("The repair reader referred to an unknown finding.");
   result.repair_verdicts = findings.map(({ id, kind, quotes }) => {
     const review = counts.get(id) === 1 ? verdicts.find((item) => item.id === id) : undefined;
+    if (review?.decision === "resolved" && draftUnchanged) return {
+      id, decision: "unresolved" as const, reason: "The draft is unchanged, so no edit resolved this finding.",
+    };
     if (review?.decision === "resolved" && (kind === undefined || quotes.length === 0)) return {
       id, decision: "unresolved" as const,
       reason: "The earlier flag had no usable diagnosis or grounded quotation, so its claimed repair could not be verified.",
@@ -506,7 +511,7 @@ async function checkRepair(request: Extract<z.infer<typeof requestSchema>, { mod
   result.input_sha256 = senseDigest(JSON.parse(input));
   questionLimit(result);
   declaredReader(result, "repair", review);
-  assessRepair(result, review, prior_result);
+  assessRepair(result, review, prior_result, answer === prior_answer);
   // A single repair reader can surface a regression, but cannot supply independent confirmation.
   for (const { item, position, quotes, problem } of ground(review, answer, "repair reader")) {
     result.notes.push({ id: `new:f${position}`, position, status: "open", quotes: problem === undefined ? quotes ?? [] : [],
@@ -566,7 +571,8 @@ export async function checkSense(raw: unknown, answer: string, question: string 
   try {
     declaredReader(result, "first", caller.first);
     const grounded = ground(caller.first, answer);
-    const candidates = grounded.flatMap(({ item, problem }) => item !== undefined && problem === undefined ? [item] : []);
+    const candidates = grounded.flatMap(({ position, quotes, problem }) =>
+      quotes !== undefined && problem === undefined ? [{ position, quotes }] : []);
     let second: Second | undefined;
     if (caller.second !== undefined) {
       if (!bound(caller.second, senseCheckInput(question, answer, source, candidates))) {

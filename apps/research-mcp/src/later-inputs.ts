@@ -101,10 +101,7 @@ export function finalCheckAsked(raw: unknown): string | undefined {
   const object = (value: unknown): value is Record<string, unknown> =>
     value !== null && typeof value === "object" && !Array.isArray(value);
   if (!object(raw)) return undefined;
-  let later = raw.later_inputs;
-  if (typeof later === "string") {
-    try { later = JSON.parse(later) as unknown; } catch { later = undefined; }
-  }
+  const later = raw.later_inputs;
   const parsed = askedInputSchema.safeParse(object(later) && Object.hasOwn(later, "asked") ? later.asked : raw.asked);
   if (!parsed.success) return undefined;
   const text = askedText(parsed.data);

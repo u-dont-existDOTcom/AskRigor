@@ -21,13 +21,13 @@ const first = { coverage: "complete", coverageReason: "", findings: [{
   term: null, reason: "The evidence covers a different day.", repair: "State only the hours supported.",
 }] };
 const second = { coverage: "complete", coverageReason: "", verdicts: [{
-  id: "local-1", decision: "confirm", kind: "does_not_follow", reason: "Monday does not establish weekend hours.",
+  id: "f1", decision: "confirm", kind: "does_not_follow", reason: "Monday does not establish weekend hours.",
 }] };
 const callerFor = (question = QUESTION, source: "asked" | "research_target" = "asked", answer = SENTENCE) => ({
   mode: "caller", first: { ...first, company: "google", rubric_id: senseCheck.SENSE_CHECK_RUBRIC_ID,
     reader_input: senseCheck.senseCheckInput(question, answer, source) },
   second: { ...second, company: "openai", rubric_id: senseCheck.SENSE_CHECK_RUBRIC_ID,
-    reader_input: senseCheck.senseCheckInput(question, answer, source, first.findings) },
+    reader_input: senseCheck.senseCheckInput(question, answer, source, [{ position: 1, quotes: first.findings[0]!.quotes }]) },
 });
 const caller = callerFor();
 
@@ -133,7 +133,7 @@ describe("sense check at the ordinary final-check entry points", () => {
       instruction: expect.stringContaining("Fix each confirmed item or dispute it with a reason."),
     });
     const text = rendered(active);
-    for (const part of ["prepare_repair", "repair_input", "later_inputs.asked", "AskRigor reads no draft itself"]) {
+    for (const part of ["prepare_repair", "repair_input", "later_inputs.asked", "The sense check uses readers you run"]) {
       expect(text).toContain(part);
     }
     expect(JSON.stringify(active)).not.toMatch(/venice|"mode":"server"/iu);
@@ -152,7 +152,7 @@ describe("sense check at the ordinary final-check entry points", () => {
     expect(rendered(result)).toContain("The evidence covers a different day.");
   });
 
-  it("normalizes JSON-string asked for the ordinary reviewer just as the object form with the sense check off", async () => {
+  it("preserves the ordinary reviewer's object and JSON-string question inputs with the sense check off", async () => {
     vi.stubEnv("ASKRIGOR_SENSE_CHECK", "off");
     const service = await accountService();
     const review = vi.fn(async () => ({
@@ -165,9 +165,40 @@ describe("sense check at the ordinary final-check entry points", () => {
       expect(result.structuredContent?.sense_check).toBeUndefined();
     }
     expect(review).toHaveBeenCalledTimes(2);
-    for (const callNumber of [1, 2]) expect(review).toHaveBeenNthCalledWith(callNumber, {
-      asked: `${QUESTION}\n\nFocus on Sunday.`, researchTarget: fullInput.research_target, answer: SENTENCE,
-    }, service.accountKeyForSubject(DEV));
+    const ordinary = { researchTarget: fullInput.research_target, answer: SENTENCE };
+    expect(review).toHaveBeenNthCalledWith(1, { ...ordinary, asked: `${QUESTION}\n\nFocus on Sunday.` }, service.accountKeyForSubject(DEV));
+    expect(review).toHaveBeenNthCalledWith(2, { ...ordinary, asked: undefined }, service.accountKeyForSubject(DEV));
+    expect(senseCheckHistory.size()).toBe(0);
+  });
+
+  it("discloses the ordinary reader retry on a passing sense-check resubmission", async () => {
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK", "dev");
+    const service = await accountService();
+    const review = vi.fn(async () => ({
+      reviewing: { status: "skipped" as const, reason: "timeout" as const }, costUsd: 0, milliseconds: 0,
+    }));
+    const call = server({ researchContributorAccessService: service, researchReviewer: { enabled: true, review } });
+    const pass = await call("finalize_research", fullInput);
+    expect(pass.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [], round: { number: 1 } });
+    expect(pass.structuredContent?.full_research_next).toBeUndefined();
+    expect(review).toHaveBeenCalledTimes(1);
+    const replay = await call("finalize_research", { ...withDeclaration(caller),
+      round_token: pass.structuredContent!.round_token, carried_state: pass.structuredContent!.carry_forward });
+    expect(replay.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [], round: { number: 1 },
+      sense_check: { reason_code: "reviewed" } });
+    expect(review).toHaveBeenCalledTimes(2);
+    expect(review.mock.calls[1]).toEqual(review.mock.calls[0]);
+    expect(senseCheck.senseCheckGuidance().instruction).toContain("can incur another model call");
+  });
+
+  it("returns the ordinary pass and invalid_declaration for an object-valued mode without coercing it", async () => {
+    vi.stubEnv("ASKRIGOR_SENSE_CHECK", "dev");
+    const call = server({ researchContributorAccessService: await accountService() });
+    const toString = vi.fn(() => "unknown");
+    const result = await call("finalize_research", withDeclaration({ mode: { toString } }));
+    expect(result.structuredContent).toMatchObject({ status: "ready_with_limits", next_steps: [],
+      sense_check: { reason_code: "invalid_declaration", scope: "whole_answer" } });
+    expect(toString).not.toHaveBeenCalled();
     expect(senseCheckHistory.size()).toBe(0);
   });
 
@@ -377,7 +408,7 @@ describe("the whole caller route with no reader setting on AskRigor's side", () 
     const inspect = await call("manage_research_access", { action: "inspect" });
     const guidance = inspect.structuredContent?.sense_check as ReturnType<typeof senseCheck.senseCheckGuidance>;
     expect(guidance).toEqual(senseCheck.senseCheckGuidance());
-    expect(guidance.instruction).toContain("AskRigor reads no draft itself");
+    expect(guidance.instruction).toContain("The sense check uses readers you run");
     expect(JSON.stringify(inspect)).not.toMatch(/venice|"mode":"server"/iu);
 
     // One reader: its flag stays an open note and nothing is a confirmed item to fix.

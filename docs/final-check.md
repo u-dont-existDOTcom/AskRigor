@@ -864,10 +864,9 @@ active account, `manage_research_access` action `inspect` returns the three read
 under `sense_check`. The compact Gemini final check takes no declaration, so a connection with that check gets no
 prompts. The Custom GPT Action adapter carries no declaration to `finalize_research`.
 
-AskRigor reads no draft itself. The owner said on 8 Dec 2026 that Venice is not needed for now (see
-[design decisions](design-decisions.md)), so the readings come from readers the person's AI runs. A request for
-`{"mode":"server"}`, or a repair without `review`, gets one explicit sentence instead: AskRigor reads no draft
-itself, so the person's own AI must supply the readings. That result is `unavailable` with
+The sense check has no server reader. The owner said on 8 Dec 2026 that Venice is not needed for now (see
+[design decisions](design-decisions.md)). The person's AI runs the readers. A request for
+`{"mode":"server"}`, or a repair without `review`, gets a sentence asking the caller to supply the readings. That result is `unavailable` with
 `reason_code: "no_server_reader"`, is never a clean result and consumes no attempt.
 
 The initial reader checks the whole supplied answer against its question for reasoning gaps, contradictions,
@@ -879,8 +878,8 @@ partial coverage.
 
 ### When the readers read, and how the draft comes back
 
-The readers read a draft only once `finalize_research` has returned `ready` or `ready_with_limits` for it, and
-they read that passing draft unchanged. A draft that has not passed the ordinary check gets no reading. The first
+Before starting either reader, wait for `finalize_research` to return `ready` or `ready_with_limits` with
+`full_research_next` absent. If that field is present, finish the requested research first. Give the readers the exact passing draft. The first
 reader is a fresh subagent; an app that cannot start one sends no `sense_check` and claims no sense check.
 
 The person's AI then calls `finalize_research` again with the same `answer_draft`, unchanged, the same other
@@ -889,13 +888,15 @@ inputs, the passing result's `round_token` and its `carry_forward` as `carried_s
 (`anthropic`, `openai`, `google` or `other`), optional `model`, `rubric_id` copied from the guidance and
 `reader_input`, the literal JSON string actually given to that reader. The app attaches these fields, rather than
 asking a model to calculate hashes. The initial JSON is `{question, question_source, answer}`; the second adds
-`candidates: [{id, quotes: ["exact quotation", ...]}]` for the usable findings. Candidate quotation strings and
-IDs must match the grounded first reply. `senseCheckInput` in `sense-check.ts` builds this input.
+`candidates: [{id, quotes: ["exact quotation", ...]}]` for the usable findings. Assign each candidate its
+one-based position in the first reply (`f1`, `f2`, `f3`). Keep those positions when skipping an unusable finding.
+Send only those IDs and exact quotation strings. The second reader returns its verdicts with the supplied IDs.
 
 `question_source` is `asked` or `research_target` on this route; `none` is not used. Supply the original question
 in `later_inputs.asked`; a target substituted for a missing question produces an explicit limit. The question
 follows the finalizer's existing parsing: trim a string at both ends, or trim each message and join messages with
-two newlines, within 6,000 characters. JSON-string `later_inputs` uses the same parsing. The fallback uses
+two newlines, within 6,000 characters. The sense check also accepts `asked` inside JSON-string `later_inputs`.
+The ordinary draft reviewer reads `asked` from an object or the top level. The fallback uses
 `research_target` trimmed at both ends, as the ordinary input schema does. The answer itself is never trimmed or
 normalized. JSON object-key order and whitespace outside strings do not matter for binding. Every string value
 must match exactly. Missing or mismatched inputs, including an old empty reply, never become a completed reading
@@ -903,19 +904,19 @@ of a new draft. `rubric_id` is derived from all three actual prompt strings.
 
 ### What a repeated round does
 
-Each sense-check call (`caller`, `prepare_repair` and `repair`) is an ordinary `finalize_research` round and one of
-the turn's ten final-check calls. Every ordinary check runs again on it, and its status, next steps and limits are
-the ordinary check's own. A passing result's line not to call `finalize_research` again in this turn does not stop
-these calls; the instruction allows no other extra call. A repeated round also has these effects:
+Every sense-check submission (`caller`, `prepare_repair` and `repair`) reruns `finalize_research`.
+A pass with no next steps does not advance the round counter. For example, a first pass and its passing
+resubmission can both report round 1 of 10. The ordinary result still supplies the status, next steps and limits.
+The caller may resubmit the draft for the sense check after a pass. On resubmission:
 
 - **Findings card.** While card saving is on, a `findings_card` in the call is sent to the library again. The
   library keeps one card for the same findings of the same research: the repeat reports the existing card and adds
   no new occurrence.
-- **Research dossier.** A `research_dossier` in the call is sent for saving again; an identical one is reported as
-  already saved.
-- **AskRigor's own readings.** The independent draft review is not given again for the same question within the
-  hour (`given_before`); the second reader and the meaning judge reuse results they already gave for the same text
-  within their caches.
+- **Research dossier.** A `research_dossier` submitted for saving goes through its enabled privacy reader
+  before the library checks for a duplicate. An identical dossier can incur another model call.
+- **Ordinary draft review.** An enabled reviewer can retry after a timeout and incur another model call.
+  A completed review for the same question can be reused within the hour (`given_before`). The ordinary second
+  reader and meaning judge may also reuse cached results. Only the sense-check module itself makes no model call.
 
 ### Checking each CLI's billing
 
@@ -923,8 +924,11 @@ The instruction lets the person's AI use an installed `claude`, `codex` or `gemi
 only if the person has authorized that provider to see these words and the AI has checked that the run uses the
 person's subscription, not an API key. Without that check, that reader is left out.
 
-- **claude:** no `ANTHROPIC_API_KEY`, `CLAUDE_CODE_USE_BEDROCK` or `CLAUDE_CODE_USE_VERTEX` is set for the run, and
-  the init message of its `stream-json` output reports `apiKeySource: "none"`.
+- **Claude.** Before supplying the question or draft, run `claude auth status --json` with empty stdin using the
+  reader's exact executable, working directory, settings and environment. Require exit code 0, `loggedIn: true`,
+  `authMethod: "claude.ai"`, `apiProvider: "firstParty"` and a recognized `subscriptionType` for the signed-in plan.
+  Skip the reader for an API key, a provider or endpoint override, or an inconclusive status. Keep account
+  details out of the declaration. [Claude CLI reference](https://code.claude.com/docs/en/cli-reference)
 - **codex:** `codex login status` reports a ChatGPT sign-in, and no `OPENAI_API_KEY` or `CODEX_API_KEY` is set for
   the run.
 - **gemini:** its settings select the Google sign-in (`oauth-personal`), and no `GEMINI_API_KEY`, `GOOGLE_API_KEY`
@@ -936,7 +940,7 @@ instruction's; the server cannot observe them.
 ### Honest results
 
 AskRigor checks that each quotation occurs exactly once in the draft. `fix` lists initial findings both readers
-confirmed in the same category. `notes` keeps open and rejected findings; a flag from one reader alone stays an
+confirmed in the same category. This reporting rule awaits the owner's decision before activation. `notes` keeps open and rejected findings; a flag from one reader alone stays an
 open note. Each returned item has a stable ID within that review. `status: "complete"` describes the declared
 reading coverage; it does not mean that no issues exist or that the answer is true. `draft_sha256` identifies the
 answer; `input_sha256` identifies the question, its source and answer (and the complete repair packet for a
@@ -973,7 +977,7 @@ or a repair of an already-repaired result cannot be reported as verified repairs
 
 First use `mode: "prepare_repair"` with the revised draft and the same prior answer, result and writer responses.
 Once that draft passes the ordinary check, the result returns `repair_input`, the exact JSON packet for the reader,
-and the rubric ID. No reader runs and no repair attempt is consumed. Its status is unavailable with
+and the rubric ID. Preparing the sense-check packet uses no repair reader or repair attempt. Its status is unavailable with
 `reason_code: "repair_input_ready"` because there is no reading yet. Pass that input literally to `repair_reader`,
 then submit the same draft with `mode: "repair"` and `review` containing its coverage, verdicts, new findings,
 company, optional model, `rubric_id` and the unchanged input as `reader_input`. The caller never has to calculate
@@ -989,7 +993,8 @@ The repair reader gets both full drafts as context and judges earlier findings, 
 dependent conclusions. It returns one `resolved`, `unresolved` or `disputed` verdict per earlier finding. A
 writer's assertion that an item is fixed is not proof. New issues are open, single-reader advice; they do not
 start another loop. `scope: "repair_and_changes"` distinguishes this from `whole_answer`. An ordinary final-check
-pass does not verify a semantic repair. Correct content can remain unchanged after a reasoned dispute.
+pass does not verify a semantic repair. With identical drafts, a claimed repair stays unresolved. A reader can
+still dispute the original finding and give its reason.
 
 History keeps digests, random review IDs, outcome codes, expiry and a repair reservation only. It retains no raw
 draft, question, quotation or reader reply. There are at most 2,000 active records; a full store refuses new work

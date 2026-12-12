@@ -51,8 +51,8 @@ function declared(answer = ORIGINAL, findings = [finding()], question: string | 
     },
     ...(findings.length === 0 ? {} : { second: {
       ...whole, company: "openai", model: "synthetic-second", rubric_id: SENSE_CHECK_RUBRIC_ID,
-      reader_input: senseCheckInput(question, answer, source, findings),
-      verdicts: findings.map(({ id, kind }) => ({ id, kind, decision: "confirm", reason: "The referent is ambiguous." })),
+      reader_input: senseCheckInput(question, answer, source, findings.map(({ quotes }, i) => ({ position: i + 1, quotes }))),
+      verdicts: findings.map(({ kind }, i) => ({ id: `f${i + 1}`, kind, decision: "confirm", reason: "The referent is ambiguous." })),
     } }),
   };
 }
@@ -146,7 +146,7 @@ describe("exact input and provenance for whole-answer declarations", () => {
 
   it("does not confirm a flag from a second reader bound to different candidates", async () => {
     const declaration = declared();
-    declaration.second!.reader_input = senseCheckInput(QUESTION, ORIGINAL, "asked", [finding(AMBIGUOUS, "another-id")]);
+    declaration.second!.reader_input = senseCheckInput(QUESTION, ORIGINAL, "asked", [{ position: 2, quotes: finding().quotes }]);
     const result = await checkSense(declaration, ORIGINAL, QUESTION, options());
     expect(result).toMatchObject({ status: "partial", fix: [], notes: [{ id: "f1", status: "open" }] });
     expect(result.readers.map(({ stage }) => stage)).toEqual(["first"]);
@@ -353,6 +353,17 @@ describe("remote caller preparation without reading or reservation", () => {
 });
 
 describe("repair verdicts and meaning regressions", () => {
+  it("keeps a confirmed finding unresolved when the repair reader claims an identical draft fixed it", async () => {
+    const settings = options();
+    const prior = await initial(settings);
+    const request = repair(prior, ORIGINAL);
+    expect(JSON.parse(request.review.reader_input).changes).toEqual([]);
+    const result = await checkSense(request, ORIGINAL, QUESTION, settings);
+    expect(result).toMatchObject({ status: "partial", repair_verdicts: [{
+      id: "f1", decision: "unresolved", reason: expect.stringContaining("unchanged"),
+    }] });
+  });
+
   it.each(["malformed", "ungrounded"] as const)(
     "does not mark an earlier %s flag resolved when no grounded diagnosis survived", async (shape) => {
       const settings = options();

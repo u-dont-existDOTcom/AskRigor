@@ -31,8 +31,8 @@ import { meaningJudgeBundle, meaningJudgeFromEnv, type MeaningJudge } from "./me
 import { researchPlannerFromEnv, type ResearchPlanner } from "./research-planner.js";
 import type { ResearchLane } from "./research-steering.js";
 import { FULL_PROTOCOL_GEMINI } from "./full-protocol.js";
-import { asksServerReading, checkSense, NO_SERVER_READER, senseCheckFromCall, senseCheckHoldsFor, senseCheckText,
-  senseCheckUnavailable, stripSenseCheck } from "./sense-check.js";
+import { asksServerReading, checkSense, NO_SERVER_READER, senseCheckHoldsFor, senseCheckText,
+  senseCheckUnavailable, splitSenseCheck } from "./sense-check.js";
 import { GEMINI_FINAL_CHECK_TOOL, finalizeGeminiResearch, geminiCheckUnavailable }
   from "./gemini-final-check.js";
 import { geminiResultEvidence } from "./gemini-result-evidence.js";
@@ -3074,7 +3074,7 @@ function defineResearchOperations(
     },
     async (rawInput, extra) => {
       // The optional sense-check declaration is read from the raw call and kept out of the ordinary check.
-      const input = stripSenseCheck(rawInput);
+      const { ordinary: input, envelope: senseEnvelope } = splitSenseCheck(rawInput);
       // Reddit's public embed endpoint confirms each cited Reddit thread's
       // subreddit and title; only the links are sent.
       const parsed = parseFinalizeResearchInput(input);
@@ -3123,7 +3123,7 @@ function defineResearchOperations(
       // The sense check: the person's own AI reads; AskRigor checks the declared readings in code, for an active account
       // its switch holds for. The Custom GPT Action adapter carries no declaration.
       const senseDeclaration = researcher !== undefined && senseCheckHoldsFor(devResearcher) &&
-        (extra as ResearchOperationExtra | undefined)?.surface !== "action" ? senseCheckFromCall(rawInput) : undefined;
+        (extra as ResearchOperationExtra | undefined)?.surface !== "action" ? senseEnvelope?.sense_check : undefined;
       // Owner answer 412a, option c: one note when no receipt shows HRP's core, while its switch holds for the account;
       // never for a light look-up (the review of 24 Nov 2026, F1), which gets no core at its registration. Only a dev
       // account's research, the only kind AskRigor plans, can be one.
@@ -3597,11 +3597,12 @@ function defineResearchOperations(
       const passing = result.status === "ready" || result.status === "ready_with_limits";
       let senseText = "";
       if (senseDeclaration !== undefined && checkedInput !== undefined && draft !== undefined && researcher !== undefined) {
-        const originalQuestion = finalCheckAsked(input);
+        const originalQuestion = finalCheckAsked({ asked: rawInput.asked, later_inputs: senseEnvelope });
         const question = originalQuestion ?? checkedInput.research_target;
         const source = originalQuestion === undefined ? "research_target" : "asked";
-        const scope = senseDeclaration !== null && typeof senseDeclaration === "object" &&
-          ["repair", "prepare_repair"].includes(String((senseDeclaration as Record<string, unknown>).mode)) ? "repair_and_changes" : "whole_answer";
+        const mode = senseDeclaration !== null && typeof senseDeclaration === "object"
+          ? (senseDeclaration as Record<string, unknown>).mode : undefined;
+        const scope = mode === "repair" || mode === "prepare_repair" ? "repair_and_changes" : "whole_answer";
         try {
           result.sense_check = asksServerReading(senseDeclaration)
             ? senseCheckUnavailable(draft, question, source, "no_server_reader", NO_SERVER_READER, scope)

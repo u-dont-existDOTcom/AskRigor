@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { checkSense, senseCheckGuidance, senseCheckInput, senseCheckText, SENSE_CHECK_RUBRIC_ID, stripSenseCheck }
+import { checkSense, senseCheckGuidance, senseCheckInput, senseCheckText, SENSE_CHECK_RUBRIC_ID, splitSenseCheck }
   from "../apps/research-mcp/src/sense-check.js";
 
 afterEach(() => {
@@ -24,7 +24,7 @@ function flag(kind: string, quotes: readonly string[], term: string | null, id =
     reason: "The reader identified a material issue.", repair: "Clarify the explanation." };
 }
 
-function review(kind: string | null, decision = "confirm", id = "a") {
+function review(kind: string | null, decision = "confirm", id = "f1") {
   return { id, decision, kind, reason: "Independently assessed the passage." };
 }
 
@@ -33,7 +33,8 @@ function declared(answer: string, findings: unknown[], verdicts?: unknown[], sec
   return { mode: "caller", first: { company: "anthropic", ...wholeRead, findings,
     rubric_id: SENSE_CHECK_RUBRIC_ID, reader_input: senseCheckInput(question, answer) },
     ...(verdicts === undefined ? {} : { second: { company: secondCompany, ...wholeRead, verdicts,
-      rubric_id: SENSE_CHECK_RUBRIC_ID, reader_input: senseCheckInput(question, answer, "asked", candidates) } }) };
+      rubric_id: SENSE_CHECK_RUBRIC_ID, reader_input: senseCheckInput(question, answer, "asked",
+        candidates.map((item) => ({ position: findings.indexOf(item) + 1, quotes: item.quotes }))) } }) };
 }
 
 describe("the person's AI as the sense-check reader", () => {
@@ -91,6 +92,21 @@ describe("the person's AI as the sense-check reader", () => {
     expect(result.limits).toContain("The second reader's declared input or rubric does not match this draft and candidate quotations.");
   });
 
+  it("gives the second reader neutral positional IDs and maps reversed verdicts back to the findings", async () => {
+    const first = flag("unclear_sentence", ["The desk opens early."], null, "unclear_opening");
+    const second = flag("unexplained_term", ["Access requires a delta wedge."], "delta wedge", "undefined_term");
+    const findings = [first, second];
+    const answer = findings.map((item) => item.quotes[0]!.text).join(" ");
+    const verdicts = [review(second.kind, "confirm", "f2"), review(null, "reject", "f1")];
+    const request = declared(answer, findings, verdicts);
+    expect(JSON.parse(request.second!.reader_input).candidates).toEqual([
+      { id: "f1", quotes: [first.quotes[0]!.text] }, { id: "f2", quotes: [second.quotes[0]!.text] },
+    ]);
+    expect(await checkSense(request, answer, question)).toMatchObject({
+      fix: [{ id: "f2", kind: second.kind }], notes: [{ id: "f1", status: "rejected" }],
+    });
+  });
+
   it.each(["Several witnesses showed up.", "This is repeated. This is repeated."])(
     "keeps an absent or ambiguous quotation open even after a declared confirmation", async (answer) => {
       const forged = "This is repeated.";
@@ -127,7 +143,7 @@ describe("the person's AI as the sense-check reader", () => {
   });
 
   it("strips just the sense declaration from old clients' JSON-string later inputs", () => {
-    expect(stripSenseCheck({ later_inputs: '{"sense_check":false,"ai_readings":"caller"}' }))
+    expect(splitSenseCheck({ later_inputs: '{"sense_check":false,"ai_readings":"caller"}' }).ordinary)
       .toEqual({ later_inputs: '{"ai_readings":"caller"}' });
   });
 });
@@ -140,7 +156,7 @@ describe("partial replies from the person's readers", () => {
       const overCount = problem === "over the count limit";
       const rawFindings = overCount ? findings : [findings[0], { ...findings[1], reason: "x".repeat(601) }, findings[2]];
       const usable = overCount ? findings.slice(0, 3) : [findings[0]!, findings[2]!];
-      const verdicts = usable.map(({ kind, id }) => review(kind, "confirm", id));
+      const verdicts = usable.map((item) => review(item.kind, "confirm", `f${findings.indexOf(item) + 1}`));
       const result = await checkSense(declared(answer, rawFindings, verdicts, "openai", usable), answer, question);
       expect(result).toMatchObject({ status: "partial", notes: [{
         position: overCount ? 4 : 2, status: "open", quotes: [],
@@ -154,34 +170,42 @@ describe("the instruction the person's AI gets", () => {
   const { instruction } = senseCheckGuidance();
 
   it("reads the draft only once the ordinary check has passed on it, then sends that same draft with the declaration", () => {
-    expect(instruction).toContain("Run them only once finalize_research has returned ready or ready_with_limits for a draft");
-    expect(instruction).toContain("a draft that has not passed the ordinary check gets no sense-check reading");
+    expect(instruction).toContain("ready or ready_with_limits and full_research_next is absent");
     expect(instruction).toContain("call finalize_research again with the same answer_draft, unchanged, the same other inputs");
     expect(instruction).toContain("round_token and its carry_forward as carried_state");
     expect(instruction).not.toContain("Before finalize_research");
   });
 
   it("names what a repeated round with the same draft does", () => {
-    expect(instruction).toContain("Each of these sense-check calls is an ordinary finalize_research round");
-    expect(instruction).toContain("one of the turn's ten final-check calls");
+    expect(instruction).toContain("Every submission reruns finalize_research");
+    expect(instruction).toContain("a pass with no next steps does not advance the round counter");
     expect(instruction).toContain("a findings_card in it is sent to the library again");
     expect(instruction).toContain("a research_dossier in it is sent for saving again");
   });
 
   it.each([
-    ["claude", 'apiKeySource "none"', "ANTHROPIC_API_KEY"],
+    ["claude", "claude auth status --json", "ANTHROPIC_API_KEY"],
     ["codex", "codex login status reports a ChatGPT sign-in", "OPENAI_API_KEY"],
     ["gemini", "select the Google sign-in (oauth-personal)", "GEMINI_API_KEY"],
   ])("tells the AI how to check that %s runs on the person's subscription, not an API key", (cli, subscription, key) => {
-    expect(instruction).toContain(`for ${cli}, `);
+    expect(instruction.toLowerCase()).toContain(`for ${cli}, `);
     expect(instruction).toContain(subscription);
     expect(instruction).toContain(key);
+  });
+
+  it("checks the Claude sign-in and provider in the reader environment before supplying any text", () => {
+    expect(instruction).toContain("before supplying the question or draft");
+    expect(instruction).toContain("same execution environment");
+    for (const field of ['loggedIn true', 'authMethod "claude.ai"', 'apiProvider "firstParty"', "subscriptionType"]) {
+      expect(instruction).toContain(field);
+    }
+    expect(instruction).not.toContain("stream-json");
   });
 
   it("keeps the person's authorization, leaves out an unchecked reader and names no paid reader", () => {
     expect(instruction).toContain("the person has authorized that provider to see these words");
     expect(instruction).toContain("Without that check, leave that reader out.");
-    expect(instruction).toContain("AskRigor reads no draft itself");
+    expect(instruction).toContain("The sense check uses readers you run");
     expect(instruction).not.toMatch(/venice|"mode":"server"/iu);
   });
 });

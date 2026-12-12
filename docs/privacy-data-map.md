@@ -3021,8 +3021,9 @@ When a person accepts the free-use notice, ticking the notice page's box, which 
 ## Sense check, read by the person's own AI
 
 The sense check is off by default. `ASKRIGOR_SENSE_CHECK` turns it on for development accounts (`dev`) or for every
-active account (`on`); no deployment sets it. AskRigor reads no draft for it itself and sends nothing to a model
-for it.
+active account (`on`); no deployment sets it. The sense-check module makes no model call. Each submission reruns
+ordinary finalization. Its enabled draft reviewer can retry after a timeout, and an enabled dossier privacy
+reader can read a resubmitted dossier before duplicate detection. Each can incur another model call.
 
 **What reaches the server.** Where the check is on for an account, the person's AI can send
 `later_inputs.sense_check` with the exact draft at finalization. It holds each reader's findings and verdicts, the
