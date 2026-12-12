@@ -4,7 +4,7 @@ import { InMemoryResearchCallRecordStore, InMemoryResearchContributorAccessStore
 import { describe, expect, it, vi } from "vitest";
 import { forTextClients, waitForPendingCallRecords } from "../apps/research-mcp/src/tool-result.js";
 import { RESEARCH_USE_SCOPE } from "../apps/research-mcp/src/oauth-resource-server.js";
-import { researchCallRecordingOptions, startResearchCallRecordSweep } from "../apps/research-mcp/src/research-call-recording.js";
+import { INSPECT_REMINDER, researchCallRecordingOptions, startResearchCallRecordSweep, withInspectReminder } from "../apps/research-mcp/src/research-call-recording.js";
 
 const subject = "synthetic-private-subject-not-to-retain";
 const service = new ResearchContributorAccessService({ store: new InMemoryResearchContributorAccessStore(),
@@ -18,20 +18,85 @@ const setup = () => {
   return { store, recording: researchCallRecordingOptions(store, service, "/mcp") };
 };
 
+describe("the optional inspect reminder", () => {
+  it("keeps JSON byte-for-byte and leaves content-only errors alone", async () => {
+    const { store } = setup();
+    const json = { type: "text" as const, text: '{"ok":true}' };
+    const result = { ...answered, content: [json] };
+    const marked = await withInspectReminder(result, store, accountKey);
+    expect(marked.content).toEqual([{ type: "text", text: INSPECT_REMINDER }, json]);
+    expect(marked.structuredContent?.inspect_reminder).toBe(INSPECT_REMINDER);
+    const error = { isError: true, content: [{ ...json, text: '{"ok":false}' }] };
+    expect(await withInspectReminder(error, store, accountKey)).toBe(error);
+  });
+
+  it("leaves the result alone when the call record throws", async () => {
+    const { store } = setup();
+    vi.spyOn(store, "hasRecentInspect").mockImplementation(() => { throw new Error("unavailable"); });
+    expect(await withInspectReminder(answered, store, accountKey)).toBe(answered);
+  });
+
+  it("stops waiting for a lookup that never resolves after 300 ms", async () => {
+    vi.useFakeTimers();
+    try {
+      const { store } = setup();
+      vi.spyOn(store, "hasRecentInspect").mockImplementation(() => new Promise(() => {}));
+      const reply = vi.fn();
+      const lookup = withInspectReminder(answered, store, accountKey).then(reply);
+      await vi.advanceTimersByTimeAsync(299);
+      expect(reply).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      await lookup;
+      expect(reply).toHaveBeenCalledExactlyOnceWith(answered);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it.each([false, true])("waits for the inspect write up to the deadline (times out: %s)", async (late) => {
+    vi.useFakeTimers();
+    try {
+      const { store, recording } = setup();
+      const pending = Promise.withResolvers<void>();
+      const save = store.record.bind(store);
+      vi.spyOn(store, "record").mockImplementation(async (entry) => {
+        await pending.promise;
+        await save(entry);
+      });
+      const inspect = forTextClients("manage_research_access", async () => answered,
+        { ...recording, awaitInspectWrite: true });
+      const replied = vi.fn(async () => store.hasRecentInspect(accountKey, new Date()));
+      const result = inspect({ action: "inspect" }, extra()).then(replied);
+      await vi.advanceTimersByTimeAsync(299);
+      expect(replied).not.toHaveBeenCalled();
+      if (late) await vi.advanceTimersByTimeAsync(1);
+      else pending.resolve();
+      expect(await result).toBe(!late);
+      pending.resolve();
+      await waitForPendingCallRecords(store);
+      expect(await store.hasRecentInspect(accountKey, new Date())).toBe(true);
+    } finally { vi.useRealTimers(); }
+  });
+});
+
 describe("background call recording", () => {
-  it("sweeps hourly on an unref'd timer and silently handles a sweep error", async () => {
+  it("reports each failed expiry without private details and runs again the next hour", async () => {
     vi.useFakeTimers();
     const store = new InMemoryResearchCallRecordStore();
-    const sweep = vi.spyOn(store, "sweep").mockRejectedValueOnce(new Error("private sweep failure"));
-    const timer = startResearchCallRecordSweep(store);
+    const failure = new Error("private database and research details");
+    const sweep = vi.spyOn(store, "sweep").mockRejectedValueOnce(failure).mockRejectedValueOnce(failure);
+    const warning = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const timer = startResearchCallRecordSweep(store, { name: "full_call_log", runOnStart: true });
     try {
       expect(timer.hasRef()).toBe(false);
-      await vi.advanceTimersByTimeAsync(3_599_999);
-      expect(sweep).not.toHaveBeenCalled();
-      await vi.advanceTimersByTimeAsync(1);
+      await vi.advanceTimersByTimeAsync(0);
       expect(sweep).toHaveBeenCalledExactlyOnceWith(expect.any(Date));
-      await vi.advanceTimersByTimeAsync(3_600_000);
+      await vi.advanceTimersByTimeAsync(3_599_999);
+      expect(sweep).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(1);
       expect(sweep).toHaveBeenCalledTimes(2);
+      await vi.advanceTimersByTimeAsync(3_600_000);
+      expect(sweep).toHaveBeenCalledTimes(3);
+      const fixed = JSON.stringify({ event: "askrigor_research_sweep_failed", sweep: "full_call_log" });
+      expect(warning.mock.calls).toEqual([[fixed], [fixed]]);
     } finally { clearInterval(timer); vi.useRealTimers(); vi.restoreAllMocks(); }
   });
   it.each([

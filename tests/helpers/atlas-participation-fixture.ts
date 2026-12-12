@@ -1,8 +1,8 @@
+import assert from "node:assert/strict";
 import { request as httpRequest, type IncomingMessage, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from "jose";
-import { expect } from "vitest";
 
 import {
   InMemoryAtlasPageSource,
@@ -166,6 +166,8 @@ export async function fixture(options: {
   /** What the account page lists the signed-in reader's AskRigor features with; none by default. */
   features?: AtlasParticipationRuntime["features"];
   failedSearches?: AtlasParticipationRuntime["failedSearches"];
+  fullCallLog?: AtlasParticipationRuntime["fullCallLog"];
+  researchRecord?: AtlasParticipationRuntime["researchRecord"];
 } = {}): Promise<Fixture> {
   const published = await publications();
   const store = new InMemoryAtlasParticipation(published);
@@ -201,6 +203,8 @@ export async function fixture(options: {
           } }),
           ...(options.features === undefined ? {} : { features: options.features }),
           failedSearches: options.failedSearches,
+          fullCallLog: options.fullCallLog,
+          researchRecord: options.researchRecord,
         },
       }),
     });
@@ -228,7 +232,7 @@ export async function fixture(options: {
     tenant.next = { ...tenant.next, subject, nonce: location.searchParams.get("nonce")! };
     const callback = await get(`/atlas/auth/callback?code=synthetic-code&state=${location.searchParams.get("state")}`,
       loginCookie);
-    expect(callback.response.status, callback.body).toBe(303);
+    assert.equal(callback.response.status, 303, callback.body);
     return cookiePart(callback.response, ATLAS_SESSION_COOKIE)!;
   };
   return { base, settings, tenant, store, publications: published, reports, placements, signal, signIn, get, post };
@@ -259,10 +263,10 @@ export function cookiePart(response: Response, name: string): string | undefined
 /** A form's CSRF token on a page: the first token after the form's action. */
 export function tokenFor(html: string, action: string): string {
   const at = html.indexOf(`action="${action}"`);
-  expect(at, `no form for ${action}`).toBeGreaterThan(-1);
+  assert.ok(at >= 0, `no form for ${action}`);
   return /name="csrf" value="([^"]+)"/u.exec(html.slice(at))![1]!;
 }
 
 export function expectPageHeaders(response: Response) {
-  for (const [name, value] of Object.entries(ATLAS_PAGE_HEADERS)) expect(response.headers.get(name), name).toBe(value);
+  for (const [name, value] of Object.entries(ATLAS_PAGE_HEADERS)) assert.equal(response.headers.get(name), value, name);
 }

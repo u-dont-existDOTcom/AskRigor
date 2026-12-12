@@ -32,8 +32,9 @@ Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to fiv
    claims to have checked such a claim but did not show what backs it. The note leads with the claims the research
    corrected, then qualified, then confirmed, and closes with the claims it did not check in one line (owner answer
    413a, 24 November 2026). When the account turned the note off, a missing comparison stays a
-   note. A plain answer whose receipt is not passed cannot be required: AskRigor keeps no copy of it, only the
-   signed digests of its claims in the receipt it hands back. The plain answer is matched to the research by
+   note. Without its receipt, the final check cannot require a plain answer. To match its claims, the final check uses
+   the signed digests in the receipt the app passes back. With recording on, the registration can also appear in
+   the account's private record. The plain answer is matched to the research by
    `research_target`, word for word but for case and spacing, so its registration result quotes the target it signed,
    and a check given other words says how to call again with the registered ones (AskRigor#434, 8 November 2026, released
    9 November 2026: after the person said "continue", a check given the question in other words found no plain answer
@@ -204,15 +205,17 @@ A review site does not count. A claim that can't be shown as
 declared (nothing behind it, or a quote the answer doesn't show, repeats or ends in a colon) goes in the note's closing
 line of claims the research says it checked but did not show what backs, apart from the claims it did not check, with an
 advisory note saying how to show it, and the rest of the note stays. Only a
-registered claim left out of the comparison holds the note back, since no text of it is kept to show. The note quotes
+registered claim left out of the comparison holds the note back, because the receipt contains a digest of the claim
+and the check needs the app to supply its text. The note quotes
 each registered claim with its figures, including figures absent from the checked draft; a confirmed or qualified claim
 with such figures says the research did not confirm them. If a receipt marked plain_answer does not verify, the result
 says so and explains exact-copy recovery; an omitted receipt's message also explains that recovery. No declaration,
 required field, caveat or blocking check is added. The published tool definitions remain frozen, including their
-older description of the note's figure replacement and of a first-turn correction's sources
-(`docs/tool-list-changes-waiting.md`); the runtime result supplies the actual note. A plain answer registered after
-research began is not compared, and the registration's result no longer says it was registered before research: the
-server keeps no record of the research, so only the final check can tell, by the receipts' signed order.
+older description of the note's figure replacement (`docs/tool-list-changes-waiting.md`); the runtime result supplies
+the actual note. The published `sources` description no longer leaves out a first-turn correction (owner answer 484b).
+The registration result does not say whether the plain answer came before the research. The final check determines
+their order from the signed receipts the app sends. It compares the plain answer only if it was registered before
+research began.
 
 Owner answer 416a (24 November 2026, "both changes"; built behind `ASKRIGOR_CLOSING_COMPARISON`, off, not released) changes
 the note in two ways and adds no blocking rule, step or required field (`apps/research-mcp/src/closing-comparison.ts`). The
@@ -495,6 +498,42 @@ figure reading (the next build's item 2), which isn't built: no receipt yet show
 quote's words are the AI's, as above; where they sit is not checked; a lower declared depth the receipts can't show
 (part of a text, an abstract no record shows) stands as the AI's account, listed apart; and a key source with no
 `read_depth` and no receipt showing a reading has no reading, so the result and the panel leave it out.
+
+What each key study's method audit marked (W49, owner answer 507a, 12 December 2026)
+
+A study audit signs which of its 13 areas it marked as a limit (`lim`) or left unclear (`unc`).
+It also signs which treatment or comparison program the paper did not describe (`pnd`).
+The final check uses the latest signed audit carrying marks for that paper. Receipts tie its DOI, PMID and PMCID
+together. The same lookup selects the audit carrying figures. Each marked key study gets one limit. It states only
+what the audit marked: all its marked areas, including any program the paper did not describe.
+
+Beside the result, the AI explains the areas that most affect the claim, in its own words. It gives more detail
+when the study is central to the answer. For each marked area of a cited key study, `later_inputs.audit_limits`
+takes one of two entries. Both use the source id from `key_sources` and the audit's area name.
+
+- `{source, area, quote}` gives the words that explain the problem beside the result, copied from `answer_draft`.
+- `{source, area, reason}` explains in a few words why the area does not affect that result. Use the answer's
+  language. The reason must be text, with 1 to 160 Unicode code points after trimming spaces from the ends.
+
+Under a passing answer, the panel lists all the marks. For each study it also shows the areas the AI set aside
+and the AI's own reasons. AskRigor does not check their meaning. Giving both fields or neither gets a declaration
+note. So does a quote the draft does not show, an unusable reason, or an entry that names no key source.
+A well-formed entry for an unmarked area adds nothing. A cited study gets a note listing only marked areas with
+neither a shown quote nor a usable reason.
+
+The check keeps the first 60 usable entries across studies. If more than 60 arrive, a note reports the cap.
+If the cited studies have more than 60 marked areas, any areas left without an entry stay in the note.
+The panel still lists every mark and can show only the reasons received within the cap.
+These notes and limits add no next step and consume no round.
+
+The quote check looks for whole words and numbers in visible prose, including link labels: a link in the quote counts
+by its label, a link's edges are word boundaries, and words only in a link's address don't count. The quote can appear in
+any paragraph. The model declares which area those words address. A receipt signed before this build carries no marks and
+changes nothing, and so does a review audit's. The study audit returns the same guidance in its text summary and
+its optional structured field `audit_limits_guidance`. On Gemini the study audit's sentence is unchanged from before:
+the answer says each marked area beside the result, or why it does not bear on it. Gemini's final check cannot take
+reasons and has no panel for them.
+Review audits, Gemini's final check, the findings card and the Atlas are unchanged.
 
 To what extent AskRigor read the studies (the owner, 6 November 2026: "make sure we get it working so it tells you to
 what extent it read the studies"; released 6 November 2026) adds two runtime results, one receipt claim, and no blocking rule.

@@ -1,3 +1,4 @@
+import { withoutResearchRecordInputs } from "./research-record-note.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { fullResearchWorkSchema } from "./full-research.js";
@@ -14,6 +15,7 @@ import type { ResearchOperationHandler } from "./research-operation.js";
 import { shareCodeSchema, sharedAnswerIdSchema, sharedAnswerInputSchema } from "./shared-answers.js";
 import { SOURCE_LINE_LIMITS, sourceLineSchema } from "./source-lines.js";
 import { sourceReadingInputSchema } from "./source-reading.js";
+import { AUDIT_LIMITS_GUIDANCE, AUDIT_LIMITS_LIMITS, auditLimitsInputSchema } from "./audit-limits.js";
 import { reportedExecutionSchema } from "./version.js";
 import { textualAbsencesSchema } from "./textual-absence.js";
 import { materialIdentitySchema } from "./material-identities.js";
@@ -187,6 +189,15 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "full text read), beside or in the sentence citing it, in the answer's language, copied from answer_draft. " +
         "A cited key source without an entry, or whose quote the answer doesn't show, holds the answer back under the " +
         "reading-depth check."),
+    // Owner answer 507a. Both forms use the existing later input.
+    audit_limits: auditLimitsInputSchema.optional()
+      .describe("For each area a key source's method audit in this research marked (a limit, something it could not " +
+        "establish from the paper, or a program the paper does not describe): " + AUDIT_LIMITS_GUIDANCE +
+        " Give one entry per marked area. Use the study's id from key_sources and " +
+        "the audit's area name. Give either {source, area, quote} with words copied from answer_draft or " +
+        `{source, area, reason} with your explanation. A reason can have up to ${AUDIT_LIMITS_LIMITS.reasonCharacters} characters. ` +
+        `The check keeps the first ${AUDIT_LIMITS_LIMITS.entries} usable entries. Any uncovered areas stay in a note. ` +
+        "None of it holds the answer back."),
     // The free Claude test of 5 Nov 2026 (absence-searches.ts): before saying something was not found, the key name's
     // other spellings, older names and synonyms, each searched, and a source beyond PubMed and Europe PMC.
     name_forms: nameFormsSchema.optional()
@@ -264,8 +275,9 @@ const LATER_INPUT_SHAPES = Object.freeze({
         "draws_on_youtube_comments as that call had it.")
   },
   // The owner regressions on #412's build (judged 6 Nov 2026): doi's newer form, which takes the "<" and ">" of older
-  // SICI-form DOIs, refused by the published pattern before a call reaches AskRigor. Percent-escaped (%3C, %3E), such a DOI
-  // fits the published field too.
+  // SICI-form DOIs, refused by the older published pattern before a call reaches AskRigor. Percent-escaped (%3C, %3E), such
+  // a DOI fits that older field too. The published pattern takes them since the research record's refresh (owner answer
+  // 484b); this form stays for apps that hold the older list.
   acquire_open_full_text: {
     doi: runtimeActionDoiSchema.optional()
       .describe("doi's newer form, given here or at the top level, not both: a DOI with \"<\" or \">\", as older " +
@@ -309,6 +321,8 @@ const LATER_INPUT_SHAPES = Object.freeze({
     full_research_authorization: z.string().trim().min(1).max(2_000).optional(),
     // Owner answer 434a: true only on an explicit yes to the question shown with the notice.
     keepFailedSearches: z.boolean().optional(),
+    // The one-use code offered only when revoking access would delete this person's research record.
+    confirmRecordDeletion: z.string().regex(/^[0-9a-f]{32}$/u).optional(),
     // Owner answer 200a: the person's confirmed, de-identified copy, and the code that deletes it.
     sharedAnswer: sharedAnswerInputSchema.optional()
       .describe("With share_answer: the de-identified copy the person saw and confirmed."),
@@ -697,10 +711,13 @@ export function withLaterInputs(
     inputSchema: input,
     publishedInputSchema: publication,
     runtimeSchema,
-    execute: async (raw, extra) => {
+    execute: async (supplied, extra) => {
+      const raw = withoutResearchRecordInputs(supplied);
       if (runtime.handler === "merges") return execute(raw, extra);
-      if (tool === "manage_research_access" && Object.hasOwn(raw, "keepFailedSearches")) {
-        return inputError(["keepFailedSearches: give this input only in later_inputs."]);
+      if (tool === "manage_research_access") {
+        for (const field of ["keepFailedSearches", "confirmRecordDeletion"]) {
+          if (Object.hasOwn(raw, field)) return inputError([`${field}: give this input only in later_inputs.`]);
+        }
       }
       const { input, problems } = mergeLaterInputs(tool, raw, topLevel, laterShape);
       if (problems.length > 0) {

@@ -1,3 +1,4 @@
+import { createServer as tcpServer, type AddressInfo, type Socket } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
@@ -817,20 +818,50 @@ describe("the forms' guards", () => {
     expect(atlasRouteOf("/atlas/findings/P-1001/vote", true)).toEqual({ kind: "vote", publicationNumber: "P-1001" });
   });
 
+  const secret = (fill: number) => Buffer.from(bytes(fill)).toString("base64url");
+  const participationEnv = {
+    ASKRIGOR_ATLAS_PARTICIPATION: "enabled",
+    ASKRIGOR_ATLAS_SESSION_KEY_BASE64URL: secret(1),
+    ASKRIGOR_ATLAS_PARTICIPANT_SECRET_BASE64URL: secret(2),
+    ASKRIGOR_RESEARCH_ACCESS_ENABLED: "true",
+    ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL: "postgres://access@127.0.0.1:5432/askrigor_living_evidence",
+    ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL: secret(3),
+    ASKRIGOR_ATLAS_AUTH0_CLIENT_ID: CLIENT_ID,
+    ASKRIGOR_ATLAS_AUTH0_CLIENT_SECRET: CLIENT_SECRET,
+    ASKRIGOR_OAUTH_ISSUER_URL: ISSUER,
+    ASKRIGOR_OAUTH_JWKS_URL: `${ISSUER}.well-known/jwks.json`,
+  };
+
+  it("keeps a signed-in account private and its cookie usable when PostgreSQL accepts the connection but never answers", async () => {
+    const sockets = new Set<Socket>();
+    const stalled = tcpServer(socket => { sockets.add(socket); });
+    await new Promise<void>(resolve => stalled.listen(0, "127.0.0.1", resolve));
+    try {
+      const port = (stalled.address() as AddressInfo).port;
+      const runtime = atlasParticipationFromEnv({ ...participationEnv,
+        ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL: `postgres://synthetic@127.0.0.1:${port}/synthetic` })!;
+      const f = await fixture({ wrapStore: () => runtime.store });
+      // A valid, sealed cookie forces the real Atlas session lookup; the silent database can never confirm it.
+      const account = "a".repeat(64);
+      const session = newSession(participantKeyForAccount(f.settings, account), new Date(), account);
+      const cookie = ATLAS_SESSION_COOKIE + "=" + sealSession(f.settings, session);
+      const response = await fetch(f.base + "/atlas/account", { headers: { cookie }, signal: AbortSignal.timeout(4000) });
+      const body = await response.text();
+      expect(sockets.size).toBe(1);
+      expect(response.status).toBe(200);
+      expect(response.headers.getSetCookie()).toEqual([]);
+      expect(response.headers.get("cache-control")).toBe("private, no-store");
+      expect(body).toContain("/atlas/auth/login?return=");
+      expect(body).not.toContain('name="csrf"');
+      expect(body).not.toContain("My research record");
+    } finally {
+      for (const socket of sockets) socket.destroy();
+      await new Promise<void>(resolve => stalled.close(() => resolve()));
+    }
+  });
+
   it("switches on from the environment only when every part is configured", () => {
-    const secret = (fill: number) => Buffer.from(bytes(fill)).toString("base64url");
-    const complete = {
-      ASKRIGOR_ATLAS_PARTICIPATION: "enabled",
-      ASKRIGOR_ATLAS_SESSION_KEY_BASE64URL: secret(1),
-      ASKRIGOR_ATLAS_PARTICIPANT_SECRET_BASE64URL: secret(2),
-      ASKRIGOR_RESEARCH_ACCESS_ENABLED: "true",
-      ASKRIGOR_RESEARCH_ACCESS_DATABASE_URL: "postgres://access@127.0.0.1:5432/askrigor_living_evidence",
-      ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL: secret(3),
-      ASKRIGOR_ATLAS_AUTH0_CLIENT_ID: CLIENT_ID,
-      ASKRIGOR_ATLAS_AUTH0_CLIENT_SECRET: CLIENT_SECRET,
-      ASKRIGOR_OAUTH_ISSUER_URL: ISSUER,
-      ASKRIGOR_OAUTH_JWKS_URL: `${ISSUER}.well-known/jwks.json`,
-    };
+    const complete = participationEnv;
     const runtime = atlasParticipationFromEnv(complete);
     expect(runtime?.settings.publicOrigin).toBe("https://askrigor.com");
     expect(runtime?.signIn.clientId).toBe(CLIENT_ID);

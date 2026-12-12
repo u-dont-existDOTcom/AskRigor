@@ -42,7 +42,7 @@ This narrows publication relative to the existing free-contributor notice; it do
 5. After deployment, call `manage_research_access inspect` only. Confirm `developerAccount=true` and read `ownerReview.hasScope`, `ownerReview.subjectAllowed` and `ownerReview.authorized`. Do not call the owner-only review tool while either gate is false.
 6. Verify a saved developer card remains private; acceptance/edit publishes it as checked; rejection publishes nothing; ordinary free-contributor behavior remains unchanged. The changed manage_research_access description/output changes the /mcp and /mcp/claude tool lists; ChatGPT and Claude each need one refresh after release. The /mcp/gemini tool list is unchanged and needs no refresh.
 
-Tool-list versions after this change: /mcp 6f0a86a41b8b1040; /mcp/claude 4546cfaa107656b1; /mcp/gemini remains 7e990710e274f073.
+Tool-list versions after reconciling current main: /mcp a1dbbc7c38bd74f7; /mcp/claude 82bb63a8d377377c; /mcp/gemini fe05d881f42d591c (byte-identical to current main). Actual refresh requirements at release must compare with the deployed baseline, not this branch's earlier base.
 
 ## TESRAN card
 
@@ -51,3 +51,9 @@ The private findings repository's 518 issues and the public Atlas were checked; 
 ## Boundaries
 
 No Auth0 grant, allowlist, production environment, database or production image was changed in this work. No AskRigor reauthorization was requested or retried. No card was falsely marked reviewed.
+
+## Continuation checkpoint — 12 December 2026
+
+- Reconciled the draft with main at `0f182319`, retaining the newly merged account-settings guidance, research-record migrations and privacy disclosures as well as the developer-only hold and separate review gates. Migration 0049 remains distinct; the migrator runs all listed SQL in order and none of 0053–0058 redefines the Atlas publication function.
+- Node 24.18.0 typecheck passed; regenerated the tool inventory and all three frozen lists. The focused suite (16 files, 473 tests) passed. The earlier full local suite belongs to the pre-reconciliation head. The reconciled head still needs hosted deterministic verification and independent coordinator review before release.
+- The owner reported an Auth0 dashboard sign-in in Brave. This chat could not read that browser session; no Auth0 grant or reviewer allowlist was changed. Do not retry the declined AskRigor authorization. The safe save of the pending research remains gated on the reviewed deployment.
