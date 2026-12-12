@@ -58,7 +58,7 @@ describe("HRP 20.6.48: OpenDiscoveryBeforeShortlist (owner answer 424a, AskRigor
   it("names the new version and puts its revision first", async () => {
     const text = undoRetractionDisputeAudit(await loadProtocol("hrp"));
     await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: "20.6.54", revisionDate: "2026-12-03", sha256: hash(await loadProtocol("hrp")),
+      name: "HRP", version: "20.6.55", revisionDate: "2026-12-10", sha256: hash(await loadProtocol("hrp")),
     });
     expect(hash(text)).toBe("c599319a6eee7df85363724da2b1cdf09979600124591f0e36d0c1e592f6b525");
     expect(text).toContain(' <RevisionHistory>\n  <Revision version="20.6.48" priority="Critical">\n' +

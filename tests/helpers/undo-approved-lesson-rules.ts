@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
+import { undoW50ReadingRules } from "./undo-w50-reading-rules.js";
+
 export function undoApprovedLessonRules(text: string): string {
+  text = undoW50ReadingRules(text);
   const current = '<Protocol name="HRP" version="20.6.54" revisionDate="2026-12-03"';
   if (!text.includes(current)) return text;
   const record = JSON.parse(readFileSync(new URL("../fixtures/protocol-edits/2026-12-02-approved-lesson-rules.json",

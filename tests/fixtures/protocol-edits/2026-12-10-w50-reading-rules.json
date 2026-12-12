@@ -1,0 +1,59 @@
+{
+  "purpose": "W50 (10 Dec 2026), bug reports 132 to 134: owner answer 489a's three reading rules (units, blinding, delivery), DesignClaimMatch's methods-and-timing sentence and the chart rule FiguresKeepWhatWasMeasured, recorded edit by edit so tests can rewind HRP 20.6.55 to 20.6.54 byte for byte.",
+  "hrp": {
+    "from": {
+      "version": "20.6.54",
+      "sha256": "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad"
+    },
+    "to": {
+      "version": "20.6.55",
+      "sha256": "0a528e015b467346a88c19bfc0c3a4e6af43d43147d440ef43792154f526827f"
+    },
+    "edits": [
+      [
+        "  </Design>\n\n  <Rule name=\"DesignClaimMatch\" priority=\"Critical\">",
+        "  </Design>\n\n  <Rule name=\"UnitsAssignedAndAnalysed\">\n   For a comparison the answer relies on, state what was assigned or exposed (a person, a body part, a period, a plot, a batch, a group), what was measured, and what the analysis counted as independent. Where measurements are linked (the same person or unit measured more than once or under both conditions, matched pairs, members of one assigned group), check whether the analysis and its interval take the link into account. If they do not, keep the estimate and say that the printed interval and p-value do not fit the design, which way they most likely err, and whether that could change the conclusion. Linked measurements compared with each other but analysed as separate groups usually have their uncertainty overstated. Linked measurements that share one condition but are counted as independent have it understated, and can show an effect where there is none. Where both occur or the direction cannot be told, say so. Recalculate only from figures the report gives. A mismatch limits the stated precision; it is not by itself a reason to dismiss the study.\n  </Rule>\n\n  <Rule name=\"DesignClaimMatch\" priority=\"Critical\">"
+      ],
+      [
+        "   analysis population, sensitivity analyses, and enrolled,",
+        "   analysis population, the units assigned and analysed, sensitivity analyses, and enrolled,"
+      ],
+      [
+        "   reproducibility, transportability, or truth.\n  </Rule>\n\n  <Rule name=\"DecisionImportantStudyAudit\"",
+        "   reproducibility, transportability, or truth.\n  </Rule>\n\n  <Rule name=\"BlindingIsAFinding\">\n   Placebo, sham, blinded and \"purpose not disclosed\" say what was intended, not what people could tell. Where knowing the assignment could change an outcome or how it is reported, say what was done to make the arms hard to tell apart (look, taste, smell, sensation, procedure, side effects), who could still tell and by what cue, and what any reported check of people's guesses showed and when it was made. Correct guesses can come from a real effect as well as from a cue. Where a noticeable cue was left unmatched and nothing reported shows that people could not tell, say so beside the result, for benefits and harms alike, and treat knowing as one explanation to test for outcomes that people report or can influence, not as the default (NoFavoredExplanationPrivilege). That a study used a control called placebo does not show that the treatment can be blinded.\n  </Rule>\n\n  <Rule name=\"DecisionImportantStudyAudit\""
+      ],
+      [
+        "   clarification.\n  </Rule>\n\n  <Rule name=\"ExternalAndHistoricalControlBoundary\"",
+        "   clarification.\n   Say too how the control differed from the active treatment to the senses and in side effects, where that could reveal the assignment (BlindingIsAFinding).\n  </Rule>\n\n  <Rule name=\"ExternalAndHistoricalControlBoundary\""
+      ],
+      [
+        "   allocation, concealment, feasible blinding, deviations,",
+        "   allocation, concealment, feasible blinding and what shows it held, deviations,"
+      ],
+      [
+        "   whether care is preoperative or nonsurgical, postoperative, or unrelated to surgery. Missing material details are\n",
+        "   whether care is preoperative or nonsurgical, postoperative, or unrelated to surgery. Where the result could depend on who delivers the program or on how it is adjusted to the person, record in the supervision and dose-or-intensity fields who delivered it and with what training, and whether it was fixed in advance or adjusted during delivery and by what rule. A claim that a null result came from poor delivery or from the wrong version is a new hypothesis to test, not an explanation (AverageNullDoesNotRuleOutConditionalEffect). Missing material details are\n"
+      ],
+      [
+        "   exact intervention and comparator components, dose or intensity, frequency, duration, supervision, fidelity, adherence,",
+        "   exact intervention and comparator components, dose or intensity, frequency, duration, supervision, who delivered it, whether it was fixed or adjusted, fidelity, adherence,"
+      ],
+      [
+        "   stating what they cannot estimate. Include component-to-program scope and adverse-event capture limits when material.\n  </Rule>\n </StudyDesignCapabilityMatrix>",
+        "   stating what they cannot estimate. Include component-to-program scope and adverse-event capture limits when material.\n   Build both sentences from what the methods show was done, not from the study's labels. Where material, they reflect what was assigned and analysed (UnitsAssignedAndAnalysed), whether people could tell the arms apart (BlindingIsAFinding), who delivered the program and how it was adjusted (ExactProgramFingerprint), and when each measurement was taken relative to the treatment and to any event that provoked the outcome. When treatment starts before the outcome develops, report the difference at the times measured. This design cannot establish relief of an already present outcome. A measurement cannot serve as the pretreatment baseline if a provoking event intervened between measurement and treatment.\n  </Rule>\n </StudyDesignCapabilityMatrix>"
+      ],
+      [
+        "   bias, and forum signal) belongs in a technical audit or debug export.\n  </Rule>\n",
+        "   bias, and forum signal) belongs in a technical audit or debug export.\n  </Rule>\n\n  <Rule name=\"FiguresKeepWhatWasMeasured\" priority=\"Medium\">\n   A chart or table shows what was measured, as it was measured. Label each value by when it was measured relative to the treatment and to any event between them; show a time that was not measured as not measured, never as zero or as an earlier value. Keep linked measurements linked: show the same units under two conditions as pairs or differences where the report gives them, and otherwise say on the figure that both sets come from the same units. Draw no comparison the reading did not support, and put a limit that changes the reading on the figure itself. Where the drawing tool cannot show this, use a table or words beside the figure.\n  </Rule>\n"
+      ],
+      [
+        "<Protocol name=\"HRP\" version=\"20.6.54\" revisionDate=\"2026-12-03\" fullName=\"",
+        "<Protocol name=\"HRP\" version=\"20.6.55\" revisionDate=\"2026-12-10\" fullName=\""
+      ],
+      [
+        " <RevisionHistory>\n  <Revision version=\"20.6.54\" priority=\"High\">",
+        " <RevisionHistory>\n  <Revision version=\"20.6.55\" priority=\"High\">\n   Bug reports 132 to 134 (10 Dec 2026): a study's label stood in for what its methods show. Owner answer 489a\n   (10 Dec 2026) adds UnitsAssignedAndAnalysed to StudyDesignCapabilityMatrix and BlindingIsAFinding to\n   StudyMethodReliabilityGate, a sentence on the control's cues to ExactComparatorIdentityAndComposition, two\n   sentences on who delivered a program and whether it was fixed or adjusted to ExactProgramFingerprint, and their\n   words to DecisionImportantStudyAudit. DesignClaimMatch builds its two sentences from what the methods show was\n   done, with when each measurement was taken. OutputFormatting adds FiguresKeepWhatWasMeasured. The final check's\n   blocking scope is unchanged.\n  </Revision>\n  <Revision version=\"20.6.54\" priority=\"High\">"
+      ]
+    ]
+  }
+}

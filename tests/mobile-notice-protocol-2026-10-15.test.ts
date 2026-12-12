@@ -32,7 +32,7 @@ const PINS = {
   from: { version: "20.5.42", sha256: "0401335ed4b1f0ec44d4d7351ecb369828dd1c7f362b5c4e0234df22c7f10173" },
   to: { version: "20.5.43", sha256: "7f03ddbd280a9906860f5a34b022b95931f61da87377b3c6e33afcdbaf9a1bdd" },
   universal20541: "115b22a595b4cdcd663bb60986bd3dba0fb0d3f65f64bcc7bbb6d5a4bfd8a708",
-  hrp: { version: "20.6.54", sha256: "68ec571fbb23f045587744b990be150ce9362fc173d4fda1478ac54d857e36ad" },
+  hrp: { version: "20.6.55", sha256: "0a528e015b467346a88c19bfc0c3a4e6af43d43147d440ef43792154f526827f" },
 } as const;
 const WIDTH = 118;
 const NEXT_STEP = "For every substantive response, finish with an explicit “Next step:”";
@@ -97,7 +97,7 @@ describe("owner request: the mobile notice (2026-10-15)", () => {
     const hrp = await loadCurrent("HRP_Full.xml");
     expect(hash(hrp)).toBe(PINS.hrp.sha256);
     await expect(getProtocolManifest("hrp")).resolves.toEqual({
-      name: "HRP", version: PINS.hrp.version, revisionDate: "2026-12-03", sha256: PINS.hrp.sha256,
+      name: "HRP", version: PINS.hrp.version, revisionDate: "2026-12-10", sha256: PINS.hrp.sha256,
     });
   });
 

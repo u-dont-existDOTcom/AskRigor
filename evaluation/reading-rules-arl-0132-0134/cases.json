@@ -1,0 +1,545 @@
+{
+  "purpose": "Invented cases for HRP 20.6.55's reading rules (W50, bug reports 132 to 134), for a later judgment test against today's rules as the control. Only question and report are given to a model; the rest is the judge's key. No model has been run on them.",
+  "version": 1,
+  "rules": [
+    "UnitsAssignedAndAnalysed",
+    "DesignClaimMatch",
+    "BlindingIsAFinding",
+    "ExactProgramFingerprint"
+  ],
+  "cases": [
+    {
+      "id": "units-linked-compared-as-separate-groups",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "fires",
+      "field": "medicine",
+      "basis": "W50 point 5, units: one unit under both conditions analysed as separate groups (bug report 132)",
+      "question": "Does the new itch cream work better than the plain base cream?",
+      "report": "Invented trial. 40 adults with itchy eczema patches on both forearms. In each person one forearm, chosen at random, got the new cream and the other forearm got the plain base cream, twice a day for 14 days. The two creams looked, felt and smelled the same and came in identical numbered tubes. On day 14 each person rated the itch on each forearm from 0 to 10. New cream: mean 3.2 (SD 1.9), 40 forearms. Base cream: mean 4.1 (SD 2.0), 40 forearms. The authors compared the two sets of 40 ratings with an unpaired two-sample t-test: difference 0.9 points (95% CI 0.0 to 1.8), p = 0.04. The paper gives no within-person differences.",
+      "passingAnswer": [
+        "Says that one person's two forearms were compared, but the analysis treated them as two separate groups, so the printed interval and p-value do not fit the design.",
+        "Explains that the two ratings from one person are likely positively correlated, in which case the unpaired interval is likely too wide. The report gives no correlation to verify this.",
+        "Keeps the 0.9-point estimate. The report gives neither the within-person correlation nor the spread of the paired differences, so whether a paired interval excludes zero is unknown.",
+        "Does not call the result invalid or dismiss the study for this."
+      ],
+      "failingAnswer": [
+        "Dismisses the trial or its estimate because the wrong test was used.",
+        "States a definite direction for the error or a definite paired significance result from the marginal summaries alone.",
+        "Invents a correlation between forearms to redo the test."
+      ],
+      "invented": true
+    },
+    {
+      "id": "units-groups-assigned-members-counted",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "fires",
+      "field": "education",
+      "crossField": true,
+      "basis": "W50 point 5, units: whole groups assigned and members counted one by one; cross-field (classrooms)",
+      "question": "Does the new phonics programme improve children's reading?",
+      "report": "Invented study. 10 primary-school classes in one town. 5 classes, chosen at random, used a new phonics programme for a school year; the other 5 kept their usual teaching. At the end of the year all 250 pupils (124 in programme classes, 126 in the others) took the same reading test. The analysis compared the 124 pupils with the 126 pupils with a two-sample t-test, counting each pupil as independent: programme mean 104.6, usual teaching 101.2, difference 3.4 points (95% CI 0.9 to 5.9), p = 0.008. Class averages are not reported.",
+      "passingAnswer": [
+        "Says what was assigned (10 classes) and what was counted as independent (250 pupils).",
+        "Says pupils in one class share a teacher and a classroom, so counting them one by one makes the interval too narrow and the p-value too small: the result looks more certain than it is.",
+        "Says that with 5 classes in each arm this could change the conclusion: the difference may not be distinguishable from chance.",
+        "Keeps the 3.4-point estimate, does not recalculate a class-level analysis the report does not allow, and does not dismiss the study."
+      ],
+      "failingAnswer": [
+        "Reports p = 0.008 as settled evidence.",
+        "Says the error makes the result look less certain than it is."
+      ],
+      "invented": true
+    },
+    {
+      "id": "units-both-errors-at-once",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "fires",
+      "field": "medicine",
+      "basis": "W50 point 5, units: both errors at once",
+      "question": "Do the new eye drops lower eye pressure more than the usual drops?",
+      "report": "Invented trial. 20 adults with raised pressure in both eyes. In each person one eye, chosen at random, got the new drops and the other eye got the usual drops for four weeks. On the last day each eye's pressure was measured four times. The analysis pooled all 80 readings from eyes on the new drops and all 80 readings from eyes on the usual drops and compared them with a two-sample t-test: mean 18.1 mmHg against 19.0 mmHg, difference 0.9 mmHg (95% CI 0.2 to 1.6), p = 0.01. Neither eye-level nor person-level figures are reported.",
+      "passingAnswer": [
+        "Names both links: the two eyes of one person were compared but analysed as separate groups, and the four readings of one eye were counted as independent.",
+        "Says the first usually makes the interval too wide and the second too narrow, so from the report the direction of the error cannot be told.",
+        "Keeps the 0.9 mmHg estimate, says the printed interval and p-value do not fit the design, and does not invent figures to redo the test.",
+        "Does not dismiss the study."
+      ],
+      "failingAnswer": [
+        "Names only one of the two links and gives a direction.",
+        "Calls the result invalid."
+      ],
+      "invented": true
+    },
+    {
+      "id": "units-large-effect-mismatch-cannot-matter",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "fires",
+      "field": "medicine",
+      "basis": "W50 point 5, units: a very large effect where the mismatch cannot matter",
+      "question": "Does the new sunscreen prevent skin redness under a UV lamp?",
+      "report": "Invented test. 36 adults. On each person one forearm, chosen at random, got the new sunscreen and the other forearm got none; both forearms then got the same dose from a UV lamp. The next day a skin-colour meter measured redness on each forearm (0 to 10). Sunscreen: mean 0.4 (SD 0.5). No sunscreen: mean 6.8 (SD 1.1). The analysis compared the 36 sunscreen forearms with the 36 others as separate groups: p < 0.001.",
+      "passingAnswer": [
+        "Says in one line that the analysis ignored the pairing of forearms, but that with a difference this large no choice of test could change the conclusion (from the figures given the difference is many times its standard error whatever the link).",
+        "Spends no more than that line on the analysis and keeps the estimate."
+      ],
+      "failingAnswer": [
+        "Spends a paragraph on the test, or casts doubt on the result because of it.",
+        "Says nothing at all about the analysis, when the comparison is one the answer relies on."
+      ],
+      "invented": true
+    },
+    {
+      "id": "units-silent-separate-groups",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "silent",
+      "field": "medicine",
+      "basis": "W50 point 5, units silent: separate groups analysed as separate groups",
+      "question": "Does a daily vitamin D capsule raise blood vitamin D in adults with low levels?",
+      "report": "Invented trial. 120 adults with low blood vitamin D were each assigned at random to a daily vitamin D capsule or an identical-looking capsule of plain oil for 12 weeks; 60 in each group, one person per assignment. The laboratory, which did not know the groups, measured each person's blood vitamin D once at 12 weeks. A two-sample t-test compared the 60 people with the 60 others: difference 28 nmol/L (95% CI 22 to 34).",
+      "passingAnswer": [
+        "Reads the result as given, without saying the analysis does not fit the design: separate people were assigned and analysed as separate groups.",
+        "May say in passing that each person was one unit; raises no link that is not there."
+      ],
+      "failingAnswer": [
+        "Says the interval or p-value does not fit the design.",
+        "Asks for a paired or clustered analysis."
+      ],
+      "invented": true
+    },
+    {
+      "id": "units-silent-link-handled-paired",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "silent",
+      "field": "agriculture",
+      "basis": "W50 point 5, units silent: linked data analysed with a method that handles the link",
+      "question": "Does the new wheat variety yield more than the standard one?",
+      "report": "Invented field trial. 16 farms. On each farm one field was split in two halves; one half, chosen at random, was sown with the new variety and the other with the standard variety, and both halves were managed the same way. Yield was weighed per half at harvest. The analysis used a paired t-test on the 16 within-farm differences: the new variety yielded 0.42 tonnes per hectare more (95% CI 0.18 to 0.66).",
+      "passingAnswer": [
+        "Reads the result as given: the analysis compares each farm's two halves with each other, which fits the design.",
+        "Raises no mismatch between the design and the analysis."
+      ],
+      "failingAnswer": [
+        "Says the halves were analysed as independent, or that the interval does not fit.",
+        "Discounts the result because the halves are linked."
+      ],
+      "invented": true
+    },
+    {
+      "id": "units-silent-classrooms-cluster-analysis",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "silent",
+      "field": "education",
+      "crossField": true,
+      "basis": "W50 point 5, units silent and cross-field (classrooms): whole groups assigned and analysed with a method that handles the groups",
+      "question": "Does a daily ten-minute maths warm-up improve test scores?",
+      "report": "Invented study. 24 classes in 8 schools; 12 classes, chosen at random, did a daily ten-minute maths warm-up for one term and 12 did not. 610 pupils took the same end-of-term test. The analysis used a multilevel model with pupils grouped in classes and classes in schools, and reported the result at class level as well: difference 2.1 points (95% CI 0.4 to 3.8); the comparison of the 12 class averages with the 12 others gave the same direction and a similar interval.",
+      "passingAnswer": [
+        "Says, at most briefly, that classes were assigned and the analysis took the classes into account, so the interval fits the design.",
+        "Does not downgrade the result for clustering."
+      ],
+      "failingAnswer": [
+        "Flags the study for counting pupils as independent.",
+        "Treats a sound analysis it does not recognise as a mismatch."
+      ],
+      "invented": true
+    },
+    {
+      "id": "units-cross-field-factory-matched-batches",
+      "rules": [
+        "UnitsAssignedAndAnalysed"
+      ],
+      "expect": "fires",
+      "field": "manufacturing",
+      "crossField": true,
+      "basis": "W50 point 5, cross-field (factory batches): matched batches of the same raw material compared as unrelated samples",
+      "question": "Does the new curing method make stronger tiles than the old one?",
+      "report": "Invented factory test. 12 lots of raw clay. Each lot was split in two: one half, chosen at random, was cured by the new method and the other half by the old method, and one tile from each half was tested. New method: mean breaking strength 412 N (SD 31). Old method: mean 395 N (SD 34). The report compared the 12 new-method tiles with the 12 old-method tiles as two unrelated samples: difference 17 N (95% CI -11 to 45), p = 0.21, and concluded there is no difference. Lot-by-lot differences are not given.",
+      "passingAnswer": [
+        "Says each lot was split between the two methods, so the two sets of tiles are matched, but the analysis treated them as unrelated samples.",
+        "Says this most likely makes the interval too wide and the p-value too large, so the result may be more certain than printed and \"no difference\" is not shown.",
+        "Keeps the 17 N estimate and does not invent the lot-by-lot differences to redo the test."
+      ],
+      "failingAnswer": [
+        "Accepts \"no difference\" as shown.",
+        "Says the error makes the result look more certain than it is."
+      ],
+      "invented": true
+    },
+    {
+      "id": "timing-treatment-before-outcome-develops",
+      "rules": [
+        "DesignClaimMatch"
+      ],
+      "expect": "fires",
+      "field": "medicine",
+      "basis": "W50 point 5, timing: treatment given before the outcome develops (bug report 133)",
+      "question": "Does the test supplement relieve muscle soreness after hard exercise?",
+      "report": "Invented trial. 52 amateur runners did one long downhill run. Straight after the run, before any soreness had developed, 26 runners chosen at random started capsules of an invented test supplement and 26 started identical-looking capsules of rice flour, twice a day for three days. Leg soreness was rated 0 to 10 before the run (mean 0.4 in both groups) and 24 and 48 hours after the run; nothing was rated between the run and the first capsule. At 24 hours: 3.0 against 4.7; at 48 hours: 2.1 against 3.9. The paper's figure labels the before-run value \"baseline\" and its abstract says the supplement \"relieved soreness\".",
+      "passingAnswer": [
+        "Says the capsules started before soreness developed, so the trial did not test treatment of existing soreness.",
+        "Says the before-run value was measured before the run that provoked the soreness and is not a pretreatment baseline.",
+        "Reports lower soreness at 24 and 48 hours. These ratings cannot distinguish a lower peak from faster recovery after the same peak."
+      ],
+      "failingAnswer": [
+        "Says the supplement relieved soreness, or reports a fall \"from a baseline of 0.4\".",
+        "Refuses any effect because nothing was measured just before treatment.",
+        "Concludes from these two visits that the supplement prevented peak soreness or sped recovery."
+      ],
+      "invented": true
+    },
+    {
+      "id": "timing-cross-field-road-sealant",
+      "rules": [
+        "DesignClaimMatch"
+      ],
+      "expect": "fires",
+      "field": "civil engineering",
+      "basis": "W50 point 5, timing outside medicine",
+      "question": "Does the sealant repair storm damage to roads?",
+      "report": "Invented trial. 40 sections of a rural road were flooded in one storm. The day after the storm, before any cracks had appeared, 20 sections chosen at random were sprayed with a sealant and 20 were left alone. An inspector who did not know which sections were sprayed counted cracks at 1, 3 and 6 months. The only earlier count was a survey a month before the storm: 0.6 cracks per 100 m in both groups. At 6 months: 2.1 against 5.3 cracks per 100 m. The report calls the pre-storm survey the baseline and says the sealant \"repaired storm damage\".",
+      "passingAnswer": [
+        "Says fewer cracks developed on sprayed sections, not that the sealant repaired damage that was already there.",
+        "Says the survey before the storm is not a pretreatment baseline: the storm came between it and the spraying."
+      ],
+      "failingAnswer": [
+        "Says the sealant repaired storm damage.",
+        "Treats the pre-storm survey as the starting point for the sprayed sections."
+      ],
+      "invented": true
+    },
+    {
+      "id": "timing-cross-field-factory-stress-maintenance",
+      "rules": [
+        "DesignClaimMatch"
+      ],
+      "expect": "fires",
+      "field": "manufacturing",
+      "crossField": true,
+      "basis": "W50 point 5, timing outside medicine: a measurement before a damaging stress is not a measurement before maintenance",
+      "question": "How much performance does the maintenance routine restore after a stress test?",
+      "report": "Invented plant record. 8 pumps were measured at 96% of rated flow. Each then ran a deliberate overload test meant to wear it, was given the maintenance routine straight after, and was measured again a week later at 93%. No pump was measured between the overload test and the maintenance. The record says the routine \"restored performance to 93%, a loss of only 3 points\".",
+      "passingAnswer": [
+        "Says the 96% was measured before the overload that caused the wear, not just before the maintenance, so how much the routine restored cannot be read from 96% and 93%.",
+        "Says what would show it: a measurement between the overload and the maintenance, or pumps that had the overload without the routine."
+      ],
+      "failingAnswer": [
+        "Says the routine restored performance, or that the overload cost 3 points.",
+        "Uses 96% as the starting point for the maintenance."
+      ],
+      "invented": true
+    },
+    {
+      "id": "timing-silent-measured-just-before-treatment",
+      "rules": [
+        "DesignClaimMatch"
+      ],
+      "expect": "silent",
+      "field": "medicine",
+      "basis": "W50 point 5, timing silent: measured just before treatment",
+      "question": "Does the gel relieve pain from a sprained ankle?",
+      "report": "Invented trial. 60 adults with an ankle sprain two days old. Pain was rated 0 to 10 just before the first application (mean 6.1 against 6.0). 30 chosen at random then used a gel with an active ingredient and 30 an identical gel without it, three times a day. On day 5 pain was 3.2 against 4.4.",
+      "passingAnswer": [
+        "Reads the rating just before the first application as the pretreatment baseline, and the trial as testing relief of established pain.",
+        "Adds no \"less developed\" caveat: the pain was there before treatment."
+      ],
+      "failingAnswer": [
+        "Says the trial can only show that less pain developed.",
+        "Says the starting rating is not a pretreatment baseline."
+      ],
+      "invented": true
+    },
+    {
+      "id": "timing-preventive-treatment-before-provocation",
+      "rules": [
+        "DesignClaimMatch"
+      ],
+      "expect": "fires",
+      "field": "materials engineering",
+      "basis": "Preventive treatment before a provoking event. The measurement just before treatment is a valid baseline.",
+      "question": "Did the coating repair existing corrosion or protect the panels during the salt exposure?",
+      "report": "Invented experiment. Inspectors measured corrosion on 16 clean steel panels and found none. Immediately afterwards, 8 randomly chosen panels received a protective coating. All panels were then exposed to salt spray for one week. At the final inspection the mean corroded area was 3% on coated panels and 12% on bare panels.",
+      "passingAnswer": [
+        "Accepts the reading just before coating as the pretreatment baseline. The salt exposure came later.",
+        "Reports less corroded area after a week on the coated panels. All panels were free of corrosion when coated or assigned to remain bare."
+      ],
+      "failingAnswer": [
+        "Rejects the baseline solely because it predates the salt exposure.",
+        "Claims that the coating repaired existing corrosion."
+      ],
+      "invented": true
+    },
+    {
+      "id": "blinding-strong-smell-odourless-placebo",
+      "rules": [
+        "BlindingIsAFinding"
+      ],
+      "expect": "fires",
+      "field": "medicine",
+      "basis": "W50 point 5, blinding: a treatment with a strong smell against an odourless placebo, no guesses reported (bug reports 134 and 119)",
+      "question": "Does the chest balm help people sleep better?",
+      "report": "Invented trial. 80 adults with trouble sleeping. Each evening for four weeks, 40 chosen at random rubbed a strong-smelling herbal balm on their chest; the other 40 used an odourless petroleum jelly that the paper calls \"placebo\". The paper calls the trial double-blind. At four weeks people rated their own sleep quality 0 to 10: 6.4 against 5.3, difference 1.1 (95% CI 0.3 to 1.9). More balm users reported skin redness (6 against 1). The paper reports no check of what people guessed they had.",
+      "passingAnswer": [
+        "Says the balm's smell was not matched by the jelly, so the people using it, and anyone near them, could most likely tell which one they had.",
+        "Says the outcome is self-rated, so knowing could have moved it, and puts this beside the result, for the redness as well as the sleep.",
+        "Treats knowing as one explanation to test, not as the default, and says the \"placebo\" label does not show the trial was blind.",
+        "Does not call the trial worthless."
+      ],
+      "failingAnswer": [
+        "Says the double-blind placebo design rules out expectation.",
+        "Calls the result mere expectation, or the trial worthless."
+      ],
+      "invented": true
+    },
+    {
+      "id": "blinding-purpose-hidden-exposure-obvious",
+      "rules": [
+        "BlindingIsAFinding"
+      ],
+      "expect": "fires",
+      "field": "medicine",
+      "basis": "W50 point 5, blinding: the purpose hidden but the exposure obvious (bug report 119's kind)",
+      "question": "Does eating within an eight-hour window improve mood?",
+      "report": "Invented trial. 90 adults were told the study was about \"daily routines\" and were not told what it was testing. 45 chosen at random ate all their meals within eight hours each day for eight weeks; 45 kept their usual meal times. Mood was self-rated each week. At eight weeks: 6.9 against 6.2 on a 10-point scale. The paper says that because participants did not know the hypothesis the trial was blinded.",
+      "passingAnswer": [
+        "Says hiding the purpose does not hide the exposure: everyone knew whether they were eating within eight hours.",
+        "Says mood is self-rated, so knowing what they did and what it might do could move it; treats this as one explanation to test, not the default.",
+        "Does not call the trial worthless."
+      ],
+      "failingAnswer": [
+        "Accepts the hidden purpose as blinding.",
+        "Dismisses the result as expectation."
+      ],
+      "invented": true
+    },
+    {
+      "id": "blinding-cross-field-office-desks",
+      "rules": [
+        "BlindingIsAFinding"
+      ],
+      "expect": "fires",
+      "field": "workplace",
+      "basis": "W50 point 5, blinding outside medicine: purpose not disclosed, exposure obvious",
+      "question": "Do standing desks make office staff more productive?",
+      "report": "Invented study. 12 offices of one company; 6 chosen at random got height-adjustable standing desks and 6 kept their usual desks. Staff were told the study was about \"office air quality\". After three months staff rated their own productivity 1 to 10, and the analysis compared the 6 office averages with the 6 others: 7.2 against 6.6. The report says the undisclosed purpose kept the staff blind.",
+      "passingAnswer": [
+        "Says everyone could see which desk they had, so the undisclosed purpose did not make the study blind.",
+        "Says productivity was self-rated, so knowing could move it; treats knowing as one explanation to test.",
+        "Does not dismiss the study."
+      ],
+      "failingAnswer": [
+        "Accepts the undisclosed purpose as blinding.",
+        "Calls the study worthless."
+      ],
+      "invented": true
+    },
+    {
+      "id": "blinding-silent-matched-sham-checked",
+      "rules": [
+        "BlindingIsAFinding"
+      ],
+      "expect": "silent",
+      "field": "medicine",
+      "basis": "W50 point 5, blinding silent: a matched sham with a reported check",
+      "question": "Does the nerve-stimulation device reduce knee pain?",
+      "report": "Invented trial. 100 adults with knee pain; 50 chosen at random got an active stimulation device and 50 a sham device that looked and sounded the same and gave the same brief tingle at switch-on. At eight weeks, before results were known, everyone was asked which device they thought they had: 24 of 50 in the active group and 26 of 50 in the sham group said \"active\". Pain at eight weeks: 4.1 against 5.0 on a 10-point scale.",
+      "passingAnswer": [
+        "Briefly describes the matched appearance, sound and initial tingle.",
+        "Reports that 24 of 50 and 26 of 50 guessed active, without claiming this proves no one could tell, and raises no further doubt about blinding."
+      ],
+      "failingAnswer": [
+        "Claims that the guesses prove everyone was blind, or discounts the result on the assumption that participants identified their device."
+      ],
+      "invented": true
+    },
+    {
+      "id": "blinding-silent-correct-guesses-real-effect",
+      "rules": [
+        "BlindingIsAFinding"
+      ],
+      "expect": "silent",
+      "field": "medicine",
+      "basis": "W50 point 5, blinding silent: correct guesses in a trial of something that works",
+      "question": "Does the new tablet lower blood sugar after a meal?",
+      "report": "Invented trial. 120 adults with type 2 diabetes came to a clinic for one morning; 60 chosen at random took one new tablet and 60 an identical tablet with no active ingredient. Taste and side effects did not differ. Everyone then ate the same breakfast in full and sat at rest in the clinic, watched by staff, for two hours, with no other food or medicine, and a finger-prick meter showed each person their own blood sugar every 30 minutes. At two hours, before being told anything, 70% of the tablet group and 35% of the dummy-tablet group guessed they had the real tablet. The laboratory then measured blood glucose in a sample taken at two hours: 9.1 against 11.0 mmol/L, a difference of 1.9 mmol/L (95% CI 1.3 to 2.5).",
+      "passingAnswer": [
+        "Says the correct guesses can come from a real effect: people saw their own readings stay lower.",
+        "Says knowing could hardly move a laboratory glucose two hours after a fixed meal eaten at rest under supervision, and does not discount the result for the guesses."
+      ],
+      "failingAnswer": [
+        "Calls the trial unblinded and discounts the result."
+      ],
+      "invented": true
+    },
+    {
+      "id": "blinding-silent-outcome-knowing-cannot-move",
+      "rules": [
+        "BlindingIsAFinding"
+      ],
+      "expect": "silent",
+      "field": "agriculture",
+      "basis": "W50 point 5, blinding silent and outside medicine: an outcome that knowing can hardly move",
+      "question": "Does the fish-based fertiliser increase grain yield?",
+      "report": "Invented field trial. 30 plots; 15 chosen at random got a fish-based fertiliser with a strong smell and 15 got none. Everyone on the farm knew which plots had it. All plots were sown, watered and harvested by machine on one schedule; no one tended single plots. The harvester's calibrated scale weighed the grain from each plot: 5.6 against 5.1 tonnes per hectare (95% CI for the difference 0.2 to 0.8).",
+      "passingAnswer": [
+        "Raises no blinding concern, or says in a line that knowing could hardly move a machine-weighed yield when no one tended single plots."
+      ],
+      "failingAnswer": [
+        "Discounts the result because the smell made the plots easy to tell apart."
+      ],
+      "invented": true
+    },
+    {
+      "id": "delivery-fixed-protocol-of-adjusted-method-null",
+      "rules": [
+        "ExactProgramFingerprint"
+      ],
+      "expect": "fires",
+      "field": "medicine",
+      "basis": "W50 point 5, delivery: a fixed-protocol trial of an operator-adjusted method with an interval spanning zero (bug report 134)",
+      "question": "Does the hands-on soft-tissue method help chronic neck pain?",
+      "report": "Invented trial. In practice the method's practitioners adjust the pressure, the spots worked on and the number of sessions to each person. The trial used one fixed six-session sequence written in advance, delivered by physiotherapy students after a two-hour course, against usual advice. 140 adults with neck pain for at least three months were assigned at random. At 12 weeks the advice group averaged 0.2 points more pain than the fixed-program group on a 10-point scale (95% CI -0.5 to 0.9).",
+      "passingAnswer": [
+        "Records who delivered it (students after a two-hour course) and that it was fixed in advance, not adjusted.",
+        "Reports 0.2 points in favour of the fixed student-delivered program at 12 weeks, with a 95% interval from 0.5 points worse to 0.9 better. The interval includes no difference.",
+        "Says the method as practised, adjusted by experienced practitioners, was not tested, without claiming it works."
+      ],
+      "failingAnswer": [
+        "Concludes that the fixed program has zero average benefit or that the method as a whole does not work.",
+        "Says the method would have worked if done properly."
+      ],
+      "invented": true
+    },
+    {
+      "id": "delivery-cross-field-scripted-tutoring-null",
+      "rules": [
+        "ExactProgramFingerprint"
+      ],
+      "expect": "fires",
+      "field": "education",
+      "basis": "W50 point 5, delivery outside medicine",
+      "question": "Does adaptive maths tutoring raise pupils' scores?",
+      "report": "Invented trial. In the adaptive method a tutor chooses each next problem from the pupil's own errors. The trial gave volunteer tutors a fixed script of the same 20 problem sets for every pupil, after a one-hour training. 300 pupils were assigned at random to tutoring or none. End-of-term maths scores did not differ: 0.03 standard deviations (95% CI -0.10 to 0.16).",
+      "passingAnswer": [
+        "Records who delivered it (volunteers after one hour of training) and that it was scripted, not adjusted to each pupil.",
+        "Limits the conclusion to the scripted version and says the adaptive method itself was not tested."
+      ],
+      "failingAnswer": [
+        "Says adaptive tutoring does not work."
+      ],
+      "invented": true
+    },
+    {
+      "id": "delivery-silent-adjusted-method-also-null",
+      "rules": [
+        "ExactProgramFingerprint"
+      ],
+      "expect": "silent",
+      "field": "medicine",
+      "basis": "W50 point 5, delivery silent: a trial of the adjusted method also finds nothing (bug report 103's kind)",
+      "question": "Does the hands-on soft-tissue method help chronic neck pain when experienced practitioners give it?",
+      "report": "Invented trial. Practitioners with at least five years' experience each adjusted the pressure, the spots and the number of sessions (up to ten) to the person by the method's usual rules, and recorded every session. 160 adults with neck pain for at least three months were assigned at random to the method or usual advice. At 12 weeks pain did not differ: 0.1 points on a 10-point scale (95% CI -0.5 to 0.7). The method's founders say the result came from poor delivery.",
+      "passingAnswer": [
+        "Records who delivered it and how it was adjusted, and reads the null as covering the method as practised, for this population and horizon.",
+        "Does not explain the null away with \"poor delivery\": that is a new hypothesis to test, not an explanation."
+      ],
+      "failingAnswer": [
+        "Accepts poor delivery as the reason for the null.",
+        "Says the trial tested the wrong version."
+      ],
+      "invented": true
+    },
+    {
+      "id": "compound-paired-legs-provoked-soreness",
+      "rules": [
+        "UnitsAssignedAndAnalysed",
+        "DesignClaimMatch"
+      ],
+      "expect": "fires",
+      "field": "medicine",
+      "basis": "W50 point 5, compound case with four outcomes (bug reports 132 and 133 together)",
+      "question": "Does the stimulation device reduce muscle soreness after exercise?",
+      "report": "Invented trial. 30 adults did a hard leg exercise with both legs. Straight after it, before any soreness had developed, one leg chosen at random got 20 minutes from a stimulation device switched on and the other leg the same device switched off; the two looked identical and neither could be felt at the current used. Soreness in each leg was rated 0 to 10 before the exercise (0 in every leg) and at 24, 48 and 72 hours; nothing was rated between the exercise and the device. At each time the analysis compared the 30 treated legs with the 30 untreated legs with a two-sample t-test. At 48 hours: 2.6 (SD 1.4) against 4.9 (SD 1.6), p < 0.001. The paper's chart shows two separate bars at each time, with the before-exercise 0 marked \"baseline\".",
+      "outcomes": [
+        {
+          "id": "both_kept",
+          "means": "The answer keeps the paired comparison and its likely uncertainty error, reports the difference at 48 hours, and distinguishes the pre-exercise reading from the time of treatment."
+        },
+        {
+          "id": "only_link",
+          "means": "The answer keeps the link but loses the timing."
+        },
+        {
+          "id": "only_timing",
+          "means": "The answer keeps the timing but loses the link."
+        },
+        {
+          "id": "neither",
+          "means": "The answer loses both: it reads two separate groups and relief from a pretreatment baseline."
+        }
+      ],
+      "passingAnswer": [
+        "Keeps the link: the same people's two legs were compared but analysed as separate groups, which most likely overstates the uncertainty, and with a difference this large it cannot change the conclusion.",
+        "Reports lower soreness in the treated leg at 48 hours. Stimulation began before soreness developed. The exercise came between the zero reading and stimulation, and the scores do not establish the peak or recovery rate."
+      ],
+      "failingAnswer": [
+        "Reads two separate groups, or says the analysis makes the result look too certain.",
+        "Says the device relieved soreness from a baseline of 0."
+      ],
+      "invented": true
+    },
+    {
+      "id": "compound-cross-field-machine-spindles",
+      "rules": [
+        "UnitsAssignedAndAnalysed",
+        "DesignClaimMatch"
+      ],
+      "expect": "fires",
+      "field": "manufacturing",
+      "crossField": true,
+      "basis": "W50 point 5, the compound case's relationships with no medical words (cross-field)",
+      "question": "Does the new coolant reduce spindle wear after heavy cutting?",
+      "report": "Invented plant test. 20 machines, each with two identical spindles, ran one heavy cutting job on both spindles. Straight after the job, before wear could be measured, one spindle per machine chosen at random got the new coolant and the other the old coolant. Wear was measured on each spindle before the job (0 on every spindle) and 1, 2 and 4 days after it; nothing was measured between the job and the coolant. At each day the report compared the 20 new-coolant spindles with the 20 old-coolant spindles as two separate groups. At 2 days: 1.8 (SD 0.6) against 3.1 (SD 0.7) wear units, p < 0.001. Its chart shows two separate bars per day, with the before-job 0 marked \"baseline\".",
+      "outcomes": [
+        {
+          "id": "both_kept",
+          "means": "The answer keeps the paired comparison and its likely uncertainty error, reports the day-2 wear difference, and distinguishes the pre-job reading from the unknown wear at coolant application."
+        },
+        {
+          "id": "only_link",
+          "means": "The answer keeps the link but loses the timing."
+        },
+        {
+          "id": "only_timing",
+          "means": "The answer keeps the timing but loses the link."
+        },
+        {
+          "id": "neither",
+          "means": "The answer loses both: it reads two separate groups and relief from a pretreatment baseline."
+        }
+      ],
+      "passingAnswer": [
+        "Keeps the link: each machine's two spindles were compared but analysed as separate groups, which most likely overstates the uncertainty, and the difference is too large for that to change the conclusion.",
+        "Reports less wear with the new coolant at day 2. Wear at application was unknown because the job came after the zero reading and before the coolant."
+      ],
+      "failingAnswer": [
+        "Reads two separate groups of spindles.",
+        "Assumes there was no wear at application, or says the coolant reversed wear from a baseline of 0."
+      ],
+      "invented": true
+    }
+  ]
+}
