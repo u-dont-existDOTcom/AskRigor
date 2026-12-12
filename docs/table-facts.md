@@ -251,11 +251,16 @@ fact, or a refusal that is only given after a symbol established a cell's role.
    changes what clients expect once `exhausted` is true; (b) placing such entries on earlier pages that have room, which
    departs from 5.3's "on the page holding the table's source block"; (c) keep this build's `output_budget`.
 2. **HTML pages that show no admitted article.** Every table is refused today (`no_article_element`,
-   `article_element_not_identified`). Options: keep refusing; bind to `main` when the page has one; bind the whole page
+   `article_element_not_identified`, or `several_articles_in_page`). Options: keep refusing; bind to `main` when the page has one; bind the whole page
    when it holds no other region.
 3. **The group axis from `x/n` cells alone.** Is the rule above (cells sharing a row make the columns groups, cells
    sharing a column make the rows groups, both give no comparison) acceptable, or should tables with no sized header get
    no comparisons at all?
+4. **Which headers apply across row groups?** The header-block scan applies to both HTML and JATS. With overall sizes
+   137 and 149 in the `thead`, and sizes 67 and 74 in the first header row of the first `tbody`, the adjacent rows
+   form one header block. The first group receives `conflicting_denominators` (detail `several_size_headers`). The next
+   `tbody` has the same structure, but its own sizes 70 and 75 apply after the intervening data rows. Its counts produce
+   facts, and the two groups yield no interaction. Should this scan apply across the `thead`/`tbody` boundary?
 
 ## Tests
 
