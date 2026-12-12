@@ -2455,8 +2455,11 @@ describe("findings that challenge the usual view", () => {
   it("reads how a finding reached the pages from its publication, so its page stays true when the setting is off", async () => {
     const { store, source, shown } = await fixture();
     const record = recordOf(oneFindingCard("SHOWNATONCE zentarine 20 mg cut relapse from 30 of 120 to 18 of 120 in one invented trial."));
+    // Saved with a receipt that ties none of its findings to a declared safety claim (owner answer 490a with 2b), so it
+    // shows at once; a receipt from before the tie was signed would keep it for the quick-answer test.
     await new AtlasCardPublisher({ store: store.publications, now: () => new Date(store.tick()), showOnPages: true })
-      .afterSave({ record, issueNumber: 4400, kind: "created", setAside: false, replacedCards: [], account: FREE });
+      .afterSave({ record, issueNumber: 4400, kind: "created", setAside: false, replacedCards: [], account: FREE,
+        safetyClaimFindings: [] });
     const [atOnce] = await store.publications.inspect({ cardNumbers: [4400] });
     expect(atOnce).toMatchObject({ state: "unreviewed" });
     // The pages run with the setting off: nothing in their options says saved findings show at once.

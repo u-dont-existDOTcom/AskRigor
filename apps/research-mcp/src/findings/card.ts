@@ -371,6 +371,24 @@ export function heldFindingsFromReceipt(signed: string | string[] | undefined, f
 }
 
 /**
+ * Owner answer 490a with 2b (10 Dec 2026): the places (from 0) of the checked card's findings that the finalization
+ * receipt signs as tied to a safety claim the answer declares (`sfy`, 1 for the first). Undefined for a receipt from
+ * before the claim was signed, or one whose claim does not read as places on the card, so the save holds every finding
+ * of that card for the quick-answer test (when in doubt, a finding waits).
+ */
+export function safetyClaimFindingsFromReceipt(signed: string | string[] | undefined, findings: number):
+  Set<number> | undefined {
+  if (signed === undefined) return undefined;
+  const entries = Array.isArray(signed) ? signed : [signed];
+  const places = new Set<number>();
+  for (const entry of entries) {
+    if (!/^[1-9]$/u.test(entry) || Number(entry) > findings) return undefined;
+    places.add(Number(entry) - 1);
+  }
+  return places;
+}
+
+/**
  * Whether the save already holds a finding apart by what the card itself shows (owner answers 170 and 173): a YouTube
  * video among its sources, community_checked, or a comment audit among the bases its receipt signed.
  */

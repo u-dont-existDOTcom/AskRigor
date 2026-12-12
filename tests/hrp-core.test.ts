@@ -20,7 +20,7 @@ import {
   HRP_CORE_DIGEST_CHARACTERS,
   HRP_CORE_END_CHARACTERS,
   HRP_CORE_LOAD_FIRST,
-  HRP_CORE_NEXT_STEP,
+  HRP_CORE_NEXT_STEP, HRP_CORE_NEXT_STEP_PLAIN,
   HRP_CORE_RECEIPT_NEXT_STEP,
   HRP_CORE_RECEIPT_USE,
   HRP_CORE_RESULT_LIMITS,
@@ -489,7 +489,10 @@ describe("the core with plan_research, when the registration has no room for it"
     }
   });
 
-  it("is in the first menu's result, exact, with load_protocol's receipt, where and when said in text and next_step", async () => {
+  it.each(["off", "on"])("hands the first menu the exact core and its receipt with plain guidance %s", async (mode) => {
+    vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", mode);
+    const plain = mode === "on";
+    const guidance = plain ? HRP_CORE_NEXT_STEP_PLAIN : HRP_CORE_NEXT_STEP;
     const core = (await currentHrpCore())!;
     for (const chatGpt of [true, false]) {
       const { menu, planned } = await plannedBy("on");
@@ -501,10 +504,10 @@ describe("the core with plan_research, when the registration has no room for it"
       expect(hrp_core).toEqual(hrpCoreStructured(core));
       expect(sha256(hrp_core!.text)).toBe(core.sha256);
       expect(claimsOf(slip)).toMatchObject({ kind: "protocol_core", hrp: hrpCoreDigest(core) });
-      expect(texts(result)).toContain(hrpCoreText(core, chatGpt));
+      expect(texts(result)).toContain(hrpCoreText(core, chatGpt, plain));
       expect(texts(result)).toContain(`research_receipt: ${slip} ${HRP_CORE_RECEIPT_USE}`);
-      expect(next_step.endsWith(` ${HRP_CORE_NEXT_STEP} ${HRP_CORE_RECEIPT_NEXT_STEP}`)).toBe(true);
-      expect(HRP_CORE_NEXT_STEP).toContain("before your first search");
+      expect(next_step.endsWith(` ${guidance} ${HRP_CORE_RECEIPT_NEXT_STEP}`)).toBe(true);
+      expect(guidance).toContain(plain ? "before the first search" : "before your first search");
       // ChatGPT reads it in the structured content; every other app's text ends with its exact bytes.
       expect(texts(result).at(-1) === core.text).toBe(!chatGpt);
       expect(JSON.stringify(result.structuredContent).split(JSON.stringify(core.text).slice(1, 300))).toHaveLength(2);
@@ -514,7 +517,7 @@ describe("the core with plan_research, when the registration has no room for it"
       vi.stubEnv("ASKRIGOR_HRP_CORE", "off");
       const off = await planned(later, chatGpt);
       const { hrp_core: _core, hrp_core_status: _status, research_receipt: _slip, ...rest } = planData(result);
-      expect({ ...rest, next_step: next_step.slice(0, -HRP_CORE_NEXT_STEP.length - HRP_CORE_RECEIPT_NEXT_STEP.length - 2) })
+      expect({ ...rest, next_step: next_step.slice(0, -guidance.length - HRP_CORE_RECEIPT_NEXT_STEP.length - 2) })
         .toEqual(planData(off));
       expect(texts(off)[0]).toBe(texts(result)[0]);
     }

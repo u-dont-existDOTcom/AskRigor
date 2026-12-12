@@ -213,6 +213,38 @@ describe("verbatim panel limits in the checked draft", () => {
 });
 
 describe.each(["/mcp", "/mcp/claude"] as const)("final check panel on %s", (mcpSurface) => {
+  it("shows each study's marks and labels the AI's own reasons in the checked panel", async () => {
+    vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
+    const server = createAskRigorServer("standard", { mcpSurface, researchAccessRequired: false, findingsLibrary: false });
+    const client = new Client({ name: "audit-reason-test", version: "1" });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    const studies = [
+      { doi: "10.5555/invented.panel-a", marker: "Étude A", reason: "Ce résultat porte sur le groupe témoin." },
+      { doi: "10.5555/invented.panel-b", marker: "Étude B", reason: "Seul le nombre initial est décrit." },
+    ];
+    try {
+      await server.connect(b); await client.connect(a);
+      const input = fixture({
+        receipts: studies.map(({ doi }) => issueResearchReceipt("study_audit", { doi, lim: ["cmp"], unc: ["den"] },
+          { secret: SECRET })),
+        key_sources: studies.map(({ doi, marker }) => ({ id: doi, status: "validated", read_depth: "full_text_audited",
+          answer_marker: marker })),
+        answer_draft: studies.map(({ doi, marker }) => `[${marker}](https://doi.org/${doi}) décrit les groupes.`).join(" "),
+      });
+      const result = await client.callTool({ name: "finalize_research", arguments: withSourceReading({ ...input,
+        later_inputs: { audit_limits: studies.map(({ doi, reason }) => (
+          { source: doi, area: "comparator_program_and_competence", reason })) } }) });
+      expect(result.isError).not.toBe(true);
+      const checked = fold(render(result.structuredContent!), "What AskRigor checked");
+      expect(checked.textContent).toContain("Areas the AI set aside. These are the AI's own reasons. AskRigor did not check them.");
+      for (const { marker, doi, reason } of studies) {
+        expect(checked.textContent).toContain(`"${marker}" (${doi})`);
+        expect(checked.textContent).toContain("who was counted, crossover, dropouts and missing data");
+        expect(checked.textContent).toContain(`"${marker}" (${doi})what the comparison group got — ${reason}`);
+      }
+    } finally { await client.close(); await server.close(); }
+  });
+
   it("gives passing limits on one numbered reference line and the paste note as advisory text", async () => {
     vi.stubEnv("ASKRIGOR_FINALIZATION_SIGNING_SECRET", SECRET);
     const server = createAskRigorServer("standard", { mcpSurface, researchAccessRequired: false, findingsLibrary: false });

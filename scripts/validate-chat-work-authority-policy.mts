@@ -96,6 +96,9 @@ export const PAID_MODEL_INFERENCE_SCOPES = [
   "RESEARCH_PLANNER_ON_OWNER_DEV_ACCOUNTS",
   // Owner answer 301a (13 November 2026): AskRigor's own review of a dev account's draft answer at the final check.
   "ANSWER_REVIEW_ON_OWNER_DEV_ACCOUNTS",
+  // Owner answer 497b (10 December 2026): in the own-AI planner trial's third way, the paid planner's call that adds to
+  // the plan a dev account's own AI made. It is counted against the planning call's caps (298b); no cap is raised.
+  "RESEARCH_PLANNER_ADDITIONS_ON_OWNER_DEV_ACCOUNTS",
 ] as const;
 
 export interface GateRequest {
