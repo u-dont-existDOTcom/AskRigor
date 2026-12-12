@@ -1066,7 +1066,7 @@ describe("evidence explorer switch and text fallback", () => {
         }
         return JSON.parse(sinceBase?.(wire) ?? wire);
       };
-      expect(comparableWire(off!)).toEqual(comparableWire(base));
+      expect(comparableWire(off!), baseNote).toEqual(comparableWire(base));
       // This run holds each of W55's wordings wherever main's result has the one it replaces, and never main's.
       const [draftWire, mainWire] = [off!, base].map((run) => JSON.stringify(run.result));
       expect(FINAL_CHECK_RUNTIME_DESCRIPTION).toContain(W55_OWN_RECORD_CLAUSE);
@@ -1091,11 +1091,44 @@ describe("evidence explorer switch and text fallback", () => {
         SAVED_OPTIONS) : value) };
   }
 
-  const baseRef = process.env.ASKRIGOR_EXPLORER_BASE || undefined;
+  // On a pull request GitHub sets ASKRIGOR_EXPLORER_BASE to main's commit (.github/workflows/ci.yml), and the tests above
+  // then require main's result. Local runs left it unset, so the comparison never ran there and draft #680's 14
+  // differences showed first on GitHub. So with the variable unset, outside GitHub Actions, the base is the main this
+  // checkout starts from, `git merge-base HEAD origin/main`. With no origin/main or a shallow history that doesn't
+  // resolve, and the comparison is left out as before. It is left out too when this branch merged a commit origin/main
+  // doesn't hold (most often a newer main, fetched only with the branch), since main's own changes would then count as
+  // this branch's. GitHub's runs are unchanged: there the variable alone decides (empty on a push to main, which leaves
+  // the comparison out), and a variable set here, even empty, decides the same way.
+  const configuredBase = process.env.ASKRIGOR_EXPLORER_BASE;
+  const git = async (...args: string[]) => (await promisify(execFile)("git", args)).stdout.trim();
+  async function localMainBase(): Promise<string | undefined> {
+    try {
+      const base = await git("merge-base", "HEAD", "origin/main");
+      const merged = (await git("rev-list", "--merges", "--parents", `${base}..HEAD`)).split("\n")
+        .flatMap((line) => line.split(" ").slice(2));
+      for (const commit of merged) {
+        if (await git("merge-base", "--is-ancestor", commit, "origin/main").then(() => false, () => true)) {
+          console.warn(`The evidence replay is not compared with main: this branch merged ${commit.slice(0, 12)}, ` +
+            "which origin/main doesn't hold. Fetch main to compare.");
+          return undefined;
+        }
+      }
+      return base;
+    } catch {
+      return undefined;
+    }
+  }
+  let baseNote: string | undefined;
   let baseDirectory: string | undefined;
   let mainRegister: typeof registerTools | undefined;
   beforeAll(async () => {
+    const baseRef = configuredBase !== undefined ? configuredBase || undefined
+      : process.env.GITHUB_ACTIONS === "true" ? undefined : await localMainBase();
     if (baseRef === undefined) return;
+    if (configuredBase === undefined) {
+      baseNote = `Compared with main at ${baseRef.slice(0, 12)}, git merge-base HEAD origin/main. If this branch holds ` +
+        "main commits that origin/main lacks, fetch main and run again.";
+    }
     const run = promisify(execFile);
     const { stdout } = await run("git", ["rev-parse", "--verify", "--end-of-options", `${baseRef}^{commit}`]);
     baseDirectory = mkdtempSync(resolve(".explorer-replay-"));
