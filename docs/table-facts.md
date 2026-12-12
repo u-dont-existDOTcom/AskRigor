@@ -250,6 +250,9 @@ fact, or a refusal that is only given after a symbol established a cell's role.
    listed as `output_budget`. Options: (a) facts-only continuation pages after the text, with their own cursor, which
    changes what clients expect once `exhausted` is true; (b) placing such entries on earlier pages that have room, which
    departs from 5.3's "on the page holding the table's source block"; (c) keep this build's `output_budget`.
+   In the review fixture, facts averaged about 735 bytes each. One 10-row, three-group table generated about 110 KB of
+   facts. Six such tables followed by 40 paragraphs took 4 pages with facts off and 25 with facts on. Should a more
+   compact fact representation be considered as part of this decision?
 2. **HTML pages that show no admitted article.** Every table is refused today (`no_article_element`,
    `article_element_not_identified`, or `several_articles_in_page`). Options: keep refusing; bind to `main` when the page has one; bind the whole page
    when it holds no other region.
