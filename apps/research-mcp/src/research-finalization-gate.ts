@@ -414,6 +414,13 @@ export const FINALIZE_REMINDER = "Answers that use this research are checked wit
   "are given, in this turn or a later one; HRP's OutputFormatting section sets a health answer's shape. A research " +
   "turn ends with the answer that check says to give, or with a question an AskRigor result said to ask and wait on, " +
   "never with a progress report: if such a question is still unanswered, stop researching, send it and end your turn.";
+// W45 (plain-guidance.ts): the same, where ASKRIGOR_PLAIN_GUIDANCE holds, as the protocol's rule rather than an order,
+// no longer than the reminder above (reservedResultBytes budgets a result for that length). The first sentence stays as
+// it was. It needs no state either, so it cannot name the account's research style or the question.
+export const FINALIZE_REMINDER_PLAIN = "Answers that use this research are checked with finalize_research before " +
+  "they are given, in this turn or a later one; HRP's OutputFormatting section sets a health answer's shape. A research " +
+  "turn ends with the answer that check says to give or a question an AskRigor result put to the person, never a " +
+  "progress report. Research waits for their answer (HRP StructuredUserSteeringAndApproval).";
 
 // The plain answer an active research account registers before research (owner answer 140b, 2026-10-20), and how
 // the checked answer compares with each of its claims.
@@ -2005,6 +2012,8 @@ export interface FinalizeResearchOptions {
   mobileClient?: boolean;
   /** This surface's tool list version (toolListVersionOf), which a call's tool_list_version is compared with. */
   toolListVersion?: string;
+  /** W45 (plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE holds for the account, so the tool list's step reads as reference. */
+  plainGuidance?: boolean;
   /**
    * Promise P69 (the owner, chat, 21 Nov 2026; ASKRIGOR_SAFETY_LIMITS=on): read later_inputs.safety_limits, list each
    * research step a model's or app's own safety rules limited as a limit in AskRigor's words saying who reports it, and
@@ -5011,7 +5020,7 @@ export function finalizeResearch(
     const current = toolListVersionOrUndefined(options.toolListVersion);
     const declared = toolListVersionOrUndefined(input.tool_list_version);
     if (current === undefined || declared === undefined) addStep("tool_list", TOOL_LIST_REFRESH_RULE);
-    else if (declared !== current) addStep("tool_list", toolListNoticeRule(declared, current)!);
+    else if (declared !== current) addStep("tool_list", toolListNoticeRule(declared, current, options.plainGuidance === true)!);
   }
 
   // Stage 1 of enforcing HRP: a second-reading finding the writer dismissed is still a finding, disputed with its reason

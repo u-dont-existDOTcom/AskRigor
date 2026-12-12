@@ -487,6 +487,11 @@ reports it, with one line above the final check panel's fold (`docs/final-check.
 other value, or none, turns it off, which is its rollback: nothing is stored, so nothing needs undoing. AskRigor's own
 planning call and review log `fallback_answered` or `fallback_refused` whatever the setting.
 
+W45 (4 December 2026; built, not released): `ASKRIGOR_PLAIN_GUIDANCE` in `runtime.env`, `off` (the default, and any
+other value), `dev` or `on`, then recreate `research-mcp`. Where it holds, AskRigor's results say what a tool does and
+whose rule or setting applies instead of giving the AI orders (`docs/research-contributor-access.md`); off is its
+rollback, since nothing is stored.
+
 Owner answers 413a, 412a and 416a, and promise P90 (24 and 27 November 2026; built, not released):
 `ASKRIGOR_CLAIM_ACCOUNTING`, `ASKRIGOR_HRP_CORE`, `ASKRIGOR_PLAN_INDIRECT` and `ASKRIGOR_CLOSING_COMPARISON` in
 `runtime.env`, each `off` (the default, and any other value), `trial`, `dev` or `on`, then recreate `research-mcp`. The
