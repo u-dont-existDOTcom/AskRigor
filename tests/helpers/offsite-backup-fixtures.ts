@@ -66,6 +66,8 @@ export type FakeS3 = {
   listPage: { size: number };
   // Answers without a Content-Length (chunked), as a server may.
   chunked: { enabled: boolean };
+  // The Object Lock mode every version reports (null: none, answered with 404).
+  lock: { mode: string | null };
   // Rewrites each version listing before it is sent, so a test can change its layout or damage an entry.
   versionLayout: { rewrite: (xml: string) => string };
   close: () => Promise<void>;
@@ -201,6 +203,7 @@ export async function startFakeS3(certificate: { cert: string; key: string }): P
   const versionPage = { size: 1000 };
   const listPage = { size: 1000 };
   const chunked = { enabled: false };
+  const lock: { mode: string | null } = { mode: "GOVERNANCE" };
   const versionLayout = { rewrite: (xml: string) => xml };
   const requests: S3Request[] = [];
   const refusals: Array<{ method: string; keyPattern: RegExp; status: number }> = [];
@@ -272,6 +275,16 @@ export async function startFakeS3(certificate: { cert: string; key: string }): P
       return [200, Buffer.from(versionLayout.rewrite(versionListing(objects, query, versionPage.size)))];
     }
     const versionId = query.get("versionId");
+    if (query.has("retention") && versionId !== undefined) {
+      // GetObjectRetention: the bucket's default lock, Governance for 11 days from the upload, or none (404).
+      const version = objects.history.find((entry) => entry.key === key && entry.versionId === versionId);
+      if (version === undefined) return [404, none];
+      if (version.body === null) return [405, none];
+      if (lock.mode === null) return [404, none];
+      return [200, Buffer.from(`<?xml version="1.0" encoding="UTF-8"?>`
+        + `<Retention xmlns="http://s3.amazonaws.com/doc/2006-03-01/"><Mode>${lock.mode}</Mode>`
+        + `<RetainUntilDate>${iso(version.lastModified + 11 * 86_400_000)}</RetainUntilDate></Retention>`)];
+    }
     if (versionId !== undefined) {
       const version = objects.history.find((entry) => entry.key === key && entry.versionId === versionId);
       if (version === undefined) return [404, none];
@@ -290,6 +303,7 @@ export async function startFakeS3(certificate: { cert: string; key: string }): P
     versionPage,
     listPage,
     chunked,
+    lock,
     versionLayout,
     refuse: (method, keyPattern, status) => { refusals.push({ method, keyPattern, status }); },
     cut: (method, keyPattern, keep) => { cuts.push({ method, keyPattern, keep }); },

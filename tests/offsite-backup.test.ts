@@ -204,6 +204,7 @@ afterAll(async () => {
   for (const directory of temporary) rmSync(directory, { recursive: true, force: true });
 });
 beforeEach(() => {
+  s3.lock.mode = "GOVERNANCE";
   s3.chunked.enabled = false;
   s3.listPage.size = 1000;
   s3.objects.clear();
@@ -1253,6 +1254,35 @@ describe("recovering after a break-in on the server", () => {
         + "of the bucket's listing. Nothing was listed or restored.\n");
       expect(damaged.stdout).toBe("");
     }
+  });
+
+  it("shows the lock the bucket reports on every version of a run's files, and fails clearly without one",
+    { timeout: 60_000 }, async () => {
+    await attacked();
+    const result = await restore(["retention", read(), R2]);
+    expect(result.stderr).toBe("");
+    expect(result.status).toBe(0);
+    const versions = s3.objects.history.filter(({ key, body }) => key.startsWith(`daily/${R2}/`) && body !== null)
+      .sort((a, b) => a.lastModified - b.lastModified);
+    expect(result.stdout).toBe(["OBJECT VERSION UPLOADED MODE RETAIN_UNTIL", ...versions.map((entry) =>
+      [entry.key.split("/")[2], entry.versionId, stamp(entry.lastModified), "GOVERNANCE",
+        stamp(entry.lastModified + 11 * 86_400_000)].join(" ")), ""].join("\n"));
+    const asked = s3.requests.map(({ path }) => path).filter((path) => path.includes("retention="));
+    expect(asked).toHaveLength(versions.length);
+    expect(asked.every((path) => /\?retention=&versionId=v\d{4}\.[0-9a-f]{6}%2FQ%3D$/u.test(path))).toBe(true);
+    s3.lock.mode = null;
+    const none = await restore(["retention", read(), R2]);
+    expect(none.status).toBe(1);
+    expect(none.stderr).toBe(`The bucket reports no lock on ${versions[0]!.key.split("/")[2]} version `
+      + `${versions[0]!.versionId} of run ${R2} (HTTP status 404). Do not rely on this copy being kept; tell the operator.\n`);
+    s3.lock.mode = "GOVERNANCE";
+    s3.refuse("GET", new RegExp(`^daily/${R2}/`, "u"), 403);
+    const refused = await restore(["retention", read(), R2]);
+    expect(refused.status).toBe(1);
+    expect(refused.stderr).toMatch(/\(HTTP status 403\)\. The read key needs permission to read object retention: readFileRetentions on Backblaze B2, s3:GetObjectRetention on Amazon S3\.\n$/u);
+    s3.versionLayout.rewrite = (xml) => xml;
+    expect(await restore(["retention", read(), "2026-12-01T031002Z"])).toMatchObject({ status: 1,
+      stderr: "Run 2026-12-01T031002Z has no version of its files in the bucket.\n" });
   });
 
   it("follows a continuation marker holding an ampersand, an XML escape the reader decodes, across a page boundary",

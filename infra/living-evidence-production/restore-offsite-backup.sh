@@ -13,6 +13,7 @@ fail() { printf '%s\n' "$1" >&2; exit 1; }
 usage() {
   fail "Usage: restore-offsite-backup.sh list READ_CREDENTIALS
        restore-offsite-backup.sh versions READ_CREDENTIALS [RUN]
+       restore-offsite-backup.sh retention READ_CREDENTIALS RUN
        restore-offsite-backup.sh restore READ_CREDENTIALS AGE_IDENTITY RUN|latest TARGET_DATABASE [SOURCE_DATABASE]
        restore-offsite-backup.sh restore-version [--clock-difference=MINUTES] READ_CREDENTIALS AGE_IDENTITY RUN MANIFEST_VERSION TARGET_DATABASE [SOURCE_DATABASE]"
 }
@@ -30,6 +31,7 @@ credentials=$2
 case $command in
   list) (($# == 2)) || usage ;;
   versions) (($# == 2 || $# == 3)) || usage ;;
+  retention) (($# == 3)) || usage ;;
   restore) (($# == 5 || $# == 6)) || usage ;;
   restore-version) (($# == 6 || $# == 7)) || usage ;;
   *) usage ;;
@@ -103,7 +105,9 @@ canonical_query() {
   IFS='&'
   printf '?%s' "${sorted[*]}"
 }
-# GET one object or listing (path after the bucket) into a private file, at most LIMIT bytes: fetch PATH FILE LIMIT.
+# GET one object or listing (path after the bucket) into a private file, at most LIMIT bytes: fetch PATH FILE LIMIT
+# [STATUSES]. Any HTTP status but 200 stops the script, except those listed in STATUSES, which the caller handles; the
+# status is left in fetched_status.
 # The key stays out of arguments and output. Each try may take at most 3 hours (a 5,000,000,000-byte copy needs about
 # 463 kB/s), so a stalled download ends. The limit holds while the download runs: curl refuses an answer that announces
 # more, and the kernel stops curl writing past it (the soft ulimit -f, in KiB), whatever the curl version.
@@ -132,7 +136,9 @@ fetch() {
   if [[ $code != 0 ]]; then
     fail "A download from the bucket did not complete (curl exit $code, HTTP status ${status:-none}). Nothing from it was used; try again."
   fi
-  [[ $status == 200 ]] || fail "Downloading from the bucket failed (HTTP status ${status:-none}). Check the read key."
+  fetched_status=$status
+  [[ $status == 200 || " ${4:-} " == *" $status "* ]] ||
+    fail "Downloading from the bucket failed (HTTP status ${status:-none}). Check the read key."
 }
 # The bucket's listings are XML. This reader, run as `python3 -I` with the standard library only, parses one page with a
 # real XML parser and prints what the shell needs. It refuses a page that is not one complete document, lacks
@@ -166,7 +172,8 @@ if root.tag.startswith("{"):
     namespace = root.tag[: root.tag.index("}") + 1]
     if namespace != "{http://s3.amazonaws.com/doc/2006-03-01/}":
         stop("has an unknown XML namespace")
-expected = {"versions": "ListVersionsResult", "objects": "ListBucketResult"}[mode]
+time_pattern = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?Z$")
+expected = {"versions": "ListVersionsResult", "objects": "ListBucketResult", "retention": "Retention"}[mode]
 if root.tag != namespace + expected:
     stop("is not a " + expected)
 
@@ -184,6 +191,20 @@ def one(element, name, required=True):
 def encoded(value):
     return urllib.parse.quote(value, safe="-_.~") if value else "%"
 
+# An object's lock (GetObjectRetention): its mode and the time until which it holds.
+if mode == "retention":
+    try:
+        lock_mode = one(root, "Mode", False)
+        until = one(root, "RetainUntilDate", False)
+    except ValueError as problem:
+        stop("is incomplete: " + str(problem))
+    if not lock_mode or not until:
+        stop("gives no lock")
+    if lock_mode not in ("GOVERNANCE", "COMPLIANCE") or time_pattern.match(until) is None:
+        stop("gives a lock this script cannot read")
+    sys.stdout.write("retention " + lock_mode + " " + until + "\n")
+    sys.exit(0)
+
 try:
     truncated = one(root, "IsTruncated")
     if truncated not in ("true", "false"):
@@ -193,7 +214,6 @@ try:
 except ValueError as problem:
     stop("is incomplete: " + str(problem))
 
-time_pattern = re.compile(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.(\d{1,9}))?Z$")
 name_pattern = re.compile(r"^daily/(\d{4}-\d{2}-\d{2}T\d{6}Z)/(manifest\.txt|[a-z0-9_]+\.pgdump\.age)$")
 version_pattern = re.compile(r"^[A-Za-z0-9._+/=-]{1,1024}$")
 entries = unreadable = others = 0
@@ -342,6 +362,31 @@ if [[ $command == versions ]]; then
   fi
   printf 'RUN OBJECT UPLOADED STATE VERSION BYTES\n'
   cut -d ' ' -f 1-6 -- "$work/versions.txt"
+  exit 0
+fi
+# The lock the bucket reports on every version of one run's files: Object Lock's mode and the time until which it holds
+# each version. A lock the bucket does not report is not trusted to be there.
+if [[ $command == retention ]]; then
+  [[ $3 =~ $run_pattern ]] || fail "Name the copy as listed, for example 2026-12-13T031000Z."
+  object_versions "daily/$3/"
+  shown=0
+  printf 'OBJECT VERSION UPLOADED MODE RETAIN_UNTIL\n'
+  while read -r _ object uploaded kind version _ _; do
+    [[ $kind != hide-marker ]] || continue
+    fetch "/daily/$3/$object$(canonical_query retention '' versionId "$(encode "$version")")" "$work/retention.xml" \
+      "$manifest_limit" "400 403 404"
+    case $fetched_status in
+      403) fail "The bucket refused to show the lock on $object version $version (HTTP status 403). The read key needs permission to read object retention: readFileRetentions on Backblaze B2, s3:GetObjectRetention on Amazon S3." ;;
+      400 | 404) fail "The bucket reports no lock on $object version $version of run $3 (HTTP status $fetched_status). Do not rely on this copy being kept; tell the operator." ;;
+    esac
+    if ! python3 -I -c "$listing_reader" retention "$work/retention.xml" - > "$work/retention.line" 2> "$work/reader.err"; then
+      fail "The bucket's report of the lock on $object version $version $(head -c 200 -- "$work/reader.err" | tr -cd '[:print:]'). Do not rely on this copy being kept; tell the operator."
+    fi
+    read -r _ lock_mode retain_until < "$work/retention.line"
+    printf '%s %s %s %s %s\n' "$object" "$version" "$uploaded" "$lock_mode" "$retain_until"
+    ((++shown))
+  done < "$work/versions.txt"
+  ((shown > 0)) || fail "Run $3 has no version of its files in the bucket."
   exit 0
 fi
 
