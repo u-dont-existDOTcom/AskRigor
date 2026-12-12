@@ -966,6 +966,7 @@ function plannerTrialArm(options: ResearchContributorToolOptions, accountKey: st
   return trial === undefined ? undefined : ownAiPlannerTrial(trial.modes, trial.windows.window(accountKey));
 }
 function additionsWindowOpen(options: ResearchContributorToolOptions, accountKey: string, devAccount: boolean): boolean {
+  // switch: own-ai-plan-additions, own-ai-planner
   const trial = devAccount ? options.researchTrial?.() : undefined;
   return trial !== undefined && ownAiPlanAdditionsTrial(trial.modes, trial.windows.window(accountKey));
 }
