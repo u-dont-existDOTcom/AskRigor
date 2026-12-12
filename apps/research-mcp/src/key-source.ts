@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { FUNDING_STATUSES, fundingQuoteSchema } from "./study-funding.js";
+import { FUNDING_STATUSES, fundingQuoteSchema, UNCLEAR_FUNDER_GUIDANCE } from "./study-funding.js";
 
 export const TARGET_MATCHES = ["same", "different", "not_described"] as const;
 export const READ_DEPTH_VALUES = [
@@ -51,7 +51,7 @@ export const keySourcesSchema = z.array(keySourceSchema).max(60)
 export const laterKeySourcesSchema = z.array(keySourceSchema.extend({
   funding: z.enum(FUNDING_STATUSES).optional()
     .describe("Required with every key source. paper_doesnt_say and no_stake_found require full_text_read or full_text_audited. " +
-      "funder_stake_unclear: the funder is stated, but its link to what was studied could not be established."),
+      UNCLEAR_FUNDER_GUIDANCE),
   funding_quote: fundingQuoteSchema.optional()
     .describe("The paper's funding words copied exactly when they are available."),
 })).max(60).describe("The same key sources, with funding and any funding_quote. Give this list in later_inputs.");

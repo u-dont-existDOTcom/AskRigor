@@ -1002,7 +1002,7 @@ describe("evidence explorer switch and text fallback", () => {
       baseline.judge.mockClear();
       baseline.fullText.mockClear();
       baseline.abstract.mockClear();
-      const baseCall = { ...call,
+      const baseCall = baseFundingGuidance !== undefined ? call : { ...call,
         key_sources: (call.key_sources as FinalizeResearchInput["key_sources"] | undefined)?.map(
           ({ funding: _funding, funding_quote: _quote, ...source }) => source),
       };
@@ -1031,12 +1031,15 @@ describe("evidence explorer switch and text fallback", () => {
           const { comparison: _comparison, ...sharedRound } = round!;
           wire = wire.replaceAll(token, `cr2~${Buffer.from(JSON.stringify(sharedRound)).toString("base64url")}`);
         }
-        if (run === off) wire = wire
-        .replaceAll("Only seven checks can return", "Only six checks can return")
-        .replaceAll("the seven blocking checks", "the six blocking checks")
-        .replaceAll("a pass covers the seven checks", "a pass covers the six checks")
-        .replaceAll(`); and each key source declares who paid. ${FUNDING_DECLARATION_GUIDANCE} All other diagnostics`,
-          "). All other diagnostics");
+        if (run === off) {
+          wire = baseFundingGuidance !== undefined
+            ? wire.replaceAll(FUNDING_DECLARATION_GUIDANCE, baseFundingGuidance)
+            : wire.replaceAll("Only seven checks can return", "Only six checks can return")
+              .replaceAll("the seven blocking checks", "the six blocking checks")
+              .replaceAll("a pass covers the seven checks", "a pass covers the six checks")
+              .replaceAll(`); and each key source declares who paid. ${FUNDING_DECLARATION_GUIDANCE} All other diagnostics`,
+                "). All other diagnostics");
+        }
         return JSON.parse(sinceBase?.(wire) ?? wire);
       };
       expect(comparableWire(off!)).toEqual(comparableWire(base));
@@ -1054,6 +1057,7 @@ describe("evidence explorer switch and text fallback", () => {
 
   const baseRef = process.env.ASKRIGOR_EXPLORER_BASE || undefined;
   let baseDirectory: string | undefined;
+  let baseFundingGuidance: string | undefined;
   let mainRegister: typeof registerTools | undefined;
   beforeAll(async () => {
     if (baseRef === undefined) return;
@@ -1064,8 +1068,16 @@ describe("evidence explorer switch and text fallback", () => {
     await run("git", ["archive", "--output", archive, stdout.trim(),
       "apps/research-mcp", "packages", "protocols", "tsconfig.base.json"]);
     await run("tar", ["-xf", archive, "-C", baseDirectory]);
-    const path = join(baseDirectory, "apps/research-mcp/src/register-tools.ts");
-    ({ registerTools: mainRegister } = await import(/* @vite-ignore */ path));
+    const source = join(baseDirectory, "apps/research-mcp/src");
+    ({ registerTools: mainRegister } = await import(/* @vite-ignore */ join(source, "register-tools.ts")));
+    const { finalizeResearchRuntimeInputSchema }: typeof import("../apps/research-mcp/src/research-finalization-gate.js") =
+      await import(/* @vite-ignore */ join(source, "research-finalization-gate.ts"));
+    const declared = finalizeResearchRuntimeInputSchema().shape.key_sources.safeParse([
+      { id: AUDITED, status: "validated", read_depth: "full_text_audited", funding: "no_stake_found" },
+    ]);
+    if (declared.success && declared.data[0]?.funding === "no_stake_found") {
+      ({ FUNDING_DECLARATION_GUIDANCE: baseFundingGuidance } = await import(/* @vite-ignore */ join(source, "study-funding.ts")));
+    }
   });
   afterAll(() => {
     if (baseDirectory !== undefined) rmSync(baseDirectory, { recursive: true, force: true });

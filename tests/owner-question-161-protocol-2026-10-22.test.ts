@@ -173,7 +173,7 @@ describe('owner-approved question 161: "161a" (2026-10-22), from lesson #49', ()
     expect(hash(await undoReadDepth(current, "hrp"))).toBe(readDepth.from.sha256);
     await expect(getProtocolManifest("hrp")).resolves.toEqual({
       name: "HRP", version: "20.6.55", revisionDate: "2026-12-05",
-      sha256: "51f8592b0572d20b53332c2d76828212deb24bdef004a5aed6a84959bb9c7474",
+      sha256: "bb98da959abe9b9c7ae4427c8b448715cc862ce610e66873126fac50bc08f088",
     });
   });
 

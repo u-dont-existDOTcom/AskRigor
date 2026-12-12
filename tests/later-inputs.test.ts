@@ -59,6 +59,17 @@ describe("finalize_research keeps the usable later inputs beside a bad one", () 
   const check = (later: Record<string, unknown>, overrides: Record<string, unknown> = {}) =>
     finalizeResearch(call(later, overrides), { secret: SECRET });
 
+  it("keeps a known stake visible when another funder's link is unclear", async () => {
+    const result = await connected(frozenSurfaceServer("mcp"), (client) =>
+      client.callTool({ name: "finalize_research", arguments: call({}, { receipts: [], key_sources: [] }) }));
+    const field = laterInputs.laterInputShape("finalize_research").key_sources.element.shape.funding;
+    for (const instructions of [text(result), field.description]) {
+      expect(instructions).toContain("Declare a known interested party or lesser tie even if another funder's stake is unclear.");
+      expect(instructions).toContain("no other tie determines the study's classification");
+      expect(instructions).toContain("State the unresolved link beside the source in either case.");
+    }
+  });
+
   it("names the later inputs and their exact fields in the finalization result text", async () => {
     const result = await connected(frozenSurfaceServer("mcp"), (client) =>
       client.callTool({ name: "finalize_research", arguments: call({

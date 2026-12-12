@@ -32,7 +32,7 @@ const PINS = {
 const REVISION_DATE = "2026-10-22";
 // The current file also includes owner answer 193a (HRP 20.6.32, 2026-10-29); the undo chain removes later layers.
 const CURRENT = {
-  version: "20.6.55", revisionDate: "2026-12-05", sha256: "51f8592b0572d20b53332c2d76828212deb24bdef004a5aed6a84959bb9c7474",
+  version: "20.6.55", revisionDate: "2026-12-05", sha256: "bb98da959abe9b9c7ae4427c8b448715cc862ce610e66873126fac50bc08f088",
 } as const;
 // Universal does not change.
 const UNIVERSAL = {

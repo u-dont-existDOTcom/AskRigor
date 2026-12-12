@@ -551,7 +551,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
       });
       // Exact SSE data including run provenance and the funding declaration with funder_stake_unclear.
       expect(createHash("sha256").update(wire).digest("hex"), mode)
-        .toBe("af535d2dd671666f03866800efc1a6edf139e75cd82f634876503e5af7419de4");
+        .toBe("d44e5461857f79654167822f79f1e8eff79df63bbd5a9cfed470b1b3645e8dfb");
     }
   });
 
@@ -574,7 +574,7 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect(JSON.parse(wire).result.structuredContent).toMatchObject({ status: "not_ready" });
     // Exact SSE data including run provenance and the funding declaration with funder_stake_unclear.
     expect(createHash("sha256").update(wire).digest("hex"))
-      .toBe("99a6ffeb8a0b786072e0571fe8b49b1d4257b51716a3cc7c28ebdd06420388ee");
+      .toBe("30f46c7ccf2016cb0248f7583f14fa931b8b975590bc7b4b44a944fe64659ec2");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
   });
 
