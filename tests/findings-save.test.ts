@@ -923,7 +923,15 @@ describe("finalize_research, save_research_findings and the findings library", (
     vi.stubEnv("ASKRIGOR_DEV_ACCOUNT_KEYS", service.accountKeyForSubject("auth0|free"));
     const manage = connectorTool("manage_research_access", { researchContributorAccessService: service });
     const inspected = await manage({ action: "inspect" }, "auth0|free");
-    expect(inspected.structuredContent).toMatchObject({ ok: true, findingsSave: true });
+    expect(inspected.structuredContent).toMatchObject({ ok: true, findingsSave: true, developerAccount: true,
+      ownerReview: { hasScope: false, subjectAllowed: false, authorized: false } });
+    expect(JSON.stringify(inspected.content)).toContain("Reconnecting the same login cannot fix the allowlist");
+    const allowlisted = connectorTool("manage_research_access", {
+      researchContributorAccessService: service, allowedReviewerSubjects: new Set(["auth0|free"]),
+    });
+    expect((await allowlisted({ action: "inspect" }, "auth0|free")).structuredContent).toMatchObject({
+      developerAccount: true, ownerReview: { hasScope: false, subjectAllowed: true, authorized: false },
+    });
     expect(JSON.stringify(inspected.content)).toContain("Findings-card saving is on for this dev account.");
     const off = await manage({ action: "set_findings_save", findingsSave: false }, "auth0|free");
     expect(off.structuredContent).toEqual({ ok: true, findingsSave: false });
@@ -995,8 +1003,9 @@ describe("finalize_research, save_research_findings and the findings library", (
     const on = await finalize(request(), "auth0|free");
     expect(calls).toHaveLength(1);
     expect(on.structuredContent).toMatchObject({ findings_card: { saved: { status: "saved", card_id: "ARF-0042" } } });
-    // Owner answer 196a: a dev account's saved card publishes like everyone's.
-    expect(accountPublicationProblems(calls[0]![1].account)).toEqual([]);
+    // Developer identity is distinct from sharing mode and must follow the supervisor-review policy.
+    expect(calls[0]![1].account).toMatchObject({ mode: "FREE_CONTRIBUTOR", requiresSupervisorReview: true });
+    expect(accountPublicationProblems(calls[0]![1].account)).toContain("supervisor_review_required");
   });
 
   it("needs a card from a free contributor's answer, and saves nothing until it has one", async () => {

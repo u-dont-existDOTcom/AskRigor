@@ -2530,6 +2530,7 @@ function defineResearchOperations(
       resourceMetadataUrl: options.oauthResourceMetadataUrl,
       signIn: options.signIn,
       toolListVersion: options.toolListVersion,
+      allowedReviewerSubjects: options.allowedReviewerSubjects,
       // The review of 12 Nov 2026: plan_research's menu digest, keyed like the research receipts.
       menuDigestSecret: () => researchReceiptSecretFromEnv(),
       devAccountKeys: () => devAccountKeysFromEnv(),
@@ -3945,8 +3946,10 @@ function registerFindingsSave(
 function findingsSaveAccount(account: {
   mode: "FREE_CONTRIBUTOR" | "PAID_PRIVATE";
   noticeVersion: string | null;
+  accountKey: string;
 }): FindingsSaveAccount {
-  return { mode: account.mode, noticeVersion: account.noticeVersion };
+  return { mode: account.mode, noticeVersion: account.noticeVersion,
+    ...(isDevAccount(account.accountKey, devAccountKeysFromEnv()) ? { requiresSupervisorReview: true } : {}) };
 }
 
 /**

@@ -494,7 +494,7 @@ describe("the findings actions' calls", () => {
     ];
     for (const input of calls) {
       expect((await h.call(input, {})).structured.error?.code).toBe("authorization_required");
-      expect((await h.call(input, owner("auth0|someone-else"))).structured.error?.code).toBe("insufficient_scope");
+      expect((await h.call(input, owner("auth0|someone-else"))).structured.error?.code).toBe("owner_reviewer_required");
       expect((await h.call(input, owner(OWNER, ["research:use"]))).structured.error?.code).toBe("insufficient_scope");
     }
     expect(h.github.writes).toEqual([]);

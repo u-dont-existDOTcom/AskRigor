@@ -273,6 +273,8 @@ export interface AtlasPublicationDraft {
    * Left out, as for every draft before it, nothing is recorded: kept, it reaches the pages once a showing says how.
    */
   shownBy?: AtlasPublicationRoute;
+  /** Only the recorded developer-card acceptance/edit path may upgrade an exact-content duplicate. */
+  reviewedDuplicate?: true;
 }
 
 /**
@@ -346,8 +348,8 @@ export interface AtlasPublicationView {
 }
 
 export interface AtlasPublishedRow extends AtlasPublicationView {
-  /** published: a new row; existing: it was published before and is as it was; revived: published again. */
-  outcome: "published" | "existing" | "revived";
+  /** published: a new row; existing: unchanged; revived: published again; reviewed_duplicate: adopted by a review. */
+  outcome: "published" | "existing" | "revived" | "reviewed_duplicate";
 }
 
 export interface AtlasPublicationQuery {
@@ -579,6 +581,8 @@ function validatePublishInput(input: AtlasPublishInput): AtlasPublicationDraft[]
       !["unreviewed", "held", "accepted", "edited"].includes(draft.state) ||
       accepted !== (draft.atlasNumber !== null) || (draft.atlasNumber !== null && !ATLAS_NUMBER.test(draft.atlasNumber)) ||
       (draft.state === "held") !== (draft.heldBecause !== null) || !validHeldReasons(draft.heldBecause) ||
+      (draft.reviewedDuplicate !== undefined &&
+        (draft.reviewedDuplicate !== true || !accepted || draft.shownBy !== "owner_action")) ||
       (draft.shownBy !== undefined && !((draft.shownBy === "automatic_showing" && draft.state === "unreviewed") ||
         (draft.shownBy === "owner_action" && draft.state !== "held")))) {
       throw invalid();
@@ -687,6 +691,20 @@ export class InMemoryAtlasPublicationStore implements AtlasPublicationStore {
           this.kept.set(publicationNumber, { reason: input.keepNewUnshownFor, at });
         }
         outcomes.set(draft.findingNumber, "published");
+      } else if (draft.reviewedDuplicate === true && existing.cardNumber !== input.cardNumber &&
+        (existing.state === "unreviewed" || existing.state === "held") &&
+        existing.textsErasedAt === null && existing.cardForgottenAt === null) {
+        // This is the exact same card digest, not merely a similar claim. Bind the public number to the
+        // card whose decision was actually recorded. Preserve explicit keeps, comments, and the public number.
+        Object.assign(existing, {
+          cardNumber: input.cardNumber, state: draft.state, atlasNumber: draft.atlasNumber,
+          heldBecause: null, published: structuredClone(draft.published),
+          stateChangedAt: later(at, existing.stateChangedAt),
+        });
+        this.routes.set(existing.publicationNumber, "owner_action");
+        this.testVerdicts.delete(existing.publicationNumber);
+        this.ownerDecisions.set(existing.publicationNumber, { decision: "published", decidedAt: at });
+        outcomes.set(draft.findingNumber, "reviewed_duplicate");
       } else if (input.revive && existing.state === "withdrawn" && existing.withdrawnBecause !== null &&
         existing.withdrawnBecause !== "card_forgotten" && existing.textsErasedAt === null &&
         existing.cardForgottenAt === null) {

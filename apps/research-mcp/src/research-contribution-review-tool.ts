@@ -45,6 +45,7 @@ import type { PaperStatusLookup } from "./news/day.js";
 import { ATLAS_NEWS_ACTIONS, atlasNewsResultSchema, isAtlasNewsAction, runAtlasNewsAction } from "./news/review.js";
 import { laterInputShape } from "./later-inputs.js";
 import { CASE_REVIEW_SCOPE } from "./oauth-resource-server.js";
+import { ownerReviewGates } from "./oauth-resource-server.js";
 import type { DossierConflictReader } from "./findings/dossier-conflict-reading.js";
 import type { DossierPrivacyReader } from "./findings/dossier-privacy-reading.js";
 import type { ResearchOperationExtra } from "./research-operation.js";
@@ -292,6 +293,7 @@ const reviewErrorSchema = z.object({
   code: z.enum([
     "authorization_required",
     "insufficient_scope",
+    "owner_reviewer_required",
     "review_service_unavailable",
     "proposal_not_found",
     "payload_mismatch",
@@ -633,25 +635,20 @@ function authorizeOwnerReview(
       "invalid_token",
     );
   }
-  if (!authInfo.scopes.includes(CASE_REVIEW_SCOPE)) {
-    return oauthError(
-      "insufficient_scope",
-      "The connected account lacks the cases:review permission.",
-      options.resourceMetadataUrl,
-      "insufficient_scope",
-    );
+  const gates = ownerReviewGates(authInfo, options.allowedReviewerSubjects);
+  // An OAuth scope challenge cannot repair an identity mismatch. Refuse before asking for any broader consent.
+  if (!gates.subjectAllowed) {
+    return reviewError("owner_reviewer_required",
+      "The connected account is not an allowed AskRigor owner reviewer. " +
+      (gates.hasScope ? "" : "It also lacks the cases:review permission. ") +
+      "Reconnecting this same account will not repair its reviewer identity. Do not retry authorization; " +
+      "the maintainer must verify the exact owner login and its review configuration.");
   }
-  const subject = authInfo.extra?.subject;
-  if (
-    typeof subject !== "string" || options.allowedReviewerSubjects === undefined ||
-    !options.allowedReviewerSubjects.has(subject)
-  ) {
-    return oauthError(
-      "insufficient_scope",
-      "The connected account is not an allowed AskRigor owner reviewer.",
-      options.resourceMetadataUrl,
-      "insufficient_scope",
-    );
+  if (!gates.hasScope) {
+    return reviewError("insufficient_scope",
+      "The connected login is on the exact owner-reviewer allowlist, but its token lacks cases:review. " +
+      "This is an Auth0 API/client-grant configuration issue, not a sign-in failure. Do not reconnect or retry " +
+      "authorization: the maintainer must verify the API permission and the ChatGPT client's user-delegated grant first.");
   }
   return undefined;
 }
@@ -671,10 +668,10 @@ function successfulResult(
 }
 
 function oauthError(
-  code: "authorization_required" | "insufficient_scope",
+  code: "authorization_required",
   message: string,
   resourceMetadataUrl: URL | undefined,
-  oauthCode: "invalid_token" | "insufficient_scope",
+  oauthCode: "invalid_token",
 ): CallToolResult {
   const result = reviewError(code, message);
   if (resourceMetadataUrl !== undefined) {

@@ -411,11 +411,13 @@ export type FindingsIssueStatus = "present" | 404 | 410;
 export interface CardMarks {
   atlasPublish: boolean;
   paidPrivate: boolean;
+  supervisorReviewRequired?: true;
 }
 
 /** The marks of a card's marker. */
 export function cardMarksOf(metadata: CardMetadata): CardMarks {
-  return { atlasPublish: metadata.atlas_publish === true, paidPrivate: metadata.paid_private === true };
+  return { atlasPublish: metadata.atlas_publish === true, paidPrivate: metadata.paid_private === true,
+    ...(metadata.supervisor_review_required === true ? { supervisorReviewRequired: true } : {}) };
 }
 
 /** Whether a card carries the set-aside label (decision 171, default 5). */

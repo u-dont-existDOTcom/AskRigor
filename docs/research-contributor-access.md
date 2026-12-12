@@ -1221,6 +1221,17 @@ turns the setting off before a run and on after it, and the release record shows
 paid-private saves or research-map and source-analysis contributions. This adds no connector tool; the catalog
 stays at 33.
 
+Developer enrollment is separate from the research-sharing mode and from owner-review authorization. At save, the
+server derives `requiresSupervisorReview` from `ASKRIGOR_DEV_ACCOUNT_KEYS` and writes the private
+`supervisor_review_required` marker on the card and its occurrences. Such a card is not automatically published, and
+`publish_cards` refuses it even when automatic showing is enabled. Only a hash-bound `accept_finding` or `edit_finding`
+decision publishes the corresponding finding with its reviewed status; `reject_finding` publishes nothing. The marker
+is not itself a review decision. When identical content already has an unchecked publication, migration `0049` permits
+adopting its existing P number only when the database also finds the actual acceptance/edit decision for the card being
+reviewed; withdrawn, rejected, forgotten, erased and previously reviewed publications are not adopted. Ordinary
+free-contributor publication remains unchanged. Owner review separately requires both the exact configured Auth0
+subject and the `cases:review` token scope.
+
 ## Private research dossiers (AskRigor#477 stage 1; owner answer 329a, 16 November 2026; built, not yet released)
 
 Notice v6 covers a free contributor's research dossier, kept privately for the owner's review (owner answer 329a).

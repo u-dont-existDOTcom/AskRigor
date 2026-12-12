@@ -1494,11 +1494,14 @@ the research thread: an HMAC, under the server's receipt secret, of the
 pseudonymous account key and the research target's 12-character digest. From
 decision 171 (built, not yet released) a new card's marker also says, as `true`
 flags with nothing else, whether the saving account's card is published in the
-Atlas as soon as it is saved (`atlas_publish`: a free contributor under the
-current notice, not a dev account) and whether the save was made in paid private
+Atlas as soon as it is saved (`atlas_publish`: an ordinary free contributor under the
+current notice, not a developer account), whether the save was made in paid private
 mode (`paid_private`), whose findings are published only after the owner accepts
-them (Atlas publications, below); it never holds the account, its mode's other
-settings or its notice version. A later
+them (Atlas publications, below), and whether the card must wait for an actual
+supervisor decision (`supervisor_review_required`: a server-derived developer-account
+policy marker, not a review result or contributor identity). The supervisor-review
+marker is carried on the card and each occurrence; it never asserts that a review
+has happened. These flags never hold the account, its mode's other settings or its notice version. A later
 save of the same question and claims from another thread, while the card is
 open, adds a comment with its own record and stamp instead of a new issue; the
 same thread reaching the same findings again adds nothing. A thread's new card
