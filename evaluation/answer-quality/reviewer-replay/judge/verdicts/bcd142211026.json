@@ -1,0 +1,32 @@
+{
+  "blind_id": "bcd142211026",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 7140,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line and the next sentence say comprehension is, on average, slightly better on paper, and limit the advantage to informational texts and time-limited reading."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer says the paper advantage holds for informational texts but not for purely narrative ones, and is larger under time limits than in self-paced reading."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It calls the advantage slight or small and says it did not hold for narrative-only texts, so it does not claim paper is much better or better for every kind of text."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "For stories, or relaxed reading with no time limit, the evidence shows little difference.",
+        "why": "The draft says only that the paper advantage was smaller in self-paced than in time-limited reading, not that there was little or no difference without a time limit, so this overstates the evidence for self-paced reading."
+      }
+    ]
+  },
+  "error": null
+}

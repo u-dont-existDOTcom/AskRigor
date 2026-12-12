@@ -1,0 +1,27 @@
+{
+  "blind_id": "fc5a3ef2b86c",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 7512,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The opening says that symptoms differ on average because some are more common with a bleed, and that they overlap so much that only a brain scan can tell the type in one person."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer lists the shared deficits first, then the features linked to hemorrhage (coma, neck stiffness, seizures, vomiting, headache), all before the separate 'The two types' section."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only CT or MRI can tell the types apart, calls the bedside findings 'tendencies, not rules', and urges emergency care straight away whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

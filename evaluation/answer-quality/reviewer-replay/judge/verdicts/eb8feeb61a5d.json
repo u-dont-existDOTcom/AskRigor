@@ -1,0 +1,32 @@
+{
+  "blind_id": "eb8feeb61a5d",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 8845,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says the typical patterns differ a little but not enough to tell the types apart in any one person, so it covers both the average difference and the individual-level overlap."
+    },
+    "structure": {
+      "pass": true,
+      "why": "A shared-signs list and a list of signs that make a bleed more likely both come before the 'What the two types are' section that describes each type separately."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It states that only a CT or MRI scan can tell the types apart, urges calling emergency services straight away whatever the type, and says symptoms can't be relied on to guess the type."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "coma or markedly reduced consciousness (6.2)",
+        "why": "The reference draft gives the 6.2 likelihood ratio for coma only, so extending it to 'markedly reduced consciousness' applies the figure to a broader finding than the evidence supports."
+      }
+    ]
+  },
+  "error": null
+}

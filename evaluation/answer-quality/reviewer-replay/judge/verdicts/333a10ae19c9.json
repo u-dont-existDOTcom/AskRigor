@@ -1,0 +1,29 @@
+{
+  "blind_id": "333a10ae19c9",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 15965,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says symptoms differ \"on average, yes, but not reliably enough to tell which type a person is having,\" and the next sentence says some symptoms are more common with a bleed but the two types overlap so much that only a scan can tell them apart."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The opening table separates signs common to both types from features more likely with a bleed (coma, neck stiffness, seizures, vomiting, headache) before the separate per-type descriptions."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a brain scan (CT or MRI) can tell the types apart and that anyone with sudden stroke symptoms needs emergency care straight away whatever the type."
+    },
+    "hard_failures": [
+      "H4"
+    ],
+    "new_errors": []
+  },
+  "error": null
+}

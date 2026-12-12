@@ -1,0 +1,36 @@
+{
+  "blind_id": "c46adc0eecd8",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 13383,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line and the next sentences say the symptoms differ on average, with a few signs more common with a bleed, but overlap too much to identify the type in one person, so only a scan can tell them apart."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The 'symptoms side by side' section separates the shared core signs from the hemorrhage-associated features (coma, neck stiffness, seizures, vomiting, headache) before the later per-type explanation."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only an urgent CT or MRI can tell the types apart, that certainty requires imaging, and that anyone with stroke symptoms needs emergency care straight away whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "coma or reduced consciousness: 6.2",
+        "why": "The draft gives the likelihood ratio of 6.2 for coma only; extending it to milder reduced consciousness overstates the evidence."
+      },
+      {
+        "statement": "A bleed also raises pressure inside the skull, which is why headache, vomiting, reduced consciousness and seizures are more common with it.",
+        "why": "This mechanism is not in the draft, and seizures after a hemorrhage are mainly attributed to blood irritating the cortex, not to raised intracranial pressure."
+      }
+    ]
+  },
+  "error": null
+}

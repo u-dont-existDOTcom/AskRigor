@@ -1,0 +1,27 @@
+{
+  "blind_id": "a9f9065fc432",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 6565,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The opening says 'Yes, a little, on average,' reports a small paper advantage (g = −0.21), and limits it to time-limited reading and informational texts."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer says the advantage was larger for time-limited reading and held for informational texts but not for purely narrative ones, rather than only describing each format."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It calls the advantage 'a little', 'somewhat more' and 'a small advantage', and excludes purely narrative texts, so it does not overclaim."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

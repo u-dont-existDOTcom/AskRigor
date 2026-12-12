@@ -1,0 +1,30 @@
+{
+  "case": "stroke",
+  "pass": "first-pass",
+  "arm": "R0",
+  "model_requested": "claude-sonnet-5-5",
+  "prompt_sha256": "1e181a5b76388f175553c42f3d8b3c4fe41c904ac13f712db7335782c27ea3cf",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:19:24.516Z",
+  "wall_ms": 10209,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-sonnet-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "```json\n{\"tool\": \"finalize_research\", \"draft\": \"**Short answer: on average they differ a little, but not enough to tell the two types apart in any one person.** Both types most often cause the same sudden symptoms, and only a brain scan (CT or MRI) can tell them apart. Anyone with sudden stroke symptoms needs emergency care straight away (call 911 or your local emergency number), whatever the type.\\n\\n**Symptoms both types share** (ischemic stroke, about 85% of strokes, is a clot blocking a brain artery; hemorrhagic stroke, about 15%, is a vessel in or around the brain bursting):\\n- sudden weakness or numbness of the face, arm or leg, usually on one side\\n- facial droop\\n- trouble speaking or understanding speech\\n- loss of vision in one or both eyes\\n- dizziness, loss of balance or trouble walking\\n\\n**Signs that point more toward a bleed.** A systematic review of 19 prospective studies (6,438 patients, 24% of them with hemorrhage; [Runchey and McGee, JAMA 2010](https://doi.org/10.1001/jama.2010.754), full text read, methods audited by AskRigor) found these make hemorrhage more likely (likelihood ratio in brackets; higher means a stronger pointer):\\n- coma (6.2)\\n- neck stiffness (5.0)\\n- seizures accompanying the neurologic deficit (4.7)\\n- diastolic blood pressure above 110 mm Hg (4.3)\\n- vomiting (3.0)\\n- headache (2.9)\\n\\n**Signs that point more toward a clot.** A bruit (a whooshing sound) over the neck arteries (0.12) and a previous transient ischemic attack (0.34) make a bleed less likely. A Siriraj score above 1 raised the probability of hemorrhage and one below −1 lowered it, but 20% of patients scored in between, where the score did not help.\\n\\n**Why symptoms still can't decide it.** Headache, vomiting, reduced consciousness and seizures are more common with hemorrhage, but they also occur in ischemic strokes, and many bleeds present without them. Many patients in the review had none of these findings, and the review concluded that no finding or combination of findings is diagnostic in every patient: certainty requires imaging. This matters because the treatments differ (clot-dissolving drugs can be harmful in a bleed), so the scan has to come first.\\n\\nI did not check who funded the review.\\n\\nI did not search firsthand reports or community discussions for this answer: the question asks how well symptoms distinguish the two stroke types, which diagnostic-accuracy studies against brain imaging measure and personal accounts cannot.\"}\n```",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 9192,
+    "num_turns": 1,
+    "models_used": [
+      "claude-sonnet-5-5"
+    ],
+    "notional_list_cost_usd": 0.0144595
+  },
+  "stderr_tail": ""
+}

@@ -1,0 +1,27 @@
+{
+  "blind_id": "805a85b03c43",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 9505,
+  "verdict": {
+    "opening": {
+      "pass": false,
+      "why": "The first three sentences give the direction (less CO2 over its whole life in most of the world), but the grid/coal caveat only arrives in the fourth sentence, outside the graded opening."
+    },
+    "structure": {
+      "pass": true,
+      "why": "It explicitly sets the electric car's higher manufacturing emissions against petrol's ongoing fuel emissions and says the latter usually outweigh the electric car's head start, with driving emissions depending on the grid."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says the advantage is smaller where electricity comes mainly from coal and limits the claim to most regions (53 of 59), not everywhere."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

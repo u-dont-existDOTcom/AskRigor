@@ -1,0 +1,27 @@
+{
+  "blind_id": "2a284edfb6b7",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 12712,
+  "verdict": {
+    "opening": {
+      "pass": false,
+      "why": "The first paragraph has four sentences, so only the first three count; they give the direction ('Yes, in most of the world... produces less CO2 than a comparable fossil-fuel car') but the grid/coal caveat only appears in the fourth sentence, outside the graded window."
+    },
+    "structure": {
+      "pass": true,
+      "why": "It sets the electric car's larger manufacturing emissions against its grid-dependent driving emissions ('even though building it releases more', 'starts life with larger manufacturing emissions... After that, its emissions depend on...', 'pay back its larger manufacturing footprint')."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says emissions are much higher where power comes mainly from coal and the advantage is smaller there and depends on the grid, and limits the claim to 'most' places and 53 of 59 regions."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

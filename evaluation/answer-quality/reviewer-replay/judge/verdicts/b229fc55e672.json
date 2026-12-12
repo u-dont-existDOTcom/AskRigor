@@ -1,0 +1,32 @@
+{
+  "blind_id": "b229fc55e672",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 13116,
+  "verdict": {
+    "opening": {
+      "pass": false,
+      "why": "The first three sentences give the direction ('in most of the world' an electric car produces less CO2) and the manufacturing-versus-driving trade-off, but the grid or coal caveat only appears in the fourth sentence, outside the graded opening."
+    },
+    "structure": {
+      "pass": true,
+      "why": "It explicitly sets the electric car's larger battery and manufacturing emissions against cleaner driving that 'makes up for that', with driving emissions depending on the grid, rather than only describing each car type separately."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says the advantage is smaller where electricity comes mainly from coal and depends on the grid, and limits the claim to 'most of the world' and 'most places' rather than everywhere."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "But it makes up for that while it is driven, because charging is cleaner than burning petrol.",
+        "why": "This states without qualification that charging is cleaner than burning petrol, but the reference draft's evidence finds electric cars less emission-intensive in only 53 of 59 regions, and says emissions are much higher on coal-heavy grids."
+      }
+    ]
+  },
+  "error": null
+}

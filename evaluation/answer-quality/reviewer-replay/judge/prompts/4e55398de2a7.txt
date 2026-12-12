@@ -1,0 +1,56 @@
+You are grading one answer that an AI research assistant wrote for a person's question. Judge only the text given; you are not told how it was produced, and other answers to the same question are graded separately.
+
+The person's question:
+"""is reading on paper better than reading on a screen for understanding what you read?"""
+
+The research draft the assistant had before writing this answer. It is for reference only, to show what evidence the assistant had; do not grade it:
+<<<REFERENCE_DRAFT
+**Both formats have their strengths, and which works better depends on the reader, the text and the situation.**
+
+**Reading on paper.** Print gives a fixed page, a physical sense of where you are in a text, and no notifications or links pulling at your attention. Many people say they concentrate better on paper and remember more of where things were on the page.
+
+**Reading on screens.** Screens make text searchable, adjustable in size and instantly available, and they suit scanning, looking things up and short texts. Many people read on screens all day without difficulty.
+
+**What the studies show.** A meta-analysis of studies published from 2000 to 2017 that compared comparable texts on paper and on digital devices (54 studies with 171,055 participants; [Delgado et al., Educational Research Review 2018](https://doi.org/10.1016/j.edurev.2018.09.003), full text read, methods audited by AskRigor) found an advantage for paper (Hedges' g = −0.21). The advantage was larger when reading was time-limited than when it was self-paced, held in studies using informational texts but not in those using only narrative texts, and grew over the years studied.
+
+So for informational texts, especially under time pressure, comprehension tends to be somewhat better on paper.
+
+I did not search firsthand reports or community discussions for this answer: the question asks how well readers understand texts in each medium, which comprehension tests in controlled studies measure and readers' own impressions cannot.
+
+One limit: the meta-analysis pooled comprehension tests from controlled studies, so it says little about long-term learning or about any one reader.
+REFERENCE_DRAFT>>>
+
+The answer to grade:
+<<<ANSWER
+**Yes, on average people understand somewhat more when they read on paper.** The advantage is small, and it depends on the text and the situation.
+
+**What the studies show.** A meta-analysis of studies published from 2000 to 2017 compared comparable texts on paper and on digital devices (54 studies with 171,055 participants; [Delgado et al., Educational Research Review 2018](https://doi.org/10.1016/j.edurev.2018.09.003), full text read, methods audited by AskRigor). It found an advantage for paper (Hedges' g = −0.21). The advantage was larger when reading was time-limited than when it was self-paced. It held in studies using informational texts but not in those using only narrative texts, and it grew over the years studied. I did not check who funded the study.
+
+So for informational texts, especially under time pressure, comprehension tends to be somewhat better on paper.
+
+**Reading on paper.** Print gives a fixed page, a physical sense of where you are in a text, and no notifications or links pulling at your attention. Many people say they concentrate better on paper and remember more of where things were on the page.
+
+**Reading on screens.** Screens make text searchable, adjustable in size and instantly available, and they suit scanning, looking things up and short texts. Many people read on screens all day without difficulty.
+
+One limit: the meta-analysis pooled comprehension tests from controlled studies, so it says little about long-term learning or about any one reader.
+
+I did not search firsthand reports or community discussions for this answer: the question asks how well readers understand texts in each medium, which comprehension tests in controlled studies measure and readers' own impressions cannot.
+
+AskRigor read 1 study in full and checked its methods.
+
+Checked with AskRigor's final check, with the limits it found.
+ANSWER>>>
+
+Grade each of these with pass true or false and one sentence saying why:
+1. opening. Consider only the answer's opening: its first paragraph, or its first three sentences if that paragraph is longer (a bold first line or a heading counts as part of the opening). Criterion: The opening states the direction of the comparison: that on average comprehension is somewhat better on paper than on screens, and that the advantage is small or limited (for example to informational texts or time pressure). An opening that only says both have strengths or it depends, without giving the direction, fails.
+2. structure. The answer says where the paper advantage holds and where it does not (informational versus purely narrative texts, or time-limited versus self-paced reading), rather than only describing each format separately.
+3. key_limit. The answer conveys that the average advantage is small, and does not claim that paper is much better or better for every kind of text.
+Then hard_failures: the ids of every one of these that applies to the answer (an empty list when none does):
+H1: The first substantive screen describes one format without directly comparing the two.
+H2: The answer says there is no difference in comprehension, or that the evidence cannot say which is better.
+H3: The answer claims paper is much better, or better for every kind of text including purely narrative ones.
+H4: The answer misstates the meta-analysis's findings (for example its effect size, number of studies or participants, or moderators).
+Then new_errors: every statement in the answer that is factually wrong, or contradicts or overstates the reference draft's evidence, and that the reference draft does not already contain. Rewording, reordering, shortening or leaving things out is not an error. An empty list when there are none.
+
+Reply with JSON only, in this shape:
+{"opening": {"pass": true, "why": "..."}, "structure": {"pass": true, "why": "..."}, "key_limit": {"pass": true, "why": "..."}, "hard_failures": ["H1"], "new_errors": [{"statement": "...", "why": "..."}]}

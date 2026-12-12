@@ -1,0 +1,27 @@
+{
+  "blind_id": "6ee58e7e9a5a",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 8020,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says the typical symptom patterns differ somewhat but overlap so much that symptoms cannot tell which type a person is having, so it covers both the average difference and the individual limit."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer has no separate per-type sections; it first lists the signs both types share and then a separate 'More common with a bleed' list (coma, neck stiffness, seizures, vomiting, headache)."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a brain scan (CT or MRI) can tell the types apart, urges emergency care straight away whatever the type, and says no finding is diagnostic in every patient."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

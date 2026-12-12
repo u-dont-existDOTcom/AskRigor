@@ -1,0 +1,4 @@
+R1 frozen at 2026-12-09T14:23:09Z (clock: date -u), before any VALIDATION run (ev-emissions, paper-screen).
+R1 = v1 as first written; not changed during DEVELOPMENT: on the stroke case it met the structural target (repeat pass: Sonnet 10/10 revised vs R0 5/11; no extra finalize_research call in any arm) and no wording problem was seen.
+sha256(strings/R1.json) = f1c82d5b45e3afe6f13508a7b4db04e65d05d7769862355ca20ccd032cacdd7b
+sha256(inputs/prompts/SHA256SUMS) = fc7f66889b8ef2594138e93c0feea9c81fe3c9cc2f81dda8ac99566fdbfa7d18

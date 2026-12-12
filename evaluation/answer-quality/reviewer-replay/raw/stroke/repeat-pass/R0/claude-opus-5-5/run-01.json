@@ -1,0 +1,30 @@
+{
+  "case": "stroke",
+  "pass": "repeat-pass",
+  "arm": "R0",
+  "model_requested": "claude-opus-5-5",
+  "prompt_sha256": "8f13c4be5d97cb4a57711edfe506d9fc9c3dfe2c7106b289a5d075e19188d982",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:17:04.185Z",
+  "wall_ms": 15870,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-opus-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "**Short answer: on average yes, but not enough to tell them apart in any one person.** Some symptoms are more common with a bleed, but the two types overlap so much that only a brain scan (CT or MRI) can tell which kind of stroke someone is having. Anyone with sudden stroke symptoms needs emergency care straight away (call 911 or your local emergency number), whatever the type.\n\n**Signs both types share.** Both come on suddenly, with:\n- weakness or numbness of the face, arm or leg, usually on one side\n- facial droop\n- trouble speaking or understanding speech\n- loss of vision in one or both eyes\n- dizziness, loss of balance or trouble walking\n\n**Signs more common with a bleed (hemorrhagic stroke).** A systematic review of 19 prospective studies (6,438 patients, 24% of them with hemorrhage; [Runchey and McGee, JAMA 2010](https://doi.org/10.1001/jama.2010.754), full text read, methods audited by AskRigor) found these findings make a bleed more likely. A higher likelihood ratio means a stronger pointer:\n- coma or reduced consciousness (likelihood ratio 6.2)\n- neck stiffness (5.0)\n- seizures along with the stroke symptoms (4.7)\n- diastolic blood pressure above 110 mm Hg (4.3)\n- vomiting (3.0)\n- headache (2.9)\n\n**Signs pointing more toward a clot (ischemic stroke).** A whooshing sound (bruit) over the neck arteries (0.12) and a previous mini-stroke, or transient ischemic attack (0.34), made a bleed less likely.\n\n**Why symptoms still can't settle it.** All of these signs also occur in strokes caused by clots, and many bleeds show none of them. The review also tested the Siriraj score, which combines several signs. A score above 1 raised the probability of a bleed and one below −1 lowered it, but 20% of patients scored in between, where the score did not help. The review concluded that no finding or combination of findings can identify the type in every patient: certainty requires imaging. This matters because the treatments differ. Clot-busting drugs help an ischemic stroke but are dangerous in a bleed.\n\n**Background.** About 85% of strokes are ischemic: a clot blocks an artery supplying the brain. About 15% are hemorrhagic: a blood vessel in or around the brain bursts. Both damage the same brain areas, which is why the core symptoms look alike.\n\nAskRigor read 1 study in full and checked its methods. I did not record who funded the review, so I can't tell you its funding source.\n\nOne limit: the review pooled prospective studies, published up to 2010, of adults already known to have had a stroke. Its figures show how findings differ between the two types once a stroke is known, not how to tell a stroke from other causes.\n\nI did not search firsthand reports or community discussions for this answer: the question asks how well symptoms distinguish the two stroke types, which diagnostic-accuracy studies against brain imaging measure and personal accounts cannot.\n\nChecked with AskRigor's final check, with the limits it found.",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 14889,
+    "num_turns": 1,
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "notional_list_cost_usd": 0.192372
+  },
+  "stderr_tail": ""
+}

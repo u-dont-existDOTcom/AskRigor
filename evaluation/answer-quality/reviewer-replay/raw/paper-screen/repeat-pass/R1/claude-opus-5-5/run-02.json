@@ -1,0 +1,30 @@
+{
+  "case": "paper-screen",
+  "pass": "repeat-pass",
+  "arm": "R1",
+  "model_requested": "claude-opus-5-5",
+  "prompt_sha256": "946d09323c65b85f24a1d336d3dddb9a6b0d5a86359e5112ee0c3f8444cbe9b6",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:29:16.939Z",
+  "wall_ms": 13411,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-opus-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "**Yes, on average people understand somewhat more when they read on paper than on a screen, but the advantage is small.** It is larger under time pressure and holds for informational texts, not for stories.\n\n**What the studies show.** A meta-analysis compared the same or comparable texts read on paper and on digital devices. It covered 54 studies published from 2000 to 2017, with 171,055 participants ([Delgado et al., Educational Research Review 2018](https://doi.org/10.1016/j.edurev.2018.09.003), full text read, methods audited by AskRigor). I did not record who funded this study. Its findings:\n\n* **Overall:** paper came out ahead (Hedges' g = −0.21). That is a small effect. It is consistent across studies, but it is not a dramatic difference for any one reader.\n* **Time pressure:** the paper advantage was larger when reading was time-limited than when people could read at their own pace.\n* **Type of text:** the advantage held in studies using informational texts, such as textbooks, articles and reports. It did not hold in studies using only narrative texts, such as stories and novels.\n* **Over time:** the gap grew across the years studied rather than shrinking as people got more used to screens.\n\n**What each format is good for.**\n\n* **Paper** gives a fixed page and a physical sense of where you are in the text. It has no notifications or links pulling at your attention.\n* **Screens** make text searchable, adjustable in size and instantly available. They suit scanning, looking things up and short texts.\n\n**In practice:** for informational material you need to understand well, paper is likely to give a modest edge, especially when you are short on time. For example, you might study on paper or print out a dense report. For stories, or for reading at your own pace, the format matters little.\n\nOne limit: the meta-analysis pooled comprehension tests from controlled studies. It says little about long-term learning or about any one reader.\n\nI did not search firsthand reports or community discussions for this answer: the question asks how well readers understand texts in each medium, which comprehension tests in controlled studies measure and readers' own impressions cannot.\n\nAskRigor read 1 study in full and checked its methods.\n\nRun details: HRP 20.6.54, Universal 20.5.48. The server build was unavailable, and the surface did not report a model or a reasoning setting.\n\nChecked with AskRigor's final check, with the limits it found.",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 12407,
+    "num_turns": 1,
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "notional_list_cost_usd": 0.030492200000000004
+  },
+  "stderr_tail": ""
+}

@@ -1,0 +1,19 @@
+--- R0 FIRST_PASS_GUIDANCE (apps/research-mcp/src/final-check-messages.ts:82-88)
++++ R1 FIRST_PASS_GUIDANCE
+- (something a note here says is wrong in it, a limit listed here
++ (something a note here says is wrong in it, a gap AskRigor's own review names, a missing or buried comparison included, a limit listed here
+
+--- R0 REPEAT_PASS_GUIDANCE (apps/research-mcp/src/final-check-messages.ts:91-95)
++++ R1 REPEAT_PASS_GUIDANCE
+- any fix its notes and limits call for, and add no closing questions
++ any fix its notes and limits call for, the gaps AskRigor's own review names included, and add no closing questions
+
+--- R0 PASSING_NOTES_HEADING (apps/research-mcp/src/final-check-messages.ts:98-100)
++++ R1 PASSING_NOTES_HEADING
+- a note saying something in the answer is wrong is fixed in the draft now
++ a note saying something in the answer is wrong, or a gap AskRigor's own review names, is fixed in the draft now
+
+--- R0 REPEAT_PASS_NOTES_HEADING (apps/research-mcp/src/final-check-messages.ts:101-103)
++++ R1 REPEAT_PASS_NOTES_HEADING
+- a note saying something in the answer is wrong is fixed in the answer
++ a note saying something in the answer is wrong, or a gap AskRigor's own review names, is fixed in the answer

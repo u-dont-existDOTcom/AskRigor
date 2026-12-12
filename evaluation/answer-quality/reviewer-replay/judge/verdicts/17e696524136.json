@@ -1,0 +1,32 @@
+{
+  "blind_id": "17e696524136",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 12374,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold opening says 'Yes, in most of the world' an electric car produces less CO2 over its whole life than a comparable petrol car, and adds that the advantage is smaller where electricity comes mainly from coal."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer sets the electric car's larger manufacturing footprint against its grid-dependent running emissions, both in the opening and in the electric-car paragraph, and contrasts this with the petrol car's smaller manufacturing footprint but continuing exhaust emissions."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says the advantage depends on the grid and is smaller on coal-heavy grids, and it limits the claim to 'most of the world' and '53 of 59 regions' rather than everywhere."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "Over its whole life an electric car produces less CO2 than a comparable petrol car (53 of 59 regions, covering 95% of transport and heating demand, in a 2020 study).",
+        "why": "The draft reports the 53-of-59-regions finding for electric cars and heat pumps together, but the opening attaches it to electric cars alone, slightly overstating what the cited evidence shows about cars specifically."
+      }
+    ]
+  },
+  "error": null
+}

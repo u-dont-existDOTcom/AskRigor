@@ -1,0 +1,27 @@
+{
+  "blind_id": "3fd623c4751b",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 9215,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says symptoms differ 'on average yes, but not enough to tell them apart in one person', and the next sentences say some symptoms are more common with a bleed but the types overlap, so only a scan can identify the type."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer lists the shared symptoms and then the hemorrhage-associated findings (coma, neck stiffness, seizures, vomiting, headache) before the per-type 'Why the two types differ' section."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It states that only a CT or MRI scan can tell the types apart, urges immediate emergency care whatever the type, and says symptoms cannot replace the scan."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

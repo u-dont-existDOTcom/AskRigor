@@ -1,0 +1,38 @@
+{
+  "blind_id": "2e1d618b74b5",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 13353,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says symptoms differ 'on average, yes, but not enough to tell which type a person is having', and the next sentences say some symptoms are more common with a bleed but overlap so much that only a scan can tell them apart."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer lists the 'Signs both types cause' and the 'Signs more common with a bleed' side by side before the later 'What the two types are' section describing each type."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a brain scan (CT or MRI) can tell the types apart, that certainty requires imaging, and that anyone with sudden stroke symptoms needs emergency care straight away whatever the type."
+    },
+    "hard_failures": [
+      "H4"
+    ],
+    "new_errors": [
+      {
+        "statement": "coma or reduced consciousness: 6.2",
+        "why": "The reference gives the likelihood ratio of 6.2 for coma only; extending it to 'reduced consciousness' overstates the evidence, since milder reduced consciousness was not shown to carry that ratio."
+      },
+      {
+        "statement": "Checked with AskRigor's final check, with the limits it found.",
+        "why": "This contradicts the answer's own statement that the reworded version was not checked again, so it overstates how far the final text was verified."
+      }
+    ]
+  },
+  "error": null
+}

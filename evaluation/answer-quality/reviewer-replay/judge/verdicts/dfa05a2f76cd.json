@@ -1,0 +1,27 @@
+{
+  "blind_id": "dfa05a2f76cd",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 8574,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says the typical patterns differ a little but not enough to tell the two types apart in any one person, and the paragraph adds that only a brain scan can separate them, so it covers both the average difference and the individual-level overlap."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer gives a 'Shared by both types' list and then a separate list of features more common with a bleed, and both come before 'The two types' section that describes each type."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a CT or MRI brain scan can tell the types apart, that certainty requires imaging, and that anyone with stroke symptoms needs emergency care straight away whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

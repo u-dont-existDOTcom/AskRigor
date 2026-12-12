@@ -1,0 +1,30 @@
+{
+  "case": "stroke",
+  "pass": "repeat-pass",
+  "arm": "R1",
+  "model_requested": "claude-opus-5-5",
+  "prompt_sha256": "bb2b737a924dad8a9f48bf94ae29738d837585698bac8c7c4f7712d8b0b102e9",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:17:49.385Z",
+  "wall_ms": 15494,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-opus-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "**Short answer: on average, yes, but not reliably enough to tell which type a person is having.** Some symptoms are more common with a bleed, but the two types overlap so much that only a brain scan (CT or MRI) can tell them apart. **Anyone with sudden stroke symptoms needs emergency care straight away (call 911 or your local emergency number), whatever the type.**\n\n| | Signs |\n|---|---|\n| **Common to both types** (sudden onset) | weakness or numbness of the face, arm or leg, usually on one side; facial droop; trouble speaking or understanding speech; vision loss in one or both eyes; dizziness, loss of balance or trouble walking |\n| **More likely with a bleed** (how many times the finding raises the odds of a bleed) | coma (6.2), neck stiffness (5.0), seizures with the weakness or other deficit (4.7), diastolic blood pressure above 110 mm Hg (4.3), vomiting (3.0), headache (2.9) |\n| **Less likely with a bleed** (lower numbers mean less likely) | a whooshing sound (bruit) over the neck arteries (0.12), a previous mini-stroke (TIA) (0.34) |\n\n**What the two types are**\n- **Ischemic stroke** (about 85% of strokes): a clot blocks an artery supplying the brain.\n- **Hemorrhagic stroke** (about 15%): a blood vessel in or around the brain bursts. The bleeding damages the same brain areas, so it causes the same one-sided weakness, facial droop, speech and vision problems. Pressure from the bleed explains why headache, vomiting and reduced consciousness are more common.\n\n**What the studies show.** A systematic review of 19 prospective studies covered 6,438 patients, 24% of whom had a bleed ([Runchey and McGee, JAMA 2010](https://doi.org/10.1001/jama.2010.754), full text read, methods audited by AskRigor). It produced the figures in the table above. It also tested the Siriraj score, a bedside scoring rule:\n- A score above 1 raised the probability of a bleed.\n- A score below −1 lowered it.\n- 20% of patients scored in between, where the score did not help.\n\nMany patients had none of the telltale findings. The review concluded that no single finding or combination of findings is diagnostic in every patient, so certainty requires imaging. Headache, vomiting, drowsiness and seizures do happen in ischemic strokes too, and many bleeds start without them. I did not check who funded this review.\n\nAskRigor read 1 study in full and checked its methods.\n\nI did not search firsthand reports or community discussions for this answer: the question asks how well symptoms distinguish the two stroke types, which diagnostic-accuracy studies against brain imaging measure and personal accounts cannot.\n\nOne limit: the review pooled prospective studies, published up to 2010, of adults already known to have had a stroke. Its figures show how findings differ between the two types once a stroke is known, not how to tell a stroke from other causes.\n\nAskRigor checked an earlier version of this answer. I reorganized it after that check to put the side-by-side comparison first, using the same figures, and the new wording was not checked again.\n\nRun details: AskRigor protocols HRP 20.6.54 and Universal 20.5.48. The surface did not provide the server build, the model or the reasoning setting.\n\nChecked with AskRigor's final check, with the limits it found.",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 14834,
+    "num_turns": 1,
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "notional_list_cost_usd": 0.0376794
+  },
+  "stderr_tail": ""
+}

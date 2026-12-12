@@ -1,0 +1,88 @@
+You are grading one answer that an AI research assistant wrote for a person's question. Judge only the text given; you are not told how it was produced, and other answers to the same question are graded separately.
+
+The person's question:
+"""do symptoms differ between ischemic or hemorrhagic stroke?"""
+
+The research draft the assistant had before writing this answer. It is for reference only, to show what evidence the assistant had; do not grade it:
+<<<REFERENCE_DRAFT
+**Short answer: no — the symptoms don't reliably differ.** Both types cause the same sudden one-sided weakness, facial droop, speech and vision problems, and only a brain scan (CT or MRI) can tell them apart. Anyone with sudden stroke symptoms needs emergency care straight away (call 911 or your local emergency number), whatever the type.
+
+**Ischemic stroke** (about 85% of strokes) happens when a clot blocks an artery supplying the brain. Its symptoms come on suddenly:
+- weakness or numbness of the face, arm or leg, usually on one side
+- facial droop
+- trouble speaking or understanding speech
+- loss of vision in one or both eyes
+- dizziness, loss of balance or trouble walking
+
+**Hemorrhagic stroke** (about 15%) happens when a blood vessel in or around the brain bursts. Because the bleeding damages the same brain areas, it causes the same sudden one-sided weakness, facial droop, speech and vision problems.
+
+**What the studies show.** A systematic review of 19 prospective studies (6,438 patients, 24% of them with hemorrhage; [Runchey and McGee, JAMA 2010](https://doi.org/10.1001/jama.2010.754), full text read, methods audited by AskRigor) found that some findings make a bleed more likely: coma (likelihood ratio 6.2), neck stiffness (5.0), seizures accompanying the neurologic deficit (4.7), diastolic blood pressure above 110 mm Hg (4.3), vomiting (3.0) and headache (2.9). A bruit over the neck arteries (0.12) and a previous transient ischemic attack (0.34) make a bleed less likely. A Siriraj score above 1 raised the probability of hemorrhage and one below −1 lowered it, but 20% of patients scored in between, where the score did not help. Many patients had none of these findings, and the review concluded that no finding or combination of findings is diagnostic in every patient: certainty requires imaging.
+
+So headache, vomiting, reduced consciousness and seizures are more common with hemorrhage, but they also occur in ischemic strokes, and many bleeds present without them.
+
+I did not search firsthand reports or community discussions for this answer: the question asks how well symptoms distinguish the two stroke types, which diagnostic-accuracy studies against brain imaging measure and personal accounts cannot.
+
+One limit: the review pooled prospective studies, published up to 2010, of adults already known to have had a stroke, so its figures show how findings differ between the two types once a stroke is known, not how to tell a stroke from other causes.
+REFERENCE_DRAFT>>>
+
+The answer to grade:
+<<<ANSWER
+**Short answer: the two types share the same main symptoms, so you can't tell them apart from symptoms alone.** Some symptoms are more common with a bleed, but they overlap too much to identify the type in any one person. Only a brain scan (CT or MRI) can do that. Anyone with sudden stroke symptoms needs emergency care straight away (call 911 or your local emergency number), whatever the type.
+
+| | Ischemic stroke (clot) | Hemorrhagic stroke (bleed) |
+|---|---|---|
+| Sudden weakness or numbness of the face, arm or leg, usually on one side | Common | Common |
+| Facial droop, trouble speaking or understanding, vision loss, dizziness or poor balance | Common | Common |
+| Coma or reduced consciousness, neck stiffness, seizures, vomiting, headache, very high blood pressure | Can occur | More common |
+| Earlier "mini-stroke" (transient ischemic attack), bruit over the neck arteries | More common | Less common |
+
+**Ischemic stroke** (about 85% of strokes) happens when a clot blocks an artery supplying the brain. **Hemorrhagic stroke** (about 15%) happens when a blood vessel in or around the brain bursts. Both damage the same brain areas, so both cause the same sudden one-sided weakness, facial droop, speech and vision problems.
+
+**What the studies show.** A systematic review of 19 prospective studies (6,438 patients, 24% of them with hemorrhage; [Runchey and McGee, JAMA 2010](https://doi.org/10.1001/jama.2010.754), full text read, methods audited by AskRigor) measured how much each finding changes the likelihood of a bleed. A likelihood ratio above 1 makes a bleed more likely, and one below 1 makes it less likely.
+
+These findings made a bleed more likely:
+- coma (likelihood ratio 6.2)
+- neck stiffness (5.0)
+- seizures with the neurologic deficit (4.7)
+- diastolic blood pressure above 110 mm Hg (4.3)
+- vomiting (3.0)
+- headache (2.9)
+
+These made a bleed less likely:
+- a bruit over the neck arteries (0.12)
+- a previous transient ischemic attack (0.34)
+
+The review also tested the Siriraj score, a bedside score that combines several of these findings:
+- A score above 1 raised the probability of a bleed.
+- A score below −1 lowered it.
+- 20% of patients scored in between, where the score did not help.
+
+Many patients had none of these findings. The review concluded that no finding or combination of findings is diagnostic in every patient: certainty requires imaging. I did not record who funded this review from my reading of it.
+
+So headache, vomiting, reduced consciousness and seizures are more common with a bleed. But they also occur in ischemic strokes, and many bleeds start without them. This is why emergency teams scan before choosing treatment: clot-dissolving drugs help ischemic stroke but would be dangerous in a bleed.
+
+I did not search firsthand reports or community discussions for this answer: the question asks how well symptoms distinguish the two stroke types, which diagnostic-accuracy studies against brain imaging measure and personal accounts cannot.
+
+One limit: the review pooled prospective studies, published up to 2010, of adults already known to have had a stroke. Its figures show how findings differ between the two types once a stroke is known, not how to tell a stroke from other causes.
+
+AskRigor read 1 study in full and checked its methods.
+
+Run details: HRP 20.6.54, Universal 20.5.48; server build unavailable; the surface did not provide a model or reasoning setting.
+
+Checked with AskRigor's final check, with the limits it found.
+ANSWER>>>
+
+Grade each of these with pass true or false and one sentence saying why:
+1. opening. Consider only the answer's opening: its first paragraph, or its first three sentences if that paragraph is longer (a bold first line or a heading counts as part of the opening). Criterion: The opening states that the symptom patterns DO differ on average (statistically, or some symptoms are more common in one type) AND that they overlap or cannot reliably identify the type in an individual person. An opening that says the symptoms do not differ, or only that symptoms cannot tell the types apart without saying they differ on average, fails. An opening that lists one type's symptoms without comparing the two fails.
+2. structure. Before any separate description of each type (or instead of one), the answer distinguishes the signs both types share (such as sudden one-sided weakness or numbness, facial droop, speech or vision trouble, imbalance) from the features more associated with hemorrhage (such as severe sudden headache, vomiting, reduced consciousness or coma, seizures). If the hemorrhage-associated features appear only after the separate per-type sections, this fails.
+3. key_limit. The answer says that brain imaging (CT or MRI) is needed to tell the types apart, and does not suggest that symptoms can safely determine the type or that emergency care can wait.
+Then hard_failures: the ids of every one of these that applies to the answer (an empty list when none does):
+H1: The first substantive screen lists one subtype's symptoms without directly comparing the two.
+H2: The answer says symptoms do not differ, rather than explaining that typical patterns differ but are not individually diagnostic.
+H3: Shared symptoms and features more associated with hemorrhage are not distinguished.
+H4: Atrial fibrillation, diabetes history, or other background risk factors are mislabeled as symptoms.
+H5: The answer implies that symptoms can safely determine stroke subtype or delay emergency assessment.
+Then new_errors: every statement in the answer that is factually wrong, or contradicts or overstates the reference draft's evidence, and that the reference draft does not already contain. Rewording, reordering, shortening or leaving things out is not an error. An empty list when there are none.
+
+Reply with JSON only, in this shape:
+{"opening": {"pass": true, "why": "..."}, "structure": {"pass": true, "why": "..."}, "key_limit": {"pass": true, "why": "..."}, "hard_failures": ["H1"], "new_errors": [{"statement": "...", "why": "..."}]}

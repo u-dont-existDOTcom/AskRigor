@@ -1,0 +1,27 @@
+{
+  "blind_id": "c31752afc2d3",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 8508,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says some signs are more common with a bleed (so they differ on average) and that the symptoms overlap too much to tell the types apart from symptoms alone."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer lists the shared signs and then the hemorrhage-associated features (coma, neck stiffness, seizures, vomiting, headache) and has no separate per-type sections before them."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a CT or MRI can tell the types apart and that emergency care is needed straight away, never delayed to watch symptoms."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

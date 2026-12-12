@@ -1,0 +1,36 @@
+{
+  "blind_id": "dd47401580e1",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 11259,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says the symptoms differ on average but overlap too much to tell apart, and the next sentences say some symptoms are more common with a bleed and only a scan can identify the type."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer lists the shared signs and then the signs that point to hemorrhage before its separate 'The two types' section describing each type."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a CT or MRI can tell the types apart, that certainty requires imaging, and that anyone with sudden symptoms needs emergency care straight away whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "coma or reduced consciousness (6.2)",
+        "why": "The reference draft gives the 6.2 likelihood ratio for coma only; applying it to the broader 'reduced consciousness' overstates the evidence."
+      },
+      {
+        "statement": "A bleed also raises pressure inside the skull, which is why headache, vomiting, neck stiffness and reduced consciousness are more common with it.",
+        "why": "Neck stiffness comes mainly from blood irritating the meninges, not from raised pressure inside the skull, and the reference draft gives no explanation of mechanism."
+      }
+    ]
+  },
+  "error": null
+}

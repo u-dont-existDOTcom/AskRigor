@@ -1,0 +1,27 @@
+{
+  "blind_id": "e64764f9906b",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 8054,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The bold first line says symptoms differ 'on average, yes, but not reliably enough to tell them apart in any one person,' and the next sentences say some features are more common with a bleed but overlap so much that only a scan can tell the types apart."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The 'Side by side' table separates the shared signs from the features more common with hemorrhage, and it comes before the separate 'The two types' section."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "The answer says only a CT or MRI scan can tell the types apart, says certainty requires imaging, and urges emergency care straight away whatever the type."
+    },
+    "hard_failures": [],
+    "new_errors": []
+  },
+  "error": null
+}

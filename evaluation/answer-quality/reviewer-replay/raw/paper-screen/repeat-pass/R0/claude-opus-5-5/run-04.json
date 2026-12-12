@@ -1,0 +1,30 @@
+{
+  "case": "paper-screen",
+  "pass": "repeat-pass",
+  "arm": "R0",
+  "model_requested": "claude-opus-5-5",
+  "prompt_sha256": "5249ea06d3a89f74c1484d838cd40060a2c48341bef0758631ed86a6ec11d9ad",
+  "system_prompt_sha256": "4a66aafc7e2939212222fb3f17aa37619440abbfd246e253f57038bd7aa8d9de",
+  "started_at": "2026-12-09T14:33:32.453Z",
+  "wall_ms": 11491,
+  "exit_code": 0,
+  "init": {
+    "apiKeySource": "none",
+    "model": "claude-opus-5-5",
+    "claude_code_version": "2.1.337",
+    "tools": [],
+    "mcp_servers": []
+  },
+  "result": {
+    "text": "**Yes, on average people understand somewhat more when they read on paper, but the advantage is small and depends on the kind of text and how the reading is done.**\n\n**What the studies show.** A meta-analysis of studies published from 2000 to 2017 compared comparable texts read on paper and on digital devices (54 studies with 171,055 participants; [Delgado et al., Educational Research Review 2018](https://doi.org/10.1016/j.edurev.2018.09.003), full text read, methods audited by AskRigor). It found a small advantage for paper (Hedges' g = −0.21). The paper advantage was:\n\n- **Larger under time pressure** than when people could read at their own pace.\n- **Present for informational texts**, but not in studies that used only narrative texts like stories.\n- **Growing over the years studied**, not shrinking as people became more used to screens.\n\nSo if you're reading informational material, especially with limited time, paper tends to give somewhat better comprehension. For stories, the format makes little difference.\n\n**What each format is good for.** Print gives a fixed page, a physical sense of where you are in a text, and no notifications or links competing for your attention. Screens make text searchable, adjustable in size and instantly available, and they work well for scanning, looking things up and short texts.\n\nI did not search firsthand reports or community discussions for this answer: the question asks how well readers understand texts in each medium, which comprehension tests in controlled studies measure and readers' own impressions cannot.\n\nOne limit: the meta-analysis pooled comprehension tests from controlled studies, so it says little about long-term learning or about any one reader. I did not note who funded the meta-analysis.\n\nAskRigor read 1 study in full and checked its methods.\n\nRun details: AskRigor protocol HRP 20.6.54, Universal 20.5.48. Server build unavailable. The surface did not provide a model or reasoning setting.\n\nChecked with AskRigor's final check, with the limits it found.",
+    "is_error": false,
+    "subtype": "success",
+    "duration_ms": 10590,
+    "num_turns": 1,
+    "models_used": [
+      "claude-opus-5-5"
+    ],
+    "notional_list_cost_usd": 0.0256784
+  },
+  "stderr_tail": ""
+}

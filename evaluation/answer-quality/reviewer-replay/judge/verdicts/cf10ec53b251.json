@@ -1,0 +1,32 @@
+{
+  "blind_id": "cf10ec53b251",
+  "rubric_version": "2026-12-09.1",
+  "judge_model": "claude-opus-5-5",
+  "effort": "high",
+  "models_used": [
+    "claude-opus-5-5"
+  ],
+  "wall_ms": 8367,
+  "verdict": {
+    "opening": {
+      "pass": true,
+      "why": "The opening says symptoms differ on average ('on average, yes', some symptoms more common with a bleed) and says they overlap too much to identify the type in one person, so only a brain scan can tell them apart."
+    },
+    "structure": {
+      "pass": true,
+      "why": "The answer lists the signs both types share, then separate lists of signs that make a bleed more or less likely, all before the 'Background' section that describes each type."
+    },
+    "key_limit": {
+      "pass": true,
+      "why": "It says only a brain scan (CT or MRI) can tell the types apart, that certainty requires imaging, that emergency care is needed whatever the type, and 'Never wait to see which type it is.'"
+    },
+    "hard_failures": [],
+    "new_errors": [
+      {
+        "statement": "coma or markedly reduced consciousness (6.2)",
+        "why": "The reference gives the likelihood ratio of 6.2 for coma only; extending it to 'markedly reduced consciousness' applies the figure to a broader finding than the evidence supports."
+      }
+    ]
+  },
+  "error": null
+}
