@@ -255,6 +255,10 @@ Not done: dismissing a tool or source because it's outside medicine. · Decided:
 
 ## The final check
 
+**The sense check is read by the person's own AI: a fresh reader and a reader at another company read the draft that passed, and AskRigor only checks their readings in code.**\
+Why: the owner, 30 Nov 2026: "yes build sense check"; and 8 Dec 2026: "we don't need to use venice for now". AskRigor checks that each reading was given the exact draft and question, that each quotation is in the draft once and that the two companies differ. The draft requires a fix or a reasoned dispute only when both readers identify the same kind of problem. Other findings appear in notes. This rule awaits the owner's decision before activation. Each account, research target and rubric gets one initial reading and one repair in an hour, kept as hashes, IDs and outcome codes in one process. The six checks still decide the status. `ASKRIGOR_SENSE_CHECK` is `off` (default), `dev` (development accounts) or `on` (every active account); no deployment sets it.\
+Not done: a reader on AskRigor's side (a request for one gets a sentence saying the person's own AI must supply the readings); a route for apps that cannot start a subagent. · Decided: 30 Nov 2026 (build); 8 Dec 2026 (no Venice); rebuilt without a server reader 10 Dec 2026. [How it works](final-check.md#sense-check-read-by-the-persons-own-ai).
+
 **Only six checks can stop an answer: real sources, studies described as they were read, numbers that add up, safety claims backed by a search for harms, nothing taken back coming back, and a claim-by-claim comparison with the quick answer.**\
 Why: the old check passed on the first try once in 124 runs, mostly over paperwork, because code can check exact things but not whether the research was good.\
 Not done: a seventh stopping check, asked for several times (a quote not found, a trial counted twice). · Decided: 29 Oct 2026 (owner answers 193a, 195a); the sixth, 2 Nov (217b).

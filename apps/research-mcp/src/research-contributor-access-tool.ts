@@ -154,6 +154,7 @@ import type { ResearchReviewer } from "./research-reviewer.js";
 import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_PLAIN, FULL_PROTOCOL_INSPECT_WITH_CORE,
   FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN } from "./full-protocol.js";
 import { PAID_PRIVATE_NOT_SHARED } from "./plain-guidance.js";
+import { senseCheckGuidance, senseCheckGuidanceSchema } from "./sense-check.js";
 import { FULL_RESEARCH_PENDING_REQUEST, fullResearchAuthorized } from "./full-research.js";
 import { TRIAL_OFF_NOTHING_CHANGED, devFeatureEnabled, ownAiPlannerTrial, researchTrialState, researchTrialText, trialOffered, type ResearchSwitchModes,
   type ResearchTrialWindows } from "./research-trial.js";
@@ -541,6 +542,7 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
       "in UTC; null when none runs."),
   // The full-protocol line (28 Nov 2026; runtime only): inspect carries it, so a test round can tell its runs apart.
   full_protocol_line: z.literal(true).optional(),
+  sense_check: senseCheckGuidanceSchema.optional(),
   // Owner answer 412a (24 Nov 2026; runtime only): HRP's core, the bytes load_protocol serves for section "core". The last
   // field, its text the last of it, so that what an app cuts short is the text's end, which ends_with shows.
   hrp_core: z.object({
@@ -756,6 +758,8 @@ export interface ResearchContributorToolOptions {
   hrpCoreFor?: (accountKey: string, devAccount: boolean) => boolean;
   /** Whether an active account's inspect result carries the full-protocol line. */
   fullProtocolFor?: (accountKey: string, devAccount: boolean) => boolean;
+  /** Whether an active account's inspect result carries the sense check's reader prompts and instruction. */
+  senseCheckFor?: (accountKey: string, devAccount: boolean) => boolean;
   /**
    * W45 (plain-guidance.ts): whether this account's results read as reference, not orders (ASKRIGOR_PLAIN_GUIDANCE).
    * Undefined or false: every text and result is as before.
@@ -1632,7 +1636,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // The account's reference, which the user can give the owner (for example to mark a dev account).
       const accountKey = options.service.accountKeyForSubject(auth.subject);
       const accountReference = researchAccountReference(accountKey);
-      // switch: learn-mode, findings-save-off, research-planner, own-ai-planner, full-protocol, hrp-core, first-look, claim-accounting
+      // switch: learn-mode, findings-save-off, research-planner, own-ai-planner, full-protocol, hrp-core, first-look, claim-accounting, sense-check
       const devAccount = isDevAccount(accountKey, options.devAccountKeys?.() ?? new Set());
       // An active account's settings, read once: every active account is asked for its plain answer
       // before research (owner answer 190a), and any active account's lessons carry a detailed report only when it
@@ -1674,6 +1678,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           ? plainGuidance ? FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN : FULL_PROTOCOL_INSPECT_WITH_CORE
           : plainGuidance ? FULL_PROTOCOL_INSPECT_PLAIN : FULL_PROTOCOL_INSPECT)
         : undefined;
+      const senseGuidance = parsed.action === "inspect" && access.status === "ACTIVE" &&
+        options.senseCheckFor?.(accountKey, devAccount) === true ? senseCheckGuidance() : undefined;
       const chatgptReminder = fullProtocolLine !== undefined && chatgpt ? FULL_PROTOCOL_CHATGPT : undefined;
       const correctionReportStep = parsed.action === "inspect" && settings?.detailedLessonReports === true
         ? DETAILED_CORRECTION_REPORT_GUIDANCE : undefined;
@@ -1684,7 +1690,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // with any other service (what finalize_research's description said as an order), in text and next_step.
       const notShared = plainGuidance && parsed.action === "inspect" && access.status === "ACTIVE" &&
         access.mode === "PAID_PRIVATE" ? PAID_PRIVATE_NOT_SHARED : undefined;
-      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, firstLine,
+      const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, senseGuidance?.instruction, nextStep ?? askedRequest, firstLine,
         correctionReportStep, notShared].filter(Boolean).join(" ");
       const accessMessage = access.status === "ACTIVE"
         ? `AskRigor research access is active in ${access.mode === "FREE_CONTRIBUTOR" ? "free contributor" : "paid private"} mode.` +
@@ -1698,7 +1704,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       return {
         content: [{
           type: "text",
-          text: [firstLookLine, fullProtocolLine, chatgptReminder, accessMessage, noticeMessage].filter(Boolean).join(" ") +
+          text: [firstLookLine, fullProtocolLine, chatgptReminder, senseGuidance?.instruction, accessMessage, noticeMessage].filter(Boolean).join(" ") +
             (plain === undefined ? "" : ` ${plainAnswerRequest(plain.note,
               options.claimAccounting?.(accountKey, devAccount) === true, planned)}`) +
             (askedRequest === undefined ? "" : ` ${askedRequest}`) +
@@ -1729,6 +1735,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           accountReference,
           ...(geminiLinks === undefined || geminiLinks === 0 ? {} : { geminiLinks }),
           ...(fullProtocolLine === undefined ? {} : { full_protocol_line: true }),
+          ...(senseGuidance === undefined ? {} : { sense_check: senseGuidance }),
           ...(inspectStep ? { next_step: inspectStep } : {}),
         }),
       };
