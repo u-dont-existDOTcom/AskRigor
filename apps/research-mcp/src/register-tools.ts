@@ -57,6 +57,7 @@ import {
   STUDY_LINK_GUIDANCE, STUDY_READING_DISCLOSURE
 } from "./source-reading.js";
 import { textualAbsenceNotes } from "./textual-absence.js";
+import { auditLimitClaims, auditLimitMarks, auditLimitsResultNote, type AuditLimitSource } from "./audit-limits.js";
 import { materialIdentityNotes } from "./material-identities.js";
 import { europePmcRecordGroups } from "./reading-summary.js";
 import { SMALL_LITERATURE_SEARCH_NOTE, SPARSE_SEARCH_NOTE } from "./absence-searches.js";
@@ -5073,6 +5074,7 @@ const studyAuditRouteShape = studyMethodAuditRouteOutputSchema.shape;
 const studyMethodAuditRuntimeOutputSchema = z.object({
   ...studyAuditRouteShape,
   ...RESEARCH_RECEIPT_OUTPUT_SHAPE,
+  audit_limits_guidance: z.string().optional(),
   status: z.enum([...studyAuditRouteShape.status.options, AUDIT_NOT_VALIDATED]),
   coverage_receipt: z.union([...studyAuditRouteShape.coverage_receipt.options, refusedAuditCoverageSchema]),
   ok: z.literal(false).optional()
@@ -5096,10 +5098,12 @@ const studyMethodAuditRuntimeOutputSchema = z.object({
     .describe("With error.code audit_source_mismatch, when resubmitting repairs it: the audit's fields to change, " +
       "with the acquired document's values. Resubmit the same audit with them on the same document_handle.")
 }).strict().superRefine((value, context) => {
-  // Gemini's signed run receipt is added by the connector after the route succeeds.
-  // safeExtend preserves this refinement; validate only the underlying route, not that connector envelope.
+  // Check the underlying route separately from connector fields added after it succeeds.
   const { ok, error, problems, mismatches, corrected_audit_fields: corrected, research_receipt: receipt,
-    gemini_receipt: _geminiReceipt, ...route } = value as typeof value & { gemini_receipt?: string };
+    audit_limits_guidance: guidance, gemini_receipt: _geminiReceipt, ...route } = value as typeof value & { gemini_receipt?: string };
+  if (guidance !== undefined && value.status !== "source_linked_study_audit_validated") {
+    context.addIssue({ code: "custom", path: ["audit_limits_guidance"], message: "only a validated study audit gives reporting guidance" });
+  }
   if (value.status !== AUDIT_NOT_VALIDATED) {
     // A result that completed is the route's own, checked as the route checks it, and carries nothing of a refusal.
     const checked = studyMethodAuditRouteOutputSchema.safeParse(route);
@@ -5447,15 +5451,22 @@ async function invokeOpenFullTextMcp(
   const studyMapShape = receipt !== undefined &&
     (operationId === "validate_study_method_audit" || operationId === "validate_review_method_audit")
     ? ` ${gemini ? STUDY_MAP_AT_AUDIT_GEMINI : STUDY_MAP_AT_AUDIT}` : "";
+  // W49 (bug reports 103, 119 and 134): a study audit that marked any area says so from the receipt it just signed,
+  // after the reading's words and the study map's shape, and again as structuredContent.audit_limits_guidance for an
+  // app that hands its model only the structured result (audit-limits.ts).
+  const auditGuidance = auditLimitsResultNote(receipt, researchReceiptSecretFromEnv(), !gemini);
   return withResearchReceipt({
     content: [{
       type: "text",
       text: `${operationId.replaceAll("_", " ")} completed.` +
         ((result.body as { access_boundary?: string; acquisition_state?: string }).acquisition_state === undefined ? "" : ` ${(result.body as { access_boundary?: string }).access_boundary ?? ""}`) + (failedLead
         ? failureText : "") + (completedLead ? ` ${OTHER_FULL_TEXT_ROUTE}` : "") + openFullTextReadingNote(receipt, !gemini) +
-        studyMapShape
+        studyMapShape + (auditGuidance === "" ? "" : ` ${auditGuidance}`)
     }],
-    structuredContent: result.body as Record<string, unknown>
+    structuredContent: {
+      ...result.body as Record<string, unknown>,
+      ...(auditGuidance === "" ? {} : { audit_limits_guidance: auditGuidance })
+    }
   }, receipt);
 }
 
@@ -5528,7 +5539,7 @@ function openFullTextResearchReceipt(operationId: string, body: unknown): string
     requested_pmcid?: string;
     requested_pmid?: string;
     acquisition_state?: string;
-    audit_receipt?: { audit_status?: string; reported_figures_check?: ReportedFiguresCheck };
+    audit_receipt?: { audit_status?: string; reported_figures_check?: ReportedFiguresCheck } & AuditLimitSource;
     coverage_receipt?: { document_handle?: string; exhausted?: boolean; source_content_sha256?: string };
   };
   if (operationId === "acquire_open_full_text" && output.status === "possibly_useful_lead") {
@@ -5592,7 +5603,11 @@ function openFullTextResearchReceipt(operationId: string, body: unknown): string
       host: new URL(source.canonical_url).hostname
     } : {}),
     ...(kind === "full_text_read" ? {} : { status: output.audit_receipt?.audit_status ?? "validated" }),
-    ...(kind === "study_audit" ? studyFigureClaims(output.audit_receipt?.reported_figures_check) : {})
+    ...(kind === "study_audit" ? studyFigureClaims(output.audit_receipt?.reported_figures_check) : {}),
+    // W49 (bug reports 103, 119 and 134): the areas the audit marked limitation_identified (lim) or unclear (unc), and a
+    // program the paper does not describe (pnd), for the final check (audit-limits.ts). The fresh audit and the
+    // repository reuse both come here.
+    ...(kind === "study_audit" ? auditLimitClaims(auditLimitMarks(output.audit_receipt)) : {})
   };
   let url: string | undefined;
   if (source.provider !== "client_supplied" && source.canonical_url.length <= 500) {
