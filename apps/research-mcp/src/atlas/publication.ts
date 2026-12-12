@@ -642,6 +642,7 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
       if (plan.problems.length === 0 && plan.drafts.length > 0) {
         // Codex's review of 17 Nov 2026, finding 4: what the save shows at once is stored as such (migration 0041), so
         // its page says nothing of the quick-answer test whether the setting is on or later turned off.
+        // switch: atlas-show-saved-findings
         const showing = this.options.showOnPages === true;
         // Owner answer 490a with 2b (10 Dec 2026): even while saved findings show at once, a finding tied to a safety
         // claim the answer declares waits for the daily quick-answer test, as every finding does with the setting off:
