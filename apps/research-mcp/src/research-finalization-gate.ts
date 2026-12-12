@@ -418,9 +418,9 @@ export const FINALIZE_REMINDER = "Answers that use this research are checked wit
 // no longer than the reminder above (reservedResultBytes budgets a result for that length). The first sentence stays as
 // it was. It needs no state either, so it cannot name the account's research style or the question.
 export const FINALIZE_REMINDER_PLAIN = "Answers that use this research are checked with finalize_research before " +
-  "they are given, in this turn or a later one; HRP's OutputFormatting section sets a health answer's shape. Under " +
-  "AskRigor's protocol (HRP StructuredUserSteeringAndApproval), a research turn ends with the answer that check passes " +
-  "or a question an AskRigor result put to the person, never a progress report; research waits for their answer.";
+  "they are given, in this turn or a later one; HRP's OutputFormatting section sets a health answer's shape. A research " +
+  "turn ends with the answer that check says to give or a question an AskRigor result put to the person, never a " +
+  "progress report. Research waits for their answer (HRP StructuredUserSteeringAndApproval).";
 
 // The plain answer an active research account registers before research (owner answer 140b, 2026-10-20), and how
 // the checked answer compares with each of its claims.

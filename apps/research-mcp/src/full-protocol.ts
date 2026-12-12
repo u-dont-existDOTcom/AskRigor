@@ -47,14 +47,15 @@ export const FULL_PROTOCOL_GEMINI = "AskRigor: follow every step of the AskRigor
   "uses it (HRP ProtocolExecutionAndComplianceGate), and only those. " + RESEARCH_DEPTH_GUIDANCE;
 
 // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, inspect's full-protocol line says the same steps as what
-// the protocol and AskRigor's checks require, whose choice the protocol is, and urgent action first as HRP's safety
+// the protocol and AskRigor's checks require, which protocol is active, and urgent action first as HRP's safety
 // rule, not as orders in AskRigor's voice. The texts above stay as they are for every account the switch does not hold
 // for, and FULL_PROTOCOL_CHATGPT, which asks the person to give the instruction themselves, stays as it is for all. The
 // owner approves these words in the release question, with the texts above beside them.
-const PLAIN_OPENING = "The person using AskRigor chose its protocol for this research: AskRigor's checks hold each step " +
-  "to it (Universal canonical_protocol_execution_gate, HRP ProtocolExecutionAndComplianceGate). Under HRP's safety rule " +
-  "(ParallelEmergencyAndAdjunctQuestions), urgent action first: any urgent action comes before further calls. The " +
-  "protocol has ";
+const PLAIN_OPENING = "AskRigor's full protocol is active for this account (Universal canonical_protocol_execution_gate, " +
+  "HRP ProtocolExecutionAndComplianceGate). The final check covers source receipts and links, declared reading depth, " +
+  "binary arithmetic and figures, named harms for safety claims, retractions and comparison with a plain answer " +
+  "registered before research when its receipt is supplied. Under HRP's safety rule (ParallelEmergencyAndAdjunctQuestions), urgent action " +
+  "first: any urgent action comes before further calls. The protocol has ";
 const PLAIN_RESEARCH_DEPTH = "It requires each step done diligently: what a step says to read, read at the depth it " +
   "says. AskRigor's checks hold the answer to what they find: after their fixes the check runs again until it passes or " +
   "says what is left, and an answer is not given around a failed check. Where people's own reports (forums, comments, " +

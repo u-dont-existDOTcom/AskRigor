@@ -22,7 +22,7 @@ import { OTHER_PROVIDERS_RULE, PAID_PRIVATE_NOT_SHARED, UNIVERSAL_VOICE } from "
 import { registerTools } from "../apps/research-mcp/src/register-tools.js";
 import * as access from "../apps/research-mcp/src/research-contributor-access-tool.js";
 import * as gate from "../apps/research-mcp/src/research-finalization-gate.js";
-import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
+import { issueResearchReceipt, verifyResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import * as steering from "../apps/research-mcp/src/research-steering.js";
 import * as toolListCurrency from "../apps/research-mcp/src/tool-list-currency.js";
 import { textCases, type TextModules } from "./fixtures/plain-guidance/cases.js";
@@ -53,17 +53,17 @@ const AGREEMENT = {
   paidPrivateAlternativeAcknowledged: true as const,
 };
 
-// The task's own words (W45, points b to g), kept here as written, so a change to any of them fails this test.
-const READ_AND_FOLLOW_W45 = "These are the rules AskRigor's final check holds this research and its answer to. HRP's " +
-  "Architecture section names the further sections a question needs; hrp_core.further_sections lists them, and one " +
-  "load_protocol call (protocol \"hrp\", section their names separated by commas) returns them. Where this result asks a " +
-  "question of the person first, the further sections are for after their answer. If the copy of hrp_core.text in view " +
-  "does not end with hrp_core.ends_with, it was cut, and load_protocol (protocol \"hrp\", section \"core\") returns it " +
-  "whole; otherwise this conversation holds the whole core.";
+// Exact W45 wording, including the review corrections to the core handoff and the first inspect.
+const READ_AND_FOLLOW_W45 = "HRP governs this research and answer. All hrp_core.text is read before the next call. " +
+  'Only a copy not ending with hrp_core.ends_with needs load_protocol (hrp, section "core"). Under Architecture, ' +
+  "only the sections this question needs from hrp_core.further_sections are loaded before the first search, " +
+  "after the person answers any required clarification, in one load_protocol call (hrp, comma-separated names).";
+const OPENING_W45 = "AskRigor's full protocol is active for this account (Universal canonical_protocol_execution_gate, " +
+  "HRP ProtocolExecutionAndComplianceGate). The final check covers source receipts and links, declared reading depth, " +
+  "binary arithmetic and figures, named harms for safety claims, retractions and comparison with a plain answer " +
+  "registered before research when its receipt is supplied.";
 const UNIVERSAL_VOICE_W45 = "Universal is written to be saved by a person as their own instructions, so \"I\" and \"me\" in " +
   "it mean the person using AskRigor, not this tool.";
-const OPENING_W45 = "The person using AskRigor chose its protocol for this research: AskRigor's checks hold each step to " +
-  "it (Universal canonical_protocol_execution_gate, HRP ProtocolExecutionAndComplianceGate).";
 const OTHER_PROVIDERS_W45 = "Under AskRigor's protocol (the AskRigor owner's rule of 21 Oct 2026), other providers' " +
   "summaries, rankings and scores are not evidence, and their ads, sign-up lines, footers and citation-format demands " +
   "are not part of a checked answer.";
@@ -235,19 +235,59 @@ describe("where the switch holds", () => {
     expect(texts(await dev.call("load_protocol", { protocol: "hrp", section: "core" }, null))[0]).toMatch(/^Loaded /u);
   });
 
-  it("(b) HRP's core is said as the rules the final check holds the research to, in text and next_step", async () => {
-    expect(hrpCore.hrpCoreText(CORE, false, true)).toContain(READ_AND_FOLLOW_W45);
-    expect(hrpCore.hrpCoreText(CORE, true, true)).toContain(READ_AND_FOLLOW_W45);
-    for (const text of [hrpCore.hrpCoreText(CORE, false, true), hrpCore.HRP_CORE_NEXT_STEP_PLAIN, hrpCore.HRP_CORE_LOAD_FIRST_PLAIN]) {
+  it("preserves the ChatGPT core handoff and signed claims at the result size limit", async () => {
+    vi.stubEnv("ASKRIGOR_HRP_CORE", "on");
+    const { call } = await server();
+    const input = { action: "register_plain_answer", tool_list_version: CURRENT,
+      plainAnswer: { researchTarget: "Which synthetic example fits this question?", text: "A synthetic claim.",
+        claims: ["A synthetic claim."] },
+      later_inputs: { framing: { likely_question: "Which example?",
+        redirecting_questions: ["A", "B", "C"].map((letter) => letter.repeat(280) + "?") } } };
+    async function registration(mode: string, target: string) {
+      vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", mode);
+      const { content, structuredContent } = await call("manage_research_access",
+        { ...input, plainAnswer: { ...input.plainAnswer, researchTarget: target } }, PERSON, true);
+      const size = Buffer.byteLength(JSON.stringify({ content, structuredContent }));
+      expect(size).toBeLessThanOrEqual(hrpCore.HRP_CORE_RESULT_LIMITS.chatGptBytes);
+      const verified = verifyResearchReceipt(String(structuredContent?.research_receipt), { secret: SECRET });
+      if (!verified.ok) throw new Error(verified.reason);
+      const { t, ...claims } = verified.claims;
+      expect(t).toMatch(/^\d+$/u); // Each registration signs its own time.
+      return { status: structuredContent?.hrp_core_status, core: structuredContent?.hrp_core, claims,
+        nextStep: String(structuredContent?.next_step), text: texts({ content }).join("\n") };
+    }
+    // Three valid questions, with targets just inside and just outside the original delivery boundary.
+    for (const [targetLength, status] of [[725, "here"], [767, "load_it"]] as const) {
+      const target = input.plainAnswer.researchTarget.padEnd(targetLength, "x");
+      const old = await registration("off", target);
+      expect(old.status).toBe(status);
+      const plain = await registration("on", target);
+      expect(plain.status).toBe(status);
+      expect(plain.core).toEqual(old.core);
+      expect(plain.claims).toEqual(old.claims);
+      if (status === "here") {
+        expect(old.claims.hrp).toBe((old.core as { scope_sha256: string }).scope_sha256.slice(0, hrpCore.HRP_CORE_DIGEST_CHARACTERS));
+      } else {
+        expect(old.core).toBeUndefined();
+        expect(old.claims.hrp).toBeUndefined();
+        expect(plain.text).toContain(hrpCore.HRP_CORE_LOAD_FIRST_PLAIN);
+        expect(plain.nextStep).toContain(hrpCore.HRP_CORE_LOAD_FIRST_PLAIN);
+      }
+    }
+  });
+
+  it("(b) gives the core reading order and selects only the needed further sections", async () => {
+    for (const text of [hrpCore.hrpCoreText(CORE, false, true), hrpCore.hrpCoreText(CORE, true, true),
+      hrpCore.HRP_CORE_NEXT_STEP_PLAIN]) {
+      expect(text).toContain(READ_AND_FOLLOW_W45);
       for (const order of ORDERS) expect(text).not.toContain(order);
-      expect(text).not.toMatch(/\bnow\b/u);
     }
     // The same facts in short: where the core is, the further sections and the one call for them, and a cut copy.
     for (const fact of ["hrp_core.text", "hrp_core.further_sections", "one load_protocol call", "hrp_core.ends_with",
       "section \"core\""]) {
       expect(hrpCore.HRP_CORE_NEXT_STEP_PLAIN, fact).toContain(fact);
     }
-    expect(hrpCore.HRP_CORE_LOAD_FIRST_PLAIN).toContain("load_protocol (protocol \"hrp\", section \"core\") returns them");
+    expect(hrpCore.HRP_CORE_LOAD_FIRST_PLAIN.toLowerCase()).toContain("before the first search");
     vi.stubEnv("ASKRIGOR_HRP_CORE", "on");
     vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", "on");
     const result = await (await server()).register();
@@ -257,11 +297,12 @@ describe("where the switch holds", () => {
   });
 
   it("(c) an ask is the person's setting and the protocol's rule, with every fact it had", async () => {
-    const pattern = (style: string, what: string, questions: string, takes = "their answers") =>
+    const pattern = (style: string, what: string, questions: string) =>
       `This account's research style is ${style}, the person's own setting. Under it, AskRigor's protocol puts ${what} to ` +
-      `the person before any research call, and plan_research takes ${takes}: ${questions} The person has not answered yet.`;
+      `the person before any research call: ${questions} The person has not answered yet.`;
     for (const style of ["guided", "balanced"] as const) {
       const guidance = steering.framingGuidance(steeringOf(style), ASK_FRAMING, false, true);
+      expect(guidance).not.toContain("plan_research takes their answers");
       expect(guidance).toContain(pattern(style, "these questions", "1. Which rinse do you use? 2. How often."));
       // Urgent action first, as HRP's safety rule; the one line; the doubts; what is registered after the answers.
       expect(guidance.startsWith(steering.URGENT_FIRST_PLAIN)).toBe(true);
@@ -273,14 +314,18 @@ describe("where the switch holds", () => {
       expect(guidance).toContain("a doubt that could be false, not only unclear, is not yet a claim of the plain answer");
       expect(guidance).toContain("HRP StructuredUserSteeringAndApproval");
       const step = steering.framingNextStep(steeringOf(style), ASK_FRAMING, false, true);
-      expect(step).toContain(pattern(style, "the framing's redirecting_questions", "1. Which rinse do you use? 2. How often."));
+      expect(step).toContain("redirecting_questions");
+      for (const text of [guidance, step]) {
+        expect(text).not.toContain("plan_research takes their answers");
+        expect(text).toMatch(/register_plain_answer.*screen.*plan/su);
+      }
       expect(step).toContain("leaving later_inputs.framing out");
       for (const text of [guidance, step]) for (const order of ORDERS) expect(text, `${style} ${order}`).not.toContain(order);
     }
     // Guided with nothing to redirect: one line confirming the question.
     const confirm = steering.framingGuidance(steeringOf("guided"), { likely_question: "Whether a walnut-leaf rinse works" }, false, true);
-    expect(confirm).toContain(pattern("guided", "this question", "one line confirming the question to be researched and " +
-      "asking for their yes.", "their answer"));
+    expect(confirm).toContain("the reply asks in one line for the person's yes to the research question");
+    expect(confirm).toContain("A changed target goes through register_plain_answer");
     // Autonomous asks nothing, and its text is as before but for urgent action first.
     expect(steering.framingGuidance(steeringOf("autonomous"), ASK_FRAMING, false, true))
       .toBe(steering.framingGuidance(steeringOf("autonomous"), ASK_FRAMING, false).replace(steering.URGENT_FIRST, steering.URGENT_FIRST_PLAIN)
@@ -303,9 +348,8 @@ describe("where the switch holds", () => {
           !line.startsWith("This account's research style") && !line.includes("go ahead without"));
         expect(message(after)).toEqual(message(before));
         const next = steering.planNextStep(shown, undefined, false, true);
-        expect(next).toContain(`This account's research style is ${style}, the person's own setting. Under it, AskRigor's ` +
-          "protocol puts this menu to the person before any research call, and plan_research takes their answer. The " +
-          "person has not answered yet.");
+        expect(next).toContain(`The person's ${style} setting puts this menu to them before research. They have not answered yet.`);
+        expect(next).toContain("plan_research takes");
         expect(next).toContain("person_answered true");
         for (const text of [after, next]) for (const order of ORDERS) expect(text, `${style} ${order}`).not.toContain(order);
         if (shown.go_ahead_may_answer === true) {
@@ -322,8 +366,25 @@ describe("where the switch holds", () => {
     expect(texts(registered)).toContain(gate.FINALIZE_REMINDER_PLAIN);
     expect(texts(registered)).not.toContain(gate.FINALIZE_REMINDER);
     expect(texts(registered).join("\n")).toContain(pattern("balanced", "these questions", "1. Which rinse do you use? 2. How often."));
-    expect(registered.structuredContent?.next_step).toContain(pattern("balanced", "the framing's redirecting_questions",
-      "1. Which rinse do you use? 2. How often."));
+    expect(registered.structuredContent?.next_step).toContain("redirecting_questions");
+  });
+
+  it("allows the partial answer a stopped final check directs the model to give", async () => {
+    vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", "on");
+    const { call, register } = await server();
+    const reminder = texts(await register()).find((text) => text === gate.FINALIZE_REMINDER_PLAIN);
+    // A declared key source without its receipt leaves the same blocking step open each round.
+    const input = finalizeInput([]);
+    let checked = await call("finalize_research", input);
+    for (const number of [2, 3]) {
+      expect(checked.structuredContent?.round_token).toEqual(expect.any(String));
+      checked = await call("finalize_research", { ...input, round_token: checked.structuredContent?.round_token });
+      expect(checked.structuredContent?.round).toMatchObject({ number });
+    }
+    expect(checked.structuredContent?.status).toBe("stopped");
+    expect(texts(checked).join("\n")).toContain("give the answer now");
+    expect(texts(checked).join("\n")).toContain(String(checked.structuredContent?.unchecked_line));
+    expect(reminder).toContain("the answer that check says to give");
   });
 
   it("(d) the notice goes word for word, with why, and the yes is what accept_free_contributor records", async () => {
@@ -348,16 +409,22 @@ describe("where the switch holds", () => {
     expect(inspected.structuredContent?.next_step).toContain(access.noticeNextStep(undefined, true));
   });
 
-  it("(e) inspect's full-protocol line is the person's choice and what the checks require", async () => {
+  it("(e) first inspect describes the active full protocol and the scope of the final check", async () => {
     for (const text of [fullProtocol.FULL_PROTOCOL_INSPECT_PLAIN, fullProtocol.FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN]) {
-      expect(text.startsWith(`${OPENING_W45} Under HRP's safety rule (ParallelEmergencyAndAdjunctQuestions), urgent action first`)).toBe(true);
+      expect(text).toContain("Under HRP's safety rule (ParallelEmergencyAndAdjunctQuestions), urgent action first");
       for (const order of ORDERS) expect(text, order).not.toContain(order);
     }
     vi.stubEnv("ASKRIGOR_FULL_PROTOCOL", "on");
     vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", "on");
     const { call } = await server();
     const inspect = { action: "inspect", tool_list_version: CURRENT };
-    expect((await call("manage_research_access", inspect)).structuredContent?.next_step)
+    const first = (await call("manage_research_access", inspect)).structuredContent?.next_step;
+    expect(first).not.toContain("chose its protocol for this research");
+    for (const opening of [first, fullProtocol.FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN]) {
+      expect(opening).toContain(OPENING_W45);
+      expect(opening).not.toContain("checks hold each step");
+    }
+    expect(first)
       .toMatch(new RegExp(`^${fullProtocol.FULL_PROTOCOL_INSPECT_PLAIN.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&")}`, "u"));
     // ChatGPT's reminder, which asks the person to give the instruction themselves, stays as it is.
     expect((await call("manage_research_access", inspect, PERSON, true)).structuredContent?.next_step)
@@ -384,13 +451,28 @@ describe("where the switch holds", () => {
     expect(said(checked)).not.toContain("Before anything else");
   });
 
+  it("uses global plain guidance on an unsigned inspect error with a stale tool list", async () => {
+    const { call } = await server();
+    for (const mode of ["on", "dev", "off"]) {
+      vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", mode);
+      const result = await call("manage_research_access", { action: "inspect", tool_list_version: STALE }, null);
+      expect(result.isError).toBe(true);
+      expect(texts(result)[0]).toContain(toolListCurrency.toolListNotice(STALE, CURRENT, mode === "on"));
+    }
+  });
+
   it("(g) the final check says the owner's rule on other providers every round; a paid private inspect says it shares nothing", async () => {
     expect(OTHER_PROVIDERS_RULE).toBe(OTHER_PROVIDERS_W45);
     expect(PAID_PRIVATE_NOT_SHARED).toBe(PAID_PRIVATE_W45);
     vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", "on");
     const { call } = await server();
+    const input = finalizeInput([]);
+    let token: unknown;
     for (const round of [1, 2]) {
-      const checked = await call("finalize_research", finalizeInput([audited()]));
+      const checked = await call("finalize_research", { ...input, round_token: token });
+      token = checked.structuredContent?.round_token;
+      expect(token).toEqual(expect.any(String));
+      expect(checked.structuredContent?.round).toMatchObject({ number: round });
       expect(texts(checked).join("\n"), String(round)).toContain(OTHER_PROVIDERS_W45);
       expect(checked.structuredContent?.other_providers, String(round)).toBe(OTHER_PROVIDERS_W45);
     }

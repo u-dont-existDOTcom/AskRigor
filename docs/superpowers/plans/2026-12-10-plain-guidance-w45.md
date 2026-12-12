@@ -26,21 +26,17 @@ user's voice; exact words only where the text says why.
   page <n> of <m>, exact canonical bytes: the rules AskRigor's checks hold this account's research to.", then, for
   Universal only, who "I" and "me" are; the next page is "load_protocol with ... page <n> returns the next page." No
   byte, hash or structured field changes.
-- **(b) HRP's core** (`hrp-core.ts`): `READ_AND_FOLLOW_PLAIN` in the task's words; `HRP_CORE_NEXT_STEP_PLAIN` and
-  `HRP_CORE_LOAD_FIRST_PLAIN` say the same in short.
-- **(c) The asks** (`research-steering.ts`): `framingGuidance` and `framingNextStep` (the framing's questions, and guided's
-  one line), `GO_AHEAD_BEFORE_ASK_PLAIN`, the ask line of `planResearchText` (in place of `askReason` + `ASK_NOW`) and the
-  ask of `planNextStep`, each in the pattern "This account's research style is <style>, the person's own setting. Under
-  it, AskRigor's protocol puts <the questions> to the person before any research call, and plan_research takes their
-  answers: <questions>. The person has not answered yet." Urgent action first (`URGENT_FIRST_PLAIN`), the one line, the
-  doubts and what is registered after the answer are kept; `ASK_HOLDS_RESEARCH` says why the reply holds no research
-  call, as HRP StructuredUserSteeringAndApproval says it. `FINALIZE_REMINDER_PLAIN` (`research-finalization-gate.ts`)
-  replaces the reminder after a research result (`withPlainFinalizeReminder`), no longer than the old one.
+- **(b) HRP's core** (`hrp-core.ts`): text and `next_step` give the reading order, how to recognize a cut copy,
+  and how to select only the further sections the question needs. Registration and planning use the original
+  result's size to decide whether to hand over the core. Both wordings must fit the client's limit.
+- **(c) The asks** (`research-steering.ts`): framing answers that change the research target go through
+  `register_plain_answer` before screening and planning. The answer to an actual menu goes to `plan_research`.
+  The reply keeps urgent action first, the one line and the premise doubts. `FINALIZE_REMINDER_PLAIN`
+  (`research-finalization-gate.ts`) allows the answer the check directs, including a partial answer when it stops.
 - **(d) The notice** (`noticeNextStep`): the notice, the agreement and the failed-searches question word for word, with
   the reason the task gives for each.
 - **(e) The full-protocol line** (`full-protocol.ts`): `FULL_PROTOCOL_INSPECT_PLAIN` and
-  `FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN`, opening with the person's choice of protocol and saying the rest as what the
-  protocol and the checks require. `FULL_PROTOCOL_CHATGPT` and the old texts are unchanged.
+  `FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN`, naming the account's active configuration and the six blocking checks. `FULL_PROTOCOL_CHATGPT` and the old texts are unchanged.
 - **(f) The tool-list notice** (`tool-list-currency.ts`): "... so the person can refresh it: "<sentence>"", in results and
   in the final check's step.
 - **(g)** `finalize_research`'s text and `other_providers` (runtime only, like `evidence_explorer`) give the owner's rule
@@ -52,7 +48,7 @@ user's voice; exact words only where the text says why.
 `tests/plain-guidance.test.ts`: with the switch off (unset, off, empty, trial, any other value, and dev for a call with
 no account) every changed text equals main's (`tests/fixtures/plain-guidance/main-texts.json`, computed on main by
 `tests/fixtures/plain-guidance/cases.ts`); results gain none of the new texts off or for an account dev does not hold
-for; and with it on, each point's words, as the task gives them.
+for. The switch-on cases exercise the wording, core handoff, stopped check and round-token continuation.
 
 ## Not done
 

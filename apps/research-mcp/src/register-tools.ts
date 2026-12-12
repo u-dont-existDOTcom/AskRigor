@@ -2551,7 +2551,7 @@ function defineResearchOperations(
       hrpCoreFor: (accountKey, devAccount) => switchHoldsFor(options, "hrpCore", accountKey, devAccount),
       fullProtocolFor: (accountKey, devAccount) => switchHoldsFor(options, "fullProtocol", accountKey, devAccount),
       // W45 (plain-guidance.ts): this account's results read as reference, not orders.
-      plainGuidance: (_accountKey, devAccount) => plainGuidanceHolds(plainGuidanceModeFromEnv(), devAccount),
+      plainGuidance: (extra) => plainGuidanceForCall(options, extra),
       hrpCoreReceipt: protocolCoreReceipt,
       // Promise P90: AskRigor's own plan reaches for evidence one step away, on an account that has it.
       indirectEvidence: (accountKey, devAccount) => switchHoldsFor(options, "indirectEvidence", accountKey, devAccount),
@@ -3938,7 +3938,7 @@ function plainGuidanceForCall(options: RegisterToolsOptions, extra: ResearchOper
   const mode = plainGuidanceModeFromEnv();
   if (mode !== "dev") return mode === "on";
   const accountKey = callAccountKey(extra, options.researchContributorAccessService);
-  return accountKey !== undefined && isDevAccount(accountKey, devAccountKeysFromEnv());
+  return plainGuidanceHolds(mode, accountKey !== undefined && isDevAccount(accountKey, devAccountKeysFromEnv()));
 }
 
 /**
