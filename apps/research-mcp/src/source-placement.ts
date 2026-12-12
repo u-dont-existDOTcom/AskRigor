@@ -12,7 +12,8 @@ import {
  * check never calls this module. It measures, on saved drafts, how often each of two exact placement rules would:
  *
  * - same_line: the reading's words sit on a line that shows the source's own label or link, or on the line after one;
- * - first_line: they sit on the first line that shows the source's label or link, or on the line after it.
+ * - first_line: they sit on the first line showing the declared label, or the line after it. A source with no visible
+ *   declared label uses its identifier, link or marker.
  *
  * Lines are the draft's own lines, blank ones left out, so "the line after" is the next line with text (a table's next
  * row, a list item's child, the next paragraph). Matching is exact, by form, in any language: both sides are compared
@@ -33,6 +34,7 @@ export type Placement = typeof PLACEMENTS[number];
 export interface PlacementSource {
   /** The source's own label, link or marker, any of which shows it on a line (a name, an identifier, an address). */
   labels: readonly string[];
+  firstLabel?: string;
   /** The words that say how it was read (a declared quote, or the bracket words AskRigor gives it). */
   readings: readonly string[];
 }
@@ -62,10 +64,12 @@ export function sourcePlacement(lines: readonly string[], source: PlacementSourc
   if (labelLines.length === 0) return { shown: false, same_line: "missing", first_line: "missing" };
   if (readingLines.size === 0) return { shown: true, same_line: "missing", first_line: "missing" };
   const beside = (index: number) => readingLines.has(index) || readingLines.has(index + 1);
+  const label = form(source.firstLabel ?? "");
+  const firstLabel = label === "" ? -1 : folded.findIndex((line) => line.includes(label));
   return {
     shown: true,
     same_line: labelLines.some(beside) ? "beside" : "elsewhere",
-    first_line: beside(labelLines[0]!) ? "beside" : "elsewhere"
+    first_line: beside(firstLabel >= 0 ? firstLabel : labelLines[0]!) ? "beside" : "elsewhere"
   };
 }
 
@@ -109,8 +113,9 @@ export function draftPlacement(draft: PlacementDraft, index = 0, atlasPublicOrig
   const text = draft.answer_draft;
   const lines = placementLines(text);
   const entries = [...(draft.source_reading ?? []), ...(draft.later_inputs?.source_reading ?? [])];
-  const quotesFor = (source: string) => entries.filter((entry) => entry.source.trim().toLowerCase() ===
-    source.trim().toLowerCase()).map(({ quote }) => quote);
+  const quotesFor = (source: string, keySource = false) => entries.filter((entry) => keySource
+    ? entry.source.trim().toLowerCase() === source.trim().toLowerCase() : entry.source.trim() === source.trim())
+    .map(({ quote }) => quote).filter((quote) => quote.trim() !== "");
   const keySources = draft.key_sources ?? [];
   const keyLinked = (link: string) => keySources.some(({ id }) => id.trim() !== "" &&
     link.toLowerCase().includes(id.trim().toLowerCase()));
@@ -124,19 +129,19 @@ export function draftPlacement(draft: PlacementDraft, index = 0, atlasPublicOrig
     const found = sourcePlacement(lines, placement);
     if (found.shown) sources.push({ kind, source, same_line: found.same_line, first_line: found.first_line });
   };
-  for (const { id, read_depth: depth } of keySources) {
+  for (const { id, answer_marker: label, read_depth: depth } of keySources) {
     const reading = (ANSWER_READINGS as readonly string[]).includes(depth ?? "") ? depth as AnswerReading : undefined;
-    // A key source is shown where the draft shows its identifier, as text or in a link, as the final check finds it
-    // cited; its answer_marker alone is not read, since a common word ("Study") would show it on unrelated lines.
+    const quotes = quotesFor(id, true);
+    const defaultWords = reading === undefined ? [] : [bracketWords(reading), ANSWER_READING_LABELS[reading]];
     add("key_source", id, {
-      labels: [id],
-      readings: [...quotesFor(id),
-        ...(reading === undefined ? [] : [bracketWords(reading), ANSWER_READING_LABELS[reading]])]
+      labels: label ? [id, label] : [id], ...(label ? { firstLabel: label } : {}),
+      readings: quotes.length > 0 ? quotes : defaultWords
     });
   }
   for (const source of [...new Set(unrecorded)]) {
+    const quotes = quotesFor(source);
     add(isLink(source) ? "unrecorded_link" : "marker", source,
-      { labels: [source], readings: [...quotesFor(source), ...ownWords] });
+      { labels: [source], readings: quotes.length > 0 ? quotes : ownWords });
   }
   const rules = (test: (placement: Placement) => boolean) => Object.fromEntries(PLACEMENT_RULES.map((rule) =>
     [rule, sources.some((source) => test(source[rule]))])) as Record<PlacementRule, boolean>;

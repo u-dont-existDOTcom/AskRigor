@@ -127,6 +127,32 @@ describe("a saved draft's sources", () => {
     });
   });
 
+  it("measures the first visible key-source label even when its link appears on a different line", () => {
+    const quote = "only the published abstract";
+    const key_sources = [{ id: DOI, answer_marker: "Orchard trial" }];
+    const source_reading = [{ source: DOI, quote }];
+    for (const reference of ["", `\nReferences\n[1]: https://doi.org/${DOI}`]) {
+      const answer_draft = `**Orchard trial** (${quote}) sets out its result.${reference}`;
+      expect(draftPlacement({ answer_draft, key_sources, source_reading }).sources).toEqual([
+        { kind: "key_source", source: DOI, same_line: "beside", first_line: "beside" }
+      ]);
+    }
+    const answer_draft = `https://doi.org/${DOI} (${quote})\nBackground.\n**Orchard trial**\nResults follow.`;
+    expect(draftPlacement({ answer_draft, key_sources, source_reading }).sources[0])
+      .toMatchObject({ same_line: "beside", first_line: "elsewhere" });
+  });
+
+  it("does not credit one link with another link's reading when each declares its own words", () => {
+    const other = "https://notes.example.net/update";
+    const quote = ownBracketWords("own_search_result");
+    const answer_draft = `[Update](${other}).\n[First](${BLOG}) (${OWN}).\nBackground.\n${quote}.`;
+    const source_reading = [{ source: BLOG, quote: OWN }, { source: other, quote }];
+    expect(draftPlacement({ answer_draft, source_reading }).sources).toEqual([
+      { kind: "unrecorded_link", source: other, same_line: "elsewhere", first_line: "elsewhere" },
+      { kind: "unrecorded_link", source: BLOG, same_line: "beside", first_line: "beside" }
+    ]);
+  });
+
   it("is never called by the final check: the placement hold is not built", () => {
     for (const file of ["research-finalization-gate.ts", "own-account-readings.ts", "gemini-final-check.ts"]) {
       const text = readFileSync(new URL(`../apps/research-mcp/src/${file}`, import.meta.url), "utf8");
