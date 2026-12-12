@@ -112,6 +112,8 @@ const MUTATING_ANNOTATIONS = {
 };
 // The owner's review withdraws findings and, with decision 7, forgets cards (Atlas phase 2, owner choice 6a).
 const OWNER_REVIEW_ANNOTATIONS = { ...MUTATING_ANNOTATIONS, destructiveHint: true };
+// Bug report ARL-0131: the version tool's title and safe-to-repeat mark, in annotations of its own.
+const PROTOCOL_MANIFEST_ANNOTATIONS = { ...READ_ONLY_ANNOTATIONS, idempotentHint: true, title: "AskRigor protocol versions" };
 
 const clients: Client[] = [];
 const clinicalFixture = (name: string) =>
@@ -147,6 +149,7 @@ describe("AskRigor MCP tools", () => {
       expect(tools.map(({ annotations }) => annotations)).toEqual(
         TOOL_NAMES.map((name) => name === "review_research_contribution"
           ? OWNER_REVIEW_ANNOTATIONS
+          : name === "get_protocol_manifest" ? PROTOCOL_MANIFEST_ANNOTATIONS
           : [
             "manage_research_access",
             "submit_research_contribution",

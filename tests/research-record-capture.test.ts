@@ -2,11 +2,22 @@ import { createHash } from "node:crypto";
 import { mkdtemp, readFile, readdir, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it, vi } from "vitest";
-import type { ResearchRecordEntry } from "@askrigor/evidence-repository";
+import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
+import type { JSONRPCMessage } from "@modelcontextprotocol/sdk/types.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { InMemoryResearchContributorAccessStore, ResearchContributorAccessService, RESEARCH_USE_NOTICE_VERSION,
+  type ResearchErrorLogEntry, type ResearchFullCallLogEntry, type ResearchRecordEntry,
+  type ResearchRecordStep } from "@askrigor/evidence-repository";
 import { ResearchRecordCapture, RESEARCH_RECORD_WRITE_WARNING, researchRecordGrouping } from
   "../apps/research-mcp/src/research-record-capture.js";
-import { RESEARCH_NOTE_GUIDANCE, researchRecordNote } from "../apps/research-mcp/src/research-record-note.js";
+import { RESEARCH_NOTE_GUIDANCE, researchRecordNote, withoutResearchRecordInputs } from
+  "../apps/research-mcp/src/research-record-note.js";
+import { ResearchErrorLogTransport } from "../apps/research-mcp/src/research-error-log-transport.js";
+import { createAskRigorServer } from "../apps/research-mcp/src/server.js";
+import { researchRecordAttachment } from "../apps/research-mcp/src/atlas/research-record-download.js";
+import { reconstructResearchStep, renderResearchRecordStep } from
+  "../apps/research-mcp/src/atlas/research-record-reconstruction.js";
+import { reconstructResearchRecord } from "../scripts/reconstruct-research-record.mts";
 import { finalizeResearch } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 
@@ -362,5 +373,188 @@ describe("durable research record capture", () => {
     expect(await record.finished(base, {}, [])).toBe(RESEARCH_RECORD_WRITE_WARNING);
     expect(noteFailure).toHaveBeenCalledWith(accountKey, false, receivedAt, append.mock.calls[0]![0].callId, false, false);
     commit();
+  });
+});
+
+// Owner answer 484b (10 Dec 2026): Gemini's tool list has no later_inputs, so a Gemini note comes as a top-level
+// research_note, as owner answer 456 1a published Gemini's other later input. The runtime reads it on every route.
+describe("a note sent as a top-level research_note", () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+  const note = "The trial's masking was described in its methods. Next: its harms table. https://example.org listed two arms.";
+  const args = { protocol: "hrp", section: "index" };
+
+  it.each([true, false])("keeps a refused call's note out of both diagnostic logs (recording %s)", async (recording) => {
+    const service = new ResearchContributorAccessService({
+      store: new InMemoryResearchContributorAccessStore(), identitySecret: Buffer.alloc(32, 37),
+    });
+    const subject = "synthetic-refusal-test";
+    await service.acceptFreeContributor(subject, { noticeVersion: RESEARCH_USE_NOTICE_VERSION,
+      eligibleDeidentifiedResearchContributionRequired: true, prohibitedPrivateAndRawContentExcluded: true,
+      proposalReviewAndNoAuthorityAcknowledged: true, paidPrivateAlternativeAcknowledged: true });
+    const key = service.accountKeyForSubject(subject);
+    expect(await service.setKeepFullCallLog(key, true)).toBe(true);
+    const secret = "synthetic-private-token";
+    for (const route of ["/mcp", "/mcp/claude", "/mcp/gemini"] as const) {
+      const anonymous: ResearchErrorLogEntry[] = [];
+      const full: ResearchFullCallLogEntry[] = [];
+      const rows: ResearchRecordEntry[] = [];
+      const record = new ResearchRecordCapture({ preference: async () => recording,
+        append: async row => { rows.push(row); return true; }, noteFailure: vi.fn() });
+      const transport = new ResearchErrorLogTransport({ record: async row => { anonymous.push(row); }, sweep: async () => 0 },
+        route, service, undefined, { record: async row => { full.push(row); return true; }, sweep: async () => 0 },
+        { accountKey: key, scrub: [secret] }, record);
+      try {
+        await transport.refuse({ jsonrpc: "2.0", id: 1, method: "tools/call", params: {
+          name: "search_pubmed", arguments: { query: "synthetic", research_note: note + " " + secret },
+        } });
+        await vi.waitFor(() => { expect(full).toHaveLength(1); expect(anonymous).toHaveLength(1); });
+        expect(full[0]).toMatchObject({ tool: "search_pubmed", route, outcome: "refused" });
+        expect(JSON.parse(full[0]!.payload).arguments).toEqual({ query: "synthetic" });
+        expect(anonymous[0]).toMatchObject({ tool: "search_pubmed", route, kind: "auth_refused" });
+        for (const forbidden of ["research_note", note, secret]) {
+          expect(JSON.stringify([anonymous, full])).not.toContain(forbidden);
+        }
+        expect(rows).toHaveLength(recording ? 1 : 0);
+        if (recording) expect(rows[0]).toMatchObject({ tool: "search_pubmed", route, outcome: "refused",
+          arguments: { query: "synthetic", research_note: note + " [auth omitted]" } });
+      } finally { await transport.close(); }
+    }
+  });
+
+  async function geminiCall(callArgs: Record<string, unknown>, recording = true) {
+    const rows: ResearchRecordEntry[] = [];
+    const logged: ResearchErrorLogEntry[] = [];
+    const record = new ResearchRecordCapture({ preference: async () => recording,
+      append: async (row) => { rows.push(row); return true; }, noteFailure: vi.fn() });
+    // A slow call, so the independent error log writes its entry too.
+    const transport = new ResearchErrorLogTransport({ record: async (entry) => { logged.push(entry); }, sweep: async () => 0 },
+      "/mcp/gemini", undefined, { receivedAt: new Date(receivedAt), started: performance.now() - 10_001 }, undefined,
+      { accountKey }, record);
+    // What the SDK, and so the tool, receives: observed between the transport's own handling and the server.
+    const dispatched: JSONRPCMessage[] = [];
+    const start = transport.start.bind(transport);
+    transport.start = async () => {
+      const dispatch = transport.onmessage;
+      transport.onmessage = (message, extra) => { dispatched.push(message); dispatch?.(message, extra); };
+      return start();
+    };
+    vi.restoreAllMocks();
+    const sent = vi.spyOn(StreamableHTTPServerTransport.prototype, "send").mockResolvedValue();
+    const server = createAskRigorServer("gemini", { mcpSurface: "/mcp/gemini", geminiFinalCheckMode: "on" });
+    try {
+      await server.connect(transport);
+      transport.onmessage?.({ jsonrpc: "2.0", method: "tools/call", id: 1,
+        params: { name: "load_protocol", arguments: callArgs } });
+      await vi.waitFor(() => expect(sent).toHaveBeenCalledOnce());
+      const reply = sent.mock.calls[0]![0] as { result: { content: Array<{ text?: string }>; structuredContent: Record<string, unknown> } };
+      return { rows, logged, dispatched, result: reply.result };
+    } finally {
+      await server.close();
+    }
+  }
+  const step = (row: ResearchRecordEntry): ResearchRecordStep => ({ id: "1", receivedAt: row.receivedAt, route: row.route,
+    app: row.app, tool: row.tool, outcome: row.outcome, arguments: row.arguments, result: row.result, cut: false });
+  const withoutNotice = ({ structuredContent, content }: { structuredContent: Record<string, unknown>;
+    content: Array<{ text?: string }> }) => {
+    const { research_record_guidance: notice, ...fields } = structuredContent;
+    return { fields, content: content.filter(({ text }) => text !== notice &&
+      !(typeof text === "string" && text.startsWith("{") && text.includes("research_record_guidance"))) };
+  };
+
+  it("on Gemini, runs the tool exactly as without it, keeps the step with it, and shows it as a ChatGPT note is shown", async () => {
+    const plain = await geminiCall(args);
+    const noted = await geminiCall({ ...args, research_note: note });
+    expect(plain.result.structuredContent).toMatchObject({ ok: true, protocol: "hrp" });
+    expect(withoutNotice(noted.result)).toEqual(withoutNotice(plain.result));
+    expect((noted.dispatched[0] as { params: { arguments: unknown } }).params.arguments).toEqual(args);
+    await vi.waitFor(() => expect(noted.logged).toHaveLength(1));
+    expect(JSON.stringify(noted.logged)).not.toContain("masking");
+    expect(plain.result.structuredContent.research_record_guidance)
+      .toBe("This step was kept in your research record without an AI note, which this tool does not yet request.");
+    const notice = "This step was kept in your research record with the AI's note.";
+    expect(noted.result.structuredContent.research_record_guidance).toBe(notice);
+    expect(noted.rows).toHaveLength(1);
+    const row = noted.rows[0]!;
+    expect(row).toMatchObject({ app: "gemini", route: "/mcp/gemini", tool: "load_protocol", arguments: { ...args, research_note: note },
+      result: { structuredContent: { research_record_guidance: notice } } });
+    expect(researchRecordNote(row.arguments)).toEqual({ note });
+
+    // The record and its download read it exactly as they read ChatGPT's or Claude's later_inputs.research_note.
+    const chatGpt = { ...step(row), app: "chatgpt", route: "/mcp", arguments: { ...args, later_inputs: { research_note: note } } };
+    const fields = ({ note: shown, notePreviewEnd }: ReturnType<typeof reconstructResearchStep>) =>
+      ({ text: shown?.text, notePreviewEnd });
+    expect(fields(reconstructResearchStep(step(row)))).toEqual(fields(reconstructResearchStep(chatGpt)));
+    expect(renderResearchRecordStep(step(row), 1)).toContain("Note\n    > " + note);
+    const parts: string[] = [];
+    for await (const part of researchRecordAttachment("all", 1, null, async function* () { yield step(row); })) parts.push(part);
+    const rebuilt = reconstructResearchRecord(parts.join(""));
+    expect(rebuilt.notes.map(({ text }) => text)).toEqual([note]);
+    expect(rebuilt.steps[0]?.arguments).toEqual({ ...args, research_note: note });
+  });
+
+  // Owner answer 499a (11 Dec 2026): only Gemini's six literature tools publish research_note.
+  it("says which Gemini steps were kept without a note their tool takes", async () => {
+    const record = new ResearchRecordCapture({ preference: async () => true, append: async () => true, noteFailure: vi.fn() });
+    const gemini = { ...base, route: "/mcp/gemini", app: "gemini" };
+    for (const tool of ["search_pubmed", "search_europe_pmc", "acquire_open_full_text", "continue_open_full_text",
+      "validate_study_method_audit", "validate_review_method_audit"]) {
+      expect(await record.finished({ ...gemini, tool }, {}, [])).toBe("This step was kept in your research record without an AI note.");
+    }
+    for (const tool of ["fetch_pubmed_record", "load_protocol", "search_youtube"]) {
+      expect(await record.finished({ ...gemini, tool }, {}, []))
+        .toBe("This step was kept in your research record without an AI note, which this tool does not yet request.");
+    }
+  });
+
+  it("keeps a note that is not text in the complete arguments, as for the other apps", async () => {
+    const value = { mistake: true };
+    const { rows, result, dispatched } = await geminiCall({ ...args, research_note: value });
+    expect(result.structuredContent.research_record_guidance)
+      .toBe("This step was kept in your research record with the submitted non-text note value in the complete arguments.");
+    expect(rows[0]?.arguments).toEqual({ ...args, research_note: value });
+    expect(researchRecordNote(rows[0]?.arguments)).toEqual({ invalid: true });
+    expect((dispatched[0] as { params: { arguments: unknown } }).params.arguments).toEqual(args);
+  });
+
+  it("keeps a note over 8,000 characters whole, with its preview cut on a code-point boundary", async () => {
+    const long = "💡".repeat(8_001);
+    const { rows, result } = await geminiCall({ ...args, research_note: long });
+    expect(result.structuredContent.research_record_guidance).toBe("This step was kept in your research record with the " +
+      "complete AI note, shown up to 8,000 characters in the readable download.");
+    expect((rows[0]?.arguments as { research_note: string }).research_note).toBe(long);
+    expect(researchRecordNote(rows[0]?.arguments)).toEqual({ note: long, previewEnd: 16_000 });
+    expect(renderResearchRecordStep(step(rows[0]!), 1)).toContain("[Note cut at 8,000 characters in this preview.");
+  });
+
+  it("keeps no note for an account whose record is off, and the tool still runs without it", async () => {
+    const { rows, result, dispatched } = await geminiCall({ ...args, research_note: note }, false);
+    expect(rows).toEqual([]);
+    expect(result.structuredContent).not.toHaveProperty("research_record_guidance");
+    expect(result.structuredContent.ok).toBe(true);
+    expect((dispatched[0] as { params: { arguments: unknown } }).params.arguments).toEqual(args);
+  });
+
+  it("leaves ChatGPT's and Claude's later_inputs notes as they were, and shows later_inputs' note when both are given", async () => {
+    expect(researchRecordNote({ later_inputs: { research_note: note } })).toEqual({ note });
+    expect(researchRecordNote({ research_note: note })).toEqual({ note });
+    expect(researchRecordNote({ research_note: 7, later_inputs: { research_note: note } })).toEqual({ note });
+    expect(researchRecordNote({ query: "x", later_inputs: { doi: "10.1000/x" } })).toEqual({});
+    expect(withoutResearchRecordInputs({ query: "x", later_inputs: { research_note: note, research_id: "id", doi: "10.1000/x" } }))
+      .toEqual({ query: "x", later_inputs: { doi: "10.1000/x" } });
+    expect(withoutResearchRecordInputs({ query: "x", later_inputs: { research_note: note } })).toEqual({ query: "x" });
+    expect(withoutResearchRecordInputs({ query: "x", research_note: note, later_inputs: { doi: "10.1000/x" } }))
+      .toEqual({ query: "x", later_inputs: { doi: "10.1000/x" } });
+    expect(withoutResearchRecordInputs({ query: "x", research_note: note, later_inputs: { research_id: "id" } }))
+      .toEqual({ query: "x" });
+    const unchanged = { query: "x", later_inputs: { doi: "10.1000/x" } };
+    expect(withoutResearchRecordInputs(unchanged)).toBe(unchanged);
+    const entries: ResearchRecordEntry[] = [];
+    const record = new ResearchRecordCapture({ preference: async () => true,
+      append: async (entry) => { entries.push(entry); return true; }, noteFailure: vi.fn() });
+    for (const route of ["/mcp", "/mcp/claude"]) {
+      const response = await record.finished({ ...base, route, arguments: { query: "paper", later_inputs: { research_note: note } } }, {}, []);
+      expect(response).toBe("This step was kept in your research record.\n" + RESEARCH_NOTE_GUIDANCE);
+      expect(researchRecordNote(entries.at(-1)!.arguments)).toEqual({ note });
+    }
   });
 });

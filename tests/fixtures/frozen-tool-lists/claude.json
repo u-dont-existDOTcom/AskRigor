@@ -1,6 +1,7 @@
 [
   {
     "name": "get_protocol_manifest",
+    "title": "AskRigor protocol versions",
     "description": "Lists canonical protocol identity, SHA-256 metadata, running versions and the finalize_research input contract version.",
     "inputSchema": {
       "type": "object",
@@ -146,8 +147,10 @@
       "additionalProperties": true
     },
     "annotations": {
+      "title": "AskRigor protocol versions",
       "readOnlyHint": true,
       "destructiveHint": false,
+      "idempotentHint": true,
       "openWorldHint": false
     },
     "execution": {
@@ -1284,7 +1287,7 @@
         "doi": {
           "type": "string",
           "maxLength": 2048,
-          "pattern": "^(?:[Hh][Tt][Tt][Pp][Ss]?:\\/\\/(?:[Dd][Xx]\\.)?[Dd][Oo][Ii]\\.[Oo][Rr][Gg]\\/)?10\\.\\d{4,9}\\/[!#$%&'*+\\-._;()/:A-Za-z0-9]+$"
+          "pattern": "^(?:[Hh][Tt][Tt][Pp][Ss]?:\\/\\/(?:[Dd][Xx]\\.)?[Dd][Oo][Ii]\\.[Oo][Rr][Gg]\\/)?10\\.\\d{4,9}\\/[!#$%&'*+\\-._;()/:<>A-Za-z0-9]+$"
         },
         "pmcid": {
           "type": "string",
@@ -19322,7 +19325,7 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 300,
-                "description": "DOI, PMID or PMCID."
+                "description": "DOI, PMID or PMCID, or the link of a forum thread read here with read_forum_thread."
               },
               "status": {
                 "type": "string",
@@ -20553,7 +20556,7 @@
                 "maxLength": 1000
               },
               "sources": {
-                "description": "What backs it: studies audited in full text here (DOI, PMID or PMCID), videos whose comments were read here (video ID), or, for a claim about what people report, forum threads read here (the link community_searches threads_read gives); left out for a first-turn correction backed by the answer's own sentence, or when its sentence is one absence_claims or a correction the research found also declares.",
+                "description": "List studies audited in full text here (DOI, PMID or PMCID), videos whose comments were read here (video ID), or, for a claim about what people report, forum threads read here (the link community_searches threads_read gives). You may omit sources if answer_quote matches the quote in absence_claims and you give its backing. For support_not_located, pass the literature search receipt. For other states, list the studies in that claim and pass their full-text method audit receipts. For direct_null_evidence or bounded_exclusion, include the estimate and its interval in the quote. You may also omit sources if answer_quote matches the change in corrections and you declare by_user false because the research found the error.",
                 "maxItems": 10,
                 "type": "array",
                 "items": {

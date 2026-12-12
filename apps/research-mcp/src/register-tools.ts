@@ -1063,6 +1063,13 @@ const MUTATING_ANNOTATIONS: ToolAnnotations = {
 };
 // The owner's review takes findings down and, with decision 7, forgets cards: destructive (owner choice 6a).
 const OWNER_REVIEW_ANNOTATIONS: ToolAnnotations = { ...MUTATING_ANNOTATIONS, destructiveHint: true };
+// Bug report ARL-0131: the version tool had no title and was not marked as safe to repeat. Its own annotations object,
+// so the tools that share READ_ONLY_ANNOTATIONS keep theirs. The title is also the tool's own title, which the SDK
+// publishes beside its name; Gemini's catalog carries annotations only (gemini-tool-catalog.ts).
+export const PROTOCOL_MANIFEST_TITLE = "AskRigor protocol versions";
+const PROTOCOL_MANIFEST_ANNOTATIONS: ToolAnnotations = {
+  ...READ_ONLY_ANNOTATIONS, idempotentHint: true, title: PROTOCOL_MANIFEST_TITLE,
+};
 const DEFAULT_PUBMED_PAGE_SIZE = 20;
 const MAX_PUBMED_PAGE_SIZE = 100;
 const DEFAULT_EUROPE_PMC_PAGE_SIZE = 20;
@@ -1329,6 +1336,7 @@ function defineResearchOperations(
   registrar: Pick<McpServer, "registerTool">,
   options: RegisterToolsOptions,
 ): void {
+  const doiSurface = (extra: unknown): McpSurface | "action" => isActionCall(extra) ? "action" : options.mcpSurface ?? "/mcp";
   const communityResearchReminder = options.mcpSurface === "/mcp/gemini"
     ? COMMUNITY_RESEARCH_REMINDER_GEMINI : COMMUNITY_RESEARCH_REMINDER;
   const geminiOwnYoutubeSearch = geminiPublishes("search_youtube", "candidate_list", options.geminiFinalCheckEnabled === true)
@@ -1342,6 +1350,7 @@ function defineResearchOperations(
   registrar.registerTool(
     "get_protocol_manifest",
     {
+      title: PROTOCOL_MANIFEST_TITLE,
       // Owner answer 189a supersedes the 2026-10-03 request for versions in the plugin panel's tool description.
       // Versions remain in the handshake and this tool's result; the cached tool definition stays fixed.
       description: "Lists canonical protocol identity, SHA-256 metadata, running versions and the finalize_research input contract version.",
@@ -1362,7 +1371,7 @@ function defineResearchOperations(
         connection: researchConnectionSchema.optional(),
         error: errorSchema.optional()
       },
-      annotations: READ_ONLY_ANNOTATIONS
+      annotations: PROTOCOL_MANIFEST_ANNOTATIONS
     },
     async ({ protocol, tool_list_version }, extra) => {
       let running_versions = options.runningVersions;
@@ -1625,7 +1634,7 @@ function defineResearchOperations(
       outputSchema: pubmedSearchEnvelopeSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async (args) => {
+    async (args, extra) => {
       const { query, date_range, page_size, cursor } = args;
       // AskRigor#527: the open discovery search's mark and its order (later inputs). PubMed sorts by date only.
       const { discovery, sort } = discoverySearchInputs(args);
@@ -1634,7 +1643,7 @@ function defineResearchOperations(
         const search = pubmedSearch(query, date_range, cursor, applied);
         const result = await readSmallSearchWhole(await search(page_size), cursor === undefined, pubmedTotal, search);
         const total = pubmedTotal(result);
-        return withResearchReceipt(pubmedToolResult(pubmedSearchText(result, total) +
+        return withResearchReceipt(pubmedToolResult(pubmedSearchText(result, total, doiSurface(extra)) +
             discoverySearchText("PubMed", sort, applied, discovery), result),
           literatureSearchReceipt("pubmed", query, result, total, date_range,
             { discovery, sort: applied, later: cursor !== undefined }));
@@ -1658,7 +1667,7 @@ function defineResearchOperations(
       outputSchema: pubmedRecordEnvelopeSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ pmid }) => {
+    async ({ pmid }, extra) => {
       try {
         const result = await fetchPubmedRecord(pmid, ncbiConfig());
         // The receipt records whether PubMed lists a DOI or a PMC copy, which
@@ -1677,7 +1686,7 @@ function defineResearchOperations(
           abstract ? "abstract_only" : "metadata_only", options.mcpSurface !== "/mcp/gemini")}`;
         return withResearchReceipt(pubmedToolResult(
           `PubMed record ${pmid} retrieval finished with access status ${result.access_status}.${reading}` +
-            angleBracketDoiNote(result.data),
+            angleBracketDoiNote(result.data, doiSurface(extra)),
           result
         ), receipt);
       } catch (error) {
@@ -1725,11 +1734,11 @@ function defineResearchOperations(
         // A search Europe PMC did not answer, in words PubMed reads too, is answered from PubMed by AskRigor itself.
         const instead = literatureOutage("europe_pmc", result.error) && cursor === undefined && !europePmcOnlySyntax(query)
           ? await searchPubmedInstead(query, date_range, page_size) : undefined;
-        if (instead !== undefined) return europePmcFromPubmed(result, query, date_range, instead, isActionCall(extra));
+        if (instead !== undefined) return europePmcFromPubmed(result, query, date_range, instead, doiSurface(extra));
         const total = europePmcTotal(result);
         return withResearchReceipt(europePmcToolResult(
           `Europe PMC search returned ${result.pagination.returned} record(s); access status ${result.access_status}.` +
-            smallLiteratureSearchNote(total) + literatureOutageNote("europe_pmc", result.error) + angleBracketDoiNote(result.data) +
+            smallLiteratureSearchNote(total) + literatureOutageNote("europe_pmc", result.error) + angleBracketDoiNote(result.data, doiSurface(extra)) +
             discoverySearchText("Europe PMC", sort, sort, discovery),
           { ...result, ...scope }
         ), literatureSearchReceipt("europepmc", query, result, total, date_range,
@@ -1827,7 +1836,7 @@ function defineResearchOperations(
       outputSchema: doiResolutionEnvelopeSchema.extend(RESEARCH_RECEIPT_OUTPUT_SHAPE),
       annotations: READ_ONLY_ANNOTATIONS
     },
-    async ({ doi_or_citation }) => {
+    async ({ doi_or_citation }, extra) => {
       try {
         let result = await resolveDoi(doi_or_citation, crossrefConfig());
         // Only 404 and 429 were exposed in the tool result before status was preserved for diagnostics.
@@ -1843,7 +1852,7 @@ function defineResearchOperations(
         // Tie the page the DOI is registered to, so finalize_research can
         // accept a key study linked by that page.
         return withResearchReceipt(crossrefToolResult(
-          `Crossref DOI resolution finished with access status ${result.access_status}.${angleBracketDoiNote(result.data)}`,
+          `Crossref DOI resolution finished with access status ${result.access_status}.${angleBracketDoiNote(result.data, doiSurface(extra))}`,
           result
         ), typeof resolvedDoi === "string" && candidate?.landing_url !== undefined
           ? researchReceipt("doi_resolution", { doi: resolvedDoi.toLowerCase(), url: candidate.landing_url })
@@ -4316,9 +4325,9 @@ const pubmedTotal = (page: { raw_metadata?: unknown }): number | undefined =>
   (page.raw_metadata as { total_count?: number } | undefined)?.total_count;
 
 /** What a PubMed search's result says first. */
-function pubmedSearchText(result: PubmedSearchPage, total: number | undefined): string {
+function pubmedSearchText(result: PubmedSearchPage, total: number | undefined, surface: McpSurface | "action"): string {
   return `PubMed search returned ${result.pagination.returned} PMID record(s); access status ${result.access_status}.` +
-    smallLiteratureSearchNote(total) + literatureOutageNote("pubmed", result.error) + angleBracketDoiNote(result.data);
+    smallLiteratureSearchNote(total) + literatureOutageNote("pubmed", result.error) + angleBracketDoiNote(result.data, surface);
 }
 
 /**
@@ -4359,16 +4368,16 @@ function europePmcFromPubmed(
   query: string,
   dateRange: { start: string; end: string } | undefined,
   { result, total }: PubmedInstead,
-  actionCall: boolean
+  surface: McpSurface | "action"
 ): CallToolResult {
   const receipt = literatureSearchReceipt("pubmed", query, result, total, dateRange);
   const note = PUBMED_INSTEAD_NOTE + (result.pagination.next_cursor === undefined ? "" : PUBMED_INSTEAD_NEXT_PAGE);
   return withResearchReceipt(successfulToolResult(
     `Europe PMC search returned ${failed.pagination.returned} record(s); access status ${failed.access_status}.` +
-      `${note} ${pubmedSearchText(result, total)}`,
+      `${note} ${pubmedSearchText(result, total, surface)}`,
     // The Custom GPT's Actions return no receipt (actions/research-routes.ts leaves out the result's own).
     { ...failed, pubmed_search_instead: { note: note.trim(), ...result,
-      ...(receipt === undefined || actionCall ? {} : { research_receipt: receipt }) } }
+      ...(receipt === undefined || surface === "action" ? {} : { research_receipt: receipt }) } }
   ), receipt);
 }
 
@@ -5828,11 +5837,12 @@ function youtubeCommunityAuditBudgets() {
 /**
  * The note for a literature result that lists a DOI with "<" or ">", as older SICI-form DOIs have (the owner regressions on
  * #412's build, judged 6 Nov 2026: q126-42-group-average found a Wiley DOI in a Europe PMC search, and the app refused it
- * at acquire_open_full_text's published doi pattern before the call reached AskRigor). The same DOI percent-escaped fits
- * that pattern, and AskRigor reads it as the DOI; its newer form in later_inputs takes it as it is. Exact: the
- * characters decide; nothing else is read.
+ * at acquire_open_full_text's published doi pattern before the call reached AskRigor). The published pattern takes them
+ * since the research record's refresh (owner answer 484b). The escaped DOI also fits the older pattern. The main and
+ * Claude lists offer later_inputs.doi, while Gemini has always taken the raw DOI.
  */
-export function angleBracketDoiNote(data: unknown): string {
+export function angleBracketDoiNote(data: unknown, surface: McpSurface | "action" = "/mcp"): string {
+  if (surface === "/mcp/gemini") return ""; // Both Gemini catalogs have always accepted the raw DOI.
   const records = Array.isArray(data) ? data : [data];
   const dois = [...new Set(records.flatMap((record): unknown[] => {
     if (record === null || typeof record !== "object") return [];
@@ -5841,9 +5851,9 @@ export function angleBracketDoiNote(data: unknown): string {
       ? candidates.map((candidate: unknown) => (candidate as { doi?: unknown } | null)?.doi) : [])];
   }).filter((doi): doi is string => typeof doi === "string" && /[<>]/u.test(doi)))];
   if (dois.length === 0) return "";
-  return ` ${dois.length === 1 ? "A DOI listed here has" : "DOIs listed here have"} "<" or ">", which ` +
-    "acquire_open_full_text's published doi pattern refuses: give it there with %3C for \"<\" and %3E for \">\" (" +
-    `${dois.slice(0, 3).map(escapedDoi).join(", ")}), which AskRigor reads as the DOI, or as it is in later_inputs.doi.`;
+  return ' If your app refuses a DOI with angle brackets in acquire_open_full_text, use %3C for "<" and %3E for ">" (' +
+    dois.slice(0, 3).map(escapedDoi).join(", ") + ")." +
+    (surface === "action" ? "" : " If your tool list includes later_inputs, you can also put the original DOI in later_inputs.doi.");
 }
 
 function pubmedToolResult(

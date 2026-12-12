@@ -4,6 +4,7 @@ import { mkdir, open, opendir, unlink } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { ResearchRecordEntry, ResearchRecordStore } from "@askrigor/evidence-repository";
 import { withinDeadline } from "./deadline.js";
+import { GEMINI_NOTE_TOOLS } from "./gemini-published-inputs.js";
 import { fullCallLogByDefault, scrubResearchJson } from "./research-full-call-log.js";
 import { FINALIZE_RESEARCH_CONTRACT, parseFinalizeResearchInput } from "./research-finalization-gate.js";
 import { plainAnswerAccountBinding, RESEARCH_RECEIPT_MAX_CHARACTERS, researchReceiptSecretFromEnv, verifyResearchReceipt } from "./research-receipts.js";
@@ -260,7 +261,9 @@ export class ResearchRecordCapture {
         if (note.invalid) notice = kept + " with the submitted non-text note value in the complete arguments.";
         else if (note.previewEnd !== undefined) notice = kept + " with the complete AI note, shown up to 8,000 characters in the readable download.";
         else if (note.note !== undefined) notice = kept + " with the AI's note.";
-        else notice = kept + " without an AI note, which this app does not yet request.";
+        // Owner answer 499a: Gemini's six literature tools publish research_note; its other tools do not.
+        else if ((GEMINI_NOTE_TOOLS as readonly string[]).includes(call.tool)) notice = kept + " without an AI note.";
+        else notice = kept + " without an AI note, which this tool does not yet request.";
       }
       if (registering && !gemini && grouping.registration) {
         const signing = researchReceiptSecretFromEnv(this.options.env);

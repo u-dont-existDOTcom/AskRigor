@@ -477,7 +477,8 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const enabled = await list(devToken);
     const enabledList = JSON.parse(enabled).result;
     expect(enabledList.tools).toHaveLength(24);
-    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBe(24_484);
+    // Owner answer 499a: the AI's note on six literature tools (24,484 bytes before).
+    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBe(24_688);
     expect(await list(ordinaryToken)).toBe(baseline);
     expect(await research()).toBe(baselineResearch);
     expect(await research("cached-run")).toBe(baselineWithRun);

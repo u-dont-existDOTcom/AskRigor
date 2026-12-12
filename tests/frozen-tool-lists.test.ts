@@ -89,6 +89,9 @@ describe("recorded tool definitions: a change rewrites the fixtures and costs ea
       for (const property of Object.keys(published.properties ?? {})) {
         // Gemini's authenticated dispatch consumes run before calling the shared tool schema.
         if (surface === "gemini" && property === "run" && isGeminiRunTool(tool.name)) continue;
+        // AskRigor keeps the AI's note for the research record and removes it before any tool sees it
+        // (withoutResearchRecordInputs).
+        if (surface === "gemini" && property === "research_note") continue;
         expect(Object.hasOwn(runtime.properties!, property), `${surface}/${tool.name}/${property}`).toBe(true);
       }
       if (slimCheck) continue;
@@ -115,7 +118,8 @@ describe("recorded tool definitions: a change rewrites the fixtures and costs ea
     }
     if (surface !== "gemini") expect(omitted).toEqual([]);
     else {
-      expect(Buffer.byteLength(JSON.stringify({ tools }))).toBeLessThan(24_500);
+      // Owner answer 499a raised the budget of the catalog with the final check on from 24,500 bytes.
+      expect(Buffer.byteLength(JSON.stringify({ tools }))).toBeLessThan(24_700);
       // Exact omissions are part of the frozen served catalog and are reported at freeze/closeout.
       expect(omitted).toEqual(JSON.parse(await readFile(frozenToolListPath(surface), "utf8"))
         .filter((tool: { inputSchema: { properties: object } }) => !Object.hasOwn(tool.inputSchema.properties, "later_inputs"))

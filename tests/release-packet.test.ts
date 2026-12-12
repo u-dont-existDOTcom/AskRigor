@@ -650,7 +650,8 @@ describe("AskRigor public-review packet", () => {
         },
         execution: { taskSupport: "forbidden" }
       });
-      expect(tool.title).toBeUndefined();
+      // Bug report ARL-0131: only the version tool has a title, which its annotations repeat.
+      expect(tool.title).toBe(tool.name === "get_protocol_manifest" ? "AskRigor protocol versions" : undefined);
       const security = [
         "review_evidence_gap_submissions",
         "review_research_contribution",
@@ -670,7 +671,8 @@ describe("AskRigor public-review packet", () => {
         } : {}),
       });
       expect(Object.keys(tool).filter((key) => tool[key] !== undefined).sort()).toEqual([
-        "_meta", "annotations", "description", "execution", "inputSchema", "name", "outputSchema"
+        "_meta", "annotations", "description", "execution", "inputSchema", "name", "outputSchema",
+        ...(tool.name === "get_protocol_manifest" ? ["title"] : []),
       ]);
     }
 
