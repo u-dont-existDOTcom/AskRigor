@@ -1,8 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import pg from "pg";
@@ -14,12 +14,14 @@ import {
   READ_KEY, WRITE_KEY, credentialFile, makeCertificate, runScript, scriptEnvironment, startFakeS3, toolPath,
 } from "./helpers/offsite-backup-fixtures.js";
 
-// Owner decision 501b, end to end with real PostgreSQL, pg_dump, pg_restore, age and curl: the migrated schema with
-// synthetic rows in a kept table and in each left-out log goes out locked through the fake bucket, comes back with the
-// read key, unlocks with the identity and restores into a second, empty database, where every kept table matches and
-// the left-out logs are empty. Then, with the copy hidden and its manifest overwritten as a stolen server key could do,
-// the run's own versions restore into a third. Last, with one left-out log dropped from the source, as in a database
-// that predates it, a new copy restores into a fourth and the restore names the missing log. Run only with
+// Owner decisions 501b and 508, end to end with real PostgreSQL, pg_dump, pg_restore, tar, age and curl: the migrated
+// schema with synthetic rows in a kept table, in each left-out log and in Gemini's sign-in links goes out locked through
+// the fake bucket, with invented secret files beside it, comes back with the read key, unlocks with the identity and
+// restores into a second, empty database, where every kept table matches and the left-out tables are empty; the secret
+// files unlock into a new private directory, byte for byte. Then, with the copy hidden and its manifest overwritten as a
+// stolen server key could do, the run's own versions restore into a third and unlock the secrets again. Last, with one
+// left-out log dropped from the source, as in a database that predates it, a new copy restores into a fourth and the
+// restore names the missing log. Run only with
 // ASKRIGOR_OFFSITE_BACKUP_PG_URL, a superuser URL for a throwaway server on 127.0.0.1 where the database
 // askrigor_living_evidence (the backup script's own name for it) does not exist yet. The three recovery databases get
 // names unique to this run. The test drops only the databases it created, and the role askrigor_reader only if it
@@ -32,7 +34,17 @@ const TARGET = `offsite_restore_check${RUN_SUFFIX}`;
 const RECOVERED = `offsite_restore_version${RUN_SUFFIX}`;
 const WITHOUT_LOG = `offsite_restore_absent${RUN_SUFFIX}`;
 const ROLE = "askrigor_reader";
-const LEFT_OUT = ["research_error_log", "research_full_call_log", "research_full_call_log_erasures"];
+const LEFT_OUT = ["research_error_log", "research_full_call_log", "research_full_call_log_erasures", "gemini_oauth_store"];
+// The server's secret files the copy sends (owner decision 508, 3c), with invented values, under a directory that stands
+// in for the server's root.
+const SECRET_CONTENT: Record<string, string> = {
+  "/opt/askrigor/runtime.env": "ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL=plantedRealRunIdentityVb4\n",
+  "/opt/askrigor/secrets/living-evidence-migrator-password": "plantedRealRunMigratorTn7\n",
+  "/opt/askrigor/secrets/living-evidence-reader-password": "plantedRealRunReaderJw2\n",
+  "/opt/askrigor/secrets/evidence-gap-intake-password": "plantedRealRunIntakeQs9\n",
+  "/opt/askrigor/secrets/research-access-password": "plantedRealRunAccessMf3\n",
+  "/opt/askrigor/secrets/research-review-password": "plantedRealRunReviewYk6\n",
+};
 const FIXTURE = `
 INSERT INTO living_evidence.research_use_accounts (account_key,status,mode,activated_at,created_at,updated_at)
 VALUES (repeat('d',64),'ACTIVE','PAID_PRIVATE',now(),now(),now());
@@ -46,6 +58,9 @@ INSERT INTO living_evidence.research_error_log (received_at,duration_ms,tool,out
 VALUES (now(),12000,'search_pubmed','error','chatgpt','[]','/mcp','source_timeout','pubmed','{"sentinel":"synthetic error-log sentinel"}');
 INSERT INTO living_evidence.research_full_call_log_erasures (account_key,call_id,expires_at)
 VALUES (repeat('d',64),'00000000-0000-4000-8000-000000000501',now() + interval '30 days');
+INSERT INTO living_evidence.gemini_oauth_store (model,key,payload,expires_at)
+VALUES ('AccessToken',decode(repeat('ab',32),'hex'),convert_to('synthetic gemini sign-in sentinel ' || repeat('x',8),'UTF8'),
+  now() + interval '1 hour');
 `;
 // Replaces only the host's Compose hop and the trusted machine's container hop. Everything behind them is real.
 const DOCKER = `#!/usr/bin/env bash
@@ -67,7 +82,7 @@ PGHOST=127.0.0.1 exec "\${arguments[@]}"
 `;
 
 describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real PostgreSQL and age", () => {
-  it("restores every kept table exactly and every left-out log empty, also from a hidden run's versions",
+  it("restores every kept table exactly and every left-out table empty, and unlocks the secrets, also from a hidden run's versions",
     { timeout: 300_000 }, async () => {
     const url = new URL(URL_TEXT!);
     expect(["127.0.0.1", "localhost"]).toContain(url.hostname);
@@ -110,12 +125,27 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
       writeFileSync(join(work, "creds", "offsite-s3"), credentialFile(s3.port, WRITE_KEY), { mode: 0o600 });
       writeFileSync(join(work, "cfg", "read"), credentialFile(s3.port, READ_KEY), { mode: 0o600 });
       writeFileSync(join(work, "cfg", "password"), password + "\n", { mode: 0o600 });
+      for (const [file, text] of Object.entries(SECRET_CONTENT)) {
+        mkdirSync(join(work, "root", dirname(file)), { recursive: true, mode: 0o700 });
+        writeFileSync(join(work, "root", file), text, { mode: file.endsWith("-password") ? 0o440 : 0o600 });
+      }
+      // The unlocked files: only their user may enter the directory, each file only its user's, byte for byte.
+      const expectUnlocked = (directory: string) => {
+        expect(statSync(directory).mode & 0o777).toBe(0o700);
+        expect(readdirSync(directory).sort()).toEqual(Object.keys(SECRET_CONTENT).map((file) => file.split("/").at(-1)!).sort());
+        for (const [file, text] of Object.entries(SECRET_CONTENT)) {
+          const unlocked = join(directory, file.split("/").at(-1)!);
+          expect(readFileSync(unlocked, "utf8"), file).toBe(text);
+          expect(statSync(unlocked).mode & 0o777, file).toBe(0o600);
+        }
+      };
       const env = scriptEnvironment({
         PATH: `${join(work, "bin")}:${process.env.PATH}`, CURL_CA_BUNDLE: certificate.cert, TMPDIR: join(work, "tmp"),
         STATE_DIRECTORY: join(work, "state"), CREDENTIALS_DIRECTORY: join(work, "creds"),
         ASKRIGOR_OFFSITE_BACKUP_RECIPIENTS: join(work, "cfg", "recipient"),
         ASKRIGOR_OFFSITE_BACKUP_CREDENTIAL_SOURCE: join(work, "cfg", "offsite-backup-s3"),
         ASKRIGOR_OFFSITE_BACKUP_TEST_OWNER_UID: String(process.getuid?.() ?? 0),
+        ASKRIGOR_OFFSITE_BACKUP_TEST_SECRET_ROOT: join(work, "root"),
         POSTGRES_USER: user, POSTGRES_PASSWORD_FILE: join(work, "cfg", "password"), PGPORT: url.port || "5432",
         PGPASSWORD: password, RESTORE_USER: user,
       });
@@ -126,8 +156,14 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
       const [locked] = [...s3.objects.entries()].filter(([key]) => key.endsWith(".pgdump.age"));
       expect(locked).toBeDefined();
       expect(locked![1].subarray(0, 21).toString("latin1")).toBe("age-encryption.org/v1");
-      for (const sentinel of ["kept-row sentinel", "full-call-log sentinel", "error-log sentinel"]) {
+      for (const sentinel of ["kept-row sentinel", "full-call-log sentinel", "error-log sentinel", "gemini sign-in sentinel"]) {
         expect(locked![1].toString("latin1")).not.toContain(sentinel);
+      }
+      const [lockedSecrets] = [...s3.objects.entries()].filter(([key]) => key.endsWith("/server-secrets.tar.age"));
+      expect(lockedSecrets).toBeDefined();
+      expect(lockedSecrets![1].subarray(0, 21).toString("latin1")).toBe("age-encryption.org/v1");
+      for (const value of Object.values(SECRET_CONTENT)) {
+        expect(lockedSecrets![1].toString("latin1")).not.toContain(value.trim().split("=").at(-1)!);
       }
       const opened = spawnSync(toolPath("age"), ["--decrypt", "--identity", join(work, "cfg", "identity")],
         { input: locked![1] });
@@ -138,10 +174,18 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
       expect(restored.stderr).toBe("");
       expect(restored.status).toBe(0);
       expect(restored.stdout).toMatch(new RegExp(`^Restored copy \\d{4}-\\d{2}-\\d{2}T\\d{6}Z of askrigor_living_evidence into ${TARGET}: `
-        + "\\d+ tables, latest migration \\d{4}_[a-z0-9_]+, and the 3 logs that stay out of backups are empty\\.\\n"
+        + "\\d+ tables, latest migration \\d{4}_[a-z0-9_]+, and the 4 tables left out of the copy are empty\\.\\n"
         + "The table count, the latest migration and which core tables exist match the manifest\\.\\n", "u"));
       // The kept row is in the copy, and the manifest counted it.
       expect(restored.stdout).toContain("\n  living_evidence.research_record_steps 1 1\n");
+      // The secret files, unlocked with the real identity into a new directory.
+      const unlocked = await runScript(script("restore-offsite-backup.sh"),
+        ["restore-secrets", join(work, "cfg", "read"), join(work, "cfg", "identity"), "latest", join(work, "unlocked")], env);
+      expect(unlocked.stderr).toBe("");
+      expect(unlocked.status).toBe(0);
+      expect(unlocked.stdout).toMatch(/^Unlocked the server's secrets from copy \d{4}-\d{2}-\d{2}T\d{6}Z into .*: 6 files, readable only by you\.\n/u);
+      for (const value of Object.values(SECRET_CONTENT)) expect(unlocked.stdout).not.toContain(value.trim().split("=").at(-1)!);
+      expectUnlocked(join(work, "unlocked"));
 
       const target = new pg.Client({ connectionString: at(TARGET) });
       await target.connect();
@@ -177,6 +221,12 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
       expect(recovered.stderr).toBe("");
       expect(recovered.status).toBe(0);
       expect(recovered.stdout.replace(RECOVERED, TARGET)).toBe(restored.stdout);
+      const unlockedAgain = await runScript(script("restore-offsite-backup.sh"), ["restore-secrets-version",
+        `--uploaded-before=${new Date(Date.now() + 1000).toISOString().replace(/\.\d+Z$/u, "Z")}`, join(work, "cfg", "read"),
+        join(work, "cfg", "identity"), run, manifestVersion, join(work, "unlocked-by-version")], env);
+      expect(unlockedAgain.stderr).toBe("");
+      expect(unlockedAgain.status).toBe(0);
+      expectUnlocked(join(work, "unlocked-by-version"));
 
       // A source without one of the left-out logs: the copy restores and the summary names the missing log, where a
       // single statement that both checked and counted it failed on PostgreSQL's lookup of the missing table.
@@ -191,7 +241,7 @@ describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real Post
         ["restore", join(work, "cfg", "read"), join(work, "cfg", "identity"), "latest", WITHOUT_LOG], env);
       expect(without.stderr).toBe("");
       expect(without.status).toBe(0);
-      expect(without.stdout).toMatch(/, and the logs that stay out of backups are empty or not in this copy \(not in it: living_evidence\.research_full_call_log_erasures\)\.\n/u);
+      expect(without.stdout).toMatch(/, and the tables left out of the copy are empty or not in this copy \(not in it: living_evidence\.research_full_call_log_erasures\)\.\n/u);
     } finally {
       await s3.close();
       for (const database of created) await admin.query(`DROP DATABASE IF EXISTS ${database} WITH (FORCE)`);

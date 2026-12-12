@@ -1,11 +1,11 @@
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
-  chmodSync, chownSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync,
-  writeFileSync,
+  chmodSync, chownSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync,
+  symlinkSync, writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -14,9 +14,10 @@ import {
   queryParameters, runScript, scriptEnvironment, signatureProblem, startFakeS3, toolPath, type FakeS3, type Run,
 } from "./helpers/offsite-backup-fixtures.js";
 
-// Owner decision 501b: the daily locked copy that leaves the production server for an outside bucket. Every program
-// the scripts call is real except PostgreSQL, age and the Compose hop, which stubs below stand in for; the bucket is a
-// local HTTPS server that checks each AWS signature. tests/offsite-backup.postgres.test.ts repeats the round trip with
+// Owner decision 501b: the daily locked copy that leaves the production server for an outside bucket, with the
+// server's secret files beside it (owner decision 508, 3c). Every program the scripts call is real except PostgreSQL,
+// age and the Compose hop, which stubs below stand in for; the bucket is a local HTTPS server that checks each AWS
+// signature. tests/offsite-backup.postgres.test.ts repeats the round trip with
 // real PostgreSQL and real age when a throwaway database server is configured.
 const path = (relative: string) => fileURLToPath(new URL("../" + relative, import.meta.url));
 const read = (relative: string) => readFileSync(path(relative), "utf8");
@@ -33,12 +34,14 @@ const EXCLUDED = [
   "living_evidence.research_error_log",
   "living_evidence.research_full_call_log",
   "living_evidence.research_full_call_log_erasures",
+  "living_evidence.gemini_oauth_store",
 ];
 const TOC = [
   ";", "; Archive created at 2026-12-13 03:10:02 UTC", ";     dbname: askrigor_living_evidence", ";",
   "372; 1259 23434 TABLE living_evidence research_error_log askrigor_migrator",
   "374; 1259 23475 TABLE living_evidence research_full_call_log askrigor_migrator",
   "380; 1259 23580 TABLE living_evidence research_full_call_log_erasures askrigor_migrator",
+  "385; 1259 23710 TABLE living_evidence gemini_oauth_store askrigor_migrator",
   "6137; 0 20003 TABLE DATA living_evidence schema_migrations askrigor_migrator",
   "6283; 0 23523 TABLE DATA living_evidence research_record_steps askrigor_migrator",
   "",
@@ -55,9 +58,55 @@ const FACTS = ["tables 148", "migration 0057_research_save_lock_wait",
 const MANIFEST_FACTS = ["tables askrigor_living_evidence 148", "migration askrigor_living_evidence 0057_research_save_lock_wait",
   ...CORE.map((table, index) => `rows-before-dump askrigor_living_evidence ${table} ${CORE_ROWS[index]}`)];
 
+// The server's secret files each copy sends locked (owner decision 508, 3c), under a directory that stands in for the
+// server's root, each holding invented values. Every value has letters, so the age stand-in's letter scramble never
+// leaves one readable, and none is a word the scripts or their messages use.
+const SECRET_FILES = [
+  "/opt/askrigor/runtime.env",
+  "/opt/askrigor/secrets/living-evidence-migrator-password",
+  "/opt/askrigor/secrets/living-evidence-reader-password",
+  "/opt/askrigor/secrets/evidence-gap-intake-password",
+  "/opt/askrigor/secrets/research-access-password",
+  "/opt/askrigor/secrets/research-review-password",
+];
+const SECRET_CONTENT: Record<string, string> = {
+  "/opt/askrigor/runtime.env": "ASKRIGOR_RESEARCH_IDENTITY_SECRET_BASE64URL=plantedIdentityHmacQx7Kp2Lm\n"
+    + "ASKRIGOR_EVIDENCE_GAP_ENCRYPTION_KEY_BASE64URL=plantedGapNarrativeKeyWm4Rt9\n"
+    + "ASKRIGOR_EVIDENCE_GAP_ENCRYPTION_KEY_ID=plantedGapKeyIdZc6Hy\n",
+  "/opt/askrigor/secrets/living-evidence-migrator-password": "plantedMigratorPasswordJh5Ns\n",
+  "/opt/askrigor/secrets/living-evidence-reader-password": "plantedReaderPasswordTy8Bc\n",
+  "/opt/askrigor/secrets/evidence-gap-intake-password": "plantedIntakePasswordGd3Vf\n",
+  "/opt/askrigor/secrets/research-access-password": "plantedAccessPasswordPk6Xw\n",
+  "/opt/askrigor/secrets/research-review-password": "plantedReviewPasswordLe2Qz\n",
+};
+// Files beside them that are not on the list, whose values must never leave: the backup's own storage key, another
+// file in the secrets directory, the migrator's connection file and the Claude API key.
+const UNLISTED_CONTENT: Record<string, string> = {
+  "/etc/askrigor/offsite-backup-s3": "secret_access_key=plantedUnlistedStorageKeyNv3Ab\n",
+  "/opt/askrigor/secrets/claude-api-key": "plantedUnlistedSecretsFileHu8Cd\n",
+  "/opt/askrigor/living-evidence-writer.env": "DATABASE_URL=postgres://migrator:plantedUnlistedWriterEnvKc5Ef@db/x\n",
+  "/opt/askrigor/state/claude-api/key": "plantedUnlistedClaudeKeyRd1Gh\n",
+};
+const valuesOf = (content: Record<string, string>) => Object.values(content)
+  .flatMap((text) => [...text.matchAll(/planted\w+/gu)].map(([value]) => value));
+const LISTED_VALUES = valuesOf(SECRET_CONTENT);
+const UNLISTED_VALUES = valuesOf(UNLISTED_CONTENT);
+const SECRETS = "server-secrets.tar.age";
+const STUB_HEADER = "age-encryption.org/v1 synthetic stub\n";
+
+// Every stand-in first checks that no secret value reached it through its environment.
+const ENV_CHECK = 'if [ -f "$WORK/env-needles.txt" ] && env | grep -qF -f "$WORK/env-needles.txt"; then '
+  + '(ulimit -S -f unlimited; echo leaked > "$WORK/secret-in-env"); fi';
+// No file in the backup's state directory or under the restore's temporary directory may hold a planted secret value
+// in plain: checked by the age stand-in after locking, by the curl stand-in before each request and after each python3.
+const DISK_CHECK = 'for place in "${STATE_DIRECTORY:-}" "${TMPDIR:-}"; do if [ -n "$place" ] && [ -f "$WORK/planted.txt" ] '
+  + '&& grep -rlF --devices=skip -f "$WORK/planted.txt" "$place" > /dev/null 2>&1; then '
+  + '(ulimit -S -f unlimited; echo leaked > "$WORK/secret-on-disk"); fi; done';
+
 const STUBS: Record<string, string> = {
   docker: `#!/usr/bin/env bash
 set -eu
+${ENV_CHECK}
 printf 'docker %s\\n' "$*" >> "$ARGV_LOG"
 if [[ \${1:-} == compose ]]; then
   for word in compose --project-name askrigor --file /opt/askrigor/compose.yaml --file /opt/askrigor/compose.living-evidence.yaml exec -T living-evidence-postgres; do
@@ -75,9 +124,12 @@ echo "unexpected docker call" >&2
 exit 97
 `,
   pg_dump: `#!/bin/sh
+${ENV_CHECK}
 printf 'pg_dump %s\\n' "$*" >> "$ARGV_LOG"
 if [ "$1" = --version ]; then echo "pg_dump (PostgreSQL) \${PG_DUMP_VERSION:-17.6}"; exit 0; fi
 printf '%s\\n' "$@" > "$WORK/pg_dump.args"
+# A listed secret file that goes missing while the dump runs.
+[ -z "\${REMOVE_DURING_DUMP:-}" ] || rm -f -- "$REMOVE_DURING_DUMP"
 # The password arrives through the environment from the container's secret file, never as an argument.
 [ "$PGPASSWORD" = "$(cat "$POSTGRES_PASSWORD_FILE")" ] && [ "$PGHOST" = 127.0.0.1 ] && [ "$PGUSER" = "$POSTGRES_USER" ] || exit 96
 cat "$WORK/plain.bin"
@@ -85,6 +137,7 @@ if [ "\${FAIL:-}" = dump ]; then exit 1; fi
 exit 0
 `,
   psql: `#!/bin/sh
+${ENV_CHECK}
 printf 'psql %s\\n' "$*" >> "$ARGV_LOG"
 # A database that is still starting refuses its first DB_READY_AFTER connections.
 if [ -n "\${DB_READY_AFTER:-}" ]; then
@@ -114,11 +167,14 @@ case $sql in
   *"IS NOT NULL;"*)
     for table in \${ABSENT_TABLES:-}; do case $sql in *"'$table'"*) echo f; exit 0 ;; esac; done
     echo t ;;
-  *"count(*) FROM living_evidence.research_"*) echo "\${EXCLUDED_ROWS:-0}" ;;
+  # Rows of a left-out table: EXCLUDED_ROWS in each, or one in the table ROWS_IN names.
+  *"count(*) FROM living_evidence."*)
+    case $sql in *"FROM \${ROWS_IN:-none};"*) echo 1 ;; *) echo "\${EXCLUDED_ROWS:-0}" ;; esac ;;
   *) exit 95 ;;
 esac
 `,
   pg_restore: `#!/bin/sh
+${ENV_CHECK}
 printf 'pg_restore %s\\n' "$*" >> "$ARGV_LOG"
 case "$1" in
   --version) echo "pg_restore (PostgreSQL) \${PG_RESTORE_VERSION:-17.6}" ;;
@@ -136,6 +192,7 @@ esac
 `,
   // Stands in for age: a reversible scramble, so a test can tell the locked stream from the plain one.
   age: `#!/bin/sh
+${ENV_CHECK}
 # The backup runs age under a soft file-size limit; this log is the stand-in's own, so it lifts that limit for it.
 (ulimit -S -f unlimited; printf 'age %s\\n' "$*" >> "$ARGV_LOG")
 if [ "$1" = --version ]; then echo "\${AGE_VERSION:-1.1.1}"; exit 0; fi
@@ -144,20 +201,29 @@ if [ "$1" = --encrypt ]; then
   if [ "\${FAIL:-}" = age ]; then cat > /dev/null; exit 1; fi
   # A write stopped at the file-size limit ends the stand-in with tr's status, as it ends age.
   { printf 'age-encryption.org/v1 synthetic stub\\n'; tr 'A-Za-z' 'N-ZA-Mn-za-m'; } > "$5" || exit $?
-  # At the end of its input, no file in the state directory may hold the plain dump.
+  # At the end of its input, no file in the state directory may hold the plain dump or a plain secret.
   if grep -rlF --devices=skip ${SENTINEL} "$STATE_DIRECTORY" > /dev/null 2>&1; then echo leaked > "$WORK/plain-on-disk"; fi
+  ${DISK_CHECK}
   exit 0
 fi
 if [ "$1" = --decrypt ]; then
   [ "$2" = --identity ] && [ -r "$3" ] && [ "$4" = -- ] || exit 94
+  # An identity that does not open the file.
+  if [ "\${FAIL:-}" = age-decrypt ]; then echo "age: error: no identity matched any of the recipients" >&2; exit 1; fi
   tail -n +2 "$5" | tr 'N-ZA-Mn-za-m' 'A-Za-z'
   exit 0
 fi
 exit 94
 `,
   curl: `#!/bin/sh
+${ENV_CHECK}
+${DISK_CHECK}
 # The restore runs curl under a soft file-size limit; this log is the stand-in's own, so it lifts that limit for it.
 (ulimit -S -f unlimited; printf 'curl %s\\n' "$*" >> "$ARGV_LOG")
+# With LIST_STAGING, what the backup's staging directory holds at each call, one line per call.
+if [ -n "\${LIST_STAGING:-}" ] && [ -d "$STATE_DIRECTORY/staging" ]; then
+  (ulimit -S -f unlimited; echo $(ls -A -- "$STATE_DIRECTORY/staging") >> "$WORK/staging.log")
+fi
 if [ "$1" = --version ] && [ -n "\${CURL_VERSION:-}" ]; then
   echo "curl $CURL_VERSION (x86_64-pc-linux-gnu) libcurl/$CURL_VERSION OpenSSL/3.0.13"; exit 0
 fi
@@ -180,21 +246,44 @@ exec "$REAL_CURL" "$@"
 `,
   // Reports a chosen size for the locked dump, so the single-upload limit is tested without writing 5 GB.
   stat: `#!/bin/sh
+${ENV_CHECK}
 if [ -n "\${STAT_SIZE:-}" ] && [ "$1" = -c ] && [ "$2" = %s ] && [ "$3" = -- ]; then
   case $4 in *.pgdump.age) echo "$STAT_SIZE"; exit 0 ;; esac
+fi
+# Reports another owner for the file STAT_FOREIGN names, as for a file another user owns.
+if [ -n "\${STAT_FOREIGN:-}" ] && [ "$1" = -c ] && [ "$2" = %u ] && [ "$3" = -- ] && [ "$4" = "$STAT_FOREIGN" ]; then
+  echo 65534; exit 0
 fi
 exec "$REAL_STAT" "$@"
 `,
   // Reports a chosen free space (100 GiB unless told otherwise), so no test depends on the disk it runs on.
   df: `#!/bin/sh
+${ENV_CHECK}
 if [ "\${LOW_DISK:-}" = yes ]; then available=4; else available=\${DF_AVAILABLE_KB:-104857600}; fi
 printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\\nfixture 209715200 0 %s 50%% /\\n' "$available"
 `,
   sleep: `#!/bin/sh
+${ENV_CHECK}
 printf 'sleep %s\\n' "$*" >> "$ARGV_LOG"
 `,
   date: `#!/bin/sh
+${ENV_CHECK}
 if [ -n "\${FAKE_EPOCH:-}" ] && [ "$*" = "-u +%s" ]; then echo "$FAKE_EPOCH"; else exec "$REAL_DATE" "$@"; fi
+`,
+  // The real tar, which archives the secret files; FAIL=tar stands in for a failed archive.
+  tar: `#!/bin/sh
+${ENV_CHECK}
+(ulimit -S -f unlimited; printf 'tar %s\\n' "$*" >> "$ARGV_LOG")
+if [ "\${FAIL:-}" = tar ]; then echo "tar: synthetic failure" >&2; exit 2; fi
+exec "$REAL_TAR" "$@"
+`,
+  // The real python3, which reads listings and the unlocked archive of secrets; after it ends, the disk check.
+  python3: `#!/bin/sh
+${ENV_CHECK}
+"$REAL_PYTHON3" "$@"
+status=$?
+${DISK_CHECK}
+exit $status
 `,
 };
 
@@ -202,7 +291,8 @@ let s3: FakeS3;
 let work: string;
 let certificate: { cert: string; key: string };
 const temporary: string[] = [];
-const real = { curl: toolPath("curl"), df: toolPath("df"), date: toolPath("date"), stat: toolPath("stat") };
+const real = { curl: toolPath("curl"), df: toolPath("df"), date: toolPath("date"), stat: toolPath("stat"),
+  tar: toolPath("tar"), python3: toolPath("python3") };
 const plain = "PGDMP synthetic custom-format stand-in\n"
   + Array.from({ length: 6000 }, (_, row) => `${SENTINEL} ${row} synthetic research payload\n`).join("");
 const rot13 = (text: string) => text.replace(/[A-Za-z]/gu, (c) => {
@@ -210,6 +300,23 @@ const rot13 = (text: string) => text.replace(/[A-Za-z]/gu, (c) => {
   return String.fromCharCode(((c.charCodeAt(0) - base + 13) % 26) + base);
 });
 const sha256 = (value: Buffer | string) => createHash("sha256").update(value).digest("hex");
+const rot13Bytes = (bytes: Buffer) => Buffer.from(Array.from(bytes, (byte) => (byte >= 65 && byte <= 90
+  ? ((byte - 65 + 13) % 26) + 65 : byte >= 97 && byte <= 122 ? ((byte - 97 + 13) % 26) + 97 : byte)));
+// An archive locked in the age stand-in's form, made by the real tar from files written under a directory of its own:
+// each member a file with the given content, or a link; `again` names members archived a second time.
+function lockedArchive(members: Array<[string, string | { link: string }]>, again: string[] = []): Buffer {
+  const root = mkdtempSync(join(work, "forge-"));
+  for (const [name, content] of members) {
+    mkdirSync(join(root, dirname(name)), { recursive: true });
+    if (typeof content === "string") writeFileSync(join(root, name), content, { mode: 0o600 });
+    else symlinkSync(content.link, join(root, name));
+  }
+  const made = spawnSync(real.tar, ["--create", "--file=-", "--format=ustar", "--numeric-owner", "--no-recursion",
+    `--directory=${root}`, "--", ...members.map(([name]) => name), ...again]);
+  rmSync(root, { recursive: true, force: true });
+  expect(made.status).toBe(0);
+  return Buffer.concat([Buffer.from(STUB_HEADER), rot13Bytes(made.stdout)]);
+}
 
 beforeAll(async () => {
   const shared = mkdtempSync(join(tmpdir(), "offsite-test-shared-"));
@@ -246,15 +353,25 @@ beforeEach(() => {
   writeFileSync(join(work, "cfg", "password"), DATABASE_PASSWORD + "\n", { mode: 0o600 });
   writeFileSync(join(work, "toc.txt"), TOC);
   writeFileSync(join(work, "plain.bin"), plain);
+  for (const [file, text] of Object.entries({ ...SECRET_CONTENT, ...UNLISTED_CONTENT })) {
+    mkdirSync(join(secretRoot(), dirname(file)), { recursive: true, mode: 0o700 });
+    // As on the server: runtime.env root-only, each database password also readable by PostgreSQL's group.
+    writeFileSync(join(secretRoot(), file), text, { mode: file.endsWith("-password") ? 0o440 : 0o600 });
+  }
+  writeFileSync(join(work, "planted.txt"), [...LISTED_VALUES, ...UNLISTED_VALUES].join("\n") + "\n");
+  writeFileSync(join(work, "env-needles.txt"), [...LISTED_VALUES, ...UNLISTED_VALUES, WRITE_KEY.secret, READ_KEY.secret]
+    .join("\n") + "\n");
 });
 
 const state = () => join(work, "state");
+const secretRoot = () => join(work, "root");
 function environment(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   return scriptEnvironment({
     PATH: `${join(work, "bin")}:${process.env.PATH}`,
     CURL_CA_BUNDLE: certificate.cert,
     WORK: work, ARGV_LOG: join(work, "argv.log"), TOC: join(work, "toc.txt"), TMPDIR: join(work, "tmp"),
-    REAL_CURL: real.curl, REAL_DF: real.df, REAL_DATE: real.date, REAL_STAT: real.stat,
+    REAL_CURL: real.curl, REAL_DF: real.df, REAL_DATE: real.date, REAL_STAT: real.stat, REAL_TAR: real.tar,
+    REAL_PYTHON3: real.python3, ASKRIGOR_OFFSITE_BACKUP_TEST_SECRET_ROOT: secretRoot(),
     STATE_DIRECTORY: state(), CREDENTIALS_DIRECTORY: join(work, "creds"),
     ASKRIGOR_OFFSITE_BACKUP_RECIPIENTS: join(work, "cfg", "recipient"),
     ASKRIGOR_OFFSITE_BACKUP_CREDENTIAL_SOURCE: join(work, "cfg", "offsite-backup-s3"),
@@ -269,20 +386,35 @@ const argv = () => (existsSync(join(work, "argv.log")) ? readFileSync(join(work,
 const manifestOf = (run: string) => s3.objects.get(`daily/${run}/manifest.txt`)?.toString("utf8") ?? "";
 const runs = () => [...new Set([...s3.objects.keys()].map((key) => key.split("/")[1]))].sort();
 
-// Nothing secret in any process argument, message, stamp or manifest: the key, the bucket, the endpoint, the password.
+// Nothing secret in any process argument, message, stamp, manifest or bucket object: the key, the bucket, the endpoint,
+// the password, and every planted value of the server's secret files, on the list or not. Nor in any stand-in's
+// environment.
 function expectNoSecrets(...outputs: string[]) {
   const secrets = [WRITE_KEY.secret, WRITE_KEY.id, READ_KEY.secret, READ_KEY.id, BUCKET, `127.0.0.1:${s3.port}`,
-    DATABASE_PASSWORD, "AGE-SECRET-KEY"];
+    DATABASE_PASSWORD, "AGE-SECRET-KEY", ...LISTED_VALUES, ...UNLISTED_VALUES];
   const kept = [argv(), ...outputs];
   for (const name of ["last-success", "last-manifest.txt"]) {
     if (existsSync(join(state(), name))) kept.push(readFileSync(join(state(), name), "utf8"));
   }
   for (const object of s3.objects.values()) kept.push(object.toString("latin1"));
   for (const text of kept) for (const secret of secrets) expect(text).not.toContain(secret);
+  expect(existsSync(join(work, "secret-in-env"))).toBe(false);
 }
 function expectNothingStaged() {
   expect(existsSync(join(state(), "staging"))).toBe(false);
   expect(existsSync(join(work, "plain-on-disk"))).toBe(false);
+  expect(existsSync(join(work, "secret-on-disk"))).toBe(false);
+}
+// A directory the restore unlocked the server's secrets into: only its user may enter it, and it holds exactly the
+// listed files under their last names, each only its user's, byte for byte as on the server.
+function expectUnlocked(directory: string) {
+  expect(statSync(directory).mode & 0o777).toBe(0o700);
+  expect(readdirSync(directory).sort()).toEqual(SECRET_FILES.map((file) => file.split("/").at(-1)!).sort());
+  for (const file of SECRET_FILES) {
+    const unlocked = join(directory, file.split("/").at(-1)!);
+    expect(readFileSync(unlocked, "utf8"), file).toBe(SECRET_CONTENT[file]);
+    expect(statSync(unlocked).mode & 0o777, file).toBe(0o600);
+  }
 }
 function expectRefused(result: Run, message: RegExp) {
   expect(result.status).not.toBe(0);
@@ -290,34 +422,87 @@ function expectRefused(result: Run, message: RegExp) {
   expect(s3.objects.size).toBe(0);
   expect(existsSync(join(state(), "last-success"))).toBe(false);
 }
+// A failure of the secrets part fails the run but keeps that day's database copy (owner decision 508). The run uploaded
+// its database copy and a manifest without a secrets line, wrote the success stamp and the record the alert reads,
+// first named the problem, then ended with status 4 and a last line saying both; that run's database copy restores,
+// and unlocking its secrets is refused.
+async function expectDatabaseKeptWithoutSecrets(result: Run, epoch: string, run: string, reason: string) {
+  expect(result.status).toBe(4);
+  expect(result.stdout).toBe("");
+  const locked = s3.objects.get(`daily/${run}/askrigor_living_evidence.pgdump.age`)!;
+  expect(locked.toString("utf8")).toBe(STUB_HEADER + rot13(plain));
+  expect([...s3.objects.keys()].filter((key) => key.startsWith(`daily/${run}/`)).sort())
+    .toEqual([`daily/${run}/askrigor_living_evidence.pgdump.age`, `daily/${run}/manifest.txt`]);
+  expect(manifestOf(run)).toBe([
+    "askrigor-offsite-backup 1", `run ${run}`, `created ${run.slice(0, 13)}:${run.slice(13, 15)}:${run.slice(15, 17)}Z`,
+    "pg_dump 17.6", `recipient ${RECIPIENT}`, ...EXCLUDED.map((table) => `excluded-table-data ${table}`),
+    ...MANIFEST_FACTS,
+    `file askrigor_living_evidence askrigor_living_evidence.pgdump.age ${locked.length} ${sha256(locked)}`, "",
+  ].join("\n"));
+  const lines = result.stderr.split("\n");
+  expect(lines).toContain(`${reason[0]!.toUpperCase()}${reason.slice(1)}. The server's secrets are not copied in this `
+    + "run; the database copy goes on.");
+  expect(lines.at(-1)).toBe("");
+  expect(lines.at(-2)).toBe(`Off-server locked copy ${run}: the database copy is uploaded and complete (1 database `
+    + `file(s) of ${locked.length} bytes, and the manifest), but the server's secrets were NOT copied: ${reason}. The run `
+    + "ends as failed (status 4), so the alert files an issue.");
+  expect(readFileSync(join(state(), "last-success"), "utf8")).toBe(`${epoch}\n${run}\n`);
+  expect(readFileSync(join(state(), "secrets-failed"), "utf8")).toBe(`${epoch}\n`);
+  expect(readFileSync(join(state(), "last-manifest.txt"), "utf8")).toBe(manifestOf(run));
+  expectNothingStaged();
+  expectNoSecrets(result.stdout, result.stderr);
+  const restored = await restore(["restore", join(work, "cfg", "read"), join(work, "cfg", "identity"), run, "restore_check"]);
+  expect(restored.stderr).toBe("");
+  expect(restored.status).toBe(0);
+  expect(restored.stdout).toMatch(new RegExp(`^Restored copy ${run} of askrigor_living_evidence into restore_check: `
+    + "148 tables, latest migration 0057_research_save_lock_wait, and the 4 tables left out of the copy are empty\\.\\n", "u"));
+  expect(readFileSync(join(work, "restored.bin"), "utf8")).toBe(plain);
+  const unlocked = await restore(["restore-secrets", join(work, "cfg", "read"), join(work, "cfg", "identity"), run,
+    join(work, "unlocked")]);
+  expect(unlocked).toMatchObject({ status: 1, stdout: "", stderr: `Run ${run} holds no locked copy of the server's `
+    + "secrets: its manifest lists none. A run made before the server sent its secrets holds none, and neither does a "
+    + "run whose copy of them failed (the backup's journal says why). Name another run.\n" });
+  expect(existsSync(join(work, "unlocked"))).toBe(false);
+  expect(readdirSync(join(work, "tmp"))).toEqual([]);
+  expectNoSecrets(restored.stdout, restored.stderr, unlocked.stdout, unlocked.stderr);
+}
 
 describe("the daily locked copy", () => {
-  it("streams the dump stand-in through the age stand-in, uploads it and its manifest with real curl and the write key",
+  it("streams the dump stand-in through the age stand-in, uploads it, the locked secrets and the manifest with real curl and the write key",
     { timeout: 60_000 }, async () => {
       const result = await backup({ FAKE_EPOCH: "1797131402" });
       expect(result.stderr).toBe("");
       expect(result.status).toBe(0);
       const run = "2026-12-13T031002Z";
-      // Every request was signed by the write key, the data first and the manifest last.
+      // Every request was signed by the write key: the data first, then the server's secrets, and the manifest last.
       const locked = s3.objects.get(`daily/${run}/askrigor_living_evidence.pgdump.age`)!;
+      const secrets = s3.objects.get(`daily/${run}/${SECRETS}`)!;
       expect(s3.requests).toEqual([
         { method: "PUT", path: `/${BUCKET}/daily/${run}/askrigor_living_evidence.pgdump.age`, problem: null,
           payloadHash: sha256(locked) },
+        { method: "PUT", path: `/${BUCKET}/daily/${run}/${SECRETS}`, problem: null, payloadHash: sha256(secrets) },
         { method: "PUT", path: `/${BUCKET}/daily/${run}/manifest.txt`, problem: null,
           payloadHash: sha256(manifestOf(run)) },
       ]);
-      // The journal line gives the copy's size.
-      expect(result.stdout)
-        .toBe(`Off-server locked copy ${run} uploaded: 1 database file(s) of ${locked.length} bytes and the manifest.\n`);
+      // The journal line gives the copy's size and how many secret files went with it.
+      expect(result.stdout).toBe(`Off-server locked copy ${run} uploaded: 1 database file(s) of ${locked.length} bytes, `
+        + "the server's secrets (6 files) and the manifest.\n");
       expect(locked.toString("utf8")).toBe("age-encryption.org/v1 synthetic stub\n" + rot13(plain));
       expect(locked.toString("utf8")).not.toContain(SENTINEL);
       expect(manifestOf(run)).toBe([
         "askrigor-offsite-backup 1", `run ${run}`, "created 2026-12-13T03:10:02Z", "pg_dump 17.6", `recipient ${RECIPIENT}`,
         ...EXCLUDED.map((table) => `excluded-table-data ${table}`), ...MANIFEST_FACTS,
+        `secrets ${SECRETS} ${secrets.length} ${sha256(secrets)} 6`,
         `file askrigor_living_evidence askrigor_living_evidence.pgdump.age ${locked.length} ${sha256(locked)}`, "",
       ].join("\n"));
+      // tar is given the listed paths, relative to the root, one by one: never a directory or a pattern.
+      expect(argv()).toContain("tar --create --file=- --format=ustar --numeric-owner --no-recursion --hard-dereference "
+        + `--directory=${secretRoot()} -- ${SECRET_FILES.map((file) => file.slice(1)).join(" ")}\n`);
+      expect(secrets.subarray(0, STUB_HEADER.length).toString("latin1")).toBe(STUB_HEADER);
       expect(readFileSync(join(state(), "last-success"), "utf8")).toBe(`1797131402\n${run}\n`);
       expect(readFileSync(join(state(), "last-manifest.txt"), "utf8")).toBe(manifestOf(run));
+      // The alert's record of a run whose secrets were not copied exists only after such a run.
+      expect(existsSync(join(state(), "secrets-failed"))).toBe(false);
       // One custom-format dump of the whole database, leaving out every documented log's rows.
       expect(readFileSync(join(work, "pg_dump.args"), "utf8").trim().split("\n")).toEqual([
         "--no-password", "--format=custom", "--dbname=askrigor_living_evidence", "--lock-wait-timeout=30s",
@@ -378,6 +563,8 @@ describe("the daily locked copy", () => {
       expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
       const before = readFileSync(join(state(), "last-success"), "utf8");
       writeFileSync(join(work, "leaky-toc.txt"), TOC + "6290; 0 23475 TABLE DATA living_evidence research_full_call_log askrigor_migrator\n");
+      // Owner decision 508, 4b: rows of Gemini's sign-in links fail the run as well.
+      writeFileSync(join(work, "gemini-toc.txt"), TOC + "6295; 0 23710 TABLE DATA living_evidence gemini_oauth_store askrigor_migrator\n");
       writeFileSync(join(work, "empty-toc.txt"), TOC.split("\n").filter((line) => !line.includes("TABLE DATA")).join("\n"));
       // PostgreSQL 18's statistics entries, here for an index on a left-out log: the entry names the index, not the log.
       writeFileSync(join(work, "statistics-toc.txt"),
@@ -389,8 +576,10 @@ describe("the daily locked copy", () => {
         // The reader read everything and then failed, so only its own status shows the failure.
         [{ FAIL: "toc-late" },
           /locked dump of askrigor_living_evidence failed \(dump 0, copy 0, age 0, readback 1\)\. Nothing was uploaded\./u],
-        [{ TOC: join(work, "statistics-toc.txt") }, /held planner statistics, which can repeat values of the logs/u],
-        [{ TOC: join(work, "leaky-toc.txt") }, /held rows of a log that stays out of backups/u],
+        [{ TOC: join(work, "statistics-toc.txt") },
+          /held planner statistics, which can repeat values of the tables that stay out of the copy/u],
+        [{ TOC: join(work, "leaky-toc.txt") }, /held rows of a table that stays out of the copy/u],
+        [{ TOC: join(work, "gemini-toc.txt") }, /held rows of a table that stays out of the copy/u],
         [{ TOC: join(work, "empty-toc.txt") }, /holds no table data/u],
       ];
       for (const [index, [extra, message]] of cases.entries()) {
@@ -421,6 +610,104 @@ describe("the daily locked copy", () => {
       expect(existsSync(join(state(), "last-success"))).toBe(false);
       expectNothingStaged();
       expectNoSecrets(refusedData.stderr, refusedManifest.stderr);
+    });
+
+  it("keeps the day's database copy and uploads its manifest without a secrets line when the secrets upload is refused, and the next run copies them",
+    { timeout: 60_000 }, async () => {
+      s3.refuse("PUT", /server-secrets\.tar\.age$/u, 403);
+      const result = await backup({ FAKE_EPOCH: "1797131402" });
+      const run = "2026-12-13T031002Z";
+      // The database copy first, then the refused secrets file, and the manifest all the same: nothing was deleted.
+      expect(s3.requests.map(({ method, path }) => `${method} ${path}`)).toEqual([
+        `PUT /${BUCKET}/daily/${run}/askrigor_living_evidence.pgdump.age`, `PUT /${BUCKET}/daily/${run}/${SECRETS}`,
+        `PUT /${BUCKET}/daily/${run}/manifest.txt`]);
+      expect(result.stderr.split("\n")[0]).toBe(`Uploading ${SECRETS} failed (curl exit 0, HTTP status 403). The `
+        + "server's secrets are not copied in this run; the database copy goes on.");
+      await expectDatabaseKeptWithoutSecrets(result, "1797131402", run,
+        `uploading ${SECRETS} failed (curl exit 0, HTTP status 403)`);
+      // The restore lists the run: its manifest is there.
+      expect(await restore(["list", join(work, "cfg", "read")])).toMatchObject({ status: 0, stdout: `${run}\n`, stderr: "" });
+      // The next run copies the secrets again and removes the alert's record.
+      const next = await backup({ FAKE_EPOCH: "1797217802" });
+      expect(next).toMatchObject({ status: 0, stderr: "" });
+      expect(manifestOf("2026-12-14T031002Z")).toMatch(/^secrets server-secrets\.tar\.age \d+ [0-9a-f]{64} 6$/mu);
+      expect(existsSync(join(state(), "secrets-failed"))).toBe(false);
+    });
+
+  it("keeps the day's database copy when archiving the secrets fails, removing the partly written secrets file first",
+    { timeout: 60_000 }, async () => {
+      const result = await backup({ FAKE_EPOCH: "1797131402", FAIL: "tar", LIST_STAGING: "1" });
+      expect(result.stderr.split("\n").slice(0, 2)).toEqual(["tar: synthetic failure", "The locked copy of the server's "
+        + "secrets failed (archive 2, age 0). The server's secrets are not copied in this run; the database copy goes on."]);
+      // Each upload: the age stand-in wrote a secrets file before tar's failure showed, and it is gone before any upload.
+      const staged = readFileSync(join(work, "staging.log"), "utf8").trim().split("\n");
+      expect(staged).toEqual(["askrigor_living_evidence.pgdump.age", "askrigor_living_evidence.pgdump.age manifest.txt"]);
+      expect(s3.requests.map(({ path }) => path.split("/").at(-1))).toEqual(["askrigor_living_evidence.pgdump.age",
+        "manifest.txt"]);
+      await expectDatabaseKeptWithoutSecrets(result, "1797131402", "2026-12-13T031002Z",
+        "the locked copy of the server's secrets failed (archive 2, age 0)");
+    });
+
+  it("keeps the day's database copy when a listed secret file goes missing while the dump runs",
+    { timeout: 60_000 }, async () => {
+      const result = await backup({ FAKE_EPOCH: "1797131402",
+        REMOVE_DURING_DUMP: join(secretRoot(), "opt/askrigor/secrets/living-evidence-reader-password") });
+      // The check just before archiving finds it, after the dump; tar never runs.
+      expect(argv()).toContain("pg_dump --no-password");
+      expect(argv()).not.toMatch(/^tar /mu);
+      await expectDatabaseKeptWithoutSecrets(result, "1797131402", "2026-12-13T031002Z",
+        "the server's secret file /opt/askrigor/secrets/living-evidence-reader-password is missing or cannot be reached");
+    });
+
+  // The server's secret files (owner decision 508, 3c): each must be there, a regular file, not a link, root's own. A
+  // problem found before the dump skips the secrets and keeps the day's database copy (owner decision 508).
+  const secretProblems: Array<[string, () => NodeJS.ProcessEnv | void, string]> = [
+    ["a listed secret file is missing", () => {
+      rmSync(join(secretRoot(), "opt/askrigor/secrets/research-review-password"));
+    }, "/opt/askrigor/secrets/research-review-password is missing or cannot be reached"],
+    ["a listed secret file is a link", () => {
+      writeFileSync(join(work, "cfg", "runtime.env.elsewhere"), "synthetic elsewhere\n", { mode: 0o600 });
+      rmSync(join(secretRoot(), "opt/askrigor/runtime.env"));
+      symlinkSync(join(work, "cfg", "runtime.env.elsewhere"), join(secretRoot(), "opt/askrigor/runtime.env"));
+    }, "/opt/askrigor/runtime.env is a link"],
+    ["a listed secret file is a directory", () => {
+      rmSync(join(secretRoot(), "opt/askrigor/secrets/evidence-gap-intake-password"));
+      mkdirSync(join(secretRoot(), "opt/askrigor/secrets/evidence-gap-intake-password"), { mode: 0o700 });
+    }, "/opt/askrigor/secrets/evidence-gap-intake-password is not a regular file"],
+    ["another user owns a listed secret file (as the stat stand-in reports it)", () => ({
+      STAT_FOREIGN: join(secretRoot(), "opt/askrigor/secrets/research-access-password") }),
+      "/opt/askrigor/secrets/research-access-password is not owned by root"],
+  ];
+  it.each(secretProblems)("keeps the day's database copy, copies no secrets and ends with status 4 when %s",
+    { timeout: 60_000 }, async (_, change, problem) => {
+      const result = await backup({ FAKE_EPOCH: "1797131402", ...(change() ?? {}) });
+      expect(argv()).toContain("pg_dump --no-password");
+      expect(argv()).not.toMatch(/^tar /mu);
+      // Named once, before the dump, not again before archiving.
+      expect(result.stderr.match(/secrets are not copied in this run/gu)).toHaveLength(1);
+      await expectDatabaseKeptWithoutSecrets(result, "1797131402", "2026-12-13T031002Z", `the server's secret file ${problem}`);
+    });
+
+  it("locks exactly the listed files into the secrets archive, and never a file beside them such as the storage key",
+    { timeout: 60_000 }, async () => {
+      const result = await backup({ FAKE_EPOCH: "1797131402" });
+      expect(result.status).toBe(0);
+      const locked = s3.objects.get(`daily/2026-12-13T031002Z/${SECRETS}`)!;
+      expect(locked.subarray(0, STUB_HEADER.length).toString("latin1")).toBe(STUB_HEADER);
+      // Undo the stand-in's lock, then read the archive with the real tar.
+      const archive = rot13Bytes(locked.subarray(STUB_HEADER.length));
+      const listing = spawnSync(real.tar, ["--list", "--file=-"], { input: archive });
+      expect(listing.status).toBe(0);
+      expect(listing.stdout.toString("utf8").trim().split("\n")).toEqual(SECRET_FILES.map((file) => file.slice(1)));
+      for (const file of SECRET_FILES) {
+        const extracted = spawnSync(real.tar, ["--extract", "--to-stdout", "--file=-", "--", file.slice(1)], { input: archive });
+        expect(extracted.stdout.toString("utf8"), file).toBe(SECRET_CONTENT[file]);
+      }
+      const plainArchive = archive.toString("latin1");
+      for (const value of LISTED_VALUES) expect(plainArchive).toContain(value);
+      for (const value of UNLISTED_VALUES) expect(plainArchive).not.toContain(value);
+      expectNothingStaged();
+      expectNoSecrets(result.stdout, result.stderr);
     });
 
   it("counts no upload whose answer broke off, though the bucket stored it, and the next run uploads again",
@@ -520,7 +807,7 @@ describe("the daily locked copy", () => {
     expect(first.status).toBe(3);
     expect(first.stderr).toBe(half);
     expect(first.stdout).toBe("Off-server locked copy 2026-12-13T031002Z uploaded: 1 database file(s) of 2500000001 "
-      + "bytes and the manifest.\n");
+      + "bytes, the server's secrets (6 files) and the manifest.\n");
     expect(readFileSync(join(state(), "last-success"), "utf8")).toBe("1797131402\n2026-12-13T031002Z\n");
     expect(warnings()).toBe("1797131402\nsize\n");
     // The same warning again: in the journal, but the run succeeds, so no second issue.
@@ -624,14 +911,28 @@ describe("the daily locked copy", () => {
     }, /real, absolute state directory/u],
     ["a state directory others can enter", () => { mkdirSync(state(), { mode: 0o755 }); chmodSync(state(), 0o755); },
       /state directory must be root-owned, mode 0700/u],
+    // The tests' own hook is refused outright; problems with the server's secret files are tested above.
+    ["a secret root for the tests that is a link", () => {
+      symlinkSync(secretRoot(), join(work, "root-link"));
+      return { ASKRIGOR_OFFSITE_BACKUP_TEST_SECRET_ROOT: join(work, "root-link") };
+    }, /^Expected a real, absolute directory as the tests' secret root\.$/mu],
   ];
   it.each(configurations)("refuses %s before touching the database or the bucket", async (_, change, message) => {
     const extra = change() ?? {};
     const result = await backup(extra);
     expectRefused(result, message);
-    expect(argv()).not.toMatch(/^(?:docker|pg_dump) |^curl (?!--version$)/mu);
+    expect(argv()).not.toMatch(/^(?:docker|pg_dump|tar) |^curl (?!--version$)/mu);
     expectNoSecrets(result.stdout, result.stderr);
   });
+
+  it.skipIf(process.getuid?.() === 0)("keeps the day's database copy and copies no secrets when it cannot read a listed secret file",
+    { timeout: 60_000 }, async () => {
+      chmodSync(join(secretRoot(), "opt/askrigor/runtime.env"), 0o000);
+      const result = await backup({ FAKE_EPOCH: "1797131402" });
+      expect(argv()).not.toMatch(/^tar /mu);
+      await expectDatabaseKeptWithoutSecrets(result, "1797131402", "2026-12-13T031002Z",
+        "the server's secret file /opt/askrigor/runtime.env cannot be read");
+    });
 
   // A file mode 0600 that belongs to someone else: made with chown when the tests run as root, otherwise one of the
   // host's own root-only files. Only the ownership check can refuse it.
@@ -708,6 +1009,9 @@ describe("what the copy leaves out", () => {
       tables: ["living_evidence.research_full_call_log"] },
     { doc: PRIVACY_MAP, heading: "## My research record", sentence: "Diagnostic rows and these markers are excluded from logical backups",
       tables: ["living_evidence.research_full_call_log_erasures"] },
+    // Owner decision 508, 4b: Gemini's sign-in links stay out of the copy, so this row of the data map stays true.
+    { doc: PRIVACY_MAP, heading: "## Research processing and retention", sentence: "the table has no off-host backup",
+      tables: ["living_evidence.gemini_oauth_store"] },
     { doc: README, heading: "### Research error log", sentence: "--exclude-table-data=living_evidence.research_error_log",
       tables: ["living_evidence.research_error_log"] },
     { doc: README, heading: "#### Sign-in diagnostics and full call log",
@@ -775,8 +1079,9 @@ describe("what the copy leaves out", () => {
     const named = own.split("\n").find((line) => line.startsWith("- The copy leaves out the table data of"));
     expect(named).toBeDefined();
     expect([...named!.matchAll(/`(living_evidence\.[a-z_]+)`/gu)].map(([, table]) => table)).toEqual(EXCLUDED);
-    const mapped = section(read(PRIVACY_MAP), OWN_MAP_SECTION).split("\n").find((line) => line.includes("It leaves out the table data"));
-    expect([...mapped!.matchAll(/`(research_[a-z_]+)`/gu)].map(([, table]) => `living_evidence.${table}`)).toEqual(EXCLUDED);
+    const mapped = /It leaves out the table data of [^.]*\./u.exec(section(read(PRIVACY_MAP), OWN_MAP_SECTION));
+    expect(mapped).not.toBeNull();
+    expect([...mapped![0].matchAll(/`([a-z_]+)`/gu)].map(([, table]) => `living_evidence.${table}`)).toEqual(EXCLUDED);
     const compose = read("infra/living-evidence-production/compose.yaml");
     expect([...compose.matchAll(/^\s+image: postgres:/gmu)]).toHaveLength(1);
     expect([...compose.matchAll(/^\s+POSTGRES_DB: (\S+)$/gmu)].map(([, name]) => name)).toEqual(list("databases"));
@@ -786,16 +1091,68 @@ describe("what the copy leaves out", () => {
     const flat = (text: string) => text.replace(/\s+/gu, " ");
     const activation = flat(section(read(README), "### Turning it on: the statements that change"));
     const map = read(PRIVACY_MAP);
-    // The shared-answers directory holds files outside PostgreSQL, which the copy never reads.
-    const staysTrue = ["AskRigor makes no automatic off-host backup of this directory"];
+    // The shared-answers directory holds files outside PostgreSQL, which the copy never reads; Gemini's sign-in links
+    // stay out of the copy (owner decision 508, 4b).
+    const staysTrue = ["AskRigor makes no automatic off-host backup of this directory", "the table has no off-host backup"];
     const found: string[] = [];
     for (const text of [map.replace(section(map, OWN_MAP_SECTION), ""), read(PRIVACY_PAGE).replace(/<[^>]+>/gu, " ")]) {
       for (const [fragment] of flat(text).matchAll(/[^.;|,:]*off-host backup[^.;|,:]*/giu)) {
         if (!staysTrue.includes(fragment.trim())) found.push(fragment.trim());
       }
     }
-    expect(found.length).toBeGreaterThanOrEqual(10);
+    expect(found.length).toBeGreaterThanOrEqual(9);
     for (const statement of found) expect(activation, statement).toContain(`"${statement}"`);
+  });
+
+  // Every Compose file in the repository, wherever it sits.
+  const composeFiles = (() => {
+    const skip = new Set(["node_modules", ".git", "dist", "coverage", "output", ".worktrees", ".artifacts"]);
+    const found: string[] = [];
+    const walk = (relative: string) => {
+      for (const entry of readdirSync(path(relative), { withFileTypes: true })) {
+        const next = relative === "" ? entry.name : `${relative}/${entry.name}`;
+        if (entry.isDirectory() && !skip.has(entry.name)) walk(next);
+        else if (entry.isFile() && /compose[^/]*\.ya?ml$/u.test(entry.name)) found.push(next);
+      }
+    };
+    walk("");
+    return found.sort();
+  })();
+
+  it("sends exactly the secret files the runbook and every Compose file name, the same in the restore, the unit and the runbook's list", () => {
+    const listed = list("secret_files");
+    expect(listed).toEqual(SECRET_FILES);
+    // Each entry one exact path: no pattern, variable or directory, and nothing under /etc/askrigor, where the backup's
+    // own storage key lives.
+    for (const file of listed) expect(file, file).toMatch(/^\/opt\/askrigor\/(?:secrets\/)?[a-z0-9][a-z0-9.-]*$/u);
+    expect(composeFiles).toContain("infra/living-evidence-production/compose.yaml");
+    const runbook = read(README);
+    const named = new Set<string>(["/opt/askrigor/runtime.env"]);
+    expect(runbook).toContain("/opt/askrigor/runtime.env");
+    for (const text of [runbook, ...composeFiles.map(read)]) {
+      for (const [file] of text.matchAll(/\/opt\/askrigor\/secrets\/[A-Za-z0-9._-]+/gu)) named.add(file);
+    }
+    expect([...named].sort()).toEqual([...listed].sort());
+    // Every environment file under /opt/askrigor that they name is on the list, or one the runbook says stays out.
+    const notCopied = ["/opt/askrigor/living-evidence-writer.env", "/opt/askrigor/living-evidence-image.env"];
+    const own = section(runbook, OWN_SECTION);
+    for (const text of [runbook, ...composeFiles.map(read)]) {
+      for (const [file] of text.matchAll(/\/opt\/askrigor\/[A-Za-z0-9._/-]+\.env\b/gu)) {
+        expect(listed.includes(file) || notCopied.includes(file), file).toBe(true);
+      }
+    }
+    for (const file of notCopied) expect(own, file).toContain(`\`${file}\``);
+    // The restore expects the same files, the unit opens exactly these read-only, and the runbook lists them.
+    expect(list("secret_files", read("infra/living-evidence-production/restore-offsite-backup.sh"))).toEqual(listed);
+    const unit = read("deploy/systemd/askrigor-offsite-backup.service").split("\n");
+    expect(unit.filter((line) => line.startsWith("ReadOnlyPaths=")).map((line) => line.slice("ReadOnlyPaths=".length)))
+      .toEqual(listed.map((file) => `-${file}`));
+    expect(unit.some((line) => /^(?:BindReadOnlyPaths|BindPaths|ReadWritePaths)=/u.test(line))).toBe(false);
+    const bullet = own.split("\n").find((line) => line.startsWith("- Each run also sends the server's secrets"));
+    expect(bullet).toBeDefined();
+    // The secret and environment files the bullet names, in order: exactly the list.
+    expect([...bullet!.matchAll(/`(\/opt\/askrigor\/(?:secrets\/[^`]+|[^`/]+\.env))`/gu)].map(([, file]) => file))
+      .toEqual(listed);
   });
 });
 
@@ -816,7 +1173,7 @@ describe("the freshness check and the alert", () => {
       "ExecStart=/opt/askrigor/living-evidence/offsite-backup.sh", "OnFailure=" + alert, "ProtectSystem=strict",
       "NoNewPrivileges=yes", "CapabilityBoundingSet=", "RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6",
     ]));
-    expect(service.join("\n")).not.toMatch(/PrivateNetwork=yes|TEST_OWNER_UID|issue-token/u);
+    expect(service.join("\n")).not.toMatch(/PrivateNetwork=yes|TEST_|issue-token/u);
     // The unit loads the credential from the file whose permissions the script checks.
     expect(read("infra/living-evidence-production/offsite-backup.sh"))
       .toContain("credential_source=${ASKRIGOR_OFFSITE_BACKUP_CREDENTIAL_SOURCE:-/etc/askrigor/offsite-backup-s3}");
@@ -959,6 +1316,55 @@ describe("the freshness check and the alert", () => {
       expect(text).not.toMatch(/synthetic-only-token|1797131402|2026-12-13T031002Z|2500000001/u);
     }
   });
+
+  it("reports a run whose secrets were not copied as its own incident, saying the database copy is complete, with a warning of that run, and a later failure after it", () => {
+    const sent = join(work, "request");
+    const code = join(work, "status");
+    writeFileSync(join(work, "bin", "curl"), '#!/bin/sh\ncat >/dev/null\nprintf "%s\\n" "$@" >> "$REQUEST"\ncat "$STATUS"\n',
+      { mode: 0o700 });
+    mkdirSync(join(work, "alert"), { mode: 0o700 });
+    mkdirSync(state(), { mode: 0o700 });
+    writeFileSync(join(work, "creds", "issue-token"), "synthetic-only-token");
+    // The run of the 13th uploaded its database copy and manifest but not the secrets, and raised a new warning: status 4.
+    writeFileSync(join(state(), "last-success"), "1797131402\n2026-12-13T031002Z\n");
+    writeFileSync(join(state(), "secrets-failed"), "1797131402\n");
+    writeFileSync(join(state(), "warnings"), "1797131402\nsize\n");
+    const send = () => {
+      const before = existsSync(sent) ? readFileSync(sent, "utf8") : "";
+      const status = spawnSync("bash", [MONITOR, "alert"], { env: { ...process.env,
+        PATH: `${join(work, "bin")}:${process.env.PATH}`, REQUEST: sent, STATUS: code, ASKRIGOR_OFFSITE_BACKUP_STATE: state(),
+        STATE_DIRECTORY: join(work, "alert"), CREDENTIALS_DIRECTORY: join(work, "creds") } }).status;
+      return { status, posted: (existsSync(sent) ? readFileSync(sent, "utf8") : "").slice(before.length) };
+    };
+    // The freshness check counts that copy: the database has its day's copy.
+    writeFileSync(join(work, "bin", "date"), "#!/bin/sh\necho 1797135002\n", { mode: 0o700 });
+    expect(spawnSync("bash", [MONITOR, "check"], { env: { ...process.env, PATH: `${join(work, "bin")}:${process.env.PATH}`,
+      ASKRIGOR_OFFSITE_BACKUP_STATE: state() } }).status).toBe(0);
+    // A post that fails keeps the incident as it was, and its retry posts it.
+    writeFileSync(code, "503");
+    expect(send().status).toBe(1);
+    expect(readFileSync(join(work, "alert", "pending"), "utf8")).toBe("secrets 1797131402\n");
+    writeFileSync(code, "201");
+    const secrets = send();
+    expect(secrets.status).toBe(0);
+    expect(secrets.posted).toContain("database copy was uploaded and is complete, but the server secret files were not "
+      + "copied with it");
+    expect(secrets.posted).not.toMatch(/copy or its 27-hour freshness check failed|passed half of its single-upload/u);
+    // The warning of the same run went with that issue. The next run fails and leaves the same last success: a failure
+    // issue all the same, then nothing more.
+    const failure = send();
+    expect(failure.posted).toContain("copy or its 27-hour freshness check failed");
+    expect(send().posted).toBe("");
+    // The next day's copy misses its secrets as well: a new incident.
+    writeFileSync(join(state(), "last-success"), "1797217802\n2026-12-14T031002Z\n");
+    writeFileSync(join(state(), "secrets-failed"), "1797217802\n");
+    const again = send();
+    expect(again.posted).toContain("the server secret files were not copied with it");
+    for (const text of [secrets.posted, failure.posted, again.posted]) {
+      expect(text).toContain('"title":"Off-server backup needs an operator check"');
+      expect(text).not.toMatch(/synthetic-only-token|1797131402|1797217802|2026-12-1[34]T031002Z|\/opt\/askrigor/u);
+    }
+  });
 });
 
 describe("restoring on a trusted machine", () => {
@@ -980,7 +1386,7 @@ describe("restoring on a trusted machine", () => {
       expect(result.stderr).toBe("");
       expect(result.status).toBe(0);
       expect(result.stdout).toBe(`Restored copy ${RUN} of askrigor_living_evidence into restore_check: 148 tables, `
-        + "latest migration 0057_research_save_lock_wait, and the 3 logs that stay out of backups are empty.\n"
+        + "latest migration 0057_research_save_lock_wait, and the 4 tables left out of the copy are empty.\n"
         + "The table count, the latest migration and which core tables exist match the manifest.\n"
         + "Rows of the core tables, counted by the backup just before the dump, then restored:\n"
         + CORE.map((table, index) => `  ${table} ${CORE_ROWS[index]} ${CORE_ROWS[index]}\n`).join("")
@@ -1042,13 +1448,13 @@ describe("restoring on a trusted machine", () => {
       await made();
       expect((await backup({ FAKE_EPOCH: "1797217802" })).status).toBe(0);
       s3.requests.length = 0;
-      // One key per page: the second run's manifest is on the fourth page.
+      // One key per page: the second run's manifest is on the fifth page of six.
       s3.listPage.size = 1;
       expect(await restore(["list", join(work, "cfg", "read")]))
         .toMatchObject({ status: 0, stderr: "", stdout: `${RUN}\n2026-12-14T031002Z\n` });
       const pages = s3.requests.map(({ path }) => path);
       expect(pages[0]).toBe(`/${BUCKET}?list-type=2&prefix=daily%2F`);
-      expect(pages).toHaveLength(4);
+      expect(pages).toHaveLength(6);
       expect(pages.slice(1).every((path) => /^\/[^?]+\?continuation-token=t%2F[A-Za-z0-9_-]+%3D&list-type=2&prefix=daily%2F$/u
         .test(path))).toBe(true);
       rmSync(join(work, "restored.bin"), { force: true });
@@ -1059,6 +1465,7 @@ describe("restoring on a trusted machine", () => {
   it("refuses a damaged copy, a busy or wrong target, an old pg_restore and an exposed read key before restoring",
     { timeout: 60_000 }, async () => {
       await made();
+      const genuineManifest = s3.objects.get(`daily/${RUN}/manifest.txt`)!.toString("utf8");
       const cases: Array<[string, () => NodeJS.ProcessEnv | void, RegExp, string[]?]> = [
         ["a target that is not empty", () => ({ TARGET_RELATIONS: "12" }), /is not empty/u],
         ["a target that does not exist", () => ({ TARGET_EXISTS: "0" }), /Create the empty recovery database/u],
@@ -1082,11 +1489,17 @@ describe("restoring on a trusted machine", () => {
           object[object.length - 1] ^= 1;
           s3.objects.set(key, object);
         }, /SHA-256 does not match its manifest/u],
-        ["a manifest that leaves out one of the three logs", () => {
+        ["a manifest that leaves out one of the logs", () => {
           const key = `daily/${RUN}/manifest.txt`;
           s3.objects.set(key, Buffer.from(s3.objects.get(key)!.toString("utf8")
             .replace("excluded-table-data living_evidence.research_full_call_log_erasures\n", "")));
-        }, /^The manifest does not list living_evidence\.research_full_call_log_erasures among the logs left out of the copy\./mu],
+        }, /^The manifest does not list living_evidence\.research_full_call_log_erasures among the tables left out of the copy\./mu],
+        // From the genuine manifest, so that only Gemini's line is missing.
+        ["a manifest that leaves out Gemini's sign-in links", () => {
+          expect(genuineManifest).toContain("excluded-table-data living_evidence.gemini_oauth_store\n");
+          s3.objects.set(`daily/${RUN}/manifest.txt`, Buffer.from(genuineManifest
+            .replace("excluded-table-data living_evidence.gemini_oauth_store\n", "")));
+        }, /^The manifest does not list living_evidence\.gemini_oauth_store among the tables left out of the copy\./mu],
       ];
       for (const [name, change, message, given] of cases) {
         writeFileSync(join(work, "cfg", "read"), credentialFile(s3.port, READ_KEY), { mode: 0o600 });
@@ -1181,8 +1594,8 @@ describe("restoring on a trusted machine", () => {
       }
       s3.objects.set(key, Buffer.from(genuine.replace("excluded-table-data living_evidence.research_error_log\n",
         "excluded-table-data living_evidence.research_error_log\nexcluded-table-data living_evidence.research_record_steps\n")));
-      expect((await restore(args())).stderr).toBe("The manifest lists tables other than the three logs left out of the copy. "
-        + "The restore refuses such a copy.\n");
+      expect((await restore(args())).stderr).toBe("The manifest lists more tables as left out of the copy than the 4 this "
+        + "script knows. The restore refuses such a copy.\n");
     });
 
   it("compares the restored copy with the manifest's facts: table count, migration and core tables must match",
@@ -1276,17 +1689,179 @@ describe("restoring on a trusted machine", () => {
     expect(result.stderr).toBe("");
     expect(result.status).toBe(0);
     expect(result.stdout.split("\n")[0]).toBe(`Restored copy ${RUN} of askrigor_living_evidence into restore_check: `
-      + "148 tables, latest migration 0057_research_save_lock_wait, and the logs that stay out of backups are empty or "
+      + "148 tables, latest migration 0057_research_save_lock_wait, and the tables left out of the copy are empty or "
       + "not in this copy (not in it: living_evidence.research_full_call_log, "
       + "living_evidence.research_full_call_log_erasures).");
   });
 
-  it("refuses a restore that held log rows the copy should have left out", { timeout: 60_000 }, async () => {
-    await made();
-    const result = await restore(args(), { EXCLUDED_ROWS: "1" });
-    expect(result.status).toBe(1);
-    expect(result.stderr).toMatch(/holds rows of living_evidence\.research_error_log, which should stay out of backups/u);
-  });
+  it("refuses a restore that held rows the copy should have left out, of a log or of Gemini's sign-in links",
+    { timeout: 60_000 }, async () => {
+      await made();
+      const result = await restore(args(), { EXCLUDED_ROWS: "1" });
+      expect(result.status).toBe(1);
+      expect(result.stderr).toMatch(/holds rows of living_evidence\.research_error_log, which the copy should leave out/u);
+      const gemini = await restore(args(), { ROWS_IN: "living_evidence.gemini_oauth_store" });
+      expect(gemini.status).toBe(1);
+      expect(gemini.stderr).toMatch(/holds rows of living_evidence\.gemini_oauth_store, which the copy should leave out/u);
+    });
+});
+
+describe("unlocking the server's secrets on a trusted machine", () => {
+  const RUN = "2026-12-13T031002Z";
+  const made = async () => {
+    expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
+    s3.requests.length = 0;
+    writeFileSync(join(work, "argv.log"), "");
+  };
+  const target = () => join(work, "unlocked");
+  const args = (directory = target(), run = RUN) =>
+    ["restore-secrets", join(work, "cfg", "read"), join(work, "cfg", "identity"), run, directory];
+  const unlockedText = (run: string, directory: string) => [
+    `Unlocked the server's secrets from copy ${run} into ${directory}: 6 files, readable only by you.`,
+    ...SECRET_FILES.map((file) => `  ${file.split("/").at(-1)} (on the server: ${file})`),
+    "These files hold the server's secrets in plain text. Delete the directory as soon as you no longer need it.", "",
+  ].join("\n");
+
+  it("unlocks a run's secrets file into a new directory only its user can open, byte for byte, and prints names only",
+    { timeout: 60_000 }, async () => {
+      await made();
+      const result = await restore(args());
+      expect(result.stderr).toBe("");
+      expect(result.status).toBe(0);
+      expect(result.stdout).toBe(unlockedText(RUN, target()));
+      expectUnlocked(target());
+      // Read with the read key alone: no container, no database.
+      expect(s3.requests.every(({ method, problem }) => method === "GET" && problem === null)).toBe(true);
+      expect(s3.requests.map(({ path }) => path)).toContain(`/${BUCKET}/daily/${RUN}/${SECRETS}`);
+      expect(argv()).not.toMatch(/^(?:docker|pg_restore|psql) /mu);
+      expect(readdirSync(join(work, "tmp"))).toEqual([]);
+      expectNothingStaged();
+      expectNoSecrets(result.stdout, result.stderr);
+      // latest, into an empty directory of the user's own, which is made private first.
+      mkdirSync(join(work, "empty"), { mode: 0o755 });
+      chmodSync(join(work, "empty"), 0o755);
+      const latest = await restore(args(join(work, "empty"), "latest"));
+      expect(latest).toMatchObject({ status: 0, stderr: "", stdout: unlockedText(RUN, join(work, "empty")) });
+      expectUnlocked(join(work, "empty"));
+      expectNothingStaged();
+    });
+
+  it("unlocks two listed files that are hard links to one file on the server, each as its own regular file",
+    { timeout: 60_000 }, async () => {
+      // tar would archive the second as a hard-link entry, which the restore refuses, without --hard-dereference.
+      const access = join(secretRoot(), "opt/askrigor/secrets/research-access-password");
+      const review = join(secretRoot(), "opt/askrigor/secrets/research-review-password");
+      rmSync(review);
+      linkSync(access, review);
+      await made();
+      const result = await restore(args());
+      expect(result.stderr).toBe("");
+      expect(result.status).toBe(0);
+      expect(readFileSync(join(target(), "research-review-password"), "utf8"))
+        .toBe(SECRET_CONTENT["/opt/askrigor/secrets/research-access-password"]);
+      expect(statSync(join(target(), "research-review-password")).nlink).toBe(1);
+    });
+
+  it("refuses a directory that is not new or empty, a link, a file or another user's, before downloading anything",
+    { timeout: 60_000 }, async () => {
+      await made();
+      mkdirSync(join(work, "full"));
+      writeFileSync(join(work, "full", ".kept"), "synthetic\n");
+      mkdirSync(join(work, "real-empty"));
+      symlinkSync(join(work, "real-empty"), join(work, "linked"));
+      writeFileSync(join(work, "a-file"), "synthetic\n");
+      const cases: Array<[string, string]> = [[join(work, "full"), "is not empty"], [join(work, "linked"), "is a link"],
+        [join(work, "a-file"), "is not a directory"]];
+      // A directory that belongs to root, for a user who is not root.
+      if (process.getuid?.() !== 0) cases.push(["/usr", "is not your own"]);
+      for (const [directory, problem] of cases) {
+        const result = await restore(args(directory));
+        expect(result.status, directory).toBe(1);
+        expect(result.stderr, directory).toBe(`The directory ${directory} ${problem}. Name a new directory, or an empty `
+          + "one of your own.\n");
+        expect(s3.requests, directory).toEqual([]);
+      }
+      expect(readdirSync(join(work, "full"))).toEqual([".kept"]);
+      expect(readdirSync(join(work, "real-empty"))).toEqual([]);
+    });
+
+  it("refuses a damaged secrets file, a manifest without one or with another count, and a wrong identity, keeping nothing",
+    { timeout: 60_000 }, async () => {
+      await made();
+      const manifestKey = `daily/${RUN}/manifest.txt`;
+      const secretsKey = `daily/${RUN}/${SECRETS}`;
+      const genuineManifest = s3.objects.get(manifestKey)!;
+      const genuineSecrets = s3.objects.get(secretsKey)!;
+      const cases: Array<[string, () => NodeJS.ProcessEnv | void, string | RegExp]> = [
+        ["a damaged file", () => {
+          const damaged = Buffer.from(genuineSecrets);
+          damaged[damaged.length - 1] ^= 1;
+          s3.objects.set(secretsKey, damaged);
+        }, "The downloaded copy's SHA-256 does not match its manifest.\n"],
+        ["a run made before the server sent its secrets", () => {
+          s3.objects.set(manifestKey, Buffer.from(genuineManifest.toString("utf8").replace(/^secrets .*\n/mu, "")));
+        }, `Run ${RUN} holds no locked copy of the server's secrets: its manifest lists none. A run made before the `
+          + "server sent its secrets holds none, and neither does a run whose copy of them failed (the backup's journal "
+          + "says why). Name another run.\n"],
+        ["another count of files", () => {
+          s3.objects.set(manifestKey, Buffer.from(genuineManifest.toString("utf8").replace(/^(secrets .*) 6$/mu, "$1 5")));
+        }, "The manifest says the locked file of the server's secrets holds 5 files, and this script expects 6. The "
+          + "restore refuses such a copy.\n"],
+        ["an identity that does not open it", () => ({ FAIL: "age-decrypt" }),
+          /Unlocking the locked file of the server's secrets failed\. Check the identity\. Nothing from it was kept\.\n$/u],
+      ];
+      for (const [name, change, message] of cases) {
+        s3.objects.set(manifestKey, genuineManifest);
+        s3.objects.set(secretsKey, genuineSecrets);
+        const extra = change() ?? {};
+        const result = await restore(args(), extra);
+        expect(result.status, name).toBe(1);
+        if (typeof message === "string") expect(result.stderr, name).toBe(message);
+        else expect(result.stderr, name).toMatch(message);
+        expect(existsSync(target()), name).toBe(false);
+        expect(readdirSync(join(work, "tmp")), name).toEqual([]);
+        expectNothingStaged();
+        expectNoSecrets(result.stdout, result.stderr);
+      }
+    });
+
+  it("refuses an archive holding anything but exactly the listed regular files, and removes what it wrote",
+    { timeout: 60_000 }, async () => {
+      await made();
+      const manifestKey = `daily/${RUN}/manifest.txt`;
+      const genuine = s3.objects.get(manifestKey)!.toString("utf8");
+      const listed = SECRET_FILES.map((file): [string, string] => [file.slice(1), "forged synthetic value\n"]);
+      const cases: Array<[string, Buffer, string]> = [
+        // Last, so the six listed files are written before the refusal, and must be removed again.
+        ["a file not on the list", lockedArchive([...listed, ["opt/askrigor/secrets/claude-api-key", "forged\n"]]),
+          "holds a file that is not on this script's list"],
+        ["a link in place of a listed file", lockedArchive([[listed[0]![0], { link: "/etc/hostname" }], ...listed.slice(1)]),
+          "holds an entry that is not a regular file"],
+        ["a listed file twice", lockedArchive(listed, [listed[0]![0]]), "holds a file twice"],
+        ["five of the six files", lockedArchive(listed.slice(0, 5)), "holds 5 of the 6 files on this script's list"],
+        ["no archive at all", Buffer.from(STUB_HEADER + rot13("not an archive of any kind\n")),
+          "is not a complete archive of the kind the backup writes"],
+      ];
+      for (const [index, [name, body, reason]] of cases.entries()) {
+        s3.objects.set(`daily/${RUN}/${SECRETS}`, body);
+        s3.objects.set(manifestKey, Buffer.from(genuine.replace(/^secrets (\S+) \d+ [0-9a-f]{64} 6$/mu,
+          `secrets $1 ${body.length} ${sha256(body)} 6`)));
+        // The first into an empty directory of the user's own, which stays, emptied; the others into one the script makes
+        // and removes.
+        const given = index === 0;
+        if (given) mkdirSync(target(), { mode: 0o700 });
+        const result = await restore(args());
+        expect(result.status, name).toBe(1);
+        expect(result.stderr, name).toBe(`The locked file of the server's secrets ${reason}. Nothing from it was kept.\n`);
+        if (given) {
+          expect(readdirSync(target()), name).toEqual([]);
+          rmSync(target(), { recursive: true });
+        } else {
+          expect(existsSync(target()), name).toBe(false);
+        }
+        expect(readdirSync(join(work, "tmp")), name).toEqual([]);
+      }
+    });
 });
 
 describe("recovering after a break-in on the server", () => {
@@ -1298,6 +1873,8 @@ describe("recovering after a break-in on the server", () => {
   const E2 = 1797217802;
   const BREAK_IN = 1797260000;
   const DATA = "askrigor_living_evidence.pgdump.age";
+  const forgedSecrets = () => lockedArchive(SECRET_FILES.map((file): [string, string] =>
+    [file.slice(1), "forged by whoever holds the server key\n"]));
   const at = (epoch: number) => { s3.objects.now = () => epoch * 1000; };
   // The upload time as the bucket gives it, fractional seconds included.
   const stamp = (time: number) => new Date(time).toISOString();
@@ -1314,9 +1891,11 @@ describe("recovering after a break-in on the server", () => {
   async function attacked() {
     at(1797131402 + 3);
     expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
-    // A same-size version inside the second run's window that is not the copy, so only its SHA-256 tells them apart.
+    // Same-size versions inside the second run's window that are not its files, so only their SHA-256 tells them apart.
     at(E2 + 1);
     s3.objects.set(`daily/${R2}/${DATA}`, Buffer.alloc(lockedLength, "x"));
+    at(E2 + 2);
+    s3.objects.set(`daily/${R2}/${SECRETS}`, Buffer.alloc(s3.objects.get(`daily/${R1}/${SECRETS}`)!.length, "x"));
     at(E2 + 3);
     expect((await backup({ FAKE_EPOCH: String(E2) })).status).toBe(0);
     at(BREAK_IN);
@@ -1331,6 +1910,11 @@ describe("recovering after a break-in on the server", () => {
     s3.objects.set(`daily/${FAKE}/${DATA}`, forged);
     at(BREAK_IN + 5);
     s3.objects.set(`daily/${FAKE}/manifest.txt`, Buffer.from(forgedManifest(FAKE)));
+    // The secrets too: the first run's hidden, and a forged newer version of the second run's.
+    at(BREAK_IN + 6);
+    s3.objects.delete(`daily/${R1}/${SECRETS}`);
+    at(BREAK_IN + 7);
+    s3.objects.set(`daily/${R2}/${SECRETS}`, forgedSecrets());
     s3.requests.length = 0;
     writeFileSync(join(work, "argv.log"), "");
   }
@@ -1370,11 +1954,14 @@ describe("recovering after a break-in on the server", () => {
     expect(pages.length).toBe(Math.ceil(s3.objects.history.length / 3));
     expect(pages.slice(1).every(({ path }) => path.includes("key-marker=") && path.includes("version-id-marker="))).toBe(true);
     expect(s3.requests.every(({ method, problem }) => method === "GET" && problem === null)).toBe(true);
-    // One run alone: its two versions, then the two hide markers the intruder added.
+    // One run alone: its three files' versions, then the three hide markers the intruder added.
     const one = await restore(["versions", read(), R1]);
     const r1 = s3.objects.history.filter(({ key }) => key.startsWith(`daily/${R1}/`));
-    expect(one.stdout.trim().split("\n").slice(1)).toEqual(r1.map((entry, index) => [R1, entry.key.split("/")[2],
-      stamp(entry.lastModified), index < 2 ? "older" : "hide-marker", entry.versionId, entry.body?.length ?? "-"].join(" ")));
+    expect(r1.map(({ body }) => (body === null ? "hide-marker" : "version")))
+      .toEqual(["version", "version", "version", "hide-marker", "hide-marker", "hide-marker"]);
+    expect(one.stdout.trim().split("\n").slice(1)).toEqual(r1.map((entry) => [R1, entry.key.split("/")[2],
+      stamp(entry.lastModified), entry.body === null ? "hide-marker" : "older", entry.versionId,
+      entry.body?.length ?? "-"].join(" ")));
     expectNoSecrets(result.stdout, result.stderr, one.stdout, one.stderr);
   });
 
@@ -1400,6 +1987,67 @@ describe("recovering after a break-in on the server", () => {
     expect(fetched).toEqual([version(`daily/${R2}/${DATA}`, 0), version(`daily/${R2}/${DATA}`, 1)]);
     expect(readdirSync(join(work, "tmp"))).toEqual([]);
     expectNoSecrets(first.stdout, first.stderr, second.stdout, second.stderr);
+  });
+
+  it("unlocks a named run's own secrets the same way, past its hide marker, a same-size stand-in and a forged version",
+    { timeout: 60_000 }, async () => {
+    await attacked();
+    const first = await restore(["restore-secrets-version", LATER, read(), identity(), R1,
+      version(`daily/${R1}/manifest.txt`), join(work, "unlocked-r1")]);
+    expect(first.stderr).toBe("");
+    expect(first.status).toBe(0);
+    expect(first.stdout).toMatch(new RegExp(`^Unlocked the server's secrets from copy ${R1} into `, "u"));
+    expectUnlocked(join(work, "unlocked-r1"));
+    s3.requests.length = 0;
+    const second = await restore(["restore-secrets-version", LATER, read(), identity(), R2,
+      version(`daily/${R2}/manifest.txt`), join(work, "unlocked-r2")]);
+    expect(second.stderr).toBe("");
+    expect(second.status).toBe(0);
+    expectUnlocked(join(work, "unlocked-r2"));
+    // The same-size stand-in was fetched and rejected by its SHA-256; the forged newer version was never fetched.
+    const fetched = s3.requests.filter(({ path }) => path.includes(`/daily/${R2}/${SECRETS}?versionId=`)).map(({ path }) =>
+      decodeURIComponent(path.split("versionId=")[1]!));
+    expect(fetched).toEqual([version(`daily/${R2}/${SECRETS}`, 0), version(`daily/${R2}/${SECRETS}`, 1)]);
+    // The same refusals as for the database: the intruder's manifest version, uploaded long after the run's window,
+    // and one uploaded after --uploaded-before, which is required.
+    const outside = await restore(["restore-secrets-version", LATER, read(), identity(), R2,
+      version(`daily/${R2}/manifest.txt`, 1), join(work, "unlocked-forged")]);
+    expect(outside.status).toBe(1);
+    expect(outside.stderr).toMatch(/^That manifest version was uploaded at 2026-12-14T14:53:23\.000Z, 524 minutes outside the 3 hours in which the server makes run 2026-12-14T031002Z/mu);
+    const missing = await restore(["restore-secrets-version", read(), identity(), R1, version(`daily/${R1}/manifest.txt`),
+      join(work, "unlocked-forged")]);
+    expect(missing.stderr).toBe("restore-secrets-version needs --uploaded-before=YYYY-MM-DDTHH:MM:SSZ: a UTC time before "
+      + "which the break-in cannot have started. Only a manifest version the bucket received before that time is used.\n");
+    const early = await restore(["restore-secrets-version", "--uploaded-before=2026-12-13T03:10:05Z", read(), identity(),
+      R1, version(`daily/${R1}/manifest.txt`), join(work, "unlocked-forged")]);
+    expect(early.stderr).toMatch(/^That manifest version was uploaded at 2026-12-13T03:10:05\.002Z, not before 2026-12-13T03:10:05Z\./u);
+    expect(existsSync(join(work, "unlocked-forged"))).toBe(false);
+    expect(readdirSync(join(work, "tmp"))).toEqual([]);
+    expectNothingStaged();
+    expectNoSecrets(first.stdout, first.stderr, second.stdout, second.stderr);
+  });
+
+  it("refuses, by version, a secrets file whose size or SHA-256 matches no version of it, unlocking nothing",
+    { timeout: 60_000 }, async () => {
+    at(1797131402 + 3);
+    expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
+    const key = `daily/${R1}/manifest.txt`;
+    const genuine = s3.objects.get(key)!.toString("utf8");
+    const line = /^secrets (\S+) (\d+) ([0-9a-f]{64}) 6$/mu.exec(genuine)!;
+    // Manifest versions inside the run's window naming another SHA-256, and another size.
+    at(1797131402 + 60);
+    s3.objects.set(key, Buffer.from(genuine.replace(line[3]!, "0".repeat(64))));
+    at(1797131402 + 61);
+    s3.objects.set(key, Buffer.from(genuine.replace(line[0], `secrets ${line[1]} ${Number(line[2]) + 1} ${line[3]} 6`)));
+    for (const [nth, fetches] of [[1, 1], [2, 0]] as const) {
+      s3.requests.length = 0;
+      const result = await restore(["restore-secrets-version", LATER, read(), identity(), R1, version(key, nth),
+        join(work, "unlocked")]);
+      expect(result.status, String(nth)).toBe(1);
+      expect(result.stderr, String(nth)).toBe(`No version of ${SECRETS} in run ${R1} matches its manifest.\n`);
+      expect(s3.requests.filter(({ path }) => path.includes(`/${SECRETS}?versionId=`)), String(nth)).toHaveLength(fetches);
+      expect(existsSync(join(work, "unlocked")), String(nth)).toBe(false);
+    }
   });
 
   // RFC 3986 encoding once, as AWS Signature Version 4 wants each query name and value.
@@ -1535,7 +2183,7 @@ describe("recovering after a break-in on the server", () => {
     expect(result.status).toBe(0);
     expect(result.stdout.trim().split("\n")).toHaveLength(1 + listed.length - 1);
     const continued = s3.requests.map(({ path }) => path).filter((path) => path.includes("key-marker="));
-    expect(continued).toHaveLength(1);
+    expect(continued).toHaveLength(Math.ceil(listed.length / s3.versionPage.size) - 1);
     expect(continued[0]).toContain(`key-marker=${once(parked)}&`);
     expect(continued[0]).toContain("%26notes&");
   });
@@ -1602,10 +2250,11 @@ describe("recovering after a break-in on the server", () => {
       + "not before 2026-12-14T14:00:00Z. Treat it as possibly written after the break-in, and pick an older version "
       + "from the versions list.\n" });
     expect(s3.requests.some(({ path }) => path.includes("manifest.txt?versionId="))).toBe(false);
-    // Fractions count: the manifest, uploaded at 03:10:05.001 (a millisecond after the copy), is not before 03:10:05.
+    // Fractions count: the manifest, uploaded at 03:10:05.002 (after the copy and the secrets, a millisecond apart), is
+    // not before 03:10:05.
     const r1 = version(`daily/${R1}/manifest.txt`);
     expect((await restore(["restore-version", "--uploaded-before=2026-12-13T03:10:05Z", read(), identity(), R1, r1,
-      "restore_check"])).stderr).toMatch(/^That manifest version was uploaded at 2026-12-13T03:10:05\.001Z, not before /u);
+      "restore_check"])).stderr).toMatch(/^That manifest version was uploaded at 2026-12-13T03:10:05\.002Z, not before /u);
     const accepted = await restore(["restore-version", "--uploaded-before=2026-12-13T03:10:06Z", read(), identity(), R1,
       r1, "restore_check"]);
     expect(accepted.stderr).toBe("");

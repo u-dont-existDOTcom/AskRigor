@@ -5,6 +5,8 @@
 # to disk: age streams it straight into pg_restore. A copy is untrusted input: restore it only into that container.
 # After a suspected break-in on the server, use `versions` and `restore-version` with a run from before it: a stolen
 # server key can hide copies and add newer versions and later runs, but Object Lock keeps the versions it wrote.
+# `restore-secrets` and `restore-secrets-version` unlock a run's locked file of the server's secrets (owner decision
+# 508, 3c) into a new private directory, without writing a plain copy anywhere else, and print only the files' names.
 set -euo pipefail
 export LC_ALL=C
 umask 077
@@ -15,16 +17,18 @@ usage() {
        restore-offsite-backup.sh versions READ_CREDENTIALS [RUN]
        restore-offsite-backup.sh retention READ_CREDENTIALS RUN
        restore-offsite-backup.sh restore READ_CREDENTIALS AGE_IDENTITY RUN|latest TARGET_DATABASE [SOURCE_DATABASE]
-       restore-offsite-backup.sh restore-version --uploaded-before=YYYY-MM-DDTHH:MM:SSZ [--clock-difference=MINUTES] READ_CREDENTIALS AGE_IDENTITY RUN MANIFEST_VERSION TARGET_DATABASE [SOURCE_DATABASE]"
+       restore-offsite-backup.sh restore-version --uploaded-before=YYYY-MM-DDTHH:MM:SSZ [--clock-difference=MINUTES] READ_CREDENTIALS AGE_IDENTITY RUN MANIFEST_VERSION TARGET_DATABASE [SOURCE_DATABASE]
+       restore-offsite-backup.sh restore-secrets READ_CREDENTIALS AGE_IDENTITY RUN|latest TARGET_DIRECTORY
+       restore-offsite-backup.sh restore-secrets-version --uploaded-before=YYYY-MM-DDTHH:MM:SSZ [--clock-difference=MINUTES] READ_CREDENTIALS AGE_IDENTITY RUN MANIFEST_VERSION TARGET_DIRECTORY"
 }
 (($# >= 2)) || usage
 command=$1
-# restore-version's options, in either order. --uploaded-before is required: the UTC time before which the break-in
-# cannot have started. Only a manifest version the bucket received before it is used. --clock-difference: how many
-# minutes the server's clock may have been off when it made the run (see below).
+# The options of restore-version and restore-secrets-version, in either order. --uploaded-before is required: the UTC
+# time before which the break-in cannot have started. Only a manifest version the bucket received before it is used.
+# --clock-difference: how many minutes the server's clock may have been off when it made the run (see below).
 clock_minutes=15
 uploaded_before=''
-if [[ $command == restore-version ]]; then
+if [[ $command == restore-version || $command == restore-secrets-version ]]; then
   clock_given=''
   while (($# >= 2)) && [[ $2 == --* ]]; do
     case $2 in
@@ -46,7 +50,7 @@ if [[ $command == restore-version ]]; then
     set -- "$1" "${@:3}"
   done
   [[ -n $uploaded_before ]] ||
-    fail "restore-version needs --uploaded-before=YYYY-MM-DDTHH:MM:SSZ: a UTC time before which the break-in cannot have started. Only a manifest version the bucket received before that time is used."
+    fail "$command needs --uploaded-before=YYYY-MM-DDTHH:MM:SSZ: a UTC time before which the break-in cannot have started. Only a manifest version the bucket received before that time is used."
   (($# >= 2)) || usage
 fi
 credentials=$2
@@ -56,6 +60,8 @@ case $command in
   retention) (($# == 3)) || usage ;;
   restore) (($# == 5 || $# == 6)) || usage ;;
   restore-version) (($# == 6 || $# == 7)) || usage ;;
+  restore-secrets) (($# == 5)) || usage ;;
+  restore-secrets-version) (($# == 6)) || usage ;;
   *) usage ;;
 esac
 for program in curl python3 sha256sum; do command -v "$program" > /dev/null || fail "Install $program first."; done
@@ -94,13 +100,24 @@ done < "$credentials"
 [[ $secret_access_key =~ ^[A-Za-z0-9+/=._~-]{16,256}$ ]] || fail "The storage secret is missing or malformed."
 
 run_pattern='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}Z$'
-# The logs whose table data stays out of every copy, the same list as offsite-backup.sh's (tests/offsite-backup.test.ts
-# compares them). A manifest that does not name all of them is refused, so the row check after the restore never rests
-# on the copy's own manifest alone.
+# The tables whose data stays out of every copy, the same list as offsite-backup.sh's (tests/offsite-backup.test.ts
+# compares them): three logs, and Gemini's sign-in links (owner decision 508, 4b). A manifest that does not name all of
+# them is refused, so the row check after the restore never rests on the copy's own manifest alone.
 excluded_table_data=(
   living_evidence.research_error_log
   living_evidence.research_full_call_log
   living_evidence.research_full_call_log_erasures
+  living_evidence.gemini_oauth_store
+)
+# The server's secret files in each run's locked file of secrets, the same list as offsite-backup.sh's (the tests
+# compare them). The archive names each without its leading "/"; the restore writes each under its last name.
+secret_files=(
+  /opt/askrigor/runtime.env
+  /opt/askrigor/secrets/living-evidence-migrator-password
+  /opt/askrigor/secrets/living-evidence-reader-password
+  /opt/askrigor/secrets/evidence-gap-intake-password
+  /opt/askrigor/secrets/research-access-password
+  /opt/askrigor/secrets/research-review-password
 )
 version_pattern='^[A-Za-z0-9._+/=-]{1,1024}$'
 # The core tables whose rows the manifest counts, the same list as restore-offsite-backup.sh's (the tests compare them).
@@ -183,6 +200,7 @@ canonical_query() {
 empty_body_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 manifest_limit=65536
 listing_limit=16777216
+secrets_limit=16777216
 max_object_bytes=5000000000
 fetch() {
   local status code=0 limit=$3
@@ -283,7 +301,7 @@ try:
 except ValueError as problem:
     stop("is incomplete: " + str(problem))
 
-name_pattern = re.compile(r"^daily/(\d{4}-\d{2}-\d{2}T\d{6}Z)/(manifest\.txt|[a-z0-9_]+\.pgdump\.age)$")
+name_pattern = re.compile(r"^daily/(\d{4}-\d{2}-\d{2}T\d{6}Z)/(manifest\.txt|server-secrets\.tar\.age|[a-z0-9_]+\.pgdump\.age)$")
 version_pattern = re.compile(r"^[A-Za-z0-9._+/=-]{1,1024}$")
 entries = unreadable = others = 0
 lines = []
@@ -347,6 +365,84 @@ else:
             stop("is truncated but gives no continuation token")
     lines.append(" ".join(["page", str(entries), str(unreadable), "0", truncated, encoded(token), "-"]))
 sys.stdout.write("\n".join(lines) + "\n")
+PY
+)
+# The unlocked archive of the server's secrets arrives on standard input, straight from age. This reader, run as
+# `python3 -I` with the standard library only, takes it as a stream and writes each listed file under its last name
+# into the directory named first, mode 0600, refusing to follow a link or replace a file. It never uses a name from the
+# archive as a path: a file not on the list, one listed twice, anything but a regular file, a file over 1 MiB, or a
+# list not complete refuses the whole archive, and what was written is removed. It reads its input to the end either
+# way, so age's own status says only whether it could unlock the file. It prints nothing; its messages are fixed.
+secrets_reader=$(cat <<'PY'
+import os, sys, tarfile
+
+class Refused(Exception):
+    pass
+
+target, names = sys.argv[1], sys.argv[2:]
+wanted = {name: name.rsplit("/", 1)[-1] for name in names}
+problem = None
+written = []
+directory = None
+try:
+    directory = os.open(target, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+except OSError:
+    problem = "could not be written: its directory could not be opened"
+if problem is None:
+    try:
+        seen = set()
+        archive = tarfile.open(fileobj=sys.stdin.buffer, mode="r|")
+        for member in archive:
+            if member.name not in wanted:
+                raise Refused("holds a file that is not on this script's list")
+            if member.name in seen:
+                raise Refused("holds a file twice")
+            if not member.isreg():
+                raise Refused("holds an entry that is not a regular file")
+            if member.size > 1048576:
+                raise Refused("holds a file larger than 1 MiB")
+            seen.add(member.name)
+            source = archive.extractfile(member)
+            descriptor = os.open(wanted[member.name], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600,
+                                 dir_fd=directory)
+            written.append(wanted[member.name])
+            try:
+                os.fchmod(descriptor, 0o600)
+                left = member.size
+                while left > 0:
+                    chunk = source.read(min(65536, left))
+                    if not chunk:
+                        raise Refused("ends inside a file")
+                    view = memoryview(chunk)
+                    while view:
+                        view = view[os.write(descriptor, view):]
+                    left -= len(chunk)
+            finally:
+                os.close(descriptor)
+        archive.close()
+        if seen != set(wanted):
+            raise Refused("holds %d of the %d files on this script's list" % (len(seen), len(wanted)))
+    except Refused as reason:
+        problem = str(reason)
+    except (tarfile.TarError, EOFError):
+        problem = "is not a complete archive of the kind the backup writes"
+    except OSError:
+        problem = "could not be written into its directory"
+    except Exception:
+        problem = "could not be read"
+try:
+    while sys.stdin.buffer.read(65536):
+        pass
+except Exception:
+    pass
+if problem is not None:
+    for name in written:
+        try:
+            os.unlink(name, dir_fd=directory)
+        except OSError:
+            pass
+    sys.stderr.write(problem + "\n")
+    sys.exit(2)
 PY
 )
 # Parses the page in $2 for mode $1 (versions or objects) and prefix $3 into $work/page.lines.
@@ -461,14 +557,18 @@ fi
 
 identity=$3
 run=$4
-if [[ $command == restore-version ]]; then
+# The two -version commands take a chosen manifest version; the two secrets commands need no database.
+by_version='' secrets_only=''
+[[ $command != *-version ]] || by_version=1
+[[ $command != restore-secrets* ]] || secrets_only=1
+if [[ -n $by_version ]]; then
   manifest_version=$5 target=$6 source_database=${7:-askrigor_living_evidence}
 else
   manifest_version='' target=$5 source_database=${6:-askrigor_living_evidence}
 fi
 container=${ASKRIGOR_RESTORE_CONTAINER:-askrigor-restore}
 command -v age > /dev/null || fail "Install age first."
-command -v docker > /dev/null || fail "Install Docker first."
+[[ -n $secrets_only ]] || command -v docker > /dev/null || fail "Install Docker first."
 # The identity is the owner's own: a regular file, not a link, owned by this user. An unlocked one (AGE-SECRET-KEY-1...)
 # must have no group or other access. A passphrase-locked one, which opens nothing without its passphrase, may be
 # readable by others, as files on a FAT-formatted USB stick usually are.
@@ -487,15 +587,32 @@ if [[ $run == latest ]]; then
   [[ -n $run ]] || fail "The bucket holds no complete copy under daily/ (its listing was read completely)."
 fi
 [[ $run =~ $run_pattern ]] || fail "Name the copy as listed, for example 2026-12-13T031000Z."
-if [[ $command == restore-version && ! $manifest_version =~ $version_pattern ]]; then
+if [[ -n $by_version && ! $manifest_version =~ $version_pattern ]]; then
   fail "Name the manifest's version as the versions list shows it."
 fi
-if [[ ! $target =~ ^[a-z][a-z0-9_]{0,62}$ || $target == postgres || $target == template0 || $target == template1 ]]; then
-  fail "Name a separate, empty recovery database (lowercase letters, digits and underscores)."
+# What is wrong with the directory named for the server's secrets, or nothing: it must be new, or an empty directory of
+# your own, and never a link.
+target_problem() {
+  if [[ -L $target ]]; then echo "is a link"
+  elif [[ ! -e $target ]]; then return 0
+  elif [[ ! -d $target ]]; then echo "is not a directory"
+  elif [[ $(stat -c '%u' -- "$target") != "$EUID" ]]; then echo "is not your own"
+  elif [[ ! -r $target || ! -x $target ]]; then echo "cannot be read"
+  elif [[ $(shopt -s nullglob dotglob; set -- "$target"/*; echo $#) != 0 ]]; then echo "is not empty"
+  fi
+}
+if [[ -n $secrets_only ]]; then
+  [[ -n $target ]] || fail "Name a new directory for the server's secrets."
+  problem=$(target_problem)
+  [[ -z $problem ]] || fail "The directory $target $problem. Name a new directory, or an empty one of your own."
+else
+  if [[ ! $target =~ ^[a-z][a-z0-9_]{0,62}$ || $target == postgres || $target == template0 || $target == template1 ]]; then
+    fail "Name a separate, empty recovery database (lowercase letters, digits and underscores)."
+  fi
+  [[ $source_database =~ ^[a-z][a-z0-9_]{0,62}$ ]] || fail "The source database name is malformed."
 fi
-[[ $source_database =~ ^[a-z][a-z0-9_]{0,62}$ ]] || fail "The source database name is malformed."
 
-if [[ $command == restore-version ]]; then
+if [[ -n $by_version ]]; then
   # The server uploads a run's files after the run starts and within the service's 3-hour limit. A run's name comes from
   # the server's clock, but a version's upload time from the bucket's. A margin of 15 minutes either side allows for the
   # server's clock being off; it is a choice, not a limit either provider was checked to enforce on signed requests.
@@ -536,6 +653,7 @@ fi
 [[ $(head -n 1 -- "$work/manifest.txt") == 'askrigor-offsite-backup 1' ]] || fail "The manifest has an unknown format."
 manifest_run='' created='' dump_major='' recipients=0 excluded=() files=() file='' bytes='' sha=''
 facts_seen=' ' expected_tables='' expected_migration='' expected_rows=()
+secrets_file='' secrets_bytes='' secrets_sha='' secrets_count=''
 line_number=0
 while IFS= read -r line || [[ -n $line ]]; do
   ((++line_number))
@@ -567,6 +685,10 @@ while IFS= read -r line || [[ -n $line ]]; do
         [[ ${core_tables[index]} != "${BASH_REMATCH[2]}" ]] || expected_rows[index]=${BASH_REMATCH[3]}
       done
     fi
+  elif [[ $line =~ ^secrets\ (server-secrets\.tar\.age)\ ([0-9]{1,10})\ ([0-9a-f]{64})\ ([0-9]{1,3})$ &&
+      -z $secrets_file ]] && ((10#${BASH_REMATCH[2]} > 0 && 10#${BASH_REMATCH[2]} <= secrets_limit)); then
+    secrets_file=${BASH_REMATCH[1]} secrets_bytes=$((10#${BASH_REMATCH[2]})) secrets_sha=${BASH_REMATCH[3]}
+    secrets_count=$((10#${BASH_REMATCH[4]}))
   elif [[ $line =~ ^file\ ([a-z][a-z0-9_]{0,62})\ ([a-z0-9_]+\.pgdump\.age)\ ([0-9]{1,10})\ ([0-9a-f]{64})$ &&
       " ${files[*]} " != *" ${BASH_REMATCH[1]} "* && ${BASH_REMATCH[2]} == "${BASH_REMATCH[1]}.pgdump.age" ]] &&
       ((10#${BASH_REMATCH[3]} > 0 && 10#${BASH_REMATCH[3]} <= max_object_bytes)); then
@@ -580,16 +702,85 @@ while IFS= read -r line || [[ -n $line ]]; do
 done < "$work/manifest.txt"
 [[ -n $created && -n $dump_major ]] && ((recipients > 0)) || fail "The manifest is incomplete."
 [[ $manifest_run == "$run" ]] || fail "The manifest belongs to another run."
-# Exactly the three logs: a manifest naming fewer would let rows of one through, and more would add table scans.
+# Exactly the listed tables: a manifest naming fewer would let rows of one through, and more would add table scans.
 for table in "${excluded_table_data[@]}"; do
   [[ " ${excluded[*]} " == *" $table "* ]] ||
-    fail "The manifest does not list $table among the logs left out of the copy. The restore refuses such a copy."
+    fail "The manifest does not list $table among the tables left out of the copy. The restore refuses such a copy."
 done
 ((${#excluded[@]} == ${#excluded_table_data[@]})) ||
-  fail "The manifest lists tables other than the three logs left out of the copy. The restore refuses such a copy."
+  fail "The manifest lists more tables as left out of the copy than the ${#excluded_table_data[@]} this script knows. The restore refuses such a copy."
 [[ -n $file ]] || fail "The manifest has no copy of $source_database."
 if [[ -z $expected_tables || -z $expected_migration ]] || ((${#expected_rows[@]} != ${#core_tables[@]})); then
   fail "The manifest does not give $source_database's table count, latest migration and core-table rows. The restore refuses such a copy."
+fi
+
+# Checks a file downloaded into $work against the size and SHA-256 its manifest gives: matches FILE BYTES SHA256.
+matches() {
+  local actual
+  [[ $(stat -c %s -- "$work/$1") == "$2" ]] || return 1
+  actual=$(sha256sum -- "$work/$1")
+  [[ ${actual%% *} == "$3" ]]
+}
+# Downloads one of the run's files into $work and checks it against the manifest: download FILE BYTES SHA256. By name,
+# or with a chosen manifest version the oldest version of the file whose size and SHA-256 match it. That SHA-256
+# already pins the bytes, so only the manifest version's upload time is checked against the run's window.
+download() {
+  local found='' object kind version size
+  if [[ -n $by_version ]]; then
+    while read -r _ object _ kind version size _; do
+      [[ $object == "$1" && $kind != hide-marker && $size == "$2" ]] || continue
+      fetch "/daily/$run/$1$(canonical_query versionId "$(encode "$version")")" "$work/$1" "$2"
+      if matches "$1" "$2" "$3"; then found=$version; break; fi
+    done < "$work/versions.txt"
+    [[ -n $found ]] || fail "No version of $1 in run $run matches its manifest."
+  else
+    fetch "/daily/$run/$1" "$work/$1" "$2"
+    [[ $(stat -c %s -- "$work/$1") == "$2" ]] || fail "The downloaded copy's size does not match its manifest."
+    matches "$1" "$2" "$3" || fail "The downloaded copy's SHA-256 does not match its manifest."
+  fi
+}
+
+# The server's secrets: downloaded and checked like the database copy, then unlocked straight into the reader above,
+# which writes them into a new private directory (mode 0700, each file 0600). No plain copy is written anywhere else,
+# and only the files' names are printed.
+if [[ -n $secrets_only ]]; then
+  [[ -n $secrets_file ]] ||
+    fail "Run $run holds no locked copy of the server's secrets: its manifest lists none. A run made before the server sent its secrets holds none, and neither does a run whose copy of them failed (the backup's journal says why). Name another run."
+  ((secrets_count == ${#secret_files[@]})) ||
+    fail "The manifest says the locked file of the server's secrets holds $secrets_count files, and this script expects ${#secret_files[@]}. The restore refuses such a copy."
+  download "$secrets_file" "$secrets_bytes" "$secrets_sha"
+  problem=$(target_problem)
+  [[ -z $problem ]] || fail "The directory $target $problem. Name a new directory, or an empty one of your own."
+  made=''
+  if [[ -e $target ]]; then
+    chmod 0700 -- "$target"
+  else
+    mkdir -m 0700 -- "$target" || fail "Could not make the directory $target."
+    made=1
+  fi
+  if [[ -L $target || ! -d $target || $(stat -c '%u:%a' -- "$target") != "$EUID:700" ]]; then
+    fail "The directory $target is not yours alone (mode 0700). Nothing was unlocked."
+  fi
+  members=()
+  for secret in "${secret_files[@]}"; do members+=("${secret#/}"); done
+  # age asks for the identity's passphrase on the terminal when the offline copy is passphrase-protected.
+  set +e
+  age --decrypt --identity "$identity" -- "$work/$secrets_file" |
+    python3 -I -c "$secrets_reader" "$target" "${members[@]}" 2> "$work/secrets.err"
+  statuses=("${PIPESTATUS[@]}")
+  set -e
+  rm -f -- "$work/$secrets_file"
+  if [[ ${statuses[*]} != '0 0' ]]; then
+    [[ -z $made ]] || rmdir -- "$target" 2> /dev/null || true
+    [[ ${statuses[0]} == 0 ]] ||
+      fail "Unlocking the locked file of the server's secrets failed. Check the identity. Nothing from it was kept."
+    fail "The locked file of the server's secrets $(head -c 200 -- "$work/secrets.err" | tr -cd '[:print:]'). Nothing from it was kept."
+  fi
+  printf "Unlocked the server's secrets from copy %s into %s: %s files, readable only by you.\n" "$run" "$target" \
+    "${#secret_files[@]}"
+  for secret in "${secret_files[@]}"; do printf '  %s (on the server: %s)\n' "${secret##*/}" "$secret"; done
+  printf "These files hold the server's secrets in plain text. Delete the directory as soon as you no longer need it.\n"
+  exit 0
 fi
 
 # A copy can hold any SQL its maker chose, and pg_restore runs it as the container's superuser: the container must have
@@ -617,27 +808,7 @@ SQL
 )
 [[ $relations == 0 ]] || fail "The recovery database $target is not empty. Restore only into a new, empty database."
 
-matches() {
-  local actual
-  [[ $(stat -c %s -- "$work/$file") == "$bytes" ]] || return 1
-  actual=$(sha256sum -- "$work/$file")
-  [[ ${actual%% *} == "$sha" ]]
-}
-if [[ $command == restore-version ]]; then
-  # The oldest version of the copy whose size and SHA-256 match the chosen manifest. That SHA-256 already pins the
-  # bytes, so only the manifest version's upload time is checked against the run's window.
-  found=
-  while read -r _ object _ kind version size _; do
-    [[ $object == "$file" && $kind != hide-marker && $size == "$bytes" ]] || continue
-    fetch "/daily/$run/$file$(canonical_query versionId "$(encode "$version")")" "$work/$file" "$bytes"
-    if matches; then found=$version; break; fi
-  done < "$work/versions.txt"
-  [[ -n $found ]] || fail "No version of $file in run $run matches its manifest."
-else
-  fetch "/daily/$run/$file" "$work/$file" "$bytes"
-  [[ $(stat -c %s -- "$work/$file") == "$bytes" ]] || fail "The downloaded copy's size does not match its manifest."
-  matches || fail "The downloaded copy's SHA-256 does not match its manifest."
-fi
+download "$file" "$bytes" "$sha"
 
 # age asks for the identity's passphrase on the terminal when the offline copy is passphrase-protected.
 if ! age --decrypt --identity "$identity" -- "$work/$file" |
@@ -648,7 +819,7 @@ fi
 rm -f -- "$work/$file"
 
 # PostgreSQL looks up every table a statement names before it runs any of it, so whether a table exists is asked in a
-# query of its own, and its rows are counted only when it does. A copy of a database that predates a log lacks it.
+# query of its own, and its rows are counted only when it does. A copy of a database that predates a table lacks it.
 in_target() {
   local answer
   answer=$(query "$target" <<< "SELECT to_regclass('$1') IS NOT NULL;")
@@ -659,7 +830,7 @@ present=() absent=()
 for table in "${excluded[@]}"; do
   if ! in_target "$table"; then absent+=("$table"); continue; fi
   rows=$(query "$target" <<< "SELECT count(*) FROM $table;")
-  [[ $rows == 0 ]] || fail "The restored copy holds rows of $table, which should stay out of backups. Remove the container (docker rm -f $container) and do not use this copy."
+  [[ $rows == 0 ]] || fail "The restored copy holds rows of $table, which the copy should leave out. Remove the container (docker rm -f $container) and do not use this copy."
   present+=("$table")
 done
 # The restored copy's facts, by the query the backup ran just before the dump. The table count, the latest migration
@@ -690,10 +861,10 @@ if ((${#mismatches[@]} > 0)); then
 fi
 tables=$fact_tables latest=$fact_migration
 if ((${#absent[@]} == 0)); then
-  logs="the ${#present[@]} logs that stay out of backups are empty"
+  logs="the ${#present[@]} tables left out of the copy are empty"
 else
   printf -v names '%s, ' "${absent[@]}"
-  logs="the logs that stay out of backups are empty or not in this copy (not in it: ${names%, })"
+  logs="the tables left out of the copy are empty or not in this copy (not in it: ${names%, })"
 fi
 printf 'Restored copy %s of %s into %s: %s tables, latest migration %s, and %s.\n' \
   "$run" "$source_database" "$target" "$tables" "$latest" "$logs"

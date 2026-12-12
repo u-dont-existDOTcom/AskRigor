@@ -30,21 +30,30 @@ case ${1:-} in
     status_dir=${STATE_DIRECTORY:?systemd alert state directory required}
     exec {lock_fd}<"$status_dir"
     flock "$lock_fd"
-    # The incident this start reports, as KIND KEY: failure or warning, and the last completed copy's stamp. An incident
-    # an earlier start could not send is kept in the pending file and sent first, under the key it had then, so a retry
-    # after a newer copy cannot mark that newer copy as reported. While one is pending, a later incident folds into it:
-    # the operator reads the journal for the rest.
+    # The incident this start reports, as KIND KEY: failure, secrets or warning, and the last completed copy's stamp. An
+    # incident an earlier start could not send is kept in the pending file and sent first, under the key it had then, so
+    # a retry after a newer copy cannot mark that newer copy as reported. While one is pending, a later incident folds
+    # into it: the operator reads the journal for the rest.
     kind='' key=''
     if [[ -f $status_dir/pending && ! -L $status_dir/pending ]]; then
       read -r kind key < "$status_dir/pending" || true
-      [[ $kind =~ ^(failure|warning)$ && $key =~ ^[0-9]{1,12}$ ]] || kind=''
+      [[ $kind =~ ^(failure|secrets|warning)$ && $key =~ ^[0-9]{1,12}$ ]] || kind=''
     fi
     if [[ -z $kind ]]; then
-      # A copy that uploaded but raised a new size or free-space warning ended with status 3, and the first line of the
-      # warnings file names its run. That warning is reported once, on its own, so a later failure of the next run,
-      # which leaves the same last success, still files its issue.
+      # A copy whose database part was uploaded and complete, but whose server secrets were not copied (owner decision
+      # 508), ended with status 4, and the secrets-failed file names its run. A copy that uploaded but raised a new size
+      # or free-space warning ended with status 3, and the first line of the warnings file names its run. Each is
+      # reported once, on its own, so a later failure of the next run, which leaves the same last success, still files
+      # its issue. Neither is reported as a missing copy: the database has that day's copy.
       kind=failure key=$latest
-      if [[ -f $state/warnings && ! -L $state/warnings ]]; then
+      if [[ -f $state/secrets-failed && ! -L $state/secrets-failed ]]; then
+        read -r failed < "$state/secrets-failed" || true
+        if [[ ${failed:-} =~ ^[0-9]{1,12}$ ]] && ((10#$failed == latest)) &&
+            ! [[ -f $status_dir/reported-secrets && $(<"$status_dir/reported-secrets") == "$latest" ]]; then
+          kind=secrets
+        fi
+      fi
+      if [[ $kind == failure && -f $state/warnings && ! -L $state/warnings ]]; then
         read -r raised < "$state/warnings" || true
         if [[ ${raised:-} =~ ^[0-9]{1,12}$ ]] && ((10#$raised == latest)) &&
             ! [[ -f $status_dir/reported-warning && $(<"$status_dir/reported-warning") == "$latest" ]]; then
@@ -63,6 +72,8 @@ case ${1:-} in
     issue='{"title":"Off-server backup needs an operator check","body":"The scheduled locked off-server database copy or its 27-hour freshness check failed. The release operator should check the backup service, the storage account and the restore procedure."}'
     if [[ $kind == warning ]]; then
       issue='{"title":"Off-server backup needs an operator check","body":"The latest locked off-server database copy was uploaded, but it passed half of its single-upload size limit or the server had less than twice the free space a copy needs. The release operator should read the backup service journal and plan for the limit before it stops the copy."}'
+    elif [[ $kind == secrets ]]; then
+      issue='{"title":"Off-server backup needs an operator check","body":"The latest locked off-server database copy was uploaded and is complete, but the server secret files were not copied with it. The release operator should read the backup service journal, which names the secret file or step that failed and any size or free-space warning of the same run, and fix the cause before the next daily run."}'
     fi
     status=$(printf 'Authorization: Bearer %s\n' "$token" | curl --disable --silent --show-error \
       --max-time 30 --proto '=https' --output /dev/null --write-out '%{http_code}' \
@@ -72,8 +83,17 @@ case ${1:-} in
     temporary=$(mktemp -- "$status_dir/.reported.XXXXXXXX")
     trap 'rm -f -- "$temporary"' EXIT
     printf '%s\n' "$key" > "$temporary"
-    if [[ $kind == warning ]]; then mv -fT -- "$temporary" "$status_dir/reported-warning"
-    else mv -fT -- "$temporary" "$status_dir/reported"; fi
+    # A warning raised by the run whose secrets were not copied is reported with that issue, which points to the
+    # journal; otherwise it would be lost once the next copy replaced the last success.
+    if [[ $kind == secrets ]]; then
+      cp -- "$temporary" "$status_dir/.reported-warning.new"
+      mv -fT -- "$status_dir/.reported-warning.new" "$status_dir/reported-warning"
+    fi
+    case $kind in
+      warning) mv -fT -- "$temporary" "$status_dir/reported-warning" ;;
+      secrets) mv -fT -- "$temporary" "$status_dir/reported-secrets" ;;
+      *) mv -fT -- "$temporary" "$status_dir/reported" ;;
+    esac
     rm -f -- "$status_dir/pending"
     ;;
   *) echo 'Choose check or alert.' >&2; exit 2 ;;
