@@ -170,9 +170,11 @@ describe("the audit result's sentence (W49 point 4)", () => {
     "your own words, or say why it does not bear on that result";
   const FINAL = ", and give finalize_research an entry for each in later_inputs.audit_limits as {source, area, quote}: " +
     "source this study's id as key_sources gives it, area the audit's area name, and quote those words as answer_draft " +
-    "has them. If the cited studies have more than 60 marked areas in total, submit any 60 and cover the rest in the answer.";
+    "has them.";
 
   it("names each part the audit marked, by label and area name, and asks for the answer's words", () => {
+    // What to do past 60 marked areas is the final check's note alone, when it happens (the review of #672).
+    expect(auditLimitsResultNote(sign({ lim: ["cmp"], unc: [] }), SECRET)).not.toContain("60");
     expect(auditLimitsResultNote(sign({ lim: ["cmp", "res"], unc: ["alb"], pnd: ["int", "cmp"] }), SECRET)).toBe(
       "This audit marked limits in: what the comparison group got (comparator_program_and_competence), the analysis " +
       "and its uncertainty (results_uncertainty_and_analysis_flexibility). It could not establish from the paper: " +

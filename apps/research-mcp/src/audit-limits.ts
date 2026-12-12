@@ -167,7 +167,10 @@ const programs = (which: readonly AuditProgram[]) => which.map((program) => PROG
  * The sentence a study audit's result gives, once in its text and once as structuredContent.audit_limits_guidance (for
  * an app that hands its model only that), from the receipt it just signed: what it marked, and how the answer says it.
  * Nothing for another kind of receipt, one without marks, or one from before this build. On Gemini, whose
- * catalog has no final check, it stops at the answer's words, as readingResultNote does.
+ * catalog has no final check, it stops at the answer's words, as readingResultNote does. What to do past
+ * AUDIT_LIMITS_LIMITS.entries marked areas is said only by the final check's note, when it happens (the review of #672,
+ * 12 Dec 2026: every marked audit's result carried it, though it applies only past 60 marked areas across the cited
+ * studies, so at least five of them).
  */
 export function auditLimitsResultNote(receipt: string | undefined, secret: string | undefined, finalCheck = true): string {
   const verified = receipt === undefined || secret === undefined ? undefined : verifyResearchReceipt(receipt, { secret });
@@ -185,8 +188,7 @@ export function auditLimitsResultNote(receipt: string | undefined, secret: strin
     "your own words, or say why it does not bear on that result";
   return `${parts.join(" ")} ${say}${!finalCheck ? "." : ", and give finalize_research an entry for each in " +
     "later_inputs.audit_limits as {source, area, quote}: source this study's id as key_sources gives it, area the " +
-    "audit's area name, and quote those words as answer_draft has them. " +
-    `If the cited studies have more than ${AUDIT_LIMITS_LIMITS.entries} marked areas in total, submit any ${AUDIT_LIMITS_LIMITS.entries} and cover the rest in the answer.`}`;
+    "audit's area name, and quote those words as answer_draft has them."}`;
 }
 
 /** Labels in a limit, separated so a label's own commas stay readable. Fixed words, kept literal in the rule. */

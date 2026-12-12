@@ -95,6 +95,8 @@ from the design above:
 - The quotes: a link in an entry's quote counts by its label, as `quoteLocator` compares a quote by its text, and a
   link's edges are word boundaries too, so a sentence copied exactly with its study's link, or a quote ending where a
   citation link is glued to its last word, is found. Words only in a link's address are still refused.
+- Design point 3: the audit result no longer says what to do past 60 marked areas; only the final check's note says
+  it, when the cited studies have more than 60 marked areas in total.
 
 ## Drafts it overlaps
 
