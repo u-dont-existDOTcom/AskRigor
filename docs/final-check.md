@@ -35,8 +35,9 @@ Owner answers 193a and 195a (29 October 2026) limited `finalize_research` to fiv
    claims to have checked such a claim but did not show what backs it. The note leads with the claims the research
    corrected, then qualified, then confirmed, and closes with the claims it did not check in one line (owner answer
    413a, 24 November 2026). When the account turned the note off, a missing comparison stays a
-   note. A plain answer whose receipt is not passed cannot be required: AskRigor keeps no copy of it, only the
-   signed digests of its claims in the receipt it hands back. The plain answer is matched to the research by
+   note. Without its receipt, the final check cannot require a plain answer. To match its claims, the final check uses
+   the signed digests in the receipt the app passes back. With recording on, the registration can also appear in
+   the account's private record. The plain answer is matched to the research by
    `research_target`, word for word but for case and spacing, so its registration result quotes the target it signed,
    and a check given other words says how to call again with the registered ones (AskRigor#434, 8 November 2026, released
    9 November 2026: after the person said "continue", a check given the question in other words found no plain answer
@@ -207,15 +208,17 @@ A review site does not count. A claim that can't be shown as
 declared (nothing behind it, or a quote the answer doesn't show, repeats or ends in a colon) goes in the note's closing
 line of claims the research says it checked but did not show what backs, apart from the claims it did not check, with an
 advisory note saying how to show it, and the rest of the note stays. Only a
-registered claim left out of the comparison holds the note back, since no text of it is kept to show. The note quotes
+registered claim left out of the comparison holds the note back, because the receipt contains a digest of the claim
+and the check needs the app to supply its text. The note quotes
 each registered claim with its figures, including figures absent from the checked draft; a confirmed or qualified claim
 with such figures says the research did not confirm them. If a receipt marked plain_answer does not verify, the result
 says so and explains exact-copy recovery; an omitted receipt's message also explains that recovery. No declaration,
 required field, caveat or blocking check is added. The published tool definitions remain frozen, including their
-older description of the note's figure replacement and of a first-turn correction's sources
-(`docs/tool-list-changes-waiting.md`); the runtime result supplies the actual note. A plain answer registered after
-research began is not compared, and the registration's result no longer says it was registered before research: the
-server keeps no record of the research, so only the final check can tell, by the receipts' signed order.
+older description of the note's figure replacement (`docs/tool-list-changes-waiting.md`); the runtime result supplies
+the actual note. The published `sources` description no longer leaves out a first-turn correction (owner answer 484b).
+The registration result does not say whether the plain answer came before the research. The final check determines
+their order from the signed receipts the app sends. It compares the plain answer only if it was registered before
+research began.
 
 Owner answer 416a (24 November 2026, "both changes"; built behind `ASKRIGOR_CLOSING_COMPARISON`, off, not released) changes
 the note in two ways and adds no blocking rule, step or required field (`apps/research-mcp/src/closing-comparison.ts`). The

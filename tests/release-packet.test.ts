@@ -273,7 +273,7 @@ describe("AskRigor public-review packet", () => {
     );
     expect(privacyMap).not.toContain("publisher-matching public notice is live");
     expect(privacyMap).not.toContain("the notice, rather than this internal map, is the public privacy policy");
-    expect(privacySite).toContain("Effective November 29, 2026");
+    expect(privacySite).toContain("Effective December 12, 2026");
     expect(privacySite).toContain("Unpaywall");
     expect(privacySite).toContain("encrypted single-host checkpoint");
     expect(privacySite).toContain("Optional lesson feedback");
@@ -534,7 +534,7 @@ describe("AskRigor public-review packet", () => {
     ]);
 
     expect(privacyMap).toContain(
-      "The application does not log full requests or responses, candidate content, or every call.",
+      "The application does not log full requests or responses, candidate content, or every call, except in the two places an account controls, described below: the full call log and the research record.",
     );
     expect(privacyMap).toContain(
       "the separately described disabled-by-default MCP connector diagnostic may temporarily emit only its bounded non-content classifications.",
@@ -650,7 +650,8 @@ describe("AskRigor public-review packet", () => {
         },
         execution: { taskSupport: "forbidden" }
       });
-      expect(tool.title).toBeUndefined();
+      // Bug report ARL-0131: only the version tool has a title, which its annotations repeat.
+      expect(tool.title).toBe(tool.name === "get_protocol_manifest" ? "AskRigor protocol versions" : undefined);
       const security = [
         "review_evidence_gap_submissions",
         "review_research_contribution",
@@ -670,7 +671,8 @@ describe("AskRigor public-review packet", () => {
         } : {}),
       });
       expect(Object.keys(tool).filter((key) => tool[key] !== undefined).sort()).toEqual([
-        "_meta", "annotations", "description", "execution", "inputSchema", "name", "outputSchema"
+        "_meta", "annotations", "description", "execution", "inputSchema", "name", "outputSchema",
+        ...(tool.name === "get_protocol_manifest" ? ["title"] : []),
       ]);
     }
 

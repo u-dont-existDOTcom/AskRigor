@@ -520,6 +520,13 @@ research (`docs/research-contributor-access.md`), so it does most while `ASKRIGO
 value, or none, is off. Nothing is stored and no tool list changes; setting it to `off` (or removing it) and recreating
 the service is the rollback.
 
+Owner answer 472a (5 December 2026): set `ASKRIGOR_INSPECT_REMINDER=enabled` in `runtime.env` and recreate
+`research-mcp` to turn on the reminder on discovery tools for active accounts on `/mcp` and `/mcp/claude` that have
+no inspect in the last hour. Unset, `off`, and every other value leave it off. Each extra lookup may delay the reply by
+up to 300 ms. A failed or timed-out lookup gives the ordinary discovery result. Inspect waits up to 300 ms for its
+record to be written, then can reply while the write finishes. To roll back, remove the setting or set it to `off`
+and recreate `research-mcp`. The switch requires no migration or tool-list refresh.
+
 Optional, off by default, the owner's decision (Codex's final check): `ASKRIGOR_DOSSIER_PRIVACY_READING=on` in
 `runtime.env` has every dossier read for personal details before it is stored
 (`apps/research-mcp/src/findings/dossier-privacy-reading.ts`), on the research planner's own Claude API path: its key
@@ -603,7 +610,7 @@ together for one passing check were all cancelled by the role's five-second stat
 not filed. It changes no table, row, constraint or grant, and no query. Every idempotency key is at most 200 characters,
 so no insert can fail on the index.
 
-The lock: `migrate` runs every migration in one transaction, so the index is built without CONCURRENTLY and takes a
+The migration builds the index in the schema transaction without CONCURRENTLY and takes a
 SHARE lock on `research_contribution_proposals` (reads go on, inserts and updates wait). `migrate` already holds that
 table under ACCESS EXCLUSIVE until it commits, because re-running 0009 and 0012 drops and recreates their triggers, so
 during every `migrate` the research-access role's reads and writes of proposals already wait; the build lengthens that
@@ -1573,3 +1580,68 @@ Set `ASKRIGOR_ERROR_LOG_READER_DATABASE_URL` in the maintainer's host-side envir
 ```
 
 The script returns counts per UTC day, tool, error kind, source, app and outcome, plus the entries in the window. It uses a read-only snapshot and excludes expired rows. Use the terminal output for diagnosis and avoid capturing it in shared logs, reports or backups. Verify every configured logical database backup adds `--exclude-table-data=living_evidence.research_error_log` and check that volume snapshots and database statement logging exclude row payloads. The table is unlogged so WAL and PostgreSQL physical backups omit its contents. If rolling back to an image without the sweep, stop the writer and empty `living_evidence.research_error_log` using the database administrator. Keep the nullable account preference column. Verify expiry and role isolation before accepting the release.
+
+
+#### Sign-in diagnostics and full call log (owner decision, 5 December 2026)
+
+Before starting the writer, run migrations 0053_research_sign_in_diagnostics and 0054_research_full_call_log. Install
+and rerun the reviewed /usr/local/bin/provision-research-access-role in the database service after migration.
+It enables the runtime's restricted append and expiry functions and the account preference. The runtime must
+have no direct SELECT, INSERT or DELETE grant on research_full_call_log. The trigger clears rows when a person
+turns the preference off or research access is revoked. Revocation clears a saved on choice and preserves a saved off
+choice. An ordinary account must opt in again after accepting research access again.
+
+PR #556's dedicated maintainer-login provisioning is not in this draft. If that provisioning is still absent, the
+database administrator must create the NOLOGIN role askrigor_error_log_reader if needed and the separate LOGIN
+askrigor_error_log_maintainer if needed. Set or rotate its password using a root-only file and a protected
+administrative session. The login inherits only askrigor_error_log_reader. Give the login CONNECT on the database,
+and give its group USAGE on schema living_evidence and SELECT on both living_evidence.research_error_log and
+living_evidence.research_full_call_log. The login must have no write grants, membership in the runtime or review
+roles, or access to account tables. If the roles are made after migration, apply both table grants explicitly.
+Check these privileges before allowing a reader session.
+
+Run the reviewed reader on the authorized host terminal with ASKRIGOR_ERROR_LOG_READER_DATABASE_URL for that
+login. Its original FROM_UTC TO_UTC mode includes anonymous sign-in facts and counts. Each group reports the smallest,
+median and largest whole minutes past expiry when available. For the private log, pass
+full ACCOUNT_KEY_OR_REFERENCE FROM_UTC TO_UTC, using the exact 64-digit account key or its unique 12-digit
+reference. Full rows require an interactive terminal. The reader marks days that reached the cap before those rows.
+The cap is 200 rows per ordinary opted-in account per UTC day and 2,000 per developer account per UTC day.
+Each payload is at most 256 KiB. If a future #556 wrapper is installed, leave its weekly
+output anonymous and use the terminal mode for the full log. Never redirect or forward full rows.
+
+Verify logical backups exclude table data for both tables. PostgreSQL physical backups omit unlogged contents.
+Raw database-volume snapshots can contain them and cannot be used as log-free backups. Ensure PostgreSQL logs do
+not capture bound parameter values, including on errors. Verify the runtime cannot select either log's content,
+the maintainer can read both without writing, and the opt-out, revoke, caps, startup sweep and hourly sweep work.
+Before rolling back to an image without the full-log sweep, stop the writer and empty the full-log table as the
+database administrator. Keep the preference columns so a later return respects saved choices.
+
+#### Private research record (W34, proposed release)
+
+Before the release, the operator checks database and backup free space, WAL headroom and the expected capture rate against the local replay in the W34 plan. Check the permissions and persistent storage for the research-planner state mount, which can hold owner-only dated write-failure notices. The owner approves public privacy wording explaining the dev default, opt-in, saved arguments and results, the exclusion of YouTube tool results, maintainer access, deletion and backup retention. This setting is independent of the diagnostic log.
+
+Account reads use a 1.5-second database deadline. Deletion, account revocation and expiry use a separate pool with 1.5 seconds to acquire a connection, 60 seconds for a PostgreSQL statement, and 65 seconds for the client to receive its reply. The record and its linked diagnostic copies are erased in one transaction. If the browser cannot confirm a deletion, check the account to see what remains. A failed startup or hourly sweep writes `askrigor_research_sweep_failed` and the sweep name to the service log. Check the next scheduled sweep when investigating an expiry delay.
+
+A record deletion runs in one transaction. If its database statement takes more than 60 seconds, PostgreSQL cancels it and rolls back the entire deletion. All steps and linked diagnostic copies from that deletion remain. Size and server load both affect the time required, so there is no fixed maximum step count. Retrying under the same conditions can reach the same limit. Check the account before reporting that deletion succeeded.
+
+Apply migration 0057 with the preceding record migrations. It sets a 200 ms lock wait inside the durable append, diagnostic append and failed-step notice functions. The pooled connection regains its prior setting when the function exits. During contention, a missed durable save uses the existing warning and dated notice. If the notice cannot take the lock either, the service writes and syncs an empty, owner-only file under `/run/askrigor-research-planner/research-record-notices` on the persistent planner mount. Its name identifies the pseudonymous account, original time and event. Opening the account page, service startup or the hourly sweep replays the notice under the account’s current consent and deletion rules. A successful replay removes the file. If both the database and that directory are unavailable, only the caller’s warning can survive. The migration needs no new grants or environment settings.
+
+If PostgreSQL ends a connection, the HTTP listener stays up. Look for `askrigor_postgres_idle_connection_error` or `askrigor_postgres_checked_out_connection_error` and the pool name in the service log. The latter means a caller held the connection. An open transaction that lost its connection before commit rolls back. If a commit reply was lost, check the stored outcome before retrying a write. Once the database is available, verify a signed-in request and its saved result as well as the health endpoint. The warning contains no database address, credentials, query text or research content.
+
+Drain the W33 MCP writer before migration and pause its expiry sweep. Migration 0055 commits the schema change before importing call contents, so account lookups and preference changes can run between batches. Keep the old diagnostic writer and its expiry job paused until the migrator reports completion. If interrupted, rerun the same migration with the same configuration. Each batch commits up to 16 eligible calls with its cursor. A committed page is skipped on restart. The migrator checks a digest of the configured developer references before continuing a partial import; restore the original list if that check fails. The migration ledger records 0055 only when import completes. Supply the writer’s exact `ASKRIGOR_DEV_ACCOUNT_KEYS` value to the one-time migration without printing it (an explicitly empty value is valid). The content import works without a receipt key. To recover signed target and planning links as well, supply the existing deployed receipt key through its normal secret configuration (`ASKRIGOR_FINALIZATION_SIGNING_SECRET`, or its existing `ASKRIGOR_YOUTUBE_CONTINUATION_SECRET` fallback). The account identity key serves a different purpose. A missing or rotated receipt key leaves unverifiable old links unassigned. If the developer allowlist changes later, synchronize the affected accounts’ stored `research_record_dev_account` flags before changing access status directly in SQL. Migration marks allow-listed accounts even if the diagnostic log is empty. Normal tool revocation reads the current allowlist. A database status change or older caller without explicit confirmation leaves the research record available for readback. Check that eligible surviving diagnostic rows were copied, including truncated rows. Re-run the reviewed research-access role provisioner after migration. The dedicated NOLOGIN group `askrigor_error_log_reader` needs schema USAGE and EXECUTE on `list_research_record(text)`, `read_research_record_steps(text,text,timestamptz,timestamptz,timestamptz,bigint,integer,integer,bigint[],boolean)`, `resolve_research_record_account(text)`, and `research_record_hint_counts(text,timestamptz,timestamptz)` in the living-evidence schema. Migration 0055 applies these if the group already exists. If created later, grant those signatures explicitly. The maintainer's separate read-only LOGIN needs database CONNECT and membership in that group. Check default off, dev default on, and pausing while retaining previous steps. With disposable accounts, verify the ordinary-account download offer before confirmed revocation erases its record, and verify that a dev account can still read its record after revocation. Explicit Atlas erasure shows the count and requires confirmation. Check the account page and terminal reader against the same saved synthetic research.
+
+Apply migration 0056 before starting the new writer. It gives the seven-day call record an insertion number so `list_calls` can show the later insert first when times tie. Existing tied rows receive a stable order during migration. Their original insertion order was never stored.
+
+Include the ordinary research-record tables and their payload data in the logical database backup. Retain both W33 diagnostic table-data exclusions and add `--exclude-table-data=living_evidence.research_full_call_log_erasures`. This table survives a database restart and prevents delayed diagnostic copies from reappearing after deletion. Its short-lived markers have no research content. Check a restored synthetic research, and establish backup rotation, access controls and the handling of later deletions before restoring service from an older copy. Handle backups as private research data. Existing documentation does not establish an automatic encrypted off-host backup.
+
+#### Private daily research-record export (proposed release step)
+
+The [28 November audit](../../docs/audits/2026-11-28-owner-answers-436a-437a-production-release.md) found no scheduled database dump. Later release kits describe individual rollback dumps. No evidence establishes a provider snapshot schedule or retention.
+
+1. Check free space for the live tables, WAL, fourteen daily archives and space to write the next archive. The archives share the database host’s disk. A disk failure can destroy both copies. The owner will decide separately where to keep an off-host copy. Before staging, the script requires 1 GiB free plus twice the larger of estimated table space and the largest previous archive. Before building the final tar, it rechecks the measured staging size plus the 1 GiB reserve. A failed check preserves the last successful archive.
+2. After migration, install the reviewed `export-research-record.sh`, `restore-research-record.sh` and `monitor-research-record-export.sh` from this directory in `/opt/askrigor/living-evidence/` (root-owned, mode 0755). Install the export service and timer, the freshness service and timer, and `askrigor-research-record-export-alert.service` from `deploy/systemd/` in `/etc/systemd/system/`. Supply a dedicated credential restricted to Issues on the AskRigor repository in `/etc/askrigor/research-record-backup-issue-token` (root-owned, mode 0600). Only the alert unit loads it. Reload systemd. Run the export service once and complete the isolated restore below before starting either timer.
+3. Enable `askrigor-research-record-export.timer` and `askrigor-research-record-freshness.timer` with `systemctl enable --now`. Check both with `systemctl list-timers`. The daily export runs at 02:15 UTC. Every hour the freshness check exits unsuccessfully for a missing archive or one older than 26 hours. A failed export or freshness check starts the alert unit. It files a fixed issue in the feed the daily bug checker already reads. The issue contains no account data, arguments, archive paths or diagnostic output. Check the service journal if notification fails. A host that is down cannot run its own alert. Keep `/var/lib/askrigor-research-record-exports` root-owned mode 0700 and its archives mode 0600.
+4. Run `/opt/askrigor/living-evidence/restore-research-record.sh /var/lib/askrigor-research-record-exports/research-record-YYYY-MM-DD.tar recovery_database` with the actual archive date and the name of a separate, empty, fully migrated database. The archive supplies the pseudonymous key and creation time of each required parent account from the same snapshot as the record tables. Restored parents start inactive. Check a known research across the three tables, its hashes and next sequence value. The archive excludes diagnostic log data, credentials and all other account settings. Before making restored data accessible, reconcile current account ownership, preferences and all erasures since the copy. If that history cannot be verified, keep the restore isolated. The archive retains old rows for up to 14 UTC backup days while exports succeed.
+5. To stop future exports, disable both timers with `systemctl disable --now askrigor-research-record-export.timer askrigor-research-record-freshness.timer` and let any running export finish. Secure the surviving archives and handle them under the same retention and deletion policy.
+
+Use the dedicated maintainer login in an interactive terminal. Set its existing database URL and schema as for the error-log reader. Run `npx tsx scripts/read-research-record.mts list ACCOUNT_KEY_OR_REFERENCE` for the research list and notices, or `npx tsx scripts/read-research-record.mts steps ACCOUNT_KEY_OR_REFERENCE GROUP_ID FROM_UTC TO_UTC` for an ordered window. The group selector also accepts `all` and `ungrouped`. To check which apps supplied a usable conversation hint, run `npx tsx scripts/read-research-record.mts hints ACCOUNT_KEY_OR_REFERENCE FROM_UTC TO_UTC`. Each line gives the total saved steps for one app and how many carried a supported hint in that UTC window, up to but excluding the ending time. The command reads counts alone and prints zeroes for apps with no matching steps. Never direct these rows to public output. On rollback, account for the capture gap and preserve the record tables; use the record-capable image before promising someone their steps are being saved.

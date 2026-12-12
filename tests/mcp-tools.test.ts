@@ -119,6 +119,8 @@ const MUTATING_ANNOTATIONS = {
 };
 // The owner's review withdraws findings and, with decision 7, forgets cards (Atlas phase 2, owner choice 6a).
 const OWNER_REVIEW_ANNOTATIONS = { ...MUTATING_ANNOTATIONS, destructiveHint: true };
+// Bug report ARL-0131: the version tool's title and safe-to-repeat mark, in annotations of its own.
+const PROTOCOL_MANIFEST_ANNOTATIONS = { ...READ_ONLY_ANNOTATIONS, idempotentHint: true, title: "AskRigor protocol versions" };
 
 const clients: Client[] = [];
 const clinicalFixture = (name: string) =>
@@ -154,6 +156,7 @@ describe("AskRigor MCP tools", () => {
       expect(tools.map(({ annotations }) => annotations)).toEqual(
         TOOL_NAMES.map((name) => name === "review_research_contribution"
           ? OWNER_REVIEW_ANNOTATIONS
+          : name === "get_protocol_manifest" ? PROTOCOL_MANIFEST_ANNOTATIONS
           : [
             "manage_research_access",
             "submit_research_contribution",
@@ -237,19 +240,14 @@ describe("AskRigor MCP tools", () => {
     }
   });
 
-  it("says paid private mode saves findings or lessons only after the user accepts, per answer", async () => {
-    // Owner correction to Q11 (2026-09-30): paid users' findings and lessons "are saved when saving is
-    // accepted per turn", not never saved.
+  it("describes the account tool without directing the assistant", async () => {
     const { client, server } = await createInMemoryClient();
-
     try {
       const { tools } = await client.listTools();
       const description = tools.find(({ name }) => name === "manage_research_access")?.description ?? "";
-
-      expect(description).toContain(
-        "Paid private mode saves an answer's findings card, files its research map or saves lesson feedback only when the user accepts that for that answer"
-      );
-      expect(description).not.toContain("saves nothing");
+      expect(description).toMatch(/^Shows or changes this account's AskRigor research settings\. Action inspect returns/);
+      expect(description).toContain("activate_paid_private switches on an existing verified paid entitlement");
+      expect(description).not.toMatch(/first step of research|give it only when the user asks|before any research call/i);
     } finally {
       await server.close();
     }

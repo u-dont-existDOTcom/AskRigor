@@ -12,6 +12,8 @@ import {
   ResearchContributorAccessService,
   type ResearchCallRecordStore,
   type ResearchErrorLogStore,
+  type ResearchRecordStore,
+  type ResearchRecordEntry,
 } from "@askrigor/evidence-repository";
 import { fetchPubmedRecord, searchOpenAlex, searchPubmed } from "@askrigor/sources";
 import { SignJWT, createLocalJWKSet, exportJWK, generateKeyPair, type JWK } from "jose";
@@ -80,7 +82,7 @@ afterEach(async () => {
   vi.mocked(submitConnectorLessonCandidate).mockReset();
 });
 
-async function start(options: { gemini: boolean; notice?: boolean; callRecord?: ResearchCallRecordStore; errorLog?: ResearchErrorLogStore }) {
+async function start(options: { gemini: boolean; notice?: boolean; callRecord?: ResearchCallRecordStore; errorLog?: ResearchErrorLogStore; researchRecord?: ResearchRecordStore }) {
   const { publicKey, privateKey } = await generateKeyPair("RS256");
   const jwk: JWK = { ...(await exportJWK(publicKey)), kid: "gemini-server-test" };
   const jwks = createLocalJWKSet({ keys: [jwk] });
@@ -119,6 +121,7 @@ async function start(options: { gemini: boolean; notice?: boolean; callRecord?: 
     }),
     geminiSignIn: options.gemini ? geminiSignIn : null,
     researchContributorAccessService: service,
+    ...(options.researchRecord && { researchRecord: options.researchRecord }),
     ...(options.callRecord === undefined ? {} : { researchCallRecord: options.callRecord }),
     ...(options.errorLog === undefined ? {} : { researchErrorLog: options.errorLog }),
   });
@@ -174,6 +177,27 @@ async function geminiWireResult(base: URL, method: "tools/list" | "tools/call", 
 }
 
 describe("Gemini's sign-in on the HTTP server", () => {
+  it("keeps a voluntarily supplied note on a signed-in Gemini call", async () => {
+    const entries: ResearchRecordEntry[] = [];
+    const researchRecord: ResearchRecordStore = {
+      async preference() { return true; },
+      async append(entry) { entries.push(entry); return true; },
+      setPreference: vi.fn(), noteFailure: vi.fn(), list: vi.fn(), steps: vi.fn(),
+      ungroupedTimelineIds: vi.fn(), exportIds: vi.fn(), stepsById: vi.fn(),
+      deleteConfirmed: vi.fn(), deleteGroup: vi.fn(), deleteAll: vi.fn(),
+    };
+    const { base, fixture } = await start({ gemini: true, notice: true, researchRecord });
+    const token = await geminiToken(fixture, "accept");
+    const note = "The synthetic source covers the first question.";
+    const wire = await geminiWireResult(base, "tools/call", token, {
+      name: "get_protocol_manifest", arguments: { protocol: "hrp", later_inputs: { research_note: note } },
+    });
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({ route: "/mcp/gemini", outcome: "answered",
+      arguments: { later_inputs: { research_note: note } } });
+    expect(wire).toContain("This step was kept in your research record with the AI's note.");
+  });
+
   it("serves nothing new when it is off", async () => {
     const { base } = await start({ gemini: false });
     for (const path of ["/.well-known/oauth-protected-resource/mcp/gemini", "/oauth/gemini/auth",
@@ -457,7 +481,8 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     const enabled = await list(devToken);
     const enabledList = JSON.parse(enabled).result;
     expect(enabledList.tools).toHaveLength(24);
-    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBe(24_484);
+    // Owner answer 499a: the AI's note on six literature tools (24,484 bytes before).
+    expect(Buffer.byteLength(JSON.stringify(enabledList))).toBe(24_688);
     expect(await list(ordinaryToken)).toBe(baseline);
     expect(await research()).toBe(baselineResearch);
     expect(await research("cached-run")).toBe(baselineWithRun);
@@ -584,6 +609,10 @@ describe("the read-only final check over Gemini's HTTP route", () => {
     expect(createHash("sha256").update(wire).digest("hex"))
       .toBe("18813e10ca786ac3cdddc4be5f338e7c8432b64f8725d375e847345a12fac7d0");
     expect(errorLog.record.mock.calls.map(([entry]) => entry.tool)).not.toContain("finalize_research");
+    const gate = errorLog.record.mock.calls.map(([entry]) => entry).find((entry) => entry.tool === "auth_gate");
+    expect(gate).toMatchObject({ route: "/mcp/gemini", kind: "auth_refused", sign_in: { challenge: "invalid_token" },
+      shape: { fields: [], word_counts: {}, options: {} } });
+    expect(JSON.stringify(gate)).not.toMatch(/answer_draft|cached-run|invalid-bearer/u);
   });
 
   it("fits Gemini receipts alongside audit and search rows and signs only the rows returned", async () => {

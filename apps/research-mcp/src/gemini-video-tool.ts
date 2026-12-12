@@ -1,3 +1,4 @@
+import { textOnlyToolFailure } from "./research-error-log-attempts.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import {
   GEMINI_VIDEO_REQUEST_TIMEOUT_MS,
@@ -676,14 +677,9 @@ function boundaryGuidance(
 
 function refusal(code: string, retryable: boolean, guidance?: string): ToolEnding {
   return {
-    result: {
-      content: [{
-        type: "text",
-        text: `extract youtube video claims could not complete: ${code}${retryable ? " (retryable)" : ""}.` +
-          (guidance === undefined ? "" : ` ${guidance}`)
-      }],
-      isError: true
-    },
+    result: textOnlyToolFailure(code,
+      `extract youtube video claims could not complete: ${code}${retryable ? " (retryable)" : ""}.` +
+      (guidance === undefined ? "" : ` ${guidance}`)),
     code
   };
 }
