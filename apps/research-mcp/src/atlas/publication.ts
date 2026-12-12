@@ -103,8 +103,8 @@ export function cardPublicationProblems(
 }
 
 /**
- * The saving account's checks: free contributor mode and a yes that covers the current notice (the notice that says
- * cards are published as soon as they are saved): RESEARCH_USE_NOTICE_VERSION itself, never a literal, or an earlier
+ * The saving account's checks: free contributor mode and a yes that covers the current notice (ordinary free-contributor
+ * cards publish at save): RESEARCH_USE_NOTICE_VERSION itself, never a literal, or an earlier
  * version no version since changed materially (researchUseNoticeCovered; the owner, 6 Nov 2026).
  * Developer findings wait for the existing supervisor decision path (owner correction, 12 Dec 2026, superseding
  * 196a for this publication policy). Developer enrollment never establishes a review.

@@ -3204,12 +3204,13 @@ export function createResearchAccessGuard(
 
 /**
  * The caller's active research-use mode and pseudonymous account key, which
- * decide what the findings library does with its research: saved (free
- * contributor) or offered for a yes (paid private); its plain-answer note
+ * decide what the findings library does with its research: saved in free
+ * contributor mode (ordinary accounts publish at save; developer accounts wait for supervisor review) or offered for
+ * a yes (paid private); its plain-answer note
  * setting (owner answer 140b); whether its lessons may carry a detailed
  * report (owner question 154); its findings-card saving setting (owner answer 171); and the free contributor notice it accepted
- * (decision 171: its cards are published as soon as they are saved under the
- * current one). Undefined for an inactive account, a call without a valid
+ * (ordinary free-contributor cards publish at save under the current notice; developer cards wait for supervisor review).
+ * Undefined for an inactive account, a call without a valid
  * research:use token, or no access service. Never throws.
  */
 export async function researchUseAccount(

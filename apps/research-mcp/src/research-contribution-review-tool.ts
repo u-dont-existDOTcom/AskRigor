@@ -645,13 +645,10 @@ function authorizeOwnerReview(
       "the maintainer must verify the exact owner login and its review configuration.");
   }
   if (!gates.hasScope) {
-    return oauthError(
-      "insufficient_scope",
-      "The connected owner reviewer lacks the cases:review permission. " +
-      "If authorization was declined, do not request it again.",
-      options.resourceMetadataUrl,
-      "insufficient_scope",
-    );
+    return reviewError("insufficient_scope",
+      "The connected login is on the exact owner-reviewer allowlist, but its token lacks cases:review. " +
+      "This is an Auth0 API/client-grant configuration issue, not a sign-in failure. Do not reconnect or retry " +
+      "authorization: the maintainer must verify the API permission and the ChatGPT client's user-delegated grant first.");
   }
   return undefined;
 }
@@ -671,10 +668,10 @@ function successfulResult(
 }
 
 function oauthError(
-  code: "authorization_required" | "insufficient_scope",
+  code: "authorization_required",
   message: string,
   resourceMetadataUrl: URL | undefined,
-  oauthCode: "invalid_token" | "insufficient_scope",
+  oauthCode: "invalid_token",
 ): CallToolResult {
   const result = reviewError(code, message);
   if (resourceMetadataUrl !== undefined) {

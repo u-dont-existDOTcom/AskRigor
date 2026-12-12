@@ -152,6 +152,30 @@ client. The exact owner subject is checked independently only for cross-user
 case review; it is not a global research-user allowlist. This path avoids Auth0's Enterprise-only
 `private_key_jwt` and role-management features.
 
+## Developer findings and owner-review release gate (PR #684)
+
+Developer enrollment is not a research-sharing mode and does not grant owner-review authority. A developer account may
+remain in `FREE_CONTRIBUTOR` mode, but the server derives a private `supervisor_review_required` marker at findings save.
+The card is not automatically published, and `publish_cards` must refuse it. Only a hash-bound owner acceptance or edit
+publishes the corresponding finding with its checked status; rejection publishes nothing. Migration `0049` permits an
+identical unchecked publication to retain its existing P number only when the database also verifies the actual
+acceptance/edit decision for the card being reviewed. Apply migration `0049` before deploying the image that contains PR
+#684; never start the new server image against the old schema.
+
+Owner review has two independent gates: the verified token must contain `cases:review`, and its exact OAuth subject must
+match the configured owner-reviewer subject. The current runtime uses the single exact subject in
+`ASKRIGOR_OAUTH_ALLOWED_SUBJECT`; a developer account reference is not proof of reviewer identity. Do not add a developer
+login to the owner-reviewer allowlist merely because it is a developer account. Verify the intended owner login in the
+Auth0 tenant's user list before changing the configured subject. Also verify that the Auth0 API defines `cases:review` and
+that the ChatGPT metadata client has the user-delegated grant for that scope. Do not ask the person to reconnect or
+retry a declined scope request until both the API permission and client grant are correct.
+
+After deployment, use `manage_research_access` action `inspect` as the read-only diagnostic. For a developer account it
+must report `developerAccount=true` and `ownerReview.hasScope`, `ownerReview.subjectAllowed` and `ownerReview.authorized`
+separately. Do not call the owner-only review tool while either gate is false. Verify that a newly saved developer card
+stays private, an actual acceptance/edit publishes it as checked, a rejection publishes nothing, and an ordinary
+free-contributor card retains its existing publication behavior.
+
 Before enabling the switches, deploy the public privacy/terms bytes that name
 the case store, OpenAI ChatGPT review, Auth0 reviewer authentication, current
 retention, withdrawal behavior, redaction limitations, reciprocal free mode,

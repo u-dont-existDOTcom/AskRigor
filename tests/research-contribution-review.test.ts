@@ -153,8 +153,10 @@ describe("research contribution owner review", () => {
     const missingScope = auth(OWNER);
     missingScope.authInfo.scopes = ["research:use"];
     const scope = await handler({ action: "inspect" }, missingScope);
-    expect(scope.structuredContent).toMatchObject({ error: { code: "insufficient_scope" } });
-    expect(scope._meta?.["mcp/www_authenticate"]).toEqual([expect.stringContaining('scope="cases:review"')]);
+    expect(scope.structuredContent).toMatchObject({
+      error: { code: "insufficient_scope", message: expect.stringContaining("Do not reconnect or retry authorization") },
+    });
+    expect(scope._meta?.["mcp/www_authenticate"]).toBeUndefined();
 
     const accepted = await handler({
       action: "accept",

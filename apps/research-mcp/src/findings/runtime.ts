@@ -124,8 +124,8 @@ function createFindingsServiceFromEnv(): FindingsSaveService {
     const { appId, installationId, privateKeyBase64 } = githubAppCredentialsFromEnv();
     const repository = findingsRepositoryFromEnv();
     const now = () => new Date();
-    // Decision 171, section 4B: a free contributor's card is published in the Atlas as soon as it is saved, while the
-    // owner's Atlas actions are open to moderate it.
+    // Decision 171, section 4B: an ordinary free contributor's card is published at save; a developer's card waits for
+    // the actual supervisor decision path, and the owner's Atlas actions remain open to moderate published findings.
     const publications = createAtlasPublicationStoreFromEnv();
     const tokenProvider = new GitHubInstallationTokenProvider({
       appId,
