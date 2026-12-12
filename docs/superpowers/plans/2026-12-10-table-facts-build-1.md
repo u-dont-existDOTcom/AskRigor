@@ -1,5 +1,13 @@
 # W48 table facts when a paper is read (build 1)
 
+## Current build round, 12 December 2026
+
+Owner answer 516a replaces the automatic arithmetic in the original build below. Keep table discovery, document binding, numeric reading and statistical methods. Deliver only a disagreement outside a printed percentage’s rounding band automatically. Expose a compact cell index. Accept declared cell roles in the two reading tools’ later inputs. Give each requested figure or refusal separately. Keep the cell index with the expiring document handle so a request can follow the last source page.
+
+Test the behavior on JATS and admitted HTML, including unrelated baseline groups, study lists, other fields and writing systems. Compare complete serialized reading results with the pre-draft and draft-head fixtures. Exercise the full tool chain, bound each call, and check the frozen catalogs. Run the affected tests and the full deterministic gate offline. Claude reviews the working-tree diff. Protocol wording and dependency alignment have their own review.
+
+## Original build, 10 December 2026
+
 1. Branch from main at 578cc6fd. Keep the checklist of points 1 to 9 beside the work; no pull request is opened from this
    build, so the checklist lives in the build's report.
 2. Find every table in the JATS markup before it is flattened (`packages/sources/src/publisher-table-index.ts`): body,

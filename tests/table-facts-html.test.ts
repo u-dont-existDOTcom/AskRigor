@@ -51,7 +51,7 @@ describe("HTML tables bound to the admitted article", () => {
         `<div style="display: none">${twoGroups("Table S")}</div><aside aria-hidden="true">${twoGroups("Table R")}</aside>` }));
     expect(document.tables_found).toBe(6);
     expect(statusSum(document)).toBe(6);
-    expect(byCaption(document, "Table 1").status).toBe("facts_computed");
+    expect(byCaption(document, "Table 1").status).toBe("no_fact_allowed");
     for (const caption of ["Table N", "Table F", "Table H", "Table S", "Table R"]) {
       expect(byCaption(document, caption)).toMatchObject({ status: "refused", reason: "article_table_binding_unestablished",
         detail: "outside_admitted_text", facts: [] });
@@ -61,7 +61,7 @@ describe("HTML tables bound to the admitted article", () => {
   it("in a page with several articles, keeps only the tables inside the one whose markup is the admitted article's", () => {
     const other = `<article><h1>Synthetic unrelated note</h1><p>Another invented item.</p>${twoGroups("Table X")}</article>`;
     const document = read(htmlPage({ tables: [twoGroups("Table 1")], after: other }));
-    expect(byCaption(document, "Table 1").status).toBe("facts_computed");
+    expect(byCaption(document, "Table 1").status).toBe("no_fact_allowed");
     expect(byCaption(document, "Table X")).toMatchObject({ status: "refused", reason: "article_table_binding_unestablished",
       detail: "outside_admitted_article" });
     // With two articles and neither identified, or both, no table is bound.
@@ -79,7 +79,7 @@ describe("HTML tables bound to the admitted article", () => {
       after: `<aside><h2>Related</h2>${twoGroups("Table X")}</aside><section>${twoGroups("Table Y")}</section>` }));
     expect(document.tables_found).toBe(4);
     expect(statusSum(document)).toBe(4);
-    expect(byCaption(document, "Table 1").status).toBe("facts_computed");
+    expect(byCaption(document, "Table 1").status).toBe("no_fact_allowed");
     for (const caption of ["Table D", "Table X", "Table Y"]) {
       expect(byCaption(document, caption)).toMatchObject({ status: "refused", reason: "article_table_binding_unestablished",
         detail: "outside_admitted_article", facts: [] });
@@ -90,7 +90,7 @@ describe("HTML tables bound to the admitted article", () => {
   it("binds only the enclosing paper's tables and excludes nested article text from its identity", () => {
     const related = `<aside><article>${twoGroups("Related")}</article></aside>`;
     const document = read(htmlPage({ tables: [twoGroups("Before"), related, twoGroups("After")] }));
-    expect(document.tables.map((table) => table.status)).toEqual(["facts_computed", "refused", "facts_computed"]);
+    expect(document.tables.map((table) => table.status)).toEqual(["no_fact_allowed", "refused", "no_fact_allowed"]);
     expect(byCaption(document, "Related")).toMatchObject({ detail: "outside_admitted_article", facts: [] });
 
     const identityOnlyInChild = read(`<article>${twoGroups("Outer")}<article><h1>${TITLE}</h1>` +
@@ -137,10 +137,10 @@ describe("HTML tables bound to the admitted article", () => {
     expect(inner.cells.map((cell) => cell.text)).toEqual(["Inner", "3/9"]);
     expect(outer.cells.map((cell) => cell.text)).toEqual(["Outer", ""]);
     const notes = byCaption(document, "Table 3");
-    expect(notes.status).toBe("facts_computed");
+    expect(notes.status).toBe("no_fact_allowed");
     expect(notes.cells.find((cell) => cell.text.startsWith("37"))?.footnotes).toEqual(["n1"]);
     expect(notes.notes).toEqual([{ id: "n1", text: "a Synthetic note." }]);
-    expect(byCaption(document, "Table 4").refusals.some((refusal) => refusal.cell_form === "unlinked_superscript")).toBe(true);
+    expect(byCaption(document, "Table 4").cells.find(c => c.text.startsWith("37"))?.unreadable_number).toBe(true);
     expect(new Set(document.tables.map((table) => table.table_id)).size).toBe(document.tables.length);
   });
 });
@@ -169,9 +169,9 @@ describe("HTML tables through the real candidate route", () => {
     expect(result.data?.outcome).toBe("full_text_indexed");
     const facts = result.data!.table_facts!;
     const index = result.data!.document_index!;
-    expect(facts).toMatchObject({ version: "table_facts/1", status: "complete", format: "html_text", url: URL,
+    expect(facts).toMatchObject({ version: "table_facts/2", status: "complete", format: "html_text", url: URL,
       content_sha256: index.source.content_sha256, source_class: result.data!.candidates![0]!.source_class, tables_found: 3 });
-    expect(facts.statuses).toMatchObject({ facts_computed: 2, refused: 1 });
+    expect(facts.statuses).toMatchObject({ no_fact_allowed: 2, refused: 1 });
     for (const label of ["Table 1", "Table 2"]) {
       const table = byCaption(facts, label);
       const block = index.blocks.find((candidate) => candidate.block_id === table.anchor_block_id);

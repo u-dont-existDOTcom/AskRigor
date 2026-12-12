@@ -6,7 +6,7 @@ import { expect, it, vi } from "vitest";
 import { measurePaper, PAPER_LIST, select, summarize, syntheticEnvelope } from "../scripts/table-facts-replay.mts";
 import { jatsArticle, tableWrap } from "./helpers/table-facts-fixtures.js";
 
-it("counts only facts from the tables in the replay denominator", async () => {
+it("counts warnings and the number of tables that produced them", async () => {
   const sizesOnly = tableWrap({
     head: [[{ text: "N = 286", colspan: 2 }], ["N = 137", "N = 149"]],
     bodies: [[["—", "—"]]],
@@ -15,8 +15,7 @@ it("counts only facts from the tables in the replay denominator", async () => {
   const envelope = await syntheticEnvelope(jatsArticle({ tables: [sizesOnly, unlabeled] }));
   const measure = await measurePaper("two tables", envelope);
   expect(summarize([measure])).toMatchObject({
-    tables_found: 2, tables_with_a_fact: 1, tables_with_whole_number_counts: 1,
-    count_tables_with_a_fact: 0, needs_answer: true,
+    tables_found: 2, tables_with_warnings: 0, warnings: 0,
   });
 });
 

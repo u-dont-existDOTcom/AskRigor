@@ -26,7 +26,7 @@ export const openFullTextHandleStateSchema = z.object({
   index: auditableDocumentIndexSchema,
   cursor: openFullTextCursorSchema,
   repository_analysis_version_id: z.uuid().optional(),
-  // W48: the table-facts pages still to deliver, only for a handle acquired with them; in memory, expiring with it.
+  // W48: the admitted cell index and its delivery cursor expire with the handle.
   table_facts: tableFactsHandleStateSchema.optional()
 }).strict();
 

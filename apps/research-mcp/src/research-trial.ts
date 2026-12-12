@@ -45,7 +45,7 @@ export const RESEARCH_TRIAL_SWITCHES = Object.freeze({
   fullProtocol: "the full-protocol line in AskRigor's first result",
   closingComparison: "the closing comparison's count of what was read and the paper's sentence",
   geminiFinalCheck: "Gemini's final check",
-  tableFacts: "computing facts from a paper's own tables when it is read",
+  tableFacts: "checking printed percentages and calculating figures from AI-selected table cells",
 });
 export type ResearchTrialSwitch = keyof typeof RESEARCH_TRIAL_SWITCHES;
 export type ResearchSwitchModes = Readonly<Record<ResearchTrialSwitch, ResearchSwitchMode> & {

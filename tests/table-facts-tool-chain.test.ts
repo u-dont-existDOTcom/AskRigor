@@ -56,19 +56,7 @@ interface Page {
   blocks: Array<{ block_id: string; segment_number: number; text: string; source_block_text_sha256: string }>;
   coverage_receipt: { document_handle: string; exhausted: boolean; source_content_sha256: string;
     source_block_count: number; source_segment_count: number };
-  table_facts?: {
-    version: string;
-    document: { facts_total: number; refusals_total: number; tables_found: number; statuses: Record<string, number>;
-      status: string };
-    delivery: { page: number; pages: number; facts_delivered: number; facts_remaining: number; refusals_remaining: number;
-      tables_remaining: number; undeliverable_facts: number };
-    index?: Array<{ order: number; page?: number; output_budget?: true }>;
-    index_more?: number;
-    tables: Array<{ table_id: string; anchor_block_id?: string; facts: number }>;
-    facts: Array<{ fact_id: string; table_id: string; metric: string }>;
-    refusals: Array<{ table_id: string; reason: string }>;
-    undelivered?: unknown[];
-  };
+  table_facts?: import("../apps/research-mcp/src/actions/table-facts-delivery.js").TableFactsPage;
 }
 
 let service: ResearchContributorAccessService;
@@ -162,32 +150,14 @@ const sourceText = (pages: Page[]) => pages.flatMap((page) => page.blocks.map((b
   [block.block_id, block.segment_number, block.text, block.source_block_text_sha256]));
 
 describe("fixture I, the real tool chain", () => {
-  it("gives a dev account facts without asking, and a ChatGPT and a text-only client the same data", async () => {
+  it("shows the same cell index to a dev account in structured and text results", async () => {
     serve(article);
-    const { pages } = await readAll(await connect(DEV));
-    const first = pages[0]!.table_facts!;
-    expect(first.version).toBe("table_facts/1");
-    expect(first.document.tables_found).toBe(2);
-    expect(first.delivery.page).toBe(1);
-    const tables = pages.flatMap((page) => page.table_facts!.tables);
-    expect(tables.map((table) => table.anchor_block_id)).toEqual([expect.stringMatching(/^jats_/u), expect.stringMatching(/^jats_/u)]);
-    const delivered = pages.flatMap((page) => page.table_facts!.facts);
-    expect(delivered.length).toBe(first.document.facts_total);
-    expect(pages[pages.length - 1]!.table_facts!.delivery).toMatchObject({ facts_remaining: 0, tables_remaining: 0 });
-    // The first page's index names the page that carries each table, and that page carries it.
-    for (const entry of first.index ?? []) {
-      expect(pages[entry.page! - 1]!.table_facts!.tables.some((table) => table.table_id === tables[entry.order - 1]!.table_id)).toBe(true);
-    }
+    const { pages, results } = await readAll(await connect(DEV), false);
+    expect(pages[0]!.table_facts!.tables.map(t => t.anchor_block_id)).toEqual([expect.stringMatching(/^jats_/u),expect.stringMatching(/^jats_/u)]);
+    expect(pages.flatMap(p => p.table_facts?.tables.flatMap(t => t.warnings ?? []) ?? [])).toEqual([]);
     expect(acquire.mock.calls[0]![2]).toEqual({ tableFacts: true });
     expect(parser).toHaveBeenCalledTimes(1);
-    serve(article);
-    const text = await readAll(await connect(DEV), false);
-    const copied = text.results.flatMap((result) => {
-      const copy = result.content.filter((block) => block.type === "text").map((block) => block.text);
-      const json = JSON.parse(copy.find((value) => value.startsWith("{"))!) as { table_facts: { facts: Array<{ fact_id: string }> } };
-      return json.table_facts.facts.map((fact) => fact.fact_id);
-    });
-    expect(copied).toEqual(delivered.map((fact) => fact.fact_id));
+    for (const result of results) expect(jsonCopy(result)).toEqual(result.structuredContent);
   });
 
   it("with the switch off, gives today's bytes and never calls the parser", async () => {
@@ -324,24 +294,16 @@ describe("fixture I, the real tool chain", () => {
       source_content_sha256: off.pages[0]!.coverage_receipt.source_content_sha256,
       source_block_count: off.pages[0]!.coverage_receipt.source_block_count,
       source_segment_count: off.pages[0]!.coverage_receipt.source_segment_count });
-    const facts = on.pages.flatMap((page) => page.table_facts!.facts.map((fact) => fact.fact_id));
-    expect(new Set(facts).size).toBe(facts.length);
-    expect(facts.length).toBe(on.pages[0]!.table_facts!.document.facts_total);
-    const tableIds = on.pages.flatMap((page) => page.table_facts!.tables.map((table) => table.table_id));
+    const tableIds = on.pages.flatMap(page => page.table_facts?.tables.map(t => t.table_id) ?? []);
     expect(new Set(tableIds).size).toBe(24);
-    expect(last.table_facts!.delivery).toMatchObject({ facts_remaining: 0, tables_remaining: 0, undeliverable_facts: 0 });
-    expect(on.pages.map((page) => page.table_facts!.delivery.page)).toEqual(on.pages.map((_, index) => index + 1));
+    expect(last.table_facts?.more_table_cells).toBeUndefined();
     // Each page inside the 34,000-byte budget as the route counts it, with the facts' every byte counted, and the text
     // copy a client without structured content reads the same data.
     on.results.forEach((result, index) => {
       expect(countedPageBytes(result.structuredContent!, index === 0)).toBeLessThanOrEqual(PAGE_BUDGET);
       expect(jsonCopy(result)).toEqual(result.structuredContent);
     });
-    // The index says which page carries each table's facts, and it is right.
-    for (const entry of on.pages[0]!.table_facts!.index ?? []) {
-      const page = on.pages[entry.page! - 1]!;
-      expect(page.table_facts!.tables.some((table) => table.table_id === tableIds[entry.order - 1])).toBe(true);
-    }
+
   });
 
   it("keeps non-Latin and heavily escaped text inside the page budget in the real client payloads", async () => {
@@ -355,9 +317,7 @@ describe("fixture I, the real tool chain", () => {
       expect(countedPageBytes(result.structuredContent!, index === 0)).toBeLessThanOrEqual(PAGE_BUDGET);
       expect(jsonCopy(result)).toEqual(result.structuredContent);
     });
-    const facts = pages.flatMap((page) => page.table_facts!.facts);
-    expect(facts.length + pages[pages.length - 1]!.table_facts!.delivery.undeliverable_facts)
-      .toBe(pages[0]!.table_facts!.document.facts_total);
+    expect(new Set(pages.flatMap(p => p.table_facts?.tables.map(t => t.table_id) ?? [])).size).toBe(40);
   });
 
   it("stops the facts when the switch goes off between acquisition and continuation", async () => {
@@ -392,8 +352,8 @@ describe("fixture I, the real tool chain", () => {
     serve(jatsArticle({ tables: [malformed, twoGroups("Table 2")] }));
     const { pages } = await readAll(await connect(DEV));
     const facts = pages[0]!.table_facts!;
-    expect(facts.document.statuses).toMatchObject({ refused: 1, facts_computed: 1 });
-    expect(facts.refusals.some((refusal) => refusal.reason === "unsupported_table_structure")).toBe(true);
+    expect(facts.tables[0]?.limit).toBeTruthy();
+    expect(facts.tables[1]?.rows.length).toBeGreaterThan(0);
     expect(pages[0]!.blocks.length).toBeGreaterThan(0);
   });
 
@@ -402,9 +362,8 @@ describe("fixture I, the real tool chain", () => {
     serve(jatsArticle({ tables: [tableWrap({ label: "Table W", bodies: [wide] }), twoGroups("Table 2")] }));
     const { pages } = await readAll(await connect(DEV));
     const facts = pages[0]!.table_facts!;
-    expect(facts.document.status).toBe("incomplete");
-    expect(facts.document.statuses.limit_reached).toBe(1);
-    expect(Object.values(facts.document.statuses).reduce((sum, count) => sum + count, 0)).toBe(facts.document.tables_found);
+    expect(facts.index_limit).toBe("The table index is incomplete.");
+    expect(facts.tables[0]?.limit).toBe("columns_per_table");
   });
 
   it("gives an admitted HTML copy's facts through the tools, and supplied text markup_unavailable", async () => {
@@ -416,15 +375,14 @@ describe("fixture I, the real tool chain", () => {
     expect(html.isError).not.toBe(true);
     const page = html.structuredContent as unknown as Page & { source: { format: string } };
     expect(page.source.format).toBe("html_text");
-    expect(page.table_facts!.document).toMatchObject({ tables_found: 2, statuses: { facts_computed: 2 } });
+    expect(page.table_facts!.tables).toHaveLength(2);
     expect(parser).not.toHaveBeenCalled();
     expect(htmlParser).toHaveBeenCalledTimes(1);
     const supplied = await client.callTool({ name: "acquire_open_full_text", arguments: { doi: "10.1234/table.facts",
       candidate_texts: [{ url: HTML_URL, retrieved_via: "client_search_index",
         text: syntheticArticleText("Synthetic table facts study\nDOI 10.1234/table.facts") }] } }) as CallToolResult;
     expect(supplied.isError).not.toBe(true);
-    expect((supplied.structuredContent as unknown as Page).table_facts!.document).toMatchObject({ status: "unavailable",
-      reason: "markup_unavailable", tables_found: 0 });
+    expect(supplied.structuredContent).not.toHaveProperty("table_facts");
   });
 
   it("with the switch off, never calls the HTML parser and gives an HTML copy today's result", async () => {
@@ -453,8 +411,96 @@ describe("fixture I, the real tool chain", () => {
   it.each(["off", "trial", "dev", "on"])("serves the same tool catalog on every surface with the switch %s", async (mode) => {
     vi.stubEnv("ASKRIGOR_TABLE_FACTS", mode);
     for (const surface of FROZEN_TOOL_LIST_SURFACES) {
-      const fixture = JSON.parse(await readFile(frozenToolListPath(surface), "utf8"));
-      expect(await servedToolList(frozenSurfaceServer(surface)), `${surface} ${mode}`).toStrictEqual(fixture);
+      const fixture = await readFile(frozenToolListPath(surface), "utf8");
+      expect(JSON.stringify(await servedToolList(frozenSurfaceServer(surface)), null, 2) + "\n", `${surface} ${mode}`).toBe(fixture);
     }
   }, 60_000);
+});
+
+it("reads cell ids from the result, then asks both tools for a figure on the same paper", async () => {
+  serve(
+    jatsArticle({
+      tables: [
+        tableWrap({
+          label: "Table 1",
+          head: [["生境", "发芽", "种子"]],
+          bodies: [
+            [
+              ["林地", "٣٧", "١٣٧"],
+              ["草地", "١٩", "١٤٩"]
+            ]
+          ]
+        })
+      ]
+    })
+  );
+  const client = await connect(DEV);
+  const { pages } = await readAll(client);
+  const index = pages.flatMap((p) => p.table_facts?.tables ?? [])[0]!;
+  expect(index).toMatchObject({
+    first_cell: 0,
+    rows: [
+      ["生境", "发芽", "种子"],
+      ["林地", "٣٧", "١٣٧"],
+      ["草地", "١٩", "١٤٩"]
+    ]
+  });
+  const later_inputs = {
+    table_figures: [
+      {
+        kind: "risk_difference",
+        table_id: index.table_id,
+        groups: [
+          { events: 4, total: 5 },
+          { events: 7, total: 8 }
+        ]
+      }
+    ]
+  };
+  for (const [name, args] of [
+    ["continue_open_full_text", { document_handle: pages[0]!.coverage_receipt.document_handle }],
+    ["acquire_open_full_text", { pmcid: "PMC1234567" }]
+  ] as const) {
+    const result = (await client.callTool({ name, arguments: { ...args, later_inputs } })) as CallToolResult;
+    expect(result.isError).not.toBe(true);
+    expect(result.structuredContent?.table_figures).toMatchObject({
+      basis: "AskRigor did the arithmetic on cells the AI chose.",
+      results: [{ value: expect.closeTo(0.142556, 5), table_id: index.table_id, cells: expect.any(Array) }]
+    });
+  }
+});
+
+it("returns a note for a requested figure when the paper could not be admitted", async () => {
+  serve(article.replace("PMC1234567", "PMC7654321"));
+  const result = await (
+    await connect(DEV)
+  ).callTool({
+    name: "acquire_open_full_text",
+    arguments: {
+      pmcid: "PMC1234567",
+      later_inputs: {
+        table_figures: [{ kind: "one_group_proportion", table_id: "other", groups: [{ events: 1, total: 2 }] }]
+      }
+    }
+  });
+  expect(result.isError).not.toBe(true);
+  expect(result.structuredContent).toMatchObject({
+    status: "possibly_useful_lead",
+    table_figures: { results: [{ note: expect.any(String) }] }
+  });
+});
+
+it("directs a top-level table figure request into later_inputs", async () => {
+  serve(article);
+  const result = (await (
+    await connect(DEV)
+  ).callTool({
+    name: "acquire_open_full_text",
+    arguments: {
+      pmcid: "PMC1234567",
+      table_figures: [{ kind: "one_group_proportion", table_id: "test", groups: [{ events: 1, total: 2 }] }]
+    }
+  })) as CallToolResult;
+  expect(result.isError).toBe(true);
+  expect(result.content[0]).toMatchObject({ type: "text", text: expect.stringContaining("only in later_inputs") });
 });

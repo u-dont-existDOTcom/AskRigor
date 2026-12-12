@@ -25,47 +25,27 @@ import { createOpenFullTextExecutor } from "../apps/research-mcp/src/actions/ope
 import { fetchEuropePmcFullText } from "../packages/sources/src/europe-pmc-full-text.js";
 import { searchEuropePmc } from "../packages/sources/src/europe-pmc.js";
 import { acquireOpenFullText } from "../packages/sources/src/open-full-text.js";
-import { buildJatsTableFacts, TABLE_FACT_REASONS, TABLE_STATUSES } from "../packages/sources/src/publisher-table-facts.js";
+import { buildJatsTableFacts } from "../packages/sources/src/publisher-table-facts.js";
 import { TableWork } from "../packages/sources/src/publisher-table-work.js";
 import { discoverJatsTables, jatsArticleTree } from "../packages/sources/src/publisher-table-index.js";
-import { decideDecimalMark, isWholeDecimal, numberTokens, readToken } from "../packages/sources/src/publisher-table-numbers.js";
 import { type Cell, jatsArticle, tableWrap } from "../tests/helpers/table-facts-fixtures.js";
 
 export const PAPER_LIST = new URL("./table-facts-replay-papers.json", import.meta.url);
 
 type FullTextEnvelope = Awaited<ReturnType<typeof fetchEuropePmcFullText>>;
 
-/** Refusals that are only given once a cell's role was established by a symbol of point 3.2. */
-const AFTER_A_ROLE = new Set(["denominator_unavailable", "conflicting_denominators", "invalid_count",
-  "ambiguous_cell_association", "comparison_unestablished", "ordered_axis_unestablished", "group_limit",
-  "boundary_counts", "sparse_cells", "partition_unestablished"]);
-
 export interface PaperMeasure {
   id: string;
   tables_found: number;
-  statuses: Record<string, number>;
-  tables_with_a_role: number;
-  tables_with_a_fact: number;
-  tables_with_whole_number_counts: number;
-  count_tables_with_a_fact: number;
-  facts: number;
-  refusals_by_reason: Record<string, number>;
-  header_symbols: Record<string, number>;
+  warnings: number;
+  tables_with_warnings: number;
   bytes_off: number;
   bytes_on: number;
   pages_off: number;
   pages_on: number;
-  handle_state_bytes: number;
   added_ms: number[];
   outbound_calls_added: number;
 }
-
-const HEADER_SYMBOLS: Array<[string, (text: string) => boolean]> = [
-  ["N = k or n = k", (text) => /(?<![\p{L}\p{N}])[Nn]\s*[=＝]\s*\p{Nd}/u.test(text)],
-  ["n (%)", (text) => /(?<![\p{L}\p{N}])n\s*[(（]\s*[%٪％]\s*[)）]/u.test(text)],
-  ["percent sign", (text) => /[%٪％]/u.test(text)],
-  ["exactly n or N", (text) => text.trim() === "n" || text.trim() === "N"],
-];
 
 /** Reads one paper through the real executor, facts off and on, from the same fetched bytes. */
 export async function measurePaper(id: string, envelope: FullTextEnvelope, pairs = 1): Promise<PaperMeasure> {
@@ -93,14 +73,14 @@ export async function measurePaper(id: string, envelope: FullTextEnvelope, pairs
     const started = performance.now();
     try {
       const first = await executor.acquire({ pmcid: article.pmcid }, on ? { tableFacts: true } : undefined) as
-        { coverage_receipt?: { document_handle: string; exhausted: boolean } };
+        { coverage_receipt?: { document_handle: string; exhausted: boolean }; table_facts?: {more_table_cells?: boolean} };
       outputs.push(first);
       let last = first;
-      while (last.coverage_receipt !== undefined && !last.coverage_receipt.exhausted) {
+      while (last.coverage_receipt !== undefined && (!last.coverage_receipt.exhausted || last.table_facts?.more_table_cells)) {
         last = await executor.continue({ document_handle: first.coverage_receipt!.document_handle }) as typeof first;
         outputs.push(last);
       }
-      if (calls !== 0 || !last.coverage_receipt?.exhausted || on !== ("table_facts" in first)) {
+      if (calls !== 0 || !last.coverage_receipt?.exhausted || (!on && "table_facts" in first)) {
         throw new Error(`${id}: incomplete replay reading (table facts ${on ? "on" : "off"}, extra requests ${calls})`);
       }
     } finally {
@@ -116,55 +96,20 @@ export async function measurePaper(id: string, envelope: FullTextEnvelope, pairs
     if (pair % 2 === 0) { off = await read(false); on = await read(true); } else { on = await read(true); off = await read(false); }
     added.push(on.ms - off.ms);
   }
-  const pagesOn = on.outputs as Array<{ table_facts?: { facts: unknown[]; tables: Array<{ table_id: string }> } }>;
-  const handleState = pagesOn.slice(1).reduce((sum, page) =>
-    sum + Buffer.byteLength(JSON.stringify(page.table_facts ?? null), "utf8"), 0);
   const xml = (envelope.data as { xml: string }).xml;
   const facts = buildJatsTableFacts(xml, { content_sha256: "0".repeat(64), url: "replay", source_class: "repository",
     format: "jats_xml" });
-  const refusalsByReason: Record<string, number> = {};
-  const headerSymbols: Record<string, number> = Object.fromEntries(HEADER_SYMBOLS.map(([name]) => [name, 0]));
-  let withRole = 0;
-  let withFact = 0;
-  let withCounts = 0;
-  let countTablesWithFact = 0;
-  const inventoryWork = new TableWork();
-  for (const table of facts.tables) {
-    for (const refusal of table.refusals) refusalsByReason[refusal.reason] = (refusalsByReason[refusal.reason] ?? 0) + 1;
-    if (table.facts.length > 0) withFact += 1;
-    if (table.facts.length > 0 || table.refusals.some((refusal) => AFTER_A_ROLE.has(refusal.reason))) withRole += 1;
-    for (const cell of table.cells) {
-      if (cell.header !== true) continue;
-      for (const [name, test] of HEADER_SYMBOLS) if (test(cell.text)) headerSymbols[name]! += 1;
-    }
-    const decision = decideDecimalMark(table.cells.map((cell) => cell.text), inventoryWork);
-    if (table.cells.some((cell) => cell.header !== true && numberTokens(cell.text, inventoryWork).some((token) => {
-      const reading = readToken(token, decision, inventoryWork);
-      return "value" in reading && isWholeDecimal(reading.value);
-    }))) {
-      withCounts += 1;
-      if (table.facts.length > 0) countTablesWithFact += 1;
-    }
-  }
   const bytes = (outputs: unknown[]) => outputs.reduce<number>((sum, output) =>
     sum + Buffer.byteLength(JSON.stringify(output), "utf8"), 0);
   return {
     id,
     tables_found: facts.tables_found,
-    statuses: Object.fromEntries(TABLE_STATUSES.map((status) => [status, facts.statuses[status]])),
-    tables_with_a_role: withRole,
-    tables_with_a_fact: withFact,
-    tables_with_whole_number_counts: withCounts,
-    count_tables_with_a_fact: countTablesWithFact,
-    facts: facts.facts_total,
-    refusals_by_reason: Object.fromEntries(TABLE_FACT_REASONS.filter((reason) => refusalsByReason[reason] !== undefined)
-      .map((reason) => [reason, refusalsByReason[reason]!])),
-    header_symbols: headerSymbols,
+    tables_with_warnings: facts.tables.filter(t => t.facts.length > 0).length,
+    warnings: facts.facts_total,
     bytes_off: bytes(off.outputs),
     bytes_on: bytes(on.outputs),
     pages_off: off.outputs.length,
     pages_on: on.outputs.length,
-    handle_state_bytes: handleState,
     added_ms: added,
     outbound_calls_added: on.calls - off.calls,
   };
@@ -179,30 +124,16 @@ function quantile(values: number[], q: number): number {
 export function summarize(measures: PaperMeasure[]) {
   const all = measures.flatMap((measure) => measure.added_ms);
   const sum = (pick: (measure: PaperMeasure) => number) => measures.reduce((total, measure) => total + pick(measure), 0);
-  const reasons: Record<string, number> = {};
-  const symbols: Record<string, number> = {};
-  for (const measure of measures) {
-    for (const [reason, count] of Object.entries(measure.refusals_by_reason)) reasons[reason] = (reasons[reason] ?? 0) + count;
-    for (const [symbol, count] of Object.entries(measure.header_symbols)) symbols[symbol] = (symbols[symbol] ?? 0) + count;
-  }
-  const withCounts = sum((measure) => measure.tables_with_whole_number_counts);
-  const withFact = sum((measure) => measure.count_tables_with_a_fact);
   return {
     papers: measures.length,
     tables_found: sum((measure) => measure.tables_found),
-    tables_with_a_role: sum((measure) => measure.tables_with_a_role),
-    tables_with_a_fact: sum((measure) => measure.tables_with_a_fact),
-    tables_with_whole_number_counts: withCounts,
-    count_tables_with_a_fact: withFact,
-    refusals_by_reason: Object.fromEntries(Object.entries(reasons).sort((a, b) => b[1] - a[1])),
-    header_symbols: symbols,
+    tables_with_warnings: sum(m => m.tables_with_warnings),
+    warnings: sum(m => m.warnings),
     bytes_added: sum((measure) => measure.bytes_on - measure.bytes_off),
     pages_added: sum((measure) => measure.pages_on - measure.pages_off),
     added_ms: { median: round(quantile(all, 0.5)), p95: round(quantile(all, 0.95)), max: round(Math.max(...all)) },
     outbound_calls_added: sum((measure) => measure.outbound_calls_added),
     model_calls_added: 0,
-    // Point 8.4: fewer than one table in four that holds whole-number counts with any fact asks for an answer.
-    needs_answer: withCounts > 0 && withFact * 4 < withCounts,
   };
 }
 

@@ -9,7 +9,6 @@ afterEach(() => vi.restoreAllMocks());
 
 describe("source-block anchoring", () => {
   it.each(["JATS", "HTML"])("uses the %s paper's original allowance and resolves its anchors once", async (format) => {
-    const standalone = vi.spyOn(readers, "attachTableAnchors");
     const jats = vi.spyOn(readers, "buildJatsTableFacts");
     const html = vi.spyOn(readers, "buildHtmlTableFacts");
     if (format === "JATS") {
@@ -26,7 +25,7 @@ describe("source-block anchoring", () => {
     expect(table.anchor_block_id).toEqual(expect.any(String));
     expect(blocks?.some((block) => block.block_id === table.anchor_block_id)).toBe(true);
     expect(table).not.toHaveProperty("block_text");
-    expect(standalone).not.toHaveBeenCalled();
+    expect(format === "JATS" ? jats : html).toHaveBeenCalledTimes(1);
   });
 
   it("retains established anchors and facts when the remaining caption search exhausts the paper", () => {
@@ -36,15 +35,16 @@ describe("source-block anchoring", () => {
       { block_id: "first", kind: "table", text: document.tables[0]!.block_text! },
       { block_id: "paragraph", kind: "paragraph", text: "材料".repeat(128) + document.tables[1]!.block_text! }
     ];
-    expect(readers.attachTableAnchors(document, blocks, new TableWork()).tables.map((table) => table.anchor_block_id))
+    expect(readers.buildJatsTableFacts(jatsArticle({tables}),SOURCE,new TableWork(),blocks).tables.map((table) => table.anchor_block_id))
       .toEqual(["first", "paragraph"]);
-    const limited = readers.attachTableAnchors(document, blocks, new TableWork(49));
+    const limited = readers.buildJatsTableFacts(jatsArticle({tables}),SOURCE,new TableWork(),[
+      blocks[0]!,{...blocks[1]!,text:"材料".repeat(1_300_000)}]);
     expect(limited.status).toBe("incomplete");
-    expect(limited.tables[0]).toMatchObject({ status: "facts_computed", anchor_block_id: "first" });
+    expect(limited.tables[0]).toMatchObject({ status: "no_fact_allowed", anchor_block_id: "first" });
     expect(limited.tables[1]).toMatchObject({ status: "limit_reached", reason: "computation_limit", detail: "document_work" });
     expect(limited.tables[1]).not.toHaveProperty("anchor_block_id");
     expect(limited.tables[1]).not.toHaveProperty("block_text");
-    expect(limited.statuses).toMatchObject({ facts_computed: 1, limit_reached: 1 });
+    expect(limited.statuses).toMatchObject({ no_fact_allowed: 1, limit_reached: 1 });
     expect(limited.facts_total).toBe(document.facts_total);
     expect(limited.refusals_total).toBe(document.refusals_total + 1);
   });

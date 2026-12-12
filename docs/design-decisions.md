@@ -646,3 +646,7 @@ Test whether WordsAreNotSizes and the existing effect-size, comparator and readi
 
 **Verify an eligible private save and any approved detailed bug report by readback.**\
 Use the existing private dossier’s record of declared findings. Check the complete stored GitHub body before confirming a detailed report. A failed readback leaves filing unconfirmed. · Decided 1 Dec 2026 in the open issue review.
+
+## Figures from a paper’s tables
+
+**AskRigor warns when a printed percentage disagrees with its own count and stated total. The AI chooses the cells and declares their roles for every other figure.** AskRigor verifies those cells in the indexed copy, performs the requested arithmetic and quotes the inputs beside the result. A refused request gives the reader a note. The owner rejected automatic comparisons based on table layout or symbols. On 69 readable papers cited in his saved answers, the draft produced figures for six papers. Of 747 figures, 470 compared baseline groups, 34 misread the meaning and 62 were useful. A large trial’s main result received no figure. · Decided 12 Dec 2026, owner answer 516a.

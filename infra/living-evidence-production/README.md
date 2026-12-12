@@ -520,17 +520,12 @@ research (`docs/research-contributor-access.md`), so it does most while `ASKRIGO
 value, or none, is off. Nothing is stored and no tool list changes; setting it to `off` (or removing it) and recreating
 the service is the rollback.
 
-W48 table facts, build 1 (built, not released): `ASKRIGOR_TABLE_FACTS` in `runtime.env`, `off` (the default; none, or
-any value not listed here, is off), `trial` or `dev`, then recreate `research-mcp`. When it holds at acquisition for the
-caller's account, `acquire_open_full_text` and `continue_open_full_text` add a runtime-only `table_facts` field: every
-table found in the paper's JATS or admitted HTML markup with one status, and the arithmetic facts its cells allow, each
-tied to its cells and listing the assumptions it needs (`docs/table-facts.md`). `on` acts as off in this build: turning
-the facts on for every account is a later decision. In mode `trial` it holds for a dev account only while a session's
-test window has `tableFacts` on (`manage_research_access` action `set_research_trial`); `dev` holds for every dev
-account. With it off the table parser is never called and the results are today's to the byte. The facts still to
-deliver live in the document handle's memory and expire with it; nothing is stored, no tool list changes and the final
-check is unchanged. Setting it to `off` (or removing it) and recreating the service is the rollback; nothing needs
-undoing.
+W48 table figures (draft, owner answer 516a). Set `ASKRIGOR_TABLE_FACTS` in `runtime.env` and recreate `research-mcp`.
+The default is `off`. Mode `dev` enables development accounts. Mode `trial` enables a development account during its
+`tableFacts` test window. Other values, including `on`, act as off. An enabled paper read indexes JATS or admitted HTML
+table cells and warns about a printed percentage outside its count’s rounding band. Both paper-reading tools accept
+`later_inputs.table_figures` for arithmetic on named cells. The index expires with the document handle. To roll back,
+set the switch to `off` and recreate the service. See `docs/table-facts.md`.
 
 Optional, off by default, the owner's decision (Codex's final check): `ASKRIGOR_DOSSIER_PRIVACY_READING=on` in
 `runtime.env` has every dossier read for personal details before it is stored

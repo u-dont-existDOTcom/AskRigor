@@ -64,15 +64,11 @@ export {
   type OpenFullTextAcquisitionData
 } from "./open-full-text.js";
 export {
-  attachTableAnchors,
   buildHtmlTableFacts,
   buildJatsTableFacts,
   unavailableTableFacts,
   TABLE_FACTS_VERSION,
-  TABLE_FACT_ASSUMPTIONS,
   TABLE_FACT_LIMITS,
-  TABLE_FACT_METHODS,
-  TABLE_FACT_METRICS,
   TABLE_FACT_REASONS,
   TABLE_STATUSES,
   type TableFact,
@@ -342,3 +338,4 @@ export {
 
 export { publicBasisSchema, type PublicBasis, acquisitionStateSchema, candidateUrlsSchema, candidateTextsSchema, fullTextCandidateSchema, publicCopySearchSchema, publicCopySearchResultSchema, hasFailedFullTextAcquisition, canSignFullTextLead, failedPrimaryRoutes, admitFullText, sectionKind, FULL_TEXT_BODY_MIN_CHARACTERS, type AcquisitionState, type CandidateText, type FullTextCandidate, type FrozenArticleIdentity } from "./full-text-admission.js";
 export * from "./product-identity.js";
+export { requestTableFigures, tableFigureRequestsSchema, tableFiguresOutputSchema } from "./publisher-table-requests.js";

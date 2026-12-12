@@ -10,8 +10,8 @@ const root = new URL("../", import.meta.url);
  * Its codes (statuses, reasons, metrics, methods, cell forms) stay out of the report vocabulary, so the final check's
  * stopped report and bug report keep or mask exactly the values they did before the field existed.
  */
-const RUNTIME_ONLY_FIELDS_OUTSIDE_REPORTS = new Set(["table_facts"]);
-const SOURCES_OUTSIDE_REPORTS = new Set(["publisher-table-facts.ts", "publisher-table-index.ts",
+const RUNTIME_ONLY_FIELDS_OUTSIDE_REPORTS = new Set(["table_facts", "table_figures"]);
+const SOURCES_OUTSIDE_REPORTS = new Set(["publisher-table-facts.ts", "publisher-table-requests.ts", "publisher-table-index.ts",
   "publisher-table-numbers.ts", "publisher-table-statistics.ts", "table-facts-delivery.ts"]);
 /** Extract only structural declarations: JSON Schema enums/consts, z.enum/z.literal, literal unions and named code arrays. */
 export async function checkReportVocabulary(): Promise<{ tools: string[]; codes: string[] }> {

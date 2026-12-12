@@ -1,3 +1,4 @@
+import { tableFigureRequestsSchema } from "@askrigor/sources";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import { fullResearchWorkSchema } from "./full-research.js";
@@ -266,10 +267,12 @@ const LATER_INPUT_SHAPES = Object.freeze({
   // The owner regressions on #412's build (judged 6 Nov 2026): doi's newer form, which takes the "<" and ">" of older
   // SICI-form DOIs, refused by the published pattern before a call reaches AskRigor. Percent-escaped (%3C, %3E), such a DOI
   // fits the published field too.
+  continue_open_full_text: { table_figures: tableFigureRequestsSchema },
   acquire_open_full_text: {
     doi: runtimeActionDoiSchema.optional()
       .describe("doi's newer form, given here or at the top level, not both: a DOI with \"<\" or \">\", as older " +
-        "SICI-form DOIs have, such as 10.1002/(SICI)1097-0258(19980515)17:9<1083::AID-SIM794>3.0.CO;2-2.")
+        "SICI-form DOIs have, such as 10.1002/(SICI)1097-0258(19980515)17:9<1083::AID-SIM794>3.0.CO;2-2."),
+    table_figures: tableFigureRequestsSchema
   },
   // Owner answer 283a (9 Nov 2026): the same search over OpenAlex, a free index of nearly all journals, for papers in
   // journals PubMed and Europe PMC don't index (the 1999 Syrian rue oil paper was in one).
@@ -699,6 +702,9 @@ export function withLaterInputs(
     runtimeSchema,
     execute: async (raw, extra) => {
       if (runtime.handler === "merges") return execute(raw, extra);
+      if ((tool === "acquire_open_full_text" || tool === "continue_open_full_text") && Object.hasOwn(raw, "table_figures")) {
+        return inputError(["Give table_figures only in later_inputs."]);
+      }
       if (tool === "manage_research_access" && Object.hasOwn(raw, "keepFailedSearches")) {
         return inputError(["keepFailedSearches: give this input only in later_inputs."]);
       }

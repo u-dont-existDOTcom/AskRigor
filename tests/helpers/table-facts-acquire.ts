@@ -11,8 +11,6 @@ import { acquireOpenFullText } from "../../packages/sources/src/open-full-text.j
 const DOI = "10.1234/table.facts";
 const TITLE = "Synthetic table facts study";
 
-export type Delivery = TableFactsPage["delivery"];
-
 export interface Page {
   blocks: Array<{ block_id: string; segment_number: number; text: string }>;
   coverage_receipt: { document_handle: string; exhausted: boolean; source_content_sha256: string };
@@ -58,7 +56,7 @@ async function readAll(executor: ReturnType<typeof createOpenFullTextExecutor>, 
   const first = await executor.acquire(input as never, tableFacts ? { tableFacts: true } : undefined) as unknown as Page;
   onAcquire?.(first, performance.now() - started);
   const pages = [first];
-  while (!pages[pages.length - 1]!.coverage_receipt.exhausted) {
+  while (!pages.at(-1)!.coverage_receipt.exhausted || pages.at(-1)!.table_facts?.more_table_cells) {
     pages.push(await executor.continue({ document_handle: first.coverage_receipt.document_handle }) as unknown as Page);
   }
   return pages;
