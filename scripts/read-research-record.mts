@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { PostgresResearchRecordStore } from "@askrigor/evidence-repository";
 import { Pool } from "pg";
+import { readableResearchArguments, readableResearchStep } from "../apps/research-mcp/src/atlas/research-record-result-view.js";
 import { errorLogReaderWindow } from "./read-research-error-log.mts";
 
 const keyPattern = /^[a-f0-9]{64}$/u;
@@ -63,7 +64,7 @@ export async function printResearchRecord(store: Pick<PostgresResearchRecordStor
     const steps = await store.steps(accountKey, request.groupId, {
       from: request.from, to: request.to, limit, ...(after === undefined ? {} : { after }),
     });
-    for (const step of steps) await print(step);
+    for (const step of steps) await print({ ...readableResearchStep(step), arguments: readableResearchArguments(step.tool, step.arguments) });
     if (steps.length < limit) return;
     const last = steps[steps.length - 1]!;
     after = { receivedAt: last.receivedAt, id: last.id };

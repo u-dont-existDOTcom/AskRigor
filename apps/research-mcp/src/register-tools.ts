@@ -1,5 +1,5 @@
 import { registerForumTools } from "./forum-tools.js";
-import { noteCrossrefSearchStatus, notePubmedFallbackFailure, withObservedToolResult } from "./research-error-log-attempts.js";
+import { noteCrossrefSearchStatus, notePubmedFallbackFailure, textOnlyToolFailure, withObservedToolResult } from "./research-error-log-attempts.js";
 import { findingsCardReminder } from "./findings/card-reminder.js";
 import { CLAUDE_CODE_DEFAULT_RESULT_CHARACTERS, resultSizeDeclarationsFromEnv, resultSizeMeta } from "./result-size-limits.js";
 import type { RedditReaderClient } from "./reddit-reader-client.js";
@@ -2277,14 +2277,9 @@ function defineResearchOperations(
       } catch (error) {
         if (!(error instanceof YoutubeMcpResponseTooLargeError)) throw error;
         // Never a truncated result: the client would cut it and lose the audit.
-        return {
-          content: [{
-            type: "text",
-            text: "YouTube community audit could not complete: youtube_community_audit_response_too_large. Use " +
-              "survey_youtube_community with shorter queries, then audit_youtube_video_community for each video."
-          }],
-          isError: true
-        };
+        return textOnlyToolFailure("youtube_community_audit_response_too_large",
+          "YouTube community audit could not complete: youtube_community_audit_response_too_large. Use " +
+          "survey_youtube_community with shorter queries, then audit_youtube_video_community for each video.");
       }
       return build(view, geminiBytes === undefined);
     }
@@ -2457,15 +2452,10 @@ function defineResearchOperations(
         if (!(error instanceof YoutubeMcpResponseTooLargeError)) throw error;
         // Never a truncated result: the client would cut it and lose the
         // continuation token or the receipt.
-        return {
-          content: [{
-            type: "text",
-            text: "YouTube video audit could not return its state: youtube_video_community_audit_response_too_large " +
-              `after ${result.records_retrieved_cumulative} record(s). This video's audit cannot continue; state it as ` +
-              "incomplete and continue with the other videos."
-          }],
-          isError: true
-        };
+        return textOnlyToolFailure("youtube_video_community_audit_response_too_large",
+          "YouTube video audit could not return its state: youtube_video_community_audit_response_too_large " +
+          `after ${result.records_retrieved_cumulative} record(s). This video's audit cannot continue; state it as ` +
+          "incomplete and continue with the other videos.");
       }
       return build(view, geminiBytes === undefined);
     }
@@ -4660,14 +4650,9 @@ const SCOUT_TARGET_GUIDANCE =
   "from finalize_research may not meet that form.";
 
 function scoutError(code: string, retryable: boolean, guidance?: string): CallToolResult {
-  return {
-    content: [{
-      type: "text",
-      text: `scout gemini youtube candidates could not complete: ${code}${retryable ? " (retryable)" : ""}.` +
-        (guidance === undefined ? "" : ` ${guidance}`)
-    }],
-    isError: true
-  };
+  return textOnlyToolFailure(code,
+    `scout gemini youtube candidates could not complete: ${code}${retryable ? " (retryable)" : ""}.` +
+    (guidance === undefined ? "" : ` ${guidance}`));
 }
 
 /** Searches whose results continue on a page nobody has read yet. */

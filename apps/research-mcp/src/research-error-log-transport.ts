@@ -10,15 +10,16 @@ import {
   ErrorCode, isJSONRPCErrorResponse, isJSONRPCRequest, isJSONRPCResponse,
   type JSONRPCMessage, type MessageExtraInfo, type RequestId,
 } from "@modelcontextprotocol/sdk/types.js";
-import { buildResearchErrorLogEntry } from "./research-error-log-entry.js";
+import { buildResearchErrorLogEntry, sdkValidationFailure } from "./research-error-log-entry.js";
 import { keepFailedSearchesByDefault } from "./failed-search-preference.js";
 import { observeSearchAttempts, type SearchDiagnostics } from "./research-error-log-attempts.js";
 import { RESEARCH_OPERATIONS, type McpSurface } from "./register-tools.js";
 import { authorizedSubject } from "./research-contributor-access-tool.js";
 import { isChatGptCall } from "./tool-result.js";
 import { GEMINI_COMPATIBLE_MCP_PATH } from "./config.js";
-import type { ResearchRecordCapture } from "./research-record-capture.js";
+import { researchRecordGrouping, type ResearchRecordCapture } from "./research-record-capture.js";
 import { recordFullResearchCall } from "./research-full-call-log.js";
+import { isYoutubeResearchTool } from "@askrigor/evidence-repository";
 import type { SignInState } from "./oauth-resource-server.js";
 import { z } from "zod";
 
@@ -275,7 +276,12 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
       const facts = signInFacts(this.identity, signInRefused, challenge, toolRefusal);
       const durationMs = performance.now() - started;
       if (fullAccountKey !== undefined && (this.researchRecord !== undefined || (fullLog !== undefined && service !== undefined))) {
-        const err = challenge ?? resultCode ?? recordObject(rpcError).code;
+        let err = challenge ?? resultCode ?? recordObject(rpcError).code;
+        if (err === undefined && isYoutubeResearchTool(tool)) {
+          const failure = diagnostics.textOnlyFailure;
+          err = structured.error_code ?? (failure && response.isError === true && summary === failure.text ? failure.code : undefined) ??
+            (response.isError === true && sdkValidationFailure(tool, structured, summary) ? ErrorCode.InvalidParams : undefined);
+        }
         const errorCode = typeof err === "number" || typeof err === "string" ? String(err).toLowerCase() : "";
         const outcome = signInRefused || rpcKind === "validation_error" || response.isError === true
           ? "refused" : rpcKind !== undefined ? "failed" : "answered";
@@ -292,12 +298,14 @@ export class ResearchErrorLogTransport extends StreamableHTTPServerTransport {
           ...(response.isError === undefined ? {} : { isError: response.isError }),
         });
         if (write.replyState === undefined && fullLog !== undefined && service !== undefined) {
-          void recordFullResearchCall(service, fullLog, fullEntry, withoutResearchRecordInputs(params.arguments), payloadResult,
-            this.identity.scrub ?? []).catch(() => undefined);
+          const args = withoutResearchRecordInputs(params.arguments);
+          void recordFullResearchCall(service, fullLog, fullEntry, args, payloadResult, this.identity.scrub ?? [],
+            () => researchRecordGrouping({ tool, accountKey: fullAccountKey, app, receivedAt: fullEntry.received_at,
+              arguments: params.arguments, result }, params._meta)).catch(() => undefined);
         }
         saved = this.researchRecord?.finished({ accountKey: fullAccountKey, receivedAt: fullEntry.received_at,
           app, route: this.route, tool, outcome, arguments: params.arguments, result: rpcError ?? result ?? null },
-        params._meta, this.identity.scrub ?? [], write);
+        params._meta, this.identity.scrub ?? [], { ...write, errorCode: fullEntry.error_code });
       }
       if (write.replyState !== undefined) return saved;
       // Preserve the anonymous log's Gemini draft exclusion, including its tool and argument shape.

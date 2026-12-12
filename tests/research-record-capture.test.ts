@@ -500,10 +500,12 @@ describe("a note sent as a top-level research_note", () => {
       "validate_study_method_audit", "validate_review_method_audit"]) {
       expect(await record.finished({ ...gemini, tool }, {}, [])).toBe("This step was kept in your research record without an AI note.");
     }
-    for (const tool of ["fetch_pubmed_record", "load_protocol", "search_youtube"]) {
+    for (const tool of ["fetch_pubmed_record", "load_protocol"]) {
       expect(await record.finished({ ...gemini, tool }, {}, []))
         .toBe("This step was kept in your research record without an AI note, which this tool does not yet request.");
     }
+    expect(await record.finished({ ...gemini, tool: "search_youtube" }, {}, []))
+      .toBe("Step kept without YouTube results. This tool does not request an AI note.");
   });
 
   it("keeps a note that is not text in the complete arguments, as for the other apps", async () => {
@@ -557,4 +559,21 @@ describe("a note sent as a top-level research_note", () => {
       expect(researchRecordNote(entries.at(-1)!.arguments)).toEqual({ note });
     }
   });
+});
+
+it.each(["/mcp", "/mcp/gemini"])("keeps the YouTube step and its research link before omitting its result on %s", async route => {
+  const append = vi.fn(async (_row: ResearchRecordEntry) => true);
+  const record = new ResearchRecordCapture({ preference: async () => true, append, noteFailure: vi.fn() }, { env: environment });
+  const call = { ...base, route, tool: "search_youtube", outcome: "refused",
+    result: { structuredContent: { research_receipt: receipt("literature_search", "invented violet target"), detail: "invented-violet-wire-only" },
+      content: [{ type: "text", text: "invented-violet-wire-only" }] },
+    arguments: { later_inputs: { research_note: "I should check the comparison." } } };
+  const notice = await record.finished(call, {}, [], { callId: "invented-violet-step", errorCode: "synthetic_error" });
+  const row = append.mock.calls[0]![0];
+  expect(row.arguments).toEqual(call.arguments);
+  expect(row.grouping).toEqual(researchRecordGrouping(call, {}, environment));
+  expect(row.grouping?.receipts).toHaveLength(1);
+  expect(row.result).toEqual({ omitted: "youtube_result", error_code: "synthetic_error" });
+  expect(notice).toContain("YouTube");
+  expect(notice).not.toContain("what it said");
 });

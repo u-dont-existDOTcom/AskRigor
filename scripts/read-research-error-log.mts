@@ -1,5 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
+import { isYoutubeResearchTool, omittedYoutubeResult, readYoutubeFullCallPayload } from "@askrigor/evidence-repository";
+import { readableResearchArguments, YOUTUBE_RECORD_RESULT_LINE } from "../apps/research-mcp/src/atlas/research-record-result-view.js";
 import { Pool, type PoolClient } from "pg";
 
 const usage = "Usage: read-research-error-log.mts [full ACCOUNT_KEY_OR_REFERENCE] FROM_UTC TO_UTC (end exclusive)";
@@ -100,6 +102,14 @@ export async function printResearchLogs(client: Pick<PoolClient, "query">, schem
     for (const row of page.rows) {
       const { cursor_time, id, utc_day, ...entry } = row;
       printCapsThrough(utc_day);
+      if (typeof entry.tool === "string" && isYoutubeResearchTool(entry.tool) && typeof entry.payload === "string") {
+        const payload = readYoutubeFullCallPayload(entry.tool, entry.payload);
+        const code = omittedYoutubeResult(payload.result, typeof entry.error_code === "string" ? entry.error_code : undefined).error_code;
+        if (code !== undefined) entry.error_code = code;
+        entry.payload = JSON.stringify({ arguments: readableResearchArguments(entry.tool, payload.arguments), result: YOUTUBE_RECORD_RESULT_LINE,
+          ...(payload.cut ? { cut: true } : {}),
+          ...(payload.arguments_fragment === undefined ? {} : { arguments_fragment: payload.arguments_fragment }) });
+      }
       print(JSON.stringify(entry)); // JSON escapes control characters before they reach a terminal.
       lastTime = cursor_time;
       lastId = id;

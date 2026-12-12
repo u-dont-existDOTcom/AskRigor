@@ -1,6 +1,7 @@
 import { createHash, type Hash } from "node:crypto";
-import { FULL_CALL_LOG_TRUNCATED, type ResearchRecordNotice, type ResearchRecordStep } from "@askrigor/evidence-repository";
+import { FULL_CALL_LOG_TRUNCATED, isYoutubeResearchTool, type ResearchRecordNotice, type ResearchRecordStep } from "@askrigor/evidence-repository";
 
+import { readableResearchStep, type ReadableResearchStep } from "./research-record-result-view.js";
 import { REGISTRATION_TIME_ORDER, registrationQuestion, renderResearchRecordStep } from "./research-record-reconstruction.js";
 
 export const RESEARCH_RECORD_FORMAT = "askrigor-record-v1";
@@ -22,7 +23,7 @@ function divider(step: ResearchRecordStep, afterStepCount: number): Registration
 export interface ResearchRecordDownload {
   research: string;
   stepCount: number;
-  steps: ResearchRecordStep[];
+  steps: ReadableResearchStep[];
   notices?: ResearchRecordNotice[];
   registrationDividers?: RegistrationDivider[];
   integrity: { format: typeof RESEARCH_RECORD_FORMAT | typeof accountFormat | typeof timelineFormat; sha256: string };
@@ -51,9 +52,12 @@ function validStep(step: unknown): step is ResearchRecordStep {
   if (!object(step) || typeof step.id !== "string" || !/^[1-9][0-9]*$/u.test(step.id) ||
     !["receivedAt", "route", "app", "tool", "outcome"].every((key) => typeof step[key] === "string") ||
     !Object.hasOwn(step, "arguments") || !Object.hasOwn(step, "result") || typeof step.cut !== "boolean") return false;
+  const omitted = step.resultOmitted === "youtube" && isYoutubeResearchTool(step.tool as string) && typeof step.result === "string";
+  if (step.resultOmitted !== undefined && !omitted) return false;
   if ((step.replyDelivery !== undefined && step.replyDelivery !== "disconnected") ||
-      (step.outcome === "interrupted" && (step.replyDelivery !== "disconnected" || step.result !== null))) return false;
-  // The only source of a truncated payload is the import of an old diagnostic row. It retains the literal fragment.
+      (step.outcome === "interrupted" && (step.replyDelivery !== "disconnected" || (step.result !== null && !omitted)))) return false;
+  // A cut YouTube row omits the entire fragment; a cut ordinary row retains it.
+  if (omitted) return step.errorCode === undefined || typeof step.errorCode === "string";
   const fragment = step.arguments === null && typeof step.result === "string" && step.result.endsWith(FULL_CALL_LOG_TRUNCATED);
   return step.cut === fragment;
 }
@@ -137,7 +141,7 @@ export async function* researchRecordAttachment(research: string, stepCount: num
         continue;
       }
     }
-    addResearchRecordStep(readableDigest, step);
+    addResearchRecordStep(readableDigest, readableResearchStep(step));
     yield write(renderResearchRecordStep(step, ++count));
   }
   if (count !== stepCount || (timeline && dividers.length !== registrationIds.size)) {
@@ -159,7 +163,7 @@ export async function* researchRecordAttachment(research: string, stepCount: num
       }
       continue;
     }
-    yield data((count++ === 0 ? "" : ",\n") + addResearchRecordStep(dataDigest, step));
+    yield data((count++ === 0 ? "" : ",\n") + addResearchRecordStep(dataDigest, readableResearchStep(step)));
   }
   if (timeline) {
     if (seenDividers !== dividers.length) throw new Error("RESEARCH_RECORD_DOWNLOAD_CHANGED");
@@ -197,5 +201,11 @@ export function decodeResearchRecordAttachment(input: string | Uint8Array): Rese
     throw new Error(invalid);
   }
   verifyResearchRecordDownload(value);
-  return value;
+  const steps = value.steps.map(readableResearchStep);
+  if (steps.every((step, i) => step === value.steps[i])) return value;
+  // Preserve the integrity contract for callers re-exporting a verified historical file with projected steps.
+  const hash = createResearchRecordDigest(value.research, value.stepCount, value.notices, value.registrationDividers !== undefined);
+  for (const step of steps) addResearchRecordStep(hash, step);
+  if (value.registrationDividers) hash.update(JSON.stringify(value.registrationDividers)).update("\n");
+  return { ...value, steps, integrity: { ...value.integrity, sha256: hash.digest("hex") } };
 }

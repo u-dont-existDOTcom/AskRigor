@@ -436,9 +436,9 @@ describe("sign-in facts", () => {
 
 it("clips a multibyte payload at the byte cap and visibly marks the cut", () => {
   const secret = "synthetic-known-access-token";
-  expect(fullCallLogPayload({ input: secret }, { content: ["plain"] }, [secret])).toBe(
+  expect(fullCallLogPayload({ input: secret }, { content: ["plain"] }, [secret], { tool: "get_protocol_manifest" })).toBe(
     JSON.stringify({ arguments: { input: "[auth omitted]" }, result: { content: ["plain"] } }));
-  const clipped = fullCallLogPayload({ input: "📖".repeat(FULL_CALL_LOG_PAYLOAD_BYTES) }, null, []);
+  const clipped = fullCallLogPayload({ input: "📖".repeat(FULL_CALL_LOG_PAYLOAD_BYTES) }, null, [], { tool: "get_protocol_manifest" });
   expect(Buffer.byteLength(clipped)).toBeLessThanOrEqual(FULL_CALL_LOG_PAYLOAD_BYTES);
   expect(clipped).toContain(FULL_CALL_LOG_TRUNCATED);
   expect(clipped).not.toContain("\uFFFD");
@@ -449,12 +449,12 @@ it("keeps structured content once when the final text block is its exact JSON co
   const summary = { type: "text", text: "Summary." };
   const copy = { type: "text", text: JSON.stringify(structuredContent) };
   const image = { type: "image", data: "Zml4dHVyZQ==", mimeType: "image/png" };
-  const compact = fullCallLogPayload({}, { content: [summary, copy, image], structuredContent }, []);
+  const compact = fullCallLogPayload({}, { content: [summary, copy, image], structuredContent }, [], { tool: "get_protocol_manifest" });
   expect(JSON.parse(compact).result).toEqual({
     structuredContent, content: [summary, { ...copy, text: "[same as structuredContent]" }, image],
   });
   const other = { ...copy, text: "Different text." };
-  expect(JSON.parse(fullCallLogPayload({}, { content: [other], structuredContent }, [])).result.content).toEqual([other]);
+  expect(JSON.parse(fullCallLogPayload({}, { content: [other], structuredContent }, [], { tool: "get_protocol_manifest" })).result.content).toEqual([other]);
 });
 
 describe("operator reader", () => {
@@ -472,6 +472,33 @@ describe("operator reader", () => {
         expired_minutes_min: 2, expired_minutes_median: 5, expired_minutes_max: 8 }],
       entries: [{ challenge_sent: true }],
     });
+  });
+
+  it("prints the omission and excludes the mixed legacy fragment for a cut YouTube call", async () => {
+    const planted = "invented-utterance-of-the-lilac-orchard";
+    const payload = '{"arguments":{"query":"What about the orchard?"},"result":{"text":"' + planted + FULL_CALL_LOG_TRUNCATED;
+    const query = vi.fn().mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [
+      { tool: "search_youtube", payload, id: "1", cursor_time: stamps[0], utc_day: stamps[0]!.slice(0, 10) },
+    ] }).mockResolvedValueOnce({ rows: [] });
+    const print = vi.fn();
+    await printResearchLogs({ query }, "living_evidence", errorLogReaderWindow(["full", "a".repeat(64), ...stamps], true), print);
+    const output = print.mock.calls[0]![0];
+    expect(output).toContain("What YouTube returned for this step is not kept.");
+    expect(output).not.toContain(planted);
+  });
+
+  it("renders the omitted result for the person reading the full call log", async () => {
+    const entry = { tool: "search_youtube_comments", error_code: "invented_refusal",
+      payload: JSON.stringify({ arguments: { query: "Invented orchard" }, result: { omitted: "youtube_result" } }) };
+    const query = vi.fn().mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [
+      { ...entry, id: "1", cursor_time: stamps[0], utc_day: stamps[0]!.slice(0, 10) },
+    ] }).mockResolvedValueOnce({ rows: [] });
+    const print = vi.fn();
+    await printResearchLogs({ query }, "living_evidence", errorLogReaderWindow(["full", "a".repeat(64), ...stamps], true), print);
+    const printed = JSON.parse(print.mock.calls[0]![0]);
+    expect(printed.error_code).toBe("invented_refusal");
+    expect(JSON.parse(printed.payload)).toEqual({ arguments: { query: "Invented orchard" },
+      result: "What YouTube returned for this step is not kept." });
   });
 
   it("scopes full output to one account and requires a terminal", async () => {
@@ -495,4 +522,15 @@ describe("operator reader", () => {
       '{"payload":"synthetic row 2"}',
     ]);
   });
+});
+
+it("also omits a raw classified reply passed directly to the PostgreSQL full-log adapter", async () => {
+  const query = vi.fn().mockResolvedValue({ rows: [{ saved: true }] });
+  const store = new PostgresResearchFullCallLogStore({ query } as unknown as Pool);
+  const payload = JSON.stringify({ arguments: { query: "synthetic iris" }, result: { text: "synthetic-iris-private" } });
+  await store.record({ account_key: "a".repeat(64), received_at: "2026-12-08T00:00:00Z", duration_ms: 0,
+    route: "/mcp", app: "chatgpt", tool: "search_youtube", outcome: "answered", payload }, false);
+  expect(JSON.stringify(query.mock.calls)).not.toContain("synthetic-iris-private");
+  expect(JSON.parse(query.mock.calls[0]![1][10])).toMatchObject({ result: { omitted: "youtube_result" },
+    arguments: { query: "synthetic iris" } });
 });

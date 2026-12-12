@@ -24,10 +24,10 @@ SELECT living_evidence.append_research_record(repeat('d',64),false,'backup-regis
     'targetDigest','bbbbbbbbbbbb'),false);
 SELECT living_evidence.append_research_record(repeat('d',64),false,'backup-search',clock_timestamp(),
   '/mcp','chatgpt','search_youtube','answered','{"query":"synthetic backup fixture"}',
-  '{"structuredContent":{"count":3}}','{"targetDigest":"bbbbbbbbbbbb"}',false);
+  '{"omitted":"youtube_result"}','{"targetDigest":"bbbbbbbbbbbb"}',false);
 SELECT living_evidence.append_research_record(repeat('d',64),false,'backup-repeat',clock_timestamp(),
   '/mcp','chatgpt','search_youtube','answered','{"query":"a second search"}',
-  '{"structuredContent":{"count":3}}','{"targetDigest":"bbbbbbbbbbbb"}',false);
+  '{"omitted":"youtube_result"}','{"targetDigest":"bbbbbbbbbbbb"}',false);
 SELECT living_evidence.note_research_record_failure(repeat('d',64),false,clock_timestamp(),'backup-failure');
 SELECT living_evidence.note_research_record_failure(repeat('f',64),false,clock_timestamp(),'failure-only-parent');
 INSERT INTO living_evidence.research_full_call_log
@@ -128,6 +128,8 @@ psql -XqAt -v ON_ERROR_STOP=1 --dbname="$restore_db" <<'SQL' > "$work/restored"
 SET search_path TO living_evidence;
 SELECT count(*) FROM research_record_steps WHERE account_key=repeat('d',64);
 SELECT count(*) FROM research_record_results WHERE account_key=repeat('d',64);
+SELECT count(*) FROM research_record_steps s JOIN research_record_results r USING (account_key,result_hash)
+  WHERE s.tool='search_youtube' AND r.result_text='{"omitted":"youtube_result"}';
 SELECT count(*) FROM research_record_failures WHERE account_key=repeat('d',64);
 SELECT count(*) FROM research_full_call_log WHERE payload='diagnostic-only-test-sentinel';
 SELECT count(*) FROM research_use_accounts WHERE status='REVOKED' AND mode IS NULL AND keep_research_record IS NULL;
@@ -137,7 +139,7 @@ SELECT count(*) FROM research_record_steps step JOIN research_record_steps regis
   ON registration.id = step.target_registration_id WHERE registration.call_id = 'backup-registration';
 SELECT nextval('research_record_steps_id_seq') > (SELECT max(id) FROM research_record_steps);
 SQL
-printf '3\n2\n1\n0\n2\n0\n1\n2\nt\n' > "$work/expected"
+printf '3\n2\n2\n1\n0\n2\n0\n1\n2\nt\n' > "$work/expected"
 cmp "$work/expected" "$work/restored"
 if bash /tmp/restore-research-record.sh "$today" "$restore_db" > "$work/not-empty" 2>&1; then
   echo "Restore accepted a nonempty target" >&2; exit 1
