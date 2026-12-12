@@ -157,7 +157,11 @@ describe("partial replies from the person's readers", () => {
       const rawFindings = overCount ? findings : [findings[0], { ...findings[1], reason: "x".repeat(601) }, findings[2]];
       const usable = overCount ? findings.slice(0, 3) : [findings[0]!, findings[2]!];
       const verdicts = usable.map((item) => review(item.kind, "confirm", `f${findings.indexOf(item) + 1}`));
-      const result = await checkSense(declared(answer, rawFindings, verdicts, "openai", usable), answer, question);
+      const request = declared(answer, rawFindings, verdicts, "openai", usable);
+      // A skipped finding leaves a gap: the candidates after it keep their original positions in the second reader's packet.
+      expect((JSON.parse(request.second!.reader_input) as { candidates: { id: string }[] }).candidates.map(({ id }) => id))
+        .toEqual(overCount ? ["f1", "f2", "f3"] : ["f1", "f3"]);
+      const result = await checkSense(request, answer, question);
       expect(result).toMatchObject({ status: "partial", notes: [{
         position: overCount ? 4 : 2, status: "open", quotes: [],
         reason: expect.stringContaining(overCount ? "three-finding limit" : "reason exceeded its length limit"),
