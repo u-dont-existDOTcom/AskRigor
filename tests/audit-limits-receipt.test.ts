@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { inflateRawSync } from "node:zlib";
 
 import { okEnvelope } from "@askrigor/contracts";
 import { sha256, type AnalysisReuseCandidate } from "@askrigor/evidence-repository";
@@ -69,6 +70,28 @@ function acquisition(index: AuditableDocumentIndex) {
       discovery_attempts: [{ route: "europe_pmc", result: "indexed", identifier: index.source.doi }],
       document_index: index,
     } satisfies OpenFullTextAcquisitionData });
+}
+
+/** A small seeded generator (mulberry32): fixed content for a test, with no phrase repeated. */
+function seeded(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0;
+    let value = Math.imul(state ^ (state >>> 15), state | 1);
+    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
+    return ((value ^ (value >>> 14)) >>> 0) / 4_294_967_296;
+  };
+}
+
+/** Whether any run of this many characters occurs twice in the text. */
+function repeatedRun(text: string, length: number): boolean {
+  const seen = new Set<string>();
+  for (let at = 0; at + length <= text.length; at += 1) {
+    const run = text.slice(at, at + length);
+    if (seen.has(run)) return true;
+    seen.add(run);
+  }
+  return false;
 }
 
 const handleOf = (result: CallToolResult) =>
@@ -199,14 +222,29 @@ describe("a study audit's receipt signs what the audit marked (W49 point 3)", ()
   ])("fits a $doiLength-character DOI and $script figure text within the signed receipt", async ({ doiLength }) => {
     // The same DOI as id and doi, a PMID and a PMCID, a copy the AI found on its own search (so its host and no
     // address), every area marked with both programs undescribed, 20 printed values and 3 impossible ones of 40
-    // characters each.
-    const doi = `10.5555/${"invented-journal.2026.volume-12.issue-4.article-0049.".repeat(6)}`.slice(0, doiLength);
+    // characters each. The DOI, the values and the Japanese figure texts come from a seeded generator, so nothing in
+    // them repeats a phrase, which would compress far better than real text (the review of #672, 12 Dec 2026). Only the
+    // 300-character DOI with Japanese text is too long for the readable receipt, so only it is compressed.
+    const next = seeded(doiLength);
+    const draw = (alphabet: string, length: number) =>
+      Array.from({ length }, () => alphabet[Math.floor(next() * alphabet.length)]!).join("");
+    const DOI_END = "abcdefghijklmnopqrstuvwxyz0123456789";
+    const prefix = "10.5555/";
+    const doi = prefix + DOI_END.charAt(Math.floor(next() * DOI_END.length)) +
+      draw(`${DOI_END}.-`, doiLength - prefix.length - 2) + DOI_END.charAt(Math.floor(next() * DOI_END.length));
     expect(doi).toHaveLength(doiLength);
-    const values = Array.from({ length: 20 }, (_, n) => `${100 + n * 7}.${String(25 + n * 3).padStart(2, "0")}`);
-    const impossible = doiLength === 300 ? ["141", "172", "125"].map((n) => n + "比較群で記録した架空の測定値".repeat(3).slice(0, 35) + " g") :
-      ["142.5 mmol/L in the invented treated arm", "171.25 percent of invented group at week",
-      "1250.75 g/kg in the invented control arm"];
+    const values = [...new Set(Array.from({ length: 40 }, () =>
+      `${100 + Math.floor(next() * 900)}.${draw("0123456789", 1)}${draw("123456789", 1)}`))].slice(0, 20);
+    expect(values).toHaveLength(20);
+    // Hiragana and CJK ideographs, drawn one by one.
+    const japanese = () => Array.from({ length: 35 }, () => String.fromCharCode(next() < 0.5
+      ? 0x3041 + Math.floor(next() * 0x53) : 0x4e00 + Math.floor(next() * 0x5000))).join("");
+    const impossible = doiLength === 300 ? ["141", "172", "125"].map((n) => n + japanese() + " g") :
+      ["142.5 mmol/L in the invented treated arm", "171.25 percent of one group at its visit",
+      "1250.75 g/kg among control pupils by May"];
     for (const value of impossible) expect(value).toHaveLength(40);
+    expect(repeatedRun(doi.slice(prefix.length), 10)).toBe(false);
+    expect(repeatedRun(impossible.join(""), 10)).toBe(false);
     const text = `Invented results: ${values.join(", ")}; ${impossible.join("; ")}.`;
     const textHash = createHash("sha256").update(text, "utf8").digest("hex");
     const index: AuditableDocumentIndex = {
@@ -253,6 +291,12 @@ describe("a study audit's receipt signs what the audit marked (W49 point 3)", ()
     const { lim: _lim, unc: _unc, pnd: _pnd, ...beforeMarks } = verified.claims;
     expect(issueResearchReceipt("study_audit", beforeMarks, { secret: SECRET }).length).toBeLessThanOrEqual(2_048);
     expect(token.length).toBeLessThanOrEqual(2_048);
+    // The claim list, compressed ("!" and base64url text) only when the readable receipt would pass 2,048 characters.
+    const payload = token.split("~")[2]!;
+    const compressed = payload.startsWith("!");
+    const readable = compressed ? inflateRawSync(Buffer.from(payload.slice(1), "base64url")).toString("utf8") : payload;
+    expect(compressed).toBe(doiLength === 300);
+    expect(token.length - payload.length + readable.length > 2_048).toBe(compressed);
   });
 
   it("gives the same claims to an audit on Gemini's surface", async () => {
