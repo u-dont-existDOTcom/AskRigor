@@ -79,8 +79,9 @@ HTML, its caption); when no block or several blocks hold it, it has no anchor.
 a separator followed by anything other than exactly three digits fixes it as the decimal mark for the whole table.
 With no deciding token, a token such as `1,234` or `1.234` is refused with `ambiguous_numeric_token`, and so is a header
 size written with such a token. A digit in a superscript or reference without a note link makes a sized header
-ambiguous. Markup line breaks separate numeric tokens. Invisible Unicode format marks are removed for numeric
-reading, while the cell quotation retains them. The document's language attribute is not used.
+ambiguous. Markup line breaks separate numeric tokens. An invisible Unicode format character (a direction
+mark, a zero-width space) beside a number is ignored for numeric reading; one that stands between two digits stays a
+boundary, so two numbers are never joined into one. The cell quotation retains them. The document's language attribute is not used.
 
 **Which headers head a cell** (`publisher-table-index.ts`, `associateHeaders`, for JATS and HTML alike): a `headers`
 attribute's IDs when the cell has one; otherwise the column headers above it and the row headers to its left, scanned as
@@ -218,7 +219,7 @@ A computation limit on even one cell or metric makes the document `incomplete`. 
 
 | Limit | Value | Past it |
 | --- | --- | --- |
-| Work per paper | 2,500,000 steps shared across tables | A known table that runs out of work is `limit_reached` with `computation_limit` and detail `document_work`. Completed facts survive. If enumeration stops first, the document reports `incomplete` and `computation_limit`. |
+| Work per paper | 2,500,000 steps shared across tables | A known table that runs out of work is `limit_reached` with `computation_limit` and detail `document_work`. Completed facts survive. If enumeration stops first, the document reports `incomplete` and `computation_limit`. Measured on invented tables of counts: two groups use about 470 steps a row, so 280 rows use 5% of the allowance; with the two groups under a spanning header that also gives a size, the work grows with the square of the rows (100 rows 7%, 200 rows 24%, 400 rows 85%), and from about 430 rows such a table uses the whole allowance before its first fact and gives none. |
 | HTML input length / nesting for the table reader | 1,048,576 UTF-16 code units / 128 open elements | The size check and one tokenizer pass precede tree construction. Unmatched or omitted end tags can make the nesting count conservative. The parser also checks its actual open-element stack. A refusal here leaves the source available and the inventory incomplete. |
 | HTML article elements per page, including nested articles | 32 | All tables are refused with `article_table_binding_unestablished` and detail `article_binding_limit`. The document is incomplete. The count is checked before reading any article for identity. Within the limit, only outermost articles are candidates. |
 | Tables per document | 300 | counted in `tables_beyond_limit` and as `limit_reached` |

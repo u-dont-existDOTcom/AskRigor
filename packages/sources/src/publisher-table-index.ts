@@ -759,6 +759,16 @@ function buildGrid(work: TableWork, table: MarkupElement, links: NoteLinks):
   return { rows: rows.length, columns, bodies, cells };
 }
 
+/**
+ * A line without its invisible format characters (Unicode Cf: direction marks, zero-width space, word joiner), except
+ * a run of them that stands between two digits. That run stays, so the number reader ends one number there and never
+ * joins the two into a number the table does not hold. One pass over the line: each run is matched once.
+ */
+function withoutFormatMarksBesideNumbers(line: string): string {
+  return line.replace(/(\p{Nd}?)\p{Cf}+(?=(\p{Nd}?))/gu, (run: string, before: string, after: string) =>
+    before !== "" && after !== "" ? run : before);
+}
+
 /** A cell's text, and its text without footnote marks that markup links to a note. */
 function cellContent(work: TableWork, cell: MarkupElement, links: NoteLinks):
   { text: string; numberText: string; footnotes: string[]; unlinkedDigit: boolean; nested: boolean } {
@@ -799,7 +809,7 @@ function cellContent(work: TableWork, cell: MarkupElement, links: NoteLinks):
     }
   };
   visit(cell, false);
-  const lines = numberLines.map(work.visit((line) => collapse(line.replace(/\p{Cf}/gu, ""))));
+  const lines = numberLines.map(work.visit((line) => collapse(withoutFormatMarksBesideNumbers(line))));
   return { text: collapse(text).slice(0, TABLE_LIMITS.cellTextCharacters),
     numberText: lines.filter(work.visit(Boolean))
       .join("\n").slice(0, TABLE_LIMITS.cellTextCharacters).normalize("NFC"),

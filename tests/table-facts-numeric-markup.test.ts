@@ -47,6 +47,28 @@ describe.each(["jats", "html"] as const)("%s numeric markup", (format) => {
         .toEqual(["9/48"]);
     });
 
+    it.each([["zero-width space", "\u200b"], ["right-to-left mark", "\u200f"], ["word joiner", "\u2060"]])(
+      "never joins two numbers across an invisible %s", (_name, mark) => {
+        // Invented numbers. What stands between two digits stays a boundary, as a line break does.
+        const table = read({ head: [["", "A", "B"]], bodies: [[["Outcome", `12/50${mark}100`, "9/48"]]] });
+        expect(table.facts.filter((fact) => fact.metric === "one_group_proportion").map((fact) => fact.exact))
+          .toEqual(["9/48"]);
+        expect(table.facts.some((fact) => fact.metric === "risk_difference")).toBe(false);
+        expect(table.refusals).toContainEqual(expect.objectContaining({ reason: "statistical_role_unestablished",
+          cells: [{ row: 1, column: 1 }] }));
+        const split = read({ head: [["", "Group A (N = 137)", "Group B (N = 149)"]],
+          bodies: [[["Outcome", `3${mark}7 (27.0%)`, "19 (12.8%)"]]] });
+        expect(split.facts.filter((fact) => fact.metric === "one_group_proportion").map((fact) => fact.exact))
+          .toEqual(["19/149"]);
+      });
+
+    it("ignores an invisible format character beside a number", () => {
+      const table = read({ head: [["", "Group A (N = 137)", "Group B (N = 149)"]],
+        bodies: [[["Outcome", "37\u200b (\u200e27\u200f.0%)", "19 (12.8%)"]]] });
+      expect(table.facts.filter((fact) => fact.metric === "one_group_proportion").map((fact) => fact.exact))
+        .toEqual(["37/137", "19/149"]);
+    });
+
     it("reads right-to-left marks around numbers and preserves the quoted cell", () => {
       const value = "\u200f٣٧ (٢٧٫٠٪)\u200f";
       const table = read({ head: [["", "المجموعة أ (N = ١٣٧)", "المجموعة ب (N = ١٤٩)"]],
