@@ -315,6 +315,90 @@ describe("the final check signs the findings tied to a declared safety claim (ow
     expect(tiedPlaces(check(cardOf(BENEFIT, HARM), []))).toEqual([]);
   });
 
+  it("waits when parsing drops a safety declaration, even if another declaration survives", () => {
+    const { basis: _basis, ...incomplete } = SAFE_CLAIM;
+    for (const claims of [[incomplete], [UNSAFE_CLAIM, incomplete]]) {
+      const result = check(cardOf(SAFE, BENEFIT), claims as SafetyClaim[]);
+      expect(tiedPlaces(result)).toEqual(["1", "2"]);
+    }
+  });
+
+  it("waits when the parser discards a misplaced safety list beside an empty top-level list", () => {
+    const input = withCommunitySkip(request(cardOf(SAFE, BENEFIT), [], DRAFT));
+    const misplaced = { ...input, later_inputs: { safety_claims: [SAFE_CLAIM] } };
+    const first = finalizeResearch(misplaced, OPTIONS);
+    const result = finalizeResearch({ ...misplaced, answer_draft: [input.answer_draft, ...first.caveats].join("\n\n") }, OPTIONS);
+    expect(tiedPlaces(result)).toEqual(["1", "2"]);
+  });
+
+  it("waits when a safety declaration was truncated at the list limit", () => {
+    const claims = [...Array<SafetyClaim>(20).fill(UNSAFE_CLAIM), SAFE_CLAIM];
+    expect(tiedPlaces(check(cardOf(SAFE, BENEFIT), claims))).toEqual(["1", "2"]);
+  });
+
+  it("preserves the tie at a link when its label also occurs as plain text", () => {
+    const label = "Velorin is safe in this trial";
+    const target = "velorin-target-reference";
+    const card = cardOf({ ...SAFE, answer_quote: target }, BENEFIT);
+    for (const copy of ["", ` ${label}.`]) {
+      const draft = `The trial reported [${label}](${target}).${copy}\n\n${DRAFT}`;
+      const result = check(card, [{ ...SAFE_CLAIM, quote: label }], draft);
+      expect(result.findings_card).toMatchObject({ status: "checked" });
+      expect(tiedPlaces(result), copy).toEqual(["1"]);
+    }
+  });
+
+  it("leaves disjoint quotes in identical link text and target untied", () => {
+    const draft = `The trial used [velorin:control](velorin:control).\n\n${DRAFT}`;
+    expect(tiedPlaces(check(cardOf({ ...SAFE, answer_quote: "control" }),
+      [{ ...SAFE_CLAIM, quote: "velorin" }], draft))).toEqual([]);
+  });
+
+  it("waits for every finding when the declared words occur only inside another word", () => {
+    const result = check(cardOf(UNSAFE, BENEFIT), [{ ...SAFE_CLAIM, quote: "Safe for children under six." }]);
+    expect(result.notes?.join(" ")).toContain("safety_claims[0]");
+    expect(tiedPlaces(result)).toEqual(["1", "2"]);
+  });
+
+  it("uses a link edge as a word boundary at that occurrence only", () => {
+    const draft = `Velorin remains stable[7](citation) in storage. Other samples were unstable.\n\n${DRAFT}`;
+    const card = cardOf({ ...SAFE, answer_quote: "remains stable" }, { ...HARM, answer_quote: "samples were unstable" }, BENEFIT);
+    const result = check(card, [{ ...SAFE_CLAIM, quote: "stable" }], draft);
+    expect(tiedPlaces(result)).toEqual(["1"]);
+  });
+
+  it("handles repeated whole-word occurrences and keeps the finding in the last occurrence", () => {
+    const repeated = "In this group";
+    const last = "the final observation held";
+    const draft = `${(`${repeated}. `).repeat(128)}${repeated}, ${last}.\n\n${DRAFT}`;
+    const result = check(cardOf({ ...SAFE, answer_quote: `${repeated}, ${last}` }, BENEFIT),
+      [{ ...SAFE_CLAIM, quote: repeated }], draft);
+    expect(tiedPlaces(result)).toEqual(["1"]);
+  });
+
+  it("keeps overlapping copies of one quote out of per-occurrence span lists", () => {
+    // The 128 overlapping matches make one continuous interval. Measure peak list length, independent of GC timing.
+    const quote = "星星";
+    const draft = `${"星".repeat(129)}.\n\n${DRAFT}`;
+    const spanOfQuoteLength = (value: unknown): boolean => Array.isArray(value) && value.length === 2 &&
+      Number.isInteger(value[0]) && value[1] === value[0] + quote.length;
+    const push = Array.prototype.push;
+    let longestList = 0;
+    let result: FinalizeResearchOutput;
+    try {
+      Array.prototype.push = function (...items) {
+        const length = Reflect.apply(push, this, items);
+        if (spanOfQuoteLength(items[0]) && spanOfQuoteLength(this[0])) longestList = Math.max(longestList, length);
+        return length;
+      };
+      result = check(cardOf({ ...SAFE, answer_quote: quote }, BENEFIT), [{ ...SAFE_CLAIM, quote }], draft);
+    } finally {
+      Array.prototype.push = push;
+    }
+    expect(longestList).toBeLessThan(128);
+    expect(tiedPlaces(result)).toEqual(["1"]);
+  });
+
   it("signs the tie only with a checked card, which a rejected card's receipt doesn't sign", () => {
     const rejected = check(cardOf({ ...BENEFIT, answer_quote: "A sentence the answer never gives." }), [SAFE_CLAIM]);
     expect(rejected.findings_card).toMatchObject({ status: "rejected" });
@@ -393,6 +477,44 @@ describe("saved findings shown at once, while a finding tied to a safety claim w
     const h = library(true);
     await h.checkAndSave(cardOf(BENEFIT, SAFE), [SAFE_CLAIM]);
     expect(await outcomes(h.publications)).toEqual({ 1: "shows", 2: "waits" });
+  });
+
+  it("publishes a mixed card and its waiting state atomically on failure and receipt retry", async () => {
+    const h = library(true);
+    const card = cardOf(BENEFIT, SAFE);
+    const receipt = signedReceipt(card, { sfy: ["2"] });
+    const publish = h.publications.publish.bind(h.publications);
+    const keep = h.publications.keep.bind(h.publications);
+    // Fail the write that records the initial wait. A split implementation reaches keep after publication.
+    let failWrite = true;
+    let firstVisible: string[] | undefined;
+    h.publications.keep = async (input) => {
+      if (failWrite) throw new Error("injected waiting write failure");
+      return keep(input);
+    };
+    h.publications.publish = async (input) => {
+      if (failWrite && input.keepNewUnshownFor !== undefined) {
+        throw new Error("injected waiting write failure");
+      }
+      const rows = await publish(input);
+      firstVisible ??= await unreviewedList(h.publications);
+      return rows;
+    };
+    await h.save(card, receipt);
+    expect(await unreviewedList(h.publications)).toEqual([]);
+    expect(await h.publications.inspectKept()).toEqual([]);
+    failWrite = false;
+    await h.save(card, receipt);
+    const shown = await publicationOf(h.publications, 1);
+    const waiting = await publicationOf(h.publications, 2);
+    expect(firstVisible).toEqual([shown]);
+    expect(await unreviewedList(h.publications)).toEqual([shown]);
+    expect(await h.publications.inspectKept()).toMatchObject([{ publicationNumber: waiting, reason: QUICK_ANSWER_TEST_WAITING }]);
+    await h.publications.keep({ publicationNumbers: [waiting], atlasNumbers: [], keep: false, reason: null,
+      at: NOW.toISOString(), route: { by: "owner_action" } });
+    await h.save(card, receipt);
+    expect(await h.publications.inspectKept()).toEqual([]);
+    expect(h.publications.shownByOf(waiting)).toBe("owner_action");
   });
 
   it("keeps a longer passage that only partly overlaps the safety sentence (the cost the owner accepted)", async () => {

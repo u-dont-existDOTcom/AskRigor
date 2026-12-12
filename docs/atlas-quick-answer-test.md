@@ -10,10 +10,16 @@ shows on the pages at once, unreviewed and labelled "Not checked by supervisors 
 claim the answer declared (owner answer 490a with 2b, 10 December 2026: "a finding the AI declares as a safety claim
 (safe or unsafe, for a use or a group) waits for the daily quick-answer test, as every finding does today"). That one is
 kept with the reason in step 1, exactly as with the setting off, so step 1 finds it; so is every finding of a card whose
-finalization receipt is from before the tie was signed. A finding is tied when its `answer_quote` and a declared
-`safety_claims` quote cover at least one of the same characters of the answer, or when either can't be found there; the
-final check signs the tied findings in its receipt (`sfy`), and no word list or finding kind decides it. The test also
-reads the shown findings: `list_publications`, the unreviewed ones not kept and not yet in the log (step 6). A pass
+finalization receipt is from before the tie was signed, or whose safety list lost an entry during parsing.
+A finding is tied when its `answer_quote` and a declared safety quote overlap in the displayed answer. The final check
+locates safety quotes using the declaration’s whole-word check. If a safety quote is missing, the whole card waits.
+The check signs the tied findings in its receipt (`sfy`), and no word list or finding kind decides it.
+
+The draft also holds the whole card when the AI omits its safety list, and holds a finding when link forms make its
+overlap uncertain. The owner’s decision on these two cases is pending.
+
+The test also reads the shown findings through `list_publications`, taking the unreviewed ones still on the lists
+and missing from the log (step 6). A pass
 changes nothing; a headline or a fail goes to `keep_for_research` as step 5 says, which takes it off the lists. A
 finding shown at once is stored as such (migration 0041), so its page says what the test found only from a challenge
 mark's stored verdict, whether the setting is still on or not, since being shown that way doesn't mean the test showed

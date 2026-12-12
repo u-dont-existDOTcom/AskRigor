@@ -1235,7 +1235,7 @@ export function normalizeFinalizeResearchInput(rawInput: unknown): unknown {
 export function parseFinalizeResearchInput(rawInput: unknown,
   { findingsLedger = false, closingComparison = false }: { findingsLedger?: boolean; closingComparison?: boolean } = {}):
   z.ZodSafeParseResult<FinalizeResearchInput> & {
-  notes: string[]; droppedFindingsCard: boolean; droppedCard?: unknown;
+  notes: string[]; droppedFindingsCard: boolean; droppedCard?: unknown; incompleteSafetyClaims?: boolean;
   reportedProvenance?: { model: unknown; execution: unknown };
   /** The study map as checked (owner answer 249a): each item at its place as given. */
   studyMap?: CheckedStudyMap;
@@ -1312,7 +1312,15 @@ export function parseFinalizeResearchInput(rawInput: unknown,
     notes.push(SOURCE_LINE_SHAPE_NOTE);
   }
   const parsed = runtime.safeParse(salvaged);
+  const misplaced = (rawInput as { later_inputs?: { safety_claims?: unknown } } | null)?.later_inputs?.safety_claims;
+  const droppedLaterClaims = problems.some(({ kind, path }) =>
+    kind === "dropped" && path[0] === "later_inputs" && path[1] === "safety_claims") &&
+    (!Array.isArray(misplaced) || misplaced.length > 0);
   return { ...parsed, notes: [...new Set(notes)], droppedFindingsCard, ...(droppedFindingsCard ? { droppedCard } : {}),
+    // Salvage can drop an entry or truncate the list. Its surviving quotes still serve the other checks.
+    incompleteSafetyClaims: droppedLaterClaims || (normalized.safety_claims !== undefined &&
+      (!Array.isArray(normalized.safety_claims) || !parsed.success ||
+        normalized.safety_claims.length !== parsed.data.safety_claims?.length)),
     reportedProvenance: { model: normalized.reported_model, execution: normalized.reported_execution },
     ...(studyMap === undefined || !parsed.success || parsed.data.study_map === undefined ? {} : { studyMap }),
     ...(leadPlaces === undefined ? {} : { leadPlaces }) };
@@ -4654,7 +4662,8 @@ export function finalizeResearch(
         }
         // Owner answer 490a with 2b (10 Dec 2026): which findings state a safety claim the answer declares, for the save.
         // It is signed in the receipt only: nothing else in the result changes.
-        safetyClaimFindings = safetyClaimTies(draft, findingsInCard, input.safety_claims);
+        const completeClaims = parsed.incompleteSafetyClaims ? undefined : input.safety_claims;
+        safetyClaimFindings = safetyClaimTies(draft, findingsInCard, completeClaims);
         const beyond = cardBases.filter((bases) => bases.length > 0).length;
         // A checked card has declared whom its findings would help (findingsCardCheck).
         const scope = input.findings_card.public_value!.scope;
@@ -6351,26 +6360,127 @@ function quoteLocator(shownBlocks: readonly string[], { wholeWords = false }: { 
   const contains = wholeWords ? (text: string, quote: string) => wholeOccurrence(text, quote)
     : (text: string, quote: string) => text.includes(quote);
   return (quote: string): number[] => {
-    const byTarget = quoteForm(quote.replace(MARKDOWN_LINK, "$1"));
-    const byText = quoteForm(quote.replace(MARKDOWN_LINK_TEXT, "$1"));
+    const [byTarget, byText] = quoteForms(quote);
     if (!/[\p{L}\p{N}]/u.test(byTarget)) return [];
     return quoteBlocks.flatMap(({ targets, text, edged }, index) =>
       contains(targets, byTarget) || contains(text, byText) || (edged !== undefined && contains(edged, byText)) ? [index] : []);
   };
 }
 
-/**
- * Owner answer 490a with 2b (10 December 2026): while saved findings show on the Atlas at once, "a finding the AI
- * declares as a safety claim (safe or unsafe, for a use or a group) waits for the daily quick-answer test, as every
- * finding does today". The places (from 0) of a checked card's findings tied to a declared safety claim: a finding is
- * tied when its answer_quote and a safety_claims quote cover at least one of the same characters of the answer. Each is
- * found as the card check finds a finding's sentence (quoteLocator), and its places are compared in the same displayed
- * block and the same form (a link by its target, or by its text). Exact and the same in any language: no word decides
- * it, and a finding's kind and direction are never read, so benefit and harm are treated alike. When in doubt the
- * finding counts as tied: with no answer, with no safety_claims declared (an empty list declares none), when its quote
- * or any safety claim's quote is not found, or when the two are found in one block only in different forms, whose
- * places can't be compared.
- */
+/** A rendering's normalized characters, and their places in the marked block when it contains links. */
+interface SafetyQuoteView {
+  text: string;
+  byTarget: boolean;
+  source?: number[];
+  comparable: boolean;
+}
+
+/** Link text and target occupy the same link when comparing different renderings. Keep exact offsets within a rendering. */
+function safetyQuoteBlock(block: string) {
+  const marked = caveatText(block);
+  const links = new Map<number, number>();
+  if (!block.includes(LINK_OPEN)) {
+    const views = [{ text: marked, byTarget: true, comparable: true }, { text: marked, byTarget: false, comparable: true }];
+    return { links, findingViews: views, claimViews: views };
+  }
+  const render = (form: "target" | "label" | "edges"): SafetyQuoteView => {
+    const byTarget = form === "target";
+    const edges = form === "edges";
+    const plain = byTarget ? linkTargets(block) : edges ? visibleTextWithLinkEdges(block) : visibleText(block);
+    const text = caveatText(plain);
+
+    const chars: string[] = [];
+    const source: number[] = [];
+    const append = (char: string, at: number) => {
+      if (char === " " && (!chars.length || chars.at(-1) === " ")) return;
+      chars.push(char);
+      source.push(at);
+    };
+    let linkStart = -1;
+    let targetMarker = -1;
+    for (let at = 0; at < marked.length; at++) {
+      const char = marked[at]!;
+      if (char === LINK_OPEN) {
+        // Nested links or a normalization across link boundaries can erase the correspondence.
+        if (linkStart !== -1) return { text, byTarget, comparable: false };
+        linkStart = at;
+        if (edges) append(" ", at);
+      } else if (char === LINK_TARGET) {
+        targetMarker = at;
+      } else if (char === LINK_CLOSE) {
+        if (edges) append(" ", at);
+        if (byTarget) {
+          // Identical spellings share character offsets. Otherwise only the link itself is common to both views.
+          const identical = marked.slice(linkStart + 1, targetMarker) === marked.slice(targetMarker + 1, at);
+          for (let offset = linkStart + 1; offset < at; offset++) {
+            const labelOffset = offset < targetMarker ? offset : linkStart + (offset - targetMarker);
+            links.set(offset, identical ? labelOffset : linkStart);
+          }
+        }
+        linkStart = -1;
+        targetMarker = -1;
+      } else if (linkStart === -1 || byTarget === (targetMarker !== -1)) {
+        append(char, at);
+      }
+    }
+    if (chars.at(-1) === " ") {
+      chars.pop();
+      source.pop();
+    }
+    return { text, byTarget, source, comparable: chars.join("") === text };
+  };
+  const target = render("target");
+  const label = render("label");
+  const edged = render("edges");
+  return { links, findingViews: [target, label], claimViews: edged.text === label.text ? [target, label] : [target, label, edged] };
+}
+
+function* quoteOccurrences(text: string, quote: string, wholeWords: boolean): Generator<number> {
+  if (quote === "") return;
+  const boundary = wholeWords ? wholeQuoteBoundary(quote) : undefined;
+  for (let at = text.indexOf(quote); at >= 0; at = text.indexOf(quote, at + 1)) {
+    if (boundary === undefined || boundary(text, at)) yield at;
+  }
+}
+
+function safetyQuoteMatches(views: readonly SafetyQuoteView[], forms: [string, string], wholeWords: boolean) {
+  if (!/[\p{L}\p{N}]/u.test(forms[0])) return [];
+  return views.flatMap((view) => {
+    const quote = forms[view.byTarget ? 0 : 1];
+    const occurrences = () => quoteOccurrences(view.text, quote, wholeWords);
+    return occurrences().next().done ? [] : [{ view, length: quote.length, occurrences }];
+  });
+}
+
+type SafetyQuoteMatch = ReturnType<typeof safetyQuoteMatches>[number];
+
+/** Compare ordered occurrences with two cursors. No occurrence list survives the comparison. */
+function safetyQuotesOverlap(left: SafetyQuoteMatch, right: SafetyQuoteMatch, links: ReadonlyMap<number, number>): boolean {
+  const sameView = left.view === right.view;
+  if (!sameView && (!left.view.comparable || !right.view.comparable)) return true;
+  const crossLink = left.view.byTarget !== right.view.byTarget;
+  const position = (view: SafetyQuoteView, offset: number) => {
+    if (sameView || view.source === undefined) return offset;
+    const at = view.source[offset]!;
+    return crossLink ? links.get(at) ?? at : at;
+  };
+  const leftStarts = left.occurrences();
+  const rightStarts = right.occurrences();
+  let leftAt = leftStarts.next();
+  let rightAt = rightStarts.next();
+  while (!leftAt.done && !rightAt.done) {
+    if (position(left.view, leftAt.value + left.length - 1) < position(right.view, rightAt.value)) {
+      leftAt = leftStarts.next();
+    } else if (position(right.view, rightAt.value + right.length - 1) < position(left.view, leftAt.value)) {
+      rightAt = rightStarts.next();
+    } else {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Sign overlapping findings. A missing declaration location holds the card; an incomparable occurrence holds its finding. */
 function safetyClaimTies(
   draft: string | undefined,
   findings: ReadonlyArray<{ answer_quote: string }>,
@@ -6379,50 +6489,31 @@ function safetyClaimTies(
   const every = findings.map((_, index) => index);
   if (draft === undefined || safetyClaims === undefined) return every;
   if (safetyClaims.length === 0) return [];
-  const shownBlocks = displayedProse(draft);
-  const showing = quoteLocator(shownBlocks);
-  // Each block in the two forms quoteLocator compares a quote with: each link by its target, and by its text.
-  const blockForms = shownBlocks.map((block) => [caveatText(linkTargets(block)), caveatText(visibleText(block))]);
-  type Span = [number, number];
-  const occurrences = (text: string, quote: string): Span[] => {
-    const found: Span[] = [];
-    if (quote === "") return found;
-    for (let at = text.indexOf(quote); at >= 0; at = text.indexOf(quote, at + 1)) found.push([at, at + quote.length]);
-    return found;
-  };
-  // Where a quote shows: for each block the locator finds it in, its spans in each of that block's two forms.
-  const spansOf = (quote: string): Map<number, Span[][]> | undefined => {
-    const blocks = showing(quote);
-    if (blocks.length === 0) return undefined;
-    const forms = quoteForms(quote);
-    return new Map(blocks.map((block) => [block, blockForms[block]!.map((text, form) => occurrences(text, forms[form]!))]));
-  };
-  // Spans of one quote, in order, all of one length, so a single pass finds whether any two share a character.
-  const overlap = (left: readonly Span[], right: readonly Span[]): boolean => {
-    let i = 0;
-    let j = 0;
-    while (i < left.length && j < right.length) {
-      const [leftStart, leftEnd] = left[i]!;
-      const [rightStart, rightEnd] = right[j]!;
-      if (leftStart < rightEnd && rightStart < leftEnd) return true;
-      if (leftEnd <= rightStart) i += 1;
-      else j += 1;
+  const claims = safetyClaims.map(({ quote }) => quoteForms(quote));
+  const own = findings.map(({ answer_quote }) => quoteForms(answer_quote));
+  const foundClaims = new Set<number>();
+  const foundFindings = new Set<number>();
+  const tied = new Set<number>();
+  for (const block of displayedProse(draft)) {
+    const { findingViews, claimViews, links } = safetyQuoteBlock(block);
+    const declared = claims.map((forms, index) => {
+      const matches = safetyQuoteMatches(claimViews, forms, true);
+      if (matches.length) foundClaims.add(index);
+      return matches;
+    });
+    for (const [index, forms] of own.entries()) {
+      if (tied.has(index)) continue;
+      const matches = safetyQuoteMatches(findingViews, forms, false);
+      if (!matches.length) continue;
+      foundFindings.add(index);
+      if (declared.some((claim) => claim.length > 0 && (
+        !matches.some((a) => claim.some((b) => a.view.byTarget === b.view.byTarget)) ||
+        matches.some((a) => claim.some((b) => safetyQuotesOverlap(a, b, links)))
+      ))) tied.add(index);
     }
-    return false;
-  };
-  const declared = safetyClaims.map(({ quote }) => spansOf(quote));
-  if (declared.some((spans) => spans === undefined)) return every;
-  return findings.flatMap(({ answer_quote: quote }, index) => {
-    const own = spansOf(quote);
-    if (own === undefined) return [index];
-    const tied = declared.some((claim) => [...own].some(([block, ownSpans]) => {
-      const claimSpans = claim!.get(block);
-      if (claimSpans === undefined) return false;
-      const comparable = ownSpans.some((spans, form) => spans.length > 0 && claimSpans[form]!.length > 0);
-      return !comparable || ownSpans.some((spans, form) => overlap(spans, claimSpans[form]!));
-    }));
-    return tied ? [index] : [];
-  });
+  }
+  if (foundClaims.size !== claims.length) return every;
+  return every.filter((index) => tied.has(index) || !foundFindings.has(index));
 }
 
 /**
@@ -6434,7 +6525,10 @@ function safetyClaimTies(
  * Letters of scripts without case match anywhere, as termOccurrences matches a term. Exact and the same in any language.
  */
 function wholeOccurrence(text: string, quote: string): boolean {
-  if (quote === "") return false;
+  return !quoteOccurrences(text, quote, true).next().done;
+}
+
+function wholeQuoteBoundary(quote: string): (text: string, index: number) => boolean {
   const characters = Array.from(quote);
   const digit = /\p{Nd}/u;
   const mark = /\p{M}/u;
@@ -6444,12 +6538,11 @@ function wholeOccurrence(text: string, quote: string): boolean {
       : digit.test(inside) ? !digit.test(outside) : true);
   const first = characters[0]!;
   const last = characters.at(-1)!;
-  for (let index = text.indexOf(quote); index >= 0; index = text.indexOf(quote, index + 1)) {
+  return (text, index) => {
     const before = Array.from(text.slice(Math.max(0, index - 2), index)).at(-1);
     const after = Array.from(text.slice(index + quote.length, index + quote.length + 2))[0];
-    if (edge(first, before) && edge(last, after)) return true;
-  }
-  return false;
+    return edge(first, before) && edge(last, after);
+  };
 }
 
 /**

@@ -645,25 +645,27 @@ export class AtlasCardPublisher implements FindingsCardPublisher {
         const showing = this.options.showOnPages === true;
         // Owner answer 490a with 2b (10 Dec 2026): even while saved findings show at once, a finding tied to a safety
         // claim the answer declares waits for the daily quick-answer test, as every finding does with the setting off:
-        // published unreviewed without a route, then kept with the test's reason. So does every finding of a card whose
+        // published unreviewed and kept with the test's reason in the same transaction. So does every finding of a card whose
         // receipt is from before the tie was signed. Off, every finding waits, as before.
         const tied = saved.safetyClaimFindings === undefined ? undefined : new Set(saved.safetyClaimFindings);
-        const waits = (findingNumber: number) => !showing || tied === undefined || tied.has(findingNumber);
         const rows = await this.options.store.publish({
           cardNumber: saved.issueNumber,
           cardSha256: saved.record.card_sha256,
           findings: showing
-            ? plan.drafts.map((draft) => draft.state === "unreviewed" && !waits(draft.findingNumber)
+            ? plan.drafts.map((draft) => draft.state === "unreviewed" && tied !== undefined && !tied.has(draft.findingNumber)
               ? { ...draft, shownBy: "automatic_showing" as const } : draft)
             : plan.drafts,
+          ...(showing ? { keepNewUnshownFor: QUICK_ANSWER_TEST_WAITING } : {}),
           publishedAt: this.now().toISOString(),
           revive: false,
         });
-        const waiting = rows.filter(({ outcome, state, findingNumber }) => outcome === "published" && state === "unreviewed" &&
-          waits(findingNumber)).map(({ publicationNumber }) => publicationNumber);
-        if (waiting.length > 0) {
-          await this.options.store.keep({ publicationNumbers: waiting, atlasNumbers: [], keep: true,
-            reason: QUICK_ANSWER_TEST_WAITING, at: this.now().toISOString() });
+        if (!showing) {
+          const waiting = rows.filter(({ outcome, state }) => outcome === "published" && state === "unreviewed")
+            .map(({ publicationNumber }) => publicationNumber);
+          if (waiting.length > 0) {
+            await this.options.store.keep({ publicationNumbers: waiting, atlasNumbers: [], keep: true,
+              reason: QUICK_ANSWER_TEST_WAITING, at: this.now().toISOString() });
+          }
         }
       }
     }
