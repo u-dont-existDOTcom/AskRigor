@@ -192,8 +192,10 @@ done
 } > "$stage/manifest.txt"
 
 # The configuration on standard input keeps the endpoint, bucket and key out of process arguments and error output.
+# An upload counts only when curl ends with exit status 0 and the bucket answered 200. A PUT whose answer was lost can
+# still have stored a version; curl's retry, or the next run under a new name, uploads it again.
 put_object() {
-  local sha md5 status
+  local sha md5 status code=0
   sha=$(sha256sum -- "$stage/$1")
   sha=${sha%% *}
   md5=$(openssl dgst -md5 -binary -- "$stage/$1" | base64)
@@ -202,8 +204,10 @@ put_object() {
     curl --disable --config - --silent --proto '=https' --tlsv1.2 --connect-timeout 30 --speed-limit 1024 \
       --speed-time 120 --retry 4 --retry-delay 15 --retry-all-errors --upload-file "$stage/$1" --header "Content-Type: $2" \
       --header "x-amz-content-sha256: $sha" --header "Content-MD5: $md5" --output /dev/null --write-out '%{http_code}') ||
-    true
-  [[ $status == 200 ]] || fail "Uploading $1 failed (HTTP status ${status:-none}). The run is incomplete without its manifest."
+    code=$?
+  if [[ $code != 0 || $status != 200 ]]; then
+    fail "Uploading $1 failed (curl exit $code, HTTP status ${status:-none}). The run is incomplete without its manifest."
+  fi
 }
 # The manifest goes last: a run without one is incomplete, and the restore refuses it.
 for entry in "${files[@]}"; do put_object "${entry#*:}" application/octet-stream; done

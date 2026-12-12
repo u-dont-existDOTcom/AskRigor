@@ -107,7 +107,7 @@ canonical_query() {
 # Each try may take at most 3 hours (a 5,000,000,000-byte copy needs about 463 kB/s), so a stalled download ends.
 empty_body_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 fetch() {
-  local status
+  local status code=0
   # curl 8.14 to 8.18 decode a %2B in a query value and sign it as a space, so the bucket refuses the request (curl issue
   # 20543, fixed in 8.19.0). An S3 version id or a continuation marker can hold a "+".
   if [[ $1 == *\?*%2B* ]] && ((curl_major == 8 && curl_minor >= 14 && curl_minor <= 18)); then
@@ -117,7 +117,11 @@ fetch() {
       "$access_key_id" "$secret_access_key" "$region" |
     curl --disable --config - --silent --proto '=https' --tlsv1.2 --connect-timeout 30 --max-time 10800 --retry 4 \
       --retry-delay 5 --header "x-amz-content-sha256: $empty_body_sha256" --output "$2" --write-out '%{http_code}') ||
-    true
+    code=$?
+  # Nothing is read from a transfer that curl did not finish, whatever status the bucket sent before it broke off.
+  if [[ $code != 0 ]]; then
+    fail "A download from the bucket did not complete (curl exit $code, HTTP status ${status:-none}). Nothing from it was used; try again."
+  fi
   [[ $status == 200 ]] || fail "Downloading from the bucket failed (HTTP status ${status:-none}). Check the read key."
 }
 runs() {

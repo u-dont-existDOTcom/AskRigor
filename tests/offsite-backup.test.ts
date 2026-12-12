@@ -138,6 +138,16 @@ printf 'curl %s\\n' "$*" >> "$ARGV_LOG"
 if [ "$1" = --version ] && [ -n "\${CURL_VERSION:-}" ]; then
   echo "curl $CURL_VERSION (x86_64-pc-linux-gnu) libcurl/$CURL_VERSION OpenSSL/3.0.13"; exit 0
 fi
+# With CURL_NO_RETRY, the real curl runs without its retry options, so a test sees one attempt's outcome at once.
+if [ -n "\${CURL_NO_RETRY:-}" ]; then
+  skip=
+  for argument do
+    shift
+    if [ -n "$skip" ]; then skip=; continue; fi
+    case $argument in --retry|--retry-delay) skip=1; continue ;; --retry-all-errors) continue ;; esac
+    set -- "$@" "$argument"
+  done
+fi
 exec "$REAL_CURL" "$@"
 `,
   // Reports a chosen size for the locked dump, so the single-upload limit is tested without writing 5 GB.
@@ -370,16 +380,34 @@ describe("the daily locked copy", () => {
       s3.refuse("PUT", /\.pgdump\.age$/u, 403);
       const refusedData = await backup({ FAKE_EPOCH: "1797131402" });
       expect(refusedData.status).toBe(1);
-      expect(refusedData.stderr).toBe(
-        "Uploading askrigor_living_evidence.pgdump.age failed (HTTP status 403). The run is incomplete without its manifest.\n");
+      expect(refusedData.stderr).toBe("Uploading askrigor_living_evidence.pgdump.age failed (curl exit 0, HTTP status 403). "
+        + "The run is incomplete without its manifest.\n");
       s3.refuse("PUT", /manifest\.txt$/u, 403);
       const refusedManifest = await backup({ FAKE_EPOCH: "1797217802" });
       expect(refusedManifest.status).toBe(1);
-      expect(refusedManifest.stderr).toMatch(/Uploading manifest\.txt failed \(HTTP status 403\)/u);
+      expect(refusedManifest.stderr).toMatch(/Uploading manifest\.txt failed \(curl exit 0, HTTP status 403\)/u);
       expect([...s3.objects.keys()].filter((key) => key.endsWith("manifest.txt"))).toEqual([]);
       expect(existsSync(join(state(), "last-success"))).toBe(false);
       expectNothingStaged();
       expectNoSecrets(refusedData.stderr, refusedManifest.stderr);
+    });
+
+  it("counts no upload whose answer broke off, though the bucket stored it, and the next run uploads again",
+    { timeout: 60_000 }, async () => {
+      // The bucket stores the manifest and answers 200, but the connection drops before the answer ends: curl exit 18.
+      s3.cut("PUT", /manifest\.txt$/u, 0);
+      const cut = await backup({ FAKE_EPOCH: "1797131402", CURL_NO_RETRY: "1" });
+      expect(cut.status).toBe(1);
+      expect(cut.stderr).toBe("Uploading manifest.txt failed (curl exit 18, HTTP status 200). The run is incomplete without "
+        + "its manifest.\n");
+      expect(existsSync(join(state(), "last-success"))).toBe(false);
+      // The lost answer still left a stored version.
+      expect(s3.objects.has("daily/2026-12-13T031002Z/manifest.txt")).toBe(true);
+      expectNothingStaged();
+      const next = await backup({ FAKE_EPOCH: "1797131462" });
+      expect(next.status).toBe(0);
+      expect(readFileSync(join(state(), "last-success"), "utf8")).toBe("1797131462\n2026-12-13T031102Z\n");
+      expect(runs()).toEqual(["2026-12-13T031002Z", "2026-12-13T031102Z"]);
     });
 
   it("warns once, after uploading, when a copy passes half the upload limit or free space falls under twice the need",
@@ -868,6 +896,32 @@ describe("restoring on a trusted machine", () => {
         expect(readdirSync(join(work, "tmp")), name).toEqual([]);
         expectNoSecrets(result.stdout, result.stderr);
       }
+    });
+
+  it("reads nothing from a transfer that broke off after status 200: a listing cut short, one cut at its end, a manifest",
+    { timeout: 60_000 }, async () => {
+      await made();
+      // Where the version listing's first complete entry ends.
+      let firstEntry = 0;
+      s3.versionLayout.rewrite = (xml) => { firstEntry = xml.indexOf("</Version>") + "</Version>".length; return xml; };
+      expect((await restore(["versions", join(work, "cfg", "read")])).status).toBe(0);
+      expect(firstEntry).toBeGreaterThan(10);
+      // GPT's case: one complete entry, then the document breaks off and curl ends with exit 18; and a listing whose
+      // every byte arrived before the connection dropped short of the announced length.
+      for (const keep of [firstEntry, "all"] as const) {
+        s3.cut("GET", /^\?.*versions=/u, keep);
+        const result = await restore(["versions", join(work, "cfg", "read")]);
+        expect(result.status, String(keep)).toBe(1);
+        expect(result.stdout, String(keep)).toBe("");
+        expect(result.stderr, String(keep)).toBe("A download from the bucket did not complete (curl exit 18, HTTP status "
+          + "200). Nothing from it was used; try again.\n");
+      }
+      s3.cut("GET", /^daily\/.*\/manifest\.txt$/u, "all");
+      rmSync(join(work, "restored.bin"), { force: true });
+      const restored = await restore(args());
+      expect(restored.status).toBe(1);
+      expect(restored.stderr).toMatch(/^A download from the bucket did not complete \(curl exit 18, HTTP status 200\)\./u);
+      expect(existsSync(join(work, "restored.bin"))).toBe(false);
     });
 
   it("restores a copy of a database that lacks some of the left-out logs, and says which", { timeout: 60_000 }, async () => {

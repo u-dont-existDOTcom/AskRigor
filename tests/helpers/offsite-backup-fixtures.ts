@@ -56,6 +56,10 @@ export type FakeS3 = {
   requests: S3Request[];
   // The next matching request answers this status instead of being served.
   refuse: (method: string, keyPattern: RegExp, status: number) => void;
+  // The next matching request (key, then "?" and the raw query if any) is served, a PUT stored, but its answer is cut:
+  // status 200 and its headers arrive, then `keep` bytes of the body ("all": every byte) and the connection drops
+  // short of the announced length, so curl ends with exit 18 after an HTTP status of 200.
+  cut: (method: string, keyPattern: RegExp, keep: number | "all") => void;
   // Entries per page of a version listing (S3 allows up to 1000).
   versionPage: { size: number };
   // Rewrites each version listing before it is sent, so a test can change its layout or damage an entry.
@@ -190,6 +194,7 @@ export async function startFakeS3(certificate: { cert: string; key: string }): P
   const versionLayout = { rewrite: (xml: string) => xml };
   const requests: S3Request[] = [];
   const refusals: Array<{ method: string; keyPattern: RegExp; status: number }> = [];
+  const cuts: Array<{ method: string; keyPattern: RegExp; keep: number | "all" }> = [];
   const server: Server = createServer({ cert: readFileSync(certificate.cert), key: readFileSync(certificate.key) },
     (request, response) => {
       const chunks: Buffer[] = [];
@@ -204,46 +209,52 @@ export async function startFakeS3(certificate: { cert: string; key: string }): P
         const query = new Map(queryParameters(rawQuery) ?? []);
         requests.push({ method, path: request.url ?? "", problem,
           payloadHash: String(request.headers["x-amz-content-sha256"] ?? "") });
-        if (problem !== null) { response.writeHead(403).end(); return; }
-        if (!url.pathname.startsWith(`/${BUCKET}`)) { response.writeHead(404).end(); return; }
-        const key = decodeURIComponent(url.pathname.slice(BUCKET.length + 2));
-        const refusal = refusals.findIndex((rule) => rule.method === method && rule.keyPattern.test(key));
-        if (refusal >= 0) { response.writeHead(refusals.splice(refusal, 1)[0]!.status).end(); return; }
-        if (method === "PUT") {
-          if (request.headers["content-md5"] !== createHash("md5").update(body).digest("base64")) {
-            response.writeHead(400).end(); return;
-          }
-          objects.set(key, body);
-          response.writeHead(200).end();
-          return;
-        }
-        if (key === "" && query.get("list-type") === "2") {
-          const prefix = query.get("prefix") ?? "";
-          const listed = [...objects.keys()].filter((name) => name.startsWith(prefix)).sort();
-          response.writeHead(200, { "content-type": "application/xml" }).end(
-            `<?xml version="1.0" encoding="UTF-8"?><ListBucketResult><Name>${BUCKET}</Name><IsTruncated>false</IsTruncated>`
-            + listed.map((name) => `<Contents><Key>${name}</Key></Contents>`).join("") + "</ListBucketResult>");
-          return;
-        }
-        if (key === "" && query.has("versions")) {
-          response.writeHead(200, { "content-type": "application/xml" }).end(
-            versionLayout.rewrite(versionListing(objects, query, versionPage.size)));
-          return;
-        }
-        const versionId = query.get("versionId");
-        if (versionId !== undefined) {
-          const version = objects.history.find((entry) => entry.key === key && entry.versionId === versionId);
-          if (version === undefined) { response.writeHead(404).end(); return; }
-          // S3 answers a GET of a hide marker's version with 405 Method Not Allowed.
-          if (version.body === null) { response.writeHead(405).end(); return; }
-          response.writeHead(200).end(version.body);
-          return;
-        }
-        const object = objects.get(key);
-        if (object === undefined) { response.writeHead(404).end(); return; }
-        response.writeHead(200).end(object);
+        const key = url.pathname.startsWith(`/${BUCKET}`) ? decodeURIComponent(url.pathname.slice(BUCKET.length + 2)) : null;
+        const [status, answer] = serve(method, key, query, body, problem, request.headers["content-md5"]);
+        const cut = status === 200 && key !== null ? cuts.findIndex((rule) => rule.method === method
+          && rule.keyPattern.test(key + (rawQuery === "" ? "" : "?" + rawQuery))) : -1;
+        if (cut < 0) { response.writeHead(status, answer.length > 0 ? { "content-type": "application/xml" } : {}).end(answer); return; }
+        // The status line and headers arrive, then the connection drops short of the length they announced.
+        const { keep } = cuts.splice(cut, 1)[0]!;
+        const sent = answer.subarray(0, keep === "all" ? answer.length : keep);
+        response.writeHead(200, { "content-length": String(answer.length + 64) });
+        response.write(sent, () => { response.socket?.destroy(); });
       });
     });
+  // One request's answer: [HTTP status, body].
+  function serve(method: string, key: string | null, query: Map<string, string>, body: Buffer, problem: string | null,
+    md5: string | string[] | undefined): [number, Buffer] {
+    const none = Buffer.alloc(0);
+    if (problem !== null) return [403, none];
+    if (key === null) return [404, none];
+    const refusal = refusals.findIndex((rule) => rule.method === method && rule.keyPattern.test(key));
+    if (refusal >= 0) return [refusals.splice(refusal, 1)[0]!.status, none];
+    if (method === "PUT") {
+      if (md5 !== createHash("md5").update(body).digest("base64")) return [400, none];
+      objects.set(key, body);
+      return [200, none];
+    }
+    if (key === "" && query.get("list-type") === "2") {
+      const prefix = query.get("prefix") ?? "";
+      const listed = [...objects.keys()].filter((name) => name.startsWith(prefix)).sort();
+      return [200, Buffer.from(`<?xml version="1.0" encoding="UTF-8"?><ListBucketResult><Name>${BUCKET}</Name>`
+        + "<IsTruncated>false</IsTruncated>" + listed.map((name) => `<Contents><Key>${name}</Key></Contents>`).join("")
+        + "</ListBucketResult>")];
+    }
+    if (key === "" && query.has("versions")) {
+      return [200, Buffer.from(versionLayout.rewrite(versionListing(objects, query, versionPage.size)))];
+    }
+    const versionId = query.get("versionId");
+    if (versionId !== undefined) {
+      const version = objects.history.find((entry) => entry.key === key && entry.versionId === versionId);
+      if (version === undefined) return [404, none];
+      // S3 answers a GET of a hide marker's version with 405 Method Not Allowed.
+      if (version.body === null) return [405, none];
+      return [200, version.body];
+    }
+    const object = objects.get(key);
+    return object === undefined ? [404, none] : [200, object];
+  }
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
   return {
     port: (server.address() as AddressInfo).port,
@@ -252,6 +263,7 @@ export async function startFakeS3(certificate: { cert: string; key: string }): P
     versionPage,
     versionLayout,
     refuse: (method, keyPattern, status) => { refusals.push({ method, keyPattern, status }); },
+    cut: (method, keyPattern, keep) => { cuts.push({ method, keyPattern, keep }); },
     close: () => new Promise<void>((resolve) => { server.close(() => resolve()); }),
   };
 }
