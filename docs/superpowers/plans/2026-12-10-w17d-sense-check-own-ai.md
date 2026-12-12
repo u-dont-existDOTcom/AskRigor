@@ -5,7 +5,10 @@ for now (the quotation is in [design decisions](../../design-decisions.md)). Thi
 takes draft 591's caller route by removal: AskRigor reads no draft itself.
 
 - [x] Take the caller route: the sense-check module and its history, the `inspect` guidance, the `finalize_research`
-  result, later-input parsing, the check-report vocabulary and the skill line, with their tests.
+  result, later-input parsing and the check-report vocabulary, with their tests.
+- [x] Leave the skill line ("Follow active `sense_check` guidance.") out of `skills/askrigor/SKILL.md` while the
+  switch is off, so the installed plugin package stays as released. The line and its test in
+  `tests/plugin-package.test.ts` return in the change that sets the switch, whose release reinstalls the package.
 - [x] Leave out the separate provider draft, its merge and the provider policy entry.
 - [x] Remove the server reader, its switch, mode `server`, the repair without a caller review, the caller
   replacement of a server result and the compact Gemini hook. A request for a server reading gets one explicit
