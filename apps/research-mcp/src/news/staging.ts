@@ -73,7 +73,9 @@ export async function stageNewsCard(input: NewsStagingInput): Promise<NewsStagin
   }
   if (!input.passed || input.receipt === undefined) return notStaged("check_not_passed");
   if (!input.savingOff) return notStaged("not_marked_off");
+  // switch: atlas-news
   if (input.devAccount === undefined) return notStaged("no_research_account");
+  // switch: atlas-news
   if (!input.devAccount) return notStaged("not_a_dev_account");
   if (!input.doiVerified) return notStaged("doi_not_verified");
   const draft = input.draft?.trim();
