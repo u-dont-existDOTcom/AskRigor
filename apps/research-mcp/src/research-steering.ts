@@ -918,7 +918,8 @@ export const URGENT_FIRST_PLAIN = "Under HRP's safety rules (ParallelEmergencyAn
 
 /**
  * W45: the pattern of every text that puts a question to the person and waits, where ASKRIGOR_PLAIN_GUIDANCE holds:
- * whose setting it is, whose rule puts the question, what takes the answer, and that the person has not answered.
+ * whose setting it is, whose rule puts the question, and that the person has not answered. Where the answer goes is said
+ * by the text that follows it (since the fix round of 12 Dec 2026: register_plain_answer for a changed target).
  */
 export function plainAsk(style: ResearchStyle, what: string, questions: string): string {
   const end = /[.?!:]["”’)]?$/u.test(questions.trim()) ? "" : ".";
@@ -1113,8 +1114,9 @@ const FRAMING_ANSWERED = "leaving later_inputs.framing out now that the person h
  */
 export function framingGuidance(steering: ResearchSteering, framing: Framing | undefined, accounting = false,
   plain = false): string {
-  // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, urgent action first is said as HRP's safety rule, and
-  // the two asks as the account's setting and the protocol's rule (plainAsk); every other part is as before.
+  // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, urgent action first is said as HRP's safety rule, the
+  // ask as the account's setting and the protocol's rule (plainAsk), and the guided confirm in its own words, which send
+  // a changed target through register_plain_answer; every other part is as before.
   const urgent = plain ? URGENT_FIRST_PLAIN : URGENT_FIRST;
   if (framing === undefined) {
     return urgent + " Give later_inputs.framing with the plain answer next time: likely_question, the question the person most " +

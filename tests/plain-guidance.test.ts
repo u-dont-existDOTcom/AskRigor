@@ -1,7 +1,7 @@
 // W45 (apps/research-mcp/src/plain-guidance.ts): ASKRIGOR_PLAIN_GUIDANCE. Off, every text it changes is main's, word for
 // word (main-texts.json holds them, computed on main 578cc6fd by tests/fixtures/plain-guidance/cases.ts); where it holds,
 // AskRigor's results say what a tool does, takes, returns and records, and whose rule or setting applies, in the words
-// of the W45 task. Invented fixtures.
+// of the W45 task as corrected by the fix round of 12 Dec 2026 (GPT's review). Invented fixtures.
 import { readFileSync } from "node:fs";
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";

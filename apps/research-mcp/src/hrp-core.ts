@@ -153,7 +153,7 @@ export const HRP_CORE_CLAIM = /^[0-9a-f]{16}$/u;
 /** In place of the core, when the result has no room for it or the server could not read it, in text and next_step. */
 export const HRP_CORE_LOAD_FIRST = "Before the first search, call load_protocol with protocol \"hrp\" and section " +
   "\"core\", and follow what it gives.";
-/** W45: the same in short, where ASKRIGOR_PLAIN_GUIDANCE holds: where the core is, and whose rules they are. */
+/** W45: the same in short, where ASKRIGOR_PLAIN_GUIDANCE holds: where the core is, and the reading order. */
 export const HRP_CORE_LOAD_FIRST_PLAIN = 'Before the first search, load_protocol (protocol "hrp", section "core") ' +
   "supplies HRP's core for reading in full. After any required clarification, only the further sections this " +
   "question needs are loaded before that search, in one call with their comma-separated names.";

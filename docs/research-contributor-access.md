@@ -669,15 +669,16 @@ The owner, Inbox, 4 December 2026: "we need to fix askrigor so it doesn't look s
 it has no test window), AskRigor's results say what a tool does, takes, returns, refuses and records, and whose rule or
 setting applies, instead of orders in the tool's own voice (`apps/research-mcp/src/plain-guidance.ts`):
 `load_protocol`'s page names the published protocol and its version and, for Universal, says its "I" is the person;
-`register_plain_answer`'s and `plan_research`'s texts and `next_step` give HRP's reading order and distinguish the available
-sections from those the question needs. They present each ask as the person's research style and the protocol's rule that puts the question to them,
-with urgent action first as HRP's safety rule; the reminder allows the partial answer a stopped final check calls for; `inspect` gives the notice and the failed-searches question word for word with why, the active full-protocol setting and what the final
-check verifies, and, for a paid private account, that the person has not agreed to share the research with
-any other service; the tool-list notice says what the person can do; and `finalize_research` says every round, in its
-text and in `other_providers` (runtime only), the owner's rule of 21 October 2026 on other providers' summaries,
-rankings, scores, ads and footers. The protocols' bytes and hashes, the tool list and every structured field but
-`other_providers` are the same either way; with the switch off every text is as before (`tests/plain-guidance.test.ts`
-compares each with main's).
+`register_plain_answer`'s and `plan_research`'s texts and `next_step` give HRP's reading order and distinguish the
+available sections from those the question needs. They present each ask as the person's research style and the
+protocol's rule that puts the question to them, with urgent action first as HRP's safety rule; the reminder allows the
+partial answer a stopped final check calls for; `inspect` gives the notice and the failed-searches question word for
+word with why, the active full-protocol setting and what the final check verifies, and, for a paid private account, that
+the person has not agreed to share the research with any other service; the tool-list notice says what the person can
+do; and `finalize_research` says every round, in its text and in `other_providers` (runtime only), the owner's rule of
+21 October 2026 on other providers' summaries, rankings, scores, ads and footers. The protocols' bytes and hashes, the
+tool list and every structured field but `other_providers` are the same either way; with the switch off every text is as
+before (`tests/plain-guidance.test.ts` compares each with main's).
 
 ### The switches and a test window (24 and 27 November 2026; built, switched off, not released)
 
