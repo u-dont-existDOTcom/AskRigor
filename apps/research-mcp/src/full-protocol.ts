@@ -65,7 +65,10 @@ const PLAIN_RESEARCH_DEPTH = "It requires each step done diligently: what a step
   "says. AskRigor's checks hold the answer to what they find: after their fixes the check runs again until it passes or " +
   "says what is left, and an answer is not given around a failed check. Where people's own reports (forums, comments, " +
   "reviews) and published sources both bear on the question, the protocol has each direct the search of the other, and " +
-  "the answer says what each added. This is the default for every question; only the person's own request for a fast " +
+  "the answer says what each added. HRP puts a short bracket right after each source's name at its first use as " +
+  "evidence, as in \"Example Trial 2024 (abstract only, not audited)\". A closing paragraph does not count. Sources " +
+  "from the AI's own search carry the same bracket ending \"by the AI's own account\". Only the AI vouches for " +
+  "\"examined, not audited\". This is the default for every question; only the person's own request for a fast " +
   "answer shortens the research, and the answer then says what was skipped.";
 const PLAIN_ENDING = ", and each further section the question needs before the step that uses it; it requires every " +
   "step AskRigor's results name, in order, none skipped or shortened. " + PLAIN_RESEARCH_DEPTH + " Precisely is not " +
