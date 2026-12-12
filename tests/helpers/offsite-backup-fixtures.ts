@@ -64,6 +64,8 @@ export type FakeS3 = {
   versionPage: { size: number };
   // Keys per page of a current-object listing (ListObjectsV2).
   listPage: { size: number };
+  // Answers without a Content-Length (chunked), as a server may.
+  chunked: { enabled: boolean };
   // Rewrites each version listing before it is sent, so a test can change its layout or damage an entry.
   versionLayout: { rewrite: (xml: string) => string };
   close: () => Promise<void>;
@@ -198,6 +200,7 @@ export async function startFakeS3(certificate: { cert: string; key: string }): P
   const objects = new VersionedObjects();
   const versionPage = { size: 1000 };
   const listPage = { size: 1000 };
+  const chunked = { enabled: false };
   const versionLayout = { rewrite: (xml: string) => xml };
   const requests: S3Request[] = [];
   const refusals: Array<{ method: string; keyPattern: RegExp; status: number }> = [];
@@ -220,6 +223,13 @@ export async function startFakeS3(certificate: { cert: string; key: string }): P
         const [status, answer] = serve(method, key, query, body, problem, request.headers["content-md5"]);
         const cut = status === 200 && key !== null ? cuts.findIndex((rule) => rule.method === method
           && rule.keyPattern.test(key + (rawQuery === "" ? "" : "?" + rawQuery))) : -1;
+        if (cut < 0 && chunked.enabled && answer.length > 1) {
+          // Without a Content-Length: the body comes in chunks, so curl learns its size only as it arrives.
+          response.writeHead(status, { "transfer-encoding": "chunked" });
+          response.write(answer.subarray(0, 1));
+          response.end(answer.subarray(1));
+          return;
+        }
         if (cut < 0) { response.writeHead(status, answer.length > 0 ? { "content-type": "application/xml" } : {}).end(answer); return; }
         // The status line and headers arrive, then the connection drops short of the length they announced.
         const { keep } = cuts.splice(cut, 1)[0]!;
@@ -279,6 +289,7 @@ export async function startFakeS3(certificate: { cert: string; key: string }): P
     requests,
     versionPage,
     listPage,
+    chunked,
     versionLayout,
     refuse: (method, keyPattern, status) => { refusals.push({ method, keyPattern, status }); },
     cut: (method, keyPattern, keep) => { cuts.push({ method, keyPattern, keep }); },

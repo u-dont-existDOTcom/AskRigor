@@ -103,11 +103,16 @@ canonical_query() {
   IFS='&'
   printf '?%s' "${sorted[*]}"
 }
-# GET one object or listing (path after the bucket) into a private file. The key stays out of arguments and output.
-# Each try may take at most 3 hours (a 5,000,000,000-byte copy needs about 463 kB/s), so a stalled download ends.
+# GET one object or listing (path after the bucket) into a private file, at most LIMIT bytes: fetch PATH FILE LIMIT.
+# The key stays out of arguments and output. Each try may take at most 3 hours (a 5,000,000,000-byte copy needs about
+# 463 kB/s), so a stalled download ends. The limit holds while the download runs: curl refuses an answer that announces
+# more, and the kernel stops curl writing past it (the soft ulimit -f, in KiB), whatever the curl version.
 empty_body_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+manifest_limit=65536
+listing_limit=16777216
+max_object_bytes=5000000000
 fetch() {
-  local status code=0
+  local status code=0 limit=$3
   # curl 8.14 to 8.18 decode a %2B in a query value and sign it as a space, so the bucket refuses the request (curl issue
   # 20543, fixed in 8.19.0). An S3 version id or a continuation marker can hold a "+".
   if [[ $1 == *\?*%2B* ]] && ((curl_major == 8 && curl_minor >= 14 && curl_minor <= 18)); then
@@ -115,9 +120,14 @@ fetch() {
   fi
   status=$(printf 'url = "%s/%s%s"\nuser = "%s:%s"\naws-sigv4 = "aws:amz:%s:s3"\n' "$endpoint" "$bucket" "$1" \
       "$access_key_id" "$secret_access_key" "$region" |
-    curl --disable --config - --silent --proto '=https' --tlsv1.2 --connect-timeout 30 --max-time 10800 --retry 4 \
-      --retry-delay 5 --header "x-amz-content-sha256: $empty_body_sha256" --output "$2" --write-out '%{http_code}') ||
-    code=$?
+    (ulimit -S -f $(((limit + 1023) / 1024)); exec curl --disable --config - --silent --proto '=https' --tlsv1.2 \
+      --connect-timeout 30 --max-time 10800 --retry 4 --retry-delay 5 --max-filesize "$limit" \
+      --header "x-amz-content-sha256: $empty_body_sha256" --output "$2" --write-out '%{http_code}')) || code=$?
+  # 63: curl refused the announced size; 153: the kernel stopped it at the limit (signal 25, SIGXFSZ).
+  if [[ $code == 63 || $code == 153 ]] || [[ -f $2 && $(stat -c %s -- "$2") -gt $limit ]]; then
+    rm -f -- "$2"
+    fail "A download from the bucket was larger than the $limit bytes this script allows for it and was stopped. Nothing from it was used."
+  fi
   # Nothing is read from a transfer that curl did not finish, whatever status the bucket sent before it broke off.
   if [[ $code != 0 ]]; then
     fail "A download from the bucket did not complete (curl exit $code, HTTP status ${status:-none}). Nothing from it was used; try again."
@@ -269,7 +279,7 @@ runs() {
   while :; do
     pairs=(list-type 2 prefix "$(encode daily/)")
     [[ -n $token ]] && pairs+=(continuation-token "$token")
-    fetch "$(canonical_query "${pairs[@]}")" "$work/listing.xml"
+    fetch "$(canonical_query "${pairs[@]}")" "$work/listing.xml" "$listing_limit"
     read_listing objects "$work/listing.xml" daily/
     sed -n 's/^run //p' -- "$work/page.lines" >> "$work/runs.raw"
     [[ ${page[3]} == true ]] || break
@@ -290,7 +300,7 @@ object_versions() {
     pairs=(prefix "$(encode "$1")" versions '')
     [[ -n $key_marker ]] && pairs+=(key-marker "$key_marker")
     [[ -n $version_marker ]] && pairs+=(version-id-marker "$version_marker")
-    fetch "$(canonical_query "${pairs[@]}")" "$work/page.xml"
+    fetch "$(canonical_query "${pairs[@]}")" "$work/page.xml" "$listing_limit"
     read_listing versions "$work/page.xml" "$1"
     sed -n 's/^entry //p' -- "$work/page.lines" >> "$work/versions.raw"
     others=$((others + page[2]))
@@ -388,28 +398,61 @@ if [[ $command == restore-version ]]; then
   if ((outside > clock_minutes)); then
     fail "That manifest version was uploaded at $uploaded, $outside minutes outside the 3 hours in which the server makes run $run, and $clock_minutes minutes are allowed for the server's clock. Treat it as not written by the server. Only if you know the server's clock was that far off when it made this run, run again with --clock-difference=$outside."
   fi
-  fetch "/daily/$run/manifest.txt$(canonical_query versionId "$(encode "$manifest_version")")" "$work/manifest.txt"
+  fetch "/daily/$run/manifest.txt$(canonical_query versionId "$(encode "$manifest_version")")" "$work/manifest.txt" \
+    "$manifest_limit"
 else
-  fetch "/daily/$run/manifest.txt" "$work/manifest.txt"
+  fetch "/daily/$run/manifest.txt" "$work/manifest.txt" "$manifest_limit"
 fi
+# The manifest is untrusted input too: every line must be one the backup writes, each at most as often as it writes it.
 [[ $(head -n 1 -- "$work/manifest.txt") == 'askrigor-offsite-backup 1' ]] || fail "The manifest has an unknown format."
-grep -qx "run $run" "$work/manifest.txt" || fail "The manifest belongs to another run."
-dump_major=$(sed -n 's/^pg_dump \([0-9][0-9]*\).*/\1/p' "$work/manifest.txt")
-[[ $dump_major =~ ^[0-9]+$ ]] || fail "The manifest does not say which pg_dump made the copy."
-excluded=()
-while read -r kind table; do
-  [[ $kind == excluded-table-data ]] || continue
-  [[ $table =~ ^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$ ]] || fail "The manifest lists a malformed table name."
-  excluded+=("$table")
+manifest_run='' created='' dump_major='' recipients=0 excluded=() files=() file='' bytes='' sha=''
+line_number=0
+while IFS= read -r line || [[ -n $line ]]; do
+  ((++line_number))
+  ((line_number > 1)) || continue
+  if [[ $line =~ ^run\ ([0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{6}Z)$ && -z $manifest_run ]]; then
+    manifest_run=${BASH_REMATCH[1]}
+  elif [[ $line =~ ^created\ [0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ && -z $created ]]; then
+    created=$line
+  elif [[ $line =~ ^pg_dump\ ([0-9]{1,3})(\.[0-9]{1,3})?$ && -z $dump_major ]]; then
+    dump_major=$((10#${BASH_REMATCH[1]}))
+  elif [[ $line =~ ^recipient\ age1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{58}$ ]] && ((recipients < 16)); then
+    ((++recipients))
+  elif [[ $line =~ ^excluded-table-data\ ([a-z_][a-z0-9_]{0,62}\.[a-z_][a-z0-9_]{0,62})$ &&
+      " ${excluded[*]} " != *" ${BASH_REMATCH[1]} "* ]]; then
+    excluded+=("${BASH_REMATCH[1]}")
+  elif [[ $line =~ ^file\ ([a-z][a-z0-9_]{0,62})\ ([a-z0-9_]+\.pgdump\.age)\ ([0-9]{1,10})\ ([0-9a-f]{64})$ &&
+      " ${files[*]} " != *" ${BASH_REMATCH[1]} "* && ${BASH_REMATCH[2]} == "${BASH_REMATCH[1]}.pgdump.age" ]] &&
+      ((10#${BASH_REMATCH[3]} > 0 && 10#${BASH_REMATCH[3]} <= max_object_bytes)); then
+    files+=("${BASH_REMATCH[1]}")
+    if [[ ${BASH_REMATCH[1]} == "$source_database" ]]; then
+      file=${BASH_REMATCH[2]} bytes=$((10#${BASH_REMATCH[3]})) sha=${BASH_REMATCH[4]}
+    fi
+  else
+    fail "The manifest's line $line_number is not one the backup writes, or repeats one it writes once. The restore refuses such a copy."
+  fi
 done < "$work/manifest.txt"
+[[ -n $created && -n $dump_major ]] && ((recipients > 0)) || fail "The manifest is incomplete."
+[[ $manifest_run == "$run" ]] || fail "The manifest belongs to another run."
+# Exactly the three logs: a manifest naming fewer would let rows of one through, and more would add table scans.
 for table in "${excluded_table_data[@]}"; do
   [[ " ${excluded[*]} " == *" $table "* ]] ||
     fail "The manifest does not list $table among the logs left out of the copy. The restore refuses such a copy."
 done
-entry=$(grep -E "^file $source_database [a-z0-9_]+\.pgdump\.age [0-9]+ [0-9a-f]{64}$" "$work/manifest.txt") ||
-  fail "The manifest has no copy of $source_database."
-read -r _ _ file bytes sha <<< "$entry"
+((${#excluded[@]} == ${#excluded_table_data[@]})) ||
+  fail "The manifest lists tables other than the three logs left out of the copy. The restore refuses such a copy."
+[[ -n $file ]] || fail "The manifest has no copy of $source_database."
 
+# A copy can hold any SQL its maker chose, and pg_restore runs it as the container's superuser: the container must have
+# no network, and should have a memory limit.
+isolation=$(docker inspect --format '{{.HostConfig.NetworkMode}} {{.HostConfig.Memory}}' -- "$container" 2> /dev/null) ||
+  fail "Start the throwaway PostgreSQL container $container first."
+read -r network memory_limit <<< "$isolation"
+[[ $network == none ]] ||
+  fail "The container $container has a network ($network). Start it with --network none, as the runbook shows, and remove this one."
+if [[ ! $memory_limit =~ ^[0-9]+$ ]] || ((memory_limit == 0)); then
+  echo "Note: the container $container has no memory limit (docker run --memory), so a hostile copy could use all of this computer's memory." >&2
+fi
 pg=(docker exec -i "$container")
 restore_version=$("${pg[@]}" pg_restore --version) || fail "Start the throwaway PostgreSQL container $container first."
 [[ $restore_version =~ ^pg_restore\ \(PostgreSQL\)\ ([0-9]+) ]] || fail "Could not read the container's pg_restore version."
@@ -437,12 +480,12 @@ if [[ $command == restore-version ]]; then
   found=
   while read -r _ object _ kind version size _; do
     [[ $object == "$file" && $kind != hide-marker && $size == "$bytes" ]] || continue
-    fetch "/daily/$run/$file$(canonical_query versionId "$(encode "$version")")" "$work/$file"
+    fetch "/daily/$run/$file$(canonical_query versionId "$(encode "$version")")" "$work/$file" "$bytes"
     if matches; then found=$version; break; fi
   done < "$work/versions.txt"
   [[ -n $found ]] || fail "No version of $file in run $run matches its manifest."
 else
-  fetch "/daily/$run/$file" "$work/$file"
+  fetch "/daily/$run/$file" "$work/$file" "$bytes"
   [[ $(stat -c %s -- "$work/$file") == "$bytes" ]] || fail "The downloaded copy's size does not match its manifest."
   matches || fail "The downloaded copy's SHA-256 does not match its manifest."
 fi

@@ -56,6 +56,10 @@ if [[ \${1:-} == compose ]]; then
   exec "$@"
 fi
 if [[ \${1:-} == exec && \${2:-} == -i && \${3:-} == askrigor-restore ]]; then shift 3; exec "$@"; fi
+# The restore checks the container's network mode and memory limit first.
+if [[ \${1:-} == inspect && \${2:-} == --format && \${4:-} == -- && \${5:-} == askrigor-restore ]]; then
+  printf '%s\\n' "\${CONTAINER_ISOLATION:-none 8589934592}"; exit 0
+fi
 echo "unexpected docker call" >&2
 exit 97
 `,
@@ -134,17 +138,23 @@ fi
 exit 94
 `,
   curl: `#!/bin/sh
-printf 'curl %s\\n' "$*" >> "$ARGV_LOG"
+# The restore runs curl under a soft file-size limit; this log is the stand-in's own, so it lifts that limit for it.
+(ulimit -S -f unlimited; printf 'curl %s\\n' "$*" >> "$ARGV_LOG")
 if [ "$1" = --version ] && [ -n "\${CURL_VERSION:-}" ]; then
   echo "curl $CURL_VERSION (x86_64-pc-linux-gnu) libcurl/$CURL_VERSION OpenSSL/3.0.13"; exit 0
 fi
-# With CURL_NO_RETRY, the real curl runs without its retry options, so a test sees one attempt's outcome at once.
-if [ -n "\${CURL_NO_RETRY:-}" ]; then
+# With CURL_NO_RETRY, the real curl runs without its retry options, so a test sees one attempt's outcome at once. With
+# CURL_NO_MAX_FILESIZE, without --max-filesize, as a curl that cannot stop a transfer of unannounced size would be.
+if [ -n "\${CURL_NO_RETRY:-}\${CURL_NO_MAX_FILESIZE:-}" ]; then
   skip=
   for argument do
     shift
     if [ -n "$skip" ]; then skip=; continue; fi
-    case $argument in --retry|--retry-delay) skip=1; continue ;; --retry-all-errors) continue ;; esac
+    case $argument in
+      --retry|--retry-delay) if [ -n "\${CURL_NO_RETRY:-}" ]; then skip=1; continue; fi ;;
+      --retry-all-errors) if [ -n "\${CURL_NO_RETRY:-}" ]; then continue; fi ;;
+      --max-filesize) if [ -n "\${CURL_NO_MAX_FILESIZE:-}" ]; then skip=1; continue; fi ;;
+    esac
     set -- "$@" "$argument"
   done
 fi
@@ -194,6 +204,8 @@ afterAll(async () => {
   for (const directory of temporary) rmSync(directory, { recursive: true, force: true });
 });
 beforeEach(() => {
+  s3.chunked.enabled = false;
+  s3.listPage.size = 1000;
   s3.objects.clear();
   s3.objects.now = () => Date.now();
   s3.objects.plusInVersionIds = false;
@@ -954,6 +966,75 @@ describe("restoring on a trusted machine", () => {
       expect(existsSync(join(work, "restored.bin"))).toBe(false);
     });
 
+  it("stops a download at its limit while it runs, announced or not: a big manifest, a copy past its manifest's size",
+    { timeout: 60_000 }, async () => {
+      await made();
+      const manifestKey = `daily/${RUN}/manifest.txt`;
+      const genuine = s3.objects.get(manifestKey)!;
+      s3.objects.set(manifestKey, Buffer.concat([genuine, Buffer.alloc(200_000, "#")]));
+      const stopped = (bytes: number) => `A download from the bucket was larger than the ${bytes} bytes this script allows `
+        + "for it and was stopped. Nothing from it was used.\n";
+      // Announced in Content-Length: curl refuses it before writing.
+      expect(await restore(args())).toMatchObject({ status: 1, stderr: stopped(65536) });
+      // Not announced, and with a curl that would not stop it: the kernel stops the write at the limit.
+      s3.chunked.enabled = true;
+      expect(await restore(args(), { CURL_NO_MAX_FILESIZE: "1" })).toMatchObject({ status: 1, stderr: stopped(65536) });
+      s3.chunked.enabled = false;
+      s3.objects.set(manifestKey, genuine);
+      // A current copy larger than its manifest says is stopped at the manifest's size.
+      const copyKey = `daily/${RUN}/askrigor_living_evidence.pgdump.age`;
+      const size = s3.objects.get(copyKey)!.length;
+      s3.objects.set(copyKey, Buffer.concat([s3.objects.get(copyKey)!, Buffer.alloc(100_000, 1)]));
+      s3.chunked.enabled = true;
+      expect(await restore(args(), { CURL_NO_MAX_FILESIZE: "1" })).toMatchObject({ status: 1, stderr: stopped(size) });
+      expect(existsSync(join(work, "restored.bin"))).toBe(false);
+      expect(readdirSync(join(work, "tmp"))).toEqual([]);
+    });
+
+  it("refuses a manifest with a repeated, unknown or oversized line, another file name or more left-out tables",
+    { timeout: 60_000 }, async () => {
+      await made();
+      const key = `daily/${RUN}/manifest.txt`;
+      const genuine = s3.objects.get(key)!.toString("utf8");
+      const cases: Array<[string, string, number]> = [
+        ["a repeated run line", genuine.replace(`run ${RUN}\n`, `run ${RUN}\nrun ${RUN}\n`), 3],
+        ["an unknown line", genuine + "note synthetic\n", genuine.split("\n").length],
+        ["a size past the upload limit", genuine.replace(/ (\d+) ([0-9a-f]{64})\n/u, " 5000000001 $2\n"),
+          genuine.split("\n").length - 1],
+        ["another file name", genuine.replace("askrigor_living_evidence askrigor_living_evidence.pgdump.age",
+          "askrigor_living_evidence other.pgdump.age"), genuine.split("\n").length - 1],
+        ["a repeated left-out table", genuine.replace("excluded-table-data living_evidence.research_error_log\n",
+          "excluded-table-data living_evidence.research_error_log\nexcluded-table-data living_evidence.research_error_log\n"), 7],
+      ];
+      for (const [name, text, line] of cases) {
+        s3.objects.set(key, Buffer.from(text));
+        s3.requests.length = 0;
+        const result = await restore(args());
+        expect(result.status, name).toBe(1);
+        expect(result.stderr, name).toBe(`The manifest's line ${line} is not one the backup writes, or repeats one it `
+          + "writes once. The restore refuses such a copy.\n");
+        expect(s3.requests.some(({ path }) => path.includes(".pgdump.age")), name).toBe(false);
+      }
+      s3.objects.set(key, Buffer.from(genuine.replace("excluded-table-data living_evidence.research_error_log\n",
+        "excluded-table-data living_evidence.research_error_log\nexcluded-table-data living_evidence.research_record_steps\n")));
+      expect((await restore(args())).stderr).toBe("The manifest lists tables other than the three logs left out of the copy. "
+        + "The restore refuses such a copy.\n");
+    });
+
+  it("restores only into a container without a network, and notes one without a memory limit", { timeout: 60_000 },
+    async () => {
+      await made();
+      const networked = await restore(args(), { CONTAINER_ISOLATION: "bridge 8589934592" });
+      expect(networked.status).toBe(1);
+      expect(networked.stderr).toBe("The container askrigor-restore has a network (bridge). Start it with --network none, "
+        + "as the runbook shows, and remove this one.\n");
+      expect(argv()).not.toMatch(/^pg_restore --username/mu);
+      const unbounded = await restore(args(), { CONTAINER_ISOLATION: "none 0" });
+      expect(unbounded.status).toBe(0);
+      expect(unbounded.stderr).toBe("Note: the container askrigor-restore has no memory limit (docker run --memory), so a "
+        + "hostile copy could use all of this computer's memory.\n");
+    });
+
   it("restores a copy of a database that lacks some of the left-out logs, and says which", { timeout: 60_000 }, async () => {
     await made();
     const result = await restore(args(), {
@@ -989,8 +1070,9 @@ describe("recovering after a break-in on the server", () => {
   const lockedLength = Buffer.byteLength("age-encryption.org/v1 synthetic stub\n" + rot13(plain));
   const forgedPlain = "PGDMP forged by whoever holds the server key\n";
   const forged = Buffer.from("age-encryption.org/v1 synthetic stub\n" + rot13(forgedPlain));
+  // Whoever holds the server also holds the public key, so a forged manifest can name it.
   const forgedManifest = (run: string) => ["askrigor-offsite-backup 1", `run ${run}`, "created 2026-12-15T03:10:02Z",
-    "pg_dump 17.6", ...EXCLUDED.map((table) => `excluded-table-data ${table}`),
+    "pg_dump 17.6", `recipient ${RECIPIENT}`, ...EXCLUDED.map((table) => `excluded-table-data ${table}`),
     `file askrigor_living_evidence ${DATA} ${forged.length} ${sha256(forged)}`, ""].join("\n");
   const version = (key: string, nth = 0) =>
     s3.objects.history.filter((entry) => entry.key === key && entry.body !== null)[nth]!.versionId;
@@ -1025,6 +1107,7 @@ describe("recovering after a break-in on the server", () => {
     await attacked();
     expect(await restore(["list", read()])).toMatchObject({ status: 0, stdout: `${R2}\n${FAKE}\n` });
     const latest = await restore(["restore", read(), identity(), "latest", "restore_check"]);
+    expect(latest.stderr).toBe("");
     expect(latest.status).toBe(0);
     expect(readFileSync(join(work, "restored.bin"), "utf8")).toBe(forgedPlain);
   });
