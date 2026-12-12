@@ -815,6 +815,21 @@ describe("the third way in the planner trial (owner answer 497b)", () => {
     expect(recommendedTasks(await planOn(call, accepted, tasks))).toEqual([1, 2, 3, 5]);
   });
 
+  // The review of 12 Dec 2026, finding 4: the receipt's additions count only for the research target it registered.
+  it("uses ordinary time for the accepted task list under another research target", async () => {
+    const call = await fixture("trial", memoryPlanner(() => added([LONG_HARMS])).planner);
+    await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
+    const accepted = await call(submit(receiptOf(await call(registration)), SUBMITTED_CONFIDENCE));
+    expect(recommendedTasks(await planOn(call, accepted))).toEqual([1, 2, 3, 4, 5]);
+    const later = accepted.structuredContent?.planned_later_inputs as { researchMenu: Menu };
+    const other = await call({ action: "plan_research", later_inputs: { ...later,
+      researchMenu: { ...later.researchMenu, research_target: "Another research target" }, findings_save: "off" } });
+    const planned = other.structuredContent?.researchMenu as Planned & { target_matches_plain_answer?: boolean };
+    expect(planned.tasks.map(({ task }) => task)).toEqual(menuOf(accepted).tasks.map(({ task }) => task));
+    expect(planned.target_matches_plain_answer).toBe(false);
+    expect(recommendedTasks(planned)).toEqual([1, 2, 3, 5]);
+  });
+
   // The review of 12 Dec 2026, finding 1: the AI types the menu again when it calls plan_research, so its own tasks may
   // come back with a default written out, in other words or with a time range. The additions keep their place on top of
   // its tasks all the same, as decision 1b has it, and the result says they were recognised.
