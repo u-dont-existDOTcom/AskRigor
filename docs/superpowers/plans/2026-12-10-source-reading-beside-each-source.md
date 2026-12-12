@@ -1,6 +1,7 @@
 # How each source was read, said beside the source (owner answer 493: 1c, 2b, 3b)
 
-Decided 10 December 2026 (owner answer 493: "493 1c 2b 3b"). Built on `main` at `578cc6fd`. Nothing here is released:
+Decided 10 December 2026 (owner answer 493: "493 1c 2b 3b"). The patches came from `578cc6fd`.
+The finished branch includes `main` at `b07cee28` and its plain-guidance first-result path. Nothing here is released:
 it changes research rules, what people see and which answers are "checked", so the release needs the owner's yes, and
 the rule wording below is a draft the owner sees first.
 
@@ -174,7 +175,68 @@ the call keeps the first 60 and the rest stay held, named; no set of 60 passes i
 (`tests/own-account-readings.test.ts`, "can't pass an answer whose sources need more entries than the 60-entry cap").
 The cap is not raised; that is put to the owner.
 
-**Point 7: the placement rules measured.** `scripts/measure-source-placement.mts <folder>` over `source-placement.ts`.
+### Point 7 on the finished branch
+
+The earlier measurement below used identifiers alone to locate key sources and could credit a link with another
+link's declared reading. The corrected measure also uses the source's declared visible label. Rule (b) uses its
+first occurrence, falling back to its identifier when the label is absent. When a source has a declared quote the
+measure uses that source's quote. Without one it looks for the applicable reading words. Both rules work on literal
+line positions. Repeated generic labels, shared reading phrases and paraphrases limit what they can tell a reader.
+
+The replay captured 14,288 calls across 114 fixture suites plus 35 calls from a rerun of the newer plain-guidance
+suite. There were 2,068 distinct draft-text/key-ID pairs from 74 contributing files. Removing the helper's closing
+reading paragraphs gave 919 distinct pairs. No owner-regression record supplied a real draft. The folder-only
+invocation printed exactly the same report as the invocation with a JSON output.
+
+| Fixture drafts | Drafts using a source | Held by (a) | Held by (b) | Held with a reading elsewhere, (a) / (b) |
+| --- | ---: | ---: | ---: | ---: |
+| As the gate received them (2,068) | 1,982 | 1,342 | 1,562 | 618 / 958 |
+| After removing helper paragraphs (919) | 837 | 668 | 668 | 1 / 1 |
+
+| Kind | Uses as received | Missing throughout | Beside under (a) / (b) | Uses after removing helper paragraphs | Missing throughout |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Key source | 2,362 | 672 | 1,032 / 498 | 981 | 759 |
+| Unrecorded link | 757 | 474 | 81 / 81 | 382 | 308 |
+| ChatGPT marker | 5 | 3 | 1 / 1 | 3 | 2 |
+
+Both rules now accept the reference-style link, numbered reference list and bold label above its link that the
+first measurement wrongly held. In the draft with an exact quote elsewhere after the helper paragraphs are removed,
+the source is called audited in full beside its link, but the declaration quotes a later sentence saying only a
+summary was seen. That is a real mismatch. Other fixtures word a reading differently beside the right source.
+An exact-word hold can therefore reflect phrasing or an omitted audit qualifier even with an honest layout. These
+figures are fixture outcomes. The owner has yet to decide whether to test real drafts or introduce a placement hold.
+
+Fixture-file inventory (as received / with helper paragraphs removed). Each number counts the distinct pairs
+observed in that file. A shared pair can appear under multiple files. All names refer to files in `tests/`
+ending in `.test.ts`.
+
+`analysis-staging` 3/1, `atlas-lookup` 11/3, `atlas-news-finalize` 9/3,
+`atlas-news-official-pages` 12/4, `atlas-research-behind` 3/1, `claim-accounting` 1/1,
+`claim-coverage-and-citation-markers` 6/2, `closing-comparison-off` 12/4, `community-leads` 18/6,
+`community-receipts` 9/9, `doi-angle-brackets` 7/7, `final-check-caller-readings` 6/2,
+`final-check-closing-questions` 1/1, `final-check-panel` 64/30, `finalize-binary-results` 274/92,
+`finalize-carried-state` 16/16, `finalize-caveats-as-written` 18/6, `finalize-closing-comparison` 26/8,
+`finalize-community-report-identity` 42/14, `finalize-community-skip-caveat` 45/15, `finalize-contested-evidence` 60/20,
+`finalize-debug-report` 5/5, `finalize-dropped-objects` 1/1, `finalize-first-call-shapes-and-links` 68/23,
+`finalize-harm-screen` 135/45, `finalize-hrp-core` 4/2, `finalize-input-validation` 1/1,
+`finalize-lab-preparation` 16/6, `finalize-named-target` 48/16, `finalize-next-steps-contract` 109/50,
+`finalize-option-classes` 61/21, `finalize-owner-195` 14/12, `finalize-plain-answer` 18/16,
+`finalize-product-identity-and-shopping` 16/8, `finalize-product-review-requirement` 6/2, `finalize-read-depth` 51/13,
+`finalize-recommendations-and-lesson-checks` 51/17, `finalize-review-outcome-search` 6/2, `finalize-round-limit` 29/9,
+`finalize-safety-terms-mechanisms` 78/26, `finalize-scale-results` 38/25, `finalize-second-reader` 10/10,
+`finalize-unchecked-answer` 8/4, `findings-card-atlas-fields` 6/2, `findings-ledger` 37/13,
+`findings-save` 22/8, `full-text-search-copies` 2/2, `full-text-section-search` 17/6,
+`gemini-sign-in-server` 2/2, `later-inputs` 3/3, `lesson-action` 1/1,
+`mcp-tools` 5/5, `named-videos-gate` 1/1, `not-found-sweep` 2/2,
+`open-discovery` 1/1, `own-account-readings` 25/25, `paper-link-matcher` 105/105,
+`plain-guidance` 3/1, `reading-summary` 8/8, `research-dossier` 3/1,
+`research-dossier-instructions` 6/2, `research-dossier-privacy-reading` 3/1, `research-finalization-gate` 348/117,
+`research-planner` 1/1, `research-reviewer-final-check` 3/1, `safety-limits` 6/2,
+`shared-answers-mcp` 1/1, `significance-language-lint` 2/2, `source-lines` 11/4,
+`source-reading` 45/45, `study-audit-reported-figures` 9/3, `study-map` 16/11,
+`text-only-clients` 1/1, `tool-list-currency` 1/1.
+
+**Earlier point 7 measurement (historical).** `scripts/measure-source-placement.mts <folder>` over `source-placement.ts`.
 
 - *Drafts used.* The repository holds no saved real answers. The owner-regression records are prose judgments with no
   answer drafts, so none were used. The drafts are the test fixtures' `answer_draft` values, captured as the final
