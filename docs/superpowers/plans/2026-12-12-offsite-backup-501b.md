@@ -18,8 +18,9 @@ storage service outside netcup receives a locked (encrypted) copy straight from 
   `pg_dump` 18. A second reader checks each dump's table of contents as it streams; any data of a left-out table, or
   any planner statistics, fails the run. `tests/offsite-backup.test.ts` fails if the list and the documented promise
   drift.
-- Retention: Object Lock 11 days (Governance), lifecycle hide after 11 days and delete 1 day after hiding. With up to
-  about a day of delay for each lifecycle step, every copy is gone within 14 days of its upload.
+- Retention: Object Lock 11 days (Governance), a minimum; lifecycle hide due after 11 days and delete due 1 day after
+  hiding, applied by the provider on its own schedule (no upper bound promised); unfinished multipart uploads cancelled
+  after 1 day.
 - `monitor-offsite-backup.sh` with an hourly freshness check (27 hours: a day plus the service's 3-hour allowance) and
   the research-record export's fixed-issue alert pattern and Issues credential. The copy's size goes in the daily journal
   line; a new warning past half the upload limit, or with under twice the free space a copy needs, files one issue.
@@ -56,7 +57,8 @@ storage service outside netcup receives a locked (encrypted) copy straight from 
   in the same release, before the timers start. A fresh copy is made just before the timers are enabled.
 - [ ] Gemini's sign-in table (`gemini_oauth_store`): the owner chooses whether the copy keeps it, with the data map row
   reworded, or leaves its data out as well. Until then the copy holds it.
-- [ ] On day 15 after the first copy, check that it is gone; if not, lower the lock and lifecycle days.
+- [ ] On day 15 after the first copy, list the versions overdue for deletion (runbook owner step 11) and report how late
+  any is.
 - [ ] Decide separately whether the server's secrets (runtime.env, /opt/askrigor/secrets) get their own offline copy.
   The database copy does not hold them, and a rebuild needs them.
 
