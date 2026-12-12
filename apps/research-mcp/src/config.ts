@@ -467,6 +467,7 @@ export function plainGuidanceModeFromEnv(value = process.env.ASKRIGOR_PLAIN_GUID
 export type PlainGuidanceMode = ReturnType<typeof plainGuidanceModeFromEnv>;
 /** Whether ASKRIGOR_PLAIN_GUIDANCE holds for an account: on for every account, dev for the dev accounts. */
 export function plainGuidanceHolds(mode: PlainGuidanceMode, devAccount: boolean): boolean {
+  // switch: plain-guidance
   return mode === "on" || (mode === "dev" && devAccount);
 }
 
