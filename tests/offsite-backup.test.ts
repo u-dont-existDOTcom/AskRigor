@@ -1103,6 +1103,8 @@ describe("recovering after a break-in on the server", () => {
   }
   const read = () => join(work, "cfg", "read");
   const identity = () => join(work, "cfg", "identity");
+  // After every upload in these tests, so that only the run's window decides; the break-in tests name an earlier time.
+  const LATER = "--uploaded-before=2026-12-16T00:00:00Z";
 
   it("shows that the current listing and latest then lead to the fake run", { timeout: 60_000 }, async () => {
     await attacked();
@@ -1147,7 +1149,7 @@ describe("recovering after a break-in on the server", () => {
     { timeout: 60_000 }, async (_, layout) => {
     await attacked();
     s3.versionLayout.rewrite = layout;
-    const first = await restore(["restore-version", read(), identity(), R1, version(`daily/${R1}/manifest.txt`),
+    const first = await restore(["restore-version", LATER, read(), identity(), R1, version(`daily/${R1}/manifest.txt`),
       "restore_check"]);
     expect(first.stderr).toBe("");
     expect(first.status).toBe(0);
@@ -1155,7 +1157,7 @@ describe("recovering after a break-in on the server", () => {
     expect(readFileSync(join(work, "restored.bin"), "utf8")).toBe(plain);
     s3.requests.length = 0;
     rmSync(join(work, "restored.bin"));
-    const second = await restore(["restore-version", read(), identity(), R2, version(`daily/${R2}/manifest.txt`),
+    const second = await restore(["restore-version", LATER, read(), identity(), R2, version(`daily/${R2}/manifest.txt`),
       "restore_two"]);
     expect(second.status).toBe(0);
     expect(readFileSync(join(work, "restored.bin"), "utf8")).toBe(plain);
@@ -1187,7 +1189,7 @@ describe("recovering after a break-in on the server", () => {
     expect(pages[1]).toMatch(/&version-id-marker=v\d{4}\.[0-9a-f]{6}%2FQ%3D&versions=$/u);
     s3.requests.length = 0;
     const manifest = version(`daily/${R1}/manifest.txt`);
-    expect((await restore(["restore-version", read(), identity(), R1, manifest, "restore_check"])).status).toBe(0);
+    expect((await restore(["restore-version", LATER, read(), identity(), R1, manifest, "restore_check"])).status).toBe(0);
     expect(s3.requests.map(({ path }) => path)).toContain(`/${BUCKET}/daily/${R1}/manifest.txt?versionId=${once(manifest)}`);
     // The bucket rebuilds the canonical string by the specification: decode once ("+" and %2B stay a plus), encode once
     // with only unreserved characters bare, sort by name, "=" after every name.
@@ -1214,7 +1216,7 @@ describe("recovering after a break-in on the server", () => {
     s3.requests.length = 0;
     const manifest = version(`daily/${R1}/manifest.txt`);
     expect(manifest).toContain("+");
-    const refused = await restore(["restore-version", read(), identity(), R1, manifest, "restore_check"],
+    const refused = await restore(["restore-version", LATER, read(), identity(), R1, manifest, "restore_check"],
       { CURL_VERSION: "8.18.0" });
     expect(refused.status).toBe(1);
     expect(refused.stderr).toBe("curl 8.18 signs a \"+\" in a request's query as a space, and the bucket would refuse "
@@ -1229,7 +1231,7 @@ describe("recovering after a break-in on the server", () => {
     expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
     s3.requests.length = 0;
     const manifest = version(`daily/${R1}/manifest.txt`);
-    const result = await restore(["restore-version", read(), identity(), R1, manifest, "restore_check"]);
+    const result = await restore(["restore-version", LATER, read(), identity(), R1, manifest, "restore_check"]);
     expect(result.stderr).toBe("");
     expect(result.status).toBe(0);
     expect(s3.requests.some(({ path }) => path.includes(`versionId=${once(manifest)}`) && path.includes("%2B"))).toBe(true);
@@ -1343,6 +1345,41 @@ describe("recovering after a break-in on the server", () => {
     expect(rows.at(-1)![1]).toBe(DATA);
   });
 
+  it("uses only a manifest version the bucket received before --uploaded-before, which restore-version requires",
+    { timeout: 60_000 }, async () => {
+    await attacked();
+    const before = "--uploaded-before=2026-12-14T14:00:00Z";
+    const missing = await restore(["restore-version", read(), identity(), R1, version(`daily/${R1}/manifest.txt`),
+      "restore_check"]);
+    expect(missing).toMatchObject({ status: 1, stderr: "restore-version needs --uploaded-before=YYYY-MM-DDTHH:MM:SSZ: a "
+      + "UTC time before which the break-in cannot have started. Only a manifest version the bucket received before that "
+      + "time is used.\n" });
+    for (const malformed of ["2026-12-14", "2026-02-30T00:00:00Z", "2026-12-14T14:00:00+01:00"]) {
+      expect((await restore(["restore-version", `--uploaded-before=${malformed}`, read(), identity(), R1,
+        version(`daily/${R1}/manifest.txt`), "restore_check"])).stderr, malformed).toMatch(/as a real UTC time/u);
+    }
+    expect((await restore(["restore-version", before, before, read(), identity(), R1, version(`daily/${R1}/manifest.txt`),
+      "restore_check"])).stderr).toBe("Give --uploaded-before once.\n");
+    expect(s3.requests).toEqual([]);
+    // The intruder's newer manifest of the second run, within the run's window only if the clock allowance were huge.
+    const forgedVersion = version(`daily/${R2}/manifest.txt`, 1);
+    const refused = await restore(["restore-version", "--clock-difference=9999", before, read(), identity(), R2,
+      forgedVersion, "restore_check"]);
+    expect(refused).toMatchObject({ status: 1, stderr: "That manifest version was uploaded at 2026-12-14T14:53:23.000Z, "
+      + "not before 2026-12-14T14:00:00Z. Treat it as possibly written after the break-in, and pick an older version "
+      + "from the versions list.\n" });
+    expect(s3.requests.some(({ path }) => path.includes("manifest.txt?versionId="))).toBe(false);
+    // Fractions count: the manifest, uploaded at 03:10:05.001 (a millisecond after the copy), is not before 03:10:05.
+    const r1 = version(`daily/${R1}/manifest.txt`);
+    expect((await restore(["restore-version", "--uploaded-before=2026-12-13T03:10:05Z", read(), identity(), R1, r1,
+      "restore_check"])).stderr).toMatch(/^That manifest version was uploaded at 2026-12-13T03:10:05\.001Z, not before /u);
+    const accepted = await restore(["restore-version", "--uploaded-before=2026-12-13T03:10:06Z", read(), identity(), R1,
+      r1, "restore_check"]);
+    expect(accepted.stderr).toBe("");
+    expect(accepted.status).toBe(0);
+    expect(readFileSync(join(work, "restored.bin"), "utf8")).toBe(plain);
+  });
+
   it("takes a run whose server clock ran up to 15 minutes off, and one further off only with --clock-difference",
     { timeout: 60_000 }, async () => {
     // The server names each run by its own clock, here 14 and then 20 minutes fast; the bucket records the true time.
@@ -1350,11 +1387,11 @@ describe("recovering after a break-in on the server", () => {
     expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
     at(E2 - 20 * 60);
     expect((await backup({ FAKE_EPOCH: String(E2) })).status).toBe(0);
-    const fast = await restore(["restore-version", read(), identity(), R1, version(`daily/${R1}/manifest.txt`),
+    const fast = await restore(["restore-version", LATER, read(), identity(), R1, version(`daily/${R1}/manifest.txt`),
       "restore_check"]);
     expect(fast.stderr).toBe("");
     expect(fast.status).toBe(0);
-    const further = (flags: string[]) => restore(["restore-version", ...flags, read(), identity(), R2,
+    const further = (flags: string[]) => restore(["restore-version", ...flags, LATER, read(), identity(), R2,
       version(`daily/${R2}/manifest.txt`), "restore_two"]);
     const refused = await further([]);
     expect(refused.status).toBe(1);
@@ -1377,7 +1414,7 @@ describe("recovering after a break-in on the server", () => {
         [R1, "v9999+unknown/Q=", /has no manifest version/u],
       ];
       for (const [run, id, message] of cases) {
-        const result = await restore(["restore-version", read(), identity(), run, id, "restore_check"]);
+        const result = await restore(["restore-version", LATER, read(), identity(), run, id, "restore_check"]);
         expect(result.status, `${run} ${id}`).toBe(1);
         expect(result.stderr).toMatch(message);
         expect(existsSync(join(work, "restored.bin"))).toBe(false);

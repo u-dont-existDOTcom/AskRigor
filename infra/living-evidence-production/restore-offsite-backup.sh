@@ -15,16 +15,36 @@ usage() {
        restore-offsite-backup.sh versions READ_CREDENTIALS [RUN]
        restore-offsite-backup.sh retention READ_CREDENTIALS RUN
        restore-offsite-backup.sh restore READ_CREDENTIALS AGE_IDENTITY RUN|latest TARGET_DATABASE [SOURCE_DATABASE]
-       restore-offsite-backup.sh restore-version [--clock-difference=MINUTES] READ_CREDENTIALS AGE_IDENTITY RUN MANIFEST_VERSION TARGET_DATABASE [SOURCE_DATABASE]"
+       restore-offsite-backup.sh restore-version --uploaded-before=YYYY-MM-DDTHH:MM:SSZ [--clock-difference=MINUTES] READ_CREDENTIALS AGE_IDENTITY RUN MANIFEST_VERSION TARGET_DATABASE [SOURCE_DATABASE]"
 }
 (($# >= 2)) || usage
 command=$1
-# How many minutes the server's clock may have been off when it made a run (restore-version only; see below).
+# restore-version's options, in either order. --uploaded-before is required: the UTC time before which the break-in
+# cannot have started. Only a manifest version the bucket received before it is used. --clock-difference: how many
+# minutes the server's clock may have been off when it made the run (see below).
 clock_minutes=15
-if [[ $command == restore-version && $2 == --clock-difference=* ]]; then
-  clock_minutes=${2#--clock-difference=}
-  [[ $clock_minutes =~ ^[0-9]{1,4}$ ]] || fail "Give --clock-difference=MINUTES as a whole number of minutes."
-  set -- "$1" "${@:3}"
+uploaded_before=''
+if [[ $command == restore-version ]]; then
+  clock_given=''
+  while (($# >= 2)) && [[ $2 == --* ]]; do
+    case $2 in
+      --clock-difference=*)
+        [[ -z $clock_given ]] || fail "Give --clock-difference once."
+        clock_given=1 clock_minutes=${2#--clock-difference=}
+        [[ $clock_minutes =~ ^[0-9]{1,4}$ ]] || fail "Give --clock-difference=MINUTES as a whole number of minutes." ;;
+      --uploaded-before=*)
+        [[ -z $uploaded_before ]] || fail "Give --uploaded-before once."
+        uploaded_before=${2#--uploaded-before=}
+        if [[ ! $uploaded_before =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] ||
+            [[ $(date -u -d "$uploaded_before" +%Y-%m-%dT%H:%M:%SZ 2> /dev/null) != "$uploaded_before" ]]; then
+          fail "Give --uploaded-before=YYYY-MM-DDTHH:MM:SSZ as a real UTC time, for example 2026-12-14T00:00:00Z."
+        fi ;;
+      *) usage ;;
+    esac
+    set -- "$1" "${@:3}"
+  done
+  [[ -n $uploaded_before ]] ||
+    fail "restore-version needs --uploaded-before=YYYY-MM-DDTHH:MM:SSZ: a UTC time before which the break-in cannot have started. Only a manifest version the bucket received before that time is used."
   (($# >= 2)) || usage
 fi
 credentials=$2
@@ -417,10 +437,10 @@ fi
 
 if [[ $command == restore-version ]]; then
   # The server uploads a run's files after the run starts and within the service's 3-hour limit. A run's name comes from
-  # the server's clock, but a version's upload time from the bucket's. The bucket still accepts signed uploads from a
-  # server whose clock is up to about 15 minutes off (Amazon's limit for signed requests as review 2 recalled it; not
-  # checked against either company's documentation here), so a version up to 15 minutes outside the window can still be
-  # the server's. Further out it is refused, with the difference, unless --clock-difference allows that much.
+  # the server's clock, but a version's upload time from the bucket's. A margin of 15 minutes either side allows for the
+  # server's clock being off; it is a choice, not a limit either provider was checked to enforce on signed requests.
+  # Further out a version is refused, with the difference, unless --clock-difference allows that much. What keeps out a
+  # manifest uploaded after a break-in is --uploaded-before, checked first.
   started=$(date -u -d "${run:0:10} ${run:11:2}:${run:13:2}:${run:15:2}" +%s)
   # Whole minutes, rounded up, by which an upload time falls outside the run's 3 hours; 0 inside them.
   minutes_outside() {
@@ -438,7 +458,11 @@ if [[ $command == restore-version ]]; then
   chosen=$(awk -v version="$manifest_version" '$2 == "manifest.txt" && $5 == version && $4 != "hide-marker"' \
     "$work/versions.txt")
   [[ -n $chosen ]] || fail "Run $run has no manifest version $manifest_version. Pick one from the versions list."
-  read -r _ _ uploaded _ <<< "$chosen"
+  read -r _ _ uploaded _ _ _ order <<< "$chosen"
+  # The bucket's own upload time, to the fraction of a second, must be earlier than --uploaded-before.
+  if [[ ! $order < "${uploaded_before%Z}.000000000Z" ]]; then
+    fail "That manifest version was uploaded at $uploaded, not before $uploaded_before. Treat it as possibly written after the break-in, and pick an older version from the versions list."
+  fi
   outside=$(minutes_outside "$uploaded")
   if ((outside > clock_minutes)); then
     fail "That manifest version was uploaded at $uploaded, $outside minutes outside the 3 hours in which the server makes run $run, and $clock_minutes minutes are allowed for the server's clock. Treat it as not written by the server. Only if you know the server's clock was that far off when it made this run, run again with --clock-difference=$outside."
