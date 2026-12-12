@@ -13,7 +13,10 @@ export const BUCKET = "askrigor-offsite-synthetic";
 export const WRITE_KEY = { id: "SYNTHWRITE0001", secret: "synthetic-write+/Secret00000001" };
 export const READ_KEY = { id: "SYNTHREAD00001", secret: "synthetic-read+/Secret000000001" };
 
-export type S3Request = { method: string; path: string; problem: string | null };
+// payloadHash is the x-amz-content-sha256 header the request carried ("" when it carried none).
+export type S3Request = { method: string; path: string; problem: string | null; payloadHash: string };
+// The SHA-256 of an empty body, which every bodiless S3 request must send as its payload hash.
+export const EMPTY_BODY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 // One version of a key, or a hide marker (S3's delete marker), with the time the bucket recorded it.
 export type S3Version = { key: string; versionId: string; lastModified: number; body: Buffer | null };
 
@@ -72,7 +75,7 @@ export function makeCertificate(directory: string): { cert: string; key: string 
   return { cert, key };
 }
 
-function signatureProblem(method: string, url: URL, headers: Record<string, string | string[] | undefined>,
+export function signatureProblem(method: string, url: URL, headers: Record<string, string | string[] | undefined>,
   body: Buffer): string | null {
   const match = /^AWS4-HMAC-SHA256 Credential=([^/]+)\/(\d{8})\/([^/]+)\/s3\/aws4_request, SignedHeaders=([a-z0-9;-]+), Signature=([0-9a-f]{64})$/u
     .exec(String(headers.authorization ?? ""));
@@ -81,7 +84,9 @@ function signatureProblem(method: string, url: URL, headers: Record<string, stri
   const key = id === WRITE_KEY.id ? WRITE_KEY : id === READ_KEY.id ? READ_KEY : null;
   if (key === null || region !== REGION) return "unknown credential";
   if ((key === WRITE_KEY) !== (method === "PUT")) return "key not allowed";
-  const payload = String(headers["x-amz-content-sha256"] ?? "");
+  // S3 requires this header on every signed request, a GET included; curl 7.87 and 7.88 do not add it to a GET.
+  if (headers["x-amz-content-sha256"] === undefined) return "missing payload hash";
+  const payload = String(headers["x-amz-content-sha256"]);
   if (payload !== sha256(body)) return "payload hash";
   if (!signed.split(";").includes("host") || !signed.split(";").includes("x-amz-content-sha256")) return "headers";
   const query = [...url.searchParams].map(([name, value]) => [encode(name), encode(value)] as const)
@@ -168,7 +173,8 @@ export async function startFakeS3(certificate: { cert: string; key: string }): P
         const method = request.method ?? "";
         const url = new URL(request.url ?? "/", "https://127.0.0.1");
         const problem = signatureProblem(method, url, request.headers, body);
-        requests.push({ method, path: url.pathname + url.search, problem });
+        requests.push({ method, path: url.pathname + url.search, problem,
+          payloadHash: String(request.headers["x-amz-content-sha256"] ?? "") });
         if (problem !== null) { response.writeHead(403).end(); return; }
         if (!url.pathname.startsWith(`/${BUCKET}`)) { response.writeHead(404).end(); return; }
         const key = decodeURIComponent(url.pathname.slice(BUCKET.length + 2));

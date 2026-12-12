@@ -35,7 +35,9 @@ case $command in
   *) usage ;;
 esac
 for program in curl sha256sum; do command -v "$program" > /dev/null || fail "Install $program first."; done
-# curl signs the request with the payload hash and sends the x-amz-content-sha256 header S3 needs only from 7.87.0.
+# curl signs with the payload hash given in an x-amz-content-sha256 header only from 7.87.0, and curl 7.87 and 7.88 do
+# not add that header, which S3 requires, to a GET by themselves (an independent review read their source). Every
+# request here has no body, so each one sends the SHA-256 of the empty string explicitly (empty_body_sha256 below).
 [[ $(curl --version) =~ ^curl\ ([0-9]+)\.([0-9]+) ]] || fail "Could not read curl's version."
 if ((BASH_REMATCH[1] < 7 || (BASH_REMATCH[1] == 7 && BASH_REMATCH[2] < 87))); then
   fail "The restore needs curl 7.87 or newer to sign its requests."
@@ -92,12 +94,14 @@ encode() {
 }
 # GET one object or listing (path after the bucket) into a private file. The key stays out of arguments and output.
 # Each try may take at most 3 hours (a 5,000,000,000-byte copy needs about 463 kB/s), so a stalled download ends.
+empty_body_sha256=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
 fetch() {
   local status
   status=$(printf 'url = "%s/%s%s"\nuser = "%s:%s"\naws-sigv4 = "aws:amz:%s:s3"\n' "$endpoint" "$bucket" "$1" \
       "$access_key_id" "$secret_access_key" "$region" |
     curl --disable --config - --silent --proto '=https' --tlsv1.2 --connect-timeout 30 --max-time 10800 --retry 4 \
-      --retry-delay 5 --output "$2" --write-out '%{http_code}') || true
+      --retry-delay 5 --header "x-amz-content-sha256: $empty_body_sha256" --output "$2" --write-out '%{http_code}') ||
+    true
   [[ $status == 200 ]] || fail "Downloading from the bucket failed (HTTP status ${status:-none}). Check the read key."
 }
 runs() {

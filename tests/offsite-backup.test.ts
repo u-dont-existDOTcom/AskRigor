@@ -10,8 +10,8 @@ import { fileURLToPath } from "node:url";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
-  BUCKET, READ_KEY, WRITE_KEY, credentialFile, indentXml, makeCertificate, runScript, scriptEnvironment, startFakeS3,
-  toolPath, type FakeS3, type Run,
+  BUCKET, EMPTY_BODY_SHA256, READ_KEY, WRITE_KEY, credentialFile, indentXml, makeCertificate, runScript,
+  scriptEnvironment, signatureProblem, startFakeS3, toolPath, type FakeS3, type Run,
 } from "./helpers/offsite-backup-fixtures.js";
 
 // Owner decision 501b: the daily locked copy that leaves the production server for an outside bucket. Every program
@@ -257,11 +257,13 @@ describe("the daily locked copy", () => {
       expect(result.status).toBe(0);
       const run = "2026-12-13T031002Z";
       // Every request was signed by the write key, the data first and the manifest last.
-      expect(s3.requests).toEqual([
-        { method: "PUT", path: `/${BUCKET}/daily/${run}/askrigor_living_evidence.pgdump.age`, problem: null },
-        { method: "PUT", path: `/${BUCKET}/daily/${run}/manifest.txt`, problem: null },
-      ]);
       const locked = s3.objects.get(`daily/${run}/askrigor_living_evidence.pgdump.age`)!;
+      expect(s3.requests).toEqual([
+        { method: "PUT", path: `/${BUCKET}/daily/${run}/askrigor_living_evidence.pgdump.age`, problem: null,
+          payloadHash: sha256(locked) },
+        { method: "PUT", path: `/${BUCKET}/daily/${run}/manifest.txt`, problem: null,
+          payloadHash: sha256(manifestOf(run)) },
+      ]);
       // The journal line gives the copy's size.
       expect(result.stdout)
         .toBe(`Off-server locked copy ${run} uploaded: 1 database file(s) of ${locked.length} bytes and the manifest.\n`);
@@ -797,6 +799,28 @@ describe("restoring on a trusted machine", () => {
       // age 1.0.0 is not refused (review 2, finding 3b).
       expect((await restore(args("restore_three"), { AGE_VERSION: "v1.0.0" })).status).toBe(0);
       expectNoSecrets(listed.stdout, listed.stderr, result.stdout, result.stderr);
+    });
+
+  it("sends the empty body's SHA-256 itself on every list, version list and download, as curl 7.87 and 7.88 need",
+    { timeout: 60_000 }, async () => {
+      await made();
+      expect((await restore(["list", join(work, "cfg", "read")])).status).toBe(0);
+      expect((await restore(["versions", join(work, "cfg", "read")])).status).toBe(0);
+      expect((await restore(args())).status).toBe(0);
+      const kinds = s3.requests.map(({ path }) => (path.includes("list-type=2") ? "list"
+        : path.includes("versions") ? "versions" : "download"));
+      expect(new Set(kinds)).toEqual(new Set(["list", "versions", "download"]));
+      expect(s3.requests.every(({ payloadHash, problem }) => payloadHash === EMPTY_BODY_SHA256 && problem === null))
+        .toBe(true);
+      // The stand-in bucket refuses a signed request that carries no payload hash, as S3 does.
+      expect(signatureProblem("GET", new URL(`https://127.0.0.1/${BUCKET}?list-type=2`), {
+        authorization: `AWS4-HMAC-SHA256 Credential=${READ_KEY.id}/20261213/eu-central-003/s3/aws4_request, `
+          + `SignedHeaders=host;x-amz-date, Signature=${"0".repeat(64)}`,
+      }, Buffer.alloc(0))).toBe("missing payload hash");
+      // The header is the script's own, not left to the installed curl, which adds it only from curl 8.
+      const calls = argv().split("\n").filter((line) => line.startsWith("curl --disable"));
+      expect(calls.length).toBe(s3.requests.length);
+      for (const call of calls) expect(call).toContain(` --header x-amz-content-sha256: ${EMPTY_BODY_SHA256} `);
     });
 
   it("refuses a damaged copy, a busy or wrong target, an old pg_restore and an exposed read key before restoring",
