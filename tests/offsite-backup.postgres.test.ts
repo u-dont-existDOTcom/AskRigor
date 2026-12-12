@@ -1,0 +1,192 @@
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+import pg from "pg";
+import { describe, expect, it } from "vitest";
+
+import { PostgresEvidenceRepository } from "@askrigor/evidence-repository";
+
+import {
+  READ_KEY, WRITE_KEY, credentialFile, makeCertificate, runScript, scriptEnvironment, startFakeS3, toolPath,
+} from "./helpers/offsite-backup-fixtures.js";
+
+// Owner decision 501b, end to end with real PostgreSQL, pg_dump, pg_restore, age and curl: the migrated schema with
+// synthetic rows in a kept table and in each left-out log goes out locked through the fake bucket, comes back with the
+// read key, unlocks with the identity and restores into a second, empty database, where every kept table matches and
+// the left-out logs are empty. Then, with the copy hidden and its manifest overwritten as a stolen server key could do,
+// the run's own versions restore into a third. Last, with one left-out log dropped from the source, as in a database
+// that predates it, a new copy restores into a fourth and the restore names the missing log. Run only with
+// ASKRIGOR_OFFSITE_BACKUP_PG_URL, a superuser URL for a throwaway server on 127.0.0.1 where the databases
+// askrigor_living_evidence, offsite_restore_check, offsite_restore_version and offsite_restore_absent do not exist yet;
+// the test makes and drops them. The hermetic version is tests/offsite-backup.test.ts.
+const URL_TEXT = process.env.ASKRIGOR_OFFSITE_BACKUP_PG_URL;
+const script = (name: string) => fileURLToPath(new URL(`../infra/living-evidence-production/${name}`, import.meta.url));
+const SOURCE = "askrigor_living_evidence";
+const TARGET = "offsite_restore_check";
+const RECOVERED = "offsite_restore_version";
+const WITHOUT_LOG = "offsite_restore_absent";
+const LEFT_OUT = ["research_error_log", "research_full_call_log", "research_full_call_log_erasures"];
+const FIXTURE = `
+INSERT INTO living_evidence.research_use_accounts (account_key,status,mode,activated_at,created_at,updated_at)
+VALUES (repeat('d',64),'ACTIVE','PAID_PRIVATE',now(),now(),now());
+UPDATE living_evidence.research_use_accounts SET keep_research_record = true WHERE account_key = repeat('d',64);
+SELECT living_evidence.append_research_record(repeat('d',64),false,'offsite-search',clock_timestamp(),
+  '/mcp','chatgpt','search_youtube','answered','{"query":"synthetic offsite kept-row sentinel"}',
+  '{"structuredContent":{"count":3}}','{"targetDigest":"bbbbbbbbbbbb"}',false);
+INSERT INTO living_evidence.research_full_call_log (account_key,received_at,duration_ms,route,app,tool,outcome,daily_cap,payload)
+VALUES (repeat('d',64),now(),4,'/mcp','chatgpt','search_pubmed','answered',200,'synthetic full-call-log sentinel');
+INSERT INTO living_evidence.research_error_log (received_at,duration_ms,tool,outcome,app,paper_identifiers,route,kind,source,shape)
+VALUES (now(),12000,'search_pubmed','error','chatgpt','[]','/mcp','source_timeout','pubmed','{"sentinel":"synthetic error-log sentinel"}');
+INSERT INTO living_evidence.research_full_call_log_erasures (account_key,call_id,expires_at)
+VALUES (repeat('d',64),'00000000-0000-4000-8000-000000000501',now() + interval '30 days');
+`;
+// Replaces only the host's Compose hop and the trusted machine's container hop. Everything behind them is real.
+const DOCKER = `#!/usr/bin/env bash
+set -eu
+if [[ $1 == compose ]]; then
+  for word in compose --project-name askrigor --file /opt/askrigor/compose.yaml --file /opt/askrigor/compose.living-evidence.yaml exec -T living-evidence-postgres; do
+    [[ $1 == "$word" ]] || exit 97
+    shift
+  done
+  exec "$@"
+fi
+[[ $1 == exec && $2 == -i && $3 == askrigor-restore ]] || exit 97
+shift 3
+arguments=()
+for argument in "$@"; do arguments+=("\${argument/#--username=postgres/--username=$RESTORE_USER}"); done
+PGHOST=127.0.0.1 exec "\${arguments[@]}"
+`;
+
+describe.skipIf(URL_TEXT === undefined)("the off-server locked copy on real PostgreSQL and age", () => {
+  it("restores every kept table exactly and every left-out log empty, also from a hidden run's versions",
+    { timeout: 300_000 }, async () => {
+    const url = new URL(URL_TEXT!);
+    expect(["127.0.0.1", "localhost"]).toContain(url.hostname);
+    const user = decodeURIComponent(url.username);
+    const password = decodeURIComponent(url.password);
+    const at = (database: string) => { const copy = new URL(url); copy.pathname = "/" + database; return copy.toString(); };
+    const admin = new pg.Client({ connectionString: URL_TEXT });
+    await admin.connect();
+    const work = mkdtempSync(join(tmpdir(), "offsite-test-pg-"));
+    const certificate = makeCertificate(work);
+    const s3 = await startFakeS3(certificate);
+    let created = false;
+    try {
+      const existing = await admin.query("SELECT datname FROM pg_database WHERE datname = ANY($1)", [[SOURCE, TARGET, RECOVERED, WITHOUT_LOG]]);
+      expect(existing.rows, "this test needs a throwaway server without these databases").toEqual([]);
+      created = true;
+      await admin.query(`CREATE DATABASE ${SOURCE}`);
+      await admin.query(`CREATE DATABASE ${TARGET}`);
+      await admin.query(`CREATE DATABASE ${RECOVERED}`);
+      await admin.query(`CREATE DATABASE ${WITHOUT_LOG}`);
+      await admin.query("DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'askrigor_reader') THEN CREATE ROLE askrigor_reader NOLOGIN; END IF; END $$");
+      const repository = new PostgresEvidenceRepository({ connectionString: at(SOURCE), schema: "living_evidence" });
+      await repository.migrate();
+      await (repository as unknown as { pool: pg.Pool }).pool.end();
+      const source = new pg.Client({ connectionString: at(SOURCE) });
+      await source.connect();
+      await source.query(FIXTURE);
+
+      mkdirSync(join(work, "bin"));
+      writeFileSync(join(work, "bin", "docker"), DOCKER, { mode: 0o700 });
+      for (const name of ["cfg", "creds", "tmp"]) mkdirSync(join(work, name), { mode: 0o700 });
+      const keygen = spawnSync(toolPath("age-keygen"), ["-o", join(work, "cfg", "identity")], { encoding: "utf8" });
+      const recipient = /age1[0-9a-z]{58}/u.exec(keygen.stderr)![0];
+      writeFileSync(join(work, "cfg", "recipient"), recipient + "\n", { mode: 0o600 });
+      writeFileSync(join(work, "cfg", "offsite-backup-s3"), credentialFile(s3.port, WRITE_KEY), { mode: 0o600 });
+      writeFileSync(join(work, "creds", "offsite-s3"), credentialFile(s3.port, WRITE_KEY), { mode: 0o600 });
+      writeFileSync(join(work, "cfg", "read"), credentialFile(s3.port, READ_KEY), { mode: 0o600 });
+      writeFileSync(join(work, "cfg", "password"), password + "\n", { mode: 0o600 });
+      const env = scriptEnvironment({
+        PATH: `${join(work, "bin")}:${process.env.PATH}`, CURL_CA_BUNDLE: certificate.cert, TMPDIR: join(work, "tmp"),
+        STATE_DIRECTORY: join(work, "state"), CREDENTIALS_DIRECTORY: join(work, "creds"),
+        ASKRIGOR_OFFSITE_BACKUP_RECIPIENTS: join(work, "cfg", "recipient"),
+        ASKRIGOR_OFFSITE_BACKUP_CREDENTIAL_SOURCE: join(work, "cfg", "offsite-backup-s3"),
+        ASKRIGOR_OFFSITE_BACKUP_TEST_OWNER_UID: String(process.getuid?.() ?? 0),
+        POSTGRES_USER: user, POSTGRES_PASSWORD_FILE: join(work, "cfg", "password"), PGPORT: url.port || "5432",
+        PGPASSWORD: password, RESTORE_USER: user,
+      });
+
+      const sent = await runScript(script("offsite-backup.sh"), [], env);
+      expect(sent.stderr).toBe("");
+      expect(sent.status).toBe(0);
+      const [locked] = [...s3.objects.entries()].filter(([key]) => key.endsWith(".pgdump.age"));
+      expect(locked).toBeDefined();
+      expect(locked![1].subarray(0, 21).toString("latin1")).toBe("age-encryption.org/v1");
+      for (const sentinel of ["kept-row sentinel", "full-call-log sentinel", "error-log sentinel"]) {
+        expect(locked![1].toString("latin1")).not.toContain(sentinel);
+      }
+      const opened = spawnSync(toolPath("age"), ["--decrypt", "--identity", join(work, "cfg", "identity")],
+        { input: locked![1] });
+      expect(opened.stdout.subarray(0, 5).toString("latin1")).toBe("PGDMP");
+
+      const restored = await runScript(script("restore-offsite-backup.sh"),
+        ["restore", join(work, "cfg", "read"), join(work, "cfg", "identity"), "latest", TARGET], env);
+      expect(restored.stderr).toBe("");
+      expect(restored.status).toBe(0);
+      expect(restored.stdout).toMatch(/^Restored copy \d{4}-\d{2}-\d{2}T\d{6}Z of askrigor_living_evidence into offsite_restore_check: \d+ tables, latest migration \d{4}_[a-z0-9_]+, and the 3 logs that stay out of backups are empty\.\n/u);
+
+      const target = new pg.Client({ connectionString: at(TARGET) });
+      await target.connect();
+      try {
+        const tables = (await source.query<{ table_name: string }>("SELECT table_name FROM information_schema.tables "
+          + "WHERE table_schema = 'living_evidence' AND table_type = 'BASE TABLE' ORDER BY 1")).rows.map((row) => row.table_name);
+        expect(tables).toEqual(expect.arrayContaining([...LEFT_OUT, "research_record_steps", "research_use_accounts"]));
+        const digest = async (client: pg.Client, table: string) => (await client.query<{ rows: string; digest: string }>(
+          `SELECT count(*)::text AS rows, md5(coalesce(string_agg(t::text, '|' ORDER BY t::text), '')) AS digest FROM living_evidence.${table} t`))
+          .rows[0]!;
+        for (const table of tables) {
+          const [before, after] = [await digest(source, table), await digest(target, table)];
+          if (LEFT_OUT.includes(table)) {
+            expect(before.rows, table).toBe("1");
+            expect(after.rows, table).toBe("0");
+          } else {
+            expect(after, table).toEqual(before);
+          }
+        }
+        expect((await target.query("SELECT count(*)::int AS n FROM living_evidence.research_record_steps")).rows[0].n).toBe(1);
+      } finally { await target.end(); }
+      await source.end();
+      expect(readFileSync(join(work, "state", "last-success"), "utf8")).toMatch(/^\d+\n\d{4}-\d{2}-\d{2}T\d{6}Z\n$/u);
+
+      // A stolen server key overwrites the manifest and hides every file; the run's own versions still restore.
+      const run = /^Restored copy (\S+) /u.exec(restored.stdout)![1]!;
+      const manifestVersion = s3.objects.history.find(({ key }) => key === `daily/${run}/manifest.txt`)!.versionId;
+      s3.objects.set(`daily/${run}/manifest.txt`, Buffer.from("forged\n"));
+      for (const key of [...s3.objects.keys()]) s3.objects.delete(key);
+      const recovered = await runScript(script("restore-offsite-backup.sh"), ["restore-version", join(work, "cfg", "read"),
+        join(work, "cfg", "identity"), run, manifestVersion, RECOVERED], env);
+      expect(recovered.stderr).toBe("");
+      expect(recovered.status).toBe(0);
+      expect(recovered.stdout.replace(RECOVERED, TARGET)).toBe(restored.stdout);
+
+      // A source without one of the left-out logs: the copy restores and the summary names the missing log, where a
+      // single statement that both checked and counted it failed on PostgreSQL's lookup of the missing table.
+      const older = new pg.Client({ connectionString: at(SOURCE) });
+      await older.connect();
+      await older.query("DROP TABLE living_evidence.research_full_call_log_erasures CASCADE");
+      await older.end();
+      const resent = await runScript(script("offsite-backup.sh"), [], env);
+      expect(resent.stderr).toBe("");
+      expect(resent.status).toBe(0);
+      const without = await runScript(script("restore-offsite-backup.sh"),
+        ["restore", join(work, "cfg", "read"), join(work, "cfg", "identity"), "latest", WITHOUT_LOG], env);
+      expect(without.stderr).toBe("");
+      expect(without.status).toBe(0);
+      expect(without.stdout).toMatch(/, and the logs that stay out of backups are empty or not in this copy \(not in it: living_evidence\.research_full_call_log_erasures\)\.\n/u);
+    } finally {
+      await s3.close();
+      if (created) {
+        await admin.query(`DROP DATABASE IF EXISTS ${SOURCE} WITH (FORCE)`);
+        await admin.query(`DROP DATABASE IF EXISTS ${TARGET} WITH (FORCE)`);
+        await admin.query(`DROP DATABASE IF EXISTS ${RECOVERED} WITH (FORCE)`);
+        await admin.query(`DROP DATABASE IF EXISTS ${WITHOUT_LOG} WITH (FORCE)`);
+      }
+      await admin.end();
+      rmSync(work, { recursive: true, force: true });
+    }
+  });
+});

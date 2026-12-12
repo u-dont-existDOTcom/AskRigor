@@ -1,0 +1,243 @@
+#!/usr/bin/env bash
+# Owner decision 501b: send a locked (age-encrypted) logical copy of every production database to an outside
+# S3-compatible bucket once a day. Plain dumps never touch the disk: pg_dump streams into age, and only the encrypted
+# file, a fifo, the dump's table-of-contents listing (object names, no rows) and the manifest (no rows) are staged.
+# The storage key can add files but cannot list or read them. It can still hide copies, add newer versions under the
+# same names and add fake later runs; Object Lock keeps every version this script wrote for its retention (the runbook
+# says how to recover).
+set -euo pipefail
+export LC_ALL=C
+umask 077
+
+fail() { printf '%s\n' "$1" >&2; exit 1; }
+# Root runs this from systemd. The hermetic tests run it as their own user by naming that uid; production never sets it.
+owner_uid=${ASKRIGOR_OFFSITE_BACKUP_TEST_OWNER_UID:-0}
+if [[ ! $owner_uid =~ ^[0-9]+$ ]] || ((EUID != owner_uid)); then fail "The off-server backup must run as root."; fi
+for program in age curl docker flock openssl sha256sum tee; do
+  command -v "$program" > /dev/null || fail "The off-server backup needs $program installed on the host."
+done
+# curl signs with the payload hash given in x-amz-content-sha256 only from 7.87.0; older curl uploads are refused (403).
+# 7.87 also covers --retry-all-errors below, which needs 7.71.
+[[ $(curl --version) =~ ^curl\ ([0-9]+)\.([0-9]+) ]] || fail "Could not read curl's version."
+if ((BASH_REMATCH[1] < 7 || (BASH_REMATCH[1] == 7 && BASH_REMATCH[2] < 87))); then
+  fail "The off-server backup needs curl 7.87 or newer to sign its uploads."
+fi
+
+directory=${STATE_DIRECTORY:-/var/lib/askrigor-offsite-backup}
+recipients=${ASKRIGOR_OFFSITE_BACKUP_RECIPIENTS:-/etc/askrigor/offsite-backup-recipient}
+credential_source=${ASKRIGOR_OFFSITE_BACKUP_CREDENTIAL_SOURCE:-/etc/askrigor/offsite-backup-s3}
+credential=${CREDENTIALS_DIRECTORY:-/nonexistent}/offsite-s3
+
+# Every production PostgreSQL database that holds user or research data: compose.yaml's living-evidence-postgres
+# service holds exactly one (POSTGRES_DB). Add a database here, and to the restore steps, if the deployment gains one.
+databases=(askrigor_living_evidence)
+# The logs whose table data the privacy data map and this runbook keep out of every logical backup. Their tables are
+# still created on restore, empty. tests/offsite-backup.test.ts fails if this list and the documented promise drift.
+excluded_table_data=(
+  living_evidence.research_error_log
+  living_evidence.research_full_call_log
+  living_evidence.research_full_call_log_erasures
+)
+# One PUT may carry at most 5 GB on B2 (5 GiB on AWS). A larger copy needs a multipart upload, which this script does not
+# attempt, so it stops at the smaller figure.
+max_object_bytes=5000000000
+
+# A secret-bearing file: a regular file (not a link) owned by the backup's own user, with no group or other access.
+private_file() {
+  [[ -f $1 && ! -L $1 && $(stat -c '%u' -- "$1") == "$owner_uid" ]] && (( (8#$(stat -c '%a' -- "$1") & 8#077) == 0 ))
+}
+if [[ $directory != /* || -L $directory ]]; then fail "Expected a real, absolute state directory."; fi
+mkdir -p -m 0700 -- "$directory"
+if [[ $(stat -c '%u:%a' -- "$directory") != "$owner_uid:700" ]]; then fail "The state directory must be root-owned, mode 0700."; fi
+private_file "$recipients" || fail "The age recipient file must be a root-owned regular file with mode 0600."
+private_file "$credential_source" || fail "The storage credential file must be a root-owned regular file with mode 0600."
+private_file "$credential" || fail "systemd must load the storage credential as offsite-s3 (LoadCredential=)."
+
+recipient_keys=()
+while IFS= read -r line || [[ -n $line ]]; do
+  line=${line%$'\r'}
+  [[ -z $line || $line == \#* ]] && continue
+  if [[ $line == AGE-SECRET-KEY-* ]]; then
+    fail "The recipient file holds a private age identity. Remove it from this server and keep it offline."
+  fi
+  [[ $line =~ ^age1[qpzry9x8gf2tvdw0s3jn54khce6mua7l]{58}$ ]] || fail "The recipient file may hold only age public keys (age1...)."
+  recipient_keys+=("$line")
+done < "$recipients"
+((${#recipient_keys[@]} > 0)) || fail "The recipient file holds no age public key."
+
+# name=value lines. Values never appear in messages, arguments or logs.
+endpoint='' region='' bucket='' access_key_id='' secret_access_key=''
+seen=' '
+while IFS= read -r line || [[ -n $line ]]; do
+  line=${line%$'\r'}
+  [[ -z $line || $line == \#* ]] && continue
+  [[ $line =~ ^([a-z_]+)=(.*)$ ]] || fail "The storage credential file has a line that is not name=value."
+  name=${BASH_REMATCH[1]}
+  case $name in endpoint|region|bucket|access_key_id|secret_access_key) ;;
+    *) fail "The storage credential file has an unknown setting." ;;
+  esac
+  [[ $seen != *" $name "* ]] || fail "The storage credential file sets $name twice."
+  seen+="$name "
+  printf -v "$name" '%s' "${BASH_REMATCH[2]}"
+done < "$credential"
+[[ $endpoint =~ ^https://[A-Za-z0-9.-]+(:[0-9]{1,5})?$ ]] || fail "The storage endpoint must be https://host with no path."
+[[ $region =~ ^[a-z0-9-]{1,40}$ ]] || fail "The storage region is missing or malformed."
+[[ $bucket =~ ^[A-Za-z0-9][A-Za-z0-9.-]{1,61}[A-Za-z0-9]$ ]] || fail "The storage bucket name is missing or malformed."
+[[ $access_key_id =~ ^[A-Za-z0-9]{8,128}$ ]] || fail "The storage key id is missing or malformed."
+[[ $secret_access_key =~ ^[A-Za-z0-9+/=._~-]{16,256}$ ]] || fail "The storage secret is missing or malformed."
+
+exec {lock_fd}<"$directory"
+flock -n "$lock_fd" || fail "Another off-server backup is already running."
+# Staging holds only the encrypted file, the fifo the table-of-contents reader reads from, that reader's listing,
+# which names the dump's objects and holds no rows, and the manifest, written just before its upload (no rows either).
+# A crashed run's leftovers are removed before and after every run.
+stage=$directory/staging
+rm -rf -- "$stage"
+mkdir -m 0700 -- "$stage"
+verifier=
+cleanup() {
+  if [[ -n $verifier ]]; then kill "$verifier" 2> /dev/null || true; fi
+  rm -rf -- "$stage"
+}
+trap cleanup EXIT
+
+database=(docker compose --project-name "${COMPOSE_PROJECT_NAME:-askrigor}" --file /opt/askrigor/compose.yaml
+  --file /opt/askrigor/compose.living-evidence.yaml exec -T living-evidence-postgres)
+connect='PGPASSWORD=$(tr -d "\r\n" < "$POSTGRES_PASSWORD_FILE"); export PGPASSWORD PGHOST=127.0.0.1 PGUSER="$POSTGRES_USER"'
+# After downtime across 03:10 UTC the persistent timer starts this as soon as the host is up, possibly before the
+# database accepts connections, so wait for it, up to 15 minutes. The unit does not restart itself instead: under
+# systemd's default restart mode every failed attempt would still start the OnFailure= alert.
+for ((attempt = 1; ; attempt++)); do
+  ready=$("${database[@]}" sh -eu -c "$connect;"' exec psql -XqAt --no-password -v ON_ERROR_STOP=1 --dbname="$1" \
+    -c "SELECT 1"' psql "${databases[0]}" 2> /dev/null) || true
+  [[ $ready == 1 ]] && break
+  ((attempt < 30)) || fail "The database did not accept connections within 15 minutes. Nothing was uploaded."
+  sleep 30
+done
+version=$("${database[@]}" pg_dump --version)
+[[ $version =~ ^pg_dump\ \(PostgreSQL\)\ ([0-9]+(\.[0-9]+)?) ]] || fail "Could not read the database container's pg_dump version."
+pg_dump_version=${BASH_REMATCH[1]}
+dump_options=()
+for table in "${excluded_table_data[@]}"; do dump_options+=("--exclude-table-data=$table"); done
+# From PostgreSQL 18, pg_dump can also write planner statistics, whose most common values could repeat the left-out logs.
+if ((${pg_dump_version%%.*} >= 18)); then dump_options+=(--no-statistics); fi
+
+# One encrypted copy beside the live database, plus a 1 GiB reserve. The database size bounds its compressed dump.
+estimate=0
+for name in "${databases[@]}"; do
+  size=$("${database[@]}" sh -eu -c "$connect;"' exec psql -XqAt --no-password -v ON_ERROR_STOP=1 --dbname="$1" \
+    -c "SELECT pg_database_size(current_database())"' psql "$name")
+  [[ $size =~ ^[0-9]+$ ]] || fail "Could not measure the database size."
+  estimate=$((estimate + size))
+done
+need=$((estimate + 1073741824))
+available=$(df -Pk -- "$stage" | awk 'END {print $4}')
+if [[ ! $available =~ ^[0-9]+$ ]] || (( available * 1024 < need )); then
+  fail "The off-server backup has insufficient free space for staging and its 1 GiB reserve."
+fi
+
+run_epoch=$(date -u +%s)
+run=$(date -u -d "@$run_epoch" +%Y-%m-%dT%H%M%SZ)
+files=()
+total_bytes=0
+for name in "${databases[@]}"; do
+  file=$name.pgdump.age
+  # A second reader lists the stream's table of contents as it passes, so the leave-outs are checked in the copy itself.
+  mkfifo -m 0600 -- "$stage/toc.fifo"
+  "${database[@]}" sh -c 'pg_restore --list && exec cat > /dev/null' < "$stage/toc.fifo" > "$stage/toc" &
+  verifier=$!
+  # pg_dump takes one consistent snapshot of the database for the whole dump.
+  set +e
+  "${database[@]}" sh -eu -c "$connect;"' name=$1; shift; exec pg_dump --no-password --format=custom \
+    --dbname="$name" --lock-wait-timeout=30s --no-unlogged-table-data "$@"' pg_dump "$name" "${dump_options[@]}" |
+    tee -- "$stage/toc.fifo" | age --encrypt --recipients-file "$recipients" --output "$stage/$file"
+  statuses=("${PIPESTATUS[@]}")
+  wait "$verifier"
+  statuses+=("$?")
+  set -e
+  verifier=
+  if [[ ${statuses[*]} != '0 0 0 0' ]]; then
+    fail "The locked dump of $name failed (dump ${statuses[0]}, copy ${statuses[1]}, age ${statuses[2]}, readback ${statuses[3]}). Nothing was uploaded."
+  fi
+  rm -f -- "$stage/toc.fifo"
+  grep -Eq '^[0-9]+; [0-9]+ [0-9]+ TABLE DATA ' "$stage/toc" || fail "The dump of $name holds no table data."
+  for table in "${excluded_table_data[@]}"; do
+    if grep -Eq "^[0-9]+; [0-9]+ [0-9]+ TABLE DATA ${table%%.*} ${table#*.}( |\$)" "$stage/toc"; then
+      fail "The dump of $name held rows of a log that stays out of backups. Nothing was uploaded."
+    fi
+  done
+  # Statistics entries name a table or an index, so an index on a left-out log would hide behind its own name: the copy
+  # holds no statistics at all.
+  if grep -Eq '^[0-9]+; [0-9]+ [0-9]+ STATISTICS DATA ' "$stage/toc"; then
+    fail "The dump of $name held planner statistics, which can repeat values of the logs that stay out of backups. Nothing was uploaded."
+  fi
+  rm -f -- "$stage/toc"
+  files+=("$name:$file")
+done
+
+{
+  printf 'askrigor-offsite-backup 1\nrun %s\ncreated %s\npg_dump %s\n' "$run" \
+    "$(date -u -d "@$run_epoch" +%Y-%m-%dT%H:%M:%SZ)" "$pg_dump_version"
+  for key in "${recipient_keys[@]}"; do printf 'recipient %s\n' "$key"; done
+  for table in "${excluded_table_data[@]}"; do printf 'excluded-table-data %s\n' "$table"; done
+  for entry in "${files[@]}"; do
+    file=${entry#*:}
+    bytes=$(stat -c %s -- "$stage/$file")
+    ((bytes <= max_object_bytes)) ||
+      fail "The locked dump of ${entry%%:*} exceeds the 5,000,000,000-byte single-upload limit. Nothing was uploaded."
+    total_bytes=$((total_bytes + bytes))
+    sha=$(sha256sum -- "$stage/$file")
+    printf 'file %s %s %s %s\n' "${entry%%:*}" "$file" "$bytes" "${sha%% *}"
+  done
+} > "$stage/manifest.txt"
+
+# The configuration on standard input keeps the endpoint, bucket and key out of process arguments and error output.
+put_object() {
+  local sha md5 status
+  sha=$(sha256sum -- "$stage/$1")
+  sha=${sha%% *}
+  md5=$(openssl dgst -md5 -binary -- "$stage/$1" | base64)
+  status=$(printf 'url = "%s/%s/daily/%s/%s"\nuser = "%s:%s"\naws-sigv4 = "aws:amz:%s:s3"\n' "$endpoint" "$bucket" "$run" \
+      "$1" "$access_key_id" "$secret_access_key" "$region" |
+    curl --disable --config - --silent --proto '=https' --tlsv1.2 --connect-timeout 30 --speed-limit 1024 \
+      --speed-time 120 --retry 4 --retry-delay 15 --retry-all-errors --upload-file "$stage/$1" --header "Content-Type: $2" \
+      --header "x-amz-content-sha256: $sha" --header "Content-MD5: $md5" --output /dev/null --write-out '%{http_code}') ||
+    true
+  [[ $status == 200 ]] || fail "Uploading $1 failed (HTTP status ${status:-none}). The run is incomplete without its manifest."
+}
+# The manifest goes last: a run without one is incomplete, and the restore refuses it.
+for entry in "${files[@]}"; do put_object "${entry#*:}" application/octet-stream; done
+put_object manifest.txt text/plain
+
+printf '%s\n%s\n' "$run_epoch" "$run" > "$directory/.last-success.new"
+mv -fT -- "$directory/.last-success.new" "$directory/last-success"
+mv -fT -- "$stage/manifest.txt" "$directory/last-manifest.txt"
+
+# Warn before a limit stops the copy: past half the single-upload limit, or with free space under twice what a copy
+# needs. Each warning goes to the journal on every run. A warning that the previous copy did not have also ends this run
+# with status 3, once and after the upload, so the unit's OnFailure= alert files an issue; the alert tells it from a
+# failure by the first line of the warnings file, the run that raised it.
+warnings=()
+if ((total_bytes > max_object_bytes / 2)); then
+  warnings+=(size)
+  echo "Warning: this copy is $total_bytes bytes, past half the 5,000,000,000-byte single-upload limit." >&2
+fi
+if ((available * 1024 < 2 * need)); then
+  warnings+=(disk)
+  echo "Warning: staging had $((available * 1024)) bytes free, under twice the $need bytes a copy needs." >&2
+fi
+raised='' previous=() new=0
+if [[ -f $directory/warnings && ! -L $directory/warnings ]]; then
+  { read -r raised || true; mapfile -t previous; } < "$directory/warnings"
+fi
+for kind in "${warnings[@]}"; do [[ " ${previous[*]} " == *" $kind "* ]] || new=1; done
+if ((${#warnings[@]} == 0)); then
+  rm -f -- "$directory/warnings"
+else
+  ((new == 0)) || raised=$run_epoch
+  printf '%s\n' "$raised" "${warnings[@]}" > "$directory/.warnings.new"
+  mv -fT -- "$directory/.warnings.new" "$directory/warnings"
+fi
+printf 'Off-server locked copy %s uploaded: %s database file(s) of %s bytes and the manifest.\n' "$run" "${#files[@]}" \
+  "$total_bytes"
+if ((new)); then exit 3; fi

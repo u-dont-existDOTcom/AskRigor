@@ -1,0 +1,1037 @@
+import { spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import {
+  chmodSync, chownSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import {
+  BUCKET, READ_KEY, WRITE_KEY, credentialFile, indentXml, makeCertificate, runScript, scriptEnvironment, startFakeS3,
+  toolPath, type FakeS3, type Run,
+} from "./helpers/offsite-backup-fixtures.js";
+
+// Owner decision 501b: the daily locked copy that leaves the production server for an outside bucket. Every program
+// the scripts call is real except PostgreSQL, age and the Compose hop, which stubs below stand in for; the bucket is a
+// local HTTPS server that checks each AWS signature. tests/offsite-backup.postgres.test.ts repeats the round trip with
+// real PostgreSQL and real age when a throwaway database server is configured.
+const path = (relative: string) => fileURLToPath(new URL("../" + relative, import.meta.url));
+const read = (relative: string) => readFileSync(path(relative), "utf8");
+const BACKUP = path("infra/living-evidence-production/offsite-backup.sh");
+const RESTORE = path("infra/living-evidence-production/restore-offsite-backup.sh");
+const MONITOR = path("infra/living-evidence-production/monitor-offsite-backup.sh");
+const README = "infra/living-evidence-production/README.md";
+const PRIVACY_MAP = "docs/privacy-data-map.md";
+const PRIVACY_PAGE = "site/privacy/index.html";
+const RECIPIENT = "age1" + "qpzry9x8gf2tvdw0s3jn54khce6mua7l".repeat(2).slice(0, 58);
+const DATABASE_PASSWORD = "synthetic-database-password-0001";
+const SENTINEL = "plain-sentinel-row";
+const EXCLUDED = [
+  "living_evidence.research_error_log",
+  "living_evidence.research_full_call_log",
+  "living_evidence.research_full_call_log_erasures",
+];
+const TOC = [
+  ";", "; Archive created at 2026-12-13 03:10:02 UTC", ";     dbname: askrigor_living_evidence", ";",
+  "372; 1259 23434 TABLE living_evidence research_error_log askrigor_migrator",
+  "374; 1259 23475 TABLE living_evidence research_full_call_log askrigor_migrator",
+  "380; 1259 23580 TABLE living_evidence research_full_call_log_erasures askrigor_migrator",
+  "6137; 0 20003 TABLE DATA living_evidence schema_migrations askrigor_migrator",
+  "6283; 0 23523 TABLE DATA living_evidence research_record_steps askrigor_migrator",
+  "",
+].join("\n");
+
+const STUBS: Record<string, string> = {
+  docker: `#!/usr/bin/env bash
+set -eu
+printf 'docker %s\\n' "$*" >> "$ARGV_LOG"
+if [[ \${1:-} == compose ]]; then
+  for word in compose --project-name askrigor --file /opt/askrigor/compose.yaml --file /opt/askrigor/compose.living-evidence.yaml exec -T living-evidence-postgres; do
+    [[ \${1:-} == "$word" ]] || { echo "unexpected docker compose call" >&2; exit 97; }
+    shift
+  done
+  exec "$@"
+fi
+if [[ \${1:-} == exec && \${2:-} == -i && \${3:-} == askrigor-restore ]]; then shift 3; exec "$@"; fi
+echo "unexpected docker call" >&2
+exit 97
+`,
+  pg_dump: `#!/bin/sh
+printf 'pg_dump %s\\n' "$*" >> "$ARGV_LOG"
+if [ "$1" = --version ]; then echo "pg_dump (PostgreSQL) \${PG_DUMP_VERSION:-17.6}"; exit 0; fi
+printf '%s\\n' "$@" > "$WORK/pg_dump.args"
+# The password arrives through the environment from the container's secret file, never as an argument.
+[ "$PGPASSWORD" = "$(cat "$POSTGRES_PASSWORD_FILE")" ] && [ "$PGHOST" = 127.0.0.1 ] && [ "$PGUSER" = "$POSTGRES_USER" ] || exit 96
+cat "$WORK/plain.bin"
+if [ "\${FAIL:-}" = dump ]; then exit 1; fi
+exit 0
+`,
+  psql: `#!/bin/sh
+printf 'psql %s\\n' "$*" >> "$ARGV_LOG"
+# A database that is still starting refuses its first DB_READY_AFTER connections.
+if [ -n "\${DB_READY_AFTER:-}" ]; then
+  tries=$(( $(cat "$WORK/connections" 2>/dev/null || echo 0) + 1 ))
+  echo "$tries" > "$WORK/connections"
+  [ "$tries" -gt "$DB_READY_AFTER" ] || { echo "psql: connection refused" >&2; exit 2; }
+fi
+case "$*" in
+  *pg_database_size*) echo "\${DB_SIZE:-4096}"; exit 0 ;;
+  *"SELECT 1"*) echo 1; exit 0 ;;
+esac
+sql=$(cat)
+# As PostgreSQL does, a statement that names a missing table fails before any of it runs.
+for table in \${ABSENT_TABLES:-}; do
+  case $sql in *"FROM $table;"*|*"FROM $table)"*) echo "ERROR:  relation \"$table\" does not exist" >&2; exit 1 ;; esac
+done
+case $sql in
+  *"FROM pg_database WHERE datname"*) echo "\${TARGET_EXISTS:-1}" ;;
+  *"FROM pg_class"*) echo "\${TARGET_RELATIONS:-0}" ;;
+  *"IS NOT NULL;"*)
+    for table in \${ABSENT_TABLES:-}; do case $sql in *"'$table'"*) echo f; exit 0 ;; esac; done
+    echo t ;;
+  *"max(migration_id) FROM living_evidence.schema_migrations"*) echo 0057_research_save_lock_wait ;;
+  *"information_schema.tables"*) echo 148 ;;
+  *"count(*) FROM living_evidence.research_"*) echo "\${EXCLUDED_ROWS:-0}" ;;
+  *) exit 95 ;;
+esac
+`,
+  pg_restore: `#!/bin/sh
+printf 'pg_restore %s\\n' "$*" >> "$ARGV_LOG"
+case "$1" in
+  --version) echo "pg_restore (PostgreSQL) \${PG_RESTORE_VERSION:-17.6}" ;;
+  --list)
+    if [ "\${FAIL:-}" = toc ]; then exit 1; fi
+    # Fails only after reading the whole stream, so nothing upstream of the reader fails with it.
+    if [ "\${FAIL:-}" = toc-late ]; then cat > /dev/null; cat "$TOC"; exit 1; fi
+    cat "$TOC" ;;
+  *)
+    printf '%s\\n' "$@" > "$WORK/pg_restore.args"
+    cat > "$WORK/restored.bin"
+    if grep -rlF --devices=skip ${SENTINEL} "$TMPDIR" > /dev/null 2>&1; then echo leaked > "$WORK/plain-on-disk"; fi
+    if [ "\${FAIL:-}" = restore ]; then exit 1; fi ;;
+esac
+`,
+  // Stands in for age: a reversible scramble, so a test can tell the locked stream from the plain one.
+  age: `#!/bin/sh
+printf 'age %s\\n' "$*" >> "$ARGV_LOG"
+if [ "$1" = --version ]; then echo "\${AGE_VERSION:-1.1.1}"; exit 0; fi
+if [ "$1" = --encrypt ]; then
+  [ "$2" = --recipients-file ] && [ "$4" = --output ] && grep -q '^age1' "$3" || exit 94
+  if [ "\${FAIL:-}" = age ]; then cat > /dev/null; exit 1; fi
+  { printf 'age-encryption.org/v1 synthetic stub\\n'; tr 'A-Za-z' 'N-ZA-Mn-za-m'; } > "$5"
+  # At the end of its input, no file in the state directory may hold the plain dump.
+  if grep -rlF --devices=skip ${SENTINEL} "$STATE_DIRECTORY" > /dev/null 2>&1; then echo leaked > "$WORK/plain-on-disk"; fi
+  exit 0
+fi
+if [ "$1" = --decrypt ]; then
+  [ "$2" = --identity ] && [ -r "$3" ] && [ "$4" = -- ] || exit 94
+  tail -n +2 "$5" | tr 'N-ZA-Mn-za-m' 'A-Za-z'
+  exit 0
+fi
+exit 94
+`,
+  curl: `#!/bin/sh
+printf 'curl %s\\n' "$*" >> "$ARGV_LOG"
+if [ "$1" = --version ] && [ -n "\${CURL_VERSION:-}" ]; then
+  echo "curl $CURL_VERSION (x86_64-pc-linux-gnu) libcurl/$CURL_VERSION OpenSSL/3.0.13"; exit 0
+fi
+exec "$REAL_CURL" "$@"
+`,
+  // Reports a chosen size for the locked dump, so the single-upload limit is tested without writing 5 GB.
+  stat: `#!/bin/sh
+if [ -n "\${STAT_SIZE:-}" ] && [ "$1" = -c ] && [ "$2" = %s ] && [ "$3" = -- ]; then
+  case $4 in *.pgdump.age) echo "$STAT_SIZE"; exit 0 ;; esac
+fi
+exec "$REAL_STAT" "$@"
+`,
+  // Reports a chosen free space (100 GiB unless told otherwise), so no test depends on the disk it runs on.
+  df: `#!/bin/sh
+if [ "\${LOW_DISK:-}" = yes ]; then available=4; else available=\${DF_AVAILABLE_KB:-104857600}; fi
+printf 'Filesystem 1024-blocks Used Available Capacity Mounted on\\nfixture 209715200 0 %s 50%% /\\n' "$available"
+`,
+  sleep: `#!/bin/sh
+printf 'sleep %s\\n' "$*" >> "$ARGV_LOG"
+`,
+  date: `#!/bin/sh
+if [ -n "\${FAKE_EPOCH:-}" ] && [ "$*" = "-u +%s" ]; then echo "$FAKE_EPOCH"; else exec "$REAL_DATE" "$@"; fi
+`,
+};
+
+let s3: FakeS3;
+let work: string;
+let certificate: { cert: string; key: string };
+const temporary: string[] = [];
+const real = { curl: toolPath("curl"), df: toolPath("df"), date: toolPath("date"), stat: toolPath("stat") };
+const plain = "PGDMP synthetic custom-format stand-in\n"
+  + Array.from({ length: 6000 }, (_, row) => `${SENTINEL} ${row} synthetic research payload\n`).join("");
+const rot13 = (text: string) => text.replace(/[A-Za-z]/gu, (c) => {
+  const base = c <= "Z" ? 65 : 97;
+  return String.fromCharCode(((c.charCodeAt(0) - base + 13) % 26) + base);
+});
+const sha256 = (value: Buffer | string) => createHash("sha256").update(value).digest("hex");
+
+beforeAll(async () => {
+  const shared = mkdtempSync(join(tmpdir(), "offsite-test-shared-"));
+  temporary.push(shared);
+  certificate = makeCertificate(shared);
+  s3 = await startFakeS3(certificate);
+});
+afterAll(async () => {
+  await s3.close();
+  for (const directory of temporary) rmSync(directory, { recursive: true, force: true });
+});
+beforeEach(() => {
+  s3.objects.clear();
+  s3.objects.now = () => Date.now();
+  s3.versionPage.size = 1000;
+  s3.versionLayout.rewrite = (xml) => xml;
+  s3.requests.length = 0;
+  work = mkdtempSync(join(tmpdir(), "offsite-test-"));
+  temporary.push(work);
+  mkdirSync(join(work, "bin"));
+  for (const [name, text] of Object.entries(STUBS)) writeFileSync(join(work, "bin", name), text, { mode: 0o700 });
+  mkdirSync(join(work, "cfg"), { mode: 0o700 });
+  mkdirSync(join(work, "creds"), { mode: 0o700 });
+  mkdirSync(join(work, "tmp"), { mode: 0o700 });
+  writeFileSync(join(work, "cfg", "recipient"), `# public key of the owner's offline identity\n${RECIPIENT}\n`, { mode: 0o600 });
+  writeFileSync(join(work, "cfg", "offsite-backup-s3"), credentialFile(s3.port, WRITE_KEY), { mode: 0o600 });
+  writeFileSync(join(work, "creds", "offsite-s3"), credentialFile(s3.port, WRITE_KEY), { mode: 0o600 });
+  writeFileSync(join(work, "cfg", "read"), credentialFile(s3.port, READ_KEY), { mode: 0o600 });
+  writeFileSync(join(work, "cfg", "identity"), "AGE-SECRET-KEY-1SYNTHETICSTANDINONLY\n", { mode: 0o600 });
+  writeFileSync(join(work, "cfg", "password"), DATABASE_PASSWORD + "\n", { mode: 0o600 });
+  writeFileSync(join(work, "toc.txt"), TOC);
+  writeFileSync(join(work, "plain.bin"), plain);
+});
+
+const state = () => join(work, "state");
+function environment(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
+  return scriptEnvironment({
+    PATH: `${join(work, "bin")}:${process.env.PATH}`,
+    CURL_CA_BUNDLE: certificate.cert,
+    WORK: work, ARGV_LOG: join(work, "argv.log"), TOC: join(work, "toc.txt"), TMPDIR: join(work, "tmp"),
+    REAL_CURL: real.curl, REAL_DF: real.df, REAL_DATE: real.date, REAL_STAT: real.stat,
+    STATE_DIRECTORY: state(), CREDENTIALS_DIRECTORY: join(work, "creds"),
+    ASKRIGOR_OFFSITE_BACKUP_RECIPIENTS: join(work, "cfg", "recipient"),
+    ASKRIGOR_OFFSITE_BACKUP_CREDENTIAL_SOURCE: join(work, "cfg", "offsite-backup-s3"),
+    ASKRIGOR_OFFSITE_BACKUP_TEST_OWNER_UID: String(process.getuid?.() ?? 0),
+    POSTGRES_USER: "askrigor_migrator", POSTGRES_PASSWORD_FILE: join(work, "cfg", "password"),
+    ...extra,
+  });
+}
+const backup = (extra: NodeJS.ProcessEnv = {}) => runScript(BACKUP, [], environment(extra));
+const restore = (args: string[], extra: NodeJS.ProcessEnv = {}) => runScript(RESTORE, args, environment(extra));
+const argv = () => (existsSync(join(work, "argv.log")) ? readFileSync(join(work, "argv.log"), "utf8") : "");
+const manifestOf = (run: string) => s3.objects.get(`daily/${run}/manifest.txt`)?.toString("utf8") ?? "";
+const runs = () => [...new Set([...s3.objects.keys()].map((key) => key.split("/")[1]))].sort();
+
+// Nothing secret in any process argument, message, stamp or manifest: the key, the bucket, the endpoint, the password.
+function expectNoSecrets(...outputs: string[]) {
+  const secrets = [WRITE_KEY.secret, WRITE_KEY.id, READ_KEY.secret, READ_KEY.id, BUCKET, `127.0.0.1:${s3.port}`,
+    DATABASE_PASSWORD, "AGE-SECRET-KEY"];
+  const kept = [argv(), ...outputs];
+  for (const name of ["last-success", "last-manifest.txt"]) {
+    if (existsSync(join(state(), name))) kept.push(readFileSync(join(state(), name), "utf8"));
+  }
+  for (const object of s3.objects.values()) kept.push(object.toString("latin1"));
+  for (const text of kept) for (const secret of secrets) expect(text).not.toContain(secret);
+}
+function expectNothingStaged() {
+  expect(existsSync(join(state(), "staging"))).toBe(false);
+  expect(existsSync(join(work, "plain-on-disk"))).toBe(false);
+}
+function expectRefused(result: Run, message: RegExp) {
+  expect(result.status).not.toBe(0);
+  expect(result.stderr).toMatch(message);
+  expect(s3.objects.size).toBe(0);
+  expect(existsSync(join(state(), "last-success"))).toBe(false);
+}
+
+describe("the daily locked copy", () => {
+  it("streams one dump through age, uploads it and then its manifest with the write key, and records the success",
+    { timeout: 60_000 }, async () => {
+      const result = await backup({ FAKE_EPOCH: "1797131402" });
+      expect(result.stderr).toBe("");
+      expect(result.status).toBe(0);
+      const run = "2026-12-13T031002Z";
+      // Every request was signed by the write key, the data first and the manifest last.
+      expect(s3.requests).toEqual([
+        { method: "PUT", path: `/${BUCKET}/daily/${run}/askrigor_living_evidence.pgdump.age`, problem: null },
+        { method: "PUT", path: `/${BUCKET}/daily/${run}/manifest.txt`, problem: null },
+      ]);
+      const locked = s3.objects.get(`daily/${run}/askrigor_living_evidence.pgdump.age`)!;
+      // The journal line gives the copy's size.
+      expect(result.stdout)
+        .toBe(`Off-server locked copy ${run} uploaded: 1 database file(s) of ${locked.length} bytes and the manifest.\n`);
+      expect(locked.toString("utf8")).toBe("age-encryption.org/v1 synthetic stub\n" + rot13(plain));
+      expect(locked.toString("utf8")).not.toContain(SENTINEL);
+      expect(manifestOf(run)).toBe([
+        "askrigor-offsite-backup 1", `run ${run}`, "created 2026-12-13T03:10:02Z", "pg_dump 17.6", `recipient ${RECIPIENT}`,
+        ...EXCLUDED.map((table) => `excluded-table-data ${table}`),
+        `file askrigor_living_evidence askrigor_living_evidence.pgdump.age ${locked.length} ${sha256(locked)}`, "",
+      ].join("\n"));
+      expect(readFileSync(join(state(), "last-success"), "utf8")).toBe(`1797131402\n${run}\n`);
+      expect(readFileSync(join(state(), "last-manifest.txt"), "utf8")).toBe(manifestOf(run));
+      // One custom-format dump of the whole database, leaving out every documented log's rows.
+      expect(readFileSync(join(work, "pg_dump.args"), "utf8").trim().split("\n")).toEqual([
+        "--no-password", "--format=custom", "--dbname=askrigor_living_evidence", "--lock-wait-timeout=30s",
+        "--no-unlogged-table-data", ...EXCLUDED.map((table) => `--exclude-table-data=${table}`),
+      ]);
+      expect(argv()).toContain(`age --encrypt --recipients-file ${join(work, "cfg", "recipient")} --output `);
+      // Refused and dropped connections are retried too, not only busy answers.
+      expect(argv()).toMatch(/^curl .* --retry 4 --retry-delay 15 --retry-all-errors --upload-file /mu);
+      expectNothingStaged();
+      expectNoSecrets(result.stdout, result.stderr);
+    });
+
+  it("removes a crashed run's staging files and adds a new copy on every rerun", { timeout: 60_000 }, async () => {
+    mkdirSync(join(state(), "staging"), { recursive: true, mode: 0o700 });
+    chmodSync(state(), 0o700);
+    writeFileSync(join(state(), "staging", "askrigor_living_evidence.pgdump.age"), "half-written synthetic copy");
+    expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
+    expect((await backup({ FAKE_EPOCH: "1797217802" })).status).toBe(0);
+    expect(runs()).toEqual(["2026-12-13T031002Z", "2026-12-14T031002Z"]);
+    expect(readFileSync(join(state(), "last-success"), "utf8")).toBe("1797217802\n2026-12-14T031002Z\n");
+    expectNothingStaged();
+  });
+
+  it("leaves out planner statistics when the database's pg_dump is 18 or newer", { timeout: 60_000 }, async () => {
+    const result = await backup({ FAKE_EPOCH: "1797131402", PG_DUMP_VERSION: "18.1" });
+    expect(result.stderr).toBe("");
+    expect(result.status).toBe(0);
+    expect(readFileSync(join(work, "pg_dump.args"), "utf8").trim().split("\n")).toEqual([
+      "--no-password", "--format=custom", "--dbname=askrigor_living_evidence", "--lock-wait-timeout=30s",
+      "--no-unlogged-table-data", ...EXCLUDED.map((table) => `--exclude-table-data=${table}`), "--no-statistics",
+    ]);
+    expect(manifestOf("2026-12-13T031002Z")).toContain("\npg_dump 18.1\n");
+  });
+
+  it("stops before uploading a copy larger than one PUT may carry, 5,000,000,000 bytes", { timeout: 60_000 }, async () => {
+    const over = await backup({ FAKE_EPOCH: "1797131402", STAT_SIZE: "5000000001" });
+    expect(over.status).toBe(1);
+    expect(over.stderr).toBe("The locked dump of askrigor_living_evidence exceeds the 5,000,000,000-byte single-upload "
+      + "limit. Nothing was uploaded.\n");
+    expect(s3.requests).toEqual([]);
+    expect(existsSync(join(state(), "last-success"))).toBe(false);
+    expectNothingStaged();
+    const at = await backup({ FAKE_EPOCH: "1797131402", STAT_SIZE: "5000000000" });
+    // Uploaded, with the warning for passing half the limit.
+    expect(at.status).toBe(3);
+    expect(manifestOf("2026-12-13T031002Z"))
+      .toMatch(/^file askrigor_living_evidence askrigor_living_evidence\.pgdump\.age 5000000000 [0-9a-f]{64}$/mu);
+  });
+
+  it("signs with curl 7.87.0 or newer", { timeout: 60_000 }, async () => {
+    expect((await backup({ FAKE_EPOCH: "1797131402", CURL_VERSION: "7.87.0" })).status).toBe(0);
+    expect((await backup({ FAKE_EPOCH: "1797217802", CURL_VERSION: "8.11.1" })).status).toBe(0);
+    expect(runs()).toEqual(["2026-12-13T031002Z", "2026-12-14T031002Z"]);
+  });
+
+  it("uploads nothing and keeps the last success when the dump, the readback, the leave-out check or age fails",
+    { timeout: 60_000 }, async () => {
+      expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
+      const before = readFileSync(join(state(), "last-success"), "utf8");
+      writeFileSync(join(work, "leaky-toc.txt"), TOC + "6290; 0 23475 TABLE DATA living_evidence research_full_call_log askrigor_migrator\n");
+      writeFileSync(join(work, "empty-toc.txt"), TOC.split("\n").filter((line) => !line.includes("TABLE DATA")).join("\n"));
+      // PostgreSQL 18's statistics entries, here for an index on a left-out log: the entry names the index, not the log.
+      writeFileSync(join(work, "statistics-toc.txt"),
+        TOC + "6301; 0 0 STATISTICS DATA living_evidence research_error_log_created_at_idx \n");
+      const cases: Array<[NodeJS.ProcessEnv, RegExp]> = [
+        [{ FAIL: "dump" }, /locked dump of askrigor_living_evidence failed \(dump 1, .*\)\. Nothing was uploaded\./u],
+        [{ FAIL: "age" }, /locked dump of askrigor_living_evidence failed \(.*, age 1, .*\)\. Nothing was uploaded\./u],
+        [{ FAIL: "toc" }, /locked dump of askrigor_living_evidence failed \(.*, readback 1\)\. Nothing was uploaded\./u],
+        // The reader read everything and then failed, so only its own status shows the failure.
+        [{ FAIL: "toc-late" },
+          /locked dump of askrigor_living_evidence failed \(dump 0, copy 0, age 0, readback 1\)\. Nothing was uploaded\./u],
+        [{ TOC: join(work, "statistics-toc.txt") }, /held planner statistics, which can repeat values of the logs/u],
+        [{ TOC: join(work, "leaky-toc.txt") }, /held rows of a log that stays out of backups/u],
+        [{ TOC: join(work, "empty-toc.txt") }, /holds no table data/u],
+      ];
+      for (const [extra, message] of cases) {
+        s3.requests.length = 0;
+        const result = await backup({ FAKE_EPOCH: "1797217802", ...extra });
+        expect(result.status, JSON.stringify(extra)).toBe(1);
+        expect(result.stderr).toMatch(message);
+        expect(s3.requests).toEqual([]);
+        expect(readFileSync(join(state(), "last-success"), "utf8")).toBe(before);
+        expectNothingStaged();
+        expectNoSecrets(result.stdout, result.stderr);
+      }
+      expect(runs()).toEqual(["2026-12-13T031002Z"]);
+    });
+
+  it("leaves a run without its manifest, and no success, when the bucket refuses an upload", { timeout: 60_000 },
+    async () => {
+      s3.refuse("PUT", /\.pgdump\.age$/u, 403);
+      const refusedData = await backup({ FAKE_EPOCH: "1797131402" });
+      expect(refusedData.status).toBe(1);
+      expect(refusedData.stderr).toBe(
+        "Uploading askrigor_living_evidence.pgdump.age failed (HTTP status 403). The run is incomplete without its manifest.\n");
+      s3.refuse("PUT", /manifest\.txt$/u, 403);
+      const refusedManifest = await backup({ FAKE_EPOCH: "1797217802" });
+      expect(refusedManifest.status).toBe(1);
+      expect(refusedManifest.stderr).toMatch(/Uploading manifest\.txt failed \(HTTP status 403\)/u);
+      expect([...s3.objects.keys()].filter((key) => key.endsWith("manifest.txt"))).toEqual([]);
+      expect(existsSync(join(state(), "last-success"))).toBe(false);
+      expectNothingStaged();
+      expectNoSecrets(refusedData.stderr, refusedManifest.stderr);
+    });
+
+  it("warns once, after uploading, when a copy passes half the upload limit or free space falls under twice the need",
+    { timeout: 60_000 }, async () => {
+    const warnings = () => (existsSync(join(state(), "warnings")) ? readFileSync(join(state(), "warnings"), "utf8") : null);
+    const half = "Warning: this copy is 2500000001 bytes, past half the 5,000,000,000-byte single-upload limit.\n";
+    // 1,500,000 KiB free against 4,096 database bytes plus the 1 GiB reserve: enough, but under twice that.
+    const low = "Warning: staging had 1536000000 bytes free, under twice the 1073745920 bytes a copy needs.\n";
+    const first = await backup({ FAKE_EPOCH: "1797131402", STAT_SIZE: "2500000001" });
+    expect(first.status).toBe(3);
+    expect(first.stderr).toBe(half);
+    expect(first.stdout).toBe("Off-server locked copy 2026-12-13T031002Z uploaded: 1 database file(s) of 2500000001 "
+      + "bytes and the manifest.\n");
+    expect(readFileSync(join(state(), "last-success"), "utf8")).toBe("1797131402\n2026-12-13T031002Z\n");
+    expect(warnings()).toBe("1797131402\nsize\n");
+    // The same warning again: in the journal, but the run succeeds, so no second issue.
+    const again = await backup({ FAKE_EPOCH: "1797217802", STAT_SIZE: "2500000001" });
+    expect(again).toMatchObject({ status: 0, stderr: half });
+    expect(warnings()).toBe("1797131402\nsize\n");
+    const disk = await backup({ FAKE_EPOCH: "1797304202", STAT_SIZE: "2500000001", DF_AVAILABLE_KB: "1500000" });
+    expect(disk).toMatchObject({ status: 3, stderr: half + low });
+    expect(warnings()).toBe("1797304202\nsize\ndisk\n");
+    const clear = await backup({ FAKE_EPOCH: "1797390602" });
+    expect(clear).toMatchObject({ status: 0, stderr: "" });
+    expect(warnings()).toBeNull();
+    expect(runs()).toEqual(["2026-12-13T031002Z", "2026-12-14T031002Z", "2026-12-15T031002Z", "2026-12-16T031002Z"]);
+    expectNothingStaged();
+  });
+
+  it("waits up to 15 minutes for a database that is still starting after downtime", { timeout: 60_000 }, async () => {
+    const waited = await backup({ FAKE_EPOCH: "1797131402", DB_READY_AFTER: "2" });
+    expect(waited.stderr).toBe("");
+    expect(waited.status).toBe(0);
+    expect(argv().match(/^sleep 30$/gmu)).toHaveLength(2);
+    rmSync(join(work, "connections"));
+    writeFileSync(join(work, "argv.log"), "");
+    s3.requests.length = 0;
+    const gaveUp = await backup({ FAKE_EPOCH: "1797217802", DB_READY_AFTER: "100" });
+    expect(gaveUp.status).toBe(1);
+    expect(gaveUp.stderr).toBe("The database did not accept connections within 15 minutes. Nothing was uploaded.\n");
+    expect(argv().match(/^sleep 30$/gmu)).toHaveLength(29);
+    expect(s3.requests).toEqual([]);
+    expectNothingStaged();
+  });
+
+  it("checks free space before it dumps anything", { timeout: 60_000 }, async () => {
+    expectRefused(await backup({ LOW_DISK: "yes" }), /insufficient free space for staging and its 1 GiB reserve/u);
+    expect(existsSync(join(work, "pg_dump.args"))).toBe(false);
+    expectRefused(await backup({ DB_SIZE: String(2 ** 60) }), /insufficient free space/u);
+  });
+
+  it("refuses a second run while one holds the lock", { timeout: 60_000 }, async () => {
+    mkdirSync(state(), { mode: 0o700 });
+    const holder = spawn("flock", [state(), "sleep", "30"], { stdio: "ignore", detached: true });
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expectRefused(await backup(), /Another off-server backup is already running/u);
+    } finally { process.kill(-holder.pid!, "SIGTERM"); }
+  });
+
+  const configurations: Array<[string, () => NodeJS.ProcessEnv | void, RegExp]> = [
+    ["not run as root", () => ({ ASKRIGOR_OFFSITE_BACKUP_TEST_OWNER_UID: String((process.getuid?.() ?? 0) + 1) }),
+      /must run as root/u],
+    ["a curl older than 7.87", () => ({ CURL_VERSION: "7.86.0" }), /needs curl 7\.87 or newer to sign its uploads/u],
+    ["a missing recipient file", () => { rmSync(join(work, "cfg", "recipient")); }, /recipient file must be a root-owned/u],
+    ["a recipient file others can read", () => { chmodSync(join(work, "cfg", "recipient"), 0o644); },
+      /recipient file must be a root-owned regular file with mode 0600/u],
+    ["a recipient file that is a link", () => {
+      writeFileSync(join(work, "cfg", "elsewhere"), RECIPIENT + "\n", { mode: 0o600 });
+      rmSync(join(work, "cfg", "recipient"));
+      symlinkSync(join(work, "cfg", "elsewhere"), join(work, "cfg", "recipient"));
+    }, /recipient file must be/u],
+    ["a private identity on the server", () => {
+      writeFileSync(join(work, "cfg", "recipient"), "AGE-SECRET-KEY-1SYNTHETICSTANDINONLY\n", { mode: 0o600 });
+    }, /holds a private age identity\. Remove it from this server/u],
+    ["something other than an age public key", () => {
+      writeFileSync(join(work, "cfg", "recipient"), "ssh-ed25519 AAAAsynthetic\n", { mode: 0o600 });
+    }, /may hold only age public keys/u],
+    ["no recipient at all", () => { writeFileSync(join(work, "cfg", "recipient"), "# none yet\n", { mode: 0o600 }); },
+      /holds no age public key/u],
+    ["a credential source others can read", () => { chmodSync(join(work, "cfg", "offsite-backup-s3"), 0o640); },
+      /storage credential file must be a root-owned regular file with mode 0600/u],
+    ["no credential from systemd", () => ({ CREDENTIALS_DIRECTORY: "" }), /LoadCredential=/u],
+    ["a plain-HTTP endpoint", () => {
+      writeFileSync(join(work, "creds", "offsite-s3"),
+        credentialFile(s3.port, WRITE_KEY).replace("https://", "http://"), { mode: 0o600 });
+    }, /endpoint must be https:\/\/host with no path/u],
+    ["an endpoint with a path", () => {
+      writeFileSync(join(work, "creds", "offsite-s3"),
+        credentialFile(s3.port, WRITE_KEY).replace(/(endpoint=\S+)/u, "$1/bucket"), { mode: 0o600 });
+    }, /endpoint must be https/u],
+    ["an unknown setting", () => {
+      writeFileSync(join(work, "creds", "offsite-s3"), credentialFile(s3.port, WRITE_KEY) + "prefix=x\n", { mode: 0o600 });
+    }, /has an unknown setting\.$/mu],
+    ["a setting given twice", () => {
+      writeFileSync(join(work, "creds", "offsite-s3"), credentialFile(s3.port, WRITE_KEY) + "region=eu-central-003\n",
+        { mode: 0o600 });
+    }, /sets region twice/u],
+    ["a line that is not name=value", () => {
+      writeFileSync(join(work, "creds", "offsite-s3"), credentialFile(s3.port, WRITE_KEY) + WRITE_KEY.secret + "\n",
+        { mode: 0o600 });
+    }, /not name=value/u],
+    ["no secret", () => {
+      writeFileSync(join(work, "creds", "offsite-s3"),
+        credentialFile(s3.port, WRITE_KEY).replace(/secret_access_key=.*\n/u, ""), { mode: 0o600 });
+    }, /storage secret is missing or malformed/u],
+    ["a secret that could break out of curl's quoting", () => {
+      writeFileSync(join(work, "creds", "offsite-s3"),
+        credentialFile(s3.port, WRITE_KEY).replace(WRITE_KEY.secret, 'synthetic"\\injected-secret'), { mode: 0o600 });
+    }, /storage secret is missing or malformed/u],
+    ["a state directory that is a link", () => {
+      mkdirSync(join(work, "real-state"), { mode: 0o700 });
+      symlinkSync(join(work, "real-state"), state());
+    }, /real, absolute state directory/u],
+    ["a state directory others can enter", () => { mkdirSync(state(), { mode: 0o755 }); chmodSync(state(), 0o755); },
+      /state directory must be root-owned, mode 0700/u],
+  ];
+  it.each(configurations)("refuses %s before touching the database or the bucket", async (_, change, message) => {
+    const extra = change() ?? {};
+    const result = await backup(extra);
+    expectRefused(result, message);
+    expect(argv()).not.toMatch(/^(?:docker|pg_dump) |^curl (?!--version$)/mu);
+    expectNoSecrets(result.stdout, result.stderr);
+  });
+
+  // A file mode 0600 that belongs to someone else: made with chown when the tests run as root, otherwise one of the
+  // host's own root-only files. Only the ownership check can refuse it.
+  const foreign: string | null = (() => {
+    if (process.getuid?.() === 0) return "chown";
+    const listed = (directory: string, pattern: RegExp) =>
+      (existsSync(directory) ? readdirSync(directory).filter((name) => pattern.test(name)).map((name) => join(directory, name)) : []);
+    return [...listed("/etc/ssh", /^ssh_host_.*_key$/u), ...listed("/boot", /^System\.map/u)].find((file) => {
+      try {
+        const info = statSync(file);
+        return info.isFile() && (info.mode & 0o077) === 0 && info.uid !== process.getuid?.();
+      } catch { return false; }
+    }) ?? null;
+  })();
+  it.skipIf(foreign === null)("refuses a secret file that another user owns, even with mode 0600", async () => {
+    let recipients = join(work, "cfg", "recipient");
+    if (foreign === "chown") chownSync(recipients, 65534, 65534);
+    else recipients = foreign!;
+    expect(statSync(recipients).mode & 0o077).toBe(0);
+    const result = await backup({ ASKRIGOR_OFFSITE_BACKUP_RECIPIENTS: recipients });
+    expectRefused(result, /^The age recipient file must be a root-owned regular file with mode 0600\.$/mu);
+    expect(argv()).not.toMatch(/^(?:docker|pg_dump) |^curl (?!--version$)/mu);
+  });
+});
+
+describe("what the copy leaves out", () => {
+  const script = read("infra/living-evidence-production/offsite-backup.sh");
+  const list = (name: string, text = script) => {
+    const match = new RegExp(`^${name}=\\(([^)]*)\\)`, "mu").exec(text);
+    if (match === null) throw new Error(`${name} not found`);
+    return match[1]!.trim().split(/\s+/u);
+  };
+  const section = (text: string, heading: string) => {
+    const lines = text.split("\n");
+    const start = lines.findIndex((line) => line.startsWith(heading));
+    if (start < 0) throw new Error(`no section ${heading}`);
+    const level = /^#+/u.exec(heading)![0].length;
+    const end = lines.findIndex((line, index) => index > start && /^#+ /u.test(line) && /^#+/u.exec(line)![0].length <= level);
+    return lines.slice(start, end < 0 ? undefined : end).join("\n");
+  };
+  // Each documented promise to keep a log's table data out of logical backups, in the section of the table it means.
+  const PROMISES: Array<{ doc: string; heading: string; sentence: string; tables: string[] }> = [
+    { doc: PRIVACY_MAP, heading: "## Research tool error log", sentence: "Logical backups exclude the table's data",
+      tables: ["living_evidence.research_error_log"] },
+    { doc: PRIVACY_MAP, heading: "## Opt-in full MCP call log", sentence: "This table is unlogged and excluded from logical backups",
+      tables: ["living_evidence.research_full_call_log"] },
+    { doc: PRIVACY_MAP, heading: "## My research record", sentence: "Diagnostic rows and these markers are excluded from logical backups",
+      tables: ["living_evidence.research_full_call_log_erasures"] },
+    { doc: README, heading: "### Research error log", sentence: "--exclude-table-data=living_evidence.research_error_log",
+      tables: ["living_evidence.research_error_log"] },
+    { doc: README, heading: "#### Sign-in diagnostics and full call log",
+      sentence: "Verify logical backups exclude table data for both tables",
+      tables: ["living_evidence.research_error_log", "living_evidence.research_full_call_log"] },
+    { doc: README, heading: "#### Private research record",
+      sentence: "--exclude-table-data=living_evidence.research_full_call_log_erasures",
+      tables: ["living_evidence.research_full_call_log_erasures"] },
+  ];
+  // A promise about files outside PostgreSQL, which this copy never reads.
+  const NOT_DATABASE = ["it is excluded from backups, removed by the bounded expiry sweep"];
+  // This feature's own sections restate the list; the last test below checks that they match it.
+  const OWN_SECTION = "## Off-server locked daily copy (owner decision 501b)";
+  const OWN_MAP_SECTION = "## Off-server locked daily copy (owner decision 501b; built, not installed)";
+
+  it("keeps out exactly the tables whose table data the privacy data map and the runbook promise to keep out of backups", () => {
+    const promised = new Set<string>();
+    for (const { doc, heading, sentence, tables } of PROMISES) {
+      const text = section(read(doc), heading);
+      expect(text, `${doc} ${heading}`).toContain(sentence);
+      for (const table of tables) {
+        expect(text, `${heading} names ${table}`).toContain(table.split(".")[1]);
+        promised.add(table);
+      }
+    }
+    expect(new Set(list("excluded_table_data"))).toEqual(promised);
+    expect(list("excluded_table_data")).toEqual(EXCLUDED);
+    // The restore carries the same list, so it can refuse a manifest that names fewer.
+    expect(list("excluded_table_data", read("infra/living-evidence-production/restore-offsite-backup.sh")))
+      .toEqual(list("excluded_table_data"));
+  });
+
+  it("finds no other promise to keep something out of backups in the privacy page, the privacy data map or the runbook", () => {
+    const phrase = /exclud\w* (?:\w+ )?from (?:[\w-]+ )*backups?|backups? exclude|exclude-table-data|(?:out|kept out|stays? out) of (?:\w+ )*backups?/iu;
+    const known = [...PROMISES.map(({ sentence }) => sentence), ...NOT_DATABASE];
+    for (const doc of [PRIVACY_MAP, PRIVACY_PAGE, README]) {
+      let text = read(doc);
+      if (doc === README) text = text.replace(section(text, OWN_SECTION), "");
+      if (doc === PRIVACY_MAP) text = text.replace(section(text, OWN_MAP_SECTION), "");
+      if (doc === PRIVACY_PAGE) text = text.replace(/<[^>]+>/gu, " ");
+      const sentences = text.split(/(?<=[.!?])\s+/u).filter((sentence) => phrase.test(sentence));
+      for (const sentence of sentences) {
+        expect(known.some((promise) => sentence.includes(promise)), `${doc}: an unlisted backup promise: ${sentence}`)
+          .toBe(true);
+      }
+    }
+  });
+
+  it("covers every exclusion the runbook asks of a logical backup and every unlogged log table in the migrations", () => {
+    const listed = new Set(list("excluded_table_data"));
+    for (const [, table] of read(README).matchAll(/--exclude-table-data=([a-z_]+\.[a-z_]+)/gu)) {
+      expect(listed.has(table!), table).toBe(true);
+    }
+    const migrations = path("packages/evidence-repository/migrations");
+    for (const file of readdirSync(migrations).filter((name) => name.endsWith(".sql"))) {
+      for (const [, table] of readFileSync(join(migrations, file), "utf8")
+        .matchAll(/CREATE UNLOGGED TABLE(?: IF NOT EXISTS)? (?:__SCHEMA__\.)?([a-z_]+)/gu)) {
+        expect(listed.has(`living_evidence.${table}`), `${file}: ${table!}`).toBe(true);
+      }
+    }
+  });
+
+  it("names the same leave-outs in its runbook section, and dumps the one database Compose defines", () => {
+    const own = section(read(README), OWN_SECTION);
+    const named = own.split("\n").find((line) => line.startsWith("- The copy leaves out the table data of"));
+    expect(named).toBeDefined();
+    expect([...named!.matchAll(/`(living_evidence\.[a-z_]+)`/gu)].map(([, table]) => table)).toEqual(EXCLUDED);
+    const mapped = section(read(PRIVACY_MAP), OWN_MAP_SECTION).split("\n").find((line) => line.includes("It leaves out the table data"));
+    expect([...mapped!.matchAll(/`(research_[a-z_]+)`/gu)].map(([, table]) => `living_evidence.${table}`)).toEqual(EXCLUDED);
+    const compose = read("infra/living-evidence-production/compose.yaml");
+    expect([...compose.matchAll(/^\s+image: postgres:/gmu)]).toHaveLength(1);
+    expect([...compose.matchAll(/^\s+POSTGRES_DB: (\S+)$/gmu)].map(([, name]) => name)).toEqual(list("databases"));
+  });
+
+  it("quotes, in the activation step, every privacy statement that turning the copy on makes untrue", () => {
+    const flat = (text: string) => text.replace(/\s+/gu, " ");
+    const activation = flat(section(read(README), "### Turning it on: the statements that change"));
+    const map = read(PRIVACY_MAP);
+    // The shared-answers directory holds files outside PostgreSQL, which the copy never reads.
+    const staysTrue = ["AskRigor makes no automatic off-host backup of this directory"];
+    const found: string[] = [];
+    for (const text of [map.replace(section(map, OWN_MAP_SECTION), ""), read(PRIVACY_PAGE).replace(/<[^>]+>/gu, " ")]) {
+      for (const [fragment] of flat(text).matchAll(/[^.;|,:]*off-host backup[^.;|,:]*/giu)) {
+        if (!staysTrue.includes(fragment.trim())) found.push(fragment.trim());
+      }
+    }
+    expect(found.length).toBeGreaterThanOrEqual(10);
+    for (const statement of found) expect(activation, statement).toContain(`"${statement}"`);
+  });
+});
+
+describe("the freshness check and the alert", () => {
+  const unit = (name: string) => read(`deploy/systemd/${name}`);
+  const alert = "askrigor-offsite-backup-alert.service";
+
+  it("runs daily at 03:10 UTC after the 02:15 export, catches up after downtime and is installed switched off", () => {
+    const timer = unit("askrigor-offsite-backup.timer").split("\n");
+    expect(timer.filter((line) => line.startsWith("OnCalendar="))).toEqual(["OnCalendar=*-*-* 03:10:00 UTC"]);
+    expect(timer).toEqual(expect.arrayContaining(["Persistent=true", "Unit=askrigor-offsite-backup.service",
+      "WantedBy=timers.target"]));
+    expect(read("deploy/systemd/askrigor-research-record-export.timer")).toContain("OnCalendar=*-*-* 02:15:00 UTC");
+    const service = unit("askrigor-offsite-backup.service").split("\n");
+    expect(service).toEqual(expect.arrayContaining([
+      "Type=oneshot", "User=root", "Group=root", "UMask=0077", "StateDirectory=askrigor-offsite-backup",
+      "StateDirectoryMode=0700", "LoadCredential=offsite-s3:/etc/askrigor/offsite-backup-s3",
+      "ExecStart=/opt/askrigor/living-evidence/offsite-backup.sh", "OnFailure=" + alert, "ProtectSystem=strict",
+      "NoNewPrivileges=yes", "CapabilityBoundingSet=", "RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6",
+    ]));
+    expect(service.join("\n")).not.toMatch(/PrivateNetwork=yes|TEST_OWNER_UID|issue-token/u);
+    // The unit loads the credential from the file whose permissions the script checks.
+    expect(read("infra/living-evidence-production/offsite-backup.sh"))
+      .toContain("credential_source=${ASKRIGOR_OFFSITE_BACKUP_CREDENTIAL_SOURCE:-/etc/askrigor/offsite-backup-s3}");
+    // Nothing enables itself: the release installs the units and the operator starts the timers after the first restore.
+    for (const name of readdirSync(path("deploy/systemd")).filter((file) => file.startsWith("askrigor-offsite-backup"))) {
+      expect(unit(name)).not.toMatch(/^(Also|Alias)=/mu);
+      if (name.endsWith(".service")) expect(unit(name)).not.toContain("[Install]");
+    }
+  });
+
+  it("sends both a failed copy and a stale one to the separate issue reporter, which alone holds the issue token", () => {
+    const check = unit("askrigor-offsite-backup-freshness.service");
+    expect(check).toContain("OnFailure=" + alert);
+    expect(check).toContain("PrivateNetwork=yes");
+    expect(check).toContain("ExecStart=/opt/askrigor/living-evidence/monitor-offsite-backup.sh check");
+    expect(check).not.toContain("LoadCredential");
+    const timer = unit("askrigor-offsite-backup-freshness.timer");
+    expect(timer).toContain("OnCalendar=*-*-* *:40:00 UTC");
+    expect(timer).toContain("Persistent=true");
+    expect(unit(alert)).toContain("LoadCredential=issue-token:/etc/askrigor/research-record-backup-issue-token");
+    expect(unit(alert)).toContain("ExecStart=/opt/askrigor/living-evidence/monitor-offsite-backup.sh alert");
+    expect(unit(alert)).toContain("Restart=on-failure");
+  });
+
+  it("fails for a missing, malformed, future or more than 27-hour-old stamp, not for a run within its 3 hours", () => {
+    const seconds = 1_800_000_000;
+    writeFileSync(join(work, "bin", "date"), `#!/bin/sh\necho ${seconds}\n`, { mode: 0o700 });
+    mkdirSync(state(), { mode: 0o700 });
+    const check = () => spawnSync("bash", [MONITOR, "check"], { encoding: "utf8",
+      env: { ...process.env, PATH: `${join(work, "bin")}:${process.env.PATH}`, ASKRIGOR_OFFSITE_BACKUP_STATE: state() } }).status;
+    expect(check()).toBe(1);
+    writeFileSync(join(state(), "last-success"), "not a time\n");
+    expect(check()).toBe(1);
+    const age = (secondsOld: number) => {
+      writeFileSync(join(state(), "last-success"), `${seconds - secondsOld}\n2026-12-13T031002Z\n`);
+      return check();
+    };
+    // The check at 05:40 UTC while the 03:10 run is 2.5 hours into its 3 hours: 26.5 hours since the last start.
+    expect(age(26.5 * 3600)).toBe(0);
+    expect(age(27 * 3600)).toBe(0);
+    expect(age(27 * 3600 + 1)).toBe(1);
+    expect(age(-60)).toBe(1);
+  });
+
+  it("opens one fixed issue per incident, retries a failed post and sends no stamp, run or credential", () => {
+    const sent = join(work, "request");
+    const code = join(work, "status");
+    writeFileSync(join(work, "bin", "curl"), '#!/bin/sh\ncat >/dev/null\nprintf "%s\\n" "$@" >> "$REQUEST"\ncat "$STATUS"\n',
+      { mode: 0o700 });
+    mkdirSync(join(work, "alert"), { mode: 0o700 });
+    mkdirSync(state(), { mode: 0o700 });
+    writeFileSync(join(work, "creds", "issue-token"), "synthetic-only-token");
+    writeFileSync(join(state(), "last-success"), "1797131402\n2026-12-13T031002Z\n");
+    const send = () => spawnSync("bash", [MONITOR, "alert"], { env: { ...process.env,
+      PATH: `${join(work, "bin")}:${process.env.PATH}`, REQUEST: sent, STATUS: code, ASKRIGOR_OFFSITE_BACKUP_STATE: state(),
+      STATE_DIRECTORY: join(work, "alert"), CREDENTIALS_DIRECTORY: join(work, "creds") } }).status;
+    writeFileSync(code, "503");
+    expect(send()).toBe(1);
+    writeFileSync(code, "201");
+    expect(send()).toBe(0);
+    expect(send()).toBe(0);
+    const first = readFileSync(sent, "utf8");
+    expect(first.match(/https:\/\/api\.github\.com\/repos\/u-dont-existDOTcom\/AskRigor\/issues/gu)).toHaveLength(2);
+    expect(first).toContain('"title":"Off-server backup needs an operator check"');
+    expect(first).not.toMatch(/synthetic-only-token|1797131402|2026-12-13T031002Z/u);
+    writeFileSync(join(state(), "last-success"), "1797217802\n2026-12-14T031002Z\n");
+    expect(send()).toBe(0);
+    expect(readFileSync(sent, "utf8").length).toBeGreaterThan(first.length);
+  });
+
+  it("reports a copy's new size or free-space warning once, as its own incident, and a later failure after it", () => {
+    const sent = join(work, "request");
+    writeFileSync(join(work, "bin", "curl"), '#!/bin/sh\ncat >/dev/null\nprintf "%s\\n" "$@" >> "$REQUEST"\necho 201\n',
+      { mode: 0o700 });
+    mkdirSync(join(work, "alert"), { mode: 0o700 });
+    mkdirSync(state(), { mode: 0o700 });
+    writeFileSync(join(work, "creds", "issue-token"), "synthetic-only-token");
+    writeFileSync(join(state(), "last-success"), "1797131402\n2026-12-13T031002Z\n");
+    writeFileSync(join(state(), "warnings"), "1797131402\nsize\n");
+    const send = () => {
+      const before = existsSync(sent) ? readFileSync(sent, "utf8") : "";
+      const status = spawnSync("bash", [MONITOR, "alert"], { env: { ...process.env,
+        PATH: `${join(work, "bin")}:${process.env.PATH}`, REQUEST: sent, ASKRIGOR_OFFSITE_BACKUP_STATE: state(),
+        STATE_DIRECTORY: join(work, "alert"), CREDENTIALS_DIRECTORY: join(work, "creds") } }).status;
+      const posted = (existsSync(sent) ? readFileSync(sent, "utf8") : "").slice(before.length);
+      return { status, posted };
+    };
+    // The run that raised the warning ended with status 3: one warning issue.
+    const warning = send();
+    expect(warning.status).toBe(0);
+    expect(warning.posted).toContain("passed half of its single-upload size limit or the server had less than twice");
+    // The next run fails and leaves the same last success: a failure issue all the same, then nothing more.
+    const failure = send();
+    expect(failure.posted).toContain("copy or its 27-hour freshness check failed");
+    expect(send().posted).toBe("");
+    for (const text of [warning.posted, failure.posted]) {
+      expect(text).toContain('"title":"Off-server backup needs an operator check"');
+      expect(text).not.toMatch(/synthetic-only-token|1797131402|2026-12-13T031002Z|2500000001/u);
+    }
+  });
+});
+
+describe("restoring on a trusted machine", () => {
+  const RUN = "2026-12-13T031002Z";
+  const made = async () => {
+    expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
+    s3.requests.length = 0;
+    writeFileSync(join(work, "argv.log"), "");
+  };
+  const args = (target = "restore_check") => ["restore", join(work, "cfg", "read"), join(work, "cfg", "identity"), RUN, target];
+
+  it("lists only complete copies, downloads one with the read key, checks it and streams it unlocked into pg_restore",
+    { timeout: 60_000 }, async () => {
+      await made();
+      s3.objects.set("daily/2026-12-14T031002Z/askrigor_living_evidence.pgdump.age", Buffer.from("no manifest yet"));
+      const listed = await restore(["list", join(work, "cfg", "read")]);
+      expect(listed).toMatchObject({ status: 0, stdout: `${RUN}\n`, stderr: "" });
+      const result = await restore(args());
+      expect(result.stderr).toBe("");
+      expect(result.status).toBe(0);
+      expect(result.stdout).toBe(`Restored copy ${RUN} of askrigor_living_evidence into restore_check: 148 tables, `
+        + "latest migration 0057_research_save_lock_wait, and the 3 logs that stay out of backups are empty.\n"
+        + "The recovery database holds private research data. Remove the container when the check is done.\n");
+      expect(readFileSync(join(work, "restored.bin"), "utf8")).toBe(plain);
+      expect(readFileSync(join(work, "pg_restore.args"), "utf8").trim().split("\n")).toEqual([
+        "--username=postgres", "--dbname=restore_check", "--no-owner", "--no-privileges", "--exit-on-error",
+        "--single-transaction",
+      ]);
+      expect(s3.requests.every(({ method, problem }) => method === "GET" && problem === null)).toBe(true);
+      // Every download has an overall time limit, not only one for connecting.
+      expect(argv()).toMatch(/^curl --disable --config - .* --connect-timeout 30 --max-time 10800 /mu);
+      expect(argv()).not.toMatch(/^curl --disable (?!.* --max-time 10800 ).*$/mu);
+      expect(readdirSync(join(work, "tmp"))).toEqual([]);
+      expect(existsSync(join(work, "plain-on-disk"))).toBe(false);
+      expect((await restore(["restore", join(work, "cfg", "read"), join(work, "cfg", "identity"), "latest", "restore_two"]))
+        .status).toBe(0);
+      // age 1.0.0 is not refused (review 2, finding 3b).
+      expect((await restore(args("restore_three"), { AGE_VERSION: "v1.0.0" })).status).toBe(0);
+      expectNoSecrets(listed.stdout, listed.stderr, result.stdout, result.stderr);
+    });
+
+  it("refuses a damaged copy, a busy or wrong target, an old pg_restore and an exposed read key before restoring",
+    { timeout: 60_000 }, async () => {
+      await made();
+      const cases: Array<[string, () => NodeJS.ProcessEnv | void, RegExp, string[]?]> = [
+        ["a target that is not empty", () => ({ TARGET_RELATIONS: "12" }), /is not empty/u],
+        ["a target that does not exist", () => ({ TARGET_EXISTS: "0" }), /Create the empty recovery database/u],
+        ["the maintenance database", () => undefined, /separate, empty recovery database/u, args("postgres")],
+        ["an older pg_restore", () => ({ PG_RESTORE_VERSION: "16.4" }), /older than the pg_dump/u],
+        ["a read key others can read", () => { chmodSync(join(work, "cfg", "read"), 0o644); }, /mode 0600/u],
+        ["a curl older than 7.87", () => ({ CURL_VERSION: "7.86.0" }), /needs curl 7\.87 or newer/u],
+        ["a manifest from another run", () => {
+          for (const name of ["manifest.txt", "askrigor_living_evidence.pgdump.age"]) {
+            s3.objects.set(`daily/2026-12-14T031002Z/${name}`, s3.objects.get(`daily/${RUN}/${name}`)!);
+          }
+        }, /^The manifest belongs to another run\.$/mu,
+          ["restore", join(work, "cfg", "read"), join(work, "cfg", "identity"), "2026-12-14T031002Z", "restore_check"]],
+        ["a run that is not there", () => undefined, /HTTP status 404/u,
+          ["restore", join(work, "cfg", "read"), join(work, "cfg", "identity"), "2026-12-01T031002Z", "restore_check"]],
+        ["the write key", () => { writeFileSync(join(work, "cfg", "read"), credentialFile(s3.port, WRITE_KEY), { mode: 0o600 }); },
+          /HTTP status 403/u],
+        ["a damaged copy", () => {
+          const key = `daily/${RUN}/askrigor_living_evidence.pgdump.age`;
+          const object = Buffer.from(s3.objects.get(key)!);
+          object[object.length - 1] ^= 1;
+          s3.objects.set(key, object);
+        }, /SHA-256 does not match its manifest/u],
+        ["a manifest that leaves out one of the three logs", () => {
+          const key = `daily/${RUN}/manifest.txt`;
+          s3.objects.set(key, Buffer.from(s3.objects.get(key)!.toString("utf8")
+            .replace("excluded-table-data living_evidence.research_full_call_log_erasures\n", "")));
+        }, /^The manifest does not list living_evidence\.research_full_call_log_erasures among the logs left out of the copy\./mu],
+      ];
+      for (const [name, change, message, given] of cases) {
+        writeFileSync(join(work, "cfg", "read"), credentialFile(s3.port, READ_KEY), { mode: 0o600 });
+        chmodSync(join(work, "cfg", "read"), 0o600);
+        const extra = change() ?? {};
+        rmSync(join(work, "restored.bin"), { force: true });
+        const result = await restore(given ?? args(), extra);
+        expect(result.status, name).toBe(1);
+        expect(result.stderr, name).toMatch(message);
+        expect(existsSync(join(work, "restored.bin")), name).toBe(false);
+        expect(readdirSync(join(work, "tmp")), name).toEqual([]);
+        expectNoSecrets(result.stdout, result.stderr);
+      }
+    });
+
+  it("restores a copy of a database that lacks some of the left-out logs, and says which", { timeout: 60_000 }, async () => {
+    await made();
+    const result = await restore(args(), {
+      ABSENT_TABLES: "living_evidence.research_full_call_log living_evidence.research_full_call_log_erasures" });
+    expect(result.stderr).toBe("");
+    expect(result.status).toBe(0);
+    expect(result.stdout.split("\n")[0]).toBe(`Restored copy ${RUN} of askrigor_living_evidence into restore_check: `
+      + "148 tables, latest migration 0057_research_save_lock_wait, and the logs that stay out of backups are empty or "
+      + "not in this copy (not in it: living_evidence.research_full_call_log, "
+      + "living_evidence.research_full_call_log_erasures).");
+  });
+
+  it("refuses a restore that held log rows the copy should have left out", { timeout: 60_000 }, async () => {
+    await made();
+    const result = await restore(args(), { EXCLUDED_ROWS: "1" });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toMatch(/holds rows of living_evidence\.research_error_log, which should stay out of backups/u);
+  });
+});
+
+describe("recovering after a break-in on the server", () => {
+  // Two genuine runs, then what whoever holds the server's key can still do: hide every copy of the first run, add
+  // newer versions of the second run's files and add a fake later run. Object Lock keeps the versions the server wrote.
+  const R1 = "2026-12-13T031002Z";
+  const R2 = "2026-12-14T031002Z";
+  const FAKE = "2026-12-15T031002Z";
+  const E2 = 1797217802;
+  const BREAK_IN = 1797260000;
+  const DATA = "askrigor_living_evidence.pgdump.age";
+  const at = (epoch: number) => { s3.objects.now = () => epoch * 1000; };
+  const stamp = (time: number) => new Date(time).toISOString().replace(/\.\d+Z$/u, "Z");
+  const lockedLength = Buffer.byteLength("age-encryption.org/v1 synthetic stub\n" + rot13(plain));
+  const forgedPlain = "PGDMP forged by whoever holds the server key\n";
+  const forged = Buffer.from("age-encryption.org/v1 synthetic stub\n" + rot13(forgedPlain));
+  const forgedManifest = (run: string) => ["askrigor-offsite-backup 1", `run ${run}`, "created 2026-12-15T03:10:02Z",
+    "pg_dump 17.6", ...EXCLUDED.map((table) => `excluded-table-data ${table}`),
+    `file askrigor_living_evidence ${DATA} ${forged.length} ${sha256(forged)}`, ""].join("\n");
+  const version = (key: string, nth = 0) =>
+    s3.objects.history.filter((entry) => entry.key === key && entry.body !== null)[nth]!.versionId;
+
+  async function attacked() {
+    at(1797131402 + 3);
+    expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
+    // A same-size version inside the second run's window that is not the copy, so only its SHA-256 tells them apart.
+    at(E2 + 1);
+    s3.objects.set(`daily/${R2}/${DATA}`, Buffer.alloc(lockedLength, "x"));
+    at(E2 + 3);
+    expect((await backup({ FAKE_EPOCH: String(E2) })).status).toBe(0);
+    at(BREAK_IN);
+    s3.objects.delete(`daily/${R1}/${DATA}`);
+    at(BREAK_IN + 1);
+    s3.objects.delete(`daily/${R1}/manifest.txt`);
+    at(BREAK_IN + 2);
+    s3.objects.set(`daily/${R2}/${DATA}`, forged);
+    at(BREAK_IN + 3);
+    s3.objects.set(`daily/${R2}/manifest.txt`, Buffer.from(forgedManifest(R2)));
+    at(BREAK_IN + 4);
+    s3.objects.set(`daily/${FAKE}/${DATA}`, forged);
+    at(BREAK_IN + 5);
+    s3.objects.set(`daily/${FAKE}/manifest.txt`, Buffer.from(forgedManifest(FAKE)));
+    s3.requests.length = 0;
+    writeFileSync(join(work, "argv.log"), "");
+  }
+  const read = () => join(work, "cfg", "read");
+  const identity = () => join(work, "cfg", "identity");
+
+  it("shows that the current listing and latest then lead to the fake run", { timeout: 60_000 }, async () => {
+    await attacked();
+    expect(await restore(["list", read()])).toMatchObject({ status: 0, stdout: `${R2}\n${FAKE}\n` });
+    const latest = await restore(["restore", read(), identity(), "latest", "restore_check"]);
+    expect(latest.status).toBe(0);
+    expect(readFileSync(join(work, "restored.bin"), "utf8")).toBe(forgedPlain);
+  });
+
+  // All on one line, as Amazon sends it, and one tag per line with indentation, as Backblaze's API page prints it.
+  const LAYOUTS: Array<[string, (xml: string) => string]> = [["on one line", (xml) => xml],
+    ["indented, one tag per line", indentXml]];
+
+  it.each(LAYOUTS)("lists every version and hide marker, page by page, oldest upload first, from a listing %s",
+    { timeout: 60_000 }, async (_, layout) => {
+    await attacked();
+    s3.versionLayout.rewrite = layout;
+    s3.versionPage.size = 3;
+    const result = await restore(["versions", read()]);
+    expect(result.stderr).toBe("");
+    expect(result.status).toBe(0);
+    const latest = new Map(s3.objects.history.map((entry) => [entry.key, entry.versionId]));
+    expect(result.stdout).toBe(["RUN OBJECT UPLOADED STATE VERSION BYTES", ...s3.objects.history.map((entry) => {
+      const [, run, object] = entry.key.split("/");
+      const state = entry.body === null ? "hide-marker" : latest.get(entry.key) === entry.versionId ? "current" : "older";
+      return [run, object, stamp(entry.lastModified), state, entry.versionId, entry.body?.length ?? "-"].join(" ");
+    }), ""].join("\n"));
+    const pages = s3.requests.filter(({ path }) => path.includes("versions"));
+    expect(pages.length).toBe(Math.ceil(s3.objects.history.length / 3));
+    expect(pages.slice(1).every(({ path }) => path.includes("key-marker=") && path.includes("version-id-marker="))).toBe(true);
+    expect(s3.requests.every(({ method, problem }) => method === "GET" && problem === null)).toBe(true);
+    // One run alone: its two versions, then the two hide markers the intruder added.
+    const one = await restore(["versions", read(), R1]);
+    const r1 = s3.objects.history.filter(({ key }) => key.startsWith(`daily/${R1}/`));
+    expect(one.stdout.trim().split("\n").slice(1)).toEqual(r1.map((entry, index) => [R1, entry.key.split("/")[2],
+      stamp(entry.lastModified), index < 2 ? "older" : "hide-marker", entry.versionId, entry.body?.length ?? "-"].join(" ")));
+    expectNoSecrets(result.stdout, result.stderr, one.stdout, one.stderr);
+  });
+
+  it.each(LAYOUTS)("restores a named run's own versions, past its hide markers and newer versions, from a listing %s",
+    { timeout: 60_000 }, async (_, layout) => {
+    await attacked();
+    s3.versionLayout.rewrite = layout;
+    const first = await restore(["restore-version", read(), identity(), R1, version(`daily/${R1}/manifest.txt`),
+      "restore_check"]);
+    expect(first.stderr).toBe("");
+    expect(first.status).toBe(0);
+    expect(first.stdout).toMatch(new RegExp(`^Restored copy ${R1} of askrigor_living_evidence into restore_check: `, "u"));
+    expect(readFileSync(join(work, "restored.bin"), "utf8")).toBe(plain);
+    s3.requests.length = 0;
+    rmSync(join(work, "restored.bin"));
+    const second = await restore(["restore-version", read(), identity(), R2, version(`daily/${R2}/manifest.txt`),
+      "restore_two"]);
+    expect(second.status).toBe(0);
+    expect(readFileSync(join(work, "restored.bin"), "utf8")).toBe(plain);
+    // The same-size stand-in was fetched and rejected by its SHA-256; the forged newer version was never fetched.
+    const fetched = s3.requests.filter(({ path }) => path.includes(`/daily/${R2}/${DATA}?versionId=`)).map(({ path }) =>
+      decodeURIComponent(path.split("versionId=")[1]!));
+    expect(fetched).toEqual([version(`daily/${R2}/${DATA}`, 0), version(`daily/${R2}/${DATA}`, 1)]);
+    expect(readdirSync(join(work, "tmp"))).toEqual([]);
+    expectNoSecrets(first.stdout, first.stderr, second.stdout, second.stderr);
+  });
+
+  it("stops at a listing entry it cannot read, and reports, without listing them, names the server never writes",
+    { timeout: 60_000 }, async () => {
+    await attacked();
+    s3.objects.set("daily/notes.txt", Buffer.from("parked by whoever holds the server key"));
+    const reported = await restore(["versions", read()]);
+    expect(reported.status).toBe(0);
+    expect(reported.stderr).toBe(
+      "Left out of the list: 1 versions or hide markers under daily/ with names the server never writes.\n");
+    expect(reported.stdout).not.toContain("notes.txt");
+    expect(reported.stdout.trim().split("\n")).toHaveLength(1 + s3.objects.history.length - 1);
+    // One entry without its size, in either layout: the command stops instead of listing the rest as if it were all.
+    for (const [, layout] of LAYOUTS) {
+      s3.versionLayout.rewrite = (xml) => layout(xml.replace(/<Size>\d+<\/Size>/u, ""));
+      const damaged = await restore(["versions", read()]);
+      expect(damaged.status).toBe(1);
+      expect(damaged.stderr).toBe(`This script could not read 1 of the ${s3.objects.history.length} entries on a page `
+        + "of the bucket's version listing. Nothing was listed or restored.\n");
+      expect(damaged.stdout).toBe("");
+    }
+  });
+
+  it("takes a run whose server clock ran up to 15 minutes off, and one further off only with --clock-difference",
+    { timeout: 60_000 }, async () => {
+    // The server names each run by its own clock, here 14 and then 20 minutes fast; the bucket records the true time.
+    at(1797131402 - 14 * 60);
+    expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
+    at(E2 - 20 * 60);
+    expect((await backup({ FAKE_EPOCH: String(E2) })).status).toBe(0);
+    const fast = await restore(["restore-version", read(), identity(), R1, version(`daily/${R1}/manifest.txt`),
+      "restore_check"]);
+    expect(fast.stderr).toBe("");
+    expect(fast.status).toBe(0);
+    const further = (flags: string[]) => restore(["restore-version", ...flags, read(), identity(), R2,
+      version(`daily/${R2}/manifest.txt`), "restore_two"]);
+    const refused = await further([]);
+    expect(refused.status).toBe(1);
+    expect(refused.stderr).toMatch(/, 20 minutes outside the 3 hours in which the server makes run 2026-12-14T031002Z, and 15 minutes are allowed for the server's clock\. .* run again with --clock-difference=20\.$/mu);
+    const allowed = await further(["--clock-difference=20"]);
+    expect(allowed.stderr).toBe("");
+    expect(allowed.status).toBe(0);
+    expect((await further(["--clock-difference=many"])).stderr).toMatch(/whole number of minutes/u);
+  });
+
+  it("refuses a manifest version uploaded outside its run's window, a hide marker and an unknown version",
+    { timeout: 60_000 }, async () => {
+      await attacked();
+      const marker = s3.objects.history.find((entry) => entry.key === `daily/${R1}/manifest.txt` && entry.body === null)!;
+      const cases: Array<[string, string, RegExp]> = [
+        [R2, version(`daily/${R2}/manifest.txt`, 1),
+          /^That manifest version was uploaded at 2026-12-14T14:53:23Z, 524 minutes outside the 3 hours in which the server makes run 2026-12-14T031002Z, and 15 minutes are allowed for the server's clock\. Treat it as not written by the server\. Only if you know the server's clock was that far off when it made this run, run again with --clock-difference=524\.$/mu],
+        [FAKE, version(`daily/${FAKE}/manifest.txt`), /outside the 3 hours in which the server makes run/u],
+        [R1, marker.versionId, /^Run 2026-12-13T031002Z has no manifest version .+\. Pick one from the versions list\.$/mu],
+        [R1, "v9999+unknown/Q=", /has no manifest version/u],
+      ];
+      for (const [run, id, message] of cases) {
+        const result = await restore(["restore-version", read(), identity(), run, id, "restore_check"]);
+        expect(result.status, `${run} ${id}`).toBe(1);
+        expect(result.stderr).toMatch(message);
+        expect(existsSync(join(work, "restored.bin"))).toBe(false);
+      }
+    });
+});

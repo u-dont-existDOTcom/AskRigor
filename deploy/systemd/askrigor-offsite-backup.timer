@@ -1,0 +1,10 @@
+[Unit]
+Description=Send the locked off-server AskRigor database copy daily, after the 02:15 UTC research-record export
+
+[Timer]
+OnCalendar=*-*-* 03:10:00 UTC
+Persistent=true
+Unit=askrigor-offsite-backup.service
+
+[Install]
+WantedBy=timers.target
