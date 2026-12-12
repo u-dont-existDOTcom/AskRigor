@@ -225,11 +225,12 @@ function assembleDocument(source: TableFactsSource, tables: TableFactsTable[], b
   // Tables past the per-document table limit are not listed one by one; they count as limit_reached so the counts by
   // status still add up to the number found.
   statuses.limit_reached += beyond;
+  const partialTable = tables.some((table) => table.detail === "article_binding_limit" ||
+    table.refusals.some((refusal) => refusal.reason === "computation_limit"));
   return {
     version: TABLE_FACTS_VERSION,
     // A table limit, a document limit or a table that failed is said as such, never shown as full coverage (2.3).
-    status: statuses.limit_reached > 0 || statuses.failed > 0 || tables.some((table) =>
-      table.detail === "article_binding_limit") ? "incomplete" : "complete",
+    status: statuses.limit_reached > 0 || statuses.failed > 0 || partialTable ? "incomplete" : "complete",
     content_sha256: source.content_sha256, url: source.url, source_class: source.source_class, format: source.format,
     tables_found: tables.length + beyond, tables_beyond_limit: beyond, statuses,
     facts_total: tables.reduce((sum, table) => sum + table.facts.length, 0),

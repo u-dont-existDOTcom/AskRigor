@@ -724,6 +724,7 @@ describe("limits hold on hostile input", () => {
       bodies: [[["Outcome", "37 (0.0%)", "19 (12.8%)"]]] })]);
     expect(document.tables[0]!.refusals.some((refusal) => refusal.reason === "computation_limit" &&
       refusal.detail === "magnitude_limit")).toBe(true);
+    expect(document.status).toBe("incomplete");
     expect(facts(document, "risk_difference")).toHaveLength(0);
   });
 
@@ -733,6 +734,7 @@ describe("limits hold on hostile input", () => {
     expect(facts(document, "odds_ratio")).toHaveLength(0);
     expect(document.tables[0]!.refusals.some((refusal) => refusal.reason === "computation_limit" &&
       refusal.metric === "odds_ratio")).toBe(true);
+    expect(document.status).toBe("incomplete");
     expect(facts(document, "risk_difference")).toHaveLength(1);
     expect(ms).toBeLessThan(5_000);
   });
@@ -744,6 +746,7 @@ describe("limits hold on hostile input", () => {
     expect(facts(document, "ordered_score_statistic")).toHaveLength(0);
     expect(document.tables[0]!.refusals.some((refusal) => refusal.reason === "computation_limit" &&
       refusal.metric === "ordered_score_statistic")).toBe(true);
+    expect(document.status).toBe("incomplete");
     expect(ms).toBeLessThan(5_000);
   });
 

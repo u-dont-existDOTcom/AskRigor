@@ -206,6 +206,9 @@ change.
 
 ## Limits
 
+A computation limit on even one cell or metric makes the document `incomplete`. A table can still report
+`facts_computed` for the facts it produced. Its refusals identify the calculations that reached a limit.
+
 | Limit | Value | Past it |
 | --- | --- | --- |
 | HTML article elements per page, including nested articles | 32 | All tables are refused with `article_table_binding_unestablished` and detail `article_binding_limit`. The document is incomplete. The count is checked before reading any article for identity. Within the limit, only outermost articles are candidates. |
