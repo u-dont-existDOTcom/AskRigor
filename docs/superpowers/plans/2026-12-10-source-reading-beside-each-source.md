@@ -3,9 +3,10 @@
 Decided 10 December 2026 (owner answer 493: "493 1c 2b 3b"). The patches came from `578cc6fd`.
 GPT's finished branch included `main` at `b07cee28` and its plain-guidance first-result path; the review of 12
 December 2026 merged `main` on top each time it moved, last at `a5d53e88` (`git log --merges` names each merge). On
-that tree two test files fail, and both are the fix round's first items. `tests/sense-check.test.ts` fails on every
-run: `full-protocol.ts` now imports `source-reading.ts`, which the sense check's pinned list of files does not hold.
-`tests/final-check-panel.test.ts` fails in 14 tests only when `ASKRIGOR_EXPLORER_BASE` names `main`, as GitHub's pull
+that tree two test files failed, and the fix round of 12 December 2026 settled both (commits `0d458651`, `8f57f403`
+and `29894d43`). `tests/sense-check.test.ts` failed on every run: `full-protocol.ts` imported `source-reading.ts`,
+which the sense check's pinned list of files does not hold; the bracket's form is now defined in `full-protocol.ts`.
+`tests/final-check-panel.test.ts` failed in 14 tests only when `ASKRIGOR_EXPLORER_BASE` names `main`, as GitHub's pull
 request run sets it (`.github/workflows/ci.yml`) and no laptop gate did: those tests require the final check's
 result to equal `main`'s, and W55 changes it on purpose in four places (the check's description, the sentence on
 `StudyReadDepthDisclosure`, the new `own_reading` field, and ", not audited" in the reading words it names). Nothing

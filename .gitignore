@@ -11,3 +11,5 @@ task-10-report.md
 task-11-report.md
 # Discovery bench local AI budget ledger
 .discovery-bench-ai-budget.json
+# The evidence replay's temporary copy of main (tests/final-check-panel.test.ts); a killed run can leave it behind
+.explorer-replay-*/
