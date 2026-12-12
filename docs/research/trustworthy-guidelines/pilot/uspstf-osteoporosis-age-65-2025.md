@@ -1,8 +1,8 @@
 # Osteoporosis screening in women aged 65 or older
 
-The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies.
+The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies. AskRigor asks 12 questions: 2 about the panel's ties and 10 about how it worked.
 
-AskRigor checks 12 things about how advice like this is made. For this advice, 4 are shown in what the guideline's makers published and 8 are not (listed next). This says nothing about whether the advice itself is right.
+For this advice, 4 are met and 8 are not (listed next). This says nothing about whether the advice itself is right.
 
 - Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Can't tell
 
@@ -22,11 +22,11 @@ AskRigor checks 12 things about how advice like this is made. For this advice, 4
 
 - AskRigor could not place this guideline on the scale, because what was published does not show enough about everyone involved.
 
-**Can't tell**
+**Concern level: Can't tell (1 is the most concern, 5 the least)**
 
 What was published does not show which of the five levels applies.
 
-This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
+This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported). Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
 
 US Preventive Services Task Force · 2025 final recommendation statement · Published 2025-01-14 · United States · English. Last search for studies: 31 July 2024, when the reviewers last looked for new studies.
 
@@ -38,13 +38,13 @@ Who the advice is for: Women 65 years or older without known osteoporosis or a h
 
 Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? **Can't tell**
 
-The article summarises members’ forms. AskRigor could check only part of the public payment register. Together they do not cover every member up to the date of each form.
+The article summarises what members reported. AskRigor searched part of CMS Open Payments, the US government register of payments from health companies. Taken together, these records do not show whether every member was covered up to the date of their form.
 
 Did anyone on the panel also run, or pay for, a study this advice rests on? **Can't tell**
 
 Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
-## Ten questions about how the advice was made
+## How the panel worked
 
 - Does it say who the advice is for and which choices were compared? — Shown in the record. The statement describes the screening, what it was compared with and who it was for. This page covers only the group named above. [Final statement, Recommendation, p. E1](<#src-rec>) [Evidence report, Methods, p. E2](<#src-search>)
 - Does it say how and when the studies were searched for? — Shown in the record. The review explains which studies qualified, how the reviewers searched and when they last checked for new studies. [Evidence report, Methods, p. E2](<#src-search>)
@@ -55,133 +55,151 @@ Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 - Does it say who could vote and who stepped aside? — Not stated. The manual says who may vote. AskRigor could not find a final list of who voted or stepped aside on this advice. [Procedure manual 2023, §7.4, PDF p. 53](<#src-vote>) [Conflict of interest disclosures, p. E9](<#src-disclosures>)
 - Does it say who paid for the guideline and whether the payer could change it? — Shown, and it falls short. AHRQ helped develop and write the guideline. This falls short of the check that the funder had no part in developing it. AHRQ had no final say over approval. [Role of the funder/sponsor, p. E9](<#src-fund>) [Role of the funder/sponsor, p. E9](<#src-approval>)
 - Was it reviewed by outsiders, and are disagreements shown? — Not stated. The statement explains how public comments changed the draft. AskRigor could not tell who was eligible to decide on this advice or whether anyone disagreed. [Response to public comment, p. E8](<#src-comments>) [Procedure manual 2023, §7.4, PDF p. 53](<#src-vote>)
-- Is there a plan to keep the advice up to date? — Not stated. The edition and the date of the last search are public. The Task Force usually updates its advice every five years. That does not give a date for the next check of this edition. [Evidence report, Methods, p. E2](<#src-search>) [Procedure manual 2023, PDF p. 12](<#src-updates>)
+- Is there a plan to keep the advice up to date? — Not stated. The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition. [Evidence report, Methods, p. E2](<#src-search>) [Procedure manual 2023, PDF p. 12](<#src-updates>)
 
 ## Who wrote the advice, and who stepped aside
 
-AskRigor counts listed members as taking part in the decision unless the record says otherwise. The vote can still be unknown. Each count below covers listed payments, including money or goods for a workplace, research or another recipient. A form may group several fees together. A form and a payment register may describe the same payment. Totals add only the amounts shown, separately for each currency.
+AskRigor's note: AskRigor counts listed members in the decision unless the record says they did not take part in that decision. Each count below covers listed payments, including money or goods for a workplace, research or another recipient. A form may group several fees together. Amounts in a payment register may relate to a tie the person also reported on a form. Totals add only the amounts shown, separately for each currency.
 
-<details><summary>Wanda K. Nicholson — Task Force chair at publication · 0 payments listed</summary>
+<details><summary>Wanda K. Nicholson — Task Force chair at publication · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Wanda K. Nicholson — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Task Force members, p. E9](<#src-roster-nicholson>) [Announcement dated 12 March 2025](<#src-chair>)
-
-</details>
-
-<details><summary>Michael Silverstein — Task Force member · 0 payments listed</summary>
-
-- Michael Silverstein — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Task Force members, p. E9](<#src-roster-nicholson>) [Announcement dated 12 March 2025](<#src-chair>)
+- AskRigor read the whole form on which this person reported payments: no. [Task Force members, p. E9](<#src-roster-nicholson>) [Announcement dated 12 March 2025](<#src-chair>)
 
 </details>
 
-<details><summary>John B. Wong — Task Force member · 0 payments listed</summary>
+<details><summary>Michael Silverstein — Named Task Force member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- John B. Wong — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor read the whole form on which this person reported payments: no. [Task Force members, p. E9](<#src-roster-nicholson>)
 
 </details>
 
-<details><summary>David Chelmow — Task Force member · 0 payments listed</summary>
+<details><summary>John B. Wong — Named Task Force member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- David Chelmow — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor read the whole form on which this person reported payments: no. [Task Force members, p. E9](<#src-roster-nicholson>)
+
+</details>
+
+<details><summary>David Chelmow — Named Task Force member · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor read the whole form on which this person reported payments: no. [Task Force members, p. E9](<#src-roster-nicholson>)
 - David Chelmow — other link to the subject. Company or study: Women’s Preventive Services Initiative and American College of Obstetricians and Gynecologists. Dates: Disclosed January 2025; work dates not specified. Chaired committees involved in other osteoporosis guidance. The statement does not establish a prior personal position on this exact age-specific screening question. About the same illness or treatment as this advice: Can't tell. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The published statement of interests. [Conflict of interest disclosures, p. E9](<#src-chelmow>) [Task Force members, p. E9](<#src-roster-nicholson>)
 
 </details>
 
-<details><summary>Tumaini Rucker Coker — Task Force member · 0 payments listed</summary>
+<details><summary>Tumaini Rucker Coker — Named Task Force member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Tumaini Rucker Coker — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Task Force members, p. E9](<#src-roster-nicholson>)
-
-</details>
-
-<details><summary>Esa M. Davis — Task Force member · 0 payments listed</summary>
-
-- Esa M. Davis — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor read the whole form on which this person reported payments: no. [Task Force members, p. E9](<#src-roster-nicholson>)
 
 </details>
 
-<details><summary>Carlos Roberto Jaén — Task Force member · 0 payments listed</summary>
+<details><summary>Esa M. Davis — Named Task Force member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Carlos Roberto Jaén — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Task Force members, p. E9](<#src-roster-nicholson>)
-
-</details>
-
-<details><summary>Marie Krousel-Wood — Task Force member · 0 payments listed</summary>
-
-- Marie Krousel-Wood — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor read the whole form on which this person reported payments: no. [Task Force members, p. E9](<#src-roster-nicholson>)
 
 </details>
 
-<details><summary>Sei Lee — Task Force member · 1 payment listed · 1 with amount unknown</summary>
+<details><summary>Carlos Roberto Jaén — Named Task Force member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Sei Lee — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor read the whole form on which this person reported payments: no. [Task Force members, p. E9](<#src-roster-nicholson>)
+
+</details>
+
+<details><summary>Marie Krousel-Wood — Named Task Force member · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor read the whole form on which this person reported payments: no. [Task Force members, p. E9](<#src-roster-nicholson>)
+
+</details>
+
+<details><summary>Sei Lee — Named Task Force member · 1 payment listed · 1 with amount unknown</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor read the whole form on which this person reported payments: no. [Task Force members, p. E9](<#src-roster-nicholson>)
 - Sei Lee — other link to the subject. Company or study: US National Institute on Aging. Dates: At publication; the declaration does not give a payment date. Amount unknown. Public research grants reported outside the submitted work. About the same illness or treatment as this advice: No. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The published statement of interests. [Conflict of interest disclosures, p. E9](<#src-lee>) [Task Force members, p. E9](<#src-roster-nicholson>)
 
 </details>
 
-<details><summary>Li Li — Task Force member · 1 payment listed · USD 14.82 (US Dollar)</summary>
+<details><summary>Li Li — Named Task Force member · 1 payment listed · USD 14.82 (US Dollar)</summary>
 
-- Li Li — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Task Force members, p. E9](<#src-roster-nicholson>)
-- Li Li — paid to the person (money, travel, meals or gifts). Company or study: Novo Nordisk Inc. Dates: 01/10/2025. USD 14.82. CMS reports food and beverage, $14.82 for Ozempic. The listed product is a diabetes medicine, outside this screening question. About the same illness or treatment as this advice: No. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The US register gives the recipient, specialty, place, payer, product and amount. AskRigor could not find the date of the person’s form. [General payments, reporting year 2025, record 1188340607](<#src-cms-1188340607>) [Conflict of interest disclosures, p. E9](<#src-disclosures>) [Task Force members, p. E9](<#src-roster-nicholson>)
-
-</details>
-
-<details><summary>Carol M. Mangione — Task Force member · 0 payments listed</summary>
-
-- Carol M. Mangione — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor read the whole form on which this person reported payments: no. [Task Force members, p. E9](<#src-roster-nicholson>)
+- Li Li — paid to the person (money, travel, meals or gifts). Company or study: Novo Nordisk Inc. Dates: 01/10/2025. USD 14.82. CMS reports food and beverage, $14.82 for Ozempic. The listed product is a diabetes medicine, outside this screening question. About the same illness or treatment as this advice: No. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: CMS Open Payments gives the recipient, specialty, place, payer, product and amount. AskRigor did not obtain the date of the person’s form. [General payments, reporting year 2025, record 1188340607](<#src-cms-1188340607>) [Conflict of interest disclosures, p. E9](<#src-disclosures>) [Task Force members, p. E9](<#src-roster-nicholson>)
 
 </details>
 
-<details><summary>Gbenga Ogedegbe — Task Force member · 0 payments listed</summary>
+<details><summary>Carol M. Mangione — Named Task Force member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Gbenga Ogedegbe — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Task Force members, p. E9](<#src-roster-nicholson>)
-
-</details>
-
-<details><summary>Goutham Rao — Task Force member · 1 payment listed · USD 18.10 (US Dollar)</summary>
-
-- Goutham Rao — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Task Force members, p. E9](<#src-roster-nicholson>)
-- Goutham Rao — paid to the person (money, travel, meals or gifts). Company or study: Janssen Pharmaceuticals, Inc. Dates: 01/16/2024. USD 18.10. CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question. About the same illness or treatment as this advice: No. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The US register gives the recipient, specialty, place, payer, product and amount. AskRigor could not find the date of the person’s form. [General payments, reporting year 2024, record 1078127607](<#src-cms-1078127607>) [Conflict of interest disclosures, p. E9](<#src-disclosures>) [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor read the whole form on which this person reported payments: no. [Task Force members, p. E9](<#src-roster-nicholson>)
 
 </details>
 
-<details><summary>John M. Ruiz — Task Force member · 0 payments listed</summary>
+<details><summary>Gbenga Ogedegbe — Named Task Force member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- John M. Ruiz — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Task Force members, p. E9](<#src-roster-nicholson>)
-
-</details>
-
-<details><summary>James Stevermer — Task Force member · 0 payments listed</summary>
-
-- James Stevermer — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor read the whole form on which this person reported payments: no. [Task Force members, p. E9](<#src-roster-nicholson>)
 
 </details>
 
-<details><summary>Joel Tsevat — Task Force member · 0 payments listed</summary>
+<details><summary>Goutham Rao — Named Task Force member · 1 payment listed · USD 18.10 (US Dollar)</summary>
 
-- Joel Tsevat — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Task Force members, p. E9](<#src-roster-nicholson>)
-
-</details>
-
-<details><summary>Sandra Millon Underwood — Task Force member · 0 payments listed</summary>
-
-- Sandra Millon Underwood — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor read the whole form on which this person reported payments: no. [Task Force members, p. E9](<#src-roster-nicholson>)
+- Goutham Rao — paid to the person (money, travel, meals or gifts). Company or study: Janssen Pharmaceuticals, Inc. Dates: 01/16/2024. USD 18.10. CMS reports food and beverage, $18.10 for XARELTO. The listed product is an anticoagulant, outside this screening question. About the same illness or treatment as this advice: No. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: CMS Open Payments gives the recipient, specialty, place, payer, product and amount. AskRigor did not obtain the date of the person’s form. [General payments, reporting year 2024, record 1078127607](<#src-cms-1078127607>) [Conflict of interest disclosures, p. E9](<#src-disclosures>) [Task Force members, p. E9](<#src-roster-nicholson>)
 
 </details>
 
-<details><summary>Sarah Wiehe — Task Force member · 0 payments listed</summary>
+<details><summary>John M. Ruiz — Named Task Force member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Sarah Wiehe — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor read the whole form on which this person reported payments: no. [Task Force members, p. E9](<#src-roster-nicholson>)
+
+</details>
+
+<details><summary>James Stevermer — Named Task Force member · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor read the whole form on which this person reported payments: no. [Task Force members, p. E9](<#src-roster-nicholson>)
+
+</details>
+
+<details><summary>Joel Tsevat — Named Task Force member · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor read the whole form on which this person reported payments: no. [Task Force members, p. E9](<#src-roster-nicholson>)
+
+</details>
+
+<details><summary>Sandra Millon Underwood — Named Task Force member · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor read the whole form on which this person reported payments: no. [Task Force members, p. E9](<#src-roster-nicholson>)
+
+</details>
+
+<details><summary>Sarah Wiehe — Named Task Force member · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Task Force members, p. E9](<#src-roster-nicholson>)
+- AskRigor read the whole form on which this person reported payments: no. [Task Force members, p. E9](<#src-roster-nicholson>)
 
 </details>
 
 ## Who paid for the guideline, and what say they had
 
-- Agency for Healthcare Research and Quality (AHRQ). Supports operations, planned and commissioned the review and assisted with writing, submission and coordination. It had no final approval or submission-decision role. Gains directly if the advice is followed: No. Gains in another way: Can't tell. [Role of the funder/sponsor, p. E9](<#src-fund>) [Role of the funder/sponsor, p. E9](<#src-approval>)
+- Agency for Healthcare Research and Quality (AHRQ). Supports operations, planned and commissioned the review and assisted with writing, submission and coordination. It had no final approval or submission-decision role. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can't tell. [Role of the funder/sponsor, p. E9](<#src-fund>) [Role of the funder/sponsor, p. E9](<#src-approval>)
 
 ## What AskRigor was able to read
 
 - Years the guideline's makers asked members to report: The forms asked about the 36 months before each person filled them in. There was no time limit for papers about the topic. For research grants, the 36 months ran from the end of the grant. Members updated forms for each meeting. The statement does not give all the dates.
 - The list of panel members, with its leaders and patient members — Complete. All Task Force members named for the statement appear here. AskRigor could not tell who could take part or who attended for each decision. [Task Force members, p. E9](<#src-roster-nicholson>) [Procedure manual 2023, §7.4, PDF p. 53](<#src-vote>)
-- Payments to panel members from companies — Incomplete. The article summarises members’ forms. AskRigor could check only part of the public payment register. Together they do not cover every member up to the date of each form. [Conflict of interest disclosures, p. E9](<#src-disclosures>) [Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)](<#src-period>) [General payments, reporting year 2024, record 1078127607](<#src-cms-1078127607>) [General payments, reporting year 2025, record 1188340607](<#src-cms-1188340607>) [General payments, reporting year 2022, record 965334923](<#src-cms-965334923>) [Example of 2020–2025 CMS Open Payments API queries: 2023 research data, first principal investigator field](<#src-cms-research>)
+- Payments to panel members from companies — Incomplete. The article summarises what members reported. AskRigor searched part of CMS Open Payments, the US government register of payments from health companies. Taken together, these records do not show whether every member was covered up to the date of their form. [Conflict of interest disclosures, p. E9](<#src-disclosures>) [Procedure manual 2023, §1.7, printed p. 3 (PDF p. 7)](<#src-period>) [General payments, reporting year 2024, record 1078127607](<#src-cms-1078127607>) [General payments, reporting year 2025, record 1188340607](<#src-cms-1188340607>) [General payments, reporting year 2022, record 965334923](<#src-cms-965334923>) [Example of 2020–2025 CMS Open Payments API queries: 2023 research data, first principal investigator field](<#src-cms-research>)
 - Panel members' roles in the studies the advice rests on — Incomplete. AskRigor could not match every panel member against the people who ran or paid for the studies. [Evidence report, Methods, p. E2](<#src-search>) [Conflict of interest disclosures, p. E9](<#src-disclosures>)
 - Other personal interests — Incomplete. The Task Force published its position in 2018. AskRigor could not establish everyone’s prior views or all their sources of income. [Clinician summary, p. E4](<#src-prior>) [Conflict of interest disclosures, p. E9](<#src-disclosures>)
 - Who paid for the guideline — Complete. The statement names the federal agency, describes its work on the guideline and explains the limits of its say over the final decision. [Role of the funder/sponsor, p. E9](<#src-fund>) [Role of the funder/sponsor, p. E9](<#src-approval>)
@@ -190,7 +208,7 @@ AskRigor counts listed members as taking part in the decision unless the record 
 ## Other personal interests
 
 - US Preventive Services Task Force had already given the same advice before: Yes. The 2018 statement included this recommendation for the selected population. [Clinician summary, p. E4](<#src-prior>)
-- The statement does not name a patient representative, say how much each member earned from the treatment, or give everyone’s views before the review. [Conflict of interest disclosures, p. E9](<#src-disclosures>)
+- The published statement does not identify a patient partner, say what share of each member’s income came from clinical work, or give every member’s position before the review. [Conflict of interest disclosures, p. E9](<#src-disclosures>)
 - AskRigor cannot tell whether the two records name the same person. The Task Force lists Indiana University, Bloomington for Sarah Wiehe. A CMS payment row with the same name lists Indianapolis and pediatrics. The locations differ. The payment was not attributed to the panel member. [USPSTF member affiliations, p. E9, Wiehe](<#src-wiehe-affiliation>) [General payments, reporting year 2022, record 965334923](<#src-cms-965334923>)
 
 ## The research summaries and studies the advice rests on
@@ -204,8 +222,8 @@ AskRigor has no details to list here.
 
 ## When AskRigor checked this page
 
-- 2026-12-12 — AskRigor first checked this advice and its public sources.
-- 2026-12-12 — AskRigor checked again which sources it could read, who took part and which payment forms it could read in full.
+- 2026-12-12 — For its first review, AskRigor checked the primary record and the register.
+- 2026-12-12 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.
 
 ## Source quotations
 

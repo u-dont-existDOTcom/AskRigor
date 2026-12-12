@@ -213,7 +213,7 @@
     },
     "pref-used": {
       "url": "https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=5",
-      "page": "p. 5, what patients value and prefer, reference 47",
+      "page": "p. 5, Patient values and preferences, reference 47",
       "quote": "424 individuals with chronic low back pain",
       "depth": "extract",
       "date": "2026-12-12",
@@ -257,7 +257,7 @@
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The guideline identifies the type of nerve pain and the epidural procedure. The omission marked in the quoted advice is about a separate procedure on the nerve root.",
+      "reason": "The edition names chronic radicular pain (long-lasting pain from a spinal nerve root) and the specific epidural procedure. The […] in the quotation marks where a separate procedure on the dorsal nerve root was left out.",
       "refs": [
         "rec",
         "population"
@@ -280,7 +280,7 @@
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The panel reports how strong its advice is and how sure it is of the evidence separately. It explains why repeated procedures weighed heavily in its strong advice despite the limited research.",
+      "reason": "The panel reports the strength of its advice separately from how sure it is of the evidence. It explains how the burdens patients face repeatedly affected its strong advice despite the limited evidence.",
       "refs": [
         "rec",
         "balance",
@@ -367,7 +367,7 @@
     },
     "wider": {
       "complete": false,
-      "reason": "AskRigor could not tell how much members earned from doing the procedure or find everything they had said about this question.",
+      "reason": "The records do not show how much members earned from clinical work or give a complete history of their positions on this exact question.",
       "refs": [
         "expert",
         "position"
@@ -448,7 +448,7 @@
     },
     {
       "name": "Jason W Busse",
-      "role": "Research methods expert, methods co-chair, oversaw consensus",
+      "role": "Methodologist, methods co-chair, oversaw consensus (a research methods expert who helped lead that work and oversaw how the group reached agreement)",
       "chair": true,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -464,7 +464,7 @@
     },
     {
       "name": "Arnav Agarwal",
-      "role": "Research methods expert; methods trainee co-chair",
+      "role": "Methodologist; methods trainee co-chair (a research methods expert who shared the lead while in training)",
       "chair": true,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -479,7 +479,7 @@
     },
     {
       "name": "Thomas Agoritsas",
-      "role": "Research methods expert, oversaw consensus",
+      "role": "Methodologist, oversaw consensus (a research methods expert who oversaw how the group reached agreement)",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -494,7 +494,7 @@
     },
     {
       "name": "Gordon H Guyatt",
-      "role": "Research methods expert",
+      "role": "Methodologist (research methods expert)",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -508,7 +508,7 @@
     },
     {
       "name": "Xiaoqin Wang",
-      "role": "Research methods expert",
+      "role": "Methodologist (research methods expert)",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -522,7 +522,7 @@
     },
     {
       "name": "Behnam Sadeghirad",
-      "role": "Research methods expert",
+      "role": "Methodologist (research methods expert)",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -550,7 +550,7 @@
     },
     {
       "name": "Per O Vandvik",
-      "role": "Research methods expert",
+      "role": "Methodologist (research methods expert)",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -564,7 +564,7 @@
     },
     {
       "name": "Reed A C Siemieniuk",
-      "role": "Research methods expert",
+      "role": "Methodologist (research methods expert)",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -678,12 +678,12 @@
         {
           "kind": "personal",
           "payer": "MML US, Inc.",
-          "purpose": "Two CMS food-and-beverage transfers for ReActiv8 ($113.77 and $177.46). The register names the rehabilitation specialty and Aurora. Its pain-management category alone does not establish relevance to this radicular intervention.",
+          "purpose": "CMS Open Payments (the US government register of payments from health companies) lists two food-and-beverage transfers for ReActiv8 ($113.77 and $177.46). The register names the rehabilitation specialty and Aurora. Its pain-management category alone does not establish relevance to this radicular intervention.",
           "dates": "19 April and 13 October 2022",
           "inField": "unknown",
           "inPeriod": "unknown",
           "inThreeYears": "yes",
-          "checkedAgainst": "The US Open Payments register and the author’s public form",
+          "checkedAgainst": "CMS Open Payments and the author’s public form",
           "refs": [
             "cms",
             "roster"
@@ -862,11 +862,11 @@
   "history": [
     {
       "date": "2026-12-12",
-      "text": "AskRigor first checked this advice and its public sources."
+      "text": "AskRigor first reviewed this edition for the Atlas pilot. The pilot scheduled the next check."
     },
     {
       "date": "2026-12-12",
-      "text": "AskRigor checked again which sources it could read, who took part and which payment forms it could read in full."
+      "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
     }
   ],
   "lastSearch": "24 January 2023 (systematic review of trials)",

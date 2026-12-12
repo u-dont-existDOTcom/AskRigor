@@ -1,17 +1,22 @@
 import { CHECKS, type GuidelineEntry, type Member, type Tie } from "./entry.js";
 
 export const MARK = "Process and disclosure checks met for this recommendation";
-export const INTRO = "The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies.";
-export const DISCLAIMER = "This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.";
-export const MARK_NOTE = "All 12 things AskRigor checks about how this advice was made are shown in what the guideline's makers published. This does not mean the advice is right or safe for you.";
+export const INTRO = "The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies. AskRigor asks 12 questions: 2 about the panel's ties and 10 about how it worked.";
+export const DISCLAIMER = "This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported). Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.";
+export const MARK_NOTE = "All 12 checks are met. This does not mean the advice is right or safe for you.";
 export const MONEY_QUESTION = "Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report?";
 export const STUDY_QUESTION = "Did anyone on the panel also run, or pay for, a study this advice rests on?";
 export const MISSING_WORDING = "AskRigor could not read the guideline's own text.";
 export const STATUS = { Documented: "Shown in the record", Unclear: "Not stated", "Falls short": "Shown, and it falls short", "Does not apply": "Does not apply" } as const;
 export const TIE_NOTE = "A money tie is a reason to read more carefully. It is not proof that the advice is wrong.";
 export const RECUSAL_NOTE = "These people did not take part in deciding this advice. AskRigor's mark requires more: nobody on the panel with company money at all.";
-export const STEPS = ["Can't tell", "Most concern (1 of 5): someone leading the panel had money ties", "2 of 5: people who voted were paid directly by health companies",
-  "3 of 5: people who voted had company money going to their workplace or their research", "4 of 5: people with money ties were kept out of the decision", "Least concern (5 of 5): no money ties found"] as const;
+const concern = (level: number, reason: string) => `Concern level ${level} of 5 (1 is the most concern, 5 the least): ${reason}`;
+export const STEPS = ["Concern level: Can't tell (1 is the most concern, 5 the least)",
+  concern(1, "someone leading the panel had money ties"),
+  concern(2, "people who voted were paid directly by health companies"),
+  concern(3, "people who voted had company money going to their workplace or their research"),
+  concern(4, "people with money ties were kept out of the decision"),
+  concern(5, "no money ties found")] as const;
 export type Scenario = "record" | "threeYears" | "employer" | "wider";
 type Fact = Tie["inField"];
 
@@ -56,24 +61,24 @@ export const participated = (p: Member) => countedInDecision(p) || (p.leftDecisi
 function interests(e: GuidelineEntry, scenario: Scenario) {
   const members = e.people.map(person => ({ person, levels: person.ties.map(t => tieLevel(t, scenario)) }));
   const direct = members.filter(m => m.levels.includes("direct"));
-  const at = (step: number, label: string = STEPS[step]!) => ({ step, label });
+  const at = (step: number, reason?: string) => ({ step, label: reason ? concern(step, reason) : STEPS[step]! });
   if (direct.some(m => m.person.chair && m.person.ties.some(t => t.kind === "personal" && tieLevel(t, scenario) === "direct"))) return at(1);
-  if (e.payers.some(p => p.direct === "yes")) return at(1, "Most concern (1 of 5): a funder gains directly if the advice is followed");
-  if (direct.some(m => m.person.chair)) return at(1, "Most concern (1 of 5): a panel leader had a direct link to the research");
+  if (e.payers.some(p => p.direct === "yes")) return at(1, "a funder gains directly if the advice is followed");
+  if (direct.some(m => m.person.chair)) return at(1, "a panel leader had a direct link to the research");
   const c = e.coverage;
   const decided = members.filter(m => countedInDecision(m.person));
   const knownDeciders = c.roster.complete;
-  if (knownDeciders && direct.filter(m => countedInDecision(m.person)).length > decided.length / 2) return at(1, "Most concern (1 of 5): more than half of those counted in the decision had a direct link to a company or study");
+  if (knownDeciders && direct.filter(m => countedInDecision(m.person)).length > decided.length / 2) return at(1, "more than half of those counted in the decision had a direct link to a company or study");
   if (direct.some(m => participated(m.person))) {
     const voterWasPaid = direct.some(({ person }) => person.decided === "yes" && person.leftDecision === "no" &&
       person.ties.some(t => t.kind === "personal" && tieLevel(t, scenario) === "direct"));
-    return voterWasPaid ? at(2) : at(2, "2 of 5: someone involved in the decision had a direct link to a company or study");
+    return voterWasPaid ? at(2) : at(2, "someone involved in the decision had a direct link to a company or study");
   }
   if (members.some(m => participated(m.person) && m.levels.includes("indirect")) ||
       e.payers.some(p => p.indirect === "yes")) {
     const employerPaid = members.some(({ person }) => person.decided === "yes" && person.leftDecision === "no" &&
       person.ties.some(t => t.kind === "employer" && tieLevel(t, scenario) === "indirect"));
-    return employerPaid ? at(3) : at(3, "3 of 5: a funder or someone involved in the decision had an indirect link to the advice");
+    return employerPaid ? at(3) : at(3, "a funder or someone involved in the decision had an indirect link to the advice");
   }
   const moneyCovered = scenario === "threeYears" ? c.threeYears.complete : c.money.complete;
   if (!knownDeciders || !decided.length || !moneyCovered || !c.study.complete || !c.wider.complete ||
@@ -85,7 +90,7 @@ function interests(e: GuidelineEntry, scenario: Scenario) {
   if (!tied.every(m => !m.person.chair && recused(m.person))) return at(0);
   const moneyTie = tied.some(({ person, levels }) => person.ties.some((t, i) =>
     (t.kind === "personal" || t.kind === "employer") && levels[i] !== "none"));
-  return moneyTie ? at(4) : at(4, "4 of 5: people with links to the subject stepped aside from the decision");
+  return moneyTie ? at(4) : at(4, "people with links to the subject stepped aside from the decision");
 }
 
 export function derive(e: GuidelineEntry, asOf: string, scenario: Scenario = "record") {

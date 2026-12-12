@@ -285,7 +285,7 @@
     },
     "search": {
       "status": "Documented",
-      "reason": "Final reviews C and D describe how the researchers searched, which studies could qualify and which prediction models they included.",
+      "reason": "Readers can use final reviews C and D to trace the published search methods, the rules for what could be included and the models that were included.",
       "refs": [
         "search",
         "model"
@@ -301,7 +301,7 @@
     },
     "certainty": {
       "status": "Documented",
-      "reason": "The committee explains why it gave firm advice despite limited research. The tools had low accuracy, and results in one setting might not apply elsewhere.",
+      "reason": "The committee explains its firm wording despite the limited evidence. It points to low accuracy and to limits on applying the findings in different settings.",
       "refs": [
         "rec",
         "performance",
@@ -354,7 +354,7 @@
   "coverage": {
     "money": {
       "complete": false,
-      "reason": "AskRigor checked the public list of interests and searched Disclosure UK. It could not read every person’s whole form or find every application date.",
+      "reason": "AskRigor checked the public list of interests and the search results from Disclosure UK, a public list of payments reported by drug companies. It did not read every person’s whole form. Some application dates were unavailable.",
       "refs": [
         "register",
         "period",
@@ -363,7 +363,7 @@
     },
     "wider": {
       "complete": false,
-      "reason": "The records do not show how much each person earned from the treatment or what each had said about it before.",
+      "reason": "The records do not show what share of each person’s income came from clinical work or what position each person had taken in public before.",
       "refs": [
         "register"
       ]
@@ -377,7 +377,7 @@
     },
     "threeYears": {
       "complete": false,
-      "reason": "People reported ties from the time they applied. Those dates differ from a common three-year period before publication.",
+      "reason": "The forms use each person’s application date. They do not cover the same three years before publication for everyone.",
       "refs": [
         "period"
       ]
@@ -559,7 +559,7 @@
     },
     {
       "name": "Andrew Clegg",
-      "role": "Invited acute care consultant",
+      "role": "Co-opted acute care consultant (brought in as an additional panel member)",
       "chair": false,
       "decided": "no",
       "leftDiscussion": "unknown",
@@ -590,7 +590,7 @@
     },
     {
       "name": "David Tomlinson",
-      "role": "Invited exercise professional",
+      "role": "Co-opted exercise professional (brought in as an additional panel member)",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -604,7 +604,7 @@
     },
     {
       "name": "Heather Smith",
-      "role": "Invited pharmacist",
+      "role": "Co-opted pharmacist (brought in as an additional panel member)",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -618,7 +618,7 @@
     },
     {
       "name": "Julie Blake",
-      "role": "Invited occupational therapist",
+      "role": "Co-opted occupational therapist (brought in as an additional panel member)",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -667,8 +667,8 @@
   ],
   "studies": [],
   "gaps": [
-    "NICE’s public list summarises members’ reports. AskRigor could not read the individual forms in full or find all the dates people applied.",
-    "AskRigor searched the UK register for every published panel name and found records for 2023–2025. A missing name, a similar name at a different workplace, or a payment outside the dates cannot show that someone received no company payments."
+    "NICE’s public list summarises the interests people reported. AskRigor did not read the individual forms in full. Some application dates were unavailable.",
+    "AskRigor searched Disclosure UK for every published panel name. It returned records for 2023–2025. A missing result, a clinician with a similar name at another workplace or a record outside the requested dates cannot rule out company payments."
   ],
   "checked": "2026-12-12",
   "recheckBy": "2027-03-12",
@@ -680,7 +680,7 @@
     },
     {
       "date": "2026-12-12",
-      "text": "AskRigor checked again which sources it could read, who took part and which payment forms it could read in full."
+      "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
     }
   ]
 }

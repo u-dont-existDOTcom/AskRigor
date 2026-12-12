@@ -58,7 +58,10 @@ ${v.sections.map(s => html`<section><h2>${s.title}</h2>${"members" in s
 export function guidelineSubjects(e: GuidelineEntry) {
   const subjects = e.people.flatMap(p => {
     const member = memberView(p);
-    return [member.summary, ...member.lines.map(l => l.text)].map(text => ({ text, names: [p.name.normalize("NFKC").toLowerCase()] }));
+    return [member.summary, ...member.lines.map(l => l.text)].map(text => ({
+      text: text.startsWith(p.name + " — ") ? text : `${p.name} — ${text}`,
+      names: [p.name.normalize("NFKC").toLowerCase()],
+    }));
   });
   for (const note of e.widerNotes) {
     const names = e.people.filter(p => note.text.includes(p.name)).map(p => p.name.normalize("NFKC").toLowerCase());

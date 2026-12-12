@@ -374,7 +374,7 @@
     },
     "scope": {
       "status": "Documented",
-      "reason": "The guideline says which hospital patients are recovering, describes the two other services and explains what monitoring they still need.",
+      "reason": "The guideline identifies the group of recovering hospital patients the advice covers, the two alternative services and the monitoring those patients still need.",
       "refs": [
         "rec"
       ]
@@ -412,7 +412,7 @@
     },
     "interests": {
       "status": "Documented",
-      "reason": "The register shows form dates, who received payments, and what action the committee took. The list includes members representing the public.",
+      "reason": "The register gives the dates people reported their interests, names the recipients and says how the interests were handled. The member list includes people representing the public.",
       "refs": [
         "roster",
         "register",
@@ -448,7 +448,7 @@
   "coverage": {
     "money": {
       "complete": false,
-      "reason": "AskRigor checked the public list of interests and searched Disclosure UK. It could not read every person’s whole form or find every application date.",
+      "reason": "AskRigor checked the public list of interests and the search results from Disclosure UK, a public list of payments reported by drug companies. It did not read every person’s whole form. Some application dates were unavailable.",
       "refs": [
         "register",
         "period",
@@ -457,7 +457,7 @@
     },
     "wider": {
       "complete": false,
-      "reason": "The records do not show how much each person earned from the treatment or what each had said about it before.",
+      "reason": "The records do not show what share of each person’s income came from clinical work or what position each person had taken in public before.",
       "refs": [
         "register"
       ]
@@ -471,7 +471,7 @@
     },
     "threeYears": {
       "complete": false,
-      "reason": "People reported ties from the time they applied. Those dates differ from a common three-year period before publication.",
+      "reason": "The forms use each person’s application date. They do not cover the same three years before publication for everyone.",
       "refs": [
         "period"
       ]
@@ -486,7 +486,7 @@
     },
     "study": {
       "complete": false,
-      "reason": "A panel member made a substantial contribution to the early plan for the trial and to collecting its data. NICE says it used the study and excluded him from writing the advice. AskRigor could not check everyone who ran or paid for the other studies.",
+      "reason": "The trial record says a panel member helped substantially with the initial idea for the study and with gathering its data. NICE records that it included the study and excluded him from drafting the advice. AskRigor did not check all the other investigator and payer roles.",
       "refs": [
         "partial",
         "contribution"
@@ -616,7 +616,7 @@
     },
     {
       "name": "Jennifer Head",
-      "role": "Member representing the public",
+      "role": "Lay member (member representing the public)",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -660,7 +660,7 @@
     },
     {
       "name": "Marisa Lanzman",
-      "role": "Pharmacist with intensive care experience",
+      "role": "Pharmacist with ITU experience (experience in an intensive care unit)",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -716,7 +716,7 @@
     },
     {
       "name": "Carole Pitkeathley",
-      "role": "Member representing the public",
+      "role": "Lay member (member representing the public)",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -745,7 +745,7 @@
     },
     {
       "name": "Alan Thomas",
-      "role": "Member representing the public until November 2024",
+      "role": "Lay member until November 2024 (member representing the public)",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -853,7 +853,7 @@
     },
     {
       "name": "Saira Hague",
-      "role": "Invited clinical radiologist",
+      "role": "Co-opted clinical radiologist (brought in as an additional panel member)",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -919,8 +919,8 @@
   ],
   "studies": [],
   "gaps": [
-    "NICE’s public list summarises members’ reports. AskRigor could not read the individual forms in full or find all the dates people applied.",
-    "AskRigor searched the UK register for every published panel name and found records for 2023–2025. A missing name, a similar name at a different workplace, or a payment outside the dates cannot show that someone received no company payments."
+    "NICE’s public list summarises the interests people reported. AskRigor did not read the individual forms in full. Some application dates were unavailable.",
+    "AskRigor searched Disclosure UK for every published panel name. It returned records for 2023–2025. A missing result, a clinician with a similar name at another workplace or a record outside the requested dates cannot rule out company payments."
   ],
   "checked": "2026-12-12",
   "recheckBy": "2027-03-12",
@@ -932,7 +932,7 @@
     },
     {
       "date": "2026-12-12",
-      "text": "AskRigor checked again which sources it could read, who took part and which payment forms it could read in full."
+      "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
     }
   ]
 }

@@ -231,7 +231,7 @@
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The advice covers screening and follow-up checks. It compares colonoscopy with computer help against usual colonoscopy.",
+      "reason": "The advice covers only screening and follow-up checks. It compares using a detection aid during colonoscopy with usual colonoscopy.",
       "refs": [
         "rec",
         "scope"
@@ -239,7 +239,7 @@
     },
     "search": {
       "status": "Documented",
-      "reason": "ESGE used the research gathered for the BMJ guideline, including its review of trials. ESGE describes which studies it used, how they were sought and what information went into the model.",
+      "reason": "The group used the research gathered for the BMJ guideline and the systematic review linked to it. It describes the studies reviewed, how the search was set up and what information went into the model.",
       "refs": [
         "search",
         "review",
@@ -264,7 +264,7 @@
     },
     "values": {
       "status": "Documented",
-      "reason": "Where direct studies were missing, ESGE used the BMJ panel’s judgments about what patients preferred. ESGE did not measure these preferences again.",
+      "reason": "ESGE says that where direct studies were missing, it used the BMJ panel’s judgments about what patients preferred. ESGE had no new measurements of those preferences.",
       "refs": [
         "values"
       ]
@@ -839,7 +839,7 @@
   },
   "widerNotes": [
     {
-      "text": "The meeting records and published forms do not say how much members earned from the procedure, what each had said about this question, or who led the group. Earlier ESGE advice set a performance target.",
+      "text": "The meetings and published interests do not show how much members earned from clinical work, what each member had previously said or written in public on this exact question, or who chaired this recommendation. The older ESGE position sets a performance target.",
       "refs": [
         "discuss",
         "disclosures",
@@ -869,7 +869,7 @@
   ],
   "gaps": [
     "AskRigor could not find payment dates, individual forms, who led the group or who was barred from voting. All 23 members discussed the research, including people who could not vote.",
-    "Members’ listed workplaces are in Europe and Israel. AskRigor could not identify a US physician to match against the US payment register.",
+    "Members’ listed workplaces are in Europe and Israel. AskRigor could not identify a US physician to match against CMS Open Payments, the US government register of payments from health companies.",
     "AskRigor could not tell how much members earned from the procedure or who paid for this ESGE advice."
   ],
   "checked": "2026-12-12",
@@ -878,11 +878,11 @@
   "history": [
     {
       "date": "2026-12-12",
-      "text": "AskRigor first checked this advice and its public sources."
+      "text": "AskRigor first reviewed this edition for the Atlas pilot. The pilot scheduled the next check."
     },
     {
       "date": "2026-12-12",
-      "text": "AskRigor checked again which sources it could read, who took part and which payment forms it could read in full."
+      "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
     }
   ],
   "wording": "The panel believes that most well-informed patients who have already decided to undergo colonoscopy for screening or surveillance would favor CADe assistance during colonoscopy.",

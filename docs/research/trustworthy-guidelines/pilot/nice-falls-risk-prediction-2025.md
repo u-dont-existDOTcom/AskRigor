@@ -1,8 +1,8 @@
 # Tools for predicting who is likely to fall
 
-The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies.
+The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies. AskRigor asks 12 questions: 2 about the panel's ties and 10 about how it worked.
 
-AskRigor checks 12 things about how advice like this is made. For this advice, 4 are shown in what the guideline's makers published and 8 are not (listed next). This says nothing about whether the advice itself is right.
+For this advice, 4 are met and 8 are not (listed next). This says nothing about whether the advice itself is right.
 
 - Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Can't tell
 
@@ -20,13 +20,13 @@ AskRigor checks 12 things about how advice like this is made. For this advice, 4
 
 - Is there a plan to keep this advice up to date? — Not stated
 
-**2 of 5: someone involved in the decision had a direct link to a company or study**
+**Concern level 2 of 5 (1 is the most concern, 5 the least): someone involved in the decision had a direct link to a company or study**
 
-Andrew Clegg — ran or paid for a study. Company or study: National Institute for Health Research Health Technology Assessment programme. Dates: Work began 1 October 2019; paper in 2024. Led development of the electronic falls prediction model evaluated by this recommendation. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Yes. Source AskRigor checked: NICE’s public register of committee interests and its final review of the studies. [Interests register, Andrew Clegg, p. 1, began 1 October 2019](<#src-study>) [Interests register, Andrew Clegg, pp. 3–4, 2024](<#src-withdraw>) [Final evidence review D, committee discussion, p. 40](<#src-model>) [Committee member list, p. 2](<#src-member-clegg>)
+Andrew Clegg — linked to a study this advice rests on. Led development of the electronic falls prediction model evaluated by this recommendation. Company or study: National Institute for Health Research Health Technology Assessment programme. Dates: Work began 1 October 2019; paper in 2024. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Yes. Source AskRigor checked: NICE’s public register of committee interests and its final review of the studies. [Interests register, Andrew Clegg, p. 1, began 1 October 2019](<#src-study>) [Interests register, Andrew Clegg, pp. 3–4, 2024](<#src-withdraw>) [Final evidence review D, committee discussion, p. 40](<#src-model>) [Committee member list, p. 2](<#src-member-clegg>)
 
 This level is based on a published link to the subject. AskRigor could not check every other possible tie.
 
-This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
+This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported). Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
 
 National Institute for Health and Care Excellence · NG249, recommendation 1.1.1 · Published 2025-04-29 · England · English. Last search for studies: Evidence review D appendix B lists clinical searches through May 2024 and economic searches to 8 May 2024.
 
@@ -38,18 +38,18 @@ Who the advice is for: People aged 65 or over, and people aged 50 to 64 with fac
 
 Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? **Can't tell**
 
-AskRigor checked the public list of interests and searched Disclosure UK. It could not read every person’s whole form or find every application date.
+AskRigor checked the public list of interests and the search results from Disclosure UK, a public list of payments reported by drug companies. It did not read every person’s whole form. Some application dates were unavailable.
 
 Did anyone on the panel also run, or pay for, a study this advice rests on? **Yes**
 
 Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
-## Ten questions about how the advice was made
+## How the panel worked
 
 - Does it say who the advice is for and which choices were compared? — Shown in the record. The guideline says who the advice covers and which prediction tools it considers. Later recommendations describe how to assess each person’s risk factors. [Recommendation 1.1.1, p. 5](<#src-rec>) [Final evidence review D, committee discussion, p. 40](<#src-model>)
-- Does it say how and when the studies were searched for? — Shown in the record. Final reviews C and D describe how the researchers searched, which studies could qualify and which prediction models they included. [Final evidence review D, appendix B, pp. 52–59](<#src-search>) [Final evidence review D, committee discussion, p. 40](<#src-model>)
+- Does it say how and when the studies were searched for? — Shown in the record. Readers can use final reviews C and D to trace the published search methods, the rules for what could be included and the models that were included. [Final evidence review D, appendix B, pp. 52–59](<#src-search>) [Final evidence review D, committee discussion, p. 40](<#src-model>)
 - Does it weigh the benefits against the harms and the burden on patients? — Not stated. The committee discusses how well the tools separate people at higher and lower risk, the resources they take and how useful they are in care. It could not establish how many injuries use of the tools would change or the burden of putting people in the wrong risk group. [Final evidence review D, committee interpretation, p. 40](<#src-performance>) [Final evidence review C, hospital setting, p. 45](<#src-prior>)
-- Does it say how sure the panel is and how strongly it advises? — Shown in the record. The committee explains why it gave firm advice despite limited research. The tools had low accuracy, and results in one setting might not apply elsewhere. [Recommendation 1.1.1, p. 5](<#src-rec>) [Final evidence review D, committee interpretation, p. 40](<#src-performance>) [Final evidence review C, hospital setting, p. 45](<#src-prior>)
+- Does it say how sure the panel is and how strongly it advises? — Shown in the record. The committee explains its firm wording despite the limited evidence. It points to low accuracy and to limits on applying the findings in different settings. [Recommendation 1.1.1, p. 5](<#src-rec>) [Final evidence review D, committee interpretation, p. 40](<#src-performance>) [Final evidence review C, hospital setting, p. 45](<#src-prior>)
 - Does it say how patients' own priorities were taken into account? — Not stated. The list includes patients and carers. AskRigor could not tell how their views changed this advice. [Committee membership, pp. 1–2; reviewed 18 March 2025](<#src-roster>) [Michelle Manzie, application, p. 15; role from 2022](<#src-patient>) [Catherine Ruane, application, p. 4](<#src-carer>)
 - Are each panel member's money ties published? — Shown in the record. The full member list and public register say which interests were reported and how they were handled, including those of the researcher invited to join. [Committee membership, pp. 1–2; reviewed 18 March 2025](<#src-roster>) [Public interests register, cover, January 2025](<#src-register>) [Interests register, Andrew Clegg, pp. 3–4, 2024](<#src-withdraw>)
 - Does it say who could vote and who stepped aside? — Not stated. The record names one person who stepped aside. It does not say who else could take part or who actually did. [Interests register, Andrew Clegg, pp. 3–4, 2024](<#src-withdraw>) [Meeting 14, 21 June 2024, item 5, p. 2](<#src-minutes>)
@@ -59,112 +59,127 @@ Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
 ## Who wrote the advice, and who stepped aside
 
-AskRigor counts listed members as taking part in the decision unless the record says otherwise. The vote can still be unknown. Each count below covers listed payments, including money or goods for a workplace, research or another recipient. A form may group several fees together. A form and a payment register may describe the same payment. Totals add only the amounts shown, separately for each currency.
+AskRigor's note: AskRigor counts listed members in the decision unless the record says they did not take part in that decision. Each count below covers listed payments, including money or goods for a workplace, research or another recipient. A form may group several fees together. Amounts in a payment register may relate to a tie the person also reported on a form. Totals add only the amounts shown, separately for each currency.
 
-<details><summary>Margaret Lally — Chair · 0 payments listed</summary>
+<details><summary>Margaret Lally — Chair · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Margaret Lally — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Committee member list, p. 1](<#src-member-lally>)
-
-</details>
-
-<details><summary>Daniel Mac Intyre — Public health consultant · 0 payments listed</summary>
-
-- Daniel Mac Intyre — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Committee member list, p. 1](<#src-member-intyre>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Committee member list, p. 1](<#src-member-lally>)
+- AskRigor read the whole form on which this person reported payments: no. [Committee member list, p. 1](<#src-member-lally>)
 
 </details>
 
-<details><summary>Julie Whitney — Physiotherapist · 0 payments listed</summary>
+<details><summary>Daniel Mac Intyre — Public health consultant · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Julie Whitney — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Committee member list, p. 1](<#src-member-whitney>)
-
-</details>
-
-<details><summary>Tun Aung — Physician · 0 payments listed</summary>
-
-- Tun Aung — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Committee member list, p. 1](<#src-member-aung>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Committee member list, p. 1](<#src-member-intyre>)
+- AskRigor read the whole form on which this person reported payments: no. [Committee member list, p. 1](<#src-member-intyre>)
 
 </details>
 
-<details><summary>Jennifer Farren — Nurse · 0 payments listed</summary>
+<details><summary>Julie Whitney — Physiotherapist · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Jennifer Farren — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Committee member list, p. 1](<#src-member-farren>)
-
-</details>
-
-<details><summary>Charlotte Deasy — Old age psychiatrist · 0 payments listed</summary>
-
-- Charlotte Deasy — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Committee member list, p. 1](<#src-member-deasy>) [Committee member list, p. 2, continuation of the Old Age Psychiatrist row from p. 1](<#src-deasy-continued>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Committee member list, p. 1](<#src-member-whitney>)
+- AskRigor read the whole form on which this person reported payments: no. [Committee member list, p. 1](<#src-member-whitney>)
 
 </details>
 
-<details><summary>Cathy Baldwin — Care home representative · 0 payments listed</summary>
+<details><summary>Tun Aung — Physician · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Cathy Baldwin — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Committee member list, p. 2](<#src-member-baldwin>)
-
-</details>
-
-<details><summary>Christina Heaton — Consultant nurse · 0 payments listed</summary>
-
-- Christina Heaton — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Committee member list, p. 2](<#src-member-heaton>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Committee member list, p. 1](<#src-member-aung>)
+- AskRigor read the whole form on which this person reported payments: no. [Committee member list, p. 1](<#src-member-aung>)
 
 </details>
 
-<details><summary>Michelle Manzie — Patient representative · 0 payments listed</summary>
+<details><summary>Jennifer Farren — Nurse · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Michelle Manzie — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Committee member list, p. 2](<#src-member-manzie>) [Michelle Manzie, application, p. 15; role from 2022](<#src-patient>)
-
-</details>
-
-<details><summary>Catherine Ruane — Carer representative · 0 payments listed</summary>
-
-- Catherine Ruane — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Committee member list, p. 2](<#src-member-ruane>) [Catherine Ruane, application, p. 4](<#src-carer>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Committee member list, p. 1](<#src-member-farren>)
+- AskRigor read the whole form on which this person reported payments: no. [Committee member list, p. 1](<#src-member-farren>)
 
 </details>
 
-<details><summary>Jenny Simper — General practitioner · 0 payments listed</summary>
+<details><summary>Charlotte Deasy — Old age psychiatrist · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Jenny Simper — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Committee member list, p. 2](<#src-member-simper>)
-
-</details>
-
-<details><summary>Andrew Clegg — Invited acute care consultant · 0 payments listed</summary>
-
-- Andrew Clegg — Took part in deciding: No. Took part in the discussion: Can't tell. Voted: No. AskRigor read the whole form on which this person reported payments: no. The register required withdrawal from making the recommendation when eFalls entered the electronic-records review. It does not separately record removal from discussion. [Committee member list, p. 2](<#src-member-clegg>) [Interests register, Andrew Clegg, pp. 3–4, 2024](<#src-withdraw>)
-- Andrew Clegg — ran or paid for a study. Company or study: National Institute for Health Research Health Technology Assessment programme. Dates: Work began 1 October 2019; paper in 2024. Led development of the electronic falls prediction model evaluated by this recommendation. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Yes. Source AskRigor checked: NICE’s public register of committee interests and its final review of the studies. [Interests register, Andrew Clegg, p. 1, began 1 October 2019](<#src-study>) [Interests register, Andrew Clegg, pp. 3–4, 2024](<#src-withdraw>) [Final evidence review D, committee discussion, p. 40](<#src-model>) [Committee member list, p. 2](<#src-member-clegg>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Committee member list, p. 1](<#src-member-deasy>) [Committee member list, p. 2, continuation of the Old Age Psychiatrist row from p. 1](<#src-deasy-continued>)
+- AskRigor read the whole form on which this person reported payments: no. [Committee member list, p. 1](<#src-member-deasy>) [Committee member list, p. 2, continuation of the Old Age Psychiatrist row from p. 1](<#src-deasy-continued>)
 
 </details>
 
-<details><summary>David Tomlinson — Invited exercise professional · 0 payments listed</summary>
+<details><summary>Cathy Baldwin — Care home representative · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- David Tomlinson — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Committee member list, p. 2](<#src-member-tomlinson>)
-
-</details>
-
-<details><summary>Heather Smith — Invited pharmacist · 0 payments listed</summary>
-
-- Heather Smith — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Committee member list, p. 2](<#src-member-smith>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Committee member list, p. 2](<#src-member-baldwin>)
+- AskRigor read the whole form on which this person reported payments: no. [Committee member list, p. 2](<#src-member-baldwin>)
 
 </details>
 
-<details><summary>Julie Blake — Invited occupational therapist · 0 payments listed</summary>
+<details><summary>Christina Heaton — Consultant nurse · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Julie Blake — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [Committee member list, p. 2](<#src-member-blake>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Committee member list, p. 2](<#src-member-heaton>)
+- AskRigor read the whole form on which this person reported payments: no. [Committee member list, p. 2](<#src-member-heaton>)
+
+</details>
+
+<details><summary>Michelle Manzie — Patient representative · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Committee member list, p. 2](<#src-member-manzie>) [Michelle Manzie, application, p. 15; role from 2022](<#src-patient>)
+- AskRigor read the whole form on which this person reported payments: no. [Committee member list, p. 2](<#src-member-manzie>) [Michelle Manzie, application, p. 15; role from 2022](<#src-patient>)
+
+</details>
+
+<details><summary>Catherine Ruane — Carer representative · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Committee member list, p. 2](<#src-member-ruane>) [Catherine Ruane, application, p. 4](<#src-carer>)
+- AskRigor read the whole form on which this person reported payments: no. [Committee member list, p. 2](<#src-member-ruane>) [Catherine Ruane, application, p. 4](<#src-carer>)
+
+</details>
+
+<details><summary>Jenny Simper — General practitioner · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Committee member list, p. 2](<#src-member-simper>)
+- AskRigor read the whole form on which this person reported payments: no. [Committee member list, p. 2](<#src-member-simper>)
+
+</details>
+
+<details><summary>Andrew Clegg — Co-opted acute care consultant (brought in as an additional panel member) · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- Took part in deciding: No. Took part in the discussion: Can't tell. Voted: No. [Committee member list, p. 2](<#src-member-clegg>) [Interests register, Andrew Clegg, pp. 3–4, 2024](<#src-withdraw>)
+- The register required withdrawal from making the recommendation when eFalls entered the electronic-records review. It does not separately record removal from discussion. AskRigor read the whole form on which this person reported payments: no. [Committee member list, p. 2](<#src-member-clegg>) [Interests register, Andrew Clegg, pp. 3–4, 2024](<#src-withdraw>)
+- Andrew Clegg — linked to a study this advice rests on. Led development of the electronic falls prediction model evaluated by this recommendation. Company or study: National Institute for Health Research Health Technology Assessment programme. Dates: Work began 1 October 2019; paper in 2024. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Yes. Source AskRigor checked: NICE’s public register of committee interests and its final review of the studies. [Interests register, Andrew Clegg, p. 1, began 1 October 2019](<#src-study>) [Interests register, Andrew Clegg, pp. 3–4, 2024](<#src-withdraw>) [Final evidence review D, committee discussion, p. 40](<#src-model>) [Committee member list, p. 2](<#src-member-clegg>)
+
+</details>
+
+<details><summary>David Tomlinson — Co-opted exercise professional (brought in as an additional panel member) · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Committee member list, p. 2](<#src-member-tomlinson>)
+- AskRigor read the whole form on which this person reported payments: no. [Committee member list, p. 2](<#src-member-tomlinson>)
+
+</details>
+
+<details><summary>Heather Smith — Co-opted pharmacist (brought in as an additional panel member) · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Committee member list, p. 2](<#src-member-smith>)
+- AskRigor read the whole form on which this person reported payments: no. [Committee member list, p. 2](<#src-member-smith>)
+
+</details>
+
+<details><summary>Julie Blake — Co-opted occupational therapist (brought in as an additional panel member) · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Committee member list, p. 2](<#src-member-blake>)
+- AskRigor read the whole form on which this person reported payments: no. [Committee member list, p. 2](<#src-member-blake>)
 
 </details>
 
 ## Who paid for the guideline, and what say they had
 
-- National Institute for Health and Care Excellence. Funds the evidence review. The complete division of control over development was not established. Gains directly if the advice is followed: Can't tell. Gains in another way: Can't tell. [Final evidence review D, protocol item 25, p. 49](<#src-fund>)
+- National Institute for Health and Care Excellence. Funds the evidence review. The complete division of control over development was not established. Gains directly if the advice is followed: Can't tell. Could benefit indirectly if the advice is followed: Can't tell. [Final evidence review D, protocol item 25, p. 49](<#src-fund>)
 
 ## What AskRigor was able to read
 
 - Years the guideline's makers asked members to report: Members reported ties from the 12 months before their first form when they applied. They updated the forms before and at meetings. Some application dates are missing from the published record.
 - The list of panel members, with its leaders and patient members — Complete. The full list includes the chair, two public representatives and members invited to join. It does not say what part everyone took in deciding recommendation 1.1.1. [Committee membership, pp. 1–2; reviewed 18 March 2025](<#src-roster>)
-- Payments to panel members from companies — Incomplete. AskRigor checked the public list of interests and searched Disclosure UK. It could not read every person’s whole form or find every application date. [Public interests register, cover, January 2025](<#src-register>) [September 2022 policy, Declaring interests, p. 8](<#src-period>) [UK Disclosure, health professional search; 2023–2025 download years](<#src-uk>)
+- Payments to panel members from companies — Incomplete. AskRigor checked the public list of interests and the search results from Disclosure UK, a public list of payments reported by drug companies. It did not read every person’s whole form. Some application dates were unavailable. [Public interests register, cover, January 2025](<#src-register>) [September 2022 policy, Declaring interests, p. 8](<#src-period>) [UK Disclosure, health professional search; 2023–2025 download years](<#src-uk>)
 - Panel members' roles in the studies the advice rests on — Incomplete. One member who took part led research the panel used. AskRigor could not check every other member’s study roles. [Interests register, Andrew Clegg, p. 1, began 1 October 2019](<#src-study>) [Interests register, Andrew Clegg, pp. 3–4, 2024](<#src-withdraw>) [Final evidence review D, committee discussion, p. 40](<#src-model>)
-- Other personal interests — Incomplete. The records do not show how much each person earned from the treatment or what each had said about it before. [Public interests register, cover, January 2025](<#src-register>)
+- Other personal interests — Incomplete. The records do not show what share of each person’s income came from clinical work or what position each person had taken in public before. [Public interests register, cover, January 2025](<#src-register>)
 - Who paid for the guideline — Incomplete. The review names its funder. AskRigor could not tell who controlled the guideline as a whole. [Final evidence review D, protocol item 25, p. 49](<#src-fund>)
-- Payments in the three years before the guideline was published (the same window for every guideline) — Incomplete. People reported ties from the time they applied. Those dates differ from a common three-year period before publication. [September 2022 policy, Declaring interests, p. 8](<#src-period>)
+- Payments in the three years before the guideline was published (the same window for every guideline) — Incomplete. The forms use each person’s application date. They do not cover the same three years before publication for everyone. [September 2022 policy, Declaring interests, p. 8](<#src-period>)
 
 ## Other personal interests
 
@@ -178,13 +193,13 @@ AskRigor has no details to list here.
 
 ## What was not checked
 
-- NICE’s public list summarises members’ reports. AskRigor could not read the individual forms in full or find all the dates people applied.
-- AskRigor searched the UK register for every published panel name and found records for 2023–2025. A missing name, a similar name at a different workplace, or a payment outside the dates cannot show that someone received no company payments.
+- NICE’s public list summarises the interests people reported. AskRigor did not read the individual forms in full. Some application dates were unavailable.
+- AskRigor searched Disclosure UK for every published panel name. It returned records for 2023–2025. A missing result, a clinician with a similar name at another workplace or a record outside the requested dates cannot rule out company payments.
 
 ## When AskRigor checked this page
 
 - 2026-12-12 — AskRigor first checked this advice and its public sources.
-- 2026-12-12 — AskRigor checked again which sources it could read, who took part and which payment forms it could read in full.
+- 2026-12-12 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.
 
 ## Source quotations
 

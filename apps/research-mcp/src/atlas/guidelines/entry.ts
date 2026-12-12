@@ -16,7 +16,7 @@ const coverage = z.object({ complete: z.boolean(), refs, reason: text });
 const note = z.object({ text, refs });
 const interest = z.object({
   kind: z.enum(["personal", "employer", "study", "practice", "position", "other"]),
-  payer: text, purpose: text, dates: text, inField: answer, inPeriod: answer, inThreeYears: answer,
+  payer: text, purpose: text, countingNote: note.optional(), dates: text, inField: answer, inPeriod: answer, inThreeYears: answer,
   // Each item is one listed payment. A record can name several, or give no amount or currency.
   payments: z.array(z.object({
     amount: z.string().regex(/^\d+(?:\.\d{1,2})?$/u).nullable(),
@@ -82,7 +82,10 @@ export const guidelineSchema = z.object({
   for (const p of entry.people) {
     verify(p.refs, true, true);
     if (p.decided === "yes" && p.leftDecision === "yes") problem("Contradictory decision for " + p.name);
-    for (const tie of p.ties) verify(tie.refs, true, true);
+    for (const tie of p.ties) {
+      verify(tie.refs, true, true);
+      if (tie.countingNote) verify(tie.countingNote.refs, true, true);
+    }
   }
   for (const payer of entry.payers) verify(payer.refs, true, true);
   for (const n of [...entry.widerNotes, ...entry.studies]) verify(n.refs, true, true);

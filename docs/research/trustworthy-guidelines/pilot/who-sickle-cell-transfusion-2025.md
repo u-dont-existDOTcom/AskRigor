@@ -1,8 +1,8 @@
 # Preventive blood transfusions during pregnancy for people with sickle-cell disease
 
-The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies.
+The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies. AskRigor asks 12 questions: 2 about the panel's ties and 10 about how it worked.
 
-AskRigor checks 12 things about how advice like this is made. For this advice, 8 are shown in what the guideline's makers published and 4 are not (listed next). This says nothing about whether the advice itself is right.
+For this advice, 8 are met and 4 are not (listed next). This says nothing about whether the advice itself is right.
 
 - Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Can't tell
 
@@ -12,15 +12,15 @@ AskRigor checks 12 things about how advice like this is made. For this advice, 8
 
 - Does it say who could vote and who stepped aside? — Not stated
 
-**2 of 5: someone involved in the decision had a direct link to a company or study**
+**Concern level 2 of 5 (1 is the most concern, 5 the least): someone involved in the decision had a direct link to a company or study**
 
-Eugene Oteng-Ntim — ran or paid for a study. Company or study: National Institute for Health and Care Research. Dates: Trial published in 2024. Chief investigator of the TAPS2 exchange-transfusion feasibility trial weighed by WHO. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Yes. Source AskRigor checked: The publisher’s record of interests. [PDF p. 67](<#src-member-oteng-ntim>) [PDF p. 35](<#src-trial>) [ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row](<#src-trialrole>) [PDF p. 9](<#src-trialfund>)
+Eugene Oteng-Ntim — linked to a study this advice rests on. Chief investigator of the TAPS2 exchange-transfusion feasibility trial weighed by WHO. Company or study: National Institute for Health and Care Research. Dates: Trial published in 2024. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Yes. Source AskRigor checked: The publisher’s record of interests. [PDF p. 67](<#src-member-oteng-ntim>) [PDF p. 35](<#src-trial>) [ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row](<#src-trialrole>) [PDF p. 9](<#src-trialfund>)
 
 This level is based on a published link to the subject. AskRigor could not check every other possible tie.
 
-This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
+This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported). Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
 
-World Health Organization · 2025, recommendation 1e · Published 2025-06-19 · International · English. Last search for studies: 24 November 2023 for the review WHO commissioned. WHO considered the TAPS2 trial later.
+World Health Organization · 2025, recommendation 1e · Published 2025-06-19 · International · English. Last search for studies: 24 November 2023 for the commissioned review. WHO considered TAPS2 later.
 
 > For pregnant women with SCD and a history of severe intractable crises (i.e. recurrent painful crises and/or events unresponsive to other treatment modalities) or with lived experience of previous benefit from prophylactic transfusion outside of pregnancy, consider prophylactic blood transfusion.
 
@@ -36,14 +36,14 @@ Did anyone on the panel also run, or pay for, a study this advice rests on? **Ye
 
 Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
-## Ten questions about how the advice was made
+## How the panel worked
 
-- Does it say who the advice is for and which choices were compared? — Shown in the record. The guideline says which group the advice covers. It compares preventive transfusion with giving a transfusion when there is a medical reason for one. [PDF p. 33](<#src-wording>)
+- Does it say who the advice is for and which choices were compared? — Shown in the record. The guideline says which subgroup the advice covers and names an alternative: giving a transfusion when there is a medical reason for one. [PDF p. 33](<#src-wording>)
 - Does it say how and when the studies were searched for? — Shown in the record. The review followed a plan and says which databases were searched, how studies were chosen and when the search ended. WHO identifies later research separately. [PDF p. 1](<#src-review-search>)
-- Does it weigh the benefits against the harms and the burden on patients? — Shown in the record. WHO reports fewer sickle-cell crises in pregnant women, uncertainty about outcomes around the time of birth, and the demands of having transfusions. [PDF p. 34](<#src-benefits>)
+- Does it weigh the benefits against the harms and the burden on patients? — Shown in the record. WHO reports a lower risk of crises for mothers, uncertainty about outcomes around the time of birth, and the burdens of having transfusions. [PDF p. 34](<#src-benefits>)
 - Does it say how sure the panel is and how strongly it advises? — Shown in the record. The panel chose to leave the strength of the advice ungraded. It gives separate confidence ratings for different outcomes. [PDF p. 27](<#src-strength>)
-- Does it say how patients' own priorities were taken into account? — Shown in the record. WHO used a review of women’s and care providers’ experiences. Whether a woman benefited from transfusions before is one of the criteria in the advice. [PDF p. 24](<#src-values>)
-- Are each panel member's money ties published? — Not stated. The public records leave one payer unnamed and give no dates for some fees. AskRigor cannot tell whether all members had relevant payments. [PDF p. 66](<#src-member-joseph>)
+- Does it say how patients' own priorities were taken into account? — Shown in the record. WHO used a qualitative review of how women and care providers described their experiences. The advice lists previous benefit to the woman as one criterion. [PDF p. 24](<#src-values>)
+- Are each panel member's money ties published? — Not stated. One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member. [PDF p. 66](<#src-member-joseph>)
 - Does it say who could vote and who stepped aside? — Not stated. The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision. [PDF p. 67](<#src-member-oteng-ntim>)
 - Does it say who paid for the guideline and whether the payer could change it? — Shown in the record. WHO names three funders and states they did not influence content. [PDF p. 7](<#src-payer>)
 - Was it reviewed by outsiders, and are disagreements shown? — Shown in the record. Four outside reviewers read the final document; the group recorded no opposition. [PDF p. 28](<#src-review>)
@@ -51,102 +51,115 @@ Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
 ## Who wrote the advice, and who stepped aside
 
-AskRigor counts listed members as taking part in the decision unless the record says otherwise. The vote can still be unknown. Each count below covers listed payments, including money or goods for a workplace, research or another recipient. A form may group several fees together. A form and a payment register may describe the same payment. Totals add only the amounts shown, separately for each currency.
+AskRigor's note: AskRigor counts listed members in the decision unless the record says they did not take part in that decision. Each count below covers listed payments, including money or goods for a workplace, research or another recipient. A form may group several fees together. Amounts in a payment register may relate to a tie the person also reported on a form. Totals add only the amounts shown, separately for each currency.
 
 <details><summary>Bosede Afolabi — Content expert and end user (obstetrics) · 1 payment listed · 1 with amount unknown</summary>
 
-- Bosede Afolabi — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. WHO limited the recusal to recommendations on the PIPSICKLE intervention. It did not identify a transfusion recusal for this person. [PDF p. 65](<#src-member-afolabi>) [PDF p. 59](<#src-chair>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 65](<#src-member-afolabi>) [PDF p. 59](<#src-chair>)
+- WHO limited the recusal to recommendations on the PIPSICKLE intervention. It did not identify a transfusion recusal for this person. AskRigor read the whole form on which this person reported payments: no. [PDF p. 65](<#src-member-afolabi>) [PDF p. 59](<#src-chair>)
 - Bosede Afolabi — paid to the person (money, travel, meals or gifts). Company or study: Payer not named in this summary. Dates: Declaration summarized in the 2025 edition; transaction date absent. Amount unknown. Conference speaking honorarium. Paid by a drug, device or other health company: Can't tell. About the same illness or treatment as this advice: Can't tell. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The publisher’s record of interests. [PDF p. 65](<#src-member-afolabi>) [PDF p. 59](<#src-chair>)
 
 </details>
 
-<details><summary>Tamima Aldughaishi — Obstetrics panel member · 0 payments listed</summary>
+<details><summary>Tamima Aldughaishi — Obstetrics panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Tamima Aldughaishi — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [PDF p. 65](<#src-member-aldughaishi>)
-
-</details>
-
-<details><summary>Eugenia Vicky Asare — Haematology panel member · 0 payments listed</summary>
-
-- Eugenia Vicky Asare — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [PDF p. 65](<#src-member-asare>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 65](<#src-member-aldughaishi>)
+- AskRigor read the whole form on which this person reported payments: no. [PDF p. 65](<#src-member-aldughaishi>)
 
 </details>
 
-<details><summary>Monika Asnani — Public health panel member · 0 payments listed</summary>
+<details><summary>Eugenia Vicky Asare — Haematology panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Monika Asnani — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [PDF p. 65](<#src-member-asnani>)
-
-</details>
-
-<details><summary>Ochuwa Babah — Obstetrics panel member · 0 payments listed</summary>
-
-- Ochuwa Babah — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. WHO limited the recusal to recommendations on the PIPSICKLE intervention. It did not identify a transfusion recusal for this person. [PDF p. 66](<#src-member-babah>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 65](<#src-member-asare>)
+- AskRigor read the whole form on which this person reported payments: no. [PDF p. 65](<#src-member-asare>)
 
 </details>
 
-<details><summary>Lea Kilenga Bey — Community and stakeholder perspective · 0 payments listed</summary>
+<details><summary>Monika Asnani — Public health panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Lea Kilenga Bey — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [PDF p. 66](<#src-member-bey>)
-
-</details>
-
-<details><summary>Harriet Birungi — Gender and rights panel member · 0 payments listed</summary>
-
-- Harriet Birungi — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [PDF p. 66](<#src-member-birungi>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 65](<#src-member-asnani>)
+- AskRigor read the whole form on which this person reported payments: no. [PDF p. 65](<#src-member-asnani>)
 
 </details>
 
-<details><summary>Rodolfo Cançado — Obstetrics panel member as listed in the register · 0 payments listed</summary>
+<details><summary>Ochuwa Babah — Obstetrics panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Rodolfo Cançado — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [PDF p. 66](<#src-member-can%C3%A7ado>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 66](<#src-member-babah>)
+- WHO limited the recusal to recommendations on the PIPSICKLE intervention. It did not identify a transfusion recusal for this person. AskRigor read the whole form on which this person reported payments: no. [PDF p. 66](<#src-member-babah>)
 
 </details>
 
-<details><summary>John Ehiri — Public health panel member · 0 payments listed</summary>
+<details><summary>Lea Kilenga Bey — Community and stakeholder perspective · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- John Ehiri — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [PDF p. 66](<#src-member-ehiri>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 66](<#src-member-bey>)
+- AskRigor read the whole form on which this person reported payments: no. [PDF p. 66](<#src-member-bey>)
+
+</details>
+
+<details><summary>Harriet Birungi — Gender and rights panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 66](<#src-member-birungi>)
+- AskRigor read the whole form on which this person reported payments: no. [PDF p. 66](<#src-member-birungi>)
+
+</details>
+
+<details><summary>Rodolfo Cançado — Obstetrics panel member as listed in the register · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 66](<#src-member-can%C3%A7ado>)
+- AskRigor read the whole form on which this person reported payments: no. [PDF p. 66](<#src-member-can%C3%A7ado>)
+
+</details>
+
+<details><summary>John Ehiri — Public health panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 66](<#src-member-ehiri>)
+- AskRigor read the whole form on which this person reported payments: no. [PDF p. 66](<#src-member-ehiri>)
 
 </details>
 
 <details><summary>Laure Joseph — Haematology panel member · 1 payment listed · 1 with amount unknown</summary>
 
-- Laure Joseph — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [PDF p. 66](<#src-member-joseph>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 66](<#src-member-joseph>)
+- AskRigor read the whole form on which this person reported payments: no. [PDF p. 66](<#src-member-joseph>)
 - Laure Joseph — paid to the person (money, travel, meals or gifts). Company or study: Payer not named in this summary. Dates: Declaration summarized in the 2025 edition; transaction date absent. Amount unknown. Consulting honoraria and conference travel. Paid by a drug, device or other health company: Can't tell. About the same illness or treatment as this advice: Can't tell. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The publisher’s record of interests. [PDF p. 66](<#src-member-joseph>)
 
 </details>
 
-<details><summary>Isaac Odame — Haematology panel member · 0 payments listed</summary>
+<details><summary>Isaac Odame — Haematology panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Isaac Odame — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [PDF p. 66](<#src-member-odame>)
-
-</details>
-
-<details><summary>Eugene Oteng-Ntim — Obstetrics panel member · 0 payments listed</summary>
-
-- Eugene Oteng-Ntim — Took part in deciding: No. Took part in the discussion: Can't tell. Voted: No. AskRigor read the whole form on which this person reported payments: no. WHO records withdrawal from developing the transfusion recommendation. Whether he left the discussion as well is unspecified. [PDF p. 67](<#src-member-oteng-ntim>)
-- Eugene Oteng-Ntim — ran or paid for a study. Company or study: National Institute for Health and Care Research. Dates: Trial published in 2024. Chief investigator of the TAPS2 exchange-transfusion feasibility trial weighed by WHO. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Yes. Source AskRigor checked: The publisher’s record of interests. [PDF p. 67](<#src-member-oteng-ntim>) [PDF p. 35](<#src-trial>) [ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row](<#src-trialrole>) [PDF p. 9](<#src-trialfund>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 66](<#src-member-odame>)
+- AskRigor read the whole form on which this person reported payments: no. [PDF p. 66](<#src-member-odame>)
 
 </details>
 
-<details><summary>Wendy Pollock — Obstetrics panel member · 0 payments listed</summary>
+<details><summary>Eugene Oteng-Ntim — Obstetrics panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Wendy Pollock — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [PDF p. 67](<#src-member-pollock>)
+- Took part in deciding: No. Took part in the discussion: Can't tell. Voted: No. [PDF p. 67](<#src-member-oteng-ntim>)
+- WHO records withdrawal from developing the transfusion recommendation. Whether he left the discussion as well is unspecified. AskRigor read the whole form on which this person reported payments: no. [PDF p. 67](<#src-member-oteng-ntim>)
+- Eugene Oteng-Ntim — linked to a study this advice rests on. Chief investigator of the TAPS2 exchange-transfusion feasibility trial weighed by WHO. Company or study: National Institute for Health and Care Research. Dates: Trial published in 2024. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Yes. Source AskRigor checked: The publisher’s record of interests. [PDF p. 67](<#src-member-oteng-ntim>) [PDF p. 35](<#src-trial>) [ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row](<#src-trialrole>) [PDF p. 9](<#src-trialfund>)
+
+</details>
+
+<details><summary>Wendy Pollock — Obstetrics panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 67](<#src-member-pollock>)
+- AskRigor read the whole form on which this person reported payments: no. [PDF p. 67](<#src-member-pollock>)
 
 </details>
 
 ## Who paid for the guideline, and what say they had
 
-- UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Gains in another way: Can't tell. [PDF p. 7](<#src-payer>)
-- WHO Global Noncommunicable Diseases Platform. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Gains in another way: Can't tell. [PDF p. 7](<#src-payer>)
-- United States Agency for International Development. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Gains in another way: Can't tell. [PDF p. 7](<#src-payer>)
+- UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can't tell. [PDF p. 7](<#src-payer>)
+- WHO Global Noncommunicable Diseases Platform. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can't tell. [PDF p. 7](<#src-payer>)
+- United States Agency for International Development. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can't tell. [PDF p. 7](<#src-payer>)
 
 ## What AskRigor was able to read
 
 - Years the guideline's makers asked members to report: WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.
 - The list of panel members, with its leaders and patient members — Complete. Annexes 1 and 3 name the group leader, all the members and the community representative. The list does not say who attended each decision. [PDF p. 59](<#src-chair>) [PDF p. 66](<#src-member-bey>)
 - Payments to panel members from companies — Incomplete. The published summary does not give the payers or dates for some fees. AskRigor could not read individual signed forms in that summary. [PDF p. 65](<#src-member-afolabi>) [PDF p. 66](<#src-member-joseph>) [PDF p. 2](<#src-declaration-window>)
-- Panel members' roles in the studies the advice rests on — Incomplete. A panel member helped run TAPS2. AskRigor could not match every other study author and investigator to the panel. [ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row](<#src-trialrole>)
-- Other personal interests — Incomplete. AskRigor could not find how much each member earned from this work or a dated account of everyone’s earlier views. [PDF p. 66](<#src-member-bey>) [PDF p. 34](<#src-older>)
+- Panel members' roles in the studies the advice rests on — Incomplete. The TAPS2 records show a link between the study and the panel. AskRigor did not match all the other authors and investigators against the panel list. [ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row](<#src-trialrole>)
+- Other personal interests — Incomplete. AskRigor found no record of income shares across the whole panel or a dated check of members’ earlier positions. [PDF p. 66](<#src-member-bey>) [PDF p. 34](<#src-older>)
 - Who paid for the guideline — Complete. WHO names three funders and says the advice was independent of them. [PDF p. 7](<#src-payer>)
 - Payments in the three years before the guideline was published (the same window for every guideline) — Incomplete. AskRigor could not find dates for the fees. [PDF p. 66](<#src-member-joseph>)
 
@@ -168,8 +181,8 @@ AskRigor counts listed members as taking part in the decision unless the record 
 
 ## When AskRigor checked this page
 
-- 2026-12-12 — AskRigor first checked this advice and its public sources.
-- 2026-12-12 — AskRigor checked again which sources it could read, who took part and which payment forms it could read in full.
+- 2026-12-12 — For the pilot, AskRigor first checked the public advice and selected supporting records.
+- 2026-12-12 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.
 
 ## Source quotations
 

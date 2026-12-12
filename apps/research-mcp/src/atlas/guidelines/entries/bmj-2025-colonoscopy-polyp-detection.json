@@ -273,7 +273,7 @@
     },
     "values": {
       "status": "Documented",
-      "reason": "Few studies asked patients directly what they preferred. The panel explains how patient members helped shape its decisions.",
+      "reason": "The panel says few studies asked patients directly what they preferred. It explains how patient partners shaped its judgments.",
       "refs": [
         "patient",
         "outcomes"
@@ -336,7 +336,7 @@
     },
     "study": {
       "complete": false,
-      "reason": "Some people who wrote the article also worked on the model or review. AskRigor could not match all panel members and trial leaders by name.",
+      "reason": "Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders.",
       "refs": [
         "byline",
         "model"
@@ -399,13 +399,13 @@
   },
   "widerNotes": [
     {
-      "text": "The publisher says it checked members’ interests. That does not say whether anyone earned substantial income from the procedure, had spoken for or against it, or whether the publisher had given the same advice before.",
+      "text": "The publisher says it checked interests. That does not establish whether anyone earned substantial income from the procedure, what position anyone had previously taken in public on this exact question, or whether the publisher had issued an earlier recommendation.",
       "refs": [
         "forms"
       ]
     },
     {
-      "text": "The affiliation listed for guideline coauthor Joseph C Anderson and the CMS records identify White River Junction. The CMS entries list food and beverage and name Lenvima and VIO3 APC3. The records read do not establish that the coauthor was on the decision panel.",
+      "text": "The affiliation listed for guideline coauthor Joseph C Anderson and records in CMS Open Payments (the US government register of payments from health companies) identify White River Junction. The CMS entries list food and beverage and name Lenvima and VIO3 APC3. The records read do not establish that the coauthor was on the decision panel.",
       "refs": [
         "auth",
         "cms2023",
@@ -453,7 +453,7 @@
   "gaps": [
     "The public records do not name all 22 voters or say which patient members voted. AskRigor could not find completed, dated payment forms. A companion guideline confirms the identity of the chair listed here.",
     "AskRigor read the original review summary and the correction notice. It could not read the corrected review, the full CADILLAC trial report, individual forms or a complete list of the people who decided.",
-    "In the US general payments register for 2022–2025, the name, specialty in digestive diseases, and location in White River Junction support one match. Other US-based authors had no unique match, or the location or specialty differed. A missing name does not rule out a payment."
+    "In CMS general payments for 2022–2025, the published name, specialty in digestive diseases and White River Junction location support one match. Searches for other authors with US affiliations gave no unique match or returned a different location or specialty. A missing name does not rule out a payment."
   ],
   "checked": "2026-12-12",
   "recheckBy": "2027-03-12",
@@ -461,11 +461,11 @@
   "history": [
     {
       "date": "2026-12-12",
-      "text": "AskRigor first checked this advice and its public sources."
+      "text": "AskRigor first reviewed this edition for the Atlas pilot. The pilot scheduled the next check."
     },
     {
       "date": "2026-12-12",
-      "text": "AskRigor checked again which sources it could read, who took part and which payment forms it could read in full."
+      "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
     }
   ],
   "wording": "For adults who have agreed to undergo colonoscopy, we suggest against the routine use of CADe (weak recommendation).",

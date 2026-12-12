@@ -1,8 +1,8 @@
 # Using a computer to help find polyps during routine colonoscopy
 
-The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies.
+The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies. AskRigor asks 12 questions: 2 about the panel's ties and 10 about how it worked.
 
-AskRigor checks 12 things about how advice like this is made. For this advice, 5 are shown in what the guideline's makers published and 7 are not (listed next). This says nothing about whether the advice itself is right.
+For this advice, 5 are met and 7 are not (listed next). This says nothing about whether the advice itself is right.
 
 - Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Can't tell
 
@@ -20,11 +20,11 @@ AskRigor checks 12 things about how advice like this is made. For this advice, 5
 
 - AskRigor could not place this guideline on the scale, because what was published does not show the panel's money ties.
 
-**Can't tell**
+**Concern level: Can't tell (1 is the most concern, 5 the least)**
 
 What was published does not show which of the five levels applies.
 
-This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
+This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported). Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
 
 BMJ Rapid Recommendations · BMJ 388:e082656, MAGIC v1.0 · Published 2025-03-27 · International · English. Last search for studies: The review summary gives February 2024. The correction notice does not give a new search date.
 
@@ -42,13 +42,13 @@ Did anyone on the panel also run, or pay for, a study this advice rests on? **Ca
 
 Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
-## Ten questions about how the advice was made
+## How the panel worked
 
 - Does it say who the advice is for and which choices were compared? — Shown in the record. The guideline is updated as evidence changes. It says which adults the advice covers and compares routine colonoscopy with and without computer help. [PubMed 40147837, abstract, recommendation](<#src-rec>) [PubMed 40147837, abstract, clinical question](<#src-question>)
 - Does it say how and when the studies were searched for? — Shown in the record. The review names seven databases, the month the search ended and the types of study it could include. The guideline explains how those trials relate to the estimates it commissioned. [PubMed 39531400, abstract, data sources](<#src-review>) [MAGIC v1.0, p. 8, rationale for guideline](<#src-trigger>) [p. 1, abstract, Design](<#src-model-method>)
 - Does it weigh the benefits against the harms and the burden on patients? — Shown in the record. The studies measured how many polyps were found. The estimates for cancer came from a model. The panel discusses follow-up tests and finding conditions that would never have caused harm. [MAGIC v1.0, p. 21, values and preferences](<#src-outcomes>) [PubMed 39531400, abstract, data sources](<#src-review>) [p. 1, abstract, Design](<#src-model-method>)
 - Does it say how sure the panel is and how strongly it advises? — Shown in the record. The panel says its advice is weak because the benefits are uncertain and follow-up checks can be a burden. [PubMed 40147837, abstract, recommendation](<#src-rec>) [MAGIC v1.0, p. 21, values and preferences](<#src-outcomes>)
-- Does it say how patients' own priorities were taken into account? — Shown in the record. Few studies asked patients directly what they preferred. The panel explains how patient members helped shape its decisions. [MAGIC v1.0, p. 21, values and preferences](<#src-patient>) [MAGIC v1.0, p. 21, values and preferences](<#src-outcomes>)
+- Does it say how patients' own priorities were taken into account? — Shown in the record. The panel says few studies asked patients directly what they preferred. It explains how patient partners shaped its judgments. [MAGIC v1.0, p. 21, values and preferences](<#src-patient>) [MAGIC v1.0, p. 21, values and preferences](<#src-outcomes>)
 - Are each panel member's money ties published? — Not stated. The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered. [PubMed 40147837, competing interests](<#src-forms>) [MAGIC v1.0, p. 7, How This Guideline Was Created](<#src-panel>)
 - Does it say who could vote and who stepped aside? — Not stated. The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded. [MAGIC v1.0, p. 18, Voting](<#src-vote>) [MAGIC v1.0, p. 7, How This Guideline Was Created](<#src-panel>)
 - Does it say who paid for the guideline and whether the payer could change it? — Not stated. The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled. [MAGIC v1.0, p. 2, Sponsors/Funding](<#src-funder>)
@@ -57,24 +57,25 @@ Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
 ## Who wrote the advice, and who stepped aside
 
-AskRigor counts listed members as taking part in the decision unless the record says otherwise. The vote can still be unknown. Each count below covers listed payments, including money or goods for a workplace, research or another recipient. A form may group several fees together. A form and a payment register may describe the same payment. Totals add only the amounts shown, separately for each currency.
+AskRigor's note: AskRigor counts listed members in the decision unless the record says they did not take part in that decision. Each count below covers listed payments, including money or goods for a workplace, research or another recipient. A form may group several fees together. Amounts in a payment register may relate to a tie the person also reported on a form. Totals add only the amounts shown, separately for each currency.
 
-<details><summary>Farid Foroutan — BMJ co-chair; named by the collaborating guideline and listed first in the journal article · 0 payments listed</summary>
+<details><summary>Farid Foroutan — BMJ co-chair; named by the collaborating guideline and listed first in the journal article · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Farid Foroutan — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [AGA published manuscript p. 4, guideline development process](<#src-cochair>) [PubMed 40147837, author and affiliations, Foroutan](<#src-byline>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [AGA published manuscript p. 4, guideline development process](<#src-cochair>) [PubMed 40147837, author and affiliations, Foroutan](<#src-byline>)
+- AskRigor read the whole form on which this person reported payments: no. [AGA published manuscript p. 4, guideline development process](<#src-cochair>) [PubMed 40147837, author and affiliations, Foroutan](<#src-byline>)
 
 </details>
 
 ## Who paid for the guideline, and what say they had
 
-- European Union, Horizon Europe. Grant 101057099. The public statement does not specify a role in choosing or approving the recommendation. Gains directly if the advice is followed: Can't tell. Gains in another way: Can't tell. [MAGIC v1.0, p. 2, Sponsors/Funding](<#src-funder>)
+- European Union, Horizon Europe. Grant 101057099. The public statement does not specify a role in choosing or approving the recommendation. Gains directly if the advice is followed: Can't tell. Could benefit indirectly if the advice is followed: Can't tell. [MAGIC v1.0, p. 2, Sponsors/Funding](<#src-funder>)
 
 ## What AskRigor was able to read
 
 - Years the guideline's makers asked members to report: AskRigor could not read individual BMJ Rapid Recommendations forms or their dates for this edition. A general three-year rule does not show which years each person was asked about.
 - The list of panel members, with its leaders and patient members — Incomplete. The report lists 21 people by role and 22 votes. A name on the article does not establish that the person was on the panel. [MAGIC v1.0, p. 7, How This Guideline Was Created](<#src-panel>) [MAGIC v1.0, p. 18, Voting](<#src-vote>)
 - Payments to panel members from companies — Incomplete. The publisher describes how it checked interests. AskRigor could not read any individual form or identify everyone on the panel. [PubMed 40147837, competing interests](<#src-forms>)
-- Panel members' roles in the studies the advice rests on — Incomplete. Some people who wrote the article also worked on the model or review. AskRigor could not match all panel members and trial leaders by name. [PubMed 40147837, author and affiliations, Foroutan](<#src-byline>) [Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)](<#src-model>)
+- Panel members' roles in the studies the advice rests on — Incomplete. Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders. [PubMed 40147837, author and affiliations, Foroutan](<#src-byline>) [Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)](<#src-model>)
 - Other personal interests — Incomplete. AskRigor could not tell how much members earned from this procedure or what they had said about it before. [PubMed 40147837, competing interests](<#src-forms>)
 - Who paid for the guideline — Incomplete. The grant and help with research methods are known. The records leave open who controlled the work and who might gain from this advice. [MAGIC v1.0, p. 2, Sponsors/Funding](<#src-funder>)
 - Payments in the three years before the guideline was published (the same window for every guideline) — Incomplete. The payment files cover only some US doctors. [General payments, recipient profile 982796; records 1023316605, 1023316607](<#src-cms2023>) [General payments, recipient profile 982796; record 1125110937](<#src-cms2024>)
@@ -82,8 +83,8 @@ AskRigor counts listed members as taking part in the decision unless the record 
 ## Other personal interests
 
 - BMJ Rapid Recommendations had already given the same advice before: Can't tell. AskRigor could not tell whether the publisher had given the same advice before.
-- The publisher says it checked members’ interests. That does not say whether anyone earned substantial income from the procedure, had spoken for or against it, or whether the publisher had given the same advice before. [PubMed 40147837, competing interests](<#src-forms>)
-- The affiliation listed for guideline coauthor Joseph C Anderson and the CMS records identify White River Junction. The CMS entries list food and beverage and name Lenvima and VIO3 APC3. The records read do not establish that the coauthor was on the decision panel. [PubMed 40147837, author and affiliations, Anderson](<#src-auth>) [General payments, recipient profile 982796; records 1023316605, 1023316607](<#src-cms2023>) [General payments, recipient profile 982796; record 1125110937](<#src-cms2024>) [PubMed 40147837, author and affiliations, Anderson](<#src-registry-byline>)
+- The publisher says it checked interests. That does not establish whether anyone earned substantial income from the procedure, what position anyone had previously taken in public on this exact question, or whether the publisher had issued an earlier recommendation. [PubMed 40147837, competing interests](<#src-forms>)
+- The affiliation listed for guideline coauthor Joseph C Anderson and records in CMS Open Payments (the US government register of payments from health companies) identify White River Junction. The CMS entries list food and beverage and name Lenvima and VIO3 APC3. The records read do not establish that the coauthor was on the decision panel. [PubMed 40147837, author and affiliations, Anderson](<#src-auth>) [General payments, recipient profile 982796; records 1023316605, 1023316607](<#src-cms2023>) [General payments, recipient profile 982796; record 1125110937](<#src-cms2024>) [PubMed 40147837, author and affiliations, Anderson](<#src-registry-byline>)
 
 ## The research summaries and studies the advice rests on
 
@@ -96,12 +97,12 @@ AskRigor counts listed members as taking part in the decision unless the record 
 
 - The public records do not name all 22 voters or say which patient members voted. AskRigor could not find completed, dated payment forms. A companion guideline confirms the identity of the chair listed here.
 - AskRigor read the original review summary and the correction notice. It could not read the corrected review, the full CADILLAC trial report, individual forms or a complete list of the people who decided.
-- In the US general payments register for 2022–2025, the name, specialty in digestive diseases, and location in White River Junction support one match. Other US-based authors had no unique match, or the location or specialty differed. A missing name does not rule out a payment.
+- In CMS general payments for 2022–2025, the published name, specialty in digestive diseases and White River Junction location support one match. Searches for other authors with US affiliations gave no unique match or returned a different location or specialty. A missing name does not rule out a payment.
 
 ## When AskRigor checked this page
 
-- 2026-12-12 — AskRigor first checked this advice and its public sources.
-- 2026-12-12 — AskRigor checked again which sources it could read, who took part and which payment forms it could read in full.
+- 2026-12-12 — AskRigor first reviewed this edition for the Atlas pilot. The pilot scheduled the next check.
+- 2026-12-12 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.
 
 ## Source quotations
 

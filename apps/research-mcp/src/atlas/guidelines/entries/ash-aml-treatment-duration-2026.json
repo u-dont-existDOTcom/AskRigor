@@ -2881,7 +2881,7 @@
     },
     "currency": {
       "status": "Unclear",
-      "reason": "AskRigor found when the study search ended and which edition was updated. It could not confirm a scheduled check or record of later searches for this recommendation.",
+      "reason": "AskRigor found the updated edition and when the study search ended. It did not confirm a scheduled check or a record of monitoring this particular advice for new evidence.",
       "refs": [
         "search"
       ]
@@ -2899,7 +2899,7 @@
     },
     "money": {
       "complete": false,
-      "reason": "AskRigor read all 21 panel forms and checked US Open Payments and Medicines Australia for people it could identify. The German FSA lists a relevant AbbVie report, but AskRigor could not open the company page. It also checked five German BMS and Jazz reports. It could not check all the Italian company reports.",
+      "reason": "AskRigor read all 21 panel forms. For people it could identify, it checked CMS Open Payments, the US government register of payments from health companies, and Medicines Australia’s list of payments from drug companies to health professionals. Germany’s FSA directory of company payment reports lists a relevant AbbVie report, but the company page refused access (HTTP 403). AskRigor also checked five German BMS and Jazz reports. It did not check the Italian company reports in full.",
       "refs": [
         "chair",
         "method",
@@ -2911,7 +2911,7 @@
     },
     "study": {
       "complete": false,
-      "reason": "One panel member helped design a study used here. AskRigor could not check everyone who ran or paid for each study.",
+      "reason": "A record names someone who helped design one of the cohort studies used here. AskRigor did not check every investigator and funder against the panel list.",
       "refs": [
         "chua-role",
         "chua-study"
@@ -2934,7 +2934,7 @@
     },
     "funders": {
       "complete": true,
-      "reason": "ASH paid for the guideline and hired McMaster. It says its staff reviewed the advice and explains who decided what it would say.",
+      "reason": "ASH paid for the guideline and hired McMaster. It distinguishes its staff’s review from the decision about what advice to give.",
       "refs": [
         "funder"
       ]
@@ -2969,7 +2969,7 @@
             "form-1-116-1",
             "field"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -2984,7 +2984,7 @@
             "form-1-116-2",
             "form-1-156-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -2998,7 +2998,7 @@
             "form-1-105-3",
             "form-1-116-3"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -3011,7 +3011,7 @@
           "refs": [
             "form-1-105-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -3024,7 +3024,7 @@
           "refs": [
             "form-1-105-5"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -3037,7 +3037,7 @@
           "refs": [
             "form-1-105-6"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -3050,7 +3050,7 @@
           "refs": [
             "form-1-105-7"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -3063,7 +3063,7 @@
           "refs": [
             "form-1-105-8"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -3076,7 +3076,7 @@
           "refs": [
             "form-1-105-9"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -3090,7 +3090,7 @@
             "form-1-105-10",
             "form-1-154-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -3103,7 +3103,7 @@
           "refs": [
             "form-1-105-11"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -3117,7 +3117,7 @@
             "form-1-105-12",
             "form-1-236-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -3130,7 +3130,7 @@
           "refs": [
             "form-1-105-13"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -3143,7 +3143,7 @@
           "refs": [
             "form-1-107-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -3156,7 +3156,7 @@
           "refs": [
             "form-1-107-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -3170,7 +3170,7 @@
             "form-1-116-4",
             "label-vanflyta"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -3183,7 +3183,7 @@
           "refs": [
             "register-0-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3196,7 +3196,7 @@
           "refs": [
             "register-0-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3209,7 +3209,7 @@
           "refs": [
             "register-0-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3222,7 +3222,7 @@
           "refs": [
             "register-0-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3235,7 +3235,7 @@
           "refs": [
             "register-0-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3248,7 +3248,7 @@
           "refs": [
             "register-0-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3261,7 +3261,7 @@
           "refs": [
             "register-0-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3274,7 +3274,7 @@
           "refs": [
             "register-0-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3287,7 +3287,7 @@
           "refs": [
             "register-0-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3300,7 +3300,7 @@
           "refs": [
             "register-0-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3313,7 +3313,7 @@
           "refs": [
             "register-0-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3326,7 +3326,7 @@
           "refs": [
             "register-0-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3339,7 +3339,7 @@
           "refs": [
             "register-0-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3352,7 +3352,7 @@
           "refs": [
             "register-0-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3365,7 +3365,7 @@
           "refs": [
             "register-0-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3378,7 +3378,7 @@
           "refs": [
             "register-0-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3391,7 +3391,7 @@
           "refs": [
             "register-0-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3404,7 +3404,7 @@
           "refs": [
             "register-0-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3417,7 +3417,7 @@
           "refs": [
             "register-0-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3430,7 +3430,7 @@
           "refs": [
             "register-0-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3443,7 +3443,7 @@
           "refs": [
             "register-0-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3456,7 +3456,7 @@
           "refs": [
             "register-0-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3469,7 +3469,7 @@
           "refs": [
             "register-0-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3482,7 +3482,7 @@
           "refs": [
             "register-0-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3495,7 +3495,7 @@
           "refs": [
             "register-0-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3508,7 +3508,7 @@
           "refs": [
             "register-0-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3521,7 +3521,7 @@
           "refs": [
             "register-0-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3534,7 +3534,7 @@
           "refs": [
             "register-0-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -3549,7 +3549,7 @@
             "register-0-2024",
             "label-vanflyta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -3564,7 +3564,7 @@
             "register-0-2024",
             "label-vanflyta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3577,7 +3577,7 @@
           "refs": [
             "register-0-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -3592,7 +3592,7 @@
             "register-0-2024",
             "label-vanflyta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3605,7 +3605,7 @@
           "refs": [
             "register-0-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -3619,7 +3619,7 @@
           "refs": [
             "register-0-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3632,7 +3632,7 @@
           "refs": [
             "register-0-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -3646,7 +3646,7 @@
           "refs": [
             "register-0-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3659,7 +3659,7 @@
           "refs": [
             "register-0-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3672,7 +3672,7 @@
           "refs": [
             "register-0-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -3686,7 +3686,7 @@
           "refs": [
             "register-0-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -3700,7 +3700,7 @@
           "refs": [
             "register-0-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -3714,7 +3714,7 @@
           "refs": [
             "register-0-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -3728,7 +3728,7 @@
           "refs": [
             "register-0-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -3742,7 +3742,7 @@
           "refs": [
             "register-0-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -3756,7 +3756,7 @@
           "refs": [
             "register-0-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -3771,7 +3771,7 @@
             "register-0-2025",
             "label-vanflyta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -3786,7 +3786,7 @@
             "register-0-2025",
             "label-xospata"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -3801,7 +3801,7 @@
             "register-0-2025",
             "label-vanflyta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -3815,7 +3815,7 @@
           "refs": [
             "register-0-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -3829,7 +3829,7 @@
           "refs": [
             "register-0-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -3843,7 +3843,7 @@
           "refs": [
             "register-0-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         }
       ],
@@ -3882,7 +3882,7 @@
           "refs": [
             "form-1-121-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -3895,7 +3895,7 @@
           "refs": [
             "form-1-123-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -3908,7 +3908,7 @@
           "refs": [
             "form-1-123-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "other",
@@ -3921,7 +3921,7 @@
           "refs": [
             "form-1-122-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -3934,7 +3934,7 @@
           "refs": [
             "form-1-132-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -3948,7 +3948,7 @@
             "form-1-132-2",
             "label-vanflyta"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "afterDecision": true
         },
         {
@@ -3962,7 +3962,7 @@
           "refs": [
             "register-1-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3976,7 +3976,7 @@
             "register-1-2022",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -3989,7 +3989,7 @@
           "refs": [
             "register-1-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -4002,7 +4002,7 @@
           "refs": [
             "register-1-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -4015,7 +4015,7 @@
           "refs": [
             "register-1-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -4028,7 +4028,7 @@
           "refs": [
             "register-1-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -4042,7 +4042,7 @@
             "register-1-2024",
             "label-vanflyta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -4056,7 +4056,7 @@
             "register-1-2024",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -4069,7 +4069,7 @@
           "refs": [
             "register-1-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -4083,7 +4083,7 @@
           "refs": [
             "register-1-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -4098,7 +4098,7 @@
             "register-1-2025",
             "label-xospata"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -4113,7 +4113,7 @@
             "register-1-2025",
             "label-vanflyta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -4127,7 +4127,7 @@
           "refs": [
             "register-1-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -4141,7 +4141,7 @@
           "refs": [
             "register-1-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -4155,7 +4155,7 @@
           "refs": [
             "register-1-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -4170,7 +4170,7 @@
             "register-1-2025",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -4185,7 +4185,7 @@
             "register-1-2025",
             "label-vanflyta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -4199,7 +4199,7 @@
           "refs": [
             "register-1-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         }
       ],
@@ -4238,7 +4238,7 @@
           "refs": [
             "form-1-139-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -4251,7 +4251,7 @@
           "refs": [
             "form-1-139-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -4264,7 +4264,7 @@
           "refs": [
             "form-1-139-3"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -4277,7 +4277,7 @@
           "refs": [
             "form-1-139-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -4290,7 +4290,7 @@
           "refs": [
             "form-1-139-5"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -4303,7 +4303,7 @@
           "refs": [
             "form-1-139-6"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -4316,7 +4316,7 @@
           "refs": [
             "form-1-139-7"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -4330,7 +4330,7 @@
             "register-2-2021",
             "label-tibsovo"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -4343,7 +4343,7 @@
           "refs": [
             "register-2-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -4356,7 +4356,7 @@
           "refs": [
             "register-2-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -4369,7 +4369,7 @@
           "refs": [
             "register-2-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -4382,7 +4382,7 @@
           "refs": [
             "register-2-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -4396,7 +4396,7 @@
           "refs": [
             "register-2-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         }
       ],
@@ -4451,7 +4451,7 @@
           "refs": [
             "form-1-154-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -4465,7 +4465,7 @@
             "form-1-154-3",
             "form-1-155-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -4478,7 +4478,7 @@
           "refs": [
             "form-1-154-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -4492,7 +4492,7 @@
             "form-1-154-5",
             "form-1-155-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -4505,12 +4505,12 @@
           "refs": [
             "form-1-154-6"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
           "payer": "AbbVie",
-          "purpose": "Advisory board participation The matching payment in the Australian register is counted once.",
+          "purpose": "Took part in an advisory board.",
           "dates": "31 Mar 2023",
           "inField": "yes",
           "inPeriod": "yes",
@@ -4519,8 +4519,15 @@
             "form-1-154-7",
             "form-1-156-2"
           ],
-          "checkedAgainst": "The member’s ASH form",
-          "payments": []
+          "checkedAgainst": "The participant’s ASH declaration of interests",
+          "payments": [],
+          "countingNote": {
+            "text": "The form and the Australian register describe the same advisory board payment. The month, payer and activity match. AskRigor counts it once.",
+            "refs": [
+              "form-1-154-7",
+              "australian-register-march-2023"
+            ]
+          }
         },
         {
           "kind": "personal",
@@ -4533,7 +4540,7 @@
           "refs": [
             "form-1-155-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -4546,7 +4553,7 @@
           "refs": [
             "form-1-155-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -4559,7 +4566,7 @@
           "refs": [
             "form-1-156-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -4572,7 +4579,7 @@
           "refs": [
             "form-1-156-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -4585,7 +4592,7 @@
           "refs": [
             "form-1-157-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -4598,7 +4605,7 @@
           "refs": [
             "form-1-157-3"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -4611,7 +4618,7 @@
           "refs": [
             "form-1-167-1"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "payments": [
             {
               "amount": "800",
@@ -4622,7 +4629,7 @@
         {
           "kind": "personal",
           "payer": "AbbVie",
-          "purpose": "Advisory Board/Committee Member. Fee for service AUD 1,475.00, registration and travel AUD 0.00. The month, payer and activity match the declaration.",
+          "purpose": "Advisory Board/Committee Member. Fee for service AUD 1,475.00, registration and travel AUD 0.00.",
           "dates": "March-2023",
           "inField": "yes",
           "inPeriod": "yes",
@@ -4694,7 +4701,7 @@
             "form-1-172-1",
             "form-1-156-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -4707,7 +4714,7 @@
           "refs": [
             "form-1-172-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -4721,7 +4728,7 @@
             "form-1-172-3",
             "form-1-242-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -4735,7 +4742,7 @@
             "form-1-172-4",
             "form-1-155-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -4749,7 +4756,7 @@
             "form-1-172-5",
             "label-tibsovo"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -4762,7 +4769,7 @@
           "refs": [
             "form-1-172-6"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -4775,7 +4782,7 @@
           "refs": [
             "form-1-174-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -4788,7 +4795,7 @@
           "refs": [
             "form-1-174-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -4801,7 +4808,7 @@
           "refs": [
             "form-1-174-3"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -4814,7 +4821,7 @@
           "refs": [
             "form-1-183-1"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "payments": [
             {
               "amount": "2333",
@@ -4833,7 +4840,7 @@
           "refs": [
             "form-1-183-2"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "payments": [
             {
               "amount": "1369",
@@ -4852,7 +4859,7 @@
           "refs": [
             "form-1-183-3"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "payments": [
             {
               "amount": "1369",
@@ -4871,7 +4878,7 @@
           "refs": [
             "form-1-183-4"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "payments": [
             {
               "amount": "1092",
@@ -4890,7 +4897,7 @@
           "refs": [
             "form-1-183-5"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "industryPayer": "unknown",
           "afterDecision": true,
           "payments": [
@@ -4911,7 +4918,7 @@
           "refs": [
             "form-1-183-6"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "afterDecision": true,
           "payments": [
             {
@@ -4923,7 +4930,7 @@
         {
           "kind": "personal",
           "payer": "Amgen",
-          "purpose": "Honoraria for an ALL clinical case discussion in a local hospital in Mexico. This is a second record of the same March 2025 payment. The total counts it once.",
+          "purpose": "Fees for discussing an acute lymphoblastic leukemia case at a local hospital in Mexico.",
           "dates": "Reported March 2025",
           "inField": "no",
           "inPeriod": "no",
@@ -4931,9 +4938,16 @@
           "refs": [
             "form-1-183-7"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "afterDecision": true,
-          "payments": []
+          "payments": [],
+          "countingNote": {
+            "text": "Two records describe this March 2025 payment. AskRigor counts it once.",
+            "refs": [
+              "form-1-183-6",
+              "form-1-183-7"
+            ]
+          }
         },
         {
           "kind": "personal",
@@ -4947,7 +4961,7 @@
             "form-1-184-2",
             "form-1-156-2"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "afterDecision": true,
           "payments": [
             {
@@ -4968,7 +4982,7 @@
             "form-1-184-3",
             "form-1-156-2"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "afterDecision": true,
           "payments": [
             {
@@ -4988,7 +5002,7 @@
           "refs": [
             "form-1-184-4"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "afterDecision": true,
           "payments": [
             {
@@ -5026,7 +5040,7 @@
           "refs": [
             "form-1-191-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "other",
@@ -5039,7 +5053,7 @@
           "refs": [
             "form-1-201-1"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "industryPayer": "unknown"
         },
         {
@@ -5053,7 +5067,7 @@
           "refs": [
             "form-1-201-2"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "afterDecision": true
         },
         {
@@ -5067,7 +5081,7 @@
           "refs": [
             "register-5-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5080,7 +5094,7 @@
           "refs": [
             "register-5-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5093,7 +5107,7 @@
           "refs": [
             "register-5-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5106,7 +5120,7 @@
           "refs": [
             "register-5-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5119,7 +5133,7 @@
           "refs": [
             "register-5-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5132,7 +5146,7 @@
           "refs": [
             "register-5-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -5146,7 +5160,7 @@
           "refs": [
             "register-5-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         }
       ],
@@ -5186,7 +5200,7 @@
             "form-1-206-1",
             "label-tibsovo"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -5199,7 +5213,7 @@
           "refs": [
             "form-1-206-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -5212,7 +5226,7 @@
           "refs": [
             "form-1-206-3"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -5226,7 +5240,7 @@
             "form-1-206-4",
             "form-1-154-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -5240,7 +5254,7 @@
             "form-1-206-5",
             "fletcher-end"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -5254,7 +5268,7 @@
             "form-1-206-6",
             "form-1-156-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -5267,7 +5281,7 @@
           "refs": [
             "form-1-206-7"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -5280,7 +5294,7 @@
           "refs": [
             "form-1-206-8"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -5294,7 +5308,7 @@
             "form-1-206-9",
             "form-1-224-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -5307,7 +5321,7 @@
           "refs": [
             "form-1-208-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -5320,7 +5334,7 @@
           "refs": [
             "form-1-208-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -5333,7 +5347,7 @@
           "refs": [
             "form-1-208-3"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "other",
@@ -5346,7 +5360,7 @@
           "refs": [
             "form-1-217-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -5360,7 +5374,7 @@
             "form-1-217-3",
             "form-1-156-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -5374,7 +5388,7 @@
             "form-1-217-4",
             "form-1-154-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -5388,7 +5402,7 @@
             "form-1-217-5",
             "form-1-156-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -5401,7 +5415,7 @@
           "refs": [
             "register-6-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5415,7 +5429,7 @@
             "register-6-2022",
             "label-tibsovo"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5428,7 +5442,7 @@
           "refs": [
             "register-6-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5441,7 +5455,7 @@
           "refs": [
             "register-6-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5454,7 +5468,7 @@
           "refs": [
             "register-6-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5467,7 +5481,7 @@
           "refs": [
             "register-6-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5480,7 +5494,7 @@
           "refs": [
             "register-6-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5493,7 +5507,7 @@
           "refs": [
             "register-6-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5507,7 +5521,7 @@
             "register-6-2022",
             "label-tibsovo"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5520,7 +5534,7 @@
           "refs": [
             "register-6-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5533,7 +5547,7 @@
           "refs": [
             "register-6-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5546,7 +5560,7 @@
           "refs": [
             "register-6-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5559,7 +5573,7 @@
           "refs": [
             "register-6-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5572,7 +5586,7 @@
           "refs": [
             "register-6-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5586,7 +5600,7 @@
             "register-6-2023",
             "label-xospata"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5599,7 +5613,7 @@
           "refs": [
             "register-6-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5613,7 +5627,7 @@
             "register-6-2023",
             "label-tibsovo"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5627,7 +5641,7 @@
             "register-6-2023",
             "field"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5640,7 +5654,7 @@
           "refs": [
             "register-6-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5653,7 +5667,7 @@
           "refs": [
             "register-6-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5666,7 +5680,7 @@
           "refs": [
             "register-6-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5680,7 +5694,7 @@
             "register-6-2023",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5693,7 +5707,7 @@
           "refs": [
             "register-6-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5706,7 +5720,7 @@
           "refs": [
             "register-6-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5719,7 +5733,7 @@
           "refs": [
             "register-6-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5733,7 +5747,7 @@
             "register-6-2023",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5747,7 +5761,7 @@
             "register-6-2023",
             "label-tibsovo"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5760,7 +5774,7 @@
           "refs": [
             "register-6-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5773,7 +5787,7 @@
           "refs": [
             "register-6-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5786,7 +5800,7 @@
           "refs": [
             "register-6-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5800,7 +5814,7 @@
             "register-6-2024",
             "label-xospata"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -5814,7 +5828,7 @@
           "refs": [
             "register-6-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5827,7 +5841,7 @@
           "refs": [
             "register-6-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5840,7 +5854,7 @@
           "refs": [
             "register-6-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -5854,7 +5868,7 @@
           "refs": [
             "register-6-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -5869,7 +5883,7 @@
             "register-6-2024",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5882,7 +5896,7 @@
           "refs": [
             "register-6-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -5896,7 +5910,7 @@
           "refs": [
             "register-6-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5909,7 +5923,7 @@
           "refs": [
             "register-6-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -5923,7 +5937,7 @@
           "refs": [
             "register-6-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5937,7 +5951,7 @@
             "register-6-2024",
             "label-xospata"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -5950,7 +5964,7 @@
           "refs": [
             "register-6-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -5964,7 +5978,7 @@
           "refs": [
             "register-6-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -5978,7 +5992,7 @@
           "refs": [
             "register-6-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -5992,7 +6006,7 @@
           "refs": [
             "register-6-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6007,7 +6021,7 @@
             "register-6-2025",
             "label-xospata"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6021,7 +6035,7 @@
           "refs": [
             "register-6-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6035,7 +6049,7 @@
           "refs": [
             "register-6-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6049,7 +6063,7 @@
           "refs": [
             "register-6-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6064,7 +6078,7 @@
             "register-6-2025",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6078,7 +6092,7 @@
           "refs": [
             "register-6-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6092,7 +6106,7 @@
           "refs": [
             "register-6-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6106,7 +6120,7 @@
           "refs": [
             "register-6-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6121,7 +6135,7 @@
             "register-6-2025",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6135,7 +6149,7 @@
           "refs": [
             "register-6-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6149,7 +6163,7 @@
           "refs": [
             "register-6-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6163,7 +6177,7 @@
           "refs": [
             "register-6-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6177,7 +6191,7 @@
           "refs": [
             "register-6-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         }
       ],
@@ -6216,7 +6230,7 @@
           "refs": [
             "form-1-222-1"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "industryPayer": "no"
         },
         {
@@ -6230,7 +6244,7 @@
           "refs": [
             "form-1-224-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -6243,7 +6257,7 @@
           "refs": [
             "form-1-224-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -6256,7 +6270,7 @@
           "refs": [
             "form-1-236-1"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "payments": [
             {
               "amount": "2170",
@@ -6276,7 +6290,7 @@
             "form-1-236-3",
             "form-1-154-4"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "afterDecision": true
         },
         {
@@ -6290,7 +6304,7 @@
           "refs": [
             "form-1-236-6"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "afterDecision": true
         },
         {
@@ -6304,7 +6318,7 @@
           "refs": [
             "register-7-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6318,7 +6332,7 @@
           "refs": [
             "register-7-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6332,7 +6346,7 @@
           "refs": [
             "register-7-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6346,7 +6360,7 @@
           "refs": [
             "register-7-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6360,7 +6374,7 @@
           "refs": [
             "register-7-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6374,7 +6388,7 @@
           "refs": [
             "register-7-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -6388,7 +6402,7 @@
           "refs": [
             "register-7-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         }
       ],
@@ -6427,7 +6441,7 @@
           "refs": [
             "form-1-241-1"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "industryPayer": "unknown"
         },
         {
@@ -6441,7 +6455,7 @@
           "refs": [
             "form-1-241-2"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "industryPayer": "unknown"
         },
         {
@@ -6455,7 +6469,7 @@
           "refs": [
             "form-1-241-3"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -6468,7 +6482,7 @@
           "refs": [
             "form-1-241-4"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "industryPayer": "unknown"
         },
         {
@@ -6482,7 +6496,7 @@
           "refs": [
             "form-1-241-5"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -6495,7 +6509,7 @@
           "refs": [
             "form-1-241-6"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -6508,7 +6522,7 @@
           "refs": [
             "form-1-241-7"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -6521,7 +6535,7 @@
           "refs": [
             "form-1-241-8"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -6535,7 +6549,7 @@
             "form-1-241-9",
             "form-1-156-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -6548,7 +6562,7 @@
           "refs": [
             "form-1-242-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -6561,7 +6575,7 @@
           "refs": [
             "form-1-244-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -6574,7 +6588,7 @@
           "refs": [
             "form-1-244-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -6587,7 +6601,7 @@
           "refs": [
             "form-1-244-3"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -6600,7 +6614,7 @@
           "refs": [
             "form-1-244-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -6613,7 +6627,7 @@
           "refs": [
             "form-1-244-5"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -6626,7 +6640,7 @@
           "refs": [
             "form-1-244-6"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -6639,7 +6653,7 @@
           "refs": [
             "form-1-244-7"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -6652,7 +6666,7 @@
           "refs": [
             "form-1-244-8"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -6665,7 +6679,7 @@
           "refs": [
             "form-1-244-9"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -6678,7 +6692,7 @@
           "refs": [
             "form-1-245-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -6691,7 +6705,7 @@
           "refs": [
             "form-1-245-3"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -6704,7 +6718,7 @@
           "refs": [
             "form-1-245-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -6717,7 +6731,7 @@
           "refs": [
             "form-1-245-5"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -6730,7 +6744,7 @@
           "refs": [
             "form-1-245-6"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "other",
@@ -6743,7 +6757,7 @@
           "refs": [
             "form-1-242-3"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "other",
@@ -6756,7 +6770,7 @@
           "refs": [
             "form-1-242-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "other",
@@ -6769,7 +6783,7 @@
           "refs": [
             "form-1-242-5"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "other",
@@ -6782,7 +6796,7 @@
           "refs": [
             "form-1-242-6"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "other",
@@ -6795,7 +6809,7 @@
           "refs": [
             "form-1-243-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "other",
@@ -6808,7 +6822,7 @@
           "refs": [
             "form-1-243-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "other",
@@ -6821,7 +6835,7 @@
           "refs": [
             "form-1-254-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "other",
@@ -6834,7 +6848,7 @@
           "refs": [
             "form-1-254-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -6847,7 +6861,7 @@
           "refs": [
             "form-1-254-3"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -6860,7 +6874,7 @@
           "refs": [
             "form-1-254-4"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "afterDecision": true
         },
         {
@@ -6874,7 +6888,7 @@
           "refs": [
             "register-8-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -6888,7 +6902,7 @@
             "register-8-2021",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -6902,7 +6916,7 @@
             "register-8-2021",
             "label-tibsovo"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -6916,7 +6930,7 @@
             "register-8-2021",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -6929,7 +6943,7 @@
           "refs": [
             "register-8-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -6942,7 +6956,7 @@
           "refs": [
             "register-8-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -6956,7 +6970,7 @@
             "register-8-2022",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -6969,7 +6983,7 @@
           "refs": [
             "register-8-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -6983,7 +6997,7 @@
             "register-8-2022",
             "field"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -6997,7 +7011,7 @@
             "register-8-2022",
             "label-xospata"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7011,7 +7025,7 @@
             "register-8-2022",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7024,7 +7038,7 @@
           "refs": [
             "register-8-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7037,7 +7051,7 @@
           "refs": [
             "register-8-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7050,7 +7064,7 @@
           "refs": [
             "register-8-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7064,7 +7078,7 @@
             "register-8-2023",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7077,7 +7091,7 @@
           "refs": [
             "register-8-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7091,7 +7105,7 @@
             "register-8-2023",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7105,7 +7119,7 @@
             "register-8-2023",
             "label-tibsovo"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7119,7 +7133,7 @@
             "register-8-2023",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7132,7 +7146,7 @@
           "refs": [
             "register-8-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7145,7 +7159,7 @@
           "refs": [
             "register-8-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7158,7 +7172,7 @@
           "refs": [
             "register-8-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7172,7 +7186,7 @@
             "register-8-2024",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -7186,7 +7200,7 @@
           "refs": [
             "register-8-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7199,7 +7213,7 @@
           "refs": [
             "register-8-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -7213,7 +7227,7 @@
           "refs": [
             "register-8-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -7227,7 +7241,7 @@
           "refs": [
             "register-8-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -7241,7 +7255,7 @@
           "refs": [
             "register-8-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -7256,7 +7270,7 @@
             "register-8-2025",
             "label-revuforj"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -7271,7 +7285,7 @@
             "register-8-2025",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -7285,7 +7299,7 @@
           "refs": [
             "register-8-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -7300,7 +7314,7 @@
             "register-8-2025",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -7314,7 +7328,7 @@
           "refs": [
             "register-8-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -7328,7 +7342,7 @@
           "refs": [
             "register-8-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -7343,7 +7357,7 @@
             "register-8-2025",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -7357,7 +7371,7 @@
           "refs": [
             "register-8-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -7372,7 +7386,7 @@
             "register-8-2025",
             "label-revuforj"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -7387,7 +7401,7 @@
             "register-8-2025",
             "label-revuforj"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         }
       ],
@@ -7444,7 +7458,7 @@
             "form-1-275-1",
             "form-1-156-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7458,7 +7472,7 @@
             "form-1-275-2",
             "form-1-156-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7471,7 +7485,7 @@
           "refs": [
             "form-1-275-3"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7484,7 +7498,7 @@
           "refs": [
             "form-1-275-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7497,7 +7511,7 @@
           "refs": [
             "form-1-275-5"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7511,7 +7525,7 @@
             "form-1-275-6",
             "form-1-242-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7525,7 +7539,7 @@
             "form-1-275-7",
             "form-1-155-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7539,7 +7553,7 @@
             "form-1-286-1",
             "form-1-155-2"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "afterDecision": true
         },
         {
@@ -7554,7 +7568,7 @@
             "form-1-286-2",
             "label-tibsovo"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "afterDecision": true
         }
       ],
@@ -7587,7 +7601,7 @@
             "form-1-291-1",
             "form-1-156-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7600,7 +7614,7 @@
           "refs": [
             "form-1-291-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7614,7 +7628,7 @@
             "form-1-291-3",
             "form-1-156-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7628,7 +7642,7 @@
             "form-1-291-4",
             "form-1-154-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7642,7 +7656,7 @@
             "form-1-291-5",
             "form-1-236-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7655,7 +7669,7 @@
           "refs": [
             "form-1-291-6"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7669,7 +7683,7 @@
             "form-1-291-7",
             "form-1-156-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7683,7 +7697,7 @@
             "form-1-291-8",
             "form-1-154-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7697,7 +7711,7 @@
             "form-1-291-9",
             "form-1-154-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7711,7 +7725,7 @@
             "form-1-291-10",
             "form-1-154-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7725,7 +7739,7 @@
             "form-1-291-11",
             "form-1-156-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7739,7 +7753,7 @@
             "form-1-291-12",
             "label-vyxeos"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7753,7 +7767,7 @@
             "form-1-291-13",
             "label-vyxeos"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -7766,7 +7780,7 @@
           "refs": [
             "form-1-293-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -7779,7 +7793,7 @@
           "refs": [
             "form-1-293-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -7792,7 +7806,7 @@
           "refs": [
             "form-1-293-3"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -7805,7 +7819,7 @@
           "refs": [
             "form-1-293-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "other",
@@ -7818,7 +7832,7 @@
           "refs": [
             "form-1-292-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -7832,7 +7846,7 @@
             "form-1-302-1",
             "form-1-154-4"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "payments": [
             {
               "amount": "2706",
@@ -7851,7 +7865,7 @@
           "refs": [
             "form-1-302-2"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "payments": [
             {
               "amount": "1650",
@@ -7871,7 +7885,7 @@
             "form-1-302-3",
             "label-revuforj"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "afterDecision": true
         },
         {
@@ -7886,7 +7900,7 @@
             "form-1-302-4",
             "label-vanflyta"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "afterDecision": true
         },
         {
@@ -7901,7 +7915,7 @@
             "register-11-2021",
             "label-vyxeos"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7914,7 +7928,7 @@
           "refs": [
             "register-11-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7927,7 +7941,7 @@
           "refs": [
             "register-11-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7940,7 +7954,7 @@
           "refs": [
             "register-11-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7953,7 +7967,7 @@
           "refs": [
             "register-11-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7966,7 +7980,7 @@
           "refs": [
             "register-11-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7979,7 +7993,7 @@
           "refs": [
             "register-11-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -7993,7 +8007,7 @@
             "register-11-2021",
             "field"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8007,7 +8021,7 @@
             "register-11-2021",
             "label-rydapt"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8020,7 +8034,7 @@
           "refs": [
             "register-11-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8033,7 +8047,7 @@
           "refs": [
             "register-11-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8046,7 +8060,7 @@
           "refs": [
             "register-11-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8060,7 +8074,7 @@
             "register-11-2022",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8073,7 +8087,7 @@
           "refs": [
             "register-11-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8086,7 +8100,7 @@
           "refs": [
             "register-11-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8100,7 +8114,7 @@
             "register-11-2023",
             "label-venclexta"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8114,7 +8128,7 @@
             "register-11-2024",
             "label-xospata"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8127,7 +8141,7 @@
           "refs": [
             "register-11-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8140,7 +8154,7 @@
           "refs": [
             "register-11-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8153,7 +8167,7 @@
           "refs": [
             "register-11-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8166,7 +8180,7 @@
           "refs": [
             "register-11-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -8181,7 +8195,7 @@
             "register-11-2025",
             "label-xospata"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -8195,7 +8209,7 @@
           "refs": [
             "register-11-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         }
       ],
@@ -8234,7 +8248,7 @@
           "refs": [
             "register-12-2021"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8247,7 +8261,7 @@
           "refs": [
             "register-12-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8260,7 +8274,7 @@
           "refs": [
             "register-12-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -8274,7 +8288,7 @@
           "refs": [
             "register-12-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         }
       ],
@@ -8313,7 +8327,7 @@
           "refs": [
             "form-1-323-1"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "payments": [
             {
               "amount": null,
@@ -8332,7 +8346,7 @@
           "refs": [
             "form-1-324-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "other",
@@ -8345,7 +8359,7 @@
           "refs": [
             "form-1-324-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "other",
@@ -8358,7 +8372,7 @@
           "refs": [
             "form-1-335-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "other",
@@ -8371,7 +8385,7 @@
           "refs": [
             "form-1-335-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         }
       ],
       "declarationRead": "yes"
@@ -8402,7 +8416,7 @@
           "refs": [
             "form-1-340-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -8415,7 +8429,7 @@
           "refs": [
             "form-1-340-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         }
       ],
       "declarationRead": "yes"
@@ -8446,7 +8460,7 @@
           "refs": [
             "form-1-357-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -8459,7 +8473,7 @@
           "refs": [
             "form-1-359-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -8472,7 +8486,7 @@
           "refs": [
             "form-1-359-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -8485,7 +8499,7 @@
           "refs": [
             "register-15-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8498,7 +8512,7 @@
           "refs": [
             "register-15-2022"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8511,7 +8525,7 @@
           "refs": [
             "register-15-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8524,7 +8538,7 @@
           "refs": [
             "register-15-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         },
         {
@@ -8538,7 +8552,7 @@
           "refs": [
             "register-15-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         }
       ],
@@ -8578,7 +8592,7 @@
             "form-1-373-1",
             "form-1-154-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -8592,7 +8606,7 @@
             "form-1-373-2",
             "form-1-156-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -8605,7 +8619,7 @@
           "refs": [
             "form-1-373-3"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -8619,7 +8633,7 @@
             "form-1-373-4",
             "label-vyxeos"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -8633,7 +8647,7 @@
             "form-1-373-5",
             "label-tibsovo"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -8647,7 +8661,7 @@
             "form-1-373-6",
             "form-1-375-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -8661,7 +8675,7 @@
             "form-1-373-7",
             "form-1-156-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -8674,7 +8688,7 @@
           "refs": [
             "form-1-373-8"
           ],
-          "checkedAgainst": "The member’s ASH form",
+          "checkedAgainst": "The participant’s ASH declaration of interests",
           "industryPayer": "unknown"
         },
         {
@@ -8688,7 +8702,7 @@
           "refs": [
             "form-1-375-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -8702,7 +8716,7 @@
             "form-1-375-2",
             "form-1-375-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -8716,7 +8730,7 @@
             "form-1-375-3",
             "form-1-375-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -8730,7 +8744,7 @@
             "form-1-375-4",
             "form-1-375-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -8744,7 +8758,7 @@
             "form-1-376-2",
             "form-1-375-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         }
       ],
       "declarationRead": "yes"
@@ -8776,7 +8790,7 @@
             "form-1-390-2",
             "label-vyxeos"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "employer",
@@ -8789,7 +8803,7 @@
           "refs": [
             "form-1-392-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -8803,7 +8817,7 @@
             "register-17-2023",
             "label-vyxeos"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8817,7 +8831,7 @@
             "register-17-2023",
             "label-vyxeos"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8830,7 +8844,7 @@
           "refs": [
             "register-17-2023"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8844,7 +8858,7 @@
             "register-17-2023",
             "label-vyxeos"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8857,7 +8871,7 @@
           "refs": [
             "register-17-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8870,7 +8884,7 @@
           "refs": [
             "register-17-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8883,7 +8897,7 @@
           "refs": [
             "register-17-2024"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment."
+          "checkedAgainst": "CMS Open Payments, general payments"
         },
         {
           "kind": "personal",
@@ -8896,7 +8910,7 @@
           "refs": [
             "register-17-2025"
           ],
-          "checkedAgainst": "US Open Payments register. A member’s form may describe the same payment.",
+          "checkedAgainst": "CMS Open Payments, general payments",
           "afterDecision": true
         }
       ],
@@ -8936,7 +8950,7 @@
             "form-1-407-1",
             "form-1-156-2"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -8950,7 +8964,7 @@
             "form-1-407-2",
             "form-1-156-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -8964,7 +8978,7 @@
             "form-1-407-3",
             "label-vyxeos"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -8977,7 +8991,7 @@
           "refs": [
             "form-1-407-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -8990,7 +9004,7 @@
           "refs": [
             "form-1-407-5"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -9004,7 +9018,7 @@
             "form-1-407-6",
             "form-1-154-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "personal",
@@ -9018,7 +9032,7 @@
             "form-1-407-7",
             "form-1-242-1"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         }
       ],
       "declarationRead": "yes"
@@ -9049,7 +9063,7 @@
             "form-1-422-2",
             "form-1-422-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         },
         {
           "kind": "other",
@@ -9063,19 +9077,19 @@
             "form-1-422-3",
             "form-1-422-4"
           ],
-          "checkedAgainst": "The member’s ASH form"
+          "checkedAgainst": "The participant’s ASH declaration of interests"
         }
       ],
       "declarationRead": "yes"
     },
     {
       "name": "Romina Brignardello-Petersen",
-      "role": "Co-leader for research methods",
+      "role": "Methodology co-chair (one of the people who led the work on research methods)",
       "chair": true,
       "decided": "yes",
       "leftDiscussion": "unknown",
       "leftDecision": "unknown",
-      "recusal": "The list names this person as a co-leader for research methods who helped write the advice. It does not show the person’s vote.",
+      "recusal": "The record lists this person as methodology co-chair among the researchers who helped shape the advice. It does not show an individual vote.",
       "refs": [
         "member-20",
         "signed-form-20",
@@ -9130,9 +9144,9 @@
   "studies": [],
   "gaps": [
     "The edition first appeared online on 25 November 2025 and in the journal issue on 24 March 2026; the three years are counted back from the issue date.",
-    "Some research support was in the form of study drugs. The forms do not always distinguish cash from goods. An update may give the date someone reported a payment. If the product or topic is missing, AskRigor cannot tell whether it relates to acute myeloid leukemia.",
+    "Some research support for institutions came as study drugs. The forms do not always distinguish cash from goods. The date on an update may be the date it was reported. When the product or research topic is missing, its link to acute myeloid leukemia is uncertain.",
     "AskRigor checked US general payments for 2021–25 for people it could identify. Other countries, records of research payments and ownership, and early 2026 were only partly covered. A shorter surname in the Florida nurse practitioner search was too little to match the signed form. AskRigor left those payments out.",
-    "The Italian company directory and the German FSA directory link to companies’ reports. Some reports give a combined amount for several people."
+    "The Italian directory and Germany’s FSA directory link to companies’ payment reports. For some health professionals, a company may publish only a combined amount."
   ],
   "checked": "2026-12-12",
   "recheckBy": "2027-03-12",
@@ -9140,11 +9154,11 @@
   "history": [
     {
       "date": "2026-12-12",
-      "text": "AskRigor first checked this advice and its public sources."
+      "text": "For the pilot, AskRigor first checked the public advice and selected supporting records."
     },
     {
       "date": "2026-12-12",
-      "text": "AskRigor read the full set of panel forms and dated updates, and checked the columns against the original tables."
+      "text": "AskRigor read the full set of panel forms and dated updates, and checked the columns against the original tables. AskRigor also checked records across entries and looked up records for different countries."
     }
   ],
   "timing": "single-entry fix"

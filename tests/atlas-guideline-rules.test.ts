@@ -139,10 +139,13 @@ describe("the guideline panel answers and five interests steps", () => {
     Object.assign(e.payers[0]!, { indirect: "yes", control: "Invented indirect payer stake." });
     expect(derive(e, day).step).toBe(3);
     const page = renderGuideline(e, day, false);
-    const position = page.indexOf("3 of 5:");
+    const position = page.indexOf("Concern level 3 of 5 (1 is the most concern, 5 the least):");
+    expect(position).toBeGreaterThan(-1);
+    expect(page).toContain("paid for this guideline and could benefit indirectly if the advice is followed");
+    expect(page).toContain("Could benefit indirectly if the advice is followed: Yes");
     const stake = page.indexOf("Invented indirect payer stake.", position);
     expect(stake).toBeGreaterThan(position);
-    expect(stake).toBeLessThan(page.indexOf("Ten questions about how the advice was made"));
+    expect(stake).toBeLessThan(page.indexOf("How the panel worked"));
   });
 });
 
@@ -282,16 +285,16 @@ describe("guideline pages, report status and pilot switch", () => {
   it("puts the no-mark wording, unmet checks and tie explanation above entry details", () => {
     const e = atStep(2);
     e.checks.search.status = "Falls short";
-    const opening = "AskRigor checks 12 things about how advice like this is made. For this advice, 10 are shown";
+    const opening = "For this advice, 10 are met and 2 are not (listed next)";
     for (const output of [renderGuideline(e, day, false), renderMarkdown(e)]) {
       const lead = output.indexOf(opening);
       expect(lead).toBeGreaterThan(-1);
-      expect(lead).toBeLessThan(output.indexOf("2 of 5:"));
+      expect(lead).toBeLessThan(output.indexOf("Concern level 2 of 5 (1 is the most concern, 5 the least):"));
       const check = output.indexOf("Does it say how and when the studies were searched for?", lead);
       expect(check).toBeGreaterThan(lead);
       const tie = output.indexOf(payment.purpose);
-      expect(tie).toBeGreaterThan(output.indexOf("2 of 5:"));
-      expect(tie).toBeLessThan(output.indexOf("Ten questions about how the advice was made"));
+      expect(tie).toBeGreaterThan(output.indexOf("Concern level 2 of 5 (1 is the most concern, 5 the least):"));
+      expect(tie).toBeLessThan(output.indexOf("How the panel worked"));
       expect(output).not.toContain("Mark withheld");
     }
   });
@@ -319,7 +322,7 @@ describe("guideline pages, report status and pilot switch", () => {
 describe("positive participation labels", () => {
   it.each([
     ["no", "no", "Yes", "Yes"], ["yes", "yes", "No", "No"], ["no", "yes", "Yes", "No"],
-    ["unknown", "unknown", "Can't tell", "Can't tell"],
+    ["unknown", "no", "Can't tell", "Yes"],
   ] as const)("shows discussion and vote when the withdrawal fields are %s and %s", (discussion, decision, spoke, voted) => {
     const e = fixture();
     Object.assign(e.people[0]!, { leftDiscussion: discussion, leftDecision: decision, decided: decision === "yes" ? "no" : "yes" });

@@ -8,7 +8,7 @@
   "publicationDate": "2025-06-19",
   "language": "English",
   "url": "https://www.who.int/publications/i/item/9789240109124",
-  "lastSearch": "24 November 2023 for the review WHO commissioned. WHO considered the TAPS2 trial later.",
+  "lastSearch": "24 November 2023 for the commissioned review. WHO considered TAPS2 later.",
   "wording": "For pregnant women with SCD and a history of severe intractable crises (i.e. recurrent painful crises and/or events unresponsive to other treatment modalities) or with lived experience of previous benefit from prophylactic transfusion outside of pregnancy, consider prophylactic blood transfusion.",
   "translation": null,
   "population": "Pregnant women with sickle-cell disease meeting either stated criterion.",
@@ -328,7 +328,7 @@
   "checks": {
     "scope": {
       "status": "Documented",
-      "reason": "The guideline says which group the advice covers. It compares preventive transfusion with giving a transfusion when there is a medical reason for one.",
+      "reason": "The guideline says which subgroup the advice covers and names an alternative: giving a transfusion when there is a medical reason for one.",
       "refs": [
         "wording"
       ]
@@ -342,7 +342,7 @@
     },
     "outcomes": {
       "status": "Documented",
-      "reason": "WHO reports fewer sickle-cell crises in pregnant women, uncertainty about outcomes around the time of birth, and the demands of having transfusions.",
+      "reason": "WHO reports a lower risk of crises for mothers, uncertainty about outcomes around the time of birth, and the burdens of having transfusions.",
       "refs": [
         "benefits"
       ]
@@ -356,14 +356,14 @@
     },
     "values": {
       "status": "Documented",
-      "reason": "WHO used a review of women’s and care providers’ experiences. Whether a woman benefited from transfusions before is one of the criteria in the advice.",
+      "reason": "WHO used a qualitative review of how women and care providers described their experiences. The advice lists previous benefit to the woman as one criterion.",
       "refs": [
         "values"
       ]
     },
     "interests": {
       "status": "Unclear",
-      "reason": "The public records leave one payer unnamed and give no dates for some fees. AskRigor cannot tell whether all members had relevant payments.",
+      "reason": "One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member.",
       "refs": [
         "member-joseph"
       ]
@@ -418,14 +418,14 @@
     },
     "study": {
       "complete": false,
-      "reason": "A panel member helped run TAPS2. AskRigor could not match every other study author and investigator to the panel.",
+      "reason": "The TAPS2 records show a link between the study and the panel. AskRigor did not match all the other authors and investigators against the panel list.",
       "refs": [
         "trialrole"
       ]
     },
     "wider": {
       "complete": false,
-      "reason": "AskRigor could not find how much each member earned from this work or a dated account of everyone’s earlier views.",
+      "reason": "AskRigor found no record of income shares across the whole panel or a dated check of members’ earlier positions.",
       "refs": [
         "member-bey",
         "older"
@@ -756,11 +756,11 @@
   "history": [
     {
       "date": "2026-12-12",
-      "text": "AskRigor first checked this advice and its public sources."
+      "text": "For the pilot, AskRigor first checked the public advice and selected supporting records."
     },
     {
       "date": "2026-12-12",
-      "text": "AskRigor checked again which sources it could read, who took part and which payment forms it could read in full."
+      "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
     }
   ]
 }

@@ -1,8 +1,8 @@
 # Using a computer to help find polyps during screening and follow-up checks
 
-The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies.
+The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies. AskRigor asks 12 questions: 2 about the panel's ties and 10 about how it worked.
 
-AskRigor checks 12 things about how advice like this is made. For this advice, 5 are shown in what the guideline's makers published and 7 are not (listed next). This says nothing about whether the advice itself is right.
+For this advice, 5 are met and 7 are not (listed next). This says nothing about whether the advice itself is right.
 
 - Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Can't tell
 
@@ -18,13 +18,13 @@ AskRigor checks 12 things about how advice like this is made. For this advice, 5
 
 - Is there a plan to keep this advice up to date? — Not stated
 
-**3 of 5: a funder or someone involved in the decision had an indirect link to the advice**
+**Concern level 3 of 5 (1 is the most concern, 5 the least): a funder or someone involved in the decision had an indirect link to the advice**
 
 Michael Bretthauer — other link to the subject. Company or study: Research Council of Norway and other funders identified by NordICC. Dates: Trial report 2022; evidence considered December 2024. Principal investigator of the NordICC screening trial. It supplied baseline effects for the model used in this recommendation; it did not randomise CADe versus no CADe. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The panel’s paper, the trial report and the researchers’ website. [p. 3, modelling inputs and refs. 11, 12](<#src-inputs>) [NordICC investigator site, Principal Investigator (PI)](<#src-nordicc>) [PubMed 36214590, trial abstract, Conclusions](<#src-nordicc-study>) [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 
 This level is based on a published link to the subject. AskRigor could not check every other possible tie.
 
-This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
+This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported). Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
 
 European Society of Gastrointestinal Endoscopy · Endoscopy 2025, ESGE Position Statement · Published 2025-03-27 · Europe (multinational) · English. Last search for studies: The shared review searched for trials through February 2024. AskRigor found no report of a later, separate ESGE search.
 
@@ -42,13 +42,13 @@ Did anyone on the panel also run, or pay for, a study this advice rests on? **Ca
 
 Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
-## Ten questions about how the advice was made
+## How the panel worked
 
-- Does it say who the advice is for and which choices were compared? — Shown in the record. The advice covers screening and follow-up checks. It compares colonoscopy with computer help against usual colonoscopy. [p. 6, final Recommendation](<#src-rec>) [p. 3, Methods, PICO](<#src-scope>)
-- Does it say how and when the studies were searched for? — Shown in the record. ESGE used the research gathered for the BMJ guideline, including its review of trials. ESGE describes which studies it used, how they were sought and what information went into the model. [p. 3, Methods](<#src-search>) [PubMed 39531400, abstract, data sources](<#src-review>) [p. 3, modelling inputs and refs. 11, 12](<#src-inputs>)
+- Does it say who the advice is for and which choices were compared? — Shown in the record. The advice covers only screening and follow-up checks. It compares using a detection aid during colonoscopy with usual colonoscopy. [p. 6, final Recommendation](<#src-rec>) [p. 3, Methods, PICO](<#src-scope>)
+- Does it say how and when the studies were searched for? — Shown in the record. The group used the research gathered for the BMJ guideline and the systematic review linked to it. It describes the studies reviewed, how the search was set up and what information went into the model. [p. 3, Methods](<#src-search>) [PubMed 39531400, abstract, data sources](<#src-review>) [p. 3, modelling inputs and refs. 11, 12](<#src-inputs>)
 - Does it weigh the benefits against the harms and the burden on patients? — Shown in the record. Tables 1–3 show estimated effects on cancer, extra follow-up checks and harms from the procedure. They give the time periods and the uncertainty in those estimates. [p. 5, Table 3, people needing follow-up post index colonoscopy](<#src-evidence>) [p. 3, modelling inputs and refs. 11, 12](<#src-inputs>)
 - Does it say how sure the panel is and how strongly it advises? — Shown in the record. The panel explains why its advice is weak. Both the effects estimated by the model and the burdens are uncertain. [p. 6, final Recommendation](<#src-rec>) [p. 5, Table 3, people needing follow-up post index colonoscopy](<#src-evidence>)
-- Does it say how patients' own priorities were taken into account? — Shown in the record. Where direct studies were missing, ESGE used the BMJ panel’s judgments about what patients preferred. ESGE did not measure these preferences again. [p. 3, Methods](<#src-values>)
+- Does it say how patients' own priorities were taken into account? — Shown in the record. ESGE says that where direct studies were missing, it used the BMJ panel’s judgments about what patients preferred. ESGE had no new measurements of those preferences. [p. 3, Methods](<#src-values>)
 - Are each panel member's money ties published? — Not stated. The statement names all 23 authors as members and identifies several people who received fees. AskRigor could not find their dated forms, the years they were asked about or the name of the person leading the project. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 7, Conflict of Interest](<#src-disclosures>) [p. 3, Methods, voting eligibility](<#src-rules>)
 - Does it say who could vote and who stepped aside? — Not stated. All members discussed the evidence on 17 December. The next day 19 votes were recorded, with 13 for and six against. The three without voting rights and the nonvoter were not identified by name. [p. 4, Recommendation, 17 December 2024](<#src-discuss>) [p. 6, Voting results and final recommendation](<#src-vote>) [p. 3, Methods, voting eligibility](<#src-rules>)
 - Does it say who paid for the guideline and whether the payer could change it? — Not stated. The statement says which research was shared and who asked for the panel. It does not say who paid for or controlled the ESGE statement itself. [p. 3, Methods](<#src-search>) [p. 3, Methods, recruitment and byline link](<#src-roster>)
@@ -57,148 +57,171 @@ Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
 ## Who wrote the advice, and who stepped aside
 
-AskRigor counts listed members as taking part in the decision unless the record says otherwise. The vote can still be unknown. Each count below covers listed payments, including money or goods for a workplace, research or another recipient. A form may group several fees together. A form and a payment register may describe the same payment. Totals add only the amounts shown, separately for each currency.
+AskRigor's note: AskRigor counts listed members in the decision unless the record says they did not take part in that decision. Each count below covers listed payments, including money or goods for a workplace, research or another recipient. A form may group several fees together. Amounts in a payment register may relate to a tie the person also reported on a form. Totals add only the amounts shown, separately for each currency.
 
-<details><summary>Michael Bretthauer — ESGE expert panel member · 0 payments listed</summary>
+<details><summary>Michael Bretthauer — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Michael Bretthauer — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 - Michael Bretthauer — other link to the subject. Company or study: Research Council of Norway and other funders identified by NordICC. Dates: Trial report 2022; evidence considered December 2024. Principal investigator of the NordICC screening trial. It supplied baseline effects for the model used in this recommendation; it did not randomise CADe versus no CADe. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The panel’s paper, the trial report and the researchers’ website. [p. 3, modelling inputs and refs. 11, 12](<#src-inputs>) [NordICC investigator site, Principal Investigator (PI)](<#src-nordicc>) [PubMed 36214590, trial abstract, Conclusions](<#src-nordicc-study>) [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 
 </details>
 
-<details><summary>Jabed Ahmed — ESGE expert panel member · 0 payments listed</summary>
+<details><summary>Jabed Ahmed — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Jabed Ahmed — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 
 </details>
 
 <details><summary>Giulio Antonelli — ESGE expert panel member · 1 payment listed · 1 with amount unknown</summary>
 
-- Giulio Antonelli — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 - Giulio Antonelli — paid to the person (money, travel, meals or gifts). Company or study: Medtronic, Olympus, Cosmo IMD and Odin Vision. Dates: Disclosed in 2025 report; payment dates not supplied. Amount unknown. Consultancy fees. Medtronic supplied CADe devices in the shared evidence base; the form summary does not date the fees or assign particular work to products. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The published form. [p. 7, Conflict of Interest, G. Antonelli](<#src-antonelli>) [p. 3, Methods, voting eligibility](<#src-rules>) [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 
 </details>
 
-<details><summary>Hanneke Beaumont — ESGE expert panel member · 0 payments listed</summary>
+<details><summary>Hanneke Beaumont — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Hanneke Beaumont — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
-
-</details>
-
-<details><summary>Sabina Beg — ESGE expert panel member · 0 payments listed</summary>
-
-- Sabina Beg — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 
 </details>
 
-<details><summary>Ariel Benson — ESGE expert panel member · 0 payments listed</summary>
+<details><summary>Sabina Beg — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Ariel Benson — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+
+</details>
+
+<details><summary>Ariel Benson — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 
 </details>
 
 <details><summary>Raf Bisschops — ESGE expert panel member · 1 payment listed · 1 with amount unknown</summary>
 
-- Raf Bisschops — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 - Raf Bisschops — paid to the person (money, travel, meals or gifts). Company or study: Fujifilm, Pentax, Medtronic and Norgine, among others. Dates: Reported 2025; payment dates absent. Amount unknown. Speaker and consultancy fees. Research grants are also listed but their recipient is not specified. The person’s ballot is unidentified. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The published form. [p. 7, Conflict of Interest, R. Bisschops](<#src-bisschops>) [p. 3, Methods, voting eligibility](<#src-rules>) [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 
 </details>
 
-<details><summary>Elena De Cristofaro — ESGE expert panel member · 0 payments listed</summary>
+<details><summary>Elena De Cristofaro — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Elena De Cristofaro — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
-
-</details>
-
-<details><summary>Eimear Gibbons — ESGE expert panel member · 0 payments listed</summary>
-
-- Eimear Gibbons — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 
 </details>
 
-<details><summary>Michael Häfner — ESGE expert panel member · 0 payments listed</summary>
+<details><summary>Eimear Gibbons — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Michael Häfner — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
-
-</details>
-
-<details><summary>David Karsenti — ESGE expert panel member · 0 payments listed</summary>
-
-- David Karsenti — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 
 </details>
 
-<details><summary>Arthur Laquière — ESGE expert panel member · 0 payments listed</summary>
+<details><summary>Michael Häfner — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Arthur Laquière — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
-
-</details>
-
-<details><summary>Jean-Philippe Loly — ESGE expert panel member · 0 payments listed</summary>
-
-- Jean-Philippe Loly — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 
 </details>
 
-<details><summary>Susanne M. O’Reilly — ESGE expert panel member · 0 payments listed</summary>
+<details><summary>David Karsenti — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Susanne M. O’Reilly — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+
+</details>
+
+<details><summary>Arthur Laquière — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+
+</details>
+
+<details><summary>Jean-Philippe Loly — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+
+</details>
+
+<details><summary>Susanne M. O’Reilly — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 
 </details>
 
 <details><summary>Maria Pellisé — ESGE expert panel member · 2 payments listed · 2 with amount unknown</summary>
 
-- Maria Pellisé — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 - Maria Pellisé — paid to the person (money, travel, meals or gifts). Company or study: Olympus and Mayoli. Dates: Reported 2025; dates absent. Amount unknown. Speaking fees; the same statement identifies consulting through her hospital as a separate relationship. About the same illness or treatment as this advice: Can't tell. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The published form. [p. 7, Conflict of Interest, M. Pellise](<#src-pellise>) [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 - Maria Pellisé — other link to the subject. Company or study: Olympus and Fujifilm. Dates: Reported 2025; dates absent. Amount unknown. Consulting through her hospital and material supplied by Fujifilm. Who received any consulting payment was not specified. About the same illness or treatment as this advice: Can't tell. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The published form. [p. 7, Conflict of Interest, M. Pellise](<#src-pellise>) [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 
 </details>
 
-<details><summary>Katja Grubelic Ravic — ESGE expert panel member · 0 payments listed</summary>
+<details><summary>Katja Grubelic Ravic — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Katja Grubelic Ravic — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
-
-</details>
-
-<details><summary>Konstantinos Triantafyllou — ESGE expert panel member · 0 payments listed</summary>
-
-- Konstantinos Triantafyllou — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 
 </details>
 
-<details><summary>Georgios Tziatzios — ESGE expert panel member · 0 payments listed</summary>
+<details><summary>Konstantinos Triantafyllou — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Georgios Tziatzios — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
-
-</details>
-
-<details><summary>Roberto Valente — ESGE expert panel member · 0 payments listed</summary>
-
-- Roberto Valente — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 
 </details>
 
-<details><summary>Benjamin M. Walter — ESGE expert panel member · 0 payments listed</summary>
+<details><summary>Georgios Tziatzios — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Benjamin M. Walter — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
-
-</details>
-
-<details><summary>Malina Wiesand — ESGE expert panel member · 0 payments listed</summary>
-
-- Malina Wiesand — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 
 </details>
 
-<details><summary>Vicente Lorenzo-Zúñiga — ESGE expert panel member · 0 payments listed</summary>
+<details><summary>Roberto Valente — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Vicente Lorenzo-Zúñiga — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 
 </details>
 
-<details><summary>Ian Mark Gralnek — ESGE expert panel member · 0 payments listed</summary>
+<details><summary>Benjamin M. Walter — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Ian Mark Gralnek — Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+
+</details>
+
+<details><summary>Malina Wiesand — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+
+</details>
+
+<details><summary>Vicente Lorenzo-Zúñiga — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+
+</details>
+
+<details><summary>Ian Mark Gralnek — ESGE expert panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- Took part in deciding: Can't tell. Took part in the discussion: Yes. Voted: Can't tell. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
+- All members discussed the evidence. The report does not name the three members without voting rights or the person who did not vote. AskRigor read the whole form on which this person reported payments: no. [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 - Ian Mark Gralnek — other link to the subject. Company or study: Olympus, Pentax, Medtronic, Motus GI, ERGO GI and ERBE. Dates: Reported 2025; dates absent. Collaboration disclosed without a description of personal payment. About the same illness or treatment as this advice: Can't tell. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The published form. [p. 7, Conflict of Interest, I. Gralnek](<#src-gralnek>) [p. 3, Methods, recruitment and byline link](<#src-roster>) [p. 1, authors and affiliations](<#src-names>) [p. 4, Recommendation, 17 December 2024](<#src-discuss>)
 
 </details>
@@ -220,7 +243,7 @@ AskRigor has no details to list here.
 ## Other personal interests
 
 - European Society of Gastrointestinal Endoscopy had already given the same advice before: Can't tell. ESGE names the 2022 statement it replaced. That statement set a performance target. AskRigor could not establish whether it also favoured computer help for screening and follow-up checks. [p. 3, replacement of 2022 statement](<#src-prior>) [2022 ESGE Position Statement, PDF p. 15, expected value](<#src-prior-detail>)
-- The meeting records and published forms do not say how much members earned from the procedure, what each had said about this question, or who led the group. Earlier ESGE advice set a performance target. [p. 4, Recommendation, 17 December 2024](<#src-discuss>) [p. 7, Conflict of Interest](<#src-disclosures>) [2022 ESGE Position Statement, PDF p. 15, expected value](<#src-prior-detail>)
+- The meetings and published interests do not show how much members earned from clinical work, what each member had previously said or written in public on this exact question, or who chaired this recommendation. The older ESGE position sets a performance target. [p. 4, Recommendation, 17 December 2024](<#src-discuss>) [p. 7, Conflict of Interest](<#src-disclosures>) [2022 ESGE Position Statement, PDF p. 15, expected value](<#src-prior-detail>)
 
 ## The research summaries and studies the advice rests on
 
@@ -230,13 +253,13 @@ AskRigor has no details to list here.
 ## What was not checked
 
 - AskRigor could not find payment dates, individual forms, who led the group or who was barred from voting. All 23 members discussed the research, including people who could not vote.
-- Members’ listed workplaces are in Europe and Israel. AskRigor could not identify a US physician to match against the US payment register.
+- Members’ listed workplaces are in Europe and Israel. AskRigor could not identify a US physician to match against CMS Open Payments, the US government register of payments from health companies.
 - AskRigor could not tell how much members earned from the procedure or who paid for this ESGE advice.
 
 ## When AskRigor checked this page
 
-- 2026-12-12 — AskRigor first checked this advice and its public sources.
-- 2026-12-12 — AskRigor checked again which sources it could read, who took part and which payment forms it could read in full.
+- 2026-12-12 — AskRigor first reviewed this edition for the Atlas pilot. The pilot scheduled the next check.
+- 2026-12-12 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.
 
 ## Source quotations
 

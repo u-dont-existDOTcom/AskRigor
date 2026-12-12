@@ -1,8 +1,8 @@
 # Epidural injections for long-lasting pain from spinal nerves
 
-The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies.
+The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies. AskRigor asks 12 questions: 2 about the panel's ties and 10 about how it worked.
 
-AskRigor checks 12 things about how advice like this is made. For this advice, 6 are shown in what the guideline's makers published and 6 are not (listed next). This says nothing about whether the advice itself is right.
+For this advice, 6 are met and 6 are not (listed next). This says nothing about whether the advice itself is right.
 
 - Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Can't tell
 
@@ -16,13 +16,13 @@ AskRigor checks 12 things about how advice like this is made. For this advice, 6
 
 - Is there a plan to keep this advice up to date? — Not stated
 
-**3 of 5: a funder or someone involved in the decision had an indirect link to the advice**
+**Concern level 3 of 5 (1 is the most concern, 5 the least): a funder or someone involved in the decision had an indirect link to the advice**
 
 Christopher J Standaert — other link to the subject. Company or study: AHRQ funded the trial. Dates: Trial report 3 July 2014. Reported coauthor of a trial of epidural steroid injections for spinal stenosis. Leadership and operational responsibility for the trial could not be confirmed. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: No. Source AskRigor checked: The published form and the study summary listed in an index. [Archive PDF p. 7, Standaert, previously published opinions](<#src-self-trial>) [PubMed 24988555, authors, Standaert](<#src-less-author>) [PubMed 24988555, abstract, Conclusions](<#src-less>) [BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12](<#src-less-used>) [p. 8, acknowledgements and named panel roster](<#src-roster>)
 
 This level is based on a published link to the subject. AskRigor could not check every other possible tie.
 
-This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported) and checked it against the ten questions below. Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
+This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported). Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
 
 BMJ Rapid Recommendations · BMJ 388:e079970, MAGIC v1.0 · Published 2025-02-19 · International · English. Last search for studies: 24 January 2023 (systematic review of trials).
 
@@ -40,13 +40,13 @@ Did anyone on the panel also run, or pay for, a study this advice rests on? **Ca
 
 Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
-## Ten questions about how the advice was made
+## How the panel worked
 
-- Does it say who the advice is for and which choices were compared? — Shown in the record. The guideline identifies the type of nerve pain and the epidural procedure. The omission marked in the quoted advice is about a separate procedure on the nerve root. [MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet](<#src-rec>) [p. 3, scope and population](<#src-population>)
+- Does it say who the advice is for and which choices were compared? — Shown in the record. The edition names chronic radicular pain (long-lasting pain from a spinal nerve root) and the specific epidural procedure. The \[…\] in the quotation marks where a separate procedure on the dorsal nerve root was left out. [MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet](<#src-rec>) [p. 3, scope and population](<#src-population>)
 - Does it say how and when the studies were searched for? — Shown in the record. The reviewers searched five databases, stated which trials they could include and had the review done twice. They analysed pain centred in the spine separately from pain coming from a spinal nerve. [BMJ e079971 p. 1 (archive PDF p. 2), abstract](<#src-review>)
 - Does it weigh the benefits against the harms and the burden on patients? — Shown in the record. The panel discusses pain relief, harms, uncertainty, travel and repeat procedures. [p. 6, Understanding the recommendations](<#src-balance>) [BMJ e079971 p. 1 (archive PDF p. 2), abstract](<#src-review>)
-- Does it say how sure the panel is and how strongly it advises? — Shown in the record. The panel reports how strong its advice is and how sure it is of the evidence separately. It explains why repeated procedures weighed heavily in its strong advice despite the limited research. [MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet](<#src-rec>) [p. 6, Understanding the recommendations](<#src-balance>) [BMJ e079971 p. 1 (archive PDF p. 2), abstract](<#src-review>)
-- Does it say how patients' own priorities were taken into account? — Shown in the record. Four patient partners helped choose outcomes. The panel also considered a patient preference study that included corticosteroid injections. [p. 4, Patient and public involvement](<#src-value>) [p. 5, what patients value and prefer, reference 47](<#src-pref-used>) [Europe PMC full text, Acknowledgments](<#src-preferences>)
+- Does it say how sure the panel is and how strongly it advises? — Shown in the record. The panel reports the strength of its advice separately from how sure it is of the evidence. It explains how the burdens patients face repeatedly affected its strong advice despite the limited evidence. [MAGIC v1.0, p. 17, chronic radicular spine pain, second bullet](<#src-rec>) [p. 6, Understanding the recommendations](<#src-balance>) [BMJ e079971 p. 1 (archive PDF p. 2), abstract](<#src-review>)
+- Does it say how patients' own priorities were taken into account? — Shown in the record. Four patient partners helped choose outcomes. The panel also considered a patient preference study that included corticosteroid injections. [p. 4, Patient and public involvement](<#src-value>) [p. 5, Patient values and preferences, reference 47](<#src-pref-used>) [Europe PMC full text, Acknowledgments](<#src-preferences>)
 - Are each panel member's money ties published? — Not stated. The forms name people and distinguish payments to them from payments to their institutions. AskRigor could not establish the dates and years covered for all 22. [p. 8, acknowledgements and named panel roster](<#src-roster>) [Archive PDF p. 2, heading (p. 1 is the repository cover)](<#src-summary>) [Archive PDF p. 3, Genevay, Grants](<#src-employer>) [Archive PDF p. 8, Gunderson](<#src-patient>)
 - Does it say who could vote and who stepped aside? — Not stated. The guideline says how much agreement the panel needed. AskRigor could not find a list of who attended or stepped aside for this decision. [p. 4, How the recommendations were created](<#src-vote>) [p. 8, acknowledgements and named panel roster](<#src-roster>)
 - Does it say who paid for the guideline and whether the payer could change it? — Shown in the record. The project names its sponsor and says it had no role in running the study, analysing the results, reviewing the paper or deciding to publish. [p. 8, Funding](<#src-funder>) [BMJ e079971, p. 13, Funding](<#src-nma-fund>)
@@ -55,150 +55,172 @@ Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
 
 ## Who wrote the advice, and who stepped aside
 
-AskRigor counts listed members as taking part in the decision unless the record says otherwise. The vote can still be unknown. Each count below covers listed payments, including money or goods for a workplace, research or another recipient. A form may group several fees together. A form and a payment register may describe the same payment. Totals add only the amounts shown, separately for each currency.
+AskRigor's note: AskRigor counts listed members in the decision unless the record says they did not take part in that decision. Each count below covers listed payments, including money or goods for a workplace, research or another recipient. A form may group several fees together. Amounts in a payment register may relate to a tie the person also reported on a form. Totals add only the amounts shown, separately for each currency.
 
-<details><summary>Jasmeer Singh Virdee — Patient partner · 0 payments listed</summary>
+<details><summary>Jasmeer Singh Virdee — Patient partner · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Jasmeer Singh Virdee — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>)
-
-</details>
-
-<details><summary>Janet Gunderson — Patient partner · 0 payments listed</summary>
-
-- Janet Gunderson — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>)
 
 </details>
 
-<details><summary>Gary Foster — Patient partner · 0 payments listed</summary>
+<details><summary>Janet Gunderson — Patient partner · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Gary Foster — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>)
-
-</details>
-
-<details><summary>Conrad Heegsma — Patient partner · 0 payments listed</summary>
-
-- Conrad Heegsma — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>)
 
 </details>
 
-<details><summary>Jason W Busse — Research methods expert, methods co-chair, oversaw consensus · 0 payments listed</summary>
+<details><summary>Gary Foster — Patient partner · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Jason W Busse — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>) [MAGIC v1.0, p. 26, guideline team](<#src-methods-chair>) [p. 4, How the recommendations were created](<#src-vote>)
-
-</details>
-
-<details><summary>Arnav Agarwal — Research methods expert; methods trainee co-chair · 0 payments listed</summary>
-
-- Arnav Agarwal — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The appendix gives the trainee co-chair role. Recommendation-specific authority, attendance and withdrawal are not stated. [p. 8, acknowledgements and named panel roster](<#src-roster>) [Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)](<#src-trainee>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>)
 
 </details>
 
-<details><summary>Thomas Agoritsas — Research methods expert, oversaw consensus · 0 payments listed</summary>
+<details><summary>Conrad Heegsma — Patient partner · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Thomas Agoritsas — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>) [p. 4, How the recommendations were created](<#src-vote>)
-
-</details>
-
-<details><summary>Gordon H Guyatt — Research methods expert · 0 payments listed</summary>
-
-- Gordon H Guyatt — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>)
 
 </details>
 
-<details><summary>Xiaoqin Wang — Research methods expert · 0 payments listed</summary>
+<details><summary>Jason W Busse — Methodologist, methods co-chair, oversaw consensus (a research methods expert who helped lead that work and oversaw how the group reached agreement) · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Xiaoqin Wang — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>) [MAGIC v1.0, p. 26, guideline team](<#src-methods-chair>) [p. 4, How the recommendations were created](<#src-vote>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>) [MAGIC v1.0, p. 26, guideline team](<#src-methods-chair>) [p. 4, How the recommendations were created](<#src-vote>)
 
 </details>
 
-<details><summary>Behnam Sadeghirad — Research methods expert · 1 payment listed · 1 with amount unknown</summary>
+<details><summary>Arnav Agarwal — Methodologist; methods trainee co-chair (a research methods expert who shared the lead while in training) · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Behnam Sadeghirad — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>) [Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)](<#src-trainee>)
+- The appendix gives the trainee co-chair role. Recommendation-specific authority, attendance and withdrawal are not stated. AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>) [Archival PDF p. 8, Arnav Agarwal (COI summary continues on p. 9)](<#src-trainee>)
+
+</details>
+
+<details><summary>Thomas Agoritsas — Methodologist, oversaw consensus (a research methods expert who oversaw how the group reached agreement) · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>) [p. 4, How the recommendations were created](<#src-vote>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>) [p. 4, How the recommendations were created](<#src-vote>)
+
+</details>
+
+<details><summary>Gordon H Guyatt — Methodologist (research methods expert) · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+
+</details>
+
+<details><summary>Xiaoqin Wang — Methodologist (research methods expert) · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+
+</details>
+
+<details><summary>Behnam Sadeghirad — Methodologist (research methods expert) · 1 payment listed · 1 with amount unknown</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>)
 - Behnam Sadeghirad — paid to the person's employer (for example for a study the person runs). Company or study: PIPRA AG and CADTH. Dates: Reported in 2025 edition; dates absent. Amount unknown. The disclosure identifies institutional contract research and specifically describes PIPRA’s postoperative delirium model. About the same illness or treatment as this advice: No. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The published form. [Archive PDF p. 10, Sadeghirad, Contractual research](<#src-research>) [p. 8, acknowledgements and named panel roster](<#src-roster>)
 
 </details>
 
-<details><summary>Per O Vandvik — Research methods expert · 0 payments listed</summary>
+<details><summary>Per O Vandvik — Methodologist (research methods expert) · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Per O Vandvik — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>)
 
 </details>
 
-<details><summary>Reed A C Siemieniuk — Research methods expert · 0 payments listed</summary>
+<details><summary>Reed A C Siemieniuk — Methodologist (research methods expert) · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Reed A C Siemieniuk — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>)
 
 </details>
 
 <details><summary>Stéphane Genevay — Clinical expert, clinical co-chair · 1 payment listed · 1 with amount unknown</summary>
 
-- Stéphane Genevay — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>) [MAGIC v1.0, p. 26, guideline team](<#src-chairs>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>) [MAGIC v1.0, p. 26, guideline team](<#src-chairs>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>) [MAGIC v1.0, p. 26, guideline team](<#src-chairs>)
 - Stéphane Genevay — paid to the person's employer (for example for a study the person runs). Company or study: Pfizer Global Medical Grants. Dates: Reported in 2025 edition; payment dates not supplied. Amount unknown. Unrestricted support for basic research, attributed to the institution. The form reports no personal payment and describes the research as unrelated to the article. About the same illness or treatment as this advice: Can't tell. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The published form. [Archive PDF p. 3, Genevay, Grants](<#src-employer>) [p. 8, acknowledgements and named panel roster](<#src-roster>) [MAGIC v1.0, p. 26, guideline team](<#src-chairs>)
 
 </details>
 
-<details><summary>Christopher J Standaert — Clinical expert · 0 payments listed</summary>
+<details><summary>Christopher J Standaert — Clinical expert · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Christopher J Standaert — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>)
 - Christopher J Standaert — other link to the subject. Company or study: AHRQ funded the trial. Dates: Trial report 3 July 2014. Reported coauthor of a trial of epidural steroid injections for spinal stenosis. Leadership and operational responsibility for the trial could not be confirmed. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: No. Source AskRigor checked: The published form and the study summary listed in an index. [Archive PDF p. 7, Standaert, previously published opinions](<#src-self-trial>) [PubMed 24988555, authors, Standaert](<#src-less-author>) [PubMed 24988555, abstract, Conclusions](<#src-less>) [BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12](<#src-less-used>) [p. 8, acknowledgements and named panel roster](<#src-roster>)
 
 </details>
 
-<details><summary>Kevin Carneiro — Clinical expert · 0 payments listed</summary>
+<details><summary>Kevin Carneiro — Clinical expert · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Kevin Carneiro — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>)
 
 </details>
 
 <details><summary>Jason Friedrich — Clinical expert · 2 payments listed · USD 291.23 (US Dollar)</summary>
 
-- Jason Friedrich — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>)
 - Jason Friedrich — had already spoken or written about this in public. Company or study: No payer identified for the cited article. Dates: 2010. The disclosure lists a 2010 article about indications and risks of lumbar epidural steroid injections under previously published opinions. Its population alignment with this exact recommendation was not verified. About the same illness or treatment as this advice: Can't tell. In the years the guideline's makers asked members to report: No. Source AskRigor checked: The published form. [Archive PDF p. 4, Friedrich, Intellectual interests](<#src-position>) [p. 8, acknowledgements and named panel roster](<#src-roster>)
-- Jason Friedrich — paid to the person (money, travel, meals or gifts). Company or study: MML US, Inc. Dates: 19 April 2022. USD 113.77. Two CMS food-and-beverage transfers for ReActiv8 ($113.77 and $177.46). The register names the rehabilitation specialty and Aurora. Its pain-management category alone does not establish relevance to this radicular intervention. About the same illness or treatment as this advice: Can't tell. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The US Open Payments register and the author’s public form. [CMS 2022 general payments, records 963868371 and 963868373 for profile 663095](<#src-cms>) [p. 8, acknowledgements and named panel roster](<#src-roster>)
-- Jason Friedrich — paid to the person (money, travel, meals or gifts). Company or study: MML US, Inc. Dates: 13 October 2022. USD 177.46. Two CMS food-and-beverage transfers for ReActiv8 ($113.77 and $177.46). The register names the rehabilitation specialty and Aurora. Its pain-management category alone does not establish relevance to this radicular intervention. About the same illness or treatment as this advice: Can't tell. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The US Open Payments register and the author’s public form. [CMS 2022 general payments, records 963868371 and 963868373 for profile 663095](<#src-cms>) [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- Jason Friedrich — paid to the person (money, travel, meals or gifts). Company or study: MML US, Inc. Dates: 19 April 2022. USD 113.77. CMS Open Payments (the US government register of payments from health companies) lists two food-and-beverage transfers for ReActiv8 ($113.77 and $177.46). The register names the rehabilitation specialty and Aurora. Its pain-management category alone does not establish relevance to this radicular intervention. About the same illness or treatment as this advice: Can't tell. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: CMS Open Payments and the author’s public form. [CMS 2022 general payments, records 963868371 and 963868373 for profile 663095](<#src-cms>) [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- Jason Friedrich — paid to the person (money, travel, meals or gifts). Company or study: MML US, Inc. Dates: 13 October 2022. USD 177.46. CMS Open Payments (the US government register of payments from health companies) lists two food-and-beverage transfers for ReActiv8 ($113.77 and $177.46). The register names the rehabilitation specialty and Aurora. Its pain-management category alone does not establish relevance to this radicular intervention. About the same illness or treatment as this advice: Can't tell. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: CMS Open Payments and the author’s public form. [CMS 2022 general payments, records 963868371 and 963868373 for profile 663095](<#src-cms>) [p. 8, acknowledgements and named panel roster](<#src-roster>)
 
 </details>
 
-<details><summary>Manuela Ferreira — Clinical expert · 0 payments listed</summary>
+<details><summary>Manuela Ferreira — Clinical expert · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Manuela Ferreira — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>)
 
 </details>
 
 <details><summary>Hilde Verbeke — Clinical expert · 1 payment listed · 1 with amount unknown</summary>
 
-- Hilde Verbeke — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>)
 - Hilde Verbeke — paid to the person (money, travel, meals or gifts). Company or study: Grünenthal. Dates: Reported in 2025 edition; dates absent. Amount unknown. Conference travel, hotel costs and registration. The declaration reports sponsorship and describes the patch as unrelated to the article. About the same illness or treatment as this advice: No. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The published form. [Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses](<#src-travel>) [p. 8, acknowledgements and named panel roster](<#src-roster>)
 
 </details>
 
-<details><summary>Jens Ivar Brox — Clinical expert · 0 payments listed</summary>
+<details><summary>Jens Ivar Brox — Clinical expert · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Jens Ivar Brox — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>)
-
-</details>
-
-<details><summary>Hong Xiao — Clinical expert · 0 payments listed</summary>
-
-- Hong Xiao — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>)
 
 </details>
 
-<details><summary>Matteo Coen — Clinical expert · 0 payments listed</summary>
+<details><summary>Hong Xiao — Clinical expert · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Matteo Coen — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>)
 
 </details>
 
-<details><summary>Caroline Samer — Clinical expert · 0 payments listed</summary>
+<details><summary>Matteo Coen — Clinical expert · payments not known: AskRigor could not read this person&#39;s form</summary>
 
-- Caroline Samer — Took part in deciding: Can't tell. Took part in the discussion: Can't tell. Voted: Can't tell. AskRigor read the whole form on which this person reported payments: no. The panel list names this person. AskRigor found no record saying the person stepped aside from this decision. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+
+</details>
+
+<details><summary>Caroline Samer — Clinical expert · payments not known: AskRigor could not read this person&#39;s form</summary>
+
+- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [p. 8, acknowledgements and named panel roster](<#src-roster>)
+- AskRigor read the whole form on which this person reported payments: no. [p. 8, acknowledgements and named panel roster](<#src-roster>)
 
 </details>
 
 ## Who paid for the guideline, and what say they had
 
-- Chronic Pain Centre of Excellence for Canadian Veterans. The statement excludes sponsor control over conduct, analysis, writing, review and submission. Commercial interest in the procedure was not established. Gains directly if the advice is followed: Can't tell. Gains in another way: Can't tell. [p. 8, Funding](<#src-funder>)
+- Chronic Pain Centre of Excellence for Canadian Veterans. The statement excludes sponsor control over conduct, analysis, writing, review and submission. Commercial interest in the procedure was not established. Gains directly if the advice is followed: Can't tell. Could benefit indirectly if the advice is followed: Can't tell. [p. 8, Funding](<#src-funder>)
 
 ## What AskRigor was able to read
 
@@ -206,7 +228,7 @@ AskRigor counts listed members as taking part in the decision unless the record 
 - The list of panel members, with its leaders and patient members — Complete. The acknowledgements name the 22 panel members and their groups. [p. 8, acknowledgements and named panel roster](<#src-roster>)
 - Payments to panel members from companies — Incomplete. The public summaries do not give payment dates or a reporting period for everyone on the panel. [Archive PDF p. 2, heading (p. 1 is the repository cover)](<#src-summary>) [Archive PDF p. 3, Genevay, Grants](<#src-employer>) [Archive PDF p. 5, Verbeke, Travel/accommodations/meeting expenses](<#src-travel>)
 - Panel members' roles in the studies the advice rests on — Incomplete. The form and the published study listing show that a member helped write the study. AskRigor could not verify that a panel member directed or ran the trial. It could not check every other study for links to the panel. [Archive PDF p. 7, Standaert, previously published opinions](<#src-self-trial>) [PubMed 24988555, abstract, Conclusions](<#src-less>) [LESS supplementary protocol, reported site listing; publisher refused plain fetch](<#src-protocol>)
-- Other personal interests — Incomplete. AskRigor could not tell how much members earned from doing the procedure or find everything they had said about this question. [p. 4, How the recommendations were created](<#src-expert>) [Archive PDF p. 4, Friedrich, Intellectual interests](<#src-position>)
+- Other personal interests — Incomplete. The records do not show how much members earned from clinical work or give a complete history of their positions on this exact question. [p. 4, How the recommendations were created](<#src-expert>) [Archive PDF p. 4, Friedrich, Intellectual interests](<#src-position>)
 - Who paid for the guideline — Incomplete. The source names the funder and explains its role. AskRigor could not independently establish whether the funder stood to gain from this advice. [p. 8, Funding](<#src-funder>)
 - Payments in the three years before the guideline was published (the same window for every guideline) — Incomplete. One matching US payment record gives a date. AskRigor could not trace all other payments for every member. [CMS 2022 general payments, records 963868371 and 963868373 for profile 663095](<#src-cms>) [Archive PDF p. 2, heading (p. 1 is the repository cover)](<#src-summary>)
 
@@ -219,7 +241,7 @@ AskRigor counts listed members as taking part in the decision unless the record 
 
 - Wang and colleagues searched through 24 January 2023 and compared procedures with simulated procedures. The Chronic Pain Centre of Excellence for Canadian Veterans funded the review. AskRigor did not check payment records for each trial. [BMJ e079971 p. 1 (archive PDF p. 2), abstract](<#src-review>) [BMJ e079971, p. 13, Funding](<#src-nma-fund>)
 - The LESS abstract reports a randomized comparison of glucocorticoid plus lidocaine with lidocaine alone in 400 adults with lumbar spinal stenosis and AHRQ funding. The review used hospitalisation and surgery data. The site-investigator protocol was not reached. [PubMed 24988555, abstract, Conclusions](<#src-less>) [BMJ e079971, printed p. 11, Adverse events (ref. 50); repository PDF p. 12](<#src-less-used>) [LESS supplementary protocol, reported site listing; publisher refused plain fetch](<#src-protocol>)
-- Morillon et al. studied preferences of 424 people in Quebec, including preferences about corticosteroid injections. The study reports support from CIUSSS de l’Estrie–CHUS. The guideline considered these preferences after its panel meeting. [Europe PMC full text, Acknowledgments](<#src-preferences>) [p. 5, what patients value and prefer, reference 47](<#src-pref-used>)
+- Morillon et al. studied preferences of 424 people in Quebec, including preferences about corticosteroid injections. The study reports support from CIUSSS de l’Estrie–CHUS. The guideline considered these preferences after its panel meeting. [Europe PMC full text, Acknowledgments](<#src-preferences>) [p. 5, Patient values and preferences, reference 47](<#src-pref-used>)
 
 ## What was not checked
 
@@ -229,8 +251,8 @@ AskRigor counts listed members as taking part in the decision unless the record 
 
 ## When AskRigor checked this page
 
-- 2026-12-12 — AskRigor first checked this advice and its public sources.
-- 2026-12-12 — AskRigor checked again which sources it could read, who took part and which payment forms it could read in full.
+- 2026-12-12 — AskRigor first reviewed this edition for the Atlas pilot. The pilot scheduled the next check.
+- 2026-12-12 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.
 
 ## Source quotations
 
@@ -330,7 +352,7 @@ AskRigor counts listed members as taking part in the decision unless the record 
 
 <a id="src-pref-used"></a>
 
-“424 individuals with chronic low back pain” [p. 5, what patients value and prefer, reference 47](<https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=5>) · [Publisher’s source](<https://www.bmj.com/content/388/bmj-2024-079970>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
+“424 individuals with chronic low back pain” [p. 5, Patient values and preferences, reference 47](<https://lowbackrac.ca/wp-content/uploads/2025/05/Interventional-Procedures-for-Chronic-Spine-Pain-Guideline-BMJ_2025.pdf#page=5>) · [Publisher’s source](<https://www.bmj.com/content/388/bmj-2024-079970>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
 
 <a id="src-responses"></a>
 

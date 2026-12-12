@@ -4,7 +4,7 @@ import { InMemoryAtlasPageSource, InMemoryAtlasPersonClaims, InMemoryAtlasPublic
 import { guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
 import { derive, DISCLAIMER, MARK, MARK_NOTE, RECUSAL_NOTE, STEPS } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
-import { renderGuideline, renderGuidelineDispute, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
+import { guidelineSubjects, renderGuideline, renderGuidelineDispute, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
 import { createAtlasPagesHandler, type CreateAtlasPagesHandlerOptions } from "../apps/research-mcp/src/atlas/pages-http.js";
 import { lookupAtlas } from "../apps/research-mcp/src/atlas/lookup-tool.js";
@@ -29,6 +29,7 @@ describe("an invented panel, including its patient partner", () => {
     expect(result.step).toBe(n);
     const page = renderGuideline(e, day, false);
     expect(page).toContain(escapeHtml(STEPS[n]!));
+    if (n) expect(page).toContain(`Concern level ${n} of 5 (1 is the most concern, 5 the least):`);
     expect(page.includes(MARK)).toBe(n === 3 || n === 5);
     expect(page).toContain(escapeHtml(DISCLAIMER));
     if (result.mark) expect(page).toContain(MARK + "</strong></p><p>" + escapeHtml(MARK_NOTE));
@@ -205,7 +206,10 @@ describe("the words and payment lists readers see", () => {
       "paid for this guideline and has a direct interest", "Direct interest:", "Indirect interest:", "Evidence coverage",
       "Roster, including chairs and patient partners", "Roles in the studies weighed", "Guideline payers", "Fixed three-year comparison",
       "Wider interests", "Wider stakes among decision makers", "previously recommended the same thing:", "Evidence reviews and studies",
-      "single-entry fix", "One timed part of this entry's fix-round review took", "Initial review time reported:",
+      "12 things", "against the ten questions", "Ten questions about how the advice was made",
+      "shown in what the guideline's makers published and", "Guideline advice checked by AskRigor",
+      "gains in another way", "Gains in another way", "ran or paid for a study", "support discussed for the person's employer",
+      "all products:", "single-entry fix", "One timed part of this entry's fix-round review took", "Initial review time reported:",
     ];
     const entries = [...readGuidelines(), { ...fixture(), wording: null }, ...[0, 1, 2, 3, 4, 5].map(atStep)].map(e => ({
       ...e, wording: e.wording === null ? null : "Quotation", sources: Object.fromEntries(Object.entries(e.sources)
@@ -217,7 +221,9 @@ describe("the words and payment lists readers see", () => {
         renderGuidelineDispute(e, "test")]),
     ];
     const shown = pages.map(p => textOf(p).replaceAll("&#39;", "'").replaceAll("’", "'")).join("\n");
-    for (const label of retired) expect(shown.includes(label), label).toBe(false);
+    // The source section's own title includes the former label "Patient values".
+    const labelsOnly = shown.replaceAll("p. 5, Patient values and preferences, reference 47", "");
+    for (const label of retired) expect(labelsOnly.includes(label), label).toBe(false);
     expect(shown).not.toMatch(/\bstep [1-5] of 5\b/iu);
   });
 
@@ -230,9 +236,93 @@ describe("the words and payment lists readers see", () => {
       expect(first[1]).toBe("Invented Junia Stell — Patient partner · 4 payments listed · EUR 7.65 (Euro) · USD 10.30 (US Dollar) · 1 with amount unknown");
       expect(first[2]).toContain("Unnamed amount company");
       expect(first[2]).toContain("Amount unknown");
-      expect(first[2]).toContain("ran or paid for a study");
-      expect(other[1]).toBe("Invented Lea Bov — Patient partner · 0 payments listed");
+      expect(first[2]).toContain("linked to a study this advice rests on. Advice on the studied product.");
+      expect(other[1]).toBe("Invented Lea Bov — Patient partner · no payments on the form AskRigor read");
       expect(other[2]).not.toContain("Unnamed amount company");
+    }
+  });
+
+  it("explains the twelve questions once and counts unmet checks even when the answer is Yes", () => {
+    const falls = readGuidelines().find(e => e.slug === "nice-falls-risk-prediction-2025")!;
+    const listTitle = "Guidelines: how the advice was made and who was paid";
+    const listing = renderGuidelineList([falls, fixture()], new URLSearchParams(), day, new Set());
+    expect(listing).toContain(`<h1>${listTitle}</h1>`);
+    const index = renderPreviews([falls, fixture()]).get("README.md")!;
+    expect(index.startsWith("# " + listTitle + "\n")).toBe(true);
+    for (const page of [listing, index, renderGuideline(falls, day, false), renderMarkdown(falls)]) {
+      const text = textOf(page).replaceAll("&#39;", "'");
+      expect(text.split("12 questions: 2 about the panel's ties and 10 about how it worked")).toHaveLength(2);
+      expect(text).toContain("4 are met and 8 are not (listed next)");
+      expect(text).toContain("a study this advice rests on? — Yes");
+      expect(text).toContain("Concern level 2 of 5 (1 is the most concern, 5 the least): someone involved");
+    }
+  });
+
+  it.each(["no", "none published"] as const)("keeps payments unknown in the fold when form status is %s", status => {
+    const e = fixture();
+    e.people[0]!.declarationRead = status;
+    for (const page of [renderMarkdown(e), renderGuideline(e, day, false)])
+      expect(page).toContain(escapeHtml("payments not known: AskRigor could not read this person's form") + "</summary>");
+  });
+
+  it("explains three unknown participation answers together and keeps a person's own record separate", () => {
+    const e = fixture();
+    for (const person of e.people) Object.assign(person, { decided: "unknown", leftDecision: "unknown",
+      leftDiscussion: "unknown", recusal: "The meeting list names this person." });
+    const sentence = "AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside.";
+    for (const page of [renderMarkdown(e), renderGuideline(e, day, false)]) {
+      const text = textOf(page).replaceAll("&#39;", "'");
+      expect(text).toContain(sentence);
+      expect(text).toContain("The meeting list names this person.");
+      expect(text).not.toContain("Took part in deciding: Can't tell");
+    }
+    const subjects = guidelineSubjects(e).filter(subject => subject.text.includes(sentence));
+    expect(new Set(subjects.map(subject => subject.key)).size).toBe(2);
+    for (const person of e.people) expect(subjects.some(s => s.text.startsWith(person.name + " — "))).toBe(true);
+  });
+
+  it("names the registers, describes the promised fee and labels the two counting notes", () => {
+    const entries = readGuidelines();
+    const falls = entries.find(e => e.slug === "nice-falls-risk-prediction-2025")!;
+    const aml = entries.find(e => e.slug === "ash-aml-treatment-duration-2026")!;
+    const covid = entries.find(e => e.slug === "ash-covid-critical-anticoagulation-2025")!;
+    for (const render of [renderMarkdown, (e: typeof aml) => renderGuideline(e, day, false)]) {
+      expect(render(falls)).toContain("Disclosure UK, a public list of payments reported by drug companies");
+      const page = render(aml).replaceAll("&#39;", "'");
+      expect(page).toContain("CMS Open Payments, the US government register of payments from health companies");
+      expect(page).toContain("The yearly totals include payments for any product.");
+      expect(page).toContain("AskRigor's note: The form and the Australian register describe the same advisory board payment. The month, payer and activity match. AskRigor counts it once.");
+      expect(page).toContain("AskRigor's note: Two records describe this March 2025 payment. AskRigor counts it once.");
+      expect(render(covid)).toContain("Thrombosis Canada said it would pay Ottawa Hospital Research Institute for Deborah Siegal’s talk. She reported that she had received no fee for it.");
+    }
+    const matched = aml.people.flatMap(p => p.ties).filter(t => t.countingNote);
+    expect(matched.map(t => t.purpose)).toEqual(["Took part in an advisory board.",
+      "Fees for discussing an acute lymphoblastic leukemia case at a local hospital in Mexico."]);
+    expect(matched.every(t => t.payments?.length === 0 && t.countingNote!.refs.length === 2)).toBe(true);
+  });
+
+  it("keeps an unconfirmed study link separate from a study the advice rests on", () => {
+    const e = paymentsFixture();
+    const study = e.people[0]!.ties.find(t => t.kind === "study")!;
+    study.inField = "unknown";
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+      expect(page).toContain("linked to a study. " + study.purpose);
+      expect(page).not.toContain("linked to a study this advice rests on.");
+    }
+  });
+
+  it("explains named payment registers where readers first meet them", () => {
+    const registers = [
+      ["CMS Open Payments", "US government register of payments from health companies"],
+      ["Disclosure UK", "public list of payments reported by drug companies"],
+      ["Medicines Australia", "payments from drug companies to health professionals"],
+    ] as const;
+    for (const entry of readGuidelines()) {
+      const page = textOf(renderGuideline(entry, day, false));
+      for (const [name, description] of registers) {
+        const first = page.indexOf(name);
+        if (first >= 0) expect(page.slice(Math.max(0, first - 80), first + 100), entry.slug).toContain(description);
+      }
     }
   });
 

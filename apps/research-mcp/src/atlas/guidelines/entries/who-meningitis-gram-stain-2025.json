@@ -418,7 +418,7 @@
     },
     "search": {
       "status": "Unclear",
-      "reason": "The guideline identifies the studies. AskRigor could not verify when the search ended.",
+      "reason": "The supporting recommendation names the studies. AskRigor did not verify when the search ended.",
       "refs": [
         "evidence"
       ]
@@ -492,7 +492,7 @@
     },
     "money": {
       "complete": false,
-      "reason": "The 2019 work for Siemens may fall within the four years before the 2023 meetings. AskRigor could not verify the exact dates or signatures, or whether the products related to Gram stain. The institute received the money paid to it.",
+      "reason": "The 2019 work for Siemens may fall within the four years before the 2023 meetings. AskRigor did not establish the exact dates or signatures, or whether the products related to Gram stain. The institute received the payments, not the individual.",
       "refs": [
         "solomon",
         "institution",
@@ -1013,7 +1013,7 @@
   "studies": [],
   "gaps": [
     "AskRigor could not open the PDF in WHO’s IRIS library. It read a free copy of WHO’s PDF and the list of interests on NCBI Bookshelf. It could not find individual forms or votes for this recommendation.",
-    "The US Open Payments register covers only part of this international group. AskRigor could not verify a relevant payment in its searches of US general payments for 2020–2023."
+    "CMS Open Payments, the US government register of payments from health companies, covers only part of this international group. AskRigor could not verify a relevant payment in its searches of US general payments for 2020–2023."
   ],
   "checked": "2026-12-12",
   "recheckBy": "2027-03-12",
@@ -1021,11 +1021,11 @@
   "history": [
     {
       "date": "2026-12-12",
-      "text": "AskRigor first checked this advice and its public sources."
+      "text": "For the pilot, AskRigor first checked the public advice and selected supporting records."
     },
     {
       "date": "2026-12-12",
-      "text": "AskRigor checked again which sources it could read, who took part and which payment forms it could read in full."
+      "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
     }
   ]
 }

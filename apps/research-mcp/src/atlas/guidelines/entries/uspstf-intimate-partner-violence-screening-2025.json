@@ -260,7 +260,7 @@
     },
     "currency": {
       "status": "Unclear",
-      "reason": "The edition and the date of the last search are public. The Task Force usually updates its advice every five years. That does not give a date for the next check of this edition.",
+      "reason": "The edition and the date when the evidence was checked for changes are public. The Task Force usually updates its advice every five years. That gives no date for the next review of this edition.",
       "refs": [
         "search",
         "updates"
@@ -279,7 +279,7 @@
     },
     "money": {
       "complete": false,
-      "reason": "The article summarises members’ forms. AskRigor could check only part of the public payment register. Together they do not cover every member up to the date of each form.",
+      "reason": "The article summarises what members reported. AskRigor searched part of CMS Open Payments, the US government register of payments from health companies. Taken together, these records do not show whether every member was covered up to the date of their form.",
       "refs": [
         "disclosures",
         "period",
@@ -339,7 +339,7 @@
     },
     {
       "name": "John B. Wong",
-      "role": "Task Force member",
+      "role": "Named Task Force member",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -353,7 +353,7 @@
     },
     {
       "name": "Esa M. Davis",
-      "role": "Task Force member",
+      "role": "Named Task Force member",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -367,7 +367,7 @@
     },
     {
       "name": "David Chelmow",
-      "role": "Task Force member",
+      "role": "Named Task Force member",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -381,7 +381,7 @@
     },
     {
       "name": "Tumaini Rucker Coker",
-      "role": "Task Force member",
+      "role": "Named Task Force member",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -395,7 +395,7 @@
     },
     {
       "name": "Alicia Fernandez",
-      "role": "Task Force member",
+      "role": "Named Task Force member",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -409,7 +409,7 @@
     },
     {
       "name": "Ericka Gibson",
-      "role": "Task Force member",
+      "role": "Named Task Force member",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -427,7 +427,7 @@
           "inField": "no",
           "inPeriod": "unknown",
           "inThreeYears": "yes",
-          "checkedAgainst": "The US register gives the recipient, specialty, place, payer, product and amount. AskRigor could not find the date of the person’s form.",
+          "checkedAgainst": "CMS Open Payments gives the recipient, specialty, place, payer, product and amount. AskRigor did not obtain the date of the person’s form.",
           "refs": [
             "cms-1125146554",
             "disclosures"
@@ -444,7 +444,7 @@
     },
     {
       "name": "Carlos Roberto Jaén",
-      "role": "Task Force member",
+      "role": "Named Task Force member",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -458,7 +458,7 @@
     },
     {
       "name": "Marie Krousel-Wood",
-      "role": "Task Force member",
+      "role": "Named Task Force member",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -472,7 +472,7 @@
     },
     {
       "name": "Sei Lee",
-      "role": "Task Force member",
+      "role": "Named Task Force member",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -506,7 +506,7 @@
     },
     {
       "name": "Wanda K. Nicholson",
-      "role": "Task Force member",
+      "role": "Named Task Force member",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -520,7 +520,7 @@
     },
     {
       "name": "Goutham Rao",
-      "role": "Task Force member",
+      "role": "Named Task Force member",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -538,7 +538,7 @@
           "inField": "no",
           "inPeriod": "unknown",
           "inThreeYears": "yes",
-          "checkedAgainst": "The US register gives the recipient, specialty, place, payer, product and amount. AskRigor could not find the date of the person’s form.",
+          "checkedAgainst": "CMS Open Payments gives the recipient, specialty, place, payer, product and amount. AskRigor did not obtain the date of the person’s form.",
           "refs": [
             "cms-1078127607",
             "disclosures"
@@ -555,7 +555,7 @@
     },
     {
       "name": "John M. Ruiz",
-      "role": "Task Force member",
+      "role": "Named Task Force member",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -569,7 +569,7 @@
     },
     {
       "name": "James Stevermer",
-      "role": "Task Force member",
+      "role": "Named Task Force member",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -583,7 +583,7 @@
     },
     {
       "name": "Joel Tsevat",
-      "role": "Task Force member",
+      "role": "Named Task Force member",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -597,7 +597,7 @@
     },
     {
       "name": "Sandra Millon Underwood",
-      "role": "Task Force member",
+      "role": "Named Task Force member",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -611,7 +611,7 @@
     },
     {
       "name": "Sarah Wiehe",
-      "role": "Task Force member",
+      "role": "Named Task Force member",
       "chair": false,
       "decided": "yes",
       "leftDiscussion": "unknown",
@@ -644,7 +644,7 @@
   },
   "widerNotes": [
     {
-      "text": "The statement does not name a patient representative, say how much each member earned from the treatment, or give everyone’s views before the review.",
+      "text": "The published statement does not identify a patient partner, say what share of each member’s income came from clinical work, or give every member’s position before the review.",
       "refs": [
         "disclosures"
       ]
@@ -668,11 +668,11 @@
   "history": [
     {
       "date": "2026-12-12",
-      "text": "AskRigor first checked this advice and its public sources."
+      "text": "For its first review, AskRigor checked the primary record and the register."
     },
     {
       "date": "2026-12-12",
-      "text": "AskRigor checked again which sources it could read, who took part and which payment forms it could read in full."
+      "text": "AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read."
     }
   ]
 }
