@@ -72,7 +72,8 @@ import {
 import { CLAIMS_NOT_SENT, CLAIMS_ON_THE_MENU, CLAIMS_ON_THE_MENU_REGISTERED, CLAIMS_PLANNED, CLAIMS_PLANNED_AT_INSPECT,
   CLAIMS_PLANNED_LIGHT, PREMISE_CLAIMS_COUNT, accountForClaims, claimNumbers, claimsWanted, declaresNoClaim }
   from "./claim-accounting.js";
-import { HRP_CORE_ALREADY_HELD, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, HRP_CORE_LOAD_FIRST, HRP_CORE_NEXT_STEP,
+import { HRP_CORE_ALREADY_HELD, HRP_CORE_COMES_WITH_PLAN, HRP_CORE_HELD_ALREADY, HRP_CORE_LOAD_FIRST,
+  HRP_CORE_LOAD_FIRST_PLAIN, HRP_CORE_NEXT_STEP, HRP_CORE_NEXT_STEP_PLAIN,
   HRP_CORE_RECEIPT_NEXT_STEP, HRP_CORE_RECEIPT_USE, HRP_CORE_RESULT_LIMITS, HRP_CORE_STATUSES, HRP_CORE_WITH_PLAN,
   holdsHrpCore, hrpCoreDigest, hrpCoreStructured, hrpCoreText, type HrpCore, type HrpCoreStatus } from "./hrp-core.js";
 import { askedText, callsPageSchema, findingsSaveOff, laterInputShape, latestMessage } from "./later-inputs.js";
@@ -150,7 +151,9 @@ import {
   ownAiPlanningDigest, ownAiPlanningInputs, ownAiShapeProblems,
 } from "./own-ai-planner.js";
 import type { ResearchReviewer } from "./research-reviewer.js";
-import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_WITH_CORE } from "./full-protocol.js";
+import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_PLAIN, FULL_PROTOCOL_INSPECT_WITH_CORE,
+  FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN } from "./full-protocol.js";
+import { PAID_PRIVATE_NOT_SHARED } from "./plain-guidance.js";
 import { FULL_RESEARCH_PENDING_REQUEST, fullResearchAuthorized } from "./full-research.js";
 import { TRIAL_OFF_NOTHING_CHANGED, devFeatureEnabled, ownAiPlannerTrial, researchTrialState, researchTrialText, trialOffered, type ResearchSwitchModes,
   type ResearchTrialWindows } from "./research-trial.js";
@@ -753,6 +756,11 @@ export interface ResearchContributorToolOptions {
   hrpCoreFor?: (accountKey: string, devAccount: boolean) => boolean;
   /** Whether an active account's inspect result carries the full-protocol line. */
   fullProtocolFor?: (accountKey: string, devAccount: boolean) => boolean;
+  /**
+   * W45 (plain-guidance.ts): whether this account's results read as reference, not orders (ASKRIGOR_PLAIN_GUIDANCE).
+   * Undefined or false: every text and result is as before.
+   */
+  plainGuidance?: (extra: ResearchOperationExtra | undefined) => boolean;
   /** The receipt load_protocol gives for the core, for a plan_research result that hands it over; undefined: unsigned. */
   hrpCoreReceipt?: (core: HrpCore) => string | undefined;
   /**
@@ -920,13 +928,29 @@ const NOTICE_QUESTION = "Do you accept the terms so I can use AskRigor? Here are
  * login hadn't accepted the new notice, ChatGPT only told them they couldn't use AskRigor, and never showed the notice
  * or asked them to agree). The research tools' refusal already says to call inspect and show the notice.
  */
-export function noticeNextStep(outdatedNoticeVersion?: ResearchAccessView["outdatedNoticeVersion"]): string {
+export function noticeNextStep(outdatedNoticeVersion?: ResearchAccessView["outdatedNoticeVersion"], plain = false):
+  string {
   const reason = outdatedNoticeVersion === undefined ? ""
     : outdatedNoticeVersion === null
       ? `This account has no recorded acceptance covering the current free contributor notice (${RESEARCH_USE_NOTICE_VERSION}). ` +
         "It needs to accept the current notice before free research can continue. "
       : `AskRigor's free contributor notice has changed from ${outdatedNoticeVersion} to ${RESEARCH_USE_NOTICE_VERSION}. ` +
         "The current notice allows AskRigor to collect or publish more, so the account needs to accept it before free research can continue. ";
+  // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, the notice and the optional question go word for word
+  // as before, with why: they are what the person agrees to; the yes is said as what accept_free_contributor records.
+  if (plain) {
+    return reason + "The person agrees to this notice by its version, so it is shown to them word for word with the " +
+      `question "${NOTICE_QUESTION}"; accept_free_contributor records their yes, and only theirs. A person with a paid ` +
+      "private entitlement can use paid private access instead. After their yes, manage_research_access with action " +
+      `accept_free_contributor takes agreement {noticeVersion: "${RESEARCH_USE_NOTICE_VERSION}", ` +
+      "eligibleDeidentifiedResearchContributionRequired: true, prohibitedPrivateAndRawContentExcluded: true, " +
+      "proposalReviewAndNoAuthorityAcknowledged: true, paidPrivateAlternativeAcknowledged: true}. With the notice, one " +
+      "optional question goes to the person once, with its warning. These words are shown exactly because they are the " +
+      "disclosure the person agrees to.\n" +
+      `${FAILED_SEARCHES_OPT_IN_LABEL}\n${FAILED_SEARCHES_OPT_IN_DISCLOSURE}\n` +
+      "Only their explicit yes to this question is a yes; anything else is a no. later_inputs: { keepFailedSearches: " +
+      "true } records that yes, and only that yes.";
+  }
   return reason + `Show the user this notice word for word with the direct question "${NOTICE_QUESTION}" ` +
     "Mention paid private access if they have an entitlement. Only after their yes, call manage_research_access with action " +
     `accept_free_contributor and agreement {noticeVersion: "${RESEARCH_USE_NOTICE_VERSION}", ` +
@@ -1103,15 +1127,22 @@ export function createManageResearchAccessHandler(
   return async (
     input: Record<string, unknown>,
     extra?: ResearchOperationExtra,
-  ): Promise<CallToolResult> => withToolListNotice(await respond(input, extra), input, options.toolListVersion);
+  ): Promise<CallToolResult> => {
+    const plain = options.plainGuidance?.(extra) === true;
+    return withToolListNotice(await respond(input, extra, plain), input, options.toolListVersion, plain);
+  };
 }
 
-/** A result with the notice that this call's app has an out-of-date copy of AskRigor's tools, when it has. */
+/**
+ * A result with the notice that this call's app has an out-of-date copy of AskRigor's tools, when it has; plain, where
+ * ASKRIGOR_PLAIN_GUIDANCE holds for the account (toolListNotice).
+ */
 function withToolListNotice(result: CallToolResult, input: Record<string, unknown>,
-  toolListVersion: string | undefined): CallToolResult {
+  toolListVersion: string | undefined, plain = false): CallToolResult {
   const notice = toolListNotice(
     typeof input.tool_list_version === "string" ? input.tool_list_version : undefined,
     toolListVersion,
+    plain,
   );
   if (notice === undefined) return result;
   // The 12 Nov release check (Codex's AskRigor app): a plan_research call that sent no tool_list_version read this
@@ -1138,6 +1169,8 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
    * marked and its test, so the corrected call names the question. A caller not signed in, or any other, is not one.
    */
   devAccount?: (extra: ResearchOperationExtra | undefined) => Promise<boolean>;
+  /** W45 (plain-guidance.ts): whether ASKRIGOR_PLAIN_GUIDANCE holds for the call's account, for the tool-list notice. */
+  plainGuidance?: (extra: ResearchOperationExtra | undefined) => boolean;
   /**
    * Whether the claims are accounted for on the call's account (owner answer 413a): then claims and left_out are fields
    * of its menu; for any other they are no part of it, left out and named, as before.
@@ -1157,7 +1190,8 @@ export function withResearchMenuReading(execute: ResearchOperationHandler, optio
     if (parsed === undefined || !parsed.success) {
       // switch: named-question
       const named = await (options.devAccount?.(extra) ?? Promise.resolve(false)).catch(() => false);
-      return withToolListNotice(menuRefusal(reading, parsed?.error.issues, named), input, options.toolListVersion);
+      return withToolListNotice(menuRefusal(reading, parsed?.error.issues, named), input, options.toolListVersion,
+        options.plainGuidance?.(extra) === true);
     }
     // Codex's final check: a test run's findings_save "off" goes on with the menu, so the plan asks for no dossier.
     const later_inputs = findingsSaveOff(input) ? { ...reading.later, findings_save: "off" } : reading.later;
@@ -1208,7 +1242,8 @@ function withMenuReadingSentence(result: CallToolResult, sentence: string): Call
 function manageResearchAccess(options: ResearchContributorToolOptions) {
   return async (
     input: Record<string, unknown>,
-    extra?: ResearchOperationExtra,
+    extra: ResearchOperationExtra | undefined,
+    plainGuidance: boolean,
   ): Promise<CallToolResult> => {
     const auth = authorizedSubject(extra, options.resourceMetadataUrl, options.signIn);
     if ("error" in auth) return auth.error;
@@ -1254,7 +1289,8 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         ...(entry.planLane === undefined ? {} : { plan_lane: entry.planLane }) }));
       // The review of 12 Nov 2026: the budget counts the result as the app gets it, the tool-list notice included.
       return listedCalls(calls, page.data,
-        (result) => clientResultBytes(withToolListNotice(result, input, options.toolListVersion)));
+        (result) => clientResultBytes(withToolListNotice(result, input, options.toolListVersion,
+          plainGuidance)));
     }
     // Owner answer 386b: ending this account's Gemini links needs no active research account, only its sign-in.
     if (input.action === "disconnect_gemini") {
@@ -1444,7 +1480,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // Owner answer 412a: HRP's core, what the call says of holding it, and the result with a notice it may get.
           options.hrpCoreFor?.(accountKey, devAccount) !== true ? undefined : {
             read: options.hrpCore ?? (async () => undefined), held: parsed.hrpCoreHeld,
-            shown: (result) => withToolListNotice(result, input, options.toolListVersion),
+            shown: (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain),
           },
           // Owner answer 416a: the closing comparison's later form, said before the research on an account that has it.
           options.closingComparison?.(accountKey, devAccount) === true,
@@ -1452,7 +1488,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
             arm: trialArm, submission: parsed.own_ai_plan, latest,
             indirect: options.indirectEvidence?.(accountKey, devAccount) === true,
           },
-          fullResearchAuthorized(parsed.asked, parsed.full_research_authorization));
+          fullResearchAuthorized(parsed.asked, parsed.full_research_authorization),
+          // W45 (plain-guidance.ts): this account's results read as reference, not orders.
+          plainGuidance);
       }
       if (parsed.action === "set_research_steering") {
         // Owner answer 303a: learn mode only for a dev account, while AskRigor's own planning call is on. A test round's
@@ -1489,8 +1527,10 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // Owner answer 412a: HRP's core for the first menu of a research whose registration had no room for it.
           options.hrpCoreFor?.(accountKey, devAccount) !== true ? undefined : {
             read: options.hrpCore ?? (async () => undefined), receipt: (core) => options.hrpCoreReceipt?.(core),
-            shown: (result) => withToolListNotice(result, input, options.toolListVersion),
-          });
+            shown: (result, plain = plainGuidance) => withToolListNotice(result, input, options.toolListVersion, plain),
+          },
+          // W45 (plain-guidance.ts): this account's results read as reference, not orders.
+          plainGuidance);
       }
       if (parsed.action === "set_plain_answer_note") {
         return await setPlainAnswerNote(options.service, auth.subject, parsed.plainAnswerNote!, options.plainAnswer);
@@ -1607,7 +1647,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // Inspected, an account whose research waits on the notice is told to show it and ask, with the notice itself in
       // the text too, for an app that shows the model a tool's text alone.
       const nextStep = parsed.action === "inspect" && access.status !== "ACTIVE"
-        ? noticeNextStep(outdatedNoticeVersion) : undefined;
+        ? noticeNextStep(outdatedNoticeVersion, plainGuidance) : undefined;
       // Owner answer 303a: a dev account is told whether learn mode is on and how many of its menu choices are kept.
       const learnOn = settings?.steering.learnMenuChoices === true;
       // switch: learn-mode
@@ -1630,7 +1670,9 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         ? planBuildingLine(planned) : undefined;
       const fullProtocolLine = parsed.action === "inspect" && access.status === "ACTIVE" &&
           options.fullProtocolFor?.(accountKey, devAccount) === true
-        ? (options.hrpCoreFor?.(accountKey, devAccount) === true ? FULL_PROTOCOL_INSPECT_WITH_CORE : FULL_PROTOCOL_INSPECT)
+        ? (options.hrpCoreFor?.(accountKey, devAccount) === true
+          ? plainGuidance ? FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN : FULL_PROTOCOL_INSPECT_WITH_CORE
+          : plainGuidance ? FULL_PROTOCOL_INSPECT_PLAIN : FULL_PROTOCOL_INSPECT)
         : undefined;
       const chatgptReminder = fullProtocolLine !== undefined && chatgpt ? FULL_PROTOCOL_CHATGPT : undefined;
       const correctionReportStep = parsed.action === "inspect" && settings?.detailedLessonReports === true
@@ -1638,11 +1680,15 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
       // Owner answer 457: inspect's first sentence, while the first look's trial holds for the account (text D).
       const firstLookLine = parsed.action === "inspect" && options.firstLook?.(accountKey, devAccount) === true
         ? FIRST_LOOK_INSPECT : undefined;
+      // W45: a paid private account's inspect says, as a fact, that the person has not agreed to share this research
+      // with any other service (what finalize_research's description said as an order), in text and next_step.
+      const notShared = plainGuidance && parsed.action === "inspect" && access.status === "ACTIVE" &&
+        access.mode === "PAID_PRIVATE" ? PAID_PRIVATE_NOT_SHARED : undefined;
       const inspectStep = [firstLookLine, fullProtocolLine, chatgptReminder, nextStep ?? askedRequest, firstLine,
-        correctionReportStep].filter(Boolean).join(" ");
+        correctionReportStep, notShared].filter(Boolean).join(" ");
       const accessMessage = access.status === "ACTIVE"
         ? `AskRigor research access is active in ${access.mode === "FREE_CONTRIBUTOR" ? "free contributor" : "paid private"} mode.` +
-          noticeAcceptanceSentence(access.acceptance)
+          noticeAcceptanceSentence(access.acceptance) + (notShared === undefined ? "" : ` ${notShared}`)
         : access.status === "REVOKED"
           ? "AskRigor research access is revoked."
           : outdatedNoticeVersion === undefined
@@ -1864,11 +1910,13 @@ async function registerPlainAnswer(
   accounting = false,
   // Owner answer 412a, on an account that has it: HRP's core, what the call said of holding it, and the result as the app
   // gets it (with a notice about its copy of the tools), whose size the core's room is measured by.
-  hrp?: { read: () => Promise<HrpCore | undefined>; held: unknown; shown: (result: CallToolResult) => CallToolResult },
+  hrp?: { read: () => Promise<HrpCore | undefined>; held: unknown; shown: (result: CallToolResult, plain?: boolean) => CallToolResult },
   // Owner answer 416a, on an account that has it: the result says what can back a point and how to give its sentence.
   closingComparison = false,
   trial?: { arm: "own_ai" | "paid"; submission: unknown; latest?: string | undefined; indirect: boolean },
   fullResearch = false,
+  // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, the asks and HRP's core read as reference.
+  plainGuidance = false,
 ): Promise<CallToolResult> {
   const account = await plainAnswerAccount(service, subject, plain);
   if (account === undefined) return accessError("plain_answer_not_requested", plain === undefined ? PLAIN_ANSWER_SURFACE_UNAVAILABLE : PLAIN_ANSWER_NOT_REQUESTED);
@@ -2011,7 +2059,7 @@ async function registerPlainAnswer(
   // The result with what AskRigor holds for the question, or with less of it, or with none (heldVariants), and with what
   // becomes of HRP's core. Its receipt, its menu and its outline are the ones made for it.
   const resultWith = (held: AskRigorHolds | undefined, status: HrpCoreStatus | undefined,
-    omitTrialRequest = false): CallToolResult => {
+    omitTrialRequest = false, plain = plainGuidance): CallToolResult => {
   const handed = status === "here" ? unheldCore : undefined;
   const given = status === "here" ? handedReceipt! : status === "with_plan_research" ? withPlanReceipt! : receipt;
   const made = plan === undefined ? undefined : { ...plan, later_inputs: { researchMenu: plan.menuFor(given) },
@@ -2022,11 +2070,12 @@ async function registerPlainAnswer(
     planner_trial: isFallback ? { source: "caller", status: "unavailable", cost_usd: 0 } : plannerTrial,
   };
   const outline = outlined && request === undefined ? registrationMenuOutline(plainAnswer.researchTarget, given, devAccount, accounting) : undefined;
-  const coreSaid = handed !== undefined ? hrpCoreText(handed, chatGpt) : coreElsewhereSaid(status);
-  const coreStep = handed === undefined ? coreSaid : HRP_CORE_NEXT_STEP;
+  const coreSaid = handed !== undefined ? hrpCoreText(handed, chatGpt, plain)
+    : coreElsewhereSaid(status, plain);
+  const coreStep = handed === undefined ? coreSaid : plain ? HRP_CORE_NEXT_STEP_PLAIN : HRP_CORE_NEXT_STEP;
   const coreStatus = status === undefined ? {} : { hrp_core_status: status };
   const firstStep = request !== undefined ? OWN_AI_REGISTER : made !== undefined ? plannedGuidance(framing, made)
-    : framingGuidance(account.steering, framing, accounting);
+    : framingGuidance(account.steering, framing, accounting, plain);
   const heldTexts = held === undefined ? [] : [{ type: "text" as const, text: heldText(held) }];
   const heldStep = holdsSomethingNow(held) ? ` ${HELD_NEXT_STEP}` : "";
   // Owner answer 457: a first look, in a result of its own (first-look.ts), small, as ChatGPT cuts long tool output: text B,
@@ -2090,7 +2139,7 @@ async function registerPlainAnswer(
       plainAnswer: { requested: true, note: account.note, claims: count },
       research_receipt: given,
       next_step: `${(request !== undefined ? OWN_AI_REGISTER : made !== undefined ? plannedNextStep(framing, made)
-        : `${framingNextStep(account.steering, framing, accounting)}${limitReached ? ` ${notUsed}` : ""}`)}${heldStep}` +
+        : `${framingNextStep(account.steering, framing, accounting, plain)}${limitReached ? ` ${notUsed}` : ""}`)}${heldStep}` +
         (isFallback ? ` ${OWN_AI_FALLBACK}` : "") +
         (fallbackLine === undefined ? "" : ` ${fallbackLine}`) +
         (outline === undefined ? "" : " Fill in menu_outline for your plan_research call.") +
@@ -2116,8 +2165,8 @@ async function registerPlainAnswer(
   // Owner answer 412a: with HRP's core, when there is room for it beside all that AskRigor holds for the question, which
   // exists nowhere else in the conversation (the review of 24 Nov 2026, F4).
   if (handedReceipt !== undefined && (coreElsewhere === "with_plan_research" || coreElsewhere === "load_it")) {
-    const result = resultWith(heldAll, "here");
-    if (planningResultFits(hrp!.shown(result), chatGpt)) return result;
+    const result = fittingCoreResult((plain) => resultWith(heldAll, "here", false, plain), hrp!.shown, chatGpt, plainGuidance);
+    if (result !== undefined) return result;
   }
   // Codex's review of 14 Nov 2026: a research target of 5,000 characters, three long findings and two pointers came
   // to more than a client accepts. So the first of these that fits is the result; the last has nothing held, which
@@ -2142,9 +2191,20 @@ function ownAiRepair(problems: string[]): CallToolResult {
 }
 
 /** What a result that does not carry HRP's core says of it, in its text and next_step; nothing for a plain look-up. */
-function coreElsewhereSaid(status: HrpCoreStatus | undefined): string | undefined {
-  return status === "with_plan_research" ? HRP_CORE_WITH_PLAN : status === "load_it" ? HRP_CORE_LOAD_FIRST
+function coreElsewhereSaid(status: HrpCoreStatus | undefined, plain = false): string | undefined {
+  return status === "with_plan_research" ? HRP_CORE_WITH_PLAN
+    : status === "load_it" ? plain ? HRP_CORE_LOAD_FIRST_PLAIN : HRP_CORE_LOAD_FIRST
     : status === "already_held" ? HRP_CORE_ALREADY_HELD : undefined;
+}
+
+/** The original wording sets the delivery boundary in both modes. Shorter copy cannot add a signed core claim. */
+function fittingCoreResult(build: (plain: boolean) => CallToolResult,
+  shown: (result: CallToolResult, plain: boolean) => CallToolResult, chatGpt: boolean, plain: boolean): CallToolResult | undefined {
+  const original = build(false);
+  if (!planningResultFits(shown(original, false), chatGpt)) return undefined;
+  if (!plain) return original;
+  const result = build(true);
+  return planningResultFits(shown(result, true), chatGpt) ? result : undefined;
 }
 
 /**
@@ -2534,7 +2594,9 @@ async function planResearchAction(
   // Owner answer 412a, on an account that has it: HRP's core, the receipt that shows it was given, and the result as the
   // app gets it (with a notice about its copy of the tools), whose size the core's room is measured by.
   hrp?: { read: () => Promise<HrpCore | undefined>; receipt: (core: HrpCore) => string | undefined;
-    shown: (result: CallToolResult) => CallToolResult },
+    shown: (result: CallToolResult, plain?: boolean) => CallToolResult },
+  // W45 (plain-guidance.ts): where ASKRIGOR_PLAIN_GUIDANCE holds, the ask and HRP's core read as reference.
+  plainGuidance = false,
 ): Promise<CallToolResult> {
   const account = await service.activeAccount(subject);
   // Owner answer 395b: a pause begun while the account was read counts, as when the call is off.
@@ -2625,15 +2687,13 @@ async function planResearchAction(
     keepMenuChoice(service, accountKey,
       () => menuChoiceOf(plan, account.steering, personReasonOf(plan.person_reason), claims), learningNow.log);
   }
-  const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
-    problems, learnMode, chatGpt);
   // An allocation not used is the first thing the text and next_step say, as a stop; the structured content also
   // names it first among its problems. The result is the ask again (or the menu that goes on), not an error.
-  if (result.person_steered_problem !== undefined) problems.unshift(result.person_steered_problem);
+  const reportedProblems = result.person_steered_problem === undefined ? problems : [result.person_steered_problem, ...problems];
   const structuredProblems = result.allocation_not_used === true
     ? [`later_inputs.researchMenu.allocation: not used; ${PERSON_ANSWER_DECLARED}, which the call did not give`,
-      ...problems]
-    : problems;
+      ...reportedProblems]
+    : reportedProblems;
   // AskRigor#477 stage 1 (Codex's red team of the instruction proposal, items 1 and 3): a research plan that goes on,
   // not a light look-up's, for an account a dossier can be saved for, asks for the dossier before the first final check,
   // after everything else the result says and never in next_step, which an ask of the person's keeps.
@@ -2641,12 +2701,15 @@ async function planResearchAction(
     result.lane !== "light";
   // The result as it is, or with what becomes of HRP's core (owner answer 412a): the core itself with its receipt, or the
   // sentence to load it.
-  const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string): CallToolResult => {
-    const said = status === "load_it" ? HRP_CORE_LOAD_FIRST : undefined;
-    const step = core !== undefined ? `${HRP_CORE_NEXT_STEP}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
+  const resultWith = (status?: HrpCoreStatus, core?: HrpCore, slip?: string, plain = plainGuidance): CallToolResult => {
+    const text = planResearchText(result, new Set(plan.done ?? []), numbered, plan.research_target, youDecide,
+      problems, learnMode, chatGpt, plain);
+    const said = status === "load_it" ? plain ? HRP_CORE_LOAD_FIRST_PLAIN : HRP_CORE_LOAD_FIRST : undefined;
+    const nextStep = plain ? HRP_CORE_NEXT_STEP_PLAIN : HRP_CORE_NEXT_STEP;
+    const step = core !== undefined ? `${nextStep}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
       content: [{ type: "text", text },
-        ...(core === undefined ? [] : [{ type: "text" as const, text: hrpCoreText(core, chatGpt) }]),
+        ...(core === undefined ? [] : [{ type: "text" as const, text: hrpCoreText(core, chatGpt, plain) }]),
         ...(slip === undefined ? [] : [{ type: "text" as const, text: `research_receipt: ${slip} ${HRP_CORE_RECEIPT_USE}` }]),
         ...(said === undefined ? [] : [{ type: "text" as const, text: said }]),
         ...(dossierRequest
@@ -2659,7 +2722,7 @@ async function planResearchAction(
         ok: true,
         researchMenu: result,
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
-        next_step: `${planNextStep(result, learnMode, chatGpt)}${step === undefined ? "" : ` ${step}`}`,
+        next_step: `${planNextStep(result, learnMode, chatGpt, plain)}${step === undefined ? "" : ` ${step}`}`,
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
         ...(dossierRequest ? { research_dossier_request: { instruction: RESEARCH_DOSSIER_REQUEST,
           shape: researchDossierShape(publicDossiers), guards: RESEARCH_DOSSIER_GUARDS } } : {}),
@@ -2683,8 +2746,9 @@ async function planResearchAction(
   if (core === undefined) return resultWith("load_it");
   // Measured before the sentence on what a menu's reading left out or moved, which withResearchMenuReading adds when the AI
   // gave fields that are not the menu's: some hundred bytes, on a limit an app's own is above.
-  const withCore = resultWith("here", core, hrp.receipt(core));
-  return planningResultFits(hrp.shown(withCore), chatGpt) ? withCore : resultWith("load_it");
+  const slip = hrp.receipt(core);
+  return fittingCoreResult((plain) => resultWith("here", core, slip, plain), hrp.shown, chatGpt, plainGuidance) ??
+    resultWith("load_it");
 }
 
 /** Turns the plain-answer note off or on for an account asked for a plain answer; only the choice is stored. */
