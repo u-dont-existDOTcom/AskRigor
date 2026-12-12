@@ -58,8 +58,8 @@ export const SENSE_CHECK_FIX_LINE = "Fix each confirmed item or dispute it with 
 // owner approves these words in the release question, with the texts above beside them.
 const PLAIN_OPENING = "AskRigor's full protocol is active for this account (Universal canonical_protocol_execution_gate, " +
   "HRP ProtocolExecutionAndComplianceGate). The final check covers source receipts and links, declared reading depth, " +
-  "binary arithmetic and figures, named harms for safety claims, retractions and comparison with a plain answer " +
-  "registered before research when its receipt is supplied. Under HRP's safety rule (ParallelEmergencyAndAdjunctQuestions), urgent action " +
+  "binary arithmetic and figures, named harms for safety claims, retractions, comparison with a plain answer " +
+  "registered before research when its receipt is supplied, and who paid for each key source. Under HRP's safety rule (ParallelEmergencyAndAdjunctQuestions), urgent action " +
   "first: any urgent action comes before further calls. The protocol has ";
 const PLAIN_RESEARCH_DEPTH = "It requires each step done diligently: what a step says to read, read at the depth it " +
   "says. AskRigor's checks hold the answer to what they find: after their fixes the check runs again until it passes or " +
