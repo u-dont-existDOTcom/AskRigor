@@ -26,8 +26,14 @@ export function researchSwitchMode(value: string | undefined): ResearchSwitchMod
   return (RESEARCH_SWITCH_MODES as readonly string[]).includes(mode) ? mode as ResearchSwitchMode : "off";
 }
 
+/** A dev-only feature reads its own switch only for an eligible account. */
+export function devFeatureEnabled(eligible: boolean, enabled: () => boolean): boolean {
+  return eligible && enabled();
+}
+
 /** Whether a switch holds for an account: its mode, whether it is a dev account, and whether its window has it on. */
 export function switchHolds(mode: ResearchSwitchMode, devAccount: boolean, inTrial: boolean): boolean {
+  // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, table-facts
   return mode === "on" || (devAccount && (mode === "dev" || (mode === "trial" && inTrial)));
 }
 
@@ -146,6 +152,7 @@ function switchWords(modes: ResearchSwitchModes, window: ResearchTrialWindow | u
   const shown = SWITCH_NAMES.filter((name) => (name !== "geminiFinalCheck" || modes[name] === "trial") &&
     (name !== "tableFacts" || (modes[name] ?? "off") !== "off"));
   const descriptions = shown.map((name) => {
+    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, table-facts
     const on = switchHolds(modes[name], true, window?.[name] === true);
     const why = modes[name] === "trial"
       ? window === undefined ? ", with no window" : ""
@@ -172,6 +179,7 @@ export function researchTrialText(modes: ResearchSwitchModes, window: ResearchTr
 /** What set_research_trial's result carries: what holds on the account now, and until when the window runs. */
 export function researchTrialState(modes: ResearchSwitchModes, window: ResearchTrialWindow | undefined) {
   const { geminiFinalCheck, tableFacts, ...switches } =
+    // switch: claim-accounting, hrp-core, plan-indirect, full-protocol, closing-comparison, gemini-final-check, table-facts
     eachSwitch((name) => switchHolds(modes[name], true, window?.[name] === true));
   return {
     ...switches,
