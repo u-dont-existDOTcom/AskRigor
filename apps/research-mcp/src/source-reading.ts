@@ -415,13 +415,14 @@ export function sourceResultNote(when: string, words: string): string {
 export function receiptReadingNote(receipt: string | undefined, secret: string | undefined, finalCheck = true): string {
   const verified = receipt === undefined || secret === undefined ? undefined : verifyResearchReceipt(receipt, { secret });
   if (verified?.ok !== true) return "";
-  if (verified.kind === "full_text_read") {
-    return readingResultNote(READING_RESULT_WHEN.fullText, aiCopy(verified) ? "search_copy_read" : "full_text_read",
-      finalCheck);
+  const reading = sourceBracket([verified])?.reading;
+  if (verified.kind === "full_text_read" && (reading === "full_text_read" || reading === "search_copy_read")) {
+    return readingResultNote(READING_RESULT_WHEN.fullText, reading, finalCheck);
   }
-  if (verified.kind !== "study_audit" && verified.kind !== "review_audit") return "";
-  return readingResultNote(READING_RESULT_WHEN.audit,
-    aiCopy(verified) ? "search_copy_audited" : "full_text_audited", finalCheck);
+  if (reading === "full_text_audited" || reading === "search_copy_audited") {
+    return readingResultNote(READING_RESULT_WHEN.audit, reading, finalCheck);
+  }
+  return "";
 }
 
 /**
