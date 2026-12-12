@@ -346,6 +346,7 @@ records decisions and their sources; it adds no authority to the list above.
   or none (tables, flattened tables, a supplement, a figure image, an embedded instruction), two with a table in
   AskRigor's own one-line form, and three real papers whose published correction names a table error; blinded
   two-reader scoring; fixtures, keys and held-out cases in `evaluation/planted-errors/`.
+- [Long drafts and AskRigor’s own review, 9 December 2026](audits/2026-12-09-long-draft-review-test.md) compares how reviewers read six long answers and one reconstruction.
 - `audits/2026-10-21-owner-answers-125-137-production-release.md`: release of #350 (owner answers 125 to 137 and
   128b, the book-review item): HRP 20.6.28, Universal 20.5.45, the final check's serious-harm screen, the October
   ledger reset (145a), production acceptance and the plugin reinstall, and the owner regressions run with the

@@ -154,6 +154,12 @@ const pageRequirements = [
     ]
   },
   {
+    path: "how-well-it-works/index.html",
+    title: "How well AskRigor catches errors | AskRigor",
+    canonical: "https://askrigor.com/how-well-it-works",
+    fragments: ["<h1>How well AskRigor catches errors</h1>", "<h2>What this means for you</h2>"]
+  },
+  {
     // The cautions the owner approved for the "How to research" page (owner answer 365 1a, Inbox 19 Nov 2026): the
     // draft's page text word for word, every number linked to its source.
     path: "how-to-research/index.html",
@@ -223,7 +229,8 @@ const commonFragments = [
   '<li><a href="/add">Add AskRigor</a></li>',
   '<li><a href="/roadmap">Roadmap</a></li>',
   // The menu item for the cautions page (owner answer 365 1a, 19 Nov 2026).
-  '<li><a href="/how-to-research">How to research</a></li>',
+  '<li><a href="/how-to-research">How to research</a></li>' +
+    '<li><a href="/how-well-it-works">How well it works</a></li>',
   'aria-label="Footer navigation"'
 ] as const;
 
