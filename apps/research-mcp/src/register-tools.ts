@@ -3104,8 +3104,16 @@ function defineResearchOperations(
       annotations: MUTATING_ANNOTATIONS
     },
     async (rawInput, extra) => {
-      // The optional sense-check declaration is read from the raw call and kept out of the ordinary check.
-      const { ordinary: input, envelope: senseEnvelope } = splitSenseCheck(rawInput);
+      const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
+      // The sense check: the person's own AI reads; AskRigor checks the declared readings in code, for an active account
+      // its switch holds for. The Custom GPT Action adapter carries no declaration. Where it holds, the optional
+      // declaration is read from the raw call and kept out of the ordinary check; elsewhere it stays in the call, and the
+      // ordinary check answers it as any unknown later input (review finding 7, 12 Dec 2026).
+      const senseHolds = researcher !== undefined && (extra as ResearchOperationExtra | undefined)?.surface !== "action" &&
+        // switch: sense-check
+        senseCheckHoldsFor(isDevAccount(researcher.accountKey, devAccountKeysFromEnv()));
+      const { ordinary: input, envelope: senseEnvelope } = senseHolds ? splitSenseCheck(rawInput)
+        : { ordinary: rawInput, envelope: undefined };
       // Reddit's public embed endpoint confirms each cited Reddit thread's
       // subreddit and title; only the links are sent.
       const parsed = parseFinalizeResearchInput(input);
@@ -3117,7 +3125,6 @@ function defineResearchOperations(
       // the agreement its user accepted; a paid-private answer offers the save,
       // which waits for the user's yes (save_research_findings).
       const library = options.findingsLibrary ?? findingsLibraryEnabledFromEnv();
-      const researcher = await researchUseAccount(extra, options.researchContributorAccessService);
       const account = library ? researcher : undefined;
       // Enforcing HRP, stage 1: this process's memory of the last ledger issued of each lineage (chat) of this account
       // and research target, read and replaced in one step once the call's notes are all given (Codex's review of 17
@@ -3150,7 +3157,7 @@ function defineResearchOperations(
         // switch: research-reviewer
         draft.trim() !== "" && isDevAccount(researcher.accountKey, devAccountKeysFromEnv())
         ? configuredReviewer(options) : undefined;
-      // switch: evidence-explorer, hrp-core, closing-comparison, sense-check
+      // switch: evidence-explorer, hrp-core, closing-comparison
       const devResearcher = researcher !== undefined && isDevAccount(researcher.accountKey, devAccountKeysFromEnv());
       // W45 (plain-guidance.ts): every round's result says the owner's rule on other providers' tools, and the tool
       // list's step reads as reference, where ASKRIGOR_PLAIN_GUIDANCE holds.
@@ -3159,11 +3166,7 @@ function defineResearchOperations(
         // switch: evidence-explorer
         devFeatureEnabled(devResearcher, () => evidenceExplorerModeFromEnv() === "dev");
       const quoteEvidence: QuoteEvidence | undefined = explorerEnabled ? new WeakMap() : undefined;
-      // The sense check: the person's own AI reads; AskRigor checks the declared readings in code, for an active account
-      // its switch holds for. The Custom GPT Action adapter carries no declaration.
-      // switch: sense-check
-      const senseDeclaration = researcher !== undefined && senseCheckHoldsFor(devResearcher) &&
-        (extra as ResearchOperationExtra | undefined)?.surface !== "action" ? senseEnvelope?.sense_check : undefined;
+      const senseDeclaration = senseHolds ? senseEnvelope?.sense_check : undefined;
       // Owner answer 412a, option c: one note when no receipt shows HRP's core, while its switch holds for the account;
       // never for a light look-up (the review of 24 Nov 2026, F1), which gets no core at its registration. Only a dev
       // account's research, the only kind AskRigor plans, can be one.

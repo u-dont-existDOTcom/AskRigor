@@ -6,6 +6,7 @@ import { InMemoryResearchContributorAccessStore, RESEARCH_USE_NOTICE_VERSION, Re
   researchAccountReference } from "@askrigor/evidence-repository";
 
 import { GEMINI_RUN_ROUTE, issueGeminiRun } from "../apps/research-mcp/src/gemini-run-receipts.js";
+import { laterInputNames } from "../apps/research-mcp/src/later-inputs.js";
 import { issueResearchReceipt, plainAnswerAccountBinding, researchTargetDigest } from "../apps/research-mcp/src/research-receipts.js";
 import { registerTools, type RegisterToolsOptions } from "../apps/research-mcp/src/register-tools.js";
 import * as senseCheck from "../apps/research-mcp/src/sense-check.js";
@@ -101,6 +102,42 @@ describe("the sense-check switch", () => {
         expect(finalized.structuredContent?.sense_check !== undefined).toBe(expected);
         if (!expected) expect(rendered(finalized)).not.toContain("Sense check");
       }
+    });
+
+  it.each([
+    { mode: undefined, subject: DEV },
+    { mode: "off", subject: DEV },
+    { mode: "dev", subject: OTHER },
+  ])("answers a declaration sent anyway as main answers any unknown later input (ASKRIGOR_SENSE_CHECK=$mode, $subject)",
+    async ({ mode, subject }) => {
+      // Review finding 7 (12 Dec 2026): where the switch does not hold, later_inputs.sense_check stays in the call, so
+      // the ordinary check gives it the same note as any unknown later input, and nothing about a sense check. In
+      // later_inputs sent as a JSON string, any unknown later input gets that envelope's own note.
+      if (mode !== undefined) vi.stubEnv("ASKRIGOR_SENSE_CHECK", mode);
+      const call = server({ researchContributorAccessService: await accountService() });
+      const dropped = "later_inputs.sense_check: dropped. Unknown later input \"sense_check\" for finalize_research. " +
+        `Its later inputs: ${laterInputNames("finalize_research").join(", ")}.`;
+      expect(laterInputNames("finalize_research")).not.toContain("sense_check");
+      for (const asText of [false, true]) {
+        const later = (name: string) => {
+          const value = { ...fullInput.later_inputs, [name]: caller };
+          return asText ? JSON.stringify(value) : value;
+        };
+        const result = await call("finalize_research", { ...fullInput, later_inputs: later("sense_check") }, subject);
+        const unknown = await call("finalize_research", { ...fullInput, later_inputs: later("synthetic_future_input") },
+          subject);
+        expect(result.structuredContent?.notes).toEqual((unknown.structuredContent?.notes as string[])
+          .map((note) => note.replaceAll("synthetic_future_input", "sense_check")));
+        if (!asText) expect(result.structuredContent?.notes).toContain(dropped);
+        expect(result.structuredContent?.sense_check).toBeUndefined();
+        expect(rendered(result)).not.toContain("Sense check");
+      }
+      expect(senseCheckHistory.size()).toBe(0);
+      // Where it holds, the declaration is read and is not reported as unknown.
+      vi.stubEnv("ASKRIGOR_SENSE_CHECK", "on");
+      const held = await call("finalize_research", withDeclaration(caller), subject);
+      expect(held.structuredContent?.sense_check).toBeDefined();
+      expect(held.structuredContent?.notes ?? []).not.toContain(dropped);
     });
 
   it("leaves the compact Gemini check without a sense check and without the prompts", async () => {
@@ -375,7 +412,8 @@ describe("sense check at the ordinary final-check entry points", () => {
     const call = server({ researchContributorAccessService: await accountService() });
     const answer_draft = "The west entrance has a ramp.";
     const input = withDeclaration(callerFor(QUESTION, "asked", answer_draft), { ...fullInput, answer_draft });
-    const baseline = await call("finalize_research", input);
+    // The ordinary response, without the declaration that the switch off would report as an unknown later input.
+    const baseline = await call("finalize_research", { ...fullInput, answer_draft });
     expect(baseline.isError).not.toBe(true);
     vi.stubEnv("ASKRIGOR_SENSE_CHECK", "dev");
     const checked = vi.spyOn(senseCheck, "checkSense").mockRejectedValueOnce(new Error("Synthetic sense-check failure"));

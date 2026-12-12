@@ -863,8 +863,9 @@ The sense check is off by default. `ASKRIGOR_SENSE_CHECK` takes `off` (the defau
 active account, `manage_research_access` action `inspect` returns the three reader prompts and an instruction
 under `sense_check`. The compact Gemini final check takes no declaration, so a connection with that check gets no
 prompts. The Custom GPT Action adapter carries no declaration to `finalize_research`. Where the switch does not
-hold for the account, a `later_inputs.sense_check` sent anyway is taken out before the ordinary check: the result
-carries no `sense_check` and no note about it.
+hold for the account, or through that adapter, a `later_inputs.sense_check` sent anyway stays in the call, and the
+ordinary check answers it as any unknown later input: "later_inputs.sense_check: dropped. Unknown later input ...",
+naming the tool's later inputs. The result carries no `sense_check`.
 
 The sense check has no server reader. The owner said on 8 Dec 2026 that Venice is not needed for now (see
 [design decisions](design-decisions.md)). The person's AI runs the readers. A request for

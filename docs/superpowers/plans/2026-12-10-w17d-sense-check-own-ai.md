@@ -28,6 +28,8 @@ takes draft 591's caller route by removal: AskRigor reads no draft itself.
   independent.
 - [x] Merge main's switch registry (#671): the `sense-check` entry in `docs/switches.json`, off and not released,
   and a `// switch: sense-check` marker before each of its checks.
+- [x] A `later_inputs.sense_check` sent where the switch does not hold stays in the call and gets the note main
+  gives any unknown later input, not silence (Claude's review, finding 7).
 - [ ] Owner decisions: whether and when to set the switch, and a route for apps that cannot start a subagent.
 - [ ] Owner decision before the switch is set: which flagged problems the writer is told to fix or dispute. As
   built, only those a reader at another company confirms with the same kind of problem; one confirmed with a
@@ -42,7 +44,6 @@ takes draft 591's caller route by removal: AskRigor reads no draft itself.
     second reader and the meaning judge are tried again the same way.
   - The second reader's changed prompt sentence no longer calls its candidates "hints only", and no recorded run
     used the changed prompt.
-  - A declaration sent while the switch does not hold is taken out without a note.
   - Where `ASKRIGOR_PLAIN_GUIDANCE` also holds, inspect's text still opens with this instruction's orders, and a
     paid private account's also says the person has not agreed to share the research with any other service.
   - With the switch on, inspect's text for a text client grows from about 6,300 to about 36,500 characters (a
