@@ -50,7 +50,7 @@ const tableCellSchema = z.object({
   footnotes: z.array(z.string()).optional()
 }).strict();
 
-const tableEntrySchema = z.object({
+const tableWithFactsSchema = z.object({
   table_id: z.string(),
   order: z.number().int().positive(),
   locator: z.string(),
@@ -69,9 +69,14 @@ const tableEntrySchema = z.object({
   cells: z.array(tableCellSchema),
   cells_omitted: z.literal("output_budget").optional(),
   anchor_block_id: z.string().optional(),
-  facts: z.number().int().nonnegative(),
+  facts: z.number().int().positive(),
   refusals: z.number().int().nonnegative()
 }).strict();
+
+const tableWithoutFactsSchema = tableWithFactsSchema.pick({
+  table_id: true, label: true, status: true, reason: true, detail: true, refusals: true
+}).extend({ status: statusSchema.exclude(["facts_computed"]) });
+const tableEntrySchema = z.union([tableWithoutFactsSchema, tableWithFactsSchema]);
 
 const factSchema = z.object({
   fact_id: z.string(),
@@ -89,6 +94,7 @@ const factSchema = z.object({
   exact: z.string().optional(),
   interval: z.object({ lower: typedValueSchema, upper: typedValueSchema, level: z.literal(0.95) }).strict().optional(),
   p_value: typedValueSchema.optional(),
+  percentage_mismatch_checks: z.array(z.string()).nonempty().optional(),
   details: z.record(z.string(), z.union([operandSchema, z.boolean(), typedValueSchema])).optional(),
   assumptions: z.partialRecord(z.enum(TABLE_FACT_ASSUMPTIONS), assumptionStateSchema)
 }).strict();
@@ -225,6 +231,11 @@ function serializedSize(value: unknown): number {
 
 function tableEntry(table: TableFactsTable, cellsOmitted: boolean): TableEntry {
   const { facts, refusals, block_text: _blockText, cells, ...rest } = table;
+  if (facts.length === 0 && table.status !== "facts_computed") {
+    const { table_id, label, status, reason, detail } = table;
+    return { table_id, ...(label === undefined ? {} : { label }), status, ...(reason === undefined ? {} : { reason }),
+      ...(detail === undefined ? {} : { detail }), refusals: refusals.length };
+  }
   return {
     ...rest,
     cells: cellsOmitted ? [] : cells,
@@ -291,7 +302,7 @@ function planPages(input: TableFactsPlanInput, document: TableFactsDocument): Pl
     const room = roomFrom[dueSegment ?? segments.length - 1]!;
     let entry = tableEntry(table, false);
     let bytes = serializedSize(entry) + 1;
-    if (bytes > room) {
+    if (bytes > room && table.facts.length > 0) {
       entry = tableEntry(table, true);
       bytes = serializedSize(entry) + 1;
       omittedCells.add(position);

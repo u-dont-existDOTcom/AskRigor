@@ -27,7 +27,7 @@
  * - Altman DG, Bland JM (2003). Interaction revisited: the difference between two estimates. BMJ 326:219.
  */
 
-import { TableWork } from "./publisher-table-work.js";
+import type { TableWork } from "./publisher-table-work.js";
 
 /** The 97.5th percentile of the standard normal distribution. */
 export const Z_95 = 1.959963984540054;
@@ -49,7 +49,7 @@ export const UNDEFINED_VALUE: TypedValue = Object.freeze({ kind: "undefined" }) 
 export interface Interval { lower: TypedValue; upper: TypedValue }
 
 /** The Wilson score interval of one group's rate, events of total, at 95% (copied from difference-range.ts). */
-export function wilsonInterval(events: number, total: number, work = new TableWork()):
+export function wilsonInterval(events: number, total: number, work: TableWork):
   { rate: number; lower: number; upper: number } {
   work.step();
   const z2 = Z_95 * Z_95;
@@ -63,7 +63,7 @@ export function wilsonInterval(events: number, total: number, work = new TableWo
  * the upper limit is the 0.975 quantile of Beta(1, N), 1 - 0.025^(1/N); with every event the lower limit is the 0.025
  * quantile of Beta(N, 1), 0.025^(1/N).
  */
-export function clopperPearsonBoundaryInterval(events: number, total: number, work = new TableWork()):
+export function clopperPearsonBoundaryInterval(events: number, total: number, work: TableWork):
   { lower: number; upper: number } | undefined {
   work.step();
   if (events === 0) return { lower: 0, upper: 1 - Math.pow(0.025, 1 / total) };
@@ -75,7 +75,7 @@ export function clopperPearsonBoundaryInterval(events: number, total: number, wo
  * The risk difference a/n1 - b/n0 with Newcombe's hybrid score interval (method 10), from each group's Wilson interval
  * (the arithmetic of difference-range.ts, without its `clear` field).
  */
-export function newcombeDifference(a: number, n1: number, b: number, n0: number, work = new TableWork()):
+export function newcombeDifference(a: number, n1: number, b: number, n0: number, work: TableWork):
   { difference: number; lower: number; upper: number } {
   work.step();
   const first = wilsonInterval(a, n1, work);
@@ -87,16 +87,13 @@ export function newcombeDifference(a: number, n1: number, b: number, n0: number,
 }
 
 /** Whether every one of the cells is at least 10, the threshold for the Katz and Woolf intervals. */
-export function allCellsAtLeastTen(...cells: number[]): boolean;
-export function allCellsAtLeastTen(work: TableWork, ...cells: number[]): boolean;
-export function allCellsAtLeastTen(first?: number | TableWork, ...cells: number[]): boolean {
-  const work = first instanceof TableWork ? first : new TableWork();
+export function allCellsAtLeastTen(work: TableWork, ...cells: number[]): boolean {
   work.step();
-  return (typeof first !== "number" || first >= 10) && cells.every(work.visit((cell) => cell >= 10));
+  return cells.every(work.visit((cell) => cell >= 10));
 }
 
 /** Katz's interval for the risk ratio (every cell at least 10), with its standard error on the log scale. */
-export function katzRiskRatio(a: number, n1: number, b: number, n0: number, work = new TableWork()):
+export function katzRiskRatio(a: number, n1: number, b: number, n0: number, work: TableWork):
   { ratio: number; lower: number; upper: number; logRatio: number; standardError: number } {
   work.step();
   const ratio = (a / n1) / (b / n0);
@@ -107,7 +104,7 @@ export function katzRiskRatio(a: number, n1: number, b: number, n0: number, work
 }
 
 /** Woolf's interval for the odds ratio (every cell at least 10), with its standard error on the log scale. */
-export function woolfOddsRatio(a: number, n1: number, b: number, n0: number, work = new TableWork()):
+export function woolfOddsRatio(a: number, n1: number, b: number, n0: number, work: TableWork):
   { ratio: number; lower: number; upper: number; logRatio: number; standardError: number } {
   work.step();
   const ratio = (a * (n0 - b)) / (b * (n1 - a));
@@ -155,7 +152,7 @@ function bisectLog(lowLog: number, highLog: number, positiveAtLow: boolean, valu
  * a = 0 the lower limit is 0; with b = 0 the upper limit is infinite. Callers exclude no events in either group and a
  * group in which everyone has the event (boundary_counts).
  */
-export function koopmanRiskRatioInterval(a: number, n1: number, b: number, n0: number, work = new TableWork()): Interval {
+export function koopmanRiskRatioInterval(a: number, n1: number, b: number, n0: number, work: TableWork): Interval {
   work.step();
   const excess = (theta: number) => koopmanChiSquare(theta, a, n1, b, n0, work) - CHI_SQUARE_95;
   // A starting point for the bracket search only; no count is changed. The chi-square is zero at the estimate and
@@ -198,7 +195,7 @@ export function koopmanRiskRatioInterval(a: number, n1: number, b: number, n0: n
  * the next, so no factorial table of the group sizes is needed. Past EXACT_ODDS_RATIO_SUPPORT_LIMIT values of k it
  * stops with computation_limit.
  */
-export function exactConditionalOddsRatioInterval(a: number, n1: number, b: number, n0: number, work = new TableWork()):
+export function exactConditionalOddsRatioInterval(a: number, n1: number, b: number, n0: number, work: TableWork):
   Interval | { limit: "computation_limit" } {
   work.step();
   const events = a + b;
@@ -250,7 +247,7 @@ export function exactConditionalOddsRatioInterval(a: number, n1: number, b: numb
 }
 
 /** The upper tail Q(x) = P(Z > x) of the standard normal distribution, accurate in the far tail. */
-export function normalUpperTail(x: number, work = new TableWork()): number {
+export function normalUpperTail(x: number, work: TableWork): number {
   work.step();
   if (x < 0) return 1 - normalUpperTail(-x, work);
   const density = Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
@@ -275,7 +272,7 @@ export function normalUpperTail(x: number, work = new TableWork()): number {
 }
 
 /** Two-sided p from a z statistic, 2 * Q(|z|). */
-export function twoSidedP(z: number, work = new TableWork()): number {
+export function twoSidedP(z: number, work: TableWork): number {
   work.step();
   return Math.min(1, 2 * normalUpperTail(Math.abs(z), work));
 }
@@ -285,7 +282,7 @@ export function twoSidedP(z: number, work = new TableWork()): number {
  * Z = sum x_i (s_i - mean s) / sqrt(pbar (1 - pbar) sum n_i (s_i - mean s)^2), with the n-weighted mean score.
  */
 export function cochranArmitage(counts: readonly number[], sizes: readonly number[], scores: readonly number[],
-  work = new TableWork()):
+  work: TableWork):
   { z: number; p: number } | { undefined: "boundary_counts" | "undefined_ratio" } {
   work.step();
   const total = sizes.reduce(work.visit((sum, value) => sum + value), 0);
@@ -302,7 +299,7 @@ export function cochranArmitage(counts: readonly number[], sizes: readonly numbe
 
 /** Whether every expected count n_i * pbar and n_i * (1 - pbar) is at least 5, compared exactly (big integers). */
 export function trendExpectedCountsAtLeastFive(counts: readonly number[], sizes: readonly number[],
-  work = new TableWork()): boolean {
+  work: TableWork): boolean {
   work.step();
   const total = BigInt(sizes.reduce(work.visit((sum, value) => sum + value), 0));
   const events = BigInt(counts.reduce(work.visit((sum, value) => sum + value), 0));
@@ -313,7 +310,7 @@ export function trendExpectedCountsAtLeastFive(counts: readonly number[], sizes:
 }
 
 /** A ratio of two non-negative big integers as the nearest double. */
-export function bigRatio(numerator: bigint, denominator: bigint, work = new TableWork()): number {
+export function bigRatio(numerator: bigint, denominator: bigint, work: TableWork): number {
   work.step();
   if (denominator === 0n) return Number.NaN;
   const shift = Math.max(0, Math.max(numerator.toString(2).length, denominator.toString(2).length) - 1_000);
@@ -328,7 +325,7 @@ export function bigRatio(numerator: bigint, denominator: bigint, work = new Tabl
  * Stops with computation_limit after EXACT_TREND_WORK_LIMIT steps; never falls back to the approximate test.
  */
 export function exactConditionalTrend(counts: readonly number[], sizes: readonly number[],
-  integerScores: readonly bigint[], workLimit = EXACT_TREND_WORK_LIMIT, work = new TableWork()):
+  integerScores: readonly bigint[], workLimit = EXACT_TREND_WORK_LIMIT, work: TableWork):
   { p: number; probability: { numerator: string; denominator: string } } | { limit: "computation_limit" } |
   { undefined: "boundary_counts" | "undefined_ratio" } {
   work.step();
@@ -406,7 +403,7 @@ export function exactConditionalTrend(counts: readonly number[], sizes: readonly
  * Up, down and equal steps between neighbouring fractions x_i/n_i in score order, compared by integer
  * cross-multiplication; equal steps are dropped before switches between up and down are counted.
  */
-export function directionChanges(counts: readonly number[], sizes: readonly number[], work = new TableWork()):
+export function directionChanges(counts: readonly number[], sizes: readonly number[], work: TableWork):
   { up: number; down: number; equal: number; changes: number } {
   work.step();
   let up = 0;
@@ -431,7 +428,7 @@ export function directionChanges(counts: readonly number[], sizes: readonly numb
 export function moverDifference(
   first: { estimate: number; lower: number; upper: number },
   second: { estimate: number; lower: number; upper: number },
-  work = new TableWork(),
+  work: TableWork,
 ): { difference: number; lower: number; upper: number } {
   work.step();
   const difference = first.estimate - second.estimate;
@@ -446,7 +443,7 @@ export function moverDifference(
 export function logScaleDifference(
   first: { logRatio: number; standardError: number },
   second: { logRatio: number; standardError: number },
-  work = new TableWork(),
+  work: TableWork,
 ): { difference: number; standardError: number; lower: number; upper: number; p: number;
   ratio: number; ratioLower: number; ratioUpper: number } {
   work.step();

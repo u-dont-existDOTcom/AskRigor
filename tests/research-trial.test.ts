@@ -82,6 +82,12 @@ describe("the research switches' modes", () => {
 });
 
 describe("a dev account's test window", () => {
+  it("says that computing facts from the paper's own tables is off when no trial window runs", () => {
+    const text = researchTrialText({ claimAccounting: "off", hrpCore: "off", indirectEvidence: "off",
+      fullProtocol: "off", closingComparison: "off", geminiFinalCheck: "off", tableFacts: "trial" }, undefined);
+    expect(text).toContain("computing facts from a paper's own tables when it is read is off, with no window");
+  });
+
   it("runs for 1 to 120 whole minutes, for the account it was set on alone, and ends at once with 0", () => {
     let at = START;
     const windows = createResearchTrialWindows(() => at);

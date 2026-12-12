@@ -89,9 +89,12 @@ export interface TableFact {
   exact?: string;
   interval?: { lower: TypedValue; upper: TypedValue; level: 0.95 };
   p_value?: TypedValue;
+  percentage_mismatch_checks?: string[];
   details?: Record<string, number | string | boolean | number[] | string[] | TypedValue>;
   assumptions: Partial<Record<TableFactAssumption, AssumptionState>>;
 }
+type EffectInputs = Pick<TableFact, "inputs" | "percentage_mismatch_checks">;
+
 export interface TableRefusal {
   table_id: string;
   reason: TableFactReason;
@@ -279,7 +282,7 @@ function tableAnchorLookup(blocks: AnchorBlocks, work: TableWork) {
 }
 
 /** Bind tables built without an accompanying source index, using the same lookup as acquisition. */
-export function attachTableAnchors(document: TableFactsDocument, blocks: AnchorBlocks, work = new TableWork()): TableFactsDocument {
+export function attachTableAnchors(document: TableFactsDocument, blocks: AnchorBlocks, work: TableWork): TableFactsDocument {
   const anchor = tableAnchorLookup(blocks, work);
   const tables = document.tables.map(anchor.attach);
   return anchor.exhausted
@@ -388,6 +391,7 @@ interface CountCell {
   /** Where the size came from, and the cells to cite for it. */
   sizeInputs: TableFactInput[];
   printed?: ExactDecimal;
+  percentageMismatchCheck?: string;
   group: string;
   groupHeader: TableCell | undefined;
   line: string;
@@ -450,6 +454,7 @@ class TableComputation {
   private readonly decision: DecimalMarkDecision;
   private readonly readings = new Map<number, CellReading>();
   private readonly sizes = new Map<number, { size?: number; conflicting?: boolean; overLimit?: boolean }>();
+  private readonly spanningParents = { column: new Map<number, boolean>(), row: new Map<number, boolean>() };
   private readonly counts: CountCell[] = [];
 
   constructor(private readonly table: FoundTable, private readonly factLimit: number,
@@ -494,9 +499,11 @@ class TableComputation {
     }
   }
 
-  private add(fact: Omit<TableFact, "fact_id" | "table_id">): void {
-    this.facts.push({ fact_id: `${this.table.table_id}.f${this.facts.length + 1}`, table_id: this.table.table_id, ...fact });
+  private add(fact: Omit<TableFact, "fact_id" | "table_id">): string {
+    const id = `${this.table.table_id}.f${this.facts.length + 1}`;
+    this.facts.push({ fact_id: id, table_id: this.table.table_id, ...fact });
     if (this.facts.length === this.factLimit) throw new FactLimitReached(this.limitDetail);
+    return id;
   }
 
   private input(cell: TableCell, role: string): TableFactInput {
@@ -630,6 +637,10 @@ class TableComputation {
   private spanningSizedParent(parent: TableCell, axis: "column" | "row"): boolean {
     const [start, span] = axis === "column" ? [parent.column, parent.column_span] : [parent.row, parent.row_span];
     if (span < 2) return false;
+    // All sizes are known before collecting counts. Coverage depends only on this header and axis.
+    const cache = this.spanningParents[axis];
+    const known = cache.get(parent.index);
+    if (known !== undefined) return known;
     const children = this.table.cells.filter(this.work.visit((cell) => cell !== parent && cell.header &&
       this.sizes.get(cell.index)?.size !== undefined && (axis === "column"
       ? cell.row >= parent.row + parent.row_span && contains(parent.column, parent.column_span, cell.column, cell.column_span)
@@ -639,8 +650,12 @@ class TableComputation {
       const covered = children.some(this.work.visit((child) => axis === "column"
         ? child.column <= position && position < child.column + child.column_span
         : child.row <= position && position < child.row + child.row_span));
-      if (!covered) return false;
+      if (!covered) {
+        cache.set(parent.index, false);
+        return false;
+      }
     }
+    cache.set(parent.index, true);
     return true;
   }
 
@@ -882,7 +897,7 @@ class TableComputation {
       const calculated = (100 * x) / n;
       const printedValue = decimalToNumber(printed);
       const half = 0.5 / 10 ** printed.scale;
-      this.add({
+      const checkId = this.add({
         metric: "percentage_check", method: "exact_fraction", inputs,
         operands: { events: x, group_size: n, printed: decimalText(printed) },
         value: round(calculated), exact: `${100 * x}/${n}`,
@@ -891,6 +906,7 @@ class TableComputation {
           rounding_interval: [round(printedValue - half), round(printedValue + half)], position },
         assumptions: ASSUMED("one_count_per_person", "binary_outcome"),
       });
+      if (position === "outside") count.percentageMismatchCheck = checkId;
     }
     const wilson = wilsonInterval(x, n, this.work);
     this.add({
@@ -961,17 +977,27 @@ class TableComputation {
     if (groups.length >= 3) this.trendFacts(groups);
   }
 
+  private appendEffectInputs(evidence: EffectInputs, count: CountCell, prefix: string): void {
+    if (count.percentageMismatchCheck !== undefined) {
+      (evidence.percentage_mismatch_checks ??= []).push(count.percentageMismatchCheck);
+    }
+    for (const input of this.work.items(count.sizeInputs)) {
+      evidence.inputs.push({ ...input, role: `${prefix}_${input.role}` });
+    }
+  }
+
   private pairFacts(first: CountCell, second: CountCell): void {
     const a = first.events;
     const n1 = first.size;
     const b = second.events;
     const n0 = second.size;
-    const inputs = [...first.sizeInputs.map(this.work.visit((input) => ({ ...input, role: `group_1_${input.role}` }))),
-      ...second.sizeInputs.map(this.work.visit((input) => ({ ...input, role: `group_0_${input.role}` })))];
+    const evidence: EffectInputs = { inputs: [] };
+    this.appendEffectInputs(evidence, first, "group_1");
+    this.appendEffectInputs(evidence, second, "group_0");
     const operands = { a, n1, b, n0 };
     const assumptions = ASSUMED(...GROUP_ASSUMPTIONS);
     const rd = newcombeDifference(a, n1, b, n0, this.work);
-    this.add({ metric: "risk_difference", method: "newcombe_1998_method_10", inputs, operands,
+    this.add({ metric: "risk_difference", method: "newcombe_1998_method_10", ...evidence, operands,
       value: round(rd.difference), exact: `${a}/${n1} - ${b}/${n0}`,
       interval: { lower: round(rd.lower), upper: round(rd.upper), level: 0.95 }, assumptions });
     const boundary = (a === 0 && b === 0) || a === n1 || b === n0;
@@ -986,13 +1012,13 @@ class TableComputation {
     const riskRatio = b === 0 ? POSITIVE_INFINITY : round((a / n1) / (b / n0));
     if (large) {
       const katz = katzRiskRatio(a, n1, b, n0, this.work);
-      this.add({ metric: "risk_ratio", method: "katz_1978", inputs, operands, value: riskRatio,
+      this.add({ metric: "risk_ratio", method: "katz_1978", ...evidence, operands, value: riskRatio,
         exact: `(${a}/${n1}) / (${b}/${n0})`,
         interval: { lower: round(katz.lower), upper: round(katz.upper), level: 0.95 },
         details: { log_value: round(katz.logRatio), log_standard_error: round(katz.standardError) }, assumptions });
     } else {
       const koopman = koopmanRiskRatioInterval(a, n1, b, n0, this.work);
-      this.add({ metric: "risk_ratio", method: "koopman_1984", inputs, operands, value: riskRatio,
+      this.add({ metric: "risk_ratio", method: "koopman_1984", ...evidence, operands, value: riskRatio,
         exact: `(${a}/${n1}) / (${b}/${n0})`,
         interval: { lower: typedRound(koopman.lower), upper: typedRound(koopman.upper), level: 0.95 }, assumptions });
     }
@@ -1001,7 +1027,7 @@ class TableComputation {
     const oddsExact = `${BigInt(a) * BigInt(n0 - b)}/${BigInt(b) * BigInt(n1 - a)}`;
     if (large) {
       const woolf = woolfOddsRatio(a, n1, b, n0, this.work);
-      this.add({ metric: "odds_ratio", method: "woolf_1955", inputs, operands, value: oddsRatio,
+      this.add({ metric: "odds_ratio", method: "woolf_1955", ...evidence, operands, value: oddsRatio,
         exact: oddsExact,
         interval: { lower: round(woolf.lower), upper: round(woolf.upper), level: 0.95 },
         details: { log_value: round(woolf.logRatio), log_standard_error: round(woolf.standardError) }, assumptions });
@@ -1011,7 +1037,7 @@ class TableComputation {
         this.refuse("computation_limit", first.cell, { metric: "odds_ratio" });
         this.refuse("computation_limit", second.cell, { metric: "odds_ratio" });
       } else {
-        this.add({ metric: "odds_ratio", method: "exact_conditional_cornfield_1956", inputs, operands, value: oddsRatio,
+        this.add({ metric: "odds_ratio", method: "exact_conditional_cornfield_1956", ...evidence, operands, value: oddsRatio,
           exact: oddsExact,
           interval: { lower: typedRound(exact.lower), upper: typedRound(exact.upper), level: 0.95 }, assumptions });
       }
@@ -1106,20 +1132,23 @@ class TableComputation {
     const scale = Math.max(...scores.map(this.work.visit((score) => score.scale)));
     const integerScores = scores.map(this.work.visit((score) => (score.negative ? -1n : 1n) * score.digits * 10n ** BigInt(scale - score.scale)));
     const scoreNumbers = scores.map(this.work.visit(decimalToNumber));
-    const inputs = indexed.flatMap(this.work.visit(({ group }, index) => group.sizeInputs.map(this.work.visit((input) => ({ ...input,
-      role: `level_${index + 1}_${input.role}` })))));
-    const levelHeaders = indexed.map(this.work.visit(({ group }) => this.input(group.groupHeader!, "level_header")));
+    const evidence: EffectInputs = {
+      inputs: indexed.map(this.work.visit(({ group }) => this.input(group.groupHeader!, "level_header")))
+    };
+    for (const [index, { group }] of this.work.items(indexed.entries())) {
+      this.appendEffectInputs(evidence, group, `level_${index + 1}`);
+    }
     const operands = { counts, sizes, scores: scoreNumbers };
     const assumptions = ASSUMED(...GROUP_ASSUMPTIONS, "ordered_levels_of_one_exposure");
     const details = { score_kind: order.kind };
     if (trendExpectedCountsAtLeastFive(counts, sizes, this.work)) {
       const result = cochranArmitage(counts, sizes, scoreNumbers, this.work);
       if ("undefined" in result) {
-        this.add({ metric: "ordered_score_statistic", method: "cochran_armitage_1954_1955", inputs: [...levelHeaders, ...inputs], operands,
+        this.add({ metric: "ordered_score_statistic", method: "cochran_armitage_1954_1955", ...evidence, operands,
           value: UNDEFINED_VALUE, p_value: UNDEFINED_VALUE, details: { ...details, undefined_reason: result.undefined },
           assumptions });
       } else {
-        this.add({ metric: "ordered_score_statistic", method: "cochran_armitage_1954_1955", inputs: [...levelHeaders, ...inputs], operands,
+        this.add({ metric: "ordered_score_statistic", method: "cochran_armitage_1954_1955", ...evidence, operands,
           value: round(result.z), p_value: typedPositive(result.p), details: { ...details, statistic: "z" }, assumptions });
       }
     } else {
@@ -1127,20 +1156,20 @@ class TableComputation {
       if ("limit" in result) {
         for (const group of this.work.items(groups)) this.refuse("computation_limit", group.cell, { metric: "ordered_score_statistic" });
       } else if ("undefined" in result) {
-        this.add({ metric: "ordered_score_statistic", method: "exact_conditional_cochran_armitage", inputs: [...levelHeaders, ...inputs], operands,
+        this.add({ metric: "ordered_score_statistic", method: "exact_conditional_cochran_armitage", ...evidence, operands,
           value: UNDEFINED_VALUE, p_value: UNDEFINED_VALUE, details: { ...details, undefined_reason: result.undefined },
           assumptions });
       } else {
         // The exact fraction is given while it stays short; beyond EXACT_FRACTION_DIGITS digits, only its value.
         const shortFraction = result.probability.denominator.length <= EXACT_FRACTION_DIGITS;
-        this.add({ metric: "ordered_score_statistic", method: "exact_conditional_cochran_armitage", inputs: [...levelHeaders, ...inputs], operands,
+        this.add({ metric: "ordered_score_statistic", method: "exact_conditional_cochran_armitage", ...evidence, operands,
           value: typedPositive(result.p), p_value: typedPositive(result.p),
           ...(shortFraction ? { exact: `${result.probability.numerator}/${result.probability.denominator}` } : {}),
           details: { ...details, statistic: "exact_p" }, assumptions });
       }
     }
     const steps = directionChanges(counts, sizes, this.work);
-    this.add({ metric: "direction_changes", method: "integer_cross_multiplication", inputs: [...levelHeaders, ...inputs],
+    this.add({ metric: "direction_changes", method: "integer_cross_multiplication", ...evidence,
       operands: { ...operands, fractions: indexed.map(this.work.visit(({ group }) => `${group.events}/${group.size}`)) },
       value: steps.changes, details: { up: steps.up, down: steps.down, equal: steps.equal, score_kind: order.kind },
       assumptions: ASSUMED("ordered_levels_of_one_exposure") });
@@ -1241,9 +1270,11 @@ class TableComputation {
       for (let j = i + 1; j < first.length; j += 1) {
         this.work.step();
         const [a1, b1, a2, b2] = [first[i]!, first[j]!, second[i]!, second[j]!];
-        const inputs = [[a1, "subgroup_A_group_1"], [b1, "subgroup_A_group_0"], [a2, "subgroup_B_group_1"],
-          [b2, "subgroup_B_group_0"]].flatMap(this.work.visit(([count, prefix]) => (count as CountCell).sizeInputs.map(this.work.visit((input) =>
-          ({ ...input, role: `${prefix as string}_${input.role}` })))));
+        const evidence: EffectInputs = { inputs: [] };
+        for (const [count, prefix] of this.work.items([[a1, "subgroup_A_group_1"], [b1, "subgroup_A_group_0"],
+          [a2, "subgroup_B_group_1"], [b2, "subgroup_B_group_0"]] as const)) {
+          this.appendEffectInputs(evidence, count, prefix);
+        }
         const operands = { a_A: a1.events, n1_A: a1.size, b_A: b1.events, n0_A: b1.size,
           a_B: a2.events, n1_B: a2.size, b_B: b2.events, n0_B: b2.size };
         const assumptions = ASSUMED(...GROUP_ASSUMPTIONS, "disjoint_subgroups");
@@ -1251,7 +1282,7 @@ class TableComputation {
         const rdB = newcombeDifference(a2.events, a2.size, b2.events, b2.size, this.work);
         const mover = moverDifference({ estimate: rdA.difference, lower: rdA.lower, upper: rdA.upper },
           { estimate: rdB.difference, lower: rdB.lower, upper: rdB.upper }, this.work);
-        this.add({ metric: "difference_of_risk_differences", method: "mover_zou_donner_2008", inputs, operands,
+        this.add({ metric: "difference_of_risk_differences", method: "mover_zou_donner_2008", ...evidence, operands,
           value: round(mover.difference), interval: { lower: round(mover.lower), upper: round(mover.upper), level: 0.95 },
           details: { risk_difference_A: round(rdA.difference), risk_difference_B: round(rdB.difference) }, assumptions });
         const cells = [a1.events, a1.size - a1.events, b1.events, b1.size - b1.events,
@@ -1267,7 +1298,7 @@ class TableComputation {
           const first = estimate(a1.events, a1.size, b1.events, b1.size, this.work);
           const secondEstimate = estimate(a2.events, a2.size, b2.events, b2.size, this.work);
           const result = logScaleDifference(first, secondEstimate, this.work);
-          this.add({ metric, method: "altman_bland_2003", inputs, operands, value: round(result.ratio),
+          this.add({ metric, method: "altman_bland_2003", ...evidence, operands, value: round(result.ratio),
             interval: { lower: round(result.ratioLower), upper: round(result.ratioUpper), level: 0.95 },
             p_value: typedPositive(result.p),
             details: { log_difference: round(result.difference), log_standard_error: round(result.standardError),

@@ -81,6 +81,7 @@ export {
   type TableFactsTable,
   type TableRefusal
 } from "./publisher-table-facts.js";
+export { TableWork } from "./publisher-table-work.js";
 export { TABLE_LIMITS, type HtmlTableBinding } from "./publisher-table-index.js";
 export {
   indexJatsStudyDocument,

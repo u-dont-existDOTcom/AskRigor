@@ -159,7 +159,7 @@ export async function acquireOpenFullText(
             const auditable = toAuditableDocumentIndex(rawIndex);
             return indexed(requested, attempts, auditable, undefined,
               checkPublicCopySearch(identity, search), coverageNotes.join(" ") || undefined,
-              runtime.tableFacts === true ? jatsTableFacts(article, auditable) : undefined);
+              runtime.tableFacts === true ? jatsTableFacts(article, auditable, new TableWork()) : undefined);
           }
           // An abstract keeps its label when the publisher marks the other text as article metadata.
           const metadataBlockIds = new Set(rawIndex.article_metadata_block_ids);
@@ -228,7 +228,7 @@ export async function acquireOpenFullText(
   }
   // A public copy AskRigor admitted is returned as is; the owner library only fills a gap.
   if (selected !== undefined) return indexed(requested, attempts, selected.index, candidates, publicCopySearch, undefined,
-    runtime.tableFacts === true ? candidateTableFacts(selected, frozenIdentity) : undefined);
+    runtime.tableFacts === true ? candidateTableFacts(selected, frozenIdentity, new TableWork()) : undefined);
   let librarySearchRequired = false;
   let libraryBoundary = "";
   if (doi !== undefined && runtime.ownerLibrary !== undefined) {
@@ -330,11 +330,11 @@ function indexed(requested: Pick<OpenFullTextAcquisitionData, "requested_doi" | 
  * The facts of an admitted JATS article's tables, from the same identity-checked bytes the text index read. A parsing or
  * arithmetic failure never costs the paper: it gives a failed document and the text is returned as before (point 6.4).
  */
-function jatsTableFacts(article: EuropePmcFullTextArticle, index: AuditableDocumentIndex): TableFactsDocument {
+function jatsTableFacts(article: EuropePmcFullTextArticle, index: AuditableDocumentIndex, work: TableWork): TableFactsDocument {
   const source = { content_sha256: index.source.content_sha256, url: index.source.canonical_url,
     source_class: sourceClassOf(index.source.canonical_url), format: index.source.format };
   try {
-    return buildJatsTableFacts(article.xml, source, new TableWork(), index.blocks);
+    return buildJatsTableFacts(article.xml, source, work, index.blocks);
   } catch {
     return unavailableTableFacts(source, "failed");
   }
@@ -346,7 +346,7 @@ function jatsTableFacts(article: EuropePmcFullTextArticle, index: AuditableDocum
  */
 function candidateTableFacts(
   selected: { index: AuditableDocumentIndex; candidate: FullTextCandidate; markup?: AdmittedHtmlMarkup },
-  identity: FrozenArticleIdentity
+  identity: FrozenArticleIdentity, work: TableWork
 ): TableFactsDocument {
   if (selected.markup === undefined) return noMarkupTableFacts(selected.index, [selected.candidate]);
   const { html, embedded } = selected.markup;
@@ -355,7 +355,7 @@ function candidateTableFacts(
   try {
     return buildHtmlTableFacts(html, source, {
       embedded, identifies: (fragment) => htmlFragmentIdentifiesArticle(identity, fragment)
-    }, new TableWork(), selected.index.blocks);
+    }, work, selected.index.blocks);
   } catch {
     return unavailableTableFacts(source, "failed");
   }

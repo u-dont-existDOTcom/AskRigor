@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 
 import {
   acquireOpenFullText,
-  attachTableAnchors,
+  attachTableAnchors, TableWork,
   unavailableTableFacts,
   publicBasisSchema,
   type AcquireOpenFullTextRuntime,
@@ -474,7 +474,9 @@ export function createOpenFullTextExecutor(
       const firstPageBudget = Math.max(1, RESPONSE_PAGE_CHARACTERS - extraMetadataCharacters);
       // W48: only an acquisition the switch held for carries table facts (acquireOpenFullText's runtime.tableFacts).
       const tableFactsPlan = data.table_facts === undefined ? undefined
-        : planTableFacts(data.table_facts, data.document_index, firstPageBudget);
+        : planTableFacts(data.table_facts, data.document_index, firstPageBudget,
+          // Only an injected acquisition can supply a prebuilt document still awaiting standalone anchoring.
+          data.table_facts.tables.some((table) => table.block_text !== undefined) ? new TableWork() : undefined);
       const page = tableFactsPlan === undefined
         ? pageFrom(data.document_index, initialCursor(), firstPageBudget)
         : pageFrom(data.document_index, initialCursor(), Number.POSITIVE_INFINITY, tableFactsPlan[0]!.segments);
@@ -848,7 +850,8 @@ function planSegments(index: AuditableDocumentIndex): PlanSegment[] {
 function planTableFacts(
   document: TableFactsDocument,
   index: AuditableDocumentIndex,
-  firstPageBudget: number
+  firstPageBudget: number,
+  anchorWork: TableWork | undefined
 ): PlannedPage[] {
   const plan = (facts: TableFactsDocument) => planTableFactsDelivery({
     document: facts,
@@ -858,7 +861,7 @@ function planTableFacts(
     page_budget: RESPONSE_PAGE_CHARACTERS
   });
   try {
-    return plan(document.tables.some((table) => table.block_text !== undefined) ? attachTableAnchors(document, index.blocks) : document);
+    return plan(anchorWork === undefined ? document : attachTableAnchors(document, index.blocks, anchorWork));
   } catch {
     return plan(unavailableTableFacts({
       content_sha256: document.content_sha256,

@@ -26,6 +26,7 @@ import { fetchEuropePmcFullText } from "../packages/sources/src/europe-pmc-full-
 import { searchEuropePmc } from "../packages/sources/src/europe-pmc.js";
 import { acquireOpenFullText } from "../packages/sources/src/open-full-text.js";
 import { buildJatsTableFacts, TABLE_FACT_REASONS, TABLE_STATUSES } from "../packages/sources/src/publisher-table-facts.js";
+import { TableWork } from "../packages/sources/src/publisher-table-work.js";
 import { discoverJatsTables, jatsArticleTree } from "../packages/sources/src/publisher-table-index.js";
 import { decideDecimalMark, isWholeDecimal, numberTokens, readToken } from "../packages/sources/src/publisher-table-numbers.js";
 import { type Cell, jatsArticle, tableWrap } from "../tests/helpers/table-facts-fixtures.js";
@@ -127,6 +128,7 @@ export async function measurePaper(id: string, envelope: FullTextEnvelope, pairs
   let withFact = 0;
   let withCounts = 0;
   let countTablesWithFact = 0;
+  const inventoryWork = new TableWork();
   for (const table of facts.tables) {
     for (const refusal of table.refusals) refusalsByReason[refusal.reason] = (refusalsByReason[refusal.reason] ?? 0) + 1;
     if (table.facts.length > 0) withFact += 1;
@@ -135,9 +137,9 @@ export async function measurePaper(id: string, envelope: FullTextEnvelope, pairs
       if (cell.header !== true) continue;
       for (const [name, test] of HEADER_SYMBOLS) if (test(cell.text)) headerSymbols[name]! += 1;
     }
-    const decision = decideDecimalMark(table.cells.map((cell) => cell.text));
-    if (table.cells.some((cell) => cell.header !== true && numberTokens(cell.text).some((token) => {
-      const reading = readToken(token, decision);
+    const decision = decideDecimalMark(table.cells.map((cell) => cell.text), inventoryWork);
+    if (table.cells.some((cell) => cell.header !== true && numberTokens(cell.text, inventoryWork).some((token) => {
+      const reading = readToken(token, decision, inventoryWork);
       return "value" in reading && isWholeDecimal(reading.value);
     }))) {
       withCounts += 1;
@@ -299,7 +301,9 @@ export async function select(listFile = PAPER_LIST): Promise<void> {
           typeof envelope.data.content_sha256 !== "string") {
           throw new Error(`${pmcid}: ${envelope.error?.code ?? envelope.access_status}`);
         }
-        if (discoverJatsTables(jatsArticleTree(envelope.data.xml), envelope.data.content_sha256).tables.length === 0) continue;
+        const work = new TableWork();
+        const article = jatsArticleTree(envelope.data.xml, work);
+        if (discoverJatsTables(article, envelope.data.content_sha256, work).tables.length === 0) continue;
         papers.push({ pmcid, selected_by: label });
         console.log(JSON.stringify({ id: pmcid, selected: papers.length }));
         found += 1;

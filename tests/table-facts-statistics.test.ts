@@ -24,7 +24,7 @@ describe("the table-facts arithmetic", () => {
       const n0 = 1 + Math.floor(random() * 400);
       const a = Math.floor(random() * (n1 + 1));
       const b = Math.floor(random() * (n0 + 1));
-      const ours = newcombeDifference(a, n1, b, n0);
+      const ours = newcombeDifference(a, n1, b, n0, new TableWork());
       const theirs = differenceRange({ option_events: a, option_total: n1, comparator_events: b, comparator_total: n0 });
       expect([ours.difference, ours.lower, ours.upper]).toEqual([theirs.difference, theirs.lower, theirs.upper]);
     }
@@ -54,14 +54,15 @@ describe("the table-facts arithmetic", () => {
 
   it("stops the exact trend test at its work limit, with no approximate fallback", () => {
     const sizes = [400, 400, 400, 400, 400];
-    const result = exactConditionalTrend([10, 20, 30, 40, 50], sizes, [0n, 1n, 2n, 3n, 4n], 1_000);
+    const result = exactConditionalTrend([10, 20, 30, 40, 50], sizes, [0n, 1n, 2n, 3n, 4n], 1_000, new TableWork());
     expect(result).toEqual({ limit: "computation_limit" });
     expect(EXACT_TREND_WORK_LIMIT).toBeGreaterThan(1_000);
   });
 
   it("never reads an undecided token by default", () => {
-    const decision = decideDecimalMark(["1,234", "617"]);
-    const token = numberTokens("1,234")[0]!;
-    expect("refused" in readToken(token, decision)).toBe(true);
+    const work = new TableWork();
+    const decision = decideDecimalMark(["1,234", "617"], work);
+    const token = numberTokens("1,234", work)[0]!;
+    expect("refused" in readToken(token, decision, work)).toBe(true);
   });
 });

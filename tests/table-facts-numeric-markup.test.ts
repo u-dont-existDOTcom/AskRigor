@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { buildHtmlTableFacts, buildJatsTableFacts } from "../packages/sources/src/publisher-table-facts.js";
+import { TableWork } from "../packages/sources/src/publisher-table-work.js";
 import { koopmanRiskRatioInterval } from "../packages/sources/src/publisher-table-statistics.js";
 import { htmlFromTableWrap, htmlPage, jatsArticle, SOURCE, tableWrap, turned, type TableSpec } from "./helpers/table-facts-fixtures.js";
 
@@ -24,6 +25,14 @@ describe.each(["jats", "html"] as const)("%s numeric markup", (format) => {
       ]));
       expect(table.facts.filter((fact) => fact.metric === "one_group_proportion").map((fact) => fact.exact))
         .toEqual(["19/149"]);
+      expect(table.facts.some((fact) => fact.metric === "risk_difference")).toBe(false);
+    });
+
+    it("refuses a bracketed size followed by an unlinked footnote digit", () => {
+      const table = read({ head: [["", { text: "群 (N = 137)", inner: "<sup>2</sup>" }, "群 (N = 149)"]],
+        bodies: [[["結果", "37 (27.0%)", "19 (12.8%)"]]] });
+      expect(table.refusals).toContainEqual(expect.objectContaining({ reason: "ambiguous_numeric_token", cell_form: "header_size" }));
+      expect(table.facts.filter((fact) => fact.metric === "one_group_proportion").map((fact) => fact.exact)).toEqual(["19/149"]);
       expect(table.facts.some((fact) => fact.metric === "risk_difference")).toBe(false);
     });
 
@@ -83,7 +92,7 @@ describe.each(["jats", "html"] as const)("%s numeric markup", (format) => {
 it("uses a representable probability below one in the Koopman score denominator", () => {
   const minimum = vi.spyOn(Math, "min");
   try {
-    koopmanRiskRatioInterval(7, 19, 0, 17);
+    koopmanRiskRatioInterval(7, 19, 0, 17, new TableWork());
     // Observe the arithmetic bound used in each evaluation of the score, including bracket search and bisection.
     const bounds = minimum.mock.calls.map(([, upper]) => upper);
     expect(bounds.length).toBeGreaterThan(0);

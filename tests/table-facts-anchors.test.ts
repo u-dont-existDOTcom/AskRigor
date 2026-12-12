@@ -36,7 +36,7 @@ describe("source-block anchoring", () => {
       { block_id: "first", kind: "table", text: document.tables[0]!.block_text! },
       { block_id: "paragraph", kind: "paragraph", text: "材料".repeat(128) + document.tables[1]!.block_text! }
     ];
-    expect(readers.attachTableAnchors(document, blocks).tables.map((table) => table.anchor_block_id))
+    expect(readers.attachTableAnchors(document, blocks, new TableWork()).tables.map((table) => table.anchor_block_id))
       .toEqual(["first", "paragraph"]);
     const limited = readers.attachTableAnchors(document, blocks, new TableWork(49));
     expect(limited.status).toBe("incomplete");

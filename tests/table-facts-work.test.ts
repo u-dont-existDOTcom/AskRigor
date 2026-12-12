@@ -16,6 +16,19 @@ vi.mock("parse5", async (importOriginal) => {
 afterEach(() => vi.restoreAllMocks());
 
 describe("the paper's table work allowance", () => {
+  it("reaches the 2,000-fact limit for 1,000 rows below one sized spanning header", () => {
+    const table = tableWrap({ label: "Table 1",
+      head: [["", { text: "All (N = 286)", colspan: 2 }], ["", "Group A (N = 137)", "Group B (N = 149)"]],
+      bodies: [Array.from({ length: 1_000 }, (_, row) => {
+        const a = 20 + row % 50;
+        const b = 15 + row % 40;
+        return [`Outcome ${row}`, `${a} (${(100 * a / 137).toFixed(1)}%)`, `${b} (${(100 * b / 149).toFixed(1)}%)`];
+      })] });
+    const document = readers.buildJatsTableFacts(jatsArticle({ tables: [table] }), SOURCE);
+    expect(document.tables[0]).toMatchObject({ status: "limit_reached", detail: "facts_per_table" });
+    expect(document.facts_total).toBe(2_000);
+  });
+
   it("accepts the last paper step and refuses the next one", () => {
     expect(TABLE_WORK_STEPS).toBe(2_500_000);
     const work = new TableWork();
@@ -30,10 +43,10 @@ describe("the paper's table work allowance", () => {
     const doc = (layers: number) => "<html><head></head><body>" + "<section>".repeat(layers) +
       '<p title="</section>">Quoted markup</p><!-- </section> -->' + "</section>".repeat(layers) + "</body></html>";
     const atDepth = doc(125);
-    htmlDocumentTree(atDepth.padEnd(TABLE_LIMITS.htmlCharacters));
+    htmlDocumentTree(atDepth.padEnd(TABLE_LIMITS.htmlCharacters), new TableWork());
     expect(parse).toHaveBeenCalledTimes(1);
-    expect(() => htmlDocumentTree(doc(126))).toThrow("html_depth");
-    expect(() => htmlDocumentTree(atDepth.padEnd(TABLE_LIMITS.htmlCharacters + 1))).toThrow("html_size");
+    expect(() => htmlDocumentTree(doc(126), new TableWork())).toThrow("html_depth");
+    expect(() => htmlDocumentTree(atDepth.padEnd(TABLE_LIMITS.htmlCharacters + 1), new TableWork())).toThrow("html_size");
     expect(parse).toHaveBeenCalledTimes(1);
   });
 
@@ -153,10 +166,13 @@ describe("table-step limits through acquire and continue", () => {
     const tables = together.flatMap((page) => page.table_facts!.tables);
     expect(tables[0]).toMatchObject({ order: 1, status: "facts_computed", facts: single.facts_total,
       anchor_block_id: expect.any(String) });
-    expect(together.flatMap((page) => page.blocks).find((block) => block.block_id === tables[0]!.anchor_block_id)?.text)
+    const keptTable = tables[0]!;
+    expect(together.flatMap((page) => page.blocks).find((block) => "anchor_block_id" in keptTable &&
+      block.block_id === keptTable.anchor_block_id)?.text)
       .toBe(single.tables[0]!.block_text);
     const kept = together.flatMap((page) => page.table_facts!.facts).filter((fact) => fact.table_id === tables[0]!.table_id);
     expect(kept.map((fact) => fact.metric)).toEqual(single.tables[0]!.facts.map((fact) => fact.metric));
-    expect(tables[1]).toMatchObject({ order: 2, reason: "computation_limit", detail: "document_work" });
+    expect(tables[1]).toMatchObject({ table_id: expect.stringMatching(/^tbl_002_/u), status: "limit_reached",
+      reason: "computation_limit", detail: "document_work" });
   });
 });

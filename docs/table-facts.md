@@ -33,8 +33,7 @@ written to a database, a file or a log.
 **Rollback.** Set `ASKRIGOR_TABLE_FACTS=off`, or remove it, and recreate `research-mcp`. Nothing needs undoing: no
 migration, no stored data, no tool-list change. Recreating the service also drops every handle held in memory.
 
-A parsing or arithmetic failure never costs the paper: the field says `failed` with its reason and the source text is
-delivered as it is today.
+A parsing or arithmetic failure is reported on the affected table or document. Its source text is still delivered.
 
 ## Where tables come from
 
@@ -67,9 +66,9 @@ refused with `article_table_binding_unestablished`:
 - a table inside a region the text extractor leaves out (`script`, `style`, `template`, `noscript`, `nav`, `footer`, or
   an element marked `hidden`, `aria-hidden="true"` or `display:none`) is refused (detail `outside_admitted_text`).
 
-Each table keeps its cells, spans, header cells, footnote links (JATS `xref` to a table `fn`; HTML `a href="#id"` to an
-element of the page), label, caption (HTML: `caption`, or the enclosing `figcaption`), notes, section path and a stable
-locator, and gets the ID `tbl_NNN_<first 12 hex of sha256>`. Captions and cells are quotations of the paper. A table is
+The reader indexes cells, spans, header cells and footnote links (JATS `xref` to a table `fn`, HTML `a href="#id"` to
+an element of the page). Each table gets a stable locator and ID `tbl_NNN_<first 12 hex of sha256>`. Its metadata includes
+the section path and any notes, label or caption (HTML `caption` or enclosing `figcaption`). Captions and cells quote the paper. A table is
 anchored to its source block: the table block with exactly its text, or else the one block that holds that text (for
 HTML, its caption); when no block or several blocks hold it, it has no anchor.
 
@@ -125,17 +124,20 @@ independent groups; one count per person; a yes-or-no outcome; the same follow-u
 ordered levels of one exposure; rows that are separate categories of one variable. Markup establishes almost none of
 them, so in this build most are `not_established`. That is expected.
 
-**Known misfires.** These pass every symbol check and can still be wrong; the assumption list is how the AI, and later
-the wording check, sees them:
+**Known misreadings.** These forms pass the symbol checks. Reading the paper is necessary to tell what the cells mean.
 
-- an `n` that means something else (a number of samples, eyes or doses);
-- a date such as `3/12` read as 3 of 12;
-- counts of eyes or episodes rather than people;
-- percentages taken over the people with data, which show as a mismatch in `percentage_check` that is no error;
-- "Group 1, 2, 3" read as ordered levels;
-- a placebo column with no number left out of an order;
-- visits of the same people read as independent groups;
-- a baseline table getting comparisons nobody needs.
+- an `n` that means something else (a number of samples, eyes or doses)
+- a date such as `3/12` read as 3 of 12
+- counts of eyes or episodes rather than people
+- a Total column compared with one of its own groups
+- a mean and standard deviation under an `n (%)` header read as a count and a percentage
+- subgroup sizes in row headers used as the sizes of the comparison groups
+- a plain space before exactly three digits read as a thousands mark. For example, `12/50 100` is read as 12 of 50,100
+- percentages taken over the people with data, which show as a mismatch in `percentage_check` that is no error
+- "Group 1, 2, 3" read as ordered levels
+- a placebo column with no number left out of an order
+- visits of the same people read as independent groups
+- a baseline table getting comparisons nobody needs
 
 ## The facts
 
@@ -169,6 +171,11 @@ assumptions. No fact uses a verdict word: the score test across ordered levels i
 exact version `exact_conditional_cochran_armitage`, so that no metric or method name carries "trend", which the task
 lists among verdict words.
 
+When the calculated percentage falls outside the rounding interval of the printed percentage, each pairwise effect,
+ordered score, direction-change count and interaction that uses the cell carries `percentage_mismatch_checks`.
+This array contains the `fact_id` of each disagreeing input cell's `percentage_check`. Values on either rounding
+boundary count as `edge`. The field is absent when none of the effect's inputs has an `outside` check.
+
 **Reason codes** (`TABLE_FACT_REASONS`): `ambiguous_numeric_token`, `ambiguous_cell_association`,
 `article_table_binding_unestablished`, `statistical_role_unestablished`, `denominator_unavailable`,
 `conflicting_denominators`, `units_incompatible`, `partition_unestablished`, `ordered_axis_unestablished`,
@@ -195,9 +202,14 @@ change.
 
 - The first page carries a table index with order, status and counts, plus label, page and output-budget flag when
   available. Its serialized array takes at most 2,000 bytes. `index_more` counts the other tables.
+- For a table with zero computed facts, the entry in `tables` contains `table_id`, `status`, the `refusals` count
+  and, where available, `label`, `reason` and `detail`. Refusal records travel in the page's separate `refusals`
+  array and identify the table by `table_id`. The planner budgets this compact entry directly. A table with any
+  computed fact keeps its full entry and cells. If that entry is larger than every eligible page's room, the planner
+  tries it with `cells: []` and `cells_omitted: "output_budget"`. Only this fallback counts as omitted cells.
 - A table's entries are due on the page that completes its source block; a table with no such block (an HTML table
-  with no caption, whose text is not a block) is due after the last source page (5.3). What does not fit moves to later
-  pages.
+  with no caption, whose text is not a block) is due on the last source page (5.3). Earlier entries can move to later
+  source pages.
 - The room a table's entries have is the most that any page from its due page on leaves beside that page's own
   segments; a page's room is never cut by a long segment elsewhere in the document.
 - `delivery` counts tables, facts and refusals delivered and remaining, apart from the source text's counts.
@@ -207,7 +219,7 @@ change.
   missing table entries, facts and refusals. If even the remainder cannot fit beside the source segment,
   only the running delivery totals are shown. With many tables at the end of a paper (or in a
   `floats-group`, or HTML tables with no caption) this can be most of the facts: six 10-row tables of three groups at
-  the end of a short text deliver 250 of 900 facts in the tests. How to deliver them is an open question for the owner
+  the end of a short text deliver only part of their 900 facts in the tests. How to deliver them is an open question for the owner
   (below).
 - A table whose facts fail the page schema (a value that is not a finite number, for example) is `failed` alone, with
   detail `processing_error`; the other tables are still delivered.
@@ -219,7 +231,7 @@ A computation limit on even one cell or metric makes the document `incomplete`. 
 
 | Limit | Value | Past it |
 | --- | --- | --- |
-| Work per paper | 2,500,000 steps shared across tables | A known table that runs out of work is `limit_reached` with `computation_limit` and detail `document_work`. Completed facts survive. If enumeration stops first, the document reports `incomplete` and `computation_limit`. Measured on invented tables of counts: two groups use about 470 steps a row, so 280 rows use 5% of the allowance; with the two groups under a spanning header that also gives a size, the work grows with the square of the rows (100 rows 7%, 200 rows 24%, 400 rows 85%), and from about 430 rows such a table uses the whole allowance before its first fact and gives none. |
+| Work per paper | 2,500,000 steps shared across tables | A known table that runs out of work is `limit_reached` with `computation_limit` and detail `document_work`. Completed facts survive. If enumeration stops first, the document reports `incomplete` and `computation_limit`. On the invented two-group table under a sized spanning header, 100 rows use 51,534 steps, 200 use 101,643 and 1,000 use 464,385. The 1,000-row table reaches the 2,000-fact limit. |
 | HTML input length / nesting for the table reader | 1,048,576 UTF-16 code units / 128 open elements | The size check and one tokenizer pass precede tree construction. Unmatched or omitted end tags can make the nesting count conservative. The parser also checks its actual open-element stack. A refusal here leaves the source available and the inventory incomplete. |
 | HTML article elements per page, including nested articles | 32 | All tables are refused with `article_table_binding_unestablished` and detail `article_binding_limit`. The document is incomplete. The count is checked before reading any article for identity. Within the limit, only outermost articles are candidates. |
 | Tables per document | 300 | counted in `tables_beyond_limit` and as `limit_reached` |

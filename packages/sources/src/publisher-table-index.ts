@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { XMLParser } from "fast-xml-parser";
 import { defaultTreeAdapter, parse as parseHtml, Tokenizer, TokenizerMode } from "parse5";
 
-import { TABLE_LIMITS, TableWork, TableWorkLimit } from "./publisher-table-work.js";
+import { TABLE_LIMITS, type TableWork, TableWorkLimit } from "./publisher-table-work.js";
 export { TABLE_LIMITS } from "./publisher-table-work.js";
 
 import type { SourceClass } from "./full-text-admission.js";
@@ -144,7 +144,7 @@ function checkHtmlInput(html: string, work: TableWork): void {
  * dropped; a template's content is not part of the page; text in script, style and noscript stays text, as a browser
  * with scripting on parses it.
  */
-export function htmlDocumentTree(html: string, work = new TableWork()): MarkupElement {
+export function htmlDocumentTree(html: string, work: TableWork): MarkupElement {
   checkHtmlInput(html, work);
   let depth = 0;
   const document = parseHtml(html, { sourceCodeLocationInfo: true, treeAdapter: {
@@ -194,7 +194,7 @@ function convertHtml(work: TableWork, node: Parse5Node): MarkupNode | undefined 
 }
 
 /** The article element of JATS XML as a plain markup tree. */
-export function jatsArticleTree(xml: string, work = new TableWork()): MarkupElement {
+export function jatsArticleTree(xml: string, work: TableWork): MarkupElement {
   work.step(Math.ceil(xml.length / 32));
   const parsed: unknown = orderedParser.parse(xml);
   const root = convertChildren(Array.isArray(parsed) ? parsed : [], convertOrdered, work);
@@ -253,7 +253,7 @@ function descendants(work: TableWork, element: MarkupElement, name: string): Mar
 }
 
 /** All text of an element joined as jats-study-index.ts joins it (pieces separated by spaces, whitespace collapsed). */
-export function jatsBlockText(element: MarkupElement, work = new TableWork()): string {
+export function jatsBlockText(element: MarkupElement, work: TableWork): string {
   const pieces: string[] = [];
   const visit = (node: MarkupElement) => {
     for (const child of work.items(node.children)) {
@@ -322,8 +322,8 @@ interface JatsWalkContext {
  * alternatives and nested tables (each its own table). A table-wrap with no table element is listed as unavailable; a
  * table in the OASIS (CALS) model is listed and refused in this build.
  */
-export function discoverJatsTables(article: MarkupElement, contentSha256: string): TableDiscovery {
-  const result = scanJatsTables(article, contentSha256, new TableWork());
+export function discoverJatsTables(article: MarkupElement, contentSha256: string, work: TableWork): TableDiscovery {
+  const result = scanJatsTables(article, contentSha256, work);
   return { ...result, tables: [...result.tables] };
 }
 
@@ -449,8 +449,8 @@ function articleMarkup(work: TableWork, html: string, article: MarkupElement, ne
  * article element, none that passes, or several that pass), and a table in a region the text extractor leaves out
  * (script, style, template, noscript, nav, footer, hidden) are refused with article_table_binding_unestablished.
  */
-export function discoverHtmlTables(html: string, contentSha256: string, binding: HtmlTableBinding): TableDiscovery {
-  const result = scanHtmlTables(html, contentSha256, binding, new TableWork());
+export function discoverHtmlTables(html: string, contentSha256: string, binding: HtmlTableBinding, work: TableWork): TableDiscovery {
+  const result = scanHtmlTables(html, contentSha256, binding, work);
   return { ...result, tables: [...result.tables] };
 }
 

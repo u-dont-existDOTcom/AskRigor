@@ -1,4 +1,4 @@
-import { TableWork } from "./publisher-table-work.js";
+import type { TableWork } from "./publisher-table-work.js";
 
 /**
  * Numbers in table cells, in any script (W48 table facts, point 3.1). Digits of any script are read as their ASCII values
@@ -77,7 +77,7 @@ export type DecimalMarkDecision =
  * Number tokens in a text. A run of digits may continue through one separator character into another run of digits; a
  * space-like separator continues it only into exactly three digits. Characters of the text are kept as they are.
  */
-export function numberTokens(text: string, work = new TableWork()): NumberToken[] {
+export function numberTokens(text: string, work: TableWork): NumberToken[] {
   const characters = Array.from(text);
   const units: number[] = [0];
   for (const character of work.items(characters)) units.push(units[units.length - 1]! + character.length);
@@ -125,7 +125,7 @@ export function numberTokens(text: string, work = new TableWork()): NumberToken[
 }
 
 /** The separator a token decides as the decimal mark: one followed by a digit run that is not exactly three long. */
-export function decidingMark(token: NumberToken, work = new TableWork()): string | undefined {
+export function decidingMark(token: NumberToken, work: TableWork): string | undefined {
   for (let index = token.separators.length - 1; index >= 0; index -= 1) {
     work.step();
     const separator = token.separators[index]!;
@@ -136,7 +136,7 @@ export function decidingMark(token: NumberToken, work = new TableWork()): string
 }
 
 /** The decimal mark decided by every token of a table's texts. */
-export function decideDecimalMark(texts: Iterable<string>, work = new TableWork()): DecimalMarkDecision {
+export function decideDecimalMark(texts: Iterable<string>, work: TableWork): DecimalMarkDecision {
   const marks = new Set<string>();
   for (const text of work.items(texts)) {
     for (const token of work.items(numberTokens(text, work))) {
@@ -150,7 +150,7 @@ export function decideDecimalMark(texts: Iterable<string>, work = new TableWork(
 }
 
 /** A token's value under the table's decision, or why it has no single reading. */
-export function readToken(token: NumberToken, decision: DecimalMarkDecision, work = new TableWork()):
+export function readToken(token: NumberToken, decision: DecimalMarkDecision, work: TableWork):
   { value: ExactDecimal } | { refused: "ambiguous_numeric_token" } {
   const refused = { refused: "ambiguous_numeric_token" as const };
   const markSeparators = token.separators.filter(work.visit((separator) => !SPACE_SEPARATORS.has(separator)));
