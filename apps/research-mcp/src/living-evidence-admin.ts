@@ -18,6 +18,8 @@ import { z } from "zod";
 
 import { createValidatedStudyAuditContribution } from "./actions/study-audit-reuse.js";
 import { studyMethodAuditReceiptSchema } from "./actions/study-method-audit.js";
+import { devAccountKeysFromEnv } from "./config.js";
+import { researchRecordGrouping } from "./research-record-capture.js";
 
 const MAX_IMPORT_BYTES = 64 * 1_024 * 1_024;
 
@@ -97,7 +99,11 @@ async function main(): Promise<void> {
     );
   }
   const config = adminConfig(process.env);
-  const repository = new PostgresEvidenceRepository(config);
+  const repository = new PostgresEvidenceRepository({
+    ...config,
+    ...(command === "migrate" && process.env.ASKRIGOR_DEV_ACCOUNT_KEYS !== undefined
+      ? { devAccountReferences: devAccountKeysFromEnv(), groupHistoricalResearchCall: researchRecordGrouping } : {}),
+  });
   try {
     if (command === "migrate") {
       await repository.migrate();

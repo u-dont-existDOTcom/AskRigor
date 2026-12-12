@@ -1003,10 +1003,13 @@ export const finalizeResearchInputSchema = z.object({
       .describe("With confirmed, corrected or qualified: the answer's own sentence stating that item's finding, used for one item only, " +
         "copied from answer_draft."),
     sources: z.array(z.string().trim().min(1).max(300)).max(10).optional()
-      .describe("What backs it: studies audited in full text here (DOI, PMID or PMCID), videos whose comments were " +
-        "read here (video ID), or, for a claim about what people report, forum threads read here (the link " +
-        "community_searches threads_read gives); left out for a first-turn correction backed by the answer's own sentence, or when its sentence is one absence_claims or a correction the research found " +
-        "also declares.")
+      .describe("List studies audited in full text here (DOI, PMID or PMCID), videos whose comments were read here (video ID), " +
+        "or, for a claim about what people report, forum threads read here (the link community_searches threads_read gives). " +
+        "You may omit sources if answer_quote matches the quote in absence_claims and you give its backing. " +
+        "For support_not_located, pass the literature search receipt. For other states, list the studies in that claim " +
+        "and pass their full-text method audit receipts. For direct_null_evidence or bounded_exclusion, include the " +
+        "estimate and its interval in the quote. You may also omit sources if answer_quote matches the change in " +
+        "corrections and you declare by_user false because the research found the error.")
   }).strict()).max(PLAIN_ANSWER_LIMITS.claims).optional()
     .describe("With answer_draft, when a plain answer registered with manage_research_access before this research is " +
       "passed in receipts: for each of its claims, copied exactly, whether the research confirmed, corrected or " +

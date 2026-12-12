@@ -9,7 +9,8 @@ export const READ_DEPTH_VALUES = [
 export const OTHER_ROUTE_VALUES = ["read", "unavailable", "cost", "none"] as const;
 
 const keySourceSchema = z.object({
-  id: z.string().trim().min(1).max(300).describe("DOI, PMID or PMCID."),
+  id: z.string().trim().min(1).max(300)
+    .describe("DOI, PMID or PMCID, or the link of a forum thread read here with read_forum_thread."),
   status: z.enum(["validated", "lead_only"]),
   read_depth: z.enum(READ_DEPTH_VALUES).optional()
     .describe("Records each source's required reading depth; atlas_checked cites a source as held by a checked Atlas finding used in atlas_reuse, without claiming a fresh reading or audit; full_text_audited needs a verified method audit, full_text_read a completed-reading or audit receipt."),
