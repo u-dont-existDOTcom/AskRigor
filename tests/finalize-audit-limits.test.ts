@@ -510,11 +510,21 @@ describe("receipt-linked audit identifiers", () => {
 describe("visible audit-limit quotes", () => {
   const study: Study = { doi: "10.5555/invented.quote", pmcid: "PMC7000049", marker: "Quote study",
     marked: { comparator_program_and_competence: "limitation_identified" } };
+  // The review of #672 (12 Dec 2026): a sentence copied exactly with its link, a quote ending where a citation link is
+  // glued to its last word, and a sentence in a script without spaces that starts with its linked study name.
+  const linked = `In the ${link(study)}, the other group got a different drink`;
+  const glued = `The other group got a different drink[1](https://doi.org/${study.doi})`;
+  const japanese = `[プローブ研究](https://doi.org/${study.doi})では、対照群は別の飲み物を飲みました`;
   it.each([
     ["buried", "[methods](https://example.org/buried)", false],
+    // Words only in a link's address, here the key study's own DOI link, are not shown.
+    ["doi.org/10.5555/invented.quote", linked, false],
     ["3 participants withdrew", "13 participants withdrew", false],
     ["harm", "harmless", false],
     ["3 participants withdrew", "[3 participants withdrew](https://example.org/methods)", true],
+    [linked, linked, true],
+    ["The other group got a different drink", glued, true],
+    [japanese, japanese, true],
   ] as const)("matches %s in %s only when visible and whole", (quote, prose, shown) => {
     const result = check({ receipts: [auditReceipt(study)], keySources: [study], draft: `${link(study)}. ${prose}.`,
       auditLimits: [{ source: study.doi, area: "comparator_program_and_competence", quote }] });

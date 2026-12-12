@@ -90,6 +90,12 @@ from the design above:
   signed with its claim list compressed (`!` and base64url text in place of the readable claims).
 - The reporting rule itself (every marked area, `unclear` included) waits for the owner: `docs/design-decisions.md`.
 
+## Changed after Claude's review of the fix round (12 Dec 2026)
+
+- The quotes: a link in an entry's quote counts by its label, as `quoteLocator` compares a quote by its text, and a
+  link's edges are word boundaries too, so a sentence copied exactly with its study's link, or a quote ending where a
+  citation link is glued to its last word, is found. Words only in a link's address are still refused.
+
 ## Drafts it overlaps
 
 Draft #631 (the funder rule) changes the same key-source loop, `limits`, the material-limits filter and later inputs.

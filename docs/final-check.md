@@ -513,7 +513,8 @@ the answer's own words on that area, beside the result that rests on it, in the 
 no key source gets a declaration note; an entry for an area that isn't owed is accepted with no note, since the answer
 may say more. If the cited studies have over 60 marked areas between them, the caller can submit any 60 and cover
 the rest in the answer. None of it blocks: these are limits and notes, with no next step and no round, and the existing meaning judge can read these limits.
-The quote check looks for whole words and numbers in visible prose, including link labels. The quote can appear in
+The quote check looks for whole words and numbers in visible prose, including link labels: a link in the quote counts
+by its label, a link's edges are word boundaries, and words only in a link's address don't count. The quote can appear in
 any paragraph. The model declares which area those words address. A receipt signed before this build carries no marks and
 changes nothing, and so does a review audit's. The study audit returns the same guidance in its text summary and
 its optional structured field `audit_limits_guidance`. On Gemini the guidance covers the answer prose only.

@@ -3647,14 +3647,19 @@ export function finalizeResearch(
   // areas limitation_identified or unclear and a program the paper does not describe. Each key source with any gets a
   // limit; one the draft cites gets notes until later_inputs.audit_limits gives each owed area words the draft shows,
   // matched exactly, with no tie to the paragraph citing it. Which words say which area is the model's declaration.
-  // The quote must occur in the text the reader sees, including link labels.
+  // The quote must occur in the text the reader sees, including link labels. As quoteLocator compares a quote by its
+  // text, a link in the quote counts by its label, so a sentence copied exactly with its link is found, and a link's
+  // edges are word boundaries too ("drink[1](…)" ends the word "drink"; the review of #421). Words only in a link's
+  // address are not shown, in the quote or in the answer, and are refused (the review of #672, 12 Dec 2026).
   // Notes and limits only: nothing here holds the answer back or counts a round. The marks are those of the paper's
   // latest-issued audit, across the identifiers receipts tie together (auditKey, above), as the figures check's are.
   {
-    const blocks = shownBlocks.map((block) => caveatText(visibleText(block)));
+    const blocks = shownBlocks.map((block) =>
+      [caveatText(visibleText(block)), caveatText(visibleTextWithLinkEdges(block))] as const);
     const shown = (quote: string) => {
-      const words = quoteForm(quote);
-      return /[\p{L}\p{N}]/u.test(words) && blocks.some((block) => wholeOccurrence(block, words));
+      const words = quoteForm(quote.replace(MARKDOWN_LINK_TEXT, "$1"));
+      return /[\p{L}\p{N}]/u.test(words) &&
+        blocks.some((forms) => forms.some((block) => wholeOccurrence(block, words)));
     };
     const review = reviewAuditLimits(input.key_sources.map((source, index) => ({
       id: source.id, key: normalizeIdentifier(source.id), name: keySourceName(source),
