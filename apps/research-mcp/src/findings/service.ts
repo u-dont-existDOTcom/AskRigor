@@ -28,6 +28,7 @@ import {
   isYouTubeVideoId,
   laterFindingsCardSchema,
   namedVideosFromReceipt,
+  safetyClaimFindingsFromReceipt,
   screenFindingsCard,
   screenFindingsText,
   withoutYouTubeData,
@@ -83,6 +84,13 @@ export interface SavedFindingsCard {
   /** The cards of the same research thread this save replaced. */
   replacedCards: number[];
   account: FindingsSaveAccount | undefined;
+  /**
+   * Owner answer 490a with 2b (10 Dec 2026): the stored card's findings, by number from 1, that the finalization receipt
+   * signed as tied to a safety claim the answer declares, which wait for the daily quick-answer test even while saved
+   * findings show at once. Undefined for a receipt from before the receipt signed them: every finding of that card
+   * waits. Read from the receipt at the save and never stored with the card.
+   */
+  safetyClaimFindings?: readonly number[];
 }
 
 /** Publishes a saved card's findings in the Atlas (decision 171, section 4B); the save never waits for it. */
@@ -313,6 +321,9 @@ export class FindingsSaveService {
         ...(bases ?? []).flatMap((signed, index) => signed.includes("comment_audit") ? [index] : []),
         ...heldFindingsFromReceipt(receipt.claims.held, input.findings_card.findings.length),
       ]);
+      // Owner answer 490a with 2b: the findings the receipt signed as tied to a declared safety claim, by their places in
+      // the checked card; undefined for a receipt from before it signed them. Mapped to the stored card below.
+      const safetyClaimPlaces = safetyClaimFindingsFromReceipt(receipt.claims.sfy, input.findings_card.findings.length);
       // Owner answer 253a: a forum signal keeps its threads' links only for an account whose consent covers them: a
       // free contributor whose yes covers the current notice (that version, or an earlier yes no version since changed
       // materially; the owner, 6 Nov 2026), or a paid private user's yes to this save, under the privacy page that says
@@ -419,6 +430,10 @@ export class FindingsSaveService {
       // waits for it, and a failure never changes the save's result: the owner retries it with publish_cards. The
       // publisher reads the stored card, so a finding held above is never among them.
       if (publisher !== undefined) {
+        // Owner answer 490a with 2b: the tied findings' numbers on the stored card, which can leave findings out (owner
+        // answer 173), mapped as the bases are; not stored with the card.
+        const safetyClaimFindings = safetyClaimPlaces === undefined ? undefined
+          : stored.kept.flatMap((original, index) => safetyClaimPlaces.has(original) ? [index + 1] : []);
         this.publishAfterSave(publisher, {
           record,
           issueNumber: queued.issueNumber,
@@ -426,6 +441,7 @@ export class FindingsSaveService {
           setAside: queued.setAside,
           replacedCards: queued.replacedCards,
           account: context.account,
+          ...(safetyClaimFindings === undefined ? {} : { safetyClaimFindings }),
         });
       }
       return result({

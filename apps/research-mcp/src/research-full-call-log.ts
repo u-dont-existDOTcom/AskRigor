@@ -7,6 +7,7 @@ import { devAccountKeysFromEnv } from "./config.js";
 import { isDevAccount } from "./research-contributor-access-tool.js";
 
 export function fullCallLogByDefault(accountKey: string, env: NodeJS.ProcessEnv = process.env): boolean {
+  // switch: full-call-log-dev, research-record-dev
   return isDevAccount(accountKey, devAccountKeysFromEnv(env.ASKRIGOR_DEV_ACCOUNT_KEYS ?? ""));
 }
 
