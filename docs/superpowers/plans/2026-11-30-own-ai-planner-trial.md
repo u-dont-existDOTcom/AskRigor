@@ -70,7 +70,12 @@ searches is recorded as a comparison gap, even if it produced additions. A skipp
 
 **What runs.** An addition never takes the place of one of ChatGPT's tasks in the research that runs. The
 receipt of the registration that accepted ChatGPT's plan in this arm tells `plan_research` which tasks are the
-additions. `plan_research` recommends ChatGPT's own tasks exactly as it would without the additions, within the
+additions: it signs how many tasks are ChatGPT's and a digest of each addition's own line, so ChatGPT's own tasks
+may come back retyped. A task after ChatGPT's tasks is an addition when its line is the one handed over, a missing
+number of sources, `person_asked: false` and `discovery: false` counting as the same line; a revised addition, or
+a task ChatGPT marks as an addition itself, is an ordinary task. Each `plan_research` result in this arm says
+whether it recognised the additions (`additions_recognised`), and says so in its text when it did not recognise them
+all. `plan_research` recommends ChatGPT's own tasks exactly as it would without the additions, within the
 check-back allowance as in the ChatGPT arm. It then recommends on top of them each addition that could change the
 conclusion or how sure the answer is, whatever its time. A detail addition is also recommended if the person asked for that task
 (`person_asked`) or gave the go-ahead for everything. Claim accounting raises a detail task that covers a
@@ -121,7 +126,9 @@ once in each arm: 15 more research chats for the third arm, 45 in all.
    A cache hit, refused paid plan, expired window or wrong arm is a recorded comparison gap. On the third
    arm, verify that the window returns `ownAiPlanAdditions: true` and require a fresh addition call: the
    registration that carries the checked plan reports it. Additions from the hour's memory, or an addition
-   call skipped for any reason but a light look-up, are a recorded comparison gap for the third arm.
+   call skipped for any reason but a light look-up, are a recorded comparison gap for the third arm. So is a
+   `plan_research` result in a third-arm run whose `additions_recognised` is not `recognised`: that menu planned
+   the additions it did not recognise as ordinary tasks, competing with ChatGPT's for the time.
 4. In the fresh chat, give the saved input verbatim. Use only the prewritten reply if a clarification is
    needed. Log whether it was needed and whether progress depended on unavailable information. Apply
    the same research procedure in every arm. For the final check in each, use the existing caller

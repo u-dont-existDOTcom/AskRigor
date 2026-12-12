@@ -88,3 +88,13 @@ it("describes both reasons a detail addition can run without a go-ahead for ever
   expect(prose).toContain("person_asked");
   expect(prose).toContain("raises a detail task that covers a registered claim to confidence");
 });
+
+// The review of 12 Dec 2026, finding 1: the additions are recognised by their own lines, plan_research says whether it
+// recognised them, and a third-arm menu it did not is a recorded comparison gap.
+it("says how plan_research recognises the additions, and records an unrecognised third-arm menu as a gap", () => {
+  expect(prose).toContain("it signs how many tasks are ChatGPT's and a digest of each addition's own line, so " +
+    "ChatGPT's own tasks may come back retyped.");
+  expect(prose).toContain("a revised addition, or a task ChatGPT marks as an addition itself, is an ordinary task.");
+  expect(prose).toContain("So is a `plan_research` result in a third-arm run whose `additions_recognised` is not " +
+    "`recognised`");
+});

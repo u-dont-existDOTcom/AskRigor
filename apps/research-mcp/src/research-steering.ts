@@ -1690,7 +1690,8 @@ export function planResearch(
   // Owner answer 413a: where each claim of the plain answer stands on this menu, on an account that has it.
   claims?: readonly ClaimAccount[],
   // Owner answer 497b: the numbers of this menu's tasks that are the paid planner's additions to the person's AI's plan,
-  // given only for a menu whose plain-answer receipt was signed in the trial's third arm (additionTaskNumbers).
+  // recognised by their own lines on a menu whose plain-answer receipt was signed in the trial's third arm
+  // (recognisedAdditions).
   additions?: ReadonlySet<number>,
 ): ResearchPlanResult {
   const done = new Set(plan.done ?? []);

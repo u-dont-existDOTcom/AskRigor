@@ -147,10 +147,10 @@ import { discoverySearchSchema } from "./open-discovery.js";
 import { plannedClaimKey, type MenuHistoryEntry, type ResearchPlan, type ResearchPlanner,
   type ResearchPlannerCall } from "./research-planner.js";
 import {
-  OWN_AI_FALLBACK, OWN_AI_NOTHING_ADDED, OWN_AI_REGISTER, OWN_AI_REPAIR, checkedOwnAiPlan, ownAiAdditionsGiven,
+  OWN_AI_ADDITIONS_NOT_RECOGNISED, OWN_AI_FALLBACK, OWN_AI_NOTHING_ADDED, OWN_AI_REGISTER, OWN_AI_REPAIR, checkedOwnAiPlan, ownAiAdditionsGiven,
   ownAiPlanSubmission, ownAiPlannerRequest, ownAiPlanningDigest, ownAiPlanningInputs, ownAiShapeProblems, planWithAdditions,
 } from "./own-ai-planner.js";
-import { PLAN_ADDITIONS_SKIP_REASONS, additionMenuBinding, additionTaskNumbers, additionsWithin, skippedAdditions,
+import { PLAN_ADDITIONS_SKIP_REASONS, additionMenuBinding, additionsWithin, recognisedAdditions, skippedAdditions,
   type PlanAdditionsCall } from "./plan-additions.js";
 import type { ResearchReviewer } from "./research-reviewer.js";
 import { FULL_PROTOCOL_CHATGPT, FULL_PROTOCOL_INSPECT, FULL_PROTOCOL_INSPECT_PLAIN, FULL_PROTOCOL_INSPECT_WITH_CORE,
@@ -480,6 +480,16 @@ export const manageResearchAccessRuntimeOutputSchema = manageResearchAccessOutpu
       why: z.string(),
       corrects_task: z.number().int().min(1).nullable(),
     }).strict()),
+  }).strict().optional(),
+  // Owner answer 497b (the review of 12 Dec 2026, finding 1; runtime only): with plan_research on a menu whose
+  // plain_answer_receipt signed the paid planner's additions in the trial's third arm, whether they were recognised on
+  // this menu and so recommended on top of the AI's own tasks: recognised (all), partly or not_recognised; how many the
+  // receipt signed, the menu's task numbers recognised, and why not all were (additionsRecognised).
+  additions_recognised: z.object({
+    status: z.enum(["recognised", "partly", "not_recognised"]),
+    signed: z.number().int().min(1),
+    tasks: z.array(z.number().int().min(1)),
+    reason: z.enum(["third_arm_off", "research_target", "menu_changed"]).optional(),
   }).strict().optional(),
   corrected_later_inputs: correctedMenuSchema.optional()
     .describe("With a plan_research call whose menu could not be read: its later_inputs as they should be, built from " +
@@ -839,9 +849,9 @@ export interface PlainAnswerOptions {
    * plain answer registered for the menu to account for its claims (owner answer 413a) their digests
    * (plainAnswerClaimDigest) in the order registered, and what it signs of HRP's core (owner answer 412a): that its
    * registration handed it over, that it comes with plan_research, or that the AI held it; and, for a registration that
-   * accepted the AI's plan in the own-AI planner trial's third arm (owner answer 497b), the accepted task list's digest and
-   * the boundary between caller and added tasks (ownAiAdditions); undefined when it is not a valid plain-answer receipt of this account,
-   * or this server cannot verify receipts.
+   * accepted the AI's plan in the own-AI planner trial's third arm (owner answer 497b), how many tasks are the AI's own and
+   * a digest of each added task's line (ownAiAdditions, additionMenuBinding); undefined when it is not a valid plain-answer
+   * receipt of this account, or this server cannot verify receipts.
    */
   read?: (receipt: string, accountKey: string) => { target: string; issuedAt: string; claims?: readonly string[];
     ownAiDigest?: string; ownAiAdditions?: string;
@@ -2329,6 +2339,24 @@ function additionsReport(call: PlanAdditionsCall, used: boolean, callerTasks: nu
     : { ...search, status: "skipped" as const, reason: sizeFallback ? "response_size" as const : "unreadable" as const, tasks: [] };
 }
 
+/**
+ * Owner answer 497b (the review of 12 Dec 2026, finding 1): what plan_research says of the additions a menu's receipt
+ * signed in the trial's third arm (additions_recognised): recognised, each one found on the menu after the AI's own
+ * tasks and recommended on top of them; partly, some of them; or not_recognised, none. Why not all: the account's window
+ * has left the third arm, the research target is not the registered one, or a signed addition's line is not on the menu
+ * as it was handed over. undefined for a receipt whose additions binding is not one (recognisedAdditions).
+ */
+function additionsRecognised(found: { signed: number; tasks: number[] } | undefined, thirdArm: boolean,
+  registeredTarget: boolean) {
+  if (found === undefined) return undefined;
+  const reason = !thirdArm ? "third_arm_off" as const : !registeredTarget ? "research_target" as const
+    : found.tasks.length < found.signed ? "menu_changed" as const : undefined;
+  const tasks = reason === "third_arm_off" || reason === "research_target" ? [] : found.tasks;
+  const status = tasks.length === found.signed ? "recognised" as const
+    : tasks.length === 0 ? "not_recognised" as const : "partly" as const;
+  return { status, signed: found.signed, tasks, ...(reason === undefined ? {} : { reason }) };
+}
+
 function ownAiRepair(problems: string[], review?: PlanAdditionsCall): CallToolResult {
   const instruction = [OWN_AI_REPAIR, ...problems].join(" ");
   return {
@@ -2800,9 +2828,13 @@ async function planResearchAction(
     : accountForClaims(plan.tasks, plan.left_out, read.claims, plainAnswerClaimDigest);
   const claims = accounted?.accounts;
   if (accounted !== undefined) problems.push(...accounted.problems);
-  // The account must still be in the third arm, with the registered target and the exact accepted task list.
-  const additions = read?.ownAiAdditions !== undefined && additionsActive?.() === true &&
-    read.target === researchTargetDigest(plan.research_target) ? additionTaskNumbers(plan.tasks, read.ownAiAdditions) : undefined;
+  // Owner answer 497b: the paid planner's additions the receipt signed, recognised on this menu by their own lines
+  // (recognisedAdditions), while the account is still in the third arm and for the registered target; the result says
+  // whether they were (the review of 12 Dec 2026, finding 1).
+  const recognised = read?.ownAiAdditions === undefined ? undefined
+    : additionsRecognised(recognisedAdditions(plan.tasks, read.ownAiAdditions), additionsActive?.() === true,
+      read.target === researchTargetDigest(plan.research_target));
+  const additions = recognised === undefined || recognised.tasks.length === 0 ? undefined : new Set(recognised.tasks);
   const result = planResearch(plan, account.steering, read === undefined ? undefined : {
     matches: read.target === researchTargetDigest(plan.research_target),
     minutesSince: Math.max(0, Math.round((Date.now() - Date.parse(read.issuedAt)) / 60_000)),
@@ -2866,6 +2898,10 @@ async function planResearchAction(
     const step = core !== undefined ? `${nextStep}${slip === undefined ? "" : ` ${HRP_CORE_RECEIPT_NEXT_STEP}`}` : said;
     return {
       content: [{ type: "text", text },
+        // Owner answer 497b (the review of 12 Dec 2026, finding 1): said when the receipt's additions were not all
+        // recognised, so the run's record shows that this menu planned them as ordinary tasks.
+        ...(recognised === undefined || recognised.status === "recognised" ? []
+          : [{ type: "text" as const, text: OWN_AI_ADDITIONS_NOT_RECOGNISED }]),
         ...(core === undefined ? [] : [{ type: "text" as const, text: hrpCoreText(core, chatGpt, plain) }]),
         ...(slip === undefined ? [] : [{ type: "text" as const, text: `research_receipt: ${slip} ${HRP_CORE_RECEIPT_USE}` }]),
         ...(said === undefined ? [] : [{ type: "text" as const, text: said }]),
@@ -2881,6 +2917,7 @@ async function planResearchAction(
         ...(structuredProblems.length === 0 ? {} : { problems: structuredProblems }),
         next_step: `${planNextStep(result, learnMode, chatGpt, plain)}${step === undefined ? "" : ` ${step}`}`,
         ...(youDecide === undefined ? {} : { you_decide_later_inputs: youDecide }),
+        ...(recognised === undefined ? {} : { additions_recognised: recognised }),
         ...(dossierRequest ? { research_dossier_request: { instruction: RESEARCH_DOSSIER_REQUEST,
           shape: researchDossierShape(publicDossiers), guards: RESEARCH_DOSSIER_GUARDS } } : {}),
         ...(upFront ? { what_stops: whatStops() } : {}),

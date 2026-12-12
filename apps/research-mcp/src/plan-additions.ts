@@ -19,9 +19,10 @@ import { COULD_CHANGE, PLAN_LIMITS, PLAN_TASK_KINDS, type PlanTask } from "./res
  * plan: an addition is never an open discovery search, which the menu would move before the AI's tasks. Nor can an
  * addition take the place of a task of the AI's in the research that runs: plan_research gives the AI's own tasks the
  * recommendation they would get without the additions, and recommends the additions on top of it (planResearch). The
- * additions are the tasks after the AI's own on a menu for the registered target whose task list is exactly the one
- * this arm's receipt binds, while the account's window is still in this arm (additionTaskNumbers, planResearchAction).
- * On any other menu every task is an ordinary one.
+ * additions are the tasks after the AI's own whose lines match the ones this arm's receipt signs, on a menu for the
+ * registered target, while the account's window is still in this arm (recognisedAdditions, planResearchAction); the AI's
+ * own tasks may come back retyped. plan_research's result says whether it recognised them (additions_recognised). Every
+ * other task is an ordinary one.
  *
  * What is the model's and what is code's. Whether something is missing or wrong is a judgment of meaning, so it is the
  * paid planner's, in the instruction's words. Code reads only the reply's shape: at most PLAN_ADDITIONS_LIMITS.additions
@@ -226,20 +227,69 @@ export function planAdditionsOf(reply: unknown, plan: ResearchPlan,
   return additions.length === 0 && parsed.data.additions.length > 0 ? undefined : additions;
 }
 
-/** Signed inside the account receipt. The suffix after callerTasks is the actual addition list. */
-export function additionMenuBinding(tasks: readonly PlanTask[], callerTasks: number): string {
-  const ordered = tasks.map(({ task, kind, could_change, sources, minutes, loop, person_asked, discovery, claims }) =>
-    [task, kind, could_change, sources, minutes, loop, person_asked, discovery, claims]);
-  const digest = createHash("sha256").update(JSON.stringify(ordered)).digest("base64url");
-  return `${callerTasks}.${digest}`;
+/** How much of each addition's digest the receipt signs: 96 bits, so no other line can be made to match it. */
+const ADDITION_DIGEST_CHARACTERS = 16;
+const ADDITION_DIGEST = new RegExp(`^[A-Za-z0-9_-]{${ADDITION_DIGEST_CHARACTERS}}$`, "u");
+
+/** A task's claims as compared: none when left out, and numbers in order, so [2, 1] is the line [1, 2] was. */
+const claimsCompared = (claims: unknown): unknown => claims === undefined ? []
+  : Array.isArray(claims) && claims.every((claim) => typeof claim === "number")
+    ? [...claims].sort((left, right) => left - right) : claims;
+
+/**
+ * An added task's own line as plan_research compares it (the review of 12 Dec 2026, finding 1): every field of the task
+ * as the menu handed it over (its words, kind, what it could change, sources, time range, loop, whether the person asked
+ * for it, whether it is the open discovery search, and the claims it covers), with what a menu may write out or leave out
+ * filled in (one source, no time range, no loop, person_asked false, discovery false, no claims) and the words' spacing as
+ * one space. Exact, never meaning: a line in other words, of another kind, or given a time range or more sources, is not
+ * the added one.
+ */
+function additionLineDigest({ task, kind, could_change, sources, minutes, loop, person_asked, discovery,
+  claims }: PlanTask): string {
+  const canonical = [task.replace(/\s+/gu, " ").trim(), kind, could_change, sources ?? 1, minutes ?? null, loop ?? null,
+    person_asked === true, discovery === true, claimsCompared(claims)];
+  return createHash("sha256").update(JSON.stringify(canonical)).digest("base64url")
+    .slice(0, ADDITION_DIGEST_CHARACTERS);
 }
 
-/** Older receipts and any change to the accepted task list use ordinary recommendations. */
+/**
+ * Signed inside the plain-answer receipt (own_add): how many of the menu's tasks are the AI's own, then a digest of each
+ * addition's own line (additionLineDigest), the tasks after the AI's. What it signs is what must not be forged, the
+ * additions themselves, and not the AI's own tasks, which the AI may send back retyped (research-steering.ts, menuDigest).
+ */
+export function additionMenuBinding(tasks: readonly PlanTask[], callerTasks: number): string {
+  return [String(callerTasks), ...tasks.slice(callerTasks).map(additionLineDigest)].join(".");
+}
+
+/**
+ * The receipt's additions on a menu (owner answer 497b, the review of 12 Dec 2026, finding 1): how many it signed, and the
+ * numbers of the tasks that are they. A task is an addition when it comes after the AI's own tasks, as many as the receipt
+ * counts, and its line matches a signed one; each signed line is one task, the first to match. So the AI's own tasks need
+ * not come back letter for letter, and a task the caller marks as an addition itself, or an addition revised, is an
+ * ordinary task. undefined for a binding that is not one, as an older receipt's.
+ */
+export function recognisedAdditions(tasks: readonly PlanTask[], binding: string):
+  { signed: number; tasks: number[] } | undefined {
+  const [count = "", ...signed] = binding.split(".");
+  if (!/^[1-9]\d{0,2}$/u.test(count) || signed.length === 0 || signed.length > PLAN_ADDITIONS_LIMITS.additions ||
+    !signed.every((digest) => ADDITION_DIGEST.test(digest))) return undefined;
+  const callerTasks = Number(count);
+  const unmatched = [...signed];
+  const found: number[] = [];
+  tasks.forEach((task, index) => {
+    if (index < callerTasks) return;
+    const at = unmatched.indexOf(additionLineDigest(task));
+    if (at === -1) return;
+    unmatched.splice(at, 1);
+    found.push(index + 1);
+  });
+  return { signed: signed.length, tasks: found };
+}
+
+/** The menu's tasks that are the receipt's additions, or undefined when none is (recognisedAdditions). */
 export function additionTaskNumbers(tasks: readonly PlanTask[], binding: string): ReadonlySet<number> | undefined {
-  const callerTasks = Number(binding.split(".", 1)[0]);
-  if (!Number.isInteger(callerTasks) || callerTasks < 1 || callerTasks >= tasks.length ||
-      binding !== additionMenuBinding(tasks, callerTasks)) return undefined;
-  return new Set(tasks.slice(callerTasks).map((_, index) => callerTasks + index + 1));
+  const found = recognisedAdditions(tasks, binding)?.tasks ?? [];
+  return found.length === 0 ? undefined : new Set(found);
 }
 
 /**

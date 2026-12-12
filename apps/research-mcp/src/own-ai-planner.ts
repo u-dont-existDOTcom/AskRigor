@@ -295,3 +295,11 @@ export function ownAiAdditionsGiven(first: number, last: number): string {
 /** The same when no addition was made, for whatever reason: the research runs on the AI's plan alone. */
 export const OWN_AI_NOTHING_ADDED = "AskRigor's paid planner added nothing to your plan this time; the research runs on " +
   "your plan as you wrote it.";
+
+/**
+ * plan_research's word when the additions a menu's receipt signed were not all recognised on it (the review of 12 Dec
+ * 2026, finding 1): the menu planned those as ordinary tasks, and additions_recognised says which were and why not.
+ */
+export const OWN_AI_ADDITIONS_NOT_RECOGNISED = "Not all of the paid planner's additions that this menu's " +
+  "plain_answer_receipt signed were recognised on it (additions_recognised says which were, and why not), so this " +
+  "menu planned the others as ordinary tasks.";

@@ -14,7 +14,8 @@ import {
 } from "@askrigor/evidence-repository";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { OWN_AI_NOTHING_ADDED, addedTask, planWithAdditions } from "../apps/research-mcp/src/own-ai-planner.js";
+import { OWN_AI_ADDITIONS_NOT_RECOGNISED, OWN_AI_NOTHING_ADDED, addedTask, planWithAdditions }
+  from "../apps/research-mcp/src/own-ai-planner.js";
 import {
   PLAN_ADDITIONS_CLAIMS_OUTPUT_SCHEMA,
   PLAN_ADDITIONS_INSTRUCTION,
@@ -26,6 +27,7 @@ import {
   additionsWithin,
   ownPlanForAdditions,
   planAdditionsOf,
+  recognisedAdditions,
   skippedAdditions,
   type PlanAddition,
   type PlanAdditionsCall,
@@ -351,6 +353,32 @@ describe("what plan_research recommends on the improved plan (owner answer 497b)
     expect([...additionTaskNumbers(tasks, binding)!]).toEqual([3]);
     expect(additionTaskNumbers([...tasks].reverse(), binding)).toBeUndefined();
     expect(additionTaskNumbers(tasks, "1")).toBeUndefined();
+  });
+
+  // The review of 12 Dec 2026, finding 1: the receipt signs each addition's own line, with what a menu may write out or
+  // leave out filled in, and how many tasks are the AI's; the AI's own tasks are not signed.
+  it("recognises each addition by its own line after the AI's tasks, whatever the AI's own tasks now say", () => {
+    const tasks = improvedTasks([harms, { ...harms, task: "Read the largest harms trial in full", kind: "full_text" }]);
+    const binding = additionMenuBinding(tasks, aiTasks.length);
+    expect(recognisedAdditions(tasks, binding)).toEqual({ signed: 2, tasks: [3, 4] });
+    const written = tasks.map((task) => ({ ...task, sources: task.sources ?? 1, person_asked: false, discovery: false,
+      task: `  ${task.task.replace(" ", "   ")} ` }));
+    expect(recognisedAdditions(written, binding)).toEqual({ signed: 2, tasks: [3, 4] });
+    const retyped = [{ ...tasks[0]!, task: "Other words", minutes: [1, 9] as [number, number] }, ...tasks.slice(1)];
+    expect(recognisedAdditions(retyped, binding)).toEqual({ signed: 2, tasks: [3, 4] });
+    for (const changed of [{ sources: 6 }, { minutes: [1, 2] as [number, number] }, { could_change: "detail" as const },
+      { person_asked: true }, { discovery: true }, { claims: [1] }, { loop: "people_to_studies" as const }]) {
+      expect(recognisedAdditions([...tasks.slice(0, 3), { ...tasks[3]!, ...changed }], binding), JSON.stringify(changed))
+        .toEqual({ signed: 2, tasks: [3] });
+    }
+    // Each signed line is one task; a line before the AI's tasks' count is not an addition; a binding that is not one is
+    // read as none.
+    expect(recognisedAdditions([...tasks, tasks[3]!], binding)).toEqual({ signed: 2, tasks: [3, 4] });
+    expect(recognisedAdditions([tasks[2]!, tasks[0]!, tasks[3]!], binding)).toEqual({ signed: 2, tasks: [3] });
+    for (const bad of ["2", "0.abcdefghijklmnop", "2.short", `2.${"a".repeat(16)}.${"b".repeat(16)}.${"c".repeat(16)}.` +
+      `${"d".repeat(16)}.${"e".repeat(16)}`, `x.${"a".repeat(16)}`]) {
+      expect(recognisedAdditions(tasks, bad), bad).toBeUndefined();
+    }
   });
 });
 
@@ -775,6 +803,70 @@ describe("the third way in the planner trial (owner answer 497b)", () => {
     if (change === "revised") tasks[4]!.task += " Revised.";
     else await call({ action: "set_research_trial", later_inputs: { researchTrial: { ...window, minutes: 0 } } });
     expect(recommendedTasks(await planOn(call, accepted, tasks))).toEqual([1, 2, 3, 5]);
+  });
+
+  // The review of 12 Dec 2026, finding 1: the AI types the menu again when it calls plan_research, so its own tasks may
+  // come back with a default written out, in other words or with a time range. The additions keep their place on top of
+  // its tasks all the same, as decision 1b has it, and the result says they were recognised.
+  type Task = { task: string; sources?: number; person_asked?: boolean; minutes?: [number, number] };
+  it.each<[string, (tasks: Task[]) => void]>([
+    ["sources: 1 written out on every task that left it out", (tasks) => {
+      for (const task of tasks) task.sources ??= 1;
+    }],
+    ["person_asked: false written out on every task that left it out", (tasks) => {
+      for (const task of tasks) task.person_asked ??= false;
+    }],
+    ["the AI's own task 1 reworded", (tasks) => { tasks[0]!.task = "Search recent options by symptom and outcome."; }],
+    ["a time range added to the AI's own task 1", (tasks) => { tasks[0]!.minutes = [2, 4]; }],
+  ])("keeps the additions on top of the AI's own tasks with %s", async (_label, retype) => {
+    const call = await fixture("trial", memoryPlanner(() => added([LONG_HARMS])).planner);
+    await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
+    const accepted = await call(submit(receiptOf(await call(registration)), SUBMITTED_CONFIDENCE));
+    const tasks = structuredClone(menuOf(accepted).tasks) as Task[];
+    retype(tasks);
+    expect(tasks).not.toEqual(menuOf(accepted).tasks);
+    const later = accepted.structuredContent?.planned_later_inputs as { researchMenu: Menu };
+    const planned = await call({ action: "plan_research", later_inputs: { ...later,
+      researchMenu: { ...later.researchMenu, tasks }, findings_save: "off" } });
+    expect(recommendedTasks(planned.structuredContent?.researchMenu as Planned)).toEqual([1, 2, 3, 4, 5]);
+    expect(planned.structuredContent?.additions_recognised).toEqual({ status: "recognised", signed: 1, tasks: [5] });
+    expect(words(planned)).not.toContain(OWN_AI_ADDITIONS_NOT_RECOGNISED);
+  });
+
+  it("says in plan_research's result when the receipt's additions were not recognised, and why", async () => {
+    const call = await fixture("trial", memoryPlanner(() => added([ADDITIONS[0]!, LONG_HARMS])).planner);
+    await call(open({ ownAiPlanner: true, ownAiPlanAdditions: true }));
+    const accepted = await call(submit(receiptOf(await call(registration)), SUBMITTED_CONFIDENCE));
+    const later = accepted.structuredContent?.planned_later_inputs as { researchMenu: Menu & { research_target: string } };
+    const planWith = async (researchMenu: object) => await call({ action: "plan_research",
+      later_inputs: { ...later, researchMenu: { ...later.researchMenu, ...researchMenu }, findings_save: "off" } });
+    expect((await planWith({})).structuredContent?.additions_recognised)
+      .toEqual({ status: "recognised", signed: 2, tasks: [5, 6] });
+    // A revised addition is no longer the one the receipt signed, and a copy of an addition counts once.
+    const revised = structuredClone(later.researchMenu.tasks);
+    revised[4]!.task += " Revised.";
+    const partly = await planWith({ tasks: [...revised, later.researchMenu.tasks[5]!] });
+    expect(partly.structuredContent?.additions_recognised)
+      .toEqual({ status: "partly", signed: 2, tasks: [6], reason: "menu_changed" });
+    expect(words(partly)).toContain(OWN_AI_ADDITIONS_NOT_RECOGNISED);
+    // An addition moved in among the AI's own tasks is not after them.
+    const moved = [later.researchMenu.tasks[4]!, ...later.researchMenu.tasks.slice(0, 4), later.researchMenu.tasks[5]!];
+    expect((await planWith({ tasks: moved })).structuredContent?.additions_recognised)
+      .toEqual({ status: "partly", signed: 2, tasks: [6], reason: "menu_changed" });
+    const otherTarget = await planWith({ research_target: "Another research target" });
+    expect(otherTarget.structuredContent?.additions_recognised)
+      .toEqual({ status: "not_recognised", signed: 2, tasks: [], reason: "research_target" });
+    await call({ action: "set_research_trial", later_inputs: { researchTrial: { ...window, minutes: 0 } } });
+    const closed = await planWith({});
+    expect(closed.structuredContent?.additions_recognised)
+      .toEqual({ status: "not_recognised", signed: 2, tasks: [], reason: "third_arm_off" });
+    expect(words(closed)).toContain(OWN_AI_ADDITIONS_NOT_RECOGNISED);
+    // A menu whose receipt signed no addition, the second way's, says nothing of them.
+    const { accepted: second, call: secondCall } = await secondWay(SUBMITTED_CONFIDENCE);
+    const plain = await secondCall({ action: "plan_research", later_inputs: {
+      ...second.structuredContent?.planned_later_inputs as object, findings_save: "off" } });
+    expect(plain.structuredContent).not.toHaveProperty("additions_recognised");
+    expect(words(plain)).not.toContain(OWN_AI_ADDITIONS_NOT_RECOGNISED);
   });
 
   it("returns the fitting caller plan when four additions exceed ChatGPT's serialized byte limit", async () => {
