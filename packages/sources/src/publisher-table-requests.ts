@@ -120,9 +120,15 @@ function interval(i: { lower: stats.TypedValue; upper: stats.TypedValue }) {
 // Use the signed significant digits and their power of ten. Even a very large exponent needs no zero padding.
 function decimalKey(text: string): string {
   const [, sign, whole, fraction = "", exponent = "0"] = decimalLiteral.exec(text)!;
-  const digits = (whole + fraction).replace(/^0+/u, "");
+  // Zeros are trimmed by counting, not by pattern: a pattern for trailing zeros retries from every zero in a long run.
+  const all = whole + fraction;
+  let start = 0;
+  while (start < all.length && all[start] === "0") start += 1;
+  const digits = all.slice(start);
   if (!digits) return "0";
-  const significant = digits.replace(/0+$/u, "");
+  let end = digits.length;
+  while (digits[end - 1] === "0") end -= 1;
+  const significant = digits.slice(0, end);
   const power = BigInt(exponent) + BigInt(digits.length - significant.length - fraction.length);
   return `${sign === "-" ? "-" : ""}${significant}e${power}`;
 }

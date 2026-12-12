@@ -100,6 +100,17 @@ describe("answer 516a", () => {
     ] }]);
     expect(bad.note).toContain("AskRigor found 19 there.");
   });
+  it("reads a value written with long runs of zeros as the same number, and a longer number as another", () => {
+    const zeros = "0".repeat(900);
+    const [figure] = calculate([{ ...pair, groups: [
+      groups[0], { ...groups[1], events: { cell: 7, value: `${zeros}19.${zeros}` } }
+    ] }]);
+    expect(figure.value).toBeCloseTo(0.142556214177, 11);
+    const [bad] = calculate([{ ...pair, groups: [
+      groups[0], { ...groups[1], events: { cell: 7, value: `19${zeros}` } }
+    ] }]);
+    expect(bad.note).toContain("AskRigor found 19 there.");
+  });
   it("accepts a wrong cell holding the same number and quotes its actual labels", () => {
     const [figure] = calculate([{ ...pair, groups: [
       { ...groups[0], events: { cell: 16, value: 37 } }, groups[1]
