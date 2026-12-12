@@ -258,7 +258,8 @@ fact, or a refusal that is only given after a symbol established a cell's role.
    when it holds no other region.
 3. **The group axis from `x/n` cells alone.** Is the rule above (cells sharing a row make the columns groups, cells
    sharing a column make the rows groups, both give no comparison) acceptable, or should tables with no sized header get
-   no comparisons at all?
+   no comparisons at all? For example, a table with Death (5/100 and 8/100) and Stroke (3/100 and 6/100) has
+   count cells along both axes. It gets single-group facts but no group comparisons (`group_axis_unestablished`).
 4. **Which headers apply across row groups?** The header-block scan applies to both HTML and JATS. With overall sizes
    137 and 149 in the `thead`, and sizes 67 and 74 in the first header row of the first `tbody`, the adjacent rows
    form one header block. The first group receives `conflicting_denominators` (detail `several_size_headers`). The next
