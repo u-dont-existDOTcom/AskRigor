@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type {
   ResearchRecordGroup, ResearchRecordNotice, ResearchRecordStep, ResearchRecordStore,
 } from "@askrigor/evidence-repository";
+import { readableResearchStep, YOUTUBE_RECORD_RESULT_LINE } from "./research-record-result-view.js";
 import { DISCONNECTED_REPLY, REGISTRATION_TIME_ORDER, registrationQuestion } from "./research-record-reconstruction.js";
 import { atlasPageProblems } from "./page-guard.js";
 import type { GeminiFinalCheckMode } from "../config.js";
@@ -69,7 +70,9 @@ export function recordSection(enabled: boolean, groups: ResearchRecordGroup[], n
   token: (purpose: string) => string, deletion: ReturnType<typeof recordDeletion>, hasContextOnlyTimeline: boolean): SafeHtml {
   return html`<section aria-labelledby="my-research-record">
 <h2 id="my-research-record">My research record</h2>
-<p>Save what your app sends to each AskRigor tool and what the tool returns, including private details. AskRigor keeps it
+<p>Your record can include private details from what your app asks and what tools return.
+Your record and the call log leave out the results of YouTube tools, including video details, comments, replies and captions.
+For a YouTube step they keep the tool, what your AI asked and the time. AskRigor keeps your record
 until you delete it${isDevAccount ? ". Revoking research access stops recording and keeps your saved steps."
       : " or revoke research access. Revoking research access deletes your saved steps."}
 Turning this off stops recording. You can keep the steps already saved or delete them separately below.</p>
@@ -139,14 +142,15 @@ export function renderResearchRecord(groupId: string, steps: ResearchRecordStep[
     body: html`<p><a href="${ACCOUNT_PATH}#my-research-record">My research record</a></p>
 <h1>${title}</h1>
 <p><a href="${path}/download" download>Download ${groupId === "ungrouped" ? "these steps" : "this research"} as a text file for a new chat</a></p>
-<ol start="${offset + 1}">${steps.map((step) => registrationIds.has(step.id) ? html`<li><strong>${REGISTRATION_TIME_ORDER}</strong>
+<ol start="${offset + 1}">${steps.map(readableResearchStep).map((step) => registrationIds.has(step.id) ? html`<li><strong>${REGISTRATION_TIME_ORDER}</strong>
 <p>${step.receivedAt} · ${appNames[step.app] ?? step.app} · <bdi class="record-text">${registrationQuestion(step) ?? "No recorded question"}</bdi></p></li>`
   : html`<li><details>
 <summary><bdi class="record-text">${stepSummary(step)}</bdi></summary>
 <p>${step.receivedAt} · ${appNames[step.app] ?? step.app} · ${step.route}</p>
 ${step.cut ? html`<p>Only part of this call was saved.</p>` : ""}
 <h2>Arguments</h2><pre class="record-text">${JSON.stringify(step.arguments, null, 2)}</pre>
-<h2>Result</h2><pre class="record-text">${JSON.stringify(step.result, null, 2)}</pre>
+<h2>Result</h2>${step.resultOmitted === "youtube" ? html`<p>${YOUTUBE_RECORD_RESULT_LINE}</p>` : html`<pre class="record-text">${JSON.stringify(step.result, null, 2)}</pre>`}
+${step.errorCode === undefined ? "" : html`<p>Error code · <bdi class="record-text">${step.errorCode}</bdi></p>`}
 </details></li>`)}</ol>
 <nav aria-label="Research steps">${offset === 0 ? "" :
   html`<a href="${path}?offset=${Math.max(0, offset - RECORD_PAGE_SIZE)}">Previous steps</a> `}

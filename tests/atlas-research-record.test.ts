@@ -108,6 +108,21 @@ async function researchFixture(dev = false, subject = SUBJECT) {
 }
 
 describe("the signed-in Atlas research record", () => {
+  it("shows an omitted YouTube result and its error code on the signed-in step page", async () => {
+    const f = await researchFixture();
+    f.rows.set(grouped, [{ ...step(1), tool: "get_youtube_video", outcome: "refused",
+      result: { omitted: "youtube_result", error_code: "invented_refusal" } }]);
+    const { body } = await f.get(`${RECORD_PATH}/${grouped}`, f.cookie);
+    expect(body).toContain("What YouTube returned for this step is not kept.");
+    expect(body).toContain("invented_refusal");
+    expect(body).not.toContain("youtube_result");
+    const planted = "invented-pinecone-canary";
+    f.rows.set(grouped, [{ ...step(1), tool: "get_youtube_video", result: { structuredContent: { title: planted } } }]);
+    const legacy = await f.get(`${RECORD_PATH}/${grouped}`, f.cookie);
+    expect(legacy.body).not.toContain(planted);
+    expect(legacy.body).toContain("What YouTube returned for this step is not kept.");
+  });
+
   it("shows groups, losses by UTC day, and what AskRigor never sees, on the owning account alone", async () => {
     const f = await researchFixture();
     const account = await f.get("/atlas/account", f.cookie);
@@ -121,6 +136,7 @@ describe("the signed-in Atlas research record", () => {
     expect(account.body).toContain("2026-10-26 (UTC) · 3 steps that could not be saved");
     expect(account.body).toContain("2026-10-25 (UTC) · 1 step with only part of the call saved");
     const disclosure = account.body.replace(/\s+/gu, " ");
+    expect(disclosure).toContain("Your record and the call log leave out the results of YouTube tools, including video details, comments, replies and captions.");
     expect(disclosure).toContain("AskRigor sees what your app sends in a tool call.");
     expect(disclosure).toContain("your record can include a plain answer your AI registers before the research or a draft it sends in a research note.");
     expect(disclosure).toContain("Either can be saved even if your AI never runs the final check.");

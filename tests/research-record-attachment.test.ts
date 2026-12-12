@@ -1,7 +1,7 @@
 import type { ResearchRecordStep } from "@askrigor/evidence-repository";
 import { describe, expect, it } from "vitest";
 import {
-  addResearchRecordStep, createResearchRecordDigest, RESEARCH_RECORD_FORMAT, researchRecordAttachment,
+  addResearchRecordStep, createResearchRecordDigest, RESEARCH_RECORD_FORMAT, researchRecordAttachment, decodeResearchRecordAttachment,
 } from "../apps/research-mcp/src/atlas/research-record-download.js";
 import { renderResearchRecordStep } from "../apps/research-mcp/src/atlas/research-record-reconstruction.js";
 import { reconstructResearchRecord } from "../scripts/reconstruct-research-record.mts";
@@ -43,6 +43,47 @@ describe("the research-record attachment", () => {
       expect(rebuilt.notes[0]?.text).toContain("One source checked.");
       expect(rebuilt.sources).toHaveLength(record.result === null ? 0 : 1);
     }
+  });
+
+  it("verifies an older download's original checksum before omitting its raw YouTube result in reconstruction", async () => {
+    const planted = "invented-saffron-lantern-reply";
+    const legacy = { ...step, tool: "get_youtube_video", result: {
+      content: [{ type: "text", text: planted }], structuredContent: { title: planted },
+    } };
+    const hash = createResearchRecordDigest("synthetic", 1);
+    addResearchRecordStep(hash, legacy);
+    const archive = JSON.stringify({ research: "synthetic", stepCount: 1, steps: [legacy],
+      integrity: { format: RESEARCH_RECORD_FORMAT, sha256: hash.digest("hex") } });
+    expect(JSON.stringify(reconstructResearchRecord(archive))).not.toContain(planted);
+    expect(() => reconstructResearchRecord(archive.replace(planted, "altered"))).toThrow();
+    const chunks: string[] = [];
+    for await (const part of researchRecordAttachment("synthetic", 1, null, async function* () { yield legacy; })) chunks.push(part);
+    expect(chunks.join("")).not.toContain(planted);
+  });
+
+  it.each(["answered", "refused", "interrupted", "cut"])("shows one plain result line for an omitted YouTube step (%s)", async (state) => {
+    const line = "What YouTube returned for this step is not kept.";
+    const record: ResearchRecordStep = { ...step, tool: "get_youtube_video", outcome: state === "cut" ? "answered" : state,
+      cut: state === "cut", arguments: state === "cut" ? null : step.arguments,
+      ...(state === "interrupted" ? { replyDelivery: "disconnected" as const } : {}),
+      result: { omitted: "youtube_result", ...(state === "refused" ? { error_code: "invented_refusal" } : {}) } };
+    const chunks: string[] = [];
+    for await (const part of researchRecordAttachment("all", 1, null, async function* () { yield record; })) chunks.push(part);
+    const file = chunks.join("");
+    const readable = file.split("Complete data (JSON)")[0]!;
+    expect(readable.split("\n").filter((s) => s === line)).toHaveLength(1);
+    expect(readable).not.toContain("contains the marked fragment");
+    if (state === "cut") expect(readable).toContain("Only part of this call was saved.");
+    const exported = decodeResearchRecordAttachment(file);
+    expect(exported.steps[0]?.result).toBe(line);
+    const rebuilt = reconstructResearchRecord(file);
+    expect(rebuilt.steps[0]?.result).toBe(line);
+    expect(rebuilt.sources).toEqual([]);
+    if (state === "refused") {
+      expect(readable).toContain("invented_refusal");
+      expect(rebuilt.steps[0]).toMatchObject({ errorCode: "invented_refusal" });
+    }
+    if (state !== "cut") expect(rebuilt.notes[0]?.text).toContain("One source checked.");
   });
 
   it("reads a UTF-8 attachment by its verified footer without parsing a marker in private prose", async () => {

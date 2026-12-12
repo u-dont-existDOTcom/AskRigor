@@ -2,7 +2,7 @@ import { RESEARCH_NOTE_GUIDANCE, researchRecordMessage, researchRecordNote, type
 import { createHash, createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import { mkdir, open, opendir, unlink } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import type { ResearchRecordEntry, ResearchRecordStore } from "@askrigor/evidence-repository";
+import { isYoutubeResearchTool, storedResearchResult, type ResearchRecordEntry, type ResearchRecordStore } from "@askrigor/evidence-repository";
 import { withinDeadline } from "./deadline.js";
 import { GEMINI_NOTE_TOOLS } from "./gemini-published-inputs.js";
 import { fullCallLogByDefault, scrubResearchJson } from "./research-full-call-log.js";
@@ -230,7 +230,7 @@ export class ResearchRecordCapture {
 
   /** Resolve before the reply is sent. The store repeats eligibility under the account lock at insert. */
   async finished(call: Omit<ResearchRecordEntry, "callId" | "grouping">, meta: unknown,
-    secrets: readonly string[], attempt?: { callId: string; replyState?: ResearchRecordGrouping["replyState"] }): Promise<ResearchRecordReply | undefined> {
+    secrets: readonly string[], attempt?: { callId: string; errorCode?: string; replyState?: ResearchRecordGrouping["replyState"] }): Promise<ResearchRecordReply | undefined> {
     const { accountKey, receivedAt } = call;
     const dev = fullCallLogByDefault(accountKey, this.options.env);
     const callId = attempt?.callId ?? randomUUID();
@@ -256,14 +256,27 @@ export class ResearchRecordCapture {
       }
       const grouping = researchRecordGrouping(clean, meta, this.options.env);
       if (attempt?.replyState) grouping.replyState = attempt.replyState;
-      let notice: ResearchRecordReply = kept + ".\n" + repair + RESEARCH_NOTE_GUIDANCE;
-      if (gemini) {
+      let notice: ResearchRecordReply;
+      const omitResult = isYoutubeResearchTool(call.tool);
+      if (omitResult) {
+        if (gemini) {
+          const noteStatus = note.invalid ? "The submitted note value is in the arguments."
+            : note.previewEnd !== undefined ? "Full AI note kept. Download preview shows 8,000 characters."
+            : note.note !== undefined ? "AI note kept." : "This tool does not request an AI note.";
+          notice = "Step kept without YouTube results. " + noteStatus;
+        } else {
+          notice = "This step was kept in your research record without YouTube results.\n" +
+            repair + "Use later_inputs.research_note for your own conclusions and next steps.";
+        }
+      } else if (gemini) {
         if (note.invalid) notice = kept + " with the submitted non-text note value in the complete arguments.";
         else if (note.previewEnd !== undefined) notice = kept + " with the complete AI note, shown up to 8,000 characters in the readable download.";
         else if (note.note !== undefined) notice = kept + " with the AI's note.";
         // Owner answer 499a: Gemini's six literature tools publish research_note; its other tools do not.
         else if ((GEMINI_NOTE_TOOLS as readonly string[]).includes(call.tool)) notice = kept + " without an AI note.";
         else notice = kept + " without an AI note, which this tool does not yet request.";
+      } else {
+        notice = kept + ".\n" + repair + RESEARCH_NOTE_GUIDANCE;
       }
       if (registering && !gemini && grouping.registration) {
         const signing = researchReceiptSecretFromEnv(this.options.env);
@@ -277,9 +290,10 @@ export class ResearchRecordCapture {
             researchId + " in later_inputs.research_id (optional and never blocks a call)." };
         }
       }
-      if (!attempt?.replyState && clean.result && typeof clean.result === "object" && !Array.isArray(clean.result)) {
+      if (!omitResult && !attempt?.replyState && clean.result && typeof clean.result === "object" && !Array.isArray(clean.result)) {
         clean.result = researchRecordMessage(clean.result as Record<string, unknown>, notice);
       }
+      clean.result = storedResearchResult(call.tool, clean.result, attempt?.errorCode);
       const saved = await this.wait(this.store.append({ ...clean, callId, grouping }, dev));
       if (attempt?.replyState === "completed_after_disconnect") {
         // An erased pending row must stay erased. A genuine write error goes through the catch below.
@@ -294,6 +308,7 @@ export class ResearchRecordCapture {
     } catch {
       await this.noteMissing(accountKey, dev, receivedAt, callId, false, attempt?.replyState === "completed_after_disconnect");
       const status = registering ? (recordingOn ? "Your research record is on. " : "Your research record status is unavailable. ") : "";
+      if (isYoutubeResearchTool(call.tool)) return "AskRigor could not confirm that this step was saved in your research record.";
       return status + RESEARCH_RECORD_WRITE_WARNING;
     }
   }

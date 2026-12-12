@@ -1,3 +1,4 @@
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import type { ResearchErrorLogSource } from "@askrigor/evidence-repository";
 import { documentDeclaredDoi, withUpstreamRequestObserver, type AuditableDocumentIndex } from "@askrigor/sources";
@@ -17,6 +18,7 @@ export interface SearchDiagnostics {
   pubmedFallbackStatus?: number | "unknown";
   fullTextDeclaredDoi?: string;
   signInRefusal?: ToolSignInRefusal;
+  textOnlyFailure?: { code: string; text: string };
   handlerFinished?: (result: unknown) => void;
 }
 const searchDiagnostics = new AsyncLocalStorage<SearchDiagnostics>();
@@ -51,6 +53,13 @@ export function noteAdmittedDocument(index: AuditableDocumentIndex): void {
 export function noteToolSignInRefusal(refusal: ToolSignInRefusal): void {
   const diagnostics = searchDiagnostics.getStore();
   if (diagnostics !== undefined) diagnostics.signInRefusal = refusal;
+}
+
+/** Preserve the code of a server-issued text-only error without changing the public reply. */
+export function textOnlyToolFailure(code: string, text: string): CallToolResult {
+  const diagnostics = searchDiagnostics.getStore();
+  if (diagnostics) diagnostics.textOnlyFailure = { code, text };
+  return { content: [{ type: "text", text }], isError: true };
 }
 
 /** The SDK drops a handler's eventual result after its transport closes. Observe it before that boundary. */

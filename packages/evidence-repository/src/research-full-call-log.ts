@@ -1,3 +1,5 @@
+import { isOmittedYoutubeResult, isYoutubeResearchTool, storedResearchResult } from "./research-stored-result.js";
+import type { ResearchRecordGrouping } from "./research-record.js";
 import type { Pool } from "pg";
 import type { ResearchErrorLogApp, ResearchLogRoute, SignInLogFacts } from "./research-error-log.js";
 
@@ -5,6 +7,87 @@ export const FULL_CALL_LOG_PAYLOAD_BYTES = 256 * 1024;
 export const FULL_CALL_LOG_OPT_IN_DAILY_CALLS = 200;
 export const FULL_CALL_LOG_DEV_DAILY_CALLS = 2_000;
 export const FULL_CALL_LOG_TRUNCATED = "\n[AskRigor full call log: payload cut at the 256 KiB limit]";
+
+type LogDigests = Pick<ResearchRecordGrouping, "registration" | "targetDigest" | "receipts" | "conversationDigest">;
+type YoutubeLogFields = {
+  arguments: unknown; result: unknown; grouping: LogDigests; cut: boolean; arguments_fragment?: string;
+};
+
+function object(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** These are the only links a YouTube call can establish from its arguments and reply. */
+function logDigests(input: unknown): LogDigests {
+  if (!object(input)) return {};
+  const hex = (s: unknown): s is string => typeof s === "string" && /^[a-f0-9]{64}$/u.test(s);
+  const grouping: LogDigests = {};
+  if (hex(input.conversationDigest)) grouping.conversationDigest = input.conversationDigest;
+  if (hex(input.registration)) grouping.registration = input.registration;
+  if (typeof input.targetDigest === "string" && /^[a-f0-9]{12}$/u.test(input.targetDigest)) grouping.targetDigest = input.targetDigest;
+  if (Array.isArray(input.receipts) && input.receipts.every(hex)) grouping.receipts = input.receipts;
+  return grouping;
+}
+
+/** W33 wrote arguments first. Recover only that complete JSON value from an old, mixed fragment. */
+function legacyCutArguments(text: string): unknown {
+  if (!text.startsWith('{"arguments":')) return null;
+  let depth = 0, quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (quoted) {
+      if (char === "\\") i++;
+      else if (char === '"') quoted = false;
+    } else if (char === '"') quoted = true;
+    else if (char === "[" || char === "{") depth++;
+    else if (char === "]" || char === "}") depth--;
+    else if (char === "," && depth === 1) {
+      try { return JSON.parse(text.slice(0, i) + "}").arguments; } catch { return null; }
+    }
+  }
+  return null;
+}
+
+export function readYoutubeFullCallPayload(text: string): YoutubeLogFields {
+  const cut = text.endsWith(FULL_CALL_LOG_TRUNCATED);
+  const json = cut ? text.slice(0, -FULL_CALL_LOG_TRUNCATED.length) : text;
+  let payload: unknown;
+  try { payload = JSON.parse(json); } catch {
+    if (cut) return { arguments: legacyCutArguments(json), result: null, grouping: {}, cut };
+    throw new Error("RESEARCH_RECORD_BACKFILL_INVALID_PAYLOAD");
+  }
+  if (!object(payload) || !Object.hasOwn(payload, "arguments") || !Object.hasOwn(payload, "result")) {
+    throw new Error("RESEARCH_RECORD_BACKFILL_INVALID_PAYLOAD");
+  }
+  const marked = isOmittedYoutubeResult(payload.result);
+  return { arguments: payload.arguments, result: payload.result, cut, grouping: marked ? logDigests(payload.grouping) : {},
+    ...(marked && cut && typeof payload.arguments_fragment === "string" ? { arguments_fragment: payload.arguments_fragment } : {}) };
+}
+
+/** Keep the marker and server-derived digests readable even if the diagnostic cap cuts the request. */
+export function youtubeFullCallPayload(tool: string, fields: YoutubeLogFields, errorCode?: string): string {
+  const result = storedResearchResult(tool, fields.result, errorCode);
+  const header = { result, grouping: logDigests(fields.grouping) };
+  const whole = JSON.stringify({ ...header, arguments: fields.arguments });
+  if (!fields.cut && Buffer.byteLength(whole) <= FULL_CALL_LOG_PAYLOAD_BYTES) return whole;
+  if (fields.cut && fields.arguments !== null && Buffer.byteLength(whole + FULL_CALL_LOG_TRUNCATED) <= FULL_CALL_LOG_PAYLOAD_BYTES) {
+    return whole + FULL_CALL_LOG_TRUNCATED;
+  }
+  const fragment = fields.arguments_fragment ?? (fields.arguments === null ? "" : JSON.stringify(fields.arguments));
+  // If even the fingerprints alone exceed the cap, preserve the truncation status without claiming a complete group.
+  if (Buffer.byteLength(JSON.stringify(header)) + 128 > FULL_CALL_LOG_PAYLOAD_BYTES) header.grouping = {};
+  const encode = (length: number) => {
+    const end = length > 0 && length < fragment.length && /[\uD800-\uDBFF]/u.test(fragment[length - 1]!) ? length - 1 : length;
+    return JSON.stringify({ ...header, arguments: null, arguments_fragment: fragment.slice(0, end) }) + FULL_CALL_LOG_TRUNCATED;
+  };
+  let low = 0, high = Math.min(fragment.length, FULL_CALL_LOG_PAYLOAD_BYTES);
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    if (Buffer.byteLength(encode(mid)) <= FULL_CALL_LOG_PAYLOAD_BYTES) low = mid;
+    else high = mid - 1;
+  }
+  return encode(low);
+}
 
 export interface ResearchFullCallLogEntry {
   account_key: string;
@@ -33,8 +116,10 @@ export class PostgresResearchFullCallLogStore implements ResearchFullCallLogStor
 
   async record(entry: ResearchFullCallLogEntry, enabledByDefault: boolean): Promise<boolean> {
     const cap = enabledByDefault ? FULL_CALL_LOG_DEV_DAILY_CALLS : FULL_CALL_LOG_OPT_IN_DAILY_CALLS;
+    const payload = isYoutubeResearchTool(entry.tool)
+      ? youtubeFullCallPayload(entry.tool, readYoutubeFullCallPayload(entry.payload), entry.error_code) : entry.payload;
     const values: unknown[] = [entry.account_key, enabledByDefault, entry.received_at, entry.duration_ms, entry.route,
-      entry.app, entry.tool, entry.outcome, entry.error_code ?? null, entry.sign_in ?? null, entry.payload, cap];
+      entry.app, entry.tool, entry.outcome, entry.error_code ?? null, entry.sign_in ?? null, payload, cap];
     const link = entry.call_id === undefined ? "" : ",$13::uuid";
     if (entry.call_id !== undefined) values.push(entry.call_id);
     const { rows } = await this.pool.query<{ saved: boolean }>(

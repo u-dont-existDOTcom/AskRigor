@@ -1,4 +1,5 @@
 import type { ResearchRecordStep } from "@askrigor/evidence-repository";
+import { readableResearchStep, YOUTUBE_RECORD_RESULT_LINE } from "./research-record-result-view.js";
 import { researchRecordNote } from "../research-record-note.js";
 
 type Stamp = { stepId: string; date: string };
@@ -33,9 +34,11 @@ function noteDraft(note: string | undefined): string | null {
 }
 
 export function reconstructResearchStep(step: ResearchRecordStep) {
+  const view = readableResearchStep(step);
+  const omitted = view.resultOmitted === "youtube";
   const stamp = { stepId: step.id, date: step.receivedAt };
   const args = object(step.arguments);
-  const body = object(object(step.result).structuredContent);
+  const body = object(object(view.result).structuredContent);
   const raw = object(body.raw_metadata);
   const searches: Search[] = [];
 
@@ -55,7 +58,7 @@ export function reconstructResearchStep(step: ResearchRecordStep) {
   }
 
   let source: SourceRead | null = null;
-  if (sourceTools.has(step.tool) && step.outcome !== "interrupted") {
+  if (!omitted && sourceTools.has(step.tool) && step.outcome !== "interrupted") {
     // Preserve failed reads and partial pages as returned. An identifier alone says nothing about what was read.
     const identity = body.source ?? body.primary_identifier ?? body.canonical_url ?? args.pmcid ?? args.pmid ?? args.doi ??
       args.nct_id ?? args.url ?? args.video_id_or_url ?? args.doi_or_citation ?? args.identifier ?? args.document_handle ??
@@ -74,6 +77,7 @@ export function reconstructResearchStep(step: ResearchRecordStep) {
   const question = words(plain.researchTarget) ?? (final ? words(args.research_target) ?? words(later.research_target) : null);
   return {
     searches, source, question, researchId, notePreviewEnd: previewEnd,
+    ...(omitted ? { resultNotice: YOUTUBE_RECORD_RESULT_LINE, errorCode: view.errorCode } : {}),
     note: note === undefined ? null : { ...stamp, text: note },
     draft: draft === null ? null : { ...stamp, text: draft },
   };
@@ -128,13 +132,17 @@ export function renderResearchRecordStep(step: ResearchRecordStep, ordinal: numb
     .map((value) => visible(value).replaceAll("\n", "\\n")).join(" · ");
   const lines = [heading];
   if (step.replyDelivery === "disconnected") lines.push(DISCONNECTED_REPLY);
-  if (step.cut) lines.push("Only a fragment of this call was kept. The complete-data section contains the marked fragment.");
+  if (report.resultNotice !== undefined) {
+    if (step.cut) lines.push("Only part of this call was saved.");
+    lines.push(report.resultNotice);
+    if (report.errorCode !== undefined) lines.push(quoted("Error code", report.errorCode));
+  } else if (step.cut) lines.push("Only a fragment of this call was kept. The complete-data section contains the marked fragment.");
   if (report.question !== null) lines.push(quoted("Question", report.question));
   if (report.researchId !== null) lines.push(quoted("To continue this research on this account, send this ID in later_inputs.research_id", report.researchId));
   for (const search of report.searches) {
     lines.push(quoted("Search", search.query));
     const counts = [search.returned === null ? null : search.returned + " returned", search.found === null ? null : search.found + " found"];
-    lines.push(counts.filter((value) => value !== null).join(" · ") || "No count reported");
+    if (report.resultNotice === undefined) lines.push(counts.filter((value) => value !== null).join(" · ") || "No count reported");
   }
   if (report.source !== null) lines.push(...sourceLines(report.source));
   if (report.note !== null) {

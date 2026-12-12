@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { decodeResearchRecordAttachment } from "../apps/research-mcp/src/atlas/research-record-download.js";
+import { readableResearchStep } from "../apps/research-mcp/src/atlas/research-record-result-view.js";
 import { reconstructResearchStep, type RecordedWords } from "../apps/research-mcp/src/atlas/research-record-reconstruction.js";
 
 /** Takes the downloaded file alone. There is no account, database, network or model dependency. */
@@ -14,7 +15,8 @@ export function reconstructResearchRecord(bytes: string | Uint8Array) {
   const sources: NonNullable<ReturnType<typeof reconstructResearchStep>["source"]>[] = [];
   const cutStepIds: string[] = [];
   let lastDraft: RecordedWords | null = null;
-  for (const step of file.steps) {
+  const steps = file.steps.map(readableResearchStep);
+  for (const step of steps) {
     const report = reconstructResearchStep(step);
     if (report.question !== null) questions.add(report.question);
     if (report.researchId !== null) researchIds.add(report.researchId);
@@ -25,7 +27,7 @@ export function reconstructResearchRecord(bytes: string | Uint8Array) {
     if (step.cut) cutStepIds.push(step.id);
   }
   const question = questions.size === 1 ? [...questions][0]! : null;
-  return { research: file.research, question, steps: file.steps, searches, sources, notes, lastDraft, cutStepIds,
+  return { research: file.research, question, steps, searches, sources, notes, lastDraft, cutStepIds,
     ...(researchIds.size === 1 ? { researchId: [...researchIds][0]! } : {}),
     ...(file.registrationDividers === undefined ? {} : { registrationDividers: file.registrationDividers }),
     ...(file.notices === undefined ? {} : { notices: file.notices }) };

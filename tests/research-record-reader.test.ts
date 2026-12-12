@@ -72,6 +72,16 @@ describe("private research record terminal reader", () => {
     expect(print).not.toHaveBeenCalled();
   });
 
+  it("prints the YouTube omission and the error code in the operator's record", async () => {
+    const row = { tool: "get_youtube_video", result: { omitted: "youtube_result", error_code: "invented_refusal" } };
+    const store = { hintCounts: vi.fn(), list: vi.fn(), steps: vi.fn().mockResolvedValue([row]) };
+    const print = vi.fn();
+    await printResearchRecord(store, researchRecordReaderRequest(["steps", accountKey, groupId, from, to], true), print, vi.fn());
+    expect(JSON.parse(print.mock.calls[0]![0])).toMatchObject({
+      result: "What YouTube returned for this step is not kept.", errorCode: "invented_refusal",
+    });
+  });
+
   it("pages by exact time and id, including retained older steps and the complete payload in terminal-safe JSON", async () => {
     const payload = { content: [{ type: "text", text: "x".repeat(260 * 1024) + "\u001b[2J\u009b\u202e\n" }],
       structuredContent: { results: [1, 2, 3] } };

@@ -1,3 +1,4 @@
+import { storedResearchResult } from "./research-stored-result.js";
 import type { Pool } from "pg";
 
 export interface ResearchRecordGrouping {
@@ -121,7 +122,7 @@ export class PostgresResearchRecordStore implements ResearchRecordStore {
     const deadline = performance.now() + SAVE_RETRY_WINDOW_MS;
     const sql = "SELECT " + this.schema + ".append_research_record($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,false) AS saved";
     const values = [entry.accountKey, devDefault, entry.callId, entry.receivedAt, entry.route, entry.app, entry.tool,
-      entry.outcome, JSON.stringify(entry.arguments ?? null), JSON.stringify(entry.result ?? null), storedResearchRecordGrouping(entry.grouping)];
+      entry.outcome, JSON.stringify(entry.arguments ?? null), JSON.stringify(storedResearchResult(entry.tool, entry.result) ?? null), storedResearchRecordGrouping(entry.grouping)];
     for (let attempt = 0; ; attempt++) {
       try {
         const { rows } = await this.pool.query<{ saved: boolean }>(sql, values);
