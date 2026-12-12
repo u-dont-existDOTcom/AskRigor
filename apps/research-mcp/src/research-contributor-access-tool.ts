@@ -1773,8 +1773,10 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
         correctionReportStep, notShared].filter(Boolean).join(" ");
       const gates = ownerReviewGates(extra?.authInfo, options.allowedReviewerSubjects);
       const reviewAccess = parsed.action === "inspect" && access.status === "ACTIVE" &&
+        // switch: developer-findings-review
         (devAccount || gates.subjectAllowed) ? { ...gates, authorized: gates.hasScope && gates.subjectAllowed } : undefined;
       const roleMessage = reviewAccess === undefined ? "" :
+        // switch: developer-findings-review
         (devAccount ? " Developer account recognized; its saved findings await actual supervisor review. " : " ") +
         (reviewAccess.authorized ? "Owner-review authorization is ready." :
           "Owner review is unavailable: " +
@@ -1823,6 +1825,7 @@ function manageResearchAccess(options: ResearchContributorToolOptions) {
           // switch: findings-save-off
           ...(settings === undefined || !devAccount ? {} : { findingsSave: settings.findingsSave }),
           ...(reviewAccess === undefined ? {} : { ownerReview: reviewAccess,
+            // switch: developer-findings-review
             ...(devAccount ? { developerAccount: true as const } : {}) }),
           ...(settings === undefined ? {} : { steering: shownSteering(settings.steering, devAccount) }),
           accountReference,

@@ -2506,7 +2506,7 @@ function defineResearchOperations(
   registrar.registerTool(
     "manage_research_access",
     {
-      description: `Shows or sets AskRigor's research-use mode. Inspecting it is the first step of research, and it shows why a research tool was refused. Free use requires explicit agreement to the notice version inspect returns: what AskRigor learns from the research (deidentified structured research progress and each finished answer's findings card) is saved for non-authoritative review. Findings cards saved in free contributor mode are published in AskRigor's public Atlas as soon as they are saved, written without the person and marked "Not checked by supervisors yet" until AskRigor's owner has reviewed them, and people who sign in can vote and comment on them. Paid private mode saves an answer's findings card, files its research map or saves lesson feedback only when the user accepts that for that answer, and activates only for an existing verified entitlement; availability of a price or checkout is reported in the result. ` +
+      description: `Shows or sets AskRigor's research-use mode. Inspecting it is the first step of research, and it shows why a research tool was refused. Free use requires explicit agreement to the notice version inspect returns: what AskRigor learns from the research (deidentified structured research progress and each finished answer's findings card) is saved for non-authoritative review. Findings cards saved by ordinary free-contributor accounts are published in AskRigor's public Atlas as soon as they are saved, written without the person and marked "Not checked by supervisors yet" until AskRigor's owner has reviewed them. Designated developer accounts are an exception: their findings cards stay in the private review queue and are published only after an actual supervisor acceptance or edit; developer enrollment itself is not a review. People who sign in can vote and comment on published findings. Paid private mode saves an answer's findings card, files its research map or saves lesson feedback only when the user accepts that for that answer, and activates only for an existing verified entitlement; availability of a price or checkout is reported in the result. ` +
         "For every account with active research access, inspect asks for a plain answer before research: register_plain_answer " +
         "signs the short answer you would give without AskRigor's tools, which the final check compares with the " +
         "checked answer in a note, and set_plain_answer_note turns that note off or on. " +
@@ -2515,7 +2515,12 @@ function defineResearchOperations(
         "by default; inspect shows which): only with them on may a lesson carry a detailed report. " +
         "For dev accounts only, set_findings_save turns findings-card saving off or on (on by default; inspect shows " +
         "which), so regression runs can turn saving off before a run and back on after it; the final check, its " +
-        "caveats and the answer stay the same. Each call also returns " +
+        "caveats and the answer stay the same. " +
+        "For developer accounts, inspect separately reports the owner-review permission and subject-allowlist gates; " +
+        "developer enrollment does not grant owner-review authority. A missing cases:review scope or a subject " +
+        "mismatch is a configuration failure, not a sign-in failure: do not ask the user to reconnect or retry a " +
+        "declined authorization; the maintainer must verify the Auth0 API permission, ChatGPT client grant and " +
+        "exact configured owner-reviewer subject. Each call also returns " +
         "accountReference, this account's reference, which the user can give AskRigor's owner (for example to be " +
         "listed as a dev account); give it only when the user asks for it.",
       inputSchema: manageResearchAccessInputSchemaFor(options.toolListVersion),
@@ -3949,6 +3954,7 @@ function findingsSaveAccount(account: {
   accountKey: string;
 }): FindingsSaveAccount {
   return { mode: account.mode, noticeVersion: account.noticeVersion,
+    // switch: developer-findings-review
     ...(isDevAccount(account.accountKey, devAccountKeysFromEnv()) ? { requiresSupervisorReview: true } : {}) };
 }
 

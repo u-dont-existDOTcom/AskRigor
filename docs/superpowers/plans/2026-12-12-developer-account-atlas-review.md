@@ -13,6 +13,7 @@ Keep three concepts separate:
 - Owner review requires both a verified OAuth token carrying `cases:review` and the exact configured owner-reviewer subject.
 
 A developer account can therefore remain in free-contributor mode while its findings cards are held privately for supervisor review.
+This narrows publication relative to the existing free-contributor notice; it does not collect or publish more, so the existing acceptance carries forward under the notice's materiality rule. The account remains in FREE_CONTRIBUTOR mode and is not asked to accept again.
 
 ## Confirmed production state
 
@@ -39,7 +40,9 @@ A developer account can therefore remain in free-contributor mode while its find
 3. Confirm with the owner whether the currently connected developer login is intended to be an owner reviewer. Do not add it to the allowlist merely because it is a developer account.
 4. Apply migration `0049` before deploying the image containing PR #684.
 5. After deployment, call `manage_research_access inspect` only. Confirm `developerAccount=true` and read `ownerReview.hasScope`, `ownerReview.subjectAllowed` and `ownerReview.authorized`. Do not call the owner-only review tool while either gate is false.
-6. Verify a saved developer card remains private; acceptance/edit publishes it as checked; rejection publishes nothing; ordinary free-contributor behavior remains unchanged.
+6. Verify a saved developer card remains private; acceptance/edit publishes it as checked; rejection publishes nothing; ordinary free-contributor behavior remains unchanged. The changed manage_research_access description/output changes the /mcp and /mcp/claude tool lists; ChatGPT and Claude each need one refresh after release. The /mcp/gemini tool list is unchanged and needs no refresh.
+
+Tool-list versions after this change: /mcp 6f0a86a41b8b1040; /mcp/claude 4546cfaa107656b1; /mcp/gemini remains 7e990710e274f073.
 
 ## TESRAN card
 

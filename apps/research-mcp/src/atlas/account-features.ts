@@ -241,7 +241,11 @@ function researchAccess(account: AtlasResearchAccount): Pick<AtlasFeatureRow, "o
       on: true,
       forYou: `Free contributor use, ${acceptedNotice(account)}`,
       whoPays: "No one pays money: free use is reciprocal. What AskRigor learns from your research is saved for its " +
-        "research library, and your findings cards are published in the Atlas.",
+        "research library" +
+        // switch: developer-findings-review
+        (account.devAccount
+          ? "; your developer findings stay in the private review queue until a supervisor accepts or edits them."
+          : ", and your findings cards are published in the Atlas."),
     };
   }
   if (account.settings !== null) {
@@ -285,7 +289,9 @@ function findingsCards(account: AtlasResearchAccount, server: AtlasServerFeature
   }
   return settings.findingsSave
     ? { on: true, forYou: "The final check saves the findings card of each finished answer whose findings would help " +
-      "other people" + (account.devAccount
+      "other people" +
+        // switch: developer-findings-review
+        (account.devAccount
         ? ". Your developer findings stay in the private review queue until a supervisor accepts or edits them. " +
           // switch: findings-save-off
           "As one of the owner's dev accounts, yours can have your AI turn this off, for regression runs."
