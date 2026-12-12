@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const registry = JSON.parse(readFileSync(new URL("../docs/switches.json", import.meta.url), "utf8")) as {
-  switches: { id: string; who: string; next_step_due: string | null }[];
+  switches: { id: string; who: string; setting: string | null; modes: string[] | null; next_step_due: string | null }[];
 };
 const report = (...args: string[]) => execFileSync(process.execPath, ["--import", "tsx", "scripts/switches-report.mts",
   ...args], { cwd: ROOT, encoding: "utf8" });
@@ -54,6 +54,21 @@ describe("the switches report", () => {
       const off = report(relative(ROOT, path)).split("## Off for everyone")[1];
       expect(off).toContain("No setting is verified off.");
       expect(off).toMatch(/unknown for (\d+) of \1 settings/u);
+    });
+  });
+
+  it("reads an ISO date and time as a value and goes on to the assignments after it", () => {
+    const everyone = registry.switches.filter(({ who, setting }) => who === "everyone_by_setting" && setting !== null)
+      .length;
+    withRecord([
+      "## Deployed settings", "- `ASKRIGOR_ATLAS_PERSON_MARK=2026-11-21T09:30:00+00:00`",
+      "- `ASKRIGOR_PUBLIC_DOSSIERS=off`",
+    ].join("\n"), (path) => {
+      const off = report(relative(ROOT, path)).split("## Off for everyone")[1]!;
+      expect(off).toContain("**public-dossiers** (`ASKRIGOR_PUBLIC_DOSSIERS`, line 3)");
+      expect(off).not.toContain("No setting is verified off.");
+      expect(off).not.toContain("**atlas-person-mark**");
+      expect(off).toContain(`unknown for ${everyone - 2} of ${everyone} settings`);
     });
   });
 

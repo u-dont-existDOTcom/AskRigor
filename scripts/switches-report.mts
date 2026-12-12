@@ -60,7 +60,8 @@ function deployedSettings(text: string, settings: ReadonlySet<string>) {
     for (let line = token.map[1]; line < lines.length; line++) {
       const row = lines[line]!;
       if (!row.trim()) continue;
-      const match = /^- `([A-Z][A-Z0-9_]*)=([a-zA-Z0-9_.-]+)`\s*$/u.exec(row);
+      // A value may be an ISO date and time (ASKRIGOR_ATLAS_PERSON_MARK's mode), with its colons and offset sign.
+      const match = /^- `([A-Z][A-Z0-9_]*)=([a-zA-Z0-9_.:+-]+)`\s*$/u.exec(row);
       if (!match) break;
       const name = match[1]!;
       const value = match[2]!;
