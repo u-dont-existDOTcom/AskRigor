@@ -11,7 +11,7 @@ import {
 } from "../apps/research-mcp/src/research-finalization-gate.js";
 import { issueResearchReceipt } from "../apps/research-mcp/src/research-receipts.js";
 import {
-  ANSWER_READING_LABELS, OWN_READING_LABELS, OWN_READINGS, ownBracketWords, SOURCE_READING_LIMITS
+  ANSWER_READING_LABELS, OWN_READING_LABELS, OWN_READINGS, ownBracketWords
 } from "../apps/research-mcp/src/source-reading.js";
 import { SOURCE_READING_SHAPE_NOTE } from "../apps/research-mcp/src/later-inputs.js";
 import { advisoryNotes, assertNextStepsContract } from "./helpers/finalize-next-steps-contract.js";
@@ -144,13 +144,29 @@ describe("1c's costs, shown", () => {
   });
 
   it.each([
-    ["> As [the report](" + BLOG + ") explains."],
-    ["As [the report][1] explains.\n\n[1]: " + BLOG],
-    ['As <a href="' + BLOG + '">the report</a> explains.']
-  ])("documents the linked forms currently missed by the source-reading check: %s", (body) => {
-    const result = check({ answer_draft: draft(STUDY, body) });
-    passes(result);
-    expect(result.own_reading).toEqual({ linked: 1, read: 1, readings: [] });
+    ["block quote", "> [Report](" + BLOG + ") " + READ_TO_END],
+    ["full reference", "[Report][1] " + READ_TO_END + "\n\n[1]: " + BLOG],
+    ["collapsed reference", "[Report][] " + READ_TO_END + "\n\n[report]: <" + BLOG + '> "Title"'],
+    ["shortcut reference", "[Report] " + READ_TO_END + "\n\n[Report]: " + BLOG],
+    ["footnote", "Report[^1]. " + READ_TO_END + "\n\n[^1]: " + BLOG],
+    ["footnote with prose", "Report[^1].\n\n[^1]: See [report](" + BLOG + "). " + READ_TO_END],
+    ["HTML anchor", "<p>As <a title='other href=x' HREF='" + BLOG + "'>the report</a> explains. " + READ_TO_END + "</p>"]
+  ])("holds and counts a %s link, then accepts its displayed reading", (_, body) => {
+    const answer_draft = draft(STUDY, body!);
+    const missing = check({ answer_draft });
+    expect(held(missing)).toContain(BLOG);
+    expect(missing.own_reading).toMatchObject({ linked: 2, read: 1 });
+    const fixed = check({ answer_draft, later_inputs: withEntries({ source: BLOG, reading: "own_read_to_end",
+      quote: READ_TO_END }) });
+    passes(fixed);
+    expect(fixed.own_reading?.readings).toEqual([{ source: BLOG, kind: "link", reading: "own_read_to_end" }]);
+  });
+
+  it("omits images, code, schemeless addresses and unused definitions", () => {
+    const body = ["![report](" + BLOG + ")", "\x60" + BLOG + "\x60", "www.shop.example/page",
+      "~~~html\n<a href='" + BLOG + "'>report</a>\n~~~", "[unused]: " + BLOG,
+      "[^unused]: See [here](" + BLOG + ")."].join("\n\n");
+    expect(check({ answer_draft: draft(STUDY, body) }).own_reading).toEqual({ linked: 1, read: 1, readings: [] });
   });
 
   it("asks a reading for a shop page, a link that is not evidence", () => {
@@ -164,24 +180,109 @@ describe("1c's costs, shown", () => {
     }));
   });
 
-  it("can't pass an answer whose sources need more entries than the 60-entry cap", () => {
-    // 61 links no receipt ties, and the key source: 62 sources need an entry each, two more than the cap allows.
-    const links = Array.from({ length: SOURCE_READING_LIMITS.entries + 1 }, (_, index) =>
-      `https://site${index}.example.net/page`);
-    const body = links.map((link, index) => `[Page ${index}](${link}) (${SEARCH_ONLY})`).join("; ");
-    const entries = links.map((source) => ({ source, reading: "own_search_result", quote: SEARCH_ONLY }));
-    // Given every entry, the call keeps the first 60 and says so, and the last two links stay held, named.
-    const all = check({ answer_draft: draft(STUDY, body), later_inputs: withEntries(...entries) });
-    expect(all.notes).toContain(`source_reading: kept at most ${SOURCE_READING_LIMITS.entries} items to stay within ` +
-      "the list's size limit.");
-    const step = held(all);
-    expect(step).toContain(`The answer uses 2 sources AskRigor has no record of: ${links[59]}; ${links[60]}.`);
-    // No set of 60 entries passes it: leaving any one out holds that source instead.
-    const other = check({ answer_draft: draft(STUDY, body), later_inputs: { source_reading: entries.slice(0, 60) } });
-    expect(other.status).toBe("not_ready");
-    expect(other.next_steps.some((text) => text.startsWith(`Key source ${DOI} is cited in the answer without saying`)))
-      .toBe(true);
-    expect(held(other)).toContain(links[60]!);
+  it("accepts 200 entries including the key source and names the first link beyond the cap", () => {
+    const entries = Array.from({ length: 200 }, (_, index) => ({ source: "https://site.example/" + index,
+      reading: "own_search_result", quote: SEARCH_ONLY }));
+    const many = (n: number) => check({ answer_draft: draft(STUDY, entries.slice(0, n).map(({ source }) =>
+      "[Page](" + source + ")").join(" "), SEARCH_ONLY), later_inputs: withEntries(...entries.slice(0, n)) });
+    passes(many(199));
+    const over = many(200);
+    expect(held(over)).toContain(entries[199]!.source);
+    expect(over.notes).toContain("source_reading: kept at most 200 items to stay within the list's size limit.");
+  });
+
+  it("accepts a 2,000-character link and holds one character more", () => {
+    const exact = BLOG.padEnd(2_000, "a");
+    const long = (source: string) => check({ answer_draft: draft(STUDY, "[Page](" + source + ") " + SEARCH_ONLY),
+      later_inputs: withEntries({ source, reading: "own_search_result", quote: SEARCH_ONLY }) });
+    passes(long(exact));
+    expect(held(long(exact + "a"))).toContain(exact + "a");
+  });
+
+  it("keeps the existing size note for a non-link source id", () => {
+    const result = check({ later_inputs: withEntries({ source: "x".repeat(301), reading: "own_search_result",
+      quote: SEARCH_ONLY }) });
+    expect(result.notes).toContain("source_reading[1].source: dropped: needs at most 300 characters.");
+  });
+
+  it("accepts an unopened source on the AI's own account", () => {
+    const words = "not opened in this research, by the AI's own account";
+    const result = check({ answer_draft: draft(STUDY, "[Page](" + BLOG + ") " + words),
+      later_inputs: withEntries({ source: BLOG, reading: "own_not_opened", quote: words }) });
+    passes(result);
+    expect(render(result).join("\n")).toContain(BLOG + ", not opened in this research");
+  });
+
+  it("refuses examined for a search result alone", () => {
+    expect(held(check({ answer_draft: draft(STUDY, "[Page](" + BLOG + ") " + SEARCH_ONLY),
+      later_inputs: withEntries({ source: BLOG, reading: "own_search_result_examined", quote: SEARCH_ONLY }) })))
+      .toContain(BLOG);
+  });
+
+  it("directs alternate addresses to the recorded address and explains a fetched trial without a receipt", () => {
+    const trial = "https://clinicaltrials.gov/study/NCT01234567";
+    const step = held(check({ answer_draft: draft(STUDY, "[Publisher](" + BLOG + ") and [trial](" + trial + ").") }));
+    expect(step).toContain("use the address AskRigor's result gave");
+    expect(step).toContain("fetch_clinical_trial");
+    expect(step).toContain("your own account of what you read in the returned record");
+  });
+
+  it("keeps the deepest shown reading for a repeated link in either order and notes the choice", () => {
+    const entries = [{ source: BLOG, reading: "own_search_result", quote: SEARCH_ONLY },
+      { source: BLOG, reading: "own_read_to_end", quote: READ_TO_END },
+      { source: BLOG, reading: "own_read_to_end_examined", quote: "words absent from this answer" }];
+    for (const ordered of [entries, entries.toReversed()]) {
+      const result = check({ answer_draft: draft(STUDY, BLOG, SEARCH_ONLY, BLOG, READ_TO_END),
+        later_inputs: withEntries(...ordered) });
+      passes(result);
+      expect(result.own_reading?.readings).toEqual([{ source: BLOG, kind: "link", reading: "own_read_to_end" }]);
+      expect(advisoryNotes(result)).toContain("source_reading gives multiple entries for " + BLOG +
+        ". The check kept the deepest reading shown in the answer: own_read_to_end.");
+    }
+  });
+
+  it("asks to replace a source marker and declare the replacement link in the same round", () => {
+    const marked = check({ answer_draft: draft(STUDY, "See citeturn0search3.") });
+    expect(held(marked)).toContain("Replace each ChatGPT source marker with its source's link and give the entry for that link.");
+    expect(held(marked)).not.toContain("link or marker exactly");
+    passes(check({ answer_draft: draft(STUDY, BLOG, SEARCH_ONLY),
+      later_inputs: withEntries({ source: BLOG, reading: "own_search_result", quote: SEARCH_ONLY }) }));
+  });
+
+  it.each(["によると", "”", "،"])("keeps the bare address before adjacent prose or punctuation %s", (suffix) => {
+    const answer_draft = draft(STUDY, "See " + BLOG + suffix + " " + SEARCH_ONLY);
+    const step = held(check({ answer_draft }));
+    expect(step).toContain(BLOG);
+    expect(step).not.toContain(BLOG + suffix);
+    const result = check({ answer_draft, later_inputs: withEntries({ source: BLOG, reading: "own_search_result", quote: SEARCH_ONLY }) });
+    passes(result);
+    expect(result.own_reading?.readings.map(({ source }) => source)).toEqual([BLOG]);
+  });
+
+  it("uses the declared boundary in a Unicode path and keeps exact mixed-script destinations intact", () => {
+    const law = "https://law.example.org/法令";
+    const prose = "によると";
+    const checkLinks = (body: string, source: string) => check({ answer_draft: draft(STUDY, body, SEARCH_ONLY),
+      later_inputs: withEntries({ source, reading: "own_search_result", quote: SEARCH_ONLY }) });
+    for (const [body, source] of [[law + prose, law], [law + prose, law + prose],
+      ["<" + law + prose + ">", law + prose], ["[法令](" + law + prose + ")", law + prose]] as const) {
+      const result = checkLinks(body, source);
+      passes(result);
+      expect(result.own_reading?.readings.map((entry) => entry.source)).toEqual([source]);
+    }
+    expect(held(checkLinks("[法令](" + law + prose + ")", law))).toContain(law + prose);
+  });
+
+  it("counts distinct link addresses and identifies a partial reading in the panel", () => {
+    expect(render(check())).toContain("AskRigor read part or all of the source at this answer's only link.");
+    const unread = check({ key_sources: [], answer_draft: draft(BLOG, SEARCH_ONLY),
+      later_inputs: { source_reading: [{ source: BLOG, reading: "own_search_result", quote: SEARCH_ONLY }] } });
+    passes(unread);
+    expect(render(unread)).toContain("AskRigor has no record of reading the source at this answer's only link.");
+    const links = [BLOG, BLOG + "#part"];
+    const result = check({ answer_draft: draft(STUDY, ...links, SEARCH_ONLY),
+      later_inputs: withEntries(...links.map((source) => ({ source, reading: "own_search_result", quote: SEARCH_ONLY }))) });
+    expect(render(result)).toContain("AskRigor read part or all of 1 of the 3 links in this answer.");
   });
 
   it("names at most 60 sources in its step and counts the rest", () => {
@@ -193,7 +294,7 @@ describe("1c's costs, shown", () => {
 
   it("adds these words per source, as the plan records", () => {
     const words = (text: string) => text.split(/\s+/u).length;
-    expect(OWN_READINGS.map((reading) => words(ownBracketWords(reading)))).toEqual([8, 11, 11, 11, 12, 12]);
+    expect(OWN_READINGS.map((reading) => words(ownBracketWords(reading)))).toEqual([10, 8, 11, 12, 11, 12]);
     expect(words(`${ANSWER_READING_LABELS.abstract_only}, not audited`)).toBe(4);
     expect(words(AUDITED)).toBe(7);
   });
@@ -233,7 +334,7 @@ describe("3b: examined, not audited, is only ever the AI's own account", () => {
     });
     passes(result);
     const shown = render(result);
-    expect(shown).toContain("AskRigor read 1 of the 2 sources this answer links.");
+    expect(shown).toContain("AskRigor read part or all of 1 of the 2 links in this answer.");
     const apart = shown.find((line) => line.startsWith("As the AI gives them, by its own account"));
     expect(apart).toBe("As the AI gives them, by its own account, which AskRigor has no record of and can't check: " +
       `${BLOG}, opened, read in part, examined, not audited.`);
@@ -280,7 +381,7 @@ describe("the rest of the entries", () => {
       SOURCE_READING_SHAPE_NOTE]));
     expect(result.notes.filter((note) => note === SOURCE_READING_SHAPE_NOTE)).toHaveLength(1);
     expect(SOURCE_READING_SHAPE_NOTE).toContain("these three fields and no others: source (");
-    expect(SOURCE_READING_SHAPE_NOTE).toContain("), reading (");
+    expect(SOURCE_READING_SHAPE_NOTE).toContain("readings named in the final-check step or the invalid-reading note");
     expect(SOURCE_READING_SHAPE_NOTE).toContain("), and quote (");
     // And the step for the link, in the same result, names them too.
     expect(held(result)).toContain("an entry {source, reading, quote}");

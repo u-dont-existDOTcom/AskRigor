@@ -64,8 +64,9 @@ Saved answers show the result: the reading in one closing sentence, or none (a r
 1c's entries extend `later_inputs.source_reading` rather than adding a field: the AI already uses `{source, reading,
 quote}`, the runtime parser already reads it at the top level and in `later_inputs`, and a guessed field name there
 already gets a named answer. `source` is the link or marker exactly as `answer_draft` has it; `reading` is one of the AI's
-own-account readings (`own_search_result`, "search result only"; `own_read_in_part`, "opened, read in part";
-`own_read_to_end`, "read to the end"; each with an `_examined` form that adds "examined, not audited"); `quote` is the
+own-account readings (`own_not_opened`, "not opened in this research", `own_search_result`, "search result only",
+`own_read_in_part`, "opened, read in part", and `own_read_to_end`, "read to the end"). The two opened readings also
+have an `_examined` form that adds "examined, not audited". `quote` is the
 answer's words saying it. The new reading names are runtime values only; no published schema changes.
 
 ## Exact 2b wording awaiting the owner's approval
@@ -89,15 +90,9 @@ way. The alternative for the owner is “how each source was read goes beside th
 
 ## The costs the owner accepted, and the test that shows each
 
-Additional coverage gaps awaiting owner review affect links inside block quotes, Markdown reference-style links,
-and HTML anchors. An address appearing only in one of these forms can pass without a reading. The owner accepted
-the gap for sources named without a link. These three forms do have a link. The “documents the linked forms” test
-in `tests/own-account-readings.test.ts` exercises each through the final check. The review of 12 December 2026 ran
-more forms through the final check, and each passes the same way and is left out of the panel's count: a collapsed or
-shortcut reference link, a footnote's definition, an image's address, an address inside code, and an address written
-without `http://` or `https://`. `docs/final-check.md` lists them ("What it doesn't catch"), with two more limits the
-review ran: a link longer than 300 characters can't be declared, and a bare address takes in the text that follows it
-without a space.
+The final check counts full, collapsed and shortcut Markdown references, links in cited footnotes, HTML anchors and
+links in block quotes. Images, addresses inside code, addresses without a scheme and unused definitions are excluded.
+Both limits and the handling of adjacent prose are documented in `docs/final-check.md`.
 
 In the table below, two costs were not in the owner's question as written: it estimated 3 to 6 more words per source
 (the brackets for a source AskRigor has no record of are 8 to 12 words, counted under the table), and it did not name
@@ -124,8 +119,8 @@ a link that is not evidence, which follows from 1c's words ("each such link"). B
   search, not read" stays 6.
 - A source AskRigor has no record of (new under 1c): the whole bracket is new, 8 to 12 words, of which "by the AI's own
   account" is 5: "search result only, by the AI's own account" (8); "opened, read in part, not audited, by the AI's own
-  account" and "read to the end, not audited, by the AI's own account" (11); with 3b's "examined, not audited", 11 or 12
-  ("search result only, examined, not audited, by the AI's own account" is 11). That is more than the 3 to 6 words the
+  account" and "read to the end, not audited, by the AI's own account" (11). Each examined form is 12 words.
+  "Not opened in this research, by the AI's own account" is 10 words. That is more than the 3 to 6 words the
   question estimated, because the design marks each such reading as the AI's own account. That is put to the owner.
 
 ## What is not done
@@ -189,10 +184,9 @@ Inputs only (the expectation stays; the fixture gains the entries 1c asks): `tes
   that tool read), `tests/mcp-tools.test.ts` (a comment search's sentence says "some of its comments read") and
   `tests/source-bracket.test.ts` (a comment read's receipt is some of a video's comments).
 
-**More links than the 60-entry cap.** An answer whose sources need more than 60 entries can't pass: given every entry,
-the call keeps the first 60 and the rest stay held, named; no set of 60 passes it
-(`tests/own-account-readings.test.ts`, "can't pass an answer whose sources need more entries than the 60-entry cap").
-The cap is not raised; that is put to the owner.
+**Entry limits.** The runtime accepts 200 entries across key sources and own-account readings. The test
+"accepts 200 entries including the key source and names the first link beyond the cap" exercises the last accepted
+entry and the first one dropped. A link can use 2,000 characters.
 
 ### Point 7 on the finished branch
 

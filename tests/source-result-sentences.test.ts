@@ -7,7 +7,7 @@ import type { AuditableDocumentIndex, OpenFullTextAcquisitionData } from "@askri
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  BRACKET_FORM, bracketWords, readingResultNote, SOURCE_RESULT_WHEN, sourceResultNote
+  WHOLE_THREAD_WORDS, BRACKET_FORM, bracketWords, readingResultNote, SOURCE_RESULT_WHEN, sourceResultNote
 } from "../apps/research-mcp/src/source-reading.js";
 
 // W55 point 3 (owner answer 493): the results about a source that said nothing of how it was read now say it, once per
@@ -59,8 +59,8 @@ describe("each result about a source says how it was read, in its bracket's word
   it("words a forum thread's, a trial's and each video tool's sentence as the answer's words alone", () => {
     const said = (when: string, words: string) => `${when}, say "${words}" beside it in the answer, in the answer's ` +
       `language. ${BRACKET_FORM}`;
-    expect(sourceResultNote(SOURCE_RESULT_WHEN.thread, bracketWords("full_text_read")))
-      .toBe(said("If the answer cites this thread", "full text read, not audited"));
+    expect(sourceResultNote(SOURCE_RESULT_WHEN.thread, WHOLE_THREAD_WORDS))
+      .toBe(said("If the answer cites this thread", "whole thread read, not audited"));
     expect(sourceResultNote(SOURCE_RESULT_WHEN.thread, bracketWords("partial_text")))
       .toBe(said("If the answer cites this thread", "part of the text read, not audited"));
     expect(sourceResultNote(SOURCE_RESULT_WHEN.threadSearch, bracketWords("found_in_search")))

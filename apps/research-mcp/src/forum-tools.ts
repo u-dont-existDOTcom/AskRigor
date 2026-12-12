@@ -18,7 +18,7 @@ import { researchUseAccount } from "./research-contributor-access-tool.js";
 import { discoveryQueryDigest, type ResearchReceiptClaims, type ResearchReceiptKind } from "./research-receipts.js";
 import type { RegisterToolsOptions } from "./register-tools.js";
 import type { ResearchOperationExtra } from "./research-operation.js";
-import { bracketWords, SOURCE_RESULT_WHEN, sourceResultNote } from "./source-reading.js";
+import { bracketWords, SOURCE_RESULT_WHEN, sourceResultNote, WHOLE_THREAD_WORDS } from "./source-reading.js";
 import { successfulToolResult } from "./tool-result.js";
 
 const SEARCH_GUIDANCE = "Each search returns the threads Reddit's search page shows first, often about seven, and an " +
@@ -312,8 +312,8 @@ export function registerForumTools(
         // W55 point 3 (owner answer 493): a thread read here names its bracket's words, as the final check reads its
         // receipt: read to its end with nothing before or after it, or part read (source-reading.ts, sourceBracket).
         signed === undefined ? "" : ` ${sourceResultNote(SOURCE_RESULT_WHEN.thread,
-          bracketWords(!unfinished && (reddit ? more === undefined : pageBefore !== true && !pagePickedAfterFirst(data.url))
-            ? "full_text_read" : "partial_text"))}`);
+          !unfinished && (reddit ? more === undefined : pageBefore !== true && !pagePickedAfterFirst(data.url))
+            ? WHOLE_THREAD_WORDS : bracketWords("partial_text"))}`);
     } catch {
       return result("forum_thread", { ...base, access_state: "unavailable" }, READ_GUIDANCE);
     }

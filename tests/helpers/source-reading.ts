@@ -1,5 +1,5 @@
 import { untraceableCitationMarkers } from "../../apps/research-mcp/src/citation-markers.js";
-import { displayedProse } from "../../apps/research-mcp/src/displayed-prose.js";
+import { sourceLinkProse } from "../../apps/research-mcp/src/source-link-prose.js";
 import { askRigorAddress, draftLinks } from "../../apps/research-mcp/src/own-account-readings.js";
 import {
   finalizeResearch, normalizeIdentifier, type FinalizeResearchOptions
@@ -61,7 +61,7 @@ function withOwnReadings<T>(input: T, options: FinalizeResearchOptions | undefin
   const given = (Array.isArray(raw.source_reading) ? raw.source_reading
     : Array.isArray(later.source_reading) ? later.source_reading : []) as Entry[];
   const named = new Set(given.map(({ source }) => String(source).trim()));
-  const lines = displayedProse(draft, true).flatMap((block) => block.split("\n"));
+  const lines = sourceLinkProse(draft);
   const candidates = [...new Set([...draftLinks(lines), ...untraceableCitationMarkers(draft)])]
     .filter((source) => !named.has(source) && !askRigorAddress(source, process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN));
   if (candidates.length === 0) return input;

@@ -233,7 +233,11 @@ function renderFinalCheck(doc, structuredContent) {
        own account of each source AskRigor has no record of, never shown as AskRigor's. */
     const own = result.own_reading && typeof result.own_reading === "object" ? result.own_reading : undefined;
     if (own && Number.isInteger(own.linked) && Number.isInteger(own.read) && own.linked > 0) {
-      appendText("p", "AskRigor read " + own.read + " of the " + own.linked + " sources this answer links.", checked);
+      const count = own.linked === 1
+        ? (own.read === 1 ? "AskRigor read part or all of the source at this answer's only link."
+          : "AskRigor has no record of reading the source at this answer's only link.")
+        : "AskRigor read part or all of " + own.read + " of the " + own.linked + " links in this answer.";
+      appendText("p", count, checked);
     }
     const ownReadings = own && Array.isArray(own.readings) ? own.readings.filter((entry) => entry &&
       typeof entry.source === "string" && Object.hasOwn(OWN_READING_WORDS, entry.reading)) : [];

@@ -29,9 +29,10 @@ export const ANSWER_READINGS = [
 ] as const;
 export type AnswerReading = typeof ANSWER_READINGS[number];
 // The AI's own-account readings' names (OWN_READINGS, below), here so source_reading's schema can take them.
+// Increasing reading depth, with examined breaking a tie at the same depth.
 const OWN_READING_NAMES = [
-  "own_search_result", "own_read_in_part", "own_read_to_end",
-  "own_search_result_examined", "own_read_in_part_examined", "own_read_to_end_examined"
+  "own_not_opened", "own_search_result", "own_read_in_part", "own_read_in_part_examined",
+  "own_read_to_end", "own_read_to_end_examined"
 ] as const;
 // A lead's readings by name, which the result's receipts field may give (LEAD_READINGS, below, words them).
 const LEAD_READING_NAMES = [
@@ -66,18 +67,21 @@ const ANSWER_READING_RULES: Readonly<Record<AnswerReading, CheckRule>> = {
 export const ANSWER_READING_LABELS: Readonly<Record<AnswerReading, string>> = Object.freeze(Object.fromEntries(
   ANSWER_READINGS.map((reading) => [reading, ANSWER_READING_RULES[reading].text])) as Record<AnswerReading, string>);
 
-export const SOURCE_READING_LIMITS = { entries: 60, sourceCharacters: 300, quoteCharacters: 1_000 } as const;
+export const SOURCE_READING_LIMITS = { entries: 200, sourceCharacters: 300, linkCharacters: 2_000, quoteCharacters: 1_000 } as const;
 
 // Owner answer 493 1c (W55 point 5): an entry may also name a link or source marker AskRigor has no record of, with one
 // of the AI's own-account readings. Runtime only: no published schema names these values.
 export const sourceReadingQuoteSchema = z.object({
-  source: z.string().trim().min(1).max(SOURCE_READING_LIMITS.sourceCharacters)
+  source: z.string().trim().min(1).superRefine((source, context) => {
+    const maximum = /^https?:\/\//iu.test(source)
+      ? SOURCE_READING_LIMITS.linkCharacters : SOURCE_READING_LIMITS.sourceCharacters;
+    if (source.length > maximum) context.addIssue({ code: "too_big", origin: "string", maximum, inclusive: true });
+  })
     .describe("The key source's id, as key_sources gives it, or a link or source marker AskRigor has no record of, " +
       "exactly as answer_draft has it."),
   reading: z.enum([...ANSWER_READINGS, ...OWN_READING_NAMES])
     .describe("The reading the answer gives that source, as finalize_research's result names it; for a source " +
-      "AskRigor has no record of, one of the AI's own-account readings (own_search_result, own_read_in_part, " +
-      "own_read_to_end, or one of these ending _examined)."),
+      "AskRigor has no record of, one of the AI's own-account readings named in the research plan and the final-check step."),
   quote: z.string().trim().min(1).max(SOURCE_READING_LIMITS.quoteCharacters)
     .describe("The answer's own words saying how that source was read, beside or in the sentence citing it, in the " +
       "answer's language, copied from answer_draft.")
@@ -461,9 +465,8 @@ export const OWN_ACCOUNT_WORDS = "by the AI's own account";
 
 /**
  * The AI's own account of how it read a source AskRigor has no record for (owner answer 493 1c): a link no verified
- * receipt ties to a source, or one of ChatGPT's own source markers. The words are the question's: "search result only",
- * "opened, read in part", "read to the end"; each may add "examined, not audited" (3b). AskRigor can't check any of
- * them, so they are always shown as the AI's own account, never as AskRigor's.
+ * receipt ties to a source, or one of ChatGPT's own source markers. Only a source read in part or to its end may
+ * add "examined, not audited" (3b). These declarations always appear as the AI's own account.
  */
 export const OWN_READINGS = OWN_READING_NAMES;
 export type OwnReading = typeof OWN_READINGS[number];
@@ -471,7 +474,7 @@ const OWN_READING_DEPTH: Readonly<Record<OwnReading, { words: string; read: bool
   own_search_result: { words: "search result only", read: false, examined: false },
   own_read_in_part: { words: "opened, read in part", read: true, examined: false },
   own_read_to_end: { words: "read to the end", read: true, examined: false },
-  own_search_result_examined: { words: "search result only", read: false, examined: true },
+  own_not_opened: { words: "not opened in this research", read: false, examined: false },
   own_read_in_part_examined: { words: "opened, read in part", read: true, examined: true },
   own_read_to_end_examined: { words: "read to the end", read: true, examined: true }
 };
@@ -480,6 +483,15 @@ export const OWN_READING_LABELS: Readonly<Record<OwnReading, string>> = Object.f
   .map((reading) => [reading, OWN_READING_DEPTH[reading].examined
     ? `${OWN_READING_DEPTH[reading].words}, ${BRACKET_ANALYSIS_WORDS.examined}` : OWN_READING_DEPTH[reading].words])) as
   Record<OwnReading, string>);
+export const OWN_READING_LIST = OWN_READINGS.map((name) => `${name} (${OWN_READING_LABELS[name]})`).join(", ");
+export const OWN_READING_PLAN = "Before the first final check, give later_inputs.source_reading an entry " +
+  "{source, reading, quote} for each link AskRigor has no record of. Use the exact link, choose the reading from " +
+  OWN_READING_LIST +
+  ", and copy the answer's words about that reading into quote. Bracket placement is writing guidance. " +
+  "The final check verifies that the quoted words appear in the answer.";
+
+export const WHOLE_THREAD_WORDS = "whole thread read, not audited";
+
 export function isOwnReading(value: unknown): value is OwnReading {
   return typeof value === "string" && (OWN_READINGS as readonly string[]).includes(value);
 }
@@ -657,7 +669,8 @@ export function sourceBracket(
   const threads = receipts.filter(({ kind }) => kind === "forum_thread_read");
   if (threads.length > 0) {
     const reading = threads.some(wholeThread) ? "full_text_read" : "partial_text";
-    return { reading, vouched: "askrigor", analysis: "not_audited", words: bracketWords(reading) };
+    return { reading, vouched: "askrigor", analysis: "not_audited",
+      words: reading === "full_text_read" ? WHOLE_THREAD_WORDS : bracketWords(reading) };
   }
   const shown = linkedReading(receiptReadings(receipts, atlasChecked));
   if (shown !== "not_looked_up") {

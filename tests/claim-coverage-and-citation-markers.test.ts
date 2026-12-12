@@ -75,8 +75,8 @@ describe("the app's own citation markers", () => {
       expect(untraceableCitationMarkers(text)).toEqual([]);
     }
     expect(ruleText(untraceableCitationNote("A claim turn1search0.")!)).toBe("The draft holds the app's own citation " +
-      "markers (turn1search0), which no reader can open: replace each with the link of the source it stands for, or " +
-      "remove it, before the answer is given.");
+      "markers (turn1search0), which no reader can open: replace each with its source's link before the answer is given. " +
+      "Give the source_reading entry for that link when the final check asks for it.");
     expect(untraceableCitationNote("A claim [Study](https://doi.org/10.5555/x).")).toBeUndefined();
   });
 });

@@ -510,8 +510,10 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   says how much was read and how far it was analysed: "Example Trial 2024 (abstract only, not audited)". AskRigor works
   the words out from its own records (`sourceBracket` in `source-reading.ts`) and hands them to the AI with every result
   about a source: a search ("found in a search, not read"), a DOI lookup, a PubMed record, a full text read in part or
-  to its end, an audit, a forum thread and the video tools ("only its title and description read", "its comments read",
-  "some of its comments read", "the video read by Gemini"). A video's comments are "its comments read" only when every
+  to its end, an audit, a whole forum thread ("whole thread read, not audited") and the video tools ("only its title and
+  description read", "its comments read",
+  "some of its comments read", "the video read by Gemini"). An empty whole-video result gives its empty reason and omits the video-reading
+  instruction. A video's comments are "its comments read" only when every
   comment AskRigor retrieved reached the AI, from the first page to the last with replies reconciled: a page of them,
   the comments a search matched (`search_youtube_comments`, query-bounded) or a sample is "some of its comments read".
   A comment read's receipt signs only how many came back, so from receipts alone only a video audit's can show all of
@@ -540,13 +542,19 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   draft, is a note; an entry left out for its shape (a field name the AI guessed) gets the three right fields in a note
   in the same result. Matching is exact, by form, in any language and field: a law text, a company filing or a shop
   page is a link like any other, and needs a reading too.
-- **The AI's own-account readings** (3b). The question's words: `own_search_result`, "search result only";
-  `own_read_in_part`, "opened, read in part"; `own_read_to_end`, "read to the end"; each with an `_examined` form adding
-  "examined, not audited", the middle level the AI reports about itself. AskRigor can't check any of them, so the
+  The first research plan gives the entry and its reading names. For repeated entries the check keeps the deepest
+  reading whose quote is shown and adds a note. At the same reading depth, an examined entry takes precedence.
+  Replace a ChatGPT marker with its source's link and declare that link. For another address of a recorded source use
+  the address AskRigor returned. If the step names a trial returned by `fetch_clinical_trial`, give your own account
+  of what you read in that record. The fetch currently supplies no signed receipt.
+- **The AI's own-account readings** (3b). `own_not_opened` means "not opened in this research".
+  `own_search_result` means "search result only", `own_read_in_part` means "opened, read in part", and
+  `own_read_to_end` means "read to the end". The latter two also accept `own_read_in_part_examined` and
+  `own_read_to_end_examined`, adding "examined, not audited". AskRigor can't check any of them, so the
   bracket ends "by the AI's own account", and the panel lists them apart: "As the AI gives them, by its own account,
   which AskRigor has no record of and can't check: …", never as AskRigor's. A key source still can't be given an
   own-account reading, and "methods audited by AskRigor" without an audit receipt is held back as before. The panel
-  also says "AskRigor read N of the M sources this answer links", from the runtime `own_reading`. A linked paper
+  also says "AskRigor read part or all of N of the M links in this answer", from the runtime `own_reading`. A linked paper
   contributes to N when receipts show its abstract or deeper reading. A forum thread, a video (including a moment),
   or comments returned for that video also count. A DOI lookup, a record without an abstract, a video's title and
   description, or reuse of an Atlas finding alone contributes zero to N. The count is informational.
@@ -555,28 +563,23 @@ record of was asked nothing. Saved answers put the readings in one closing sente
   `FS190`, and Universal 20.5.49's `output_style`, keep research-process status at the end except how each source was
   read. None of it is in HRP's always-loaded core; an AI that never loads that section still gets the words in every
   result about a source.
-- **What it doesn't catch.** A source the answer names without a link or marker passes with no reading: the gap 1c
-  accepts. An address the link scan does not read as a link also passes with no reading when that is its only
-  appearance, and is left out of the panel's count of the sources the answer links: a link inside a block quote; a
-  Markdown reference link (`[report][1]`, `[report][]`, `[report]`) or a footnote, whose address sits in a
-  definition line (`[1]: …`, `[^1]: …`); an HTML anchor's `href`; an image's address; an address inside code; and an
-  address written without `http://` or `https://` (`www.example.org/page`). The block quote, the `[report][1]` form
-  and the anchor were found by the second review and are pinned by a test; the review of 12 December 2026 ran each of
-  these forms through the final check.
-  These additional gaps are awaiting owner review. A bare address ends at the next space or at one of the marks the
-  scan lists, so where text follows it without a space (Japanese or Chinese words, a curly quotation mark, the Arabic
-  comma), those characters count as part of the address: the step names the source that way, and an entry that gives
-  it that way passes. Whether the quoted words say how the source was read is not checked either: `quote` is the
-  AI's declaration, and any words the draft shows pass.
+- **Links counted.** Each distinct HTTP or HTTPS address counts once. Different fragments are distinct addresses.
+  Inline links, full (`[report][1]`), collapsed (`[report][]`) and shortcut (`[report]`) references, links in cited
+  footnotes and block quotes, HTML anchor destinations and bare addresses all count. An image's address, an address
+  inside code, an unused definition and an address without a scheme (such as `www.example.org/page`) are excluded.
+  Curly quotes and the Arabic comma delimit bare addresses. When adjacent letters could be part of an internationalized
+  address, use an explicit Markdown link or enclose the address in angle brackets. An own-account entry can supply
+  the exact boundary. An undelimited prefix alone never earns credit for an AskRigor reading.
+- **What it doesn't catch.** A source named without a link or marker can pass without a reading. The quoted words are
+  the AI's declaration. The check verifies their presence in the answer.
   Whether the AI's own account is true can't be checked. Where the words sit is not checked: readings in one
   closing paragraph pass, as before. Whether the check may hold an answer back when the bracket isn't beside the source
   is the owner's open choice: it is measured on saved drafts (`source-placement.ts`, `scripts/measure-source-placement.mts`),
   never held, and the final check never calls the measure.
-- **Limits.** `source_reading` keeps at most 60 entries, and the cap is not raised: an answer whose key sources and
-  unrecorded links and markers need more than 60 entries can't pass, since the entries past the 60th are dropped with
-  a note and their sources stay held, named. An entry's `source` takes at most 300 characters, so a link longer than
-  that can't be declared: its entry is dropped with a note, and the link stays held until the answer shortens or drops
-  it (run in the review of 12 December 2026). 1c does not reach Gemini's final check (`gemini-final-check.ts`): it takes
+- **Limits.** `source_reading` accepts 200 entries in total, including key sources. The final check names at most 60
+  missing sources per step and gives the remaining count. An entry accepts a link of up to 2,000 characters, a source
+  ID or marker of up to 300, and a quote of up to 1,000. An entry over a limit is dropped with a note.
+  1c does not reach Gemini's final check (`gemini-final-check.ts`): it takes
   no `source_reading`, and a new input would change Gemini's tool list, so it is unchanged. A direct call to the
   legacy `finalize_research` over Gemini's route (an excluded account, or the switch off), which Gemini's tool list
   doesn't show, runs this full check, 1c included.
@@ -863,7 +866,7 @@ markers no reader could follow and never called `finalize_research`:
   the check doesn't judge; it reads only the declared statuses, and claims a person pastes as text have no ids.
 - **The app's own citation markers.** A draft holding ChatGPT's tool-citation markers (exact tokens such as
   `turn0search3` or `turn2view1`, which render as chips inside ChatGPT and never resolve for a reader elsewhere) gets a
-  note to replace each with the source's link or remove it. Exact token pattern only (`citation-markers.ts`): "turn",
+  note to replace each with its source's link and give the entry for that link when requested. Exact token pattern only (`citation-markers.ts`): "turn",
   its number, one of ChatGPT's result kinds (search, view, news, fetch, image, file, product, finance, sports, weather,
   time, forecast) and the result's number, also when run together. Limits: another kind or another app's marker form is
   not caught, and a link to a source the research never read is the sources check's question, not this one.

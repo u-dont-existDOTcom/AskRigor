@@ -5,7 +5,7 @@ import { joinRules, rule, type CheckRule } from "./check-rules.js";
 import { untraceableCitationMarkers } from "./citation-markers.js";
 import { LINK_CLOSE, LINK_OPEN, LINK_TARGET } from "./displayed-prose.js";
 import {
-  BRACKET_ANALYSIS_WORDS, isOwnReading, OWN_READING_LABELS, OWN_READINGS, SOURCE_READING_LIMITS, type OwnReading
+  BRACKET_ANALYSIS_WORDS, isOwnReading, OWN_READING_LIST, OWN_READINGS, SOURCE_READING_LIMITS, type OwnReading
 } from "./source-reading.js";
 
 /*
@@ -14,8 +14,7 @@ import {
  * verified receipt in the check ties to a source (AskRigor's own addresses and the Atlas's left out), and one of
  * ChatGPT's source markers, in the form citation-markers.ts already matches. Each needs a later_inputs.source_reading
  * entry, the shape the AI already gives key sources: {source, reading, quote}, with source the link or marker exactly
- * as answer_draft has it, reading one of the AI's own-account readings (OWN_READINGS: the question's words, "search
- * result only", "opened, read in part", "read to the end", each of which may add "examined, not audited"), and quote the
+ * as answer_draft has it, reading one of OWN_READINGS (only a partial or complete reading may be examined), and quote the
  * answer's words saying it, copied from answer_draft. With no entry, or an entry whose quote the draft doesn't show, the
  * read-depth check (rule 2) holds the answer back, naming each source and the three fields, so one round fixes it.
  *
@@ -53,7 +52,7 @@ export type OwnReadingOutput = z.output<typeof ownReadingOutputSchema>;
 /** What the gate's one block hands this module. */
 export interface OwnAccountInput {
   draft: string;
-  /** The draft's shown lines, as displayedProse gives them with their links marked (draftLinks reads them). */
+  /** The draft's shown lines, as sourceLinkProse gives them with their links marked (draftLinks reads them). */
   lines: readonly string[];
   /** A link's record (recordOf), for a link that isn't AskRigor's own address or the Atlas's. */
   recordOf: (link: string) => LinkRecord;
@@ -111,7 +110,8 @@ function trimSentenceEnd(link: string): string {
  * separate the address from the next clause without a space. Unicode letters in the address itself stay intact.
  * A link's own text is not read for addresses, as the check reads links (linkTargets).
  */
-export function draftLinks(lines: readonly string[]): string[] {
+export function draftLinks(lines: readonly string[],
+  resolveBare: (address: string) => string = (address) => address): string[] {
   const links: string[] = [];
   for (const line of lines) {
     const marked: string[] = [];
@@ -129,17 +129,14 @@ export function draftLinks(lines: readonly string[]): string[] {
         at = end;
       } else if (character !== PLACE) parts.push(character);
     }
-    const pattern = new RegExp(`${PLACE}([0-9]+)${PLACE}|https?://[^\\s<>${PLACE}（）［］｛｝〈〉《》「」『』【】〔〕、。，．！？：；]+`, "giu");
+    const pattern = new RegExp(`${PLACE}([0-9]+)${PLACE}|https?://[^\\s<>\\u0000\\p{Pi}\\p{Pf}،${PLACE}（）［］｛｝〈〉《》「」『』【】〔〕、。，．！？：；]+`, "giu");
     for (const [found, index] of parts.join("").matchAll(pattern)) {
-      const link = index === undefined ? trimSentenceEnd(found) : marked[Number(index)]!;
+      const link = index === undefined ? resolveBare(trimSentenceEnd(found)) : marked[Number(index)]!;
       if (/^https?:\/\/[^\s]/iu.test(link)) links.push(link);
     }
   }
   return links;
 }
-
-const ownReadingList = (): string => OWN_READINGS.map((reading) => `${reading} (${OWN_READING_LABELS[reading]})`)
-  .join(", ");
 
 /**
  * 1c's check of one draft: the sources with no record, the entries that declare them, and what is held back. Exact: a
@@ -147,21 +144,52 @@ const ownReadingList = (): string => OWN_READINGS.map((reading) => `${reading} (
  * marker.
  */
 export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck {
-  const links = [...new Set(draftLinks(input.lines))].filter((link) => !askRigorAddress(link, input.atlasPublicOrigin));
-  const records = new Map(links.map((link) => [link, input.recordOf(link)]));
+  const own = input.entries.filter((entry) => isOwnReading(entry.reading));
+  const declared = [...new Set(own.map(({ source }) => source.trim()))].sort((a, b) => b.length - a.length);
+  const ambiguous = new Map<string, string>();
+  const records = new Map<string, LinkRecord>();
+  const record = (link: string) => {
+    if (!records.has(link)) records.set(link, input.recordOf(link));
+    return records.get(link)!;
+  };
+  const resolveBare = (link: string): string => {
+    // A trailing run of letters can belong to an internationalized URL or to adjacent prose.
+    // Use an exact declaration to separate them. A prefix can never earn credit for a recorded source.
+    if (!/[^\x00-\x7f]/u.test(link) || declared.includes(link)) return link;
+    let from = link.length;
+    for (const character of [...link].reverse()) {
+      if (!/[\p{L}\p{M}]/u.test(character)) break;
+      from -= character.length;
+    }
+    const firstNonAscii = link.slice(from).search(/[^\x00-\x7f]/u);
+    if (firstNonAscii < 0 || record(link).recorded) return link;
+    const boundary = declared.find((source) => source.length >= from && link.startsWith(source) &&
+      !askRigorAddress(source, input.atlasPublicOrigin) && !record(source).recorded);
+    if (boundary !== undefined) return boundary;
+    ambiguous.set(link, link.slice(0, from + firstNonAscii));
+    return link;
+  };
+  const links = [...new Set(draftLinks(input.lines, resolveBare))]
+    .filter((link) => !askRigorAddress(link, input.atlasPublicOrigin));
   const unrecorded: OwnAccountCheck["unrecorded"] = [
-    ...links.filter((link) => !records.get(link)!.recorded).map((source) => ({ source, kind: "link" as const })),
+    ...links.filter((link) => !record(link).recorded).map((source) => ({ source, kind: "link" as const })),
     ...untraceableCitationMarkers(input.draft).map((source) => ({ source, kind: "marker" as const }))
   ];
-  const own = input.entries.filter((entry) => isOwnReading(entry.reading));
   const notes: CheckRule[] = [];
   const readings: OwnReadingCheck[] = [];
   const missing: CheckRule[] = [];
   for (const { source, kind } of unrecorded) {
     const given = own.filter((entry) => entry.source.trim() === source);
-    const shown = given.find((entry) => input.shown(entry.quote));
+    const shown = given.filter((entry) => input.shown(entry.quote)).sort((a, b) =>
+      OWN_READINGS.indexOf(b.reading as OwnReading) - OWN_READINGS.indexOf(a.reading as OwnReading))[0];
     if (shown !== undefined) {
       readings.push({ source, kind, reading: shown.reading as OwnReading });
+      if (given.length > 1) notes.push(
+        rule`source_reading gives multiple entries for ${source}. The check kept the deepest reading shown in the answer: ${shown.reading}.`);
+      continue;
+    }
+    if (ambiguous.has(source)) {
+      missing.push(rule`bare address beginning ${ambiguous.get(source)}… (put the exact address in angle brackets to separate it from adjacent words)`);
       continue;
     }
     missing.push(given.length === 0 ? rule`${source}` : rule`${source} (its entry's quote is not in the answer)`);
@@ -174,7 +202,7 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
   for (const entry of own) {
     const source = entry.source.trim();
     if (named.has(source)) continue;
-    notes.push(records.has(source) || links.some((link) => link === source)
+    notes.push(links.includes(source)
       ? joinRules(rule`source_reading gives ${source} the AI's own reading ${entry.reading}, but AskRigor has a record `,
         "of it: say beside it the reading AskRigor's result names, and leave the entry out.")
       : input.keySource?.(source) === true
@@ -191,11 +219,15 @@ export function checkOwnAccountReadings(input: OwnAccountInput): OwnAccountCheck
       : [rule`; `, name]))}`,
     missing.length > NAMED ? rule`, and ${missing.length - NAMED} more` : rule``,
     rule`. For each, say beside it how you read it, in the answer's language, and give later_inputs.source_reading `,
-    rule`an entry {source, reading, quote}: source the link or marker exactly as answer_draft has it; reading one of `,
-    rule`${ownReadingList()}; and quote those words, copied from answer_draft. AskRigor can't check these readings, `,
-    rule`so they are shown as your own account, and "${BRACKET_ANALYSIS_WORDS.examined}" only ever is.`);
+    rule`an entry {source, reading, quote}: source the link exactly as answer_draft has it; reading one of `,
+    rule`${OWN_READING_LIST}; and quote those words, copied from answer_draft. AskRigor can't check these readings, `,
+    rule`so they are shown as your own account, and "${BRACKET_ANALYSIS_WORDS.examined}" only ever is.`,
+    " If a link is another address of a source AskRigor read, use the address AskRigor's result gave.",
+    " If fetch_clinical_trial returned the trial and this step names it, give your own account of what you read in the returned record.",
+    unrecorded.some(({ kind }) => kind === "marker")
+      ? " Replace each ChatGPT source marker with its source's link and give the entry for that link." : "");
   const linked = links.length;
-  const read = links.filter((link) => records.get(link)!.read).length;
+  const read = links.filter((link) => record(link).read).length;
   return {
     ...(step === undefined ? {} : { step }),
     notes,

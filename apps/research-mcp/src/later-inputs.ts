@@ -609,7 +609,7 @@ export function findingsSaveOff(raw: unknown): boolean {
  */
 export const SOURCE_READING_SHAPE_NOTE = "source_reading: an entry was left out because of its shape. Give each entry " +
   "with these three fields and no others: source (a key source's id as key_sources gives it, or a link or source " +
-  "marker exactly as answer_draft has it), reading (one of the readings the field lists), and quote (the answer's words " +
+  "marker exactly as answer_draft has it), reading (one of the readings named in the final-check step or the invalid-reading note), and quote (the answer's words " +
   "saying how it was read, copied from answer_draft).";
 export function sourceReadingShapeNote(given: unknown): string | undefined {
   return given !== undefined && (!Array.isArray(given) ||

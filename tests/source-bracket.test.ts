@@ -54,8 +54,8 @@ describe("a source's bracket, from its verified receipts", () => {
     const paged = receipt("forum_thread_read", { u: "t", v: "page", e: "1", pv: "1", pa: "0" });
     const reddit = receipt("forum_thread_read", { u: "t", v: "reddit", e: "1" });
     const cut = receipt("forum_thread_read", { u: "t", v: "reddit", e: "0", nm: "next" });
-    expect(sourceBracket([whole])?.words).toBe("full text read, not audited");
-    expect(sourceBracket([reddit])?.words).toBe("full text read, not audited");
+    expect(sourceBracket([whole])?.words).toBe("whole thread read, not audited");
+    expect(sourceBracket([reddit])?.words).toBe("whole thread read, not audited");
     expect(sourceBracket([paged])).toEqual({ reading: "partial_text", vouched: "askrigor", analysis: "not_audited",
       words: "part of the text read, not audited" });
     expect(sourceBracket([cut])?.reading).toBe("partial_text");
@@ -112,8 +112,8 @@ describe("a source's bracket, from its verified receipts", () => {
 
   it("gives the AI's own-account readings only where AskRigor's records show nothing, marked as its own account", () => {
     expect(OWN_READINGS.map((reading) => OWN_READING_LABELS[reading])).toEqual([
-      "search result only", "opened, read in part", "read to the end",
-      "search result only, examined, not audited", "opened, read in part, examined, not audited",
+      "not opened in this research", "search result only", "opened, read in part", "opened, read in part, examined, not audited",
+      "read to the end",
       "read to the end, examined, not audited"]);
     expect(sourceBracket([], { own: "own_search_result" })).toEqual({ reading: "own_search_result", vouched: "ai",
       words: "search result only, by the AI's own account" });
@@ -128,7 +128,7 @@ describe("a source's bracket, from its verified receipts", () => {
   });
 
   it("gives examined, not audited only as the AI's own account (3b), never from AskRigor's records", () => {
-    for (const reading of ["own_search_result_examined", "own_read_in_part_examined", "own_read_to_end_examined"] as const) {
+    for (const reading of ["own_read_in_part_examined", "own_read_to_end_examined"] as const) {
       const bracket = sourceBracket([], { own: reading });
       expect(bracket?.vouched).toBe("ai");
       expect(bracket?.analysis).toBe("examined");

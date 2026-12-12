@@ -33,6 +33,7 @@ import {
 import { readingSummarySchema, researchReadingSummary, searchRecords } from "./reading-summary.js";
 import { checkOwnAccountReadings, ownReadingOutputSchema, type LinkRecord, type OwnReadingOutput }
   from "./own-account-readings.js";
+import { sourceLinkProse } from "./source-link-prose.js";
 import { isOwnReading, otherToolRead, receiptsShowSourceContent, sourceReadingRule } from "./source-reading.js";
 import { parseVideoReference } from "./gemini-video-tool.js";
 import {
@@ -3793,9 +3794,10 @@ export function finalizeResearch(
     };
     // Built only when an entry's quote is looked up, so a draft with no such entry costs nothing more.
     let showing: ((quote: string) => number[]) | undefined;
+    const ownLines = sourceLinkProse(input.answer_draft);
     const check = checkOwnAccountReadings({
-      draft: input.answer_draft, lines: studyLines, recordOf,
-      shown: (quote) => (showing ??= quoteLocator(shownBlocks))(quote).length > 0,
+      draft: input.answer_draft, lines: ownLines, recordOf,
+      shown: (quote) => (showing ??= quoteLocator(ownLines))(quote).length > 0,
       entries: input.source_reading ?? [], atlasPublicOrigin: process.env.ASKRIGOR_ATLAS_PUBLIC_ORIGIN,
       keySource: (source) => input.key_sources.some(({ id }) => normalizeIdentifier(id) === normalizeIdentifier(source))
     });

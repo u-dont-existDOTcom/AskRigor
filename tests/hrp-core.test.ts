@@ -468,6 +468,26 @@ describe("the core with plan_research, when the registration has no room for it"
     }
   });
 
+  it("names the entry and all own readings on the first plan only", async () => {
+    const { menu, planned } = await plannedBy("off");
+    const { later } = await menu(false);
+    const first = texts(await planned(later));
+    const guidance = first.filter((text) => text.includes("later_inputs.source_reading"));
+    expect(guidance).toHaveLength(1);
+    for (const name of ["own_not_opened", "own_search_result", "own_read_in_part", "own_read_to_end",
+      "own_read_in_part_examined", "own_read_to_end_examined"]) expect(guidance[0]).toContain(name);
+    expect(guidance[0]).toContain("{source, reading, quote}");
+    const next = await planned({ ...later, researchMenu: { ...later.researchMenu, done: [1] } });
+    expect(next.isError).not.toBe(true);
+    expect(texts(next).join(" ")).not.toContain("own_not_opened");
+  });
+
+  it("distinguishes bracket placement guidance from what the final check verifies", async () => {
+    const { menu, planned } = await plannedBy("off");
+    const { later } = await menu(false);
+    expect(texts(await planned(later)).join(" ")).toContain("Bracket placement is writing guidance. The final check verifies that the quoted words appear in the answer.");
+  });
+
   it.each(["off", "on"])("hands the first menu the exact core and its receipt with plain guidance %s", async (mode) => {
     vi.stubEnv("ASKRIGOR_PLAIN_GUIDANCE", mode);
     const plain = mode === "on";

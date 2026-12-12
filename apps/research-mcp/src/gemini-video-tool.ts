@@ -489,10 +489,10 @@ function completedResult(
           : `Gemini listed ${claims} health claim(s) in the video` +
             (output.more_claims_not_listed === true ? ", and the video makes more it did not list" : "") +
             ". These are what the video says, as Gemini heard it: check each material claim with the other tools, " +
-            "and give each one's quote with its link." + claimCoverageGuidance(videoId, claims)) +
+            "and give each one's quote with its link." + claimCoverageGuidance(videoId, claims) +
           // W55 point 3 (owner answer 493): a whole-video reading's one sentence, its bracket's words; a moment's
           // reading is part of the video only, so it gives none.
-          ` ${sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_read"))}`,
+          ` ${sourceResultNote(SOURCE_RESULT_WHEN.video, bracketWords("video_read"))}`),
       output
     ),
     receipt: { video: videoId, mode: report.mode, n: claims, ...(empty === undefined ? {} : { empty }) }

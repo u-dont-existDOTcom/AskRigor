@@ -411,6 +411,8 @@ describe("where the switch holds", () => {
 
   it("(e) first inspect describes the active full protocol and the scope of the final check", async () => {
     for (const text of [fullProtocol.FULL_PROTOCOL_INSPECT_PLAIN, fullProtocol.FULL_PROTOCOL_INSPECT_WITH_CORE_PLAIN]) {
+      expect(text).toContain("AskRigor's results ask for a short bracket");
+      expect(text).not.toContain("HRP puts a short bracket");
       expect(text).toContain("Under HRP's safety rule (ParallelEmergencyAndAdjunctQuestions), urgent action first");
       expect(text).toContain("Example Trial 2024 (abstract only, not audited)");
       expect(text).toContain('Only the AI vouches for "examined, not audited"');

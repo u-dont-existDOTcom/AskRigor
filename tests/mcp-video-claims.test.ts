@@ -360,6 +360,7 @@ describe("extract_youtube_video_claims", () => {
     expect(output).toMatchObject({ status: "empty", mode: "claims", coverage: "whole_video", empty_reason: "no_claims_listed",
       spoken_language: "en", claims: [], video: { duration: "03:36" } });
     expect(output).not.toHaveProperty("speech");
+    expect(text(done)).not.toContain("the video read by Gemini, not audited");
     expect(text(done)).toMatch(/^Gemini read the whole video \(00:00 to 03:36\) and listed no health claim \(status empty: an empty reading, not a reading of what the video says\)/u);
     expect(text(done)).toContain("never say the video makes no claim, or what it says, from this result");
     // Test 7: its receipt keeps n=0 and says why; the reading ran, so the daily limit counted it.
@@ -379,6 +380,7 @@ describe("extract_youtube_video_claims", () => {
       expect(done.result.structuredContent, language).toMatchObject({ status: "empty", coverage: "whole_video",
         empty_reason: "no_speech", speech: "none", claims: [] });
       expect(text(done), language).toMatch(/^Gemini read the whole video \(00:00 to 15:00\) and heard nobody speak/u);
+      expect(text(done)).not.toContain("the video read by Gemini, not audited");
       expect(done.receipt, language).toEqual({ video: VIDEO, mode: "claims", n: 0, empty: "no_speech" });
     }
   });
