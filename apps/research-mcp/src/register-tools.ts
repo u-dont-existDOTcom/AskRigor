@@ -2582,11 +2582,13 @@ function defineResearchOperations(
       // list this tool, and Custom GPT Actions do not reach it.
       ...(options.mcpSurface === "/mcp/gemini" ? {} : {
         plainAnswer: {
-          sign: (claims, accountKey) => {
+          reserveIssue: () => ({ at: new Date(), order: receiptSequence() }),
+          sign: (claims, accountKey, issue) => {
             const secret = researchReceiptSecretFromEnv();
             return secret === undefined
               ? undefined
-              : researchReceipt("plain_answer", { ...claims, acct: plainAnswerAccountBinding(secret, accountKey) });
+              : issueResearchReceipt("plain_answer", { ...claims, acct: plainAnswerAccountBinding(secret, accountKey),
+                t: issue?.order ?? receiptSequence() }, { secret, ...(issue === undefined ? {} : { now: () => issue.at }) });
           },
           // Owner answer 279a: plan_research checks the research target against the plain answer's (AskRigor#434).
           read: (receipt, accountKey) => {
@@ -2594,7 +2596,7 @@ function defineResearchOperations(
             if (secret === undefined) return undefined;
             const verified = verifyResearchReceipt(receipt, { secret });
             if (!verified.ok || verified.kind !== "plain_answer") return undefined;
-            const { acct, target, claims, first, hrp, core, own_plan } = verified.claims;
+            const { acct, target, claims, first, hrp, core, own_plan, own_add } = verified.claims;
             return acct === plainAnswerAccountBinding(secret, accountKey) && typeof target === "string"
               // Owner answer 413a: the claims' digests too, in the order registered, when they were registered to be
               // accounted for on the menu (first: counted from 1, as the registration's result listed them). Owner answer
@@ -2602,6 +2604,8 @@ function defineResearchOperations(
               ? { target, issuedAt: verified.issued_at,
                 ...(first === "1" && Array.isArray(claims) ? { claims } : {}),
                 ...(typeof own_plan === "string" ? { ownAiDigest: own_plan } : {}),
+                // Owner answer 497b: signed only where the own-AI planner trial's third arm accepted the AI's plan.
+                ...(typeof own_add === "string" ? { ownAiAdditions: own_add } : {}),
                 ...(typeof hrp === "string" && HRP_CORE_CLAIM.test(hrp) ? { hrpCore: "handed" as const }
                   : core === HRP_CORE_COMES_WITH_PLAN || core === HRP_CORE_HELD_ALREADY ? { hrpCore: core } : {}) }
               : undefined;
