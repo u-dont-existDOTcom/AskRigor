@@ -1319,18 +1319,29 @@ export function parseFinalizeResearchInput(rawInput: unknown,
     notes.push(SOURCE_LINE_SHAPE_NOTE);
   }
   const parsed = runtime.safeParse(salvaged);
-  const misplaced = (rawInput as { later_inputs?: { safety_claims?: unknown } } | null)?.later_inputs?.safety_claims;
-  const droppedLaterClaims = problems.some(({ kind, path }) =>
-    kind === "dropped" && path[0] === "later_inputs" && path[1] === "safety_claims") &&
-    (!Array.isArray(misplaced) || misplaced.length > 0);
   return { ...parsed, notes: [...new Set(notes)], droppedFindingsCard, ...(droppedFindingsCard ? { droppedCard } : {}),
     // Salvage can drop an entry or truncate the list. Its surviving quotes still serve the other checks.
-    incompleteSafetyClaims: droppedLaterClaims || (normalized.safety_claims !== undefined &&
-      (!Array.isArray(normalized.safety_claims) || !parsed.success ||
-        normalized.safety_claims.length !== parsed.data.safety_claims?.length)),
+    incompleteSafetyClaims: !safetyClaimsComplete(rawInput, parsed.success ? parsed.data.safety_claims : undefined),
     reportedProvenance: { model: normalized.reported_model, execution: normalized.reported_execution },
     ...(studyMap === undefined || !parsed.success || parsed.data.study_map === undefined ? {} : { studyMap }),
     ...(leadPlaces === undefined ? {} : { leadPlaces }) };
+}
+
+/**
+ * Whether a call's safety_claims declaration is complete, so the tie of saved findings to safety claims can rely on it
+ * (owner answer 490a with 2b; the review of 12 Dec 2026, finding 2). Decided in this one place, from the raw call:
+ * complete only when the top-level safety_claims is a list, every entry of it was kept, and later_inputs is absent,
+ * null or a plain object without a safety_claims of its own. Anything else makes every finding of the card wait: a list
+ * left out, sent as text, cut at its limit or with an entry dropped, and a list sent in later_inputs, also inside a
+ * later_inputs that arrives as text or as a list, which is dropped whole.
+ */
+function safetyClaimsComplete(raw: unknown, kept: readonly unknown[] | undefined): boolean {
+  const plain = (value: unknown): value is Record<string, unknown> =>
+    value !== null && typeof value === "object" && !Array.isArray(value);
+  if (!plain(raw)) return false;
+  const later = raw.later_inputs;
+  return Array.isArray(raw.safety_claims) && kept !== undefined && kept.length === raw.safety_claims.length &&
+    (later === undefined || later === null || (plain(later) && !Object.hasOwn(later, "safety_claims")));
 }
 
 const REPORT_RECEIPT_REASONS = ["unverified", "research_target_mismatch"] as const;
@@ -6550,9 +6561,8 @@ function safetyQuotesOverlap(left: SafetyQuoteMatch, right: SafetyQuoteMatch, li
  * text and target differ counts as one place. Exact and the same in any language: no word decides it, and a finding's
  * kind and direction are never read, so benefit and harm are treated alike.
  *
- * When in doubt a finding counts as tied. Every finding: with no answer, with no safety_claims (left out, or passed as
- * undefined because parsing dropped or cut declarations: incompleteSafetyClaims), or when a safety quote is found
- * nowhere. One finding: when its own quote is found nowhere, when it and a safety quote are found in one block only in
+ * When in doubt a finding counts as tied. Every finding: with no answer, with no safety_claims (passed as undefined
+ * whenever safetyClaimsComplete finds the call's declaration incomplete), or when a safety quote is found nowhere. One finding: when its own quote is found nowhere, when it and a safety quote are found in one block only in
  * different link forms, or when their places there can't be compared. An empty list declares no safety claim and ties
  * nothing. Leaving the list out, and the different link forms, are the build's choices, not the owner's answer
  * (docs/design-decisions.md).

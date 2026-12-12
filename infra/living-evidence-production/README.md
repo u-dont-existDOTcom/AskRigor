@@ -1075,8 +1075,8 @@ in `runtime.env` makes a saved finding show on the pages at once, unreviewed and
 labelled "Not checked by supervisors yet". One kind still waits for the
 quick-answer test with the setting on (owner answer 490a with 2b, 10 Dec 2026):
 a finding the final check tied to a safety claim the answer declared, and every
-finding of a card whose tie can't be told (its safety list left out, cut short
-or not found in the answer, or a final check from before the tie was signed).
+finding of a card whose tie can't be told (its safety list left out, cut short,
+sent in `later_inputs` or not found in the answer, or a final check from before the tie was signed).
 Leave it unset, which is off, for now: it goes on only once the later release
 that marks an unconfirmed claim about a named person "Unverifiable" (the owner,
 19 Nov 2026, 353b and 356a) has shipped and has read the findings already shown.

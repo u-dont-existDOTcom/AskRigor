@@ -331,6 +331,41 @@ describe("the final check signs the findings tied to a declared safety claim (ow
     expect(tiedPlaces(result)).toEqual(["1", "2"]);
   });
 
+  // The review of 12 Dec 2026 (finding 2): a later_inputs that arrives as text or as a list is dropped whole, so a safety
+  // list inside it was lost without a trace. A declaration is complete only as a top-level list kept whole, beside a
+  // later_inputs that is absent, null or a plain object without a safety list of its own.
+  /** The final check of a card of two findings with this top-level safety list and this later_inputs, as given. */
+  const checkWithLater = (topLevelClaims: SafetyClaim[] | undefined, laterInputs: unknown) => {
+    const base = withCommunitySkip(request(cardOf(SAFE, BENEFIT), topLevelClaims, DRAFT));
+    // The reading entries go at the top level, so the fixture keeps later_inputs exactly as given.
+    const call = (draft: string) => finalizeResearchUnwrapped(withSourceReading(
+      { ...base, answer_draft: draft, later_inputs: laterInputs }, { topLevel: true, check: OPTIONS }), OPTIONS);
+    return call([base.answer_draft, ...call(base.answer_draft!).caveats].join("\n\n"));
+  };
+
+  it("waits when a safety list sits inside a later_inputs sent as text or as a list, beside an empty top-level list", () => {
+    const text = checkWithLater([], JSON.stringify({ safety_claims: [SAFE_CLAIM] }));
+    expect(text.notes?.join(" ")).toContain("later_inputs: dropped");
+    expect(tiedPlaces(text)).toEqual(["1", "2"]);
+    const list = checkWithLater([], [{ safety_claims: [SAFE_CLAIM] }]);
+    expect(list.notes?.join(" ")).toContain("later_inputs: dropped");
+    expect(tiedPlaces(list)).toEqual(["1", "2"]);
+  });
+
+  it("waits whenever later_inputs carries a safety list of its own, or the top-level list is left out", () => {
+    // In a later_inputs object, beside an empty top-level list (GPT's case), even when that list is empty too.
+    expect(tiedPlaces(checkWithLater([], { safety_claims: [SAFE_CLAIM] }))).toEqual(["1", "2"]);
+    expect(tiedPlaces(checkWithLater([], { safety_claims: [] }))).toEqual(["1", "2"]);
+    // With no top-level list, in any form of later_inputs.
+    for (const later of [{ safety_claims: [SAFE_CLAIM] }, JSON.stringify({ safety_claims: [SAFE_CLAIM] }), null]) {
+      expect(tiedPlaces(checkWithLater(undefined, later)), JSON.stringify(later)).toEqual(["1", "2"]);
+    }
+    // A complete declaration beside a later_inputs that is null or holds other inputs ties as declared.
+    expect(tiedPlaces(checkWithLater([SAFE_CLAIM], null))).toEqual(["1"]);
+    expect(tiedPlaces(checkWithLater([SAFE_CLAIM], { findings_save: "on" }))).toEqual(["1"]);
+    expect(tiedPlaces(checkWithLater([], null))).toEqual([]);
+  });
+
   it("waits when a safety declaration was truncated at the list limit", () => {
     const claims = [...Array<SafetyClaim>(20).fill(UNSAFE_CLAIM), SAFE_CLAIM];
     expect(tiedPlaces(check(cardOf(SAFE, BENEFIT), claims))).toEqual(["1", "2"]);

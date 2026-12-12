@@ -113,3 +113,8 @@ without `safety_claims`, and quotes found only in different link forms.
   contrived call inside the input limits (five findings, 20 safety quotes of about 1,000 letters and a run of 30,000 of
   one letter in one paragraph) took about 6 seconds and now takes tens of milliseconds. No result changed; a test
   counts the searches.
+- **One rule for a complete declaration.** It is decided in one place, from the raw call: complete only when the
+  top-level `safety_claims` is a list, every entry of it was kept, and `later_inputs` is absent, null or a plain object
+  without a `safety_claims` of its own. Anything else makes every finding of the card wait. This replaces "Lost
+  declarations" above: a list inside a `later_inputs` sent as text or as a list, which is dropped whole, signed no tie,
+  and an empty list in `later_inputs` beside an empty top-level list now makes the card wait too.

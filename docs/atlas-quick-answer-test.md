@@ -10,7 +10,8 @@ shows on the pages at once, unreviewed and labelled "Not checked by supervisors 
 claim the answer declared (owner answer 490a with 2b, 10 December 2026: "a finding the AI declares as a safety claim
 (safe or unsafe, for a use or a group) waits for the daily quick-answer test, as every finding does today"). That one is
 kept with the reason in step 1, exactly as with the setting off, so step 1 finds it; so is every finding of a card whose
-finalization receipt is from before the tie was signed, or whose safety list lost an entry during parsing.
+finalization receipt is from before the tie was signed, or whose safety list didn't arrive whole as a top-level list
+beside a `later_inputs` that is absent, null or an object without a safety list of its own.
 A finding is tied when its `answer_quote` and a declared safety quote overlap in the displayed answer. The final check
 locates safety quotes using the declaration's whole-word check. If a safety quote is missing, the whole card waits.
 The check signs the tied findings in its receipt (`sfy`), and no word list or finding kind decides it.
