@@ -1,475 +1,381 @@
 # A Gram stain test on spinal fluid when acute meningitis is suspected
 
-The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies. AskRigor asks 12 questions: 2 about the panel's ties and 10 about how it worked.
+## What the guideline says
 
-For this advice, 4 are met and 8 are not (listed next). This says nothing about whether the advice itself is right.
-
-- Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Can't tell
-
-- Did anyone on the panel also run, or pay for, a study this advice rests on? — Can't tell
-
-- Does it say how and when the studies were searched for? — Not stated
-
-- Are each panel member's money ties published? — Not stated
-
-- Does it say who could vote and who stepped aside? — Not stated
-
-- Does it say who paid for the guideline and whether the payer could change it? — Not stated
-
-- Was it reviewed by outsiders, and are disagreements shown? — Not stated
-
-- Is there a plan to keep this advice up to date? — Not stated
-
-- AskRigor could not place this guideline on the scale, because what was published does not show enough about everyone involved.
-
-**Concern level: Can't tell (1 is the most concern, 5 the least)**
-
-What was published does not show which of the five levels applies.
-
-This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported). Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
-
-World Health Organization · 2025, A.2: first recommendation · Published 2025-04-10 · International · English. Last search for studies: AskRigor could not tell when the search for studies of this diagnostic test ended.
+The World Health Organization advises a Gram stain \[a dye test for bacteria\] on fluid from around the brain and spinal cord when acute meningitis \[sudden inflammation of their protective lining\] is suspected.
 
 > In individuals with suspected acute meningitis, Gram stain should be performed on cerebrospinal fluid samples.
 
-[Original guideline](<https://www.who.int/publications/i/item/9789240108042>)  [PDF p. 45](<#src-wording>)
-
-Who the advice is for: People with suspected acute community-acquired meningitis. How strongly the panel advises it: Strong recommendation for. How sure the panel says it is of the evidence: Moderate certainty of evidence.
-
-Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? **Can't tell**
-
-The 2019 work for Siemens may fall within the four years before the 2023 meetings. AskRigor did not establish the exact dates or signatures, or whether the products related to Gram stain. The institute received the payments, not the individual.
-
-Did anyone on the panel also run, or pay for, a study this advice rests on? **Can't tell**
-
-Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
-
-## How the panel worked
-
-- Does it say who the advice is for and which choices were compared? — Shown in the record. The recommendation says which sample to test, which test to use and who it is for. [PDF p. 45](<#src-wording>)
-- Does it say how and when the studies were searched for? — Not stated. The supporting recommendation names the studies. AskRigor did not verify when the search ended. [PDF p. 45](<#src-evidence>)
-- Does it weigh the benefits against the harms and the burden on patients? — Shown in the record. In one study the test identified 85% of cases (95% confidence interval 55–96%) and correctly ruled out disease in 99% of people without it. WHO cautions that the test can give wrong results. [PDF p. 45](<#src-evidence>)
-- Does it say how sure the panel is and how strongly it advises? — Shown in the record. The panel says which option it favours, how strongly it advises it and that it has moderate confidence in the evidence. [PDF p. 45](<#src-grade>)
-- Does it say how patients' own priorities were taken into account? — Shown in the record. The panel drew on a review of people’s experiences and views, including those of people affected by meningitis. [PDF p. 39](<#src-values>)
-- Are each panel member's money ties published? — Not stated. WHO published a summary. It does not show when every payment was made or how each relates to this test. [Annex 2, development group, row Tom Solomon](<#src-solomon>)
-- Does it say who could vote and who stepped aside? — Not stated. Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached. [PDF p. 40](<#src-vote>)
-- Does it say who paid for the guideline and whether the payer could change it? — Not stated. The guideline names one funder. AskRigor could not tell what the funder had the right to decide. [PDF p. 8](<#src-payer>)
-- Was it reviewed by outsiders, and are disagreements shown? — Not stated. WHO says it sent the advice to outsiders for comments. AskRigor could not verify whether anyone objected to the Gram stain advice or how the panel handled any objections. [PDF p. 41](<#src-outside>)
-- Is there a plan to keep the advice up to date? — Not stated. The guideline says what would prompt an update. AskRigor could not tell when the search for studies of the test ended. [PDF p. 94](<#src-update>)
-
-## Who wrote the advice, and who stepped aside
-
-AskRigor's note: AskRigor counts listed members in the decision unless the record says they did not take part in that decision. Each count below covers listed payments, including money or goods for a workplace, research or another recipient. A form may group several fees together. Amounts in a payment register may relate to a tie the person also reported on a form. Totals add only the amounts shown, separately for each currency.
-
-<details><summary>Taoufik Alsaadi — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Taoufik Alsaadi](<#src-member-alsaadi>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Taoufik Alsaadi](<#src-member-alsaadi>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Action Amos — Development group member with lived experience · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Action Amos](<#src-member-amos>) [PDF p. 40](<#src-vote>) [PDF p. 114](<#src-lived-1>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Action Amos](<#src-member-amos>) [PDF p. 40](<#src-vote>) [PDF p. 114](<#src-lived-1>)
-
-</details>
-
-<details><summary>Satinder Aneja — Development group co-chair · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Satinjar Aneja (co-chair)](<#src-member-aneja>) [PDF p. 40](<#src-vote>) [PDF p. 114](<#src-chair>) [Annex 2, development group, row Satinjar Aneja (co-chair)](<#src-register>)
-- The roster says Satinder; the disclosure annex says Satinjar. Both name the co-chair. The record does not give a decision-specific ballot. AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Satinjar Aneja (co-chair)](<#src-member-aneja>) [PDF p. 40](<#src-vote>) [PDF p. 114](<#src-chair>) [Annex 2, development group, row Satinjar Aneja (co-chair)](<#src-register>)
-
-</details>
-
-<details><summary>Matthijs Brouwer — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Matthijs Brouwer](<#src-member-brouwer>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Matthijs Brouwer](<#src-member-brouwer>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Chahnez Charfi Triki — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Chahnez Charfi Triki](<#src-member-triki>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Chahnez Charfi Triki](<#src-member-triki>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Adam Cohen — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Adam Cohen](<#src-member-cohen>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Adam Cohen](<#src-member-cohen>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Matthew Coldiron — Development group co-chair · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Matthew Coldiron](<#src-member-coldiron>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Matthew Coldiron](<#src-member-coldiron>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Isabel Elicer — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Isabel Elicer](<#src-member-elicer>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Isabel Elicer](<#src-member-elicer>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Nora Groce — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Nora Groce](<#src-member-groce>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Nora Groce](<#src-member-groce>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Mariam Hassan — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Mariam Hassan](<#src-member-hassan>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Mariam Hassan](<#src-member-hassan>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Robert Heyderman — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Robert Heyderman](<#src-member-heyderman>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Robert Heyderman](<#src-member-heyderman>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Angelina Kakooza Mwesige — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Angelina Kakooza Mwesige](<#src-member-mwesige>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Angelina Kakooza Mwesige](<#src-member-mwesige>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Hanan Khalil — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Hanan Khalil](<#src-member-khalil>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Hanan Khalil](<#src-member-khalil>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Andy Marso — Development group member with lived experience · 1 payment listed · USD 500.00 (US Dollar)</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Andy Marso](<#src-member-marso>) [PDF p. 40](<#src-vote>) [PDF p. 115](<#src-lived-13>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Andy Marso](<#src-member-marso>) [PDF p. 40](<#src-vote>) [PDF p. 115](<#src-lived-13>)
-- Andy Marso — other link to the subject. Company or study: Community Care Network of Kansas. Dates: June 2022. USD 500. Training talk on immunization for a nonprofit. About the same illness or treatment as this advice: No. In the years the guideline's makers asked members to report: Yes. Source AskRigor checked: The publisher’s record of interests. [Annex 2, development group, row Andy Marso](<#src-nonprofit>) [Annex 2, development group, row Andy Marso](<#src-member-marso>) [PDF p. 40](<#src-vote>) [PDF p. 115](<#src-lived-13>)
-
-</details>
-
-<details><summary>Kate MacKinnon Milner — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Kate MacKinnon Milner](<#src-member-milner>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Kate MacKinnon Milner](<#src-member-milner>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Charles Newton — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Charles Newton](<#src-member-newton>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Charles Newton](<#src-member-newton>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Njideka Okubadejo — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Njideka Okubadejo](<#src-member-okubadejo>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Njideka Okubadejo](<#src-member-okubadejo>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Pierre Ongolo Zogo — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Pierre Ongolo Zogo](<#src-member-zogo>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Pierre Ongolo Zogo](<#src-member-zogo>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Armel Poda — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Armel Poda](<#src-member-poda>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Armel Poda](<#src-member-poda>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Kameshwar Prasad — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Kameshwar Prasad](<#src-member-prasad>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Kameshwar Prasad](<#src-member-prasad>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Paula Reges — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Paula Reges](<#src-member-reges>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Paula Reges](<#src-member-reges>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>James Sejvar — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row James Sejvar](<#src-member-sejvar>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row James Sejvar](<#src-member-sejvar>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Pratibha Singhi — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Pratibha Singhi](<#src-member-singhi>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Pratibha Singhi](<#src-member-singhi>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Tom Solomon — Development group member · 3 payments listed · 3 with amount unknown</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Tom Solomon](<#src-member-solomon>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Tom Solomon](<#src-member-solomon>) [PDF p. 40](<#src-vote>)
-- Tom Solomon — paid to the person (money, travel, meals or gifts). Company or study: Siemens. Dates: 2018 and 2019; months absent. Amount unknown. Diagnostics advisory work; whether products intersected specifically with Gram stain was not established. About the same illness or treatment as this advice: Can't tell. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The publisher’s record of interests. [Annex 2, development group, row Tom Solomon](<#src-solomon>) [Annex 2, development group, row Tom Solomon](<#src-member-solomon>) [PDF p. 40](<#src-vote>)
-- Tom Solomon — paid to the person's employer (for example for a study the person runs). Company or study: Innova, CSL Seqirus, Aviva and DAM Health. Dates: Director since September 2021; dates of payments absent. Amount unknown. Funding to The Pandemic Institute, of which he was unpaid director. About the same illness or treatment as this advice: Can't tell. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The publisher’s record of interests. [Annex 2, development group, row Tom Solomon](<#src-institution>) [Annex 2, development group, row Tom Solomon](<#src-member-solomon>) [PDF p. 40](<#src-vote>)
-- Tom Solomon — paid to the person (money, travel, meals or gifts). Company or study: GSK. Dates: 2015. Amount unknown. Ebola vaccine programme advice. About the same illness or treatment as this advice: No. In the years the guideline's makers asked members to report: No. Source AskRigor checked: The publisher’s record of interests. [Annex 2, development group, row Tom Solomon](<#src-vaccine-advice>) [Annex 2, development group, row Tom Solomon](<#src-member-solomon>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Kevin Tan — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Kevin Tan](<#src-member-tan>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Kevin Tan](<#src-member-tan>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-<details><summary>Mekonnen Teferi — Development group member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [Annex 2, development group, row Mekonnen Teferi](<#src-member-teferi>) [PDF p. 40](<#src-vote>)
-- AskRigor read the whole form on which this person reported payments: no. [Annex 2, development group, row Mekonnen Teferi](<#src-member-teferi>) [PDF p. 40](<#src-vote>)
-
-</details>
-
-## Who paid for the guideline, and what say they had
-
-- French Ministry for Europe and Foreign Affairs. Financed guideline development. Its role in choosing or approving the recommendation was not specified. Gains directly if the advice is followed: Can't tell. Could benefit indirectly if the advice is followed: Can't tell. [PDF p. 8](<#src-payer>)
-
-## What AskRigor was able to read
-
-- Years the guideline's makers asked members to report: WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.
-- The list of panel members, with its leaders and patient members — Complete. Annex 2 lists the 26 members who wrote the advice, including the group leaders. It lists the outside reviewers separately. [Annex 2, development group, row Satinjar Aneja (co-chair)](<#src-register>) [PDF p. 114](<#src-chair>)
-- Payments to panel members from companies — Incomplete. The 2019 work for Siemens may fall within the four years before the 2023 meetings. AskRigor did not establish the exact dates or signatures, or whether the products related to Gram stain. The institute received the payments, not the individual. [Annex 2, development group, row Tom Solomon](<#src-solomon>) [Annex 2, development group, row Tom Solomon](<#src-institution>) [PDF p. 2](<#src-declaration-window>)
-- Panel members' roles in the studies the advice rests on — Incomplete. AskRigor could not identify every link between panel members and the people who ran or funded the studies of the test. [PDF p. 45](<#src-evidence>)
-- Other personal interests — Incomplete. The publisher had given advice on this before. AskRigor could not find complete information about each member’s earlier views and earnings. [p. 2, CSF investigations comparison](<#src-earlier>)
-- Who paid for the guideline — Incomplete. The guideline names the ministry. AskRigor could not find a statement saying what it had the right to decide. [PDF p. 8](<#src-payer>)
-- Payments in the three years before the guideline was published (the same window for every guideline) — Incomplete. The older Siemens and GSK roles fall outside April 2022–April 2025. AskRigor could not find the dates of payments to the institute or check all payments for each person. [Annex 2, development group, row Tom Solomon](<#src-solomon>) [Annex 2, development group, row Tom Solomon](<#src-institution>)
-
-## Other personal interests
-
-- World Health Organization had already given the same advice before: Yes. WHO’s own comparison lists the spinal fluid Gram stain test in both its earlier AWaRe book and this guideline. [p. 2, CSF investigations comparison](<#src-earlier>)
-- WHO had already listed examining spinal fluid under a microscope in its antibiotic book. AskRigor could not tell how much each person earned from this work or what each had said publicly about this test. [p. 2, CSF investigations comparison](<#src-earlier>)
-
-## The research summaries and studies the advice rests on
-
-AskRigor has no details to list here.
-
-## What was not checked
-
-- AskRigor could not open the PDF in WHO’s IRIS library. It read a free copy of WHO’s PDF and the list of interests on NCBI Bookshelf. It could not find individual forms or votes for this recommendation.
-- CMS Open Payments, the US government register of payments from health companies, covers only part of this international group. AskRigor could not verify a relevant payment in its searches of US general payments for 2020–2023.
-
-## When AskRigor checked this page
-
-- 2026-12-12 — For the pilot, AskRigor first checked the public advice and selected supporting records.
-- 2026-12-12 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.
-
-## Source quotations
-
-<details><summary>Read the source quotations</summary>
-
-<a id="src-edition"></a>
-
-“10 April 2025” [Issuer catalogue, publication date](<https://www.who.int/publications/i/item/9789240108042>) · AskRigor opened the source · Read part of the text · checked 2026-12-12.
-
-<a id="src-declaration-window"></a>
-
-“Within the past 4 years” [PDF p. 2](<https://cdn.who.int/media/docs/default-source/ethics/doi-en-form-blank.pdf#page=2>) · AskRigor opened the source · Read part of the text · checked 2026-12-12.
-
-<a id="src-wording"></a>
-
-“Gram stain should be performed on cerebrospinal fluid samples.” [PDF p. 45](<https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=45>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240108042>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-evidence"></a>
-
-“27 studies addressing the diagnostic accuracy” [PDF p. 45](<https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=45>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240108042>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-harm"></a>
-
-“none of these tests can be used alone” [PDF p. 46](<https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=46>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240108042>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-grade"></a>
-
-“Strong recommendation. Moderate certainty of evidence.” [PDF p. 45](<https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=45>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240108042>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-values"></a>
-
-“end users’ values and experiences” [PDF p. 39](<https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=39>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240108042>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-vote"></a>
-
-“more than two thirds of the participants” [PDF p. 40](<https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=40>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240108042>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-outside"></a>
-
-“All comments from the GDG, WHO Steering Group” [PDF p. 41](<https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=41>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240108042>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-payer"></a>
-
-“Ministry for Europe and Foreign Affairs” [PDF p. 8](<https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=8>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240108042>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-update"></a>
-
-“will continue to monitor research developments” [PDF p. 94](<https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=94>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240108042>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-chair"></a>
-
-“Satinder Aneja (co-chair) Lady Hardinge Medical College New Delhi, India South-East Asia Paediatric neurology” [PDF p. 114](<https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=114>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240108042>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-register"></a>
-
-“Satinjar Aneja (co-chair) None No conflict of interest identified” [Annex 2, development group, row Satinjar Aneja (co-chair)](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-roles"></a>
-
-“Person with lived experience” [PDF p. 115](<https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=115>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240108042>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-solomon"></a>
-
-“Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified” [Annex 2, development group, row Tom Solomon](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-institution"></a>
-
-“Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified” [Annex 2, development group, row Tom Solomon](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-nonprofit"></a>
-
-“Andy Marso Paid US$ 500 by the Community Care Network of Kansas (a non-profit group for primary care and safety net clinics) in June 2022 to speak at the training on “Immunizations: It takes all of us”. No conflict of interest identified” [Annex 2, development group, row Andy Marso](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-earlier"></a>
-
-“Microscopy (Gram stain)” [p. 2, CSF investigations comparison](<https://cdn.who.int/media/docs/default-source/antimicrobial-resistance/surveillance--prevention---control-%28spc%29/control---response-strategies-%28csr%29/meningitis.pdf#page=2>) · AskRigor opened the source · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-alsaadi"></a>
-
-“Taoufik Alsaadi None No conflict of interest identified” [Annex 2, development group, row Taoufik Alsaadi](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-amos"></a>
-
-“Action Amos None No conflict of interest identified” [Annex 2, development group, row Action Amos](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-lived-1"></a>
-
-“Action Amos International Bureau of Epilepsy Blantyre, Malawi Africa Person with lived experience Epilepsy and disability” [PDF p. 114](<https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=114>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240108042>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-aneja"></a>
-
-“Satinjar Aneja (co-chair) None No conflict of interest identified” [Annex 2, development group, row Satinjar Aneja (co-chair)](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-brouwer"></a>
-
-“Matthijs Brouwer None No conflict of interest identified” [Annex 2, development group, row Matthijs Brouwer](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-triki"></a>
-
-“Chahnez Charfi Triki None No conflict of interest identified” [Annex 2, development group, row Chahnez Charfi Triki](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-cohen"></a>
-
-“Adam Cohen None No conflict of interest identified” [Annex 2, development group, row Adam Cohen](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-coldiron"></a>
-
-“Matthew Coldiron (co-chair) None No conflict of interest identified” [Annex 2, development group, row Matthew Coldiron](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-elicer"></a>
-
-“Isabel Elicer None No conflict of interest identified” [Annex 2, development group, row Isabel Elicer](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-groce"></a>
-
-“Nora Groce None No conflict of interest identified” [Annex 2, development group, row Nora Groce](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-hassan"></a>
-
-“Mariam Hassan None No conflict of interest identified” [Annex 2, development group, row Mariam Hassan](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-heyderman"></a>
-
-“Robert Heyderman None No conflict of interest identified” [Annex 2, development group, row Robert Heyderman](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-mwesige"></a>
-
-“Angelina Kakooza Mwesige None No conflict of interest identified” [Annex 2, development group, row Angelina Kakooza Mwesige](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-khalil"></a>
-
-“Hanan Khalil None No conflict of interest identified” [Annex 2, development group, row Hanan Khalil](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-marso"></a>
-
-“Andy Marso Paid US$ 500 by the Community Care Network of Kansas (a non-profit group for primary care and safety net clinics) in June 2022 to speak at the training on “Immunizations: It takes all of us”. No conflict of interest identified” [Annex 2, development group, row Andy Marso](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-lived-13"></a>
-
-“Andy Marso American Academy of Family Physicians Kansas, USA Americas Person with lived experience” [PDF p. 115](<https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=115>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240108042>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-milner"></a>
-
-“Kate MacKinnon Milner None No conflict of interest identified” [Annex 2, development group, row Kate MacKinnon Milner](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-newton"></a>
-
-“Charles Newton None No conflict of interest identified” [Annex 2, development group, row Charles Newton](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-okubadejo"></a>
-
-“Njideka Okubadejo None No conflict of interest identified” [Annex 2, development group, row Njideka Okubadejo](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-zogo"></a>
-
-“Pierre Ongolo Zogo None No conflict of interest identified” [Annex 2, development group, row Pierre Ongolo Zogo](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-poda"></a>
-
-“Armel Poda None No conflict of interest identified” [Annex 2, development group, row Armel Poda](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-prasad"></a>
-
-“Kameshwar Prasad None No conflict of interest identified” [Annex 2, development group, row Kameshwar Prasad](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-reges"></a>
-
-“Paula Reges None No conflict of interest identified” [Annex 2, development group, row Paula Reges](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-sejvar"></a>
-
-“James Sejvar None No conflict of interest identified” [Annex 2, development group, row James Sejvar](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-singhi"></a>
-
-“Pratibha Singhi None No conflict of interest identified” [Annex 2, development group, row Pratibha Singhi](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-solomon"></a>
-
-“Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified” [Annex 2, development group, row Tom Solomon](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-tan"></a>
-
-“Kevin Tan None No conflict of interest identified” [Annex 2, development group, row Kevin Tan](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-teferi"></a>
-
-“Mekonnen Teferi None No conflict of interest identified” [Annex 2, development group, row Mekonnen Teferi](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-vaccine-advice"></a>
-
-“Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified” [Annex 2, development group, row Tom Solomon](<https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-</details>
+<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-wording">PDF p. 45</a></li></ul></details>
+
+## What this page is
+
+<p>AskRigor checked how this advice was made: who wrote it, what money or research links they reported, and what the makers published about how they worked. It did not check whether the advice is right, and it is not telling you to follow the guideline or not to.</p>
+
+## The 12 things AskRigor looks for
+
+<p>Of the 12 things AskRigor looks for, the published record shows 4. It does not show 8.</p><ol class="guideline-checks">
+<li><strong>No panel member was paid personally by a health company in the years members had to report.</strong> <em>Can&#39;t tell from what was published</em>. The records do not show whether advisory work in 2019 fell within the period members had to report.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
+<li><a href="#src-chair">PDF p. 114</a></li></ul></details></li>
+<li><strong>No panel member had a role in running or funding a study the panel used to make this recommendation.</strong> <em>Can&#39;t tell from what was published</em>. AskRigor could not identify every link between panel members and the people who ran or funded the studies of the test.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
+<li><strong>The guideline says who the advice is for and which choices the panel compared.</strong> <em>Shown</em>. The recommendation says which sample to test, which test to use and who it is for.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-wording">PDF p. 45</a></li></ul></details></li>
+<li><strong>It explains how and when the panel looked for studies.</strong> <em>Can&#39;t tell from what was published</em>. The supporting recommendation names the studies. AskRigor did not verify when the search ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
+<li><strong>It weighs benefits, harms and what the choices demand of patients.</strong> <em>Shown</em>. In one study the test identified 85% of cases (95% confidence interval 55–96%) and correctly ruled out disease in 99% of people without it. WHO cautions that the test can give wrong results.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
+<li><strong>It says how sure the panel is of the evidence and how strongly it advises.</strong> <em>Shown</em>. The panel says which option it favours, how strongly it advises it and that it has moderate confidence in the evidence.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-grade">PDF p. 45</a></li></ul></details></li>
+<li><strong>It explains how patients’ priorities shaped the advice.</strong> <em>Shown</em>. The panel drew on a review of people’s experiences and views, including those of people affected by meningitis.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-values">PDF p. 39</a></li></ul></details></li>
+<li><strong>It publishes the money links each panel member reported.</strong> <em>Can&#39;t tell from what was published</em>. WHO published a summary. It does not show when every payment was made or how each relates to this test.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
+<li><strong>It says who could vote and who stepped aside from this decision.</strong> <em>Can&#39;t tell from what was published</em>. Only members of the group that wrote the guideline could vote. AskRigor could not tell who took part in this decision, how they voted or what agreement they reached.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li><strong>It names the funder and shows that the funder did not shape the advice.</strong> <em>Can&#39;t tell from what was published</em>. The guideline names one funder. AskRigor could not tell what the funder had the right to decide.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
+<li><strong>It shows how people outside the panel reviewed the advice and how disagreements were handled.</strong> <em>Can&#39;t tell from what was published</em>. WHO says it sent the advice to outsiders for comments. AskRigor could not verify whether anyone objected to the Gram stain advice or how the panel handled any objections.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-outside">PDF p. 41</a></li></ul></details></li>
+<li><strong>It gives a plan for keeping the advice up to date.</strong> <em>Can&#39;t tell from what was published</em>. The guideline says what would prompt an update. AskRigor could not tell when the search for studies of the test ended.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-update">PDF p. 94</a></li></ul></details></li></ol>
+
+## Money and research links: the five steps
+
+<p>The steps run from most concern to least concern about links that could influence how the advice was made. A direct link can be a personal company payment related to the advice or a role running or funding a study the panel used.</p><ol class="guideline-scale"><li>Direct link at the top — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link on the panel — a member has a direct link and is counted in the decision, or stepped aside from deciding without a recorded withdrawal from the discussion.</li><li>Indirect link — a funder could benefit indirectly, or a member counted in the decision or discussion has another link, such as company support for their workplace.</li><li>Links kept out of the discussion and decision — every member with a link stepped aside from both, and none was a panel leader.</li><li>No link found under these rules — the records checked cover the panel and its funders.</li></ol><p><strong class="step-0">Can&#39;t tell from what was published</strong></p><p><strong>The record gives years for paid company work but does not establish whether it fell within the reporting period or concerned this test. Other links to the studies and the funder’s role are also uncertain.</strong></p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-evidence">PDF p. 45</a></li>
+<li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li>
+<li><a href="#src-payer">PDF p. 8</a></li></ul></details>
+
+## Who the step rests on
+
+<p>0 people or funders. The records do not establish a step.</p><p>A link like this is a reason to read more carefully; it is not proof that the advice is wrong, and it does not mean the person did anything wrong.</p>
+
+## The full record
+
+### About this recommendation
+
+<p>World Health Organization · 2025, A.2: first recommendation · Published 10 April 2025 · International · English. Last search for studies: AskRigor could not tell when the search for studies of this diagnostic test ended.</p><p>This covers people with suspected acute meningitis acquired outside hospital. The panel advises strongly in favour of the test and has moderate confidence in the evidence.</p><p>Checked by AskRigor on 12 December 2026. Next check by 12 March 2027. </p><p><a href="https://www.who.int/publications/i/item/9789240108042">Original guideline</a></p>
+
+### Every panel member and their reported links
+
+<p>AskRigor read the published summary of members’ interests. It did not find individual signed forms or signing dates. The 2019 work for Siemens may fall within the four years before the 2023 meetings. AskRigor did not establish the exact dates or signatures, or whether the products related to Gram stain. The institute received the payments, not the individual.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part.</p><p>The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Taoufik Alsaadi — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-alsaadi">Annex 2, development group, row Taoufik Alsaadi</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-alsaadi">Annex 2, development group, row Taoufik Alsaadi</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Action Amos — Development group member with lived experience · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-member-amos">Annex 2, development group, row Action Amos</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li>
+<li><a href="#src-lived-1">PDF p. 114</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-member-amos">Annex 2, development group, row Action Amos</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li>
+<li><a href="#src-lived-1">PDF p. 114</a></li></ul></details></li></ul></details><details><summary>Satinder Aneja — Development group co-chair · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-aneja">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li>
+<li><a href="#src-chair">PDF p. 114</a></li>
+<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li></ul></details></li>
+<li>The roster says Satinder; the disclosure annex says Satinjar. Both name the co-chair. The record does not give a decision-specific ballot.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-aneja">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li>
+<li><a href="#src-chair">PDF p. 114</a></li>
+<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li></ul></details></li></ul></details><details><summary>Matthijs Brouwer — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-brouwer">Annex 2, development group, row Matthijs Brouwer</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-brouwer">Annex 2, development group, row Matthijs Brouwer</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Chahnez Charfi Triki — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-triki">Annex 2, development group, row Chahnez Charfi Triki</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-triki">Annex 2, development group, row Chahnez Charfi Triki</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Adam Cohen — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-cohen">Annex 2, development group, row Adam Cohen</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-cohen">Annex 2, development group, row Adam Cohen</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Matthew Coldiron — Development group co-chair · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-coldiron">Annex 2, development group, row Matthew Coldiron</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-coldiron">Annex 2, development group, row Matthew Coldiron</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Isabel Elicer — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-elicer">Annex 2, development group, row Isabel Elicer</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-elicer">Annex 2, development group, row Isabel Elicer</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Nora Groce — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-groce">Annex 2, development group, row Nora Groce</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-groce">Annex 2, development group, row Nora Groce</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Mariam Hassan — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-hassan">Annex 2, development group, row Mariam Hassan</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-hassan">Annex 2, development group, row Mariam Hassan</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Robert Heyderman — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-heyderman">Annex 2, development group, row Robert Heyderman</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-heyderman">Annex 2, development group, row Robert Heyderman</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Angelina Kakooza Mwesige — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-mwesige">Annex 2, development group, row Angelina Kakooza Mwesige</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-mwesige">Annex 2, development group, row Angelina Kakooza Mwesige</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Hanan Khalil — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-khalil">Annex 2, development group, row Hanan Khalil</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-khalil">Annex 2, development group, row Hanan Khalil</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Andy Marso — Development group member with lived experience · 1 payment listed · USD 500.00 (US Dollar)</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-member-marso">Annex 2, development group, row Andy Marso</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li>
+<li><a href="#src-lived-13">PDF p. 115</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-member-marso">Annex 2, development group, row Andy Marso</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li>
+<li><a href="#src-lived-13">PDF p. 115</a></li></ul></details></li>
+<li>Andy Marso — other link to the subject. Company, organisation or study: Community Care Network of Kansas. Dates: June 2022.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li>
+<li><a href="#src-member-marso">Annex 2, development group, row Andy Marso</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li>
+<li><a href="#src-lived-13">PDF p. 115</a></li></ul></details></li>
+<li>The published list of interests says: “Andy Marso Paid US$ 500 by the Community Care Network of Kansas (a non-profit group for primary care and safety net clinics) in June 2022 to speak at the training on “Immunizations: It takes all of us”. No conflict of interest identified”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li></ul></details></li>
+<li>Training talk on immunization for a nonprofit.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li></ul></details></li>
+<li>USD 500<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li></ul></details></li>
+<li>About the same illness or treatment: No. Within the reporting period: Yes. AskRigor checked: The publisher’s record of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-nonprofit">Annex 2, development group, row Andy Marso</a></li></ul></details></li></ul></details><details><summary>Kate MacKinnon Milner — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-milner">Annex 2, development group, row Kate MacKinnon Milner</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-milner">Annex 2, development group, row Kate MacKinnon Milner</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Charles Newton — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-newton">Annex 2, development group, row Charles Newton</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-newton">Annex 2, development group, row Charles Newton</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Njideka Okubadejo — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-okubadejo">Annex 2, development group, row Njideka Okubadejo</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-okubadejo">Annex 2, development group, row Njideka Okubadejo</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Pierre Ongolo Zogo — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-zogo">Annex 2, development group, row Pierre Ongolo Zogo</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-zogo">Annex 2, development group, row Pierre Ongolo Zogo</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Armel Poda — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-poda">Annex 2, development group, row Armel Poda</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-poda">Annex 2, development group, row Armel Poda</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Kameshwar Prasad — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-prasad">Annex 2, development group, row Kameshwar Prasad</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-prasad">Annex 2, development group, row Kameshwar Prasad</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Paula Reges — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-reges">Annex 2, development group, row Paula Reges</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-reges">Annex 2, development group, row Paula Reges</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>James Sejvar — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-sejvar">Annex 2, development group, row James Sejvar</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-sejvar">Annex 2, development group, row James Sejvar</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Pratibha Singhi — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-singhi">Annex 2, development group, row Pratibha Singhi</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-singhi">Annex 2, development group, row Pratibha Singhi</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Tom Solomon — Development group member · 3 payments listed · 3 with amount unknown</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>Tom Solomon — paid to the person (money, travel, meals or gifts). Company, organisation or study: Siemens. Dates: 2018 and 2019; months absent.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The published list of interests says: “Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
+<li>Diagnostics advisory work; whether products intersected specifically with Gram stain was not established.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
+<li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
+<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: The publisher’s record of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
+<li>Tom Solomon — paid to the person&#39;s employer (for example for a study the person runs). Company, organisation or study: Innova, CSL Seqirus, Aviva and DAM Health. Dates: Director since September 2021; dates of payments absent.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The published list of interests says: “Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
+<li>Funding to The Pandemic Institute, of which he was unpaid director.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
+<li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
+<li>About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: The publisher’s record of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
+<li>Tom Solomon — paid to the person (money, travel, meals or gifts). Company, organisation or study: GSK. Dates: 2015.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-member-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The published list of interests says: “Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
+<li>Ebola vaccine programme advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
+<li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li>
+<li>About the same illness or treatment: No. Within the reporting period: No. AskRigor checked: The publisher’s record of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-vaccine-advice">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul></details><details><summary>Kevin Tan — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-tan">Annex 2, development group, row Kevin Tan</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-tan">Annex 2, development group, row Kevin Tan</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details><details><summary>Mekonnen Teferi — Development group member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-teferi">Annex 2, development group, row Mekonnen Teferi</a></li>
+<li><a href="#src-vote">PDF p. 40</a></li></ul></details></li></ul></details>
+
+### Who paid for the guideline, and what say they had
+
+<ul>
+<li>French Ministry for Europe and Foreign Affairs. Financed guideline development. Its role in choosing or approving the recommendation was not specified. Gains directly if the advice is followed: Can&#39;t tell. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li></ul>
+
+### What AskRigor was able to check
+
+<ul>
+<li>WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.</li>
+<li>Who was on the panel — Complete. Annex 2 lists the 26 members who wrote the advice, including the group leaders. It lists the outside reviewers separately.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-register">Annex 2, development group, row Satinjar Aneja (co-chair)</a></li>
+<li><a href="#src-chair">PDF p. 114</a></li></ul></details></li>
+<li>Members’ roles in studies — Incomplete. AskRigor could not identify every link between panel members and the people who ran or funded the studies of the test.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-evidence">PDF p. 45</a></li></ul></details></li>
+<li>Members’ other links to the subject — Incomplete. The publisher had given advice on this before. AskRigor could not find complete information about each member’s earlier views and earnings.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li></ul></details></li>
+<li>Who funded or controlled the work — Incomplete. The guideline names the ministry. AskRigor could not find a statement saying what it had the right to decide.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-payer">PDF p. 8</a></li></ul></details></li>
+<li>Payments in the three years before publication — Incomplete. The older Siemens and GSK roles fall outside April 2022–April 2025. AskRigor could not find the dates of payments to the institute or check all payments for each person.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-solomon">Annex 2, development group, row Tom Solomon</a></li>
+<li><a href="#src-institution">Annex 2, development group, row Tom Solomon</a></li></ul></details></li></ul>
+
+### Earlier advice and other links
+
+<ul>
+<li>World Health Organization had already given the same advice: Yes. WHO’s own comparison lists the spinal fluid Gram stain test in both its earlier AWaRe book and this guideline.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li></ul></details></li>
+<li>WHO had already listed examining spinal fluid under a microscope in its antibiotic book. AskRigor could not tell how much each person earned from this work or what each had said publicly about this test.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-earlier">p. 2, CSF investigations comparison</a></li></ul></details></li></ul>
+
+### Gaps in the record
+
+<ul>
+<li>AskRigor could not open the PDF in WHO’s IRIS library. It read a free copy of WHO’s PDF and the list of interests on NCBI Bookshelf. It could not find individual forms or votes for this recommendation.</li>
+<li>CMS Open Payments, the US government register of payments from health companies, covers only part of this international group. AskRigor could not verify a relevant payment in its searches of US general payments for 2020–2023.</li></ul>
+
+### When AskRigor checked this page
+
+<ul>
+<li>12 December 2026 — For the pilot, AskRigor first checked the public advice and selected supporting records.</li>
+<li>12 December 2026 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.</li></ul>
+
+### Every source
+
+<ul>
+<li id="src-edition"><a href="https://www.who.int/publications/i/item/9789240108042">Issuer catalogue, publication date</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>10 April 2025</q></details></li>
+<li id="src-declaration-window"><a href="https://cdn.who.int/media/docs/default-source/ethics/doi-en-form-blank.pdf#page=2">PDF p. 2</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Within the past 4 years</q></details></li>
+<li id="src-wording"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=45">PDF p. 45</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Gram stain should be performed on cerebrospinal fluid samples.</q></details></li>
+<li id="src-evidence"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=45">PDF p. 45</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>27 studies addressing the diagnostic accuracy</q></details></li>
+<li id="src-harm"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=46">PDF p. 46</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>none of these tests can be used alone</q></details></li>
+<li id="src-grade"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=45">PDF p. 45</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Strong recommendation. Moderate certainty of evidence.</q></details></li>
+<li id="src-values"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=39">PDF p. 39</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>end users’ values and experiences</q></details></li>
+<li id="src-vote"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=40">PDF p. 40</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>more than two thirds of the participants</q></details></li>
+<li id="src-outside"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=41">PDF p. 41</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>All comments from the GDG, WHO Steering Group</q></details></li>
+<li id="src-payer"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=8">PDF p. 8</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Ministry for Europe and Foreign Affairs</q></details></li>
+<li id="src-update"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=94">PDF p. 94</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>will continue to monitor research developments</q></details></li>
+<li id="src-chair"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=114">PDF p. 114</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Satinder Aneja (co-chair) Lady Hardinge Medical College New Delhi, India South-East Asia Paediatric neurology</q></details></li>
+<li id="src-register"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Satinjar Aneja (co-chair)</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Satinjar Aneja (co-chair) None No conflict of interest identified</q></details></li>
+<li id="src-roles"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=115">PDF p. 115</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Person with lived experience</q></details></li>
+<li id="src-solomon"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Tom Solomon</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified</q></details></li>
+<li id="src-institution"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Tom Solomon</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified</q></details></li>
+<li id="src-nonprofit"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Andy Marso</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Andy Marso Paid US$ 500 by the Community Care Network of Kansas (a non-profit group for primary care and safety net clinics) in June 2022 to speak at the training on “Immunizations: It takes all of us”. No conflict of interest identified</q></details></li>
+<li id="src-earlier"><a href="https://cdn.who.int/media/docs/default-source/antimicrobial-resistance/surveillance--prevention---control-%28spc%29/control---response-strategies-%28csr%29/meningitis.pdf#page=2">p. 2, CSF investigations comparison</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Microscopy (Gram stain)</q></details></li>
+<li id="src-member-alsaadi"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Taoufik Alsaadi</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Taoufik Alsaadi None No conflict of interest identified</q></details></li>
+<li id="src-member-amos"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Action Amos</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Action Amos None No conflict of interest identified</q></details></li>
+<li id="src-lived-1"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=114">PDF p. 114</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Action Amos International Bureau of Epilepsy Blantyre, Malawi Africa Person with lived experience Epilepsy and disability</q></details></li>
+<li id="src-member-aneja"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Satinjar Aneja (co-chair)</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Satinjar Aneja (co-chair) None No conflict of interest identified</q></details></li>
+<li id="src-member-brouwer"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Matthijs Brouwer</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Matthijs Brouwer None No conflict of interest identified</q></details></li>
+<li id="src-member-triki"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Chahnez Charfi Triki</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Chahnez Charfi Triki None No conflict of interest identified</q></details></li>
+<li id="src-member-cohen"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Adam Cohen</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Adam Cohen None No conflict of interest identified</q></details></li>
+<li id="src-member-coldiron"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Matthew Coldiron</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Matthew Coldiron (co-chair) None No conflict of interest identified</q></details></li>
+<li id="src-member-elicer"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Isabel Elicer</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Isabel Elicer None No conflict of interest identified</q></details></li>
+<li id="src-member-groce"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Nora Groce</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Nora Groce None No conflict of interest identified</q></details></li>
+<li id="src-member-hassan"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Mariam Hassan</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Mariam Hassan None No conflict of interest identified</q></details></li>
+<li id="src-member-heyderman"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Robert Heyderman</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Robert Heyderman None No conflict of interest identified</q></details></li>
+<li id="src-member-mwesige"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Angelina Kakooza Mwesige</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Angelina Kakooza Mwesige None No conflict of interest identified</q></details></li>
+<li id="src-member-khalil"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Hanan Khalil</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Hanan Khalil None No conflict of interest identified</q></details></li>
+<li id="src-member-marso"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Andy Marso</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Andy Marso Paid US$ 500 by the Community Care Network of Kansas (a non-profit group for primary care and safety net clinics) in June 2022 to speak at the training on “Immunizations: It takes all of us”. No conflict of interest identified</q></details></li>
+<li id="src-lived-13"><a href="https://fepimcti.org/wp-content/uploads/2025/09/WHO-guidelines-diagn-treatm-care-meningitis-eng.pdf#page=115">PDF p. 115</a> · <a href="https://www.who.int/publications/i/item/9789240108042">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Andy Marso American Academy of Family Physicians Kansas, USA Americas Person with lived experience</q></details></li>
+<li id="src-member-milner"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Kate MacKinnon Milner</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Kate MacKinnon Milner None No conflict of interest identified</q></details></li>
+<li id="src-member-newton"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Charles Newton</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Charles Newton None No conflict of interest identified</q></details></li>
+<li id="src-member-okubadejo"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Njideka Okubadejo</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Njideka Okubadejo None No conflict of interest identified</q></details></li>
+<li id="src-member-zogo"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Pierre Ongolo Zogo</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Pierre Ongolo Zogo None No conflict of interest identified</q></details></li>
+<li id="src-member-poda"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Armel Poda</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Armel Poda None No conflict of interest identified</q></details></li>
+<li id="src-member-prasad"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Kameshwar Prasad</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Kameshwar Prasad None No conflict of interest identified</q></details></li>
+<li id="src-member-reges"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Paula Reges</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Paula Reges None No conflict of interest identified</q></details></li>
+<li id="src-member-sejvar"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row James Sejvar</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>James Sejvar None No conflict of interest identified</q></details></li>
+<li id="src-member-singhi"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Pratibha Singhi</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Pratibha Singhi None No conflict of interest identified</q></details></li>
+<li id="src-member-solomon"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Tom Solomon</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified</q></details></li>
+<li id="src-member-tan"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Kevin Tan</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Kevin Tan None No conflict of interest identified</q></details></li>
+<li id="src-member-teferi"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Mekonnen Teferi</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Mekonnen Teferi None No conflict of interest identified</q></details></li>
+<li id="src-vaccine-advice"><a href="https://www.ncbi.nlm.nih.gov/sites/books/NBK614839/">Annex 2, development group, row Tom Solomon</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Tom Solomon Member of the Encephalitis Society (a charity focused on encephalitis awareness, support and research) since 1998 and President of the Encephalitis Society since 2019. Director of The Pandemic Institute (since September 2021), which has received funding from Innova, CSL Seqirus, Aviva and DAM Health (unpaid). Advisor to the GSK Ebola Vaccine programme in 2015 and the Siemens Diagnostic Programme in 2018 and 2019 (paid). Part of the Data Safety Monitoring Committee of the GSK Study to Evaluate the Safety and Immunogenicity of a Candidate Ebola Vaccine in Children GSK3390107A (ChAd3 EBO-Z) vaccine (unpaid). Chaired the Siemens Healthineers Clinical Advisory Board in 2018 and again in 2019 (paid). Co-Chaired the World Health Organization Covid Neuro Coalition task force in 2020 (unpaid) and sat on the United Kingdom of Great Britain and Northern Ireland Government’s Advisory Committee on Dangerous Pathogens (ACDP) between 2019 and 2023 (unpaid), and the Medicines and Healthcare products Regulatory Agency (MHRA) Expert Working Group on COVID-19 vaccines between 2020 and 2023 (paid). Advised the United Kingdom COVID-19 Therapeutics Advisory Panel (UK-CTAP) between 2020 and 2021 (unpaid). Member, COVID-19 Vaccines Benefit Risk Expert Working Group, for the Commission on Human Medicines (CHM) committee of the MHRA between 2020 and 2023 (paid). Committee Member of the Wellcome Trust Pathogen Biology and Disease Transmission Discovery Advisory Group (paid). No conflict of interest identified</q></details></li></ul>

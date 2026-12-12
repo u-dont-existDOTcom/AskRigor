@@ -1,331 +1,277 @@
 # Preventive blood transfusions during pregnancy for people with sickle-cell disease
 
-The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies. AskRigor asks 12 questions: 2 about the panel's ties and 10 about how it worked.
+## What the guideline says
 
-For this advice, 8 are met and 4 are not (listed next). This says nothing about whether the advice itself is right.
-
-- Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Can't tell
-
-- Did anyone on the panel also run, or pay for, a study this advice rests on? — Yes
-
-- Are each panel member's money ties published? — Not stated
-
-- Does it say who could vote and who stepped aside? — Not stated
-
-**Concern level 2 of 5 (1 is the most concern, 5 the least): someone involved in the decision had a direct link to a company or study**
-
-Eugene Oteng-Ntim — linked to a study this advice rests on. Chief investigator of the TAPS2 exchange-transfusion feasibility trial weighed by WHO. Company or study: National Institute for Health and Care Research. Dates: Trial published in 2024. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Yes. Source AskRigor checked: The publisher’s record of interests. [PDF p. 67](<#src-member-oteng-ntim>) [PDF p. 35](<#src-trial>) [ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row](<#src-trialrole>) [PDF p. 9](<#src-trialfund>)
-
-This level is based on a published link to the subject. AskRigor could not check every other possible tie.
-
-This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported). Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
-
-World Health Organization · 2025, recommendation 1e · Published 2025-06-19 · International · English. Last search for studies: 24 November 2023 for the commissioned review. WHO considered TAPS2 later.
+The World Health Organization says to consider preventive blood transfusions \[giving donated blood\] for pregnant women with sickle-cell disease \[an inherited condition affecting red blood cells\] who have a history of severe attacks that kept returning or did not respond to other treatment, or who previously benefited from preventive transfusions outside pregnancy.
 
 > For pregnant women with SCD and a history of severe intractable crises (i.e. recurrent painful crises and/or events unresponsive to other treatment modalities) or with lived experience of previous benefit from prophylactic transfusion outside of pregnancy, consider prophylactic blood transfusion.
 
-[Original guideline](<https://www.who.int/publications/i/item/9789240109124>)  [PDF p. 33](<#src-wording>)
-
-Who the advice is for: Pregnant women with sickle-cell disease meeting either stated criterion. How strongly the panel advises it: The group did not grade the strength of these recommendations. How sure the panel says it is of the evidence: Low for maternal sickle-cell crisis, very low for other reported outcomes.
-
-Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? **Can't tell**
-
-The published summary does not give the payers or dates for some fees. AskRigor could not read individual signed forms in that summary.
-
-Did anyone on the panel also run, or pay for, a study this advice rests on? **Yes**
-
-Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
-
-## How the panel worked
-
-- Does it say who the advice is for and which choices were compared? — Shown in the record. The guideline says which subgroup the advice covers and names an alternative: giving a transfusion when there is a medical reason for one. [PDF p. 33](<#src-wording>)
-- Does it say how and when the studies were searched for? — Shown in the record. The review followed a plan and says which databases were searched, how studies were chosen and when the search ended. WHO identifies later research separately. [PDF p. 1](<#src-review-search>)
-- Does it weigh the benefits against the harms and the burden on patients? — Shown in the record. WHO reports a lower risk of crises for mothers, uncertainty about outcomes around the time of birth, and the burdens of having transfusions. [PDF p. 34](<#src-benefits>)
-- Does it say how sure the panel is and how strongly it advises? — Shown in the record. The panel chose to leave the strength of the advice ungraded. It gives separate confidence ratings for different outcomes. [PDF p. 27](<#src-strength>)
-- Does it say how patients' own priorities were taken into account? — Shown in the record. WHO used a qualitative review of how women and care providers described their experiences. The advice lists previous benefit to the woman as one criterion. [PDF p. 24](<#src-values>)
-- Are each panel member's money ties published? — Not stated. One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member. [PDF p. 66](<#src-member-joseph>)
-- Does it say who could vote and who stepped aside? — Not stated. The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision. [PDF p. 67](<#src-member-oteng-ntim>)
-- Does it say who paid for the guideline and whether the payer could change it? — Shown in the record. WHO names three funders and states they did not influence content. [PDF p. 7](<#src-payer>)
-- Was it reviewed by outsiders, and are disagreements shown? — Shown in the record. Four outside reviewers read the final document; the group recorded no opposition. [PDF p. 28](<#src-review>)
-- Is there a plan to keep the advice up to date? — Shown in the record. The technical advisory group decides which updates to do first when important new research appears. [PDF p. 58](<#src-update>)
-
-## Who wrote the advice, and who stepped aside
-
-AskRigor's note: AskRigor counts listed members in the decision unless the record says they did not take part in that decision. Each count below covers listed payments, including money or goods for a workplace, research or another recipient. A form may group several fees together. Amounts in a payment register may relate to a tie the person also reported on a form. Totals add only the amounts shown, separately for each currency.
-
-<details><summary>Bosede Afolabi — Content expert and end user (obstetrics) · 1 payment listed · 1 with amount unknown</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 65](<#src-member-afolabi>) [PDF p. 59](<#src-chair>)
-- WHO limited the recusal to recommendations on the PIPSICKLE intervention. It did not identify a transfusion recusal for this person. AskRigor read the whole form on which this person reported payments: no. [PDF p. 65](<#src-member-afolabi>) [PDF p. 59](<#src-chair>)
-- Bosede Afolabi — paid to the person (money, travel, meals or gifts). Company or study: Payer not named in this summary. Dates: Declaration summarized in the 2025 edition; transaction date absent. Amount unknown. Conference speaking honorarium. Paid by a drug, device or other health company: Can't tell. About the same illness or treatment as this advice: Can't tell. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The publisher’s record of interests. [PDF p. 65](<#src-member-afolabi>) [PDF p. 59](<#src-chair>)
-
-</details>
-
-<details><summary>Tamima Aldughaishi — Obstetrics panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 65](<#src-member-aldughaishi>)
-- AskRigor read the whole form on which this person reported payments: no. [PDF p. 65](<#src-member-aldughaishi>)
-
-</details>
-
-<details><summary>Eugenia Vicky Asare — Haematology panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 65](<#src-member-asare>)
-- AskRigor read the whole form on which this person reported payments: no. [PDF p. 65](<#src-member-asare>)
-
-</details>
-
-<details><summary>Monika Asnani — Public health panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 65](<#src-member-asnani>)
-- AskRigor read the whole form on which this person reported payments: no. [PDF p. 65](<#src-member-asnani>)
-
-</details>
-
-<details><summary>Ochuwa Babah — Obstetrics panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 66](<#src-member-babah>)
-- WHO limited the recusal to recommendations on the PIPSICKLE intervention. It did not identify a transfusion recusal for this person. AskRigor read the whole form on which this person reported payments: no. [PDF p. 66](<#src-member-babah>)
-
-</details>
-
-<details><summary>Lea Kilenga Bey — Community and stakeholder perspective · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 66](<#src-member-bey>)
-- AskRigor read the whole form on which this person reported payments: no. [PDF p. 66](<#src-member-bey>)
-
-</details>
-
-<details><summary>Harriet Birungi — Gender and rights panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 66](<#src-member-birungi>)
-- AskRigor read the whole form on which this person reported payments: no. [PDF p. 66](<#src-member-birungi>)
-
-</details>
-
-<details><summary>Rodolfo Cançado — Obstetrics panel member as listed in the register · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 66](<#src-member-can%C3%A7ado>)
-- AskRigor read the whole form on which this person reported payments: no. [PDF p. 66](<#src-member-can%C3%A7ado>)
-
-</details>
-
-<details><summary>John Ehiri — Public health panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 66](<#src-member-ehiri>)
-- AskRigor read the whole form on which this person reported payments: no. [PDF p. 66](<#src-member-ehiri>)
-
-</details>
-
-<details><summary>Laure Joseph — Haematology panel member · 1 payment listed · 1 with amount unknown</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 66](<#src-member-joseph>)
-- AskRigor read the whole form on which this person reported payments: no. [PDF p. 66](<#src-member-joseph>)
-- Laure Joseph — paid to the person (money, travel, meals or gifts). Company or study: Payer not named in this summary. Dates: Declaration summarized in the 2025 edition; transaction date absent. Amount unknown. Consulting honoraria and conference travel. Paid by a drug, device or other health company: Can't tell. About the same illness or treatment as this advice: Can't tell. In the years the guideline's makers asked members to report: Can't tell. Source AskRigor checked: The publisher’s record of interests. [PDF p. 66](<#src-member-joseph>)
-
-</details>
-
-<details><summary>Isaac Odame — Haematology panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 66](<#src-member-odame>)
-- AskRigor read the whole form on which this person reported payments: no. [PDF p. 66](<#src-member-odame>)
-
-</details>
-
-<details><summary>Eugene Oteng-Ntim — Obstetrics panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- Took part in deciding: No. Took part in the discussion: Can't tell. Voted: No. [PDF p. 67](<#src-member-oteng-ntim>)
-- WHO records withdrawal from developing the transfusion recommendation. Whether he left the discussion as well is unspecified. AskRigor read the whole form on which this person reported payments: no. [PDF p. 67](<#src-member-oteng-ntim>)
-- Eugene Oteng-Ntim — linked to a study this advice rests on. Chief investigator of the TAPS2 exchange-transfusion feasibility trial weighed by WHO. Company or study: National Institute for Health and Care Research. Dates: Trial published in 2024. About the same illness or treatment as this advice: Yes. In the years the guideline's makers asked members to report: Yes. Source AskRigor checked: The publisher’s record of interests. [PDF p. 67](<#src-member-oteng-ntim>) [PDF p. 35](<#src-trial>) [ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row](<#src-trialrole>) [PDF p. 9](<#src-trialfund>)
-
-</details>
-
-<details><summary>Wendy Pollock — Obstetrics panel member · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [PDF p. 67](<#src-member-pollock>)
-- AskRigor read the whole form on which this person reported payments: no. [PDF p. 67](<#src-member-pollock>)
-
-</details>
-
-## Who paid for the guideline, and what say they had
-
-- UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can't tell. [PDF p. 7](<#src-payer>)
-- WHO Global Noncommunicable Diseases Platform. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can't tell. [PDF p. 7](<#src-payer>)
-- United States Agency for International Development. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can't tell. [PDF p. 7](<#src-payer>)
-
-## What AskRigor was able to read
-
-- Years the guideline's makers asked members to report: WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.
-- The list of panel members, with its leaders and patient members — Complete. Annexes 1 and 3 name the group leader, all the members and the community representative. The list does not say who attended each decision. [PDF p. 59](<#src-chair>) [PDF p. 66](<#src-member-bey>)
-- Payments to panel members from companies — Incomplete. The published summary does not give the payers or dates for some fees. AskRigor could not read individual signed forms in that summary. [PDF p. 65](<#src-member-afolabi>) [PDF p. 66](<#src-member-joseph>) [PDF p. 2](<#src-declaration-window>)
-- Panel members' roles in the studies the advice rests on — Incomplete. The TAPS2 records show a link between the study and the panel. AskRigor did not match all the other authors and investigators against the panel list. [ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row](<#src-trialrole>)
-- Other personal interests — Incomplete. AskRigor found no record of income shares across the whole panel or a dated check of members’ earlier positions. [PDF p. 66](<#src-member-bey>) [PDF p. 34](<#src-older>)
-- Who paid for the guideline — Complete. WHO names three funders and says the advice was independent of them. [PDF p. 7](<#src-payer>)
-- Payments in the three years before the guideline was published (the same window for every guideline) — Incomplete. AskRigor could not find dates for the fees. [PDF p. 66](<#src-member-joseph>)
-
-## Other personal interests
-
-- World Health Organization had already given the same advice before: Can't tell. WHO cites earlier advice from its African Region supporting a preventive programme. AskRigor could not tell whether it applied to exactly the same group. [PDF p. 34](<#src-older>)
-- AskRigor could not verify the share of each person’s income from clinical work or find a dated public position on this exact question for everyone. The community role listed in the register does not itself show a financial tie. [PDF p. 66](<#src-member-bey>) [PDF p. 34](<#src-older>)
-
-## The research summaries and studies the advice rests on
-
-- Fonge et al. searched five databases through 24 November 2023. The randomized comparison supported fewer maternal crises; estimates for other critical outcomes were uncertain. Funding came from the UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme and the Queenan award. Read the review methods, results, limitations and funding. [PDF p. 1](<#src-review-search>) [PDF p. 1](<#src-review-fund>) [PDF p. 14](<#src-rev-bias>) [PDF p. 34](<#src-benefits>)
-- Koshy et al., 1988, randomized 72 women to scheduled or indicated transfusion. The abstract reported no significant perinatal difference. The indexed grant was from the US National Heart, Lung, and Blood Institute (National Institutes of Health). Read the complete abstract and grant record; publisher full text was not reached. [PubMed 3054555, abstract](<#src-koshy>) [Grant entry for PMID 3054555](<#src-koshy-grant>)
-- Oteng-Ntim et al., TAPS2, 2024. This 34-participant UK trial tested feasibility and was too small to establish clinical benefit. The National Institute for Health and Care Research funded it through Research for Patient Benefit. Read recruitment, results, limitations, funding and contributor statements. WHO considered it after the review search. [PDF p. 35](<#src-trial>) [ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row](<#src-trialrole>) [PDF p. 9](<#src-trialfund>)
-
-## What was not checked
-
-- AskRigor could not find individual signed forms, some dates or some payers. It could not open WHO’s separate explanation of how the panel used the evidence in its IRIS library.
-- AskRigor could not match the named trial leader outside the US to a payment record. A US register cannot cover everyone on this international panel.
-
-## When AskRigor checked this page
-
-- 2026-12-12 — For the pilot, AskRigor first checked the public advice and selected supporting records.
-- 2026-12-12 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.
-
-## Source quotations
-
-<details><summary>Read the source quotations</summary>
-
-<a id="src-edition"></a>
-
-“19 June 2025” [Issuer catalogue, publication date](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor opened the source · Read part of the text · checked 2026-12-12.
-
-<a id="src-declaration-window"></a>
-
-“Within the past 4 years” [PDF p. 2](<https://cdn.who.int/media/docs/default-source/ethics/doi-en-form-blank.pdf#page=2>) · AskRigor opened the source · Read part of the text · checked 2026-12-12.
-
-<a id="src-wording"></a>
-
-“consider prophylactic blood transfusion.” [PDF p. 33](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=33>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-benefits"></a>
-
-“RR 0.28, 95% CI 0.12 to 0.67” [PDF p. 34](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=34>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-burden"></a>
-
-“multiple red cell alloantibodies” [PDF p. 35](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=35>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-strength"></a>
-
-“The GDG did not comment on the strength of the recommendations” [PDF p. 27](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=27>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-values"></a>
-
-“views and experiences of women with SCD” [PDF p. 24](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=24>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-voting"></a>
-
-“Consensus was defined as the agreement by three quarters or more of the GDG, provided that those who disagreed did not feel strongly about their position.” [PDF p. 28](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=28>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-dissent"></a>
-
-“No GDG member expressed opposition to the recommendations.” [PDF p. 28](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=28>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-review"></a>
-
-“four external independent experts” [PDF p. 28](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=28>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-update"></a>
-
-“these recommendations may be updated” [PDF p. 58](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=58>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-payer"></a>
-
-“The views of the funding bodies have not influenced the content of this guideline.” [PDF p. 7](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=7>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-older"></a>
-
-“a preventive transfusion programme be instituted” [PDF p. 34](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=34>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-trial"></a>
-
-“published after the commissioned systematic review search date” [PDF p. 35](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=35>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-trialrole"></a>
-
-“{"name":"Eugene Oteng-Ntim","affiliation":"Guy's and St Thomas' NHS Foundation Trust","role":"PRINCIPAL\_INVESTIGATOR"}” [ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row](<https://clinicaltrials.gov/api/v2/studies/NCT03975894>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-trialfund"></a>
-
-“Research for Patient Benefit Programme” [PDF p. 9](<https://pmc-oa-opendata.s3.amazonaws.com/PMC11375263.1/PMC11375263.1.pdf#page=9>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-review-search"></a>
-
-“from their inception to November 24, 2023” [PDF p. 1](<https://pmc-oa-opendata.s3.amazonaws.com/PMC13344818.1/PMC13344818.1.pdf#page=1>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-review-fund"></a>
-
-“Queenan Global Health Award” [PDF p. 1](<https://pmc-oa-opendata.s3.amazonaws.com/PMC13344818.1/PMC13344818.1.pdf#page=1>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-rev-bias"></a>
-
-“Most included studies were observational, with high risk of bias.” [PDF p. 14](<https://pmc-oa-opendata.s3.amazonaws.com/PMC13344818.1/PMC13344818.1.pdf#page=14>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-koshy"></a>
-
-“Seventy-two pregnant patients with sickle cell anemia were randomly assigned to one of two treatment groups: 36 received prophylactic transfusions of frozen red cells, and 36 received red-cell transfusions only for medical or obstetric emergencies.” [PubMed 3054555, abstract](<https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3054555&retmode=xml>) · Listed in the publisher’s index · Read the study summary · checked 2026-12-12.
-
-<a id="src-koshy-grant"></a>
-
-“HL-16005-09” [Grant entry for PMID 3054555](<https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID%3A3054555&resultType=core&format=json>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-chair"></a>
-
-“Bosede AFOLABI (Chair) Professor of Obstetrics and Gynecology College of Medicine University of Lagos Lagos, Nigeria” [PDF p. 59](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=59>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-afolabi"></a>
-
-“Bosede AFOLABI Content expert and end user (obstetrics) Received funding from the TETFund, Nigeria as co-investigator on the PIPSICKLE trial; received an honorarium to speak at a conference (under 2000 USD) The expert was recused from developing recommendations related to the intervention in the PIPSICKLE trial. This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility” [PDF p. 65](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=65>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-aldughaishi"></a>
-
-“Tamima ALDUGHAISHI Content expert and end user (obstetrics) None declared Not applicable” [PDF p. 65](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=65>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-asare"></a>
-
-“Eugenia Vicky ASARE Content expert and end user (haematology) None declared Not applicable” [PDF p. 65](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=65>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-asnani"></a>
-
-“Monika ASNANI Content expert and end user (public health) Participated in a Working Group on measures for phenotypes and exposures Not applicable” [PDF p. 65](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=65>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-babah"></a>
-
-“Ochuwa BABAH Content expert and end user (obstetrics) Received funding from the TETFund, Nigeria as co-investigator on the PIPSICKLE trial The expert was recused from developing recommendations related to the intervention in the PIPSICKLE trial. This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility” [PDF p. 66](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-bey"></a>
-
-“Lea Kilenga BEY Community and stakeholder perspective Founded and acts as CEO of Africa Sickle Cell Organization This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility” [PDF p. 66](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-birungi"></a>
-
-“Harriet BIRUNGI Content expert and end user (gender and rights) None declared Not applicable” [PDF p. 66](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-can%C3%A7ado"></a>
-
-“Rodolfo CANÇADO Content expert and end user (obstetrics) None declared Not applicable” [PDF p. 66](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-ehiri"></a>
-
-“John EHIRI Content expert and end user (public health) None declared Not applicable” [PDF p. 66](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-joseph"></a>
-
-“Laure JOSEPH Content expert and end user (haematology) Received honorarium fees for consulting activities and travel to conferences (The honorarium received were under 2000 USD) This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility” [PDF p. 66](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-odame"></a>
-
-“Isaac ODAME Content expert and end user (haematology) Received funding for a research project on point of care testing for sickle cell disease Not applicable” [PDF p. 66](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-oteng-ntim"></a>
-
-“Eugene OTENG- NTIM Content expert and end user (obstetrics) Received funding for a feasibility trial on prophylactic exchange blood transfusion versus standard care (in sickle cell) The expert was recused from developing recommendations related to the intervention (transfusions). This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility” [PDF p. 67](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=67>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-member-pollock"></a>
-
-“Wendy POLLOCK Content expert and end user (obstetrics) None declared Not applicable” [PDF p. 67](<https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=67>) · [Publisher’s source](<https://www.who.int/publications/i/item/9789240109124>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-</details>
+\[SCD means sickle-cell disease. Prophylactic means preventive.\]
+
+<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-wording">PDF p. 33</a></li></ul></details>
+
+## What this page is
+
+<p>AskRigor checked how this advice was made: who wrote it, what money or research links they reported, and what the makers published about how they worked. It did not check whether the advice is right, and it is not telling you to follow the guideline or not to.</p>
+
+## The 12 things AskRigor looks for
+
+<p>Of the 12 things AskRigor looks for, the published record shows 8. It does not show 4.</p><ol class="guideline-checks">
+<li><strong>No panel member was paid personally by a health company in the years members had to report.</strong> <em>Can&#39;t tell from what was published</em>. Some fees have no published payer or date.<details class="guideline-sources"><summary>Sources (5)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></li>
+<li><strong>No panel member had a role in running or funding a study the panel used to make this recommendation.</strong> <em>Shown, and it falls short</em>. One member led a blood transfusion study the panel used. AskRigor did not check every other investigator against the panel list.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li>
+<li><strong>The guideline says who the advice is for and which choices the panel compared.</strong> <em>Shown</em>. The guideline says which subgroup the advice covers and names an alternative: giving a transfusion when there is a medical reason for one.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-wording">PDF p. 33</a></li></ul></details></li>
+<li><strong>It explains how and when the panel looked for studies.</strong> <em>Shown</em>. The review followed a plan and says which databases were searched, how studies were chosen and when the search ended. WHO identifies later research separately.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-review-search">PDF p. 1</a></li></ul></details></li>
+<li><strong>It weighs benefits, harms and what the choices demand of patients.</strong> <em>Shown</em>. WHO reports a lower risk of crises for mothers, uncertainty about outcomes around the time of birth, and the burdens of having transfusions.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-benefits">PDF p. 34</a></li></ul></details></li>
+<li><strong>It says how sure the panel is of the evidence and how strongly it advises.</strong> <em>Shown</em>. The panel chose to leave the strength of the advice ungraded. It gives separate confidence ratings for different outcomes.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-strength">PDF p. 27</a></li></ul></details></li>
+<li><strong>It explains how patients’ priorities shaped the advice.</strong> <em>Shown</em>. WHO used a qualitative review of how women and care providers described their experiences. The advice lists previous benefit to the woman as one criterion.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-values">PDF p. 24</a></li></ul></details></li>
+<li><strong>It publishes the money links each panel member reported.</strong> <em>Can&#39;t tell from what was published</em>. One payer is unnamed and some fees have no dates. That leaves AskRigor unable to classify the ties of every panel member.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
+<li><strong>It says who could vote and who stepped aside from this decision.</strong> <em>Can&#39;t tell from what was published</em>. The guideline names someone who stepped aside. AskRigor could not tell whether that included the discussion or exactly who attended the decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
+<li><strong>It names the funder and shows that the funder did not shape the advice.</strong> <em>Shown</em>. WHO names three funders and states they did not influence content.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-payer">PDF p. 7</a></li></ul></details></li>
+<li><strong>It shows how people outside the panel reviewed the advice and how disagreements were handled.</strong> <em>Shown</em>. Four outside reviewers read the final document; the group recorded no opposition.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-review">PDF p. 28</a></li></ul></details></li>
+<li><strong>It gives a plan for keeping the advice up to date.</strong> <em>Shown</em>. The technical advisory group decides which updates to do first when important new research appears.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-update">PDF p. 58</a></li></ul></details></li></ol>
+
+## Money and research links: the five steps
+
+<p>The steps run from most concern to least concern about links that could influence how the advice was made. A direct link can be a personal company payment related to the advice or a role running or funding a study the panel used.</p><ol class="guideline-scale"><li>Direct link at the top — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link on the panel — a member has a direct link and is counted in the decision, or stepped aside from deciding without a recorded withdrawal from the discussion. <strong class="step-2">This guideline’s step</strong></li><li>Indirect link — a funder could benefit indirectly, or a member counted in the decision or discussion has another link, such as company support for their workplace.</li><li>Links kept out of the discussion and decision — every member with a link stepped aside from both, and none was a panel leader.</li><li>No link found under these rules — the records checked cover the panel and its funders.</li></ol><p><strong>One member with a direct link to a study stepped aside from the decision. The record does not show whether the member left the discussion.</strong></p><details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details>
+
+## Who the step rests on
+
+<p>1 panel member.</p><ul>
+<li><strong>Eugene Oteng-Ntim</strong> — Panel member specialising in care during pregnancy and birth. The member led a study of preventive blood transfusions that the panel used. The member declared this link. The member stepped aside from the decision. The record does not say whether the member left the discussion.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li></ul><p>A link like this is a reason to read more carefully; it is not proof that the advice is wrong, and it does not mean the person did anything wrong.</p>
+
+## The full record
+
+### About this recommendation
+
+<p>World Health Organization · 2025, recommendation 1e · Published 19 June 2025 · International · English. Last search for studies: 24 November 2023 for the commissioned review. WHO considered TAPS2 later.</p><p>This covers pregnant women with sickle-cell disease who meet either condition in the recommendation. The panel did not grade the strength of its advice. Its confidence was low for the effect on painful attacks in the mother and very low for the other results reported.</p><p>Checked by AskRigor on 12 December 2026. Next check by 12 March 2027. </p><p><a href="https://www.who.int/publications/i/item/9789240109124">Original guideline</a></p>
+
+### Every panel member and their reported links
+
+<p>The published summary does not give the payers or dates for some fees. AskRigor could not read individual signed forms in that summary.</p><details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-member-joseph">PDF p. 66</a></li>
+<li><a href="#src-declaration-window">PDF p. 2</a></li></ul></details>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part.</p><p>The totals include listed payments to people and workplaces, including goods and research support. One form entry can cover several fees. A register and a form can describe the same link. Only amounts given are added, separately for each currency.</p><details><summary>Bosede Afolabi — Content expert and end user (obstetrics) · 1 payment listed · 1 with amount unknown</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-chair">PDF p. 59</a></li></ul></details></li>
+<li>WHO limited the recusal to recommendations on the PIPSICKLE intervention. It did not identify a transfusion recusal for this person.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-chair">PDF p. 59</a></li></ul></details></li>
+<li>Bosede Afolabi — paid to the person (money, travel, meals or gifts). Company, organisation or study: Payer not named in this summary. Dates: Declaration summarized in the 2025 edition; transaction date absent.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li>
+<li><a href="#src-chair">PDF p. 59</a></li></ul></details></li>
+<li>The published list of interests says: “Bosede AFOLABI Content expert and end user (obstetrics) Received funding from the TETFund, Nigeria as co-investigator on the PIPSICKLE trial; received an honorarium to speak at a conference (under 2000 USD) The expert was recused from developing recommendations related to the intervention in the PIPSICKLE trial. This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></li>
+<li>Conference speaking honorarium.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></li>
+<li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></li>
+<li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: The publisher’s record of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-afolabi">PDF p. 65</a></li></ul></details></li></ul></details><details><summary>Tamima Aldughaishi — Obstetrics panel member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-aldughaishi">PDF p. 65</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-aldughaishi">PDF p. 65</a></li></ul></details></li></ul></details><details><summary>Eugenia Vicky Asare — Haematology panel member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-asare">PDF p. 65</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-asare">PDF p. 65</a></li></ul></details></li></ul></details><details><summary>Monika Asnani — Public health panel member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-asnani">PDF p. 65</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-asnani">PDF p. 65</a></li></ul></details></li></ul></details><details><summary>Ochuwa Babah — Obstetrics panel member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-babah">PDF p. 66</a></li></ul></details></li>
+<li>WHO limited the recusal to recommendations on the PIPSICKLE intervention. It did not identify a transfusion recusal for this person.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-babah">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Lea Kilenga Bey — Community and stakeholder perspective · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Harriet Birungi — Gender and rights panel member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-birungi">PDF p. 66</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-birungi">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Rodolfo Cançado — Obstetrics panel member as listed in the register · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-cançado">PDF p. 66</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-cançado">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>John Ehiri — Public health panel member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-ehiri">PDF p. 66</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-ehiri">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Laure Joseph — Haematology panel member · 1 payment listed · 1 with amount unknown</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
+<li>Laure Joseph — paid to the person (money, travel, meals or gifts). Company, organisation or study: Payer not named in this summary. Dates: Declaration summarized in the 2025 edition; transaction date absent.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
+<li>The published list of interests says: “Laure JOSEPH Content expert and end user (haematology) Received honorarium fees for consulting activities and travel to conferences (The honorarium received were under 2000 USD) This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
+<li>Consulting honoraria and conference travel.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
+<li>Amount unknown<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li>
+<li>Paid by a health company: Can&#39;t tell. About the same illness or treatment: Can&#39;t tell. Within the reporting period: Can&#39;t tell. AskRigor checked: The publisher’s record of interests.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Isaac Odame — Haematology panel member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-odame">PDF p. 66</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-odame">PDF p. 66</a></li></ul></details></li></ul></details><details><summary>Eugene Oteng-Ntim — Obstetrics panel member · company payments: not fully checked</summary><ul>
+<li>Took part in deciding: No. Took part in the discussion: Can&#39;t tell. Voted: No.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
+<li>WHO records withdrawal from developing the transfusion recommendation. Whether he left the discussion as well is unspecified.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
+<li>Eugene Oteng-Ntim — linked to a study this advice rests on. Company, organisation or study: National Institute for Health and Care Research. Dates: Trial published in 2024.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li>
+<li>The published list of interests says: “Eugene OTENG- NTIM Content expert and end user (obstetrics) Received funding for a feasibility trial on prophylactic exchange blood transfusion versus standard care (in sickle cell) The expert was recused from developing recommendations related to the intervention (transfusions). This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility”<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li></ul></details></li>
+<li>Chief investigator of the TAPS2 exchange-transfusion feasibility trial weighed by WHO.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li>
+<li>About the same illness or treatment: Yes. Within the reporting period: Yes. AskRigor checked: The publisher’s record of interests.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-member-oteng-ntim">PDF p. 67</a></li>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li></ul></details><details><summary>Wendy Pollock — Obstetrics panel member · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-pollock">PDF p. 67</a></li></ul></details></li></ul></details>
+
+### Who paid for the guideline, and what say they had
+
+<ul>
+<li>UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-payer">PDF p. 7</a></li></ul></details></li>
+<li>WHO Global Noncommunicable Diseases Platform. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-payer">PDF p. 7</a></li></ul></details></li>
+<li>United States Agency for International Development. WHO states that the funding bodies did not influence the content. Gains directly if the advice is followed: No. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-payer">PDF p. 7</a></li></ul></details></li></ul>
+
+### What AskRigor was able to check
+
+<ul>
+<li>WHO’s standard form asks about pay and support for a person’s research group over the past four years, and public statements over the past three. AskRigor could not find signed forms or individual signing dates in what was published.</li>
+<li>Who was on the panel — Complete. Annexes 1 and 3 name the group leader, all the members and the community representative. The list does not say who attended each decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-chair">PDF p. 59</a></li>
+<li><a href="#src-member-bey">PDF p. 66</a></li></ul></details></li>
+<li>Members’ roles in studies — Incomplete. The TAPS2 records show a link between the study and the panel. AskRigor did not match all the other authors and investigators against the panel list.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li></ul></details></li>
+<li>Members’ other links to the subject — Incomplete. AskRigor found no record of income shares across the whole panel or a dated check of members’ earlier positions.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-older">PDF p. 34</a></li></ul></details></li>
+<li>Who funded or controlled the work — Complete. WHO names three funders and says the advice was independent of them.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-payer">PDF p. 7</a></li></ul></details></li>
+<li>Payments in the three years before publication — Incomplete. AskRigor could not find dates for the fees.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-member-joseph">PDF p. 66</a></li></ul></details></li></ul>
+
+### Earlier advice and other links
+
+<ul>
+<li>World Health Organization had already given the same advice: Can&#39;t tell. WHO cites earlier advice from its African Region supporting a preventive programme. AskRigor could not tell whether it applied to exactly the same group.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-older">PDF p. 34</a></li></ul></details></li>
+<li>AskRigor could not verify the share of each person’s income from clinical work or find a dated public position on this exact question for everyone. The community role listed in the register does not itself show a financial tie.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-member-bey">PDF p. 66</a></li>
+<li><a href="#src-older">PDF p. 34</a></li></ul></details></li></ul>
+
+### Studies and research summaries
+
+<ul>
+<li>Fonge et al. searched five databases through 24 November 2023. The randomized comparison supported fewer maternal crises; estimates for other critical outcomes were uncertain. Funding came from the UNDP/UNFPA/UNICEF/WHO/World Bank human reproduction programme and the Queenan award. Read the review methods, results, limitations and funding.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-review-search">PDF p. 1</a></li>
+<li><a href="#src-review-fund">PDF p. 1</a></li>
+<li><a href="#src-rev-bias">PDF p. 14</a></li>
+<li><a href="#src-benefits">PDF p. 34</a></li></ul></details></li>
+<li>Koshy et al., 1988, randomized 72 women to scheduled or indicated transfusion. The abstract reported no significant perinatal difference. The indexed grant was from the US National Heart, Lung, and Blood Institute (National Institutes of Health). Read the complete abstract and grant record; publisher full text was not reached.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-koshy">PubMed 3054555, abstract</a></li>
+<li><a href="#src-koshy-grant">Grant entry for PMID 3054555</a></li></ul></details></li>
+<li>Oteng-Ntim et al., TAPS2, 2024. This 34-participant UK trial tested feasibility and was too small to establish clinical benefit. The National Institute for Health and Care Research funded it through Research for Patient Benefit. Read recruitment, results, limitations, funding and contributor statements. WHO considered it after the review search.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-trial">PDF p. 35</a></li>
+<li><a href="#src-trialrole">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a></li>
+<li><a href="#src-trialfund">PDF p. 9</a></li></ul></details></li></ul>
+
+### Gaps in the record
+
+<ul>
+<li>AskRigor could not find individual signed forms, some dates or some payers. It could not open WHO’s separate explanation of how the panel used the evidence in its IRIS library.</li>
+<li>AskRigor could not match the named trial leader outside the US to a payment record. A US register cannot cover everyone on this international panel.</li></ul>
+
+### When AskRigor checked this page
+
+<ul>
+<li>12 December 2026 — For the pilot, AskRigor first checked the public advice and selected supporting records.</li>
+<li>12 December 2026 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.</li></ul>
+
+### Every source
+
+<ul>
+<li id="src-edition"><a href="https://www.who.int/publications/i/item/9789240109124">Issuer catalogue, publication date</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>19 June 2025</q></details></li>
+<li id="src-declaration-window"><a href="https://cdn.who.int/media/docs/default-source/ethics/doi-en-form-blank.pdf#page=2">PDF p. 2</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Within the past 4 years</q></details></li>
+<li id="src-wording"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=33">PDF p. 33</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>consider prophylactic blood transfusion.</q></details></li>
+<li id="src-benefits"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=34">PDF p. 34</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>RR 0.28, 95% CI 0.12 to 0.67</q></details></li>
+<li id="src-burden"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=35">PDF p. 35</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>multiple red cell alloantibodies</q></details></li>
+<li id="src-strength"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=27">PDF p. 27</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>The GDG did not comment on the strength of the recommendations</q></details></li>
+<li id="src-values"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=24">PDF p. 24</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>views and experiences of women with SCD</q></details></li>
+<li id="src-voting"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=28">PDF p. 28</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Consensus was defined as the agreement by three quarters or more of the GDG, provided that those who disagreed did not feel strongly about their position.</q></details></li>
+<li id="src-dissent"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=28">PDF p. 28</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>No GDG member expressed opposition to the recommendations.</q></details></li>
+<li id="src-review"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=28">PDF p. 28</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>four external independent experts</q></details></li>
+<li id="src-update"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=58">PDF p. 58</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>these recommendations may be updated</q></details></li>
+<li id="src-payer"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=7">PDF p. 7</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>The views of the funding bodies have not influenced the content of this guideline.</q></details></li>
+<li id="src-older"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=34">PDF p. 34</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>a preventive transfusion programme be instituted</q></details></li>
+<li id="src-trial"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=35">PDF p. 35</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>published after the commissioned systematic review search date</q></details></li>
+<li id="src-trialrole"><a href="https://clinicaltrials.gov/api/v2/studies/NCT03975894">ClinicalTrials.gov NCT03975894, Study Officials, principal investigator row</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>{&quot;name&quot;:&quot;Eugene Oteng-Ntim&quot;,&quot;affiliation&quot;:&quot;Guy&#39;s and St Thomas&#39; NHS Foundation Trust&quot;,&quot;role&quot;:&quot;PRINCIPAL_INVESTIGATOR&quot;}</q></details></li>
+<li id="src-trialfund"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC11375263.1/PMC11375263.1.pdf#page=9">PDF p. 9</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Research for Patient Benefit Programme</q></details></li>
+<li id="src-review-search"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC13344818.1/PMC13344818.1.pdf#page=1">PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>from their inception to November 24, 2023</q></details></li>
+<li id="src-review-fund"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC13344818.1/PMC13344818.1.pdf#page=1">PDF p. 1</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Queenan Global Health Award</q></details></li>
+<li id="src-rev-bias"><a href="https://pmc-oa-opendata.s3.amazonaws.com/PMC13344818.1/PMC13344818.1.pdf#page=14">PDF p. 14</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Most included studies were observational, with high risk of bias.</q></details></li>
+<li id="src-koshy"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=3054555&amp;retmode=xml">PubMed 3054555, abstract</a> · Listed in the publisher’s index · Read the study summary · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Seventy-two pregnant patients with sickle cell anemia were randomly assigned to one of two treatment groups: 36 received prophylactic transfusions of frozen red cells, and 36 received red-cell transfusions only for medical or obstetric emergencies.</q></details></li>
+<li id="src-koshy-grant"><a href="https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID%3A3054555&amp;resultType=core&amp;format=json">Grant entry for PMID 3054555</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>HL-16005-09</q></details></li>
+<li id="src-chair"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=59">PDF p. 59</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Bosede AFOLABI (Chair) Professor of Obstetrics and Gynecology College of Medicine University of Lagos Lagos, Nigeria</q></details></li>
+<li id="src-member-afolabi"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=65">PDF p. 65</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Bosede AFOLABI Content expert and end user (obstetrics) Received funding from the TETFund, Nigeria as co-investigator on the PIPSICKLE trial; received an honorarium to speak at a conference (under 2000 USD) The expert was recused from developing recommendations related to the intervention in the PIPSICKLE trial. This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility</q></details></li>
+<li id="src-member-aldughaishi"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=65">PDF p. 65</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Tamima ALDUGHAISHI Content expert and end user (obstetrics) None declared Not applicable</q></details></li>
+<li id="src-member-asare"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=65">PDF p. 65</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Eugenia Vicky ASARE Content expert and end user (haematology) None declared Not applicable</q></details></li>
+<li id="src-member-asnani"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=65">PDF p. 65</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Monika ASNANI Content expert and end user (public health) Participated in a Working Group on measures for phenotypes and exposures Not applicable</q></details></li>
+<li id="src-member-babah"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66">PDF p. 66</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Ochuwa BABAH Content expert and end user (obstetrics) Received funding from the TETFund, Nigeria as co-investigator on the PIPSICKLE trial The expert was recused from developing recommendations related to the intervention in the PIPSICKLE trial. This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility</q></details></li>
+<li id="src-member-bey"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66">PDF p. 66</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Lea Kilenga BEY Community and stakeholder perspective Founded and acts as CEO of Africa Sickle Cell Organization This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility</q></details></li>
+<li id="src-member-birungi"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66">PDF p. 66</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Harriet BIRUNGI Content expert and end user (gender and rights) None declared Not applicable</q></details></li>
+<li id="src-member-cançado"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66">PDF p. 66</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Rodolfo CANÇADO Content expert and end user (obstetrics) None declared Not applicable</q></details></li>
+<li id="src-member-ehiri"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66">PDF p. 66</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>John EHIRI Content expert and end user (public health) None declared Not applicable</q></details></li>
+<li id="src-member-joseph"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66">PDF p. 66</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Laure JOSEPH Content expert and end user (haematology) Received honorarium fees for consulting activities and travel to conferences (The honorarium received were under 2000 USD) This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility</q></details></li>
+<li id="src-member-odame"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=66">PDF p. 66</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Isaac ODAME Content expert and end user (haematology) Received funding for a research project on point of care testing for sickle cell disease Not applicable</q></details></li>
+<li id="src-member-oteng-ntim"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=67">PDF p. 67</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Eugene OTENG- NTIM Content expert and end user (obstetrics) Received funding for a feasibility trial on prophylactic exchange blood transfusion versus standard care (in sickle cell) The expert was recused from developing recommendations related to the intervention (transfusions). This declared conflict of interest was not considered significant enough to pose any risk to the guideline development process or to reduce its credibility</q></details></li>
+<li id="src-member-pollock"><a href="https://africasicklecell.org/wp-content/uploads/2025/07/WHO-SCD-and-Pregnancy-Guideline.pdf#page=67">PDF p. 67</a> · <a href="https://www.who.int/publications/i/item/9789240109124">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The published list of interests says: <q>Wendy POLLOCK Content expert and end user (obstetrics) None declared Not applicable</q></details></li></ul>

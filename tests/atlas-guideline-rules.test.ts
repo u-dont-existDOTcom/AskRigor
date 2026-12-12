@@ -1,7 +1,8 @@
+import { ABOUT, SCALE_TITLE, STATEMENTS } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
 import { describe, expect, it, vi } from "vitest";
 import { InMemoryAtlasPersonClaims } from "@askrigor/evidence-repository";
 import * as catalog from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
-import { derive, DISCLAIMER, MARK } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+import { derive, MARK } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import { guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
 import { renderGuideline, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 import { createAtlasPagesHandler, createAtlasPagesHandlerFromEnv } from "../apps/research-mcp/src/atlas/pages-http.js";
@@ -139,13 +140,13 @@ describe("the guideline panel answers and five interests steps", () => {
     Object.assign(e.payers[0]!, { indirect: "yes", control: "Invented indirect payer stake." });
     expect(derive(e, day).step).toBe(3);
     const page = renderGuideline(e, day, false);
-    const position = page.indexOf("Concern level 3 of 5 (1 is the most concern, 5 the least):");
+    const position = page.indexOf(SCALE_TITLE);
     expect(position).toBeGreaterThan(-1);
     expect(page).toContain("paid for this guideline and could benefit indirectly if the advice is followed");
     expect(page).toContain("Could benefit indirectly if the advice is followed: Yes");
     const stake = page.indexOf("Invented indirect payer stake.", position);
     expect(stake).toBeGreaterThan(position);
-    expect(stake).toBeLessThan(page.indexOf("How the panel worked"));
+    expect(stake).toBeLessThan(page.indexOf("The full record"));
   });
 });
 
@@ -258,7 +259,7 @@ describe("guideline pages, report status and pilot switch", () => {
     const e = atStep(2);
     e.people[0]!.ties[0]!.inPeriod = "no";
     expect(derive(e, day)).toMatchObject({ industry: "No", step: 5, mark: true });
-    expect(renderGuideline(e, day, false)).toContain("no panel member had a money tie about this advice");
+    expect(renderGuideline(e, day, false)).toContain("no qualifying link for any panel member or funder during the period covered");
   });
 
   it("shows unavailable correction status and no mark when the report store is absent", async () => {
@@ -285,16 +286,16 @@ describe("guideline pages, report status and pilot switch", () => {
   it("puts the no-mark wording, unmet checks and tie explanation above entry details", () => {
     const e = atStep(2);
     e.checks.search.status = "Falls short";
-    const opening = "For this advice, 10 are met and 2 are not (listed next)";
+    const opening = "Of the 12 things AskRigor looks for, the published record shows 10. It does not show 2.";
     for (const output of [renderGuideline(e, day, false), renderMarkdown(e)]) {
       const lead = output.indexOf(opening);
       expect(lead).toBeGreaterThan(-1);
-      expect(lead).toBeLessThan(output.indexOf("Concern level 2 of 5 (1 is the most concern, 5 the least):"));
-      const check = output.indexOf("Does it say how and when the studies were searched for?", lead);
+      expect(lead).toBeLessThan(output.indexOf(SCALE_TITLE));
+      const check = output.indexOf(STATEMENTS.search, lead);
       expect(check).toBeGreaterThan(lead);
       const tie = output.indexOf(payment.purpose);
-      expect(tie).toBeGreaterThan(output.indexOf("Concern level 2 of 5 (1 is the most concern, 5 the least):"));
-      expect(tie).toBeLessThan(output.indexOf("How the panel worked"));
+      expect(tie).toBeGreaterThan(output.indexOf(SCALE_TITLE));
+      expect(tie).toBeLessThan(output.indexOf("The full record"));
       expect(output).not.toContain("Mark withheld");
     }
   });
@@ -303,8 +304,8 @@ describe("guideline pages, report status and pilot switch", () => {
     for (const n of [0, 1, 2, 3, 4, 5]) {
       const e = atStep(n);
       e.checks.search.status = "Unclear";
-      expect(renderGuideline(e, day, false)).toContain(escapeHtml(DISCLAIMER));
-      expect(renderMarkdown(e)).toContain(DISCLAIMER);
+      expect(renderGuideline(e, day, false)).toContain(escapeHtml(ABOUT));
+      expect(renderMarkdown(e)).toContain(ABOUT);
     }
   });
 

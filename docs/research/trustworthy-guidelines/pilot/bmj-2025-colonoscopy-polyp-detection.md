@@ -1,223 +1,192 @@
 # Using a computer to help find polyps during routine colonoscopy
 
-The panel is the group of experts who wrote this advice. Money ties are payments or other financial links to companies. AskRigor asks 12 questions: 2 about the panel's ties and 10 about how it worked.
+## What the guideline says
 
-For this advice, 5 are met and 7 are not (listed next). This says nothing about whether the advice itself is right.
-
-- Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? — Can't tell
-
-- Did anyone on the panel also run, or pay for, a study this advice rests on? — Can't tell
-
-- Are each panel member's money ties published? — Not stated
-
-- Does it say who could vote and who stepped aside? — Not stated
-
-- Does it say who paid for the guideline and whether the payer could change it? — Not stated
-
-- Was it reviewed by outsiders, and are disagreements shown? — Not stated
-
-- Is there a plan to keep this advice up to date? — Not stated
-
-- AskRigor could not place this guideline on the scale, because what was published does not show the panel's money ties.
-
-**Concern level: Can't tell (1 is the most concern, 5 the least)**
-
-What was published does not show which of the five levels applies.
-
-This is not advice to follow this guideline. AskRigor read what the guideline's makers published (how they worked, who was on the panel, and the money ties the panel members reported). Public records can leave out payments and private discussions. They cannot tell you whether this advice fits you. Decide what to follow yourself, with a doctor you choose.
-
-BMJ Rapid Recommendations · BMJ 388:e082656, MAGIC v1.0 · Published 2025-03-27 · International · English. Last search for studies: The review summary gives February 2024. The correction notice does not give a new search date.
+For adults who have agreed to a colonoscopy \[a camera examination of the large bowel\], BMJ Rapid Recommendations leans against routinely using a computer to help spot polyps \[small growths\].
 
 > For adults who have agreed to undergo colonoscopy, we suggest against the routine use of CADe (weak recommendation).
 
-[Original guideline](<https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf>)  [PubMed 40147837, abstract, recommendation](<#src-rec>)
-
-Who the advice is for: Adults agreeing to colonoscopy, including screening, surveillance, positive stool test follow-up or gastrointestinal symptoms. The visual summary excludes inflammatory bowel disease, abnormal imaging and therapeutic procedures. How strongly the panel advises it: Weak against routine use. How sure the panel says it is of the evidence: Low for many outcomes. The panel says it is very uncertain whether this reduces the number of people who develop colorectal cancer.
-
-Was anyone on the panel paid personally by a drug, device or other health company, in the years the guideline's makers asked members to report? **Can't tell**
-
-The publisher describes how it checked interests. AskRigor could not read any individual form or identify everyone on the panel.
-
-Did anyone on the panel also run, or pay for, a study this advice rests on? **Can't tell**
-
-Checked by AskRigor on 2026-12-12. Next check by 2027-03-12.
-
-## How the panel worked
-
-- Does it say who the advice is for and which choices were compared? — Shown in the record. The guideline is updated as evidence changes. It says which adults the advice covers and compares routine colonoscopy with and without computer help. [PubMed 40147837, abstract, recommendation](<#src-rec>) [PubMed 40147837, abstract, clinical question](<#src-question>)
-- Does it say how and when the studies were searched for? — Shown in the record. The review names seven databases, the month the search ended and the types of study it could include. The guideline explains how those trials relate to the estimates it commissioned. [PubMed 39531400, abstract, data sources](<#src-review>) [MAGIC v1.0, p. 8, rationale for guideline](<#src-trigger>) [p. 1, abstract, Design](<#src-model-method>)
-- Does it weigh the benefits against the harms and the burden on patients? — Shown in the record. The studies measured how many polyps were found. The estimates for cancer came from a model. The panel discusses follow-up tests and finding conditions that would never have caused harm. [MAGIC v1.0, p. 21, values and preferences](<#src-outcomes>) [PubMed 39531400, abstract, data sources](<#src-review>) [p. 1, abstract, Design](<#src-model-method>)
-- Does it say how sure the panel is and how strongly it advises? — Shown in the record. The panel says its advice is weak because the benefits are uncertain and follow-up checks can be a burden. [PubMed 40147837, abstract, recommendation](<#src-rec>) [MAGIC v1.0, p. 21, values and preferences](<#src-outcomes>)
-- Does it say how patients' own priorities were taken into account? — Shown in the record. The panel says few studies asked patients directly what they preferred. It explains how patient partners shaped its judgments. [MAGIC v1.0, p. 21, values and preferences](<#src-patient>) [MAGIC v1.0, p. 21, values and preferences](<#src-outcomes>)
-- Are each panel member's money ties published? — Not stated. The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered. [PubMed 40147837, competing interests](<#src-forms>) [MAGIC v1.0, p. 7, How This Guideline Was Created](<#src-panel>)
-- Does it say who could vote and who stepped aside? — Not stated. The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded. [MAGIC v1.0, p. 18, Voting](<#src-vote>) [MAGIC v1.0, p. 7, How This Guideline Was Created](<#src-panel>)
-- Does it say who paid for the guideline and whether the payer could change it? — Not stated. The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled. [MAGIC v1.0, p. 2, Sponsors/Funding](<#src-funder>)
-- Was it reviewed by outsiders, and are disagreements shown? — Not stated. The vote is public. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments. [MAGIC v1.0, p. 18, Voting](<#src-vote>)
-- Is there a plan to keep the advice up to date? — Not stated. The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again. [MAGIC v1.0, p. 9, implementation](<#src-updating>) [PubMed 40228302, correction notice title](<#src-corr>)
-
-## Who wrote the advice, and who stepped aside
-
-AskRigor's note: AskRigor counts listed members in the decision unless the record says they did not take part in that decision. Each count below covers listed payments, including money or goods for a workplace, research or another recipient. A form may group several fees together. Amounts in a payment register may relate to a tie the person also reported on a form. Totals add only the amounts shown, separately for each currency.
-
-<details><summary>Farid Foroutan — BMJ co-chair; named by the collaborating guideline and listed first in the journal article · payments not known: AskRigor could not read this person&#39;s form</summary>
-
-- AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside. [AGA published manuscript p. 4, guideline development process](<#src-cochair>) [PubMed 40147837, author and affiliations, Foroutan](<#src-byline>)
-- AskRigor read the whole form on which this person reported payments: no. [AGA published manuscript p. 4, guideline development process](<#src-cochair>) [PubMed 40147837, author and affiliations, Foroutan](<#src-byline>)
-
-</details>
-
-## Who paid for the guideline, and what say they had
-
-- European Union, Horizon Europe. Grant 101057099. The public statement does not specify a role in choosing or approving the recommendation. Gains directly if the advice is followed: Can't tell. Could benefit indirectly if the advice is followed: Can't tell. [MAGIC v1.0, p. 2, Sponsors/Funding](<#src-funder>)
-
-## What AskRigor was able to read
-
-- Years the guideline's makers asked members to report: AskRigor could not read individual BMJ Rapid Recommendations forms or their dates for this edition. A general three-year rule does not show which years each person was asked about.
-- The list of panel members, with its leaders and patient members — Incomplete. The report lists 21 people by role and 22 votes. A name on the article does not establish that the person was on the panel. [MAGIC v1.0, p. 7, How This Guideline Was Created](<#src-panel>) [MAGIC v1.0, p. 18, Voting](<#src-vote>)
-- Payments to panel members from companies — Incomplete. The publisher describes how it checked interests. AskRigor could not read any individual form or identify everyone on the panel. [PubMed 40147837, competing interests](<#src-forms>)
-- Panel members' roles in the studies the advice rests on — Incomplete. Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders. [PubMed 40147837, author and affiliations, Foroutan](<#src-byline>) [Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)](<#src-model>)
-- Other personal interests — Incomplete. AskRigor could not tell how much members earned from this procedure or what they had said about it before. [PubMed 40147837, competing interests](<#src-forms>)
-- Who paid for the guideline — Incomplete. The grant and help with research methods are known. The records leave open who controlled the work and who might gain from this advice. [MAGIC v1.0, p. 2, Sponsors/Funding](<#src-funder>)
-- Payments in the three years before the guideline was published (the same window for every guideline) — Incomplete. The payment files cover only some US doctors. [General payments, recipient profile 982796; records 1023316605, 1023316607](<#src-cms2023>) [General payments, recipient profile 982796; record 1125110937](<#src-cms2024>)
-
-## Other personal interests
-
-- BMJ Rapid Recommendations had already given the same advice before: Can't tell. AskRigor could not tell whether the publisher had given the same advice before.
-- The publisher says it checked interests. That does not establish whether anyone earned substantial income from the procedure, what position anyone had previously taken in public on this exact question, or whether the publisher had issued an earlier recommendation. [PubMed 40147837, competing interests](<#src-forms>)
-- The affiliation listed for guideline coauthor Joseph C Anderson and records in CMS Open Payments (the US government register of payments from health companies) identify White River Junction. The CMS entries list food and beverage and name Lenvima and VIO3 APC3. The records read do not establish that the coauthor was on the decision panel. [PubMed 40147837, author and affiliations, Anderson](<#src-auth>) [General payments, recipient profile 982796; records 1023316605, 1023316607](<#src-cms2023>) [General payments, recipient profile 982796; record 1125110937](<#src-cms2024>) [PubMed 40147837, author and affiliations, Anderson](<#src-registry-byline>)
-
-## The research summaries and studies the advice rests on
-
-- The PubMed summary reports 44 trials, 36,201 cases and no primary funding. PubMed also lists a later correction. Its notice does not say what changed, and AskRigor could not read the full corrected review. [PubMed 39531400, abstract, data sources](<#src-review>) [PubMed 39531400, indexed abstract, Data synthesis](<#src-review-count>) [PubMed 39531400, abstract, primary funding source](<#src-review-funding>) [PubMed 40228302, correction notice title](<#src-corr>)
-- The guideline identifies the CADILLAC trial as one reason for this review. Its indexed abstract reports 3,213 participants, similar advanced-neoplasia detection and Medtronic funding. Whether the sponsor supplied equipment or took part in the trial cannot be established from this abstract. [MAGIC v1.0, p. 8, rationale for guideline](<#src-trigger>) [PubMed 37639723, abstract, Primary Funding Source](<#src-trial>) [CADILLAC full paper, reported funding-role section; repository requires sign-in](<#src-trial-role>) [PubMed 37639723, abstract, conclusion](<#src-trial-result>)
-- Halvorsen and colleagues used a computer model to estimate longer-term cancer outcomes the trials did not measure. Horizon Europe grant 101057099 funded the model. The authors say the funder had no role in designing, analysing, writing or submitting the study. Helping write a study does not establish that someone took part in the panel’s decision. [Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)](<#src-model>) [p. 1, abstract, Design](<#src-model-method>)
-- Wang and colleagues’ trial reports that Shanghai Wision AI provided the device free of charge. The contributor statement identifies PW’s study-design, data and analysis roles. Pu Wang is a guideline coauthor. Inclusion of this individual trial in the corrected review and membership of the decision panel could not be confirmed. [Gut 2019, pp. 1813–1819, Contributors and Disclaimer](<#src-wang>) [Contributors, PW and XL](<#src-wang-role>) [PubMed 40147837, author and affiliations, Wang](<#src-wang-byline>) [MAGIC v1.0, p. 7, How This Guideline Was Created](<#src-panel>)
-
-## What was not checked
-
-- The public records do not name all 22 voters or say which patient members voted. AskRigor could not find completed, dated payment forms. A companion guideline confirms the identity of the chair listed here.
-- AskRigor read the original review summary and the correction notice. It could not read the corrected review, the full CADILLAC trial report, individual forms or a complete list of the people who decided.
-- In CMS general payments for 2022–2025, the published name, specialty in digestive diseases and White River Junction location support one match. Searches for other authors with US affiliations gave no unique match or returned a different location or specialty. A missing name does not rule out a payment.
-
-## When AskRigor checked this page
-
-- 2026-12-12 — AskRigor first reviewed this edition for the Atlas pilot. The pilot scheduled the next check.
-- 2026-12-12 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.
-
-## Source quotations
-
-<details><summary>Read the source quotations</summary>
-
-<a id="src-rec"></a>
-
-“For adults who have agreed to undergo colonoscopy, we suggest against the routine use of CADe (weak recommendation).” [PubMed 40147837, abstract, recommendation](<https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40147837&retmode=xml>) · Listed in the publisher’s index · Read the study summary · checked 2026-12-12.
-
-<a id="src-panel"></a>
-
-“An international panel, including three patient partners, eleven healthcare providers, and seven methodologists (five of whom are healthcare providers), all without conflicts of interest, reviewed evidence on prioritized outcomes including colorectal cancer incidence and mortality.” [MAGIC v1.0, p. 7, How This Guideline Was Created](<https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=7>) · AskRigor opened the source · Read part of the text · checked 2026-12-12.
-
-<a id="src-vote"></a>
-
-“Thirteen panel members (60%) voted against, while nine (40%) voted for.” [MAGIC v1.0, p. 18, Voting](<https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=18>) · AskRigor opened the source · Read part of the text · checked 2026-12-12.
-
-<a id="src-forms"></a>
-
-“Competing interests: All authors have completed the BMJ Rapid Recommendations conflict of interest disclosure forms. MAGIC and The BMJ judged that no panel member or co-chair had any financial conflict of interest. Professional and academic interests are minimised as much as possible, while maintaining necessary expertise on the panel to make fully informed decisions. MAGIC and The BMJ assessed declared interests from other co-authors of this publication and found no relevant conflicts of interests.” [PubMed 40147837, competing interests](<https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40147837&retmode=xml>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-patient"></a>
-
-“input from our three patient partners” [MAGIC v1.0, p. 21, values and preferences](<https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=21>) · AskRigor opened the source · Read part of the text · checked 2026-12-12.
-
-<a id="src-outcomes"></a>
-
-“more frequent surveillance colonoscopies, increased health-related anxiety, and overdiagnosis” [MAGIC v1.0, p. 21, values and preferences](<https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=21>) · AskRigor opened the source · Read part of the text · checked 2026-12-12.
-
-<a id="src-funder"></a>
-
-“European Union’s Horizon Europe research and innovation program” [MAGIC v1.0, p. 2, Sponsors/Funding](<https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=2>) · AskRigor opened the source · Read part of the text · checked 2026-12-12.
-
-<a id="src-updating"></a>
-
-“continuously monitor” [MAGIC v1.0, p. 9, implementation](<https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=9>) · AskRigor opened the source · Read part of the text · checked 2026-12-12.
-
-<a id="src-cochair"></a>
-
-“In addition, as part of a collaborative effort, the co-chair of the BMJ guideline (F.F.) served as a panel member.” [AGA published manuscript p. 4, guideline development process](<https://scholarworks.indianapolis.iu.edu/server/api/core/bitstreams/a49ffc0c-c416-45f8-ae8e-2e07d9b59577/content#page=4>) · [Publisher’s source](<https://doi.org/10.1053/j.gastro.2025.01.002>) · AskRigor read a copy · Read part of the text · checked 2026-12-12.
-
-<a id="src-byline"></a>
-
-“Foroutan Farid F MAGIC Evidence Ecosystem Foundation, Oslo, Norway farid@magicevidence.org ssultan@umn.edu. Ted Rogers Centre for Heart Research, University Health Network, Toronto, Canada.” [PubMed 40147837, author and affiliations, Foroutan](<https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40147837&retmode=xml>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-auth"></a>
-
-“Anderson Joseph C JC White River Junction VAMC, Hartford USA. University of Connecticut, Connecticut, USA.” [PubMed 40147837, author and affiliations, Anderson](<https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40147837&retmode=xml>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-trigger"></a>
-
-“3,213 patients undergoing colonoscopy for positive fecal immunochemical” [MAGIC v1.0, p. 8, rationale for guideline](<https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=8>) · AskRigor opened the source · Read part of the text · checked 2026-12-12.
-
-<a id="src-review"></a>
-
-“Cochrane Library, Google Scholar, Ovid EMBASE, Ovid MEDLINE, PubMed, Scopus, and Web of Science Core Collection databases were searched through February 2024.” [PubMed 39531400, abstract, data sources](<https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=39531400&retmode=xml>) · Listed in the publisher’s index · Read the study summary · checked 2026-12-12.
-
-<a id="src-trial"></a>
-
-“Medtronic.” [PubMed 37639723, abstract, Primary Funding Source](<https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=37639723&retmode=xml>) · Listed in the publisher’s index · Read the study summary · checked 2026-12-12.
-
-<a id="src-trial-role"></a>
-
-[CADILLAC full paper, reported funding-role section; repository requires sign-in](<https://dspace.umh.es/bitstream/11000/30890/1/Role%20of%20Artificial%20Intelligence%20in%20Colonoscopy%20Detection%20of.pdf#page=3>) · AskRigor could not open the source · Text not read · checked 2026-12-12.
-
-<a id="src-model"></a>
-
-“European Commission by Horizon Europe.” [Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)](<https://pmc.ncbi.nlm.nih.gov/articles/PMC11955961/>) · Listed in the publisher’s index · Read the full text · checked 2026-12-12.
-
-<a id="src-model-method"></a>
-
-“Microsimulation modelling study.” [p. 1, abstract, Design](<https://pmc.ncbi.nlm.nih.gov/articles/PMC11955961/>) · Listed in the publisher’s index · Read the full text · checked 2026-12-12.
-
-<a id="src-cms2023"></a>
-
-“{"record\_id":"1023316605","covered\_recipient\_first\_name":"JOSEPH","covered\_recipient\_last\_name":"ANDERSON","covered\_recipient\_specialty\_1":"Allopathic \\u0026 Osteopathic Physicians\|Internal Medicine\|Gastroenterology","recipient\_city":"Windsor","recipient\_state":"VT","applicable\_manufacturer\_or\_applicable\_gpo\_making\_payment\_name":"Eisai Inc.","date\_of\_payment":"01\\/26\\/2023","total\_amount\_of\_payment\_usdollars":"20.88","nature\_of\_payment\_or\_transfer\_of\_value":"Food and Beverage","product\_category\_or\_therapeutic\_area\_1":"Oncology","name\_of\_drug\_or\_biological\_or\_device\_or\_medical\_supply\_1":"Lenvima"},{"record\_id":"1023316607","covered\_recipient\_first\_name":"JOSEPH","covered\_recipient\_last\_name":"ANDERSON","covered\_recipient\_specialty\_1":"Allopathic \\u0026 Osteopathic Physicians\|Internal Medicine\|Gastroenterology","recipient\_city":"Windsor","recipient\_state":"VT","applicable\_manufacturer\_or\_applicable\_gpo\_making\_payment\_name":"Eisai Inc.","date\_of\_payment":"04\\/20\\/2023","total\_amount\_of\_payment\_usdollars":"23.41","nature\_of\_payment\_or\_transfer\_of\_value":"Food and Beverage","product\_category\_or\_therapeutic\_area\_1":"Oncology","name\_of\_drug\_or\_biological\_or\_device\_or\_medical\_supply\_1":"Lenvima"}” [General payments, recipient profile 982796; records 1023316605, 1023316607](<https://openpaymentsdata.cms.gov/api/1/datastore/query/fb3a65aa-c901-4a38-a813-b04b00dfa2a9/0?limit=500&conditions%5B0%5D%5Bproperty%5D=covered_recipient_profile_id&conditions%5B0%5D%5Bvalue%5D=982796&conditions%5B0%5D%5Boperator%5D=%3D&properties%5B%5D=record_id&properties%5B%5D=covered_recipient_first_name&properties%5B%5D=covered_recipient_last_name&properties%5B%5D=covered_recipient_specialty_1&properties%5B%5D=recipient_city&properties%5B%5D=recipient_state&properties%5B%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&properties%5B%5D=date_of_payment&properties%5B%5D=total_amount_of_payment_usdollars&properties%5B%5D=nature_of_payment_or_transfer_of_value&properties%5B%5D=product_category_or_therapeutic_area_1&properties%5B%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&keys=true&schema=false>) · AskRigor opened the source · Read part of the text · checked 2026-12-12.
-
-<a id="src-cms2024"></a>
-
-“{"record\_id":"1125110937","covered\_recipient\_first\_name":"JOSEPH","covered\_recipient\_last\_name":"ANDERSON","covered\_recipient\_specialty\_1":"Allopathic \\u0026 Osteopathic Physicians\|Internal Medicine\|Gastroenterology","recipient\_city":"Farmington","recipient\_state":"CT","applicable\_manufacturer\_or\_applicable\_gpo\_making\_payment\_name":"ERBE USA Inc","date\_of\_payment":"08\\/14\\/2024","total\_amount\_of\_payment\_usdollars":"20.58","nature\_of\_payment\_or\_transfer\_of\_value":"Food and Beverage","product\_category\_or\_therapeutic\_area\_1":"Internal Medicine - Gastroenterology","name\_of\_drug\_or\_biological\_or\_device\_or\_medical\_supply\_1":"VIO3 APC3"}” [General payments, recipient profile 982796; record 1125110937](<https://openpaymentsdata.cms.gov/api/1/datastore/query/e6b17c6a-2534-4207-a4a1-6746a14911ff/0?limit=500&conditions%5B0%5D%5Bproperty%5D=covered_recipient_profile_id&conditions%5B0%5D%5Bvalue%5D=982796&conditions%5B0%5D%5Boperator%5D=%3D&properties%5B%5D=record_id&properties%5B%5D=covered_recipient_first_name&properties%5B%5D=covered_recipient_last_name&properties%5B%5D=covered_recipient_specialty_1&properties%5B%5D=recipient_city&properties%5B%5D=recipient_state&properties%5B%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&properties%5B%5D=date_of_payment&properties%5B%5D=total_amount_of_payment_usdollars&properties%5B%5D=nature_of_payment_or_transfer_of_value&properties%5B%5D=product_category_or_therapeutic_area_1&properties%5B%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&keys=true&schema=false>) · AskRigor opened the source · Read part of the text · checked 2026-12-12.
-
-<a id="src-corr"></a>
-
-“Correction: Artificial Intelligence-Assisted Colonoscopy for Polyp Detection.” [PubMed 40228302, correction notice title](<https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40228302&retmode=xml>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-wang"></a>
-
-“Disclaimer: The CADe system was developed by Shanghai Wision AI Co, Ltd., and was provided free-of-charge for the purposes of this study.” [Gut 2019, pp. 1813–1819, Contributors and Disclaimer](<https://pmc.ncbi.nlm.nih.gov/articles/PMC6839720/>) · Listed in the publisher’s index · Read the full text · checked 2026-12-12.
-
-<a id="src-wang-role"></a>
-
-“Contributors: PW and XL contributed to study concept and design. PW, XL, LL, PL, XX, YS, DZ, GX, MT and YL contributed to acquisition of data. PW, TMB, JRGB, SB and AB contributed to analysis, interpretation of data, drafting of the manuscript and statistical analysis.” [Contributors, PW and XL](<https://pmc.ncbi.nlm.nih.gov/articles/PMC6839720/>) · Listed in the publisher’s index · Read the full text · checked 2026-12-12.
-
-<a id="src-wang-byline"></a>
-
-“Wang Pu P Department of Gastroenterology, Sichuan Provincial People's Hospital &amp; School of Medicine, University of Electronic Science and Technology of China, Chengdu, China.” [PubMed 40147837, author and affiliations, Wang](<https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40147837&retmode=xml>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-registry-byline"></a>
-
-“Anderson Joseph C JC White River Junction VAMC, Hartford USA. University of Connecticut, Connecticut, USA.” [PubMed 40147837, author and affiliations, Anderson](<https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40147837&retmode=xml>) · Listed in the publisher’s index · Read part of the text · checked 2026-12-12.
-
-<a id="src-review-funding"></a>
-
-“None. (PROSPERO: CRD42023422835).” [PubMed 39531400, abstract, primary funding source](<https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=39531400&retmode=xml>) · Listed in the publisher’s index · Read the study summary · checked 2026-12-12.
-
-<a id="src-review-count"></a>
-
-“Forty-four RCTs with 36 201 cases were included.” [PubMed 39531400, indexed abstract, Data synthesis](<https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=39531400&retmode=xml>) · Listed in the publisher’s index · Read the study summary · checked 2026-12-12.
-
-<a id="src-question"></a>
-
-“In adult patients undergoing colonoscopy for any indication (screening, surveillance, follow-up of positive faecal immunochemical testing, or gastrointestinal symptoms such as blood in the stools) what are the benefits and harms of computer-aided detection (CADe)?” [PubMed 40147837, abstract, clinical question](<https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40147837&retmode=xml>) · Listed in the publisher’s index · Read the study summary · checked 2026-12-12.
-
-<a id="src-trial-result"></a>
-
-“Computer-aided detection did not improve colonoscopic identification of advanced colorectal neoplasias.” [PubMed 37639723, abstract, conclusion](<https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=37639723&retmode=xml>) · Listed in the publisher’s index · Read the study summary · checked 2026-12-12.
-
-</details>
+\[CADe means computer-aided detection. A weak recommendation means the panel leans against routine use.\]
+
+<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-rec">PubMed 40147837, abstract, recommendation</a></li></ul></details>
+
+## What this page is
+
+<p>AskRigor checked how this advice was made: who wrote it, what money or research links they reported, and what the makers published about how they worked. It did not check whether the advice is right, and it is not telling you to follow the guideline or not to.</p>
+
+## The 12 things AskRigor looks for
+
+<p>Of the 12 things AskRigor looks for, the published record shows 5. It does not show 7.</p><ol class="guideline-checks">
+<li><strong>No panel member was paid personally by a health company in the years members had to report.</strong> <em>Can&#39;t tell from what was published</em>. The publisher says it checked members’ interests, but the records do not identify the whole panel or show each member’s payments.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
+<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
+<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></li>
+<li><strong>No panel member had a role in running or funding a study the panel used to make this recommendation.</strong> <em>Can&#39;t tell from what was published</em>. Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
+<li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
+<li><strong>The guideline says who the advice is for and which choices the panel compared.</strong> <em>Shown</em>. The guideline is updated as evidence changes. It says which adults the advice covers and compares routine colonoscopy with and without computer help.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-rec">PubMed 40147837, abstract, recommendation</a></li>
+<li><a href="#src-question">PubMed 40147837, abstract, clinical question</a></li></ul></details></li>
+<li><strong>It explains how and when the panel looked for studies.</strong> <em>Shown</em>. The review names seven databases, the month the search ended and the types of study it could include. The guideline explains how those trials relate to the estimates it commissioned.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-review">PubMed 39531400, abstract, data sources</a></li>
+<li><a href="#src-trigger">MAGIC v1.0, p. 8, rationale for guideline</a></li>
+<li><a href="#src-model-method">p. 1, abstract, Design</a></li></ul></details></li>
+<li><strong>It weighs benefits, harms and what the choices demand of patients.</strong> <em>Shown</em>. The studies measured how many polyps were found. The estimates for cancer came from a model. The panel discusses follow-up tests and finding conditions that would never have caused harm.<details class="guideline-sources"><summary>Sources (3)</summary><ul>
+<li><a href="#src-outcomes">MAGIC v1.0, p. 21, values and preferences</a></li>
+<li><a href="#src-review">PubMed 39531400, abstract, data sources</a></li>
+<li><a href="#src-model-method">p. 1, abstract, Design</a></li></ul></details></li>
+<li><strong>It says how sure the panel is of the evidence and how strongly it advises.</strong> <em>Shown</em>. The panel says its advice is weak because the benefits are uncertain and follow-up checks can be a burden.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-rec">PubMed 40147837, abstract, recommendation</a></li>
+<li><a href="#src-outcomes">MAGIC v1.0, p. 21, values and preferences</a></li></ul></details></li>
+<li><strong>It explains how patients’ priorities shaped the advice.</strong> <em>Shown</em>. The panel says few studies asked patients directly what they preferred. It explains how patient partners shaped its judgments.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-patient">MAGIC v1.0, p. 21, values and preferences</a></li>
+<li><a href="#src-outcomes">MAGIC v1.0, p. 21, values and preferences</a></li></ul></details></li>
+<li><strong>It publishes the money links each panel member reported.</strong> <em>Can&#39;t tell from what was published</em>. The editors describe their assessment and say members filed forms. AskRigor could not find individual forms showing which ties and dates they covered.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
+<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
+<li><strong>It says who could vote and who stepped aside from this decision.</strong> <em>Can&#39;t tell from what was published</em>. The published group sizes add up to 21, but the guideline reports 22 votes. AskRigor could not identify everyone responsible for the decision or who was excluded.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
+<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li>
+<li><strong>It names the funder and shows that the funder did not shape the advice.</strong> <em>Can&#39;t tell from what was published</em>. The publisher says Horizon Europe paid for the work and MAGIC helped with research methods. It does not say which decisions the funder controlled.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li>
+<li><strong>It shows how people outside the panel reviewed the advice and how disagreements were handled.</strong> <em>Can&#39;t tell from what was published</em>. The vote is public. AskRigor could not confirm whether outside experts reviewed the advice or how the panel handled their comments.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></li>
+<li><strong>It gives a plan for keeping the advice up to date.</strong> <em>Can&#39;t tell from what was published</em>. The guideline describes how the makers watch for new evidence. PubMed lists a later correction to the review. AskRigor could not read the details or tell whether the panel checked its advice again.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-updating">MAGIC v1.0, p. 9, implementation</a></li>
+<li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></li></ol>
+
+## Money and research links: the five steps
+
+<p>The steps run from most concern to least concern about links that could influence how the advice was made. A direct link can be a personal company payment related to the advice or a role running or funding a study the panel used.</p><ol class="guideline-scale"><li>Direct link at the top — a panel leader has a direct link, a funder stands to gain directly, or more than half the members counted in the decision have direct links.</li><li>Direct link on the panel — a member has a direct link and is counted in the decision, or stepped aside from deciding without a recorded withdrawal from the discussion.</li><li>Indirect link — a funder could benefit indirectly, or a member counted in the decision or discussion has another link, such as company support for their workplace.</li><li>Links kept out of the discussion and decision — every member with a link stepped aside from both, and none was a panel leader.</li><li>No link found under these rules — the records checked cover the panel and its funders.</li></ol><p><strong class="step-0">Can&#39;t tell from what was published</strong></p><p><strong>The guideline reports 22 votes, but its list accounts for 21 people by role. AskRigor could not identify everyone on the panel or check their dated payment forms.</strong></p><details class="guideline-sources"><summary>Sources (6)</summary><ul>
+<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
+<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li>
+<li><a href="#src-forms">PubMed 40147837, competing interests</a></li>
+<li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
+<li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
+<li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details>
+
+## Who the step rests on
+
+<p>0 people or funders. The records do not establish a step.</p><p>A link like this is a reason to read more carefully; it is not proof that the advice is wrong, and it does not mean the person did anything wrong.</p>
+
+## The full record
+
+### About this recommendation
+
+<p>BMJ Rapid Recommendations · BMJ 388:e082656, MAGIC v1.0 · Published 27 March 2025 · International · English. Last search for studies: The review summary gives February 2024. The correction notice does not give a new search date.</p><p>This covers adults who agree to a bowel camera examination for screening, a repeat check, follow-up after an abnormal stool test or bowel symptoms. The guideline’s summary chart leaves out people with inflammatory bowel disease [ongoing bowel inflammation], abnormal scan results or a procedure to treat a problem. The panel leans against routine computer help. It has low confidence in the evidence for many results and is very uncertain whether the computer reduces the number of people who develop bowel cancer.</p><p>Checked by AskRigor on 12 December 2026. Next check by 12 March 2027. </p><p><a href="https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf">Original guideline</a></p>
+
+### Every panel member and their reported links
+
+<p>The publisher describes how it checked interests. AskRigor could not read any individual form or identify everyone on the panel.</p><details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-forms">PubMed 40147837, competing interests</a></li></ul></details>
+<p>AskRigor counts a listed member in the decision unless the record says they did not take part.</p><details><summary>Farid Foroutan — BMJ co-chair; named by the collaborating guideline and listed first in the journal article · company payments: not fully checked</summary><ul>
+<li>The record does not say whether this member joined the discussion or voted.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
+<li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></li>
+<li>The panel list names this person. AskRigor found no record saying the person stepped aside from this decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-cochair">AGA published manuscript p. 4, guideline development process</a></li>
+<li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li></ul></details></li></ul></details>
+
+### Who paid for the guideline, and what say they had
+
+<ul>
+<li>European Union, Horizon Europe. Grant 101057099. The public statement does not specify a role in choosing or approving the recommendation. Gains directly if the advice is followed: Can&#39;t tell. Could benefit indirectly if the advice is followed: Can&#39;t tell.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li></ul>
+
+### What AskRigor was able to check
+
+<ul>
+<li>AskRigor could not read individual BMJ Rapid Recommendations forms or their dates for this edition. A general three-year rule does not show which years each person was asked about.</li>
+<li>Who was on the panel — Incomplete. The report lists 21 people by role and 22 votes. A name on the article does not establish that the person was on the panel.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li>
+<li><a href="#src-vote">MAGIC v1.0, p. 18, Voting</a></li></ul></details></li>
+<li>Members’ roles in studies — Incomplete. Both the model and the review list people who also wrote the article. AskRigor did not finish matching panel members against trial leaders.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-byline">PubMed 40147837, author and affiliations, Foroutan</a></li>
+<li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li></ul></details></li>
+<li>Members’ other links to the subject — Incomplete. AskRigor could not tell how much members earned from this procedure or what they had said about it before.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-forms">PubMed 40147837, competing interests</a></li></ul></details></li>
+<li>Who funded or controlled the work — Incomplete. The grant and help with research methods are known. The records leave open who controlled the work and who might gain from this advice.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-funder">MAGIC v1.0, p. 2, Sponsors/Funding</a></li></ul></details></li>
+<li>Payments in the three years before publication — Incomplete. The payment files cover only some US doctors.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-cms2023">General payments, recipient profile 982796; records 1023316605, 1023316607</a></li>
+<li><a href="#src-cms2024">General payments, recipient profile 982796; record 1125110937</a></li></ul></details></li></ul>
+
+### Earlier advice and other links
+
+<ul>
+<li>BMJ Rapid Recommendations had already given the same advice: Can&#39;t tell. AskRigor could not tell whether the publisher had given the same advice before.</li>
+<li>The publisher says it checked interests. That does not establish whether anyone earned substantial income from the procedure, what position anyone had previously taken in public on this exact question, or whether the publisher had issued an earlier recommendation.<details class="guideline-sources"><summary>Sources (1)</summary><ul>
+<li><a href="#src-forms">PubMed 40147837, competing interests</a></li></ul></details></li>
+<li>Joseph C Anderson helped write the guideline article. The name and White River Junction workplace match entries for food and drinks in CMS Open Payments (the US government register of payments from health companies). The entries name Lenvima and VIO3 APC3. The documents do not establish that this author was on the decision panel, so these payments do not set the step.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-auth">PubMed 40147837, author and affiliations, Anderson</a></li>
+<li><a href="#src-cms2023">General payments, recipient profile 982796; records 1023316605, 1023316607</a></li>
+<li><a href="#src-cms2024">General payments, recipient profile 982796; record 1125110937</a></li>
+<li><a href="#src-registry-byline">PubMed 40147837, author and affiliations, Anderson</a></li></ul></details></li></ul>
+
+### Studies and research summaries
+
+<ul>
+<li>The PubMed summary reports 44 trials, 36,201 cases and no primary funding. PubMed also lists a later correction. Its notice does not say what changed, and AskRigor could not read the full corrected review.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-review">PubMed 39531400, abstract, data sources</a></li>
+<li><a href="#src-review-count">PubMed 39531400, indexed abstract, Data synthesis</a></li>
+<li><a href="#src-review-funding">PubMed 39531400, abstract, primary funding source</a></li>
+<li><a href="#src-corr">PubMed 40228302, correction notice title</a></li></ul></details></li>
+<li>The guideline identifies the CADILLAC trial as one reason for this review. Its indexed abstract reports 3,213 participants, similar advanced-neoplasia detection and Medtronic funding. Whether the sponsor supplied equipment or took part in the trial cannot be established from this abstract.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-trigger">MAGIC v1.0, p. 8, rationale for guideline</a></li>
+<li><a href="#src-trial">PubMed 37639723, abstract, Primary Funding Source</a></li>
+<li><a href="#src-trial-role">CADILLAC full paper, reported funding-role section; repository requires sign-in</a></li>
+<li><a href="#src-trial-result">PubMed 37639723, abstract, conclusion</a></li></ul></details></li>
+<li>Halvorsen and colleagues used a computer model to estimate longer-term cancer outcomes the trials did not measure. Horizon Europe grant 101057099 funded the model. The authors say the funder had no role in designing, analysing, writing or submitting the study. Helping write a study does not establish that someone took part in the panel’s decision.<details class="guideline-sources"><summary>Sources (2)</summary><ul>
+<li><a href="#src-model">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a></li>
+<li><a href="#src-model-method">p. 1, abstract, Design</a></li></ul></details></li>
+<li>Wang and colleagues’ trial reports that Shanghai Wision AI provided the device free of charge. Guideline coauthor Pu Wang helped design that study and worked on its data and analysis. Inclusion of this individual trial in the corrected review and membership of the decision panel could not be confirmed.<details class="guideline-sources"><summary>Sources (4)</summary><ul>
+<li><a href="#src-wang">Gut 2019, pp. 1813–1819, Contributors and Disclaimer</a></li>
+<li><a href="#src-wang-role">Pu Wang — Contributors, PW and XL</a></li>
+<li><a href="#src-wang-byline">PubMed 40147837, author and affiliations, Wang</a></li>
+<li><a href="#src-panel">MAGIC v1.0, p. 7, How This Guideline Was Created</a></li></ul></details></li></ul>
+
+### Gaps in the record
+
+<ul>
+<li>The public records do not name all 22 voters or say which patient members voted. AskRigor could not find completed, dated payment forms. A companion guideline confirms the identity of the chair listed here.</li>
+<li>AskRigor read the original review summary and the correction notice. It could not read the corrected review, the full CADILLAC trial report, individual forms or a complete list of the people who decided.</li>
+<li>In CMS general payments for 2022–2025, the published name, specialty in digestive diseases and White River Junction location support one match. Searches for other authors with US affiliations gave no unique match or returned a different location or specialty. A missing name does not rule out a payment.</li></ul>
+
+### When AskRigor checked this page
+
+<ul>
+<li>12 December 2026 — AskRigor first reviewed this edition for the Atlas pilot. The pilot scheduled the next check.</li>
+<li>12 December 2026 — AskRigor checked again which sources it could open, what evidence it had for counting people as taking part, and how much of each person’s form it had read.</li></ul>
+
+### Every source
+
+<ul>
+<li id="src-rec"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=40147837&amp;retmode=xml">PubMed 40147837, abstract, recommendation</a> · Listed in the publisher’s index · Read the study summary · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>For adults who have agreed to undergo colonoscopy, we suggest against the routine use of CADe (weak recommendation).</q></details></li>
+<li id="src-panel"><a href="https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=7">MAGIC v1.0, p. 7, How This Guideline Was Created</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>An international panel, including three patient partners, eleven healthcare providers, and seven methodologists (five of whom are healthcare providers), all without conflicts of interest, reviewed evidence on prioritized outcomes including colorectal cancer incidence and mortality.</q></details></li>
+<li id="src-vote"><a href="https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=18">MAGIC v1.0, p. 18, Voting</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Thirteen panel members (60%) voted against, while nine (40%) voted for.</q></details></li>
+<li id="src-forms"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=40147837&amp;retmode=xml">PubMed 40147837, competing interests</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Competing interests: All authors have completed the BMJ Rapid Recommendations conflict of interest disclosure forms. MAGIC and The BMJ judged that no panel member or co-chair had any financial conflict of interest. Professional and academic interests are minimised as much as possible, while maintaining necessary expertise on the panel to make fully informed decisions. MAGIC and The BMJ assessed declared interests from other co-authors of this publication and found no relevant conflicts of interests.</q></details></li>
+<li id="src-patient"><a href="https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=21">MAGIC v1.0, p. 21, values and preferences</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>input from our three patient partners</q></details></li>
+<li id="src-outcomes"><a href="https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=21">MAGIC v1.0, p. 21, values and preferences</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>more frequent surveillance colonoscopies, increased health-related anxiety, and overdiagnosis</q></details></li>
+<li id="src-funder"><a href="https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=2">MAGIC v1.0, p. 2, Sponsors/Funding</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>European Union’s Horizon Europe research and innovation program</q></details></li>
+<li id="src-updating"><a href="https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=9">MAGIC v1.0, p. 9, implementation</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>continuously monitor</q></details></li>
+<li id="src-cochair"><a href="https://scholarworks.indianapolis.iu.edu/server/api/core/bitstreams/a49ffc0c-c416-45f8-ae8e-2e07d9b59577/content#page=4">AGA published manuscript p. 4, guideline development process</a> · <a href="https://doi.org/10.1053/j.gastro.2025.01.002">Publisher’s source</a> · AskRigor read a copy · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>In addition, as part of a collaborative effort, the co-chair of the BMJ guideline (F.F.) served as a panel member.</q></details></li>
+<li id="src-byline"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=40147837&amp;retmode=xml">PubMed 40147837, author and affiliations, Foroutan</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Foroutan Farid F MAGIC Evidence Ecosystem Foundation, Oslo, Norway farid@magicevidence.org ssultan@umn.edu. Ted Rogers Centre for Heart Research, University Health Network, Toronto, Canada.</q></details></li>
+<li id="src-auth"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=40147837&amp;retmode=xml">PubMed 40147837, author and affiliations, Anderson</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Anderson Joseph C JC White River Junction VAMC, Hartford USA. University of Connecticut, Connecticut, USA.</q></details></li>
+<li id="src-trigger"><a href="https://s3.amazonaws.com/files.magicapp.org/guideline/ea82cd12-fa2d-4cfc-b086-7493b4454c9a/published_guideline_7594-1_0.pdf#page=8">MAGIC v1.0, p. 8, rationale for guideline</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>3,213 patients undergoing colonoscopy for positive fecal immunochemical</q></details></li>
+<li id="src-review"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=39531400&amp;retmode=xml">PubMed 39531400, abstract, data sources</a> · Listed in the publisher’s index · Read the study summary · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Cochrane Library, Google Scholar, Ovid EMBASE, Ovid MEDLINE, PubMed, Scopus, and Web of Science Core Collection databases were searched through February 2024.</q></details></li>
+<li id="src-trial"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=37639723&amp;retmode=xml">PubMed 37639723, abstract, Primary Funding Source</a> · Listed in the publisher’s index · Read the study summary · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Medtronic.</q></details></li>
+<li id="src-trial-role"><a href="https://dspace.umh.es/bitstream/11000/30890/1/Role%20of%20Artificial%20Intelligence%20in%20Colonoscopy%20Detection%20of.pdf#page=3">CADILLAC full paper, reported funding-role section; repository requires sign-in</a> · AskRigor could not open the source · Text not read · checked 12 December 2026</li>
+<li id="src-model"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11955961/">Halvorsen et al., BMJ Medicine p. 11, Funding and Contributions (study roles p. 10)</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>European Commission by Horizon Europe.</q></details></li>
+<li id="src-model-method"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11955961/">p. 1, abstract, Design</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Microsimulation modelling study.</q></details></li>
+<li id="src-cms2023"><a href="https://openpaymentsdata.cms.gov/api/1/datastore/query/fb3a65aa-c901-4a38-a813-b04b00dfa2a9/0?limit=500&amp;conditions%5B0%5D%5Bproperty%5D=covered_recipient_profile_id&amp;conditions%5B0%5D%5Bvalue%5D=982796&amp;conditions%5B0%5D%5Boperator%5D=%3D&amp;properties%5B%5D=record_id&amp;properties%5B%5D=covered_recipient_first_name&amp;properties%5B%5D=covered_recipient_last_name&amp;properties%5B%5D=covered_recipient_specialty_1&amp;properties%5B%5D=recipient_city&amp;properties%5B%5D=recipient_state&amp;properties%5B%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&amp;properties%5B%5D=date_of_payment&amp;properties%5B%5D=total_amount_of_payment_usdollars&amp;properties%5B%5D=nature_of_payment_or_transfer_of_value&amp;properties%5B%5D=product_category_or_therapeutic_area_1&amp;properties%5B%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&amp;keys=true&amp;schema=false">General payments, recipient profile 982796; records 1023316605, 1023316607</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The payment register says: <q>{&quot;record_id&quot;:&quot;1023316605&quot;,&quot;covered_recipient_first_name&quot;:&quot;JOSEPH&quot;,&quot;covered_recipient_last_name&quot;:&quot;ANDERSON&quot;,&quot;covered_recipient_specialty_1&quot;:&quot;Allopathic \u0026 Osteopathic Physicians|Internal Medicine|Gastroenterology&quot;,&quot;recipient_city&quot;:&quot;Windsor&quot;,&quot;recipient_state&quot;:&quot;VT&quot;,&quot;applicable_manufacturer_or_applicable_gpo_making_payment_name&quot;:&quot;Eisai Inc.&quot;,&quot;date_of_payment&quot;:&quot;01\/26\/2023&quot;,&quot;total_amount_of_payment_usdollars&quot;:&quot;20.88&quot;,&quot;nature_of_payment_or_transfer_of_value&quot;:&quot;Food and Beverage&quot;,&quot;product_category_or_therapeutic_area_1&quot;:&quot;Oncology&quot;,&quot;name_of_drug_or_biological_or_device_or_medical_supply_1&quot;:&quot;Lenvima&quot;},{&quot;record_id&quot;:&quot;1023316607&quot;,&quot;covered_recipient_first_name&quot;:&quot;JOSEPH&quot;,&quot;covered_recipient_last_name&quot;:&quot;ANDERSON&quot;,&quot;covered_recipient_specialty_1&quot;:&quot;Allopathic \u0026 Osteopathic Physicians|Internal Medicine|Gastroenterology&quot;,&quot;recipient_city&quot;:&quot;Windsor&quot;,&quot;recipient_state&quot;:&quot;VT&quot;,&quot;applicable_manufacturer_or_applicable_gpo_making_payment_name&quot;:&quot;Eisai Inc.&quot;,&quot;date_of_payment&quot;:&quot;04\/20\/2023&quot;,&quot;total_amount_of_payment_usdollars&quot;:&quot;23.41&quot;,&quot;nature_of_payment_or_transfer_of_value&quot;:&quot;Food and Beverage&quot;,&quot;product_category_or_therapeutic_area_1&quot;:&quot;Oncology&quot;,&quot;name_of_drug_or_biological_or_device_or_medical_supply_1&quot;:&quot;Lenvima&quot;}</q></details></li>
+<li id="src-cms2024"><a href="https://openpaymentsdata.cms.gov/api/1/datastore/query/e6b17c6a-2534-4207-a4a1-6746a14911ff/0?limit=500&amp;conditions%5B0%5D%5Bproperty%5D=covered_recipient_profile_id&amp;conditions%5B0%5D%5Bvalue%5D=982796&amp;conditions%5B0%5D%5Boperator%5D=%3D&amp;properties%5B%5D=record_id&amp;properties%5B%5D=covered_recipient_first_name&amp;properties%5B%5D=covered_recipient_last_name&amp;properties%5B%5D=covered_recipient_specialty_1&amp;properties%5B%5D=recipient_city&amp;properties%5B%5D=recipient_state&amp;properties%5B%5D=applicable_manufacturer_or_applicable_gpo_making_payment_name&amp;properties%5B%5D=date_of_payment&amp;properties%5B%5D=total_amount_of_payment_usdollars&amp;properties%5B%5D=nature_of_payment_or_transfer_of_value&amp;properties%5B%5D=product_category_or_therapeutic_area_1&amp;properties%5B%5D=name_of_drug_or_biological_or_device_or_medical_supply_1&amp;keys=true&amp;schema=false">General payments, recipient profile 982796; record 1125110937</a> · AskRigor opened the source · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The payment register says: <q>{&quot;record_id&quot;:&quot;1125110937&quot;,&quot;covered_recipient_first_name&quot;:&quot;JOSEPH&quot;,&quot;covered_recipient_last_name&quot;:&quot;ANDERSON&quot;,&quot;covered_recipient_specialty_1&quot;:&quot;Allopathic \u0026 Osteopathic Physicians|Internal Medicine|Gastroenterology&quot;,&quot;recipient_city&quot;:&quot;Farmington&quot;,&quot;recipient_state&quot;:&quot;CT&quot;,&quot;applicable_manufacturer_or_applicable_gpo_making_payment_name&quot;:&quot;ERBE USA Inc&quot;,&quot;date_of_payment&quot;:&quot;08\/14\/2024&quot;,&quot;total_amount_of_payment_usdollars&quot;:&quot;20.58&quot;,&quot;nature_of_payment_or_transfer_of_value&quot;:&quot;Food and Beverage&quot;,&quot;product_category_or_therapeutic_area_1&quot;:&quot;Internal Medicine - Gastroenterology&quot;,&quot;name_of_drug_or_biological_or_device_or_medical_supply_1&quot;:&quot;VIO3 APC3&quot;}</q></details></li>
+<li id="src-corr"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=40228302&amp;retmode=xml">PubMed 40228302, correction notice title</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Correction: Artificial Intelligence-Assisted Colonoscopy for Polyp Detection.</q></details></li>
+<li id="src-wang"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6839720/">Gut 2019, pp. 1813–1819, Contributors and Disclaimer</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Disclaimer: The CADe system was developed by Shanghai Wision AI Co, Ltd., and was provided free-of-charge for the purposes of this study.</q></details></li>
+<li id="src-wang-role"><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6839720/">Pu Wang — Contributors, PW and XL</a> · Listed in the publisher’s index · Read the full text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Contributors: PW and XL contributed to study concept and design. PW, XL, LL, PL, XX, YS, DZ, GX, MT and YL contributed to acquisition of data. PW, TMB, JRGB, SB and AB contributed to analysis, interpretation of data, drafting of the manuscript and statistical analysis.</q></details></li>
+<li id="src-wang-byline"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=40147837&amp;retmode=xml">PubMed 40147837, author and affiliations, Wang</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Wang Pu P Department of Gastroenterology, Sichuan Provincial People&#39;s Hospital &amp; School of Medicine, University of Electronic Science and Technology of China, Chengdu, China.</q></details></li>
+<li id="src-registry-byline"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=40147837&amp;retmode=xml">PubMed 40147837, author and affiliations, Anderson</a> · Listed in the publisher’s index · Read part of the text · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Anderson Joseph C JC White River Junction VAMC, Hartford USA. University of Connecticut, Connecticut, USA.</q></details></li>
+<li id="src-review-funding"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=39531400&amp;retmode=xml">PubMed 39531400, abstract, primary funding source</a> · Listed in the publisher’s index · Read the study summary · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>None. (PROSPERO: CRD42023422835).</q></details></li>
+<li id="src-review-count"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=39531400&amp;retmode=xml">PubMed 39531400, indexed abstract, Data synthesis</a> · Listed in the publisher’s index · Read the study summary · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Forty-four RCTs with 36 201 cases were included.</q></details></li>
+<li id="src-question"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=40147837&amp;retmode=xml">PubMed 40147837, abstract, clinical question</a> · Listed in the publisher’s index · Read the study summary · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>In adult patients undergoing colonoscopy for any indication (screening, surveillance, follow-up of positive faecal immunochemical testing, or gastrointestinal symptoms such as blood in the stools) what are the benefits and harms of computer-aided detection (CADe)?</q></details></li>
+<li id="src-trial-result"><a href="https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&amp;id=37639723&amp;retmode=xml">PubMed 37639723, abstract, conclusion</a> · Listed in the publisher’s index · Read the study summary · checked 12 December 2026<details><summary>Read quotation</summary>The source says: <q>Computer-aided detection did not improve colonoscopic identification of advanced colorectal neoplasias.</q></details></li></ul>

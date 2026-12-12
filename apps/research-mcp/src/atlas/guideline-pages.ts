@@ -3,66 +3,105 @@ import { html, page } from "./pages.js";
 import { disputeForm } from "./person-dispute-pages.js";
 import { PERSON_DISPUTE_LINK } from "./person-claims.js";
 import type { GuidelineEntry } from "./guidelines/entry.js";
-import { INTRO, MARK_NOTE, MONEY_QUESTION, STUDY_QUESTION } from "./guidelines/derive.js";
-import { EMPTY_SECTION, guidelineView, memberView, OVERDUE, PAGE_LIST, pathOf, PEOPLE_NOTE, sourceAccess, sourceDepth, type Line } from "./guidelines/view.js";
+import { MARK, MARK_NOTE, MISSING_WORDING } from "./guidelines/derive.js";
+import { ABOUT, LINK_NOTE, LIST_ABOUT, SCALE, SCALE_INTRO, SCALE_TITLE, UNKNOWN } from "./guidelines/reader-copy.js";
+import { COMPARISON_COLUMNS, COMPARISON_NOTE, COMPARISON_TITLE, comparisons, datesInWords, EMPTY_SECTION, guidelineView, memberView, OVERDUE, PAGE_LIST, pathOf, PEOPLE_NOTE, sourceAccess, sourceDepth, sourceLead, TOTALS_NOTE, type Line } from "./guidelines/view.js";
 
 const frame = (title: string, body: ReturnType<typeof html>) => page({ title: title + " | AskRigor Atlas",
   description: "How the guideline advice was made and who was paid.", path: null, noindex: true, noReferrer: true, body: html`<div class="guideline-preview">${body}</div>` });
-const refs = (e: GuidelineEntry, ids: string[]) => ids.map(id => {
-  const s = e.sources[id]!;
-  return html` <a href="#src-${id}">[${s.page}]</a>`;
-});
-const item = (e: GuidelineEntry, l: Line) => html`<li>${l.text}${refs(e, l.refs)}</li>`;
+const sourceLabel = (s: string) => s.replace("CMS Open Payments API queries", "searches of CMS Open Payments (the US government register of payments from health companies)")
+  .replace("UK Disclosure, health professional search", "Disclosure UK (a public list of payments reported by drug companies), health professional search")
+  .replace("Contributors, PW and XL", "Pu Wang — Contributors, PW and XL")
+  .replace("DW (Daniel G Wootton)", "Daniel G Wootton (DW)");
+export function guidelineSources(e: GuidelineEntry, ids: string[]) {
+  const unique = [...new Set(ids)];
+  return unique.length ? html`<details class="guideline-sources"><summary>Sources (${unique.length})</summary><ul>${unique.map(id =>
+    html`
+<li><a href="#src-${id}">${sourceLabel(e.sources[id]!.page)}</a></li>`)}</ul></details>` : html``;
+}
+const item = (e: GuidelineEntry, l: Line) => html`
+<li>${l.text}${guidelineSources(e, l.refs)}</li>`;
 const categories = ["topic", "issuer", "country"] as const;
 const labels = { topic: "Topic", issuer: "Who published the advice", country: "Country" };
-const position = (v: ReturnType<typeof guidelineView>) => html`<p><strong>${v.position}</strong>
-<span class="guideline-scale" aria-hidden="true">${v.step ? [1,2,3,4,5].map(n =>
-  html`<i class="step-${n}">${n === v.step ? "●" : ""}</i>`) : html`<i class="step-0">?</i>`}</span></p>`;
-const resultLines = (e: GuidelineEntry, v: ReturnType<typeof guidelineView>, detail = false) => html`${!v.mark ? html`<p><strong>${v.summary}</strong></p>` : ""}
-${v.reasons.length ? html`<ul>${v.reasons.map(reason => html`<li>${reason}</li>`)}</ul>` : ""}
-${position(v)}
-${v.explanation.map(l => html`<p>${l.text}${detail ? refs(e, l.refs) : l.refs.map(id => html` <a href="${pathOf(e)}#src-${id}">[${e.sources[id]!.page}]</a>`)}</p>`)}
-${v.mark ? html`<p><strong>${v.summary}</strong></p><p>${MARK_NOTE}</p>` : ""}
-<p>${v.disclaimer}</p>`;
-
+export const stepTitle = (n: number) => n ? `Step ${n} · ${SCALE[n - 1]!.split(" — ")[0]}` : UNKNOWN;
+export function scale(selected?: number) {
+  return html`<ol class="guideline-scale">${SCALE.map((label, i) => html`<li>${label}${selected === i + 1
+    ? html` <strong class="step-${i + 1}">This guideline’s step</strong>` : ""}</li>`)}</ol>${selected === 0 ? html`<p><strong class="step-0">${UNKNOWN}</strong></p>` : ""}`;
+}
+type View = ReturnType<typeof guidelineView>;
+function mark(v: View) {
+  return v.mark ? html`<p><strong>${MARK}</strong></p><p>${MARK_NOTE}</p>` : v.hold ? html`<p>${v.hold}</p>` : html``;
+}
+function witnessList(e: GuidelineEntry, v: View) {
+  const n = v.witnesses.length;
+  if (!n) return html`<p>0 people or funders. ${v.step ? "The records show no link that sets this step." : "The records do not establish a step."}</p><p>${LINK_NOTE}</p>`;
+  const funders = v.witnesses.filter(w => w.role === "Guideline funder").length;
+  const count = [n > funders && `${n - funders} panel member${n - funders === 1 ? "" : "s"}`,
+    funders > 0 && `${funders} funder${funders === 1 ? "" : "s"}`].filter(Boolean).join(" and ");
+  const list = (rows: View["witnesses"]) => html`<ul>${rows.map(w => html`
+<li><strong>${w.name}</strong> — ${w.role}. ${w.text} ${w.action}${guidelineSources(e, w.refs)}</li>`)}</ul>`;
+  return html`<p>${count}.</p>${list(v.witnesses.slice(0, 3))}${n > 3
+    ? html`<details><summary>Show ${n - 3} more</summary>${list(v.witnesses.slice(3))}</details>` : ""}<p>${LINK_NOTE}</p>`;
+}
+export function recordSections(e: GuidelineEntry, v: View) {
+  const money = v.moneyCoverage;
+  const members = e.people.map(p => memberView(e, p));
+  return [
+    { title: "About this recommendation", body: html`<p>${v.details}</p><p>${v.applicability}</p><p>${v.dates} ${v.overdue ? OVERDUE : ""}</p><p><a href="${e.url}">Original guideline</a></p>` },
+    { title: "Every panel member and their reported links", body: html`<p>${money.text}</p>${guidelineSources(e, money.refs)}
+<p>${PEOPLE_NOTE}</p>${v.hasPayments ? html`<p>${TOTALS_NOTE}</p>` : ""}${members.length ? members.map(m =>
+      html`<details><summary>${m.summary}</summary><ul>${m.lines.map(l => item(e, l))}</ul></details>`) : html`<p>${EMPTY_SECTION}</p>`}` },
+    ...v.sections.filter(s => s.lines.length).map(s => ({ title: s.title, body: html`<ul>${s.lines.map(l => item(e, l))}</ul>` })),
+    { title: "Every source", body: html`<ul>${Object.entries(e.sources).map(([id,s]) => html`
+<li id="src-${id}"><a href="${s.url}">${sourceLabel(s.page)}</a>${s.makerUrl ? html` · <a href="${s.makerUrl}">Publisher’s source</a>` : ""} · ${sourceAccess[s.access]} · ${sourceDepth[s.depth]} · checked ${datesInWords(s.date)}${s.quote === null ? "" : html`<details><summary>Read quotation</summary>${sourceLead(e, id)}: <q>${s.quote}</q></details>`}</li>`)}</ul>` },
+  ];
+}
+export function readerSections(e: GuidelineEntry, v: View) {
+  return [
+    { title: "What the guideline says", body: html`<p>${v.advice}</p>${e.wording ? html`<blockquote>${e.wording}</blockquote>${v.gloss ? html`<p>${v.gloss}</p>` : ""}${guidelineSources(e, e.recommendationRefs)}` : html`<p>${MISSING_WORDING}</p>`}
+${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`}` },
+    { title: "What this page is", body: html`<p>${ABOUT}</p>` },
+    { title: "The 12 things AskRigor looks for", body: html`<p>${v.summary}</p><ol class="guideline-checks">${v.checks.map(c =>
+      html`
+<li><strong>${c.statement}</strong> <em>${c.outcome}</em>. ${c.text}${guidelineSources(e, c.refs)}</li>`)}</ol>` },
+    { title: SCALE_TITLE, body: html`<p>${SCALE_INTRO}</p>${scale(v.step)}<p><strong>${v.headline.text}</strong></p>${guidelineSources(e, v.headline.refs)}` },
+    { title: "Who the step rests on", body: html`${witnessList(e, v)}${mark(v)}` },
+  ];
+}
 export function renderGuidelineList(entries: readonly GuidelineEntry[], query: URLSearchParams, day: string,
   reopened: ReadonlySet<string> | undefined) {
   const filtered = entries.filter(e => categories.every(k => !query.get(k) || e[k] === query.get(k)));
-  return frame(PAGE_LIST, html`<h1>${PAGE_LIST}</h1><p>${INTRO}</p>
+  return frame(PAGE_LIST, html`<h1>${PAGE_LIST}</h1><p>${LIST_ABOUT}</p><h2>${SCALE_TITLE}</h2><p>${SCALE_INTRO}</p>${scale()}
 <form action="/atlas/guidelines" method="get">${categories.map(k => html`<label>${labels[k]} <select name="${k}">
 <option value="">All</option>${[...new Set(entries.map(e => e[k]))].sort().map(val =>
     html`<option value="${val}"${query.get(k) === val ? html` selected` : ""}>${val}</option>`)}</select></label> `)}
 <button type="submit">Filter</button></form><p>${filtered.length} recommendation${filtered.length === 1 ? "" : "s"}</p>
 ${filtered.map(e => { const v = guidelineView(e, day, reopened?.has(e.slug) ?? "unavailable"); return html`<article><h2><a href="${pathOf(e)}">${e.title}</a></h2>
-<p>${e.topic} · ${e.issuer} · ${e.country}</p>${resultLines(e, v)}<p>${v.dates} ${v.overdue ? OVERDUE : ""}</p></article>`; })}`);
+<p>${v.advice}</p><p>${v.summary}</p><p><strong>${stepTitle(v.step)}</strong></p>${mark(v)}</article>`; })}
+<h2>${COMPARISON_TITLE}</h2><p>${COMPARISON_NOTE}</p>
+<table><thead><tr>${COMPARISON_COLUMNS.map(h => html`<th scope="col">${h}</th>`)}</tr></thead><tbody>
+${comparisons(filtered).map(([title, ...counts]) => html`<tr><th scope="row">${title}</th>${counts.map(n => html`<td>${n}</td>`)}</tr>`)}
+</tbody></table>`);
 }
 export function renderGuideline(e: GuidelineEntry, day: string, reopened: boolean | "unavailable") {
   const v = guidelineView(e, day, reopened);
-  return frame(e.title, html`<p><a href="/atlas/guidelines">${PAGE_LIST}</a></p>
-<h1>${e.title}</h1><p>${INTRO}</p>
-${resultLines(e, v, true)}
-<p>${e.issuer} · ${e.publicationDate}</p><blockquote>${v.wording}</blockquote><p>${v.dates} ${v.overdue ? html`<strong>${OVERDUE}</strong>` : ""}</p>
-<p><a href="${e.url}">Original guideline</a>${refs(e, e.recommendationRefs)}</p>
-${e.translation && html`<p>Translation by ${e.translation.by}: ${e.translation.text}</p>`}
-<p>${v.details}</p><p>${v.applicability}</p>
-<p>${MONEY_QUESTION} <strong>${v.industry}</strong></p><p>${v.moneyBasis}</p>
-<p>${STUDY_QUESTION} <strong>${v.ranStudy}</strong></p>
-${v.sections.map(s => html`<section><h2>${s.title}</h2>${"members" in s
-  ? s.members.length ? html`<p>${PEOPLE_NOTE}</p>${s.members.map(m => html`<details><summary>${m.summary}</summary><ul>${m.lines.map(l => item(e, l))}</ul></details>`)}` : html`<p>${EMPTY_SECTION}</p>`
-  : s.lines.length ? html`<ul>${s.lines.map(l => item(e, l))}</ul>` : html`<p>${EMPTY_SECTION}</p>`}</section>`)}
-<h2>Source quotations</h2><details><summary>Read the source quotations</summary><ul>${Object.entries(e.sources).map(([id,s]) => html`<li id="src-${id}">${s.quote === null ? "" : `“${s.quote}” `}
-<a href="${s.url}">${s.page}</a>${s.makerUrl ? html` · <a href="${s.makerUrl}">Publisher’s source</a>` : ""} · ${sourceAccess[s.access]} · ${sourceDepth[s.depth]} · checked ${s.date}</li>`)}</ul></details>
+  return frame(e.title, html`<p><a href="/atlas/guidelines">${PAGE_LIST}</a></p><h1>${e.title}</h1>
+${readerSections(e, v).map(s => html`<section><h2>${s.title}</h2>${s.body}</section>`)}
+<section><h2>The full record</h2>${recordSections(e, v).map(s => html`<section><h3>${s.title}</h3>${s.body}</section>`)}</section>
 <p><a href="${pathOf(e)}/person">${PERSON_DISPUTE_LINK}</a></p>`);
 }
 
 export function guidelineSubjects(e: GuidelineEntry) {
   const subjects = e.people.flatMap(p => {
-    const member = memberView(p);
+    const member = memberView(e, p);
     return [member.summary, ...member.lines.map(l => l.text)].map(text => ({
       text: text.startsWith(p.name + " — ") ? text : `${p.name} — ${text}`,
       names: [p.name.normalize("NFKC").toLowerCase()],
     }));
   });
+  for (const w of guidelineView(e, e.checked).witnesses) {
+    subjects.push({ text: w.name + " — " + w.text + " " + w.action, names: [w.name.normalize("NFKC").toLowerCase()] });
+  }
   for (const note of e.widerNotes) {
     const names = e.people.filter(p => note.text.includes(p.name)).map(p => p.name.normalize("NFKC").toLowerCase());
     if (names.length) subjects.push({ text: note.text, names });
@@ -81,8 +120,9 @@ export const GUIDELINE_CSS = `
 .guideline-preview select, .guideline-preview textarea, .guideline-preview input { box-sizing: border-box; max-width: 100%; }
 .guideline-preview { overflow-wrap: anywhere; }
 .guideline-preview summary { padding-block: 0.3rem; cursor: pointer; }
-.guideline-scale { display: inline-flex; vertical-align: middle; gap: 2px; }
-.guideline-scale i { width: 1.4rem; line-height: 1.1; text-align: center; min-height: 1.1rem; color: #111; }
+.guideline-preview li { margin-block: .55rem; }
+.guideline-preview .guideline-sources { font-size: .92em; }
+.guideline-scale strong, .guideline-preview .step-0 { display: inline-block; padding: .05em .45em; color: #111; }
 .step-0 { background: #bbb; } .step-1 { background: #df706c; } .step-2 { background: #ffa650; }
 .step-3 { background: #edd765; } .step-4 { background: #b5d992; } .step-5 { background: #68ae85; }
 `;

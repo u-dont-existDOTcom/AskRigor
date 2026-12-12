@@ -1,8 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { InMemoryAtlasPageSource, InMemoryAtlasPersonClaims, InMemoryAtlasPublicationStore } from "@askrigor/evidence-repository";
-import { guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
-import { derive, DISCLAIMER, MARK, MARK_NOTE, RECUSAL_NOTE, STEPS } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
+import { ABOUT, LINK_NOTE, SCALE, SCALE_TITLE, UNKNOWN } from "../apps/research-mcp/src/atlas/guidelines/reader-copy.js";
+import { CHECKS, guidelineSchema } from "../apps/research-mcp/src/atlas/guidelines/entry.js";
+import { derive, DISCLAIMER, INTRO, MARK, MARK_NOTE, MONEY_QUESTION, STEPS, STUDY_QUESTION } from "../apps/research-mcp/src/atlas/guidelines/derive.js";
 import { readGuidelines } from "../apps/research-mcp/src/atlas/guidelines/catalog.js";
 import { guidelineSubjects, renderGuideline, renderGuidelineDispute, renderGuidelineList } from "../apps/research-mcp/src/atlas/guideline-pages.js";
 import { escapeHtml } from "../apps/research-mcp/src/atlas/pages.js";
@@ -28,12 +29,11 @@ describe("an invented panel, including its patient partner", () => {
     const result = derive(e, day);
     expect(result.step).toBe(n);
     const page = renderGuideline(e, day, false);
-    expect(page).toContain(escapeHtml(STEPS[n]!));
-    if (n) expect(page).toContain(`Concern level ${n} of 5 (1 is the most concern, 5 the least):`);
+    expect(page).toContain(n ? `<strong class="step-${n}">This guideline’s step</strong>` : escapeHtml(UNKNOWN));
     expect(page.includes(MARK)).toBe(n === 3 || n === 5);
-    expect(page).toContain(escapeHtml(DISCLAIMER));
+    expect(page).toContain(escapeHtml(ABOUT));
     if (result.mark) expect(page).toContain(MARK + "</strong></p><p>" + escapeHtml(MARK_NOTE));
-    if (n === 4) expect(page).toContain(escapeHtml(RECUSAL_NOTE));
+    if (n === 4) expect(page).toContain(escapeHtml(LINK_NOTE));
     expect(page.replace(escapeHtml(MARK_NOTE), "")).not.toMatch(/\b(?:safe|trusted|trustworthy|vetted|approved|recommended by AskRigor)\b/iu);
   });
 
@@ -52,7 +52,7 @@ describe("an invented panel, including its patient partner", () => {
     expect(derive(payerUnknown, day).step).toBe(0);
     const failed = fixture(); failed.checks.search.status = "Falls short";
     expect(derive(failed, day)).toMatchObject({ mark: false, step: 5 });
-    expect(renderGuideline(failed, day, false)).toContain(escapeHtml(DISCLAIMER));
+    expect(renderGuideline(failed, day, false)).toContain(escapeHtml(ABOUT));
     failed.checks.search.status = "Does not apply"; failed.checks.search.reason = "The panel reviewed all recorded cases.";
     expect(derive(failed, day).mark).toBe(true);
     failed.checks.search.reason = "";
@@ -178,7 +178,7 @@ describe("checked-in review previews", () => {
       expect(textOf(renderGuideline(ownWords, day, false).replace(escapeHtml(MARK_NOTE), "")))
         .not.toMatch(/\b(?:safe|trusted|trustworthy|vetted|approved|recommended by AskRigor)\b/iu);
       expect(page).toContain(escapeHtml(entry.title)); expect(markdown).toContain(entry.title);
-      expect(page).toContain(escapeHtml(derive(entry, day).label)); expect(markdown).toContain(derive(entry, day).label);
+      expect(page).toContain(escapeHtml(entry.wording!));
     }
   });
 });
@@ -206,7 +206,9 @@ describe("the words and payment lists readers see", () => {
       "paid for this guideline and has a direct interest", "Direct interest:", "Indirect interest:", "Evidence coverage",
       "Roster, including chairs and patient partners", "Roles in the studies weighed", "Guideline payers", "Fixed three-year comparison",
       "Wider interests", "Wider stakes among decision makers", "previously recommended the same thing:", "Evidence reviews and studies",
-      "12 things", "against the ten questions", "Ten questions about how the advice was made",
+      INTRO, DISCLAIMER, MONEY_QUESTION, STUDY_QUESTION, ...Object.values(CHECKS), ...STEPS,
+      "This is not advice to follow this guideline", "are met and", "payments not known:", "Not stated",
+      "One member who took part led research the panel used.", "Concern level", "Shown in the record", "How the panel worked", "against the ten questions", "Ten questions about how the advice was made",
       "shown in what the guideline's makers published and", "Guideline advice checked by AskRigor",
       "gains in another way", "Gains in another way", "ran or paid for a study", "support discussed for the person's employer",
       "all products:", "single-entry fix", "One timed part of this entry's fix-round review took", "Initial review time reported:",
@@ -230,31 +232,135 @@ describe("the words and payment lists readers see", () => {
   it("adds only the listed amounts, by person and currency, and puts each person's records inside their fold", () => {
     const e = paymentsFixture();
     for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
-      const members = [...page.matchAll(/<details><summary>(.*?)<\/summary>([\s\S]*?)<\/details>/gu)];
+      const members = [...page.matchAll(/<details><summary>([^<]*Invented [^<]+)<\/summary>([\s\S]*?)(?=<details><summary>Invented |<\/section>|### Who paid|$)/gu)];
       const first = members.find(m => m[1]!.includes(e.people[0]!.name))!;
       const other = members.find(m => m[1]!.includes(e.people[1]!.name))!;
       expect(first[1]).toBe("Invented Junia Stell — Patient partner · 4 payments listed · EUR 7.65 (Euro) · USD 10.30 (US Dollar) · 1 with amount unknown");
       expect(first[2]).toContain("Unnamed amount company");
       expect(first[2]).toContain("Amount unknown");
-      expect(first[2]).toContain("linked to a study this advice rests on. Advice on the studied product.");
-      expect(other[1]).toBe("Invented Lea Bov — Patient partner · no payments on the form AskRigor read");
+      expect(first[2]).toContain("linked to a study this advice rests on.");
+      expect(first[2]).toContain("Advice on the studied product.");
+      expect(other[1]).toBe("Invented Lea Bov — Patient partner · company payments: none on the form AskRigor read");
       expect(other[2]).not.toContain("Unnamed amount company");
     }
   });
 
-  it("explains the twelve questions once and counts unmet checks even when the answer is Yes", () => {
-    const falls = readGuidelines().find(e => e.slug === "nice-falls-risk-prediction-2025")!;
-    const listTitle = "Guidelines: how the advice was made and who was paid";
-    const listing = renderGuidelineList([falls, fixture()], new URLSearchParams(), day, new Set());
-    expect(listing).toContain(`<h1>${listTitle}</h1>`);
-    const index = renderPreviews([falls, fixture()]).get("README.md")!;
-    expect(index.startsWith("# " + listTitle + "\n")).toBe(true);
-    for (const page of [listing, index, renderGuideline(falls, day, false), renderMarkdown(falls)]) {
-      const text = textOf(page).replaceAll("&#39;", "'");
-      expect(text.split("12 questions: 2 about the panel's ties and 10 about how it worked")).toHaveLength(2);
-      expect(text).toContain("4 are met and 8 are not (listed next)");
-      expect(text).toContain("a study this advice rests on? — Yes");
-      expect(text).toContain("Concern level 2 of 5 (1 is the most concern, 5 the least): someone involved");
+  it("puts the reader’s six questions in order and matches every count to its twelve lines", () => {
+    const headings = ["What the guideline says", "What this page is", "The 12 things AskRigor looks for",
+      SCALE_TITLE, "Who the step rests on", "The full record"];
+    const exception = fixture();
+    exception.checks.currency = { status: "Does not apply", reason: "Explained exception.", refs: ["record"] };
+    for (const e of [...readGuidelines(), exception]) {
+      for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+        const offsets = headings.map(h => page.indexOf(h));
+        expect(offsets[0]).toBeGreaterThan(-1);
+        expect(offsets).toEqual([...new Set(offsets)].sort((a,b) => a-b));
+        const area = page.slice(offsets[2], offsets[3]);
+        const rows = [...area.matchAll(/<li><strong>([^<]+)<\/strong> <em>([^<]+)<\/em>\. ([^<]+)/gu)];
+        const shown = rows.filter(row => row[2] === "Shown").length;
+        expect(rows).toHaveLength(12);
+        expect(new Set(rows.map(row => row[1])).size).toBe(12);
+        for (const row of rows) expect(["Shown", "Shown, and it falls short", escapeHtml(UNKNOWN)]).toContain(row[2]);
+        expect(area).toContain(`the published record shows ${shown}. It does not show ${12 - shown}.`);
+        expect(12 - shown).toBe(derive(e, day).unmet.length);
+        expect(area).not.toContain("This guideline’s step");
+      }
+    }
+  });
+
+  it("shows all five steps in order, with only the assigned step marked or a separate unknown line", () => {
+    for (const e of [...readGuidelines(), ...[0,1,2,3,4,5].map(atStep)]) {
+      const { step } = derive(e, day);
+      for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+        const area = page.slice(page.indexOf(SCALE_TITLE), page.indexOf("Who the step rests on"));
+        const list = area.match(/<ol class="guideline-scale">([\s\S]*?)<\/ol>/u)![1]!;
+        const steps = [...list.matchAll(/<li>([\s\S]*?)<\/li>/gu)];
+        expect(steps).toHaveLength(5);
+        SCALE.forEach((label, i) => {
+          expect(steps[i]![1]).toContain(escapeHtml(label));
+          expect(steps[i]![1]!.includes("This guideline’s step")).toBe(step === i + 1);
+        });
+        expect(area.includes('<strong class="step-0">' + escapeHtml(UNKNOWN))).toBe(step === 0);
+      }
+    }
+  });
+
+  it("keeps the listing anonymous and shows one scale for every recommendation", () => {
+    const entries = readGuidelines();
+    for (const page of [renderGuidelineList(entries, new URLSearchParams(), day, new Set()), renderPreviews(entries).get("README.md")!]) {
+      expect(page.split('class="guideline-scale"')).toHaveLength(2);
+      expect(page.match(/Of the 12 things AskRigor looks for/gu)).toHaveLength(entries.length);
+      for (const e of entries) {
+        expect(page).toContain(e.title);
+        for (const person of e.people) expect(textOf(page)).not.toContain(person.name);
+      }
+    }
+  });
+
+  it("puts a recorded withdrawal in the headline and distinguishes drafting from the final decision", () => {
+    const entries = readGuidelines();
+    for (const [slug, name] of [["nice-falls-risk-prediction-2025", "Andrew Clegg"],
+      ["who-sickle-cell-transfusion-2025", "Eugene Oteng-Ntim"]]) {
+      const e = entries.find(e => e.slug === slug)!;
+      for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+        const headline = page.slice(page.indexOf(SCALE_TITLE), page.indexOf("Who the step rests on"));
+        expect(headline).toContain("One member with a direct link to a study stepped aside from the decision.");
+        expect(headline).toContain("The record does not show whether the member left the discussion.");
+        expect(headline).not.toMatch(/helped decide|who voted|member (?:voted|decided)|involved in the decision/u);
+        const who = page.slice(page.indexOf("Who the step rests on"), page.indexOf("The full record"));
+        expect(who).toContain(name);
+        expect(who).toContain("declared this link");
+      }
+    }
+    const pneumonia = renderMarkdown(entries.find(e => e.slug === "nice-pneumonia-early-discharge-2025")!);
+    expect(pneumonia).toContain("excluded from drafting");
+    expect(pneumonia).toContain("does not say whether the member took part in the final decision");
+  });
+
+  it("names all members behind a step and folds the fourth, keeping their individual participation", () => {
+    const e = readGuidelines().find(e => e.slug === "ash-covid-critical-anticoagulation-2025")!;
+    for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
+      const who = page.slice(page.indexOf("Who the step rests on"), page.indexOf("The full record"));
+      const [first, more] = who.split("<details><summary>Show 1 more</summary>");
+      expect(first).toContain("4 panel members.");
+      for (const name of ["David Diuguid", "Susan R. Kahn", "Kristen Sanfilippo"]) expect(first).toContain(name);
+      expect(first).not.toContain("<strong>Deborah Siegal</strong>");
+      expect(more).toContain("<strong>Deborah Siegal</strong>");
+      expect(who).not.toContain("Maria DeSancho");
+    }
+  });
+
+  it("names the leader and all members behind a simultaneous majority, counting the leader once", () => {
+    const e = readGuidelines().find(e => e.slug === "ash-aml-treatment-duration-2026")!;
+    const page = renderMarkdown(e);
+    const start = page.indexOf(SCALE_TITLE);
+    const end = page.indexOf("The full record");
+    const text = page.slice(start, end);
+    expect(text).toContain("One panel leader received a personal payment");
+    expect(text).toContain("Of the 20 members counted in the decision, 11 had a direct link");
+    expect(text).toContain("11 panel members.");
+    expect(text).toContain("<summary>Show 8 more</summary>");
+    expect(text.match(/<strong>Mikkael A\. Sekeres<\/strong>/gu)).toHaveLength(1);
+    expect(text).not.toContain("<strong>Chong Chyn Chua</strong>");
+  });
+
+  it("keeps form and register words verbatim and separates each line’s source links", () => {
+    const entries = readGuidelines();
+    const aml = entries.find(e => e.slug === "ash-aml-treatment-duration-2026")!;
+    const covid = entries.find(e => e.slug === "ash-covid-critical-anticoagulation-2025")!;
+    for (const render of [renderMarkdown, (e: typeof aml) => renderGuideline(e, day, false)]) {
+      const page = render(aml);
+      expect(page).toContain(escapeHtml("The form says: “" + aml.sources["form-1-105-1"]!.quote + "”"));
+      expect(page).toContain("checked 12 December 2026");
+      expect(render(covid)).toContain("The payment register says: “Food and Beverage”");
+      const anchors = [...page.matchAll(/<a href="#src-/gu)];
+      const folded = [...page.matchAll(/<details class="guideline-sources"><summary>Sources \((\d+)\)<\/summary><ul>([\s\S]*?)<\/ul><\/details>/gu)];
+      const counts = folded.map(m => {
+        const links = [...m[2]!.matchAll(/<a href="#src-/gu)].length;
+        expect(links).toBe(Number(m[1]));
+        return links;
+      });
+      expect(counts.reduce((a,b) => a+b, 0)).toBe(anchors.length);
     }
   });
 
@@ -262,14 +368,14 @@ describe("the words and payment lists readers see", () => {
     const e = fixture();
     e.people[0]!.declarationRead = status;
     for (const page of [renderMarkdown(e), renderGuideline(e, day, false)])
-      expect(page).toContain(escapeHtml("payments not known: AskRigor could not read this person's form") + "</summary>");
+      expect(page).toContain(escapeHtml("company payments: not fully checked") + "</summary>");
   });
 
   it("explains three unknown participation answers together and keeps a person's own record separate", () => {
     const e = fixture();
     for (const person of e.people) Object.assign(person, { decided: "unknown", leftDecision: "unknown",
       leftDiscussion: "unknown", recusal: "The meeting list names this person." });
-    const sentence = "AskRigor's note: The list names this person, but the record does not say whether they took part in the discussion or voted, and AskRigor counts them in the decision because it found no record that they stepped aside.";
+    const sentence = "The record does not say whether this member joined the discussion or voted.";
     for (const page of [renderMarkdown(e), renderGuideline(e, day, false)]) {
       const text = textOf(page).replaceAll("&#39;", "'");
       expect(text).toContain(sentence);
@@ -306,7 +412,8 @@ describe("the words and payment lists readers see", () => {
     const study = e.people[0]!.ties.find(t => t.kind === "study")!;
     study.inField = "unknown";
     for (const page of [renderGuideline(e, day, false), renderMarkdown(e)]) {
-      expect(page).toContain("linked to a study. " + study.purpose);
+      expect(page).toContain("linked to a study.");
+      expect(page).toContain(study.purpose);
       expect(page).not.toContain("linked to a study this advice rests on.");
     }
   });
