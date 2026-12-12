@@ -28,16 +28,8 @@ PrivateDevices=yes
 PrivateTmp=yes
 ProtectHome=yes
 ProtectSystem=strict
-# The server's secret files the script sends locked (owner decision 508, 3c): exactly its list. ProtectSystem=strict
-# already keeps every path read-only for this service, so these lines grant nothing new and hide nothing; they make
-# the access explicit, and tests/offsite-backup.test.ts checks them against the script's list. Root reads the files as
-# their owner, with no capability. A missing one is left to the script, which names it and fails the run.
-ReadOnlyPaths=-/opt/askrigor/runtime.env
-ReadOnlyPaths=-/opt/askrigor/secrets/living-evidence-migrator-password
-ReadOnlyPaths=-/opt/askrigor/secrets/living-evidence-reader-password
-ReadOnlyPaths=-/opt/askrigor/secrets/evidence-gap-intake-password
-ReadOnlyPaths=-/opt/askrigor/secrets/research-access-password
-ReadOnlyPaths=-/opt/askrigor/secrets/research-review-password
+# The service reads the six secret files the script lists. No path restriction is added, because this service needs
+# the Docker socket, which already gives it the whole host.
 ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectKernelLogs=yes

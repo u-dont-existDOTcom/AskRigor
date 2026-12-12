@@ -1,8 +1,8 @@
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
-  chmodSync, chownSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync,
-  symlinkSync, writeFileSync,
+  chmodSync, chownSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync,
+  statSync, symlinkSync, writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -130,6 +130,8 @@ if [ "$1" = --version ]; then echo "pg_dump (PostgreSQL) \${PG_DUMP_VERSION:-17.
 printf '%s\\n' "$@" > "$WORK/pg_dump.args"
 # A listed secret file that goes missing while the dump runs.
 [ -z "\${REMOVE_DURING_DUMP:-}" ] || rm -f -- "$REMOVE_DURING_DUMP"
+# A dump that hangs, so a test can stop the run while it is going (the real sleep, not the stand-in below).
+[ -z "\${HANG_DUMP:-}" ] || command -p sleep 30
 # The password arrives through the environment from the container's secret file, never as an argument.
 [ "$PGPASSWORD" = "$(cat "$POSTGRES_PASSWORD_FILE")" ] && [ "$PGHOST" = 127.0.0.1 ] && [ "$PGUSER" = "$POSTGRES_USER" ] || exit 96
 cat "$WORK/plain.bin"
@@ -211,6 +213,20 @@ if [ "$1" = --decrypt ]; then
   # An identity that does not open the file.
   if [ "\${FAIL:-}" = age-decrypt ]; then echo "age: error: no identity matched any of the recipients" >&2; exit 1; fi
   tail -n +2 "$5" | tr 'N-ZA-Mn-za-m' 'A-Za-z'
+  # A file whose end does not authenticate: the whole archive comes out first, then age fails. With LOCK_AFTER, it
+  # first waits (up to 10 s) until the reader has written the six files there, then makes that directory read-only.
+  if [ "\${FAIL:-}" = age-decrypt-late ]; then
+    if [ -n "\${LOCK_AFTER:-}" ]; then
+      tries=0
+      while [ "$(ls -A -- "$LOCK_AFTER" 2> /dev/null | wc -l)" -lt 6 ] && [ "$tries" -lt 200 ]; do
+        command -p sleep 0.05; tries=$((tries + 1))
+      done
+      chmod 500 -- "$LOCK_AFTER"
+    fi
+    echo "age: error: failed to decrypt and authenticate payload chunk" >&2; exit 1
+  fi
+  # An unlock that is still going when the test stops it.
+  if [ "\${FAIL:-}" = age-decrypt-hang ]; then command -p sleep 30; fi
   exit 0
 fi
 exit 94
@@ -226,6 +242,10 @@ if [ -n "\${LIST_STAGING:-}" ] && [ -d "$STATE_DIRECTORY/staging" ]; then
 fi
 if [ "$1" = --version ] && [ -n "\${CURL_VERSION:-}" ]; then
   echo "curl $CURL_VERSION (x86_64-pc-linux-gnu) libcurl/$CURL_VERSION OpenSSL/3.0.13"; exit 0
+fi
+# With CURL_SECRETS_EXIT, the upload of the server's secrets ends with that exit status (28: curl's time limit).
+if [ -n "\${CURL_SECRETS_EXIT:-}" ]; then
+  case "$*" in *"--upload-file "*/${SECRETS}*) cat > /dev/null; exit "$CURL_SECRETS_EXIT" ;; esac
 fi
 # With CURL_NO_RETRY, the real curl runs without its retry options, so a test sees one attempt's outcome at once. With
 # CURL_NO_MAX_FILESIZE, without --max-filesize, as a curl that cannot stop a transfer of unannounced size would be.
@@ -254,6 +274,10 @@ fi
 if [ -n "\${STAT_FOREIGN:-}" ] && [ "$1" = -c ] && [ "$2" = %u ] && [ "$3" = -- ] && [ "$4" = "$STAT_FOREIGN" ]; then
   echo 65534; exit 0
 fi
+# With STAT_FAIL_SECRETS, the size of the staged locked file of the server's secrets cannot be read.
+if [ -n "\${STAT_FAIL_SECRETS:-}" ] && [ "$1" = -c ] && [ "$2" = %s ] && [ "$3" = -- ]; then
+  case $4 in */${SECRETS}) echo "stat: synthetic failure" >&2; exit 1 ;; esac
+fi
 exec "$REAL_STAT" "$@"
 `,
   // Reports a chosen free space (100 GiB unless told otherwise), so no test depends on the disk it runs on.
@@ -277,9 +301,22 @@ ${ENV_CHECK}
 if [ "\${FAIL:-}" = tar ]; then echo "tar: synthetic failure" >&2; exit 2; fi
 exec "$REAL_TAR" "$@"
 `,
-  // The real python3, which reads listings and the unlocked archive of secrets; after it ends, the disk check.
+  // The real python3, which reads listings and the unlocked archive of secrets; after it ends, the disk check. For the
+  // archive's reader (the program that imports tarfile): with PY_NOISE it prints that text and fails instead, as a
+  // crashing interpreter might; with SWAP_TARGET it first puts something else where the restore made its directory,
+  // SWAP_TO_LINK's link or another directory of the user's holding SWAP_TO_FILE (made before the first is removed, so
+  // it never gets the same inode).
   python3: `#!/bin/sh
 ${ENV_CHECK}
+case "\${3:-}" in
+  *tarfile*)
+    if [ -n "\${PY_NOISE:-}" ]; then printf '%s\\n' "$PY_NOISE" >&2; cat > /dev/null; exit 2; fi
+    if [ -n "\${SWAP_TO_LINK:-}" ]; then rmdir -- "$SWAP_TARGET" && ln -s -- "$SWAP_TO_LINK" "$SWAP_TARGET"
+    elif [ -n "\${SWAP_TARGET:-}" ]; then
+      mkdir -m 0700 -- "$SWAP_TARGET.new" && echo synthetic > "$SWAP_TARGET.new/$SWAP_TO_FILE" &&
+        rmdir -- "$SWAP_TARGET" && mv -T -- "$SWAP_TARGET.new" "$SWAP_TARGET"
+    fi ;;
+esac
 "$REAL_PYTHON3" "$@"
 status=$?
 ${DISK_CHECK}
@@ -303,13 +340,16 @@ const sha256 = (value: Buffer | string) => createHash("sha256").update(value).di
 const rot13Bytes = (bytes: Buffer) => Buffer.from(Array.from(bytes, (byte) => (byte >= 65 && byte <= 90
   ? ((byte - 65 + 13) % 26) + 65 : byte >= 97 && byte <= 122 ? ((byte - 97 + 13) % 26) + 97 : byte)));
 // An archive locked in the age stand-in's form, made by the real tar from files written under a directory of its own:
-// each member a file with the given content, or a link; `again` names members archived a second time.
-function lockedArchive(members: Array<[string, string | { link: string }]>, again: string[] = []): Buffer {
+// each member a file with the given content, a link, or a hard link to an earlier member (which tar archives as a
+// hard-link entry); `again` names members archived a second time.
+function lockedArchive(members: Array<[string, string | { link: string } | { hardLink: string }]>,
+  again: string[] = []): Buffer {
   const root = mkdtempSync(join(work, "forge-"));
   for (const [name, content] of members) {
     mkdirSync(join(root, dirname(name)), { recursive: true });
     if (typeof content === "string") writeFileSync(join(root, name), content, { mode: 0o600 });
-    else symlinkSync(content.link, join(root, name));
+    else if ("link" in content) symlinkSync(content.link, join(root, name));
+    else linkSync(join(root, content.hardLink), join(root, name));
   }
   const made = spawnSync(real.tar, ["--create", "--file=-", "--format=ustar", "--numeric-owner", "--no-recursion",
     `--directory=${root}`, "--", ...members.map(([name]) => name), ...again]);
@@ -381,6 +421,13 @@ function environment(extra: NodeJS.ProcessEnv = {}): NodeJS.ProcessEnv {
   });
 }
 const backup = (extra: NodeJS.ProcessEnv = {}) => runScript(BACKUP, [], environment(extra));
+// Waits, up to 20 seconds, until the condition holds.
+async function until(condition: () => boolean) {
+  for (const end = Date.now() + 20_000; !condition();) {
+    if (Date.now() > end) throw new Error("the condition did not come true within 20 seconds");
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+}
 const restore = (args: string[], extra: NodeJS.ProcessEnv = {}) => runScript(RESTORE, args, environment(extra));
 const argv = () => (existsSync(join(work, "argv.log")) ? readFileSync(join(work, "argv.log"), "utf8") : "");
 const manifestOf = (run: string) => s3.objects.get(`daily/${run}/manifest.txt`)?.toString("utf8") ?? "";
@@ -407,15 +454,22 @@ function expectNothingStaged() {
 }
 // A directory the restore unlocked the server's secrets into: only its user may enter it, and it holds exactly the
 // listed files under their last names, each only its user's, byte for byte as on the server.
-function expectUnlocked(directory: string) {
+function expectUnlocked(directory: string, content: Record<string, string> = SECRET_CONTENT) {
   expect(statSync(directory).mode & 0o777).toBe(0o700);
   expect(readdirSync(directory).sort()).toEqual(SECRET_FILES.map((file) => file.split("/").at(-1)!).sort());
   for (const file of SECRET_FILES) {
     const unlocked = join(directory, file.split("/").at(-1)!);
-    expect(readFileSync(unlocked, "utf8"), file).toBe(SECRET_CONTENT[file]);
+    expect(readFileSync(unlocked, "utf8"), file).toBe(content[file]);
     expect(statSync(unlocked).mode & 0o777, file).toBe(0o600);
   }
 }
+// The record each run leaves for the alert: its start when it began, and at exit "START STATUS SINCE WARNING".
+const START = /^\d{1,12}\.\d{9}$/u;
+const started = () => readFileSync(join(state(), "run-started"), "utf8").trim();
+const outcome = () => (existsSync(join(state(), "run-outcome"))
+  ? readFileSync(join(state(), "run-outcome"), "utf8") : null);
+// The refusal for a run whose manifest lists no secrets file.
+const notCopied = (run: string) => `The server's secrets were not copied in run ${run}. Name another run.\n`;
 function expectRefused(result: Run, message: RegExp) {
   expect(result.status).not.toBe(0);
   expect(result.stderr).toMatch(message);
@@ -423,10 +477,12 @@ function expectRefused(result: Run, message: RegExp) {
   expect(existsSync(join(state(), "last-success"))).toBe(false);
 }
 // A failure of the secrets part fails the run but keeps that day's database copy (owner decision 508). The run uploaded
-// its database copy and a manifest without a secrets line, wrote the success stamp and the record the alert reads,
-// first named the problem, then ended with status 4 and a last line saying both; that run's database copy restores,
-// and unlocking its secrets is refused.
-async function expectDatabaseKeptWithoutSecrets(result: Run, epoch: string, run: string, reason: string) {
+// its database copy and a manifest without a secrets line, wrote the success stamp and the outcome the alert reads
+// (status 4, and the start of the series of such runs it belongs to: its own unless given), first named the problem,
+// then ended with status 4 and a last line saying both; that run's database copy restores, and unlocking its secrets
+// is refused.
+async function expectDatabaseKeptWithoutSecrets(result: Run, epoch: string, run: string, reason: string,
+  since?: string) {
   expect(result.status).toBe(4);
   expect(result.stdout).toBe("");
   const locked = s3.objects.get(`daily/${run}/askrigor_living_evidence.pgdump.age`)!;
@@ -445,9 +501,11 @@ async function expectDatabaseKeptWithoutSecrets(result: Run, epoch: string, run:
   expect(lines.at(-1)).toBe("");
   expect(lines.at(-2)).toBe(`Off-server locked copy ${run}: the database copy is uploaded and complete (1 database `
     + `file(s) of ${locked.length} bytes, and the manifest), but the server's secrets were NOT copied: ${reason}. The run `
-    + "ends as failed (status 4), so the alert files an issue.");
+    + "ends as failed (status 4); the alert files one issue while the secrets keep failing.");
   expect(readFileSync(join(state(), "last-success"), "utf8")).toBe(`${epoch}\n${run}\n`);
-  expect(readFileSync(join(state(), "secrets-failed"), "utf8")).toBe(`${epoch}\n`);
+  expect(started()).toMatch(START);
+  expect(outcome()).toBe(`${started()} 4 ${since ?? started()} -\n`);
+  expect(existsSync(join(state(), "secrets-failed"))).toBe(false);
   expect(readFileSync(join(state(), "last-manifest.txt"), "utf8")).toBe(manifestOf(run));
   expectNothingStaged();
   expectNoSecrets(result.stdout, result.stderr);
@@ -459,9 +517,7 @@ async function expectDatabaseKeptWithoutSecrets(result: Run, epoch: string, run:
   expect(readFileSync(join(work, "restored.bin"), "utf8")).toBe(plain);
   const unlocked = await restore(["restore-secrets", join(work, "cfg", "read"), join(work, "cfg", "identity"), run,
     join(work, "unlocked")]);
-  expect(unlocked).toMatchObject({ status: 1, stdout: "", stderr: `Run ${run} holds no locked copy of the server's `
-    + "secrets: its manifest lists none. A run made before the server sent its secrets holds none, and neither does a "
-    + "run whose copy of them failed (the backup's journal says why). Name another run.\n" });
+  expect(unlocked).toMatchObject({ status: 1, stdout: "", stderr: notCopied(run) });
   expect(existsSync(join(work, "unlocked"))).toBe(false);
   expect(readdirSync(join(work, "tmp"))).toEqual([]);
   expectNoSecrets(restored.stdout, restored.stderr, unlocked.stdout, unlocked.stderr);
@@ -501,8 +557,9 @@ describe("the daily locked copy", () => {
       expect(secrets.subarray(0, STUB_HEADER.length).toString("latin1")).toBe(STUB_HEADER);
       expect(readFileSync(join(state(), "last-success"), "utf8")).toBe(`1797131402\n${run}\n`);
       expect(readFileSync(join(state(), "last-manifest.txt"), "utf8")).toBe(manifestOf(run));
-      // The alert's record of a run whose secrets were not copied exists only after such a run.
-      expect(existsSync(join(state(), "secrets-failed"))).toBe(false);
+      // The outcome the alert reads: this run's start, status 0, no series of runs without secrets, no new warning.
+      expect(started()).toMatch(START);
+      expect(outcome()).toBe(`${started()} 0 - -\n`);
       // One custom-format dump of the whole database, leaving out every documented log's rows.
       expect(readFileSync(join(work, "pg_dump.args"), "utf8").trim().split("\n")).toEqual([
         "--no-password", "--format=custom", "--dbname=askrigor_living_evidence", "--lock-wait-timeout=30s",
@@ -627,11 +684,11 @@ describe("the daily locked copy", () => {
         `uploading ${SECRETS} failed (curl exit 0, HTTP status 403)`);
       // The restore lists the run: its manifest is there.
       expect(await restore(["list", join(work, "cfg", "read")])).toMatchObject({ status: 0, stdout: `${run}\n`, stderr: "" });
-      // The next run copies the secrets again and removes the alert's record.
+      // The next run copies the secrets again, and its outcome says so.
       const next = await backup({ FAKE_EPOCH: "1797217802" });
       expect(next).toMatchObject({ status: 0, stderr: "" });
       expect(manifestOf("2026-12-14T031002Z")).toMatch(/^secrets server-secrets\.tar\.age \d+ [0-9a-f]{64} 6$/mu);
-      expect(existsSync(join(state(), "secrets-failed"))).toBe(false);
+      expect(outcome()).toBe(`${started()} 0 - -\n`);
     });
 
   it("keeps the day's database copy when archiving the secrets fails, removing the partly written secrets file first",
@@ -677,6 +734,12 @@ describe("the daily locked copy", () => {
     ["another user owns a listed secret file (as the stat stand-in reports it)", () => ({
       STAT_FOREIGN: join(secretRoot(), "opt/askrigor/secrets/research-access-password") }),
       "/opt/askrigor/secrets/research-access-password is not owned by root"],
+    // One byte over the most the restore takes for one file.
+    ["a listed secret file is larger than the restore takes", () => {
+      rmSync(join(secretRoot(), "opt/askrigor/secrets/research-review-password"));
+      writeFileSync(join(secretRoot(), "opt/askrigor/secrets/research-review-password"), "z".repeat(1048577),
+        { mode: 0o440 });
+    }, "/opt/askrigor/secrets/research-review-password is larger than 1048576 bytes"],
   ];
   it.each(secretProblems)("keeps the day's database copy, copies no secrets and ends with status 4 when %s",
     { timeout: 60_000 }, async (_, change, problem) => {
@@ -686,6 +749,101 @@ describe("the daily locked copy", () => {
       // Named once, before the dump, not again before archiving.
       expect(result.stderr.match(/secrets are not copied in this run/gu)).toHaveLength(1);
       await expectDatabaseKeptWithoutSecrets(result, "1797131402", "2026-12-13T031002Z", `the server's secret file ${problem}`);
+    });
+
+  it("holds each secret file to the same limit as the restore, by the same number in both scripts", () => {
+    const limitOf = (file: string) => {
+      const found = /^secret_file_limit=(\d+)$/mu.exec(readFileSync(file, "utf8"));
+      if (found === null) throw new Error(`no secret_file_limit in ${file}`);
+      return Number(found[1]);
+    };
+    expect(limitOf(BACKUP)).toBe(1048576);
+    expect(limitOf(RESTORE)).toBe(limitOf(BACKUP));
+  });
+
+  it("gives the upload of the server's secrets its own 600-second limit, and counts a timeout there as a secrets problem",
+    { timeout: 60_000 }, async () => {
+      expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
+      const uploads = argv().split("\n").filter((line) => line.startsWith("curl --disable") && line.includes("--upload-file"));
+      expect(uploads).toHaveLength(3);
+      for (const line of uploads) {
+        expect(line.includes(" --max-time 600 --retry-max-time 600 "), line).toBe(line.includes(`/${SECRETS} `));
+      }
+      // curl's exit status 28 is its time limit.
+      const first = started();
+      const result = await backup({ FAKE_EPOCH: "1797217802", CURL_SECRETS_EXIT: "28" });
+      expect(started()).not.toBe(first);
+      await expectDatabaseKeptWithoutSecrets(result, "1797217802", "2026-12-14T031002Z",
+        `uploading ${SECRETS} failed (curl exit 28, HTTP status none)`);
+    });
+
+  it("keeps the day's database copy, and uploads no secrets, when the locked secrets file's size or SHA-256 cannot be read",
+    { timeout: 60_000 }, async () => {
+      const reason = "the size or SHA-256 of the locked file of the server's secrets could not be read";
+      const uploaded = () => s3.requests.map(({ path }) => path.split("/").at(-1));
+      const unreadSize = await backup({ FAKE_EPOCH: "1797131402", STAT_FAIL_SECRETS: "1" });
+      expect(uploaded()).toEqual(["askrigor_living_evidence.pgdump.age", "manifest.txt"]);
+      await expectDatabaseKeptWithoutSecrets(unreadSize, "1797131402", "2026-12-13T031002Z", reason);
+      const series = started();
+      // sha256sum fails on that file alone.
+      writeFileSync(join(work, "bin", "sha256sum"), `#!/bin/sh\ncase "$*" in */${SECRETS}) echo "sha256sum: synthetic `
+        + `failure" >&2; exit 1 ;; esac\nexec ${toolPath("sha256sum")} "$@"\n`, { mode: 0o700 });
+      s3.requests.length = 0;
+      const unreadSha = await backup({ FAKE_EPOCH: "1797217802" });
+      expect(uploaded()).toEqual(["askrigor_living_evidence.pgdump.age", "manifest.txt"]);
+      await expectDatabaseKeptWithoutSecrets(unreadSha, "1797217802", "2026-12-14T031002Z", reason, series);
+    });
+
+  it("records each run's start, and its outcome at exit: a stopped run's status, and nothing for a killed one",
+    { timeout: 60_000 }, async () => {
+      // A run started apart from this process's group, whose dump hangs until the test sends the whole group a signal.
+      const stopped = async (epoch: string, signal: NodeJS.Signals) => {
+        writeFileSync(join(work, "argv.log"), "");
+        const child = spawn("bash", [BACKUP], { env: environment({ FAKE_EPOCH: epoch, HANG_DUMP: "1" }), stdio: "ignore",
+          detached: true });
+        const closed = new Promise<number | null>((resolve) => { child.on("close", (code) => resolve(code)); });
+        await until(() => argv().includes("pg_dump --no-password"));
+        process.kill(-child.pid!, signal);
+        return closed;
+      };
+      expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
+      const first = started();
+      expect(outcome()).toBe(`${first} 0 - -\n`);
+      // Stopped, as systemd stops it at its time limit (SIGTERM): the outcome gives status 143, and staging is removed.
+      expect(await stopped("1797217802", "SIGTERM")).toBe(143);
+      const terminated = started();
+      expect(terminated).not.toBe(first);
+      expect(outcome()).toBe(`${terminated} 143 - -\n`);
+      expectNothingStaged();
+      // Killed (SIGKILL, or the power going): a start with no outcome of its own.
+      expect(await stopped("1797304202", "SIGKILL")).toBeNull();
+      expect(started()).toMatch(START);
+      expect(started()).not.toBe(terminated);
+      expect(outcome()).toBe(`${terminated} 143 - -\n`);
+    });
+
+  it("records, for each run whose secrets were not copied, the start of the series of such runs it belongs to",
+    { timeout: 60_000 }, async () => {
+      const review = join(secretRoot(), "opt/askrigor/secrets/research-review-password");
+      const kept = readFileSync(review);
+      const day = (n: number) => String(1797131402 + n * 86_400);
+      rmSync(review);
+      expect((await backup({ FAKE_EPOCH: day(0) })).status).toBe(4);
+      const series = started();
+      expect(outcome()).toBe(`${series} 4 ${series} -\n`);
+      expect((await backup({ FAKE_EPOCH: day(1) })).status).toBe(4);
+      expect(outcome()).toBe(`${started()} 4 ${series} -\n`);
+      // A run that copies the secrets again ends the series.
+      writeFileSync(review, kept, { mode: 0o440 });
+      expect((await backup({ FAKE_EPOCH: day(2) })).status).toBe(0);
+      rmSync(review);
+      expect((await backup({ FAKE_EPOCH: day(3) })).status).toBe(4);
+      expect(outcome()).toBe(`${started()} 4 ${started()} -\n`);
+      // So does any other run that ends with an outcome: a failed run in between starts a new series too.
+      expect((await backup({ FAKE_EPOCH: day(4), FAIL: "dump" })).status).toBe(1);
+      expect(outcome()).toBe(`${started()} 1 - -\n`);
+      expect((await backup({ FAKE_EPOCH: day(5) })).status).toBe(4);
+      expect(outcome()).toBe(`${started()} 4 ${started()} -\n`);
     });
 
   it("locks exactly the listed files into the secrets archive, and never a file beside them such as the storage key",
@@ -809,18 +967,28 @@ describe("the daily locked copy", () => {
     expect(first.stdout).toBe("Off-server locked copy 2026-12-13T031002Z uploaded: 1 database file(s) of 2500000001 "
       + "bytes, the server's secrets (6 files) and the manifest.\n");
     expect(readFileSync(join(state(), "last-success"), "utf8")).toBe("1797131402\n2026-12-13T031002Z\n");
-    expect(warnings()).toBe("1797131402\nsize\n");
+    // The active warnings, and the run's outcome, which says it raised a new one.
+    expect(warnings()).toBe("size\n");
+    expect(outcome()).toBe(`${started()} 3 - warning\n`);
     // The same warning again: in the journal, but the run succeeds, so no second issue.
     const again = await backup({ FAKE_EPOCH: "1797217802", STAT_SIZE: "2500000001" });
     expect(again).toMatchObject({ status: 0, stderr: half });
-    expect(warnings()).toBe("1797131402\nsize\n");
+    expect(warnings()).toBe("size\n");
+    expect(outcome()).toBe(`${started()} 0 - -\n`);
     const disk = await backup({ FAKE_EPOCH: "1797304202", STAT_SIZE: "2500000001", DF_AVAILABLE_KB: "1500000" });
     expect(disk).toMatchObject({ status: 3, stderr: half + low });
-    expect(warnings()).toBe("1797304202\nsize\ndisk\n");
+    expect(warnings()).toBe("size\ndisk\n");
+    expect(outcome()).toBe(`${started()} 3 - warning\n`);
     const clear = await backup({ FAKE_EPOCH: "1797390602" });
     expect(clear).toMatchObject({ status: 0, stderr: "" });
     expect(warnings()).toBeNull();
-    expect(runs()).toEqual(["2026-12-13T031002Z", "2026-12-14T031002Z", "2026-12-15T031002Z", "2026-12-16T031002Z"]);
+    // A run whose secrets were not copied and that raises a new warning ends with status 4, and its outcome names both.
+    rmSync(join(secretRoot(), "opt/askrigor/runtime.env"));
+    const both = await backup({ FAKE_EPOCH: "1797477002", STAT_SIZE: "2500000001" });
+    expect(both.status).toBe(4);
+    expect(outcome()).toBe(`${started()} 4 ${started()} warning\n`);
+    expect(runs()).toEqual(["2026-12-13T031002Z", "2026-12-14T031002Z", "2026-12-15T031002Z", "2026-12-16T031002Z",
+      "2026-12-17T031002Z"]);
     expectNothingStaged();
   });
 
@@ -1119,7 +1287,7 @@ describe("what the copy leaves out", () => {
     return found.sort();
   })();
 
-  it("sends exactly the secret files the runbook and every Compose file name, the same in the restore, the unit and the runbook's list", () => {
+  it("sends exactly the secret files the runbook and every Compose file name, the same in the restore and the runbook's list", () => {
     const listed = list("secret_files");
     expect(listed).toEqual(SECRET_FILES);
     // Each entry one exact path: no pattern, variable or directory, and nothing under /etc/askrigor, where the backup's
@@ -1142,12 +1310,8 @@ describe("what the copy leaves out", () => {
       }
     }
     for (const file of notCopied) expect(own, file).toContain(`\`${file}\``);
-    // The restore expects the same files, the unit opens exactly these read-only, and the runbook lists them.
+    // The restore expects the same files, and the runbook lists them.
     expect(list("secret_files", read("infra/living-evidence-production/restore-offsite-backup.sh"))).toEqual(listed);
-    const unit = read("deploy/systemd/askrigor-offsite-backup.service").split("\n");
-    expect(unit.filter((line) => line.startsWith("ReadOnlyPaths=")).map((line) => line.slice("ReadOnlyPaths=".length)))
-      .toEqual(listed.map((file) => `-${file}`));
-    expect(unit.some((line) => /^(?:BindReadOnlyPaths|BindPaths|ReadWritePaths)=/u.test(line))).toBe(false);
     const bullet = own.split("\n").find((line) => line.startsWith("- Each run also sends the server's secrets"));
     expect(bullet).toBeDefined();
     // The secret and environment files the bullet names, in order: exactly the list.
@@ -1225,145 +1389,241 @@ describe("the freshness check and the alert", () => {
     }
   });
 
-  it("posts one fixed issue per incident to a curl stand-in, posts again on the start after a failed post, and sends no stamp, run or credential", () => {
+  // The alert's rig: a curl stand-in that records each request and answers the status in a file (201 unless a test
+  // writes another), a clock at a chosen second, the backup's state directory and the alert's own. Each start returns
+  // its exit status and the kinds of issue it tried to post, in order.
+  const BODIES: Record<string, string> = {
+    failure: "copy or its 27-hour freshness check failed",
+    secrets: "database copy was uploaded and is complete, but the server secret files were not copied with it",
+    warning: "passed half of its single-upload size limit or the server had less than twice",
+  };
+  const DAY1 = 1797131402;
+  const day = (n: number) => DAY1 + (n - 1) * 86_400;
+  // A run's start as the backup records it, to the nanosecond.
+  const S = (epoch: number) => `${epoch - 2}.250000000`;
+  function alertRig() {
     const sent = join(work, "request");
     const code = join(work, "status");
+    writeFileSync(code, "201");
     writeFileSync(join(work, "bin", "curl"), '#!/bin/sh\ncat >/dev/null\nprintf "%s\\n" "$@" >> "$REQUEST"\ncat "$STATUS"\n',
       { mode: 0o700 });
     mkdirSync(join(work, "alert"), { mode: 0o700 });
     mkdirSync(state(), { mode: 0o700 });
     writeFileSync(join(work, "creds", "issue-token"), "synthetic-only-token");
-    writeFileSync(join(state(), "last-success"), "1797131402\n2026-12-13T031002Z\n");
-    const send = () => spawnSync("bash", [MONITOR, "alert"], { env: { ...process.env,
-      PATH: `${join(work, "bin")}:${process.env.PATH}`, REQUEST: sent, STATUS: code, ASKRIGOR_OFFSITE_BACKUP_STATE: state(),
-      STATE_DIRECTORY: join(work, "alert"), CREDENTIALS_DIRECTORY: join(work, "creds") } }).status;
-    writeFileSync(code, "503");
-    expect(send()).toBe(1);
-    writeFileSync(code, "201");
-    expect(send()).toBe(0);
-    expect(send()).toBe(0);
-    const first = readFileSync(sent, "utf8");
-    expect(first.match(/https:\/\/api\.github\.com\/repos\/u-dont-existDOTcom\/AskRigor\/issues/gu)).toHaveLength(2);
-    expect(first).toContain('"title":"Off-server backup needs an operator check"');
-    expect(first).not.toMatch(/synthetic-only-token|1797131402|2026-12-13T031002Z/u);
-    writeFileSync(join(state(), "last-success"), "1797217802\n2026-12-14T031002Z\n");
-    expect(send()).toBe(0);
-    expect(readFileSync(sent, "utf8").length).toBeGreaterThan(first.length);
+    const env = { ...process.env, PATH: `${join(work, "bin")}:${process.env.PATH}`, REQUEST: sent, STATUS: code,
+      ASKRIGOR_OFFSITE_BACKUP_STATE: state(), STATE_DIRECTORY: join(work, "alert"), CREDENTIALS_DIRECTORY: join(work, "creds") };
+    const kindsOf = (posted: string) => {
+      const lines = posted.split("\n");
+      return lines.flatMap((line, index) => (index > 0 && lines[index - 1] === "--data"
+        ? [Object.entries(BODIES).find(([, body]) => line.includes(body))?.[0] ?? "unknown"] : []));
+    };
+    const all: string[] = [];
+    return {
+      all,
+      at: (now: number) => { writeFileSync(join(work, "bin", "date"), `#!/bin/sh\necho ${now}\n`, { mode: 0o700 }); },
+      answer: (status: string) => { writeFileSync(code, status); },
+      // A completed copy: the success stamp the backup writes, the epoch its run is named for.
+      copied: (epoch: number) => {
+        const iso = new Date(epoch * 1000).toISOString();
+        writeFileSync(join(state(), "last-success"),
+          `${epoch}\n${iso.slice(0, 11)}${iso.slice(11, 13)}${iso.slice(14, 16)}${iso.slice(17, 19)}Z\n`);
+      },
+      // A run's records: its start, and its outcome unless it was killed.
+      ran: (epoch: number, status: number | null, since = "-", warning = "-") => {
+        writeFileSync(join(state(), "run-started"), `${S(epoch)}\n`);
+        if (status !== null) writeFileSync(join(state(), "run-outcome"), `${S(epoch)} ${status} ${since} ${warning}\n`);
+      },
+      check: () => spawnSync("bash", [MONITOR, "check"], { env }).status,
+      send: () => {
+        const before = existsSync(sent) ? readFileSync(sent, "utf8") : "";
+        const status = spawnSync("bash", [MONITOR, "alert"], { env }).status;
+        const posted = (existsSync(sent) ? readFileSync(sent, "utf8") : "").slice(before.length);
+        all.push(posted);
+        return { status, kinds: kindsOf(posted) };
+      },
+    };
+  }
+  // No request carries the credential, a stamp, a run's start or name, or a path.
+  const expectPlain = (requests: string[]) => {
+    for (const text of requests.filter((request) => request !== "")) {
+      expect(text).toContain("https://api.github.com/repos/u-dont-existDOTcom/AskRigor/issues");
+      expect(text).toContain('"title":"Off-server backup needs an operator check"');
+      expect(text).not.toMatch(/synthetic-only-token|17971\d{5}|2026-12-\d\dT\d{6}Z|\/opt\/askrigor|\/var\/lib/u);
+    }
+  };
+
+  it("posts one fixed issue per failed run's incident, posts again on the start after a failed post, and sends no stamp, run or credential", () => {
+    const rig = alertRig();
+    rig.copied(day(1));
+    rig.ran(day(1), 0);
+    // The run of the 14th fails.
+    rig.ran(day(2), 1);
+    rig.at(day(2) + 3600);
+    rig.answer("503");
+    expect(rig.send()).toEqual({ status: 1, kinds: ["failure"] });
+    rig.answer("201");
+    expect(rig.send()).toEqual({ status: 0, kinds: ["failure"] });
+    expect(rig.send()).toEqual({ status: 0, kinds: [] });
+    // A newer completed copy, then a failure after it: a new incident.
+    rig.copied(day(3));
+    rig.ran(day(3), 0);
+    rig.ran(day(4), 1);
+    rig.at(day(4) + 3600);
+    expect(rig.send()).toEqual({ status: 0, kinds: ["failure"] });
+    // A run that ends with any other status but 0, 3 and 4 is a failure too: here one stopped by SIGTERM (143).
+    rig.copied(day(5));
+    rig.ran(day(6), 143);
+    rig.at(day(6) + 3600);
+    expect(rig.send()).toEqual({ status: 0, kinds: ["failure"] });
+    expectPlain(rig.all);
   });
 
-  it("keeps the incident a failed post was for, so its retry after a newer copy still reports the next failure", () => {
-    const sent = join(work, "request");
-    const code = join(work, "status");
-    writeFileSync(join(work, "bin", "curl"), '#!/bin/sh\ncat >/dev/null\nprintf "%s\\n" "$@" >> "$REQUEST"\ncat "$STATUS"\n',
-      { mode: 0o700 });
-    mkdirSync(join(work, "alert"), { mode: 0o700 });
-    mkdirSync(state(), { mode: 0o700 });
-    writeFileSync(join(work, "creds", "issue-token"), "synthetic-only-token");
-    const send = () => {
-      const before = existsSync(sent) ? readFileSync(sent, "utf8") : "";
-      const status = spawnSync("bash", [MONITOR, "alert"], { env: { ...process.env,
-        PATH: `${join(work, "bin")}:${process.env.PATH}`, REQUEST: sent, STATUS: code, ASKRIGOR_OFFSITE_BACKUP_STATE: state(),
-        STATE_DIRECTORY: join(work, "alert"), CREDENTIALS_DIRECTORY: join(work, "creds") } }).status;
-      return { status, posted: (existsSync(sent) ? readFileSync(sent, "utf8") : "").slice(before.length) };
-    };
-    // A run fails after the copy of the 13th; the issue cannot be posted, and is kept.
-    writeFileSync(join(state(), "last-success"), "1797131402\n2026-12-13T031002Z\n");
-    writeFileSync(code, "503");
-    expect(send().status).toBe(1);
-    expect(readFileSync(join(work, "alert", "pending"), "utf8")).toBe("failure 1797131402\n");
+  it("keeps the report a failed post was for, so its retry after a newer copy still reports the next failure", () => {
+    const rig = alertRig();
+    rig.copied(day(1));
+    rig.ran(day(2), 1);
+    rig.at(day(2) + 3600);
+    rig.answer("503");
+    expect(rig.send().status).toBe(1);
+    expect(readFileSync(join(work, "alert", "pending-failure"), "utf8")).toBe(`${day(1)}\n`);
     // The next day's copy succeeds before systemd retries the post.
-    writeFileSync(join(state(), "last-success"), "1797217802\n2026-12-14T031002Z\n");
-    writeFileSync(code, "201");
-    const retry = send();
-    expect(retry.status).toBe(0);
-    expect(retry.posted).toContain("copy or its 27-hour freshness check failed");
-    expect(readFileSync(join(work, "alert", "reported"), "utf8")).toBe("1797131402\n");
-    expect(existsSync(join(work, "alert", "pending"))).toBe(false);
-    // The run after that fails, leaving the copy of the 14th as the last success: it is a new incident.
-    const next = send();
-    expect(next.status).toBe(0);
-    expect(next.posted).toContain("copy or its 27-hour freshness check failed");
-    expect(send().posted).toBe("");
+    rig.copied(day(3));
+    rig.ran(day(3), 0);
+    rig.at(day(3) + 3600);
+    rig.answer("201");
+    expect(rig.send()).toEqual({ status: 0, kinds: ["failure"] });
+    expect(readFileSync(join(work, "alert", "reported-failure"), "utf8")).toBe(`${day(1)}\n`);
+    expect(existsSync(join(work, "alert", "pending-failure"))).toBe(false);
+    // The run after that fails, leaving the copy of the 15th as the last success: it is a new incident.
+    rig.ran(day(4), 1);
+    rig.at(day(4) + 3600);
+    expect(rig.send()).toEqual({ status: 0, kinds: ["failure"] });
+    expect(rig.send()).toEqual({ status: 0, kinds: [] });
+    expectPlain(rig.all);
   });
 
-  it("reports a copy's new size or free-space warning once, as its own incident, and a later failure after it", () => {
-    const sent = join(work, "request");
-    writeFileSync(join(work, "bin", "curl"), '#!/bin/sh\ncat >/dev/null\nprintf "%s\\n" "$@" >> "$REQUEST"\necho 201\n',
-      { mode: 0o700 });
-    mkdirSync(join(work, "alert"), { mode: 0o700 });
-    mkdirSync(state(), { mode: 0o700 });
-    writeFileSync(join(work, "creds", "issue-token"), "synthetic-only-token");
-    writeFileSync(join(state(), "last-success"), "1797131402\n2026-12-13T031002Z\n");
-    writeFileSync(join(state(), "warnings"), "1797131402\nsize\n");
-    const send = () => {
-      const before = existsSync(sent) ? readFileSync(sent, "utf8") : "";
-      const status = spawnSync("bash", [MONITOR, "alert"], { env: { ...process.env,
-        PATH: `${join(work, "bin")}:${process.env.PATH}`, REQUEST: sent, ASKRIGOR_OFFSITE_BACKUP_STATE: state(),
-        STATE_DIRECTORY: join(work, "alert"), CREDENTIALS_DIRECTORY: join(work, "creds") } }).status;
-      const posted = (existsSync(sent) ? readFileSync(sent, "utf8") : "").slice(before.length);
-      return { status, posted };
-    };
-    // The run that raised the warning ended with status 3: one warning issue.
-    const warning = send();
-    expect(warning.status).toBe(0);
-    expect(warning.posted).toContain("passed half of its single-upload size limit or the server had less than twice");
+  it("reports a run's new size or free-space warning once, as its own incident, and a later failure after it", () => {
+    const rig = alertRig();
+    rig.copied(day(1));
+    rig.ran(day(1), 3, "-", "warning");
+    rig.at(day(1) + 3600);
+    expect(rig.send()).toEqual({ status: 0, kinds: ["warning"] });
+    expect(rig.send()).toEqual({ status: 0, kinds: [] });
     // The next run fails and leaves the same last success: a failure issue all the same, then nothing more.
-    const failure = send();
-    expect(failure.posted).toContain("copy or its 27-hour freshness check failed");
-    expect(send().posted).toBe("");
-    for (const text of [warning.posted, failure.posted]) {
-      expect(text).toContain('"title":"Off-server backup needs an operator check"');
-      expect(text).not.toMatch(/synthetic-only-token|1797131402|2026-12-13T031002Z|2500000001/u);
-    }
+    rig.ran(day(2), 1);
+    rig.at(day(2) + 3600);
+    expect(rig.send()).toEqual({ status: 0, kinds: ["failure"] });
+    expect(rig.send()).toEqual({ status: 0, kinds: [] });
+    expectPlain(rig.all);
   });
 
-  it("reports a run whose secrets were not copied as its own incident, saying the database copy is complete, with a warning of that run, and a later failure after it", () => {
-    const sent = join(work, "request");
-    const code = join(work, "status");
-    writeFileSync(join(work, "bin", "curl"), '#!/bin/sh\ncat >/dev/null\nprintf "%s\\n" "$@" >> "$REQUEST"\ncat "$STATUS"\n',
-      { mode: 0o700 });
-    mkdirSync(join(work, "alert"), { mode: 0o700 });
-    mkdirSync(state(), { mode: 0o700 });
-    writeFileSync(join(work, "creds", "issue-token"), "synthetic-only-token");
-    // The run of the 13th uploaded its database copy and manifest but not the secrets, and raised a new warning: status 4.
-    writeFileSync(join(state(), "last-success"), "1797131402\n2026-12-13T031002Z\n");
-    writeFileSync(join(state(), "secrets-failed"), "1797131402\n");
-    writeFileSync(join(state(), "warnings"), "1797131402\nsize\n");
-    const send = () => {
-      const before = existsSync(sent) ? readFileSync(sent, "utf8") : "";
-      const status = spawnSync("bash", [MONITOR, "alert"], { env: { ...process.env,
-        PATH: `${join(work, "bin")}:${process.env.PATH}`, REQUEST: sent, STATUS: code, ASKRIGOR_OFFSITE_BACKUP_STATE: state(),
-        STATE_DIRECTORY: join(work, "alert"), CREDENTIALS_DIRECTORY: join(work, "creds") } }).status;
-      return { status, posted: (existsSync(sent) ? readFileSync(sent, "utf8") : "").slice(before.length) };
-    };
-    // The freshness check counts that copy: the database has its day's copy.
-    writeFileSync(join(work, "bin", "date"), "#!/bin/sh\necho 1797135002\n", { mode: 0o700 });
-    expect(spawnSync("bash", [MONITOR, "check"], { env: { ...process.env, PATH: `${join(work, "bin")}:${process.env.PATH}`,
-      ASKRIGOR_OFFSITE_BACKUP_STATE: state() } }).status).toBe(0);
-    // A post that fails keeps the incident as it was, and its retry posts it.
-    writeFileSync(code, "503");
-    expect(send().status).toBe(1);
-    expect(readFileSync(join(work, "alert", "pending"), "utf8")).toBe("secrets 1797131402\n");
-    writeFileSync(code, "201");
-    const secrets = send();
-    expect(secrets.status).toBe(0);
-    expect(secrets.posted).toContain("database copy was uploaded and is complete, but the server secret files were not "
-      + "copied with it");
-    expect(secrets.posted).not.toMatch(/copy or its 27-hour freshness check failed|passed half of its single-upload/u);
-    // The warning of the same run went with that issue. The next run fails and leaves the same last success: a failure
-    // issue all the same, then nothing more.
-    const failure = send();
-    expect(failure.posted).toContain("copy or its 27-hour freshness check failed");
-    expect(send().posted).toBe("");
-    // The next day's copy misses its secrets as well: a new incident.
-    writeFileSync(join(state(), "last-success"), "1797217802\n2026-12-14T031002Z\n");
-    writeFileSync(join(state(), "secrets-failed"), "1797217802\n");
-    const again = send();
-    expect(again.posted).toContain("the server secret files were not copied with it");
-    for (const text of [secrets.posted, failure.posted, again.posted]) {
-      expect(text).toContain('"title":"Off-server backup needs an operator check"');
-      expect(text).not.toMatch(/synthetic-only-token|1797131402|1797217802|2026-12-1[34]T031002Z|\/opt\/askrigor/u);
-    }
+  it("reports runs whose secrets were not copied as one incident while it lasts, never as a failed copy, and a new one after a run copies them",
+    () => {
+      const rig = alertRig();
+      // The run of the 13th uploaded its database copy and manifest but not the secrets: status 4.
+      rig.copied(day(1));
+      rig.ran(day(1), 4, S(day(1)));
+      rig.at(day(1) + 3600);
+      // The freshness check counts that copy: the database has its day's copy.
+      expect(rig.check()).toBe(0);
+      // A post that fails keeps the report as it was, and its retry posts it.
+      rig.answer("503");
+      expect(rig.send()).toEqual({ status: 1, kinds: ["secrets"] });
+      expect(readFileSync(join(work, "alert", "pending-secrets"), "utf8")).toBe(`${S(day(1))}\n`);
+      rig.answer("201");
+      expect(rig.send()).toEqual({ status: 0, kinds: ["secrets"] });
+      // The alert started again for the same run files nothing, and never a failure issue.
+      expect(rig.send()).toEqual({ status: 0, kinds: [] });
+      // The next day's run misses its secrets as well: the same incident, no new issue.
+      rig.copied(day(2));
+      rig.ran(day(2), 4, S(day(1)));
+      rig.at(day(2) + 3600);
+      expect(rig.send()).toEqual({ status: 0, kinds: [] });
+      // A run copies them again (it ends with status 0, so no alert starts), then the next one misses them: new incident.
+      rig.copied(day(3));
+      rig.ran(day(3), 0);
+      rig.copied(day(4));
+      rig.ran(day(4), 4, S(day(4)));
+      rig.at(day(4) + 3600);
+      expect(rig.send()).toEqual({ status: 0, kinds: ["secrets"] });
+      expectPlain(rig.all);
+    });
+
+  it("files both issues when a run fails the day after a run whose secrets were not copied, while that report is still pending",
+    () => {
+      const rig = alertRig();
+      rig.copied(day(1));
+      rig.ran(day(1), 4, S(day(1)));
+      rig.at(day(1) + 3600);
+      rig.answer("503");
+      expect(rig.send()).toEqual({ status: 1, kinds: ["secrets"] });
+      // The next day's run fails outright while GitHub still refuses: each report stays pending under its own key.
+      rig.ran(day(2), 1);
+      rig.at(day(2) + 3600);
+      expect(rig.send()).toEqual({ status: 1, kinds: ["failure", "secrets"] });
+      expect(readFileSync(join(work, "alert", "pending-failure"), "utf8")).toBe(`${day(1)}\n`);
+      expect(readFileSync(join(work, "alert", "pending-secrets"), "utf8")).toBe(`${S(day(1))}\n`);
+      // One start files both.
+      rig.answer("201");
+      expect(rig.send()).toEqual({ status: 0, kinds: ["failure", "secrets"] });
+      expect(rig.send()).toEqual({ status: 0, kinds: [] });
+      expectPlain(rig.all);
+    });
+
+  it("reports a killed run, which left a start without its outcome, as a failure, but not a run still holding the backup's lock",
+    { timeout: 60_000 }, async () => {
+      const rig = alertRig();
+      rig.copied(day(1));
+      rig.ran(day(1), 0);
+      rig.ran(day(2), null);
+      rig.at(day(2) + 3600);
+      // While a run holds the backup's lock, it is still going: nothing to report yet.
+      const holder = spawn("flock", [state(), "sleep", "30"], { stdio: "ignore", detached: true });
+      try {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        expect(rig.send()).toEqual({ status: 0, kinds: [] });
+      } finally { process.kill(-holder.pid!, "SIGTERM"); }
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      expect(rig.send()).toEqual({ status: 0, kinds: ["failure"] });
+      expect(rig.send()).toEqual({ status: 0, kinds: [] });
+      expectPlain(rig.all);
+    });
+
+  it("reports no completed copy within 27 hours, when the freshness check starts it, once per last copy", () => {
+    const rig = alertRig();
+    rig.copied(day(1));
+    rig.ran(day(1), 0);
+    // Started with nothing due, it posts nothing.
+    rig.at(day(1) + 3600);
+    expect(rig.send()).toEqual({ status: 0, kinds: [] });
+    // No run since: the check fails and starts the alert.
+    rig.at(day(1) + 27 * 3600 + 1);
+    expect(rig.check()).toBe(1);
+    expect(rig.send()).toEqual({ status: 0, kinds: ["failure"] });
+    expect(rig.send()).toEqual({ status: 0, kinds: [] });
+    // With no copy and no record at all, the first start reports a failure.
+    rmSync(join(state(), "last-success"));
+    rmSync(join(state(), "run-started"));
+    rmSync(join(state(), "run-outcome"));
+    expect(rig.send()).toEqual({ status: 0, kinds: ["failure"] });
+    expectPlain(rig.all);
+  });
+
+  it("reports a new warning of a run whose secrets were not copied as its own issue, so the series never hides it", () => {
+    const rig = alertRig();
+    rig.copied(day(1));
+    rig.ran(day(1), 4, S(day(1)), "warning");
+    rig.at(day(1) + 3600);
+    expect(rig.send()).toEqual({ status: 0, kinds: ["secrets", "warning"] });
+    rig.copied(day(2));
+    rig.ran(day(2), 4, S(day(1)));
+    rig.at(day(2) + 3600);
+    expect(rig.send()).toEqual({ status: 0, kinds: [] });
+    rig.copied(day(3));
+    rig.ran(day(3), 4, S(day(1)), "warning");
+    rig.at(day(3) + 3600);
+    expect(rig.send()).toEqual({ status: 0, kinds: ["warning"] });
+    expectPlain(rig.all);
   });
 });
 
@@ -1716,11 +1976,16 @@ describe("unlocking the server's secrets on a trusted machine", () => {
   const target = () => join(work, "unlocked");
   const args = (directory = target(), run = RUN) =>
     ["restore-secrets", join(work, "cfg", "read"), join(work, "cfg", "identity"), run, directory];
+  // What restore-secrets prints, ending with its warning about a server that may have been broken into.
   const unlockedText = (run: string, directory: string) => [
     `Unlocked the server's secrets from copy ${run} into ${directory}: 6 files, readable only by you.`,
     ...SECRET_FILES.map((file) => `  ${file.split("/").at(-1)} (on the server: ${file})`),
-    "These files hold the server's secrets in plain text. Delete the directory as soon as you no longer need it.", "",
+    "These files hold the server's secrets in plain text. Delete the directory as soon as you no longer need it.",
+    "If the server may have been broken into, these files may not be the owner's: use restore-secrets-version with a "
+      + "time before the break-in.", "",
   ].join("\n");
+  const keptNothing = (reason: string) => `The locked file of the server's secrets ${reason}. Nothing from it was kept.\n`;
+  const unlockFailed = /Unlocking the locked file of the server's secrets failed\. Check the identity\. Nothing from it was kept\.\n$/u;
 
   it("unlocks a run's secrets file into a new directory only its user can open, byte for byte, and prints names only",
     { timeout: 60_000 }, async () => {
@@ -1762,6 +2027,51 @@ describe("unlocking the server's secrets on a trusted machine", () => {
       expect(statSync(join(target(), "research-review-password")).nlink).toBe(1);
     });
 
+  it("unlocks each run's own secrets, by name and by version, when the values changed between two runs",
+    { timeout: 60_000 }, async () => {
+      // The bucket's clock within each run's window, so the by-version route takes its manifest.
+      s3.objects.now = () => (1797131402 + 3) * 1000;
+      expect((await backup({ FAKE_EPOCH: "1797131402" })).status).toBe(0);
+      // Every listed file gets a new invented value before the next run, which no check may find in plain either.
+      const second = Object.fromEntries(Object.entries(SECRET_CONTENT).map(([file, text]) =>
+        [file, text.replace(/planted(\w+)/gu, "plantedSecondRun$1")]));
+      for (const [file, text] of Object.entries(second)) {
+        rmSync(join(secretRoot(), file));
+        writeFileSync(join(secretRoot(), file), text, { mode: file.endsWith("-password") ? 0o440 : 0o600 });
+      }
+      const values = valuesOf(second);
+      writeFileSync(join(work, "planted.txt"), values.join("\n") + "\n", { flag: "a" });
+      writeFileSync(join(work, "env-needles.txt"), values.join("\n") + "\n", { flag: "a" });
+      s3.objects.now = () => (1797217802 + 3) * 1000;
+      expect((await backup({ FAKE_EPOCH: "1797217802" })).status).toBe(0);
+      const runs: Array<[string, Record<string, string>]> = [["2026-12-13T031002Z", SECRET_CONTENT],
+        ["2026-12-14T031002Z", second]];
+      for (const [run, content] of runs) {
+        const byName = await restore(args(join(work, `by-name-${run}`), run));
+        expect(byName).toMatchObject({ status: 0, stderr: "" });
+        expectUnlocked(join(work, `by-name-${run}`), content);
+        const manifest = s3.objects.history.find(({ key }) => key === `daily/${run}/manifest.txt`)!.versionId;
+        const byVersion = await restore(["restore-secrets-version", "--uploaded-before=2026-12-16T00:00:00Z",
+          join(work, "cfg", "read"), join(work, "cfg", "identity"), run, manifest, join(work, `by-version-${run}`)]);
+        expect(byVersion).toMatchObject({ status: 0, stderr: "" });
+        expectUnlocked(join(work, `by-version-${run}`), content);
+        expect(byVersion.stdout).not.toContain("If the server may have been broken into");
+        for (const value of valuesOf(content)) expect(byName.stdout + byVersion.stdout).not.toContain(value);
+      }
+      expect(existsSync(join(work, "secret-in-env"))).toBe(false);
+      expectNothingStaged();
+    });
+
+  it("unlocks a secret file exactly at the limit both scripts hold each file to", { timeout: 60_000 }, async () => {
+    const runtime = join(secretRoot(), "opt/askrigor/runtime.env");
+    const full = SECRET_CONTENT["/opt/askrigor/runtime.env"]!.padEnd(1048576, "z");
+    writeFileSync(runtime, full, { mode: 0o600 });
+    await made();
+    const result = await restore(args());
+    expect(result).toMatchObject({ status: 0, stderr: "" });
+    expect(readFileSync(join(target(), "runtime.env"), "utf8")).toBe(full);
+  });
+
   it("refuses a directory that is not new or empty, a link, a file or another user's, before downloading anything",
     { timeout: 60_000 }, async () => {
       await made();
@@ -1785,6 +2095,49 @@ describe("unlocking the server's secrets on a trusted machine", () => {
       expect(readdirSync(join(work, "real-empty"))).toEqual([]);
     });
 
+  it("refuses a directory named with a trailing slash, or in a directory others can write to, before downloading anything",
+    { timeout: 60_000 }, async () => {
+      await made();
+      mkdirSync(join(work, "real-empty"));
+      symlinkSync(join(work, "real-empty"), join(work, "linked"));
+      // The slash would make the link look like the directory it points to.
+      const slashed = await restore(args(join(work, "linked") + "/"));
+      expect(slashed).toMatchObject({ status: 1, stdout: "", stderr: `Name the directory ${join(work, "linked")}/ `
+        + "without a trailing slash.\n" });
+      // A parent that its group, or everyone, can write to: another user could swap the directory there.
+      for (const mode of [0o770, 0o777, 0o1777]) {
+        mkdirSync(join(work, "shared"), { mode: 0o700 });
+        chmodSync(join(work, "shared"), mode);
+        const result = await restore(args(join(work, "shared", "secrets")));
+        expect(result, mode.toString(8)).toMatchObject({ status: 1, stdout: "", stderr: `The directory `
+          + `${join(work, "shared", "secrets")} is in ${join(work, "shared")}, which others can write to. `
+          + "Name one in a directory only you can change, such as one made by mktemp -d.\n" });
+        expect(readdirSync(join(work, "shared")), mode.toString(8)).toEqual([]);
+        rmSync(join(work, "shared"), { recursive: true });
+      }
+      expect(s3.requests).toEqual([]);
+      expect(readdirSync(join(work, "real-empty"))).toEqual([]);
+    });
+
+  it("writes only into the directory it checked: one swapped for a link or another directory is refused, untouched",
+    { timeout: 60_000 }, async () => {
+      await made();
+      mkdirSync(join(work, "elsewhere"), { mode: 0o700 });
+      // Swapped, after the script made it and before the reader opens it, for a link to an empty private directory.
+      const linked = await restore(args(), { SWAP_TARGET: target(), SWAP_TO_LINK: join(work, "elsewhere") });
+      expect(linked).toMatchObject({ status: 1, stdout: "",
+        stderr: keptNothing("could not be written: its directory could not be opened") });
+      expect(readdirSync(join(work, "elsewhere"))).toEqual([]);
+      expect(lstatSync(target()).isSymbolicLink()).toBe(true);
+      rmSync(target());
+      // Swapped for another private directory of the user's that already holds a file.
+      const other = await restore(args(), { SWAP_TARGET: target(), SWAP_TO_FILE: "bystander" });
+      expect(other).toMatchObject({ status: 1, stdout: "",
+        stderr: keptNothing("could not be written: its directory is not the one this script checked") });
+      expect(readdirSync(target())).toEqual(["bystander"]);
+      expect(readdirSync(join(work, "tmp"))).toEqual([]);
+    });
+
   it("refuses a damaged secrets file, a manifest without one or with another count, and a wrong identity, keeping nothing",
     { timeout: 60_000 }, async () => {
       await made();
@@ -1798,17 +2151,16 @@ describe("unlocking the server's secrets on a trusted machine", () => {
           damaged[damaged.length - 1] ^= 1;
           s3.objects.set(secretsKey, damaged);
         }, "The downloaded copy's SHA-256 does not match its manifest.\n"],
-        ["a run made before the server sent its secrets", () => {
+        ["a run whose secrets were not copied", () => {
           s3.objects.set(manifestKey, Buffer.from(genuineManifest.toString("utf8").replace(/^secrets .*\n/mu, "")));
-        }, `Run ${RUN} holds no locked copy of the server's secrets: its manifest lists none. A run made before the `
-          + "server sent its secrets holds none, and neither does a run whose copy of them failed (the backup's journal "
-          + "says why). Name another run.\n"],
+        }, notCopied(RUN)],
         ["another count of files", () => {
           s3.objects.set(manifestKey, Buffer.from(genuineManifest.toString("utf8").replace(/^(secrets .*) 6$/mu, "$1 5")));
         }, "The manifest says the locked file of the server's secrets holds 5 files, and this script expects 6. The "
           + "restore refuses such a copy.\n"],
-        ["an identity that does not open it", () => ({ FAIL: "age-decrypt" }),
-          /Unlocking the locked file of the server's secrets failed\. Check the identity\. Nothing from it was kept\.\n$/u],
+        ["an identity that does not open it", () => ({ FAIL: "age-decrypt" }), unlockFailed],
+        // age gives out the whole archive and only then fails: the reader has written all six files by then.
+        ["a file whose end does not authenticate", () => ({ FAIL: "age-decrypt-late" }), unlockFailed],
       ];
       for (const [name, change, message] of cases) {
         s3.objects.set(manifestKey, genuineManifest);
@@ -1823,9 +2175,60 @@ describe("unlocking the server's secrets on a trusted machine", () => {
         expectNothingStaged();
         expectNoSecrets(result.stdout, result.stderr);
       }
+      // The same late failure into an empty directory of the user's own: it stays, emptied.
+      mkdirSync(target(), { mode: 0o700 });
+      const given = await restore(args(), { FAIL: "age-decrypt-late" });
+      expect(given.status).toBe(1);
+      expect(given.stderr).toMatch(unlockFailed);
+      expect(readdirSync(target())).toEqual([]);
     });
 
-  it("refuses an archive holding anything but exactly the listed regular files, and removes what it wrote",
+  it.skipIf(process.getuid?.() === 0)("says plainly, naming the directory, when it cannot remove what it unlocked",
+    { timeout: 60_000 }, async () => {
+      await made();
+      // age fails late, after making the directory read-only once the reader has written the six files into it.
+      const result = await restore(args(), { FAIL: "age-decrypt-late", LOCK_AFTER: target() });
+      try {
+        expect(result.status).toBe(1);
+        expect(result.stderr).toMatch(new RegExp("Unlocking the locked file of the server's secrets failed\\. Check the "
+          + `identity\\. Some of what it wrote could not be removed: delete the directory ${target()} yourself, as it `
+          + "may hold the server's secrets in plain text\\.\\n$", "u"));
+        expect(result.stderr).not.toContain("Nothing from it was kept");
+        expect(readdirSync(target())).toHaveLength(6);
+      } finally {
+        chmodSync(target(), 0o700);
+      }
+    });
+
+  it("removes what it unlocked when it is stopped (SIGTERM or SIGINT to its process group) before the end",
+    { timeout: 60_000 }, async () => {
+      await made();
+      for (const signal of ["SIGTERM", "SIGINT"] as const) {
+        const child = spawn("bash", [RESTORE, ...args()], { env: environment({ FAIL: "age-decrypt-hang" }),
+          stdio: ["ignore", "pipe", "pipe"], detached: true });
+        let stderr = "";
+        child.stderr.on("data", (chunk: Buffer) => { stderr += chunk.toString("utf8"); });
+        const closed = new Promise<number | null>((resolve) => { child.on("close", (code) => resolve(code)); });
+        // age has given out the whole archive and hangs; the reader has written the six files.
+        await until(() => existsSync(target()) && readdirSync(target()).length === 6);
+        process.kill(-child.pid!, signal);
+        expect(await closed, signal).toBe(signal === "SIGTERM" ? 143 : 130);
+        expect(stderr, signal).toMatch(/The unlock of the server's secrets was stopped\. Nothing from it was kept\.\n$/u);
+        expect(stderr, signal).not.toMatch(/Traceback|KeyboardInterrupt/u);
+        expect(existsSync(target()), signal).toBe(false);
+        expect(readdirSync(join(work, "tmp")), signal).toEqual([]);
+      }
+    });
+
+  it("shows only its own fixed messages for the archive's reader, never text the reader or Python printed",
+    { timeout: 60_000 }, async () => {
+      await made();
+      const result = await restore(args(), { PY_NOISE: "Traceback (synthetic): plantedNoiseFromReaderZq4 runtime.env" });
+      expect(result).toMatchObject({ status: 1, stdout: "", stderr: keptNothing("could not be read") });
+      expect(existsSync(target())).toBe(false);
+    });
+
+  it("refuses an archive holding anything but exactly the listed regular files within the limit, and removes what it wrote",
     { timeout: 60_000 }, async () => {
       await made();
       const manifestKey = `daily/${RUN}/manifest.txt`;
@@ -1837,8 +2240,12 @@ describe("unlocking the server's secrets on a trusted machine", () => {
           "holds a file that is not on this script's list"],
         ["a link in place of a listed file", lockedArchive([[listed[0]![0], { link: "/etc/hostname" }], ...listed.slice(1)]),
           "holds an entry that is not a regular file"],
+        ["a hard-link entry in place of a listed file", lockedArchive([...listed.slice(0, 5),
+          [listed[5]![0], { hardLink: listed[0]![0] }]]), "holds an entry that is not a regular file"],
         ["a listed file twice", lockedArchive(listed, [listed[0]![0]]), "holds a file twice"],
         ["five of the six files", lockedArchive(listed.slice(0, 5)), "holds 5 of the 6 files on this script's list"],
+        ["a file one byte over the limit", lockedArchive([...listed.slice(0, 5), [listed[5]![0], "z".repeat(1048577)]]),
+          "holds a file larger than 1048576 bytes"],
         ["no archive at all", Buffer.from(STUB_HEADER + rot13("not an archive of any kind\n")),
           "is not a complete archive of the kind the backup writes"],
       ];
@@ -1852,7 +2259,7 @@ describe("unlocking the server's secrets on a trusted machine", () => {
         if (given) mkdirSync(target(), { mode: 0o700 });
         const result = await restore(args());
         expect(result.status, name).toBe(1);
-        expect(result.stderr, name).toBe(`The locked file of the server's secrets ${reason}. Nothing from it was kept.\n`);
+        expect(result.stderr, name).toBe(keptNothing(reason));
         if (given) {
           expect(readdirSync(target()), name).toEqual([]);
           rmSync(target(), { recursive: true });

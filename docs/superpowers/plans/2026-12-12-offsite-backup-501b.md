@@ -18,17 +18,20 @@ left open; see "Decided by the owner" below.
 - The server's secrets (owner decision 508, 3c): an explicit list in the script, `/opt/askrigor/runtime.env` and the five
   password files under `/opt/askrigor/secrets/` that the runbook and the repository's Compose files name (the base
   `/opt/askrigor/compose.yaml` lives only on the server: install step 1 compares it by hand). `tar` archives them straight
-  into `age` to the same public key (`server-secrets.tar.age`, at most 16 MiB); no plain copy is written, and no secret
-  value enters an argument, environment variable, message, stamp or the manifest, which lists the file's name, size,
-  SHA-256 and member count. The script checks each listed file before the dump and again before archiving: a file
-  that is missing, a link, not a regular file, not owned by root or unreadable is a problem. A failure of the secrets
-  part fails the run but keeps that day's database copy (owner decision 508). After a problem with a file, a failed
-  archive or a refused secrets upload, the database copy and a manifest with no `secrets` line are uploaded, the
-  success stamp is written, and the run ends with status 4. The unit names exactly these paths
-  with `ReadOnlyPaths=`, which grants nothing new under `ProtectSystem=strict` and hides no other file; the script's
-  explicit list is what keeps other files out. Never copied: the backup's storage keys, the age identity, TLS keys, and
-  any file off the list. `tests/offsite-backup.test.ts` fails if the list, the restore's list, the unit's read-only paths
-  and the files the runbook and Compose files name drift.
+  into `age` to the same public key (`server-secrets.tar.age`, at most 16 MiB); no plain copy is written. The backup
+  script on the host never holds a secret value: none enters its arguments, its environment, a message, a stamp or the
+  manifest, which lists the file's name, size, SHA-256 and member count. Inside the database container, as before, the
+  dump reads the migrator password from its mounted file into its own process environment. The script checks each
+  listed file before the dump and again before archiving: a file that is missing, a link, not a regular file, not
+  owned by root, unreadable or over 1 MiB (the restore's limit for one file, the same number in both scripts) is a
+  problem. A failure of the secrets part fails the run but keeps that day's database copy (owner decision 508). After
+  a problem with a file, a failed archive, an unreadable size or SHA-256 of the locked file, or a failed secrets upload
+  (which has its own 600-second limit), the database copy and a manifest with no `secrets` line are uploaded, the
+  success stamp is written, and the run ends with status 4. The unit adds no path restriction: it needs the Docker
+  socket, which already gives it the whole host. The script's explicit list is what keeps other files out. Never
+  copied: the backup's storage keys, the age identity, TLS keys, and any file off the list.
+  `tests/offsite-backup.test.ts` fails if the list, the restore's list and the files the runbook and Compose files
+  name drift.
 - Leave-outs: the table data of `research_error_log`, `research_full_call_log` and `research_full_call_log_erasures`,
   as the privacy data map and the runbook promise, and of `gemini_oauth_store` (owner decision 508, 4b: the data map's
   "the table has no off-host backup" stays true, and after a restore every Gemini user signs in once more), plus
@@ -41,17 +44,24 @@ left open; see "Decided by the owner" below.
   unfinished multipart uploads cancelled after 1 day.
 - `monitor-offsite-backup.sh` with an hourly freshness check (27 hours: a day plus the service's 3-hour allowance) and
   the research-record export's fixed-issue alert pattern and Issues credential. The copy's size goes in the daily journal
-  line; a new warning past half the upload limit, or with under twice the free space a copy needs, files one issue.
-  A run whose secrets were not copied files its own issue, which says the database copy is complete.
+  line. The backup records each run's start, and its outcome as it ends; the alert reports from that record, with a
+  separate pending and reported record for each kind. A failed or killed run, or no copy within 27 hours, files one
+  issue per last completed copy. Runs whose secrets were not copied file one issue for the whole series, which says
+  the database copy is complete. A new warning past half the upload limit, or with under twice the free space a copy
+  needs, files one issue.
 - `restore-offsite-backup.sh` for the owner's trusted computer. It lists copies and downloads one with the read key. It
   checks the size and SHA-256 against the manifest and unlocks the copy with the offline identity. `pg_restore` then
   loads it into a separate, empty database in a throwaway PostgreSQL 17.6 container. It checks that the left-out tables
   came back empty. `restore-secrets` downloads a run's secrets file, checks it against the manifest and unlocks it into
-  a new or empty directory of the owner's (0700, files 0600), printing file names only; it refuses an archive that
-  holds anything but exactly the listed regular files. After a suspected break-in, `versions` lists every object
-  version and hide marker (ListObjectVersions, all pages), and `restore-version` and `restore-secrets-version` work
-  from a chosen manifest version, refusing a version uploaded outside the run's 3-hour window and taking the oldest
-  version whose size and SHA-256 match.
+  a new or empty directory of the owner's (0700, files 0600), in a directory only the owner or root can change,
+  printing file names only. It refuses an archive that holds anything but the six listed files, each once, each a
+  regular file of at most 1 MiB as Python's tar reader sees it: that reader counts a sparse file as regular, and does
+  not check what follows the archive's end. A failed or stopped unlock removes what it wrote, and says so when it
+  cannot. After a suspected break-in, `versions` lists every object version and hide marker (ListObjectVersions, all
+  pages), and `restore-version` and `restore-secrets-version` work from a chosen manifest version. They take it only
+  if the bucket received it before a time the owner gives (`--uploaded-before`, required) and within the run's 3
+  hours, with 15 minutes either side for the server's clock (more only with `--clock-difference`), then take the
+  oldest version whose size and SHA-256 match.
 - Runbook section "Off-server locked daily copy (owner decision 501b)": what it does, what a stolen server key can
   still do, what the secrets copy changes in the risk, the owner's steps (Backblaze B2, EU region, `writeFiles`-only
   key, data processing terms), the release install, the activation step quoting each privacy statement the copy makes
@@ -63,11 +73,14 @@ left open; see "Decided by the owner" below.
 
 - `npx vitest run tests/offsite-backup.test.ts`: config and permission refusals, leave-out drift, the activation list,
   signed uploads to a local versioned HTTPS bucket that checks AWS signature version 4, no secret in any argument,
-  message, stamp, manifest or staging file (planted secret values included), failure cleanup, free space, the lock, the
-  curl version, the size cap, statistics, the units, the freshness check, the alert, the restore's refusals, the
-  secrets file's round trip and refusals, what a run keeps when a secret file fails its check, the archive fails or
-  the secrets upload is refused (the database copy, its manifest without a secrets line, status 4, a working database
-  restore and a refused secrets restore), the alert for such a run, and recovery from a
+  message, stamp, manifest or staging file (planted secret values, looked for in the stand-ins' environment and on
+  disk at fixed moments, so a file made and removed between two looks is not seen; the dump's environment inside the
+  container, which holds the migrator password, is not checked), failure cleanup, free space, the lock, the curl version, the size cap, statistics,
+  the units, the freshness check, the alert, the restore's refusals, the secrets file's round trip and refusals, what a
+  run keeps when a secret file fails its check, the archive fails, its size or SHA-256 cannot be read or the secrets
+  upload fails or times out (the database copy, its manifest without a secrets line, status 4, a working database
+  restore and a refused secrets restore), each run's recorded outcome, the alert for such runs, an unlock that fails
+  late or is stopped, the restore's directory checks, two runs with different secret values, and recovery from a
   simulated break-in (hidden copies, newer versions and a fake run), for the secrets file too.
 - `ASKRIGOR_OFFSITE_BACKUP_PG_URL=... npx vitest run tests/offsite-backup.postgres.test.ts`: the same round trip with
   real PostgreSQL, `pg_dump`, `pg_restore`, `age`, `tar` and `curl` against a throwaway server, with invented secret

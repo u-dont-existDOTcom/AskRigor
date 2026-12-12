@@ -7,6 +7,7 @@
 # server key can hide copies and add newer versions and later runs, but Object Lock keeps the versions it wrote.
 # `restore-secrets` and `restore-secrets-version` unlock a run's locked file of the server's secrets (owner decision
 # 508, 3c) into a new private directory, without writing a plain copy anywhere else, and print only the files' names.
+# An unlock that fails or is stopped removes what it wrote.
 set -euo pipefail
 export LC_ALL=C
 umask 077
@@ -110,7 +111,9 @@ excluded_table_data=(
   living_evidence.gemini_oauth_store
 )
 # The server's secret files in each run's locked file of secrets, the same list as offsite-backup.sh's (the tests
-# compare them). The archive names each without its leading "/"; the restore writes each under its last name.
+# compare them). The archive names each without its leading "/"; the restore writes each under its last name. Each may
+# hold at most secret_file_limit bytes, the same number as offsite-backup.sh's (the tests compare them).
+secret_file_limit=1048576
 secret_files=(
   /opt/askrigor/runtime.env
   /opt/askrigor/secrets/living-evidence-migrator-password
@@ -168,7 +171,34 @@ read_facts() {
   done
 }
 work=$(mktemp -d -- "${TMPDIR:-/tmp}/askrigor-offsite-restore.XXXXXXXX")
-trap 'rm -rf -- "$work"' EXIT
+# On every exit, the work directory goes. An unlock of the server's secrets that started (unlocking) and did not finish
+# (unlocked), because it failed or was stopped, first removes exactly the files it wrote, then the directory if it made
+# it, and says whether that worked. A stop (SIGTERM, SIGINT, SIGHUP) ends the script with 128 plus the signal's number.
+unlocking='' unlocked='' made='' secrets_message=''
+finish() {
+  local status=$?
+  set +e
+  if [[ -n $unlocking && -z $unlocked ]]; then
+    secrets_message=${secrets_message:-"The unlock of the server's secrets was stopped."}
+    if python3 -I -c "$secrets_cleanup" "$target" "$work/unlocked.dir" "$work/unlocked.record" "$made" 2> /dev/null; then
+      printf '%s Nothing from it was kept.\n' "$secrets_message" >&2
+    else
+      printf "%s Some of what it wrote could not be removed: delete the directory %s yourself, as it may hold the server's secrets in plain text.\n" \
+        "$secrets_message" "$target" >&2
+    fi
+  fi
+  rm -rf -- "$work"
+  exit "$status"
+}
+trap finish EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
+# Ends a started unlock as failed, with this message.
+secrets_fail() {
+  secrets_message=$1
+  exit 1
+}
 # RFC 3986 encoding for a query value: every byte except the unreserved A-Z a-z 0-9 - . _ ~ as %XX in capitals, once.
 encode() {
   local text=$1 out='' character i
@@ -368,29 +398,42 @@ sys.stdout.write("\n".join(lines) + "\n")
 PY
 )
 # The unlocked archive of the server's secrets arrives on standard input, straight from age. This reader, run as
-# `python3 -I` with the standard library only, takes it as a stream and writes each listed file under its last name
-# into the directory named first, mode 0600, refusing to follow a link or replace a file. It never uses a name from the
-# archive as a path: a file not on the list, one listed twice, anything but a regular file, a file over 1 MiB, or a
-# list not complete refuses the whole archive, and what was written is removed. It reads its input to the end either
-# way, so age's own status says only whether it could unlock the file. It prints nothing; its messages are fixed.
+# `python3 -I` with the standard library only, takes it as a stream. It opens the directory named first once, without
+# following a link, and goes on only if that is the directory the script checked (its device and inode, in the second
+# file), the user's own and empty; it makes it private (0700). Through that open directory it writes each listed file
+# under its last name, mode 0600, refusing to follow a link or replace a file, and adds each name to the record (the
+# third file) as the file is made. It never uses a name from the archive as a path: a file not on the list, one listed
+# twice, anything but a regular file, a file over the limit (the fourth argument), or a list not complete refuses the
+# whole archive. It reads its input to the end either way, so age's own status says only whether it could unlock the
+# file. On any failure it prints one fixed line and ends with status 2. The script shows only lines it knows
+# (secrets_reason) and removes what the record names (secrets_cleanup).
 secrets_reader=$(cat <<'PY'
-import os, sys, tarfile
+import os, signal, stat, sys, tarfile
 
 class Refused(Exception):
     pass
 
-target, names = sys.argv[1], sys.argv[2:]
-wanted = {name: name.rsplit("/", 1)[-1] for name in names}
 problem = None
-written = []
-directory = None
 try:
-    directory = os.open(target, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
-except OSError:
-    problem = "could not be written: its directory could not be opened"
-if problem is None:
+    target, checked, record, limit = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
+    wanted = {name: name.rsplit("/", 1)[-1] for name in sys.argv[5:]}
+    with open(checked) as handle:
+        identity = tuple(int(part) for part in handle.read().split())
     try:
-        seen = set()
+        directory = os.open(target, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    except OSError:
+        raise Refused("could not be written: its directory could not be opened")
+    found = os.fstat(directory)
+    if (found.st_dev, found.st_ino) != identity:
+        raise Refused("could not be written: its directory is not the one this script checked")
+    if found.st_uid != os.geteuid() or os.listdir(directory):
+        raise Refused("could not be written: its directory is not your own and empty")
+    os.fchmod(directory, 0o700)
+    if stat.S_IMODE(os.fstat(directory).st_mode) != 0o700:
+        raise Refused("could not be written: its directory could not be made private")
+    stops = {signal.SIGINT, signal.SIGTERM, signal.SIGHUP}
+    seen = set()
+    with open(record, "a") as written:
         archive = tarfile.open(fileobj=sys.stdin.buffer, mode="r|")
         for member in archive:
             if member.name not in wanted:
@@ -399,13 +442,24 @@ if problem is None:
                 raise Refused("holds a file twice")
             if not member.isreg():
                 raise Refused("holds an entry that is not a regular file")
-            if member.size > 1048576:
-                raise Refused("holds a file larger than 1 MiB")
+            if member.size > limit:
+                raise Refused("holds a file larger than %d bytes" % limit)
             seen.add(member.name)
             source = archive.extractfile(member)
-            descriptor = os.open(wanted[member.name], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600,
-                                 dir_fd=directory)
-            written.append(wanted[member.name])
+            # Made and recorded with stops held back, so that a stop cannot fall between the two.
+            held = signal.pthread_sigmask(signal.SIG_BLOCK, stops)
+            try:
+                descriptor = os.open(wanted[member.name], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600,
+                                     dir_fd=directory)
+                try:
+                    written.write(wanted[member.name] + "\n")
+                    written.flush()
+                except BaseException:
+                    os.close(descriptor)
+                    os.unlink(wanted[member.name], dir_fd=directory)
+                    raise
+            finally:
+                signal.pthread_sigmask(signal.SIG_SETMASK, held)
             try:
                 os.fchmod(descriptor, 0o600)
                 left = member.size
@@ -420,29 +474,85 @@ if problem is None:
             finally:
                 os.close(descriptor)
         archive.close()
-        if seen != set(wanted):
-            raise Refused("holds %d of the %d files on this script's list" % (len(seen), len(wanted)))
-    except Refused as reason:
-        problem = str(reason)
-    except (tarfile.TarError, EOFError):
-        problem = "is not a complete archive of the kind the backup writes"
-    except OSError:
-        problem = "could not be written into its directory"
-    except Exception:
-        problem = "could not be read"
+    if seen != set(wanted):
+        raise Refused("holds %d of the %d files on this script's list" % (len(seen), len(wanted)))
+except Refused as reason:
+    problem = str(reason)
+except (tarfile.TarError, EOFError):
+    problem = "is not a complete archive of the kind the backup writes"
+except KeyboardInterrupt:
+    problem = "was stopped before the end"
+except OSError:
+    problem = "could not be written into its directory"
+except BaseException:
+    problem = "could not be read"
 try:
     while sys.stdin.buffer.read(65536):
         pass
-except Exception:
+except BaseException:
     pass
 if problem is not None:
-    for name in written:
+    try:
+        sys.stderr.write(problem + "\n")
+        sys.stderr.flush()
+    finally:
+        os._exit(2)
+PY
+)
+# The reader's line, if it is one of its own fixed lines. Any other text it or Python printed is never shown.
+secrets_reason() {
+  local line=''
+  IFS= read -r line < "$work/secrets.err" || true
+  case $line in
+    "could not be written: its directory could not be opened" | \
+      "could not be written: its directory is not the one this script checked" | \
+      "could not be written: its directory is not your own and empty" | \
+      "could not be written: its directory could not be made private" | \
+      "holds a file that is not on this script's list" | "holds a file twice" | \
+      "holds an entry that is not a regular file" | "holds a file larger than $secret_file_limit bytes" | \
+      "ends inside a file" | "holds "[0-9]" of the ${#secret_files[@]} files on this script's list" | \
+      "is not a complete archive of the kind the backup writes" | "was stopped before the end" | \
+      "could not be written into its directory") printf '%s' "$line" ;;
+    *) printf 'could not be read' ;;
+  esac
+}
+# Removes what an unlock that did not finish wrote: the names in the record, from the directory the script checked
+# (its device and inode, in the second file), and then that directory if the script made it (fourth argument). Ends
+# with status 1 when something it wrote could not be removed, or may still be there.
+secrets_cleanup=$(cat <<'PY'
+import os, stat, sys
+
+target, checked, record, made = sys.argv[1:5]
+try:
+    with open(checked) as handle:
+        identity = tuple(int(part) for part in handle.read().split())
+except (OSError, ValueError):
+    identity = None
+names = []
+if os.path.lexists(record):
+    with open(record) as handle:
+        names = [line.rstrip("\n") for line in handle if line.strip()]
+# A directory still, not only the same inode number, which a link made in its place may get.
+try:
+    found = os.lstat(target)
+    ours = identity is not None and stat.S_ISDIR(found.st_mode) and (found.st_dev, found.st_ino) == identity
+except FileNotFoundError:
+    ours = False
+if names:
+    if not ours:
+        sys.exit(1)
+    directory = os.open(target, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+    opened = os.fstat(directory)
+    if (opened.st_dev, opened.st_ino) != identity:
+        sys.exit(1)
+    for name in names:
         try:
             os.unlink(name, dir_fd=directory)
-        except OSError:
+        except FileNotFoundError:
             pass
-    sys.stderr.write(problem + "\n")
-    sys.exit(2)
+    os.close(directory)
+if made and ours:
+    os.rmdir(target)
 PY
 )
 # Parses the page in $2 for mode $1 (versions or objects) and prefix $3 into $work/page.lines.
@@ -591,7 +701,7 @@ if [[ -n $by_version && ! $manifest_version =~ $version_pattern ]]; then
   fail "Name the manifest's version as the versions list shows it."
 fi
 # What is wrong with the directory named for the server's secrets, or nothing: it must be new, or an empty directory of
-# your own, and never a link.
+# your own, and never a link. The reader checks it again, through the directory it opens, before writing anything.
 target_problem() {
   if [[ -L $target ]]; then echo "is a link"
   elif [[ ! -e $target ]]; then return 0
@@ -603,6 +713,17 @@ target_problem() {
 }
 if [[ -n $secrets_only ]]; then
   [[ -n $target ]] || fail "Name a new directory for the server's secrets."
+  # A trailing slash would make a link look like the directory it points to.
+  [[ $target != */ ]] || fail "Name the directory $target without a trailing slash."
+  # In a directory that someone other than you or root can write to, another user could put something in its place.
+  parent=${target%/*}
+  [[ $target == */* ]] || parent=.
+  [[ -n $parent ]] || parent=/
+  [[ -d $parent ]] || fail "The directory $target cannot be made: $parent is not a directory."
+  read -r parent_owner parent_mode < <(stat -L -c '%u %a' -- "$parent")
+  if [[ $parent_owner != "$EUID" && $parent_owner != 0 ]] || (( (8#$parent_mode & 8#022) != 0 )); then
+    fail "The directory $target is in $parent, which others can write to. Name one in a directory only you can change, such as one made by mktemp -d."
+  fi
   problem=$(target_problem)
   [[ -z $problem ]] || fail "The directory $target $problem. Name a new directory, or an empty one of your own."
 else
@@ -741,45 +862,44 @@ download() {
 }
 
 # The server's secrets: downloaded and checked like the database copy, then unlocked straight into the reader above,
-# which writes them into a new private directory (mode 0700, each file 0600). No plain copy is written anywhere else,
-# and only the files' names are printed.
+# which writes them into a private directory (mode 0700, each file 0600). No plain copy is written anywhere else, and
+# only the files' names are printed. From the moment the directory is ready, a failure or a stop removes what was
+# written (finish, above).
 if [[ -n $secrets_only ]]; then
-  [[ -n $secrets_file ]] ||
-    fail "Run $run holds no locked copy of the server's secrets: its manifest lists none. A run made before the server sent its secrets holds none, and neither does a run whose copy of them failed (the backup's journal says why). Name another run."
+  [[ -n $secrets_file ]] || fail "The server's secrets were not copied in run $run. Name another run."
   ((secrets_count == ${#secret_files[@]})) ||
     fail "The manifest says the locked file of the server's secrets holds $secrets_count files, and this script expects ${#secret_files[@]}. The restore refuses such a copy."
   download "$secrets_file" "$secrets_bytes" "$secrets_sha"
   problem=$(target_problem)
   [[ -z $problem ]] || fail "The directory $target $problem. Name a new directory, or an empty one of your own."
-  made=''
-  if [[ -e $target ]]; then
-    chmod 0700 -- "$target"
-  else
+  if [[ ! -e $target ]]; then
     mkdir -m 0700 -- "$target" || fail "Could not make the directory $target."
     made=1
   fi
-  if [[ -L $target || ! -d $target || $(stat -c '%u:%a' -- "$target") != "$EUID:700" ]]; then
-    fail "The directory $target is not yours alone (mode 0700). Nothing was unlocked."
-  fi
+  unlocking=1
+  stat -c '%d %i' -- "$target" > "$work/unlocked.dir" || secrets_fail "The directory $target could not be read."
   members=()
   for secret in "${secret_files[@]}"; do members+=("${secret#/}"); done
   # age asks for the identity's passphrase on the terminal when the offline copy is passphrase-protected.
   set +e
   age --decrypt --identity "$identity" -- "$work/$secrets_file" |
-    python3 -I -c "$secrets_reader" "$target" "${members[@]}" 2> "$work/secrets.err"
+    python3 -I -c "$secrets_reader" "$target" "$work/unlocked.dir" "$work/unlocked.record" "$secret_file_limit" \
+      "${members[@]}" 2> "$work/secrets.err"
   statuses=("${PIPESTATUS[@]}")
   set -e
   rm -f -- "$work/$secrets_file"
-  if [[ ${statuses[*]} != '0 0' ]]; then
-    [[ -z $made ]] || rmdir -- "$target" 2> /dev/null || true
-    [[ ${statuses[0]} == 0 ]] ||
-      fail "Unlocking the locked file of the server's secrets failed. Check the identity. Nothing from it was kept."
-    fail "The locked file of the server's secrets $(head -c 200 -- "$work/secrets.err" | tr -cd '[:print:]'). Nothing from it was kept."
-  fi
+  [[ ${statuses[0]} == 0 ]] || secrets_fail "Unlocking the locked file of the server's secrets failed. Check the identity."
+  [[ ${statuses[1]} == 0 ]] || secrets_fail "The locked file of the server's secrets $(secrets_reason)."
+  unlocked=1
   printf "Unlocked the server's secrets from copy %s into %s: %s files, readable only by you.\n" "$run" "$target" \
     "${#secret_files[@]}"
   for secret in "${secret_files[@]}"; do printf '  %s (on the server: %s)\n' "${secret##*/}" "$secret"; done
   printf "These files hold the server's secrets in plain text. Delete the directory as soon as you no longer need it.\n"
+  # A run's current files are whatever the server's key wrote last: after a break-in, they may be the intruder's.
+  # restore-secrets-version takes only a version the bucket received before a time the owner gives.
+  if [[ $command == restore-secrets ]]; then
+    printf "If the server may have been broken into, these files may not be the owner's: use restore-secrets-version with a time before the break-in.\n"
+  fi
   exit 0
 fi
 

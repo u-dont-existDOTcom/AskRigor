@@ -8,7 +8,8 @@
 # copy and a manifest that lists no secrets are uploaded, and the run then ends with status 4.
 # Exit status: 0, a complete copy with the server's secrets; 1, a failed run, with no complete copy from it; 3, a
 # complete copy with the secrets that raised a new size or free-space warning; 4, a complete database copy whose
-# secrets were not copied. The alert tells 3 and 4 from a failure by the warnings and secrets-failed files.
+# secrets were not copied. Each run records its start in the state directory as it begins, and its outcome as it ends
+# (run-started and run-outcome, below); the alert reports from that record.
 # The storage key can add files but cannot list or read them. It can still hide copies, add newer versions under the
 # same names and add fake later runs; Object Lock keeps every version this script wrote for its retention (the runbook
 # says how to recover).
@@ -20,16 +21,7 @@ fail() { printf '%s\n' "$1" >&2; exit 1; }
 # Root runs this from systemd. The hermetic tests run it as their own user by naming that uid; production never sets it.
 owner_uid=${ASKRIGOR_OFFSITE_BACKUP_TEST_OWNER_UID:-0}
 if [[ ! $owner_uid =~ ^[0-9]+$ ]] || ((EUID != owner_uid)); then fail "The off-server backup must run as root."; fi
-# tar is not among them: it archives only the server's secrets, and a failure there must not cost the database copy.
-for program in age curl docker flock openssl sha256sum tee; do
-  command -v "$program" > /dev/null || fail "The off-server backup needs $program installed on the host."
-done
-# curl signs with the payload hash given in x-amz-content-sha256 only from 7.87.0; older curl uploads are refused (403).
-# 7.87 also covers --retry-all-errors below, which needs 7.71.
-[[ $(curl --version) =~ ^curl\ ([0-9]+)\.([0-9]+) ]] || fail "Could not read curl's version."
-if ((BASH_REMATCH[1] < 7 || (BASH_REMATCH[1] == 7 && BASH_REMATCH[2] < 87))); then
-  fail "The off-server backup needs curl 7.87 or newer to sign its uploads."
-fi
+command -v flock > /dev/null || fail "The off-server backup needs flock installed on the host."
 
 directory=${STATE_DIRECTORY:-/var/lib/askrigor-offsite-backup}
 recipients=${ASKRIGOR_OFFSITE_BACKUP_RECIPIENTS:-/etc/askrigor/offsite-backup-recipient}
@@ -52,8 +44,8 @@ excluded_table_data=(
 # The server's secret files a rebuild needs and the database copy does not hold (owner decision 508, 3c): runtime.env
 # and the five database passwords that the runbook and compose.yaml name. An explicit list, never a directory, so
 # nothing else is copied: never the backup's own storage key, nothing under /etc/askrigor, no TLS key.
-# restore-offsite-backup.sh carries the same list; tests/offsite-backup.test.ts fails if the lists, the unit's
-# ReadOnlyPaths= and the paths the runbook and compose.yaml name drift apart.
+# restore-offsite-backup.sh carries the same list; tests/offsite-backup.test.ts fails if the lists and the paths the
+# runbook and compose.yaml name drift apart.
 secret_files=(
   /opt/askrigor/runtime.env
   /opt/askrigor/secrets/living-evidence-migrator-password
@@ -63,6 +55,9 @@ secret_files=(
   /opt/askrigor/secrets/research-review-password
 )
 secrets_name=server-secrets.tar.age
+# The most one secret file may hold, in bytes: the same number restore-offsite-backup.sh refuses a file over (the tests
+# compare them), so a copy this script uploads can always be unlocked.
+secret_file_limit=1048576
 # The hermetic tests read the listed paths under a directory of their own; production never sets it.
 secret_root=${ASKRIGOR_OFFSITE_BACKUP_TEST_SECRET_ROOT:-}
 # The core tables whose rows the manifest counts, the same list as restore-offsite-backup.sh's (the tests compare them).
@@ -121,8 +116,9 @@ private_file() {
   [[ -f $1 && ! -L $1 && $(stat -c '%u' -- "$1") == "$owner_uid" ]] && (( (8#$(stat -c '%a' -- "$1") & 8#077) == 0 ))
 }
 # What is wrong with one listed secret file, or nothing: it must be there, a regular file and not a link, owned by the
-# backup's own user (root), and readable by it. Group read stays allowed: the five database passwords are root:70, mode
-# 0440, for PostgreSQL's own user. The file is opened, never read: no secret value enters this script.
+# backup's own user (root), readable by it, and no larger than the limit above. Group read stays allowed: the five
+# database passwords are root:70, mode 0440, for PostgreSQL's own user. The file is opened, never read: no secret value
+# enters this script.
 secret_problem() {
   local path=$secret_root$1
   if [[ ! -e $path && ! -L $path ]]; then echo "is missing or cannot be reached"
@@ -130,13 +126,14 @@ secret_problem() {
   elif [[ ! -f $path ]]; then echo "is not a regular file"
   elif [[ $(stat -c '%u' -- "$path") != "$owner_uid" ]]; then echo "is not owned by root"
   elif ! { : < "$path"; } 2> /dev/null; then echo "cannot be read"
+  elif (( $(stat -c %s -- "$path" 2> /dev/null || echo 0) > secret_file_limit )); then
+    echo "is larger than $secret_file_limit bytes"
   fi
 }
 # What went wrong with the server's secrets in this run, or nothing. A problem with them never costs the day's database
 # copy (owner decision 508): skip_secrets remembers the first one, names it in the journal (a path and what is wrong,
 # never a value), and the secrets are skipped while the database copy goes on. The run ends with status 4 after the
 # manifest.
-secrets_problem=''
 skip_secrets() {
   [[ -n $secrets_problem ]] || secrets_problem=$1
   printf "%s. The server's secrets are not copied in this run; the database copy goes on.\n" "${1^}" >&2
@@ -159,19 +156,54 @@ mkdir -p -m 0700 -- "$directory"
 if [[ $(stat -c '%u:%a' -- "$directory") != "$owner_uid:700" ]]; then fail "The state directory must be root-owned, mode 0700."; fi
 exec {lock_fd}<"$directory"
 flock -n "$lock_fd" || fail "Another off-server backup is already running."
+# The record the alert reads. As soon as this run holds the lock, it writes its start (the epoch, to the nanosecond)
+# to run-started. As it ends, however it ends short of being killed, it writes "START STATUS SINCE WARNING" to
+# run-outcome: its exit status; for status 4, the start of the first of the unbroken series of status-4 runs it
+# belongs to (its own start unless the previous run that recorded an outcome also ended with status 4); and "warning"
+# if it raised a new size or free-space warning. A killed run leaves a start with no outcome of its own. A stop
+# (SIGTERM, SIGINT, SIGHUP) ends the run with 128 plus the signal's number, so its outcome is never 0.
+started=$(date -u +%s.%N)
+[[ $started =~ ^[0-9]{1,12}\.[0-9]{9}$ ]] || fail "Could not read the clock."
+printf '%s\n' "$started" > "$directory/.run-started.new"
+mv -fT -- "$directory/.run-started.new" "$directory/run-started"
 # Staging holds only the encrypted file, the fifo the table-of-contents reader reads from, that reader's listing,
 # which names the dump's objects and holds no rows, the encrypted file of the server's secrets, and the manifest,
 # written just before its upload (no rows either). What a killed run left behind is removed first, before any other
 # check can stop this run, and after every run.
 stage=$directory/staging
+verifier='' secrets_problem='' new_warning=0
+finish() {
+  local status=$? since=- warned=- previous=()
+  set +e
+  if [[ -n $verifier ]]; then kill "$verifier" 2> /dev/null; fi
+  rm -rf -- "$stage"
+  if ((status == 4)); then
+    since=$started
+    if [[ -f $directory/run-outcome && ! -L $directory/run-outcome ]]; then
+      read -r -a previous < "$directory/run-outcome"
+      if [[ ${previous[1]:-} == 4 && ${previous[2]:-} =~ ^[0-9]{1,12}\.[0-9]{9}$ ]]; then since=${previous[2]}; fi
+    fi
+  fi
+  ((new_warning == 0)) || warned=warning
+  printf '%s %s %s %s\n' "$started" "$status" "$since" "$warned" > "$directory/.run-outcome.new" &&
+    mv -fT -- "$directory/.run-outcome.new" "$directory/run-outcome"
+}
+trap finish EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 rm -rf -- "$stage"
 mkdir -m 0700 -- "$stage"
-verifier=
-cleanup() {
-  if [[ -n $verifier ]]; then kill "$verifier" 2> /dev/null || true; fi
-  rm -rf -- "$stage"
-}
-trap cleanup EXIT
+# tar is not among them: it archives only the server's secrets, and a failure there must not cost the database copy.
+for program in age curl docker openssl sha256sum tee; do
+  command -v "$program" > /dev/null || fail "The off-server backup needs $program installed on the host."
+done
+# curl signs with the payload hash given in x-amz-content-sha256 only from 7.87.0; older curl uploads are refused (403).
+# 7.87 also covers --retry-all-errors below, which needs 7.71.
+[[ $(curl --version) =~ ^curl\ ([0-9]+)\.([0-9]+) ]] || fail "Could not read curl's version."
+if ((BASH_REMATCH[1] < 7 || (BASH_REMATCH[1] == 7 && BASH_REMATCH[2] < 87))); then
+  fail "The off-server backup needs curl 7.87 or newer to sign its uploads."
+fi
 private_file "$recipients" || fail "The age recipient file must be a root-owned regular file with mode 0600."
 private_file "$credential_source" || fail "The storage credential file must be a root-owned regular file with mode 0600."
 private_file "$credential" || fail "systemd must load the storage credential as offsite-s3 (LoadCredential=)."
@@ -331,8 +363,8 @@ done
 # archives each listed path itself, never what a link points to and nothing inside a directory (--no-recursion), and
 # the list is checked once more just before. Two listed paths that are hard links to one file are both archived as
 # regular files (--hard-dereference), which the restore requires. The archive names the paths without their leading
-# "/". Its encrypted file may grow to 16 MiB. A failed archive is remembered, its partly written file removed, and the
-# database copy goes on.
+# "/". Its encrypted file may grow to 16 MiB. A failed archive, or an encrypted file whose size or SHA-256 cannot be
+# read, is remembered, its file removed, and the database copy goes on.
 [[ -n $secrets_problem ]] || check_secret_files
 if [[ -z $secrets_problem ]]; then
   secret_members=()
@@ -347,6 +379,14 @@ if [[ -z $secrets_problem ]]; then
   if [[ ${statuses[*]} != '0 0' ]]; then
     rm -f -- "$stage/$secrets_name"
     skip_secrets "the locked copy of the server's secrets failed (archive ${statuses[0]}, age ${statuses[1]})"
+  fi
+fi
+# Its size and SHA-256, for the manifest, read before its upload.
+if [[ -z $secrets_problem ]]; then
+  if ! secrets_bytes=$(stat -c %s -- "$stage/$secrets_name") || [[ ! $secrets_bytes =~ ^[0-9]+$ ]] ||
+      ! secrets_sha=$(sha256sum -- "$stage/$secrets_name") || [[ ! ${secrets_sha%% *} =~ ^[0-9a-f]{64}$ ]]; then
+    rm -f -- "$stage/$secrets_name"
+    skip_secrets "the size or SHA-256 of the locked file of the server's secrets could not be read"
   fi
 fi
 
@@ -367,15 +407,23 @@ done
 # An upload counts only when curl ends with exit status 0 and the bucket answered 200. A PUT whose answer was lost can
 # still have stored a version; curl's retry, or the next run under a new name, uploads it again. A failed upload of the
 # database copy or the manifest stops the run. A failed upload of the server's secrets (third argument "secrets") is
-# remembered instead, and the run goes on to the manifest.
+# remembered instead, and the run goes on to the manifest. That upload has its own time limit: each try at most 600
+# seconds, and no new try after 600 seconds (curl's --max-time counts each try), so a slow upload of the secrets
+# cannot use up the service's 3 hours before the manifest.
 put_object() {
-  local sha md5 status code=0
-  sha=$(sha256sum -- "$stage/$1")
+  local sha md5 status code=0 limits=()
+  if ! sha=$(sha256sum -- "$stage/$1") || ! md5=$(openssl dgst -md5 -binary -- "$stage/$1" | base64); then
+    if [[ ${3:-} == secrets ]]; then
+      skip_secrets "reading $1 for its upload failed"
+      return 0
+    fi
+    fail "Reading $1 for its upload failed. The run is incomplete without its manifest."
+  fi
   sha=${sha%% *}
-  md5=$(openssl dgst -md5 -binary -- "$stage/$1" | base64)
+  [[ ${3:-} != secrets ]] || limits=(--max-time 600 --retry-max-time 600)
   status=$(printf 'url = "%s/%s/daily/%s/%s"\nuser = "%s:%s"\naws-sigv4 = "aws:amz:%s:s3"\n' "$endpoint" "$bucket" "$run" \
       "$1" "$access_key_id" "$secret_access_key" "$region" |
-    curl --disable --config - --silent --proto '=https' --tlsv1.2 --connect-timeout 30 --speed-limit 1024 \
+    curl --disable --config - --silent --proto '=https' --tlsv1.2 --connect-timeout 30 "${limits[@]}" --speed-limit 1024 \
       --speed-time 120 --retry 4 --retry-delay 15 --retry-all-errors --upload-file "$stage/$1" --header "Content-Type: $2" \
       --header "x-amz-content-sha256: $sha" --header "Content-MD5: $md5" --output /dev/null --write-out '%{http_code}') ||
     code=$?
@@ -402,32 +450,21 @@ for entry in "${files[@]}"; do put_object "${entry#*:}" application/octet-stream
   # The encrypted file of the server's secrets, only when this run uploaded it: its name, size, SHA-256 and how many
   # files it holds, never their names or contents.
   if [[ -z $secrets_problem ]]; then
-    secrets_bytes=$(stat -c %s -- "$stage/$secrets_name")
-    secrets_sha=$(sha256sum -- "$stage/$secrets_name")
     printf 'secrets %s %s %s %s\n' "$secrets_name" "$secrets_bytes" "${secrets_sha%% *}" "${#secret_files[@]}"
   fi
   printf '%s\n' "${file_lines[@]}"
 } > "$stage/manifest.txt"
 put_object manifest.txt text/plain
 
-# A run whose secrets were not copied records its stamp for the alert, which tells it from a failed copy by this file;
-# a run that copied them removes the record. Written before the success stamp, so that stamp never names such a run
-# without it.
-if [[ -n $secrets_problem ]]; then
-  printf '%s\n' "$run_epoch" > "$directory/.secrets-failed.new"
-  mv -fT -- "$directory/.secrets-failed.new" "$directory/secrets-failed"
-else
-  rm -f -- "$directory/secrets-failed"
-fi
 printf '%s\n%s\n' "$run_epoch" "$run" > "$directory/.last-success.new"
 mv -fT -- "$directory/.last-success.new" "$directory/last-success"
 mv -fT -- "$stage/manifest.txt" "$directory/last-manifest.txt"
 
 # Warn before a limit stops the copy: past half the single-upload limit, or with free space under twice what a copy
-# needs. Each warning goes to the journal on every run. A warning that the previous copy did not have also ends this run
-# with status 3, once and after the upload, so the unit's OnFailure= alert files an issue; the alert tells it from a
-# failure by the first line of the warnings file, the run that raised it. A run whose secrets were not copied ends with
-# status 4 instead, and the alert's issue for it covers a warning of the same run.
+# needs. Each warning goes to the journal on every run, and the warnings file lists the active ones. A warning that the
+# previous copy did not have also ends this run with status 3, once and after the upload, so the unit's OnFailure= alert
+# files an issue. A run whose secrets were not copied ends with status 4 instead; its outcome still says it raised a
+# new warning, and the alert reports that warning too.
 warnings=()
 if ((total_bytes > max_object_bytes / 2)); then
   warnings+=(size)
@@ -437,23 +474,20 @@ if ((available * 1024 < 2 * need)); then
   warnings+=(disk)
   echo "Warning: staging had $((available * 1024)) bytes free, under twice the $need bytes a copy needs." >&2
 fi
-raised='' previous=() new=0
-if [[ -f $directory/warnings && ! -L $directory/warnings ]]; then
-  { read -r raised || true; mapfile -t previous; } < "$directory/warnings"
-fi
-for kind in "${warnings[@]}"; do [[ " ${previous[*]} " == *" $kind "* ]] || new=1; done
+previous=()
+if [[ -f $directory/warnings && ! -L $directory/warnings ]]; then mapfile -t previous < "$directory/warnings"; fi
+for kind in "${warnings[@]}"; do [[ " ${previous[*]} " == *" $kind "* ]] || new_warning=1; done
 if ((${#warnings[@]} == 0)); then
   rm -f -- "$directory/warnings"
 else
-  ((new == 0)) || raised=$run_epoch
-  printf '%s\n' "$raised" "${warnings[@]}" > "$directory/.warnings.new"
+  printf '%s\n' "${warnings[@]}" > "$directory/.warnings.new"
   mv -fT -- "$directory/.warnings.new" "$directory/warnings"
 fi
 if [[ -n $secrets_problem ]]; then
-  printf "Off-server locked copy %s: the database copy is uploaded and complete (%s database file(s) of %s bytes, and the manifest), but the server's secrets were NOT copied: %s. The run ends as failed (status 4), so the alert files an issue.\n" \
+  printf "Off-server locked copy %s: the database copy is uploaded and complete (%s database file(s) of %s bytes, and the manifest), but the server's secrets were NOT copied: %s. The run ends as failed (status 4); the alert files one issue while the secrets keep failing.\n" \
     "$run" "${#files[@]}" "$total_bytes" "$secrets_problem" >&2
   exit 4
 fi
 printf "Off-server locked copy %s uploaded: %s database file(s) of %s bytes, the server's secrets (%s files) and the manifest.\n" \
   "$run" "${#files[@]}" "$total_bytes" "${#secret_files[@]}"
-if ((new)); then exit 3; fi
+if ((new_warning)); then exit 3; fi
